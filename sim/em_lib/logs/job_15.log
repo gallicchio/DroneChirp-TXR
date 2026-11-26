@@ -1,0 +1,69 @@
+fp_s0402_short p1 {"nx": 189, "ny": 117, "nz": 43, "cells": 950859, "shapes": 19, "parts": [["P1", "R", 0.001]], "rect": [-3.01, -2.0, 3.01, 2.0], "z": [1.309, 2.5544000000000002], "min_dx": 0.03467799999999999, "min_dy": 0.02215600000000001, "min_dz": 0.023992000000000013, "grade": true, "grading": {"x": [1.286, 1.0, 1.0], "y": [1.289, 1.0, 1.0], "z": [1.346, 1.826, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 189x117x43 --> 950859 FDTD cells 
+FDTD timestep is: 4.98265e-14 s; Nyquist rate: 836 timesteps @1.20034e+10 Hz
+Excitation signal length is: 9583 timesteps (4.77487e-10s)
+Max. number of timesteps: 600000 ( --> 62.6109 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Setup time: 1.09572 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@        4s] Timestep:          209 || Speed:   41.3 MC/s (2.302e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       11s] Timestep:          418 || Speed:   28.1 MC/s (3.388e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       17s] Timestep:          627 || Speed:   36.4 MC/s (2.612e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       26s] Timestep:          836 || Speed:   22.0 MC/s (4.329e-02 s/TS) || Energy: ~1.77e-21 (- 0.00dB)
+[@       38s] Timestep:         1254 || Speed:   32.7 MC/s (2.909e-02 s/TS) || Energy: ~1.77e-21 (- 0.00dB)
+[@       47s] Timestep:         1463 || Speed:   23.4 MC/s (4.072e-02 s/TS) || Energy: ~1.77e-21 (- 0.00dB)
+[@       53s] Timestep:         1881 || Speed:   58.6 MC/s (1.623e-02 s/TS) || Energy: ~2.42e-20 (- 0.00dB)
+[@     1m02s] Timestep:         2090 || Speed:   22.2 MC/s (4.288e-02 s/TS) || Energy: ~1.13e-18 (- 0.00dB)
+[@     1m09s] Timestep:         2299 || Speed:   31.2 MC/s (3.052e-02 s/TS) || Energy: ~3.75e-18 (- 0.00dB)
+[@     1m15s] Timestep:         2508 || Speed:   32.5 MC/s (2.925e-02 s/TS) || Energy: ~8.85e-18 (- 0.00dB)
+[@     1m26s] Timestep:         2717 || Speed:   17.7 MC/s (5.373e-02 s/TS) || Energy: ~1.50e-17 (- 0.00dB)
+[@     1m35s] Timestep:         2926 || Speed:   22.8 MC/s (4.177e-02 s/TS) || Energy: ~1.79e-17 (- 0.00dB)
+[@     1m45s] Timestep:         3135 || Speed:   20.1 MC/s (4.740e-02 s/TS) || Energy: ~1.48e-17 (- 0.81dB)
+[@     1m50s] Timestep:         3344 || Speed:   39.3 MC/s (2.418e-02 s/TS) || Energy: ~1.84e-17 (- 0.00dB)
+[@     1m57s] Timestep:         3553 || Speed:   27.9 MC/s (3.406e-02 s/TS) || Energy: ~6.48e-17 (- 0.00dB)
+[@     2m03s] Timestep:         3762 || Speed:   31.7 MC/s (3.002e-02 s/TS) || Energy: ~1.98e-16 (- 0.00dB)
+[@     2m12s] Timestep:         3971 || Speed:   23.5 MC/s (4.040e-02 s/TS) || Energy: ~4.18e-16 (- 0.00dB)
+[@     2m18s] Timestep:         4104 || Speed:   18.4 MC/s (5.165e-02 s/TS) || Energy: ~5.71e-16 (- 0.00dB)
+[@     2m23s] Timestep:         4180 || Speed:   15.6 MC/s (6.100e-02 s/TS) || Energy: ~6.48e-16 (- 0.00dB)
+[@     2m29s] Timestep:         4389 || Speed:   32.5 MC/s (2.925e-02 s/TS) || Energy: ~7.60e-16 (- 0.00dB)
+[@     2m33s] Timestep:         4598 || Speed:   47.0 MC/s (2.022e-02 s/TS) || Energy: ~6.83e-16 (- 0.46dB)
+[@     2m39s] Timestep:         4807 || Speed:   36.9 MC/s (2.576e-02 s/TS) || Energy: ~4.83e-16 (- 1.97dB)
+[@     2m53s] Timestep:         5225 || Speed:   28.2 MC/s (3.372e-02 s/TS) || Energy: ~3.43e-16 (- 3.45dB)
+[@     3m05s] Timestep:         5434 || Speed:   17.0 MC/s (5.605e-02 s/TS) || Energy: ~5.12e-16 (- 1.72dB)
+[@     3m14s] Timestep:         5643 || Speed:   20.9 MC/s (4.539e-02 s/TS) || Energy: ~6.93e-16 (- 0.40dB)
+[@     3m25s] Timestep:         5852 || Speed:   17.9 MC/s (5.306e-02 s/TS) || Energy: ~7.51e-16 (- 0.05dB)
+[@     3m38s] Timestep:         6061 || Speed:   15.5 MC/s (6.147e-02 s/TS) || Energy: ~6.51e-16 (- 0.67dB)
+[@     3m46s] Timestep:         6270 || Speed:   23.8 MC/s (4.000e-02 s/TS) || Energy: ~4.59e-16 (- 2.19dB)
+[@     3m55s] Timestep:         6688 || Speed:   46.2 MC/s (2.058e-02 s/TS) || Energy: ~1.36e-16 (- 7.49dB)
+[@     4m01s] Timestep:         6897 || Speed:   32.8 MC/s (2.896e-02 s/TS) || Energy: ~6.59e-17 (-10.62dB)
+[@     4m13s] Timestep:         7106 || Speed:   17.3 MC/s (5.483e-02 s/TS) || Energy: ~3.66e-17 (-13.17dB)
+[@     4m27s] Timestep:         7315 || Speed:   14.2 MC/s (6.714e-02 s/TS) || Energy: ~2.46e-17 (-14.90dB)
+[@     4m38s] Timestep:         7524 || Speed:   17.7 MC/s (5.384e-02 s/TS) || Energy: ~1.73e-17 (-16.42dB)
+[@     4m47s] Timestep:         7733 || Speed:   20.9 MC/s (4.558e-02 s/TS) || Energy: ~1.13e-17 (-18.29dB)
+[@     5m00s] Timestep:         7942 || Speed:   15.6 MC/s (6.114e-02 s/TS) || Energy: ~6.51e-18 (-20.67dB)
+[@     5m12s] Timestep:         8151 || Speed:   16.6 MC/s (5.725e-02 s/TS) || Energy: ~3.36e-18 (-23.54dB)
+[@     5m24s] Timestep:         8360 || Speed:   16.2 MC/s (5.865e-02 s/TS) || Energy: ~1.60e-18 (-26.77dB)
+[@     5m38s] Timestep:         8569 || Speed:   15.0 MC/s (6.333e-02 s/TS) || Energy: ~7.46e-19 (-30.08dB)
+[@     5m45s] Timestep:         8778 || Speed:   27.1 MC/s (3.506e-02 s/TS) || Energy: ~3.78e-19 (-33.03dB)
+[@     5m58s] Timestep:         8987 || Speed:   14.9 MC/s (6.392e-02 s/TS) || Energy: ~2.27e-19 (-35.25dB)
+RunFDTD: end-criteria of -35.23dB reached after 8987 timesteps (-35.25dB)
+Time for 8987 iterations with 950859.00 cells : 358.75 sec
+Speed: 23.82 MCells/s 

@@ -1,0 +1,658 @@
+# DroneChirp-TXR gateware for the Brain-1
+
+The FPGA design and the Linux tools that run the DroneChirp-TXR pod from an Opal Kelly
+SYZYGY Brain-1 (Zynq XC7Z012S-1CLG485, Port B). Both GTP lanes play a 6000-bit pattern
+at 3.75 Gb/s into the pod's retiming flip-flops; each lane's receiver checks what its
+flip-flop sends back; the GPSDO's 1PPS is time-tagged against the pod's GPSDO-locked
+clock, with the pattern's position at each edge. A Linux script centres the flip-flops
+on the eye by stepping the pod's reference delay over I2C.
+
+The contract is [`../docs/INTERFACES.md`](../docs/INTERFACES.md) (pins, clocks, the pod's
+registers); the reasons are [`../PLAN.md`](../PLAN.md) sections 2, 4, 5 and 10. The
+design is adapted from the bench design in `Quantum-FPGA/Brain-1_Jason` (its README
+sections 3, 4, 8, 10 and 13), whose transceiver settings, clock-domain helpers, register
+style and Linux access layer it reuses.
+
+**Status (2026-11-22): simulated and built; never run on hardware.** No pod exists yet.
+
+| | |
+|---|---|
+| Testbenches (Icarus Verilog 14) | 3 of 3 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5) |
+| Host tests of the Linux tools | 32 of 32 pass (`sw/test_sw.py`, with fake register file and fake pod) |
+| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), Vivado 2024.1, timing met: WNS **+0.363 ns**, WHS **+0.052 ns** |
+| Resources | 11.5 % of LUTs, 10.8 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 8 of 32 BUFGs |
+| On hardware | nothing yet (section 8 lists what to check first) |
+
+## Contents
+
+1. [Files](#1-files)
+2. [How it works](#2-how-it-works)
+3. [Register map](#3-register-map)
+4. [Building](#4-building)
+5. [Simulation](#5-simulation)
+6. [On the Brain-1](#6-on-the-brain-1)
+7. [The eye search](#7-the-eye-search)
+8. [What was verified and what was not](#8-what-was-verified-and-what-was-not)
+9. [Open questions and risks](#9-open-questions-and-risks)
+10. [Notes for INTERFACES.md](#10-notes-for-interfacesmd)
+
+## 1. Files
+
+| File | What it is |
+|---|---|
+| [`rtl/dctx_top.v`](rtl/dctx_top.v) | Top level: register file, the wizard core, both lanes, PPS, S lines, LEDs |
+| [`rtl/pat_player.v`](rtl/pat_player.v) | Plays a lane's 300-word pattern into TXDATA; switches only on a pattern boundary; keeps the two lanes' switches together; captures the pattern position at PPS |
+| [`rtl/pat_ram.v`](rtl/pat_ram.v) | One copy of the pattern memory (AXI-clock write, transceiver-clock read, two banks per pattern), power-up contents a PRBS-15 stretch |
+| [`rtl/lb_checker.v`](rtl/lb_checker.v) | The loopback checker: finds where in the 6000-bit pattern the received stream is, then counts bit errors |
+| [`rtl/pps_tagger.v`](rtl/pps_tagger.v) | PPS edge detection and time tags in eighths of a P2C_CLK cycle |
+| [`rtl/pps_frontend.v`](rtl/pps_frontend.v) | P2C_CLK input, its MMCM, and the 8x ISERDES on the PPS pin (Xilinx primitives; not simulated) |
+| [`rtl/cdc.v`](rtl/cdc.v), [`rtl/axil_bridge.v`](rtl/axil_bridge.v), [`rtl/drp_bridge.v`](rtl/drp_bridge.v), [`rtl/freq_counter.v`](rtl/freq_counter.v) | Copied unchanged from the bench design |
+| [`tb/`](tb/) | `tb_lb_checker.v`, `tb_pattern_switch.v`, `tb_pps_tagger.v`, `gen_mem.py` (pattern files to `$readmemh`), `run_tests.sh` |
+| [`constraints/dctx_pins.xdc`](constraints/dctx_pins.xdc) | Port B pins from INTERFACES.md; **`S_IOSTANDARD` is the one setting that follows VIO** |
+| [`constraints/dctx_impl.xdc`](constraints/dctx_impl.xdc) | Clock groups, the P2C_CLK MMCM's site, eye-scan enable |
+| [`tcl/build.tcl`](tcl/build.tcl), [`tcl/build.sh`](tcl/build.sh), [`tcl/gtp_core.tcl`](tcl/gtp_core.tcl), [`tcl/ps7_brain1.tcl`](tcl/ps7_brain1.tcl) | Scripted Vivado 2024.1 build (the last copied from the bench design) |
+| [`sw/dctx.py`](sw/dctx.py) | Runs on the Brain-1: status, patterns, TX_EN, loopback, PPS, TX controls, DRP, eye scan, the pod's band select (`band`) and its telemetry (`pod`, `info --pod`), both I2C only |
+| [`sw/eye_search.py`](sw/eye_search.py) | Runs on the Brain-1: steps the pod's `SYSREF_DELAY`, sets the middle of the widest error-free window |
+| [`sw/podi2c.py`](sw/podi2c.py), [`sw/dctx_pattern.py`](sw/dctx_pattern.py) | The pod's I2C registers (with `BAND`, `BAND_DRIVEN` and the telemetry), a snapshot and its decoding; the pattern file format, and what a pattern looks like to the checker and the receiver (`window_report`) |
+| [`sw/memio.c`](sw/memio.c) | Register access for a Python without `mmap` (not needed on the stock image) |
+| [`sw/test_sw.py`](sw/test_sw.py) | Tests of the tools that need no hardware |
+| [`bitstreams/`](bitstreams/) | The built bitstream and its `.hwh` (for PYNQ's `Overlay`) |
+
+## 2. How it works
+
+```mermaid
+flowchart LR
+    subgraph PS["Zynq PS (Linux)"]
+        PY["sw/dctx.py, eye_search.py<br/>/dev/mem 0x43C0_0000"]
+        I2C["/dev/i2c-1"]
+    end
+    subgraph PL["fabric"]
+        REG["register file<br/>(FCLK0 125 MHz)"]
+        RAM["pattern memories<br/>2 patterns x 2 banks"]
+        P0["player lane 0<br/>(TXUSRCLK 0)"]
+        P1["player lane 1<br/>(TXUSRCLK 1)"]
+        C0["checker lane 0<br/>(RXUSRCLK 0)"]
+        C1["checker lane 1<br/>(RXUSRCLK 1)"]
+        PPS["PPS tagger<br/>(P2C_CLK)"]
+        GT["GTP wizard core<br/>2 lanes, raw 20-bit, TX buffer bypassed"]
+    end
+    POD["pod: flip-flops A, B<br/>pMCU, LMX2572"]
+    PY --> REG --> RAM --> P0 & P1 --> GT
+    GT --> C0 & C1 --> REG
+    GT <-- "TX0/1, RX0/1" --> POD
+    POD -- "REFCLK 117.1875" --> GT
+    POD -- "P2C_CLK, PPS" --> PPS --> REG
+    PPS -. "edge" .-> P0 & P1
+    I2C -- "SYSREF_DELAY" --> POD
+```
+
+### Clocks
+
+| Domain | Frequency | From | Runs |
+|---|---|---|---|
+| FCLK0 | 125 MHz | Zynq PS | AXI register file, DRP, the wizard's reset state machines, pattern-memory writes |
+| TXUSRCLK, lane 0 and lane 1 | 187.5 MHz each | the wizard's two MMCMs, 117.1875 x 32 / 5 / 4, one per lane (TX buffer bypassed) | each lane's pattern player |
+| RXUSRCLK, lane 0 and lane 1 | 187.5 MHz | each lane's own recovered clock (checked in the routed design) | each lane's checker |
+| P2C_CLK | 117.1875 MHz | the pod, through an MMCM in the tile beside bank 34 | the PPS tagger; 468.75 MHz (BUFIO) and 117.1875 MHz (BUFR) for the ISERDES |
+| REFCLK | 117.1875 MHz | the pod, MGTREFCLK0 (U9/V9) | the GTP PLL: x16 = 1.875 GHz (N1 = 4, N2 = 4, M = 1), D = 1, both edges: 3.75 Gb/s |
+
+The seven domains are declared asynchronous to each other. Every crossing goes through a
+two-flop synchronizer, a toggle handshake or a coherent snapshot (`rtl/cdc.v`), or is a
+register that is stable before it is read; `report_cdc` in the build directory lists them.
+
+**FCLK0 must run before any register access.** An AXI access to a fabric slave whose clock
+Linux has gated hangs the processor (the ZCU102 lesson in the bench design's notes).
+`dctx.py` checks first: the PL is configured (devcfg `prog_done`), the PS-PL level shifters
+are on (SLCR `LVL_SHFTR_EN`), and FCLK0 is enabled, enabling it through the Xilinx devcfg
+driver's `fclk` sysfs files if they exist, or refusing to touch the fabric if the clock gate
+that Linux's Zynq clock driver uses (SLCR `FPGA0_THR_CNT` bit 0) says it is stopped.
+`--no-preflight` skips this.
+
+### Transmit: the pattern players
+
+A pattern is 6000 bits = 300 words of 20 bits, `TXDATA[0]` first on the wire; word `w` holds
+bits `20w .. 20w+19` of the file. Each lane plays its pattern from block RAM, word 0 to 299
+and round again, with no gap. Lane 0 plays pattern 0; lane 1 plays pattern 1, or pattern 0
+when **shared**.
+
+Each pattern has two banks. Software writes the bank that is not playing and then asks for
+the other bank (`PAT_CTRL`); the setting `{shared, bank of pattern 1, bank of pattern 0}` is
+applied **only when a player's word counter wraps from 299 to 0**. The two lanes run on two
+different clocks (the wizard gives each lane its own MMCM when the TX buffer is bypassed), so
+lane 0 decides: at word 150 of each pattern it latches the latest request, applies it at its
+next wrap, and hands the same setting to lane 1 with a data-plus-toggle handshake; lane 1
+applies it at its own next wrap. As long as the lanes are within 150 words of each other,
+both switch on the same pattern. `PAT_CTRL` bit 8 (SYNC) restarts both lanes at word 0
+(within one word of each other, by their synchronizers).
+
+Every write to pattern 0 goes to four memories (lane 0's transmit copy and reference copy,
+and the pattern-0 half of lane 1's two), and pattern 1 to lane 1's two: each lane's checker
+needs its own copy in its own receive clock. After configuration every bank holds a
+6000-bit stretch of PRBS-15 (seed 0x7FFF for pattern 0, 0x1234 for pattern 1), so the
+checkers can lock before software has loaded anything; `dctx.py pattern prbs` reloads it.
+
+### Receive: the loopback checker
+
+The pod returns each lane's own bits, retimed. The received stream is the pattern repeated,
+starting anywhere: any of the 6000 rotations, and the receiver's 20-bit word boundary falls
+wherever its deserializer started. The pattern is not a PRBS, so the checker finds the
+alignment by search ([`rtl/lb_checker.v`](rtl/lb_checker.v)):
+
+| State | What happens | Clocks |
+|---|---|---|
+| HOLD | wait for the receiver (and, after a pattern switch, for the new pattern to fill the loop) | 1024 (16 between retries) |
+| CAPTURE | take three received words: a 60-bit window | 3 |
+| SEARCH | read the reference pattern once round and compare the window with all 6000 rotations, 20 at a time (one reference word per clock, the 20 bit offsets in parallel). Keep the first match; count the word positions that match. No match: try again against the inverted window (a polarity swap in the loop), then capture again | 2 x 310 |
+| ALIGN | turn the match into a running read pointer into the reference | 1 |
+| VERIFY | compare 1024 words; more than 16 bit errors means a false or premature match (the CDR still settling): capture again | 1024 |
+| LOCKED | compare every word, count bit errors, errored words and words; a block of 1024 words with more than a quarter of its bits wrong (the stream slipped) drops back to HOLD | |
+
+Lock takes about 11 us after the receiver delivers clean data (simulation: 7.5 to 11.2 us
+over twelve random alignments), well under the second the eye search can afford. A noisy
+start does not matter: garbage windows match nothing, or fail VERIFY, and the checker
+captures again. Once locked it tolerates a bad eye: at a 2 % bit error ratio it stays
+locked and counts every error.
+
+**The alignment** reported is the pattern bit carried by `RXDATA[0]` of the words that arrive
+when the lane's free-running receive word counter (mod 300) is 0: `20 x word + rotation`,
+0..5999. It is constant while the loop is undisturbed and moves by one when the flip-flop
+starts sampling the neighbouring bit, which happens when the eye search crosses an eye edge.
+Nothing else moves it: the receiver's recovered clock takes exactly one bit per bit that
+arrives, so a change of delay that the clock recovery follows does not move its word
+boundary.
+
+Three properties of the designed patterns (`sim/pattern_A.txt`, `sim/pattern_B.txt`,
+`build/pattern_lb_6000.txt`) show up:
+
+- **Pattern A repeats every 3000 bits** (it uses only the even 625 kHz lines), so every
+  window matches at two places. The checker reports 2 matches and an alignment that is
+  ambiguous by 3000; error counting is unaffected.
+- **Pattern B's second half is its first half inverted** (odd lines only), so an inverted
+  loop looks exactly like pattern B shifted by 3000 bits. The checker then reports a
+  non-inverted lock at alignment + 3000, with no errors.
+- **The low-band pattern** (10-250 MHz, `sim/LOW_BAND.md` section 7) is not periodic, but
+  with its long runs 266 of its 6000 rotations have a 60-bit window that recurs elsewhere
+  (and 332 an inverted window that occurs). A capture there can match the wrong place
+  first; VERIFY rejects it and the checker captures again, so a lock occasionally takes
+  a second attempt (1 in 33 in simulation, test 11). Once locked, alignment and counts are
+  right. Its sparse edges are a matter for the receiver, not the checker: section 9,
+  item 10.
+
+`dctx.py pattern load` prints a note for each of these, and for any pattern whose longest
+run exceeds 31 bits (PRBS-31's, which the bench verified the receiver with).
+
+### PPS time tags
+
+P2C_CLK (117.1875 MHz LVDS on U2/U1, no internal termination: bank 34 is at 3.3 V) drives
+an MMCM (VCO 937.5 MHz) that makes the fabric clock `pclk` and, through a BUFIO and a BUFR,
+the clocks of a 1:8 DDR ISERDES on the PPS pin (S13, L5): eight samples per P2C_CLK cycle,
+1.067 ns apart (937.5 Mb/s, within the -1 grade's 950 Mb/s and BUFIO's 600 MHz). An edge is
+taken in cycle *n* when the last sample of cycle *n-1* was low, a sample of cycle *n* is
+high, and all of cycle *n+1* is high (so glitches shorter than a cycle are ignored); after
+it nothing is taken for 1 ms. Its tag is `8n + i`, `i` being the first high sample: a 64-bit
+count of eighths of a cycle since configuration. The interval since the previous edge is
+kept too (`PPS_DELTA`, 937,500,000 for one second).
+
+At each edge, each lane's player records, in its own transmit clock (the edge crosses
+through a synchronizer, the multi-bit record stays still for a second and is read through
+a snapshot): the index of the word on TXDATA, its bank and pattern, and the free-running
+transmit word count. The record is taken 7 to 9 words after the edge (simulation, over all
+eight phases), so the word on TXDATA at the edge is about `index - 8`, good to a word
+(20 bits, 5.3 ns). `dctx.py pps` also prints the edge's position in a frame locked to
+P2C_CLK, `(32 x (cycle mod 375) + 4 x eighth) mod 6000` bits, which resolves 4 bits but
+has an offset of its own; both should be the same every second (section 9 on why the
+offset between them can change at a reset).
+
+Building with `tcl/build.sh <dir> 0` replaces the ISERDES with a two-flop sampler on
+`pclk` (tags in whole 8.5 ns cycles; `INFO` bit 23 says which).
+
+### S lines
+
+| Pin | Signal | Here |
+|---|---|---|
+| S0 (P1) | TX_EN out | low after configuration. `IO_CTRL[0]` asks for it; it goes high only while the GTP PLL is locked and both transmitters are out of reset, unless `IO_CTRL[1]` overrides that |
+| S1 (M3) | ALERT_N in | live level, a sticky flag (cleared by `IO_CTRL[8]`) and a count of falling edges; weak pull-up |
+| S11 (L4) | test pad | input, readable in `STATUS[7]`; weak pull-down |
+| S4 (P2) | REF_MON in | round seven (version 2): the GPSDO's 10 MHz, squared on the pod, sampled in FCLK0 (P2 is not clock-capable) and counted against FCLK0 and against each PPS (`rtl/refmon_trig.v`); weak pull-down, so a pod without it reads absent |
+| S5 (R4) | TRIG OUT | round seven (version 2): from lane 0's transmit clock, the source in `TRIG_CTRL`; to the pod's 74LVC1G17 and the TRIG OUT MMCX |
+| S13 (L5) | PPS in | as above; weak pull-down |
+
+### Transceiver controls kept from the bench design
+
+The wizard settings are the bench design's (`tcl/gtp_core.tcl`), with the 117.1875 MHz
+reference (the wizard spells it `117.188`) and the TX buffer bypassed, so the transmit
+latency is the same after every reset. Kept: per-lane TX swing (`TXDIFFCTRL`, 253 to
+1074 mVppd), pre- and post-cursor emphasis, TX and RX polarity, the GTP's internal loopback
+modes and its built-in PRBS generator and checker, the soft resets, PLL lock and reference-
+lost status, DRP access, and the eye scan (enabled in the bitstream, as in the bench design),
+which here shows the receiver's eye of the flip-flop's output.
+
+**Lane polarity (2026-11-26).** The pod swaps each lane's P and N (TX at its DC blocks, RX at
+its mux's common pins) so the lanes run as coupled pairs with no crossing (docs/INTERFACES.md).
+The GTP inverts both back: `GT_CTRL_RESET` in `rtl/dctx_top.v` now sets TXPOLARITY [11] and
+RXPOLARITY [12] on both lanes, and `sw/dctx.py start` sets them again (`POD_POLARITY`), so a
+bitstream built before the change works too. The pattern at the jack, the loopback and the
+sampler bits are as before. `sw/test_sw.py` (`LanePolarity`) checks both. **The bitstreams in
+`bitstreams/` predate this; rebuild before the release** (section 4).
+
+## 3. Register map
+
+All registers are 32 bits at `0x43C0_0000` + offset (AXI4-Lite, 4 KB decoded).
+[`sw/dctx.py`](sw/dctx.py) is the executable version of this table. "W1" bits are pulses:
+writing 1 acts once, they read back as 0.
+
+**Global**
+
+| Offset | Name | Access | Contents |
+|---|---|---|---|
+| `0x000` | `ID` | R | `0x44435458` ("DCTX") |
+| `0x004` | `INFO` | R | `[15:0]` line rate in Mb/s (3750), `[19:16]` RX output divider (1), `[20]` TX buffer bypassed, `[21]` RX buffer bypassed (0), `[23]` PPS ISERDES built in, `[31:24]` version (1) |
+| `0x008` | `CTRL` | RW | `[0]` TX soft reset, `[1]` RX soft reset (both lanes, the wizard's), `[4]` reset the P2C_CLK MMCM (it also resets itself every 8 ms while unlocked) |
+| `0x00C` | `STATUS` | R | `[0]` GTP PLL0 locked, `[1]` PLL0 reference lost, `[2]` P2C_CLK MMCM locked, `[3]` TX ready (PLL0 locked, both TX reset FSMs done), `[4]` TX_EN pin as driven, `[5]` ALERT_N pin (1 = no alert), `[6]` ALERT_N seen low since cleared, `[7]` S11, `[8]` `[9]` lane 0 / lane 1 TX MMCM locked, `[10]` REF_MON present (more than 1000 edges in the last gate; version 2) |
+| `0x010` | `IO_CTRL` | RW | `[0]` TX_EN request (0 after configuration), `[1]` drive TX_EN without the TX-ready interlock; W1 `[8]` clear the ALERT_N flag |
+| `0x014` | `ALERT_COUNT` | R | `[15:0]` ALERT_N falling edges since configuration |
+| `0x018`, `0x01C` | `FREQ_TX0`, `FREQ_TX1` | R | transmit word clock cycles in one gate |
+| `0x020`, `0x024` | `FREQ_RX0`, `FREQ_RX1` | R | recovered word clock cycles in one gate |
+| `0x028` | `FREQ_P2C` | R | P2C_CLK (`pclk`) cycles in one gate |
+| `0x02C`, `0x030` | `FREQ_GATE`, `FCLK_HZ` | R | gate length in FCLK0 cycles (2^26), nominal FCLK0 (125000000) |
+| `0x034` | `TRIG_CTRL` | RW | TRIG OUT on S5 (version 2): `[2:0]` source (0 the level `[4]`, 1 lane 0's pattern start, 2 the PPS edge, 3 the eye-search level `[6]`), `[5]` invert, `[31:16]` pulse width in transmit words (5.33 ns); after configuration 0x0020_0001 (the pattern start, 32 words) |
+| `0x038` | `FREQ_REFMON` | R | REF_MON (S4) rising edges in one gate (version 2): Hz = count x `FCLK_HZ` / `FREQ_GATE` |
+| `0x040` | `PAT_CTRL` | RW | `[0]` pattern 0 bank, `[1]` pattern 1 bank, `[2]` shared (lane 1 plays pattern 0): applied together at the next pattern boundary. W1 `[8]` SYNC: restart both lanes at word 0 now |
+| `0x044` | `PAT_STAT` | R | `[2:0]` lane 0's setting in use, `[3]` lane 0 pending, `[6:4]` lane 1's, `[7]` lane 1 pending, `[8]` some lane does not yet play `PAT_CTRL` |
+| `0x048` | `PAT_INFO` | R | `[9:0]` words per pattern (300), `[15:10]` bits per word (20) |
+| `0x04C` | `PAT_ADDR` | RW | `[8:0]` word, `[9]` bank, `[10]` pattern: where the next `PAT_DATA` goes |
+| `0x050` | `PAT_DATA` | W | `[19:0]` one word (bit 0 first on the wire); `PAT_ADDR` then increments |
+
+**Per lane**, at `0x100` (lane 0) and `0x200` (lane 1)
+
+| Offset | Name | Access | Contents |
+|---|---|---|---|
+| `+0x00` | `GT_CTRL` | RW | as in the bench design: `[2:0]` LOOPBACK, `[5:3]` TXPRBSSEL, `[8:6]` RXPRBSSEL, `[9]` TXPRBSFORCEERR, `[10]` RXPRBSCNTRESET, `[11]` TXPOLARITY, `[12]` RXPOLARITY, `[13]` RXPMARESET, `[14]` EYESCANRESET, `[19:16]` TXDIFFCTRL (power-up 8: 743 mVppd), `[24:20]` TXPOSTCURSOR, `[29:25]` TXPRECURSOR |
+| `+0x04` | `GT_STAT` | R | `[0]` TX FSM done, `[1]` RX FSM done, `[2]` TXRESETDONE, `[3]` RXRESETDONE, `[6:4]` RXBUFSTATUS |
+| `+0x08` | `DRP_CMD` | W | `[31]` write, `[24:16]` address, `[15:0]` data: starts one DRP transaction |
+| `+0x0C` | `DRP_STAT` | R | `[31]` busy, `[30]` timed out, `[15:0]` read data |
+| `+0x10` | `LB_CTRL` | RW | `[0]` checker enable (1 after configuration); W1 `[4]` search again, W1 `[5]` clear the counters |
+| `+0x14` | `LB_STAT` | R | `[2:0]` state (0 idle, 1 hold, 2 capture, 3 search, 4 align, 5 verify, 6 locked), `[3]` locked, `[4]` locked to the inverted pattern, `[5]` not locked at some time since the last clear, `[6]` receiver ready, `[15:8]` word positions that matched in the last search, `[28:16]` alignment (0..5999) |
+| `+0x18` | `LB_ERR` | R | bit errors counted while locked since clear (saturating) |
+| `+0x1C`, `+0x20` | `LB_WORDS_LO`, `_HI` | R | 48-bit count of words checked while locked since clear |
+| `+0x24` | `LB_ERRWORDS` | R | words with at least one error |
+| `+0x28` | `LB_EVENTS` | R | `[15:0]` lock losses, `[31:16]` search attempts, since clear |
+| `+0x2C` | `RX_LIVE` | R | a recent received word |
+| `+0x30` | `PRBSERR_WORDS` | R | words flagged by the GTP's built-in PRBS checker (`RXPRBSSEL`) |
+| `+0x34` | `TX_STAT` | R | `[8:0]` word on TXDATA, `[10]` its bank, `[11]` its pattern, `[14:12]` setting in use, `[15]` pending |
+| `+0x38` | `TX_COUNT` | R | words sent since configuration (wraps at 2^32) |
+
+**PPS**, at `0x300`
+
+| Offset | Name | Access | Contents |
+|---|---|---|---|
+| `0x300` | `PPS_CTRL` | RW | `[0]` take falling edges; W1 `[8]` clear `PPS_SEQ` and `PPS_DELTA` |
+| `0x304` | `PPS_STAT` | R | `[0]` PPS line now, `[1]` ISERDES in use, `[2]` P2C_CLK MMCM locked |
+| `0x308` | `PPS_SEQ` | R | edges taken since clear |
+| `0x30C`, `0x310` | `PPS_TAG_LO`, `_HI` | R | the last edge: `[63:3]` P2C_CLK cycles since configuration, `[2:0]` eighth of a cycle |
+| `0x314` | `PPS_DELTA` | R | interval between the last two edges, in eighths |
+| `0x318`, `0x31C` | `PPS_NOW_LO`, `_HI` | R | the P2C_CLK cycle counter now |
+| `0x320` | `PPS_TX0` | R | lane 0 at the last edge: `[8:0]` word on TXDATA, `[12]` bank, `[13]` pattern, `[31:28]` captures mod 16 (compare with `PPS_SEQ`) |
+| `0x324` | `PPS_TX0_COUNT` | R | lane 0's transmit word count at that capture |
+| `0x328`, `0x32C` | `PPS_TX1`, `PPS_TX1_COUNT` | R | the same for lane 1 |
+| `0x330` | `PPS_REFMON` | R | REF_MON edges between the last two PPS edges (version 2): 10,000,000 a second; one count is 100 ppb |
+| `0x334` | `PPS_REFMON_TOTAL` | R | REF_MON's running count at the last PPS edge: differences over n seconds give 100 / n ppb |
+
+Multi-word values come from other clock domains as coherent snapshots, a few microseconds
+old. For the PPS registers read `PPS_SEQ` before and after and repeat if it changed
+(`dctx.pps_read`).
+
+## 4. Building
+
+```bash
+cd ~/pcbs/DroneChirp-TXR/gateware
+tcl/build.sh /tmp/dctx_build          # build directory: anywhere with ~5 GB free
+```
+
+`build.sh` sources `~/Downloads/Xilinx/Vivado/2024.1/settings64.sh` (override with
+`VIVADO_SETTINGS=`), even when another Vivado is first on the PATH (2022.1 is, on the lab
+PC); `build.tcl` refuses any version but 2024.1. Without an argument the project goes to
+`gateware/build/` (git-ignored); the pod repository's disk is 99 % full, so build elsewhere.
+A build takes about 3 minutes. The script:
+
+1. makes a block design holding only the Zynq PS with Opal Kelly's settings (FCLK0 125 MHz,
+   an AXI4-Lite port at `0x43C0_0000`), exactly as the bench design does;
+2. generates the transceiver core and checks that the wizard chose N1 = 4, N2 = 4, M = 1,
+   D = 1 (`GTP_CORE` lines in the log);
+3. checks lane 1's receiver clock: the bench design had to patch the wizard's clock module
+   so that lane 1 runs on its own recovered clock. In this configuration (TX buffer
+   bypassed, RX buffer on) the module Vivado 2024.1 generates already does that; the script
+   patches only if needed, stops if neither form is there, and checks the routed design
+   either way;
+4. synthesises, places and routes, writes timing, utilization, clock and CDC reports into
+   the build directory, prints where the clocking primitives landed, and **stops without
+   copying the bitstream if timing is not met**;
+5. copies `dctx_3g75.bit` and `.hwh` into `bitstreams/`.
+
+The result of the build in `bitstreams/` (2026-11-22, Vivado 2024.1):
+
+| | |
+|---|---|
+| Worst setup slack (WNS) | **+0.363 ns**, in lane 1's receive clock (187.5 MHz, 5.333 ns) |
+| Worst hold slack (WHS) | **+0.052 ns** |
+| Per clock (setup / hold slack) | FCLK0 +1.025 / +0.082; lane 0 TX +1.266 / +0.061; lane 1 TX +1.369 / +0.078; lane 0 RX +0.444 / +0.052; lane 1 RX +0.363 / +0.116; P2C_CLK (`pclk`) +2.622 / +0.119; ISERDES CLKDIV (BUFR) to `pclk` +5.967 / +0.280 |
+| LUTs | 3953 of 34400 (11.5 %) |
+| Registers | 7444 of 68800 (10.8 %) |
+| Block RAM | 5 of 72 tiles (4 RAMB36 + 2 RAMB18): lane 0's two copies 1 RAMB36 each, lane 1's two 1 RAMB36 + 1 RAMB18 each |
+| Clocking | 3 of 3 MMCMs (two the wizard's, at X1Y2 and X0Y0; P2C_CLK's at X1Y1), 8 of 32 BUFGs, 1 BUFIO, 1 BUFR |
+| I/O | 14 bonded pins, 1 ILOGIC (the ISERDES at L5), 2 GTPE2_CHANNELs (X0Y0, X0Y1) |
+| Build time | 3 minutes on the lab PC (32 threads; the bench design's took about 4) |
+
+The first build missed timing by 0.30 ns in the checkers (the 16-bit error-sum adder, the
+threshold compare and the state machine in one 5.33 ns clock); latching each block's sum
+and judging it two clocks later fixed it. Warnings worth knowing: DRC REQP-1577 (the
+P2C_CLK MMCM's outputs drive different buffer types: BUFIO, BUFG, BUFR; the crossing that
+matters, CLKDIV to `pclk`, is timed above), and `report_cdc`'s criticals, which are the
+PPS pin into the ISERDES (an asynchronous input, by design) and the GTP's reset-done
+outputs reaching both the wizard's synchronizers and this design's (status levels).
+
+## 5. Simulation
+
+```console
+$ tb/run_tests.sh
+prbs0      300 words; 60-bit windows repeated: 0, inverse present: 0
+prbs1      300 words; 60-bit windows repeated: 0, inverse present: 0
+designed   300 words; 60-bit windows repeated: 0, inverse present: 0
+pat_a      300 words; 60-bit windows repeated: 6000, inverse present: 0
+pat_b      300 words; 60-bit windows repeated: 0, inverse present: 6000
+pat_lb     300 words; 60-bit windows repeated: 266, inverse present: 332
+tb_lb_checker: PASS
+tb_pattern_switch: PASS
+tb_pps_tagger: PASS
+$ python3 sw/test_sw.py
+................................
+Ran 32 tests in 0.06s
+OK
+```
+
+`tb/gen_mem.py` packs `sim/designed_6000.txt`, `pattern_A.txt`, `pattern_B.txt`,
+`build/pattern_lb_6000.txt` (a build product git ignores; a PRBS stand-in replaces any file
+that is missing) and the power-up PRBS with the same function `dctx.py` uses, so the tests also check that software
+and gateware agree on the bit order. Logs are in `tb/out/`.
+
+**`tb_lb_checker.v`** runs the real player and memories into a bit-level channel model that
+can delay by any number of bits (so any rotation and any word slip), send noise while "the
+CDR settles", invert, drop a bit, add single errors, bursts or random noise. The transmit
+and receive clocks have the same period and unrelated phases. The channel remembers which
+pattern bit each bit is, so the reported alignment is checked exactly.
+
+| Test | Result |
+|---|---|
+| Power-up pattern, 1500 noise words first | locked 16.1 us after the receiver was ready, 8.0 us of it noise (the first capture was noise and failed; the second locked); alignment exact; 20000 clean words, no errors |
+| 37 single-bit errors and a 3-bit burst | 40 bit errors and 38 errored words counted, exactly |
+| 12 random delays (300-12300 bits) after 200-1000 noise words | all locked 7.5-11.2 us after the noise ended, alignment exact every time, no errors |
+| Designed pattern loaded into bank 1, then switched | the checker followed the switch by itself, re-locked 12.7 us after the transmitter switched, no errors |
+| Inverted loop | locked as inverted, no errors |
+| One bit dropped (an eye edge crossed) | one loss counted, re-locked at alignment + 1 |
+| Pattern A | 2 matching positions, no errors |
+| Pattern B through an inverted loop | locked non-inverted at alignment + 3000, no errors (as explained above) |
+| Random noise at 1e-4 | 95 injected, 95 counted, no loss |
+| Random noise at 2 % | stays locked; 8071 injected in the window, 8078 counted (the difference is errors in the pipeline at the clear) |
+| Low-band pattern (`build/pattern_lb_6000.txt`), 30 random delays and 3 through an inverted loop | all locked, alignment and polarity exact, no errors; 1 of 33 took a second capture (11.6 us, that one 18.9 us, after the noise). The channel is ideal: this tests the search, not the CDR (section 9, item 10) |
+| Dead line (all zeros) | never locks |
+
+**`tb_pattern_switch.v`** runs both players on two clocks of the same period and different
+phase, cuts each lane's TXDATA into 300-word chunks from its first word 0, and requires
+every chunk to be exactly one known pattern (a switch mid-pattern, a gap or a repeated word
+would match nothing): 73 chunks per lane, all whole. It switches pattern 0, then pattern 1
+alone (lane 0 unaffected), shares, switches while shared (both lanes at the same chunk),
+makes twelve switches at random moments (all coherent, shared lanes identical in every
+chunk), unshares, and restarts both lanes with SYNC (3.4 ns apart, under a word).
+
+**`tb_pps_tagger.v`** uses a behavioural 8x sampler, P2C_CLK at 32 bit times a cycle and
+two transmit clocks at 20 (8 words per 5 cycles, as on the board). 24 edges a scaled-down
+"second" apart, each 377 ps later in its cycle than the last: every edge tagged once, the
+tag always equal to the first high sample plus a constant (all eight eighths produced), the
+interval register exact, each lane's capture count spaced by 1.6 words per cycle, the
+capture landing 7 to 9 words after the edge. A 4 ns glitch and ringing inside the hold-off
+are ignored; falling-edge mode, clear, and the flip-flop (no ISERDES) mode work.
+
+Not simulated: the Xilinx primitives (wizard core, MMCMs, ISERDES, BUFIO/BUFR) and the
+register file (its decoding was checked by compiling the top level in Icarus against stubs
+of the primitives, and by the fake-register tests of the tools).
+
+## 6. On the Brain-1
+
+As for the bench design (its README section 2): the stock Opal Kelly image, root over
+SSH, Python 3.5 with numpy, `scp -O`. SmartVIO must list the pod on Port B
+(`smartvio -j /dev/i2c-1`) and set VIO2 to 3.3 V (section 9).
+
+```bash
+scp -O bitstreams/dctx_3g75.bit sw/*.py ../sim/pattern_A.txt ../sim/pattern_B.txt root@<board>:dctx/
+ssh root@<board>
+cd dctx
+cat dctx_3g75.bit > /dev/xdevcfg
+python3 dctx.py info                # clocks, locks, lanes, TX_EN, ALERT_N, patterns, loopback, PPS
+python3 dctx.py start               # transceiver reset, restart both patterns, re-acquire, clear
+python3 dctx.py pattern load pattern_A.txt -p 0
+python3 dctx.py pattern load pattern_B.txt -p 1
+python3 dctx.py txen on --pod       # TX_EN, and the pMCU's output enable over I2C
+python3 eye_search.py               # centre the flip-flops (section 7)
+python3 dctx.py loopback -t 10      # 10 s of error counting on both lanes
+python3 dctx.py pps -n 5
+python3 dctx.py band                # the pod's filters: both on the high band after power-up
+python3 dctx.py band A low          # channel A on its 10-250 MHz filter
+python3 dctx.py band both L         # A, B or both; high, low, L or broadband
+python3 dctx.py pod                 # the pod's telemetry (I2C only)
+python3 dctx.py info --pod          # the FPGA's status, then the pod's
+```
+
+`pod` reads the pMCU's register block (0x4000-0x407F) in four aligned 32-byte reads and prints
+every rail's voltage and current (+5V, +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V input; VIO), the
+switches' -3V3, the pod's input power, the four loop sensors and the four TMP1075s, the heaters'
+powers and currents, the detectors and attenuators, the PLL's state, the bands, and STATUS,
+FAULTS and ALERT_LATCH decoded (INTERFACES.md 3.2 and 3.6). A reading whose chip is missing or
+failed prints as "no reading" (the register holds 8000h).
+
+The four filters per channel (`gen/bank.py`) are the high band 300-1500 MHz, the low
+band 10-250 MHz, the L band 650-1950 MHz and broadband 10-1875 MHz, the last two with a GNSS
+stop band at 1559-1610 MHz. `band` talks only to the pMCU over I2C (INTERFACES.md 3.6, `BAND`
+at sub-address 0x405A, a 2-bit code a channel, the same codes on both channels: the pMCU maps
+them to each channel's own switch levels), so it works with no design loaded. It reads
+`BAND` back and waits until `BAND_DRIVEN` (0x405C) shows the switches' control lines moved.
+The pMCU mutes the channel for 40 us around the switch (INTERFACES.md 3.1), so the changed
+lane's loopback loses lock and re-acquires: clear before counting.
+
+What `info` should show with a working pod: PLL0 LOCKED, both TX MMCMs locked, P2C_CLK
+MMCM locked at 117.1875 MHz, both TXUSRCLK and RXUSRCLK at 187.5 MHz, `TXUSRCLK / P2C_CLK =
+1.600000` (both come from the pod's one VCO; anything else is a wrong reference), and, with
+TX_EN on and the eye centred, both loops `locked` with no errors. With the flip-flops muted
+the receivers see all zeros and the checkers stay in `search`.
+
+Other commands: `pattern prbs|share on|off|status`, `loopback --relock|--clear`,
+`tx -l N --diff/--post/--pre/--txpol/--rxpol`, `gtloop off|pma|pcs|...` (the GTP's internal
+loopbacks, to take the pod out of the path), `eyescan -l N -o eye.csv` (the receiver's
+statistical eye over the DRP, as in the bench design; the bench's `plot_eye.py` reads the
+CSV), `drp`, `rd`, `wr`. Each takes `-h`. A PYNQ notebook can use the same classes with
+`dctx.Regs(mmio=pynq.MMIO(0x43C00000, 0x1000))`; that was not tried.
+
+## 7. The eye search
+
+The pod's LMX2572 delays the 117.1875 MHz reference against the 3.75 GHz bit clock in about
+5 ps steps (`SYSREF_DELAY`, 0-200). That moves the GTP's bits against the flip-flops' clock.
+[`sw/eye_search.py`](sw/eye_search.py) writes each delay over I2C (`/dev/i2c-1`, address
+0x31, sub-address `0x400E`, two bytes little-endian, read back to confirm), waits 20 ms,
+makes both checkers search again, clears them, counts for 0.1 s (3.75 x 10^8 bits per lane)
+and calls a step good on a lane when that lane stayed locked, checked words and counted no
+error. It then sets the middle of the widest run of steps good on every selected lane,
+counts there for 2 s, and reports:
+
+```text
+steps (one character each, '.' no errors, 'x' errors, '?' not locked):
+  lane 0  ????...........xx?????????...........x??...
+          error-free windows: 4-14 (11 steps), 26-36 (11 steps), ...
+          alignments seen where error-free: 1742, 1743, 1744, 1745
+```
+
+(an illustration of the format, not a measurement). The alignment moving by one from window
+to window is the flip-flop taking the neighbouring bit, which also tells you the search saw
+real eye edges. `--lanes 0` searches one lane, `--dry-run` restores the starting delay,
+`--csv` keeps every step, `--enable` turns TX_EN and the pod's output enable on first. With
+the defaults a search takes about 30 s.
+
+PLAN.md expects a window of about 86 ps (17 steps) per eye, and the 1000 ps range spans 3.75
+bit times, so three or four windows.
+
+Search with a transition-rich pattern loaded: the power-up PRBS or a high-band pattern, not a
+low-band one, whose edges are sparse (`sim/LOW_BAND.md` section 5 says the same; section 9,
+item 10 here). The band select itself does not matter: the loopback taps are ahead of the
+switches.
+
+## 8. What was verified and what was not
+
+| | |
+|---|---|
+| Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures |
+| Verified by the build | the wizard's PLL settings for 117.1875 MHz; each lane's receiver on its own recovered clock; the P2C_CLK clocking (MMCM in the CMT beside bank 34, BUFIO and BUFR in its region, the ISERDES at L5); timing met in every domain; the RAMs mapped to block RAM with the power-up contents |
+| Verified on the PC | the tools' packing, window choice, I2C byte layout and command code paths against fakes |
+| **Not verified at all** | anything on hardware: the GTP at 117.1875 MHz, the loopback through a real flip-flop, the ISERDES bit order, P2C_CLK's signal quality without termination at the FPGA, the I2C protocol against the real pMCU firmware, the FCLK0 checks on the stock image, timing of the PPS path against real GPS |
+
+First things to check on hardware, in order: `dctx.py info` with the pod's clocks (both MMCMs
+lock, 1.600000 ratio); `gtloop pma` with `loopback` (the checkers lock with the pod out of the
+path: that tests the checker on real silicon); then the real loop with TX_EN on; then
+`eye_search.py`; then the PPS with a GPSDO.
+
+## 9. Open questions and risks
+
+1. **Each lane's TXUSRCLK can lock in one of five phases.** With the TX buffer bypassed the
+   wizard makes each lane's 187.5 MHz from the 117.1875 MHz reference with its own MMCM
+   (x 32 / 5 / 4). The ratio is 8:5, so an MMCM can lock with its output edges on any of
+   five positions against the reference, 1.07 ns (4 bits) apart, chosen afresh at each MMCM
+   reset. TX phase alignment then puts the serializer's word boundary there. Expected
+   consequence (not measured): after a reset or reconfiguration the pattern can be 4, 8, 12
+   or 16 bits earlier or later against the pod's clock and PPS, and the lanes can move by
+   different amounts. The flip-flop's sampling phase within a bit should not change, so the
+   eye search result should survive. To check: reset repeatedly and watch `dctx.py pps`.
+   The way out, if it matters for the calibration: a 16-bit datapath (234.375 MHz = 2 x
+   117.1875, an integer ratio; 6000 bits = 375 words; the bench's `lowlat16` build met
+   timing at that clock), or one TXUSRCLK for both lanes with the wizard's multi-lane
+   phase alignment.
+2. **One delay knob for two flip-flops.** `SYSREF_DELAY` moves both lanes. The eye search
+   takes the intersection of the two lanes' windows; if the lanes' bits reach their
+   flip-flops at different fractions of a bit (GTP lane-to-lane skew, up to 500 ps in
+   DS187; pod trace mismatch; the Brain-1's TX0/TX1 routes match to 0.05 mm), the common
+   window shrinks or vanishes. `eye_search.py` prints each lane's windows so this is
+   visible. A per-lane trim would need the GTP's TX phase interpolator (`TXPIPPM*`), which
+   the wizard ties off; using it means patching the generated `gtp_core_gt.v` like the
+   bench's RXUSRCLK patch. Not done.
+3. **The ISERDES bit order** (Q8 first in time) is from UG471 and untested. A reversed order
+   would make the eighths wrong but every tag still constant from second to second. Check by
+   delaying the PPS with a known cable length (1 m is about 5 ns: four or five eighths) and
+   seeing the eighth move the right way; `pps_frontend.v`'s `Q8_FIRST` flips it.
+4. **The pattern's phase at PPS is good to a word (20 bits)**, not to a bit: the edge crosses
+   into each transmit clock through a synchronizer, and the transmit clock's phase against
+   P2C_CLK is not measured. Getting to a bit would need that phase measured (for example by
+   sweeping an MMCM phase shift); with all three MMCMs used, there is none left.
+5. **All three MMCMs are used** (two by the wizard, one for P2C_CLK). Any later feature that
+   needs a clock must share these.
+6. **The FCLK0 gate check** relies on how Linux's Zynq clock driver gates FCLK0 (SLCR
+   `FPGA0_THR_CNT` bit 0) when there is no devcfg `fclk` sysfs interface; on the stock image
+   the sysfs interface is expected to exist and is used. Neither has been tried here.
+7. **The checker's thresholds** (16 bit errors in 1024 words to accept a lock; more than a
+   quarter of the bits in 1024 words to drop it) are parameters of `lb_checker.v`, chosen
+   so that a lock needs a clean eye but a locked lane keeps counting through a bad one.
+   After a real slip up to 1024 words of errors are counted before the lock drops; the eye
+   search clears after re-locking, so it is not affected.
+8. **No Linux interrupt for ALERT_N.** INTERFACES.md section 4 asks for one; this design
+   gives a level, a sticky flag and a count. An interrupt needs `IRQ_F2P` in the block
+   design and a UIO driver in the device tree, which the stock image does not have.
+9. The power-up pattern relies on Vivado evaluating the RAM's `initial` block. It does:
+   in the routed design lane 0's RAMs start `04000 00300 f0014 ...` and lane 1's pattern-1
+   half `...9d36 ...ee9d`, the words `tb/gen_mem.py` computes for the two PRBS-15 seeds.
+10. **The loopback check with a low-band pattern.** The pod's band select (`BAND`,
+    `dctx.py band`) sits after the loopback taps, which are on the flip-flops' outputs
+    (`gen/sch_signal.py`), so each receiver sees the same bits whichever filter is in use.
+    The pattern is what changes. A pattern for 10-250 MHz has few transitions (and so may
+    one for the broadband filter, 10-1875 MHz, if it puts content near 10 MHz):
+    `build/pattern_lb_6000.txt` has 430 in 6000 bits and runs up to 59 bits, against 2932
+    and 7 for pattern A, and content at 10 MHz allows runs up to 3.75 Gb/s / (2 x 10 MHz)
+    = 187.5 bits. The receiver's clock recovery (CDR) needs transitions to hold its phase.
+    What the documents in `datasheets/xilinx/` say:
+    - DS187 (v1.21) Table 93, p. 65: RXRL, run length (CID), 512 UI maximum. 59 and 187
+      bits are both within it.
+    - UG482 (v1.9) gives no run-length figure of its own. Its recommended `RXCDR_CFG`
+      values (Tables 4-13 to 4-15, pp. 144-145) are given for scrambled/PRBS data and for
+      8B/10B data only. This design leaves `RXCDR_CFG` at whatever the wizard sets for raw
+      20-bit data (`tcl/gtp_core.tcl` does not override it), which the bench verified with
+      PRBS-31 (runs up to 31 bits). How well the CDR tracks a stream with about 15 % of a
+      PRBS's edges (430 against 2902 in 6000 bits) is not stated anywhere; it has to be
+      measured.
+
+    What the gateware should do in low-band mode (any pattern with long runs):
+    - **Hold the CDR.** TX and RX run from the same 117.1875 MHz reference through the same
+      PLL0, so the loop has no frequency offset and its phase moves only as the loop's delay
+      drifts with temperature. UG482 p. 144, "RX CDR Lock to Reference": set RXCDRHOLD = 1
+      with RXCDROVRDEN = 0 (Table 4-11, p. 142: RXCDRHOLD "Hold the CDR control loop
+      frozen"). The sequence: let the checker lock on a transition-rich pattern (the
+      power-up PRBS or a high-band pattern), assert RXCDRHOLD, switch to the low-band pattern
+      at a pattern boundary (`PAT_CTRL`; the checker re-acquires by itself, test 11), and
+      release the hold before switching back or after any transceiver reset. **Not done:**
+      the wizard as configured in `tcl/gtp_core.tcl` does not bring RXCDRHOLD out (the core's
+      port list in `rtl/dctx_top.v` has none). It needs a patch of the generated
+      `gtp_core_gt.v`, as `tcl/build.tcl` already patches the clock module, and a register
+      bit (`GT_CTRL[15]` is free).
+    - **Or skip the check.** Until the hold exists, treat `LB_ERR` on a low-band pattern as
+      advisory: a clean count shows the loop works, but errors do not by themselves mean
+      the flip-flop's eye is closed. `dctx.py pattern load` prints a note to this effect
+      for any pattern whose longest run exceeds 31 bits.
+    - Either way, run the eye search (section 7) on a PRBS or a high-band pattern.
+
+    A band change, like any mute, holds that channel's flip-flop in reset for 40 us
+    (INTERFACES.md 3.1): at least 150,000 bit times of a constant level on that lane, far
+    past 512 UI. The lane loses lock and re-acquires; clear its counters afterwards. With
+    the CDR held, release the hold first (or re-acquire on a transition-rich pattern), since
+    the mute takes the loop's bits away entirely.
+
+    No pattern generator lives here: `sw/dctx_pattern.py` reads, packs and reports on
+    pattern files. The low-band pattern is made by `sim/onebit_spectra.py`'s `design()`
+    (`sim/onebit_spectra.py:117`) for 10-250 MHz and written by `sim/bias_lb.py:245`
+    (`sim/LOW_BAND.md` section 7). It loads and packs like any other (`sw/test_sw.py`).
+    `build/pattern_lb_6000.txt` is a build product that `.gitignore` excludes, so a fresh
+    checkout lacks it; copying it to `sim/` (as `pattern_A.txt` is) would keep it.
+
+## 10. Notes for INTERFACES.md
+
+Proposed changes; INTERFACES.md itself was not edited.
+
+1. **S0 TX_EN during configuration.** If the Brain-1 holds PUDC_B low, every user pin of an
+   unconfigured or configuring PL has a pull-up of 90-330 uA (DS187, about 10 kohm to
+   3.3 V at worst). That holds whenever the PL is reconfigured, not only at power-up. The
+   pod's pull-down must win: 2.2 kohm or less on the connector side of the TX_EN buffer
+   (0.6 V at the worst pull-up), with a fixed-direction buffer there (an auto-direction
+   translator will not tolerate it). Or confirm PUDC_B is high on the Brain-1.
+2. **VIO.** The pod's DNA asks for 1.8-3.3 V, but the S-line standard is compiled into the
+   bitstream (LVCMOS33 here; one line in `constraints/dctx_pins.xdc`). If another pod in
+   group 2 (Ports C, D) pulls VIO2 to 1.8 V, an LVCMOS33 input (VIH 2.0 V) never sees a
+   high. Proposal: the DNA asks for 3.3 V only (3.20-3.40 V), so SmartVIO either gives 3.3 V
+   or refuses the group.
+3. **P2C_CLK termination.** "100 ohm across the pair at the pod" is a source termination:
+   the FPGA end is open (no DIFF_TERM in a 3.3 V bank). That works for a short line (the
+   wave doubles at the open end to the full LVDS swing) but say so, keep the pair short and
+   matched, and keep the receiver's common mode within 0.3-1.5 V (DS187 table 13).
+4. **I2C reads.** Say that a read works both with a repeated start and with a stop between
+   the sub-address write and the read (`podi2c.py` uses the second when Python has no
+   ctypes), and that a multi-byte register is applied when the transaction ends, never byte
+   by byte (`SYSREF_DELAY` especially).
+5. **SYSREF_DELAY.** State how long a write takes to act and whether REFCLK glitches while it
+   does (the GTP PLL and both TX MMCMs would lose lock); `eye_search.py` waits 20 ms. Also:
+   the power-up value, and whether the last good value is kept in flash (`CAL`) so the pod
+   starts near the centre.
+6. **ALERT_N.** Define what clears it and how the host learns why: a latched
+   `ALERT_CAUSE` register (write 1 to clear, say at 0x4A) with ALERT_N low while any enabled
+   cause is set. Add "REFCLK was interrupted or the PLL re-locked" as a cause: after that the
+   host must reset the transceivers and run the eye search again.
+7. **Section 2, GTP PLL row.** Add that the wizard lists this reference as 117.188 MHz, and
+   that each lane's TXUSRCLK comes from its own MMCM at 117.1875 x 32 / 5 / 4 (section 9,
+   item 1).
+8. **Section 4.** "S_ALERT_N as an interrupt to Linux": this design provides a register bit,
+   a sticky flag and a count (section 9, item 8). "eye search (Linux)" agrees with this
+   design; PLAN.md sections 2 and 5 say the gateware steps the delay "through the pMCU" and
+   "parks in the middle at start-up", but the fabric has no path to the SYZYGY I2C bus: it is
+   Linux software and needs a start-up script.
+9. Loopback with the flip-flops muted: Q held low gives all zeros, so the checkers do not
+   lock. Worth a line, so "not locked" is read as "muted?" first.

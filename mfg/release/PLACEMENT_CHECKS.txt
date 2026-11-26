@@ -1,0 +1,113 @@
+DroneChirp-TXR rev B: PLACEMENT CHECKS for JLCPCB's preview
+
+Bottom-side convention: the board file stores its back-side pads mirrored top-bottom (checked on LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm), as jlc_rotation.BOTTOM_STORED_X_MIRRORED = False assumes.
+
+NO LAND DRAWING at JLCPCB (EasyEDA holds none for the code): nothing here can compute these; the preview
+decides their rotation and position.  Check each against the board's silkscreen and pin-1 mark:
+
+  C3654517     Samtec_QTH-020-01-F-D-DP-A                   J1 (bottom)
+  C3308714     Harwin_S0911-46R                             SH711 SH712 SH713 SH714 SH715 SH716 SH721 SH722 SH723 SH724 SH725 SH726 SH811 SH812 SH813 SH814 SH815 SH816 SH821 SH822 SH823 SH824 SH825 SH826 (top)
+  C17553633    pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm      U206 U207 U306 U307 (top)
+
+The CPL's rotations are the board file's stored angles plus mfg/jlc_rotation.py: the bottom-side mirror, then
+the per-part correction -- read in a preview where somebody has, else PREDICTED from JLCPCB's own drawing of
+the part turned until its pads lie on ours by pin number (or, where they number the pins otherwise, read off
+the drawing into JLC_ROTATION_BY_PART).  Every predicted part is listed below: in the preview check its pin 1
+or polarity mark (JLCPCB's dot) against the board, and write what it shows into jlc_rotation.py.
+
+LOOK HARDEST at the bottom side, where BOTTOM_FLIP (read on the Icepi Zero's preview) meets this board for
+the first time:
+  D901 D902 D903 D904 J1 J102 J103 J104 J702 J802 Q501 Q502 Q503 Q504 U105 U106 U107 U108 U208 U308 U410 U411 U412 U414 U513 U514 U903 U904 U905 U906 U907
+
+Not yet seen right in a preview:
+  J1                             C3654517     Samtec_QTH-020-01-F-D-DP-A
+      value SYZYGY TXR-2 (Brain-1 Port B); no prediction: no land drawing
+  J102, J103, J104, J702, J802   C3174373     MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical
+      value REF SQ/CLK 3G75/REFCLK/SAMP 0/SAMP 1; correction 0 (predicted): Samtec MMCX-J-P-H-ST-SM1 (SMT, vertical) on our MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical: JLCPCB's CONN-SMD_L3.5-W3.5 drawing lies on our land at 0 deg 
+  Q501, Q502, Q503, Q504         C41375109    SOT-223-3_TabPin2
+      value BCP56-16; predicted correction 180, from the bottom-side fit at 180 deg, 3 pads by number, worst 0.00 mm
+  U106, U107, U203, U303         C206813      LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm
+      value ADL5904; predicted correction 0, from the top-side fit at 0 deg, 16 pads by number, worst 0.06 mm; the other side's fit says the same
+  U108                           C398358      SOT-23-5
+      value TLV9061; correction 270 (predicted): TLV9061 on SOT-23-5 (U108, bottom): footprint_check's fit by pin number lays JLCPCB's drawing on ours at 90 deg, 5 pads to 0.02 mm, so 270, as C186700
+  U208, U308                     C37361       SOT-363_SC-70-6
+      value 74LVC2G14; predicted correction 180, from the bottom-side fit at 180 deg, 6 pads by number, worst 0.11 mm
+  U410, U411                     C181255      Texas_RGV0016A_VQFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm
+      value INA3221; predicted correction 0, from the bottom-side fit at 0 deg, 16 pads by number, worst 0.11 mm
+  U412                           C2866175     WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm
+      value TLA2528; predicted correction 0, from the bottom-side fit at 0 deg, 17 pads by number, worst 0.02 mm
+  U414                           C2655100     LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y
+      value LSM6DSO; predicted correction 0, from the bottom-side fit at 0 deg, 14 pads by number, worst 0.10 mm
+  U513, U514, U510, U511, U512,  C2864807     VSSOP-8_3x3mm_P0.65mm
+      value TMP1075; predicted correction 270, from the top-side fit at 90 deg, 8 pads by number, worst 0.09 mm; the other side's fit says the same
+  U903, U906                     C880333      VSSOP-8_3x3mm_P0.65mm
+      value TCA4307; predicted correction 270, from the bottom-side fit at 90 deg, 8 pads by number, worst 0.09 mm
+  U904, U905                     C50714       SOT-363_SC-70-6
+      value 74LVC2G17; predicted correction 180, from the bottom-side fit at 180 deg, 6 pads by number, worst 0.06 mm
+  U907, U402, U415, U902         C19829631    SOT-353_SC-70-5
+      value 74LVC1G17; predicted correction 270, from the top-side fit at 90 deg, 5 pads by number, worst 0.12 mm; the other side's fit says the same
+  FL701, FL702, FL703, FL704, FL C910729      Murata_SAW_1109-5_1.1x0.9mm
+      value SAFFB1G56AC0F0A; predicted correction 0, from the top-side fit at 0 deg, 5 pads by number, worst 0.04 mm
+  FL2101, FL3101                 C29788849    MiniCircuits_GE0805C_PL-429
+      value LFCG-360+; correction 0 (predicted): LFCG-360+ on MiniCircuits_GE0805C_PL-429 (DroneChirp-TXR): JLCPCB's FILTER-SMD_8P drawing numbers the lands as the data sheet does (RF IN 8, RF OUT 4,
+  FL2201, FL3201                 C2683448     MiniCircuits_GE0805C_PL-429
+      value LFCG-1200+; correction 0 (predicted): LFCG-1200+ on MiniCircuits_GE0805C_PL-429 (DroneChirp-TXR): JLCPCB's FILTER-SMD_8P drawing numbers the lands as the data sheet does (RF IN 8, RF OUT 4
+  FL2301, FL2302, FL2303, FL3301 C3283682     RF360_SMD1713-10P_1.7x1.3mm
+      value B8666; predicted correction 0, from the top-side fit at 0 deg, 4 pads by number, worst 0.22 mm
+  FL2304, FL2403, FL3304, FL3403 C4989717     MiniCircuits_GE0805C_PL-429
+      value LFCG-1800+; correction 0 (predicted): LFCG-1800+ on MiniCircuits_GE0805C_PL-429 (DroneChirp-TXR): JLCPCB's FILTER-SMD_8P drawing numbers the lands as the data sheet does (RF IN 8, RF OUT 4
+  FL2401, FL2402, FL3401, FL3402 C4989879     MiniCircuits_JV1210C_PL-307
+      value LFCV-1450+; correction 0 (predicted): LFCV-1450+ on MiniCircuits_JV1210C_PL-307: JLCPCB's FILTER-SMD_4P drawing numbers RF IN 1, RF OUT 3 and the grounds 2 and 4 (ours: IN 1, OUT 2, GND 3)
+  J406, J901, J902               C133065      JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal
+      value TELEM/F9P A/F9P B; predicted correction 0, from the top-side fit at 0 deg, 6 pads by number, worst 0.00 mm
+  SH711, SH712, SH713, SH714, SH C3308714     Harwin_S0911-46R
+      value S0911-46R; no prediction: no land drawing
+  T201, T301                     C2834808     Balun_MACOM_ETC1-1-13
+      value ETC1-1-13; predicted correction 0, from the top-side fit at 0 deg, 5 pads by number, worst 0.00 mm
+  U101                           C689884      MSOP-12_3x4.039mm_P0.65mm
+      value LTC6957-1; predicted correction 270, from the top-side fit at 90 deg, 12 pads by number, worst 0.02 mm
+  U102                           C2665711     Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm
+      value LMX2572; predicted correction 0, from the top-side fit at 0 deg, 40 pads by number, worst 0.03 mm
+  U103                           C514318      QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm
+      value ADCLK944; predicted correction 270, from the top-side fit at 90 deg, 16 pads by number, worst 0.04 mm
+  U104                           C2985730     VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm
+      value LMK1D1204; predicted correction 0, from the top-side fit at 0 deg, 16 pads by number, worst 0.04 mm
+  U201, U301, U710, U810         C603398      QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm
+      value NB7V52M; predicted correction 270, from the top-side fit at 90 deg, 16 pads by number, worst 0.19 mm
+  U202, U302, U502, U503, U504,  C7832        SOT-353_SC-70-5
+      value 74LVC1G08; predicted correction 180, from the top-side fit at 180 deg, 5 pads by number, worst 0.32 mm
+  U206, U207, U306, U307         C17553633    pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm
+      value PE42540; no prediction: no land drawing
+  U401, U403                     C9382        SOT-363_SC-70-6
+      value 74LVC1T45; predicted correction 180, from the top-side fit at 180 deg, 6 pads by number, worst 0.11 mm
+  U404, U405, U406               C5220127     Texas_DSC0010J
+      value TPS7A9401; predicted correction 0, from the top-side fit at 0 deg, 10 pads by number, worst 0.08 mm
+  U407                           C529343      QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm
+      value STM32G071CBU6; predicted correction 270, from the top-side fit at 90 deg, 49 pads by number, worst 0.01 mm
+  U413                           C3664478     Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering
+      value BME688; predicted correction 90, from the top-side fit at 270 deg, 8 pads by number, worst 0.01 mm
+  U501                           C779410      TSSOP-14_4.4x5mm_P0.65mm
+      value TLV9064; predicted correction 270, from the top-side fit at 90 deg, 14 pads by number, worst 0.06 mm
+  U505, U506, U507, U508         C699536      TMP117_WSON-6_2x2mm_P0.65mm_NoEP
+      value TMP117; predicted correction 0, from the top-side fit at 0 deg, 6 pads by number, worst 0.14 mm
+  U702, U703, U704, U705, U802,  C6752883     Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm
+      value BGA524N6; predicted correction 270, from the top-side fit at 90 deg, 6 pads by number, worst 0.00 mm
+  U711, U811                     C544517      Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm
+      value HD3SS3212; predicted correction 270, from the top-side fit at 90 deg, 20 pads by number, worst 0.01 mm
+  U901                           C186700      SOT-23-5
+      value LP5907-2.8; correction 270 (predicted): LP5907MFX-2.8 on SOT-23-5 (U901): footprint_check's fit by pin number lays JLCPCB's TSOT-23-5 drawing on ours at 90 deg, 5 pads to 0.01 mm, so 270; th
+
+The method against the readings on file (its prediction must equal the correction somebody saw, on the
+footprint this board uses):
+  C38204     SOT-23-5                                 read 180, predicted 180: AGREES
+  C2286      LED_0603_1608Metric                      read   0, predicted   -: no prediction
+  C496551    SMA_BWSMA-KWE-Z001                       read   0, predicted   -: no prediction
+  C5137198   MMCX_BWMMCX-KE_Vertical                  read   0, predicted   -: no prediction
+  C470929    QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm      read 270, predicted 270: AGREES
+
+No orientation to get wrong (two pads, or symmetric): C_0402_1005Metric, C_0603_1608Metric, C_0805_2012Metric, C_1206_3216Metric, Fuse_1206_3216Metric, L_0402_1005Metric, L_0603_1608Metric, L_Murata_LQH2MCNxxxx02_2.0x1.6mm, R_0402_1005Metric, R_0805_2012Metric, R_1206_3216Metric, R_2512_6332Metric
+
+CONSIGNED UNDER NO JLCPCB CODE, computed against a stand-in's drawing (mfg/footprint_check.MODEL_CODE):
+JLCPCB's library entry for the consigned reel is theirs to choose, so confirm these in the preview:
+  NB7V52MMNTXG   U201 U301 U710 U810: as C603398 (NB7V52MMNHTBG, the same QFN-16 3 x 3 mm part (another suffix), which JLCPCB lists (docs/research/REVB_PARTS.md))
+

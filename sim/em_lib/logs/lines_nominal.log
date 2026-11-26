@@ -1,0 +1,177 @@
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1                     single  Z(1G) 52.69  eeff(1G) 3.275  a(6G) 0.0266 dB/mm  (194561 dofs, 34 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s9_m1                        single  Z(1G) 55.58  eeff(1G) 3.414  a(6G) 0.0266 dB/mm  (100587 dofs, 18 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s0.25_m1                      single  Z(1G) 62.07  eeff(1G) 3.223  a(6G) 0.0272 dB/mm  (194609 dofs, 27 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.25_s0.25_m1                     single  Z(1G) 56.43  eeff(1G) 3.251  a(6G) 0.0268 dB/mm  (195405 dofs, 32 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.4_s0.25_m1                      single  Z(1G) 44.74  eeff(1G) 3.338  a(6G) 0.0265 dB/mm  (194549 dofs, 31 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.15_s0.2_m1                      single  Z(1G) 67.02  eeff(1G) 3.174  a(6G) 0.0283 dB/mm  (196329 dofs, 36 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s0.2_m1                       single  Z(1G) 60.17  eeff(1G) 3.197  a(6G) 0.0276 dB/mm  (196145 dofs, 35 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.15_s9_m1                        single  Z(1G) 73.60  eeff(1G) 3.332  a(6G) 0.0275 dB/mm  (97627 dofs, 17 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.1_m1                      single  Z(1G) 44.65  eeff(1G) 3.214  a(6G) 0.0302 dB/mm  (198405 dofs, 35 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.15_s0.2_m1                      single  Z(1G) 67.02  eeff(1G) 3.174  a(6G) 0.0283 dB/mm  (196313 dofs, 31 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.2_s0.2_m1                       single  Z(1G) 60.17  eeff(1G) 3.197  a(6G) 0.0276 dB/mm  (196233 dofs, 27 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.29_s0.25_m1                     single  Z(1G) 52.69  eeff(1G) 3.275  a(6G) 0.0267 dB/mm  (194737 dofs, 30 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.2_g0.15_p0.35_m1             diff (2 Z_odd)  Z(1G) 98.05  eeff(1G) 3.080  a(6G) 0.0282 dB/mm  (190877 dofs, 47 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.15_g0.15_p0.35_m1            diff (2 Z_odd)  Z(1G) 107.99  eeff(1G) 3.074  a(6G) 0.0290 dB/mm  (191501 dofs, 47 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.2_g0.15_p9_m1                diff (2 Z_odd)  Z(1G) 98.69  eeff(1G) 3.094  a(6G) 0.0282 dB/mm  (428875 dofs, 181 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m0                     single  Z(1G) 55.08  eeff(1G) 2.997  a(6G) 0.0249 dB/mm  (193537 dofs, 32 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s9_m0                        single  Z(1G) 57.76  eeff(1G) 3.162  a(6G) 0.0250 dB/mm  (99313 dofs, 14 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s0.25_m0                      single  Z(1G) 65.50  eeff(1G) 2.894  a(6G) 0.0249 dB/mm  (193449 dofs, 31 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.25_s0.25_m0                     single  Z(1G) 59.21  eeff(1G) 2.954  a(6G) 0.0249 dB/mm  (193925 dofs, 41 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.4_s0.25_m0                      single  Z(1G) 46.42  eeff(1G) 3.101  a(6G) 0.0250 dB/mm  (193329 dofs, 33 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.15_s0.2_m0                      single  Z(1G) 71.65  eeff(1G) 2.779  a(6G) 0.0255 dB/mm  (195429 dofs, 31 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s0.2_m0                       single  Z(1G) 63.80  eeff(1G) 2.844  a(6G) 0.0252 dB/mm  (194789 dofs, 28 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.15_s9_m0                        single  Z(1G) 77.69  eeff(1G) 2.991  a(6G) 0.0252 dB/mm  (96581 dofs, 12 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.1_m0                      single  Z(1G) 47.98  eeff(1G) 2.785  a(6G) 0.0272 dB/mm  (197117 dofs, 32 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.15_s0.2_m0                      single  Z(1G) 71.65  eeff(1G) 2.779  a(6G) 0.0255 dB/mm  (195241 dofs, 32 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.2_s0.2_m0                       single  Z(1G) 63.80  eeff(1G) 2.844  a(6G) 0.0252 dB/mm  (194805 dofs, 30 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+B_w0.29_s0.25_m0                     single  Z(1G) 55.08  eeff(1G) 2.997  a(6G) 0.0248 dB/mm  (193709 dofs, 38 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.2_g0.15_p0.35_m0             diff (2 Z_odd)  Z(1G) 105.74  eeff(1G) 2.648  a(6G) 0.0250 dB/mm  (190133 dofs, 47 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.15_g0.15_p0.35_m0            diff (2 Z_odd)  Z(1G) 117.55  eeff(1G) 2.596  a(6G) 0.0256 dB/mm  (189981 dofs, 54 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.2_g0.15_p9_m0                diff (2 Z_odd)  Z(1G) 106.35  eeff(1G) 2.665  a(6G) 0.0250 dB/mm  (424207 dofs, 152 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.22_s0.2_m0                    single  Z(1G) 48.88  eeff(1G) 4.477  a(6G) 0.0371 dB/mm  (221943 dofs, 17 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.22_s0.25_m0                   single  Z(1G) 49.85  eeff(1G) 4.473  a(6G) 0.0364 dB/mm  (220703 dofs, 19 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.22_s9_m0                      single  Z(1G) 51.18  eeff(1G) 4.469  a(6G) 0.0358 dB/mm  (150651 dofs, 9 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.2_s0.25_m0                    single  Z(1G) 52.12  eeff(1G) 4.476  a(6G) 0.0369 dB/mm  (220207 dofs, 15 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.15_s0.2_m0                    single  Z(1G) 57.77  eeff(1G) 4.490  a(6G) 0.0391 dB/mm  (221887 dofs, 14 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.2_s0.2_m0                     single  Z(1G) 51.08  eeff(1G) 4.480  a(6G) 0.0375 dB/mm  (222155 dofs, 16 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In3_w0.15_s0.2_m0                    single  Z(1G) 57.77  eeff(1G) 4.490  a(6G) 0.0390 dB/mm  (221727 dofs, 15 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In3_w0.2_s0.2_m0                     single  Z(1G) 51.08  eeff(1G) 4.480  a(6G) 0.0375 dB/mm  (221671 dofs, 18 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In3_w0.22_s0.25_m0                   single  Z(1G) 49.85  eeff(1G) 4.473  a(6G) 0.0364 dB/mm  (220483 dofs, 22 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s0.25_m0_rfl                  single  Z(1G) 64.61  eeff(1G) 2.864  a(6G) 0.0092 dB/mm  (194129 dofs, 17 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.25_s0.25_m0_rfl                 single  Z(1G) 58.50  eeff(1G) 2.926  a(6G) 0.0088 dB/mm  (194261 dofs, 22 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m0_rfl                 single  Z(1G) 54.47  eeff(1G) 2.970  a(6G) 0.0086 dB/mm  (194025 dofs, 24 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.35_s0.25_m0_rfl                 single  Z(1G) 49.47  eeff(1G) 3.031  a(6G) 0.0083 dB/mm  (194409 dofs, 17 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.4_s0.25_m0_rfl                  single  Z(1G) 46.00  eeff(1G) 3.078  a(6G) 0.0081 dB/mm  (194073 dofs, 17 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.2_s9_m0_rfl                     single  Z(1G) 68.21  eeff(1G) 3.038  a(6G) 0.0084 dB/mm  (97649 dofs, 8 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s9_m0_rfl                    single  Z(1G) 57.28  eeff(1G) 3.144  a(6G) 0.0079 dB/mm  (99609 dofs, 6 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.345_s9_m0_rfl                   single  Z(1G) 52.29  eeff(1G) 3.198  a(6G) 0.0077 dB/mm  (100181 dofs, 8 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.4_s9_m0_rfl                     single  Z(1G) 48.16  eeff(1G) 3.247  a(6G) 0.0075 dB/mm  (100877 dofs, 6 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.15_s9_m0_rfl                  single  Z(1G) 59.49  eeff(1G) 4.492  a(6G) 0.0137 dB/mm  (149755 dofs, 9 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.2_s9_m0_rfl                   single  Z(1G) 52.56  eeff(1G) 4.484  a(6G) 0.0126 dB/mm  (150779 dofs, 11 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.22_s9_m0_rfl                  single  Z(1G) 50.27  eeff(1G) 4.482  a(6G) 0.0123 dB/mm  (150783 dofs, 13 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.25_s9_m0_rfl                  single  Z(1G) 47.22  eeff(1G) 4.479  a(6G) 0.0118 dB/mm  (151391 dofs, 15 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+pair_w0.2_g0.15_p9_m0_rfl            diff (2 Z_odd)  Z(1G) 104.26  eeff(1G) 2.626  a(6G) 0.0107 dB/mm  (425379 dofs, 46 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1_t40                 single  Z(1G) 52.19  eeff(1G) 3.251  a(6G) 0.0263 dB/mm  (197075 dofs, 26 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1_rect                single  Z(1G) 51.96  eeff(1G) 3.264  a(6G) 0.0264 dB/mm  (195137 dofs, 28 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1_er4.2               single  Z(1G) 53.66  eeff(1G) 3.157  a(6G) 0.0261 dB/mm  (194561 dofs, 39 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1_er4.6               single  Z(1G) 51.76  eeff(1G) 3.392  a(6G) 0.0272 dB/mm  (194561 dofs, 39 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+F_w0.29_s0.25_m1_mask4.2             single  Z(1G) 52.42  eeff(1G) 3.308  a(6G) 0.0268 dB/mm  (194561 dofs, 74 s)
+Transforming over 1000 vertices to C_CONTIGUOUS.
+Transforming over 1000 elements to C_CONTIGUOUS.
+In2_w0.22_s0.2_m0_core4.6            single  Z(1G) 48.34  eeff(1G) 4.579  a(6G) 0.0375 dB/mm  (221943 dofs, 30 s)

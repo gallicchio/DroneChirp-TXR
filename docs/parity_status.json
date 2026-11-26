@@ -1,0 +1,138 @@
+{
+ "board": "pod",
+ "_doc": "This board's status for each item in docs/PARITY.md: todo, wip, done (in the design and checked), or n/a (say why). The board's agent keeps it current; seeded by the coordinator on 2026-11-25, to be confirmed by the agent.",
+ "items": {
+  "P1": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P2": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P3": {
+   "status": "done",
+   "note": "TLA2528"
+  },
+  "P4": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P5": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P6": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P7": {
+   "status": "done",
+   "note": "schematic, ERC and pin audit"
+  },
+  "P8": {
+   "status": "done",
+   "note": "S5"
+  },
+  "P9": {
+   "status": "done",
+   "note": "MMCX: FF A/B, POST A/B, TRIG OUT, REF SQ, SAMP 0/1 (Prompt 45); U.FL only J103 (CLK 3G75) and J104 (REFCLK), no through-hole MMCX spot within 26 mm (docs/LAYOUT.md); the fast lines' taps at their vias"
+  },
+  "P10": {
+   "status": "n/a",
+   "note": "the Brain-1 has no spare transceiver"
+  },
+  "P11": {
+   "status": "n/a",
+   "note": "the Brain-1's own microSD (J4, its underside at the end opposite Port B; the pod and its cover cannot block it); the recorder is P18"
+  },
+  "P12": {
+   "status": "done",
+   "note": "round seven: J901/J902 GH-6 + TCA4307 (U903, U906) at VIO; bus A S7/S14, bus B S6/S15, TIMEPULSE B on S16 (U907); ERC 0, net_check 0, pin audit PASS, placed; routing in the round-seven campaign"
+  },
+  "P13": {
+   "status": "done",
+   "note": "J406, TELEM2 on S8-S10, S12 through two 74LVC2G17 at VIO"
+  },
+  "P14": {
+   "status": "wip",
+   "note": "rows A and B refitted as laid (sim/as_laid_fit.py; build/as_laid_fit.json); the as-laid table on the routed six-layer board (hardware/, DRC 0, 2026-11-25, 300 Monte Carlo boards) matches the four-layer one figure for figure, the rows' copper being F.Cu over In1 at 0.2104 mm on both stacks: no further refit.  Release waits on the coordinator.  GNSS input entry: the ECP5 board's outer entry left out on the pod (0.14 dB at L1, under the 0.15 dB bar; docs/LAYOUT.md)"
+  },
+  "P15": {
+   "status": "done",
+   "note": "patterns regenerated with the GNSS guard"
+  },
+  "P16": {
+   "status": "done",
+   "note": "firmware/CHANGES-telemetry.md"
+  },
+  "P17": {
+   "status": "done",
+   "note": "2026-11-26 (thermal agent): F401's temperature-derated warm-up cap (config.h F401, heater_fuse_cap_mw, U515), min'd with HEATER_MAX_MW. DroneChirp-ECP5 (thermal agent 2, 2026-11-26): its counterparts are done, F1301's input-current cap from U1302 and U1413 and a live drone-with-USB cap (its config.h, docs/THERMAL.md 7); sensors.c's sensors_tmpx_c100() is now in both. heater_design.py solves on the layout file's model, both boards. 2026-11-26 (thermal agent 3): HEATER_MAX_MW 7500 (the 9 mm roof foam as drawn, h 3.84: docs/THERMAL.md 10.2), still min'd with F401's cap; DNA max_5v_load 1850 mA; gains re-derived"
+  },
+  "P18": {
+   "status": "todo",
+   "note": "the gateware agent's Brain-1 patch"
+  },
+  "P19": {
+   "status": "todo",
+   "note": ""
+  },
+  "P20": {
+   "status": "todo",
+   "note": ""
+  },
+  "P21": {
+   "status": "todo",
+   "note": ""
+  },
+  "P22": {
+   "status": "done",
+   "note": "build/harness.json from tools/harness.py + tools/harness_config.py; GNSS_IN edge SMAs since Prompt 45; the nine connectors match the ECP5 board's"
+  },
+  "X1": {
+   "status": "done",
+   "note": "tools/net_check.py and tools/doc_check.py are the ECP5 board's shared checkers; the pod's paths and claims in tools/net_check_config.py and tools/doc_check_config.py (65/65 paths ok; 5 planted swapped-pair faults caught; 17 claims incl. INTERFACES' S-line table against the netlist)"
+  },
+  "X2": {
+   "status": "todo",
+   "note": ""
+  },
+  "X3": {
+   "status": "wip",
+   "note": "as_laid_fit.py and as_laid_rows.py shared.  2026-11-25, six layers on both boards: sim/extract_rf.py's walker reads In3/In4 copper (its LAYERS in stack order; a via's span counts steps on that stack) and sim/path_model.py's via barrels follow sim/rf_lines.STACK6 (the stack's numbers in one shared place, with IN2_W, 50 ohm on In2); tools/launch_check.py checks In3/In4 when their gerbers exist; pushed from the pod"
+  },
+  "P23": {
+   "status": "done",
+   "note": "checked read-only by the gateware agent: TX_EN low after configuration, the pMCU's output enable resets clear, nothing autostarts"
+  },
+  "P24": {
+   "status": "todo",
+   "note": "the field SD image's Linux network config: DHCP, fallback 192.168.10.51"
+  },
+  "X4": {
+   "status": "n/a",
+   "note": "the pod is the origin of the fork; its side of X4 is nothing"
+  },
+  "P25": {
+   "status": "todo",
+   "note": "S3's DC drop and IPC findings (pod: 5 of 6 rails over)"
+  },
+  "P26": {
+   "status": "todo",
+   "note": "S3: NB7V52M/ADCLK944/LMX2572 decoupling 3.8-10 mm from VCC pins (12-29 ohm at 1 GHz)"
+  },
+  "P27": {
+   "status": "wip",
+   "note": "the flip-flop legs' taps: today a 5.3-5.5 mm open chain off each DC block's pad (choke 1.20, loopback tap 2.81, R?84/R?85 5.3-5.5 mm), planned copper; the re-plan mirrors the ECP5 tap helper's pattern in the final rework (pod fix agent, 2026-11-26)"
+  },
+  "P28": {
+   "status": "wip",
+   "note": "the loopback stubs: decided 2026-11-26 (U811 4.5 mm east for <= 6 mm, U711 to x 28-30 for 13-15 mm); for the final rework with P27 (docs/LAYOUT.md, 'Next: the flip-flop legs')"
+  },
+  "P29": {
+   "status": "wip",
+   "note": "set by the coordinator 2026-11-26; see PARITY.md and CLAUDE_CODE_CHAT.md"
+  }
+ }
+}

@@ -1,0 +1,711 @@
+<title>GNSS Stop-Band Choice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (72ch) for prose; charts and the option table break out to a wider measure.
+   Instrument-paper neutrals with a slight green-grey bias; the scenario colours are the validated categorical order. */
+:root {
+  --bg: #f6f7f4; --panel: #ffffff; --ink: #14171a; --ink-2: #4a5056; --ink-3: #7b8188;
+  --rule: #dfe2dc; --grid: #eceee9; --accent: #1f5f8b; --tint: #e9eef0;
+  --band-gnss: #e7e1f0; --band-ras: #f5e3dc; --band-restr: #c9ccc6; --band-ok: #e1ede4; --gnss-strong: #6250d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+  --good: #0ca30c; --warn: #fab219; --bad: #d03b3b;
+  --f-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171a; --panel: #1b1f23; --ink: #eceee9; --ink-2: #b9bec3; --ink-3: #868c92;
+  --rule: #2d3237; --grid: #23282d; --accent: #6fb0e0; --tint: #1f262c;
+  --band-gnss: #2c2738; --band-ras: #3a2a25; --band-restr: #3b4046; --band-ok: #1f2e24; --gnss-strong: #9085e9;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171a; --panel: #1b1f23; --ink: #eceee9; --ink-2: #b9bec3; --ink-3: #868c92;
+  --rule: #2d3237; --grid: #23282d; --accent: #6fb0e0; --tint: #1f262c;
+  --band-gnss: #2c2738; --band-ras: #3a2a25; --band-restr: #3b4046; --band-ok: #1f2e24; --gnss-strong: #9085e9;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+  color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px; }
+main { max-width: 1080px; margin: 0 auto; display: grid; gap: 44px; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+h2 { font-size: 24px; line-height: 1.2; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+.eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.lede { font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 70ch; }
+section { display: grid; gap: 16px; min-width: 0; }
+.stack { display: grid; gap: 10px; }
+a { color: var(--accent); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.fact { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.fact b { font-family: var(--f-head); font-size: 15px; }
+.fact span { color: var(--ink-2); font-size: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls .label { font: 500 12px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+.chip { font: 500 13px var(--f-body); border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px;
+  padding: 5px 12px 5px 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+.chip:focus-visible, .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip .sw { width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+.chip[aria-pressed="false"] { color: var(--ink-3); }
+.chip[aria-pressed="false"] .sw { background: var(--rule); }
+.chip.focus { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.chip.pending { opacity: 0.55; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 500 13px var(--f-body); border: 0; background: var(--bg); color: var(--ink-2); padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--f-mono); font-size: 11px; fill: var(--ink-3); }
+.chart .axis-title { fill: var(--ink-2); font-family: var(--f-body); font-size: 12px; }
+.chart .region-label { font-size: 10px; fill: var(--ink-2); }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px;
+  padding: 8px 10px; font: 12px/1.5 var(--f-mono); color: var(--ink); box-shadow: 0 4px 16px rgba(0,0,0,0.12); min-width: 180px; z-index: 5; }
+.tip .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tip .k { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
+.tip .k i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { width: 18px; height: 10px; border-radius: 2px; display: inline-block; }
+.note { font-size: 13px; color: var(--ink-3); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+thead th { font: 500 11.5px var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); background: var(--tint); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.opt { display: grid; gap: 2px; min-width: 190px; }
+.opt b { font-family: var(--f-head); display: inline-flex; gap: 8px; align-items: center; }
+.opt b i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); display: inline-block; flex: none; }
+.opt small { color: var(--ink-3); }
+.pill { display: inline-flex; align-items: center; gap: 4px; font: 500 12px var(--f-mono); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--ink); }
+.pill.no { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--ink); }
+.pill.na { background: var(--tint); color: var(--ink-3); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { display: flex; gap: 10px; align-items: center; }
+.card h3 i { width: 14px; height: 14px; border-radius: 3px; background: var(--c); flex: none; }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.card dt { color: var(--ink-3); font: 500 12px/1.8 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.card dd { margin: 0; color: var(--ink-2); min-width: 0; }
+.rec { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); border-radius: 8px; padding: 18px 20px; display: grid; gap: 10px; }
+.rec ul, .prose ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+@media (max-width: 520px) { .multi { grid-template-columns: 1fr; } }
+.small-title { font: 600 14px var(--f-head); margin-bottom: 4px; }
+.sources { font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; }
+.sources li { overflow-wrap: anywhere; }
+.loading { color: var(--ink-3); font: 13px var(--f-mono); }
+.solo main > * { display: none; }
+.solo.soloI #sec-plan, .solo.soloK #sec-consigned, .solo.soloG #sec-logistics, .solo.soloT #sec-table, .solo.soloA #sec-near, .solo.soloM #sec-multi, .solo.soloC #sec-context, .solo.soloO #sec-options, .solo.soloR #sec-rec { display: grid; }
+.solo.soloA #sec-near > .panel:last-child { display: none; }
+.solo.soloP #sec-near { display: grid; } .solo.soloP #sec-near > :not(.panel:last-child) { display: none; }
+@media (prefers-reduced-motion: no-preference) { .chip, .seg button { transition: background .15s, color .15s; } }
+</style>
+
+<main>
+  <header class="stack">
+    <div class="eyebrow">DroneChirp-TXR · rev A · filter bank · 2026-11-23</div>
+    <h1>GNSS Stop-Band Choice</h1>
+    <p class="lede">The band plan is now A 10–350, B 200–1100, C 900–1875 and D 200–1875 MHz, with C and D keeping the
+      drone's transmission out of the GNSS band (1559–1610 MHz) by at least 25 dB. The HI line (1400–1427 MHz) now
+      lives only in C and D, 130 MHz below that stop. Built as LC ladders on FR-4, the stop band moves with an unmeasured
+      land inductance, and holding it costs the HI line. Built as hybrids with integrated filters and consigned notch
+      parts, both hold on every simulated board. This page shows both routes, what consigned parts would buy
+      elsewhere on the board, and how they reach a JLCPCB order.</p>
+  </header>
+
+  <section>
+    <div class="facts">
+      <div class="fact"><b>What is decided</b><span>The four rows: A 10–350, B 200–1100, C 900–1875 + GNSS stop,
+        D 200–1875 + GNSS stop (MHz). Wideband instruments such as the Parkes UWL and DSA-2000 use D.</span></div>
+      <div class="fact"><b>What is open</b><span>How to build C and D. With LC ladders alone, the GNSS stop or the HI
+        line suffers. Hybrids need consigned notch parts (Knowles N016MD9S, RF360 B8666), whose makers' data are still
+        to come.</span></div>
+      <div class="fact"><b>Why the LC rows fail</b><span>Each 0.1 nH of 0402 land inductance moves an LC GNSS zero by about
+        40 MHz, and that inductance is known only to 0.1–0.31 nH. Integrated parts carry their resonators inside, so
+        pads and etch barely move them.</span></div>
+      <div class="fact"><b>Who flies it</b><span>The observatory itself, at low power, over its own telescope while that
+        is not observing. 1400–1427 MHz is protected for exactly these users, so for this calibrator it is the band that
+        matters most.</span></div>
+    </div>
+  </section>
+
+  <section id="sec-plan">
+    <div class="stack prose">
+      <h2>The new rows, built with integrated filters</h2>
+      <p>Each chain is simulated from the balun through both switches and the stub section at 65 °C (sim/integrated_filters).
+        The LTCC filters are Mini-Circuits S-parameters, one typical unit per model. The notch parts are digitised
+        datasheet curves with assumed tolerance (B8666 ±1 MHz, N016MD9S ±3 MHz, depth ±1.5 dB) and tempco. The shading is
+        the 2.5–97.5 % spread over 300 boards: parts, notch tolerance and tempco, laminate, etch and switches. Shaded
+        boxes at the top are the forbidden zones of the stop masks; a curve must pass below them.</p>
+    </div>
+    <div class="panel stack">
+      <div class="controls">
+        <span class="label">Row</span>
+        <div class="seg" id="throwSeg"></div>
+        <span class="label">View</span>
+        <div class="seg" id="viewSeg"><button type="button" id="v-near" aria-pressed="true">Near the edges</button><button type="button" id="v-full" aria-pressed="false">1 MHz–4 GHz</button></div>
+        <button type="button" class="chip" id="todayChip" aria-pressed="true" style="--c:var(--ink-2)"><span class="sw"></span>Today's LC row</button>
+      </div>
+      <div class="controls" id="chainChips"><span class="label">Chains</span></div>
+      <div class="chart" id="chartI"></div>
+      <div class="legend" id="legendI"></div>
+    </div>
+    <div class="tablewrap"><table id="chainTable"><thead></thead><tbody></tbody></table></div>
+    <p class="note">Stop-band pills: nominal / worst of 300 boards, green when the worst board meets the ask. "HI" is
+      1400–1427 MHz: the lowest level and the peak-to-peak ripple, nominal. LTCC parts (LFCG, LFCN, HFCG) are JLCPCB stock;
+      N016MD9S, B8666 and Kyocera AVX parts are consigned.</p>
+  </section>
+
+  <section id="sec-consigned">
+    <div class="stack prose">
+      <h2>What consigned parts buy on the rest of the board</h2>
+      <p>The lab-to-flight budget, term by term, as a phase at 1.5 GHz. Today's design, the recommended changes, and the
+        ceiling if every consignable improvement were made (sim/consigned_parts). Consignment buys stock security far more
+        than similarity between lab and flight. Two of the best changes are JLCPCB stock anyway.</p>
+    </div>
+    <div class="panel"><img alt="Lab-to-flight budget by term: today, recommended, ceiling" src="@@IMG:docs/images/consigned_parts/lab_to_flight_budget.png@@" style="width:100%;height:auto;display:block"></div>
+    <div class="facts">
+      <div class="fact"><b>Do now (JLCPCB stock)</b><span>The LTC6957-1 for the -2 squarer (0.15 against 1.8 ps/°C, $3.59 cheaper).
+        Thin-film resistors on the three regulators' NR/SS pins (the rails' phase term 1.6° → 0.6°).</span></div>
+      <div class="fact"><b>Buy now</b><span>A lifetime supply of LTC6957 (the family is discontinued; JLCPCB's 54 and 222 are
+        the last new stock). NB7V52M from Digi-Key (983, about $17, against JLCPCB's 24).</span></div>
+      <div class="fact"><b>Consign in the re-layout</b><span>ADL5904 detectors (specified from 10 MHz; row A needs it) and
+        PE42540 switches (half the drift, no −3.3 V supply).</span></div>
+      <div class="fact"><b>Measure on board 1</b><span>The NB7V52M's and the LMX2572's delay against temperature and supply.
+        Neither is published; the LMX2594 sibling suggests +2.5 ps/°C, which would be the largest phase term.</span></div>
+    </div>
+    <p class="note">Worst-case phase at 1.5 GHz, summed / RSS: today 2.9° / 1.4°; recommended 2.3° / 1.1°; ceiling 0.8° / 0.5°.
+      Magnitude stays near 0.03 dB in every case.</p>
+  </section>
+
+  <section id="sec-logistics">
+    <div class="stack prose">
+      <h2>Getting consigned parts onto a JLCPCB board</h2>
+      <ul>
+        <li><b>The LTCC parts are not consignment.</b> JLCPCB stocks Mini-Circuits LFCG/LFCN filters as Extended parts at
+          $2–5; reserve the thin stocks (15–60 units) with a parts pre-order.</li>
+        <li><b>The notch parts</b> (6 N016MD9S and 4 B8666 a board) come by Global Sourcing (JLCPCB buys from Digi-Key or
+          Mouser, at a markup) or by consignment to JLCPCB's Hong Kong warehouse (2 % handling, minimum $10, plus a
+          refundable duty deposit; price review within 2 business days).</li>
+        <li><b>Allow 2–5 weeks</b> for them to show "In Warehouse". The combined PCB and assembly order cannot be placed
+          until every part has arrived.</li>
+        <li><b>LGA and SAW parts are accepted.</b> JLCPCB draws a missing footprint in about 48 h. Order Confirm Parts
+          Placement ($0.45) and send 4–5 spares a line.</li>
+        <li><b>Filters may carry 3–30 % customs duty.</b> Sources and caveats: sim/integrated_filters/README.md section 8.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-lcintro">
+    <div class="stack prose">
+      <h2>For comparison: LC-only fixes, tried on today's L band and broadband rows</h2>
+      <p>Before the band plan changed, these were the options for today's L band (650–1950 MHz) and broadband
+        (10–1875 MHz) rows, built from discrete parts only. They show what an LC-only C or D row would face.</p>
+    </div>
+  </section>
+
+  <section id="sec-table">
+    <div class="stack prose">
+      <h3>The LC-only options at a glance</h3>
+      <p>GNSS rejection is the filter's own (balun to stub section), on the worst of 504 simulated boards. The boards
+        vary every part within its tolerance and every fabrication parameter (laminate, etch, mask, vias, placement).
+        Each column assumes a different true land inductance. Levels at 1420, 1450 and 1750 MHz are nominal, relative
+        to a lossless filter. Each band's own pass level sits 3–4 dB below that.</p>
+    </div>
+    <div class="tablewrap"><table id="optTable"><thead></thead><tbody><tr><td class="loading">Loading the simulation results…</td></tr></tbody></table></div>
+    <p class="note">25 dB is asked. A green pill meets it on the worst board at that land value. *S4 is evaluated around
+      the value it was measured and refit at (±0.03 nH), as labelled in its cells. "Not simulated" means the option has no
+      Monte Carlo (the coaxial resonators need trimming the model cannot represent). Each refit is one optimiser run,
+      and its outcome scatters by about ±2 dB with where the optimiser lands, so differences of 1–2 dB between options are
+      within the noise. The notch parts' figures rest on datasheet typical curves.</p>
+  </section>
+
+  <section id="sec-near">
+    <div class="stack prose">
+      <h2>Near the stop band</h2>
+      <p>The filter response from 1300 to 1850 MHz. Pick the band, the options to compare, and one option to examine.
+        The examined option shows its board-to-board spread (shaded, 2.5–97.5 % and 16–84 %) and how its nominal moves
+        if the lands are 0.10 or 0.31 nH (dotted). Hover for values.</p>
+    </div>
+    <div class="panel stack">
+      <div class="controls">
+        <span class="label">Band</span>
+        <div class="seg" id="bandSeg"><button type="button" id="b-lband" aria-pressed="true">L band 650–1950</button><button type="button" id="b-broad" aria-pressed="false">Broadband 10–1875</button></div>
+      </div>
+      <div class="controls" id="scenChips"><span class="label">Show</span></div>
+      <div class="controls" id="focusChips"><span class="label">Examine</span></div>
+      <div class="chart" id="chartA"></div>
+      <div class="legend" id="legendA"></div>
+    </div>
+    <div class="panel stack">
+      <div class="small-title">Phase spread between boards, each board's delay removed</div>
+      <p class="note">Half the 16–84 % width of the phase across boards, in degrees, over each option's pass bands.
+        It shows how much two boards built to the same option differ. Lab-to-flight drift on one board is far smaller,
+        about 0.05° from the passive path.</p>
+      <div class="chart" id="chartP"></div>
+    </div>
+  </section>
+
+  <section id="sec-multi">
+    <div class="stack prose">
+      <h2>Every band, for the examined option</h2>
+      <p>All four rows of channel A, from 1 MHz to 2 GHz, log scale. The high and low bands are the same in every option.
+        The line is nominal; the shading is the 2.5–97.5 % spread across boards. The grey bars along the top are each
+        band's asked pass bands.</p>
+    </div>
+    <div class="multi" id="multi"></div>
+  </section>
+
+  <section id="sec-context">
+    <div class="stack prose">
+      <h2>Who would fly under it</h2>
+      <p>The instruments a drone calibrator would serve, with the drone's four bands and the bands the rules protect.
+        Log scale, 10–2000 MHz. Hover a bar for its range and science.</p>
+    </div>
+    <div class="panel stack">
+      <div class="chart" id="chartC"></div>
+      <div class="legend" id="legendC"></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>HI science at 1400–1427 MHz</b><span>FAST, GBT, Parkes, ASKAP (WALLABY), MeerKAT
+        (MIGHTEE-HI, LADUMA), uGMRT band 5, the VLA, DSA-2000 and CHORD all reach z ≈ 0. Tianlai may retune to about
+        1320–1420 MHz. Calibrating them at the line itself, while they are not observing, is a large part of this
+        drone's job.</span></div>
+      <div class="fact"><b>1700–1750 MHz</b><span>No HI science, and the OH 1720 MHz line is 3.4 MHz of it. ASKAP,
+        MeerKAT L, the GBT, DSA-2000 and the Parkes UWL and cryoPAF cover it. Most of it is cellular uplink, so a
+        calibrator there competes with phones on the ground.</span></div>
+      <div class="fact"><b>Authorization covers the rest</b><span>Half the L band and 42 % of the high band are Part 15
+        restricted bands, so the calibrator flies under the observatory's licence or coordination, not Part 15.
+        The same footing covers 1400–1427 MHz. (Part 5 program licences cannot use restricted or passive bands; a
+        conventional experimental licence or the observatory's own allocation can.)</span></div>
+    </div>
+  </section>
+
+  <section id="sec-options">
+    <div class="stack prose">
+      <h2>What each option leads to</h2>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="sec-rec">
+    <div class="rec">
+      <div class="eyebrow">My recommendation</div>
+      <h2 id="recTitle">Hybrid rows with consigned notch parts, once the makers' data are in</h2>
+      <div id="recBody" class="stack"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack prose">
+      <h2>How these numbers were made</h2>
+      <ul class="sources">
+        <li>The copper is extracted from the planned board (build/planned_final.kicad_pcb) by sim/extract_rf.py. Each path
+          is simulated by sim/path_model.py: pads, inductor lands, a ground via per part, the line inside each ladder,
+          the row ends, the switches at 65 °C and the stub section, fitted to openEMS. sim/decision_scenarios.py,
+          build/decision_scenarios.json.</li>
+        <li>Monte Carlo: 504 boards per option, channel A. Parts within their tolerances (build/part_tempco.json),
+          plus εr 4.2–4.7, prepreg ±10 %, etch ±0.025 mm per edge, mask, via drill, registration, pad capacitance and
+          placement (sim/PATH_MODEL.md section 4).</li>
+        <li>Notch parts: no maker publishes S-parameters. The curves are the datasheets' typical plots, digitised
+          (sim/notch_parts/), with minimum phase and an assumed match. The model adds ±1.5 dB of depth, ±1 MHz (SAW)
+          and ±3 MHz (ceramic) of frequency, and the SAW's assumed −30 ppm/°C. The B8666's GNSS rejection is not
+          specified by its maker.</li>
+        <li>Instrument bands and regulatory bands: sim/notch_parts/CONTEXT.md, with a source for every row (ITU RR,
+          47 CFR 2.106 and 15.205, instrument papers). Not legal advice.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SC = [
+  {id: "S1", name: "Robust refit", sub: "as built now", key: {lband: ["S1"], broad: ["S1"]}, color: "--s1"},
+  {id: "S2", name: "Narrow the edges", sub: "pass to 1400 / from 1800 MHz", key: {lband: ["S2"], broad: ["S2"]}, color: "--s2"},
+  {id: "S3", name: "Full band, one land value", sub: "refit at 0.20 nH only", key: {lband: ["S3"], broad: ["S3"]}, color: "--s3"},
+  {id: "S4", name: "Measure, then refit", sub: "lands measured on board 1, range-fitted ±0.03 nH", key: {lband: ["S4c", "S4d"], broad: ["S4c", "S4d"]}, color: "--s4"},
+  {id: "S5", name: "Notch parts", sub: "SAW + ceramic, LC tanks removed", key: {lband: ["S5a"], broad: ["S5b"]}, color: "--s5"},
+  {id: "S6", name: "Coaxial-resonator tanks", sub: "ceramic resonators as tank inductors", key: {lband: ["S6"], broad: ["S6"]}, color: "--s6"},
+];
+const ASKED = {lband: [[650, 1450], [1750, 1950]], broad: [[10, 1450], [1750, 1875]], hband: [[320, 1500]], lowband: [[10, 250]]};
+const ASKED_S2 = {lband: [[650, 1400], [1800, 1950]], broad: [[10, 1400], [1800, 1875]]};
+const CARDS = {
+  S1: {what: "Today's values: every band refit through the copper as laid, at 0.20 nH lands, with 0.10 and 0.31 nH as corners of the fit.",
+       takes: "Nothing more. These values are on the board now.",
+       gain: "The L band holds 25 dB on the worst board at every land value. Values only, stocked parts, ready to order.",
+       cost: "In the L band and broadband rows the HI line goes: 1400–1450 MHz falls to −6 … −13 dB, and 1700–1750 MHz to −26 … −10 dB. HI calibration then uses the high band. The broadband row misses 25 dB on its worst board by 0.4 dB at 0.20 nH and by 3.6 dB at 0.31 nH.",
+       risk: "Low in the L band; the broadband is marginal."},
+  S2: {what: "Formally move the L band's and broadband's pass edges in to 1400 and 1800 MHz, and refit for margin across the land range.",
+       takes: "A refit (values only) and a change to the band table: the L band becomes 650–1400 + 1800–1950 MHz.",
+       gain: "None, as computed. The refit found no better trade than S1's.",
+       cost: "Worse than S1 on both counts: 22.5–27.1 dB worst-board GNSS in the L band, and 1420 MHz at −9.6 dB, 1450 MHz at −18.5 dB. It takes the HI line out of these rows for good.",
+       risk: "Dominated by S1. Not recommended."},
+  S3: {what: "Refit for the full pass band at a single assumed land value, 0.20 nH.",
+       takes: "A refit, values only.",
+       gain: "1450 and 1750 MHz come back to about −8 dB (S1: −13 and −10).",
+       cost: "The worst board misses 25 dB unless the lands really are low: L band 25.0 / 23.2 / 22.1 dB at 0.10 / 0.20 / 0.31 nH; broadband down to 19.2 dB at 0.31.",
+       risk: "High. A drone carrying its own GNSS receiver should not leak into L1."},
+  S4: {what: "Build the first boards with S1. On board 1, sweep one GNSS tank with a VNA to pin the land inductance, then range-fit the values at the measured value ±0.03 nH for the second order. Shown: measured at 0.15 nH (solid) and at 0.25 nH (dashed).",
+       takes: "A first-board VNA measurement (an afternoon), a values-only refit (the tool is ready) and a second assembly order, about $700 a board.",
+       gain: "Measured at 0.15 nH: the L band keeps 27.3–27.7 dB on GNSS, and 1450 MHz comes back from −13.3 to −8.5 dB, 1750 MHz from −9.7 to −8.0 dB. Measured at 0.25 nH: 25.1–26.2 dB, with 1450 MHz at −11.6 dB.",
+       cost: "A second order and a few weeks. The broadband row stays at 23–25 dB on its worst board. A refit at one exact value without the ±0.03 nH range is not robust (21.8 dB worst).",
+       risk: "Low. Values only, stocked parts."},
+  S5: {what: "Replace the LC GNSS tanks with stocked-elsewhere parts. L band: an RF360 B8666 SAW extractor (GNSS port terminated) followed by a Knowles N016MD9S ceramic notch. Broadband: the N016MD9S alone.",
+       takes: "Re-laying both rows in both channels around a 6.35 mm ceramic part; consigning the parts (none is at JLCPCB); samples and S-parameters from the makers.",
+       gain: "Insensitive to the lands. 1450 MHz at −4.8 dB and 1750 MHz at −5.6 dB in the L band.",
+       cost: "From typical datasheet curves: 24.0 dB worst in the L band, 19.0 dB in the broadband, which is short of 25 dB. The SAW's GNSS rejection is not specified by its maker.",
+       risk: "High until the makers' data and samples confirm the depth. It adds about a week of layout."},
+  S6: {what: "Keep the topology, with ceramic coaxial resonators (Trans-Tech SR8800 class) as the GNSS tank inductors.",
+       takes: "Made-to-order resonators and in-circuit trimming of each to its frequency. JLCPCB cannot do that, and the project rules rule out hand work.",
+       gain: "The zeros barely move with the lands: 1.5–3 MHz per 0.1 nH, against 40 for the LC tanks. 46–54 dB nominal.",
+       cost: "The resonators' own ±0.5 % (±8 MHz) needs trimming, and the L band's top edge falls to −15 dB at 1950 MHz without a refit.",
+       risk: "Not practical for a JLCPCB-assembled board."},
+};
+let D = null, band = "lband", show = new Set(["S1", "S2", "S3", "S5"]), focus = "S1";
+const grid = () => D.grid;
+const has = (sc, b) => sc.key[b].some(k => D.bands[b] && D.bands[b][k]);
+const series = (sc, b) => { for (const k of sc.key[b]) if (D.bands[b] && D.bands[b][k]) return {k, v: D.bands[b][k]}; return null; };
+const scById = id => SC.find(s => s.id === id);
+const fmt = (x, d = 1) => x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(d);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function idx(f) { const g = grid(); let lo = 0, hi = g.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (g[m] < f) lo = m; else hi = m; } return Math.abs(g[lo] - f) < Math.abs(g[hi] - f) ? lo : hi; }
+// the filter's own response: the jack's values less the fixed chain (nominal jack minus nominal span), per frequency
+function spanOf(v, arr) { return arr.map((y, i) => y == null || v.nom[i] == null || v.span[i] == null ? null : y - (v.nom[i] - v.span[i])); }
+
+// ---------------------------------------------------------------- the option table
+function table() {
+  const t = document.getElementById("optTable");
+  const lands = ["0.10", "0.20", "0.31"];
+  t.tHead.innerHTML = `<tr><th>Option</th><th>L band GNSS, worst board<br>at lands 0.10 / 0.20 / 0.31 nH*</th><th>Broadband GNSS, worst board<br>at 0.10 / 0.20 / 0.31 nH</th><th>L band nominal at<br>1420.4 / 1450 / 1750 MHz</th><th>Broadband nominal at<br>1420.4 / 1450 / 1750 MHz</th><th>Ready to order</th></tr>`;
+  const pills = (s, b) => {
+    const key = series(s, b); if (!key) return `<span class="pill na">computing</span>`;
+    const g = D.summary[key.k] && D.summary[key.k][b] && D.summary[key.k][b].gnss_rejection_db;
+    if (!g) return `<span class="pill na">–</span>`;
+    const lv = D.scenarios[key.k] ? D.scenarios[key.k].lands : 0.2;
+    const ls = Math.abs(lv - 0.2) < 1e-6 ? lands : [lv - 0.03, lv, lv + 0.03].map(v => v.toFixed(2)).filter(l => g[l]);
+    const lead = ls === lands ? "" : `<span class="note">at ${ls.join(" / ")} nH</span><br>`;
+    return lead + ls.map(l => { const w = g[l] && g[l].worst; if (w == null) return `<span class="pill na" title="nominal ${g[l] ? g[l].nominal.toFixed(1) : "–"} dB">not simulated</span>`;
+      return `<span class="pill ${w >= 25 ? "ok" : "no"}" title="nominal ${g[l].nominal.toFixed(1)} dB">${w >= 25 ? "✓" : "✗"} ${w.toFixed(1)}</span>`; }).join(" ");
+  };
+  const lev = (s, b) => { const key = series(s, b); if (!key) return "–"; const a = D.summary[key.k][b].at_mhz;
+    return ["1420.4", "1450", "1750"].map(f => a[f] ? a[f].span.toFixed(1) : "–").join(" / ") + " dB"; };
+  const ready = {S1: "Yes, now", S2: "Refit only", S3: "Refit only", S4: "Second order", S5: "No: re-layout, consigned parts", S6: "No: trimming"};
+  t.tBodies[0].innerHTML = SC.map(s => `<tr><td><div class="opt" style="--c:var(${s.color})"><b><i></i>${s.id} · ${s.name}</b><small>${s.sub}</small></div></td>
+    <td>${pills(s, "lband")}</td><td>${pills(s, "broad")}</td><td class="num">${lev(s, "lband")}</td><td class="num">${lev(s, "broad")}</td><td>${ready[s.id]}</td></tr>`).join("");
+}
+
+// ---------------------------------------------------------------- chart A: near the stop band
+const REG = [
+  {x0: 1400, x1: 1427, fill: "--band-ras", label: "No emissions (RR 5.340)", row: 0},
+  {x0: 1559, x1: 1610, fill: "--band-gnss", label: "GNSS L1 / E1 / B1 / G1", row: 0},
+  {x0: 1610.6, x1: 1613.8, fill: "--band-ras", label: "OH 1612", row: 1},
+  {x0: 1660, x1: 1670, fill: "--band-ras", label: "OH 1665/67", row: 0},
+  {x0: 1718.8, x1: 1722.2, fill: "--band-ras", label: "OH 1720", row: 1},
+];
+const RESTR = [[1300, 1427], [1435, 1626.5], [1645.5, 1646.5], [1660, 1710], [1718.8, 1722.2]];
+function chartA() {
+  const box = document.getElementById("chartA"); box.innerHTML = "";
+  const W = 960, H = 430, m = {l: 54, r: 16, t: 40, b: 42};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Filter response near the GNSS stop band"}, box);
+  const X0 = 1300, X1 = 1850, Y0 = -60, Y1 = 2;
+  const x = f => m.l + (f - X0) / (X1 - X0) * (W - m.l - m.r), y = v => m.t + (Y1 - v) / (Y1 - Y0) * (H - m.t - m.b);
+  // regions and restricted bands
+  for (const r of REG) { el("rect", {x: x(r.x0), y: m.t, width: Math.max(1.5, x(r.x1) - x(r.x0)), height: H - m.t - m.b, fill: css(r.fill)}, svg); }
+  for (const [a, b] of RESTR) el("rect", {x: x(Math.max(a, X0)), y: m.t - 12, width: x(Math.min(b, X1)) - x(Math.max(a, X0)), height: 5, fill: css("--band-restr"), rx: 1}, svg);
+  el("text", {x: x(X0) + 2, y: m.t - 16, class: "region-label"}, svg).textContent = "Part 15 restricted";
+  for (const r of REG) { const t = el("text", {x: x(r.x0) + 3, y: m.t + 12 + 12 * r.row, class: "region-label"}, svg); t.textContent = r.label; }
+  // asked pass bands of the examined option, as a strip under the plot top
+  const asked = (focus === "S2" ? ASKED_S2 : ASKED)[band];
+  for (const [a, b] of asked) { if (b < X0 || a > X1) continue; el("rect", {x: x(Math.max(a, X0)), y: m.t - 5, width: x(Math.min(b, X1)) - x(Math.max(a, X0)), height: 4, fill: css("--ink-3"), rx: 1}, svg); }
+  // grid
+  for (let v = 0; v >= Y0; v -= 10) { el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); const t = el("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end"}, svg); t.textContent = v; }
+  for (let f = 1300; f <= 1850; f += 50) { el("line", {x1: x(f), x2: x(f), y1: H - m.b, y2: H - m.b + 4, stroke: css("--ink-3")}, svg); const t = el("text", {x: x(f), y: H - m.b + 17, "text-anchor": "middle"}, svg); t.textContent = f; }
+  el("text", {x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Frequency (MHz)";
+  el("text", {x: 14, y: (m.t + H - m.b) / 2, transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})`, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Filter response (dB)";
+  // the requirement: 25 dB over 1559-1610
+  el("line", {x1: x(1559), x2: x(1610), y1: y(-25), y2: y(-25), stroke: css("--ink"), "stroke-width": 1.5, "stroke-dasharray": "5 3"}, svg);
+  el("text", {x: x(1610) + 4, y: y(-25) + 4, class: "region-label"}, svg).textContent = "−25 dB asked";
+  // the HI line
+  el("line", {x1: x(1420.406), x2: x(1420.406), y1: m.t, y2: H - m.b, stroke: css("--ink-2"), "stroke-width": 1, "stroke-dasharray": "2 3"}, svg);
+  el("text", {x: x(1420.406) + 3, y: H - m.b - 6, class: "region-label"}, svg).textContent = "HI 1420.4";
+  const g = grid(), I = g.map((f, i) => i).filter(i => g[i] >= X0 && g[i] <= X1);
+  const path = arr => { let d = "", on = false; for (const i of I) { const v = arr[i]; if (v == null) { on = false; continue; } const yy = y(Math.max(Y0 - 3, Math.min(Y1, v))); d += (on ? "L" : "M") + x(g[i]).toFixed(1) + " " + yy.toFixed(1); on = true; } return d; };
+  const area = (lo, hi) => { let a = "", b = ""; const pts = I.filter(i => lo[i] != null && hi[i] != null); pts.forEach((i, k) => { a += (k ? "L" : "M") + x(g[i]).toFixed(1) + " " + y(Math.max(Y0 - 3, Math.min(Y1, hi[i]))).toFixed(1); }); for (const i of pts.slice().reverse()) b += "L" + x(g[i]).toFixed(1) + " " + y(Math.max(Y0 - 3, Math.min(Y1, lo[i]))).toFixed(1); return a + b + "Z"; };
+  const clip = el("clipPath", {id: "clipA"}, el("defs", {}, svg)); el("rect", {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b}, clip);
+  const plot = el("g", {"clip-path": "url(#clipA)"}, svg);
+  // the examined option's spread and land sweep
+  const fs = scById(focus), fv = series(fs, band);
+  if (fv && fv.v.pct) {
+    const p = k => spanOf(fv.v, fv.v.pct[k]);
+    el("path", {d: area(p("2.5"), p("97.5")), fill: css(fs.color), opacity: 0.13}, plot);
+    el("path", {d: area(p("16"), p("84")), fill: css(fs.color), opacity: 0.22}, plot);
+  }
+  const lv0 = D.scenarios[fv ? fv.k : "S1"] ? D.scenarios[fv.k].lands : 0.2;
+  if (fv) for (const l of Object.keys(fv.v.lands)) { const lf = parseFloat(l); if (Math.abs(lf - lv0) < 0.005) continue;
+    if (Math.abs(lv0 - 0.2) > 0.005 && Math.abs(Math.abs(lf - lv0) - 0.03) > 0.005) continue;
+    el("path", {d: path(spanOf(fv.v, fv.v.lands[l])), fill: "none", stroke: css(fs.color), "stroke-width": 1.4, "stroke-dasharray": "1.5 3", "stroke-linecap": "round"}, plot); }
+  // the nominal of each option shown (focus last, on top)
+  const order = SC.filter(s => show.has(s.id) && has(s, band) && s.id !== focus).concat(fv ? [fs] : []);
+  for (const s of order) { const sv = series(s, band); el("path", {d: path(sv.v.span), fill: "none", stroke: css(s.color), "stroke-width": s.id === focus ? 2.4 : 1.6, opacity: s.id === focus ? 1 : 0.9, "stroke-linejoin": "round"}, plot);
+    if (s.id === "S4") for (const k of s.key[band].slice(1)) if (D.bands[band][k]) el("path", {d: path(D.bands[band][k].span), fill: "none", stroke: css(s.color), "stroke-width": 1.4, "stroke-dasharray": "6 3"}, plot); }
+  // direct labels at the right edge, nudged apart
+  const lab = order.map(s => { const sv = series(s, band); const i = idx(1840); return {s, v: sv.v.span[i]}; }).filter(o => o.v != null).sort((a, b) => b.v - a.v);
+  let last = -1e9; for (const o of lab) { let yy = y(Math.max(Y0, Math.min(Y1, o.v))); if (yy - last < 13) yy = last + 13; last = yy; const t = el("text", {x: x(1843), y: yy + 4, "text-anchor": "end", style: "font-family:var(--f-body);font-size:11px;font-weight:600", fill: css("--ink")}, svg); t.textContent = o.s.id; }
+  // hover
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const cross = el("line", {y1: m.t, y2: H - m.b, stroke: css("--ink-2"), "stroke-width": 1, visibility: "hidden"}, svg);
+  const hit = el("rect", {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent"}, svg);
+  const move = ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W; const f = X0 + (px - m.l) / (W - m.l - m.r) * (X1 - X0); if (f < X0 || f > X1) return leave(); const i = idx(f);
+    cross.setAttribute("x1", x(g[i])); cross.setAttribute("x2", x(g[i])); cross.setAttribute("visibility", "visible");
+    let h = `<div style="margin-bottom:4px;color:var(--ink-2)">${g[i].toFixed(1)} MHz</div>`;
+    for (const s of order.slice().reverse()) { const sv = series(s, band); h += `<div class="row"><span class="k"><i style="background:var(${s.color})"></i>${s.id}</span><span>${fmt(sv.v.span[i])} dB</span></div>`;
+      if (s.id === focus && sv.v.pct) { const lo = spanOf(sv.v, sv.v.pct["2.5"])[i], hi = spanOf(sv.v, sv.v.pct["97.5"])[i]; h += `<div class="row" style="color:var(--ink-3)"><span>  boards 2.5–97.5 %</span><span>${fmt(lo)} … ${fmt(hi)}</span></div>`; } }
+    tip.innerHTML = h; tip.hidden = false; const bx = box.getBoundingClientRect(); let left = ev.clientX - bx.left + 14; if (left + 220 > bx.width) left = ev.clientX - bx.left - 234; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, ev.clientY - bx.top - 20) + "px"; };
+  const leave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  hit.addEventListener("pointermove", move); hit.addEventListener("pointerleave", leave);
+  // legend
+  document.getElementById("legendA").innerHTML = `<span><i style="background:var(--band-gnss)"></i>GNSS band</span><span><i style="background:var(--band-ras)"></i>Radio astronomy (no or limited emissions)</span><span><i style="background:var(--band-restr);height:5px"></i>Part 15 restricted</span><span><i style="background:var(--ink-3);height:4px"></i>Examined option's asked pass band</span><span><i style="background:var(${fs.color});opacity:.3"></i>${fs.id}: spread across boards</span><span><i style="border-top:2px dotted var(${fs.color});height:0"></i>${fs.id}: lands ${fs.id === "S4" ? "±0.03 nH from the measured value" : "at 0.10 / 0.31 nH"}</span>`;
+}
+
+// ---------------------------------------------------------------- phase spread
+function chartP() {
+  const box = document.getElementById("chartP"); box.innerHTML = "";
+  const W = 960, H = 220, m = {l: 54, r: 16, t: 14, b: 38};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Phase spread between boards"}, box);
+  const X0 = 600, X1 = 1950, Y0 = 0, Y1 = 30;
+  const x = f => m.l + (f - X0) / (X1 - X0) * (W - m.l - m.r), y = v => m.t + (Y1 - v) / (Y1 - Y0) * (H - m.t - m.b);
+  for (let v = 0; v <= Y1; v += 10) { el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); el("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v + "°"; }
+  for (let f = 600; f <= 1950; f += 150) el("text", {x: x(f), y: H - m.b + 17, "text-anchor": "middle"}, svg).textContent = f;
+  el("text", {x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Frequency (MHz)";
+  const g = grid();
+  for (const s of SC.filter(s => show.has(s.id) && has(s, band))) { const sv = series(s, band); if (!sv.v.ph) continue; let d = "", on = false;
+    for (let i = 0; i < g.length; i++) { if (g[i] < X0 || g[i] > X1) continue; const v = sv.v.ph[i]; if (v == null) { on = false; continue; } d += (on ? "L" : "M") + x(g[i]).toFixed(1) + " " + y(Math.min(Y1, v)).toFixed(1); on = true; }
+    el("path", {d, fill: "none", stroke: css(s.color), "stroke-width": s.id === focus ? 2.2 : 1.4}, svg); }
+}
+
+// ---------------------------------------------------------------- small multiples
+function multiples() {
+  const box = document.getElementById("multi"); box.innerHTML = "";
+  const fs = scById(focus);
+  const panels = [["hband", "common", "High band 300–1500 MHz"], ["lowband", "common", "Low band 10–250 MHz"], ["lband", null, "L band 650–1950 MHz"], ["broad", null, "Broadband 10–1875 MHz"]];
+  for (const [b, k, title] of panels) {
+    const wrap = document.createElement("div"); wrap.className = "panel"; box.appendChild(wrap);
+    const v = k ? D.bands[b][k] : (series(fs, b) || {}).v;
+    const h = document.createElement("div"); h.className = "small-title"; h.textContent = title + (k ? " · every option" : ` · ${fs.id}`); wrap.appendChild(h);
+    if (!v) { const p = document.createElement("p"); p.className = "note"; p.textContent = "Still computing for this option."; wrap.appendChild(p); continue; }
+    const c = document.createElement("div"); c.className = "chart"; wrap.appendChild(c);
+    const W = 520, H = 260, m = {l: 44, r: 10, t: 16, b: 34};
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title}, c);
+    const L0 = Math.log10(1), L1 = Math.log10(2000), Y0 = -90, Y1 = 3;
+    const x = f => m.l + (Math.log10(f) - L0) / (L1 - L0) * (W - m.l - m.r), y = vv => m.t + (Y1 - vv) / (Y1 - Y0) * (H - m.t - m.b);
+    for (let vv = 0; vv >= Y0; vv -= 30) { el("line", {x1: m.l, x2: W - m.r, y1: y(vv), y2: y(vv), stroke: css("--grid")}, svg); el("text", {x: m.l - 6, y: y(vv) + 4, "text-anchor": "end"}, svg).textContent = vv; }
+    for (const f of [1, 10, 100, 1000]) el("text", {x: x(f), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = f >= 1000 ? "1 GHz" : f + (f === 1 ? " MHz" : "");
+    el("rect", {x: x(1559), y: m.t, width: x(1610) - x(1559), height: H - m.t - m.b, fill: css("--band-gnss")}, svg);
+    const asked = ((!k && focus === "S2") ? ASKED_S2 : ASKED)[b] || [];
+    for (const [a, bb] of asked) el("rect", {x: x(Math.max(1, a)), y: m.t - 8, width: x(bb) - x(Math.max(1, a)), height: 4, fill: css("--ink-3"), rx: 1}, svg);
+    const g = grid(), col = k ? css("--ink-2") : css(fs.color);
+    if (v.pct) { const lo = spanOf(v, v.pct["2.5"]), hi = spanOf(v, v.pct["97.5"]); let a = "", bk = ""; const pts = g.map((f, i) => i).filter(i => lo[i] != null && hi[i] != null);
+      pts.forEach((i, n) => { a += (n ? "L" : "M") + x(g[i]).toFixed(1) + " " + y(Math.max(Y0, Math.min(Y1, hi[i]))).toFixed(1); }); for (const i of pts.slice().reverse()) bk += "L" + x(g[i]).toFixed(1) + " " + y(Math.max(Y0, Math.min(Y1, lo[i]))).toFixed(1);
+      el("path", {d: a + bk + "Z", fill: col, opacity: 0.18}, svg); }
+    let d = "", on = false; for (let i = 0; i < g.length; i++) { const vv = v.span[i]; if (vv == null) { on = false; continue; } d += (on ? "L" : "M") + x(g[i]).toFixed(1) + " " + y(Math.max(Y0, Math.min(Y1, vv))).toFixed(1); on = true; }
+    el("path", {d, fill: "none", stroke: col, "stroke-width": 1.8}, svg);
+  }
+}
+
+// ---------------------------------------------------------------- context chart
+const CTX = [
+  {g: "This board", rows: [["High band", [[300, 1500]], "this"], ["Low band", [[10, 250]], "this"], ["L band", [[650, 1450], [1750, 1950]], "this", "GNSS stop 1559–1610 between"], ["Broadband", [[10, 1450], [1750, 1875]], "this", "GNSS stop 1559–1610 between"]]},
+  {g: "Global 21 cm (cosmic dawn)", rows: [["EDGES low / high", [[50, 100], [90, 190]], "inst", "z 6.5–27"], ["MIST", [[25, 105]], "inst", "z 12.5–56"], ["PRIZM", [[30, 200]], "inst", "70 and 100 MHz antennas"], ["REACH", [[50, 170]], "inst", "design band"], ["SARAS 3", [[43.75, 87.5]], "inst", "analysis 55–85"], ["LEDA", [[30, 88]], "inst", "at OVRO-LWA"]]},
+  {g: "21 cm power spectrum and low-frequency arrays", rows: [["HERA", [[50, 250]], "inst", "Phase II"], ["MWA", [[70, 300]], "inst", ""], ["LOFAR", [[10, 240]], "inst", "LBA + HBA"], ["SKA-Low", [[50, 350]], "inst", "under construction"], ["OVRO-LWA", [[13.4, 86.9]], "inst", ""], ["ALBATROS", [[10, 125]], "inst", "from 1.2 MHz; no HI"]]},
+  {g: "HI intensity mapping", rows: [["CHIME / HIRAX", [[400, 800]], "inst", "z 0.78–2.55"], ["CHORD", [[300, 1500]], "inst", "reaches z = 0"], ["Tianlai", [[700, 800], [1320, 1420]], "inst", "now 700–800; planned 1320–1420 (unverified)"], ["BINGO", [[980, 1260]], "inst", "z 0.13–0.45"], ["PUMA (proposed)", [[200, 1100]], "inst", ""], ["MeerKAT UHF", [[580, 1015]], "inst", "MeerKLASS"]]},
+  {g: "L band, HI galaxies and the local universe", rows: [["DSA-110", [[1280, 1530]], "inst", "FRBs"], ["DSA-2000", [[700, 2000]], "inst", "HI and OH to 100 Mpc"], ["MeerKAT L", [[900, 1670]], "inst", "clean: 970–1080, 1300–1500"], ["ASKAP", [[700, 1800]], "inst", "WALLABY 1130–1430"], ["FAST 19-beam", [[1050, 1450]], "inst", "CRAFTS, FASHI"], ["GBT L / Parkes UWL", [[1150, 1730], [704, 2000]], "inst", "UWL to 4032"], ["uGMRT band 5 / VLA L", [[1000, 1460], [1000, 2000]], "inst", ""]]},
+  {g: "Rules", rows: [["GNSS", [[1164, 1215], [1215, 1254], [1258, 1300], [1559, 1610]], "gnss", "L5/E5, L2/G2, E6/B3, L1/E1/B1/G1"], ["No emissions (US246, RR 5.340)", [[73, 74.6], [608, 614], [1400, 1427], [1660.5, 1668.4]], "ras", ""], ["Part 15 restricted (part)", [[960, 1240], [1300, 1427], [1435, 1626.5], [1660, 1710]], "restr", "spurious only; full list in CONTEXT.md"], ["Aviation 960–1215", [[960, 1215]], "restr", "DME, SSR, ADS-B"]]},
+];
+function chartC() {
+  const box = document.getElementById("chartC"); box.innerHTML = "";
+  const rowsN = CTX.reduce((n, g) => n + g.rows.length + 1, 0);
+  const W = 960, rh = 17, m = {l: 190, r: 14, t: 8, b: 34}, H = m.t + m.b + rowsN * rh;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Instrument and regulatory bands"}, box);
+  const L0 = 1, L1 = Math.log10(2000), x = f => m.l + (Math.log10(Math.max(10, f)) - L0) / (L1 - L0) * (W - m.l - m.r);
+  for (const f of [10, 20, 50, 100, 200, 500, 1000, 2000]) { el("line", {x1: x(f), x2: x(f), y1: m.t, y2: H - m.b, stroke: css("--grid")}, svg); el("text", {x: x(f), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = f >= 1000 ? (f / 1000) + " GHz" : f; }
+  el("text", {x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Frequency (MHz, log)";
+  el("rect", {x: x(1400), y: m.t, width: x(1450) - x(1400), height: H - m.t - m.b, fill: css("--s2"), opacity: 0.10}, svg);
+  el("rect", {x: x(1700), y: m.t, width: x(1750) - x(1700), height: H - m.t - m.b, fill: css("--s2"), opacity: 0.10}, svg);
+  el("line", {x1: x(1420.406), x2: x(1420.406), y1: m.t, y2: H - m.b, stroke: css("--ink-2"), "stroke-dasharray": "2 3"}, svg);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const fills = {this: css("--accent"), inst: css("--ink-3"), gnss: css("--gnss-strong"), ras: css("--s2"), restr: css("--band-restr")};
+  let r = 0;
+  for (const grp of CTX) {
+    const yy = m.t + r * rh; el("text", {x: 4, y: yy + 12, style: "font-family:var(--f-head);font-size:11.5px;font-weight:600", fill: css("--ink")}, svg).textContent = grp.g; r++;
+    for (const [name, spans, kind, note] of grp.rows) {
+      const y0 = m.t + r * rh; el("text", {x: m.l - 8, y: y0 + 12, "text-anchor": "end", style: "font-family:var(--f-body);font-size:11.5px", fill: css("--ink-2")}, svg).textContent = name;
+      for (const [a, b] of spans) { const bar = el("rect", {x: x(a), y: y0 + 3, width: Math.max(2, x(Math.min(b, 2000)) - x(a)), height: rh - 7, rx: 2, fill: fills[kind], opacity: kind === "ras" ? 0.75 : 1}, svg);
+        bar.addEventListener("pointermove", ev => { const bx = box.getBoundingClientRect(); tip.innerHTML = `<b>${name}</b><br>${a}–${b} MHz${note ? "<br><span style='color:var(--ink-3)'>" + note + "</span>" : ""}`; tip.hidden = false; let left = ev.clientX - bx.left + 12; if (left + 220 > bx.width) left -= 240; tip.style.left = Math.max(0, left) + "px"; tip.style.top = (ev.clientY - bx.top + 10) + "px"; });
+        bar.addEventListener("pointerleave", () => tip.hidden = true); }
+      r++;
+    }
+  }
+  document.getElementById("legendC").innerHTML = `<span><i style="background:var(--accent)"></i>This board's bands</span><span><i style="background:var(--ink-3)"></i>Instrument</span><span><i style="background:var(--gnss-strong)"></i>GNSS</span><span><i style="background:var(--s2);opacity:.75"></i>No emissions</span><span><i style="background:var(--band-restr)"></i>Part 15 restricted / aviation</span><span><i style="background:var(--s2);opacity:.15"></i>The two 50 MHz slices at stake</span>`;
+}
+
+// ---------------------------------------------------------------- cards and recommendation
+function cards() {
+  document.getElementById("cards").innerHTML = SC.map(s => { const c = CARDS[s.id]; return `<article class="card" style="--c:var(${s.color})"><h3><i></i>${s.id} · ${s.name}</h3><p style="color:var(--ink-2)">${c.what}</p><dl><dt>Takes</dt><dd>${c.takes}</dd><dt>Gains</dt><dd>${c.gain}</dd><dt>Costs</dt><dd>${c.cost}</dd><dt>Risk</dt><dd>${c.risk}</dd></dl></article>`; }).join("");
+  document.getElementById("recBody").innerHTML = `<p>Build all four rows as hybrids: LC sections for the sub-GHz edges, a Mini-Circuits LTCC low-pass
+    for everything above about 1.7 GHz, and in C and D the consigned GNSS notch parts. Commit to the notch parts only
+    once their makers' data confirm the curves.</p>
+    <ul><li><b>C: chain C-4</b> (LC high-pass → B8666 → N016MD9S → B8666 → LFCG-1800+). GNSS is 28.2 dB or more on every board,
+      with tolerance and tempco. The HI line is −4.4 dB with 0.34 dB of tilt; today's L band row gives −6.7 dB with 1.4 dB of
+      ripple and 8–11 dB of spread across boards.</li>
+    <li><b>D: chain D-1</b> (LC high-pass → 2 × N016MD9S → LFCG-1800+). GNSS is 28.1 dB or more; HI −4.8 dB, 0.67 dB of smooth tilt.
+      D cannot use the B8666, whose cellular port cuts below 600 MHz.</li>
+    <li><b>A: A-1 and B: B-1</b> need no consigned parts; their LTCC filters are JLCPCB stock. B's 1100 → 1300 MHz LC edge is
+      the one GHz LC edge left (32 dB at 1300 MHz on the worst board). VNA it on board 1, or set that mask at 1350 MHz.</li>
+    <li><b>Before ordering:</b> ask RF360 for the B8666's S-parameters and its rejection at 1606–1610 MHz (unspecified), and
+      Knowles for the N016MD9S's. Get samples of both. Lay out each LTCC part on Mini-Circuits' recommended footprint;
+      0.05 nH of extra ground inductance under one costs 7–20 dB of image rejection.</li>
+    <li><b>C and D must also protect L2 and L5.</b> The self-interference study (docs/gnss_timing/FRONTEND.md) finds both rows
+      put full in-band power into the ZED-F9P's second band, 1197–1257 MHz (GPS L2C, GLONASS G2, Galileo E5b, BeiDou B2I).
+      That costs 9.5–14 dB of C/N0 at a typical 55 dB of on-drone isolation, and 32–36 dB at a poor 32 dB, wrecking the RTK
+      fix the map rests on. The fix: notch 1197–1257 MHz in the pattern (−17 to −19 dB) and add the L2/L5 ceramic notches
+      (the "C, D + L2/L5" chains). With both, the loss is at most 1.2 dB even at poor isolation. The HI line gets flatter
+      (0.12–0.24 dB); 1100–1300 MHz is lost. Band B needs only its pattern noise kept off 1164–1257 MHz; band A is clean.
+      Measure the real isolation on the drone first.</li>
+    <li><b>Keep today's LC values (S1) as the fallback</b> if consignment falls through. They hold GNSS in an L band row at any
+      land value, at the cost of the HI line there.</li>
+    <li><b>Elsewhere on the board,</b> make the two JLCPCB-stock changes now (LTC6957-1, thin-film NR/SS resistors), buy the
+      LTC6957 and NB7V52M stock, and measure the flip-flops' and the PLL's drift on board 1.</li></ul>`;
+}
+
+// ---------------------------------------------------------------- the new rows: integrated-filter chains
+const THROWS = [["A", "A 10–350"], ["B", "B 200–1100"], ["C", "C 900–1875"], ["D", "D 200–1875"], ["L25", "C, D + L2/L5 notches"]];
+const TODAY = {A: ["lowband", "common", "today's low band"], B: ["hband", "common", "today's high band"], C: ["lband", "S1", "today's L band (S1)"], D: ["broad", "S1", "today's broadband (S1)"], L25: ["lband", "S1", "today's L band (S1)"]};
+const NEAR = {A: [200, 700], B: [80, 1600], C: [600, 2300], D: [100, 2300], L25: [1050, 1950]};
+const CHAIN_COL = ["--s1", "--s2", "--s3", "--s4"];
+let throwSel = "C", viewSel = "near", showToday = true, chainShow = null, chainFocus = null;
+function chainList() { return (D.chains && D.chains[throwSel]) || []; }
+function chartI() {
+  const box = document.getElementById("chartI"); if (!box) return; box.innerHTML = "";
+  const L = chainList(); if (!L.length) { box.innerHTML = '<p class="note">No chain data.</p>'; return; }
+  if (!chainShow) chainShow = new Set(L.map(c => c.id));
+  if (!chainFocus || !L.find(c => c.id === chainFocus)) chainFocus = (L.find(c => ["A-1", "B-1", "C-4", "D-1", "C-4+L2L5"].includes(c.id)) || L[0]).id;
+  const g = D.chain_grid, W = 960, H = 440, m = {l: 54, r: 70, t: 46, b: 42};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Integrated-filter chains for row " + throwSel}, box);
+  const near = viewSel === "near", X0 = near ? NEAR[throwSel][0] : 1, X1 = near ? NEAR[throwSel][1] : 4000, Y0 = -80, Y1 = 3;
+  const lg = !near || X1 / X0 > 4;
+  const xf = f => lg ? (Math.log10(Math.max(f, X0)) - Math.log10(X0)) / (Math.log10(X1) - Math.log10(X0)) : (f - X0) / (X1 - X0);
+  const x = f => m.l + xf(f) * (W - m.l - m.r), y = v => m.t + (Y1 - Math.max(Y0, Math.min(Y1, v))) / (Y1 - Y0) * (H - m.t - m.b);
+  const fc = L.find(c => c.id === chainFocus);
+  // GNSS and HI
+  if (X1 > 1559 && X0 < 1610) el("rect", {x: x(Math.max(1559, X0)), y: m.t, width: x(Math.min(1610, X1)) - x(Math.max(1559, X0)), height: H - m.t - m.b, fill: css("--band-gnss")}, svg);
+  if (throwSel === "L25") for (const [a, b] of [[1164, 1191], [1215, 1254]]) el("rect", {x: x(a), y: m.t, width: x(b) - x(a), height: H - m.t - m.b, fill: css("--band-gnss")}, svg);
+  // the focus chain's masks: pass strips on top; stop forbidden zones (0 to -asked)
+  for (const mk of fc.masks) { const [a, b] = mk.band; if (b < X0 || a > X1) continue; const xa = x(Math.max(a, X0)), xb = x(Math.min(b, X1));
+    if (mk.kind === "pass") el("rect", {x: xa, y: m.t - 8, width: Math.max(1, xb - xa), height: 4, rx: 1, fill: css("--ink-3")}, svg);
+    else if (mk.asked) { el("rect", {x: xa, y: y(0), width: Math.max(1, xb - xa), height: y(-mk.asked) - y(0), fill: css("--bad"), opacity: 0.10}, svg);
+      el("line", {x1: xa, x2: xb, y1: y(-mk.asked), y2: y(-mk.asked), stroke: css("--bad"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, svg); } }
+  for (let v = 0; v >= Y0; v -= 10) { el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); el("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v; }
+  const ticks = lg ? [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 4000].filter(f => f >= X0 && f <= X1) : (() => { const st = (X1 - X0) > 1200 ? 200 : (X1 - X0) > 500 ? 100 : 50; const t = []; for (let f = Math.ceil(X0 / st) * st; f <= X1; f += st) t.push(f); return t; })();
+  for (const f of ticks) { el("line", {x1: x(f), x2: x(f), y1: H - m.b, y2: H - m.b + 4, stroke: css("--ink-3")}, svg); el("text", {x: x(f), y: H - m.b + 17, "text-anchor": "middle"}, svg).textContent = f >= 1000 && lg ? (f / 1000) + " GHz" : f; }
+  el("text", {x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Frequency (MHz" + (lg ? ", log)" : ")");
+  el("text", {x: 14, y: (m.t + H - m.b) / 2, transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})`, "text-anchor": "middle", class: "axis-title"}, svg).textContent = "Response, balun to stubs (dB)";
+  if (X0 < 1420.4 && X1 > 1420.4) { el("line", {x1: x(1420.406), x2: x(1420.406), y1: m.t, y2: H - m.b, stroke: css("--ink-2"), "stroke-dasharray": "2 3"}, svg); el("text", {x: x(1420.406) + 3, y: H - m.b - 6, class: "region-label"}, svg).textContent = "HI"; }
+  const clip = el("clipPath", {id: "clipI"}, el("defs", {}, svg)); el("rect", {x: m.l, y: m.t - 2, width: W - m.l - m.r, height: H - m.t - m.b + 2}, clip);
+  const plot = el("g", {"clip-path": "url(#clipI)"}, svg);
+  const idxs = g.map((f, i) => i).filter(i => g[i] >= X0 * 0.98 && g[i] <= X1 * 1.02);
+  const pth = (gg, arr, I) => { let d = "", on = false; for (const i of I) { const v = arr[i]; if (v == null) { on = false; continue; } d += (on ? "L" : "M") + x(gg[i]).toFixed(1) + " " + y(v).toFixed(1); on = true; } return d; };
+  // today's LC row, dashed
+  if (showToday) { const [b, k] = TODAY[throwSel]; const tv = D.bands[b] && D.bands[b][k]; if (tv) { const I2 = D.grid.map((f, i) => i).filter(i => D.grid[i] >= X0 && D.grid[i] <= X1);
+    el("path", {d: pth(D.grid, tv.span, I2), fill: "none", stroke: css("--ink-2"), "stroke-width": 1.4, "stroke-dasharray": "5 3"}, plot); } }
+  // the focus chain's spread
+  if (fc.curves.p2_5 && fc.curves.p97_5) { const lo = fc.curves.p2_5, hi = fc.curves.p97_5; let a = "", bk = ""; const P = idxs.filter(i => lo[i] != null && hi[i] != null);
+    P.forEach((i, n) => { a += (n ? "L" : "M") + x(g[i]).toFixed(1) + " " + y(hi[i]).toFixed(1); }); for (const i of P.slice().reverse()) bk += "L" + x(g[i]).toFixed(1) + " " + y(lo[i]).toFixed(1);
+    const ci = L.findIndex(c => c.id === chainFocus); el("path", {d: a + bk + "Z", fill: css(CHAIN_COL[ci % 4]), opacity: 0.22}, plot); }
+  const shown = L.filter(c => chainShow.has(c.id) && c.id !== chainFocus).concat([fc]);
+  for (const c of shown) { const ci = L.indexOf(c); el("path", {d: pth(g, c.curves.span, idxs), fill: "none", stroke: css(CHAIN_COL[ci % 4]), "stroke-width": c.id === chainFocus ? 2.4 : 1.5, "stroke-linejoin": "round"}, plot); }
+  // direct labels at the right
+  const lab = shown.map(c => ({c, v: c.curves.span[idxs[idxs.length - 1]]})).filter(o => o.v != null).sort((a, b) => b.v - a.v);
+  let last = -1e9; for (const o of lab) { let yy = y(o.v); if (yy - last < 13) yy = last + 13; last = yy; el("text", {x: W - m.r + 6, y: yy + 4, style: "font-family:var(--f-body);font-size:11px;font-weight:600", fill: css("--ink")}, svg).textContent = o.c.id; }
+  // hover
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const cross = el("line", {y1: m.t, y2: H - m.b, stroke: css("--ink-2"), visibility: "hidden"}, svg);
+  const hit = el("rect", {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent"}, svg);
+  const inv = px => { const t = (px - m.l) / (W - m.l - m.r); return lg ? Math.pow(10, Math.log10(X0) + t * (Math.log10(X1) - Math.log10(X0))) : X0 + t * (X1 - X0); };
+  hit.addEventListener("pointermove", ev => { const r = svg.getBoundingClientRect(); const f = inv((ev.clientX - r.left) / r.width * W); let i = 0, best = 1e18; for (const j of idxs) { const d0 = Math.abs(g[j] - f); if (d0 < best) { best = d0; i = j; } }
+    cross.setAttribute("x1", x(g[i])); cross.setAttribute("x2", x(g[i])); cross.setAttribute("visibility", "visible");
+    let h = `<div style="margin-bottom:4px;color:var(--ink-2)">${g[i].toFixed(1)} MHz</div>`;
+    for (const c of shown.slice().reverse()) { const ci = L.indexOf(c); h += `<div class="row"><span class="k"><i style="background:var(${CHAIN_COL[ci % 4]})"></i>${c.id}</span><span>${fmt(c.curves.span[i])} dB</span></div>`;
+      if (c.id === chainFocus && c.curves.p2_5) h += `<div class="row" style="color:var(--ink-3)"><span>  boards 2.5–97.5 %</span><span>${fmt(c.curves.p2_5[i])} … ${fmt(c.curves.p97_5[i])}</span></div>`; }
+    tip.innerHTML = h; tip.hidden = false; const bx = box.getBoundingClientRect(); let left = ev.clientX - bx.left + 14; if (left + 220 > bx.width) left = ev.clientX - bx.left - 234; tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, ev.clientY - bx.top - 20) + "px"; });
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  document.getElementById("legendI").innerHTML = `<span><i style="background:var(--bad);opacity:.25"></i>Stop mask (forbidden above the dashed line)</span><span><i style="background:var(--ink-3);height:4px"></i>Asked pass band</span><span><i style="background:var(--band-gnss)"></i>GNSS</span>${showToday ? `<span><i style="border-top:2px dashed var(--ink-2);height:0"></i>${TODAY[throwSel][2]}</span>` : ""}<span><i style="background:var(${CHAIN_COL[L.findIndex(c => c.id === chainFocus) % 4]});opacity:.3"></i>${chainFocus}: spread across boards</span>`;
+}
+function partsText(c) { return c.parts.map(([k, n]) => k === "lc" ? "LC " + n.replace(/^hp/, "HP ").replace(/^lp/, "LP ") : n).join(" → "); }
+function chainTable() {
+  const t = document.getElementById("chainTable"); if (!t) return; const L = chainList();
+  t.tHead.innerHTML = `<tr><th>Chain</th><th>Parts, in order</th><th>Mean loss</th><th>HI 1400–1427<br>min / ripple</th><th>Stop masks<br>nominal / worst board (asked)</th><th>Skirts 10 / 20 %<br>below · above</th><th>Consigned</th></tr>`;
+  t.tBodies[0].innerHTML = L.map((c, ci) => { const stops = c.masks.filter(mk => mk.kind === "stop" && mk.asked).map(mk => { const ok = mk.worst == null ? null : mk.worst >= mk.asked;
+      return `<div><span class="note">${mk.band[0]}–${mk.band[1]}</span> <span class="pill ${ok == null ? "na" : ok ? "ok" : "no"}">${ok == null ? "" : ok ? "✓ " : "✗ "}${mk.nom != null ? mk.nom.toFixed(1) : "–"} / ${mk.worst != null ? mk.worst.toFixed(1) : "–"} (${mk.asked})</span></div>`; }).join("");
+    const sk = c.skirts || {}; const s2 = k => sk[k] ? sk[k].rej_db.toFixed(0) : "–";
+    const cons = c.parts.filter(([k, n]) => /N016|B8666|AVX|LP0D|@/.test(n)).length;
+    return `<tr><td><div class="opt" style="--c:var(${CHAIN_COL[ci % 4]})"><b><i></i>${c.id}</b></div></td><td style="min-width:200px">${partsText(c)}</td><td class="num">${c.mean_loss != null ? c.mean_loss.toFixed(2) + " dB" : "–"}</td>
+      <td class="num">${c.hi ? c.hi.min.toFixed(2) + " / " + c.hi.ptp.toFixed(2) + " dB" : "–"}</td><td>${stops}</td><td class="num">${s2("lo-10%")} / ${s2("lo-20%")} · ${s2("hi+10%")} / ${s2("hi+20%")} dB</td><td class="num">${cons ? cons + " part" + (cons > 1 ? "s" : "") : "none"}</td></tr>`; }).join("");
+}
+function planControls() {
+  const ts = document.getElementById("throwSeg"); if (!ts) return; ts.innerHTML = "";
+  for (const [k, lbl] of THROWS) { if (!D.chains || !D.chains[k]) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = lbl; b.setAttribute("aria-pressed", String(k === throwSel));
+    b.addEventListener("click", () => { throwSel = k; chainShow = null; chainFocus = null; renderPlan(); }); ts.appendChild(b); }
+  for (const v of ["near", "full"]) { const b = document.getElementById("v-" + v); b.setAttribute("aria-pressed", String(v === viewSel)); b.onclick = () => { viewSel = v; renderPlan(); }; }
+  const tc = document.getElementById("todayChip"); tc.setAttribute("aria-pressed", String(showToday)); tc.onclick = () => { showToday = !showToday; renderPlan(); };
+  const cc = document.getElementById("chainChips"); cc.querySelectorAll("button").forEach(b => b.remove());
+  const L = chainList(); if (!chainShow) chainShow = new Set(L.map(c => c.id));
+  L.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (c.id === chainFocus ? " focus" : ""); b.style.setProperty("--c", `var(${CHAIN_COL[ci % 4]})`);
+    b.setAttribute("aria-pressed", String(chainShow.has(c.id))); b.title = c.note; b.innerHTML = `<span class="sw"></span>${c.id}`;
+    b.addEventListener("click", () => { if (chainFocus === c.id) { chainShow.has(c.id) && chainShow.size > 1 ? chainShow.delete(c.id) : chainShow.add(c.id); } else { chainFocus = c.id; chainShow.add(c.id); } renderPlan(); }); cc.appendChild(b); });
+}
+function renderPlan() { chartI(); planControls(); chainTable(); }
+
+// ---------------------------------------------------------------- controls
+function controls() {
+  const sc = document.getElementById("scenChips"), fc = document.getElementById("focusChips");
+  sc.querySelectorAll("button").forEach(b => b.remove()); fc.querySelectorAll("button").forEach(b => b.remove());
+  for (const s of SC) {
+    const avail = has(s, band);
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (avail ? "" : " pending"); b.style.setProperty("--c", `var(${s.color})`);
+    b.setAttribute("aria-pressed", String(show.has(s.id) && avail)); b.innerHTML = `<span class="sw"></span>${s.id} ${s.name}${avail ? "" : " (computing)"}`;
+    if (avail) b.addEventListener("click", () => { show.has(s.id) ? show.delete(s.id) : show.add(s.id); if (!show.size) show.add(s.id); render(); });
+    sc.appendChild(b);
+    const f = document.createElement("button"); f.type = "button"; f.className = "chip" + (focus === s.id ? " focus" : "") + (avail ? "" : " pending"); f.style.setProperty("--c", `var(${s.color})`);
+    f.setAttribute("aria-pressed", String(focus === s.id)); f.innerHTML = `<span class="sw"></span>${s.id}`;
+    if (avail) f.addEventListener("click", () => { focus = s.id; show.add(s.id); render(); });
+    fc.appendChild(f);
+  }
+}
+function render() { if (!has(scById(focus), band)) focus = "S1"; controls(); chartA(); chartP(); multiples(); }
+for (const b of ["lband", "broad"]) document.getElementById("b-" + b).addEventListener("click", () => { band = b; for (const o of ["lband", "broad"]) document.getElementById("b-" + o).setAttribute("aria-pressed", String(o === b)); render(); });
+const H = (location.hash || "").slice(1).split(".");
+if (H.includes("broad")) { band = "broad"; for (const o of ["lband", "broad"]) document.getElementById("b-" + o).setAttribute("aria-pressed", String(o === band)); }
+const hf = H.find(t => /^S[1-6]$/.test(t)); if (hf) focus = hf;
+const solo = H.find(t => t.startsWith("solo")); if (solo) document.documentElement.classList.add("solo", solo);
+const ht = H.find(t => ["A", "B", "C", "D", "L25"].includes(t)); if (ht) throwSel = ht; if (H.includes("full")) viewSel = "full";
+(window.DECISION_DATA ? Promise.resolve(window.DECISION_DATA) : fetch("data.json").then(r => r.json())).then(d => { D = d; if (hf) show.add(hf); table(); cards(); chartC(); render(); renderPlan(); })
+  .catch(() => { document.querySelector("#optTable tbody").innerHTML = `<tr><td class="loading">The simulation results did not load. Reload the page.</td></tr>`; });
+const mq = window.matchMedia("(prefers-color-scheme: dark)"); const redraw = () => { if (D) { chartC(); render(); renderPlan(); } };
+mq.addEventListener && mq.addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+})();
+</script>

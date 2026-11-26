@@ -1,0 +1,1018 @@
+# DroneChirp-TXR layout: the floorplan and why
+
+## Rev B (2026-11-23): what moved
+
+docs/REVB.md lists the changes block by block. The board is now **80 x 155.5 mm**.
+
+![rev B placement, top](images/revb/placement_top.png)
+
+- **The GNSS strip, y 27-53.5** (gen/outline.GNSS_STRIP), sits between the cold slot and the flip-flop row; everything
+  below it moved down 26.5 mm. Each lane's front end runs in two Harwin S03 cans, 15 x 10 mm, stacked (FRAMES).
+  - Each can clips onto six S0911-46R clips, which JLCPCB places. The cans go on by hand, with no solder.
+  - Lane 0 runs from x 20.5 to 35.5 and lane 1 is its mirror image. They leave x 35.5-44.5 between them for the
+    centre bridge's nets and the LNAs' LDO.
+  - The GNSS inputs are edge SMAs (Prompt 45, round seven; until then U.FL above each input can's inner end, at x 37.6
+    and 42.4): J701 on the left edge and J801 on the right, centre pins at y 30.5, barrels off the edge.  Each ESD
+    diode stands by its SMA; the 50 ohm line runs along y 28.8 above the input can to the 33 pF by the can's inner
+    corner, which drops to In2 as before (gen/revb_plan.front_end).  The cover's side walls are notched for the plugs
+    (mech/cover.scad).
+  - A chain enters and leaves a can on In2, under the ring; the ring has no gap.
+- **The samplers** (U710, U810) sit above the fanout, either side of it, both at rot 0: CLK down toward the ADCLK944's
+  Q1 (top left) and Q3 (right side), D to the left (fed from In2), Q to the right toward the RX mux (2026-11-24; see
+  "The GNSS strip and the samplers, by hand" below).
+- **The RX muxes** (U711, U811) sit right of their samplers. Their common port goes up the corridor between the cans on
+  In2 to J1.
+- **The four rows A-D** (gen/bank.py) hang their arms on one side only:
+  - A and B, at -10.7 and -3.5 mm from the switch column, hang theirs toward the column;
+  - C and D hang theirs away from it, toward the middle. Since 2026-11-24 (chains C-6 and D-5, no N016MD9S) C is at
+    +5.0 and D at +12.0 in channel A, and -4.5 and -11.5 in channel B (channel B's D -10.5 since 2026-11-25, for the
+    thermal check: round four, below):
+    - row D came 1.5 mm in, so its arms end 1.1 mm clear of the centre column;
+    - channel B's C and D a further 0.5 mm, since its B8666 terminations face row D;
+    - the thermal check's worst lab-to-flight swing (row B.D's LFCG-1800+) is 1.56 C so: 1.63 C with both channels
+      at 5.0/12.0, and 1.86 C at 5.0/13.5.
+  - Row D's lpg4 has two arms at each of four nodes, a PS and a PCT (Cc, then the tank's L and C side by side, each
+    to its own ground via, as in rev A). They stand one below the other on the row's far side, the PCT first, and
+    the node is stretched to hold both (`placement.compact_row`). Put both at the node, they overlapped. One each
+    side (rev A's way) would not fit between row C and the centre column.
+  - Rows B and C still start 5 and 6 mm lower than A and D (bank.ROW_Y0).
+  - The rows run y 75-108, row D the longest. Since 2026-11-25 (chain D-6) row D has a Mini-Circuits LFCV-1450+
+    ahead of its LFCG-1800+, 5.5 mm more. Its last two parts stand beside the outgoing switch, which stays where it
+    was (`bank.ROW_PAST`, 5.6 mm): row D is the outer row on its side and meets the switch on its lower throw, so
+    its line leaves the LFCG's out pad straight down and turns into the throw 0.30 mm below the LFCG's courtyard.
+    The LFCV sits 0.04 mm from its neighbours' courtyards (`bank.INLINE_SNUG`), not 0.3. Nothing from the outgoing
+    switch down (the stubs, the attenuator, the jack's parts) moved.
+  - The outgoing switch sits under row C.
+  - Placement: `docs/images/revb/placement_rows_chA.png` and `placement_rows_chB.png`.
+- **The band switches are PE42540s.**
+  - The incoming one is turned 180 degrees (RFC up); the outgoing one is not turned (RFC down).
+  - Their control pins (27-31) face into the bank, with their capacitors on the bottom under them.
+  - The 74LVC2G14 (V1's inverter) and its pulls sit on the bottom beside the outgoing switch, toward the board's edge.
+    The LFCGs' ground vias pass through the board under rows C and D's ends.
+- **The bank monitors** (U511, U512, TMP1075) are on top, beside row A's end.
+- **The clock section** is rev A's, 26.5 mm lower, except the LMK1D1204 (U104), which moved up 4.7 mm and (2026-11-24)
+  2 mm right, so the fanout's Q3 runs out to sampler 1 between them.
+  - Channel B's row D hangs its arms toward the middle, so the LMK1D1204 had to clear them.
+  - Its RFoutB blocks now hug the PLL's right edge. Its input terminations stand either side of that pair, its
+    VAC_REF and VDD capacitors underneath, so the pair reaches its pins above the bank's keep-out.
+  - C116, R420, C118 and C122 are anchored, because the GNSS samplers' parts crowd the strip above the fanout.
+- **In2** (2026-11-24):
+  - +2V5_CML is a block under each flip-flop and its legs (y 59.6-67), joined by a bar under the fanout, with a 3 mm
+    stem from the lane-1 bridge down beside lane 1's cans. The strip and the middle of the sampler row are ground:
+    the chains' exits to the samplers and the fanout's Q0 and Q2 cross there.
+  - +3V3_PLL lies under the PLL, 26.5 mm lower than in rev A.
+
+### The pair-skew, power and return-via fix (2026-11-26, the pod fix agent; in progress)
+
+Post-layout simulation of the release candidate (S2's sim/pair_skew.py, S3's sim/pi/) found 10 differential pairs over
+the 2 % skew rule, five rails over their copper-drop limits, the CML parts' decoupling 4-10 mm from their pins, and
+ground-cavity modes at the clock harmonics driven by fast vias with no ground via near.  The fix, and the tools:
+
+- **Matching is by delay** (docs/SIMULATION_PLAN.md section 5): `gen/tune.py` measures with sim/pair_skew.py itself
+  (each piece at its layer's eps_eff from sim/rf_lines.py, outer 3.45, inner 4.4, vias by barrel) and meanders the leg
+  that arrives first, every pair in pair_skew's list (the GTP lanes and loopbacks included), to 1.5 ps.  The round-five
+  table that stood here (TX clocks "matched to 0.00 mm") was a length rule: lane 0 was 35 ps apart in delay, one leg on
+  F.Cu and the other on In2.  The table is gone: the release's PAIR_SKEW.txt (mfg/make_release.py runs
+  `sim/pair_skew.py --gate`) is the record.
+- **The rework** (`gen/rework.py`, `python3 gen/board.py --rework SRC [--rip NETS]`): the plan, then SRC's router copper
+  put back item for item but for the nets named, then the router for those (pairs first, as pairs: routes.ROUTE_PAIRS,
+  the N leg drawn along the P leg, router.HUG) with the repair free to rip any imported net.  A small campaign changes
+  a dozen nets of a routed board instead of re-routing all 200.
+- **Return vias**: routes.grid_return_vias as each fast net is routed, gen/stitch.py after the route (and stitching in
+  S3's two regions), `tools/launch_check.py --return-vias` as the check (every fast via has a ground via within 1.0 mm).
+- **Power**: ISNS_* in their own class (0.6 mm), the precision rails' feeds routed 0.8 mm on F/B first and widened to
+  1.0 mm (router class "huge"), the 5 V entry as pours with three vias (revb_plan.power_entry), the 5 V feed's layer
+  changes given three vias (routes.multi_vias).
+- **Sampler outputs**: both lanes cross symmetrically (revb_plan.mux_lines: MQ on In2, MQB on In3, two vias each).
+- Decoupling within 1 mm of the CML and PLL supply pins (gen/decap_plan.py, a helper agent's: each pin's 100 pF and
+  100 nF on B.Cu under a via the pin shares, its ground pad on a via of its own or a stub to the chip's paddle vias), a
+  1 uF X7R beside each NB7V52M (C298, C398, C734, C834) and the LMX2572's missing 100 pF and 100 nF (C160-C168); J802
+  and TP410 moved so U810's pin 12 and U102's pin 7 have room.
+- **What the reworks taught** (three rounds of three runs, 2026-11-26 night):
+  - routed as pairs, P's own escape could wall N's pin in at J1: the TX pairs leave J1 by plan (revb_plan.gtp_escapes:
+    TX0 north to two vias between R497's pads, TX1 south between J1's rows), and a pair left in pieces is tried again
+    N first;
+  - a return via laid beside a chip's pins walled the next pair's pins in (LOOP0 at U711's pins 18-19): return vias keep
+    0.75 mm from every other net's pad, and the rest go in after the repair;
+  - the loopbacks leave U711 under heater R533's bottom pad and the sampler crossing's vias, where only In3 passes:
+    the GTP and loopback pairs may take In3 (the N leg follows P, so both share it), and loopback 0 is routed first;
+  - lane 0's first sampler crossing put its vias on R533's pad and beside CLK_Q2P's escape via; redrawn;
+  - with the hug alone an N leg whose P had dived to B.Cu stayed on F.Cu: the N leg is now first held to P's corridor
+    (routes.pair_mask: the hug band and 1.5 mm round its own pads), free only if that fails; a pair routed whole is no
+    longer a wall the repair may rip (it had sent lane 1's N leg 88 mm round to free a pin for REFCLK);
+  - REFCLK and P2C_CLK are routed as pairs too (their lone vias drove S3's 3.6-3.7 GHz cavity modes);
+  - loopback 0's legs leave U711 by plan (revb_plan.mux_lines: each straight down to a via below R533's pad):
+    whichever leg the router took first walled the other's pin in;
+  - two router bugs: a line leaving a via was not tested for its own width class on the new layer (a 0.8 mm rail came
+    0.09 mm from a signal: most of a test board's clearance errors), and the slots' keep-out held lines only up to
+    0.4 mm (the slots and the cut-away are now obstacles of every class); and the import now drops SRC's ground vias
+    within 0.55 mm of a new planned one (two hole-to-hole errors);
+  - the output jacks' feeds are 0.15 mm from the ESD diode's node to the pin (S2c: routes.OUT_FEED, about 70 ohm, a
+    series L against the output section's shunt C), with the pad's shunts on arms of their own, the DNP C?16/C?17
+    dropped and the pad at 95.3/71.5/95.3 ohm (the helper's).
+- **The taps on their lines** (S1b's 3D model of ATTIN_A's shared 0.4 mm tap branch: 0.55 pF, 1.06 dB lost in band,
+  2.1 dB at 6 GHz; the rule now: a tap resistor's line pad sits on its line, the line running into the pad, never on a
+  branch, never two taps on one arm): R140/R141 and R207/R307 on ATTIN_A/B and R138/R139 on BANK_A/B_IN have their
+  pads centred on the line (placement.revb_parts); R137, R925 and R926 abut their line's via (revb_plan.TAP_PAD,
+  0.50 mm centre to centre, no stub).  Three left as they are (accepted 2026-11-26): R132 (DET_CLK at Q2's via,
+  0.95 mm: nearer, its 49.9 ohm lands on R114's ground via, and heater R533 blocks the north), R136 (REF SQ on SQ_P)
+  and R128 (DET_REF on REF_PAD): 10 MHz-class reference lines, router nets, where a 6 mm stub does not matter.
+- **Round B** (2026-11-26 morning): round A (everything but the taps, from RC1) left REFCLK_P, P2C_CLK_N and PLL_CSB
+  in pieces and failed TX1 and RX1 on the eps range and loopback 1 on skew.  What round B found and changed:
+  - the second leg held to its first's corridor (routes.pair_mask) is walled in on every long pair: the first leg,
+    routed alone, takes channels one track wide.  The fallback (free, hug only) parts the legs; an inner layer the first
+    leg does not use now costs the second leg INNER_ALONE (6) times as much (routes.route_power);
+  - a router bug: a pair left in pieces was taken up by the later rf/bb passes with their own spec, on every layer (the
+    In3 that TX1's and RX1's N legs took); a pair's legs now keep their pair's spec in every pass (autoroute's `take`);
+  - REFCLK and P2C_CLK (a 170 ps limit) leave J1 by plan as RC1 had them (revb_plan.gtp_escapes; P2C's P via 0.185 mm
+    off U404's paddle tab) and may use In2 (routes.REF_COST);
+  - loopback 1's DC blocks stand 9.2 mm apart (C308 east of U301, C310 west), so its N leg needs about 11 mm more than
+    its P leg, and tune finds 4.5 mm; the flip-flop legs' tap re-plan (parity P27: the taps on the line, the loopback
+    taps nearest the pins) is to bring the two legs' starts within about 1.3 mm;
+  - antipads (S1b): fill-only rule areas "ANTIPAD:<net>" on every layer past a fast via's exit, 0.8 mm (In4 0.9), shrunk
+    toward 0.6/0.7 only for another net's In2/In3 line's reference or the via's own ground via (whose centre must stay
+    outside: KiCad 10 drops a ground via's pad where its centre is in a no-fill area), the ground via placed 0.95 mm out
+    (stitch.return_vias); tools/launch_check.py --return-vias also counts "GND VIA UNJOINED" by sampling the fill.
+- **Hand-off (2026-11-26, about 09:20; the pod fix agent's context ended here).**  Scratch directory (call it PF):
+  `/tmp/claude-1000/-home-jason-mnt-local4TB-2TBext4-frank-stuff-mudd-Quantum-FPGA-Brain-1-Jason/e3c52126-802b-4a09-82aa-866607a7aded/scratchpad/podfix`.
+  - **Running jobs**, each a copy of this tree in PF/rwN (its gen/ copied at launch).  Each runs `run.sh`:
+    `gen/board.py --rework PF/roundA.kicad_pcb --rip TX1_P,TX1_N,RX1_P,RX1_N,LOOP1_P,LOOP1_N,REFCLK_P,REFCLK_N,P2C_CLK_P,P2C_CLK_N,PLL_CSB`
+    with DRONECHIRP_REWORK_ONLY=1, DRONECHIRP_SIG_POP=4, DRONECHIRP_REPAIR_S=2400 and DRONECHIRP_REPAIR_MORE=1.  The
+    PID is in PF/rwN/run.pid (the KiCad python child is the next PID), the log in PF/rwN/route.log, the snapshots in
+    PF/rwN/imported.kicad_pcb and first_pass.kicad_pcb, and the board, when done, in PF/rwN/hardware/DroneChirp-TXR.kicad_pcb.
+    A run takes 60-100 min on the loaded machine.  Stop a job by its PID only (never pkill -f).
+    - rw1 (seed 3, started 08:32): the pair-spec lock and INNER_ALONE 6, without the REFCLK escape or In2 for the
+      reference clocks.  TX1 and RX1 joined in its first pass; REFCLK_N (walled at J1.15) and P2C_CLK_P (its via at
+      J1's channel foot boxed in) were still in pieces, and its repair is slow.
+    - rw2 (seed 11) and rw3 (seed 8), started 08:56: everything in rw1, plus REFCLK's planned escape, In2 for REFCLK
+      and P2C_CLK (routes.REF_COST) and P2C's via 0.185 mm off U404's tab.  In their pair pass REFCLK and P2C_CLK came
+      out whole, for the first time in any rework.  RX1 was left in pieces: RX1_N, routed first, walled at J1, likely
+      by REFCLK's new planned escape beside its pins.  The repair takes it up with the pair's spec.  If it stays in
+      pieces, plan RX1's escape from J1 as TX1's is (revb_plan.gtp_escapes).
+  - **Judging a finished run:**
+    - its log's `copper: ... nets with unjoined pieces:` line must list nothing but GND (the usual false one: check that
+      it is DRC-connected);
+    - then PF/gates.sh BOARD: pair_skew --gate, launch_check --return-vias (with GND VIA UNJOINED) and --in2,
+      pcb_check (DRC; copy the tree's .kicad_pro/.kicad_dru beside the board first);
+    - expect loopback 1 (+39 ps, the DC blocks 9.2 mm apart, the P27/P28 re-plan's job) and its sums to fail, and
+      TX1/RX1 to pass or fail on the eps range (the legs' class shares: see the pair_skew row's layers).
+    - PF/rw2_allpairs_outer.kicad_pcb: a whole board from an all-pairs, outer-only run.  It had the spec bug, so
+      7 rows fail; a fallback only.
+    - Round B's board is an intermediate: the final rework (P27/P28 below) re-rips the legs, the loopbacks, the muxes'
+      surroundings and RX0/RX1, and should start from the best round-B board (or round A's) as SRC.
+  - **Open items for the fresh agent:**
+    - P27/P28 (next section): the leg pattern, the mux moves, thermal and firmware gen/test, tap_branches on the new
+      legs, and the sampler D taps' geometry to the coordinator;
+    - the LOOP1 meander: needed only if the P27/P28 placement still leaves the loopback legs' starts far apart.  tune
+      finds about 4.5 mm on F.Cu by U811; a planned B.Cu serpentine is the fallback;
+    - REFCLK/P2C_CLK: In2 allowed (routes.REF_COST), escapes planned (revb_plan.gtp_escapes), antipads (they are in
+      stitch.ANTIPAD_NETS) and return vias like the GTP pairs; launch_check --return-vias covers them through
+      pair_skew's legs;
+    - the final antipad radii: stitch.ANTIPAD 0.8 mm (In4 0.9), floor 0.6/0.7.  Report the refill's line "N shrunk ...
+      M would need less than the floor" (target 0);
+    - GND VIA UNJOINED (launch_check --return-vias; target 0): 7 on round A's board after a test refill.  The rest are
+      In2/B joins and two In4 cases at the floor.  The fast vias with no ground via within 1.0 mm (about 40, "no room")
+      are a standing failure of --return-vias: report the number;
+    - sync-values: the main tree's netlist already has the filter refit (C2105/C3105 6.8 pF GJM1555C1H6R8WB01D C2169817,
+      L2206/L3206 9.2 nH LQW15AN9N2G8ZD C6287432).  Copy the final board into hardware/ (with its .kicad_pro and
+      build/netclasses.json), then `python3 gen/board.py --sync-values`, then `python3 gen/board.py --refill` (tune, return
+      vias, antipads, fill, drcfix), then the gates;
+    - S2c's A-1/B-1 refits, if they land: --sync-values again;
+    - **RC2's release steps:**
+      1. the gates: pcb_check --placement and DRC 0, launch_check --in2 and --return-vias, net_check, pin_audit,
+         doc_check, parity_check, `sim/pair_skew.py --gate`, then `sim/as_laid_rows.py --mc 300` (report changes);
+      2. the board path to the coordinator for S2c (pair_skew, clock_paths, serdes_eye, tx_path_12g, gnss_chain,
+         as_laid_rows) and S3b (dc, pdn, jitter, cavity);
+      3. after their OK: `mfg/make_release.py --label "rev B release candidate 2, ..., awaiting Jason's review"`
+         (it runs pair_skew --gate itself; nothing is ordered or uploaded);
+      4. refresh docs/images/revb renders (tools/render_pcb.py, kicad-cli 3D);
+      5. the BOM diff against round B: the four filter parts above, and the P27/P28 parts if any change.
+  - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
+    rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
+
+### Pod fix agent 3's state (2026-11-26, from about 12:20; kept current)
+
+- **The work is in build/podfix/** (the session scratchpad is no longer used):
+  - orig/ the backups of every file Pod fix agent 2 changed; gates/ every gate file (gate_fin1.txt and on);
+  - src/rw2.kicad_pcb the final rework's SRC, src/placement_p27.json (= build/placement.json);
+  - boards/ fin1 (the first P29 board) and the pair-debug board; models/ the BOM diff against RC1, P28's geometry,
+    pod_legs.py, RC1's release CSVs;
+  - scripts/launch.sh NAME SEED [VAR=VALUE] (a rework in runs/NAME, its process group id in runs/NAME/run.pid),
+    autogate.sh NAME, gates.sh BOARD TAG, test_pairs.py (gen/pairs.py on a synthetic board), pairnets.py.
+- **gen/pairs.py, the coupled pair router** (P29's coupled pairs): each ROUTE_PAIRS pair as one centreline in the
+  router's new "pair" class (half 0.29 mm: two 0.2 mm legs 0.351 mm apart), legs offset +-0.1755 mm, 45 degree turns
+  only, vias as pairs across the line, planned fan-outs at the ends, polarity fixed at the start and checked at the
+  goal. routes.autoroute tries it first for every pair (DRONECHIRP_COUPLED=0 turns it off), the old legs-one-at-a-time
+  pass only where it fails; the repair re-lays a ripped coupled pair coupled (route_power's coupled=).
+- **A development loop:** DRONECHIRP_PAIR_SERVER=DIR stops a rework at the pair pass and forks a trial per
+  DIR/req_ID.json (gen/pairs.py reloaded), so a pair trial costs seconds, not the 20 minutes the rework takes to
+  get there.
+  - The server run is runs/srv2 (with the polarity-swapped netlist).
+  - Requests are {"pairs": [P nets], "save": bool, "pop": N, "env": {...}}.
+  - Useful env: DRONECHIRP_COUPLED_RIP=1 (other nets' router copper becomes a soft wall, ripped where crossed),
+    DRONECHIRP_COUPLED_DUMP=DIR (a failed search's stamp; scripts/stamp_view.py renders it),
+    DRONECHIRP_COUPLED_PROBE="x,y,L;..." (what blocks the centre there), DRONECHIRP_COUPLED_HEUR (the A* weight).
+- **The lanes' polarity (13:20, coordinator's approval):** the twist was in the pads. The pod now swaps P/N at the TX
+  DC blocks and the RX muxes' COM pins, with TXPOLARITY/RXPOLARITY set in the gateware. Details in the chat log.
+- **pairs.py as it stands (about 14:30):**
+  - The search is an A* over (layer, cell, direction), with a backward cost-to-go field as its heuristic (weight
+    1.35). Goals carry their fan-out cost; a pair via needs ground-via room; the ends grow +2/+4.5 mm when walled in;
+    fan-outs may take their own vias.
+  - **Laid coupled on the board:** CLK_Q2P (28 mm, 1 via pair, ripping HEAT1_I) and CLK_Q0P (32 mm, 2 via pairs).
+    CLK_Q0 is twisted in its pads (U103 Q0/Q0-bar against C203/C204) and was laid by going round.
+  - **Not yet:**
+    - LOOP0: its U712 end sits in a pocket on B, and the fan-outs fail.
+    - TX0/TX1: the search runs out of steps. The cost-to-go field finds a way across the GNSS band (In3 channels);
+      the real search, with its turn and via rules, does not.
+
+### Pod fix agent 2's state (2026-11-26, from about 09:25; kept current)
+
+- **Scratch (PF):** `/tmp/claude-1000/-home-jason-mnt-local4TB-2TBext4-frank-stuff-mudd-Quantum-FPGA-Brain-1-Jason/e3c52126-802b-4a09-82aa-866607a7aded/scratchpad/podfix`.
+  Backups of every file changed: PF/p27/orig/. The dev tree for placement and planned builds: PF/p27/tree.
+- **Round B gated:**
+  - rw2 = rw3. Each has RX1_P in pieces (J1.9 walled by RX0_N's diagonal); pair_skew 21/25; --in2 passes;
+    --return-vias 50 failures, GND VIA UNJOINED 8; DRC 0 violations, 2 unconnected.
+  - rw1 is worse (REFCLK_N and P2C_CLK_P in pieces).
+  - **SRC for the final rework: PF/rw2/hardware/DroneChirp-TXR.kicad_pcb.**
+- **Done in the main tree** (not yet on a routed board):
+  - P28 option Y: the schematic (U712/U812, C735/C835, R720/R721, R820/R821; nets LOOP?_T_P/N and G?_LDUM_P/N; the pod's
+    channel 0 p/n swapped, see the chat log), ERC 0, pin audit PASS, net_check 69/69;
+  - P27's option (a) legs (placement.ff_legs, TAP_* constants; routes.leg_ties; decap_plan.tx_flipflop's ground vias),
+    U?12 and its parts placed under each balun;
+  - the RX escapes (revb_plan.gtp_escapes);
+  - anchors for eleven placer-placed parts the new nets would have moved;
+  - J302, TP412, C728, C825 and C430 nudged.
+- **P29 (GNSS keep-outs, 2026-11-26):**
+  - routes.gnss_keepouts: per-net router zones for every ROUTE_PAIRS leg (3 mm band round G?_JACK/N1/S0/A0 on F/B;
+    In2/In3 crossings only along right-angle channels; no via in the band, the 5 mm jack discs or the cans);
+  - routing.own_via_guard applies them; tune.py's meanders keep out of them too;
+  - the gate is `tools/launch_check.py --gnss-keepout` (S2e's; rw2 had 344).
+- **The planned board** (PF/p27/tree, 820 parts): pcb_check --placement 0 items. Thermal 1.39 C (it was 1.40).
+  Firmware gen/test pass. doc_check 0 stale.
+- **The final rework** (PF/p27/launch_fin.sh NAME SEED; SRC rw2). It rips LOOP0/1, TX0/1, RX0/1, REFCLK, P2C_CLK,
+  INJ0/1 and S_RX_SEL. PF/p27/autogate.sh NAME waits for a run and writes PF/p27/gate_NAME.txt via PF/p27/gates2.sh
+  (pair_skew, return vias, --in2, --gnss-keepout, DRC).
+  - fin1/fin2 (from 10:26): the pairs parted in the pair pass. A pair-debug trial (PF/dbg) showed every masked second
+    leg walled in at its own end pad.
+  - fin4/fin5 (from 11:20) add routes._partner_guard (the first leg keeps 0.9 mm from the second's pads), a roomier
+    pair_mask (2.5 / 1.5 mm), the planned U?12 loop-line escape and the RX bends at J1. LOOP0's mismatch fell from 42
+    to 17 mm; TX0 (50.8 mm) and TX1 (42.7 mm) are unchanged; RX0 went from 4.2 to 7.4 mm.
+  - **Open:** the pair router cannot keep TX0/TX1 (and REFCLK, P2C_CLK) together across the board. Two ways out: route
+    a pair as one fat centreline (the router's "fat" class, half 0.4 mm, keeps the corridor for both legs) and offset
+    the two legs from it, or plan TX0/TX1's paths (J1 to C201/C202 and C301/C302, crossing the GNSS bands on In3
+    channels).
+- **fin1's result (12:10, the first P29 run; PF/fin1/hardware/DroneChirp-TXR.kicad_pcb; gates in PF/p27/gate_fin1.txt):
+  P29 clean, but not a release candidate.**
+  - 8 nets in pieces: +2V5_CML, SNS_SDA, TX_EN_3V3, INJ1_N, RX1_P/N, S_RX_SEL, TP_FF_B (GND is the usual false one).
+  - Pair skew as routed: TX0 about 290 ps apart, TX1 250 ps. After tune and the refill, the gates
+    (PF/p27/gate_fin1.txt) read:
+    - **--gnss-keepout 0** (P29's router keep-outs work);
+    - pair_skew 20 of 27, with TX0, the TX clocks, the tap legs, REFCLK and P2C_CLK passing. Failing: TX1, RX1, both
+      loop lines, both loopback sums, sampler 1 + RX1;
+    - DRC 1 violation (track_dangling) and 14 unconnected;
+    - --return-vias 48 failures, GND VIA UNJOINED 8;
+    - antipads: 61 shrunk, 1 below the floor (P2C_CLK_N In4, 0.62 at (50.70, 23.40));
+    - --in2 passes.
+  - fin2 was the same and is stopped. fin4/fin5 (the pair fixes) are still running, with autogate writing
+    PF/p27/gate_fin4.txt and gate_fin5.txt. Expect TX0/TX1 to part there too.
+- **The best routed board is still rw2** (21/25 pair_skew, DRC 0 violations, RX1_P in pieces), but it breaks P29
+  (344 GNSS keep-out violations).
+- **Next, in order:**
+  1. **The pair router:** route each pair as one corridor: a "fat" centreline (half 0.4 mm, router class "fat") with the
+     two legs offset ±0.175 mm from it, and the vias as pairs across it. Or plan TX0/TX1 by hand: J1's escapes,
+     straight In3 crossings of the GNSS bands at x 16 (lane 0) and x 64 (lane 1), into C201/C202 and C301/C302 (TX0_N's
+     68 mm, 3-via route in PF/dbg/pairs.kicad_pcb is the model). The second leg's failure to follow is reproducible in
+     about 25 min with DRONECHIRP_PAIR_DEBUG=1 DRONECHIRP_STOP_AFTER_PAIRS=FILE.
+  2. **The nets the new copper walls in:**
+     - TX_EN_3V3 at U202.1, beside lane 0's Q feed via (22.60, 59.80) and L286;
+     - INJ1_N from R385's new pad (lane 1's Q-bar injection tap, at x 64.5) to C826;
+     - TP_FF_B from J302 (moved to (76.0, 55.6)) to R139: plan the line, or put J302 elsewhere;
+     - S_RX_SEL to U712/U812 under the baluns (a planned via and an inner-layer run);
+     - +2V5_CML: find the lost piece (the feeds' rail ends, L?88/L?91, TP412);
+     - SNS_SDA.
+  3. Then tune, --sync-values (a no-op: the rework builds from the netlist, whose values are current), --refill and the
+     gates (PF/p27/gates2.sh: pair_skew, return vias, --in2, --gnss-keepout, DRC).
+  4. Then the hand-offs: the board to the coordinator for S2e (EM p5/p6, s2c_fix_reruns.sh) and S3b (dc, pdn, jitter,
+     cavity, --pcb-json, --tag fix); then make_release RC2, the renders into docs/images/revb/, and the BOM diff
+     (PF/p27/bom_diff_rc1_rc2.txt is ready).
+- **Models of this geometry:**
+  - PF/p27/pod_legs.py (the tap helper's line-with-taps wrapper at 3.75 Gb/s), loop on: balun 312-316 mV against the
+    ideal's 310-315; loopback eye 183-188 mV, 200-208 ps;
+  - sim/p28_options.py --geom PF/p27/p28_geom_pod.json --tag podfix2 (build/p28_options_podfix2.json; its figure in
+    PF/p27/simroot, not docs/).
+
+### Next: the flip-flop legs (P27) and the loopback stubs (P28), for the final rework (2026-11-26, the pod fix agent)
+
+Decided by the coordinator on 2026-11-26 and not yet built.  Everything below goes into ONE final rework from round B's
+best board (or round A's, podfix/roundA.kicad_pcb), then thermal and firmware gen/test, then the gates.
+
+- **What is there now** (planned copper since RC1, all four legs alike; board mm):
+  - U201's Q pin is at (15.52, 58.26) and its Q-bar pin at (15.02, 58.26).
+  - Each pin runs straight down 1.40 mm at 0.20 mm into its DC block's line-side pad: C209.1 at (16.30, 59.76),
+    C211.1 at (14.24, 59.76).
+  - Off that pad hangs a 5.3-5.5 mm open chain:
+    - the choke's pad at 1.20 mm (L286.2 / L289.2, 0603);
+    - the loopback tap at 2.81 mm (R205.2 / R206.2, 20 ohm 0402);
+    - R284 / R285 (330 ohm) at the open end.
+  - Lane 1 is the same about the board's centre line: U301 at (67.27, 56.80), T301 at (67.27, 64.10).
+  - S2d's tap_branches.py fails it on the land spec.
+  - The balun pins: T201.3 (Q side) at (16.54, 62.39), T201.5 (Q-bar side) at (14.00, 62.39), T201.4 GND between.
+- **The leg pattern** (the ECP5 tap helper's, board-neutral; in S2d's model it reproduces the ideal: balun eye 305-308
+  mV against 306, loopback eye 193-195 mV at 138-144 ps).  Per flip-flop, Q and Q-bar mirrored about the chip's centre
+  line, 0402 taps, 0603 chokes, F.Cu over In1:
+  1. each pin keeps its 1.4 mm straight run at 0.20 mm; the line then goes 0.29 mm and turns OUTWARD (away from the
+     pair's centre line), runs 3.42 mm along the flip-flop's bottom edge (just clear of its courtyard), turns toward
+     the balun and runs 2.73 mm down beside the balun's outer edge;
+  2. the DC block lies across the foot of the down-run pointing inward, its far pad joined to the balun pin straight
+     along the pin row (1.44 mm centre to centre);
+  3. Q, in order from the pin:
+     - R?05 at 3.87 mm (outer side, far end up, C?08 beside its far pad, outward);
+     - the corner at 4.82 mm;
+     - R?84 at 5.26 mm (outer side);
+     - the choke L?86 at 5.69 mm on the INNER side, on a 0.30 mm arm of 0.40 mm, its far end by a via to the bias
+       feed on the other side;
+     - (the ECP5's 1 k test tap at 6.33 mm: the pod has none on this line);
+     - the block's pad at 7.55 mm;
+  4. Q-bar:
+     - R?06 at 3.87 mm;
+     - the choke L?89 at the corner on the OUTER side, its pad against the corner, its feed on top;
+     - R?85 at 6.33 mm (outer side);
+     - the block at 7.55 mm;
+     - (either choke placement, whichever the board allows);
+  5. every tap's line-side pad edge against the line: pad centre 0.415 mm from the line's centre, no arm; taps on one
+     side at least 1.07 mm apart, staggered across the line; never two taps on one arm;
+  6. +5.11 mm on each leg, mirrored, so the legs stay matched.
+  - On the pod the down-runs land where each choke's bias chain stands today: L287/R287 at (19.1-20.3, 62.0) and
+    L290/R290 at (10.5-12.0, 61-62), lane 1 likewise.  Those move outward.  The bottom under the chips is free but
+    for each NB7V52M's decoupling row (C298/C205/C206 at y 59.7-60.0, P26: keep within 1 mm of VCC).
+- **The loopback taps and the muxes (P28):**
+  - the C?08-to-mux line sets the flight band's ripple with the loopback deselected (S2d, build/loopback_stub.json:
+    4 mm 3.2/3.6/4.4/6.2 dB rows A-D, 20 mm 3.4/5.5/7.6/10.8);
+  - decided:
+    - lane 1: U811 about 4.5 mm east (revb_plan.MUX[1] to about (59.0, 58.4)), C?08-to-mux 6 mm or less, then matched.
+      C825 moves out from under it, and U811's decoupling, its paddle vias and the planned sampler crossing
+      (revb_plan.mux_lines) move with it.  Sampler 1's lines become about 12-13 mm and RX1 grows 4-5 mm;
+    - lane 0: U711 to x 28-30 (revb_plan.MUX[0]) for 13-15 mm.  R710-R714/C722 are re-placed only as far as
+      needed, with the sampler D taps kept on their lines; send their new geometry to the coordinator for
+      tap_branches.py.  Sampler 0's lines become about 7-9 mm and RX0 grows about 10 mm;
+  - open: the tap helper's option (a): R?05/R?06 under the pins with their far pads on F-to-B vias, and C?08/C?10
+    and the mux on the bottom under the chip and balun.  The pod's bottom is open there (asked and answered
+    2026-11-26).  Wait for the coordinator's word before choosing it over the outer-corner taps (5.5 mm apart,
+    C?08/C?10 about 9.5 mm apart) plus the agreed mux moves;
+  - held: C?08 at 1 uF instead of 100 nF, until S2d's model of it comes.
+- **Then:** thermal (the muxes and samplers sit in the heater groups), firmware gen/test, pair_skew on RX0/RX1, the
+  loopbacks and the sampler legs, tap_branches.py on the legs (or the geometry to the coordinator for S2e), the
+  gates, and board.py --sync-values and --refill.
+
+### The GNSS strip and the samplers, by hand (2026-11-24)
+
+![the strip and the sampler row, placement](images/revb/placement_strip_samplers.png)
+
+`gen/revb_plan.py` draws it once; `gen/placement.revb_parts` places the parts by it and `gen/routes.revb_copper` lays
+its copper, before anything else, each segment checked exactly against what is already there.
+
+- **Every LNA stage is laid the same way**, in a frame of its own (signal +a, supply side +b), turned 180 degrees where
+  the can's chain runs the other way:
+  - the 8.2 nH stands upright between SAW and LNA: 1.4-1.8 mm between their courtyards, too little for an 0402 lying
+    in line;
+  - the SAW's OUT runs to the inductor's lower pad, its upper pad to AI along AI's own axis;
+  - AO leaves along its row, runs 1.2 mm, then rises to the next SAW's IN;
+  - VCC (out along +a, then up) and PON (straight up) meet on a rail 1.75 mm off the chain. The rail runs back over
+    the stage to the ferrite (upright, over the SAW), with the 10 pF and the 100 nF hanging from it;
+  - a via at every ground pad: each LNA ground pin, each capacitor, the SAW's three ground pads tied to two vias.
+- **The LNAs were turned 180 degrees** from the first rev B anchors, in the same places. Each AI had faced away from the
+  SAW feeding it and each AO away from the next SAW, so no chain could be laid.
+- **Three In2 crossings a lane**, each with a ground via beside each signal via:
+  - the U.FL, its ESD diode and 33 pF outside the can, into the input can;
+  - LNA2's AO from the input can into the output can, through the 10 dB pad, which stands inside the output can;
+  - LNA4's AO through the 33 pF in the output can's corner, out to a via beside the sampler's D pin.
+
+  The top layer inside the cans and every via there belong to the chains alone. No track runs on B.Cu over an In2
+  crossing: B.Cu's ground fill is its near reference.
+- **The samplers face the fanout.** U710 (above the fanout's top-left Q1) and U810 (beside its right-side Q3) are both
+  at rot 0, CLK pins down. Their two clock legs are laid by plan on the top layer:
+  - each leg's 100 ohm pull-down stands at the driver's end; on a leg 0.5 mm from the other, its pad sits 0.27 mm off
+    the leg's centre line, away from the other leg;
+  - each leg's 100 pF block stands at the sampler's end.
+- **The fanout's Q0 and Q2** cannot reach their flip-flops on the top layer: Q0 would cross flip-flop A's D input or
+  its legs, and Q2 would cross sampler 1's clock. Their pull-downs stand at the pins, each leg drops to a via, and
+  the router takes them across the sampler row on In2 (routes.IN2_FIRST: In2 at a quarter of the other layers' cost).
+- **The LNAs' LDO** (U901) sits in the corridor between the output cans with its shunt and capacitors, not at the cold
+  end.
+- **Each flip-flop's** VT bias stands up-left of it, clear of D and D-bar's way up to the TX lane. Its loopback blocks
+  stand at the taps, and its 330 ohm injection taps beside their nodes.
+
+### Round four (2026-11-25): rows C-7 and D-6, the op-amp by section
+
+Approved in CLAUDE_CODE_CHAT.md Prompt 32: the new rows, the TLV9064 gate swap, a re-place and re-route.
+
+- **Rows.** Row C is chain C-7 (hp650): new values only, so not one of its parts moved. Row D is chain D-6: D-5 and a
+  Mini-Circuits LFCV-1450+ (FL?401) ahead of its LFCG-1800+ (now FL?402), in both channels. The row's last two parts
+  stand beside the outgoing switch (above, and `bank.ROW_PAST`, `bank.INLINE_SNUG`).
+- **The LFCV-1450+'s footprint**, `MiniCircuits_JV1210C_PL-307` (`gen/footprints.lfcv_pl307`), is PL-307 read off the
+  data sheet's drawing (docs/research/REVB_PARTS.md section 4). It is consigned (JLCPCB C4989879 has none).
+- **The gate swap** (`gen/sch_heat.UNIT`): each heater loop takes the TLV9064 section nearest where its lines go.
+  - The op-amp lies with pins 1-7 (sections A and B) facing south and 8-14 (C and D) north. Each section's output is
+    its outermost pin and its + input its innermost, beside the supply pins.
+  - Loop 1's transistor (Q501) is north-east: section C. Loop 2's (Q502) south-west: A. Loop 3's (Q503) south-east:
+    B. Loop 4's (Q504) west: D, as before.
+  - The named nets (HEATn_SET, HEATn_I, THERM_N) and the pMCU's pins are unchanged; only the unnamed Net-(U501x-...)
+    moved. ERC 0. tools/net_check.py's heater 1 path now runs through pins 10 and 8.
+  - The gates stand beside their sections (`placement.ANCHORS`): U503 (loop 2) and U509 (loop 4) 6 mm west of the
+    op-amp, at rev B's first two gate sites; U502 (loop 1) and U504 (loop 3) 8.3 mm east.
+  - At 6 mm east the gates stood in the squarer's REF IN corridor. The placer had then moved C101 4 mm from the
+    LTC6957's IN+ pin, and Net-(U101-IN+) failed in the RF stage of each route of the first campaign (stopped after
+    its first minutes). C101, C102, R103 and R104 are now placed by hand where rev B's placement had them.
+  - Loop 1's 100 ohm (R504, section C's output to Q501's base, 30 mm north) is placed by hand north-east of its
+    section. Left to the placer, it went 20 mm north into the clock section and pushed C112, C121, R107 and C828
+    off their places.
+  - The resistors south of the pMCU (R427-R430, R435, R436, R536, the four feedback 1 k and R515) are placed by
+    hand where rev B's placement had them (`placement.opamp_parts`). With the feedback 1 k now serving other
+    sections, the placer had dealt the cluster afresh. In the first full campaign (16 seeds) DET_A was then walled
+    in at R427 in every route, and DET_B at R428 in some.
+- **The op-amp's passives, each section's under its own pins** (`placement.opamp_parts`). Until now nine stood in one
+  row on the south side, and pin 3's + net crossed pins 1 and 2's lines: U501A-+ was unjoined in every route.
+  - On top, each section's 1 nF lies along its row under its output and inverting pins, one pad under each, so each
+    pin's line drops straight onto its pad. `routes.row_pad_vias` gives both pads a via on the far side, where the
+    lines leave for the 100 ohm and the 1 k (which the placer places).
+  - On the bottom, under the chip, each section's + group: the 4.7 k to ground straight under the + pin, the 1 uF
+    beside it, the second 16.9 k outermost so its other end leads away. Section C's 1 uF stands one step further
+    north, on the chip's centre line, because the heater R532 lies beside the group. Under section C's own pins it
+    had taken the spot of a far via of the 1 nF above it (those vias go through the board).
+  - `routes.plus_vias` takes each + pin inward to a via under the body and a bottom-layer stub to its 4.7 k.
+  - Loop 4's first 1 uF (C515) stands on the bottom beside its second 16.9 k. On top, among the gate U509's fan-out
+    and its line to the first 16.9 k, a planned build found its pad walled in.
+  - The op-amp's 100 nF (C514) now stands under its +3V3 pin. The placer had parked it 33 mm away, beside U508's own.
+  - The op-amp is no longer fanned out (`routes.NO_FAN`): fanned, its vias landed on the 1 nF parts' far side and
+    left them none.
+  - In a planned build every one of the op-amp's nets, and each loop's node between its two 16.9 k, routed whole on
+    its own.
+- **Thermal** (`python3 sim/thermal_layout.py --show placed`): with row D's LFCV-1450+ the worst lab-to-flight swing
+  was 1.88 C (row B.D's integrated parts, now the LFCV and LFCG together and 3 mm further down, +1.88 C in prop wash).
+  The limit is 1.6 C.
+  - A coordinate search over the heaters and BCP56s, each within 1 mm of where it stood (0.5 mm steps, the hottest part
+    no hotter), found 1.56 C, but only by moving R521 under the pMCU and Q501 and Q503 by their drive resistors; with
+    those held, 1.59 C.
+  - Channel B's row D 1 mm further in (-10.5 instead of -11.5) gives 1.71 C alone. With it the search moved seven
+    elements: R509 (-0.5, 0), R529 (0, -0.5), R531 (0, +1), R532 (0, -1), Q502 (0, -1), Q503 (-0.5, -0.5) and Q504
+    (0, -0.5) mm, x right and y down. Q503's drive resistors R526 and R527 moved with it.
+  - **Result: worst 1.54 C (prop wash and hot day alike), hottest part 85.1 C on the hot day**, as before.
+
+### The routing plan (2026-11-24; fully routed 2026-11-25)
+
+![rev B copper, top](images/revb/copper_top.png)
+
+`python3 gen/board.py` lays the planned copper, then routes the rest with CostasLink's grid router and its rip-up
+repair.
+
+**State, 2026-11-25 (round four): fully routed.** Four campaigns, `DRONECHIRP_REPAIR_S=5400`, each change below
+tried on 16 seeds side by side (nets left besides GND, which the fill joins):
+
+| campaign | what changed | first pass, in pieces | left after the repair |
+|---|---|---|---|
+| A | rows C-7 and D-6, the gate swap, the op-amp by section | 11-18 | 3-7; DET_A in every seed |
+| B | A, with the resistors south of the pMCU where rev B had them | 11-16 | 1-4; seeds 5 and 11: SPI_SCK only |
+| C | B, with the router's lead nets fixed (SPI_SCK, SPI_MOSI, G1_INJP) | 10-16 | 1-5; seed 3: SPI_SCK only |
+| D | C, with SPI_SCK routed before the short hops | 8-13 | seed 1: none (the rest stopped) |
+
+- **The board is seed 1 of campaign D**: `COSTASLINK_ROUTE_SEED=1 DRONECHIRP_REPAIR_S=5400 python3 gen/board.py`
+  rebuilds it (`build/route_seed1.log`; the defaults of `DRONECHIRP_LEAD` and `DRONECHIRP_EARLY` are the campaign's).
+  Rebuilt in the main tree, it came out identical to the campaign's run: 5886 tracks, 1822 vias.
+- **DRC** (`tools/pcb_check.py`): 0 unconnected items, 0 parity; no clearance, short, hole or courtyard errors. Left:
+  the silkscreen items (199 overlaps, 199 over copper, 9 at the board's edge) and J1's reference text height.
+- The op-amp's nets, U501A-+ among them (unjoined in every round-three route), joined in every seed of every campaign.
+- G1_INJP (lane 1's injection) was left in most routes of A-C; seed 1 joins it.
+- Pictures: `docs/images/revb/copper_*.png` (with the op-amp and row D's end close up).
+- **The samplers' clocks against the TX flip-flops'** (docs/gnss_timing/GPSDO_LESSONS.md section 5; planned lines,
+  the same as round three's): each sampler's (ADCLK944 Q1/Q3, 100 pF, CLK) is 8.2-9.5 mm on the top layer with no via;
+  each TX flip-flop's (Q0/Q2) is 28.9-36.7 mm, 23.7-30.8 mm of it on In2, with 2 vias a leg. That is about 170-200 ps
+  more delay on another layer, not the equal side-by-side lines (about 25 mm each) FRONTEND.md 1.4 assumed. The TX pairs
+  also differ leg to leg: lane 0 by 2.6 mm, lane 1 by 3.6 mm (about 18 and 23 ps).
+
+**Round five (2026-11-25): release-clean.** Two steps run on the routed board, in `gen/board.py`'s refill step after
+the router, so the route is the same with them or without:
+- **Each clock pair's legs matched** (`gen/tune.py`): a leg is measured pad to pad along its copper, through its DC
+  block, each via counted by the depth it spans (In2 is 1.28 mm down). The short leg of a pair more than 0.25 mm off
+  gets meander bumps, up to 0.45 mm high, centred on its longest straight runs, each clear of every other net's copper
+  by 0.2 mm (0.16 mm where that leaves no room; the classes' rule is 0.15).
+
+  (Its table of the clock pairs "matched to 0.00 mm" was a length rule and stale: see "The pair-skew, power and
+  return-via fix" above, and the release's PAIR_SKEW.txt.)
+
+  The router lays each leg of a pair on its own, so the TX pairs' legs run about 2.5 mm apart on In2 and REFCLK's take
+  3 and 8 vias: matched in length, not coupled. Accepted as they are (2026-11-25): each leg is a 50 ohm line over
+  ground on its own, so the pair is about 100 ohm differential; the legs are matched to 0.00 mm; coupling would only
+  add common-mode rejection.
+- **The silkscreen** (`gen/silk.py`): each reference placed where it touches no other silk and no exposed copper and
+  stays 0.35 mm inside the board, at 1.0 or 0.8 mm (the rules' minimum), else hidden. The connectors and jacks (J*) and
+  the LEDs (D402-D404) go first, with wider rings round them. Footprint silk off the board (the SMA jacks' barrels) is
+  trimmed, and a footprint's silk line over another part's exposed pad is cut round it (118 lines: outlines of
+  close-set parts, and each shield can's outline over the clips of the can beside it). The can's own outline
+  (`footprints.shield_can`) is broken at its six clips. 320 references stay on the board, 397 are hidden; every
+  connector, jack and LED reference kept its place. DRC: 0 items.
+- `mfg/make_release.py` reads `hardware/checks/drc.json` for its DRC item (when it is newer than the board) instead
+  of listing it always.
+- **L2106 and L3106** (LQW18AN20NG00D, 20 nH 2 %) take JLCPCB's other listing of the same part, C521747 (2290 in stock),
+  for C77124 (97): `parts.LCSC_ALT`.
+
+**Round seven (2026-11-25): telemetry and test access (docs/TELEMETRY.md), and row D's chain D-7.**
+- **The schematic** (`gen/sch_telem.py`, drawn on the sheets whose nets it touches): REF_MON (the LTC6957-1's OUT2
+  through an SN65LVDS2 at VIO to S4), Vtune's TLV9061 buffer, two more ADL5904s (the reference's and the bit clock's
+  levels), a TLA2528 ADC at 0x10, TMP1075s at 0x50 and 0x51, a BME688 at 0x76, an LSM6DSO at 0x6A, TRIG OUT (S5, a
+  74LVC1G17, 33 ohm, an MMCX), seven RF and clock test points behind 470 ohm pick-offs (1 k and no U.FL since, below) (MMCX; U.FL in the clock
+  section), the LMK1D1204's spare OUT2 to a U.FL, U.FL pick-offs at both samplers' D inputs, 16 test pads.  Row D is
+  chain D-7 (hp200, two LFCV-1450+, LFCG-1800+; the lpg4 went).  ERC 0; net_check 51 paths, 0 problems; the pin audit
+  PASS (0 power, 0 pairs: round six's 46 and 6 were stale references and missing tables, listed in its config).
+- **The placement** (`gen/placement.py`):
+  - the clock section's new chips (U105-U108, the ADC, U514, the IMU) on the bottom under it, their passives with
+    them (`host_side`, `SIDE_HOSTS`: only those chips; every existing part keeps its side);
+  - the test points by what they watch: FF A/B MMCX at the board's sides beside the baluns, POST A/B by the
+    attenuators, U.FL in the clock section (two on the bottom); TRIG OUT, its buffer and the BME688 at the cold end
+    (outside the cover); U515 by the PTC; the test pads a 4 x 4 grid below the pMCU;
+  - each spot the free one nearest its target by the placer's own blocked() test (scratch `refind.py`);
+  - a test pad hosts nothing, and the new chips host a shared net's passives only after the chips that had them;
+  - two snug inline parts in a row (D-7's LFCVs) start GAP / 2 apart, not overlapping;
+  - channel B's row D back to -11.5 mm (D-7's LFCVs sit beside row C's arms); the outgoing switches 3.6 mm lower
+    (`bank.SW2_DROP`: D-6's long row had put them there, and their bottom-side support sits under the rows' LFCGs).
+  0 courtyard overlaps over 753 parts.  Thermal on this placement: 1.52 C, hottest part 85.1 C.
+- **Items 12-13 and the F9P links** (Prompts 41-42; the F9P side rebuilt the same day to the coordinator's spec,
+  docs/research/STORAGE_AND_F9P_LINK.md 3-4, PARITY item P12): J406, the Cube Orange's TELEM2 (Pixhawk GH-6), at the
+  cold end's left step, its opening off the board's edge, its two 74LVC2G17s below it; J901 (F9P A) at the right step's
+  right edge and J902 (F9P B) at its top edge, their openings out past the tongue (J902's plug clears the tongue's
+  corner), their ESD diodes at their pins (anchored by net, `NET_ANCHORS`: two-pad parts' numbers move whenever a sheet
+  gains a part); the two TCA4307s and F9P B's TIMEPULSE receiver in the cold end's empty bottom band between them and
+  J1.  The GH headers may reach the board's edge (EDGE_KEEP's exception, as the SMAs).  TRIG OUT moved to the far end's
+  right corner beside OUT B (a scope's trigger next to the channel it triggers on), its 33 ohm between the buffer and
+  the jack.
+- **The fast lines' taps** (2026-11-25): the pick-offs the placer had hung 9-11 mm off their lines (on flip-flop A's and
+  B's 3.75 GHz clocks, and on both samplers' D feeds) now stand on the bottom at a via each line already has (Q0's and
+  Q2's In2 escapes, the D feeds' vias beside the pins), their line pad 0.95 mm from it (`revb_plan.taps`, laid by
+  `routes.revb_copper`); J103 and J702 moved to the bottom beside their taps, and U107 (the clock's ADL5904) beside its
+  tap, off U103's paddle.  In the first routes of round seven Q2's leg had left In2 for a 50 mm detour to its tap.
+  The planned tap and pair lines take their parts' side (B.Cu for the bottom jacks; a pair with parts on both sides is
+  the router's).  A passive the side rule put below passes that side on to the next part hung off it (an ADL5904's
+  4.02 ohm hangs off its DECL capacitor, and had gone to the top 9 mm away).  REFCLK's OUT2 capacitors and termination
+  stand beside J104, below.
+  0 courtyard overlaps over 803 parts; thermal 1.52 C, hottest 85.1 C.
+- **Prompt 45 (2026-11-25): no U.FL for a field connector, and U.FL only where no MMCX fits.**
+  - GNSS_IN_0/1 (J701, J801) are edge SMAs (BWSMA-KWE-Z001, as REF IN and the outputs) on the long edges nearest
+    their lanes' cans, just below the cold slot: J701 at (6.4, 30.5) rot 180, J801 at (73.6, 30.5) rot 0, each 0.3 mm
+    clear of the heater, TMP117 and capacitor beside it (R509, U505, C510 on the right).  About 24 mm of 50 ohm line
+    each, which the U.FL had not needed (about 0.1 dB at L1, before the LNAs).
+  - Test points: J102 (REF SQ), J702 (SAMP 0) and J802 (SAMP 1) are through-hole MMCX (BWMMCX-KE).  J802's nearest
+    spot free on both sides is (67.25, 49.0), 22 mm from its tap; its line runs after the pick-off resistor, so it loads nothing.
+  - J103 (CLK 3G75, the 3.75 GHz clock's pick-off at Q0's In2 via) and J104 (REFCLK, the LMK1D1204's OUT2): a
+    BWMMCX-KE is through-hole and needs both sides free, and the placer's own test (`blocked()`, scratch `refind.py`)
+    found no such spot within 26 mm of either (the clock section is full on top and below).  So they are Samtec's
+    vertical SMT MMCX, MMCX-J-P-H-ST-SM1 (C3174373, 6 GHz), on the bottom beside their taps where the U.FLs stood
+    (`footprints.mmcx_smt`: Samtec drawing MMCX-J-P-X-ST-SM1 rev E's recommended layout, a 1.20 mm centre pad and four
+    ground pads in a 3.95 mm square, 1.35 mm apart, their inner corners cut by a 2.50 mm circle).  **No U.FL is left
+    on the pod.**
+  - The cover's roof slots for the GNSS U.FL cables are gone; its side walls and skirts have a 10 mm notch at each SMA.
+- **The routing rework (2026-11-25):** round seven's first full campaign (twelve seeds; nine stopped once the picture was
+  clear) left 38-44 nets unjoined (round six: 0), most of them walled in at their pins, in three places: J1's S lines
+  and the cold end; the clock core (the PLL's, the reference buffer's and the squarer's pins); the heater op-amp and the
+  test-pad grid.  The changes:
+  - the 16 test pads beside their own sources (the rails in their In2 pours or by their regulators, the ADC's spares by
+    the ADC, the bus, SPI and PPS round the pMCU), not a 4 x 4 grid below the pMCU that drew 14 nets across the board;
+  - the slow ADC (U412), REF_MON's receiver (U105), DET_REF's detector (U106) and the clock section's TMP1075 (U514)
+    out of the clock core (x 30-58, y 54-92) on the bottom, which is the clock chips' escape vias' and the pMCU's lines';
+  - REF SQ, SAMP 0 and SAMP 1 Samtec SMT MMCX on the bottom where their U.FLs stood: as through-hole MMCX they had
+    pushed U102's OSCin network (R106-R108, C109, C114, R419) and sampler 0's R710 9-10 mm off their pins;
+  - no +3V3 pour on In2 under the tongue (`routes.IN2_POURS`; DRONECHIRP_3V3_TONGUE=1 brings it back): its In2 is
+    ground fill that J1's pin field can escape through; the tongue holds seven +3V3 pads, which tracks reach.  The
+    cold end had been F.Cu and B.Cu alone for round seven's added S lines.
+  - (second step) DET_REF's pick-off on the reference pad's output (REF_PAD), before the 100 nF, not on the squarer's
+    input (it had made U101's IN+ a branch, in pieces in every seed); REFCLK's 49.9 ohm turned so its pad meets the
+    100 nF's; S0 labelled S_TX_EN.  Tried with them and undone (the first pass went from 42-48 to 46-52): the F9P
+    buses' TCA4307s by their connectors, and the clock's ADL5904 east of the core.
+  First-pass counts on the way: 52 nets in pieces (the first campaign), 44 with the pads, chips and pour changes
+  (twelve seeds, 39-46, against 43-48 with the old pour), 42-48 with the SMT jacks; after the main repair 31-37 (four
+  seeds), and the repair was recovering about ten nets an hour.  Still in pieces in every seed: J1's S lines and the F9P
+  buses (the cold end), LOOP0_P and G1_INJP (round six's B.Cu diagonal through the clock core, now under round seven's
+  taps, detector and test jacks), REF_SQIN, REFCLK2_NT, DET_CLK_DECL, and BAND_B_V1N.
+- **Six layers (2026-11-25, the coordinator's lever (b), a showstopper fix Jason pre-approved):** JLCPCB's
+  JLC06161H-7628, DroneChirp-ECP5's stack (`gen/board.STACKUP`; its numbers once, shared, in `sim/rf_lines.STACK6`):
+  F.Cu, 0.2104 mm prepreg, In1 (ground), 0.4 mm core, In2, 0.2028 mm prepreg, In3, 0.4 mm core, In4 (ground),
+  0.2104 mm prepreg, B.Cu.
+  - The top dielectric is the four-layer stack's, so the F.Cu lines (CPWG 0.29 mm, 0.25 mm gaps, over In1) and the
+    rows' copper are electrically unchanged; the rows as laid have no In2 piece (checked on the routed copper), so
+    rows A and B's as-laid refit carries over.
+  - The planned In2 50 ohm lines (each lane's N1 and O1 crossings, the G0/G1 D feeds) go from 0.29 to 0.22 mm
+    (`revb_plan.W_RF_IN2`, `rf_lines.IN2_W`): asymmetric stripline, 0.2028 mm above In3's ground fill and 0.4 mm below
+    In1 (IPC-2141, er 4.4).  On four layers their near reference was B.Cu's fill at 0.21 mm.  In3's fill must lie under
+    each of them and 3 widths beyond each edge (`tools/launch_check.py --in2`, shared): the router keeps In3 tracks
+    1.07 mm and other vias 1.2 mm off them.
+  - The router has In3 as a fourth signal layer (index 3, so F 0, In2 1, B 2 keep their meaning): the slow signals
+    take it at nearly B.Cu's cost (1.1 against 1.0), the RF nets at 2.0.
+  - **The inner ground fills (for the heaters' budget):** In3's over the regulated zone only, In4's over the zone less
+    8 mm along each slot (`board_info.IN4_BELT`).  Over the whole board the cold end and the SMA end became better fins:
+    in prop wash at 0 C the four loops needed 7.56 W against the 7.2 W budget; with In3 and In4 over the zone 7.22 W;
+    with In4's belts 7.05 W (four layers: 7.09).  The worst lab-to-flight swing is 1.40 C (four layers 1.52), the
+    hottest part 80.5 C (85.1), and the loops regulate from -1.0 C to 41.5 C air within 7.2 W (-0.7 C).  Outside the
+    zone In3 carries only tracks (the S lines' escape, returning through In1) and In4 nothing.
+  - The SMA launches' voids cover In1-In4 and B.Cu.
+- **The cold end 1 mm longer, at its top (2026-11-25, round seven):** the body starts at y 12, flush with the Brain-1's
+  edge, not 1 mm past it (`outline.TONGUE[2]`).  J901, F9P A's GH-6 on the right edge, spans 10.96 mm with its mounting
+  pads; between the old edge (y 13) and the cold slot (y 24) one pad was 0.48 mm off the board.  Now 0.52 mm clear of
+  each.  Opal Kelly's drawing has nothing at or over the Brain-1's Port B edge outside the connector: its corner holes
+  and VIO LEDs stand 3-11 mm in, under the cutaway either side of the tongue.  **The zone is placed in absolute
+  coordinates** (the anchors in `gen/placement.py`, the chains' and clocks' plan in `gen/revb_plan.py`, the In2 pours
+  in `gen/routes.py`), not as offsets from the cold slot: a future outline change should be planned at the tongue end,
+  as this one was, not by moving the slot and the zone.
+- **The placement gate (2026-11-25):** the six-layer campaign's DRC found round-seven parts on planned lines (J202 and
+  J302 on rows AA's and BA's inputs, TP415/416 on their outputs, R455 on D301's line, U106's paddle via against
+  ROW_BC_OUT), the GNSS SMAs' legs over the cold slot and J901's pad off the edge.  The placer's test compared
+  courtyards only, exempted the edge connectors and never tested anchored parts against the slots.  Now every pad of
+  every part is held 0.3 mm from the edge, the slots and the cutaway (`Plan.blocked`), and before any campaign
+  `tools/pcb_check.py --placement --board <planned board>` (DRC on the placed board with its planned copper,
+  `gen/board.py --planned`) must report 0 items besides unconnected ones and track ends.
+- **The pins the six-layer router walled in every time** have planned escapes (`revb_plan.escapes`: a short track and
+  a via at a spot clear of the plan, every pad and the In2 lines' reach): lane 1's injection at R813, C827 and C825; the
+  slow ADC's VTUNE_MON; the rail monitors' ISNS_RF and the GNSS LDO's +2V8_GNSS under J902's pad row.  The squarer's
+  OUT1- runs up past OUT2-'s pin before turning to its DC block, and OUT2- leaves by a via (REF_OUT2N had been shut in
+  by the old diagonal); C152 and R142 turned so REFCLK2_N's run no longer passes between the NT pads; R121 and R122
+  swapped (U104's IN1_P escape had shut in pin 4); C150 moved off the Q2 tap's line.  In the second six-layer campaign
+  (finals 7-10, the best two DRC-clean but for 9 unconnected items) the fan-out pattern still left the same pins
+  without a via (U410.12, U411.2, U412.14, U504.2, U905.1): for those five chips (`routes.FANOUT_FALLBACK`) the fan-out
+  now ends with a search for any via spot within 2.4 mm that a straight line reaches (on every chip it walled in
+  28-31 nets in the first pass, the transceiver's RX1 pair among them, against 22-24); R121's and R122's ground pads
+  share a planned via; `DRONECHIRP_REPAIR_MORE=n` adds up to n wider repair passes (twenty walls, three levels down)
+  while each still joins something (the main repair had finished its two rounds in 25 of its 90 minutes).  Third
+  campaign: finals 4-8, the best DRC-clean but for 3 (U410's +3V3 pin 16 and S_F9PA_SDA in every seed); then READY's
+  and SDA's pull-ups by U903 swapped (R914 level with READY's pin 5, R910 below it: the two lines had to cross) and
+  U410's pin 16 given a via into In2's +3V3 pour beside its notch.  Fourth campaign: finals 3-9, the best (seed 3) DRC
+  clean but for U410's +3V3_RF and +3V3_PLL sense pins, whose fan-out lines end under J902's pad row: each given a
+  planned via there.  Fifth campaign: finals 3-8, the leftovers wandering among the cold end's right corner's nets (the
+  F9P B lines, the rail monitors' sense lines, +5V at the LDOs): that corner held J902's pad row on F.Cu, which no via
+  may pass, over both rail monitors on the bottom.  So U411 (the second rail monitor: +3V3, +5V, the GNSS LDO's
+  +2V8; its shunts are on the tongue and in the GNSS strip's middle) went to the cold end's near-empty left half, (22,
+  17) on the bottom, with its decoupling.  **Sixth campaign (2026-11-25, 22:35): first pass 16-20, seed 8 joined
+  everything**; its one DRC item, a 0.975 mm REF_OUT2N stub doubled on the planned escape out of U101's pin 9 (its end
+  mid-segment, so "dangling"), was removed and the board refilled with the project's rules: **DRC 0 items** (0
+  violations, 0 unconnected, 0 parity, 0 pads without a net), every In2 50 ohm line over In3's fill.
+- **GNSS input entry (the ECP5 board's outer entry, considered and left out, 2026-11-25):** each lane's input runs 34.1
+  mm from its edge SMA to the first SAW (24.3 mm on F.Cu along y 28.8, 9.8 mm on In2 into the can's inner end, 2 vias),
+  0.31 dB at L1 and 0.25 dB at L2 by the board's line model (filters_bank.cpwg).  Entering at the can's outer end, as
+  DroneChirp-ECP5's `revb_plan.ENTRY = "outer"` does, would make it about 18 mm, 0.16 dB: 0.14 dB saved at L1, 0.12 at
+  L2, under the 0.15 dB that would pay for turning the input can's four stages end for end (do-not-move parts) and
+  redrawing the chain's planned copper.  The coordinator agreed: the pod keeps the inner entry.
+- **The test points' pick-offs are 1 k** (2026-11-25, the ECP5 board's correction: 470 ohm into a 50 ohm instrument
+  shunts the line with 520 ohm, 0.41 dB): 1 k costs 0.21 dB with an instrument on it and 0.02-0.23 dB (100 MHz to
+  1.5 GHz) with the jack open as in flight, its centre pin, trace and the resistor's far pad about 0.5 pF beyond it.
+  FF A/B, POST A/B, REF SQ, CLK 3G75 and SAMP 0/1.  The FF tap is in sim/as_laid_rows.Ends.line_in as laid (shared),
+  both channels' two taps in sim/budget.py's output chain (IL test_taps 0.41 dB) and ahead of the detector.  The two
+  detector feeds keep their own pick-offs (DET_REF 330 ohm, DET_CLK 470 ohm into 49.9 ohm): the ADL5904s need the level.
+
+**Round six (2026-11-25): the PTC, the JLCPCB placement checks, the rows as laid.**
+- **The 5 V PTC is an ASMD1206-200** (C135342: holds 2 A, trips at 3.5 A; the same 1206 footprint). The ASMD1206-150
+  held 1.5 A, under rev B's 1.78 A with the heaters at their 7.2 W cap (sim/budget.py, now rev B). Seed 1 rebuilt:
+  the copper is round five's, item for item (6530 segments, 1811 vias); DRC 0 items; ERC 0; the netlist differs only
+  in F401's fields. Thermal unchanged (the placement is): 1.54 C, 85.08 C. build/thermal_layout_revb.json is now
+  f953 as placed (sim/thermal_layout.py --show placed), for firmware's heater_design.py.
+- **JLCPCB's land drawings check the CPL** (mfg/footprint_check.py, mfg/preview_check.py and the ECP5-2ADC-2DAC
+  board's mfg/jlc_rotation.py, ported; make_release runs them). Each code's EasyEDA land pattern is fitted to the
+  footprint (FOOTPRINT_CHECK.txt), its quarter turn predicts the rotation, and the upload CPL is then placed as JLCPCB
+  will (PREVIEW_CHECK.txt): 636 placements, 567 top and 69 bottom, land on their pads with pin 1 on pin 1; KiCad's own
+  CPL puts 40 wrong. What the fit found:
+  - U901 (LP5907, C186700): the footprint-level SOT-23-5 correction of 180 would have put its pin 1 on pad 5; its own
+    drawing says 270;
+  - the LFCG and LFCV filters number their lands as the data sheets do (RF 8/4 and 1/3): correction 0 by position;
+  - J701 and J801 (U.FL) move 0.763 mm to JLCPCB's origin, as CostasLink's preview confirmed;
+  - fits use our solderable lands only: these generated footprints carry tented vias and mask-covered ground copper as
+    pads, and a fit by position had paired with them;
+  - a datum moves the CPL only where the two drawings agree in shape: the SOT-223's leads fit to 0.001 mm with an
+    offset of 0.315 mm, but its tab is then 0.63 mm off, so both origins are the body's centre.
+  With no land drawing at JLCPCB (confirm in the preview): J1 (C3654517), the 24 shield clips (C3308714), the PE42540s
+  (C17553633); and the consigned NB7V52M, computed against C603398's drawing.
+- **The rows as laid** (sim/as_laid_rows.py, build/as_laid_rows.json; reported, no value changed): chains.py's part
+  models on the routed copper. Row C (C-7) is as planned. Row D (D-6) is not: each lpg4 node is 1.73 mm long (its PCT
+  and PS arms one below the other), the arms' copper (0.35-0.84 mm), their pads and a via for each tank part pull the
+  GNSS zeros about 150 MHz down into the pass band (GNSS stop 13 dB against 54 planned, 1400 MHz at -26 dB). Row B's
+  lp1300 zeros pull onto 1100 MHz (-10.6 dB against -4.3); row A's stop is 41.9 dB (38.0 on the worst of 300 boards,
+  40 asked). The values want refitting through this model before the order.
+- tools/net_check.py walks rev B's paths (the PE42540 throws, the ADL5904, the HD3SS3212 loopback and GNSS lanes, the
+  LFCV-1450+ and rows C-7 and D-6) and no longer passes a walk through ground or a rail: 51 paths, 0 problems.
+
+**The previous state, 2026-11-24 night** (round three; 15 seeds): 15-22 nets in pieces after the first pass, 3-9 left
+after the repair. Seed 11 left THERM_N, U501A-+ (structural, below) and G1_INJP.
+
+**Laid by plan, before the router** (`gen/routes.py`, `gen/revb_plan.py`):
+- the RF main lines, jogs and rows with their fences, as in rev A;
+- the GNSS chains, the samplers' D feeds and clock legs (above);
+- lane 1's sampler outputs into its RX mux (`revb_plan.mux_lines`). C830 (MQ) sits above the mux's west end and C831
+  (MQB) below it, so the two lines must cross once:
+  - MQB runs straight in on the top layer;
+  - MQ drops through a via between Q501's emitter and collector pads (that heater transistor lies under the mux on
+    B.Cu), runs on In2 past Q501's pad column and comes up beside pin 15. On B.Cu, the first try, it ran between
+    Q501's collector pin and its tab, and the two could not be joined.
+
+  The router had taken MQ round three sides of the mux and walled LOOP1_P in at pin 19, in every route.
+- LOOP1_P and LOOP1_N leave pins 19 and 18 as a pair, P turning east first and N below it;
+- each B8666's GNSS port to its termination, the part's own pads at 0.10 mm ("B8666 necks" in the rules);
+- the reference buffer's VDD (U104 pin 5, +3V3_RF) to its 100 nF under it: a via 0.74 mm below the pin and a B.Cu
+  stub into C133 (`revb_plan.u104_supply`). Its fan-out found no via spot there. The router's VAC_REF line then ran
+  under the stub's end, and +3V3_RF was walled in at pin 5, even with nothing else routed.
+- the heater op-amp's + inputs (pins 3, 5, 10, 12): a stub inward to a via under the body and a bottom-layer stub
+  to the 4.7 k under it (`routes.plus_vias`, 2026-11-25); each 1 nF's two pads a stub and a via on the far side
+  from the chip (`routes.row_pad_vias`, both rows since 2026-11-25). The op-amp itself has no fan-out
+  (`routes.NO_FAN`).
+
+**Where the router may not go:**
+- the cans' insides (top layer and vias), and the top and bottom layers over each chain's In2 crossing;
+- the rows' top layer and vias (`placement.BANK_KEEP`). Each part there that is not the rows' own gets a window
+  1.2 mm round its pads (`routes.bank_windows`): the TMP1075s and their capacitors, the V1 inverters, their pulls and
+  capacitors. The longer rev B rows had taken these parts in, and the keepout walled their pins in, so +3V3,
+  SNS_SDA/SCL and the BAND lines failed in every rev B route.
+
+**In2's pours** (`routes.IN2_POURS`):
+- +3V3_RF's pour is a U round a notch under the centre column below the pMCU (x 29-51, to 6 mm above the SMA slot).
+  Its edge had cut across the pMCU's south pins, and the pMCU's lines south had no In2 to leave by: 30 nets in
+  pieces after the first pass without the notch, 26 with it.
+- A second +3V3 pour in the centre column was tried and dropped: 52 nets in pieces after the first pass with it, 44
+  without. The pMCU's own lines had no In2 under it to leave by.
+- The cold end's +3V3 pour has a notch round the rail monitor U410's sense pins (B.Cu, under the LDOs). It is a box
+  over U410's south and east pins, opening into a 2.5 mm channel along the pour's south edge, from the centre bridge's
+  notch to x 66, past the RF shunt R495 (`DRONECHIRP_U410_NOTCH`). With In2 all pour there, the sense lines had only
+  B.Cu under U410, where the LDOs above leave few via spots. The +3V3 vias of U410's VS pins, C490 and the LDOs'
+  inputs stay in the pour. A single-net trial on the planned build routes +3V3_RF and +3V3_PLL whole with the notch
+  and without it, so it only gives the full route room.
+
+**The order:**
+1. Connections shorter than 5 mm.
+2. The RF and LO nets, the fanout's Q0 and Q2 along In2 first.
+3. The baseband pairs.
+4. The pMCU's escape lines (`routes.escapes`), right after its fan-out and before any other chip's. Each signal
+   pin's via gets a short line out past the two staggered via rows, inner row first, on In2, or on B.Cu where In2
+   has no way out; the router starts each net from the line's end. Without them a dozen of its pins were walled in
+   at their vias by its own earlier lines, the op-amp's fan-out via and the passives' ground vias.
+   - A fan-out's vias go on the router's 0.1 mm grid where they are as clear there. At the pins' 0.25/0.75 mm
+     positions, the gap between two vias of a row (1.0 mm apart) was centred between grid lines. No line from the
+     row behind could pass it, so 1 to 13 of the pMCU's 38 escapes failed; now all 38 succeed.
+5. The heater strings' links in the centre column (R519-R521's, under the pMCU), before any signal
+   (`DRONECHIRP_COLUMN_HEAT`). With the signals first, one or two of them had been walled in in every route.
+6. The slow signals, shortest first.
+7. The other heater strings, then the rails. Signals before heaters: 30 nets in pieces after the first pass, against
+   38-41 with the heaters first, whose wide lines had ringed the pMCU.
+8. Rip-up and repair: for each net in pieces, the nets that wall its search in are ripped up and all are routed
+   again, kept only if fewer end in pieces. A search towards a piece whose own search was already walled in is now
+   skipped, so a hopeless join no longer costs a 1.5-million-step search. The first pass now takes 5.5 minutes, not 9.
+9. A ground via goes into every ground fill island that holds a ground pad but no via (`tidy.stitch_islands`, at
+   the refill).
+
+Placement moves and plan changes for routing (2026-11-24), besides the strip's above:
+- C401, the P2C clock termination's bypass, stands beside its resistors (R401, R402, R404). The rules had put it 6 mm
+  off, among flip-flop B's taps, where it and INJ1_P's block shut each other in.
+- R114's ground via is straight below its pad: beside it, it came 0.135 mm from R814.
+- No CPWG fence via within 1.1 mm of an attenuator's LE, CLK or DATA pin. Channel B's RF2 line runs straight down
+  beside them, and its fence via 1.0 mm below LE walled ATTB_LE in at the pin in nearly every route.
+- The heater op-amp (U501) is 2 mm higher and its passives follow (`placement.OPAMP_RISE`). The band it frees above
+  the pMCU is a placement keep-out: the placer had at once filled it with four of the op-amp's parts.
+  - Before, its south passives and their ground vias had stood 0.6-1 mm from the pMCU's outer fan-out vias, a wall
+    its north-side lines could not pass. PLL_CE, PLL_MUXOUT, SPI_SCK, SZG_SCL and TX_EN_3V3 were walled in at their
+    vias in most routes.
+  - The pMCU 2 mm lower was tried first and dropped. It put its north and south via rows on the pads of the drive
+    resistors R521 and R520 underneath (B.Cu), and 13 of its 38 escape lines found no way out.
+  - The thermal check (`sim/thermal_layout.py --show placed`) gives the same before and after, since neither part is
+    a heat source there: worst lab-to-flight 1.55 C, hottest part 85.1 C on the hot day.
+  - The rise displaced some of the op-amp's parts. Over the 60 nets on them, the half-perimeter length went from 3119
+    to 3134 mm. R539 (the D section's + divider) was sent 8 mm north and is placed back beside the op-amp by hand.
+- C503 (the op-amp's A section's 1 nF) is turned over, U501A-- on its lower pad. The other way up, pin 1's line ran
+  round its U501A-- pad and walled it in.
+- The PLL's RFoutB blocks: C131 in line with RFoutBM's pin and 1.4 mm further out than C130 (0.15 mm higher). Before,
+  C131 stood 1.4 mm below C130, and its line crossed in front of the PLL's SPI pins (16, 17). SPI_SCK and SPI_MOSI
+  were walled in at those pins in most routes, in the planned build too.
+
+**Changes in the fourth round** (2026-11-25; the placement's are under "Round four" above):
+- **The router's lead nets.** The signal stage's "route these first" list still named CostasLink's SPI nets
+  (SPI_SCLK, SPI_SDATA), so on this board nothing went first. It now names SPI_SCK, SPI_MOSI and G1_INJP
+  (`DRONECHIRP_LEAD`; empty for none).
+- **SPI_SCK before the short hops** (`DRONECHIRP_EARLY`, default SPI_SCK): it leaves the attenuator U204's pin 17
+  between pins 16 and 18, and their own short connections (`join_near`, before any net is routed whole) ran across its
+  front. It was walled in at that pin in most routes of three campaigns, even first among the signals, though alone on
+  the planned copper it routes whole. A planned via under the pin (`PIN_VIAS`) was tried and refused: no via spot.
+- The heater op-amp's planned copper and its missing fan-out (above: `plus_vias`, `row_pad_vias`, `NO_FAN`).
+
+**Changes in the third round** (2026-11-24, late):
+- **U410 (the rail monitor)** moved 4.4 mm right on B.Cu, out from under the LDO U406, which sits directly over it on
+  top. The top layer over it is clear now, so its sense pins and its paddle get vias. In half the routes +3V3_PLL and
+  SNS_SDA had been walled in at its pins, and its paddle's ground island had no room for a stitching via.
+  - Its 100 nF (C490) is above VS pin 4. Below pin 16, the first spot tried, it sat on pin 15's way out (ISNS_RF).
+  - U411 moved 1.5 mm right, so the two monitors' facing pin rows are 3.4 mm apart, not 1.9 mm. The first campaign
+    after the move had walled ISNS_GNSS and +3V3_PLL in between them.
+  - R416 (the CML LDO's feedback resistor) is pinned where it stood before. The placer had moved it inside a loop of
+    U405's NR/SS line, walling ISNS_CML in.
+  - The +3V3 pour's notch follows U410 (`routes._UX`).
+  - A single-net trial on the planned build joins every monitor net, ISNS_* and +3V3_*, except SNS_SCL at U411. The
+    trial routed SNS_SDA first, across SCL's via spot.
+  - Moving U410 to the top side wasn't needed.
+- **Each heater transistor's collector pin is tied to its tab by plan** (`routes.tab_ties`, B.Cu, 0.6 mm). Q501's was
+  cut by the P2C clock's line, which is routed before any heater link.
+- **A placement keep-out band below the pMCU** (y +3.65 to +7.4 from its centre). Its south escape lines, 3 mm past
+  the pins, had ended on the feedback resistors' row and walled in their pads. The row now stands below the band.
+- **The op-amp's south row is placed by hand**, in the order and turn the placer had chosen, at 1.5-1.6 mm instead of
+  1.3-1.4 (`placement.revb_parts`). Each part's lower pad on a signal net gets a 0.75 mm stub and a via before the
+  row's own short lines are routed (`routes.row_pad_vias`).
+- **More heater links routed before the signals:**
+  - every heater link whose pads all lie in the centre column (R532's, 40 mm up past the PLL);
+  - each heater transistor's collector pin to its tab.
+- **An option, tried and not taken:** the row on the bottom, under where it stands on top (`DRONECHIRP_BOTTOM_ROW=1`;
+  rev A's LM2776 corner, free in rev B), each part reached by a via. Eight seeds each way, same code otherwise:
+  - first pass: 17-24 nets in pieces with the row on top, 20-27 with it on the bottom;
+  - after the repair: 5-8 left with the row on top, 5-9 on the bottom;
+  - the op-amp's inputs still fail either way: U501A-+ on top; U501A-- and U501D-+ on the bottom.
+- **U406's NR/SS pin** gets a stub and a via by plan (`routes.PIN_VIAS`). After U410 moved, the sense line from U406's
+  output to U410 ran across that pin's front, and Net-(U406-NR/SS) was unjoined in every seed. A via for the PPS
+  buffer's input (U902.2) was refused there by the grid. U902 is 0.9 mm further from U401 instead
+  (`ANCHORS["U902"]`): their facing pins' stubs had left its input no room.
+- **U501A-+ is structural.** Pin 3's net needs three parts spread along the row (R502, C502, R503), across pins 1 and
+  2's lines to C503 and R504. The gap between the pins and the row, 0.5 mm, holds no via.
+  - Turning those parts over, so their U501A-+ pads got the row's vias, left pin 3 itself with no way out. That was
+    tried and dropped.
+  - The fix is a different section-to-loop assignment of the TLV9064, so each section's parts sit under its own pins.
+    That is a schematic change.
+- **Thermal, both ways:** worst lab-to-flight 1.56 C, hottest part 85.1 C on the hot day.
+
+**What still fails, and why** (2026-11-24 evening, eight seeds):
+- **The heater op-amp's inputs** (Net-(U501A--), Net-(U501D--), Net-(C501-Pad1); in some seeds U501C--, C506-Pad2)
+  fail in every seed, at pads of its tightly packed passives row (C503, R502, C506) and at R542, south of the pMCU.
+  - The row's local lines, routed first, wall in its other pads.
+  - South of the pMCU, its escape lines end at y +3 mm from the pins, on the feedback resistors' row (R542, R506 at
+    y 117.5-118.6). This also takes HEAT4_I.
+  - Next fix: shorter south escapes or a keep-out band there, and the passives row 0.3-0.5 mm looser.
+- **The cold end:** +3V3_PLL and SNS_SDA at U410, in about half the seeds, despite the notch. U410's ground paddle
+  island on B.Cu has no room for a stitching via (U406 above it), so it shows as an unconnected zone.
+- **Net-(Q501-C)** (in 2 seeds): the collector pin to its tab, with the mux's paddle vias between them. The
+  transistor heater links now go early too (`routes`, column heaters), but no full route has used that yet.
+- **Net-(R532-Pad2)** (in 3 seeds): a drive resistor link north of the op-amp.
+
+Fixed in tidy at the refill (2026-11-24):
+- Covered stubs: dangling widening leftovers no longer than they are wide are removed (`tidy.drop_covered_stubs`).
+  Before, 4 dangling ends a board.
+- Removed items: tidy keeps every item it takes off the board referenced. Once a removed item's Python proxy was
+  collected, KiCad 10's SWIG wrappers broke the next GetTracks().
+- Close vias: the router no longer drops a via within a hole's spacing of the same net's own (`routing.own_via_guard`);
+  two such pairs had come out 0.0-0.03 mm apart. Merging them in tidy was tried and dropped: moving the track ends
+  made a clearance error and a crossing.
+
+That route's one clearance error, HEAT4_SET's line 0.12 mm from SWDIO's fan-out via beside the pMCU, was a router
+bug, now fixed. The search could enter any cell of the piece it was joining, even where another net's clearance covered
+it, and the line, 0.2 mm wide, ended on the last cell of its own 0.15 mm stub.
+- A line now starts or ends on such a cell only if its end lies wholly inside the piece's own copper
+  (`routing.fit_cells`, `router.fit` and `covers`). The pMCU's escape lines' goal cells must be clear too.
+- `python3 gen/router.py --selftest` lays that case: 0.123 mm the old way, 0.262 mm with the check. Every build runs
+  it first and stops if the check's line comes nearer than 0.15 mm.
+
+The rest of this document describes rev A; its reasons still hold.
+
+---
+
+Rev A, 2026-11-22. Coordinates are millimetres from the outline's top-left corner, x across, y down the length from
+the SYZYGY connector's end. `gen/outline.py` is the one place they live; `gen/bank.py` holds the filter bank's table.
+
+![placement](../build/view/placement.png)
+
+## The outline: a T
+
+| Feature | Where | Why |
+|---|---|---|
+| Tongue | x 15-65, y 0-12 (0-13 until round seven) | The SYZYGY transceiver pod's standard 50 mm width where it sits over the Brain-1. The Brain-1's mechanical drawing (datasheets/opalkelly/Brain-1-MechanicalDrawing.pdf) puts its own corner holes and VIO LEDs just outside this width, 3-11 mm in from Port B's edge, and nothing at or over that edge outside Port B |
+| Body | x 0-80, y 12-155.5 (from y 13 until round seven: flush with the Brain-1's edge now, for J901, the GH-6 on the cold end's right edge) | Beyond the carrier's edge the pod may be any width. Port B is alone on its edge (Jason, 2026-11-22), and ports A and C's pods end about 14 mm short of it. The width holds each channel's four filter rows |
+| J1, QTH-020-01-F-D-DP-A | bottom, the template's spot shifted 15 mm (pad 1 at 32.75, 10.10) | `gen/board.py` checks pcbnew's pads 1, 2, 39 and 40 against the template on every build |
+| H1, H2 (M3, plated, ground) | (21.09, 7), (58.91, 7) | SYZYGY figure 6, required |
+| H3, H4 (M3, plated, ground) | (24, 118), (56, 118), between the jacks | Hold the far end to a bracket. The pod reaches about 108 mm past the carrier; the connector alone cannot carry it on a drone |
+| Cold slot | y 24-27 (moved from 21-24 to give the regulators and their telemetry shunts room). Bridges at x 0-1.5, 11-18 (lane 0), 30-50 (centre: supplies, REFCLK, P2C_CLK, the SYZYGY I2C, TX_EN, PPS), 62-69 (lane 1), 78.5-80 | Cuts the zone off from the connector end, which the Brain-1 heats |
+| SMA slot | y 108.8-111.8, bridges at the four jacks' lines and the edges | Cuts the zone off from the jacks, whose cables carry heat away |
+| Jacks | right-angle SMAs (C496551) at x 14, 34, 46, 66, centre pins at y 116 | OUT A, REF IN, PPS IN, OUT B; cables leave along the board's axis |
+
+## Each channel: a switch column with four rows
+
+Each channel's line runs down its switch column (x = 14 and 66):
+- the flip-flop (y 30) and balun (y 38);
+- the incoming ADRF5040 (y 43, RFC up);
+- the four filter rows beside the column (y 47 to about 73);
+- the outgoing ADRF5040 (RFC down);
+- the stub section, the detector tap, the attenuator, the 10 dB pad, the ESD diode and the jack.
+
+The two channels are mirror images: the high band's row is at the board's edge, the broadband row toward the middle.
+
+| Row | Channel A (x from the column) | Channel B | Parts hang |
+|---|---|---|---|
+| High band, 0402 | -9.75 (edge side) | +9.75 (edge side) | compact: each shunt perpendicular at its node, away from the column; each trap's second part beside it toward the column |
+| Low band, 0603 inductors | -3.25 | +3.25 | everything away from the column, each arm beside the next series part (its 0603s set the row's length) |
+| L band | +3.0 | -3.0 | compact: each arm perpendicular at its node; a node with a PS and a PCT puts one each side, the PCT's side alternating. At 2.5 mm its line shorted the switches' side ground pins |
+| Broadband | +12.5 (middle side) | -12.5 (middle side) | the same, but its two single arms (the 650 nH shunts) stand toward the switch column (gen/bank.SINGLE_IN), clear of the centre's clock parts |
+
+**The compact rows** (gen/placement.compact_row; sim/PATH_MODEL.md showed why):
+- The series 0402s sit at their courtyards' pitch, about 2.1 mm.
+- Each arm stands perpendicular to the row, centred on the gap between two series parts. Its signal pad is 0.35 mm
+  from the line, and gen/routes.row_ties joins them with a 0.4 mm tie.
+- A PS arm is its inductor, then its capacitor in line beyond it. A PCT arm is its coupling capacitor, then the tank's
+  inductor and capacitor side by side (a fork joined by a crossbar).
+- Every ground pad has its own via, just beyond the pad.
+- The arms reach 4.6 mm from the row's centre, via included. So the L band and broadband rows sit 9.5 mm apart: at
+  nodes with two arms, their facing arms meet with 0.3 mm to spare.
+- Nothing routed after the switches' fan-outs may use the top layer over a bank (routes: the BANK_KEEP keep-outs).
+
+- **The switches' geometry decodes the control.** Turned with RFC up, the incoming switch has RF4 and RF3 on its left
+  and RF1 and RF2 on its right; each side's upper throw feeds the outer row. Turned with RFC down, the outgoing switch
+  meets each row on the throw whose code is the bitwise inverse (ADRF5040 Table 6). One 74LVC2G14 per channel
+  supplies the inverse. Because the channels are mirrored, channel A's high band is RF4/RF1 and channel B's RF1/RF4.
+  Channel B's control lines are pulled down where channel A's are pulled up, so both power up on the high band.
+- **The jogs.** Each switch throw joins its row by a horizontal 50 ohm jog, then the row runs vertically
+  (`gen/routes.rf_points`). Every segment is fenced with ground vias.
+- **The stub section.** Five 0402 inductors sit on the line at 2.0 mm pitch, and each printed stub (4.4/5.1/5.9/7.2
+  GHz) taps the node between two of them, pointing toward the middle. Ground vias run down the pour fingers between
+  the stubs, starting 0.85 mm from the line to clear the inductor pads (sim/em_stubs, sim/FILTER_BANK.md section 8).
+- **The detector** sits beside the line below the stubs, toward the middle; the attenuator (PE43711) sits on the line.
+
+## The middle
+
+- **The clock section** runs down the centre: the ADCLK944 fanout (40, 35), the LMX2572 PLL (40, 45.5), the LMK1D1204
+  reference buffer (48.5, 41) and the LTC6957 squarer (41.5, 54). REF IN comes up from its jack.
+- **Below the clock section:**
+  - the heater op-amp (40, 64.5) and its PWM gates;
+  - the pMCU (40, 76), with the Tag-Connect beside it. It is under the cover: take the cover off to program it.
+- **The four TMP117s** are next to what they guard; the heater layout search re-sites three of them.
+
+## The flip-flops' legs, placed by hand
+
+`gen/placement.ff_legs` places each flip-flop's legs into its balun, mirrored about the flip-flop's centre line:
+- **The DC blocks** stand upright 2.05 mm apart, straddling the Q and Q-bar pins. Each block's flip-flop pad sits at
+  the end of its pin's straight run.
+- **The 100 nH feed choke** lies outward from that pad.
+- **The 20 ohm loopback tap** stands beside the chip's courtyard, above the choke's inner pad.
+- **The rest of the feed** (330 nH || 680, then 10 uH || 680) runs down beside the balun.
+- `gen/routes.leg_ties` lays the joins.
+
+Before this, channel A's Q choke hung 7 mm from its node and channel B's Q node carried 30 mm of router copper (1.8 dB
+at 1-1.5 GHz).
+
+## The switches' support, on the bottom
+
+The ADRF5040's VDD, VSS, V1 and V2 (pins 14-17) are opposite its common port, so they face into the bank. They leave by
+fan-out vias just below (SW1) or above (SW2) the pins. On the bottom, right under those vias, sit:
+- each pin's 100 nF or 100 pF;
+- at the outgoing switch, the 74LVC2G14 that drives it, with its decoupling and its inputs' pull resistors.
+
+The LM2776 (-3.3 V) and its parts sit on the bottom of the centre column, under the heater op-amp.
+
+**No other part may have a pad on the bottom under a bank** (`BANK_KEEP_BOTTOM`). The rows' arm vias, the lines'
+fences and the fan-out vias go through the board there, so the heater search keeps out too. The two bank TMP1075s sit
+below the GHz rows' arms.
+
+## The PLL's neighbourhood, placed by hand
+
+`gen/placement.clock_parts()` places these parts by hand; the automatic rules had walled pins in.
+- **RFoutA's two DC blocks** stand upright between the PLL and the fanout, one over its own pin. The rules' midpoint
+  had put RFoutAM's block over RFoutAP's pin.
+- **OSCin's two blocks** stand the same way below the PLL. The LTC6957 sits 4 mm lower to make room.
+- **RFoutB's blocks** lie between the PLL and the LMK1D1204.
+- **The buffer's 49.9 ohm terminations and VAC_REF's 100 nF** sit under its input pins.
+
+## The cold end
+
+On top:
+- **over J1:** the 5 V PTC by J1's pin 2, the 3.3 V ferrite by pin 40, the TX_EN and PPS translators;
+- **across the strip at y 13-24:** the three TPS7A9401 regulators, each with its 50 mohm telemetry shunt, by the centre
+  bridge; the three LEDs by the cold slot; a TMP1075.
+- **underneath:** the two INA3221 rail monitors.
+
+## The heaters, on the bottom
+
+J1 already makes the board two-sided at assembly. So the 20 heater resistors (2512, 2 ohm) and their four BCP56s sit
+on the bottom under the zone, in four groups sited by `sim/thermal_layout.py` (sim/THERMAL_LAYOUT.md).
+- Each group's loop sensor (a TMP117 on top) is sited by the same search.
+- The heaters stay out of the area under the centre bridge's exit, which the routing needs.
+- Under each filter bank, a TMP1075 on the bottom monitors what the loops don't regulate.
+
+## Planes
+
+Six layers since 2026-11-25 (JLC06161H-7628; the routing rework above says why and what changed):
+- **In1** is solid ground.
+- **F.Cu, In2 and B.Cu** carry ground fills round their copper.
+- **In3** carries signals under a ground fill over the regulated zone (the In2 50 ohm lines' near reference); outside
+  the zone, tracks only.
+- **In4** is ground over the zone, 8 mm short of each slot.
+- **In2 also carries the supplies' pours** (`gen/routes.IN2_POURS`), each where its loads are:
+  - +3V3 under the tongue and the cold end;
+  - +2V5_CML in a band under the flip-flops and the fanout;
+  - +3V3_PLL under the PLL;
+  - +3V3_RF across the detectors and attenuators.
+
+  The centre column between the banks is left to the ground fill, as a north-south channel for the pMCU's lines.
+- **The RF lines** are 50 ohm CPWG on F.Cu over In1 (`sim/rf_lines.py`: 0.29 mm line, 0.25 mm gaps); the GNSS chains'
+  In2 crossings are 0.22 mm stripline over In3's fill (`rf_lines.IN2_W`).
+
+## Routing
+
+`gen/routes.py` lays the RF lines (main lines, jogs, rows) by plan with their fences. It also lays:
+- the stubs' finger vias;
+- the planned pairs;
+- a via grid in every exposed pad;
+- the fine-pitch chips' fan-outs.
+
+Then CostasLink's grid router routes the rest, with rip-up and repair.
+
+- `python3 gen/board.py --planned` builds the planned copper alone.
+- `python3 gen/board.py` builds everything.

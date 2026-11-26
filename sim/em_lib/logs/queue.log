@@ -1,0 +1,104 @@
+00:29:56 start 1: for i in $(seq 1 540); do [ -e data/launch_sma/pod_built_c.json ] && break; grep -q -E "Traceback|Error" logs/launch_pod_built_c.log && break; sleep 20; done
+00:50:57 done  1 (exit 0)
+00:50:57 start 2: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2
+00:52:41 done  2 (exit 0)
+00:52:41 start 3: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_built_c --preset pod_built --set res_fine=0.08 --threads 7 > logs/launch_pod_built_c.log 2>&1
+01:17:06 done  3 (exit 0)
+01:17:06 start 4: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_nognd
+01:27:04 done  4 (exit 0)
+01:27:04 start 5: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_built_c --preset pod_built --set res_fine=0.08 --threads 7 > logs/launch_pod_built_c.log 2>&1
+02:05:19 done  5 (exit 0)
+02:05:19 start 6: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_gnss_c --preset pod_gnss_built --set res_fine=0.08 --threads 7 > logs/launch_pod_gnss_c.log 2>&1
+02:24:06 done  6 (exit 0)
+02:24:07 start 7: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run key35_c --preset pod_built --set res_fine=0.08 key_len=3.5 key_hw=0.55 --threads 7 > logs/launch_key35_c.log 2>&1
+02:45:24 done  7 (exit 0)
+02:45:25 start 8: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run gnss_ecp5_void_f --preset ecp5_gnss_built --set res_fine=0.05 grade=true r_f=1.9 r_void.In1.Cu=2.2 r_void.In2.Cu=2.2 r_void.In3.Cu=2.2 r_void.In4.Cu=2.2 r_void.B.Cu=2.2 --threads 7 > logs/launch_gnss_ecp5_void_f.log 2>&1
+03:14:41 done  8 (exit 0)
+03:14:41 start 9: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_built_c --preset ecp5_built --set res_fine=0.08 --threads 7 > logs/launch_ecp5_built_c.log 2>&1
+03:25:43 done  9 (exit 0)
+03:25:43 start 10: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run gnss_pod_void_f --preset pod_gnss_built --set res_fine=0.05 grade=true r_f=1.9 r_void.In1.Cu=2.2 r_void.In2.Cu=2.2 r_void.In3.Cu=2.2 r_void.B.Cu=2.2 --threads 7 > logs/launch_gnss_pod_void_f.log 2>&1
+03:47:03 done  10 (exit 0)
+03:47:03 start 11: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_key35_c --preset ecp5_built --set res_fine=0.08 key_len=3.5 key_hw=0.55 --threads 7 > logs/launch_ecp5_key35_c.log 2>&1
+03:59:41 done  11 (exit 0)
+03:59:41 start 12: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_void30_c --preset ecp5_built --set res_fine=0.08 r_void.In1.Cu=3.0 r_void.In2.Cu=3.0 r_void.In3.Cu=3.0 r_void.In4.Cu=3.0 r_void.B.Cu=3.0 --threads 7 > logs/launch_ecp5_void30_c.log 2>&1
+04:13:15 done  12 (exit 0)
+04:13:15 start 13: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_key50_c --preset ecp5_built --set res_fine=0.08 key_len=5.0 key_hw=0.55 --threads 7 > logs/launch_ecp5_key50_c.log 2>&1
+04:27:05 done  13 (exit 0)
+04:27:05 start 14: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_pinclip_c --preset ecp5_built --set res_fine=0.08 pin_below=0.3 solder_h=0.3 --threads 7 > logs/launch_ecp5_pinclip_c.log 2>&1
+04:41:10 done  14 (exit 0)
+04:41:10 start 15: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_short
+04:47:10 done  15 (exit 0)
+04:47:10 start 16: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_open
+04:52:15 done  16 (exit 0)
+04:52:15 start 17: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_short
+05:00:23 done  17 (exit 0)
+05:00:23 start 18: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_open
+05:04:25 done  18 (exit 0)
+05:04:25 start 19: /home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_built_f --preset pod_built --set res_fine=0.05 grade=true --threads 7 > logs/launch_pod_built_f.log 2>&1
+05:25:27 done  19 (exit 0)
+05:25:28 start 20: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcg
+05:38:47 done  20 (exit 0)
+05:38:48 start 21: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run taps
+06:07:03 done  21 (exit 0)
+06:07:03 start 22: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2
+06:15:14 done  22 (exit 0)
+06:15:14 start 23: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcg
+06:24:09 done  23 (exit 0)
+06:24:10 start 24: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2
+06:29:27 done  24 (exit 0)
+06:29:27 start 25: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcv
+07:04:01 done  25 (exit 0)
+07:04:01 start 26: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_ap
+07:15:57 done  26 (exit 0)
+07:15:57 start 27: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2b
+07:22:56 done  27 (exit 0)
+07:22:56 start 28: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_nognd
+07:30:36 done  28 (exit 0)
+07:30:36 start 29: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run b2in2
+07:37:52 done  29 (exit 0)
+07:37:52 start 30: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run b2in2_ap
+07:44:25 done  30 (exit 0)
+07:44:25 start 31: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_ap8
+07:50:10 done  31 (exit 0)
+07:50:11 start 32: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run b2in2_ap8
+07:56:02 done  32 (exit 0)
+07:56:02 start 33: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run q2
+08:05:28 done  33 (exit 0)
+08:05:28 start 34: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run q2_ap
+08:14:04 done  34 (exit 0)
+08:14:04 start 35: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run q2_ap1
+08:22:51 done  35 (exit 0)
+08:22:51 start 36: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run taps_fixed
+08:30:30 done  36 (exit 0)
+08:30:30 start 37: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run q2_abut_ap1
+08:39:00 done  37 (exit 0)
+08:39:00 start 38: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_ap8g95
+08:43:56 done  38 (exit 0)
+08:43:56 start 39: /home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_ap8cut
+08:49:23 done  39 (exit 0)
+08:49:23 start 40: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcv
+09:12:36 done  40 (exit 0)
+09:12:36 start 41: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run pe43711
+09:37:47 done  41 (exit 0)
+09:37:47 start 42: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run pe42540
+10:22:25 done  42 (exit 0)
+10:22:25 start 43: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run bga
+10:55:41 done  43 (exit 0)
+10:55:41 start 44: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth
+11:26:05 done  44 (exit 0)
+11:26:05 start 45: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_short_rel
+11:29:23 done  45 (exit 0)
+11:29:23 start 46: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_open_rel
+11:31:01 done  46 (exit 0)
+11:31:01 start 47: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_short_rel
+11:33:53 done  47 (exit 0)
+11:33:53 start 48: /home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_open_rel
+11:35:50 done  48 (exit 0)
+11:35:50 start 49: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth_ap425
+11:55:21 done  49 (exit 0)
+11:55:21 start 50: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth_ap600
+12:13:35 done  50 (exit 0)
+12:20:15 start 51: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth_ip
+12:44:33 done  51 (exit 0)
+12:44:33 start 52: /home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth_ip_rel
+13:25:39 done  52 (exit 0)

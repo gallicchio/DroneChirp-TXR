@@ -1,0 +1,122 @@
+# Things only a person can fetch (running list, started 2026-11-24, Prompt 30)
+
+Only what is still outstanding. When something arrives, I record what it says in the document that uses it and in
+CLAUDE_CODE_CHAT.md, and drop it from here. **Bold** marks what blocks work now.
+
+Where to put what you get:
+- papers go in `docs/papers/`, vendor files and stock snapshots in `docs/datasheets/` (both git-ignored);
+- answers from people can go here, under the item.
+
+## Questions for the telescope teams, if you know someone
+
+**Q1. CHORD.** Hendricksen's thesis showed the digitiser board has no anti-alias filter of its own, and the ADC
+interleaves 8 ways (docs/research/TELESCOPE_FRONT_ENDS.md). Still to find:
+- **Which instrument the first CHORD flights calibrate:** D3A, the pathfinder, or CHORD's own dishes.
+  - D3A samples at 800 MS/s in three Nyquist zones and folds like CHIME.
+  - CHORD samples at 3.2 GS/s.
+  - This decides which pattern to fly.
+- Where CHORD's single anti-alias filter sits in the analog chain, and its S21 over 1.4-3.2 GHz or its part number. With
+  row D-6 this is a refinement, not a blocker.
+
+**Q2. DSA-2000.** Shila's thesis gave an AD9207 ADC behind a distributed inverse-Chebyshev low-pass on each fiber receiver.
+Still to find:
+- the sample rate and Nyquist zone;
+- that low-pass's cutoff and stop band;
+- the channel width and the PFB's taps and window;
+- whether the digitiser is still the AD9207 on the RCF card or now an RFSoC (a 2026 overview says RFSoC).
+
+Q3. CHIME: the custom Mini-Circuits BPF-600-2+'s rejection curve or S-parameters. Only "> 20 dB at 390 and 815 MHz" is
+published. This is low priority: the CHIME pattern already keeps its power inside 400-800 MHz.
+
+## Part prices and stock
+
+S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
+- **The parts:** PE42540, ADL5904, NB7V52M and B8666, and since Prompt 32 the LFCV-1450+.
+- **Why:** sim/consigned_parts/README.md has Digi-Key prices only (Mouser timed out on 2026-11-23). The LFCV-1450+ is
+  priced from Mini-Circuits' list ($6.25).
+- **Needed before ordering.**
+
+S2. Only if the ECP5-5G is pursued: the ECP5-5G Versa board (LFE5UM5G-85F-EVN) at Digi-Key.
+- Mouser has none (Jason, 2026-11-25): 103 on order for 2027-01-01, 31-week factory lead.
+- It is the board to prove 3.75-5 Gb/s on the open toolchain before an ECP5 board is laid out.
+
+S3. Only if a module replaces the Brain-1 (docs/research/MODULES_COMPARED.md):
+- Enclustra Mercury XU5 (ZU4EV): price and lead time (quote only);
+- MYIR MYC-CZU4EV-V2: stock and lead time (proforma order);
+- Critical Link MitySOM-A5E Mini: the module's price.
+
+## Vendor files that need a sales contact
+
+V1. RF360 B8666 (row C uses three).
+- **Want:** its S3P file, and the ANT-CELL attenuation over 1559-1610 MHz as a limit.
+- Today's model is digitised from a 150 ppi plot (sim/notch_parts/README.md).
+- **How:** RF360 releases them through Qualcomm RF360 sales; ask with samples.
+
+V2. MACOM ETC1-1-13: its temperature plots, "available on request". The balun's drift is an assumed bound in the
+lab-to-flight budget (sim/PARTS_STABILITY.md).
+
+V3. onsemi NB7V52M: its rise/fall skew (duty-cycle distortion) and that skew's drift. Neither is published.
+- It sets how much of output B leaks onto A's lines (docs/research/ORTHOGONAL_PAIR.md).
+- It is the largest unknown in the lab-to-flight phase budget.
+- **How:** ask onsemi applications. Otherwise, measure it on board 1.
+
+V4. Aaronia BicoLOG 30100: its VSWR or return loss, from Aaronia directly.
+- The brochure in docs/datasheets gives only "Nominal Impedance 50 Ohm", gain and antenna factor.
+- It matters only if that is still the antenna.
+
+V5. Only if a Kria carrier is designed: the rest of AMD's KR260 files, behind its sign-in form.
+- The schematic is in hand (docs/datasheets/xtp743-kr260-schematic.zip).
+- Still behind the form: the BOM xtp757, the layout xtp756, and UG1091's attachments (the xtp748 schematic checklist,
+  the xtp688 trace delays and the xtp685 XDC).
+
+## DroneChirp-ECP5 (the second board; its own list: ~/pcbs/DroneChirp-ECP5/docs/TO_FETCH.md)
+
+E1. A Lattice Diamond PCS configuration for the ECP5-5G's DCU, from a machine with Diamond and its free licence.
+- **The configuration:** 10-bit SERDES (10BSER), 5.0 Gb/s, 312.5 MHz refclk x16, 2:1 gearing, both channels of DCU0,
+  with CTC and 8b10b bypassed.
+- **Send back:** the generated attribute file, or the PCS module's Verilog with its parameters.
+- **Why:** the open toolchain's undocumented TX-PLL and CDR settings (D_CMUSET*, D_SETICONST_*, D_SETIRPOLY_*,
+  D_REQ_ISET, D_PD_ISET, CHx_DCO*) come from a sample at an unrecorded rate. liteiclink has run 5 Gb/s only at 250 MHz
+  x20, which a 5 GHz VCO cannot make.
+- **Value:** a diff against Diamond's values is the cheapest check before the board exists. Not blocking: the gateware
+  builds and meets timing either way.
+
+
+## Power integrity (simulation agent S3, 2026-11-26)
+
+- **Samsung MLCC s2p at DC bias** (CL05B104KO5NNNC, CL05A105KA5NQNC, CL10A106MA8NRNC, CL21A226MAQNNNE,
+  CL10A475KO8NNNC at 1.2, 2.5, 3.3 and 5 V). Samsung's MLCC tool (weblib.samsungsem.com, "MLCC" -> part -> Download)
+  makes them; a scripted call to its download service was refused by this session's permission check, so it needs a
+  person with a browser. Save to datasheets/caps/raw/samsung/. Not blocking: sim/pi scales the 0 V files by
+  Samsung's DC-bias curves.
+- **The Brain-1's 5 V and 3.3 V supplies:** their regulators, switching frequencies, output ripple and output
+  impedance at Port B (Opal Kelly). sim/pi assumes 20 mVpp at 0.5-3 MHz and 10 mohm + 3 nH. Not blocking.
+- **NB7V52M delay against VCC** (also under onsemi above) and **the LMX2572's output phase against VCC**: unpublished;
+  sim/pi/jitter.py uses the data-sheet bound (164 ps/V) for the NB7V52M and leaves the LMX2572 out.
+
+## Simulation models (simulation agent S1, 2026-11-26)
+
+What was found is in datasheets/em_models/ (git-ignored; MANIFEST.json lists every file, its range and source) and
+sim/em_lib/README.md section 4. Still missing, each needing a person (a licence click, a login or a sales contact):
+
+- **pSemi PE43711: S-parameters and IBIS.** Behind pSemi's software-and-models click-through licence
+  (psemi.com/company/software-and-models-terms-conditions?productId=pe43711; then /pdf/zip/pe43711_s-parameters.zip and
+  /pdf/IBIS_models/pe43711_ibis.zip). The attenuator is on every transmit path; today it is a circuit fitted to typical
+  curves (sim/PATH_MODEL.md section 2). Save to datasheets/em_models/pSemi_PE43711/.
+- **ADI ADCLK944 IBIS** (both boards' clock fan-outs): ADI's IBIS links redirect to a licence page
+  (analog.com/en/license/ibis-models?mediaPath=/media/en/simulation-models/ibis-models/adclk944.ibs).
+- **Samtec QTH-020-01-F-D-DP-A S-parameters** (the SYZYGY connector, the pod's GTP lanes at 3.75 Gb/s): samtec.com
+  refuses scripts; its models come through a disclaimer and an e-mail form, or from SIG@samtec.com. Only 2005 PDF test
+  reports are in hand (differential IL -3 dB at 9.08 GHz). Today's model is a documented approximation (README 2.5).
+- **Lattice ECP5-5G SerDes IBIS-AMI** (DCU TX/RX at 5 Gb/s): a Lattice login and a technical-support request.
+- **Infineon BGA524N6 S-parameters and noise parameters** (the GNSS LNAs): a myInfineon login.
+- **Murata SAFFB1G56AC0F0A S-parameters** (the GNSS SAWs): Murata's database says they exist but serves an empty file;
+  probably my.murata.com or sales.
+- **ADI ADL5904 input S-parameters, ADI LTC6957-1 IBIS or LTspice model:** none found (the LTC6957 model may ship inside
+  LTspice: a machine with LTspice).
+- **onsemi NB7V52M IBIS:** none published (NB7V33M's stands in); ask onsemi applications with V3 above.
+  **MC100EP196B IBIS** (ECP5 board): only the MC100EP196FA's exists.
+- **Models that stop short of 12 GHz** (the boards are checked to 12 GHz): LFCV-1450+ (9 GHz, 41 points: ask
+  Mini-Circuits for a 12 GHz file), PE42540 (10 GHz), the GRM 0402 C0G caps (8.5 GHz), GRM1555C1H103 (the 10 nF DC
+  blocks, 6 GHz), ETC1-1-13 (3 GHz). Above each file's end the library extrapolates, and says so.
+- Murata publishes nothing for the NRND 300 pF (pod) and 130 pF (ECP5) GRM parts; neighbouring values stand in.

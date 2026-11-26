@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+*.vvp
+tb/*.vcd
+tb/out/
+.Xil/

@@ -1,0 +1,62 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T13:17:45",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.7",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03",
+            "violations": []
+        },
+        {
+            "path": "/Signal: clock, retiming, output chains/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/91a696c0-15d4-2f13-0586-9c04941d14e2",
+            "violations": []
+        },
+        {
+            "path": "/Control: connector, power, pMCU/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/d2d9e9cf-4e79-a73f-dc8d-0eb829768b7c",
+            "violations": []
+        },
+        {
+            "path": "/Heaters and sensors/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/fdf3cf6d-dad7-6707-32de-e6351adf7037",
+            "violations": []
+        },
+        {
+            "path": "/Bands: the four-band filter banks and their switches/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/306c97b1-dfc6-afa1-2c55-cadd1b7ddb93",
+            "violations": []
+        },
+        {
+            "path": "/GNSS: front ends, samplers, RX muxes/",
+            "uuid_path": "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/b0e701c3-d78d-cc0d-71ad-37e0a5f08152",
+            "violations": []
+        }
+    ],
+    "source": "DroneChirp-TXR.kicad_sch"
+}

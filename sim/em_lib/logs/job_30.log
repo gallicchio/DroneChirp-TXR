@@ -1,0 +1,134 @@
+via_b2in2_ap p1 {"nx": 148, "ny": 106, "nz": 85, "cells": 1333480, "shapes": 17, "parts": [], "rect": [-3.0, -2.0, 3.0, 2.0], "z": [-0.5, 2.0544000000000002], "min_dx": 0.049348999999999865, "min_dy": 0.03499999999999999, "min_dz": 0.033549999999999996, "grade": true, "grading": {"x": [1.29, 1.0, 1.0], "y": [1.288, 1.0, 1.0], "z": [1.287, 1.0, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 148x106x85 --> 1.33348e+06 FDTD cells 
+FDTD timestep is: 8.04908e-14 s; Nyquist rate: 517 timesteps @1.20153e+10 Hz
+Excitation signal length is: 5932 timesteps (4.77472e-10s)
+Max. number of timesteps: 600000 ( --> 101.146 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Box) detected in property: PEC!
+Setup time: 2.11294 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@        4s] Timestep:          129 || Speed:   41.3 MC/s (3.225e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       11s] Timestep:          387 || Speed:   44.1 MC/s (3.025e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       15s] Timestep:          516 || Speed:   42.9 MC/s (3.110e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       20s] Timestep:          645 || Speed:   37.0 MC/s (3.604e-02 s/TS) || Energy: ~1.10e-21 (- 0.00dB)
+[@       29s] Timestep:          903 || Speed:   39.7 MC/s (3.363e-02 s/TS) || Energy: ~1.10e-21 (- 0.00dB)
+[@       37s] Timestep:         1161 || Speed:   41.0 MC/s (3.256e-02 s/TS) || Energy: ~1.56e-20 (- 0.00dB)
+[@       43s] Timestep:         1419 || Speed:   57.9 MC/s (2.302e-02 s/TS) || Energy: ~1.56e-20 (- 0.00dB)
+[@       47s] Timestep:         1548 || Speed:   39.6 MC/s (3.369e-02 s/TS) || Energy: ~1.56e-20 (- 0.00dB)
+[@       56s] Timestep:         1806 || Speed:   39.8 MC/s (3.349e-02 s/TS) || Energy: ~5.51e-18 (- 0.00dB)
+[@     1m04s] Timestep:         2064 || Speed:   46.3 MC/s (2.880e-02 s/TS) || Energy: ~1.28e-17 (- 0.00dB)
+[@     1m08s] Timestep:         2193 || Speed:   36.4 MC/s (3.662e-02 s/TS) || Energy: ~4.03e-17 (- 0.00dB)
+[@     1m14s] Timestep:         2322 || Speed:   33.0 MC/s (4.047e-02 s/TS) || Energy: ~1.20e-16 (- 0.00dB)
+[@     1m19s] Timestep:         2451 || Speed:   34.0 MC/s (3.921e-02 s/TS) || Energy: ~2.57e-16 (- 0.00dB)
+[@     1m25s] Timestep:         2709 || Speed:   52.2 MC/s (2.554e-02 s/TS) || Energy: ~5.01e-16 (- 0.00dB)
+[@     1m29s] Timestep:         2838 || Speed:   42.8 MC/s (3.118e-02 s/TS) || Energy: ~4.86e-16 (- 0.13dB)
+[@     1m34s] Timestep:         2967 || Speed:   32.3 MC/s (4.129e-02 s/TS) || Energy: ~3.93e-16 (- 1.06dB)
+[@     1m40s] Timestep:         3096 || Speed:   29.4 MC/s (4.540e-02 s/TS) || Energy: ~3.11e-16 (- 2.07dB)
+[@     1m47s] Timestep:         3225 || Speed:   25.7 MC/s (5.179e-02 s/TS) || Energy: ~3.13e-16 (- 2.05dB)
+[@     1m54s] Timestep:         3483 || Speed:   46.3 MC/s (2.882e-02 s/TS) || Energy: ~4.87e-16 (- 0.13dB)
+[@     1m59s] Timestep:         3612 || Speed:   39.3 MC/s (3.389e-02 s/TS) || Energy: ~5.23e-16 (- 0.00dB)
+[@     2m06s] Timestep:         3870 || Speed:   47.8 MC/s (2.791e-02 s/TS) || Energy: ~3.92e-16 (- 1.26dB)
+[@     2m11s] Timestep:         3999 || Speed:   37.3 MC/s (3.574e-02 s/TS) || Energy: ~2.84e-16 (- 2.66dB)
+[@     2m16s] Timestep:         4128 || Speed:   30.1 MC/s (4.428e-02 s/TS) || Energy: ~1.87e-16 (- 4.48dB)
+[@     2m24s] Timestep:         4386 || Speed:   44.8 MC/s (2.973e-02 s/TS) || Energy: ~6.40e-17 (- 9.12dB)
+[@     2m31s] Timestep:         4644 || Speed:   46.3 MC/s (2.879e-02 s/TS) || Energy: ~2.02e-17 (-14.13dB)
+[@     2m36s] Timestep:         4773 || Speed:   40.8 MC/s (3.268e-02 s/TS) || Energy: ~1.27e-17 (-16.16dB)
+[@     2m42s] Timestep:         5031 || Speed:   51.9 MC/s (2.568e-02 s/TS) || Energy: ~5.53e-18 (-19.76dB)
+[@     2m46s] Timestep:         5160 || Speed:   42.6 MC/s (3.127e-02 s/TS) || Energy: ~3.39e-18 (-21.89dB)
+[@     2m53s] Timestep:         5418 || Speed:   50.8 MC/s (2.624e-02 s/TS) || Energy: ~1.05e-18 (-26.99dB)
+[@     2m58s] Timestep:         5547 || Speed:   32.9 MC/s (4.059e-02 s/TS) || Energy: ~5.79e-19 (-29.56dB)
+[@     3m07s] Timestep:         5805 || Speed:   40.7 MC/s (3.273e-02 s/TS) || Energy: ~2.27e-19 (-33.62dB)
+[@     3m14s] Timestep:         6063 || Speed:   47.0 MC/s (2.836e-02 s/TS) || Energy: ~1.20e-19 (-36.39dB)
+RunFDTD: end-criteria of -35.23dB reached after 6063 timesteps (-36.39dB)
+Time for 6063 iterations with 1333480.00 cells : 194.61 sec
+Speed: 41.54 MCells/s 
+via_b2in2_ap p2 {"nx": 148, "ny": 106, "nz": 85, "cells": 1333480, "shapes": 17, "parts": [], "rect": [-3.0, -2.0, 3.0, 2.0], "z": [-0.5, 2.0544000000000002], "min_dx": 0.049348999999999865, "min_dy": 0.03499999999999999, "min_dz": 0.033549999999999996, "grade": true, "grading": {"x": [1.29, 1.0, 1.0], "y": [1.288, 1.0, 1.0], "z": [1.287, 1.0, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 148x106x85 --> 1333480.00 FDTD cells 
+FDTD timestep is: 0.00 s; Nyquist rate: 517 timesteps @12015255660.00 Hz
+Excitation signal length is: 5932 timesteps (0.00s)
+Max. number of timesteps: 600000 ( --> 101.15 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Box) detected in property: PEC!
+Setup time: 2.00 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@        5s] Timestep:          129 || Speed:   30.0 MC/s (4.448e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       10s] Timestep:          258 || Speed:   34.2 MC/s (3.902e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       18s] Timestep:          516 || Speed:   42.3 MC/s (3.149e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       26s] Timestep:          774 || Speed:   45.9 MC/s (2.903e-02 s/TS) || Energy: ~6.37e-22 (- 0.00dB)
+[@       30s] Timestep:          903 || Speed:   38.3 MC/s (3.485e-02 s/TS) || Energy: ~6.37e-22 (- 0.00dB)
+[@       34s] Timestep:         1032 || Speed:   42.6 MC/s (3.133e-02 s/TS) || Energy: ~6.37e-22 (- 0.00dB)
+[@       38s] Timestep:         1161 || Speed:   42.5 MC/s (3.136e-02 s/TS) || Energy: ~9.23e-21 (- 0.00dB)
+[@       43s] Timestep:         1290 || Speed:   37.1 MC/s (3.598e-02 s/TS) || Energy: ~9.23e-21 (- 0.00dB)
+[@       47s] Timestep:         1419 || Speed:   40.1 MC/s (3.328e-02 s/TS) || Energy: ~9.23e-21 (- 0.00dB)
+[@       52s] Timestep:         1548 || Speed:   34.4 MC/s (3.874e-02 s/TS) || Energy: ~9.23e-21 (- 0.00dB)
+[@     1m00s] Timestep:         1806 || Speed:   47.3 MC/s (2.818e-02 s/TS) || Energy: ~6.21e-18 (- 0.00dB)
+[@     1m04s] Timestep:         1935 || Speed:   38.9 MC/s (3.431e-02 s/TS) || Energy: ~5.60e-18 (- 0.45dB)
+[@     1m09s] Timestep:         2064 || Speed:   34.4 MC/s (3.878e-02 s/TS) || Energy: ~7.76e-18 (- 0.00dB)
+[@     1m16s] Timestep:         2322 || Speed:   52.1 MC/s (2.558e-02 s/TS) || Energy: ~6.99e-17 (- 0.00dB)
+[@     1m20s] Timestep:         2451 || Speed:   40.3 MC/s (3.313e-02 s/TS) || Energy: ~1.43e-16 (- 0.00dB)
+[@     1m27s] Timestep:         2709 || Speed:   46.3 MC/s (2.882e-02 s/TS) || Energy: ~2.66e-16 (- 0.00dB)
+[@     1m32s] Timestep:         2838 || Speed:   39.3 MC/s (3.391e-02 s/TS) || Energy: ~2.63e-16 (- 0.05dB)
+[@     1m38s] Timestep:         2967 || Speed:   29.3 MC/s (4.544e-02 s/TS) || Energy: ~2.28e-16 (- 0.67dB)
+[@     1m45s] Timestep:         3225 || Speed:   49.0 MC/s (2.721e-02 s/TS) || Energy: ~1.98e-16 (- 1.27dB)
+[@     1m50s] Timestep:         3354 || Speed:   30.8 MC/s (4.323e-02 s/TS) || Energy: ~2.23e-16 (- 0.76dB)
+[@     1m57s] Timestep:         3612 || Speed:   49.1 MC/s (2.714e-02 s/TS) || Energy: ~2.71e-16 (- 0.00dB)
+[@     2m02s] Timestep:         3741 || Speed:   36.5 MC/s (3.658e-02 s/TS) || Energy: ~2.65e-16 (- 0.09dB)
+[@     2m06s] Timestep:         3870 || Speed:   40.8 MC/s (3.267e-02 s/TS) || Energy: ~2.34e-16 (- 0.65dB)
+[@     2m11s] Timestep:         3999 || Speed:   34.9 MC/s (3.823e-02 s/TS) || Energy: ~1.81e-16 (- 1.75dB)
+[@     2m16s] Timestep:         4128 || Speed:   38.2 MC/s (3.487e-02 s/TS) || Energy: ~1.22e-16 (- 3.46dB)
+[@     2m21s] Timestep:         4257 || Speed:   31.1 MC/s (4.284e-02 s/TS) || Energy: ~7.20e-17 (- 5.76dB)
+[@     2m29s] Timestep:         4515 || Speed:   46.1 MC/s (2.893e-02 s/TS) || Energy: ~2.17e-17 (-10.97dB)
+[@     2m33s] Timestep:         4644 || Speed:   38.7 MC/s (3.448e-02 s/TS) || Energy: ~1.36e-17 (-12.99dB)
+[@     2m40s] Timestep:         4902 || Speed:   48.5 MC/s (2.751e-02 s/TS) || Energy: ~6.25e-18 (-16.37dB)
+[@     2m47s] Timestep:         5160 || Speed:   49.7 MC/s (2.683e-02 s/TS) || Energy: ~2.30e-18 (-20.72dB)
+[@     2m54s] Timestep:         5418 || Speed:   50.0 MC/s (2.670e-02 s/TS) || Energy: ~7.62e-19 (-25.51dB)
+[@     3m01s] Timestep:         5676 || Speed:   52.4 MC/s (2.545e-02 s/TS) || Energy: ~2.86e-19 (-29.76dB)
+[@     3m07s] Timestep:         5934 || Speed:   53.6 MC/s (2.488e-02 s/TS) || Energy: ~1.33e-19 (-33.09dB)
+[@     3m13s] Timestep:         6192 || Speed:   55.5 MC/s (2.401e-02 s/TS) || Energy: ~7.58e-20 (-35.53dB)
+RunFDTD: end-criteria of -35.23dB reached after 6192 timesteps (-35.53dB)
+Time for 6192 iterations with 1333480.00 cells : 193.63 sec
+Speed: 42.64 MCells/s 

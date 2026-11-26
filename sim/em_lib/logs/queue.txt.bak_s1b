@@ -1,0 +1,25 @@
+for i in $(seq 1 540); do [ -e data/launch_sma/pod_built_c.json ] && break; grep -q -E "Traceback|Error" logs/launch_pod_built_c.log && break; sleep 20; done
+/home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_built_c --preset pod_built --set res_fine=0.08 --threads 7 > logs/launch_pod_built_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_nognd
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_built_c --preset pod_built --set res_fine=0.08 --threads 7 > logs/launch_pod_built_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pod_gnss_c --preset pod_gnss_built --set res_fine=0.08 --threads 7 > logs/launch_pod_gnss_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run key35_c --preset pod_built --set res_fine=0.08 key_len=3.5 key_hw=0.55 --threads 7 > logs/launch_key35_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run void30_c --preset pod_built --set res_fine=0.08 r_void.In1.Cu=3.0 r_void.In2.Cu=3.0 r_void.B.Cu=3.0 --threads 7 > logs/launch_void30_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run key50_c --preset pod_built --set res_fine=0.08 key_len=5.0 key_hw=0.55 --threads 7 > logs/launch_key50_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run ecp5_built_c --preset ecp5_built --set res_fine=0.08 --threads 7 > logs/launch_ecp5_built_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python launch_sma.py run pinclip_c --preset pod_built --set res_fine=0.08 pin_below=0.3 solder_h=0.3 --threads 7 > logs/launch_pinclip_c.log 2>&1
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_short
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0402_open
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_short
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run s0603_open
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcg
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run lfcv
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run pe43711
+/home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run taps
+/home/jason/.local/micromamba/envs/em/bin/python footprints_em.py run pe42540
+/home/jason/.local/micromamba/envs/em/bin/python diff_models.py run bga
+/home/jason/.local/micromamba/envs/em/bin/python diff_models.py run qth
+/home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2b
+/home/jason/.local/micromamba/envs/em/bin/python via_models.py run f2in2_nognd

@@ -1,0 +1,26 @@
+power scale: DAC full-scale sine +1.0 dBm, transceiver total +4.6 dBm (both assumed; see the docstring)
+transmitter                 TX filter    in band  above 2G  mean line effective    vs DAC alias error     alias   crest
+                                             dBm       dBm        dBm  dBm/line        dB          dB   deg rms      dB
+RFSoC DAC, Zadoff-Chu       none            -2.5      -9.8      -37.0     -38.3      -2.9       -14.0     9.168     7.2
+RFSoC DAC, Zadoff-Chu       lowpass         -2.5     -57.5      -35.2     -35.3       0.1       -57.5     0.054     5.9
+RFSoC DAC, Zadoff-Chu       lowpass x2      -2.6     -99.6      -35.3     -35.3       0.0       -98.9     0.000     5.9
+RFSoC DAC, Zadoff-Chu       bandpass        -2.6     -99.6      -35.3     -35.4       0.0       -98.9     0.001     5.8
+transceiver, designed bits  none             2.8      -5.7      -29.6     -31.2       4.1       -13.1     8.652     3.0
+transceiver, designed bits  lowpass          2.7     -37.8      -29.9     -30.5       4.8       -61.3     0.035     6.9
+transceiver, designed bits  lowpass x2       2.7     -61.3      -30.0     -30.6       4.8      -103.3     0.000     8.2
+transceiver, designed bits  bandpass         2.7     -61.3      -30.0     -30.6       4.8      -103.3     0.000     8.2
+
+'effective' is the flat line level that would give the same average noise on H;
+'vs DAC' compares it with the DAC through the band-pass. 'alias error' is the rms error in H
+from lines above 2 GHz folding into the band, for a channel with a 30 % reflection 5.13 ns late.
+
+cross-correlation of one received window with the reference, band-pass case:
+  RFSoC DAC, Zadoff-Chu       matched (received x conj(reference))   highest sidelobe  -14.4 dB, beyond 10 ns  -28.3 dB peak,  -48.6 dB rms
+  RFSoC DAC, Zadoff-Chu       equalized (received / reference)       highest sidelobe  -14.3 dB, beyond 10 ns  -27.4 dB peak,  -47.6 dB rms
+  transceiver, designed bits  matched (received x conj(reference))   highest sidelobe  -14.7 dB, beyond 10 ns  -25.4 dB peak,  -40.3 dB rms
+  transceiver, designed bits  equalized (received / reference)       highest sidelobe  -14.3 dB, beyond 10 ns  -27.4 dB peak,  -47.6 dB rms
+
+loss of a line's coherent amplitude to random timing jitter, exp(-(2 pi f sigma)^2 / 2):
+  sigma    1 ps: -0.000 dB at 300 MHz, -0.000 dB at 1500 MHz; the scattered power is -40.5 dBc at 1500 MHz
+  sigma    3 ps: -0.000 dB at 300 MHz, -0.003 dB at 1500 MHz; the scattered power is -31.0 dBc at 1500 MHz
+  sigma   10 ps: -0.002 dB at 300 MHz, -0.039 dB at 1500 MHz; the scattered power is -20.5 dBc at 1500 MHz

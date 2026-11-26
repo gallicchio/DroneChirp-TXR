@@ -1,0 +1,596 @@
+fp_pe42540 p1 {"nx": 256, "ny": 215, "nz": 36, "cells": 1981440, "shapes": 143, "parts": [], "rect": [35.9, 92.85, 43.6, 99.3], "z": [1.309, 2.5544000000000002], "min_dx": 0.011735000000001605, "min_dy": 0.018738000000013244, "min_dz": 0.03356400000000015, "grade": true, "grading": {"x": [1.512, 1.0, 1.0], "y": [1.445, 1.0, 1.0], "z": [1.276, 1.437, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 256x215x36 --> 1.98144e+06 FDTD cells 
+FDTD timestep is: 3.15417e-14 s; Nyquist rate: 1321 timesteps @1.2e+10 Hz
+openEMS::SetupFDTD: Warning, the timestep seems to be very small --> long simulation. Check your mesh!?
+Excitation signal length is: 15138 timesteps (4.77478e-10s)
+Max. number of timesteps: 600000 ( --> 39.6354 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Setup time: 3.2727 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@       15s] Timestep:          330 || Speed:   41.9 MC/s (4.729e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       36s] Timestep:          660 || Speed:   30.6 MC/s (6.482e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       53s] Timestep:          990 || Speed:   38.9 MC/s (5.092e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@     1m16s] Timestep:         1320 || Speed:   29.1 MC/s (6.816e-02 s/TS) || Energy: ~5.26e-21 (- 0.00dB)
+[@     1m32s] Timestep:         1650 || Speed:   39.4 MC/s (5.028e-02 s/TS) || Energy: ~1.22e-20 (- 0.00dB)
+[@     1m51s] Timestep:         1980 || Speed:   34.3 MC/s (5.779e-02 s/TS) || Energy: ~1.55e-20 (- 0.00dB)
+[@     2m08s] Timestep:         2310 || Speed:   39.5 MC/s (5.012e-02 s/TS) || Energy: ~5.59e-21 (- 4.44dB)
+[@     2m23s] Timestep:         2640 || Speed:   43.0 MC/s (4.611e-02 s/TS) || Energy: ~7.09e-20 (- 0.00dB)
+[@     2m33s] Timestep:         2970 || Speed:   64.3 MC/s (3.083e-02 s/TS) || Energy: ~7.53e-19 (- 0.00dB)
+[@     2m45s] Timestep:         3300 || Speed:   58.5 MC/s (3.388e-02 s/TS) || Energy: ~3.58e-18 (- 0.00dB)
+[@     2m56s] Timestep:         3630 || Speed:   55.5 MC/s (3.570e-02 s/TS) || Energy: ~1.08e-17 (- 0.00dB)
+[@     3m09s] Timestep:         3960 || Speed:   53.5 MC/s (3.705e-02 s/TS) || Energy: ~2.23e-17 (- 0.00dB)
+[@     3m21s] Timestep:         4290 || Speed:   54.4 MC/s (3.643e-02 s/TS) || Energy: ~3.11e-17 (- 0.00dB)
+[@     3m32s] Timestep:         4620 || Speed:   55.8 MC/s (3.553e-02 s/TS) || Energy: ~2.51e-17 (- 0.93dB)
+[@     3m44s] Timestep:         4950 || Speed:   56.5 MC/s (3.506e-02 s/TS) || Energy: ~8.23e-18 (- 5.77dB)
+[@     3m59s] Timestep:         5280 || Speed:   43.5 MC/s (4.552e-02 s/TS) || Energy: ~3.31e-17 (- 0.00dB)
+[@     4m11s] Timestep:         5610 || Speed:   52.3 MC/s (3.791e-02 s/TS) || Energy: ~1.97e-16 (- 0.00dB)
+[@     4m25s] Timestep:         5940 || Speed:   48.1 MC/s (4.124e-02 s/TS) || Energy: ~5.55e-16 (- 0.00dB)
+[@     4m42s] Timestep:         6270 || Speed:   38.6 MC/s (5.139e-02 s/TS) || Energy: ~9.95e-16 (- 0.00dB)
+[@     4m50s] Timestep:         6483 || Speed:   52.0 MC/s (3.813e-02 s/TS) || Energy: ~1.19e-15 (- 0.00dB)
+[@     5m05s] Timestep:         6930 || Speed:   60.0 MC/s (3.300e-02 s/TS) || Energy: ~1.07e-15 (- 0.47dB)
+[@     5m20s] Timestep:         7260 || Speed:   44.6 MC/s (4.442e-02 s/TS) || Energy: ~5.89e-16 (- 3.07dB)
+[@     5m33s] Timestep:         7590 || Speed:   47.6 MC/s (4.159e-02 s/TS) || Energy: ~1.96e-16 (- 7.84dB)
+[@     5m50s] Timestep:         7920 || Speed:   38.2 MC/s (5.194e-02 s/TS) || Energy: ~2.42e-16 (- 6.93dB)
+[@     6m00s] Timestep:         8250 || Speed:   67.3 MC/s (2.945e-02 s/TS) || Energy: ~6.78e-16 (- 2.46dB)
+[@     6m08s] Timestep:         8580 || Speed:   87.5 MC/s (2.264e-02 s/TS) || Energy: ~1.12e-15 (- 0.29dB)
+[@     6m15s] Timestep:         8910 || Speed:   93.1 MC/s (2.129e-02 s/TS) || Energy: ~1.21e-15 (- 0.00dB)
+[@     6m22s] Timestep:         9240 || Speed:   83.5 MC/s (2.373e-02 s/TS) || Energy: ~9.44e-16 (- 1.09dB)
+[@     6m30s] Timestep:         9570 || Speed:   88.7 MC/s (2.234e-02 s/TS) || Energy: ~5.40e-16 (- 3.52dB)
+[@     6m39s] Timestep:         9900 || Speed:   71.3 MC/s (2.780e-02 s/TS) || Energy: ~2.28e-16 (- 7.25dB)
+[@     6m48s] Timestep:        10230 || Speed:   70.1 MC/s (2.825e-02 s/TS) || Energy: ~8.18e-17 (-11.72dB)
+[@     7m00s] Timestep:        10560 || Speed:   56.7 MC/s (3.498e-02 s/TS) || Energy: ~4.46e-17 (-14.35dB)
+[@     7m08s] Timestep:        10890 || Speed:   79.0 MC/s (2.509e-02 s/TS) || Energy: ~4.17e-17 (-14.64dB)
+[@     7m20s] Timestep:        11220 || Speed:   53.3 MC/s (3.716e-02 s/TS) || Energy: ~3.59e-17 (-15.29dB)
+[@     7m31s] Timestep:        11550 || Speed:   59.9 MC/s (3.310e-02 s/TS) || Energy: ~2.40e-17 (-17.03dB)
+[@     7m42s] Timestep:        11880 || Speed:   63.0 MC/s (3.143e-02 s/TS) || Energy: ~1.29e-17 (-19.73dB)
+[@     7m51s] Timestep:        12210 || Speed:   67.4 MC/s (2.940e-02 s/TS) || Energy: ~6.02e-18 (-23.04dB)
+[@     8m02s] Timestep:        12540 || Speed:   61.1 MC/s (3.244e-02 s/TS) || Energy: ~2.78e-18 (-26.40dB)
+[@     8m11s] Timestep:        12870 || Speed:   72.9 MC/s (2.717e-02 s/TS) || Energy: ~1.48e-18 (-29.13dB)
+[@     8m26s] Timestep:        13200 || Speed:   43.0 MC/s (4.609e-02 s/TS) || Energy: ~9.47e-19 (-31.08dB)
+[@     8m35s] Timestep:        13530 || Speed:   79.2 MC/s (2.501e-02 s/TS) || Energy: ~6.68e-19 (-32.60dB)
+[@     8m45s] Timestep:        13860 || Speed:   63.8 MC/s (3.104e-02 s/TS) || Energy: ~4.88e-19 (-33.95dB)
+[@     8m55s] Timestep:        14190 || Speed:   65.6 MC/s (3.019e-02 s/TS) || Energy: ~3.66e-19 (-35.21dB)
+[@     9m08s] Timestep:        14520 || Speed:   48.6 MC/s (4.077e-02 s/TS) || Energy: ~2.81e-19 (-36.36dB)
+RunFDTD: end-criteria of -35.23dB reached after 14520 timesteps (-36.36dB)
+Time for 14520 iterations with 1981440.00 cells : 548.69 sec
+Speed: 52.43 MCells/s 
+fp_pe42540 p2 {"nx": 256, "ny": 215, "nz": 36, "cells": 1981440, "shapes": 143, "parts": [], "rect": [35.9, 92.85, 43.6, 99.3], "z": [1.309, 2.5544000000000002], "min_dx": 0.011735000000001605, "min_dy": 0.018738000000013244, "min_dz": 0.03356400000000015, "grade": true, "grading": {"x": [1.512, 1.0, 1.0], "y": [1.445, 1.0, 1.0], "z": [1.276, 1.437, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 256x215x36 --> 1981440.00 FDTD cells 
+FDTD timestep is: 0.00 s; Nyquist rate: 1321 timesteps @12000040799.00 Hz
+openEMS::SetupFDTD: Warning, the timestep seems to be very small --> long simulation. Check your mesh!?
+Excitation signal length is: 15138 timesteps (0.00s)
+Max. number of timesteps: 600000 ( --> 39.64 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Setup time: 3.33 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@       11s] Timestep:          330 || Speed:   57.4 MC/s (3.454e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       20s] Timestep:          660 || Speed:   74.9 MC/s (2.647e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       30s] Timestep:          990 || Speed:   64.9 MC/s (3.054e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       41s] Timestep:         1320 || Speed:   59.7 MC/s (3.319e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       51s] Timestep:         1650 || Speed:   62.5 MC/s (3.171e-02 s/TS) || Energy: ~4.50e-21 (- 0.00dB)
+[@     1m00s] Timestep:         1980 || Speed:   73.6 MC/s (2.694e-02 s/TS) || Energy: ~1.24e-20 (- 0.00dB)
+[@     1m10s] Timestep:         2310 || Speed:   67.1 MC/s (2.954e-02 s/TS) || Energy: ~3.78e-21 (- 5.16dB)
+[@     1m20s] Timestep:         2640 || Speed:   64.6 MC/s (3.068e-02 s/TS) || Energy: ~6.43e-20 (- 0.00dB)
+[@     1m29s] Timestep:         2970 || Speed:   71.2 MC/s (2.783e-02 s/TS) || Energy: ~6.62e-19 (- 0.00dB)
+[@     1m40s] Timestep:         3300 || Speed:   59.6 MC/s (3.325e-02 s/TS) || Energy: ~3.08e-18 (- 0.00dB)
+[@     1m53s] Timestep:         3630 || Speed:   52.1 MC/s (3.806e-02 s/TS) || Energy: ~9.12e-18 (- 0.00dB)
+[@     2m07s] Timestep:         3960 || Speed:   45.6 MC/s (4.342e-02 s/TS) || Energy: ~1.85e-17 (- 0.00dB)
+[@     2m19s] Timestep:         4290 || Speed:   54.0 MC/s (3.671e-02 s/TS) || Energy: ~2.53e-17 (- 0.00dB)
+[@     2m30s] Timestep:         4620 || Speed:   62.4 MC/s (3.178e-02 s/TS) || Energy: ~1.94e-17 (- 1.14dB)
+[@     2m39s] Timestep:         4950 || Speed:   65.9 MC/s (3.007e-02 s/TS) || Energy: ~5.69e-18 (- 6.47dB)
+[@     2m49s] Timestep:         5280 || Speed:   65.8 MC/s (3.011e-02 s/TS) || Energy: ~2.92e-17 (- 0.00dB)
+[@     3m04s] Timestep:         5610 || Speed:   45.7 MC/s (4.334e-02 s/TS) || Energy: ~1.70e-16 (- 0.00dB)
+[@     3m14s] Timestep:         5940 || Speed:   66.5 MC/s (2.981e-02 s/TS) || Energy: ~4.67e-16 (- 0.00dB)
+[@     3m24s] Timestep:         6270 || Speed:   64.0 MC/s (3.095e-02 s/TS) || Energy: ~8.21e-16 (- 0.00dB)
+[@     3m30s] Timestep:         6483 || Speed:   73.2 MC/s (2.705e-02 s/TS) || Energy: ~9.73e-16 (- 0.00dB)
+[@     3m42s] Timestep:         6930 || Speed:   70.5 MC/s (2.809e-02 s/TS) || Energy: ~8.43e-16 (- 0.62dB)
+[@     3m53s] Timestep:         7260 || Speed:   57.9 MC/s (3.420e-02 s/TS) || Energy: ~4.41e-16 (- 3.44dB)
+[@     4m01s] Timestep:         7590 || Speed:   84.0 MC/s (2.360e-02 s/TS) || Energy: ~1.35e-16 (- 8.59dB)
+[@     4m10s] Timestep:         7920 || Speed:   76.1 MC/s (2.605e-02 s/TS) || Energy: ~1.95e-16 (- 6.97dB)
+[@     4m18s] Timestep:         8250 || Speed:   76.5 MC/s (2.591e-02 s/TS) || Energy: ~5.63e-16 (- 2.37dB)
+[@     4m26s] Timestep:         8580 || Speed:   88.0 MC/s (2.253e-02 s/TS) || Energy: ~9.14e-16 (- 0.27dB)
+[@     4m34s] Timestep:         8910 || Speed:   81.4 MC/s (2.436e-02 s/TS) || Energy: ~9.74e-16 (- 0.00dB)
+[@     4m42s] Timestep:         9240 || Speed:   82.3 MC/s (2.407e-02 s/TS) || Energy: ~7.41e-16 (- 1.19dB)
+[@     4m50s] Timestep:         9570 || Speed:   76.6 MC/s (2.585e-02 s/TS) || Energy: ~4.10e-16 (- 3.76dB)
+[@     5m01s] Timestep:         9900 || Speed:   59.8 MC/s (3.311e-02 s/TS) || Energy: ~1.63e-16 (- 7.75dB)
+[@     5m15s] Timestep:        10230 || Speed:   47.3 MC/s (4.185e-02 s/TS) || Energy: ~5.26e-17 (-12.67dB)
+[@     5m25s] Timestep:        10560 || Speed:   62.5 MC/s (3.172e-02 s/TS) || Energy: ~2.84e-17 (-15.35dB)
+[@     5m34s] Timestep:        10890 || Speed:   74.1 MC/s (2.675e-02 s/TS) || Energy: ~2.93e-17 (-15.21dB)
+[@     5m44s] Timestep:        11220 || Speed:   64.2 MC/s (3.088e-02 s/TS) || Energy: ~2.63e-17 (-15.69dB)
+[@     5m54s] Timestep:        11550 || Speed:   65.8 MC/s (3.009e-02 s/TS) || Energy: ~1.76e-17 (-17.42dB)
+[@     6m03s] Timestep:        11880 || Speed:   72.2 MC/s (2.743e-02 s/TS) || Energy: ~9.24e-18 (-20.23dB)
+[@     6m14s] Timestep:        12210 || Speed:   63.2 MC/s (3.137e-02 s/TS) || Energy: ~4.07e-18 (-23.79dB)
+[@     6m25s] Timestep:        12540 || Speed:   58.6 MC/s (3.381e-02 s/TS) || Energy: ~1.72e-18 (-27.53dB)
+[@     6m36s] Timestep:        12870 || Speed:   60.8 MC/s (3.257e-02 s/TS) || Energy: ~8.45e-19 (-30.62dB)
+[@     6m46s] Timestep:        13200 || Speed:   62.8 MC/s (3.158e-02 s/TS) || Energy: ~5.25e-19 (-32.69dB)
+[@     6m59s] Timestep:        13530 || Speed:   51.3 MC/s (3.864e-02 s/TS) || Energy: ~3.73e-19 (-34.17dB)
+[@     7m10s] Timestep:        13860 || Speed:   58.2 MC/s (3.405e-02 s/TS) || Energy: ~2.77e-19 (-35.46dB)
+RunFDTD: end-criteria of -35.23dB reached after 13860 timesteps (-35.46dB)
+Time for 13860 iterations with 1981440.00 cells : 430.63 sec
+Speed: 63.77 MCells/s 
+fp_pe42540 p6 {"nx": 256, "ny": 215, "nz": 36, "cells": 1981440, "shapes": 143, "parts": [], "rect": [35.9, 92.85, 43.6, 99.3], "z": [1.309, 2.5544000000000002], "min_dx": 0.011735000000001605, "min_dy": 0.018738000000013244, "min_dz": 0.03356400000000015, "grade": true, "grading": {"x": [1.512, 1.0, 1.0], "y": [1.445, 1.0, 1.0], "z": [1.276, 1.437, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 256x215x36 --> 1981440.00 FDTD cells 
+FDTD timestep is: 0.00 s; Nyquist rate: 1321 timesteps @12000040799.00 Hz
+openEMS::SetupFDTD: Warning, the timestep seems to be very small --> long simulation. Check your mesh!?
+Excitation signal length is: 15138 timesteps (0.00s)
+Max. number of timesteps: 600000 ( --> 39.64 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Setup time: 3.36 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@       13s] Timestep:          330 || Speed:   47.9 MC/s (4.136e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       27s] Timestep:          660 || Speed:   48.9 MC/s (4.053e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       39s] Timestep:          990 || Speed:   50.8 MC/s (3.902e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       53s] Timestep:         1320 || Speed:   49.7 MC/s (3.985e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@     1m05s] Timestep:         1650 || Speed:   53.5 MC/s (3.702e-02 s/TS) || Energy: ~7.91e-20 (- 0.00dB)
+[@     1m15s] Timestep:         1980 || Speed:   61.2 MC/s (3.240e-02 s/TS) || Energy: ~1.19e-19 (- 0.00dB)
+[@     1m27s] Timestep:         2310 || Speed:   56.3 MC/s (3.522e-02 s/TS) || Energy: ~7.02e-20 (- 2.29dB)
+[@     1m38s] Timestep:         2640 || Speed:   58.9 MC/s (3.363e-02 s/TS) || Energy: ~3.23e-19 (- 0.00dB)
+[@     1m53s] Timestep:         2970 || Speed:   42.8 MC/s (4.626e-02 s/TS) || Energy: ~3.88e-18 (- 0.00dB)
+[@     2m03s] Timestep:         3300 || Speed:   66.1 MC/s (2.998e-02 s/TS) || Energy: ~2.03e-17 (- 0.00dB)
+[@     2m13s] Timestep:         3630 || Speed:   67.7 MC/s (2.925e-02 s/TS) || Energy: ~6.59e-17 (- 0.00dB)
+[@     2m24s] Timestep:         3960 || Speed:   61.1 MC/s (3.242e-02 s/TS) || Energy: ~1.48e-16 (- 0.00dB)
+[@     2m34s] Timestep:         4290 || Speed:   65.6 MC/s (3.020e-02 s/TS) || Energy: ~2.29e-16 (- 0.00dB)
+[@     2m45s] Timestep:         4620 || Speed:   56.7 MC/s (3.497e-02 s/TS) || Energy: ~2.24e-16 (- 0.10dB)
+[@     2m57s] Timestep:         4950 || Speed:   56.3 MC/s (3.517e-02 s/TS) || Energy: ~1.14e-16 (- 3.02dB)
+[@     3m06s] Timestep:         5280 || Speed:   74.5 MC/s (2.660e-02 s/TS) || Energy: ~1.88e-16 (- 0.86dB)
+[@     3m18s] Timestep:         5610 || Speed:   52.9 MC/s (3.743e-02 s/TS) || Energy: ~1.12e-15 (- 0.00dB)
+[@     3m27s] Timestep:         5940 || Speed:   72.6 MC/s (2.730e-02 s/TS) || Energy: ~3.48e-15 (- 0.00dB)
+[@     3m36s] Timestep:         6270 || Speed:   72.9 MC/s (2.718e-02 s/TS) || Energy: ~6.84e-15 (- 0.00dB)
+[@     3m42s] Timestep:         6483 || Speed:   69.0 MC/s (2.871e-02 s/TS) || Energy: ~8.74e-15 (- 0.00dB)
+[@     4m01s] Timestep:         6930 || Speed:   47.9 MC/s (4.138e-02 s/TS) || Energy: ~9.31e-15 (- 0.00dB)
+[@     4m14s] Timestep:         7260 || Speed:   49.5 MC/s (3.999e-02 s/TS) || Energy: ~6.41e-15 (- 1.62dB)
+[@     4m26s] Timestep:         7590 || Speed:   54.1 MC/s (3.666e-02 s/TS) || Energy: ~3.11e-15 (- 4.76dB)
+[@     4m39s] Timestep:         7920 || Speed:   50.9 MC/s (3.893e-02 s/TS) || Energy: ~2.31e-15 (- 6.05dB)
+[@     4m52s] Timestep:         8250 || Speed:   49.7 MC/s (3.989e-02 s/TS) || Energy: ~4.65e-15 (- 3.01dB)
+[@     5m06s] Timestep:         8580 || Speed:   46.6 MC/s (4.255e-02 s/TS) || Energy: ~8.02e-15 (- 0.64dB)
+[@     5m19s] Timestep:         8910 || Speed:   49.6 MC/s (3.994e-02 s/TS) || Energy: ~9.68e-15 (- 0.00dB)
+[@     5m32s] Timestep:         9240 || Speed:   50.9 MC/s (3.894e-02 s/TS) || Energy: ~8.61e-15 (- 0.51dB)
+[@     5m41s] Timestep:         9570 || Speed:   74.7 MC/s (2.651e-02 s/TS) || Energy: ~5.90e-15 (- 2.15dB)
+[@     5m52s] Timestep:         9900 || Speed:   56.2 MC/s (3.525e-02 s/TS) || Energy: ~3.22e-15 (- 4.78dB)
+[@     6m05s] Timestep:        10230 || Speed:   50.7 MC/s (3.909e-02 s/TS) || Energy: ~1.50e-15 (- 8.11dB)
+[@     6m20s] Timestep:        10560 || Speed:   43.1 MC/s (4.594e-02 s/TS) || Energy: ~7.17e-16 (-11.30dB)
+[@     6m32s] Timestep:        10890 || Speed:   53.8 MC/s (3.682e-02 s/TS) || Energy: ~4.45e-16 (-13.37dB)
+[@     6m47s] Timestep:        11220 || Speed:   46.2 MC/s (4.292e-02 s/TS) || Energy: ~3.32e-16 (-14.65dB)
+[@     7m04s] Timestep:        11550 || Speed:   38.4 MC/s (5.156e-02 s/TS) || Energy: ~2.38e-16 (-16.09dB)
+[@     7m24s] Timestep:        11880 || Speed:   32.4 MC/s (6.121e-02 s/TS) || Energy: ~1.50e-16 (-18.10dB)
+[@     7m40s] Timestep:        12210 || Speed:   41.4 MC/s (4.786e-02 s/TS) || Energy: ~8.29e-17 (-20.67dB)
+[@     7m55s] Timestep:        12540 || Speed:   42.3 MC/s (4.687e-02 s/TS) || Energy: ~4.20e-17 (-23.62dB)
+[@     8m09s] Timestep:        12870 || Speed:   46.7 MC/s (4.243e-02 s/TS) || Energy: ~2.11e-17 (-26.61dB)
+[@     8m26s] Timestep:        13200 || Speed:   39.5 MC/s (5.015e-02 s/TS) || Energy: ~1.16e-17 (-29.21dB)
+[@     8m45s] Timestep:        13530 || Speed:   34.0 MC/s (5.834e-02 s/TS) || Energy: ~7.41e-18 (-31.16dB)
+[@     9m02s] Timestep:        13860 || Speed:   38.8 MC/s (5.106e-02 s/TS) || Energy: ~5.33e-18 (-32.59dB)
+[@     9m16s] Timestep:        14190 || Speed:   45.7 MC/s (4.340e-02 s/TS) || Energy: ~4.06e-18 (-33.77dB)
+[@     9m35s] Timestep:        14520 || Speed:   34.6 MC/s (5.730e-02 s/TS) || Energy: ~3.19e-18 (-34.82dB)
+[@     9m52s] Timestep:        14850 || Speed:   39.1 MC/s (5.062e-02 s/TS) || Energy: ~2.55e-18 (-35.79dB)
+RunFDTD: end-criteria of -35.23dB reached after 14850 timesteps (-35.79dB)
+Time for 14850 iterations with 1981440.00 cells : 592.23 sec
+Speed: 49.68 MCells/s 
+fp_pe42540 p7 {"nx": 256, "ny": 215, "nz": 36, "cells": 1981440, "shapes": 143, "parts": [], "rect": [35.9, 92.85, 43.6, 99.3], "z": [1.309, 2.5544000000000002], "min_dx": 0.011735000000001605, "min_dy": 0.018738000000013244, "min_dz": 0.03356400000000015, "grade": true, "grading": {"x": [1.512, 1.0, 1.0], "y": [1.445, 1.0, 1.0], "z": [1.276, 1.437, 1.0]}}
+openEMS - fixed number of threads: 7
+ ---------------------------------------------------------------------- 
+ | openEMS 64bit -- version v0.37.0-50-g1d710c2
+ | (C) 2010-2026 Thorsten Liebig <thorsten.liebig@gmx.de>  GPL license
+ ---------------------------------------------------------------------- 
+	Used external libraries:
+		CSXCAD -- Version: v0.7.0-9-gfdff4b5
+		hdf5   -- Version: 2.2.0
+		          compiled against: HDF5 library version: 2.2.0
+		tinyxml -- compiled against: 2.6.2
+		fparser
+		boost  -- compiled against: 1_90
+		zlib   -- Version: 1.3.2
+		          compiled against: 1.3.1
+
+Create FDTD operator (compressed SSE + multi-threading)
+FDTD simulation size: 256x215x36 --> 1981440.00 FDTD cells 
+FDTD timestep is: 0.00 s; Nyquist rate: 1321 timesteps @12000040799.00 Hz
+openEMS::SetupFDTD: Warning, the timestep seems to be very small --> long simulation. Check your mesh!?
+Excitation signal length is: 15138 timesteps (0.00s)
+Max. number of timesteps: 600000 ( --> 39.64 * Excitation signal length)
+Create FDTD engine (compressed SSE + multi-threading)
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: LinPoly) detected in property: PEC!
+Warning: Unused primitive (type: Polygon) detected in property: PEC!
+Setup time: 3.73 s
+Running FDTD engine... this may take a while... grab a cup of coffee?!?
+[@       25s] Timestep:          330 || Speed:   26.0 MC/s (7.613e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@       44s] Timestep:          660 || Speed:   34.2 MC/s (5.788e-02 s/TS) || Energy: ~0.00e+00 (- 0.00dB)
+[@     1m07s] Timestep:          990 || Speed:   28.5 MC/s (6.940e-02 s/TS) || Energy: ~9.48e-21 (- 0.00dB)
+[@     1m27s] Timestep:         1320 || Speed:   32.8 MC/s (6.045e-02 s/TS) || Energy: ~3.54e-20 (- 0.00dB)
+[@     1m49s] Timestep:         1650 || Speed:   29.5 MC/s (6.726e-02 s/TS) || Energy: ~8.97e-20 (- 0.00dB)
+[@     2m15s] Timestep:         1980 || Speed:   24.7 MC/s (8.006e-02 s/TS) || Energy: ~1.34e-19 (- 0.00dB)
+[@     2m36s] Timestep:         2310 || Speed:   31.7 MC/s (6.250e-02 s/TS) || Energy: ~7.57e-20 (- 2.49dB)
+[@     2m57s] Timestep:         2640 || Speed:   31.5 MC/s (6.283e-02 s/TS) || Energy: ~3.53e-19 (- 0.00dB)
+[@     3m19s] Timestep:         2970 || Speed:   29.6 MC/s (6.687e-02 s/TS) || Energy: ~4.37e-18 (- 0.00dB)
+[@     3m35s] Timestep:         3300 || Speed:   40.6 MC/s (4.875e-02 s/TS) || Energy: ~2.30e-17 (- 0.00dB)
+[@     3m55s] Timestep:         3630 || Speed:   31.5 MC/s (6.298e-02 s/TS) || Energy: ~7.47e-17 (- 0.00dB)
+[@     4m18s] Timestep:         3960 || Speed:   29.3 MC/s (6.773e-02 s/TS) || Energy: ~1.67e-16 (- 0.00dB)
+[@     4m42s] Timestep:         4290 || Speed:   26.8 MC/s (7.400e-02 s/TS) || Energy: ~2.58e-16 (- 0.00dB)
+[@     5m09s] Timestep:         4620 || Speed:   24.8 MC/s (7.999e-02 s/TS) || Energy: ~2.49e-16 (- 0.16dB)
+[@     5m37s] Timestep:         4950 || Speed:   23.0 MC/s (8.613e-02 s/TS) || Energy: ~1.21e-16 (- 3.31dB)
+[@     5m59s] Timestep:         5280 || Speed:   29.9 MC/s (6.636e-02 s/TS) || Energy: ~2.02e-16 (- 1.07dB)
+[@     6m19s] Timestep:         5610 || Speed:   32.9 MC/s (6.014e-02 s/TS) || Energy: ~1.26e-15 (- 0.00dB)
+[@     6m41s] Timestep:         5940 || Speed:   28.8 MC/s (6.872e-02 s/TS) || Energy: ~3.94e-15 (- 0.00dB)
+[@     7m04s] Timestep:         6270 || Speed:   29.3 MC/s (6.753e-02 s/TS) || Energy: ~7.73e-15 (- 0.00dB)
+[@     7m16s] Timestep:         6483 || Speed:   35.4 MC/s (5.593e-02 s/TS) || Energy: ~9.85e-15 (- 0.00dB)
+[@     7m24s] Timestep:         6600 || Speed:   26.7 MC/s (7.411e-02 s/TS) || Energy: ~1.06e-14 (- 0.00dB)
+[@     7m50s] Timestep:         6930 || Speed:   26.0 MC/s (7.629e-02 s/TS) || Energy: ~1.03e-14 (- 0.11dB)
+[@     8m09s] Timestep:         7260 || Speed:   33.6 MC/s (5.906e-02 s/TS) || Energy: ~6.93e-15 (- 1.85dB)
+[@     8m27s] Timestep:         7590 || Speed:   35.6 MC/s (5.562e-02 s/TS) || Energy: ~3.12e-15 (- 5.31dB)
+[@     8m50s] Timestep:         7920 || Speed:   29.3 MC/s (6.763e-02 s/TS) || Energy: ~2.25e-15 (- 6.74dB)
+[@     9m09s] Timestep:         8250 || Speed:   33.8 MC/s (5.863e-02 s/TS) || Energy: ~5.02e-15 (- 3.25dB)
+[@     9m32s] Timestep:         8580 || Speed:   28.0 MC/s (7.087e-02 s/TS) || Energy: ~8.95e-15 (- 0.74dB)
+[@     9m59s] Timestep:         8910 || Speed:   24.7 MC/s (8.018e-02 s/TS) || Energy: ~1.08e-14 (- 0.00dB)
+[@    10m29s] Timestep:         9240 || Speed:   21.4 MC/s (9.241e-02 s/TS) || Energy: ~9.54e-15 (- 0.55dB)
+[@    10m56s] Timestep:         9570 || Speed:   24.9 MC/s (7.950e-02 s/TS) || Energy: ~6.35e-15 (- 2.32dB)
+[@    11m19s] Timestep:         9900 || Speed:   27.8 MC/s (7.139e-02 s/TS) || Energy: ~3.26e-15 (- 5.21dB)
+[@    11m52s] Timestep:        10230 || Speed:   20.0 MC/s (9.916e-02 s/TS) || Energy: ~1.37e-15 (- 8.99dB)
+[@    12m21s] Timestep:        10560 || Speed:   22.7 MC/s (8.736e-02 s/TS) || Energy: ~5.95e-16 (-12.60dB)
+[@    12m50s] Timestep:        10890 || Speed:   22.6 MC/s (8.755e-02 s/TS) || Energy: ~3.95e-16 (-14.39dB)
+[@    13m15s] Timestep:        11220 || Speed:   25.7 MC/s (7.699e-02 s/TS) || Energy: ~3.31e-16 (-15.16dB)
+[@    13m45s] Timestep:        11550 || Speed:   22.1 MC/s (8.947e-02 s/TS) || Energy: ~2.48e-16 (-16.40dB)
+[@    14m08s] Timestep:        11880 || Speed:   27.7 MC/s (7.159e-02 s/TS) || Energy: ~1.54e-16 (-18.47dB)
+[@    14m35s] Timestep:        12210 || Speed:   24.3 MC/s (8.168e-02 s/TS) || Energy: ~8.07e-17 (-21.28dB)
+[@    15m05s] Timestep:        12540 || Speed:   22.1 MC/s (8.953e-02 s/TS) || Energy: ~3.78e-17 (-24.57dB)
+[@    15m36s] Timestep:        12870 || Speed:   20.8 MC/s (9.511e-02 s/TS) || Energy: ~1.78e-17 (-27.85dB)
+[@    16m08s] Timestep:        13200 || Speed:   20.4 MC/s (9.732e-02 s/TS) || Energy: ~9.64e-18 (-30.51dB)
+[@    16m34s] Timestep:        13530 || Speed:   25.2 MC/s (7.854e-02 s/TS) || Energy: ~6.29e-18 (-32.36dB)
+[@    17m06s] Timestep:        13860 || Speed:   20.5 MC/s (9.648e-02 s/TS) || Energy: ~4.60e-18 (-33.72dB)
+[@    17m39s] Timestep:        14190 || Speed:   19.7 MC/s (1.006e-01 s/TS) || Energy: ~3.51e-18 (-34.90dB)
+[@    18m09s] Timestep:        14520 || Speed:   21.9 MC/s (9.066e-02 s/TS) || Energy: ~2.73e-18 (-35.99dB)
+RunFDTD: end-criteria of -35.23dB reached after 14520 timesteps (-35.99dB)
+Time for 14520 iterations with 1981440.00 cells : 1089.56 sec
+Speed: 26.41 MCells/s 

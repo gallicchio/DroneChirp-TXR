@@ -1,0 +1,124 @@
+"""The pod's net check configuration (PARITY item X1: tools/net_check.py is the shared checker, this file is the pod's):
+the signal paths it walks, as (ref, pin) hops (net_check.py's docstring has the hop forms), the paths that may cross a
+DNP part, and the pads with no net that are deliberate.  Moved here from the pod's own net_check.py on 2026-11-25."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [HERE, os.path.join(ROOT, "gen")]
+
+NETLIST = os.path.join("hardware", "checks", "netlist.net")
+DNP_OK = set()
+NC_PADS = {}
+
+
+# the paths, as (ref, pin) hops; each consecutive pair must share a net, through two-pin parts
+def bank_paths():
+    """Each channel's four rows, flip-flop to jack (rev B): the balun, the incoming PE42540 (U?06) from RFC (13) to the
+    row's throw, the row's series parts in order (gen/levels.row_items: the LC sections' series steps, then the
+    integrated parts through their in and out pins, gen/bank.INLINE_PARTS), the outgoing PE42540 (U?07) from its throw
+    to RFC, the stub section's series inductors (gen/levels.stub_items), the PE43711 (U?04, RF1 5 to RF2 14), the jack.
+    And the band select: V1 (29) and V2 (30) at both switches, V1 through the 74LVC2G14 (U?08) to the outgoing one."""
+    sys.path.insert(0, os.path.join(ROOT, "gen"))
+    import levels as LV
+    import bank as SB
+    out = {}
+    for ch, h in (("A", 2), ("B", 3)):
+        for key in SB.ORDER:
+            p1, p2, _ = SB.CHANNELS[ch][key]
+            seq = [("U%d01" % h, "11"), ("T%d01" % h, "3"), ("T%d01" % h, "1"), ("U%d06" % h, SB.SW_RFC), ("U%d06" % h, p1)]
+            for it in LV.row_items(key, h):
+                if it[0] in ("S", "T"):
+                    seq += [(it[2], "1"), (it[2], "2")]
+                elif it[0] in ("X", "X3"):
+                    seq += [(it[2], SB.INLINE_PARTS[it[1]][0]), (it[2], SB.INLINE_PARTS[it[1]][1])]
+            seq += [("U%d07" % h, p2), ("U%d07" % h, SB.SW_RFC)]
+            for it in LV.stub_items(h * 100):                 # the stub section's series inductors
+                if it[0] == "S":
+                    seq += [(it[2], "1"), (it[2], "2")]
+            seq += [("U%d04" % h, "5"), ("U%d04" % h, "14"), ("J%d01" % h, "1")]
+            out["ch %s out, row %s" % (ch, key)] = seq
+        v1, v2 = {"A": ("24", "3"), "B": ("22", "31")}[ch]
+        out["ch %s band V1" % ch] = [("U407", v1), ("U%d06" % h, SB.SW_V1)]
+        out["ch %s band V1 inverted" % ch] = [("U407", v1), ("U%d08" % h, "1"), ("U%d08" % h, "6"), ("U%d07" % h, SB.SW_V1)]
+        out["ch %s band V2" % ch] = [("U407", v2), ("U%d06" % h, SB.SW_V2)]
+        out["ch %s band V2, SW2" % ch] = [("U407", v2), ("U%d07" % h, SB.SW_V2)]
+    return out
+
+
+def gnss_paths():
+    """Rev B's GNSS timing receiver (gen/sch_gnss.py), lanes 0 and 1 (references 7xx and 8xx): the front end from its
+    jack through SAW, LNA, SAW, LNA, the pi-pad, SAW, LNA, SAW, LNA to the sampler's D; the sampler's clock from the
+    ADCLK944's Q1 / Q3; its outputs through 100 nF to the HD3SS3212's C0 pair and on to the Brain-1's RX lane (A0);
+    the channel's loopback through its 22 ohm taps to the mux's B0 pair; the injection from the transmit flip-flop
+    through 330 ohm, 1 nF and 1.8 k into D and D-bar; the mux select and the LNAs' enable from the Brain-1."""
+    out = {}
+    for lane, (g, ff, rx, ck) in enumerate((("7", "U201", ("5", "7"), ("12", "11")), ("8", "U301", ("9", "11"), ("7", "6")))):
+        U, FL = (lambda n, g=g: "U%s%02d" % (g, n)), (lambda n, g=g: "FL%s%02d" % (g, n))
+        fe = [("J%s01" % g, "1")]
+        for k in range(4):                                     # SAW k+1 (in 1, out 4), then LNA k+2 (in 5, out 3)
+            fe += [(FL(k + 1), "1"), (FL(k + 1), "4"), (U(k + 2), "5"), (U(k + 2), "3")]
+        out["GNSS %d front end" % lane] = fe + [(U(10), "2")]
+        out["GNSS %d sampler clock" % lane] = [("U103", ck[0]), (U(10), "6"), (U(10), "7"), ("U103", ck[1])]
+        # (2026-11-26: the mux's COM pair swapped, pin 3 to RXn_N, pin 4 to RXn_P; the GTP's RXPOLARITY inverts it back)
+        out["GNSS %d sampler out" % lane] = [(U(10), "11"), (U(11), "15"), (U(11), "3"), ("J1", rx[1]), ("J1", rx[0]),
+                                             (U(11), "4"), (U(11), "14"), (U(10), "10")]
+        # (P28 option Y, 2026-11-26: through the tap's own switch U?12, A to B; its C to the 49.9 ohm dummies)
+        #  (its p and n legs swapped: A0n/B0n/C0n carry the P leg)
+        out["ch %s loopback" % "AB"[lane]] = [(ff, "11"), (U(12), "4"), (U(12), "18"), (U(11), "19"), (U(11), "3"),
+                                              ("J1", rx[1]), ("J1", rx[0]), (U(11), "4"), (U(11), "18"), (U(12), "19"),
+                                              (U(12), "3"), (ff, "10")]
+        out["ch %s loop dummy" % "AB"[lane]] = [(ff, "11"), (U(12), "4"), (U(12), "14"), ("R%s20" % g, "1"),
+                                                ("R%s20" % g, "2"), ("R%s21" % g, "2"), ("R%s21" % g, "1"), (U(12), "15"),
+                                                (U(12), "3"), (ff, "10")]
+        out["GNSS %d injection" % lane] = [(ff, "11"), (U(10), "2"), (U(10), "3"), (ff, "10")]
+        out["GNSS %d RX select" % lane] = [("J1", "17"), (U(11), "9")]
+        out["ch %s tap switch select" % "AB"[lane]] = [("J1", "17"), (U(12), "9")]
+    out["GNSS LNAs' enable"] = [("J1", "18"), ("U901", "3")]
+    # round seven (docs/TELEMETRY.md items 1, 8, 12, 13): REF_MON, TRIG OUT, the F9P's UART, the autopilot's TELEM
+    out["REF_MON"] = [("U101", "8"), ("U105", "3"), ("U105", "5"), ("J1", "19")]
+    out["TRIG OUT"] = [("J1", "20"), ("U415", "2"), ("U415", "4"), ("J404", "1")]
+    # the ZED-F9Ps' Qwiic buses (round seven, docs/research/STORAGE_AND_F9P_LINK.md 3): each TCA4307's OUT side on the
+    # cable, its IN side on the S line (stuck-bus recovery clocks OUT); its EN from the cable's 3.3 V
+    out["F9P A SDA"] = [("J901", "2"), ("U903", "7"), ("U903", "6"), ("J1", "22")]
+    out["F9P A SCL"] = [("J901", "3"), ("U903", "2"), ("U903", "3"), ("J1", "29")]
+    out["F9P B SDA"] = [("J902", "2"), ("U906", "7"), ("U906", "6"), ("J1", "21")]
+    out["F9P B SCL"] = [("J902", "3"), ("U906", "2"), ("U906", "3"), ("J1", "30")]
+    out["F9P A enable"] = [("J901", "1"), ("U903", "1")]
+    out["F9P B enable"] = [("J902", "1"), ("U906", "1")]
+    out["F9P B PPS"] = [("J902", "5"), ("U907", "2"), ("U907", "4"), ("J1", "31")]
+    out["TELEM TX in"] = [("J406", "2"), ("U904", "1"), ("U904", "6"), ("J1", "23")]
+    out["TELEM RTS in"] = [("J406", "5"), ("U904", "3"), ("U904", "4"), ("J1", "25")]
+    out["TELEM RX out"] = [("J1", "24"), ("U905", "1"), ("U905", "6"), ("J406", "3")]
+    out["TELEM CTS out"] = [("J1", "27"), ("U905", "3"), ("U905", "4"), ("J406", "4")]
+    out["Vtune buffer"] = [("U102", "35"), ("U108", "3"), ("U108", "1"), ("U412", "15")]
+    out["F9P PPS"] = [("J901", "5"), ("U902", "2"), ("U902", "4"), ("J1", "26")]     # F9P A's TIMEPULSE (GH-6 pin 5)
+    return out
+
+
+PATHS = {
+    'ch A data': [('J1', '6'), ('U201', '3'), ('U201', '2'), ('J1', '8')],     # (P to D-bar: TXPOLARITY, 2026-11-26)
+    'ch A clock': [('U103', '15'), ('U201', '6'), ('U201', '7'), ('U103', '14')],
+    'ch A out-bar': [('U201', '10'), ('T201', '5')],
+    # rev B: the ADL5904 (RFIN 1, VRMS 10) behind the 220 ohm tap at the attenuator's RF1; the loopback is gnss_paths'
+    'ch A detector': [('U204', '5'), ('U203', '1'), ('U203', '10'), ('U407', '13')],
+    'ch A enable': [('U401', '4'), ('U202', '1'), ('U202', '4'), ('U201', '15')],
+    'ch B data': [('J1', '10'), ('U301', '3'), ('U301', '2'), ('J1', '12')],   # (P to D-bar: TXPOLARITY, 2026-11-26)
+    'ch B clock': [('U103', '10'), ('U301', '6'), ('U301', '7'), ('U103', '9')],
+    'ch B out-bar': [('U301', '10'), ('T301', '5')],
+    'ch B detector': [('U304', '5'), ('U303', '1'), ('U303', '10'), ('U407', '14')],
+    'ch B enable': [('U401', '4'), ('U302', '1'), ('U302', '4'), ('U301', '15')],
+    "reference": [("J101", "1"), ("U101", "3"), ("U101", "11"), ("U102", "8"), ("U102", "9"), ("U101", "10")],
+    "bit clock": [("U102", "23"), ("U103", "1"), ("U103", "4"), ("U102", "22")],
+    "REFCLK": [("U102", "19"), ("U104", "6"), ("U104", "9"), ("J1", "13"), ("J1", "15"), ("U104", "10")],
+    "P2C_CLK": [("U104", "11"), ("J1", "33"), ("J1", "35"), ("U104", "12")],
+    "PPS": [("J402", "1"), ("U402", "2"), ("U402", "4"), ("U403", "4"), ("U403", "3"), ("J1", "28")],
+    "PPS to pMCU": [("U402", "4"), ("U407", "37")],
+    "TX_EN": [("J1", "14"), ("U401", "3"), ("U401", "4"), ("U407", "34")],
+    "SYZYGY I2C": [("J1", "1"), ("U407", "45"), ("U407", "46"), ("J1", "3")],
+    "5 V": [("J1", "2"), ("F401", "1"), ("F401", "2"), ("U404", "1")],
+    # loop 1 on the TLV9064's section C since 2026-11-25 (gen/sch_heat.UNIT): + pin 10, out pin 8
+    "heater 1": [("U407", "28"), ("U502", "1"), ("U502", "4"), ("U501", "10"), ("U501", "8"), ("Q501", "1"), ("Q501", "3"), ("U407", "19")],
+    "heater 4": [("U407", "33"), ("U509", "1"), ("U509", "4"), ("U501", "12"), ("U501", "14"), ("Q504", "1"), ("Q504", "3"), ("U407", "16")],
+}
+PATHS.update(bank_paths())
+PATHS.update(gnss_paths())
