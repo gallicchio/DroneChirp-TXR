@@ -1,5 +1,7 @@
 # DroneChirp-TXR
 
+*Make a chirp out of a Zynq FPGA transceiver for radio telescope calibration.*
+
 **A drone-borne calibration transmitter for radio telescopes, built as a SYZYGY TXR-2 pod for the Opal Kelly Brain-1
 (Zynq 7012S).** The Brain-1's two GTP lanes play designed one-bit patterns at 3.75 Gb/s. On the pod, every bit is retimed
 in an NB7V52M flip-flop clocked by a 3.75 GHz PLL locked to a GPSDO, so the FPGA decides only which bit comes next. Each
