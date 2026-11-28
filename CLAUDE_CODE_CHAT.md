@@ -7750,3 +7750,5 @@ vendor data from the public repos.
     SIMULATION_PLAN.md, cases_pod.py and sensors.c. mfg/release/ is still RC1's.
   - **Tuesday's first step:** make_release with the RC2.1 label, once the owner's three pushes are done.
   - The drafts, logs and analyses are in build/podrel/ (drafts/, heater/, pairs/, rc2_1/). Nothing is committed.
+- **Coordinator:** the ECP5's first real 8-layer campaign negotiated to 34 / 31 / 34 nets in pieces (its own log).
+  Paused until Tuesday 2026-12-01 14:00, at the owner's request; both repos are committed and pushed.
