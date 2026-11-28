@@ -16,13 +16,13 @@ On the signal sheet (signal()):
      (after the rows and the stubs, at the detector tap); and the LMK1D1204's spare OUT2 (it had 100 ohm across it),
      each leg AC-coupled, + to the jack, - into 49.9 ohm.
 On the control sheet (control()):
-  3. a TLA2528 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
+  3. an ADS7128 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
      level, AIN2 the bit clock's, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open;
   5. two TMP1075s at 0x50 and 0x51 (A2 low, A1 to SDA, A0 to SDA / SCL: clear of the TMP117s' 0x48-0x4B and the
      first four TMP1075s' 0x4C-0x4F): the clock section and the 5 V entry;
   6. a BME688 (the BME280's stocked equivalent, the BME680's pins) at 0x76;
   7. an LSM6DSO 6-axis IMU at 0x6A;
-  8. TRIG OUT: SYZYGY S5 (10 k down) through a 74LVC1G17 on +3V3 and 33 ohm to an MMCX;
+  8. TRIG OUT: SYZYGY S5 (10 k down) through a 74LVC1G17 on +3V3 and 68 ohm to an MMCX (short-proof);
   test pads: the slow ADC's spares, the sensors' I2C, SPI, PPS and every rail.
 On the GNSS sheet (gnss()): each sampler's D input, a 1 k pick-off to an MMCX.
 """
@@ -140,7 +140,7 @@ def control(S):
     x = X_CTL
     title(x, 30, "Telemetry and test access (round seven, docs/TELEMETRY.md)", size=2.0)
     # 3. the slow ADC
-    adc = part("TLA2528", "U412", x + 40.64, 76.2)
+    adc = part("ADS7128", "U412", x + 40.64, 76.2)
     for pin, net in (("15", "VTUNE_MON"), ("16", "DET_REF"), ("1", "DET_CLK"), ("2", "ADC_AIN3"), ("3", "ADC_AIN4"),
                      ("4", "NC"), ("5", "NC"), ("6", "NC"), ("13", "SNS_SCL"), ("14", "SNS_SDA"), ("11", "NC"),
                      ("12", "NC"), ("7", "+3V3"), ("10", "+3V3"), ("8", "ADC_DECAP"), ("9", "GND"), ("17", "GND")):
@@ -149,8 +149,9 @@ def control(S):
     series_net("C 1uF", U.nref("C"), x + 76.2, 60.96, "+3V3", "GND")
     series_net("C 1uF", U.nref("C"), x + 86.36, 60.96, "+3V3", "GND")
     series_net("C 1uF", U.nref("C"), x + 96.52, 60.96, "ADC_DECAP", "GND")
-    note(x, 105, "Slow ADC (item 3): TLA2528 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
-         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.", cols=60)
+    note(x, 105, "Slow ADC (item 3): ADS7128 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
+         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.  ALERT "
+         "(pin 12, the TLA2528's NC) open: the comparator is not used.", cols=60)
     # 6. environment: BME688 (the BME680's pins) at 0x76
     be = part("BME688", "U413", x + 40.64, 152.4)
     for pin, net, ln in (("1", "GND", 7.62), ("7", "GND", 7.62), ("8", "+3V3", 7.62), ("6", "+3V3", 15.24),
@@ -180,7 +181,8 @@ def control(S):
         series_net("C 100nF", U.nref("C"), x + 15.24 + 76.2 * k, 254.0, "+3V3", "GND")
     note(x, 300, "Temperatures (item 5): TMP1075 U514 at 0x50 (the clock section) and U515 at 0x51 (the 5 V entry): A2 "
          "low, A1 to SDA, A0 to SDA / SCL (tmp1075.txt Table 7-2).", cols=60)
-    # 8. TRIG OUT: S5, 10 k down, a 74LVC1G17 on +3V3, 33 ohm, an MMCX
+    # 8. TRIG OUT: S5, 10 k down, a 74LVC1G17 on +3V3, 68 ohm (2026-11-26: 33 ohm drew 53-73 mA into a short, past
+    # the gate's 50 mA; 68 ohm still gives about 1.4 V into 50 ohm), an MMCX
     yt = 340.36
     series_net("R 10k", U.nref("R"), x, yt + 7.62, "S_TRIG", "GND")
     b = part("LVC1G17", "U415", x + 30.48, yt)
@@ -190,7 +192,7 @@ def control(S):
     pin_to(b, "5", "+3V3")
     pin_to(b, "4", "TRIG_BUF")
     series_net("C 100nF", U.nref("C"), x + 50.8, yt - 22.86, "+3V3", "GND")
-    series_net("R 33", U.nref("R"), x + 76.2, yt, "TRIG_BUF", "TRIG_OUT")
+    series_net("R 68", U.nref("R"), x + 76.2, yt, "TRIG_BUF", "TRIG_OUT")
     j = part("MMCX", "J404", x + 111.76, yt, value="TRIG OUT")
     pin_to(j, "1", "TRIG_OUT")
     pin_to(j, "2", "GND")

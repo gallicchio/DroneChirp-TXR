@@ -187,6 +187,19 @@ def lane(L, x0, y0):
     two(g, "C 100nF", "C%d35" % h, "+3V3", "GND")
     two(g, "R 49.9", "R%d20" % h, n("LDUM_P"), "GND")      # (the ECP5's names: LOOP?_T, G?_LDUM, R?20 / R?21)
     two(g, "R 49.9", "R%d21" % h, n("LDUM_N"), "GND")
+    # (pod power helper, 2026-11-26, P26) decoupling within 1 mm of the VT bias resistor's rail pin (R?10) and of the
+    # output pull-ups' (R?15/R?16), on B.Cu under them (gen/decap_plan.PH_SITES: as many as found room).  RC2 keeps only
+    # C737 at R710: C736/C738 (R716), C739 (R715), C837 (R810) and C839 (R816) found no spot clear of every other net's
+    # copper (pw4 laid C736 on heater link R532's B.Cu run, and C739/C837's vias dropped PPS_3V3 and G1_VT), and are
+    # RC3 candidates (docs/LAYOUT.md), with any VT re-plan.  The row's last two cells, then the columns past the
+    # grid's edge (empty on this sheet): a new row would move the other lane down.
+    caps = {7: (("C 100nF", "C737"),), 8: ()}[h]
+    yr = U.kisch.snap(g.y0 + (g.k // g.cols + 0.5) * g.h)
+    for k_, (key_, ref_) in enumerate(caps):
+        if k_ < 2:
+            two(g, key_, ref_, "+2V5_CML", "GND")
+        else:
+            series_net(key_, ref_, U.kisch.snap(g.x0 + (g.cols + k_ - 2 + 0.5) * g.w), yr, "+2V5_CML", "GND")
     g.row()
     # this lane's hierarchical labels, each on a short wire carrying its local label
     for net, shape in (("CLK_S%d_P" % L, "input"), ("CLK_S%d_N" % L, "input"), ("INJ%d_P" % L, "input"),

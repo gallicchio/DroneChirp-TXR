@@ -71,6 +71,27 @@ them together.
 ![the foams](../docs/images/revb/mech/cover_foam_plan.png)
 ![a section through the zone, with the foams](../docs/images/revb/mech/cover_foam_section.png)
 
+## The connector labels (the label helper, 2026-11-26)
+
+Jason (Prompt 56): "Most important for the silk screen is labels on the SMAs: what they are, whether they are inputs or
+outputs, and what voltage or power limits they need to respect."
+
+- **What each says:** the same two lines as on the board's silkscreen (gen/silk.py `LABELS`). Line 1 is what it is and
+  which way; line 2 is the limit. docs/HARNESS.md "Connector labels" derives each one from the parts.
+- **Where:** debossed in the shells' outsides by `mech/labels.py`, which `board_scad.py` runs; it writes board.scad's
+  `LABELS` and `cover.scad`'s `label_cut()` cuts them.
+  - The GNSS jacks' labels sit on the roof over their notches.
+  - Each test point's sits beside its port's cap flange, on the roof or the floor.
+  - The jack end's SMAs are outside the cover, so their labels sit on the roof behind each jack: OUT A, REF IN and
+    OUT B. PPS IN and TRIG OUT are on the floor: J403's and J303's ports leave no room behind them on the roof.
+- **How:** 0.4 mm deep, Liberation Sans Bold, 2.5 mm capitals.
+  - Debossed, not raised: the shells print roof (floor) down, and raised letters would hold that face off the bed.
+  - The regular width, not the narrow one: its 0.5 mm stems suit a 0.4 mm nozzle.
+  - Each label stays 1 mm clear of every cap flange, groove and edge, and 3 mm from the next label. Each sits nearer its
+    own connector than any other.
+- **The check is unchanged (PASS).** A cut-in label cannot reach an opening or a clearance. The shells lose 0.3 g.
+- **Renders:** docs/images/readme/cover_labels_*.png (the built STLs, from `part = "labelled"`).
+
 ## What changed from round seven
 
 The mech agent ported DroneChirp-ECP5's cover to the pod, 2026-11-26.
@@ -197,10 +218,10 @@ model has since moved on:
 
 | Item | Mass |
 |---|---:|
-| Shells and caps, printed solid in PETG | **60.6 g** (top 29.4 + bottom 27.0 + caps 4.3), from the STLs' 47.7 cm3 at 1.27 g/cm3 |
-| The same in ASA | 51.1 g |
+| Shells and caps, printed solid in PETG | **60.3 g** (top 29.2 + bottom 26.8 + caps 4.3), from the STLs' 47.5 cm3 at 1.27 g/cm3 |
+| The same in ASA | 50.8 g |
 | Foams, closed-cell PE at 30 kg/m3 | **3.6 g** (roof 2.14 g, 71.4 cm3; floor 1.50 g, 50.0 cm3), from their STLs |
-| **The cover** | **64.3 g** in PETG (54.7 g in ASA); the gaskets and glands under 1 g more |
+| **The cover** | **63.9 g** in PETG (54.4 g in ASA); the gaskets and glands under 1 g more |
 | Round eight with 3 mm of roof foam, for comparison | 63.0 g (60.5 + about 2.5 of foam) |
 | Round seven, for comparison | 54.4 g (42.9 cm3) |
 

@@ -8136,6 +8136,379 @@
 		)
 		(embedded_fonts no)
 	)
+	(symbol "ADS7128"
+		(pin_names
+			(offset 0.762)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "U"
+			(at 0 17.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ADS7128"
+			(at 0 -17.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "ADS7128_0_1"
+			(rectangle
+				(start -10.16 11.43)
+				(end 10.16 -11.43)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "ADS7128_1_1"
+			(pin passive line
+				(at -15.24 8.89 0)
+				(length 5.08)
+				(name "AIN0"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 6.35 0)
+				(length 5.08)
+				(name "AIN1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 3.81 0)
+				(length 5.08)
+				(name "AIN2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 1.27 0)
+				(length 5.08)
+				(name "AIN3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 -1.27 0)
+				(length 5.08)
+				(name "AIN4"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 -3.81 0)
+				(length 5.08)
+				(name "AIN5"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 -6.35 0)
+				(length 5.08)
+				(name "AIN6"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -15.24 -8.89 0)
+				(length 5.08)
+				(name "AIN7"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 15.24 8.89 180)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.24 6.35 180)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 15.24 1.27 180)
+				(length 5.08)
+				(name "ADDR"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -3.81 180)
+				(length 5.08)
+				(name "ALERT"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 16.51 270)
+				(length 5.08)
+				(name "AVDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 16.51 270)
+				(length 5.08)
+				(name "DVDD"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -2.54 -16.51 90)
+				(length 5.08)
+				(name "DECAP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0.00 -16.51 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -16.51 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.02 1.02)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	(symbol "Amp_SOT89"
 		(pin_names
 			(offset 0.762)
@@ -15703,379 +16076,6 @@
 					)
 				)
 				(number "4"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "TLA2528"
-		(pin_names
-			(offset 0.762)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "U"
-			(at 0 17.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TLA2528"
-			(at 0 -17.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "TLA2528_0_1"
-			(rectangle
-				(start -10.16 11.43)
-				(end 10.16 -11.43)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
-		(symbol "TLA2528_1_1"
-			(pin passive line
-				(at -15.24 8.89 0)
-				(length 5.08)
-				(name "AIN0"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 6.35 0)
-				(length 5.08)
-				(name "AIN1"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 3.81 0)
-				(length 5.08)
-				(name "AIN2"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 1.27 0)
-				(length 5.08)
-				(name "AIN3"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 -1.27 0)
-				(length 5.08)
-				(name "AIN4"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 -3.81 0)
-				(length 5.08)
-				(name "AIN5"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 -6.35 0)
-				(length 5.08)
-				(name "AIN6"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -15.24 -8.89 0)
-				(length 5.08)
-				(name "AIN7"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 15.24 8.89 180)
-				(length 5.08)
-				(name "SCL"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 15.24 6.35 180)
-				(length 5.08)
-				(name "SDA"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 15.24 1.27 180)
-				(length 5.08)
-				(name "ADDR"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 15.24 -3.81 180)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at -2.54 16.51 270)
-				(length 5.08)
-				(name "AVDD"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 2.54 16.51 270)
-				(length 5.08)
-				(name "DVDD"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin power_out line
-				(at -2.54 -16.51 90)
-				(length 5.08)
-				(name "DECAP"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0.00 -16.51 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 2.54 -16.51 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 1.02 1.02)
-						)
-					)
-				)
-				(number "17"
 					(effects
 						(font
 							(size 1.02 1.02)

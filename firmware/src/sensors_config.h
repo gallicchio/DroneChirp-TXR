@@ -6,10 +6,11 @@
 
 #define SENS_BOARD "DroneChirp-TXR"
 
-/* the slow ADC: TI TLA2528 U412 at 0x10.  The driver also takes the ADS7128 (DroneChirp-ECP5's), whose register map
- * is a superset; register 20h tells them apart.  AVDD = +3V3 is the reference: 0.81 mV a step. */
+/* the slow ADC: TI ADS7128 U412 at 0x10 (ADDR open; the TLA2528 until 2026-11-27, short at JLCPCB).  The driver takes
+ * either: the ADS7128's register map is a superset of what it uses, and register 20h tells them apart.  AVDD = +3V3 is
+ * the reference: 0.81 mV a step. */
 #define SENS_ADC_ADDR 0x10
-#define SENS_ADC_PART 1                 /* the part fitted (sensors.h SENS_ADC_*): 1 TLA2528, 2 ADS7128 */
+#define SENS_ADC_PART 2                 /* the part fitted (sensors.h SENS_ADC_*): 1 TLA2528, 2 ADS7128 */
 #define SENS_ADC_CH_MASK 0x1Fu          /* AIN0-AIN4; AIN5-AIN7 are open */
 #define SENS_ADC_CH_VTUNE 0             /* VTUNE_MON: the LMX2572's Vtune through 100 k and a TLV9061 follower (U108) */
 #define SENS_ADC_CH_DET_REF 1           /* DET_REF: ADL5904 U106 at the squarer's input, behind 330 / 49.9 ohm */

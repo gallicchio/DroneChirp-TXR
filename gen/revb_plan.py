@@ -83,10 +83,20 @@ def stage(lane, k, saw_xy, lna_xy, next_saw_xy):
     t(A, [P(a_m, 0.48), P(-0.75, 0.0), P(-0.2, 0.0)], W)
     # the LNA's grounds, a via each
     t("GND", [P(-0.2, -0.4), P(-0.4, -1.05)], W_GND); v("GND", P(-0.4, -1.05))
-    t("GND", [P(0.2, 0.4), P(0.35, 1.1)], W_GND); v("GND", P(0.35, 1.1))
-    # the supply: VCC out along +a and up, PON straight up, the rail back over the stage to the ferrite
-    t(V, [P(0.2, 0.0), P(0.95, 0.0), P(0.95, 1.75), P(-3.2, 1.75)], W_SUP)
-    t(V, [P(-0.2, 0.4), P(-0.2, 1.75)], W_SUP)
+    if (lane, k) == (0, 3):
+        # P30 (2026-11-26, Pod fix agent 4): the chain's output runs on F.Cu down the can's east side, 1.0 mm east of
+        # this LNA's pins (front_end), where VCC's supply had gone out to +a 0.95.  VCC now turns down at +a 0.625
+        # (0.15 mm wide), PON steps 0.15 mm toward -a before it drops, and the ground pin's via sits between them.
+        # (S2g's model fed the rail from PON alone and left VCC open; the LNA needs both.)
+        t("GND", [P(0.2, 0.4), P(0.15, 1.25)], 0.2); v("GND", P(0.15, 1.25))
+        t(V, [P(0.2, 0.0), P(0.625, 0.0), P(0.625, 1.75)], 0.15)
+        t(V, [P(0.625, 1.75), P(-3.2, 1.75)], W_SUP)
+        t(V, [P(-0.2, 0.4), P(-0.35, 0.55), P(-0.35, 1.75)], W_SUP)
+    else:
+        t("GND", [P(0.2, 0.4), P(0.35, 1.1)], W_GND); v("GND", P(0.35, 1.1))
+        # the supply: VCC out along +a and up, PON straight up, the rail back over the stage to the ferrite
+        t(V, [P(0.2, 0.0), P(0.95, 0.0), P(0.95, 1.75), P(-3.2, 1.75)], W_SUP)
+        t(V, [P(-0.2, 0.4), P(-0.2, 1.75)], W_SUP)
     for a in (-0.9, -1.9):
         t("GND", [P(a, 2.71), P(a, 3.35)], W_GND); v("GND", P(a, 3.35))
     t("+2V8_GNSS", [P(-3.2, 3.0875), P(-3.2, 3.85)], W_SUP); v("+2V8_GNSS", P(-3.2, 3.85))
@@ -140,12 +150,25 @@ def front_end(lane, chips):
     #                    via on the inner side came onto R509's pad; on the outer side it clears R509 and J801's leg)
     t("GND", [mx((xd, JACK_PIN[1] + 0.97), lane), mx((gx, JACK_PIN[1] + 0.97), lane)], W_GND)
     v("GND", mx((gx, JACK_PIN[1] + 0.97), lane))
+    # P30 (2026-11-26, the coordinator's rule from S2g's walled EM, variant b: 101.5 dB against today's 73.7): the
+    # input on F.Cu to a via just outside the can's top wall, a 1.6 mm In2 tunnel under the wall with a GND via either
+    # side of it (on the ring), and F.Cu inside the can to the first SAW.  S2g modelled the tunnel at x 34.35; it
+    # stands at 34.6 so the west GND via clears the can's clip pad (SH?12, x to 33.65), lane 1 mirrored.
+    # (Pod fix agent 4, the same evening: on F.Cu the 4 mm from C?01 to the tunnel carried P29's 3 mm keep-out band
+    # 2.85 mm further toward the board's centre line, and the corridor between the two lanes' bands, where the GTP
+    # lanes, REFCLK and P2C_CLK leave J1, closed from 10.5 to 4.8 mm: TX1 and P2C_CLK could not be laid coupled
+    # (fin26-fin29).  So the input drops to In2 at its old via beside C?01 and runs there to the tunnel's wall
+    # crossing: one 4.2 mm In2 leg, unfenced, 20 mm from the output's (P30: 15 mm or more).)
+    XT = 34.6
     t(N1, [mx((30.96, Y_LINE), lane), mx((31.75, Y_LINE), lane)], W_RF)
     v(N1, mx((31.75, 28.8), lane)); v("GND", mx((31.75, 29.65), lane))
-    t(N1, [mx((31.75, 28.8), lane), mx((34.35, 31.4), lane), mx((34.35, 35.8), lane)], W_RF_IN2, layer=1)
-    v(N1, mx((34.35, 35.8), lane)); v("GND", mx((34.35, 36.65), lane))
+    t(N1, [mx((31.75, 28.8), lane), mx((XT - 1.2, Y_LINE), lane), mx((XT, Y_LINE + 1.2), lane), mx((XT, 31.6), lane)],
+      W_RF_IN2, layer=1)
+    v(N1, mx((XT, 31.6), lane))
+    v("GND", mx((XT - 0.65, 30.8), lane)); v("GND", mx((XT + 0.65, 30.8), lane))
+    v("GND", mx((34.35, 36.65), lane))
     saw0 = chips["FL%d01" % h]
-    t(N1, [mx((34.35, 35.8), lane), (saw0[0] + (0.4 if lane == 0 else -0.4), saw0[1])], W)
+    t(N1, [mx((XT, 31.6), lane), mx((XT, 35.8), lane), (saw0[0] + (0.4 if lane == 0 else -0.4), saw0[1])], W)
     # ---- the input can to the output can: LNA2's AO down to In2, under both rings, up into the 10 dB pad ----
     O1, Pn = g + "O1", g + "P"
     lna2 = chips["U%d03" % h]
@@ -179,8 +202,23 @@ def front_end(lane, chips):
     parts["C_OUT"] = {O3: pr((33.8, 45.48), lane, yc1), D: pr((33.8, 44.52), lane, yc1)}
     t(O3, [ao4, pr((33.8, 45.48), lane, yc1)], W)
     exit_ = pr((33.8, 43.6), lane, yc1)
-    t(D, [pr((33.8, 44.52), lane, yc1), exit_], W)
-    v(D, exit_); v("GND", (34.6, 43.25) if lane == 0 else (47.0, 51.4))
+    # P30: on F.Cu inside the can to a via 0.8 mm inside its bottom wall, from where In2 (sampler_d) passes under the
+    # wall between a GND via either side (lane 0 down the can's east side, 1.0 mm east of LNA4's pins, as S2g's
+    # variant b at x 34.5, here 34.6 for LNA4's supply (stage); lane 1 straight down from the 33 pF, 0.8 mm west so its
+    # east GND via clears the clip pad SH823 at x 46.35)
+    dpad = pr((33.8, 44.52), lane, yc1)
+    if lane == 0:
+        exit_ = (34.6, 51.6)
+        t(D, [dpad, (34.6, dpad[1]), exit_], W)
+    else:
+        exit_ = (45.4, 51.6)
+        t(D, [dpad, (dpad[0], 50.8), exit_], W)
+    v(D, exit_)
+    v("GND", (exit_[0] - 0.65, 52.4)); v("GND", (exit_[0] + 0.65, 52.4))
+    if lane == 0:
+        v("GND", (34.6, 43.25))
+    else:
+        v("GND", (47.0, 51.4))
     return parts, cu, exit_
 
 
@@ -326,11 +364,13 @@ def sampler_d(lane, exit_, d_pin):
     pin, then into D along its axis."""
     cu = []
     vd = (d_pin[0] - 1.05, d_pin[1])                          # D faces left (both samplers at rot 0)
+    # (P30, 2026-11-26: from the tunnel's start, 0.8 mm inside the output can's bottom wall, straight down under it;
+    # the rest is fenced by routes.p30_fence_vias)
     if lane == 0:
-        pts = [exit_, (exit_[0] + 0.95, exit_[1] + 0.95), (exit_[0] + 0.95, 53.6), (vd[0], 55.6), vd]
+        pts = [exit_, (exit_[0], 53.45), (exit_[0] + 0.15, 53.6), (vd[0], 55.6), vd]
         g = (vd[0] - 0.8, vd[1] - 0.75)
     else:
-        pts = [exit_, (vd[0], exit_[1] + abs(vd[0] - exit_[0])), vd]
+        pts = [exit_, (exit_[0], 53.0), (vd[0], 53.0 + abs(exit_[0] - vd[0])), vd]
         g = (vd[0] - 0.8, vd[1] - 0.75)
     cu.append(("track", "G%d_D" % lane, 1, pts, W_RF_IN2))
     cu.append(("via", "G%d_D" % lane, vd))

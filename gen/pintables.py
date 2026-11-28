@@ -2321,12 +2321,15 @@ PINS['LP5907'] = dict(
     notes=['Output tolerance +-2 % over line, load and temperature: +2V8_GNSS is 2.744-2.856 V.'],
 )
 
-PINS['TLA2528'] = dict(
-    part='TLA2528IRTER',
-    lcsc='C2866175',
-    package='WQFN-16 (TI RTE), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.7 mm',
-    source=("datasheets/revc/tla2528.pdf, TI SBAS921 (txt datasheets/revc/tla2528.txt): RTE Package figure and Pin Functions "
-            "(lines 130-196), Recommended Operating Conditions (lines 241-249), Table 2 I2C Address Selection (lines 956-970)"),
+# (2026-11-27, the Pod release agent) U412 is the ADS7128IRTER, not the TLA2528IRTER (1 at JLCPCB against 4 needed).
+# The two are TI's RTE0016C (WQFN-16, the same land pattern) with the same pins but for 12: NC on the TLA2528 (tla2528.txt
+# line 193), ALERT on the ADS7128 (ads7128.txt line 220), left open here.  Their I2C address tables are the same (Table 2).
+PINS['ADS7128'] = dict(
+    part='ADS7128IRTER',
+    lcsc='C2867992',
+    package='WQFN-16 (TI RTE0016C), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.68 mm',
+    source=("datasheets/revc/ads7128.pdf, TI SBAS868A (txt datasheets/revc/ads7128.txt): RTE Package figure and Pin Functions "
+            "(lines 165-233), Recommended Operating Conditions (lines 275-281), Table 2 I2C Address Selection (lines 1023-1036)"),
     pins=[
         dict(num='1', name='AIN2', kind='analog', function='Channel 2 (analog input by default, or GPIO)'),
         dict(num='2', name='AIN3', kind='analog', function='Channel 3'),
@@ -2341,7 +2344,8 @@ PINS['TLA2528'] = dict(
         dict(num='10', name='DVDD', kind='power_in', function='Digital I/O supply; 1 uF', vmin=1.65, vmax=5.5,
              quote='Recommended Operating Conditions: "DVDD Digital supply voltage 1.65 3.3 5.5 V"'),
         dict(num='11', name='ADDR', kind='input', function='I2C address: a resistor to DECAP or GND; both open = 0x10 (Table 2)'),
-        dict(num='12', name='NC', kind='nc', function='No connection: must be left floating'),
+        dict(num='12', name='ALERT', kind='output', function='The digital comparator\'s alert: open-drain (default) or '
+             'push-pull output; not used, left open (the firmware never sets ALERT_PIN_CFG 17h)'),
         dict(num='13', name='SCL', kind='input', function='I2C clock'),
         dict(num='14', name='SDA', kind='bidir', function='I2C data'),
         dict(num='15', name='AIN0', kind='analog', function='Channel 0'),

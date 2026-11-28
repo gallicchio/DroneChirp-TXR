@@ -1,0 +1,1315 @@
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board.py gen.pol35b/board.py
+--- gen/board.py	2026-11-27 19:34:06.306226681 -0800
++++ gen.pol35b/board.py	2026-11-27 19:34:06.256842712 -0800
+@@ -349,7 +349,6 @@
+             z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+     import stitch
+     stitch.return_vias(board, stitch.fast_nets(tune.measure(board)))
+-    stitch.ep_vias(board)                         # (the P28 tap switches' exposed pads: no fill reaches them)
+     stitch.corridors(board)
+     stitch.antipads(board)                        # (S1b: the fast pairs' via stubs cleared on the planes past their exit)
+     import tidy
+@@ -400,56 +399,23 @@
+         for k, v in c["fields"].items():
+             if k in ("LCSC", "MPN"):
+                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
+-                if f is not None and f.GetText() == v:
+-                    continue                    # untouched (it once moved every B-side part's fields to F.Fab)
+-                changed = True
++                changed |= f is None or f.GetText() != v
+                 fp.SetField(k, v)
+                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
+                 f.SetVisible(False)
+-                f.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
++                f.SetLayer(pcbnew.F_Fab)
+         n += bool(changed)
+     pin_net = {(ref, pin): name for name, nodes in nets.items() for ref, pin in nodes}
+-    renamed = []
+     for fp in board.GetFootprints():
+         for p in fp.Pads():
+             want_net = pin_net.get((fp.GetReference(), p.GetNumber()), "")
+             if p.GetNumber() and want_net and p.GetNetname() != want_net:
+-                old = p.GetNetname()
+-                if not _rename_open_pad(board, fp, p, want_net, nets):
+-                    raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+-                renamed.append("%s.%s %s -> %s" % (fp.GetReference(), p.GetNumber(), old, want_net))
++                raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+     board.Save(PCB)
+     print("sync: %d footprints' values or fields brought up to the netlist; copper untouched" % n)
+-    for r in renamed:
+-        print("sync: an open pin's net renamed (no copper on it): %s" % r)
+     return 0
+ 
+ 
+-def _rename_open_pad(board, fp, pad, want_net, nets):
+-    """(2026-11-27, U412's TLA2528 -> ADS7128, whose pin 12 is ALERT, not NC) An open pin's single-pad net takes the
+-    name KiCad gives it from the new pin name, "unconnected-(REF-NAME-PadN)", when nothing else is on it: old and new
+-    are both that pin's own unconnected net, the new one holds this pad alone in the netlist and is not on the board
+-    yet, and the old one holds no other pad and no track, via or zone.  Anything else is a real net change: a build."""
+-    ref, num, old = fp.GetReference(), pad.GetNumber(), pad.GetNetname()
+-    tail = "-Pad%s)" % num
+-    if not (old.startswith("unconnected-(%s-" % ref) and old.endswith(tail) and
+-            want_net.startswith("unconnected-(%s-" % ref) and want_net.endswith(tail)):
+-        return False
+-    if nets.get(want_net) != [(ref, num)] or board.FindNet(want_net) is not None:
+-        return False
+-    code = pad.GetNetCode()
+-    if sum(q.GetNetCode() == code for f in board.GetFootprints() for q in f.Pads()) != 1:
+-        return False
+-    if any(t.GetNetCode() == code for t in board.GetTracks()) or any(z.GetNetCode() == code for z in board.Zones()):
+-        return False
+-    old_ni = pad.GetNet()
+-    ni = pcbnew.NETINFO_ITEM(board, want_net)
+-    board.Add(ni)
+-    pad.SetNet(ni)
+-    board.Remove(old_ni)
+-    return True
+-
+-
+ def main():
+     args = [a for a in sys.argv[1:] if a != "--inside"]
+     t0 = time.time()
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/decap_plan.py gen.pol35b/decap_plan.py
+--- gen/decap_plan.py	2026-11-27 19:34:06.306718692 -0800
++++ gen.pol35b/decap_plan.py	2026-11-27 19:34:06.260551102 -0800
+@@ -218,85 +218,9 @@
+     return parts, cu
+ 
+ 
+-# (pod power helper, 2026-11-26) P26 at the CML rail's passive bias pins: the VT bias resistors' rail pads (R201, R301,
+-# R710, R810) and the sampler pull-ups' (R715/R716, R815/R816), 100 nF (and 100 pF where a second spot exists) on B.Cu
+-# under the pin, within 1 mm of its pad (edge to edge, through the via the pin shares).  The spots were searched on the
+-# frozen fix board (every 0402 position and rotation within 1.6 mm, then 2.2 mm: courtyards clear of every other part,
+-# pads and stubs 0.16 mm clear of every pad and of the fast, GNSS and ground copper, vias 0.6 mm apart and out of the
+-# cans and the bank rows; courtyards SNUG apart and out of placement.KEEPOUTS, the can rings' 1.2 mm included, and no
+-# ground stub to a P30 tunnel's flank via); where none was left (R815's, the second at R710, R715, R810, R816) the site has one or none.
+-# And the remote sense's two 0 ohm links (gen/sch_control.ldo sense=): the load end (fitted) on the rail's decoupling,
+-# the regulator end (DNP) between SNS and OUT.  Offsets are from the target pin's centre, board mm; a via marked "old"
+-# is one the routed board already has there (only the stub to it is drawn, so the rework matches it, not doubles it).
+-#   (ref, target (ref, pin), nets (supply pad's, other pad's), supply pad, other pad, (supply via, kind), (other via, kind))
+-PH_SITES = [
+-    ("C281", ("R201", "1"), ("+2V5_CML", "GND"), (0.03, -0.05), (-0.93, -0.05), ((0.58, -0.59), "old"), ((-1.02, -0.69), "old")),
+-    ("C280", ("R201", "1"), ("+2V5_CML", "GND"), (0.18, 0.95), (-0.78, 0.95), ((0.58, -0.59), "old"), ((-0.72, 1.71), "old")),
+-    ("C381", ("R301", "1"), ("+2V5_CML", "GND"), (0.18, 0.15), (-0.78, 0.15), ((0.38, -0.69), "old"), ((-0.32, -0.69), "old")),
+-    ("C737", ("R710", "1"), ("+2V5_CML", "GND"), (0.77, 0.05), (1.73, 0.05), ((0.37, 0.70), "old"), ((1.764, 1.0), "old")),
+-    # (the remote sense's parts went on 2026-11-27: U404's R483/C482 with SNS_PLL, which had no route on this placement;
+-    # U406's R481 (100 ohm at U301.12) and C480 (1 uF under U406) when remote sense left C418, U406's only output
+-    # capacitor, behind a 25 mm detour.  Both regulators sense locally; U406's set point is raised instead.)
+-]
+-
+-
+-# (pin, net, points from the pin's centre; a via at the last).  U406's SNS pin: bent round NR/SS's planned via (routes.
+-# PIN_VIAS, 0.8 mm east of pin 7) to the spot OUT's fan-out via had on the routed board (pw3: a straight stub to 0.875 mm
+-# put its via 0.5 mm from NR/SS's and walled both in)
+-# (pw5, 2026-11-27) none: U406 senses locally again (gen/sch_control), and pol's copper round it stands.  The remote
+-# sense's escapes (SNS via at (61.0, 16.98), NR/SS planned whole round it, U410.2's and J902's vias pinned) are in
+-# build/podpower/decap_plan_pw5c.py: they passed the import gate, but left OUT's only way to C418 a 25 mm detour.
+-PH_ESCAPES = []
+-# fixed copper: (anchor (ref, pin), net, router layer index (0 F, 1 In2, 2 B, 3 In3) or "via", [offsets], width)
+-PH_LINKS = [
+-    # (pw5b) +5V: a second via beside the In3 leg's via at (33.7, 4.9) (1.035 A on pw5; rule (c) is 1.0 A a via), at
+-    # (33.9, 5.5), clear of pol's copper on every layer, stubs to it on F.Cu and In3 (the other two legs' vias have no
+-    # room: a second feed past them, routes.SECOND_FEEDS)
+-    (("R497", "2"), "+5V", "via", ((-1.56, 2.9),), None),
+-    (("R497", "2"), "+5V", 0, ((-1.56, 2.9), (-1.76, 2.3)), 0.4),
+-    (("R497", "2"), "+5V", 3, ((-1.56, 2.9), (-1.76, 2.3)), 0.4),
+-]
+-
+-
+-def power_helper_sites(pin, placed=None):
+-    """(pod power helper) PH_SITES as parts and copper: the supply pad's stub to its via (B.Cu, W_SUP), a new via's
+-    stub from the pin on F.Cu (W_PIN), the other pad's stub to its via (B.Cu, W_GND)."""
+-    parts, cu = {}, []
+-    for ref, (tr, tn), (na, nb), oa, ob, (va, ka), (vb, kb) in PH_SITES:
+-        if placed is not None and not placed(ref):
+-            continue                              # (a board made from a netlist without the part: no copper for it)
+-        x, y = pin(tr, tn)
+-        a, b = (x + oa[0], y + oa[1]), (x + ob[0], y + ob[1])
+-        pa = (x + va[0], y + va[1]) if va else None
+-        pb = (x + vb[0], y + vb[1])
+-        parts[ref] = ("B", {na: a, nb: b})
+-        if ka == "new":
+-            _t(cu, na, 0, [(x, y), pa], W_PIN)
+-            _v(cu, na, pa)
+-        if ka != "none":                          # ("none": the router joins this pad, C480's OUT side)
+-            _t(cu, na, 2, [pa, a], W_SUP)
+-        if kb == "new":
+-            _v(cu, nb, pb)
+-        _t(cu, nb, 2, [b, pb], W_GND)
+-    # a regulator's SNS pin, now its own net, between OUT (pin 9) and NR/SS (pin 7) at 0.5 mm: a straight stub out and a
+-    # via of its own (the first rework walled U406's in: OUT's fan-out via sat off its end)
+-    for (ref, num), net, offs in PH_ESCAPES:
+-        x, y = pin(ref, num)
+-        pts = [(x, y)] + [(x + dx, y + dy) for dx, dy in offs]
+-        _t(cu, net, 0, pts, 0.15)
+-        _v(cu, net, pts[-1])
+-    for (ref, num), net, L, offs, w in PH_LINKS:
+-        x, y = pin(ref, num)
+-        if L == "via":
+-            _v(cu, net, (x + offs[0][0], y + offs[0][1]))
+-        else:
+-            _t(cu, net, L, [(x + dx, y + dy) for dx, dy in offs], w)
+-    return parts, cu
+-
+-
+ def _all(pin):
+     out = [tx_flipflop(pin, "U201", "C205", "C206", "C298"), tx_flipflop(pin, "U301", "C305", "C306", "C398"),
+-           sampler0(pin), sampler1(pin), fanout(pin), pll(pin), power_helper_sites(pin)]
++           sampler0(pin), sampler1(pin), fanout(pin), pll(pin)]
+     parts, cu = {}, []
+     for p, c in out:
+         parts.update(p)
+@@ -311,12 +235,4 @@
+ 
+ def copper(pin):
+     """The planned copper: each pin's track to its via, each capacitor pad's stub, each ground pad's via."""
+-    def placed(ref):
+-        try:
+-            pin(ref, "1")
+-            return True
+-        except KeyError:
+-            return False
+-    out = [tx_flipflop(pin, "U201", "C205", "C206", "C298"), tx_flipflop(pin, "U301", "C305", "C306", "C398"),
+-           sampler0(pin), sampler1(pin), fanout(pin), pll(pin), power_helper_sites(pin, placed)]
+-    return [c for _, cu in out for c in cu]
++    return _all(pin)[1]
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/drcfix.py gen.pol35b/drcfix.py
+--- gen/drcfix.py	2026-11-27 19:34:06.306802443 -0800
++++ gen.pol35b/drcfix.py	2026-11-27 19:34:06.260575792 -0800
+@@ -86,59 +86,5 @@
+                     break
+                 a.SetWidth(pcbnew.FromMM(w0))
+         if not done:
+-            done = _fine(board, objs, out)
+-            n += done
+-        if not done:
+             out("   drcfix: left for the report: %s" % "; ".join(i.get("description", "")[:70] for i in v.get("items", [])))
+     return n
+-
+-
+-FINE_MAX = 0.03             # mm: the most _fine narrows a short track's width or moves a via (Pod fix agent 4)
+-FINE_LEN = 1.6              # mm: the longest track _fine narrows
+-
+-
+-def _fine(board, objs, out=print):
+-    """A clearance short by a few hundredths (fin35: 0.1316-0.1463 mm against 0.15, between planned lines and vias
+-    0.2 mm wide, which fix() leaves): a signal via moved up to FINE_MAX away with its tracks' ends, or a track no longer
+-    than FINE_LEN narrowed by up to FINE_MAX, whichever clears.  Returns 1 if repaired."""
+-    for a, b in (objs, objs[::-1]):
+-        if a.GetClass() == "PCB_VIA" and a.GetNetname() != "GND":
+-            p0 = a.GetPosition()
+-            q = b.GetPosition() if b.GetClass() == "PCB_VIA" else None
+-            if q is None and b.GetClass() == "PCB_TRACK":
+-                s0, e0 = b.GetStart(), b.GetEnd()
+-                dx, dy = e0.x - s0.x, e0.y - s0.y
+-                L2 = float(dx * dx + dy * dy) or 1.0
+-                t = max(0.0, min(1.0, ((p0.x - s0.x) * dx + (p0.y - s0.y) * dy) / L2))
+-                q = pcbnew.VECTOR2I(int(s0.x + t * dx), int(s0.y + t * dy))
+-            if q is None:
+-                continue
+-            vx, vy = p0.x - q.x, p0.y - q.y
+-            d = (vx * vx + vy * vy) ** 0.5 or 1.0
+-            ends = [(t_, w) for t_ in board.GetTracks() if t_.GetClass() != "PCB_VIA" and t_.GetNetCode() == a.GetNetCode()
+-                    for w, e in ((0, t_.GetStart()), (1, t_.GetEnd())) if (e - p0).EuclideanNorm() < 2000]
+-            for mv in (0.01, 0.02, FINE_MAX):
+-                np_ = pcbnew.VECTOR2I(int(p0.x + vx / d * pcbnew.FromMM(mv)), int(p0.y + vy / d * pcbnew.FromMM(mv)))
+-                a.SetPosition(np_)
+-                for t_, w in ends:
+-                    (t_.SetStart if w == 0 else t_.SetEnd)(np_)
+-                if _clear_of(a, b):
+-                    out("   drcfix: %s's via moved %.2f mm off %s" % (a.GetNetname().split("/")[-1], mv,
+-                                                                    b.GetNetname().split("/")[-1]))
+-                    return 1
+-            a.SetPosition(p0)
+-            for t_, w in ends:
+-                (t_.SetStart if w == 0 else t_.SetEnd)(p0)
+-    for a, b in (objs, objs[::-1]):
+-        if a.GetClass() == "PCB_TRACK" and pcbnew.ToMM(a.GetLength()) <= FINE_LEN:
+-            w0 = pcbnew.ToMM(a.GetWidth())
+-            for dw in (0.01, 0.02, FINE_MAX):
+-                if w0 - dw < 0.15 - 1e-6:
+-                    break
+-                a.SetWidth(pcbnew.FromMM(w0 - dw))
+-                if _clear_of(a, b):
+-                    out("   drcfix: %s's %.2f mm track narrowed to %.2f mm beside %s" % (
+-                        a.GetNetname().split("/")[-1], w0, w0 - dw, b.GetNetname().split("/")[-1]))
+-                    return 1
+-            a.SetWidth(pcbnew.FromMM(w0))
+-    return 0
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/library.py gen.pol35b/library.py
+--- gen/library.py	2026-11-27 19:34:06.306887843 -0800
++++ gen.pol35b/library.py	2026-11-27 19:34:06.260625862 -0800
+@@ -46,8 +46,7 @@
+     ("Connector", "Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical.step"): (None, None),
+     ("Diode_SMD", "D_0402_1005Metric.step"): ("R_0402_1005Metric.step", "Resistor_SMD"),
+     ("Package_DFN_QFN", "QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
+-    # (2026-11-26, the mech hand-off: U412's stock footprint, the TLA2528's and since 2026-11-27 the ADS7128's, names a
+-    # model KiCad 10 does not ship)
++    # (2026-11-26, the mech hand-off: the TLA2528's stock footprint names a model KiCad 10 does not ship)
+     ("Package_DFN_QFN", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
+     ("Package_DFN_QFN", "QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm.step"): ("QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.step", "Package_DFN_QFN"),
+     ("Package_DFN_QFN", "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm.step"): ("QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step", "Package_DFN_QFN"),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/parts.py gen.pol35b/parts.py
+--- gen/parts.py	2026-11-27 19:34:06.302722872 -0800
++++ gen.pol35b/parts.py	2026-11-27 19:34:06.256893072 -0800
+@@ -216,12 +216,10 @@
+              ["SM02B-GHS-TB"], "JST GH 2-pin side-entry header, latching: the ZED-F9P's TIMEPULSE (PPS) input.  JLCPCB had 628; the "
+              "top-entry BM02B-GHS-TBT (C161690, 44,302) is the alternative"),
+     # --- round seven (2026-11-25, docs/TELEMETRY.md, the P column): telemetry and test access --------------------------
+-    # (2026-11-27) the ADS7128 in the TLA2528's place: JLCPCB had 1 TLA2528IRTER (C2866175) against 4.  The same TI RTE
+-    # package and footprint (the copper is unchanged), the same pins but 12 (ALERT, open) and the same address table.
+-    "ADS7128": P("ADS7128", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2867992", "ADS7128IRTER", "ADS7128",
+-                 ["ADS7128IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
+-                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  DroneChirp-ECP5's U1407; JLCPCB's cached "
+-                 "listing had 714 (DroneChirp-ECP5 tools/jlc_cache.json): confirm in a JLC cart before ordering"),
++    "TLA2528": P("TLA2528", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2866175", "TLA2528IRTER", "TLA2528",
++                 ["TLA2528IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
++                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  JLCPCB had 28 (2026-11-25): consign from "
++                 "Digi-Key if short"),
+     "BME688": P("BME680", "Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering", STOCK + "Package_LGA", "C3664478", "BME688", "BME688",
+                 ["BME688"], "pressure, humidity, temperature (and gas, unused) at 0x76 (SDO low), I2C (CSB high): the BME680's "
+                 "pins and package; JLCPCB had 3 BME280s and 3,929 of these"),
+@@ -279,7 +277,7 @@
+     "33": ("C25105", "0402WGF330JTCE", "R_0402_1005Metric", ["33Ω", "0402"], "the UART buffers' series resistors (Basic)"),
+     "68": ("C25131", "0402WGF680JTCE", "R_0402_1005Metric", ["68Ω", "0402"], "TRIG OUT's series resistor: a short draws 3.3 V over 68 ohm and the gate's own, under the 74LVC1G17's 50 mA (2026-11-26; was 33 ohm, 53-73 mA; the ECP5's value) (Extended)"),
+     "20": ("C25089", "0402WGF200JTCE", "R_0402_1005Metric", ["20Ω", "0402"], "loopback tap (sim/bias_lb.py: 1.26 x the receiver's minimum at 10 MHz)"),
+-    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF); the heater loops' BCP56 base resistors (RC2.1: hFE 25's base drive from a TLV9064 on +3V3) (Preferred)"),
++    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF) (Preferred)"),
+     "0.05 SNS": ("C42389461", "HoYH0805-3/4W-50mR-1%", "R_0805_2012Metric", ["50mΩ", "0805"], "rail current shunt: alloy, 1 %, 50 ppm/C, 0.75 W"),
+     "0.02 SNS": ("C7420010", "FRM121WFR020TM", "R_1206_3216Metric", ["20mΩ", "1206"], "5 V input current shunt: 1 %, 50 ppm/C, 1 W"),
+     "100 TF": ("C705627", "RT0402BRD07100RL", "R_0402_1005Metric", ["100Ω", "0402"], "10 dB pad, shunt arms: thin film, 0.1 %, 25 ppm/C (sim/PARTS_STABILITY.md)"),
+@@ -303,10 +301,6 @@
+     "16.9k": ("C25858", "0402WGF1692TCE", "R_0402_1005Metric", ["16.9kΩ", "0402"], "TPS7A94 NR/SS: 150 uA x 16.9 k = 2.535 V"),
+     "16.9k TF": ("C852560", "RT0402BRD0716K9L", "R_0402_1005Metric", ["16.9kΩ", "0402"],
+                  "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C (TI 8.1.10; sim/consigned_parts row 2)"),
+-    "17.2k TF": (None, "RT0402BRD0717K2L", "R_0402_1005Metric", ["17.2kΩ", "0402"],
+-                 "TPS7A94 NR/SS, RC2 (pod power helper, 2026-11-27): thin film 0.1 %, 25 ppm/C: 150 uA x 17.2 k = 2.580 V "
+-                 "(U406, local sense; SIMULATION_PLAN 5).  LCSC number to confirm (docs/TO_FETCH.md); RESI PTFR0402B17K2P9 "
+-                 "is the other 0.1 % 0402 series at LCSC"),
+     "22k TF": ("C326601", "RT0402BRD0722KL", "R_0402_1005Metric", ["22kΩ", "0402"],
+                "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C: 150 uA x 22 k = 3.30 V"),
+     "95.3 TF": ("C284730", "ARG02FTC95R3", "R_0402_1005Metric", ["95.3Ω", "0402"],
+@@ -364,9 +358,6 @@
+     PARTS["R " + v] = P("R", fp, STOCK + "Resistor_SMD", code, mpn, v.split()[0], match, note)
+ for v, (code, mpn, fp, match, note) in CAPS.items():
+     PARTS["C " + v] = P("C", fp, STOCK + "Capacitor_SMD", code, mpn, v.split()[0], match, note)
+-# a part JLCPCB assembles whose LCSC number nobody has confirmed yet (docs/TO_FETCH.md): mfg/make_release.py puts it on
+-# the BOM as "LCSC PENDING <MPN>" (not with the parts fitted by hand), and mfg/release_blockers.md says why (Pod fix agent 6)
+-PARTS["R 17.2k TF"]["lcsc_pending"] = True
+ 
+ 
+ # JLCPCB codes swapped for another listing of the same MPN where the fitted one is short (the filters' JSON keep the code
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pintables.py gen.pol35b/pintables.py
+--- gen/pintables.py	2026-11-27 19:34:06.306333141 -0800
++++ gen.pol35b/pintables.py	2026-11-27 19:34:06.260080960 -0800
+@@ -2321,15 +2321,12 @@
+     notes=['Output tolerance +-2 % over line, load and temperature: +2V8_GNSS is 2.744-2.856 V.'],
+ )
+ 
+-# (2026-11-27, the Pod release agent) U412 is the ADS7128IRTER, not the TLA2528IRTER (1 at JLCPCB against 4 needed).
+-# The two are TI's RTE0016C (WQFN-16, the same land pattern) with the same pins but for 12: NC on the TLA2528 (tla2528.txt
+-# line 193), ALERT on the ADS7128 (ads7128.txt line 220), left open here.  Their I2C address tables are the same (Table 2).
+-PINS['ADS7128'] = dict(
+-    part='ADS7128IRTER',
+-    lcsc='C2867992',
+-    package='WQFN-16 (TI RTE0016C), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.68 mm',
+-    source=("datasheets/revc/ads7128.pdf, TI SBAS868A (txt datasheets/revc/ads7128.txt): RTE Package figure and Pin Functions "
+-            "(lines 165-233), Recommended Operating Conditions (lines 275-281), Table 2 I2C Address Selection (lines 1023-1036)"),
++PINS['TLA2528'] = dict(
++    part='TLA2528IRTER',
++    lcsc='C2866175',
++    package='WQFN-16 (TI RTE), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.7 mm',
++    source=("datasheets/revc/tla2528.pdf, TI SBAS921 (txt datasheets/revc/tla2528.txt): RTE Package figure and Pin Functions "
++            "(lines 130-196), Recommended Operating Conditions (lines 241-249), Table 2 I2C Address Selection (lines 956-970)"),
+     pins=[
+         dict(num='1', name='AIN2', kind='analog', function='Channel 2 (analog input by default, or GPIO)'),
+         dict(num='2', name='AIN3', kind='analog', function='Channel 3'),
+@@ -2344,8 +2341,7 @@
+         dict(num='10', name='DVDD', kind='power_in', function='Digital I/O supply; 1 uF', vmin=1.65, vmax=5.5,
+              quote='Recommended Operating Conditions: "DVDD Digital supply voltage 1.65 3.3 5.5 V"'),
+         dict(num='11', name='ADDR', kind='input', function='I2C address: a resistor to DECAP or GND; both open = 0x10 (Table 2)'),
+-        dict(num='12', name='ALERT', kind='output', function='The digital comparator\'s alert: open-drain (default) or '
+-             'push-pull output; not used, left open (the firmware never sets ALERT_PIN_CFG 17h)'),
++        dict(num='12', name='NC', kind='nc', function='No connection: must be left floating'),
+         dict(num='13', name='SCL', kind='input', function='I2C clock'),
+         dict(num='14', name='SDA', kind='bidir', function='I2C data'),
+         dict(num='15', name='AIN0', kind='analog', function='Channel 0'),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/placement.py gen.pol35b/placement.py
+--- gen/placement.py	2026-11-27 19:34:06.304663307 -0800
++++ gen.pol35b/placement.py	2026-11-27 19:34:06.258717307 -0800
+@@ -2124,10 +2124,8 @@
+         _put_two(self, r2, {net: (fx - 3.35, fy - 3.09), "GND": (fx - 3.35, fy - 4.11)})
+         _put_two(self, c, {net: (fx - 4.35, fy - 3.12), "GND": (fx - 4.35, fy - 4.08)})
+         lane = "0" if ff == "U201" else "1"
+-        # (2026-11-26, the lanes' polarity swap at the DC blocks, sch_signal: TXn_N now reaches D through C?01 and TXn_P
+-        # D-bar through C?02; the parts stand where they stood)
+-        _put_two(self, txp, {"Net-(%s-D)" % ff: (fx + 1.03, fy - 3.82), "TX%s_N" % lane: (fx + 1.03, fy - 4.78)})
+-        _put_two(self, txn, {"Net-(%s-D_N)" % ff: (fx - 1.03, fy - 3.82), "TX%s_P" % lane: (fx - 1.03, fy - 4.78)})
++        _put_two(self, txp, {"Net-(%s-D)" % ff: (fx + 1.03, fy - 3.82), "TX%s_P" % lane: (fx + 1.03, fy - 4.78)})
++        _put_two(self, txn, {"Net-(%s-D_N)" % ff: (fx - 1.03, fy - 3.82), "TX%s_N" % lane: (fx - 1.03, fy - 4.78)})
+         put += [r1, r2, c, txp, txn]
+     # each sampler's injection resistors beside its D (on the D via's line) and D-bar pins
+     for h in (7, 8):
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/project.py gen.pol35b/project.py
+--- gen/project.py	2026-11-27 19:34:06.306288341 -0800
++++ gen.pol35b/project.py	2026-11-27 19:34:06.256780912 -0800
+@@ -49,16 +49,11 @@
+     ("Heater", 0.6, 0.15, 0.6, 0.3, 0.6, 0.2),            # each heater string: 0.4 A
+     ("GND", 0.5, 0.15, 0.6, 0.3, 0.5, 0.2),
+ ]
+-# KiCad anchors a net class pattern to the whole net name (with its sheet path) and reads it as a wildcard, or as a
+-# regular expression only when written ^...$: a "/regex/" never matches (2026-11-27: the classes below had resolved
+-# to Default since they were written, shown by DRC probe rules on RC2; every class's clearance is Default's, so no
+-# copper changes).  The heater strings are rev B's (tools/podfix/parity.sh's set): the resistor links, the BCP56s'
+-# collectors and the emitters' sense nets.
+ PATTERNS = [
+     ("GND", "GND"),
+-    ("Power_5V", "+5V*"),
+-    ("Power", "+3V3*"), ("Power", "+2V5*"), ("Power", "VIO"),
+-    ("Heater", "Net-(R5??-Pad2)"), ("Heater", "Net-(Q50?-C)"), ("Heater", "*/HEAT?_I"),
++    ("Power_5V", "/^\\+5V/"),
++    ("Power", "/^\\+3V3/"), ("Power", "/^\\+2V5/"), ("Power", "VIO"),
++    ("Heater", "/^HEAT[123]_(H|C)/"),
+ ]
+ # The RF and DIFF classes bind their nets by name: gen/board.py lists the nets it lays as lines
+ # (build/netclasses.json), and the project is written again once it exists (CLAUDE_PCB.md section 10, gate 20).
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/routes.py gen.pol35b/routes.py
+--- gen/routes.py	2026-11-27 19:34:06.302589052 -0800
++++ gen.pol35b/routes.py	2026-11-27 19:34:06.260651932 -0800
+@@ -703,51 +703,8 @@
+     in4_rect = [(zx0, zy0 + b4), (zx1, zy0 + b4), (zx1, zy1 - b4), (zx0, zy1 - b4)]
+     R.zone("GND", pcbnew.In3_Cu, zone_rect, priority=0, clearance=0.2, min_width=0.25, item=False, name="GND In3", connect="solid")
+     R.zone("GND", pcbnew.In4_Cu, in4_rect, priority=0, clearance=0.2, min_width=0.2, item=False, name="GND In4", connect="solid")
+-    zf = R.zone("GND", pcbnew.F_Cu, whole, priority=0, clearance=0.2, min_width=0.25, item=False, name="GND top", connect="solid")
+-    zb = R.zone("GND", pcbnew.B_Cu, whole, priority=0, clearance=0.2, min_width=0.25, item=False, name="GND bottom")
+-    if BRIDGE_CUT:
+-        zi2 = next((z for z in R.board.Zones() if z.GetZoneName() == "GND In2"), None)
+-        n = 0
+-        for z, lay in ((zf, "F"), (zi2, "In2"), (zb, "B")):
+-            if z is None:
+-                continue
+-            for (x0, y0, x1, y1) in bridge_cuts(lay):
+-                ol = z.Outline()
+-                h = ol.NewHole(0)
+-                for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+-                    q = R.P(x, y)
+-                    ol.Append(q.x, q.y, 0, h)
+-                n += 1
+-        print("copper: %d ground-fill cut-outs over the slots' bridges (pod power helper, pw5d)" % n, flush=True)
+-
+-
+-# (pod power helper, pw5d, the coordinator, 2026-11-27) The slots' inner bridges (gen/outline's COLD_BRIDGES and
+-# SMA_BRIDGES away from the board's edges, across each slot's own y span) carry no ground fill on F.Cu, In2 or B.Cu:
+-# pw5b's fills covered 50-85 % of them (tools/podfix/bridge_copper.py) where sim/thermal.py's tables have 0-40 %
+-# (P2f 10.4 ps as laid against the 4.6 ps gate; 3.8 ps with these cuts).  In1 stays whole (every line's reference),
+-# In3/In4 are held off the slots already.  Cut-outs in the GND zones, not rule areas: a no-fill rule area would cut
+-# lane 1's In2 supply pour on the x 62-69 bridge too.  Tracks and vias stay.  On the two RF launch bridges (OUT_A at
+-# x 14, OUT_B at x 66: CPWG, 0.25 mm gap, fence vias at +-0.845 mm, sim/em_lib/launch_sma) F.Cu keeps its ground within
+-# CPWG_KEEP of the line's centre; REF IN (x 34) and PPS IN (x 46) are no launches (rf_launch.LAUNCH_SMAS): cut whole.
+-BRIDGE_CUT = os.environ.get("DRONECHIRP_BRIDGE_CUT", "1") == "1"
+-CPWG_KEEP = 1.35
+-CPWG_LINES = {(12.0, 16.0): 14.0, (64.0, 68.0): 66.0}
+-
+-
+-def bridge_cuts(layer):
+-    """The ground-fill cut-outs on a layer ("F", "In2", "B"), board mm (x0, y0, x1, y1)."""
+-    out = []
+-    for y0, bridges, kind in ((_O.COLD_SLOT_Y, _O.COLD_BRIDGES, "cold"), (_O.SMA_SLOT_Y, _O.SMA_BRIDGES, "sma")):
+-        y1 = y0 + _O.SLOT_W
+-        for x0, x1 in bridges:
+-            if x0 <= 0.0 or x1 >= _O.W:
+-                continue                          # (the edge bridges: the board's edge keep-back already)
+-            xc = CPWG_LINES.get((x0, x1)) if kind == "sma" else None
+-            if layer == "F" and xc is not None:
+-                out += [(x0, y0, xc - CPWG_KEEP, y1), (xc + CPWG_KEEP, y0, x1, y1)]
+-            else:
+-                out.append((x0, y0, x1, y1))
+-    return out
++    R.zone("GND", pcbnew.F_Cu, whole, priority=0, clearance=0.2, min_width=0.25, item=False, name="GND top", connect="solid")
++    R.zone("GND", pcbnew.B_Cu, whole, priority=0, clearance=0.2, min_width=0.25, item=False, name="GND bottom")
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -1463,15 +1420,8 @@
+     # the GNSS lines' 50 ohm runs (2026-11-26, S1): each input from its SMA to the first SAW, the crossings between the
+     # cans and the output to the sampler, so the CPWG gap rule applies to their top-layer pieces
+     rf.update(n for n in pads.of if n.split("/")[-1] in GNSS_RF)
+-    # (2026-11-27, the Pod release agent; for RC3) the DIFF class: the coupled pairs' legs (ROUTE_PAIRS), less any
+-    # already RF.  gen/project.class_patterns reads "DIFF"; this file had written the pairs only as "LO" (LO_PAIRS, the
+-    # 5.8 GHz carry-over, empty), so the .kicad_dru's "Pair to pour" rule bound no net up to RC2, whose fills sit 0.2 mm
+-    # off its pairs (docs/LAYOUT.md, "Pod release agent's state").
+-    short = {n.split("/")[-1]: n for n in pads.of}
+-    diff = {short[s] for p, q, _l, _c in ROUTE_PAIRS for s in (p, q) if s in short} - rf
+     os.makedirs(os.path.dirname(CLASSES_JSON), exist_ok=True)
+-    json.dump({"RF": sorted(rf), "DIFF": sorted(diff), "LO": sorted(lo), "lo_legs": legs}, open(CLASSES_JSON, "w"),
+-              indent=1)
++    json.dump({"RF": sorted(rf), "LO": sorted(lo), "lo_legs": legs}, open(CLASSES_JSON, "w"), indent=1)
+ 
+ 
+ ARM_W = 0.4                            # a filter row's tie from an arm's pad to its node
+@@ -2331,7 +2281,6 @@
+         print("   paddle ties left to the router: " + " ".join(left))
+     # (gen/rework.py: the items laid so far are the plan's own; an item of the plan's that SRC lacks is new copper, kept;
+     # the fan-outs and local nets from here on are the old flow's, whose unused pieces SRC's prune had taken out)
+-    power_trunks(R, pads)                        # (pod power helper) planned, so what they meet is routed round them
+     R.plan_end = len(R.items)
+     nz = gnss_keepouts(R, pads)
+     if P30_FENCE:
+@@ -2377,8 +2326,6 @@
+     out["gnd_vias"] = R.fanout("GND", reach=2.0, skip_refs=R.ep_refs)
+     nr = 0
+     for net in IN2_POURS:
+-        if rework and POWER_STAGE and net in POWER_AUGMENT:
+-            continue                              # (pod power helper) SRC's own rail vias come in with its copper
+         nr += R.fanout(net, reach=2.5, skip=("TP",))
+     out["rail_vias"] = nr
+     print("copper: %d ground vias and %d rail vias beside the passives" % (out["gnd_vias"], nr), flush=True)
+@@ -2388,29 +2335,9 @@
+         return out
+     if rework:
+         import rework as RW
+-        if POWER_STAGE:
+-            RW.AUGMENT |= set(POWER_AUGMENT)      # (pod power helper) new parts on these rails: SRC's copper kept, added to
+         RW.run(R, pads, rework[0], rework[1])
+-        if POWER_STAGE:
+-            power_dedupe_vias(R)                  # (pod power helper) AUGMENT's planned via beside SRC's own
+-        sense_lines(R, pads)                      # (pod power helper) the remote-sense lines first, kept out of the EM regions
+-        if os.environ.get("DRONECHIRP_POWER_TEST"):
+-            # (pod power helper) a quick check of the power stage on the imported board: the second feeds at once, the
+-            # board saved to that path, no routing
+-            _keep_corridors(R)
+-            second_feeds(R, pads)
+-            full_ = {n.split("/")[-1]: n for n in R.by_net}
+-            for name_ in [x for x in os.environ.get("DRONECHIRP_POWER_TEST_ROUTE", "").split(",") if x]:
+-                net_ = full_.get(name_)              # (pw5: whether the ripped local nets join again, before a full run)
+-                if net_ and R.unrouted(net_):
+-                    ok_ = route_power(R, net_, (0.3, 0.2, 0.15), layer_cost=OUTER_PWR, max_pop=1200000)
+-                    print("router: power test route %s: %s" % (name_, "whole" if ok_ else "IN PIECES"), flush=True)
+-            R.board.Save(os.environ["DRONECHIRP_POWER_TEST"])
+-            print("router: power test board -> %s" % os.environ["DRONECHIRP_POWER_TEST"], flush=True)
+-            sys.exit(0)
+         autoroute(R, pads, rework=True)
+         return out
+-    sense_lines(R, pads)
+     autoroute(R, pads)
+     return out
+ 
+@@ -2941,19 +2868,16 @@
+ MULTI_VIA = 3
+ 
+ 
+-def multi_vias(R, net, want=MULTI_VIA, step=0.62, skip_boxes=()):
++def multi_vias(R, net, want=MULTI_VIA, step=0.62):
+     """Each via of `net` where its tracks change layer gets up to want - 1 more beside it: on one layer's track out of
+     it, step and 2 * step along, joined to the first via by a stub on the other layer, each spot and stub checked
+-    against the grid with the net's own copper lifted.  Returns how many were added.  (pod power helper) skip_boxes:
+-    board-mm boxes (x0, y0, x1, y1) where no via is added."""
++    against the grid with the net's own copper lifted.  Returns how many were added."""
+     g = R.g
+     vias = [R.items[i] for i in R.by_net.get(net, []) if R.items[i].what == "via" and R.items[i].seg]
+     tracks = [R.items[i] for i in R.by_net.get(net, []) if R.items[i].what == "track" and R.items[i].seg]
+     added = 0
+     for v in vias:
+         _, x, y, _d = v.seg
+-        if any(b[0] - 1.0 <= x <= b[2] + 1.0 and b[1] - 1.0 <= y <= b[3] + 1.0 for b in skip_boxes):
+-            continue
+         if sum(1 for u in vias if math.hypot(u.seg[1] - x, u.seg[2] - y) < 1.5) >= want:
+             continue
+         ends = []
+@@ -2998,441 +2922,6 @@
+     return added
+ 
+ 
+-# ---------------------------------------------------------------------------------------------------------------------
+-# (pod power helper, 2026-11-26) The power stage's fixes for sim/pi's DC, IPC-2152 and PDN results on the frozen fix board
+-# (build/podfix/freeze; build/pi/*_pod_fix.log; SIMULATION_PLAN.md section 5's limits):
+-#   - +5V: the heater feed R497 -> the centre bridge ran on In3 at 0.6/0.8 mm with single vias at 1.6 A (57-79 C at
+-#     F401's 3.5 A trip).  Now planned: R497 to three vias under J1's top row, 2.0 mm on In3 and on In2 side by side
+-#     past J1 (its pin rows and centre ground pads leave B.Cu no room, its buffers F.Cu none), four vias, 2.0 mm on
+-#     B.Cu to the bridge's via cluster.  The old run stays beside it and carries the small rest.
+-#   - +3V3: R498 -> the right-hand In2 pour was 0.2 mm on In2 at 0.71 A (48 mV, 17 C).  Now planned at 1.0 mm on In2,
+-#     west of +3V3_SZG's via (a +3V3_SZG re-route would come back at the router's 0.2 mm).
+-#   - second feeds searched at width (route_between: no other net's copper moved) for +2V5_CML (R496 -> its In2 stem;
+-#     the 0.2 mm B.Cu/In3 run at 0.62 A), the three ISNS_* runs, +3V3_RF toward its central loads, +3V3 toward the op-amp
+-#     and the pMCU (the 7 kHz PDN peaks ride on that 0.2 mm feed's resistance);
+-#   - remote sense on U404 (+3V3_PLL) and U406 (+2V5_CML): SNS_PLL / SNS_CML routed first, as 0.15 mm lines on the
+-#     inner layers where they can, kept out of PROTECT_BOXES and 0.35 mm further from every fast net's copper;
+-#   - MULTI_VIA_WANT vias at every rail's layer changes (outside PROTECT_BOXES);
+-#   - in a rework, new parts on +2V5_CML and +3V3_PLL (gen/decap_plan) do not rip those rails: SRC's copper is kept and
+-#     the new planned copper added (gen/rework.AUGMENT), and their rail fan-out is SRC's.
+-# None of it touches the GNSS chains (P30), the flip-flop legs (P27), the tap switches (P28) or channel B's bank: the
+-# searches are kept out of PROTECT_BOXES, and the planned trunks lie in the cold end.
+-# pw5 (2026-11-27): pw4's planned trunks were laid before the import, blind to SRC's copper, and walled in ten nets
+-# SRC had joined (R_GA, SZG_SCL/SDA, S_PPS, S_FC_RTS, TX_EN_3V3, S_F9PA_SCL, ISNS_3V3, ...: build/podpower's dropped
+-# list).  Now nothing is planned across SRC's copper: the +5V and +3V3 capacity is added after the import in free cells
+-# only (SECOND_FEEDS, the wider +5V fatten, MULTI_VIA_WANT), and U406's SNS and NR/SS escapes are planned clear of
+-# everything but U406's own nets (ripped).  SNS_CML's long line is left to the post-pass (LEAVE_NETS).
+-# On by default since RC2 (Pod fix agent 6, the coordinator's call, 2026-11-27): RC2's board carries the stage, so a
+-# clean-tree rebuild must not drop it; DRONECHIRP_POWER_STAGE=0 turns it off (the pre-RC2 boards' builds)
+-POWER_STAGE = os.environ.get("DRONECHIRP_POWER_STAGE", "1") == "1"
+-PROTECT_BOXES = [(18.0, 26.0, 62.0, 60.0),        # board mm: both GNSS lanes and the J1 corridor between them (P29, P30)
+-                 (48.4, 68.5, 79.0, 108.3)]       # channel B's bank region (S2-1, S2-3)
+-BANK_A_BOX = (1.0, 68.5, 31.6, 108.3)            # channel A's bank (placement.BANK_KEEP's left boxes)
+-# the sense lines' tiers: the protected boxes and bank A, 0.35 mm off the fast nets; then on them; then bank A allowed
+-# (pwt, the first try: SNS_PLL went 170 mm round through bank A's inner layers with bank A open)
+-# each tier as (boxes kept out, extra gap from fast nets, search box margin mm or None): bounded first, so a line
+-# that can cross the flip-flop row does not go round a bank (pwt2: SNS_CML 245 mm round bank B with no bound)
+-SENSE_TIERS = [(PROTECT_BOXES + [BANK_A_BOX], 0.35, 25.0), (PROTECT_BOXES + [BANK_A_BOX], 0.0, 25.0),
+-               (PROTECT_BOXES + [BANK_A_BOX], 0.35, None), (PROTECT_BOXES + [BANK_A_BOX], 0.0, None),
+-               (PROTECT_BOXES, 0.0, None)]
+-FEED_KEEP = PROTECT_BOXES + [BANK_A_BOX]
+-# (pw5: +3V3_PLL out: its only new part, R483, went with SNS_PLL, and as an AUGMENT rail the plan's own +3V3_PLL copper
+-# that SRC lacks came in as new and dropped VTUNE_MON's and SPI_SCK's)
+-POWER_AUGMENT = ("+2V5_CML",)
+-PLANNED_TRUNKS = os.environ.get("DRONECHIRP_PLANNED_TRUNKS", "0") == "1"     # pw4's trunks (walled nets in): off
+-# nets the router leaves alone (the post-pass lays them): SNS_CML's line runs 55 mm under heater 1 on In2, walled by
+-# the GNSS boxes, the banks and the jacks, which the router's search does not know (tools/podfix/close4.py's variant A)
+-LEAVE_NETS = tuple(x for x in os.environ.get("DRONECHIRP_LEAVE", "SNS_CML").split(",") if x) if POWER_STAGE else ()
+-RAILS_5V_WIDE = ()     # (the router's widest class is 1.0 mm: +5V's 1.6 A heater leg takes two paths, not one wide one)
+-SENSE_NETS = ("SNS_CML", "SNS_PLL")            # (pod power helper) a net absent from the netlist is skipped:
+-                                                # SNS_PLL went on 2026-11-27 (U404 senses locally)
+-SENSE_W = 0.15
+-SENSE_FAST_GAP = 0.35                             # mm more than the rules' clearance from any fast net's copper
+-SENSE_COST = {0: 3.0, 1: 1.3, 2: 3.0, 3: 1.0}     # In3 first (ground fill both sides in the zone), In2 next
+-MULTI_VIA_WANT = {"+5V": 3, "ISNS_5V": 3, "+5V_SZG": 3, "+3V3": 2, "+3V3_SZG": 2, "ISNS_3V3": 2, "+2V5_CML": 2,
+-                  "ISNS_CML": 2, "+3V3_RF": 2, "ISNS_RF": 2, "+3V3_PLL": 2, "ISNS_PLL": 2}
+-
+-
+-def _power_trunk_cu(pads):
+-    """The planned trunks, board mm: ("track", NET, L, [points], w) and ("via", NET, (x, y)).  A via that SRC already has
+-    (the old route's) is drawn at its exact spot, so the rework matches it."""
+-    if not PLANNED_TRUNKS:
+-        return []                                  # (pw5: none; see the note above POWER_STAGE)
+-    r497, r498 = pads.xy[("R497", "2")], pads.xy[("R498", "2")]
+-    cu = []
+-    # +5V: R497 down to the vias under J1's top row (between its pin row and the VIO buffers' parts)
+-    cu.append(("track", "+5V", 0, [r497, (r497[0], r497[1] + 0.8), (34.1, 4.75)], 1.2))
+-    for p in ((33.70, 4.90), (33.70, 5.55), (34.35, 5.55)):
+-        cu.append(("via", "+5V", p))
+-    cu.append(("track", "+5V", 0, [(34.1, 4.75), (34.0, 5.55)], 1.0))     # (on F.Cu over all three: pwt2's stub reached one)
+-    leg = [(33.70, 4.90), (32.6, 6.0), (32.6, 11.0), (31.6, 12.0)]
+-    cu.append(("track", "+5V", 3, leg, 2.0))                     # past J1 on In3 ...
+-    cu.append(("track", "+5V", 1, leg, 2.0))                     # ... and on In2 (the tongue's In2 is ground fill)
+-    for p in ((31.6, 11.6), (31.6, 12.3), (31.0, 11.9), (30.9, 12.6)):
+-        cu.append(("via", "+5V", p))
+-    cu.append(("track", "+5V", 2, [(31.6, 12.3), (31.0, 12.9), (31.0, 18.0), (32.4, 21.4), (32.4, 23.2)], 2.0))
+-    # +3V3: from R498's via (SRC's: its 0.4 mm F.Cu link to the pad stays; a planned 0.6 mm one met ISNS_3V3's F.Cu in
+-    # pw3 and broke the rail's 0.71 A path), on In2 to inside the right-hand pour
+-    cu.append(("via", "+3V3", (46.6, 1.6)))
+-    cu.append(("track", "+3V3", 1, [(46.6, 1.6), (46.6, 2.2), (46.0, 2.8), (46.0, 7.9), (47.6, 9.5), (52.0, 13.9)], 1.0))
+-    return cu
+-
+-
+-def power_dedupe_vias(R, nets=POWER_AUGMENT, near=0.5):
+-    """(pod power helper) With a rail in rework.AUGMENT, a planned via SRC no longer had (an old-flow fan-out via the
+-    route had pruned or moved) comes back as new copper beside SRC's own via of the net: two holes 0.1-0.2 mm apart
+-    (pwt: +2V5_CML at (61.2, 18.0), +3V3_PLL at (44.4, 75.4)).  The imported via of each such pair goes; the planned
+-    one overlaps the imported tracks' ends, so the join stands.  Returns how many were removed."""
+-    full = {n.split("/")[-1]: n for n in R.by_net}
+-    n = 0
+-    for name in nets:
+-        net = full.get(name)
+-        if not net:
+-            continue
+-        vias = [i for i in R.by_net.get(net, []) if R.items[i].what == "via" and R.items[i].seg]
+-        planned = [i for i in vias if not R.items[i].routed]
+-        for i in vias:
+-            it = R.items[i]
+-            if not it.routed or it.what == "dead":
+-                continue
+-            x, y = it.seg[1], it.seg[2]
+-            if any(math.hypot(R.items[j].seg[1] - x, R.items[j].seg[2] - y) < near for j in planned
+-                   if R.items[j].what != "dead"):
+-                R._kill(i)
+-                n += 1
+-    print("router: %d imported rail vias beside a planned one removed (pod power helper)" % n, flush=True)
+-    return n
+-
+-
+-def power_trunks(R, pads):
+-    """Lay _power_trunk_cu, each segment checked exactly against the copper already there (the plan's; in a rework
+-    SRC's router copper comes in after and whatever meets these is routed again round them).  A segment that does not
+-    fit at its width is tried at 3/4 and 1/2 of it.  Returns (segments, vias, refused)."""
+-    if not POWER_STAGE:
+-        return 0, 0, []
+-    full = {}
+-    for name in R.nets:
+-        full.setdefault(name.split("/")[-1], name)
+-    ns = nv = 0
+-    refused = []
+-    for c in _power_trunk_cu(pads):
+-        net = full.get(c[1])
+-        if net is None:
+-            refused.append("no net %s" % c[1])
+-            continue
+-        if c[0] == "via":
+-            x, y = c[2]
+-            box = (x - 1.0, y - 1.0, x + 1.0, y + 1.0)
+-            why = []
+-            for L in range(RR.NL):
+-                _clear_of(local_copper(R, L, box), net, (x, y), (x, y), RT.VIA[0] / 2 + RR.CLEAR, why)
+-            if why:
+-                refused.append("via %s at (%.2f, %.2f): %s" % (c[1], x, y, ", ".join(sorted(set(why))[:4])))
+-                continue
+-            R.via(net, x, y)
+-            nv += 1
+-            continue
+-        _, _, L, pts, w0 = c
+-        for p, q in zip(pts, pts[1:]):
+-            if math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6:
+-                continue
+-            box = (min(p[0], q[0]) - 2.0, min(p[1], q[1]) - 2.0, max(p[0], q[0]) + 2.0, max(p[1], q[1]) + 2.0)
+-            cop = local_copper(R, L, box)
+-            why = []
+-            for w in (w0, 0.75 * w0, 0.5 * w0):
+-                why = []
+-                if _clear_of(cop, net, p, q, w / 2 + 0.1499, why) and _keep_free(R, L, p, q):
+-                    R.track(net, L, p, q, w)
+-                    ns += 1
+-                    if w < w0:
+-                        refused.append("%s on %s (%.2f, %.2f)-(%.2f, %.2f) laid at %.2f mm, not %.2f" % (
+-                            c[1], RR.LAYERS[L], p[0], p[1], q[0], q[1], w, w0))
+-                    break
+-            else:
+-                refused.append("%s on %s (%.2f, %.2f)-(%.2f, %.2f): %s" % (c[1], RR.LAYERS[L], p[0], p[1], q[0], q[1],
+-                                                                          ", ".join(sorted(set(why))[:4])))
+-    print("copper: power trunks (pod power helper): %d segments, %d vias" % (ns, nv), flush=True)
+-    for r in refused:
+-        print("   POWER TRUNK: " + r, flush=True)
+-    return ns, nv, refused
+-
+-
+-def _guard_keep(R, boxes, fast_gap=0.0, clear_nets=()):
+-    """Mark the grid's keep (no track of any net, no via) inside `boxes` and, with fast_gap, within that many mm of
+-    every fast net's copper; the clear_nets' own copper and 0.3 mm round it stay open.  Returns the saved state for
+-    _guard_restore."""
+-    g = R.g
+-    saved = ([bytearray(g.keep[L]) for L in range(RR.NL)], bytearray(g.novia))
+-    for (x0, y0, x1, y1) in boxes:
+-        g.keepout(x0, y0, x1, y1, list(range(RR.NL)), via=True)
+-    nx, ny = g.nx, g.ny
+-
+-    def disc(r):
+-        n = int(math.ceil(r / RR.PITCH))
+-        return [(di, dj) for di in range(-n, n + 1) for dj in range(-n, n + 1) if (di * di + dj * dj) * RR.PITCH ** 2 <= r * r]
+-    if fast_gap > 0:
+-        offs = disc(fast_gap)
+-        for it in R.items:
+-            if it.what == "dead" or not is_fast(it.net) or not it.cells:
+-                continue
+-            for L, cells in it.cells.items():
+-                kl = g.keep[L]
+-                for k in cells:
+-                    i, j = k % nx, k // nx
+-                    for di, dj in offs:
+-                        ii, jj = i + di, j + dj
+-                        if 0 <= ii < nx and 0 <= jj < ny:
+-                            kl[jj * nx + ii] = 1
+-    offs = disc(0.3)
+-    for net in clear_nets:
+-        for idx in R.by_net.get(net, []):
+-            it = R.items[idx]
+-            if it.what in ("dead", "zone") or not it.cells:
+-                continue                          # (a pour's own cells stay as they are: its goal cells lie outside)
+-            for L, cells in it.cells.items():
+-                for k in cells:
+-                    i, j = k % nx, k // nx
+-                    for di, dj in offs:
+-                        ii, jj = i + di, j + dj
+-                        if 0 <= ii < nx and 0 <= jj < ny:
+-                            kk = jj * nx + ii
+-                            g.keep[L][kk] = saved[0][L][kk]
+-                            g.novia[kk] = saved[1][kk]
+-    return saved
+-
+-
+-def _guard_restore(R, saved):
+-    for L in range(RR.NL):
+-        R.g.keep[L][:] = saved[0][L]
+-    R.g.novia[:] = saved[1]
+-
+-
+-def sense_lines(R, pads):
+-    """The remote-sense lines (gen/sch_control.ldo sense=...): each SNS net from its regulator's pin to its load-end
+-    0 ohm (gen/decap_plan.sense_parts), 0.15 mm, inner layers first, outside PROTECT_BOXES and SENSE_FAST_GAP from the
+-    fast nets; then, if that fails, outside PROTECT_BOXES only.  Routed before anything else is, so they find room."""
+-    if not POWER_STAGE:
+-        return
+-    full = {n.split("/")[-1]: n for n in R.by_net}
+-    # the regulators' OUT -> shunt nets first (ripped in the power rework: their regulator's SNS pin changed net), so
+-    # the sense lines go round them (pw2: SNS_CML, first, walled ISNS_CML in between U406's OUT pins and C418/R496)
+-    for name in ("ISNS_CML", "ISNS_PLL", "ISNS_RF"):
+-        net = full.get(name)
+-        if net and R.unrouted(net):
+-            n0 = len(R.failed)
+-            ok = route_power(R, net, ISNS_W, layer_cost=OUTER_PWR, max_pop=1200000)
+-            print("router: %s ahead of the sense lines: %s" % (name, "whole" if ok else "IN PIECES"), flush=True)
+-            if not ok:
+-                R.failed = R.failed[:n0]
+-    for name in SENSE_NETS:
+-        net = full.get(name)
+-        if not net or not R.unrouted(net) or name in LEAVE_NETS:
+-            continue
+-        for boxes, gap, margin in SENSE_TIERS:
+-            saved = _guard_keep(R, boxes, fast_gap=gap, clear_nets=(net,))
+-            n0 = len(R.failed)
+-            try:
+-                ok = R.route_net(net, SENSE_W, layer_cost=SENSE_COST, max_pop=1500000, bbox_margin=margin)
+-            finally:
+-                _guard_restore(R, saved)
+-            print("router: sense line %s %s (%.2f mm from fast nets, %d boxes kept out, search margin %s)" % (
+-                name, "laid" if ok else "FAILED", gap, len(boxes), "%g mm" % margin if margin else "none"), flush=True)
+-            if not ok:
+-                for f_ in R.failed[n0:][:3]:
+-                    print("      why: %s" % f_[1][:160], flush=True)
+-                if net in R.region:
+-                    cls_, cells_ = R.region[net]
+-                    lays = {}
+-                    for st in cells_ or ():
+-                        L_, k_ = divmod(st, R.g.n)
+-                        x_, y_ = R.g.pos(k_)
+-                        b_ = lays.setdefault(L_, [1e9, 1e9, -1e9, -1e9, 0])
+-                        b_[:] = [min(b_[0], x_), min(b_[1], y_), max(b_[2], x_), max(b_[3], y_), b_[4] + 1]
+-                    print("      pocket: %s" % "  ".join("%s %d cells (%.1f,%.1f)-(%.1f,%.1f)" % (
+-                        RR.LAYERS[L_], b_[4], b_[0], b_[1], b_[2], b_[3]) for L_, b_ in sorted(lays.items())), flush=True)
+-            if ok:
+-                L = sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
+-                        for i in R.by_net.get(net, []) if R.items[i].what == "track" and R.items[i].seg and R.items[i].routed)
+-                print("   %s: %.1f mm of track, %d vias" % (name, L, sum(1 for i in R.by_net.get(net, [])
+-                                                                       if R.items[i].what == "via" and R.items[i].routed)))
+-                break
+-            R.failed = R.failed[:n0]
+-
+-
+-# (net, from: [(ref, pin)] or "zone", to: likewise, widths, search margin mm, why).  A pin's end of a feed is the net's
+-# copper within FEED_NEAR mm of it (a 0.28 mm regulator pin holds no wide track's end: pwt found no start cell at all)
+-FEED_NEAR = 2.5
+-SECOND_FEEDS = [
+-    ("+2V5_CML", [("R496", "2")], "zone", (1.0, 0.8, 0.6, 0.4, 0.3), 6.0,
+-     "the shunt to the In2 stem: 0.2 mm B.Cu and In3 at 0.62 A"),
+-    ("ISNS_CML", [("U406", "9"), ("U406", "10")], [("R496", "1")], (0.8, 0.6, 0.4), 4.0, "U406's OUT to its shunt"),
+-    ("ISNS_PLL", [("U404", "9"), ("U404", "10")], [("R494", "1")], (0.8, 0.6, 0.4), 4.0, "U404's OUT to its shunt"),
+-    ("ISNS_RF", [("U405", "9"), ("U405", "10")], [("R495", "1")], (0.8, 0.6, 0.4), 4.0, "U405's OUT to its shunt"),
+-    ("+3V3_RF", [("R495", "2")], [("U104", "5"), ("U107", "5")], (0.6, 0.4, 0.3), 18.0,
+-     "toward the squarer, the buffer and the detector by the fanout, past bank B's box"),
+-    ("+3V3", "zone", [("U501", "4")], (0.4, 0.3), 18.0, "toward the op-amp and the pMCU (the 7 kHz PDN peaks)"),
+-    # (pw5) in place of pw4's planned trunks, in free cells after the import: the heater feed's second path, R497 to the
+-    # via cluster at the centre bridge (SRC's: F.Cu and In3 legs at 0.6/0.8 mm, single vias, 1.6 A), and +3V3's from R498
+-    # beside its 0.2 mm In2 run (0.71 A)
+-    ("+5V", [("R497", "2")], ("at", 32.4, 23.2), (1.0, 0.8, 0.6, 0.4, 0.3), 8.0, "R497 to the centre bridge's vias"),
+-    # each In3 leg's twin between its own end vias (a 0.4 mm twin of equal length takes a third of the current: the
+-    # 0.8 mm leg then carries 1.07 A, under its 1.21 A at 10 C)
+-    ("+5V", ("at", 33.7, 4.9), ("at", 32.5, 8.9), (0.8, 0.6, 0.4, 0.3), 3.0, "the first In3 leg's twin"),
+-    ("+5V", ("at", 32.2, 10.4), ("at", 27.7, 18.6), (0.8, 0.6, 0.4, 0.3), 3.0, "the second In3 leg's twin"),
+-    ("+3V3", [("R498", "2")], ("at", 52.0, 13.9, 2.5), (1.0, 0.8, 0.6, 0.4), 8.0, "R498 into the right-hand In2 pour"),
+-    # (pw5b) on pw5: the In3 legs' vias at (33.7, 4.9), (32.5, 8.9), (32.2, 10.4) carried 1.035 A (rule (c): 1.0 A a via)
+-    # and the last two have no room for a second via beside them: a second feed past them takes the excess.  And
+-    # +2V5_CML's 0.2 mm In3 run (66.8, 15.4)-(70.2, 17.3) at 0.615 A (12.7 C, IPC), with no room to widen in place:
+-    # a twin between its two vias
+-    ("+5V", [("R497", "2")], ("at", 32.4, 23.2), (0.6, 0.4, 0.3), 8.0, "a second R497-to-bridge feed, past the legs' vias"),
+-    ("+2V5_CML", ("via", 66.8, 15.4), ("via", 70.7, 16.8), (0.4, 0.3, 0.25, 0.2), 3.0, "the 0.2 mm In3 run's twin"),
+-]
+-
+-
+-def _near_items(R, net, keys, reach):
+-    """The net's tracks, vias and pads within `reach` mm of the pads `keys` [(ref, pin)] (and the pads themselves)."""
+-    pts = [R.pads.xy[k] for k in keys if k in R.pads.xy]
+-    out = []
+-    for i in R.by_net.get(net, []):
+-        it = R.items[i]
+-        if it.what in ("dead", "zone"):
+-            continue
+-        if it.seg and it.seg[0] == "via":
+-            q = [(it.seg[1], it.seg[2])]
+-            d = min(math.hypot(x - a, y - b) for x, y in pts for a, b in q)
+-        elif it.seg:
+-            _L, a, b, _w = it.seg
+-            d = min(_pt_seg((x, y), a, b) for x, y in pts)
+-        elif "." in it.what and tuple(it.what.rsplit(".", 1)) in R.pads.xy:
+-            a, b = R.pads.xy[tuple(it.what.rsplit(".", 1))]
+-            d = min(math.hypot(x - a, y - b) for x, y in pts)
+-        else:
+-            continue
+-        if d <= reach:
+-            out.append(i)
+-    return out
+-
+-
+-def _near_point(R, net, xy, reach):
+-    """(pod power helper, pw5) the net's tracks and vias within `reach` mm of the point xy (board mm), zones too."""
+-    out = []
+-    for i in R.by_net.get(net, []):
+-        it = R.items[i]
+-        if it.what == "dead" or not it.seg:
+-            continue
+-        if it.seg[0] == "via":
+-            d = math.hypot(it.seg[1] - xy[0], it.seg[2] - xy[1])
+-        else:
+-            _L, a, b, _w = it.seg
+-            d = _pt_seg(xy, a, b)
+-        if d <= reach:
+-            out.append(i)
+-    return out
+-
+-
+-# (pw5d, Pod fix agent 6's geometry) slow nets' only ways that the power stage's added copper must leave open: S_RX_SEL's
+-# F.Cu run west from the J1.17 waypoint (y 21.05-21.15, x 30.5-33.6), which pw5 left free and pw5b's second +5V feed
+-# took.  (box, F.Cu margin, via margin): no F.Cu centre line within the first margin (a 1.0 mm track's edge and its
+-# clearance), no via within the second (its 0.45 mm pad and 0.15 mm)
+-KEEP_CORRIDORS = [((30.0, 20.5, 34.0, 21.8), 0.65, 0.375)]
+-# and the route close4 laid for S_RX_SEL on pw5 (Pod fix agent 6's run, parity_gate_c4full_pw5): (router layer, points),
+-# its vias at the layer changes; no new copper's centre line within KEEP_PATH_TRACK of it on that layer (a 1.0 mm
+-# track's half width, 0.15 mm clearance, the line's own half width) and no new via within KEEP_PATH_VIA of it
+-KEEP_PATHS = [(0, [(36.12, 21.17), (34.3, 21.17), (33.6, 21.15), (33.5, 21.05), (32.35, 21.05), (30.1, 18.8)]),
+-              (2, [(30.1, 18.8), (26.35, 22.55), (17.3, 22.55)])]
+-KEEP_PATH_TRACK, KEEP_PATH_VIA = 0.75, 0.5
+-
+-
+-def _keep_corridors(R):
+-    for (x0, y0, x1, y1), mt, mv in KEEP_CORRIDORS:
+-        R.g.keepout(x0 - mt, y0 - mt, x1 + mt, y1 + mt, [0], via=False)
+-        R.g.keepout(x0 - mv, y0 - mv, x1 + mv, y1 + mv, [], via=True)
+-    g = R.g
+-    for L, pts in KEEP_PATHS:
+-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+-            for k in g.shape_cells(("seg", ax, ay, bx, by, KEEP_PATH_TRACK), 0.0):
+-                g.keep[L][k] = 1
+-            for k in g.shape_cells(("seg", ax, ay, bx, by, KEEP_PATH_VIA), 0.0):
+-                g.novia[k] = 1
+-
+-
+-def _hide_boxed(R, boxes, nets):
+-    """(pod power helper, pw5b) Take each track of `nets` (the ones R.fatten widens) that enters a box (board mm) out of
+-    its net's list in R.by_net, so R.fatten neither splits nor widens it (pw5 widened +2V5_CML, +3V3 and +3V3_RF runs
+-    in bank B, bank A and lane 1's box); _unhide_boxed puts the lists back in their order.  (pw5b hid every net's and
+-    appended them back: a later pass in list order then took a neighbour's width for one CLK_S1_P segment, 0.19 to
+-    0.2 mm, 0.146 mm from CLK_S1_N.)  Returns {net: (the list before, [hidden indices])}."""
+-    def inside(p):
+-        return any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for b in boxes)
+-    hid = {}
+-    for net in nets:
+-        ids = R.by_net.get(net, [])
+-        keep = []
+-        for i in ids:
+-            it = R.items[i]
+-            if it.what == "track" and it.seg:
+-                _L, a, b, _w = it.seg
+-                n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25))
+-                if any(inside((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) for k in range(n + 1)):
+-                    hid.setdefault(net, (list(ids), []))[1].append(i)
+-                    continue
+-            keep.append(i)
+-        if net in hid:
+-            R.by_net[net] = keep
+-    return hid
+-
+-
+-def _unhide_boxed(R, hid):
+-    for net, (before, ids) in hid.items():
+-        now = R.by_net.get(net, [])
+-        was, seen = set(before), set(now) | set(ids)
+-        R.by_net[net] = [i for i in before if i in seen] + [i for i in now if i not in was]
+-
+-
+-def second_feeds(R, pads):
+-    """Each SECOND_FEEDS entry: a second path between those pieces of the net, at the first width that a search through
+-    free copper finds (route_between: nothing else moves), kept out of PROTECT_BOXES.  Returns how many were laid."""
+-    if not POWER_STAGE:
+-        return 0
+-    full = {n.split("/")[-1]: n for n in R.by_net}
+-    n_laid = 0
+-    for name, a, b, widths, margin, why in SECOND_FEEDS:
+-        net = full.get(name)
+-        if not net:
+-            continue
+-
+-        def items(spec):
+-            if spec == "zone":
+-                return [i for i in R.by_net.get(net, []) if R.items[i].what == "zone"]
+-            if spec[0] == "via":                  # (pw5b) a via alone: a twin from it is a path its tracks don't share
+-                return [i for i in R.by_net.get(net, []) if R.items[i].what == "via" and R.items[i].seg
+-                        and math.hypot(R.items[i].seg[1] - spec[1], R.items[i].seg[2] - spec[2]) < 0.3]
+-            if spec[0] == "at":                   # (pw5) the net's copper at a point (a via and what touches it), or
+-                return _near_point(R, net, spec[1:3], spec[3] if len(spec) > 3 else 0.6)    # within a given reach
+-            return _near_items(R, net, spec, FEED_NEAR)
+-        ga, gb = items(a), items(b)
+-        if not ga or not gb:
+-            print("   SECOND FEED %s: no items (%s / %s)" % (name, a, b), flush=True)
+-            continue
+-        saved = _guard_keep(R, FEED_KEEP, clear_nets=(net,))
+-        laid = None
+-        t = time.time()
+-        try:
+-            for w in widths:
+-                if R.route_between(net, ga, gb, w, layer_cost=OUTER_PWR, max_pop=1500000, margin=margin):
+-                    laid = w
+-                    break
+-        finally:
+-            _guard_restore(R, saved)
+-        if laid:
+-            n_laid += 1
+-            print("router: second feed %s at %.2f mm (%s; %.0f s)" % (name, laid, why, time.time() - t), flush=True)
+-        else:
+-            print("router: second feed %s: no path at %s mm (%s; %.0f s)" % (name, "/".join("%.2f" % w for w in widths),
+-                                                                             why, time.time() - t), flush=True)
+-    return n_laid
+-
+-
+ PARTNER_KEEP = 0.9          # mm: the first leg of a pair keeps this far from each pad of the second (centre to pad cell)
+ PARTNER_NEAR = 1.0          # ... except a pad that has one of the first leg's own within this (side-by-side pins: their
+ #                             escapes are planned)
+@@ -3538,8 +3027,6 @@
+     """The full build's widths and search options for a net of this kind (autoroute's own take() calls), for a net
+     the rework imported: so the repair may rip it up as a wall and route it again."""
+     POP = 400000
+-    if net.split("/")[-1] in SENSE_NETS:
+-        return None                               # (pod power helper) a kelvin line keeps its guarded route
+     if net.split("/")[-1] in [n for n in os.environ.get("DRONECHIRP_EARLY", "SPI_SCK").split(",") if n] or kind == "sig":
+         return (SIG_W,), dict(layer_cost=BOT, bbox_margin=20.0 * SIG_POP, max_pop=int(3 * POP * SIG_POP))
+     if kind == "rf":
+@@ -3698,8 +3185,6 @@
+     locked = set()
+ 
+     def take(net, widths, **kw):
+-        if net.split("/")[-1] in LEAVE_NETS:     # (pod power helper) laid by the post-pass
+-            return False
+         if net in locked:                         # a pair's leg keeps its pair's spec (its layers, its partner) when a
+             widths, kw = spec[net][0], dict(spec[net][1])     # later pass takes it up (round B: TX1 and RX1, left in
+             if "hug_of" in kw:                    # pieces as pairs, were re-routed by the rf pass on every layer, In3
+@@ -4044,39 +3529,20 @@
+         v, t = R.prune(net)
+         nv += v; nt += t
+     print("router: %d in pieces after the pruning" % in_pieces(), flush=True)
+-    rx_saved = _guard_keep(R, []) if POWER_STAGE else None              # (pw5d) S_RX_SEL's F.Cu way kept open
+-    if POWER_STAGE:
+-        _keep_corridors(R)
+-    second_feeds(R, pads)                         # (pod power helper) the rails' second feeds, searched at width
+     wide = 0
+     fine = set(fine_chips(pads))
+     pins = [xy for (ref, num), xy in pads.xy.items() if ref in fine]
+-    # (pod power helper) the precision rails and ISNS runs widened down to 0.25 mm too: a 0.3 mm inner run carries
+-    # +2V5_CML's 0.62 A at 8 C (IPC-2152), where the freeze's 0.2 mm ran at 12.7 C and no 0.4 mm fitted
+-    PREC_FAT_ = PREC_FAT + ((0.3, 0.25) if POWER_STAGE else ())
+-    R5_ = (RAILS_5V_WIDE + RAILS_5V) if POWER_STAGE else RAILS_5V     # (pod power helper, pw5) up to 1.6 mm where free
+-    fat_nets = [n for n, k in kinds.items() if k in ("pwr5", "pwr", "prec", "isns") or n.split("/")[-1] == "+5V"]
+-    hidden = _hide_boxed(R, FEED_KEEP, fat_nets) if POWER_STAGE else {}  # (pw5b) the protected regions' copper as it was
+     for net, k in kinds.items():
+-        if net.split("/")[-1] == "+5V" and POWER_STAGE:
+-            wide += R.fatten(net, R5_, keep_narrow=pins)[0]
+-        elif k == "pwr5":
++        if k == "pwr5":
+             wide += R.fatten(net, RAILS_5V, keep_narrow=pins)[0]
+         elif k == "pwr":
+             wide += R.fatten(net, RAILS_3V3, keep_narrow=pins)[0]
+         elif k in ("prec", "isns"):
+-            wide += R.fatten(net, PREC_FAT_, keep_narrow=pins)[0]
++            wide += R.fatten(net, PREC_FAT, keep_narrow=pins)[0]
+         elif net == "+5V":                       # (2026-11-26: the 5 V feed at 1.94 A, S3)
+             wide += R.fatten(net, RAILS_5V, keep_narrow=pins)[0]
+-    _unhide_boxed(R, hidden)
+-    # (pod power helper) every rail's layer changes, not only the 5 V feed's: MULTI_VIA_WANT vias a change, none added
+-    # inside the EM regions or bank A (FEED_KEEP)
+-    nm = sum(multi_vias(R, n, want=MULTI_VIA_WANT.get(n.split("/")[-1], MULTI_VIA), skip_boxes=FEED_KEEP)
+-             for n in kinds if n.split("/")[-1] in MULTI_VIA_WANT) if POWER_STAGE else \
+-        sum(multi_vias(R, n) for n in kinds if n.split("/")[-1] in MULTI_VIA_NETS)
+-    print("router: %d vias added beside the rails' layer changes (MULTI_VIA_WANT)" % nm, flush=True)
+-    if rx_saved is not None:
+-        _guard_restore(R, rx_saved)
++    nm = sum(multi_vias(R, n) for n in kinds if n.split("/")[-1] in MULTI_VIA_NETS)
++    print("router: %d vias added beside the 5 V feed's layer changes (MULTI_VIA_NETS)" % nm, flush=True)
+     print("router: %d in pieces after the widening" % in_pieces(), flush=True)
+     ns = 0
+     for net in list(R.by_net):
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_control.py gen.pol35b/sch_control.py
+--- gen/sch_control.py	2026-11-27 19:34:06.306855713 -0800
++++ gen.pol35b/sch_control.py	2026-11-27 19:34:06.260278141 -0800
+@@ -193,19 +193,10 @@
+ 
+ 
+ # ------------------------------------------------------------------------------------------------------- power
+-def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None, sense=None):
++def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None):
+     """A TPS7A9401 at (x, y): IN pins and EN_UV on the left (EN_UV tied to IN: it must not float), OUT and SNS on
+     the right, FB_PG's 10 k / 1 k (current limit and power good; parallel < 12.5 k), NR/SS's resistor (Vout = 150 uA
+-    x R) and 4.7 uF below.
+-    sense=(SNS_NET, C_REG, R_LOAD) (pod power helper, 2026-11-26/27; P25's remote sense): split remote sense.  SNS
+-    (pin 8) on its own net, a kelvin line on the board to the load, joined to the rail there by 100 ohm (R_LOAD, placed
+-    at the load by gen/decap_plan.PH_SITES), and 1 uF from SNS to OUT beside the regulator (C_REG): below 1/(2 pi 100 ohm
+-    1 uF) = 1.6 kHz the loop senses the load (the static drop to it held to the set point), above it OUT (the data
+-    sheet's stable case: remote sense alone would put the copper to the load, 0.2-0.4 ohm into several uF, a pole near
+-    120 kHz, inside the loop).  The data sheet (8.4.1.1) asks only "Kelvin connect the SNS pin through a low-impedance
+-    connection to the output capacitor and load ... Do not float this pin"; it gives no SNS current (its error amplifier's
+-    input: nA-class, 0.1 mV through 100 ohm at 1 uA).  Bring-up fallback to local sense: a 0 ohm in C_REG's land, R_LOAD
+-    lifted (docs/BRINGUP.md)."""
++    x R) and 4.7 uF below."""
+     u = part("TPS7A94", ref, x, y)
+     p1, p2, p3 = u.pin("1"), u.pin("2"), u.pin("3")
+     xi = p1[0] - 5.08
+@@ -221,12 +212,8 @@
+     down("C 10uF", xi - 7.62, yt, text="left", drop=0)
+     o9, o10, o8 = u.pin("9"), u.pin("10"), u.pin("8")
+     xo = o9[0] + 5.08
+-    for p in ((o9, o10) if sense else (o9, o10, o8)):
++    for p in (o9, o10, o8):
+         W(p, (xo, p[1]))
+-    if sense:
+-        # (pod power helper) SNS off the output node: a stub and its own net's label; FB_PG's 10 k stays on OUT
+-        W(o8, (o8[0] + 2.54, o8[1]))
+-        label(o8[0] + 2.54, o8[1], sense[0])
+     yo = o9[1] - 2.54
+     J(xo, o9[1])
+     J(xo, o10[1])
+@@ -275,15 +262,6 @@
+     down("C 4.7uF", nx - 7.62, yn, text="left", drop=0)
+     gnd(*u.pin("6"))
+     gnd(*u.pin("EP"))
+-    if sense:
+-        # (pod power helper) the split sense's two parts, below the output side (clear of FB_PG's divider): 1 uF from SNS
+-        # to OUT here, 100 ohm from SNS to the rail at the load
+-        out_node = shunt[1] if shunt else rout
+-        U.series_net("C 1uF X7R", sense[1], x + 33.02, y + 27.94, out_node, sense[0])
+-        U.series_net("R 100", sense[2], x + 48.26, y + 27.94, rout, sense[0])
+-        note_text += ("  Split remote sense: SNS on %s, a kelvin line to the load, %s (100 ohm) there, %s (1 uF) to OUT "
+-                      "here (local above 1.6 kHz).  Local sense for bring-up: 0 ohm in %s's land, %s lifted."
+-                      % (sense[0], sense[2], sense[1], sense[1], sense[2]))
+     note(x - 20, y + 32, note_text, cols=34)
+ 
+ 
+@@ -321,26 +299,14 @@
+          "(sim/budget.py, typical).  The 2 A PTC (holds 2 A, trips at 3.5 A) keeps a fault on the pod from browning out the Brain-1."
+          % (POW["from_5v_a"], POW["heater_max_w"], POW["heater_groups"], POW["from_5v_without_heaters_a"],
+             POW["from_3v3_a"]), cols=40)
+-    # (pod power helper, 2026-11-27; P25) both sense locally (SNS on OUT) for RC2, each with its 1 % DC rule waived
+-    # (SIMULATION_PLAN 5, rule (b)):
+-    #   - U404: no sense-line route for SNS_PLL on this placement (heater 1 and the protected boxes); 2.2 %, and the
+-    #     LMX2572 keeps 180 mV at the low corner;
+-    #   - U406: remote sense left its only output capacitor, C418, behind a 25 mm detour (pin 8, SNS, was OUT's only way
+-    #     out); instead the set point is raised to 2.580 V (R418 17.2 k), which puts the ADCLK944 24 mV over its
+-    #     2.375 V minimum at the low corner (4.7 % of copper drop) and the NB7V52M 11 mV under its 2.625 V maximum
+-    #     at the high corner with no drop (42 mV with the CML's static 31 mV in R496).  Remote sense with U410/J902
+-    #     moved is an RC3 candidate (docs/LAYOUT.md).
+-    ldo("U404", 330.2, 55.88, "+5V", "+3V3_PLL", "R 22k TF", shunt=("R494", "ISNS_PLL"),
+-        note_text=
++    ldo("U404", 330.2, 55.88, "+5V", "+3V3_PLL", "R 22k TF", shunt=("R494", "ISNS_PLL"), note_text=
+         "+3V3_PLL for the LMX2572 only: 22 k on NR/SS sets 3.30 V; 4.7 uF gives the data sheet's lowest noise and a "
+         "~100 ms soft start.")
+     ldo("U405", 419.1, 55.88, "+5V", "+3V3_RF", "R 22k TF", shunt=("R495", "ISNS_RF"), note_text=
+         "+3V3_RF: the squarer, the reference buffer, the detectors, the attenuators.  3.30 V.")
+-    ldo("U406", 508.0, 55.88, "+3V3", "+2V5_CML", "R 17.2k TF", shunt=("R496", "ISNS_CML"),
+-        note_text=
++    ldo("U406", 508.0, 55.88, "+3V3", "+2V5_CML", "R 16.9k TF", shunt=("R496", "ISNS_CML"), note_text=
+         "+2V5_CML: the four flip-flops, the fanout, their gates, chokes and VT bias (~%.2f A, sim/budget.py).  "
+-        "17.2 k sets 2.58 V (raised from 2.54 V for the ADCLK944's 2.375 V minimum past 0.15 V of drop: SIMULATION_PLAN "
+-        "5); 0.72 V headroom from +3V3." % (POW["rails_ma"]["+2V5_CML"] / 1e3))
++        "16.9 k sets 2.54 V; 0.76 V headroom from +3V3." % (POW["rails_ma"]["+2V5_CML"] / 1e3))
+ 
+ 
+ # ------------------------------------------------------------------------------------------------------ the pMCU
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_gnss.py gen.pol35b/sch_gnss.py
+--- gen/sch_gnss.py	2026-11-27 19:34:06.306631282 -0800
++++ gen.pol35b/sch_gnss.py	2026-11-27 19:34:06.260336631 -0800
+@@ -187,19 +187,6 @@
+     two(g, "C 100nF", "C%d35" % h, "+3V3", "GND")
+     two(g, "R 49.9", "R%d20" % h, n("LDUM_P"), "GND")      # (the ECP5's names: LOOP?_T, G?_LDUM, R?20 / R?21)
+     two(g, "R 49.9", "R%d21" % h, n("LDUM_N"), "GND")
+-    # (pod power helper, 2026-11-26, P26) decoupling within 1 mm of the VT bias resistor's rail pin (R?10) and of the
+-    # output pull-ups' (R?15/R?16), on B.Cu under them (gen/decap_plan.PH_SITES: as many as found room).  RC2 keeps only
+-    # C737 at R710: C736/C738 (R716), C739 (R715), C837 (R810) and C839 (R816) found no spot clear of every other net's
+-    # copper (pw4 laid C736 on heater link R532's B.Cu run, and C739/C837's vias dropped PPS_3V3 and G1_VT), and are
+-    # RC3 candidates (docs/LAYOUT.md), with any VT re-plan.  The row's last two cells, then the columns past the
+-    # grid's edge (empty on this sheet): a new row would move the other lane down.
+-    caps = {7: (("C 100nF", "C737"),), 8: ()}[h]
+-    yr = U.kisch.snap(g.y0 + (g.k // g.cols + 0.5) * g.h)
+-    for k_, (key_, ref_) in enumerate(caps):
+-        if k_ < 2:
+-            two(g, key_, ref_, "+2V5_CML", "GND")
+-        else:
+-            series_net(key_, ref_, U.kisch.snap(g.x0 + (g.cols + k_ - 2 + 0.5) * g.w), yr, "+2V5_CML", "GND")
+     g.row()
+     # this lane's hierarchical labels, each on a short wire carrying its local label
+     for net, shape in (("CLK_S%d_P" % L, "input"), ("CLK_S%d_N" % L, "input"), ("INJ%d_P" % L, "input"),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_heat.py gen.pol35b/sch_heat.py
+--- gen/sch_heat.py	2026-11-27 19:34:06.306403802 -0800
++++ gen.pol35b/sch_heat.py	2026-11-27 19:34:06.260160571 -0800
+@@ -64,10 +64,8 @@
+     nx, ny = op.pin({1: "2", 2: "6", 3: "9", 4: "13"}[unit])
+     qx, qy = op.pin({1: "1", 2: "7", 3: "8", 4: "14"}[unit])
+     W((n2 + 7.62, oy), (n2 + 12.7, oy), (n2 + 12.7, py), (px, py))
+-    # the output: 47 ohm into the BCP56's base (RC2.1, 2026-11-27; was 100 ohm: at hFE 25 and 0.40 A the base takes
+-    # 16 mA, so the op-amp must reach 0.40 + 1.0-1.1 + 16 mA x (R_B + 5) V: 3.08-3.18 V with 100 ohm, more than a
+-    # TLV9064 on +3V3 gives at that current (about 2.7-2.9 V); 2.23-2.33 V with 47.  Phase margin: tools/podfix/heater_loop.py)
+-    a, b = series("R 47", qx + 7.62, qy, above=True)
++    # the output: 100 ohm into the BCP56's base
++    a, b = series("R 100", qx + 7.62, qy, above=True)
+     W((qx, qy), a)
+     q = U.part_at_pin("BCP56", "Q50%d" % int(n), "1", b[0] + 2.54, qy)
+     W(b, q.pin("1"))
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.pol35b/sch_signal.py
+--- gen/sch_signal.py	2026-11-27 19:34:06.306519232 -0800
++++ gen.pol35b/sch_signal.py	2026-11-27 19:34:06.260411811 -0800
+@@ -144,11 +144,6 @@
+     up("R 49.9", x1 - 5.08, ynode, "+2V5_CML", text="left")
+     down("R 150", x1, ynode, text="left")
+     S.nc(*ff.pin("16"))                  # VTR-bar open: R-bar's internal 50 ohm carries no current
+-    # (pod power helper, 2026-11-26, P26: the VT bias resistor's rail pin, 100 pF and 100 nF within 1 mm, placed under it
+-    # by gen/decap_plan.vt_bias; drawn left of the bias with explicit references, so nothing else on the sheet moves)
+-    if h == 2:                           # (pod power helper, 2026-11-27) no C380: no spot at R301 clear of HEAT1_I's run
+-        U.series_net("C 100pF", "C%d80" % h, x1 - 5.08 - 27.94, ynode + 5.08, "+2V5_CML", "GND")
+-    U.series_net("C 100nF", "C%d81" % h, x1 - 5.08 - 17.78, ynode + 5.08, "+2V5_CML", "GND")
+     for pin in ("9", "EP"):
+         gnd(*ff.pin(pin))
+     # --- the enable: R-bar pulled to +2V5_CML by 1 k (run), pulled to 1.36 V through 1.2 k when the AND of the
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_telem.py gen.pol35b/sch_telem.py
+--- gen/sch_telem.py	2026-11-27 19:34:06.306688632 -0800
++++ gen.pol35b/sch_telem.py	2026-11-27 19:34:06.260464941 -0800
+@@ -16,7 +16,7 @@
+      (after the rows and the stubs, at the detector tap); and the LMK1D1204's spare OUT2 (it had 100 ohm across it),
+      each leg AC-coupled, + to the jack, - into 49.9 ohm.
+ On the control sheet (control()):
+-  3. an ADS7128 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
++  3. a TLA2528 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
+      level, AIN2 the bit clock's, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open;
+   5. two TMP1075s at 0x50 and 0x51 (A2 low, A1 to SDA, A0 to SDA / SCL: clear of the TMP117s' 0x48-0x4B and the
+      first four TMP1075s' 0x4C-0x4F): the clock section and the 5 V entry;
+@@ -140,7 +140,7 @@
+     x = X_CTL
+     title(x, 30, "Telemetry and test access (round seven, docs/TELEMETRY.md)", size=2.0)
+     # 3. the slow ADC
+-    adc = part("ADS7128", "U412", x + 40.64, 76.2)
++    adc = part("TLA2528", "U412", x + 40.64, 76.2)
+     for pin, net in (("15", "VTUNE_MON"), ("16", "DET_REF"), ("1", "DET_CLK"), ("2", "ADC_AIN3"), ("3", "ADC_AIN4"),
+                      ("4", "NC"), ("5", "NC"), ("6", "NC"), ("13", "SNS_SCL"), ("14", "SNS_SDA"), ("11", "NC"),
+                      ("12", "NC"), ("7", "+3V3"), ("10", "+3V3"), ("8", "ADC_DECAP"), ("9", "GND"), ("17", "GND")):
+@@ -149,9 +149,8 @@
+     series_net("C 1uF", U.nref("C"), x + 76.2, 60.96, "+3V3", "GND")
+     series_net("C 1uF", U.nref("C"), x + 86.36, 60.96, "+3V3", "GND")
+     series_net("C 1uF", U.nref("C"), x + 96.52, 60.96, "ADC_DECAP", "GND")
+-    note(x, 105, "Slow ADC (item 3): ADS7128 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
+-         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.  ALERT "
+-         "(pin 12, the TLA2528's NC) open: the comparator is not used.", cols=60)
++    note(x, 105, "Slow ADC (item 3): TLA2528 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
++         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.", cols=60)
+     # 6. environment: BME688 (the BME680's pins) at 0x76
+     be = part("BME688", "U413", x + 40.64, 152.4)
+     for pin, net, ln in (("1", "GND", 7.62), ("7", "GND", 7.62), ("8", "+3V3", 7.62), ("6", "+3V3", 15.24),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/stitch.py gen.pol35b/stitch.py
+--- gen/stitch.py	2026-11-27 19:34:06.306825843 -0800
++++ gen.pol35b/stitch.py	2026-11-27 19:34:06.260596572 -0800
+@@ -42,8 +42,7 @@
+         self.code = gnd.GetNetCode()
+         self.cu = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+         self.vias = [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+-        # (paste-only pads, an exposed pad's windows, are no copper: Pod fix agent 4 found them walling U712's EP)
+-        pads = [p for fp in board.GetFootprints() for p in fp.Pads() if p.IsOnCopperLayer()]
++        pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
+         self.holes = [(v.GetPosition(), v.GetDrillValue()) for v in self.vias] + \
+             [(p.GetPosition(), max(p.GetDrillSize().x, p.GetDrillSize().y)) for p in pads if p.GetDrillSize().x > 0]
+         self.cells = {}
+@@ -363,76 +362,6 @@
+     return added
+ 
+ 
+-EP_REFS = ("U712", "U812")        # the P28 tap switches' exposed pads, under the baluns on B.Cu (no fill reaches them)
+-
+-
+-def ep_vias(board, refs=EP_REFS, most=2, out=print):
+-    """GND vias inside each named part's exposed pad (Pod fix agent 4, 2026-11-26: the freeze's U712/U812 EPs joined
+-    nothing, DRC's unconnected EP-to-pin-5 and EP-to-balun-ground): up to `most`, centre first, then a 0.3 mm grid
+-    inset 0.25 mm, each clear of every other net on every layer (Free.ok).  Returns how many."""
+-    F = Free(board)
+-    n, left = 0, []
+-    for ref in refs:
+-        fp = board.FindFootprintByReference(ref)
+-        if fp is None:
+-            continue
+-        for pd in fp.Pads():
+-            if pd.GetNetCode() != F.code or pd.GetSize(pcbnew.F_Cu).x < pcbnew.FromMM(0.9) or \
+-                    pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+-                continue
+-            bb = pd.GetBoundingBox()
+-            x0, y0 = pcbnew.ToMM(bb.GetX()) + 0.25, pcbnew.ToMM(bb.GetY()) + 0.25
+-            x1, y1 = pcbnew.ToMM(bb.GetRight()) - 0.25, pcbnew.ToMM(bb.GetBottom()) - 0.25
+-            cx, cy = pcbnew.ToMM(pd.GetPosition().x), pcbnew.ToMM(pd.GetPosition().y)
+-            have = sum(1 for v in F.vias if v.GetNetCode() == F.code and pd.HitTest(v.GetPosition()))
+-            pts = [(cx, cy)] + [(x0 + 0.3 * i, y0 + 0.3 * j) for i in range(int((x1 - x0) / 0.3) + 1)
+-                                for j in range(int((y1 - y0) / 0.3) + 1)]
+-            k = 0
+-            for px, py in pts:
+-                if have + k >= most:
+-                    break
+-                if F.ok(px, py):
+-                    F.place(px, py)
+-                    k += 1
+-            n += k
+-            if have + k == 0:
+-                left.append("%s.%s" % (ref, pd.GetNumber()))
+-            # and each ground pin of the part within 1.2 mm of the pad, tied to it straight on its own layer (U712.5:
+-            # the fill reaches neither)
+-            for gp in fp.Pads():
+-                if gp is pd or gp.GetNetCode() != F.code or not gp.IsOnCopperLayer():
+-                    continue
+-                gx, gy = gp.GetPosition().x, gp.GetPosition().y
+-                tx = min(max(gx, bb.GetX() + pcbnew.FromMM(0.15)), bb.GetRight() - pcbnew.FromMM(0.15))
+-                ty = min(max(gy, bb.GetY() + pcbnew.FromMM(0.15)), bb.GetBottom() - pcbnew.FromMM(0.15))
+-                if pcbnew.ToMM(((tx - gx) ** 2 + (ty - gy) ** 2) ** 0.5) > 1.2 or (tx == gx and ty == gy):
+-                    continue
+-                L = pcbnew.B_Cu if gp.IsOnLayer(pcbnew.B_Cu) else pcbnew.F_Cu     # (a flipped pad's GetLayer() is F)
+-                if not pd.IsOnLayer(L):
+-                    continue
+-                a, c = pcbnew.VECTOR2I(gx, gy), pcbnew.VECTOR2I(int(tx), int(ty))
+-                shp = pcbnew.SHAPE_SEGMENT(a, c, pcbnew.FromMM(0.2))
+-                bad = False
+-                for t in list(board.GetTracks()) + [q for f2 in board.GetFootprints() for q in f2.Pads()]:
+-                    if t.GetNetCode() == F.code or not t.IsOnLayer(L):
+-                        continue
+-                    if (t.GetPosition() - a).EuclideanNorm() > pcbnew.FromMM(4) and t.GetClass() != "PCB_TRACK":
+-                        continue
+-                    if shp.Collide(t.GetEffectiveShape(L), pcbnew.FromMM(CLEAR)):
+-                        bad = True
+-                        break
+-                if bad:
+-                    continue
+-                tr = pcbnew.PCB_TRACK(board)
+-                tr.SetStart(a); tr.SetEnd(c); tr.SetWidth(pcbnew.FromMM(0.2)); tr.SetLayer(L)
+-                tr.SetNet(board.GetNetInfo().GetNetItem("GND"))
+-                board.Add(tr)
+-                out("stitch: %s.%s tied to %s.%s on %s" % (ref, gp.GetNumber(), ref, pd.GetNumber(), board.GetLayerName(L)))
+-    out("stitch: %d GND vias in the exposed pads of %s%s" % (n, "/".join(refs),
+-                                                            ("; none fits in " + ", ".join(left)) if left else ""))
+-    return n
+-
+-
+ def corridors(board, out=print):
+     """Ground vias at least every STITCH_PITCH in STITCH_REGIONS where the copper leaves room.  Returns how many."""
+     F = Free(board)
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/symbols.py gen.pol35b/symbols.py
+--- gen/symbols.py	2026-11-27 19:34:06.306550192 -0800
++++ gen.pol35b/symbols.py	2026-11-27 19:34:06.260310161 -0800
+@@ -316,13 +316,12 @@
+                         top_pitch=2.54, bottom_pitch=2.54)
+ 
+ 
+-# ADS7128 (TI, WQFN-16; U412 since 2026-11-27, the TLA2528's place and pins but for 12, ALERT): the eight channels on
+-# the left, I2C, ADDR and ALERT on the right, the supplies on top, DECAP and the grounds below.
+-def ads7128():
+-    return table_symbol("ADS7128", "ADS7128", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
++# TLA2528 (TI, WQFN-16): the eight channels on the left, I2C and ADDR on the right, the supplies on top, DECAP and the
++# grounds below.
++def tla2528():
++    return table_symbol("TLA2528", "TLA2528", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
+                         ["7", "10"], ["8", "9", "17"], 20.32,
+-                        "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3",
+-                        top_pitch=5.08, bottom_pitch=2.54)
++                        "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3", top_pitch=5.08, bottom_pitch=2.54)
+ 
+ 
+ # A shield frame or can: one ground pin, every land of the footprint.
+@@ -387,7 +386,7 @@
+           "SAFFB1G56AC0F0A": saffb, "BGA524N6": bga524n6, "HD3SS3212": hd3ss3212, "ShieldFrame": shield_frame, "ShieldClip": shield_clip,
+           "UFL": ufl, "GH2": gh2,
+           # round seven (docs/TELEMETRY.md)
+-          "ADS7128": ads7128, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
++          "TLA2528": tla2528, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
+ 
+ # KiCad's own symbols, by our name (gen/library.py vendors them, flattened)
+ STOCK = {

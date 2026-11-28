@@ -31,8 +31,8 @@ RENDERS = {
 README_IMG = os.path.join(ROOT, "docs", "images", "readme")
 LABEL_RENDERS = {
     "cover_labels_jack_end.png": ("40,-136,6,38,0,0,125", "p", (1600, 1100)),
-    "cover_labels_roof.png": ("40,-84,0,0,0,0,300", "o", (1100, 1600)),
-    "cover_labels_floor.png": ("40,-84,0,180,0,0,300", "o", (1100, 1600)),
+    "cover_labels_roof.png": ("40,-84,0,15,0,0,420", "p", (1100, 1700)),
+    "cover_labels_floor.png": ("40,-84,-5,165,0,180,420", "p", (1100, 1700)),   # from below, the jack end down
     "cover_labels_gnss.png": ("12,-34,6,55,0,295,95", "p", (1400, 1000)),
 }
 STLS = ("top", "bottom", "caps", "caps_fitted", "foam_roof", "foam_floor")

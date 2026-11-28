@@ -21,8 +21,9 @@
 # Workarounds for the shared engine (pin_audit.py, not edited):
 #  * walk() crosses every two-pin resistor, so the 100 ohm across the LMX2572's OSCinP/M (R106) would make each line
 #    reach both pins.  PASSTHRU maps value "100" pin-to-itself, so walks stop at it.  The other 100 ohm parts (R109-R114
-#    ADCLK944 pull-downs to GND, R119/R120 across unused LMK1D1204 outputs, R504/R515/R526 heater bases) sit in no
-#    checked line; a series 100 ohm added to a line later would show as "not reached", never as a false pass.
+#    ADCLK944 pull-downs to GND, R119/R120 across unused LMK1D1204 outputs) sit in no checked line; a series 100 ohm
+#    added to a line later would show as "not reached", never as a false pass.  (The heater bases R504/R515/R526/R540
+#    are 47 ohm since RC2.1, 2026-11-27.)
 #  * The other two cross-pair terminations have a decoupled centre (U104's VAC_REF0; the P2C_CLK 2 x 49.9 ohm centre,
 #    biased from VIO).  Both centres are real bias nodes and are in RAILS, where walks stop.
 #  * PARTS is keyed by value, so a range cannot differ by instance: TPS7A9401 OUT is 3.30 V on U404/U405 and 2.535 V on
@@ -103,10 +104,13 @@ RAILS = {
     # I x R at most, 0.20 A (PLL), 0.15 A (RF), 0.20 A (CML) -> 10 / 8 / 10 mV
     C + 'ISNS_PLL': (3.232, 3.369),
     C + 'ISNS_RF': (3.232, 3.369),
-    C + 'ISNS_CML': (2.482, 2.588),
+    # (pod power helper, 2026-11-27) U406 at 2.580 V (R418 17.2 k): tps7a94.txt:280-283 INR/SS +-1 %, :289-290 VOS
+    # +-2 mV, the resistor's 0.1 % and 25 ppm/C over 50 C: 2.580 x 0.98775 - 0.002 .. 2.580 x 1.01225 + 0.002; the rail
+    # after R496 down by 0.615 A x 50 mohm = 31 mV
+    C + 'ISNS_CML': (2.546, 2.614),
     '+3V3_PLL': (3.222, 3.369),
     '+3V3_RF': (3.224, 3.369),
-    '+2V5_CML': (2.472, 2.588),
+    '+2V5_CML': (2.515, 2.614),
     # the LM2776's -VIN (+3V3 at 3.117-3.465) less its 2.5 ohm and the 47 ohm filter at the switches' 0.4 mA and
     # VNEG_MON's 0.22 mA
     '-3V3': (-3.465, -3.08),
@@ -124,20 +128,20 @@ RAILS = {
 # Bias and internal nodes.  1 % resistors throughout.
 for u, r, c in (('U404', 'R412', 'C413'), ('U405', 'R415', 'C416')):          # NR/SS = 150 uA x 22k +-2 %
     RAILS.update(_checked('Net-(%s-NR{slash}SS)' % u, (3.234, 3.367), [(u, None, None), (r, '22k', 'GND'), (c, None, 'GND')]))
-RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.484, 2.586), [('U406', None, None), ('R418', '16.9k', 'GND'), ('C419', None, 'GND')]))
+RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.548, 2.612), [('U406', None, None), ('R418', '17.2k', 'GND'), ('C419', None, 'GND')]))
 # FB_PG = OUT x 1k / (10k + 1k): 3.232 x 0.99/11.09 .. 3.369 x 1.01/10.91; 2.482 .. 2.588 likewise
 for u, rt, rb, out, rng in (('U404', 'R410', 'R411', C + 'ISNS_PLL', (0.288, 0.312)), ('U405', 'R413', 'R414', C + 'ISNS_RF', (0.288, 0.312)),
-                            ('U406', 'R416', 'R417', C + 'ISNS_CML', (0.221, 0.240))):
+                            ('U406', 'R416', 'R417', C + 'ISNS_CML', (0.227, 0.242))):     # (2.546 .. 2.614, 2026-11-27)
     RAILS.update(_checked('Net-(%s-FB_PG)' % u, rng, [(u, None, None), (rt, '10k', out), (rb, '1k', 'GND')]))
 # NB7V52M termination / R bias: +2V5_CML x 150 / (49.9 + 150), 1 % parts: 2.482 x 148.5/198.9 .. 2.588 x 151.5/200.9
-# = 1.853 .. 1.952, widened by the inputs' worst-case DC current (nb7v52m.txt:206-207 IIH/IIL -250..250 uA, six pins)
+# = 1.853 .. 1.952 (at 2.535 V; 2026-11-27, at 2.580 V: 2.515 x 148.5/198.9 .. 2.614 x 151.5/200.9 = 1.878 .. 1.971), widened by the inputs' worst-case DC current (nb7v52m.txt:206-207 IIH/IIL -250..250 uA, six pins)
 # through the divider's 37 ohm: +-0.056 V.  (Stiffened from 1 k / 2.7 k after this audit's report.)
 for u, ra, rb, c in (('U201', 'R201', 'R202', 'C207'), ('U301', 'R301', 'R302', 'C307')):
-    RAILS.update(_checked('Net-(%s-R)' % u, (1.797, 2.008),
+    RAILS.update(_checked('Net-(%s-R)' % u, (1.822, 2.027),
                           [(u, None, None), (ra, '49.9', '+2V5_CML'), (rb, '150', 'GND'), (c, '100nF', 'GND')]))
 # ADCLK944 VREF = (VCC + 1)/2, typical only (adclk944.txt:95): (2.482 + 1)/2 .. (2.588 + 1)/2; VT tied to it, C125 only
-RAILS[C + 'ADC_DECAP'] = (1.7, 1.9)     # round seven: the TLA2528's own DECAP output (tla2528.txt:298, 1.8 V)
-RAILS.update(_checked('Net-(U103-VREF)', (1.741, 1.794), [('U103', None, None), ('C125', '100nF', 'GND')]))
+RAILS[C + 'ADC_DECAP'] = (1.7, 1.9)     # round seven: the slow ADC's own DECAP output (ads7128.txt:338, 1.8 V)
+RAILS.update(_checked('Net-(U103-VREF)', (1.758, 1.807), [('U103', None, None), ('C125', '100nF', 'GND')]))
 # LMK1D1204 VAC_REF0: 0.9-1.375 V, given at VDD = 2.5 V only (lmk1d1204.txt:712); no 3.3 V row.  Centre of R113/R114.
 RAILS.update(_checked('Net-(U104-VAC_REF0)', (0.9, 1.375),
                       [('U104', None, None), ('C132', '100nF', 'GND'), ('R119', '49.9', 'Net-(U104-IN0_P)'),
@@ -152,14 +156,14 @@ RAILS.update(_checked('Net-(C401-Pad1)', (1.031, 1.171),
 GN = '/GNSS: front ends, samplers, RX muxes/'
 # the samplers' VT node: the transmit flip-flops' divider (49.9 over 150 ohm from +2V5_CML, 100 nF), the same range
 for g, u, ra, rb, c in (('G0', 'U710', 'R710', 'R711', 'C722'), ('G1', 'U810', 'R810', 'R811', 'C822')):
-    RAILS.update(_checked(GN + g + '_VT', (1.797, 2.008),
+    RAILS.update(_checked(GN + g + '_VT', (1.822, 2.027),
                           [(u, None, None), (ra, '49.9', '+2V5_CML'), (rb, '150', 'GND'), (c, '100nF', 'GND')]))
     # the samplers' Q and Q-bar: CML pulled up by 49.9 ohm to +2V5_CML, AC-coupled to the mux (100 nF): VCC - 10 mV
     # (high) to VCC - 500 mV (low), nb7v52m.txt Table 4 (VOH / VOL into 50 ohm to VCC), with VCC 2.472-2.588 and
     # 50 mV for the min/max columns: 1.92-2.588 V
     for q, r, cc, m in (('_Q', {'G0': 'R715', 'G1': 'R815'}[g], {'G0': 'C730', 'G1': 'C830'}[g], '_MQ'),
                         ('_QB', {'G0': 'R716', 'G1': 'R816'}[g], {'G0': 'C731', 'G1': 'C831'}[g], '_MQB')):
-        RAILS.update(_checked(GN + g + q, (1.92, 2.588),
+        RAILS.update(_checked(GN + g + q, (1.965, 2.614),
                               [(u, None, None), (r, '49.9', '+2V5_CML'), (cc, '100nF', GN + g + m)]))
 # the LNAs' LP5907 EN: S3 (0 to VIO) through 2.2 k over 10 k: 0 .. 3.465 x 10/12.2 = 2.84 V (gen/sch_gnss.py)
 RAILS.update(_checked(GN + 'GNSS_LDO_EN', (0.0, 2.84), [('U901', None, None), ('R902', '2.2k', '/S_GNSS_EN'),
@@ -446,12 +450,12 @@ PARTS = {
         '5': ('V+', 1.8, 5.5, Q('tlv9064.txt', 590, 'VS Supply voltage (VS = [V+] – [V–]) 1.8 5.5 V') + ' (V- at GND)'),
         '2': gnd('V-', Q('tlv9064.txt', 590, 'VS Supply voltage (VS = [V+] – [V–])') + ': V- is the ground'),
     },
-    'TLA2528': {         # TI TLA2528IRTER, WQFN-16 (U412, the slow ADC), AVDD = DVDD = +3V3
-        '7': ('AVDD', 2.35, 5.5, Q(R7 + 'tla2528.txt', 241, 'AVDD Analog supply voltage 2.35 3.3 5.5 V')),
-        '10': ('DVDD', 1.65, 5.5, Q(R7 + 'tla2528.txt', 242, 'DVDD Digital supply voltage 1.65 3.3 5.5 V')),
-        '8': ('DECAP', 1.7, 1.9, Q(R7 + 'tla2528.txt', 298, 'Voltage output on DECAP pin CDECAP = 1 µF 1.8 V') + ': its internal regulator, 1 uF to GND'),
-        '9': gnd('GND', Q(R7 + 'tla2528.txt', 193, 'GND 9 Supply')),
-        '17': gnd('Thermal pad', Q(R7 + 'tla2528.txt', 196, 'Thermal pad — Supply Exposed thermal pad; connect to GND.')),
+    'ADS7128': {         # TI ADS7128IRTER, WQFN-16 (U412, the slow ADC; the TLA2528's place since 2026-11-27), AVDD = DVDD = +3V3
+        '7': ('AVDD', 2.35, 5.5, Q(R7 + 'ads7128.txt', 279, 'AVDD Analog supply voltage 2.35 3.3 5.5 V')),
+        '10': ('DVDD', 1.65, 5.5, Q(R7 + 'ads7128.txt', 280, 'DVDD Digital supply voltage 1.65 3.3 5.5 V')),
+        '8': ('DECAP', 1.7, 1.9, Q(R7 + 'ads7128.txt', 338, 'Voltage output on DECAP pin CDECAP = 1 µF 1.8 V') + ': its internal regulator, 1 uF to GND'),
+        '9': gnd('GND', Q(R7 + 'ads7128.txt', 229, 'GND 9 Supply')),
+        '17': gnd('Thermal pad', Q(R7 + 'ads7128.txt', 233, 'Thermal pad — Supply Exposed thermal pad; connect to GND.')),
     },
     'BME688': {          # Bosch BME688, LGA-8 (U413), VDD = VDDIO = +3V3
         '8': ('VDD', 1.71, 3.6, Q(R7 + 'bme688.txt', 225, 'VDD ripple max. 50 mVpp 1.71 1.8 3.6')),

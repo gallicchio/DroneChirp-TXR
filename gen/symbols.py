@@ -316,12 +316,13 @@ def hd3ss3212():
                         top_pitch=2.54, bottom_pitch=2.54)
 
 
-# TLA2528 (TI, WQFN-16): the eight channels on the left, I2C and ADDR on the right, the supplies on top, DECAP and the
-# grounds below.
-def tla2528():
-    return table_symbol("TLA2528", "TLA2528", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
+# ADS7128 (TI, WQFN-16; U412 since 2026-11-27, the TLA2528's place and pins but for 12, ALERT): the eight channels on
+# the left, I2C, ADDR and ALERT on the right, the supplies on top, DECAP and the grounds below.
+def ads7128():
+    return table_symbol("ADS7128", "ADS7128", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
                         ["7", "10"], ["8", "9", "17"], 20.32,
-                        "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3", top_pitch=5.08, bottom_pitch=2.54)
+                        "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3",
+                        top_pitch=5.08, bottom_pitch=2.54)
 
 
 # A shield frame or can: one ground pin, every land of the footprint.
@@ -386,7 +387,7 @@ CUSTOM = {"INA3221": ina3221, "TMP1075": tmp1075, "ADRF5040": adrf5040, "ADRF504
           "SAFFB1G56AC0F0A": saffb, "BGA524N6": bga524n6, "HD3SS3212": hd3ss3212, "ShieldFrame": shield_frame, "ShieldClip": shield_clip,
           "UFL": ufl, "GH2": gh2,
           # round seven (docs/TELEMETRY.md)
-          "TLA2528": tla2528, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
+          "ADS7128": ads7128, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
 
 # KiCad's own symbols, by our name (gen/library.py vendors them, flattened)
 STOCK = {

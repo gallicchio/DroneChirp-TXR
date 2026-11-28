@@ -380,7 +380,7 @@ Digi-Key. No other stocked flip-flop is fast enough (the survey swept all 830).
 | duty (35 %) and shipping | $371 | $396 |
 | **total** | **$1358** | **$1414** |
 
-That was rev A's order, then $1358-1414. Rev B's build is now **$1833-1977** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
+That was rev A's order, then $1358-1414. Rev B's build is now **$1844-1989** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, 2026-11-27, release candidate 2.1's BOM with U412 an ADS7128, the 47 ohm base resistors and R418 not yet priced; $1833-1977 on 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
 
 That is about $680-710 an assembled board, with the four bands' switches, the telemetry and the thin-film pad and
 taps. It was $890-920 for the 50 mm, one-band pod first planned. Ordering with JLCPCB's impedance control on the

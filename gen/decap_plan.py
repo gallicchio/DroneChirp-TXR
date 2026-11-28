@@ -218,9 +218,85 @@ def pll(pin):
     return parts, cu
 
 
+# (pod power helper, 2026-11-26) P26 at the CML rail's passive bias pins: the VT bias resistors' rail pads (R201, R301,
+# R710, R810) and the sampler pull-ups' (R715/R716, R815/R816), 100 nF (and 100 pF where a second spot exists) on B.Cu
+# under the pin, within 1 mm of its pad (edge to edge, through the via the pin shares).  The spots were searched on the
+# frozen fix board (every 0402 position and rotation within 1.6 mm, then 2.2 mm: courtyards clear of every other part,
+# pads and stubs 0.16 mm clear of every pad and of the fast, GNSS and ground copper, vias 0.6 mm apart and out of the
+# cans and the bank rows; courtyards SNUG apart and out of placement.KEEPOUTS, the can rings' 1.2 mm included, and no
+# ground stub to a P30 tunnel's flank via); where none was left (R815's, the second at R710, R715, R810, R816) the site has one or none.
+# And the remote sense's two 0 ohm links (gen/sch_control.ldo sense=): the load end (fitted) on the rail's decoupling,
+# the regulator end (DNP) between SNS and OUT.  Offsets are from the target pin's centre, board mm; a via marked "old"
+# is one the routed board already has there (only the stub to it is drawn, so the rework matches it, not doubles it).
+#   (ref, target (ref, pin), nets (supply pad's, other pad's), supply pad, other pad, (supply via, kind), (other via, kind))
+PH_SITES = [
+    ("C281", ("R201", "1"), ("+2V5_CML", "GND"), (0.03, -0.05), (-0.93, -0.05), ((0.58, -0.59), "old"), ((-1.02, -0.69), "old")),
+    ("C280", ("R201", "1"), ("+2V5_CML", "GND"), (0.18, 0.95), (-0.78, 0.95), ((0.58, -0.59), "old"), ((-0.72, 1.71), "old")),
+    ("C381", ("R301", "1"), ("+2V5_CML", "GND"), (0.18, 0.15), (-0.78, 0.15), ((0.38, -0.69), "old"), ((-0.32, -0.69), "old")),
+    ("C737", ("R710", "1"), ("+2V5_CML", "GND"), (0.77, 0.05), (1.73, 0.05), ((0.37, 0.70), "old"), ((1.764, 1.0), "old")),
+    # (the remote sense's parts went on 2026-11-27: U404's R483/C482 with SNS_PLL, which had no route on this placement;
+    # U406's R481 (100 ohm at U301.12) and C480 (1 uF under U406) when remote sense left C418, U406's only output
+    # capacitor, behind a 25 mm detour.  Both regulators sense locally; U406's set point is raised instead.)
+]
+
+
+# (pin, net, points from the pin's centre; a via at the last).  U406's SNS pin: bent round NR/SS's planned via (routes.
+# PIN_VIAS, 0.8 mm east of pin 7) to the spot OUT's fan-out via had on the routed board (pw3: a straight stub to 0.875 mm
+# put its via 0.5 mm from NR/SS's and walled both in)
+# (pw5, 2026-11-27) none: U406 senses locally again (gen/sch_control), and pol's copper round it stands.  The remote
+# sense's escapes (SNS via at (61.0, 16.98), NR/SS planned whole round it, U410.2's and J902's vias pinned) are in
+# build/podpower/decap_plan_pw5c.py: they passed the import gate, but left OUT's only way to C418 a 25 mm detour.
+PH_ESCAPES = []
+# fixed copper: (anchor (ref, pin), net, router layer index (0 F, 1 In2, 2 B, 3 In3) or "via", [offsets], width)
+PH_LINKS = [
+    # (pw5b) +5V: a second via beside the In3 leg's via at (33.7, 4.9) (1.035 A on pw5; rule (c) is 1.0 A a via), at
+    # (33.9, 5.5), clear of pol's copper on every layer, stubs to it on F.Cu and In3 (the other two legs' vias have no
+    # room: a second feed past them, routes.SECOND_FEEDS)
+    (("R497", "2"), "+5V", "via", ((-1.56, 2.9),), None),
+    (("R497", "2"), "+5V", 0, ((-1.56, 2.9), (-1.76, 2.3)), 0.4),
+    (("R497", "2"), "+5V", 3, ((-1.56, 2.9), (-1.76, 2.3)), 0.4),
+]
+
+
+def power_helper_sites(pin, placed=None):
+    """(pod power helper) PH_SITES as parts and copper: the supply pad's stub to its via (B.Cu, W_SUP), a new via's
+    stub from the pin on F.Cu (W_PIN), the other pad's stub to its via (B.Cu, W_GND)."""
+    parts, cu = {}, []
+    for ref, (tr, tn), (na, nb), oa, ob, (va, ka), (vb, kb) in PH_SITES:
+        if placed is not None and not placed(ref):
+            continue                              # (a board made from a netlist without the part: no copper for it)
+        x, y = pin(tr, tn)
+        a, b = (x + oa[0], y + oa[1]), (x + ob[0], y + ob[1])
+        pa = (x + va[0], y + va[1]) if va else None
+        pb = (x + vb[0], y + vb[1])
+        parts[ref] = ("B", {na: a, nb: b})
+        if ka == "new":
+            _t(cu, na, 0, [(x, y), pa], W_PIN)
+            _v(cu, na, pa)
+        if ka != "none":                          # ("none": the router joins this pad, C480's OUT side)
+            _t(cu, na, 2, [pa, a], W_SUP)
+        if kb == "new":
+            _v(cu, nb, pb)
+        _t(cu, nb, 2, [b, pb], W_GND)
+    # a regulator's SNS pin, now its own net, between OUT (pin 9) and NR/SS (pin 7) at 0.5 mm: a straight stub out and a
+    # via of its own (the first rework walled U406's in: OUT's fan-out via sat off its end)
+    for (ref, num), net, offs in PH_ESCAPES:
+        x, y = pin(ref, num)
+        pts = [(x, y)] + [(x + dx, y + dy) for dx, dy in offs]
+        _t(cu, net, 0, pts, 0.15)
+        _v(cu, net, pts[-1])
+    for (ref, num), net, L, offs, w in PH_LINKS:
+        x, y = pin(ref, num)
+        if L == "via":
+            _v(cu, net, (x + offs[0][0], y + offs[0][1]))
+        else:
+            _t(cu, net, L, [(x + dx, y + dy) for dx, dy in offs], w)
+    return parts, cu
+
+
 def _all(pin):
     out = [tx_flipflop(pin, "U201", "C205", "C206", "C298"), tx_flipflop(pin, "U301", "C305", "C306", "C398"),
-           sampler0(pin), sampler1(pin), fanout(pin), pll(pin)]
+           sampler0(pin), sampler1(pin), fanout(pin), pll(pin), power_helper_sites(pin)]
     parts, cu = {}, []
     for p, c in out:
         parts.update(p)
@@ -235,4 +311,12 @@ def parts(pin):
 
 def copper(pin):
     """The planned copper: each pin's track to its via, each capacitor pad's stub, each ground pad's via."""
-    return _all(pin)[1]
+    def placed(ref):
+        try:
+            pin(ref, "1")
+            return True
+        except KeyError:
+            return False
+    out = [tx_flipflop(pin, "U201", "C205", "C206", "C298"), tx_flipflop(pin, "U301", "C305", "C306", "C398"),
+           sampler0(pin), sampler1(pin), fanout(pin), pll(pin), power_helper_sites(pin, placed)]
+    return [c for _, cu in out for c in cu]

@@ -132,7 +132,7 @@ From power-up, with no host (`src/app.c`):
     carrier switches it with S3 (S_GNSS_EN), which the pMCU cannot see, so 0 V at 0 mA is "off" and no fault. Both
     go to the alert latch. Rev A's -3V3 check is gone with its rail; STATUS[13] is reserved and reads 0.
 - **Round seven's sensors** (`src/sensors.c`, the same file as DroneChirp-ECP5's; `src/sensors_config.h` the map;
-  CHANGES-telemetry.md): every second the TLA2528's AIN0-4 (Vtune, DET_REF and DET_CLK in dBm, two spares), the
+  CHANGES-telemetry.md): every second the slow ADC's (U412, an ADS7128) AIN0-4 (Vtune, DET_REF and DET_CLK in dBm, two spares), the
   TMP1075s U514/U515 at 0x50/0x51 and the BME688 at 0x76 (forced mode, gas heater off); every 20 ms the LSM6DSO's
   acceleration for a vibration RMS over the last second, and once a second its rate and temperature. Served read-only
   at sub-addresses 0x4200-0x425F. Vtune outside 0.4-2.8 V or a detector outside -30..+15 dBm sets STATUS[13], the

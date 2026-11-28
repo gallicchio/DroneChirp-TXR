@@ -349,10 +349,16 @@ def refill_only():
             z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     import stitch
     stitch.return_vias(board, stitch.fast_nets(tune.measure(board)))
+    stitch.ep_vias(board)                         # (the P28 tap switches' exposed pads: no fill reaches them)
     stitch.corridors(board)
     stitch.antipads(board)                        # (S1b: the fast pairs' via stubs cleared on the planes past their exit)
+    import tidy
+    tidy.snap_ends(board)                         # (an end 0.1 mm off its neighbour's: pair_skew's walker parts them)
     silk.tidy_silk(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    # (a fast via whose ground vias all miss a fill on some layer: one more where the fills reach, Pod fix agent 4)
+    if stitch.join_return_vias(board, stitch.fast_nets(tune.measure(board))):
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     import tidy
     if tidy.stitch_islands(board):                # ground islands holding a pad and no via (gen/tidy.py)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
@@ -394,21 +400,54 @@ def sync_values():
         for k, v in c["fields"].items():
             if k in ("LCSC", "MPN"):
                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
-                changed |= f is None or f.GetText() != v
+                if f is not None and f.GetText() == v:
+                    continue                    # untouched (it once moved every B-side part's fields to F.Fab)
+                changed = True
                 fp.SetField(k, v)
                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
                 f.SetVisible(False)
-                f.SetLayer(pcbnew.F_Fab)
+                f.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
         n += bool(changed)
     pin_net = {(ref, pin): name for name, nodes in nets.items() for ref, pin in nodes}
+    renamed = []
     for fp in board.GetFootprints():
         for p in fp.Pads():
             want_net = pin_net.get((fp.GetReference(), p.GetNumber()), "")
             if p.GetNumber() and want_net and p.GetNetname() != want_net:
-                raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+                old = p.GetNetname()
+                if not _rename_open_pad(board, fp, p, want_net, nets):
+                    raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+                renamed.append("%s.%s %s -> %s" % (fp.GetReference(), p.GetNumber(), old, want_net))
     board.Save(PCB)
     print("sync: %d footprints' values or fields brought up to the netlist; copper untouched" % n)
+    for r in renamed:
+        print("sync: an open pin's net renamed (no copper on it): %s" % r)
     return 0
+
+
+def _rename_open_pad(board, fp, pad, want_net, nets):
+    """(2026-11-27, U412's TLA2528 -> ADS7128, whose pin 12 is ALERT, not NC) An open pin's single-pad net takes the
+    name KiCad gives it from the new pin name, "unconnected-(REF-NAME-PadN)", when nothing else is on it: old and new
+    are both that pin's own unconnected net, the new one holds this pad alone in the netlist and is not on the board
+    yet, and the old one holds no other pad and no track, via or zone.  Anything else is a real net change: a build."""
+    ref, num, old = fp.GetReference(), pad.GetNumber(), pad.GetNetname()
+    tail = "-Pad%s)" % num
+    if not (old.startswith("unconnected-(%s-" % ref) and old.endswith(tail) and
+            want_net.startswith("unconnected-(%s-" % ref) and want_net.endswith(tail)):
+        return False
+    if nets.get(want_net) != [(ref, num)] or board.FindNet(want_net) is not None:
+        return False
+    code = pad.GetNetCode()
+    if sum(q.GetNetCode() == code for f in board.GetFootprints() for q in f.Pads()) != 1:
+        return False
+    if any(t.GetNetCode() == code for t in board.GetTracks()) or any(z.GetNetCode() == code for z in board.Zones()):
+        return False
+    old_ni = pad.GetNet()
+    ni = pcbnew.NETINFO_ITEM(board, want_net)
+    board.Add(ni)
+    pad.SetNet(ni)
+    board.Remove(old_ni)
+    return True
 
 
 def main():

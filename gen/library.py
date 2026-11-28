@@ -46,7 +46,8 @@ STAND_IN = {
     ("Connector", "Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical.step"): (None, None),
     ("Diode_SMD", "D_0402_1005Metric.step"): ("R_0402_1005Metric.step", "Resistor_SMD"),
     ("Package_DFN_QFN", "QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
-    # (2026-11-26, the mech hand-off: the TLA2528's stock footprint names a model KiCad 10 does not ship)
+    # (2026-11-26, the mech hand-off: U412's stock footprint, the TLA2528's and since 2026-11-27 the ADS7128's, names a
+    # model KiCad 10 does not ship)
     ("Package_DFN_QFN", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
     ("Package_DFN_QFN", "QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm.step"): ("QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.step", "Package_DFN_QFN"),
     ("Package_DFN_QFN", "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm.step"): ("QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step", "Package_DFN_QFN"),

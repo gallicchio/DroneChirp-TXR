@@ -193,10 +193,19 @@ def pps_in():
 
 
 # ------------------------------------------------------------------------------------------------------- power
-def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None):
+def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None, sense=None):
     """A TPS7A9401 at (x, y): IN pins and EN_UV on the left (EN_UV tied to IN: it must not float), OUT and SNS on
     the right, FB_PG's 10 k / 1 k (current limit and power good; parallel < 12.5 k), NR/SS's resistor (Vout = 150 uA
-    x R) and 4.7 uF below."""
+    x R) and 4.7 uF below.
+    sense=(SNS_NET, C_REG, R_LOAD) (pod power helper, 2026-11-26/27; P25's remote sense): split remote sense.  SNS
+    (pin 8) on its own net, a kelvin line on the board to the load, joined to the rail there by 100 ohm (R_LOAD, placed
+    at the load by gen/decap_plan.PH_SITES), and 1 uF from SNS to OUT beside the regulator (C_REG): below 1/(2 pi 100 ohm
+    1 uF) = 1.6 kHz the loop senses the load (the static drop to it held to the set point), above it OUT (the data
+    sheet's stable case: remote sense alone would put the copper to the load, 0.2-0.4 ohm into several uF, a pole near
+    120 kHz, inside the loop).  The data sheet (8.4.1.1) asks only "Kelvin connect the SNS pin through a low-impedance
+    connection to the output capacitor and load ... Do not float this pin"; it gives no SNS current (its error amplifier's
+    input: nA-class, 0.1 mV through 100 ohm at 1 uA).  Bring-up fallback to local sense: a 0 ohm in C_REG's land, R_LOAD
+    lifted (docs/BRINGUP.md)."""
     u = part("TPS7A94", ref, x, y)
     p1, p2, p3 = u.pin("1"), u.pin("2"), u.pin("3")
     xi = p1[0] - 5.08
@@ -212,8 +221,12 @@ def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None):
     down("C 10uF", xi - 7.62, yt, text="left", drop=0)
     o9, o10, o8 = u.pin("9"), u.pin("10"), u.pin("8")
     xo = o9[0] + 5.08
-    for p in (o9, o10, o8):
+    for p in ((o9, o10) if sense else (o9, o10, o8)):
         W(p, (xo, p[1]))
+    if sense:
+        # (pod power helper) SNS off the output node: a stub and its own net's label; FB_PG's 10 k stays on OUT
+        W(o8, (o8[0] + 2.54, o8[1]))
+        label(o8[0] + 2.54, o8[1], sense[0])
     yo = o9[1] - 2.54
     J(xo, o9[1])
     J(xo, o10[1])
@@ -262,6 +275,15 @@ def ldo(ref, x, y, rin, rout, r_ns, note_text, shunt=None):
     down("C 4.7uF", nx - 7.62, yn, text="left", drop=0)
     gnd(*u.pin("6"))
     gnd(*u.pin("EP"))
+    if sense:
+        # (pod power helper) the split sense's two parts, below the output side (clear of FB_PG's divider): 1 uF from SNS
+        # to OUT here, 100 ohm from SNS to the rail at the load
+        out_node = shunt[1] if shunt else rout
+        U.series_net("C 1uF X7R", sense[1], x + 33.02, y + 27.94, out_node, sense[0])
+        U.series_net("R 100", sense[2], x + 48.26, y + 27.94, rout, sense[0])
+        note_text += ("  Split remote sense: SNS on %s, a kelvin line to the load, %s (100 ohm) there, %s (1 uF) to OUT "
+                      "here (local above 1.6 kHz).  Local sense for bring-up: 0 ohm in %s's land, %s lifted."
+                      % (sense[0], sense[2], sense[1], sense[1], sense[2]))
     note(x - 20, y + 32, note_text, cols=34)
 
 
@@ -299,14 +321,26 @@ def power():
          "(sim/budget.py, typical).  The 2 A PTC (holds 2 A, trips at 3.5 A) keeps a fault on the pod from browning out the Brain-1."
          % (POW["from_5v_a"], POW["heater_max_w"], POW["heater_groups"], POW["from_5v_without_heaters_a"],
             POW["from_3v3_a"]), cols=40)
-    ldo("U404", 330.2, 55.88, "+5V", "+3V3_PLL", "R 22k TF", shunt=("R494", "ISNS_PLL"), note_text=
+    # (pod power helper, 2026-11-27; P25) both sense locally (SNS on OUT) for RC2, each with its 1 % DC rule waived
+    # (SIMULATION_PLAN 5, rule (b)):
+    #   - U404: no sense-line route for SNS_PLL on this placement (heater 1 and the protected boxes); 2.2 %, and the
+    #     LMX2572 keeps 180 mV at the low corner;
+    #   - U406: remote sense left its only output capacitor, C418, behind a 25 mm detour (pin 8, SNS, was OUT's only way
+    #     out); instead the set point is raised to 2.580 V (R418 17.2 k), which puts the ADCLK944 24 mV over its
+    #     2.375 V minimum at the low corner (4.7 % of copper drop) and the NB7V52M 11 mV under its 2.625 V maximum
+    #     at the high corner with no drop (42 mV with the CML's static 31 mV in R496).  Remote sense with U410/J902
+    #     moved is an RC3 candidate (docs/LAYOUT.md).
+    ldo("U404", 330.2, 55.88, "+5V", "+3V3_PLL", "R 22k TF", shunt=("R494", "ISNS_PLL"),
+        note_text=
         "+3V3_PLL for the LMX2572 only: 22 k on NR/SS sets 3.30 V; 4.7 uF gives the data sheet's lowest noise and a "
         "~100 ms soft start.")
     ldo("U405", 419.1, 55.88, "+5V", "+3V3_RF", "R 22k TF", shunt=("R495", "ISNS_RF"), note_text=
         "+3V3_RF: the squarer, the reference buffer, the detectors, the attenuators.  3.30 V.")
-    ldo("U406", 508.0, 55.88, "+3V3", "+2V5_CML", "R 16.9k TF", shunt=("R496", "ISNS_CML"), note_text=
+    ldo("U406", 508.0, 55.88, "+3V3", "+2V5_CML", "R 17.2k TF", shunt=("R496", "ISNS_CML"),
+        note_text=
         "+2V5_CML: the four flip-flops, the fanout, their gates, chokes and VT bias (~%.2f A, sim/budget.py).  "
-        "16.9 k sets 2.54 V; 0.76 V headroom from +3V3." % (POW["rails_ma"]["+2V5_CML"] / 1e3))
+        "17.2 k sets 2.58 V (raised from 2.54 V for the ADCLK944's 2.375 V minimum past 0.15 V of drop: SIMULATION_PLAN "
+        "5); 0.72 V headroom from +3V3." % (POW["rails_ma"]["+2V5_CML"] / 1e3))
 
 
 # ------------------------------------------------------------------------------------------------------ the pMCU

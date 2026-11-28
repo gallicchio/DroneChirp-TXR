@@ -240,6 +240,85 @@ def drop_covered_stubs(board, log=print):
     return n
 
 
+def snap_ends(board, tol=0.15, log=print):
+    """A track end that meets no other end, via or pad of its net but lies within `tol` mm of another end of the same
+    net and layer is moved onto it (Pod fix agent 4, 2026-11-26: fin8's SQ_P had an end 0.1 mm off its neighbour's;
+    the copper overlapped, so KiCad saw it joined, but sim/pair_skew.py's walker, which joins ends, reported R106.1 and
+    R136.1 UNJOINED and failed the squarer row).  Returns how many ends moved."""
+    tracks = [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"]
+    vias = [v for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
+    ends = {}
+    for t in tracks:
+        for q in (t.GetStart(), t.GetEnd()):
+            ends.setdefault((t.GetNetCode(), t.GetLayer()), []).append((q.x, q.y))
+    vxy = {}
+    for v in vias:
+        vxy.setdefault(v.GetNetCode(), []).append((v.GetPosition().x, v.GetPosition().y, v.GetWidth(pcbnew.F_Cu) / 2))
+    segs = {}
+    for t in tracks:
+        segs.setdefault((t.GetNetCode(), t.GetLayer()), []).append(t)
+    pads = {}
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            pads.setdefault(pd.GetNetCode(), []).append(pd)
+    T = int(tol * 1e6)
+    loose = {}                                    # (net, layer) -> [(track, which, (x, y))]: ends joined by nothing exact
+    for t in tracks:
+        key = (t.GetNetCode(), t.GetLayer())
+        for which in (0, 1):
+            q = t.GetStart() if which == 0 else t.GetEnd()
+            p = (q.x, q.y)
+            if sum(1 for e in ends[key] if math.hypot(e[0] - p[0], e[1] - p[1]) < 1000) > 1:
+                continue                          # (its own end and at least one other: joined)
+            if any(math.hypot(e[0] - p[0], e[1] - p[1]) < e[2] for e in vxy.get(key[0], [])):
+                continue                          # (in a via's pad: joined there)
+            if any(pd.IsOnLayer(key[1]) and pd.HitTest(q) for pd in pads.get(key[0], [])):
+                continue
+            if any(o is not t and _seg_near(_mm(q), _mm(o.GetStart()), _mm(o.GetEnd()))[0] < 0.001
+                   for o in segs[key]):
+                continue                          # (on another track: a T)
+            loose.setdefault(key, []).append((t, which, p))
+    moved = 0
+    for key, L in loose.items():
+        # two loose ends of different tracks, within tol of each other: the first moved onto the second
+        used = set()
+        pairs_ = sorted(((math.hypot(a[2][0] - b[2][0], a[2][1] - b[2][1]), i, j) for i, a in enumerate(L)
+                         for j, b in enumerate(L) if i < j and a[0] is not b[0]), key=lambda x: x[0])
+        for d, i, j in pairs_:
+            if d > T or i in used or j in used:
+                continue
+            t, which, _p = L[i]
+            e = L[j][2]
+            nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
+            if which == 0:
+                t.SetStart(nq)
+            else:
+                t.SetEnd(nq)
+            used |= {i, j}
+            moved += 1
+        # then a loose end within tol of a joined end of its net (fin8's SQ_P: 0.1 mm off a corner two tracks share),
+        # unless the move would leave its track shorter than 0.05 mm
+        for i, (t, which, p) in enumerate(L):
+            if i in used:
+                continue
+            other = t.GetEnd() if which == 0 else t.GetStart()
+            c = [e for e in ends[key] if 1000 <= math.hypot(e[0] - p[0], e[1] - p[1]) <= T
+                 and math.hypot(e[0] - other.x, e[1] - other.y) >= 50000]
+            if not c:
+                continue
+            e = min(c, key=lambda e: math.hypot(e[0] - p[0], e[1] - p[1]))
+            nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
+            if which == 0:
+                t.SetStart(nq)
+            else:
+                t.SetEnd(nq)
+            used.add(i)
+            moved += 1
+    if moved:
+        log("tidy: %d track ends moved onto a neighbouring end of their net (within %.2f mm)" % (moved, tol))
+    return moved
+
+
 def tidy(board, log=print):
     """Joins first, always: a round that joined anything recomputes KiCad's connectivity before
     removing a thing (a via removed before the tracks that nearly reached it were joined took the

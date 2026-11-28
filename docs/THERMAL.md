@@ -535,3 +535,71 @@ timing_acc_479.json, timing_f953_foam.log, timing_f953_{356,383,435}.json; build
   rating) only in the lab case at lab h -25 %. The lab-fan procedure's check (lab heater power within ±15 % of the model)
   keeps the lab h well inside that corner. If the check shows lab heater power more than 15 % below the model (too little
   airflow), raise the fan speed before running.
+
+## 11. The heater pass transistors' junctions, RC2.1 (Pod fix agent 7, 2026-11-27)
+
+A late release gate (the Pod release agent, build/podrel/heater/; DroneChirp-ECP5's THERMAL.md 11.1-11.2 method) found
+that RC2's Q501-Q504 (BCP56, loop n's pass transistor: TLV9064 U501, 1 ohm emitter sense, 0.40 A full scale, five 2 ohm
+2512s) ran too hot at their worst linear point and lacked base drive. RC2.1 fixes the drive and pours copper under
+each collector. For Q501 the coordinator knowingly accepts a corner past the 125 C margin.
+
+**The method** (standing tools in tools/podfix/: heater_tj.sh, heater_tj_dump.py, heater_tj_plate.py, heater_tj.py).
+- Tj is the board under the transistor plus P x theta.
+- **The board under it** is sim/thermal_layout's plate as the P2f gate runs it: placed, zone h 3.84, the nominal h and
+  the cover's four variants, the board's own measured bridges. The max over the Q's 5 x 5 mm patch is taken.
+  - Steady: each case's solved powers, the transistor at its share.
+  - The hot-day bound: one group held at the worst linear point I* = V / (2 x 11 ohm), the others as solved:
+    - 0.227 A, 0.568 W in the BCP56 at 5.0 V;
+    - 0.250 A, 0.688 W at 5.5 V, the SYZYGY +5V's tolerance limit.
+    A closed loop does not sit there on a hot day (it needs 0.02-0.18 W), so this is a conservative corner.
+- **theta** = Rth(j-sp) 16 K/W (Nexperia BCP56 rev 9) plus the tab's path into the planes.
+  - That path comes from a three-sheet model of the board's own collector copper on B.Cu (its pads, tracks and pours,
+    on a 0.1 mm grid), less the plate's own rise over the patch.
+  - k(FR4) 0.30 W/(m K) is the gate; 0.54, which also stands in for the fringing the model leaves out, is shown in
+    brackets.
+- **The gate:** Tj <= 125 C in the 5.5 V hot-day bound at k 0.30.
+
+**RC2.1's copper:** B.Cu collector pours (tools/podfix/heater_pours.py; docs/LAYOUT.md, RC2.1's recipe).
+
+| | collector pour | theta, K/W | steady | bound 5.0 V | bound 5.5 V | RC2 as laid: theta; steady / 5.0 / 5.5 V |
+|---|---|---:|---:|---:|---:|---|
+| Q501 | 46 mm2, carved 0.4 mm off lane 1's fast copper | 59.8 (46.5) | 114.3 (106.9) | **125.8 (118.3)** | **136.9 (127.7)** | 97.8; 135.8 / 147.4 / 163.0 |
+| Q502 | 121 mm2, x 31.2-43.0, y 130.3-140.6 | 32.7 (27.9) | 84.7 (82.1) | 98.4 (95.7) | 106.6 (103.3) | 106.2; 124.3 / 140.2 / 157.2 |
+| Q503 | 70 mm2, x 55.9-63.4, y 131.0-140.6 | 41.9 (34.2) | 92.9 (88.5) | 101.2 (96.9) | 110.7 (105.4) | 97.7; 124.5 / 132.9 / 149.1 |
+| Q504 | 75 mm2, y 111.4-120.4 | 38.2 (31.5) | 93.3 (89.5) | 104.3 (100.5) | 113.1 (108.5) | 102.1; 129.3 / 140.6 / 157.1 |
+
+- Tj in C, k 0.30 (k 0.54). The RC2 column is heater_tj.py on RC2's own copper. It agrees with the Pod release agent's
+  q_local.py to within 3 K/W; the rest of the difference is that it also counts R507.1's pad on Q501's collector.
+- **Q502-Q504 pass with 12-18 C to spare.**
+- **Q501 knowingly exceeds the 125 C margin in the hot-day bounds:** 136.9 C at 5.5 V and 125.8 C at 5.0 V
+  (127.7 and 118.3 at k 0.54). It is 114 C steady and stays inside the BCP56's 150 C maximum.
+  - **Why it can't do better in place.** Its tab sits in lane 1's GNSS window, ringed within 0.2-1 mm by the lane's
+    fast vias and their antipads (RX1, TX1, LOOP1, INJ1, P2C_CLK, CLK_Q2P, U103-Q2_N), R505 and their return vias.
+    - The coordinator asked for the pour to keep 0.4 mm off all fast copper and antipads, which leaves 46 mm2. It
+      needs theta <= 42.6 K/W, about 90 mm2 of compact copper.
+    - Without that 0.4 mm rule the fill reached 39 mm2 closer to the tab: 134 C / 123.5 C.
+  - **The relocation studied (option a).** The free B.Cu east of R508 (Q501 at (74.25, 42.0), rot 180) would give
+    122.3 C with about 135 mm2. But:
+    - the collector has no path from R507.1, which is boxed in by TX1, HEAT1_I's trunk, P2C_CLK_N and In2's
+      +2V5_CML stem;
+    - the base has no path from its route's end at (56.5, 66.8), walled by In2's +2V5_CML band and In3's north-south
+      lines;
+    - the heat moved there takes P2f to 4.32 ps (94 % of 4.6) and puts loop 2 at its limit in prop wash.
+    - build/podfix/rc21/study_a, study_b, a1b.
+  - **A collector ballast resistor does not fit.** Group 1 needs 1.816-1.860 W in prop wash, so a ballast of at most
+    about 1.6 ohm. That leaves P* >= 0.60 W at 5.5 V, and >= 129 C in place.
+  - **The coordinator's decision (2026-11-27): accepted for RC2.1.**
+    - The physical worst, steady, is 114 C.
+    - The 5.5 V bound combines the supply's tolerance limit, the hot-day plate and a loop held at I*. It may not be
+      physical, and it is still 13 C under the maximum.
+    - No firmware band-avoidance: it would add a power ripple in a timing-critical zone.
+    - RC3 re-sites Q501 in gen/ with the Tj gate as a thermal_layout constraint (mfg/release_blockers.md, "Known
+      for RC3").
+    - The first boards check the model with a thermocouple (docs/BRINGUP.md).
+- **Base drive.** R_B is 47 ohm, not 100 (R504/R515/R526/R540).
+  - At hFE 25 and 0.40 A (Ib 16 mA) the TLV9064 on +3V3 must reach 0.40 + 1.0-1.1 + 16 mA x 52 ohm = 2.23-2.33 V,
+    against about 2.7-2.9 V available. With 100 ohm it was 3.08-3.18 V.
+  - The loop's phase margin is 50-72 deg (59-72 with 100 ohm), with no peaking (tools/podfix/heater_loop.py, the ECP5's
+    model on the pod's 10 ohm string).
+- **The timing gates are unchanged:** the pours lie off every slot bridge. RC2.1's measured bridges equal RC2's, so P2f
+  is 3.42 ps worst and 2.46 nominal (build/podfix/rc21/thermal/).

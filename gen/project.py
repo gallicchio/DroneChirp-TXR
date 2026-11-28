@@ -49,11 +49,16 @@ CLASSES = [
     ("Heater", 0.6, 0.15, 0.6, 0.3, 0.6, 0.2),            # each heater string: 0.4 A
     ("GND", 0.5, 0.15, 0.6, 0.3, 0.5, 0.2),
 ]
+# KiCad anchors a net class pattern to the whole net name (with its sheet path) and reads it as a wildcard, or as a
+# regular expression only when written ^...$: a "/regex/" never matches (2026-11-27: the classes below had resolved
+# to Default since they were written, shown by DRC probe rules on RC2; every class's clearance is Default's, so no
+# copper changes).  The heater strings are rev B's (tools/podfix/parity.sh's set): the resistor links, the BCP56s'
+# collectors and the emitters' sense nets.
 PATTERNS = [
     ("GND", "GND"),
-    ("Power_5V", "/^\\+5V/"),
-    ("Power", "/^\\+3V3/"), ("Power", "/^\\+2V5/"), ("Power", "VIO"),
-    ("Heater", "/^HEAT[123]_(H|C)/"),
+    ("Power_5V", "+5V*"),
+    ("Power", "+3V3*"), ("Power", "+2V5*"), ("Power", "VIO"),
+    ("Heater", "Net-(R5??-Pad2)"), ("Heater", "Net-(Q50?-C)"), ("Heater", "*/HEAT?_I"),
 ]
 # The RF and DIFF classes bind their nets by name: gen/board.py lists the nets it lays as lines
 # (build/netclasses.json), and the project is written again once it exists (CLAUDE_PCB.md section 10, gate 20).

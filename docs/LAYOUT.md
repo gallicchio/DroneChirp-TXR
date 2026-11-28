@@ -190,6 +190,562 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
     rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
 
+### Pod fix agent 7's state (2026-11-27, from about 16:45; kept current)
+
+- **Task: RC2.1,** RC2 with the heater pass transistors fixed (the coordinator's decisions on build/podrel/heater/):
+  - R_B 100 -> 47 ohm on R504/R515/R526/R540 (gen/sch_heat.py, then --sync-values), with the loop's phase margin;
+  - a B.Cu collector pour under each of Q501-Q504, each giving Tj <= 125 C in the hot-day bound at 5.5 V;
+  - then the gates, bank_diff against RC2, the freeze, and the Tj check as a standing tool in tools/podfix/.
+- **Base:** hardware/DroneChirp-TXR.kicad_pcb as released (RC2 synced, md5 731f069a0b3e), copied with its .kicad_pro
+  and .kicad_dru to build/podfix/rc21/src/.
+- **R_B 47 ohm (done, 16:50):** gen/sch_heat.py "R 47" (C25118; gen/parts.py's note), tools/pin_audit_config.py's
+  comment; gen/schematic.py, tools/sch_check.py: ERC 0; pin_audit PASS (tools/pin_audit.out identical but its header);
+  net_check 69/69, 0 problems. The netlist differs only in R504/R515/R526/R540's value, LCSC and MPN. Loop
+  (tools/podfix/heater_loop.py, DroneChirp-ECP5's loop_pm.py on the pod's 10 ohm string): phase margin 50-72 deg with
+  47 ohm (59-72 with 100), no peaking; base drive at hFE 25 and 0.40 A 2.23-2.33 V (PASS; 3.08-3.18 V with 100 ohm).
+  The board's four fields follow by --sync-values at the end (until then parity.sh shows their 4 LCSC/MPN mismatches).
+- **The Tj gate, standing tools:** tools/podfix/heater_tj_dump.py BOARD DUMP.json (KiCad: each Q50x's pads and its
+  collector's B.Cu copper: pads, tracks, zone fills), tools/podfix/heater_tj_plate.py V OUT.json (the plate, moved
+  from build/podrel/heater/pod_tj.py), tools/podfix/heater_tj.py DUMP PLATE_5V0 PLATE_5V5 (theta from the board's own
+  copper, q_local.py's three-sheet model; Tj steady and in the hot-day bounds; the gate: 125 C at 5.5 V, k 0.30). On
+  RC2 it reproduces the Pod release agent's numbers (Q501 97.8 K/W against 100.5: it also counts R507.1's pad).
+- **The pours (tools/podfix/heater_pours.py IN OUT [Q50x,..]):** B.Cu zones on Net-(Q50x-C), priority 3, 0.2 mm
+  clearance and minimum width, pads joined solid, islands removed. First fill on RC2 (rc21/try1):
+  - Q502: x 31.2-43.0, y 130.3-140.6 (east of the tab; above the SMA slot), 121.5 mm2: theta 32.7 K/W, 106.6 C;
+  - Q503: x 55.9-63.4, y 131.0-140.6 (south and east of the tab; west of OUT B's fence vias at x 65.1, below
+    SPI/ATTB_LE, east of PPS_3V3): theta 40.6 K/W, 109.8 C (at x1 64.2); no track or via displaced;
+  - Q504: y 111.4-120.4 (south of the GND via row at y 110.8; bank A's bottom box ends at y 109.5), between SNS_SDA's
+    diagonal and Net-(Q504-B): 75.2 mm2, theta 38.2 K/W, 113.1 C.
+- **Q501 in place fails:** its tab is ringed within 0.2-1 mm by lane 1's fast vias (RX1, TX1, LOOP1, INJ1, P2C_CLK,
+  CLK_Q2P, U103-Q2_N), their antipads, R505 and return vias. The largest fill there (rc21/try2) is 39 mm2: theta 55.8,
+  134.1 C (k 0.54: 125.6 C). Needed: theta <= 42.6 K/W.
+- **Coordinator (17:00): (a) as a study, a ballast as the fallback, (b) the last resort.**
+  - (a): Q501 moved to the free B.Cu east of R508 (x 69.4-78.6, y 35.8-52.6; outside lane 1's window, 6 mm from J801),
+    at (74.25, 42.0) rot 180 on B, tab west (tools/podfix/heater_q501_move.py; rc21/a1b).
+    - Synthetic copper there gives theta 37.9 K/W and 122.3 C. The plate under it is 96.3 C, so it needs theta <= 41.8.
+    - Thermal with Q501's heat there (rc21/study_b, RC2's bridges): P2f 4.32 ps worst (RC2 3.42), P3 4.27, P1 7.81,
+      P2 7.54; loop 2 at its 2.0 W limit in prop wash at flight zone h +10 %.
+    - close4 finds no path for either net: the collector from R507.1 (boxed in by TX1, HEAT1_I's trunk,
+      P2C_CLK_N, CLK_Q2P's antipad and In2's +2V5_CML stem), and the base from its In3 route's end at (56.5, 66.8)
+      (walled by In2's +2V5_CML band and In3's N-S lines). So (a) would mean R507 turned or moved, +3V3_RF's B.Cu
+      diagonal moved and a 40-55 mm base route: a rework for RC3, not RC2.1.
+  - The ballast does not fit: group 1 needs 1.816-1.860 W in prop wash, so I >= 0.372 A at 5.0 V and a ballast of at
+    most about 1.6 ohm; P* at 5.5 V >= 0.60 W, and >= 129 C with the in-place pour.
+- **Coordinator (17:25): (b), the in-place pour,** at least 0.4 mm off all fast copper and their antipads. Recorded in
+  docs/THERMAL.md section 11, mfg/release_blockers.md ("Known for RC3": re-site Q501 in gen/) and docs/BRINGUP.md
+  (the thermocouple check).
+  - heater_pours.py carves Q501's box (x 53.4-66.4, y 50.6-60.0) 0.42 mm off every fast net's copper and every B.Cu
+    rule area. Fast: close4's FAST_RE, the RF/DIFF classes, Net-(L3xx-Pad1).
+    - A zone outline is saved as one polygon without holes, so there is one zone per carved piece that meets its own
+      copper, holes fractured.
+    - The fill is 45.9 mm2; the check prints that nothing fast and no antipad lies within 0.40 mm of it.
+  - **Tj (k 0.30 / k 0.54), steady / 5.0 V bound / 5.5 V bound:**
+    - Q501 114.3 / 125.8 / 136.9 C (106.9 / 118.3 / 127.7), theta 59.8 K/W. The 0.4 mm rule costs 2-3 C against the
+      unrestricted 39 mm2 fill (112 / 123.5 / 134.1).
+    - Q502 106.6, Q503 110.7, Q504 113.1 C in the 5.5 V bound.
+- **RC2.1 FROZEN (17:50): build/podfix/rc2_1/DroneChirp-TXR.kicad_pcb, md5 484ce68c7fda** (read-only; .kicad_pro
+  98e12f8722fe and .kicad_dru 96881cee38a6, hardware/'s; FREEZE.txt and bank_diff_rc2.txt beside it).
+  - Also in hardware/: pcb_check DRC 0/0/0.
+  - Recipe rows 11-13 above: heater_pours.py, then close4_apply --sync-values. Rebuilt twice from hardware/'s RC2, it
+    came out byte-identical (the zones' uuids are seeded).
+  - **Gates:**
+    - DRC 0/0/0 with its own project (parity.sh);
+    - pair_skew 27/27; --in2 and --gnss-keepout clean;
+    - return vias as RC2's report, line for line (40, UNJOINED 7; rv_classes a 12 + 7 + 13, b 1 OSCinM);
+    - loop_eye as RC2;
+    - PI (pi_post.sh fix21, cavity included): DC, IPC, PDN and jitter identical to fix2; cavity 0 flagged in 11;
+    - the bridges equal RC2's, so P2f 3.42 ps worst, 2.46 nominal;
+    - the Tj gate as above.
+  - **bank_diff against RC2** (--fills): no track, via or footprint changed on the whole board. Only B.Cu fills
+    change:
+    - lane 1's window: GND -27.7 mm2, Q501's pour +38.3 mm2, plus 7.7 mm2 just east at x 62-65;
+    - Q502's region: x 31.2-43.0, y 130.3-140.6;
+    - Q503's: x 55.9-63.4, y 131.0-140.6, which includes 23 mm2 at x 61-63.4 in the box round OUT B's output pad
+      (B.Cu only, at least 1.5 mm from its fence vias);
+    - Q504's: y 111.4-120.4.
+    - Lane 0, banks A and B and OUT A are unchanged.
+  - Fast copper within 1 mm of Q501's fill, all of it at least 0.4 mm away:
+    - RX1_P/N (B.Cu legs and vias), TX1_P/N, P2C_CLK_N (B.Cu jog and vias), LOOP1_P, INJ1_P, G1_INJP;
+    - Net-(L389-Pad1), CLK_Q2P and Net-(U103-Q2_N)'s vias.
+    - Nothing fast lies within 1 mm of Q502-Q504's pours.
+- **Running jobs (mine):** none.
+
+### Pod release agent's state (2026-11-27, from about 11:00; kept current)
+
+- **Task:** U412's part swap, then RC2's release steps (Pod fix agent 6's list below) once S2h passes.
+- **U412 is the ADS7128IRTER (C2867992)** in place of the TLA2528IRTER (1 at JLCPCB against 4).
+  - The two share TI's RTE0016C package, the pins but 12 (ALERT, left open) and the address table (ADDR open, 0x10).
+  - The pod's firmware reads either part: make test, 16241 checks, 0 failures.
+  - Changed: gen/pintables, symbols, parts, sch_telem; the schematic regenerated. ERC 0, pin_audit PASS, net_check 0.
+  - U412's footprint and copper are unchanged. gen/board.py --sync-values renames pad 12's open net,
+    unconnected-(U412-NC-Pad12) -> unconnected-(U412-ALERT-Pad12): KiCad's parity checks unconnected net names. It
+    also no longer moves B-side parts' LCSC/MPN fields to F.Fab.
+  - A scratch dry run of RC2 + sync gives a 4-line board diff and DRC 0/0/0 (synced md5 731f069a0b3e).
+- **The net class gate (the coordinator's, before make_release):**
+  - KiCad reads a "/regex/" netclass pattern as a literal, so Power, Power_5V and Heater had resolved to Default.
+    Shown by DRC probe rules, one run per net.
+  - gen/project.py now writes wildcards (+5V*, +3V3*, +2V5*, VIO; the heater strings Net-(R5??-Pad2), Net-(Q50?-C),
+    */HEAT?_I), and every class resolves as meant.
+  - No copper changes and no new DRC item: no .kicad_dru rule names those classes, and their clearance is Default's.
+  - The release's .kicad_pro is RC2's, rewritten by gen/project.py; it differs only in the patterns.
+- **DIFF bound no net up to RC2.** gen/routes.write_classes wrote "LO"; it now writes "DIFF" (18 nets, for RC3).
+  - RC2's fills sit 0.2005 mm off its pairs. Zdiff changes by 1.3-9.0 ohm against the rule's 0.35 mm, toward 100
+    ohm in every case.
+  - The coordinator accepts RC2's pairs as laid. The RC3 notes are in mfg/release_blockers.md, "Known for RC3".
+- **S2h's verdicts on RC2, every one a pass** (sim/PATH_MODEL.md 11.14.19):
+  - P30 106.1 / 114.6 dB;
+  - P29 at L1 +10.3 / +16.2 dB, at L5 +3.9 / +12.8 dB;
+  - S2-3: bank A row A 13.2, bank B row A 9.0 and row B 5.6 dB;
+  - the fast pairs at their coupled Zdiff (tightest, RX0's loopback eye, 1.6 dB); REFCLK 4.1 dB.
+- **Released into hardware/ (13:20-13:45):** RC2's board and .kicad_pro, then gen/project.py, then --sync-values.
+  - The board's md5 is 731f069a0b3e, the dry run's; the .kicad_pro is 98e12f8722fe.
+  - pcb_check and parity.sh: DRC 0/0/0. pair_skew 27/27. doc_check 0 stale.
+  - The README and PLAN.md carry RC2's numbers; BOARD_COMPARISON is pushed (in step).
+  - lineage_regen.sh against gen/ ec4ad8f30a84 (with gen_rc2.patch for steps 7-8); the recipe has row 10.
+- **The heater pass transistors fail the coordinator's gate** (build/podrel/heater/; DroneChirp-ECP5's THERMAL.md
+  11.1-11.2 method):
+  - **Tj:** at the worst linear point (0.568 W at 5.0 V, 0.688 W at 5.5 V), theta is 100-106 K/W as laid (the tab
+    and its tracks only). Q501 is 121-137 C steady; the hot-day bound is 132-165 C, against 125.
+  - **A 10 x 10 mm B.Cu collector pour** gives 84-102 C steady and at most 122 C in the bound. Its sites: Q502 free;
+    Q503 by OUT B's pad; Q504 at bank A's edge; Q501 inside lane 1's GNSS window.
+  - **Base drive at hFE 25:** 3.08-3.18 V needed against about 2.7-2.9 V from U501 on +3V3.
+  - **The coordinator's decision: RC2.1**, with R_B 100 -> 47 ohm (a value change) and collector pours under
+    Q501-Q504, shaped for Tj at or below 125 C in the hot-day bound at 5.5 V. Pod fix agent 7 does the layout pass,
+    the gates, the freeze and the EM reruns its diff calls for.
+  - **The release is held.** hardware/ stays the synced RC2 (731f069a0b3e) until then. The README's status, the stage
+    rows, BOARD_COMPARISON (pushed) and release_blockers.md already say RC2.1.
+- **RC2.1 released up to the parity gate (19:20-19:40), after S4's reruns passed:**
+  - **S4's verdicts:** P30 lane 1 114.6 dB (as RC2). P29 lane 1 75.2 dB at L1 and 77.6 dB at L5 (+10.6; RC2 79.8: the
+    TX1 P leg past Q501's pour). The circuits are as RC2, but RX1's eyes move 0.1 dB.
+  - **hardware/ is RC2.1** (484ce68c7fda): --sync-values 0 changes; DRC 0/0/0; pair_skew 27/27.
+  - **The heater gate, redone on RC2.1's copper:** Q502-Q504 at most 113 C in the 5.5 V bound. Q501 is 137 C there
+    (accepted; RC3 re-sites it). The base drive passes with 47 ohm.
+  - **Cost:** $1,844-1,989 (139 lines). BOM RC1 -> RC2.1: 25 added, 17 changed.
+  - **Docs:**
+    - the README's text and renders are RC2.1's; PLAN.md's cost line too; doc_check 0 stale;
+    - BOARD_COMPARISON is pushed (in step);
+    - the recipe has row 14; the lineage is regenerated against 29ef4e493a8b;
+    - release_blockers.md has the RC2.1 line out and the parity line updated.
+- **Paused until Tuesday 2026-12-01, 14:00** (the owner). **Tuesday's first step:** `mfg/make_release.py` with the RC2.1 label, once the owner's three pushes are done (tools/parity_check.py passing). The tested drafts, scripts and results are in build/podrel/.
+- **make_release (the RC2.1 label) stops at its parity gate** on the owner's three files, SIMULATION_PLAN.md,
+  cases_pod.py and sensors.c. mfg/release/ is still RC1's. Once tools/parity_check.py passes, run it again with
+  `--label "rev B release candidate 2.1, 2026-11-27, awaiting Jason's review"`. Then:
+  - point the README's status paragraph and its two stage rows at RC2.1's files in mfg/release/;
+  - take release_blockers.md's parity line out.
+
+### Pod fix agent 6's state (2026-11-27, from about 05:45; kept current)
+
+- **Task:** RC2's post-pass (close4 on pw5b), the gates, the freeze (build/podfix/rc2/), S2h's corrected-model reruns,
+  PI, and the release package. pw5 (8416fda8c126) is the fallback if pw5b fails its gates.
+- **P30's early warning is in:** frz35 lane 0 on the corrected model gives 104.8 dB (old 105.1, spec 95). The VT copper
+  stays as it is for RC2 (coordinator).
+- **close4 dry runs on pw5 (8416fda8c126):** each on a copy WITH its .kicad_pro/.kicad_dru beside it (without them
+  close4_apply's refill runs without the board's rules and leaves about 500 GND clearance errors).
+  - c4dry_pw5/c4dry_pw5_all (agent 5's specs; no PRE/POST, as pw5 has U404.8 and L286 whole): S_RX_SEL closed in two
+    legs (20.7 mm/2 vias + 65.7 mm/3 vias); S_FC_CTS closed (40.9 mm/4 vias); F9PB_SCL_C NO PATH.
+    - DRC 5: S_FC_CTS 0.139 mm from J1.25 at J1.27's pocket corner (4), S_RX_SEL's waypoint via dangling (1).
+  - **S_FC_CTS, fixed:** J1.27's exit laid exactly as PRE `--track B.Cu:42.32,9.6,42.015,9.1:0.15:S_FC_CTS --track
+    B.Cu:42.015,9.1,42.025,8.475:0.15:S_FC_CTS` (0.166 mm from the GND via at (42.5, 9.0), the tightest), then close4:
+    39.3 mm/4 vias, DRC 0 (c4dry_pw5_cts2). #margin=0.04 instead closes nothing (c4dry_pw5_cts).
+  - **Tool fixes (tracked):** close4_apply.py leaves out a path's via whose copper meets it on one layer only;
+    close4.py takes #margin=, #relaysoft=NET/NET and #relaybox= per spec.
+  - **F9PB_SCL_C:** U906.2 (44.9, 21.3) to J902.3/D907/R920 (62-70, 12-26). With every wall kept, a flood fill of
+    close4's free map finds the two sides never meet. The one way east is the neck between the tab's corner (65, 12)
+    and U406/U410, which is full: S_TRIG, F9PB_PPS_IN, ISNS_PLL (0.4 mm, B/F at y 12.6), SNS_SCL/SDA's vias,
+    +2V5_CML (B, y 13.3), three GND vias, In2's +3V3 pour.
+    - With F9PB_PPS_IN soft, a path exists (21.5 mm, 2 vias, F/In2), but F9PB_PPS_IN then has no re-lay
+      (c4dry_pw5_scl3).
+    - The coordinator's order: (c) the nested re-lay (no rule change; go), then (b) move one neck GND via by up to
+      0.5 mm (not a counted return via, still joining the fills, no new below-floor antipad), then (a) In4, at most
+      2 mm, only with its word.
+    - (c) on pw5 closes it (c4dry_pw5_scl4): F9PB_SCL_C 53.7 mm/3 vias with F9PB_PPS_IN soft, whose re-lay
+      (#relaysoft=S_TRIG/SNS_SCL/SNS_SDA/S_F9PB_SCL/S_F9PB_SDA/F9PB_SDA_C/F9PB_READY/S_GNSS_EN/F9P_PPS_IN/S_PPS_F9P)
+      ripped SNS_SCL in turn: F9PB_PPS_IN 21.5 + 13.9 mm, SNS_SCL 43.7 mm, S_REF_MON 6.2 mm re-laid. DRC 6 to clean:
+      the ripped routes' dead ends (track_dangling 4, via_dangling 1) and SNS_SCL's In2 line 0.05 mm from J1's
+      unplated peg (hole_clearance: close4_dump skipped unplated holes).
+    - (b) alone: taking out any one of the three neck GND vias opens no path (flood fill). (a): In4 opens one, but the
+      dry run's hop was 6 mm along y 12.5 (62.2-67.6), over the 2 mm limit.
+  - **More tool fixes (tracked):** close4_dump.py records unplated holes as walls; close4_apply.py removes ripped items
+    from one snapshot (removing while looking up crashed on a stale proxy) and prunes a ripped net's leftover dead ends
+    and one-layer vias; tools/podfix/pocket_exit.py finds a pin pocket's exact two-segment exit (for PRE --track).
+- **The whole post-pass on pw5 (c4dry_pw5_full, 06:20; DroneChirp-TXR.kicad_pcb md5 ae5161a2bf0b), the fallback:**
+  DRC 0 violations / 0 unconnected / 0 parity; pair_skew 27/27; --in2 and --gnss-keepout clean; return vias 39 /
+  UNJOINED 7 as pw5 (rv_classes a: 13 within 1.5 + 5 partner + 13 fail; b: OSCinM). Added copper is all outside the
+  lane windows: S_RX_SEL 20.7 + 65.7 mm, S_FC_CTS 39.3 mm, F9PB_SCL_C 53.7 mm (F/In2/B, x 37.8-68, y 6-21.3); re-laid
+  F9PB_PPS_IN 21.5 + 13.9 mm, SNS_SCL 48.5 mm (In2 in the tab), S_REF_MON 6.1 mm.
+  - SPECS for pw5b: `S_RX_SEL@28,3,47,26%32,21,2 S_FC_CTS@3,3,48,26 F9PB_SCL_C@36,2,78,30~S_REF_MON,F9PB_PPS_IN#relaysoft=
+    S_TRIG/SNS_SCL/SNS_SDA/S_F9PB_SCL/S_F9PB_SDA/F9PB_SDA_C/F9PB_READY/S_GNSS_EN/F9P_PPS_IN/S_PPS_F9P`; PRE: J1.27's
+    exit from pocket_exit.py on pw5b's own dump; POST: none unless L286 breaks.
+- **pw5b landed at 06:39** (build/podfix/runs/pw5b/hardware/DroneChirp-TXR.kicad_pcb, md5 c469637a7c7d; the router's
+  pieces: the three + GND's grid view).
+- **Running jobs (mine):** build/podfix/rc2post/run.sh pw5b (06:40; process group in build/podfix/rc2post/run.pid; stop
+  `kill -TERM -$(cat build/podfix/rc2post/run.pid)`): pocket_exit on pw5b's dump, close4.sh with the specs above into
+  rc2post/c4_pw5b/, then gates.sh (gate_c4_pw5b), rv_classes, loop_eye. Log rc2post/run_pw5b.log.
+- **Coordinator's plan (06:45):** pw5b's PI is all clear (DC passes or waived, no IPC failure, no via over 1.0 A,
+  every active PDN load passes); its gates give 1 clearance violation, CLK_S1_P's (42.0, 64.4)-(42.35, 64.4) 0.146 mm
+  from CLK_S1_N (the widening pass's bug, fixed in gen/). So the run on pw5b is a dry run; the power helper's pw5c
+  (about 07:50) should equal pw5b but for that segment (its diff confirms; anything else goes to the coordinator before
+  use). The real post-pass runs on pw5c, and pw5c + close4 is frozen for S2h, so RC2 rebuilds from gen/ with no hand patch.
+- **The pw5b dry run (rc2post/c4_pw5b, 06:49, md5 c8d459519f42):** S_FC_CTS 44.5 mm/4 vias and F9PB_SCL_C as on pw5;
+  **S_RX_SEL NOT closed**: pw5b's new +5V F.Cu feed (0.4 mm, (32.2, 19.8)-(30.8, 21.2), via (32.2, 19.8)) crosses its
+  F.Cu way west of the J1.17 waypoint; with SZG_SDA soft (c4dry_pw5b_rx) SZG_SDA has no re-lay. Told the coordinator
+  (the power helper to move the feed in gen/, a pw5d). Gates otherwise: DRC 1 (CLK_S1, known) + S_RX_SEL; pair_skew
+  27/27; --in2, keep-out clean; return vias 39 / UNJOINED 7; loop_eye as frz35.
+- **The coordinator's thermal gate (07:00):** measure each slot bridge's copper per layer (tools/podfix/bridge_copper.py
+  BOARD OUT.json), against sim/thermal.py's LANE/CENTRE/SMA_LINE; cut F/B GND fills over the bridges with no-fill rule
+  areas if they sit there; rerun P2f (sim/thermal_timing.py --show placed --zone-h 3.84,3.84 --cap-total 7.5) with the
+  real fractions (sim/thermal.py reads $THERMAL_BRIDGES=JSON[:nofill_fb]) against 4.6 ps, before S2h gets the board.
+  - On pw5b + close4 (rc2post/bridges_c4_pw5b.json): GND fills cover F 0.21-0.77, In2 0.62-0.85, B 0.13-0.85 of the
+    bridges against tables of 0.0-0.4; In1 0.82-0.92 (1.0 in the table). Asked: F/B and In2 too? gen/ or post-pass?
+  - P2f (build/podfix/rc2post/thermal/p2f_*.log): tables 4.00 ps; as laid 10.43 ps (227 %); F/B fills cut 4.52 ps;
+    F/In2/B cut 3.80 ps (gate 4.6). RC1's 4.00 rested on the tables.
+  - **Coordinator (07:10): pw5d by the power helper,** one gen/ change: the +5V feed off S_RX_SEL's F.Cu way (keep box
+    F x 30.0-34.0, y 20.5-21.8, its via off it on every layer) and the bridge no-fill: GND fills cut on F, In2 and B
+    over every inner COLD/SMA bridge; In1 whole; tracks and lane 1's In2 supply pour kept; on OUT_A/OUT_B's SMA bridges
+    F's GND kept within +-1.35 mm of the line (0.25 gap, the +-0.845 mm fence vias). No nested re-lay. Then on pw5d +
+    close4: bridge_copper.py, P2f by tables / as laid / after.
+- **pw5d (the power helper, 07:00):** gen/routes.py KEEP_CORRIDORS (S_RX_SEL's box: no new F.Cu centre line within
+  0.65 mm, no new via within 0.375 mm) and bridge_cuts() (DRONECHIRP_BRIDGE_CUT, on by default: holes in the F/In2/B
+  GND zones over the inner bridges, F kept +-1.35 mm round OUT_A/OUT_B; lane 1's In2 supply pour kept). Import gate
+  runs/pwt5g; pw5d gated about 08:15-08:30.
+- **Release prep done:** mfg/make_release.py (shared, pushed to DroneChirp-ECP5) lists mfg/release_blockers.md's "- "
+  lines under "Not ready to order"; the pod's file names R418's unconfirmed LCSC number (TO_FETCH S1b). RC1's release
+  files are copied to build/podfix/rc1_release/ for the BOM diff.
+- **pw5d landed at 08:03** (build/podfix/runs/pw5d/hardware/DroneChirp-TXR.kicad_pcb, md5 3b05999633df). Its diff
+  against pw5b (bank_diff.py): bank B unchanged; each lane window and the strip y 0-30 lose the GND vias that stood on
+  the cold bridges ((14.88, 25.65), (17.38, 26.72), (34.62, 26.65), (36.3, 24.6), (38.0, 24.5), (40.88, 24.72),
+  (44.0, 26.0); two new at (37.72, 22.81), (38.26, 24.1)) and +5V's feed moves off S_RX_SEL's way.
+- **pw5d is RC2's base (coordinator, 08:10); the power helper handed back, so RC2 is mine from pw5d on.** Its gate
+  (gate_pw5d, the power helper's): pair_skew 27/27, keep-out clean, 0 parity, 3 unconnected (close4's), 1 clearance
+  (CLK_S1_P's jog at 0.2 mm, 0.146 from CLK_S1_N: postfix's drcfix puts it back to pol's 0.19, recipe step 7); PI clean;
+  bridges as specified. Return vias 40: +1 for REFCLK_P (41.3, 25.2), and REFCLK_N (41.9, 25.8) beside it, both F.Cu <->
+  In2 on the centre bridge: accepted by SIMULATION_PLAN 5's shared-reference rule (both layers reference In1).
+- **The power stage's default (coordinator, 08:20: my call):** gen/routes.POWER_STAGE is now on by default
+  (DRONECHIRP_POWER_STAGE=0 turns it off), so a clean-tree rebuild of RC2 cannot drop it; launch.sh's explicit =1 stays.
+  Shown by two import tests from pol on gen/ 9c7918523cef: runs/pwt6a (=1 set) and runs/pwt6b (unset) give power_test
+  boards identical to each other and to pw5d's own import gate runs/pwt5g (md5 d61ae6d19bb7 all three).
+- **pw5d + postfix + close4 (build/podfix/rc2post/, 08:08-08:23; the log was clobbered by the stopped first run, so
+  it is redone clean before the freeze):** postfix's drcfix puts CLK_S1_P back to 0.19 (DRC 0 violations); S_RX_SEL
+  (25.6 + 64.8 mm) and S_FC_CTS (44.5 mm) close; **F9PB_SCL_C NOT closed**: pw5d's new GND vias (37.72, 22.81) and
+  (38.26, 24.1) (the bridge vias' replacements) push S_RX_SEL's first leg down to (38.48, 24.68), the spot F9PB_PPS_IN's
+  re-lay needs (38.83, 24.68). SCL first (c4dry_pw5d_ord) closes SCL but leaves S_RX_SEL with no path unless
+  F9PB_PPS_IN is soft. Gates otherwise: pair_skew 27/27, --in2 and keep-out clean, 0 parity, return vias 40 (rv_classes
+  a 12 + 7 ok, 13 fail; b 1 OSCinM; REFCLK_P/N's centre-bridge vias F.Cu <-> In2, accepted by SIMULATION_PLAN 5's
+  shared-reference rule), loop_eye as frz35.
+- **P2f on pw5d's bridges (rc2post/bridges_c4_pw5d.json; thermal/p2f_pw5d_aslaid.log):** 3.42 ps worst, 2.46 nominal
+  (gate 4.6; tables 4.00, pw5b as laid 10.43). P1 10.48, P2 9.82, P3 6.74 ps worst. Bridges: F 0.10-0.19, In2
+  0.10-0.14, B 0.10-0.16 (tracks only), In1 0.89-0.92.
+- **The order fix:** c4dry_pw5d_v1 (S_RX_SEL first, walled off PPS_IN's band) leaves S_RX_SEL open; c4dry_pw5d_v3
+  (F9PB_SCL_C first, then S_RX_SEL ~F9PB_PPS_IN, then S_FC_CTS) closes all three, DRC 0 items. rc2_post.sh now runs that
+  order.
+- **RC2's candidate: build/podfix/rc2fin/c4_pw5d/DroneChirp-TXR.kicad_pcb (md5 57b03e91a895; 08:53)** from
+  `POSTFIX=1 tools/podfix/rc2_post.sh pw5d build/podfix/rc2fin` (log build/podfix/rc2fin_pw5d.log). Its copper equals
+  the v3 dry run's item for item (bank_diff over the whole board: 0 only in either). postfix's output differs run to run
+  only in the order of its six U712/U812 tie segments in the file, not in content.
+  - F9PB_SCL_C 53.7 mm/3 vias (re-laid: S_REF_MON 6.2, F9PB_PPS_IN 21.1 + 13.9 + 0.4 mm, SNS_SCL 48.5 mm); S_RX_SEL
+    20.0 + 64.7 mm, 5 vias; S_FC_CTS 44.5 mm/4 vias.
+  - Gates: DRC 0 violations / 0 unconnected / 0 parity (no heater net open); pair_skew 27/27; --in2 and --gnss-keepout
+    clean; return vias 40, UNJOINED 7: rv_classes a 12 within 1.5 + 7 partner + 13 fail (accepted by the cavity
+    verdict, as frz35's), b 1 (OSCinM, a differential leg); REFCLK_P/N's centre-bridge vias (41.3, 25.2), (41.9, 25.8)
+    are F.Cu <-> In2, accepted by SIMULATION_PLAN 5's shared-reference rule; loop_eye equals frz35's (lane 0 177 mV /
+    175 ps, lane 1 187 mV / 200 ps).
+- **FROZEN (09:01): build/podfix/rc2/DroneChirp-TXR.kicad_pcb, md5 57b03e91a895** (read-only; .kicad_pro ce0f806b6ffc,
+  .kicad_dru 96881cee38a6; FREEZE.txt beside it). gen/ at the freeze 9c7918523cef.
+  - PI (pi_post.sh fix2, build/pi/*_pod_fix2.log): DC +2V5_CML 3.675 %, +3V3_PLL 2.167 %, +3V3_RF 1.126 % WAIVED within
+    their ceilings, the rest PASS; IPC ok; every active PDN load passes (the passive bias ports as pw5d's); jitter typ
+    passes; cavity 0 flagged in 11.
+  - P2f with its measured bridges 3.42 ps worst, 2.46 nominal (rc2fin/thermal/p2f_aslaid.log).
+  - bank_diff against frz35 (rc2fin/bank_diff_frz35.txt): bank B's rows, switches and stitching unchanged; its +3V3 and
+    +2V5_CML router lines widened (0.15 -> 0.3-1.0 mm, pol's lineage; RC2 = pol in bank B), so bank B exc. 2 is asked.
+  - Sent to S2h (09:05): P30 both lanes (--nb7 U?10, VT decouplers as shorts), P29 both lanes (--nb7 U?01, DC blocks and
+    C?07 at RF impedance), pair_skew/clock_paths, bank B exc. 2.
+- **S2h (09:05):** RC2 frozen as build/podfix_s2h/RC2.kicad_pcb; --gnss-keepout 0; region_guard fits (the cold-bridge
+  fill cut lies in the windows' north buffer, modelled as built); pair_skew 27/27 (lane 1's TX clock skew 0.0 ps);
+  clock_paths worst margins TX clocks 9.8 / 8.9 dB, sampler clocks 9.1 / 9.1 dB (RC1 8.6 / 8.1, 9.0 / 9.2), receiver
+  phase skew -4.0 / -8.9 ps. EM: P30 both lanes (about 09:45-10:00), then P29 both lanes (about 11:30), then bank B
+  exc. 2. P29's DC blocks and C?07 (all 100 nF) go in as PEC shorts: --rl turns any R under 0.5 ohm into a short since
+  C722's instability; the dropped 0.4 nH is j2.9-4.0 ohm at L5/L1, within about 0.1-0.3 dB.
+- **Release prep (09:05-09:20), on a scratch copy of the tree:** gen/board.py --sync-values changes no value (R418 is
+  already 17.2 k); make_release runs (with its parity gate skipped there only: tools/parity_check.py fails on shared
+  files others own: docs/SIMULATION_PLAN.md, sim/PATH_MODEL.md, sim/pi/cases_pod.py newer here, firmware/src/sensors.c
+  newer in the ECP5 repo). Fixed on the way (shared mfg/make_release.py, pushed): a part with no LCSC number was put
+  with the parts fitted by hand ("no solder"); now gen/parts.py marks R 17.2k TF lcsc_pending and it goes on the BOM
+  and the CPL as "LCSC PENDING RT0402BRD0717K2L"; mfg/release_blockers.md's R418 item heads "Not ready to order".
+  BOM diff against RC1 (tools/podfix/bom_diff.py): 25 added, R418 16.9 k -> 17.2 k (pending), 11 values changed.
+  The lineage patches are regenerated against gen/ 434ec2165fbb (gen_pw5d.patch is my two gen/ edits).
+- **Done while S2h runs (09:15-09:30):** README renders of RC2 (tools/readme_figures.py --board build/podfix/rc2/...:
+  pod_iso, pod_top, pod_bottom, closeup_legs_A (now RC2, not fin1), closeup_rows_A, closeup_out_A, closeup_gnss_A in
+  docs/images/readme/); RC2's cost (mfg/cost_estimate.py, build/COST_ESTIMATE.md): $1,848-1,993 for 5 PCBs with 2
+  assembled (+ two Brain-1s $880), $924-996 per assembled board; U412 TLA2528IRTER short at JLCPCB (1 in stock, 4
+  needed), added to mfg/release_blockers.md; docs/BOARD_COMPARISON.md's pod column (cost, parts 824, P2f, order notes)
+  refreshed, not yet pushed (its status rows wait for S2h).
+- **Running jobs (mine):** none. **Pod fix agent 6 handed back at about 09:35**, with S2h's EM still running (its own
+  jobs); the remaining release steps are listed under Next.
+- **Coordinator (09:25) on the parity gate:** the pushes of docs/SIMULATION_PLAN.md, sim/pi/cases_pod.py and
+  firmware/src/sensors.c were denied by the permission system for other agents, so they are NOT mine to push: they wait
+  on the owner. sim/PATH_MODEL.md is S2h's to push. Everything else for the release is prepared on the scratch working
+  copy (/tmp/claude-1000/.../scratchpad/rel/DroneChirp-TXR); mfg/release/ in the tree is published only after S2h
+  passes and the owner has dealt with those three files.
+- **Next:** S2h's verdicts -> (parity resolved) hardware/ gets RC2 (board + its .kicad_pro), --sync-values, pcb_check,
+  make_release; README (renders running), BOARD_COMPARISON (--diff, --push), lineage regen again if gen/ moves.
+ -> the full gates, bank_diff, PI with cavity ->
+  freeze (build/podfix/rc2/) -> S2h -> release.
+
+### Pod fix agent 5's state (2026-11-27, from about 00:30; kept current)
+
+- **RC2's lineage now:** pol (pol35b + postfix) -> **pw5** (the pod power helper's power stage, from the main tree's
+  netlist with the split sense: C480 1 uF, R481 100 ohm, +3V3_PLL at local sense, no SNS_PLL/C482/R483), started
+  after about 03:15 -> Pod fix agent 5's post-pass (close4) -> gates -> freeze -> S2h -> PI -> release. pw4 (the same
+  stage on the old netlist) ended its repair with 14 nets in pieces (SZG_SCL/SDA, S_F9PA_SCL, TX_EN_3V3, ISNS_CML,
+  ISNS_RF, ISNS_3V3, SNS_CML, SNS_PLL, heater link Net-(R532-Pad2), my three). The coordinator's rule: more than two
+  power or heater nets to post-route -> pw5. pw4 is gated for its list and PI only.
+- **The post-pass, tools/podfix/close4.sh BOARD OUTDIR "SPECS" "PRE" [POST]** (all tracked; build/podfix/scripts/
+  forwards):
+  - PRE (close4_apply.py's edits, before the search): on pw4 it was --drop-net SNS_PLL --remove R482 --remove R483
+    --swap R480=C480 --renet U404 --track F.Cu:46.4,17.0,46.4,16.5:0.4:ISNS_PLL --sync-values (parity 0 in a dry
+    run). On pw5, which carries the new netlist, likely only the U404.8 stub, if gen/ hasn't laid it: check U404.8's
+    copper first.
+  - SPECS (close4.py; walls and options per spec):
+    - `S_RX_SEL@28,3,47,26%32,21,2`: two legs; 0.025 mm steps out of J1.17's pocket (the 0.50 mm gap past S_TX_EN's
+      via), then 0.05 mm steps round lane 0's west side;
+    - `S_FC_CTS@3,3,48,26`;
+    - `F9PB_SCL_C@36,2,78,30~S_REF_MON`: its way east runs through the U406 power area, so judge it on pw5's copper;
+      lane 1's input band stays walled (coordinator);
+    - SNS_CML variant A: `SNS_CML@0,0,80.05,78~<slow nets>!18,26,62,60|1,68.5,31.6,108.3|48.4,68.5,79,108.3#heat=2,
+      heatin=1,heatsoft=400,heatpadsoft=1,heatx=35.6/-1/56/21.5,clrfast=0.5,layers=In2.Cu,keepfrom=<dump of the
+      rework's imported.kicad_pcb>,w=1.6,maxexp=14e6,step=2,softc=20`. The slow nets: S_*, SZG_*, F9P* signals (not
+      the _3V3 rails), R_GA, VIO, TX_EN_3V3, PPS_3V3, SNS_SCL/SDA. Report every heater crossing to the power helper.
+  - POST: `--restore Net-(L286-Pad1)=build/podfix/freeze/DroneChirp-TXR.kicad_pcb` if L286 is broken again (a GND
+    join via in its spot comes out, said aloud).
+- **Gates:** tools/podfix/gates.sh BOARD TAG (pair_skew 27/27, return vias, --in2, --gnss-keepout, and DRC through
+  parity.sh: schematic parity against the main tree's sheets, unconnected nets by name, heater nets flagged "RELEASE
+  BLOCKER"); rv_classes.py BOARD gates/rv_TAG.txt; loop_eye.py TAG; bank_diff.py frz35 BOARD for lane windows
+  (18 26 38 60 / 42 26 62 60) and bank B; PI: the power helper's tools/podfix/pi_post.sh BOARD fix2.
+- **Done:** the merge agreed; parity re-checked (frz35 and pol hold 0 against their own sheets); the scripts moved to
+  tools/podfix/ with the recipe below; the sense-line rules settled (coordinator); close4 dry runs on pol35b and pw4's
+  first pass.
+- **Next:** pw5 ends -> close4.sh -> gates -> freeze RC2's candidate (build/podfix/rc2/) -> the power helper's PI ->
+  S2h (P30 both lanes, P29 lane 1's Q2 legs, pair_skew/clock_paths, bank B exc. 2 if the diff shows row-B copper) ->
+  --sync-values, make_release, README renders, BOM diff (tools/podfix/bom_diff.py), BOARD_COMPARISON.md (parity_check
+  --diff, --push). Regenerate tools/podfix/lineage/*.patch against the final gen/ before the release.
+- **S2h on frz35 (after the hand-back):** P29 passes on both lanes.
+  - Lane 0: 71.4 dB at L1 against 59, 72.8 dB at L5 against 67; the worst leg is P into J701.
+  - Lane 1: 74.5 dB and 79.0 dB.
+  - P30 on the old model: 105.1 / 114.1 dB. The corrected model (U?10's D-to-VT 50 ohm, C?22 by its real impedance)
+    is running on lane 0 and may move P30.
+  - The adopted P30 rule (SIMULATION_PLAN 5): VT on F.Cu, decoupled at the pins; any unavoidable inner leg gets a
+    100 pF at its device-side via and a fence.
+  - frz35 (and so pol, pw4 and pw5 unless gen/ changes) has G0_VT on 3.2 mm In3 + 1.7 mm B.Cu, and G1_VT on 8.3 mm
+    In3 + 4.0 mm B.Cu, 4 vias each. That is a gen/revb_plan change for RC2, not a close4 job: raise it with the
+    coordinator before pw5 is final.
+- **Running jobs (mine):** none. The reworks (pw4, pw5) are the power helper's (process groups in runs/NAME/run.pid).
+
+### RC3 candidates: decoupling with no clean spot on RC2 (pod power helper, 2026-11-27)
+
+P26's decoupling at the passive bias ports: RC2 places C280/C281 (R201), C381 (R301) and C737 (R710). The six below
+found no spot within 2.2 mm, on B.Cu or F.Cu, clear of every other net's copper in pol, RC2's source.
+- In pw4 they had been placed on other nets' copper: C380 on HEAT1_I's B.Cu run, C736/C738 on heater link R532's.
+  C739's and C837's new vias dropped PPS_3V3, G1_VT and TP_G1_D in the GNSS boxes.
+- Placing them means re-routing what they sit on, which pw4's repair could not do.
+- The coordinator took them out of RC2's schematic. Their ports keep the freeze's impedance (sim/pi pdn.py, the worst
+  to 100 MHz, build/pi/pdn_pod_fix.log).
+
+| part | value | port | what the port is | freeze worst to 100 MHz |
+|---|---|---|---|---|
+| C380 | 100 pF | R301.1 | channel B TX flip-flop's VT bias | 1.339 ohm |
+| C739 | 100 nF | R715.1 | lane 0 sampler's output pull-up | 1.194 ohm |
+| C736 | 100 nF | R716.1 | lane 0 sampler's output pull-up | 0.736 ohm |
+| C738 | 100 pF | R716.1 | lane 0 sampler's output pull-up | 0.736 ohm |
+| C837 | 100 nF | R810.1 | lane 1 sampler's VT bias | 2.609 ohm |
+| C839 | 100 nF | R816.1 | lane 1 sampler's output pull-up | 1.236 ohm |
+
+- **C736, C738, C739 and C839 sit on the sampler pull-ups.** That is the one physical supply-to-jitter path (sim/pi
+  jitter.py: a sampler's output pull-ups to its own VCC). The freeze's jitter passes with typical sensitivities.
+- **They go back in with any VT re-plan** that S2h's corrected-model P30 result calls for, together with the copper
+  they would sit on (R532's link, HEAT1_I, PPS_3V3's In3 run).
+- **(B) +2V5_CML's remote sense** (the coordinator, 2026-11-27): RC2 senses locally at 2.580 V (SIMULATION_PLAN 5,
+  waiver 1).
+  - Remote sense needs U406's OUT to keep a short way to C418 (its only output capacitor) once pin 8 is SNS. Either
+    move U410 and J902.MP's ground via off the front of U406's pins 7-10, or add a second output capacitor at U406's
+    north exit.
+  - The tested escapes are in build/podpower/decap_plan_pw5c.py: SNS via (61.0, 16.98), NR/SS planned whole through
+    In2's +3V3 pour, U410.2's and J902's vias pinned. They passed the import gate (runs/pwt5b, pwt5c), but ISNS_CML
+    then reached C418 only by a 25 mm detour.
+  - The parts were C480 (1 uF, SNS to OUT) and R481 (100 ohm at U301.12), and SNS_CML's line, close4's variant A.
+- **To re-site them:** tools/podfix/capfind.py BOARD_JSON TARGETS OUT. Every other net's copper is hard there, the fix
+  that pw4 lacked.
+
+### RC2's recipe: rebuilding the routed board (Pod fix agent 5, 2026-11-27; the coordinator's reproducibility rule)
+
+The routed hardware/DroneChirp-TXR.kicad_pcb is the source of truth for fabrication. This recipe lets a reviewer
+rebuild it. The scripts are tracked in **tools/podfix/** (moved from the untracked build/podfix/scripts/, which now
+holds forwarders to them). **tools/podfix/lineage/** holds each step's gen/ as a patch against the tracked gen/ and
+the untracked inputs (placement, net classes). A step's gen/ is rebuilt with
+`cp -r gen gen.X && patch -p1 -d gen.X < tools/podfix/lineage/gen_X.patch`; the patches are against gen/ at
+md5 29ef4e493a8b (`cat gen/*.py | md5sum`: RC2.1's gen/, 2026-11-27, the release's ec4ad8f30a84 plus R_B 47 ohm in gen/sch_heat.py and gen/parts.py's note; before that ec4ad8f30a84, after U412's ADS7128, the net class patterns and write_classes' DIFF; regenerated by tools/podfix/lineage_regen.sh, which keeps each
+step's whole gen/ in build/podfix/lineage_trees/; gen_pol.patch rebuilds the old base 46f4be2f3782; pw5-pw5d's placement is
+lineage/placement_pw5.json, md5 6726920dd6ba). Every rework launch sets COSTASLINK_ROUTE_SEED=SEED
+DRONECHIRP_REWORK_ONLY=1 DRONECHIRP_SIG_POP=4 DRONECHIRP_REPAIR_S=2400 DRONECHIRP_REPAIR_MORE=1 (tools/podfix/launch.sh
+NAME SEED [VAR=VALUE] [SRC=..] [RIP_ONLY=..] writes runs/NAME/run.sh: `gen/board.py --rework SRC --rip LIST`, in a copy
+of the tree with build/placement.json and build/netclasses.json). Boards are md5 of the .kicad_pcb.
+
+| step | input board (md5) | how | gen/, placement | output (md5) |
+|---|---|---|---|---|
+| 0 | round A (33ecd7ffd1bf..., build/podfix/src/roundA.kicad_pcb; its own history in the round A notes above) | - | - | - |
+| 1 rw2 | round A | rework, seed 11, --rip TX1_P,TX1_N,RX1_P,RX1_N,LOOP1_P,LOOP1_N,REFCLK_P,REFCLK_N,P2C_CLK_P,P2C_CLK_N,PLL_CSB | gen_rw2.patch, placement_rw2.json | 86600948ce09... (build/podfix/src/rw2.kicad_pcb) |
+| 2 fin35 | rw2 | launch.sh fin35 11 DRONECHIRP_PAIR_FIRST=LOOP0_P,LOOP1_P,CLK_Q0P,TX0_P,TX1_P,RX1_P,RX0_P (launch.sh's default rip: the ten pairs' legs, INJ0/1, S_RX_SEL, G0/G1_N1, _D, _V3) | gen_fin35.patch, placement_fin35_pol35b.json | 053da7f19dbb... |
+| 3 freeze (frz35) | fin35 | tools/podfix/join_pass.py IN OUT (stitch.join_return_vias, refill; was scripts/join_test.py) | as step 2 | 23f6afece7a6... (build/podfix/freeze/) |
+| 4 pol35b | frz35 | launch.sh pol35b 11 SRC=frz35 RIP_ONLY=S_FC_CTS,F9PB_SCL_C,S_RX_SEL,CLK_Q2P,Net-(U103-Q2_N) | gen_pol35b.patch, placement_fin35_pol35b.json | 7e290f8514d5... |
+| 5 pol | pol35b | tools/podfix/postfix.py IN OUT (stitch.ep_vias, join_return_vias, drcfix; fills between) | gen/ (46f4be2f3782) | c295b3d16... (build/podfix/pol/ = build/podpower/src_pol.kicad_pcb) |
+| 6 pw4 (pod power helper; superseded by 6b) | pol | launch.sh pw4 11 SRC=build/podpower/src_pol.kicad_pcb RIP_ONLY=ISNS_CML,ISNS_PLL,ISNS_RF,SNS_CML,SNS_PLL DRONECHIRP_POWER_STAGE=1 | gen/ (46f4be2f3782), placement_pw4.json | 04ca841303b9 (03:52; superseded by 6b: 14 nets in pieces) |
+| 6b pw5 (pod power helper) | pol (c295b3d16...) | import gate first: tools/podfix/power_import_test.sh pwt5d build/podpower/src_pol.kicad_pcb NONE (no net outside the stage's own dropped); then tools/podfix/launch.sh pw5 11 SRC=build/podpower/src_pol.kicad_pcb RIP_ONLY=NONE DRONECHIRP_POWER_STAGE=1 | gen/ 3cd39b60e2ef (the main tree's at launch, 04:27), build/placement.json 6726920dd6ba | 8416fda8c126 (05:34; gate_pw5: 0 violations, 3 unconnected = close4's three; superseded by 6c) |
+| 6c pw5b (pod power helper) | pol (c295b3d16...) | import gate tools/podfix/power_import_test.sh pwt5f build/podpower/src_pol.kicad_pcb NONE; tools/podfix/launch.sh pw5b 11 SRC=build/podpower/src_pol.kicad_pcb RIP_ONLY=NONE DRONECHIRP_POWER_STAGE=1 (pw5 plus: no widening in the protected boxes or bank A; +2V5_CML's In3 run twinned; a second +5V via at (33.9, 5.5) and a second R497 feed) | gen/ 25235d02eef9, build/placement.json 6726920dd6ba | c469637a7c7d (06:39; PI clear; DRC 1 clearance: CLK_S1_P 0.19 -> 0.2 mm, the widening guard's side effect; superseded by 6d) |
+| 6d pw5c (pod power helper) | pol (c295b3d16...) | as 6c, with the widening guard fixed (only the widened rails' tracks held out of it, in their order): tools/podfix/launch.sh pw5c 11 SRC=build/podpower/src_pol.kicad_pcb RIP_ONLY=NONE DRONECHIRP_POWER_STAGE=1 | gen/ 04fde2edc4c5, build/placement.json 6726920dd6ba | e4edfce8be8a (07:33; DRC 0 violations, 3 unconnected = close4's three; differs from pw5b only in CLK_S1_P's segment, 0.19 mm again; superseded by 6e) |
+| 6e pw5d (pod power helper; the coordinator's two changes) | pol (c295b3d16...) | as 6d, plus: the GND fills on F/In2/B cut over the slots' inner bridges (routes.bridge_cuts; F keeps +-1.35 mm round the OUT_A/OUT_B CPWG lines), and S_RX_SEL's way kept open to the stage's added copper (routes.KEEP_CORRIDORS, KEEP_PATHS: close4's route on pw5). Import gate runs/pwt5g; tools/podfix/launch.sh pw5d 11 SRC=build/podpower/src_pol.kicad_pcb RIP_ONLY=NONE DRONECHIRP_POWER_STAGE=1 | gen/ 1fb8efa49e7b, build/placement.json 6726920dd6ba | 3b05999633df (08:02; PI clear; bridges' GND fills 0 on F/In2/B but OUT_A/OUT_B's CPWG strips and lane 1's In2 pour; DRC: close4's three + 1 clearance at CLK_S1, the lineage's 0.19 mm drcfix segments re-matched at 0.2: run tools/podfix/postfix.py as in step 5; return vias 40: REFCLK_P on the centre bridge) |
+| 7 postfix (Pod fix agent 6) | 6e (pw5d, 3b05999633df) | tools/podfix/postfix.py IN OUT (stitch.ep_vias, join_return_vias, drcfix, fills), as step 5 made pol: on pw5d it puts CLK_S1_P's jog (42.001, 64.25)-(42.001, 64.404) back to pol's 0.19 mm (pw5d's rework re-matched it at 0.2, 0.146 mm from CLK_S1_N). Run by `POSTFIX=1 tools/podfix/rc2_post.sh pw5d` into build/podfix/rc2post/src_pw5d/. (The old step 7, pw4's split-sense swap, is not used: pw5's lineage is routed from the netlist with both LDOs sensing locally.) | gen/ 9c7918523cef | 5a6f432461da (build/podfix/rc2fin/src_pw5d/; the file's item order varies run to run, not its content) |
+| 8 close4 (Pod fix agent 6) | 7 | `POSTFIX=1 tools/podfix/rc2_post.sh pw5d build/podfix/rc2fin` (steps 7-9 in one: postfix, then close4, the gates, rv_classes, loop_eye, bridge_copper): the board copied with its .kicad_pro/.kicad_dru; close4_dump.py; PRE = tools/podfix/pocket_exit.py GEOM S_FC_CTS B.Cu 9.6 42.15:42.36 41.98:42.12 9.05:9.35 42.025,8.475 (J1.27's exact exit: `--track B.Cu:42.32,9.6,42.015,9.1:0.15:S_FC_CTS --track B.Cu:42.015,9.1,42.025,8.475:0.15:S_FC_CTS`); tools/podfix/close4.sh IN OUTDIR "SPECS" "PRE", SPECS in this order: `F9PB_SCL_C@36,2,78,30~S_REF_MON,F9PB_PPS_IN#relaysoft=S_TRIG/SNS_SCL/SNS_SDA/S_F9PB_SCL/S_F9PB_SDA/F9PB_SDA_C/F9PB_READY/S_GNSS_EN/F9P_PPS_IN/S_PPS_F9P S_RX_SEL@28,3,47,26~F9PB_PPS_IN%32,21,2 S_FC_CTS@3,3,48,26` (pw5d's new GND vias at (37.72, 22.81), (38.26, 24.1) leave room for both lines only in this order; the dry run c4dry_pw5d_v3 gave DRC 0 items); no POST | tools/podfix/close4*.py, pocket_exit.py, rc2_post.sh; gen/ 9c7918523cef (gen_rc2.patch, from runs/pwt6a's gen/) | **57b03e91a895** (08:53; build/podfix/rc2/, frozen 09:01) |
+| 9 gates | RC2 (each gate's DRC with the board's own .kicad_pro/.kicad_dru: parity.sh takes them from beside the board) | tools/podfix/gates.sh BOARD TAG; rv_classes.py BOARD RV.txt; bank_diff.py frz35 BOARD box; loop_eye.py TAG (the loopback eye from gates/ps_TAG.json: the polarity acceptance; legmodel.py beside it, on the pod's own sim/tap_branches.py); sim/pi/extract.py + cavity.py --pcb-json | - | - |
+| 10 release (Pod release agent) | RC2 (57b03e91a895) | `cp build/podfix/rc2/DroneChirp-TXR.{kicad_pcb,kicad_pro} hardware/` (the .kicad_dru is the same, 96881cee38a6); `python3 gen/project.py` (the fixed net class patterns over RC2's project: .kicad_pro 98e12f8722fe, differing from RC2's ce0f806b6ffc only in the patterns, the classes' order and four keys at KiCad's defaults); `python3 gen/board.py --sync-values` (U412's value, LCSC and MPN, and pad 12's open net renamed); `python3 tools/pcb_check.py` and `tools/podfix/parity.sh hardware/DroneChirp-TXR.kicad_pcb rc2rel`: DRC 0/0/0 | gen/ ec4ad8f30a84 (the schematic regenerated with U412 an ADS7128) | **731f069a0b3e** (hardware/DroneChirp-TXR.kicad_pcb; the copper is RC2's: the board diff is U412's three fields and pad 12's net name) |
+| 11 RC2.1's pours (Pod fix agent 7) | RC2 as released (hardware/DroneChirp-TXR.kicad_pcb, 731f069a0b3e), with hardware/'s .kicad_pro/.kicad_dru beside it | `tools/podfix/heater_pours.py IN OUT`: one B.Cu zone per Q50x on Net-(Q50x-C), priority 3, 0.2 mm clearance and minimum width, pads joined solid, islands removed, uuids seeded (5021); Q502-Q504 from fixed outlines; Q501's box x 53.4-66.4, y 50.6-60.0 carved 0.42 mm off every fast net's copper (B.Cu tracks and pads, all vias) and every B.Cu rule area (the antipads), one zone per carved piece that meets its own copper, holes fractured (KiCad saves a zone outline as one polygon without holes); every zone refilled. It prints the fill check: nothing fast and no antipad within 0.40 mm of Q501's fill | gen/ 29ef4e493a8b (R_B 47 ohm) | 3cac32953ff6 |
+| 12 R_B's fields | 11 | `tools/podfix/close4_apply.py IN build/podfix/rc21/none.json OUT --sync-values` (none.json = `{"add": [], "rip": []}`): R504/R515/R526/R540 to 47, C25118, 0402WGF470JTCE from hardware/checks/netlist.net; refill. KiCad's save rewrites the .kicad_pro beside OUT (the classes in another order, four keys at KiCad's defaults); the release keeps hardware/'s 98e12f8722fe, which is the same in substance | gen/ 29ef4e493a8b | **484ce68c7fda** (RC2.1; build/podfix/rc2_1/, frozen) |
+| 13 RC2.1's gates | RC2.1 with hardware/'s .kicad_pro/.kicad_dru | as step 9 (build/podfix/rc21/gates.sh), plus `tools/podfix/heater_tj.sh BOARD OUTDIR BRIDGES` (the Tj gate, docs/THERMAL.md 11) and `tools/podfix/bank_diff.py RC2 RC2.1 BOX --fills` per region (build/podfix/rc21/bank_diff_rc2.txt) | - | - |
+| 14 release of RC2.1 (Pod release agent) | RC2.1 (484ce68c7fda, build/podfix/rc2_1/) | in hardware/ since step 13 with hardware/'s .kicad_pro 98e12f8722fe and .kicad_dru 96881cee38a6; `python3 gen/board.py --sync-values` (0 changes: the file is saved byte for byte); `python3 tools/pcb_check.py` and `tools/podfix/parity.sh hardware/DroneChirp-TXR.kicad_pcb rc21rel`: DRC 0/0/0; `sim/pair_skew.py --gate` 27/27; the heater gate redone on its copper (build/podrel/heater/: q_dump.py, q_local.py, pod_tj.py); `mfg/make_release.py --label "rev B release candidate 2.1, 2026-11-27, awaiting Jason's review"` stops at its parity gate on the owner's three files, and a scratch dry run past it gives 160 BOM lines and 734 placements on their pads | gen/ 29ef4e493a8b | **484ce68c7fda** (hardware/DroneChirp-TXR.kicad_pcb) |
+
+close4's specs and the files' md5s are filled in when steps 6-8 run. **The power stage is on by default since RC2** (gen/routes.POWER_STAGE; DRONECHIRP_POWER_STAGE=0 turns it off), so a
+clean-tree rebuild keeps it; launch.sh's explicit DRONECHIRP_POWER_STAGE=1 is now redundant but harmless. Checked:
+import tests with it set (runs/pwt6a) and unset (runs/pwt6b) on gen/ 9c7918523cef give power_test boards identical to
+pw5d's own import gate (runs/pwt5g; md5 d61ae6d19bb7). make_release does not rebuild the board, so it needs no flag. **Every step's input board needs its .kicad_pro and .kicad_dru beside it** (Pod fix agent 6, 2026-11-27): close4_apply.py
+refills the zones, and without the board's own rules pcbnew fills to the defaults (on pw5, about 500 GND clearance
+errors against the fast nets and a broken +2V5_CML). Copy the three files together, e.g. `cp RUN/hardware/DroneChirp-
+TXR.{kicad_pcb,kicad_pro,kicad_dru} DIR/`, or pass the run's hardware/ board itself. Every staged board's DRC is run through tools/podfix/parity.sh: kicad-cli checks schematic parity only against a schematic beside the board, so a board in build/ alone reports 0 parity unchecked. **The gates must use the board's own .kicad_pro and .kicad_dru** (the coordinator, 2026-11-27): since then parity.sh takes the pair beside the board and prints which it used, falling back to hardware/'s. Until then it took hardware/'s, so RC2's gates ran with RC1's project, which lacks 14 of RC2's RF names (G0/G1's JACK, P, N1, O1, O3, D and Net-(R209/R309-Pad2)). RC2 with its own project: DRC 0/0/0.
+
+- **Step 6's launch gate, the import test (pod power helper, pw5):** before a power-stage rework, run its import only
+  (tools/podfix/power_import_test.sh NAME SRC RIP_ONLY). Its "rework: X meets Y" lines and the dropped list
+  (tools/podfix/dropped.py SRC IMPORTED RIPPED) must name no net outside the stage's own: U406's (ISNS_CML, SNS_CML,
+  NR/SS) and the AUGMENT rails' GND.
+- **Step 6, the power stage (pod power helper):**
+  - Its code is gen/routes.py's "(pod power helper)" functions: power_trunks, power_dedupe_vias, sense_lines,
+    second_feeds, and the multi-via and widening changes. They are on only with DRONECHIRP_POWER_STAGE=1.
+  - It also uses gen/decap_plan.PH_SITES, PH_ESCAPES and PH_LINKS.
+  - pw4's netlist had 14 new parts (C280/C281, C380/C381, C736-C739, C837, C839, R480-R483), and
+    placement_pw4.json is gen/placement.py's own output on it (820 parts unchanged).
+  - **pw5 (2026-11-27), from the main tree as it stands:**
+    - The new parts are C280, C281, C381, C737 (decoupling). The six without a clean spot are RC3 candidates (above).
+    - Both precision LDOs sense locally. R418 = 17.2 k (U406 at 2.580 V) is a value change only.
+    - No planned trunks (DRONECHIRP_PLANNED_TRUNKS off). +5V and +3V3 get second feeds (the +5V In3 legs' twins) in
+      free cells after the import, and +3V3_PLL is no longer an AUGMENT rail.
+    - Nothing is ripped (RIP_ONLY=NONE: rework logs "no net NONE"). Its import gate is runs/pwt5d.
+- **The PI step on RC2's board:** `tools/podfix/pi_post.sh BOARD fix2 [GATE_NAME]`.
+  - It runs gates.sh if GATE_NAME is given, then sim/pi/extract.py to build/pi/pod_fix2.json.
+  - Then dc.py --landing (with the fault check), pdn.py, jitter.py and cavity.py, all --pcb-json
+    build/pi/pod_fix2.json --tag fix2.
+  - Logs go to build/pi/*_pod_fix2.log, plots to docs/images/sim/pi_*_fix2_*.png.
+
+### Pod fix agent 4's state (2026-11-26, from about 17:25; kept current)
+
+- **FROZEN for S2h and PI (22:25): build/podfix/freeze/DroneChirp-TXR.kicad_pcb** = fin35 (seed 11) + the refill's
+  join pass (scripts/join_test.py). Gates: gates/gate_frz35.txt (pair_skew 26/27, the Q2 leg in pieces; --in2 and
+  --gnss-keepout pass; 4 nets in pieces; DRC 3 + 9; return vias 41 / UNJOINED 8 / no-fill 6). Bank B diff against RC1:
+  freeze/bank_b_diff.txt (rows, switches, stitching unchanged). PI (build/pi/*_pod_fix.log, --tag fix): cavity 0
+  flagged in 11 cavities; DC +2V5_CML 4.68 %, +3V3_PLL 2.22, +3V3_RF 1.13, +3V3 3.12 (FAIL), +5V 2.04, +2V8_GNSS 0.05;
+  PDN 16 loads over (the CML rail's at 100 MHz). Return-via classes: scripts/rv_classes.py (a: 14 within 1.5 + 5
+  partner + 13 accepted by the cavity verdict; UNJOINED 8; b: OSCinM at 1.25 mm). Polarity: scripts/loop_eye.py.
+- **pol35b (the polish, 00:17) + scripts/postfix.py = build/podfix/pol/DroneChirp-TXR.kicad_pcb (NOT swapped in):**
+  pair_skew 27/27 (CLK_Q2 coupled 23.5 mm); --in2 and --gnss-keepout pass; DRC **0 violations**, 4 unconnected (S_RX_SEL,
+  F9PB_SCL_C, S_FC_CTS still in pieces, and a new break in Net-(L286-Pad1), lane 0's choke leg, at (21.9-22.3, 59.8-60.8)
+  between F and B); return vias 39 / UNJOINED 7. Region diff against the freeze (scripts/bank_diff.py): lane 0 window
+  S_RX_SEL, +2V5_CML, +5V, Net-(L286-Pad1) re-routed; lane 1 window CLK_Q2P / Net-(U103-Q2_N) laid (2.74 / 3.11 mm from
+  GNSS lane 1's can box: S2h's P29 lane 1 rerun if this board is used), S_RX_SEL, +3V3, ISNS_GNSS; bank B: +2V5_CML and
+  +3V3 lines only. Told the coordinator before any swap.
+- **gen/ since the freeze (in any run launched from now):** stitch.ep_vias (U712/U812 EP vias and pin ties), Free
+  ignores paste-only pads, drcfix._fine, gen/placement.py's TX DC-block nets after the polarity swap (placement runs
+  again: 834 parts, the 820 old ones unmoved, in a scratch tree after gen/schematic.py and tools/sch_check.py).
+- **RC2 now waits on the pod power helper** (its pw2 from the freeze; proposal in the chat log: its pw3 from pol35b or
+  the freeze). Then, on that board: the region diffs, S2h, then the steps below.
+- **Next (in order):** pol35b (a polish of the frozen board: RIP_ONLY S_FC_CTS, F9PB_SCL_C, S_RX_SEL, CLK_Q2P and
+  Net-(U103-Q2_N)) -> its GNSS (x 18-38 / 42-62, y 26-60) and bank regions diffed against the frozen board with
+  scripts/bank_diff.py OLD NEW x0 y0 x1 y1 -> tell the coordinator if they differ -> copy the chosen board into
+  hardware/ -> board.py --sync-values -> mfg/make_release.py --label "rev B release candidate 2 ..." (its pair_skew
+  gate needs 27/27) -> tools/readme_figures.py (drop the legs figure's fin1 board and the labels' fin5 board) ->
+  scripts/bom_diff.py models/rc1_release/DroneChirp-TXR_revB_bom.csv mfg/release/DroneChirp-TXR_revB_bom.csv ->
+  BOARD_COMPARISON.md's pod column (shared: parity_check --diff, --push).
+- **Same tree as agent 3** (build/podfix/; its scripts). New scripts: scripts/refill_gate.sh NAME TAG (board.py --refill
+  in runs/NAME, then gates.sh into gates/gate_TAG.txt), scripts/p30_test.py BOARD OUT (stitch.p30_fence on a copy).
+  boards/fin8_prerefill.kicad_pcb is fin8 as its rework left it.
+- **fin8 refilled (fin8r, main tree's silk.py; gates/gate_fin8r.txt):** 16 of 16 connector labels laid; DRC 2
+  violations + 11 unconnected; return vias 48 failures, UNJOINED 10 (worse: a second refill); TX0 still -6.7 ps (tune:
+  "no room for meanders on its leg"); gnss-keepout 0; --in2 passes. fin6 stopped (old code).
+- **Why RX1 is not coupled:** RX0, laid first, leaves J1.5/J1.7 on B and turns right across the front of J1.9/J1.11
+  (RX1's pads), so RX1's J1 end has 1 centre cell ("0 steps"). fin11's order (RX0 and RX1 before TX1) does not help.
+  **Why LOOP1 is not:** its U812 end has 0 centre cells (LOOP1_N's pad field 296 cells) once TX1 is laid.
+- **Code since fin11 (main tree's gen/):**
+  - routes.PIN_VIAS takes several spots per pin (the first clear one wins) and a B-side pad's stub on B: C825.1
+    (INJ1_P), J902.3 (F9PB_SCL_C), U712.9 / U812.9 (S_RX_SEL);
+  - routes.pair_return_vias: after a coupled pair, a ground via beside each of its vias, ripping the soft-wall copper at
+    the spot if need be (pairs.rv_room counts soft copper as room; fin8's P2C_CLK got 1 ground via for 5 via pairs);
+  - routes.FAST_NAMES: the rest of --return-vias' list (SQ_, REF_OUT, the U102/U103/U104 clocks, the D feeds ...), and
+    in a rework the imported fast nets get their ground vias before the pair pass;
+  - routes.p30_fence_vias (P30, DRONECHIRP_P30_FENCE=0 turns it off): GND fence vias both sides of the chains' In2 legs,
+    at most 1 mm apart, laid before the router (stitch.p30_fence, the same at the refill, found room for 14 of 95 on
+    fin8);
+  - DRONECHIRP_PAIR_FIRST=LOOP0_P,LOOP1_P,CLK_Q0P,TX0_P,RX1_P,RX0_P,TX1_P (LOOP1 before TX1, RX1 before RX0);
+  - routes.p30_fence_vias: the grid's via bans there are the cans' and the In2 crossings' (both meant for other nets),
+    so its own check (_p30_free): clear of other nets' copper on every layer, of every pad, 0.5 mm from other vias.
+    On the plan: **33 of 93 fence spots laid, 60 with no room** (the legs run under the chain's own parts and along
+    the cans' walls: an outer-side spot lands on the can's ring);
+  - routes' lane 1 loop-line escape goes WEST (U811 lies west of U812): LOOP1's U812 end had no centre cell with the
+    east escape, whatever the order (fin12: LOOP1 first, still "fan-outs 34.9 mm against 1.8 mm");
+  - tune.PARTNER_GAP 0.14 mm: on fin8, CLK_Q0 +19.7 -> -0.9 ps, TX0 -8.1 -> +0.3 ps;
+  - tidy.snap_ends (in the refill): a track end 0.1 mm off its neighbour's joined in copper but not end to end;
+    pair_skew's walker had failed the squarer row (R106.1/R136.1 "UNJOINED"). On fin8: squarer row passes, DRC
+    dangling unchanged.
+- **Runs:** fin12 (seed 11, the order alone, from 17:20): **RX1 and RX0 coupled** (53.5 / 41.5 mm), LOOP1 not,
+  P2C_CLK coupled only on the J1-rip retry (122 mm). fin13 (+ pin vias, return vias, from 17:28). fin14 stopped.
+  fin15 (seed 11) and fin16 (seed 8), from 17:49, everything above: **LOOP1 coupled at last** (9.4 mm, 0 via pairs:
+  the west escape), RX0/RX1/CLK_Q0/TX0/REFCLK coupled, but LOOP0, TX1 and P2C_CLK not (P2C_CLK's retry ripping
+  REFCLK laid it, then REFCLK would not go back). The 33 fence vias are through vias: they wall F, B and In3 along the
+  chain's legs, where the lanes had crossed. Both stopped at 18:18.
+  fin17/fin18 (the same, fence off) were stopped at 18:31 for the P30 copper.
+- **P30, the coordinator's final rule (18:20), in gen/revb_plan.py for both lanes:**
+  - input (front_end): F.Cu from C?01 to a via outside the input can's top wall, a 1.6 mm In2 tunnel (y 30.0-31.6) at
+    x 34.6 (lane 1 45.4), GND flank vias on the wall line +-0.65 mm, F.Cu inside to FL?01.1. (S2g's variant b had x
+    34.35: its west flank sat 0.17 mm inside the clip pad SH712.)
+  - output: lane 0 F.Cu from C702.2 east to x 34.6 and down the can's east side to a via at (34.6, 51.6); lane 1 from
+    C802.2 down to (45.4, 51.6); In2 under the bottom wall between flanks, then sampler_d's In2 to the D via as
+    before, fenced (routes.p30_fence_vias: 19 laid, 23 points with no room on the plan, beside U710's pins).
+  - stage(): lane 0's LNA4 (U705) supply re-drawn so the output passes east of its pins: VCC out 0.625 mm (0.15 wide)
+    and down, PON 0.15 mm west before it drops, pin 1's ground via between them at (33.75, 48.65). (Variant b fed the
+    rail from PON and left VCC open.)
+  - **fin19 (seed 11) and fin20 (seed 8), from 18:31:** everything above with the P30 copper and fence. **Pair pass:
+    9 of 10 pairs coupled** (LOOP0 42 mm, LOOP1 9.4, CLK_Q0 26, TX0 63, RX1 54, RX0 40.5, TX1 82 on the J1-rip retry,
+    REFCLK 83.5); P2C_CLK by the old pass (whole, legs 21.3 mm apart: its J1 end walled in, the retry ripping REFCLK
+    or LOOP1 did not help). fin12 gated (order alone): 4 nets in pieces, pair_skew 4 over, return vias 47 / 11, DRC
+    8 + 12.
+  - fin19 gated: pair_skew 27/27 pass; 4 nets in pieces (+2V5_CML and G1_VT walled in by the outside-In2 fence,
+    PPS_3V3, TX_EN_3V3); return vias 53 / 13; --in2 1 (the old G0_D leg, imported); DRC 48 (23 TX1 P/N shorts: its
+    centreline doubled back with via pairs 0.1 mm apart). Fixed: pairs._self_conflict, fence off by default,
+    PIN_VIAS for U403.4 and U202.1, the chain nets on the rip list.
+  - fin26-fin29 (19:42, stopped 20:05): TX1 no longer coupled (the doubled-back path refused) and P2C_CLK only in one
+    order. Cause: variant b's 4 mm of input on F.Cu outside the can carried P29's 3 mm band 2.85 mm toward the centre
+    line on each lane; the corridor between the lanes' bands, where the J1 pairs run south, closed from 10.5 to 4.8 mm.
+  - **revb_plan's input now drops to In2 at its old via (31.75, 28.8)** and runs on In2 to the wall crossing at x 34.6
+    (flanks as before), up into the can at (34.6, 31.6), F.Cu inside to FL?01.1: one 4.2 mm unfenced In2 input leg,
+    about 20 mm from the output's (P30's 15 mm).
+  - routes: a final return-via pass that rips a soft net at the ground via's spot and routes it again (kept only if
+    whole; DRONECHIRP_FINAL_RV_RIP=0 turns it off); stitch.shift_for_return (a single-ended fast via moved up to
+    0.3 mm for a ground via: none on fin19, not called in the refill); launch.sh RIP_ONLY= for a polishing rework.
+  - **fin30 (seed 11, default order), fin31 (11, TX1 before RX1/RX0), fin32 (8), fin33 (11, P2C_CLK before TX1),
+    from 20:05.** pol19: a polishing rework of fin19 (RIP_ONLY TX1 and the walled nets) testing the final pass.
+  - fin30/32/33 behaved as fin26-29 (the In2 input did not free TX1): TX1 and RX0 could not both be coupled in
+    either order, and the blocker lay beyond the retry's 3 mm. The retry now tries every coupled pair, nearest first
+    (RETRY_MOST 5). **fin35 (seed 11) and fin36 (seed 8), order LOOP0, LOOP1, CLK_Q0P, TX0, TX1, RX1, RX0, from 20:23:
+    every pair coupled but P2C_CLK** (RX0 on the retry ripping RX1; P2C_CLK couples only by ripping REFCLK, which then
+    will not go back). fin31 (TX1 first, narrow retry): RX0 and P2C_CLK not coupled. fin34: TX1 not coupled.
+  - pol19: the final pass laid 3 ground vias by ripping and re-routing 4 nets; return vias 37 failures (from 53),
+    UNJOINED 16. stitch.join_return_vias (in the refill after the fill) adds a ground via that does join where a
+    fast via's own ones miss a fill (3 of 15 on pol19). scripts/rv_classes.py BOARD RV.txt sorts the failures into
+    the coordinator's classes (fin19: a 26 = 8 within 1.5 + 12 partner + 6 fail; b 14; UNJOINED 10 a, 3 b).
+
 ### Pod fix agent 3's state (2026-11-26, from about 12:20; kept current)
 
 - **The work is in build/podfix/** (the session scratchpad is no longer used):
@@ -212,6 +768,88 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - Useful env: DRONECHIRP_COUPLED_RIP=1 (other nets' router copper becomes a soft wall, ripped where crossed),
     DRONECHIRP_COUPLED_DUMP=DIR (a failed search's stamp; scripts/stamp_view.py renders it),
     DRONECHIRP_COUPLED_PROBE="x,y,L;..." (what blocks the centre there), DRONECHIRP_COUPLED_HEUR (the A* weight).
+  - A trial's "save" deadlocks in the forked child (pcbnew's threads hold a lock at fork): use "save": false.
+- **Full reworks with coupled pairs:**
+  - fin6 (seed 11, from 15:11) and fin7 (seed 8, from 15:25), in build/podfix/runs/, autogated into
+    build/podfix/gates/gate_fin6.txt and gate_fin7.txt.
+  - fin6's pair pass laid LOOP0, CLK_Q0P, TX0, TX1 (4 via pairs), RX0 and RX1 coupled. RX1's fan-outs are 4-10 mm.
+  - The pairs ripped about 25 router nets. 15 nets were in pieces before the repair (fin4: 10), mostly S lines
+    pocketed round J1 (S_FC_CTS, S_FC_RX, S_GNSS_EN, S_RX_SEL, S_F9PB_SDA, F9PB_SCL_C, ISNS_PLL, D404-A), plus +3V3,
+    INJ1_N, TX_EN_3V3, SNS_SDA and BAND_B_V1/V1N.
+  - **Next if the repair leaves J1's S lines in pieces:**
+    - raise pairs.SOFT_COST near J1, or keep the S lines' router copper hard there (rip_ok);
+    - or plan the S-line escapes first.
+- **fin8 (seed 11) and fin9 (seed 8), from about 15:55,** have everything below, plus:
+  - coupled pairs are kept out of the repair's rip-up walls (R.coupled_nets): fin6's repair re-laid pairs for
+    minutes and could bring them back as two legs;
+  - J1's own nets (the S lines) are hard walls for the pairs' rip-up;
+  - R456 = 68 ohm in the netlist.
+  - fin7 was stopped.
+- **fin8/fin9's pair pass** (both alike):
+  - coupled: LOOP0 32 mm (2 via pairs), CLK_Q0P 25, TX0 63 (1), TX1 73 (3; 10 mm legs' mismatch), RX0 47 (3),
+    REFCLK 62, P2C_CLK 75 (5);
+  - RX1 not coupled: its J1 end had 1-50 centre cells with J1's S lines hard;
+  - LOOP1 "coupled" for 1.8 mm between 7-15 mm fan-outs: really two legs.
+  - 10 nets were in pieces before the repair, as fin4: BAND_B_V1/V1N, F9PB_SCL_C, INJ1_P, Net-(U201-CLK), RX1_P/N,
+    S_RX_SEL, THERM_N, TX_EN_3V3. The POCKET ESCAPE pass found no via spot for any of them.
+- **fin10 (seed 11, from about 16:40)** adds:
+  - a second coupled try that may rip J1's nets (for RX1);
+  - pairs.FAN_MAX: fan-outs longer than the coupled run and 8 mm are refused, and the old pass lays the pair.
+- **After fin6/fin7 (not in them):**
+  - routes.py's POCKET ESCAPE pass: a pin pocketed on one layer gets its own via (Router.fanout, 2.5 mm), then is
+    routed again; undone if no better.
+  - pairs.py's ground-via room moved to 0.85-0.9 mm (outside the 0.8/0.9 mm antipads, so the fills join it: GND VIA
+    UNJOINED).
+  - TRIES = 5.
+- **fin8's gates (17:12; fin9 is alike): the best coupled board so far, not yet a release candidate.**
+  Board: build/podfix/runs/fin8/hardware/DroneChirp-TXR.kicad_pcb; gates: build/podfix/gates/gate_fin8.txt.
+  - 4 nets in pieces: F9PB_SCL_C, INJ1_P, RX1_N, S_RX_SEL (GND is the usual false one). fin4 had 5.
+  - **--gnss-keepout 0**; --in2 passes.
+  - DRC: 3 violations, 11 unconnected:
+    - an RX0_N pair via 0.14 mm from a GND F.Cu track at (43.2, 49.2);
+    - 2 dangling stubs: +3V3_PLL In2 at (51.9, 95.6), R532-Pad2 In3 at (23.1, 63.4).
+  - Return vias: 41 failures, UNJOINED 9. Mostly P2C_CLK's 5 via pairs and REFCLK; stitch found "no room".
+  - pair_skew: 7 over the limit. Re-measured after the pair_skew.py fix below: TX1 -0.7 ps PASS, TX0 -8.1 ps.
+    Failing:
+    - TX clock lane 0 +19.7 ps (CLK_Q0P is twisted in its pads; its fan-outs differ);
+    - loop line 1 -80.7 ps (LOOP1 by the old pass);
+    - RX1 and its two sums (RX1_N in pieces);
+    - the reference squarer row (reports UNJOIN; not looked at).
+  - **sim/pair_skew.py's TX rows** listed TX?_P through C?01, before the swap. Now TX?_P goes through C?02 (pushed to the
+    ECP5 with parity_check). tune.py reads those rows, so fin8's TX0 was not tuned; a refill fixes it.
+- **Still running:**
+  - fin6 (old code: likely poor);
+  - fin10 (seed 11): J1-rip retry and FAN_MAX. Its RX1 still was not coupled ("0 steps" both ways): TX1, laid
+    first, boxes RX1's J1 end in;
+  - fin11 (seed 11): DRONECHIRP_PAIR_FIRST puts RX0/RX1 before TX1.
+  - Autogates write gates/gate_fin10.txt and gate_fin11.txt.
+- **Next, in order:**
+  1. Take the best of fin8/fin10/fin11. Run `board.py --refill` on it in its run tree (tune now sees the swapped TX
+     legs), then scripts/gates.sh.
+  2. RX1 coupled: fin11's order, or have the pair pass retry a failed pair after ripping the pair that walls it.
+  3. LOOP1 coupled: trial 17 laid it at 10 mm with 0 vias. In fin8 its ends grew until the run was 1.8 mm, and FAN_MAX
+     refused it. Try END_GROW without the growth for it, or plan its U811/U812 ends.
+  4. The walled nets: S_RX_SEL (U811.9/U711.9), INJ1_P (C825.1), F9PB_SCL_C (J902.3/D907.1), RX1_N. The POCKET ESCAPE
+     pass found no via spot; plan a via per pin (routes.PIN_VIAS) after looking at each pocket (`POCKET` lines in
+     route.log).
+  5. Return vias: P2C_CLK/REFCLK's pair vias lack room. Raise their via cost (REF_COST) or give the pair-via room
+     check a stricter ring; then the UNJOINED cases (ground via inside a 0.8/0.9 mm antipad).
+  6. P30's final rule when the coordinator sends it. routes.p30_reserve is the provisional room (not in fin8-fin11).
+  7. Then the hand-offs (S2f, S3b), --sync-values (R456 68 ohm, TX/RX swap: rebuild from the netlist), make_release
+     RC2, the renders, the BOM diff (add R456 33->68, C25131), BOARD_COMPARISON.md.
+- **Porting gen/pairs.py to the ECP5 board** (same router family):
+  1. add the class `"pair": 0.29` to router.CLASSES and CLS;
+  2. copy gen/pairs.py; it needs the Router's items/by_net/groups/lift/drop/track/via/polyline/rip/_kill/
+     fit_cells/own_via_guard/restore_novia/lay/route_net, router.fit, and optionally Router.zone_keep and
+     Router.gnss_parts (the P29 zones; gnss_keepouts stashes band/jack/inner/chan_ext);
+  3. in autoroute's pair loop, call `PR.route_coupled(R, P, N, layers, layer_cost, max_pop, rip_ok)` first. On success,
+     set `spec[P] = (..., coupled=N)` and `spec[N] = (..., hug_of=P)` and lay the ground return vias. Otherwise fall
+     back to the old pass;
+  4. in route_power, pop `coupled=` and call route_coupled when both legs are unrouted and bare (the repair);
+  5. the pod's DIFF_W/GAP (0.20/0.151) and via offsets (0.4/0.42 mm, ground via 0.85-0.9 mm out) are constants at
+     the top of the module.
+  - Its synthetic tests: build/podfix/scripts/test_pairs.py (a wall, a forced layer change, a twisted pair) and
+    test_band_s.py (a GNSS band crossed on In3 channels).
 - **The lanes' polarity (13:20, coordinator's approval):** the twist was in the pads. The pod now swaps P/N at the TX
   DC blocks and the RX muxes' COM pins, with TXPOLARITY/RXPOLARITY set in the gateware. Details in the chat log.
 - **pairs.py as it stands (about 14:30):**

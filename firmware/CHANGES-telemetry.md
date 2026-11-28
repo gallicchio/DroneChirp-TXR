@@ -9,7 +9,7 @@ docs/INTERFACES.md 3.6 (round seven).
 
 | Part | Address | Use |
 |---|---|---|
-| TI TLA2528 U412 (the driver also takes the ADS7128) | 0x10 | AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3/AIN4 spares on pads; AIN5-7 open, not read |
+| TI ADS7128 U412 (the TLA2528 until 2026-11-27; the driver takes either) | 0x10 | AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3/AIN4 spares on pads; AIN5-7 open, not read |
 | TMP1075 U514, U515 | 0x50, 0x51 | the clock section, the 5 V entry |
 | Bosch BME688 U413 | 0x76 | pressure, humidity, temperature; its gas heater off |
 | ST LSM6DSO U414 | 0x6A | acceleration, rotation rate, the vibration RMS |
@@ -23,10 +23,10 @@ docs/INTERFACES.md 3.6 (round seven).
   - once a second, its whole output block, and its configuration checked.
   - It all shares the sensors' bus through `sensbus.c` (owner `SB_SENSORS`), one operation at a time, with the
     TMP117s and `monitor.c`.
-- **The TLA2528:**
+- **The slow ADC (ADS7128, or the TLA2528 it replaced):**
   - manual mode is its reset state, so nothing is configured and a reset changes nothing;
   - SYSTEM_STATUS bit 7 is the presence check, and its BOR is cleared;
-  - register 20h tells it from an ADS7128;
+  - register 20h tells the two apart (F0h on the ADS7128, 0 on the TLA2528);
   - a conversion is a CHANNEL_SEL write and a repeated-START read of 12 bits of +3V3 (the pMCU's measured VDDA).
 - **The BME688:**
   - heat_off = 1 and run_gas = 0, written once; nothing else of the gas side is touched;
@@ -47,7 +47,7 @@ pressure) while a chip is missing or failed.
 | Offset | Name | Meaning |
 |---|---|---|
 | 0x00 | SENS_ALARM | [0] Vtune outside 0.4-2.8 V, [1] DET_REF, [2] DET_CLK outside -30..+15 dBm (the ADL5904's specified range, until the levels are measured); held two readings either way |
-| 0x02 | SENS_FAULTS | missing or failed: [0] the TLA2528, [1] the BME688, [2] the LSM6DSO, [8] U514, [9] U515 |
+| 0x02 | SENS_FAULTS | missing or failed: [0] the slow ADC, [1] the BME688, [2] the LSM6DSO, [8] U514, [9] U515 |
 | 0x04 | SENS_INFO | [1:0] the ADC found (1 TLA2528, 2 ADS7128), [2] a BME688, [11:8] 2 (the extra TMP1075s) |
 | 0x06 | IMU_SAMPLES | acceleration samples in the last vibration window (about 50) |
 | 0x08 | SENS_CYCLES | slow cycles (1 s), wrapping |

@@ -263,7 +263,7 @@ is renewed every 106 ms); every reading of a chip that is missing or failed read
 | | | 3 | **rev B:** +2V8_GNSS, the GNSS LNAs' rail (`ISNS_GNSS` to `+2V8_GNSS` across R901 on the GNSS sheet) | 50 mohm (0.8 mA) |
 | TMP1075 U510-U513 | 0x4C-0x4F | | temperature, 0.0625 C, +-1 C max; ALERT not connected | |
 | **round seven** (docs/TELEMETRY.md): | | | | |
-| TLA2528 U412 | 0x10 | AIN0 | `VTUNE_MON`: the LMX2572's Vtune through 100 k and a TLV9061 follower (U108); expected 0.4-2.8 V | 12 bits of AVDD (+3V3): 0.81 mV |
+| ADS7128 U412 (the TLA2528 until 2026-11-27, short at JLCPCB; ALERT, pin 12, open) | 0x10 | AIN0 | `VTUNE_MON`: the LMX2572's Vtune through 100 k and a TLV9061 follower (U108); expected 0.4-2.8 V | 12 bits of AVDD (+3V3): 0.81 mV |
 | | | AIN1 | `DET_REF`: the reference's level at the squarer's input, ADL5904 U106 behind 330 / 49.9 ohm (36.5 mV/dB, -30 dBm at about 0.19 V) | |
 | | | AIN2 | `DET_CLK`: the 3.75 GHz bit clock's level at the fanout's Q2+, ADL5904 U107 behind 470 / 49.9 ohm | |
 | | | AIN3, AIN4 | spares, each on a test pad | |
@@ -287,7 +287,7 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
 | Offset | Name | Meaning |
 |---|---|---|
 | 0x00 | `SENS_ALARM` | [0] Vtune outside 0.4-2.8 V, [1] DET_REF, [2] DET_CLK outside -30..+15 dBm (the ADL5904's specified range, until the levels are measured); held two readings either way |
-| 0x02 | `SENS_FAULTS` | missing or failed: [0] the TLA2528, [1] the BME688, [2] the LSM6DSO, [8] U514, [9] U515 |
+| 0x02 | `SENS_FAULTS` | missing or failed: [0] the slow ADC (U412), [1] the BME688, [2] the LSM6DSO, [8] U514, [9] U515 |
 | 0x04 | `SENS_INFO` | [1:0] the ADC found (1 TLA2528, 2 ADS7128), [2] a BME688, [11:8] 2 (the extra TMP1075s) |
 | 0x06 | `IMU_SAMPLES` | acceleration samples in the last vibration window (about 50) |
 | 0x08 | `SENS_CYCLES` | slow cycles (1 s), wrapping |
@@ -401,7 +401,7 @@ line it watches.  The GNSS inputs themselves (J701, J801) are edge SMAs (docs/HA
 | J202, J302 | FF A, FF B | each channel's flip-flop output after the balun, before the rows (BANK_x_IN) | 1 k |
 | J203, J303 | POST A, POST B | each channel's filtered signal at the attenuator's input (the detector tap) | 1 k |
 | J702, J802 | SAMP 0, SAMP 1 | each GNSS sampler's D input; SMT MMCX, on the bottom beside its tap | 1 k |
-| J404 | TRIG OUT | S5 through a 74LVC1G17 and 33 ohm | - |
+| J404 | TRIG OUT | S5 through a 74LVC1G17 and 68 ohm (short-proof) | - |
 
 Test pads (1 mm): the ADC's spare inputs AIN3 and AIN4, SNS_SCL, SNS_SDA, SPI_SCK, SPI_MOSI, PPS, +5V, +3V3, +3V3_PLL,
 +3V3_RF, +2V5_CML, +2V8_GNSS, VIO and two grounds.

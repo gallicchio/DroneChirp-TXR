@@ -2124,8 +2124,10 @@ def revb_parts(self):
         _put_two(self, r2, {net: (fx - 3.35, fy - 3.09), "GND": (fx - 3.35, fy - 4.11)})
         _put_two(self, c, {net: (fx - 4.35, fy - 3.12), "GND": (fx - 4.35, fy - 4.08)})
         lane = "0" if ff == "U201" else "1"
-        _put_two(self, txp, {"Net-(%s-D)" % ff: (fx + 1.03, fy - 3.82), "TX%s_P" % lane: (fx + 1.03, fy - 4.78)})
-        _put_two(self, txn, {"Net-(%s-D_N)" % ff: (fx - 1.03, fy - 3.82), "TX%s_N" % lane: (fx - 1.03, fy - 4.78)})
+        # (2026-11-26, the lanes' polarity swap at the DC blocks, sch_signal: TXn_N now reaches D through C?01 and TXn_P
+        # D-bar through C?02; the parts stand where they stood)
+        _put_two(self, txp, {"Net-(%s-D)" % ff: (fx + 1.03, fy - 3.82), "TX%s_N" % lane: (fx + 1.03, fy - 4.78)})
+        _put_two(self, txn, {"Net-(%s-D_N)" % ff: (fx - 1.03, fy - 3.82), "TX%s_P" % lane: (fx - 1.03, fy - 4.78)})
         put += [r1, r2, c, txp, txn]
     # each sampler's injection resistors beside its D (on the D via's line) and D-bar pins
     for h in (7, 8):

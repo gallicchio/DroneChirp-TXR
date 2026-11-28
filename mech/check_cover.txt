@@ -1,12 +1,12 @@
 mech/check_cover.py: mech/cover_top.stl, mech/cover_bottom.stl, the foams (cover_foam_roof.stl, cover_foam_floor.stl) and the caps as fitted (cover_caps_fitted.stl) against build/placement.json (820 parts)
 
 THE SHELLS
-  top       1028 triangles, closed;   23.1 cm3 =  29.4 g PETG; x -1.85..81.85 y 24.30..144.00 z -0.80..13.40
-  bottom    1116 triangles, closed;   21.2 cm3 =  27.0 g PETG; x -1.85..81.85 y 24.30..144.00 z -11.20..-0.80
+  top      43220 triangles, closed;   23.0 cm3 =  29.2 g PETG; x -1.85..81.85 y 24.30..144.00 z -0.80..13.40
+  bottom   30496 triangles, closed;   21.1 cm3 =  26.8 g PETG; x -1.85..81.85 y 24.30..144.00 z -11.20..-0.80
   caps      2872 triangles;   3.36 cm3 =   4.3 g (as fitted: 3.36 cm3)
-  printed   47.7 cm3 =  60.6 g PETG printed solid (ASA: 51.1 g), the caps included (4.3 g)
+  printed   47.5 cm3 =  60.3 g PETG printed solid (ASA: 50.8 g), the caps included (4.3 g)
   foams    121.5 cm3 =   3.6 g closed-cell PE at 30 kg/m3
-  the cover 64.3 g in PETG (54.7 g in ASA), foams included; the gaskets and glands not (under 1 g)
+  the cover 63.9 g in PETG (54.4 g in ASA), foams included; the gaskets and glands not (under 1 g)
 
 CONNECTORS: the part, and its mating plug / lid / tool (clearances: the L-inf gap to the shells, to the foams and to the caps as fitted; above: to whatever is over it; a plug's with its cap out)
   ref     value                  side exit     shell   foam   caps  above   mating envelope                 shell   foam
@@ -104,4 +104,4 @@ MOUNTING (the board's holes: a boss on each pad under the cover; holes outside i
   ( 24.0,  150.5): outside the cover
   ( 56.0,  150.5): outside the cover
 
-PASS: nothing touches the cover, the foams or the caps. Smallest part clearance to the shells 0.22 mm, to the foams 0.60, to the caps 0.55; smallest mating clearance 0.53 mm; mass 64.3 g
+PASS: nothing touches the cover, the foams or the caps. Smallest part clearance to the shells 0.22 mm, to the foams 0.60, to the caps 0.55; smallest mating clearance 0.53 mm; mass 63.9 g

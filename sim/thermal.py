@@ -98,6 +98,31 @@ def _bridges():
 
 
 BRIDGES = _bridges()                             # (x0, x1, y0, y1, copper fractions), this file's frame
+
+
+def _measured(bridges, spec):
+    """(Pod fix agent 6, 2026-11-27; the coordinator's RC2 thermal gate) the bridges' copper fractions as measured on a
+    routed board by tools/podfix/bridge_copper.py, in place of LANE/CENTRE/SMA_LINE.  $THERMAL_BRIDGES = JSON[:MODE]:
+    MODE "fr" (default) the copper as laid; "nofill_fb" F.Cu and B.Cu without their GND fills (a preview of no-fill
+    rule areas there), the other layers as laid; "nofill_fb_in2" In2 too."""
+    path, _, mode = spec.partition(":")
+    J = json.load(open(path)); out = []
+    for y0, y1, x0, x1, fr in bridges:
+        kind = "sma" if y0 > O.COLD_SLOT_Y + O.SLOT_W else "cold"
+        m = [r for r in J[kind] if abs(r["x0"] - x0) < 1e-6 and abs(r["x1"] - x1) < 1e-6]
+        if not m:
+            out.append((y0, y1, x0, x1, fr)); continue
+        f = dict(m[0]["fr"])
+        if mode in ("nofill_fb", "nofill_fb_in2"):
+            f["fr_l1"], f["fr_l4"] = m[0]["no_gnd_fill"]["fr_l1"], m[0]["no_gnd_fill"]["fr_l4"]
+        if mode == "nofill_fb_in2":
+            f["fr_l3"] = m[0]["no_gnd_fill"]["fr_l3"]
+        out.append((y0, y1, x0, x1, f))
+    return out
+
+
+if os.environ.get("THERMAL_BRIDGES"):
+    BRIDGES = _measured(BRIDGES, os.environ["THERMAL_BRIDGES"])
 CENTRE_BRIDGE = max((b for b in O.COLD_BRIDGES if 0.0 < b[0] and b[1] < O.W), key=lambda b: b[1] - b[0])
 
 # ---- the parts, from build/placement.json (or a frozen copy named by $THERMAL_PLACEMENT, so a long search is not

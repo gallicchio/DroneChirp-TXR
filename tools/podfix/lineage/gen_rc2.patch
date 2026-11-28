@@ -1,0 +1,273 @@
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board.py gen.rc2/board.py
+--- gen/board.py	2026-11-27 19:34:06.306226681 -0800
++++ gen.rc2/board.py	2026-11-27 19:34:06.291106141 -0800
+@@ -400,56 +400,23 @@
+         for k, v in c["fields"].items():
+             if k in ("LCSC", "MPN"):
+                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
+-                if f is not None and f.GetText() == v:
+-                    continue                    # untouched (it once moved every B-side part's fields to F.Fab)
+-                changed = True
++                changed |= f is None or f.GetText() != v
+                 fp.SetField(k, v)
+                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
+                 f.SetVisible(False)
+-                f.SetLayer(pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab)
++                f.SetLayer(pcbnew.F_Fab)
+         n += bool(changed)
+     pin_net = {(ref, pin): name for name, nodes in nets.items() for ref, pin in nodes}
+-    renamed = []
+     for fp in board.GetFootprints():
+         for p in fp.Pads():
+             want_net = pin_net.get((fp.GetReference(), p.GetNumber()), "")
+             if p.GetNumber() and want_net and p.GetNetname() != want_net:
+-                old = p.GetNetname()
+-                if not _rename_open_pad(board, fp, p, want_net, nets):
+-                    raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+-                renamed.append("%s.%s %s -> %s" % (fp.GetReference(), p.GetNumber(), old, want_net))
++                raise SystemExit("sync: %s.%s is now on %s: rebuild the board" % (fp.GetReference(), p.GetNumber(), want_net))
+     board.Save(PCB)
+     print("sync: %d footprints' values or fields brought up to the netlist; copper untouched" % n)
+-    for r in renamed:
+-        print("sync: an open pin's net renamed (no copper on it): %s" % r)
+     return 0
+ 
+ 
+-def _rename_open_pad(board, fp, pad, want_net, nets):
+-    """(2026-11-27, U412's TLA2528 -> ADS7128, whose pin 12 is ALERT, not NC) An open pin's single-pad net takes the
+-    name KiCad gives it from the new pin name, "unconnected-(REF-NAME-PadN)", when nothing else is on it: old and new
+-    are both that pin's own unconnected net, the new one holds this pad alone in the netlist and is not on the board
+-    yet, and the old one holds no other pad and no track, via or zone.  Anything else is a real net change: a build."""
+-    ref, num, old = fp.GetReference(), pad.GetNumber(), pad.GetNetname()
+-    tail = "-Pad%s)" % num
+-    if not (old.startswith("unconnected-(%s-" % ref) and old.endswith(tail) and
+-            want_net.startswith("unconnected-(%s-" % ref) and want_net.endswith(tail)):
+-        return False
+-    if nets.get(want_net) != [(ref, num)] or board.FindNet(want_net) is not None:
+-        return False
+-    code = pad.GetNetCode()
+-    if sum(q.GetNetCode() == code for f in board.GetFootprints() for q in f.Pads()) != 1:
+-        return False
+-    if any(t.GetNetCode() == code for t in board.GetTracks()) or any(z.GetNetCode() == code for z in board.Zones()):
+-        return False
+-    old_ni = pad.GetNet()
+-    ni = pcbnew.NETINFO_ITEM(board, want_net)
+-    board.Add(ni)
+-    pad.SetNet(ni)
+-    board.Remove(old_ni)
+-    return True
+-
+-
+ def main():
+     args = [a for a in sys.argv[1:] if a != "--inside"]
+     t0 = time.time()
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/library.py gen.rc2/library.py
+--- gen/library.py	2026-11-27 19:34:06.306887843 -0800
++++ gen.rc2/library.py	2026-11-27 19:34:06.294990682 -0800
+@@ -46,8 +46,7 @@
+     ("Connector", "Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical.step"): (None, None),
+     ("Diode_SMD", "D_0402_1005Metric.step"): ("R_0402_1005Metric.step", "Resistor_SMD"),
+     ("Package_DFN_QFN", "QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
+-    # (2026-11-26, the mech hand-off: U412's stock footprint, the TLA2528's and since 2026-11-27 the ADS7128's, names a
+-    # model KiCad 10 does not ship)
++    # (2026-11-26, the mech hand-off: the TLA2528's stock footprint names a model KiCad 10 does not ship)
+     ("Package_DFN_QFN", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm.step"): ("QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.step", "Package_DFN_QFN"),
+     ("Package_DFN_QFN", "QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm.step"): ("QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.step", "Package_DFN_QFN"),
+     ("Package_DFN_QFN", "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm.step"): ("QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step", "Package_DFN_QFN"),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/parts.py gen.rc2/parts.py
+--- gen/parts.py	2026-11-27 19:34:06.302722872 -0800
++++ gen.rc2/parts.py	2026-11-27 19:34:06.291185932 -0800
+@@ -216,12 +216,10 @@
+              ["SM02B-GHS-TB"], "JST GH 2-pin side-entry header, latching: the ZED-F9P's TIMEPULSE (PPS) input.  JLCPCB had 628; the "
+              "top-entry BM02B-GHS-TBT (C161690, 44,302) is the alternative"),
+     # --- round seven (2026-11-25, docs/TELEMETRY.md, the P column): telemetry and test access --------------------------
+-    # (2026-11-27) the ADS7128 in the TLA2528's place: JLCPCB had 1 TLA2528IRTER (C2866175) against 4.  The same TI RTE
+-    # package and footprint (the copper is unchanged), the same pins but 12 (ALERT, open) and the same address table.
+-    "ADS7128": P("ADS7128", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2867992", "ADS7128IRTER", "ADS7128",
+-                 ["ADS7128IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
+-                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  DroneChirp-ECP5's U1407; JLCPCB's cached "
+-                 "listing had 714 (DroneChirp-ECP5 tools/jlc_cache.json): confirm in a JLC cart before ordering"),
++    "TLA2528": P("TLA2528", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2866175", "TLA2528IRTER", "TLA2528",
++                 ["TLA2528IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
++                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  JLCPCB had 28 (2026-11-25): consign from "
++                 "Digi-Key if short"),
+     "BME688": P("BME680", "Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering", STOCK + "Package_LGA", "C3664478", "BME688", "BME688",
+                 ["BME688"], "pressure, humidity, temperature (and gas, unused) at 0x76 (SDO low), I2C (CSB high): the BME680's "
+                 "pins and package; JLCPCB had 3 BME280s and 3,929 of these"),
+@@ -279,7 +277,7 @@
+     "33": ("C25105", "0402WGF330JTCE", "R_0402_1005Metric", ["33Ω", "0402"], "the UART buffers' series resistors (Basic)"),
+     "68": ("C25131", "0402WGF680JTCE", "R_0402_1005Metric", ["68Ω", "0402"], "TRIG OUT's series resistor: a short draws 3.3 V over 68 ohm and the gate's own, under the 74LVC1G17's 50 mA (2026-11-26; was 33 ohm, 53-73 mA; the ECP5's value) (Extended)"),
+     "20": ("C25089", "0402WGF200JTCE", "R_0402_1005Metric", ["20Ω", "0402"], "loopback tap (sim/bias_lb.py: 1.26 x the receiver's minimum at 10 MHz)"),
+-    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF); the heater loops' BCP56 base resistors (RC2.1: hFE 25's base drive from a TLV9064 on +3V3) (Preferred)"),
++    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF) (Preferred)"),
+     "0.05 SNS": ("C42389461", "HoYH0805-3/4W-50mR-1%", "R_0805_2012Metric", ["50mΩ", "0805"], "rail current shunt: alloy, 1 %, 50 ppm/C, 0.75 W"),
+     "0.02 SNS": ("C7420010", "FRM121WFR020TM", "R_1206_3216Metric", ["20mΩ", "1206"], "5 V input current shunt: 1 %, 50 ppm/C, 1 W"),
+     "100 TF": ("C705627", "RT0402BRD07100RL", "R_0402_1005Metric", ["100Ω", "0402"], "10 dB pad, shunt arms: thin film, 0.1 %, 25 ppm/C (sim/PARTS_STABILITY.md)"),
+@@ -364,9 +362,6 @@
+     PARTS["R " + v] = P("R", fp, STOCK + "Resistor_SMD", code, mpn, v.split()[0], match, note)
+ for v, (code, mpn, fp, match, note) in CAPS.items():
+     PARTS["C " + v] = P("C", fp, STOCK + "Capacitor_SMD", code, mpn, v.split()[0], match, note)
+-# a part JLCPCB assembles whose LCSC number nobody has confirmed yet (docs/TO_FETCH.md): mfg/make_release.py puts it on
+-# the BOM as "LCSC PENDING <MPN>" (not with the parts fitted by hand), and mfg/release_blockers.md says why (Pod fix agent 6)
+-PARTS["R 17.2k TF"]["lcsc_pending"] = True
+ 
+ 
+ # JLCPCB codes swapped for another listing of the same MPN where the fitted one is short (the filters' JSON keep the code
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pintables.py gen.rc2/pintables.py
+--- gen/pintables.py	2026-11-27 19:34:06.306333141 -0800
++++ gen.rc2/pintables.py	2026-11-27 19:34:06.294385440 -0800
+@@ -2321,15 +2321,12 @@
+     notes=['Output tolerance +-2 % over line, load and temperature: +2V8_GNSS is 2.744-2.856 V.'],
+ )
+ 
+-# (2026-11-27, the Pod release agent) U412 is the ADS7128IRTER, not the TLA2528IRTER (1 at JLCPCB against 4 needed).
+-# The two are TI's RTE0016C (WQFN-16, the same land pattern) with the same pins but for 12: NC on the TLA2528 (tla2528.txt
+-# line 193), ALERT on the ADS7128 (ads7128.txt line 220), left open here.  Their I2C address tables are the same (Table 2).
+-PINS['ADS7128'] = dict(
+-    part='ADS7128IRTER',
+-    lcsc='C2867992',
+-    package='WQFN-16 (TI RTE0016C), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.68 mm',
+-    source=("datasheets/revc/ads7128.pdf, TI SBAS868A (txt datasheets/revc/ads7128.txt): RTE Package figure and Pin Functions "
+-            "(lines 165-233), Recommended Operating Conditions (lines 275-281), Table 2 I2C Address Selection (lines 1023-1036)"),
++PINS['TLA2528'] = dict(
++    part='TLA2528IRTER',
++    lcsc='C2866175',
++    package='WQFN-16 (TI RTE), 3 x 3 mm, 0.5 mm pitch, thermal pad 1.7 mm',
++    source=("datasheets/revc/tla2528.pdf, TI SBAS921 (txt datasheets/revc/tla2528.txt): RTE Package figure and Pin Functions "
++            "(lines 130-196), Recommended Operating Conditions (lines 241-249), Table 2 I2C Address Selection (lines 956-970)"),
+     pins=[
+         dict(num='1', name='AIN2', kind='analog', function='Channel 2 (analog input by default, or GPIO)'),
+         dict(num='2', name='AIN3', kind='analog', function='Channel 3'),
+@@ -2344,8 +2341,7 @@
+         dict(num='10', name='DVDD', kind='power_in', function='Digital I/O supply; 1 uF', vmin=1.65, vmax=5.5,
+              quote='Recommended Operating Conditions: "DVDD Digital supply voltage 1.65 3.3 5.5 V"'),
+         dict(num='11', name='ADDR', kind='input', function='I2C address: a resistor to DECAP or GND; both open = 0x10 (Table 2)'),
+-        dict(num='12', name='ALERT', kind='output', function='The digital comparator\'s alert: open-drain (default) or '
+-             'push-pull output; not used, left open (the firmware never sets ALERT_PIN_CFG 17h)'),
++        dict(num='12', name='NC', kind='nc', function='No connection: must be left floating'),
+         dict(num='13', name='SCL', kind='input', function='I2C clock'),
+         dict(num='14', name='SDA', kind='bidir', function='I2C data'),
+         dict(num='15', name='AIN0', kind='analog', function='Channel 0'),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/project.py gen.rc2/project.py
+--- gen/project.py	2026-11-27 19:34:06.306288341 -0800
++++ gen.rc2/project.py	2026-11-27 19:34:06.290977631 -0800
+@@ -49,16 +49,11 @@
+     ("Heater", 0.6, 0.15, 0.6, 0.3, 0.6, 0.2),            # each heater string: 0.4 A
+     ("GND", 0.5, 0.15, 0.6, 0.3, 0.5, 0.2),
+ ]
+-# KiCad anchors a net class pattern to the whole net name (with its sheet path) and reads it as a wildcard, or as a
+-# regular expression only when written ^...$: a "/regex/" never matches (2026-11-27: the classes below had resolved
+-# to Default since they were written, shown by DRC probe rules on RC2; every class's clearance is Default's, so no
+-# copper changes).  The heater strings are rev B's (tools/podfix/parity.sh's set): the resistor links, the BCP56s'
+-# collectors and the emitters' sense nets.
+ PATTERNS = [
+     ("GND", "GND"),
+-    ("Power_5V", "+5V*"),
+-    ("Power", "+3V3*"), ("Power", "+2V5*"), ("Power", "VIO"),
+-    ("Heater", "Net-(R5??-Pad2)"), ("Heater", "Net-(Q50?-C)"), ("Heater", "*/HEAT?_I"),
++    ("Power_5V", "/^\\+5V/"),
++    ("Power", "/^\\+3V3/"), ("Power", "/^\\+2V5/"), ("Power", "VIO"),
++    ("Heater", "/^HEAT[123]_(H|C)/"),
+ ]
+ # The RF and DIFF classes bind their nets by name: gen/board.py lists the nets it lays as lines
+ # (build/netclasses.json), and the project is written again once it exists (CLAUDE_PCB.md section 10, gate 20).
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/routes.py gen.rc2/routes.py
+--- gen/routes.py	2026-11-27 19:34:06.302589052 -0800
++++ gen.rc2/routes.py	2026-11-27 19:34:06.294745711 -0800
+@@ -1463,15 +1463,8 @@
+     # the GNSS lines' 50 ohm runs (2026-11-26, S1): each input from its SMA to the first SAW, the crossings between the
+     # cans and the output to the sampler, so the CPWG gap rule applies to their top-layer pieces
+     rf.update(n for n in pads.of if n.split("/")[-1] in GNSS_RF)
+-    # (2026-11-27, the Pod release agent; for RC3) the DIFF class: the coupled pairs' legs (ROUTE_PAIRS), less any
+-    # already RF.  gen/project.class_patterns reads "DIFF"; this file had written the pairs only as "LO" (LO_PAIRS, the
+-    # 5.8 GHz carry-over, empty), so the .kicad_dru's "Pair to pour" rule bound no net up to RC2, whose fills sit 0.2 mm
+-    # off its pairs (docs/LAYOUT.md, "Pod release agent's state").
+-    short = {n.split("/")[-1]: n for n in pads.of}
+-    diff = {short[s] for p, q, _l, _c in ROUTE_PAIRS for s in (p, q) if s in short} - rf
+     os.makedirs(os.path.dirname(CLASSES_JSON), exist_ok=True)
+-    json.dump({"RF": sorted(rf), "DIFF": sorted(diff), "LO": sorted(lo), "lo_legs": legs}, open(CLASSES_JSON, "w"),
+-              indent=1)
++    json.dump({"RF": sorted(rf), "LO": sorted(lo), "lo_legs": legs}, open(CLASSES_JSON, "w"), indent=1)
+ 
+ 
+ ARM_W = 0.4                            # a filter row's tie from an arm's pad to its node
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_heat.py gen.rc2/sch_heat.py
+--- gen/sch_heat.py	2026-11-27 19:34:06.306403802 -0800
++++ gen.rc2/sch_heat.py	2026-11-27 19:34:06.294447640 -0800
+@@ -64,10 +64,8 @@
+     nx, ny = op.pin({1: "2", 2: "6", 3: "9", 4: "13"}[unit])
+     qx, qy = op.pin({1: "1", 2: "7", 3: "8", 4: "14"}[unit])
+     W((n2 + 7.62, oy), (n2 + 12.7, oy), (n2 + 12.7, py), (px, py))
+-    # the output: 47 ohm into the BCP56's base (RC2.1, 2026-11-27; was 100 ohm: at hFE 25 and 0.40 A the base takes
+-    # 16 mA, so the op-amp must reach 0.40 + 1.0-1.1 + 16 mA x (R_B + 5) V: 3.08-3.18 V with 100 ohm, more than a
+-    # TLV9064 on +3V3 gives at that current (about 2.7-2.9 V); 2.23-2.33 V with 47.  Phase margin: tools/podfix/heater_loop.py)
+-    a, b = series("R 47", qx + 7.62, qy, above=True)
++    # the output: 100 ohm into the BCP56's base
++    a, b = series("R 100", qx + 7.62, qy, above=True)
+     W((qx, qy), a)
+     q = U.part_at_pin("BCP56", "Q50%d" % int(n), "1", b[0] + 2.54, qy)
+     W(b, q.pin("1"))
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_telem.py gen.rc2/sch_telem.py
+--- gen/sch_telem.py	2026-11-27 19:34:06.306688632 -0800
++++ gen.rc2/sch_telem.py	2026-11-27 19:34:06.294719481 -0800
+@@ -16,7 +16,7 @@
+      (after the rows and the stubs, at the detector tap); and the LMK1D1204's spare OUT2 (it had 100 ohm across it),
+      each leg AC-coupled, + to the jack, - into 49.9 ohm.
+ On the control sheet (control()):
+-  3. an ADS7128 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
++  3. a TLA2528 8-channel 12-bit ADC on the sensors' bus at 0x10 (ADDR open): AIN0 Vtune, AIN1 the reference's
+      level, AIN2 the bit clock's, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open;
+   5. two TMP1075s at 0x50 and 0x51 (A2 low, A1 to SDA, A0 to SDA / SCL: clear of the TMP117s' 0x48-0x4B and the
+      first four TMP1075s' 0x4C-0x4F): the clock section and the 5 V entry;
+@@ -140,7 +140,7 @@
+     x = X_CTL
+     title(x, 30, "Telemetry and test access (round seven, docs/TELEMETRY.md)", size=2.0)
+     # 3. the slow ADC
+-    adc = part("ADS7128", "U412", x + 40.64, 76.2)
++    adc = part("TLA2528", "U412", x + 40.64, 76.2)
+     for pin, net in (("15", "VTUNE_MON"), ("16", "DET_REF"), ("1", "DET_CLK"), ("2", "ADC_AIN3"), ("3", "ADC_AIN4"),
+                      ("4", "NC"), ("5", "NC"), ("6", "NC"), ("13", "SNS_SCL"), ("14", "SNS_SDA"), ("11", "NC"),
+                      ("12", "NC"), ("7", "+3V3"), ("10", "+3V3"), ("8", "ADC_DECAP"), ("9", "GND"), ("17", "GND")):
+@@ -149,9 +149,8 @@
+     series_net("C 1uF", U.nref("C"), x + 76.2, 60.96, "+3V3", "GND")
+     series_net("C 1uF", U.nref("C"), x + 86.36, 60.96, "+3V3", "GND")
+     series_net("C 1uF", U.nref("C"), x + 96.52, 60.96, "ADC_DECAP", "GND")
+-    note(x, 105, "Slow ADC (item 3): ADS7128 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
+-         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.  ALERT "
+-         "(pin 12, the TLA2528's NC) open: the comparator is not used.", cols=60)
++    note(x, 105, "Slow ADC (item 3): TLA2528 at 0x10 (ADDR open, Table 2), AVDD = DVDD = +3V3 (the reference: 0.81 mV a "
++         "code).  AIN0 VTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares on test pads, AIN5-AIN7 open.", cols=60)
+     # 6. environment: BME688 (the BME680's pins) at 0x76
+     be = part("BME688", "U413", x + 40.64, 152.4)
+     for pin, net, ln in (("1", "GND", 7.62), ("7", "GND", 7.62), ("8", "+3V3", 7.62), ("6", "+3V3", 15.24),
+diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/symbols.py gen.rc2/symbols.py
+--- gen/symbols.py	2026-11-27 19:34:06.306550192 -0800
++++ gen.rc2/symbols.py	2026-11-27 19:34:06.294588951 -0800
+@@ -316,13 +316,12 @@
+                         top_pitch=2.54, bottom_pitch=2.54)
+ 
+ 
+-# ADS7128 (TI, WQFN-16; U412 since 2026-11-27, the TLA2528's place and pins but for 12, ALERT): the eight channels on
+-# the left, I2C, ADDR and ALERT on the right, the supplies on top, DECAP and the grounds below.
+-def ads7128():
+-    return table_symbol("ADS7128", "ADS7128", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
++# TLA2528 (TI, WQFN-16): the eight channels on the left, I2C and ADDR on the right, the supplies on top, DECAP and the
++# grounds below.
++def tla2528():
++    return table_symbol("TLA2528", "TLA2528", ["15", "16", "1", "2", "3", "4", "5", "6"], ["13", "14", None, "11", None, "12"],
+                         ["7", "10"], ["8", "9", "17"], 20.32,
+-                        "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3",
+-                        top_pitch=5.08, bottom_pitch=2.54)
++                        "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3", top_pitch=5.08, bottom_pitch=2.54)
+ 
+ 
+ # A shield frame or can: one ground pin, every land of the footprint.
+@@ -387,7 +386,7 @@
+           "SAFFB1G56AC0F0A": saffb, "BGA524N6": bga524n6, "HD3SS3212": hd3ss3212, "ShieldFrame": shield_frame, "ShieldClip": shield_clip,
+           "UFL": ufl, "GH2": gh2,
+           # round seven (docs/TELEMETRY.md)
+-          "ADS7128": ads7128, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
++          "TLA2528": tla2528, "GH6": gh6, "GH6Q": gh6q, "TCA4307": tca4307, "74LVC2G17": lvc2g17}
+ 
+ # KiCad's own symbols, by our name (gen/library.py vendors them, flattened)
+ STOCK = {

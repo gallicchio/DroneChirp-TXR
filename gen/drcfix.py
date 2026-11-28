@@ -86,5 +86,59 @@ def fix(board, out=print):
                     break
                 a.SetWidth(pcbnew.FromMM(w0))
         if not done:
+            done = _fine(board, objs, out)
+            n += done
+        if not done:
             out("   drcfix: left for the report: %s" % "; ".join(i.get("description", "")[:70] for i in v.get("items", [])))
     return n
+
+
+FINE_MAX = 0.03             # mm: the most _fine narrows a short track's width or moves a via (Pod fix agent 4)
+FINE_LEN = 1.6              # mm: the longest track _fine narrows
+
+
+def _fine(board, objs, out=print):
+    """A clearance short by a few hundredths (fin35: 0.1316-0.1463 mm against 0.15, between planned lines and vias
+    0.2 mm wide, which fix() leaves): a signal via moved up to FINE_MAX away with its tracks' ends, or a track no longer
+    than FINE_LEN narrowed by up to FINE_MAX, whichever clears.  Returns 1 if repaired."""
+    for a, b in (objs, objs[::-1]):
+        if a.GetClass() == "PCB_VIA" and a.GetNetname() != "GND":
+            p0 = a.GetPosition()
+            q = b.GetPosition() if b.GetClass() == "PCB_VIA" else None
+            if q is None and b.GetClass() == "PCB_TRACK":
+                s0, e0 = b.GetStart(), b.GetEnd()
+                dx, dy = e0.x - s0.x, e0.y - s0.y
+                L2 = float(dx * dx + dy * dy) or 1.0
+                t = max(0.0, min(1.0, ((p0.x - s0.x) * dx + (p0.y - s0.y) * dy) / L2))
+                q = pcbnew.VECTOR2I(int(s0.x + t * dx), int(s0.y + t * dy))
+            if q is None:
+                continue
+            vx, vy = p0.x - q.x, p0.y - q.y
+            d = (vx * vx + vy * vy) ** 0.5 or 1.0
+            ends = [(t_, w) for t_ in board.GetTracks() if t_.GetClass() != "PCB_VIA" and t_.GetNetCode() == a.GetNetCode()
+                    for w, e in ((0, t_.GetStart()), (1, t_.GetEnd())) if (e - p0).EuclideanNorm() < 2000]
+            for mv in (0.01, 0.02, FINE_MAX):
+                np_ = pcbnew.VECTOR2I(int(p0.x + vx / d * pcbnew.FromMM(mv)), int(p0.y + vy / d * pcbnew.FromMM(mv)))
+                a.SetPosition(np_)
+                for t_, w in ends:
+                    (t_.SetStart if w == 0 else t_.SetEnd)(np_)
+                if _clear_of(a, b):
+                    out("   drcfix: %s's via moved %.2f mm off %s" % (a.GetNetname().split("/")[-1], mv,
+                                                                    b.GetNetname().split("/")[-1]))
+                    return 1
+            a.SetPosition(p0)
+            for t_, w in ends:
+                (t_.SetStart if w == 0 else t_.SetEnd)(p0)
+    for a, b in (objs, objs[::-1]):
+        if a.GetClass() == "PCB_TRACK" and pcbnew.ToMM(a.GetLength()) <= FINE_LEN:
+            w0 = pcbnew.ToMM(a.GetWidth())
+            for dw in (0.01, 0.02, FINE_MAX):
+                if w0 - dw < 0.15 - 1e-6:
+                    break
+                a.SetWidth(pcbnew.FromMM(w0 - dw))
+                if _clear_of(a, b):
+                    out("   drcfix: %s's %.2f mm track narrowed to %.2f mm beside %s" % (
+                        a.GetNetname().split("/")[-1], w0, w0 - dw, b.GetNetname().split("/")[-1]))
+                    return 1
+            a.SetWidth(pcbnew.FromMM(w0))
+    return 0

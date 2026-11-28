@@ -38,8 +38,9 @@ GAP = 0.151                    # the gap (rf_lines.DIFF_GAP 0.15, and 1 um so nm
 OFF = (W + GAP) / 2.0          # a leg's centre from the pair's centreline
 VIA_AX = 4                     # cells: a pair via's centre from the centreline on an axis run (0.40 mm; 0.8 pitch)
 VIA_DG = 3                     # ... on a diagonal run, (3, 3) cells (0.42 mm)
-RV_AX = 7                      # cells: a pair via's ground via outside it (0.7 mm, 0.25 mm pad to pad), axis runs
-RV_DG = 5                      # ... diagonal runs, (5, 5) cells (0.71 mm)
+RV_AX = 9                      # cells: a pair via's ground via outside it (0.9 mm: outside the fast via's 0.8/0.9 mm
+#                                antipads by its pad, gen/stitch.py, so the fills join it; routes.grid_return_vias' ring)
+RV_DG = 6                      # ... diagonal runs, (6, 6) cells (0.85 mm)
 TURN_MIN = 3                   # cells straight after every turn (1 was tried: worse paths on the synthetic board;
 #                                _offset still mitres across two turns whose inner offset would reverse)
 START_RUN = 3                  # cells straight at the start (its direction sets the polarity)
@@ -50,9 +51,11 @@ VIA_COST = 60.0                # a pair of vias: half as dear again as one (rout
 END_GROW = (0.0, 2.0, 4.5)     # mm added to an end's radius for its centre cells, a try at a time (walled-in ends)
 SOFT_COST = 4.0                # a cell through copper that may be ripped up (route_coupled's rip_ok), on top of its 1
 SOFT_VIA = 40.0                # ... a pair via's site there
+TRIES = 5                      # route_coupled's tries, each keeping the centre further from an end whose fan-outs failed
 HEUR_W = float(os.environ.get("DRONECHIRP_COUPLED_HEUR", "1.35"))   # the heuristic's weight (1: optimal A*; more is
 #                              faster and a little longer: a 50 mm pair through soft walls ran out of 1.6 M steps at 1)
 FAN_VIA = 4.0                  # mm: a fan-out's own via (router.VIA_COST's 40 cells)
+FAN_MAX = 8.0                  # mm: the four fan-outs together may exceed the coupled run only up to this
 FAN_W = 1.0                    # a leg's fan-out mm against a centreline mm (which carries both legs)
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 KEEP_GROW = 0.21               # mm: the keep-outs grown for the centreline (a leg's centre is OFF from it)
@@ -369,7 +372,7 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
     li = {L: t for t, L in enumerate(use)}
     N = len(use) * NXB * NYB * 8
     INF = 3.0e38
-    best = array("f", [INF]) * N
+    best = array("d", [INF]) * N                 # (float32 here made states at g ~150 look stale: 1e-5 ulp)
     par = array("i", [-1]) * N
     full_pg = {L: g.g[(L, "pair")] for L in use}
     full_vg = [g.g[(L, "via")] for L in range(RR.NL)]
@@ -580,9 +583,12 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
         if pops > max_pop:
             break
         L, k, d = unsid(s)
-        if TRACE2 and L == 3 and TRACE2[0] < 40 and k // nx < 76:
+        if TRACE2 and L == 3 and TRACE2[0] < 6 and k // nx < 78:
             TRACE2[0] += 1
-            print("      pop L%d (%.1f, %.1f) d%d g %.1f f %.1f" % (L, (k % nx) * 0.1, (k // nx) * 0.1, d, gc, f))
+            k2_ = k + dk[d]
+            print("      pop L%d (%.1f, %.1f) d%d g %.1f f %.1f; straight: free %s h %s best %.1f sid %d->%s" % (
+                L, (k % nx) * 0.1, (k // nx) * 0.1, d, gc, f, free(L, k2_, d), h(L, k2_), best[sid(L, k2_, d)],
+                sid(L, k2_, d), unsid(sid(L, k2_, d))))
         if (L, k) in goals and _side(DIRS[d], sB) == lam:
             gk = fan(eB, L, k, d)
             if gk is not None and gc + gk < total:
@@ -625,7 +631,8 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
                 best[s2] = ng
                 par[s2] = s
                 heapq.heappush(pq, (ng + hv_, -ng, s2))
-    _log("search: %d steps in %.1f s (first f %.1f; first goal at step %s)" % (pops, time.time() - tc0, h0, first_goal))
+    _log("search: %d steps in %.1f s (first f %.1f; first goal at step %s; %d left in the heap)" % (
+        pops, time.time() - tc0, h0, first_goal, len(pq)))
     if found < 0 and os.environ.get("DRONECHIRP_COUPLED_DUMP"):
         # (a postage stamp of the failed search: the cells it reached, the ends, and what blocked round them)
         import json
@@ -719,6 +726,29 @@ def _geometry(R, path, lam):
                 o.append((vx, vy))
             legs[sgn].append((L, o))
     return legs, vias
+
+
+def _self_conflict(R, path, lam):
+    """The laid pair's legs and vias against each other (Pod fix agent 4, 2026-11-26): a centreline that comes back
+    over itself on another layer laid fin19's TX1 via pairs 0.1 mm apart, P's via on N's (23 shorts).  Returns why, or
+    None when the two legs keep their gap and every via its pitch."""
+    legs, vias = _geometry(R, path, lam)
+    pts = [(p, s) for v in vias for p, s in zip(v, (+1, -1))]
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            (a, sa), (b, sb) = pts[i], pts[j]
+            if math.hypot(a[0] - b[0], a[1] - b[1]) < 0.55:
+                return "vias %.2f mm apart at (%.2f, %.2f)" % (math.hypot(a[0] - b[0], a[1] - b[1]), a[0], a[1])
+    segs = {sd: [(L, a, b) for L, ps in legs[sd] for a, b in zip(ps, ps[1:])] for sd in (+1, -1)}
+    for (L1, a1, b1) in segs[+1]:
+        for (L2, a2, b2) in segs[-1]:
+            if L1 == L2 and _seg_dist(a1, b1, a2, b2) < W + 0.13:
+                return "legs %.2f mm apart on layer %d at (%.2f, %.2f)" % (_seg_dist(a1, b1, a2, b2), L1, a1[0], a1[1])
+    for (p, sd) in pts:
+        for (L, a, b) in segs[-sd]:
+            if _seg_dist(p, p, a, b) < 0.225 + W / 2 + 0.13:
+                return "a via %.2f mm from the other leg at (%.2f, %.2f)" % (_seg_dist(p, p, a, b), p[0], p[1])
+    return None
 
 
 def _unit(a, b):
@@ -869,7 +899,29 @@ def default_rip_ok(R):
     return lambda n: n != "GND" and not n.split("/")[-1].startswith("+") and n not in zk
 
 
-def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0), rip_ok=None):
+def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0), rip_ok=None,
+                  tries=None):
+    """route_coupled_once, and again with the centre kept 1 mm further from an end whose fan-outs could not be laid
+    (up to `tries` times).  The nets ripped up on the way are all listed."""
+    exclude, ripped = [], []
+    res = None
+    for t in range(tries or TRIES):
+        res = route_coupled_once(R, P, N, layers, layer_cost, max_pop, margins, rip_ok, exclude)
+        ripped += [n for n in res.get("ripped", []) if n not in ripped]
+        if res["ok"] or res.get("fail_end") is None:
+            break
+        exclude.append((res["fail_end"], res["fail_pt"], 1.0 + 0.5 * t))
+        if t >= 2:                                  # (then the ends' search radius grows too)
+            exclude.append((res["fail_end"], res["fail_pt"], 2.0 + 0.5 * t))
+        _log("%s: fan-outs failed at end %s; again with the centre 1 mm off (%.2f, %.2f)" % (
+            P.split("/")[-1], "AB"[res["fail_end"]], res["fail_pt"][0], res["fail_pt"][1]))
+    res["ripped"] = ripped
+    res["tries"] = t + 1
+    return res
+
+
+def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0),
+                       rip_ok=None, exclude=()):
     """Lay the pair P / N coupled (see the module's notes).  Returns a dict: ok, why, and on success the centreline's
     length, the legs' fan-outs, the vias and the polarity.  On failure nothing of it is left on the board.
     rip_ok(net): the router copper of such nets is a soft wall (crossed at SOFT_COST); the nets the pair crosses are
@@ -920,11 +972,13 @@ def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, m
             fP = _field(R, P, idsP, Ls, rad + 0.6, m)
             fN = _field(R, N, idsN, Ls, rad + 0.6, m)
             cells = set()
+            ex = [(pt, rr) for (ei, pt, rr) in exclude if ei == len(ep)]
             for (L, k), dp in fP.items():
                 if (L, k) not in fN or g.g[(L, "pair")][k] or kd[L][k]:
                     continue
                 x, y = g.pos(k)
-                if math.hypot(x - m[0], y - m[1]) <= rad:
+                if math.hypot(x - m[0], y - m[1]) <= rad and \
+                        not any(math.hypot(x - pt[0], y - pt[1]) < rr for pt, rr in ex):
                     cells.add((L, k))
             ep.append(dict(m=m, s=s, cells=cells, Ls=Ls, fP=fP, fN=fN, name=P.split("/")[-1]))
             _log("%s end (%.2f, %.2f) on %s, radius %.1f: %d centre cells (P field %d, N field %d)" % (
@@ -950,6 +1004,9 @@ def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, m
                         break
                     path, tot = _centreline(R, ep[0], ep[1], layers, layer_cost, kd, nv, lam, bbox, max_pop,
                                             need_rv=need_rv, hard=hard)
+                    sc = _self_conflict(R, path, lam) if path else None
+                    if sc:
+                        path, tot = None, "the legs meet themselves: " + sc
                     tried.append("ends +%.1f, margin %.0f, polarity %+d%s: %s" % (
                         grow, mg, lam, "" if need_rv else " (no ground-via room)", "%.1f" % tot if path else tot))
                     if path and (best is None or tot < best[1]):
@@ -983,6 +1040,8 @@ def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, m
     ok = True
     fan = []
     legs_of = {P: (legs[sideP], legs[-sideP]), N: (legs[-sideP], legs[sideP])}
+    failed_end = None
+    fan_len = [0.0]
     for e, (iA, which) in zip(E, ((0, "first"), (-1, "last"))):
         for order in ((P, N), (N, P)):
             laid, notes, ok = [], [], True
@@ -1002,6 +1061,7 @@ def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, m
                 laid += list(range(n0, len(R.items)))
                 o, i, v = _length(R, net, range(n0, len(R.items)))
                 notes.append("%s %.2f" % (net.split("/")[-1], o + i))
+                fan_len[0] += o + i
             if ok:
                 break
             for i in laid:
@@ -1009,11 +1069,21 @@ def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, m
                     R._kill(i)
         fan += notes
         if not ok:
+            failed_end = which
             break
     if not ok:
         R.rip(P)
         R.rip(N)
-        return dict(ok=False, why="fan-out: " + ", ".join(fan), total=tot, ripped=ripped)
+        fe = 0 if failed_end == "first" else 1
+        return dict(ok=False, why="fan-out: " + ", ".join(fan), total=tot, ripped=ripped, fail_end=fe,
+                    fail_pt=g.pos(path[0][1] if fe == 0 else path[-1][1]))
+    centre_len = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for L, pts in legs[+1] for a, b in zip(pts, pts[1:]))
+    if fan_len[0] > max(FAN_MAX, centre_len):
+        # (fin8's LOOP1: a 1.8 mm "pair" between 7-15 mm fan-outs is two legs, not a pair: the old pass does better)
+        R.rip(P)
+        R.rip(N)
+        return dict(ok=False, why="fan-outs %.1f mm against a coupled run of %.1f mm" % (fan_len[0], centre_len),
+                    total=tot, ripped=ripped)
     # any other piece of either net (a termination beside an end)
     for net in (P, N):
         if R.unrouted(net):

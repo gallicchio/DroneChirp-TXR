@@ -12,7 +12,7 @@
   },
   "P3": {
    "status": "done",
-   "note": "TLA2528"
+   "note": "ADS7128 (U412; the TLA2528 until 2026-11-27, short at JLCPCB)"
   },
   "P4": {
    "status": "done",
@@ -133,6 +133,14 @@
   "P29": {
    "status": "wip",
    "note": "set by the coordinator 2026-11-26; see PARITY.md and CLAUDE_CODE_CHAT.md"
+  },
+  "P30": {
+   "status": "wip",
+   "note": "set by the coordinator 2026-11-27: frz35 passes (lane 0 104.8 dB on the corrected model, lane 1 114.1 dB old model); the rerun on RC2's frozen board is due (sim/PATH_MODEL.md 11.14)"
+  },
+  "P31": {
+   "status": "n/a",
+   "note": "the pod stays on 6 layers"
   }
  }
 }

@@ -144,6 +144,11 @@ def channel(S, ch, y, base):
     up("R 49.9", x1 - 5.08, ynode, "+2V5_CML", text="left")
     down("R 150", x1, ynode, text="left")
     S.nc(*ff.pin("16"))                  # VTR-bar open: R-bar's internal 50 ohm carries no current
+    # (pod power helper, 2026-11-26, P26: the VT bias resistor's rail pin, 100 pF and 100 nF within 1 mm, placed under it
+    # by gen/decap_plan.vt_bias; drawn left of the bias with explicit references, so nothing else on the sheet moves)
+    if h == 2:                           # (pod power helper, 2026-11-27) no C380: no spot at R301 clear of HEAT1_I's run
+        U.series_net("C 100pF", "C%d80" % h, x1 - 5.08 - 27.94, ynode + 5.08, "+2V5_CML", "GND")
+    U.series_net("C 100nF", "C%d81" % h, x1 - 5.08 - 17.78, ynode + 5.08, "+2V5_CML", "GND")
     for pin in ("9", "EP"):
         gnd(*ff.pin(pin))
     # --- the enable: R-bar pulled to +2V5_CML by 1 k (run), pulled to 1.36 V through 1.2 k when the AND of the

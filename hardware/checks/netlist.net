@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-11-26T13:17:48")
+		(date "2026-11-27T16:49:37")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -349,7 +349,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "29be5d39-16e9-57f8-a0a0-f004cce59595")
+			(tstamps "cc01a7f6-ec59-42f0-dc1b-44d7c947dca1")
 			(units
 				(unit
 					(name "A")
@@ -415,7 +415,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0c00ea2c-52d1-509c-6709-91c5c10c9690")
+			(tstamps "ce5d4ea6-7bd2-00fc-b556-b5904c1180eb")
 			(units
 				(unit
 					(name "A")
@@ -481,7 +481,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "95e93c5d-af22-61b5-cc5a-033d6fdb8808")
+			(tstamps "e2ba0c17-a8ea-d52f-f133-0ee72d77f580")
 			(units
 				(unit
 					(name "A")
@@ -547,7 +547,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "eb143dbe-128b-64e9-8266-96ee3dd12d78")
+			(tstamps "810815bf-fe41-af68-64c0-2544cfe389ce")
 			(units
 				(unit
 					(name "A")
@@ -613,7 +613,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ed5cb2d1-aa78-3a70-51f0-ac74a1202798")
+			(tstamps "b21bf6a6-69fe-e22b-1f9c-fffbc1551fff")
 			(units
 				(unit
 					(name "A")
@@ -679,7 +679,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "60c58a19-cbf0-0b45-1c5e-d96a2cb165f3")
+			(tstamps "cd15922c-5a9a-c678-309a-578d84c8e48f")
 			(units
 				(unit
 					(name "A")
@@ -745,7 +745,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d3caea0d-8ae6-3f52-dc99-3ac7c891fbac")
+			(tstamps "5baa1e27-7ad2-6765-1be5-2540433a5ae1")
 			(units
 				(unit
 					(name "A")
@@ -811,7 +811,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "893e0a41-d0b1-5072-09a1-65892501d9c4")
+			(tstamps "edc29cb7-d98f-627c-ceb8-b4c2c7d3e5aa")
 			(units
 				(unit
 					(name "A")
@@ -877,7 +877,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d0bfead4-89b3-0dc7-13b2-ec54a8cfa3f0")
+			(tstamps "fa166f5c-8e52-01cb-80b3-e3fba8e5ef45")
 			(units
 				(unit
 					(name "A")
@@ -943,7 +943,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "cddcd174-3d68-0e97-dc36-20d768d0e77a")
+			(tstamps "be1ad99c-76a3-968c-8c51-bc4301870458")
 			(units
 				(unit
 					(name "A")
@@ -1009,7 +1009,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0161263c-16c8-9790-0502-9167f4a44c0c")
+			(tstamps "1863eec3-a0a0-60c9-fd0f-d8432e00fc16")
 			(units
 				(unit
 					(name "A")
@@ -1075,7 +1075,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "27261610-c528-f5a9-2831-59834a5113f1")
+			(tstamps "9672a38e-8cf2-fb47-61e9-5ed1eef79145")
 			(units
 				(unit
 					(name "A")
@@ -1141,7 +1141,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5db57765-b04e-803c-6838-fcabb21a1f8d")
+			(tstamps "f4c9eeac-4836-c047-6887-7c1de9deb7b9")
 			(units
 				(unit
 					(name "A")
@@ -1207,7 +1207,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9910c653-2291-3d64-8cd3-3b3840887d6a")
+			(tstamps "ef8afcf6-1803-6374-cf56-e4481902ca56")
 			(units
 				(unit
 					(name "A")
@@ -1273,7 +1273,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "112c8e2e-216a-b9ac-0e63-e1052bd27a3e")
+			(tstamps "22925c01-517b-c0f6-b14a-07224af86b40")
 			(units
 				(unit
 					(name "A")
@@ -1339,7 +1339,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5e851bc9-a304-89e8-fc7e-4a9fdf17b4ad")
+			(tstamps "53ad34a3-75b2-faa3-265e-fb1014249ca8")
 			(units
 				(unit
 					(name "A")
@@ -1405,7 +1405,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0d02a6f0-2907-7bea-5c19-fbad2cf62fba")
+			(tstamps "5d5c06d6-1343-b894-48c0-76b674aefacf")
 			(units
 				(unit
 					(name "A")
@@ -1471,7 +1471,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6d0c46cb-9900-776d-a268-48ca42fa71e3")
+			(tstamps "e8dd2a26-3522-6105-7da3-86aa046a15fc")
 			(units
 				(unit
 					(name "A")
@@ -1537,7 +1537,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9a6e5c7e-b8f2-29a4-9324-ad1edbbb19c1")
+			(tstamps "c3417ff7-b64a-646c-b13b-45afd71d4fd3")
 			(units
 				(unit
 					(name "A")
@@ -1603,7 +1603,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e824a8f1-20a4-f8cb-655e-12c9a51eca25")
+			(tstamps "4af27dd7-16c8-1d5b-1f89-bd561122931d")
 			(units
 				(unit
 					(name "A")
@@ -1669,7 +1669,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "72e6e4ac-a171-deff-cc7e-c6c7d50c0f45")
+			(tstamps "b5ebdf7d-b14b-0e05-beab-1a57453ef5b8")
 			(units
 				(unit
 					(name "A")
@@ -1735,7 +1735,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "8ac3d376-b3af-204d-96eb-40fd59656112")
+			(tstamps "cdc06cc1-5404-368c-29fa-b78c94c17503")
 			(units
 				(unit
 					(name "A")
@@ -1801,7 +1801,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9c7d938f-6ef7-6cec-de6f-2a329bbd240e")
+			(tstamps "e167617b-e5f9-4f0a-e914-1310f0c80dbf")
 			(units
 				(unit
 					(name "A")
@@ -1867,7 +1867,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3b1ef9d1-b3db-f441-8470-8748a66e60c4")
+			(tstamps "45d598b6-5998-4fec-9884-2dcced956f05")
 			(units
 				(unit
 					(name "A")
@@ -1933,7 +1933,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3c927cb6-5043-2276-bd7a-94e76771ec7f")
+			(tstamps "3a8de6d4-c6b0-f291-ad8c-8d3e8e4a38ae")
 			(units
 				(unit
 					(name "A")
@@ -1999,7 +1999,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c9e51116-cb78-e3a7-a154-6b5e577b5c45")
+			(tstamps "4aa9361b-6aea-11b1-1660-976a079cc5f6")
 			(units
 				(unit
 					(name "A")
@@ -2065,7 +2065,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d579c90a-2a49-e2dd-b203-9f532215226d")
+			(tstamps "582a5106-f09a-90a6-ab87-0522526a6fb4")
 			(units
 				(unit
 					(name "A")
@@ -2131,7 +2131,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0a03b72b-db94-01d9-0a45-9feba2171c83")
+			(tstamps "761bbabb-0035-c46e-2e3c-a6ebd8b0465a")
 			(units
 				(unit
 					(name "A")
@@ -2197,7 +2197,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "96e5c0d9-4ee4-80a0-927d-a991b43cd681")
+			(tstamps "6c8234a7-c0d5-4604-791c-cf7321780072")
 			(units
 				(unit
 					(name "A")
@@ -2263,7 +2263,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "83a6d778-9919-79dd-f34c-350eab62543b")
+			(tstamps "9148182c-4ede-0ecd-ef97-d51c360caf25")
 			(units
 				(unit
 					(name "A")
@@ -2329,7 +2329,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "af1829ea-a46c-f8da-f17a-ccf012a10d32")
+			(tstamps "e74c4cd3-d200-3758-f3b8-568e0fe868b7")
 			(units
 				(unit
 					(name "A")
@@ -2395,7 +2395,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "88f1cc95-5db2-78e1-0f67-7aee29a626c3")
+			(tstamps "58dcc3b0-2223-fd43-efde-cae86b59fddd")
 			(units
 				(unit
 					(name "A")
@@ -2461,7 +2461,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "93543657-5a4d-a592-8dad-d764fe7e741a")
+			(tstamps "da739c78-42f5-30fc-0b27-cdfb69814ac1")
 			(units
 				(unit
 					(name "A")
@@ -2527,7 +2527,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b5d89c1e-b214-0c7e-8c47-6895ee52bddc")
+			(tstamps "22755e2b-0df7-b454-c013-b1354a94e467")
 			(units
 				(unit
 					(name "A")
@@ -2593,7 +2593,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0a4aeb71-444e-f09f-c238-1ddb6a2a3718")
+			(tstamps "02e0bb42-0a58-346e-c59e-f455da098cd5")
 			(units
 				(unit
 					(name "A")
@@ -2659,7 +2659,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ce7e19e2-a033-ebac-d407-5e221706173f")
+			(tstamps "e005e0c7-c65c-4ed3-7ca5-f5cc492e85b1")
 			(units
 				(unit
 					(name "A")
@@ -2725,7 +2725,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "052616a2-0a5e-72e7-93fd-cfcfd0a754b2")
+			(tstamps "520833ce-03ef-511d-a6a2-d9970bf7223f")
 			(units
 				(unit
 					(name "A")
@@ -2791,7 +2791,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ff8bac29-0d3e-18f0-5ade-4bb4fcf87f41")
+			(tstamps "a23a1b15-5a62-8634-9d9b-f648f63a6dc9")
 			(units
 				(unit
 					(name "A")
@@ -2857,7 +2857,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c47aed86-3236-b018-c3e9-a49376b85ce2")
+			(tstamps "d9a7d93a-c21c-175d-f09f-e23faddfc7d5")
 			(units
 				(unit
 					(name "A")
@@ -2923,7 +2923,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "eb8e17f3-7a83-ba4b-1941-77ed10820960")
+			(tstamps "8e5e3b7c-3122-3d60-722a-90207c814c7a")
 			(units
 				(unit
 					(name "A")
@@ -2989,7 +2989,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "17caebe6-9e22-c7bc-8c12-abc1601e1b84")
+			(tstamps "adf92675-e59a-0059-1a95-30976abeccaa")
 			(units
 				(unit
 					(name "A")
@@ -3055,7 +3055,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a5d63ca7-78f2-fa44-e48e-9a30df57a9ad")
+			(tstamps "56d63ab8-00fa-8eba-4118-81ddafa47d5c")
 			(units
 				(unit
 					(name "A")
@@ -3121,7 +3121,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "1a7e6f53-6fad-5ba3-8f31-e7c8f88eefdf")
+			(tstamps "b6864337-dd61-0df3-4cc0-18f294193bf2")
 			(units
 				(unit
 					(name "A")
@@ -3187,7 +3187,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6b8605d0-9511-3f56-e459-41b5ca38a196")
+			(tstamps "cdfc5d40-60e2-5ee6-4a2c-729787bf7463")
 			(units
 				(unit
 					(name "A")
@@ -3253,7 +3253,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e99cc400-0908-b008-06ae-b810d37d238b")
+			(tstamps "5ce40ecd-25de-33c3-7f48-b59f09ebe41c")
 			(units
 				(unit
 					(name "A")
@@ -3319,7 +3319,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3b3a01e9-a085-7c4d-ac9e-6211e11640c5")
+			(tstamps "2ff54f91-54d3-ab2d-02fd-6698fad0164d")
 			(units
 				(unit
 					(name "A")
@@ -3385,7 +3385,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b797fbf5-c338-0c31-6f53-91d7a2e06ed4")
+			(tstamps "4b5b3719-7769-0bc5-f17d-214a9d39e1a0")
 			(units
 				(unit
 					(name "A")
@@ -3451,7 +3451,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "59a68206-169e-3166-0f88-eb8bc86cad6e")
+			(tstamps "9b605d2c-9824-1dfe-1164-dcbac98d978a")
 			(units
 				(unit
 					(name "A")
@@ -3517,7 +3517,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c10b9bf3-c40b-98ee-ea28-e142048270d4")
+			(tstamps "89360ce8-9063-adf3-95f9-4f2992c25029")
 			(units
 				(unit
 					(name "A")
@@ -3583,7 +3583,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2e421e65-e6bf-854c-3a27-ef5f1407fd22")
+			(tstamps "22a84bb4-3b1a-65c6-4279-36918fb98a31")
 			(units
 				(unit
 					(name "A")
@@ -3649,7 +3649,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2c911b65-6f29-4e1d-68e3-1b3e99ab2d22")
+			(tstamps "ba49811e-5f4f-7fb2-b4b2-372d04aec657")
 			(units
 				(unit
 					(name "A")
@@ -3715,7 +3715,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5ed7935d-2fe8-be2c-144a-d0577e9de8ab")
+			(tstamps "66469562-8efe-9c9b-c07e-ad10a409c433")
 			(units
 				(unit
 					(name "A")
@@ -3781,7 +3781,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b09f97cd-26df-c336-3312-173f660d0162")
+			(tstamps "1ceaf994-7778-67f8-3829-f90bd0cdbb70")
 			(units
 				(unit
 					(name "A")
@@ -3847,7 +3847,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "644fe182-667b-cc78-c4bc-f5a2401bfd49")
+			(tstamps "272b574d-0228-6ae7-2243-8bdc3a0fc9c0")
 			(units
 				(unit
 					(name "A")
@@ -3913,7 +3913,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6bcb25f0-2584-4276-b25b-5eeaa161c25f")
+			(tstamps "c70a40ea-9177-2e5e-4952-7fb544dc6ce0")
 			(units
 				(unit
 					(name "A")
@@ -3979,7 +3979,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "afe947b7-818d-8ce0-4b7e-51470e958cea")
+			(tstamps "6b9f1374-2c35-5d1c-e5ae-c749a63f70ad")
 			(units
 				(unit
 					(name "A")
@@ -4045,7 +4045,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6cd252eb-8498-30f6-1dfc-c6258338fdca")
+			(tstamps "05f0f313-1d56-3b59-0de1-6d626c9887c9")
 			(units
 				(unit
 					(name "A")
@@ -4111,7 +4111,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "48fee7c0-1345-3a91-9e71-681aec45503e")
+			(tstamps "1eb2a96c-1996-4ea2-642d-4cd94e209f80")
 			(units
 				(unit
 					(name "A")
@@ -4177,7 +4177,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ff7115e3-ac3a-4f50-9004-59d39526ede6")
+			(tstamps "70b97d97-a75c-b447-3806-428ca4cfb77a")
 			(units
 				(unit
 					(name "A")
@@ -4243,7 +4243,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "47d51189-91fa-f247-1b67-efa0e1d8e14c")
+			(tstamps "6ddec2b9-a7e0-634a-cf63-86d4cf165cb8")
 			(units
 				(unit
 					(name "A")
@@ -4309,7 +4309,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "631cc9a5-936c-237c-4014-d60aa4de25f3")
+			(tstamps "3b3ef7b3-3bca-d184-5ac4-a2e5d03802f3")
 			(units
 				(unit
 					(name "A")
@@ -4837,7 +4837,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a859f114-586b-f7dc-31bf-29093c8ff997")
+			(tstamps "c4f0397e-2cda-c688-2680-fd96d1a5da63")
 			(units
 				(unit
 					(name "A")
@@ -4903,7 +4903,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c8485077-174e-3929-83b3-5e4d839b801a")
+			(tstamps "bc18e957-5e3b-e131-cf4e-94c25598b27c")
 			(units
 				(unit
 					(name "A")
@@ -4969,7 +4969,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c5c30d8b-c699-6b61-5b48-40a4669bde3f")
+			(tstamps "05d1ba9b-0840-fa3c-52bb-d407f3ebe1a1")
 			(units
 				(unit
 					(name "A")
@@ -5035,7 +5035,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "4d5d9313-bad8-1675-5cf5-5d5a63b7feb6")
+			(tstamps "0d6efa58-4673-3a09-9266-ab1d1840dc94")
 			(units
 				(unit
 					(name "A")
@@ -5101,7 +5101,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "694b2996-08d3-77ee-dd8b-55ee3c060cdb")
+			(tstamps "07c615ed-53ce-6c02-7555-bfef914a94ec")
 			(units
 				(unit
 					(name "A")
@@ -5167,7 +5167,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d08cb163-e8df-7f97-d7e0-b7072e536392")
+			(tstamps "e8a52581-f20a-f924-c6cf-b8993ba7a7c2")
 			(units
 				(unit
 					(name "A")
@@ -5233,7 +5233,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0e7aa0ea-8652-432d-2706-53a1b05ee486")
+			(tstamps "0f680ac6-7ad4-640b-d457-5e9a04b73652")
 			(units
 				(unit
 					(name "A")
@@ -5299,7 +5299,139 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c06f8007-695d-6e79-b82e-e07dc444896b")
+			(tstamps "5cfbbe89-1c6a-e2af-3fc3-46be3c84e1c3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C280")
+			(value "100pF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1546")
+				(field
+					(name "MPN") "0402CG101J500NT")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1546")
+			)
+			(property
+				(name "MPN")
+				(value "0402CG101J500NT")
+			)
+			(property
+				(name "Sheetname")
+				(value "Signal: clock, retiming, output chains")
+			)
+			(property
+				(name "Sheetfile")
+				(value "signal.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Signal: clock, retiming, output chains/")
+				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
+			)
+			(tstamps "6a8a9b56-3fb7-e1d0-a086-5829ae0a82ee")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C281")
+			(value "100nF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1525")
+				(field
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1525")
+			)
+			(property
+				(name "MPN")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Signal: clock, retiming, output chains")
+			)
+			(property
+				(name "Sheetfile")
+				(value "signal.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Signal: clock, retiming, output chains/")
+				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
+			)
+			(tstamps "31ad2e8e-c680-42c0-00ea-9f23709e7f92")
 			(units
 				(unit
 					(name "A")
@@ -5365,7 +5497,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "29bd3e21-6eeb-0c2b-ff89-11ed11f4e841")
+			(tstamps "ac85e4b0-95fd-b53b-dde4-5d4ea5edc3aa")
 			(units
 				(unit
 					(name "A")
@@ -5431,7 +5563,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b4a80374-9d0d-a9ed-eb63-02971a484826")
+			(tstamps "c77ce559-ad2d-1efd-3bd6-189b1364ebc4")
 			(units
 				(unit
 					(name "A")
@@ -5497,7 +5629,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c6416195-6be1-f515-e9c2-48ed86552052")
+			(tstamps "cef87518-6193-bc2f-c118-cd693d875280")
 			(units
 				(unit
 					(name "A")
@@ -5629,7 +5761,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b2d8e480-3ce5-2421-25e5-7bbbbe2797e6")
+			(tstamps "9c346fa6-31a1-c4ca-bf19-b482d936b5f9")
 			(units
 				(unit
 					(name "A")
@@ -5695,7 +5827,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0eacc235-9cd1-ba09-529a-a543f70d4ba6")
+			(tstamps "4721e582-6922-0f25-63da-42de15f03474")
 			(units
 				(unit
 					(name "A")
@@ -5761,7 +5893,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9c7d6364-70a3-fcc9-d374-ee9e610a7116")
+			(tstamps "96c2dbc3-a90f-bd62-a6d0-4757200a11b6")
 			(units
 				(unit
 					(name "A")
@@ -5827,7 +5959,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0bdf1569-6411-9569-8163-2b49b7299806")
+			(tstamps "b26955e8-2abc-871e-22d8-6d4ef3138c80")
 			(units
 				(unit
 					(name "A")
@@ -5893,7 +6025,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9015a4c2-7d11-8000-7477-44d1af4b944a")
+			(tstamps "a7182e42-7715-5588-38ff-6d709a2bccbd")
 			(units
 				(unit
 					(name "A")
@@ -5959,7 +6091,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "88b87df6-ae2a-3c84-d597-dda7c924c7f7")
+			(tstamps "6697dcbf-1cd7-43f1-f73e-033685395292")
 			(units
 				(unit
 					(name "A")
@@ -6025,7 +6157,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "29c4c649-1654-9273-a7a6-9bacb7969912")
+			(tstamps "0685d3c0-a38c-540e-f5c6-6ae757be57d7")
 			(units
 				(unit
 					(name "A")
@@ -6091,7 +6223,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "361b1933-a82e-9b1c-7f20-626f811c2cad")
+			(tstamps "e6ac5457-ac92-7516-dcc3-4c2f9ff92f96")
 			(units
 				(unit
 					(name "A")
@@ -6157,7 +6289,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "cf932fe5-5adc-c532-2ebb-78ce6cbe3f1a")
+			(tstamps "3534efa9-28b7-3947-88be-bafe77bda291")
 			(units
 				(unit
 					(name "A")
@@ -6223,7 +6355,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "015357a7-49ca-24f3-501a-4f1fba6774c1")
+			(tstamps "35f7006b-2339-5bc8-5918-6e0141d2915d")
 			(units
 				(unit
 					(name "A")
@@ -6289,7 +6421,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "bb0000d5-c7ab-0547-25b1-ef4b1ef0cf63")
+			(tstamps "ee01e53b-47ee-03b0-d951-8149319c742a")
 			(units
 				(unit
 					(name "A")
@@ -6355,7 +6487,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "991ad013-afe8-38e7-25ac-d6c3a54ab560")
+			(tstamps "fd2e5b6f-81e9-91dd-7df2-9167c6d72aea")
 			(units
 				(unit
 					(name "A")
@@ -6421,7 +6553,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0ace7865-796e-8cde-f389-3e3e194f6a2b")
+			(tstamps "c4a42a6f-f85e-ed64-fd06-7ebf21e8cb7c")
 			(units
 				(unit
 					(name "A")
@@ -6487,7 +6619,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c1ae4b38-793b-e05b-0c1e-47dbf161b50b")
+			(tstamps "41d581f1-d70c-9678-ec20-d120850e80d1")
 			(units
 				(unit
 					(name "A")
@@ -6553,7 +6685,73 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "43495273-bae5-3d37-6ccd-374021cfbced")
+			(tstamps "395e8da6-a786-3214-e8ad-278108957769")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C381")
+			(value "100nF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1525")
+				(field
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1525")
+			)
+			(property
+				(name "MPN")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "Signal: clock, retiming, output chains")
+			)
+			(property
+				(name "Sheetfile")
+				(value "signal.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Signal: clock, retiming, output chains/")
+				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
+			)
+			(tstamps "e424b19d-ea68-2167-74e3-d3d40ea7b24f")
 			(units
 				(unit
 					(name "A")
@@ -6619,7 +6817,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "15daa565-8b0f-8edb-c129-f3ff9cb10a4d")
+			(tstamps "38f9c32f-a644-8f61-119f-b5f858d32aae")
 			(units
 				(unit
 					(name "A")
@@ -6685,7 +6883,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "44e38119-14e6-1c71-59bb-809228ef0007")
+			(tstamps "3e8b1772-bc62-f687-e0c7-7ab5c56befa6")
 			(units
 				(unit
 					(name "A")
@@ -6751,7 +6949,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c1955215-1a3c-7b68-b0b8-6a45b527536a")
+			(tstamps "73f3fc21-7d50-7e28-afee-486c5cba8b5f")
 			(units
 				(unit
 					(name "A")
@@ -6817,7 +7015,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9bddb6ec-c73c-969f-116d-0d4f816bd923")
+			(tstamps "0acaad26-ff67-0e6a-f21e-16913eb77e3a")
 			(units
 				(unit
 					(name "A")
@@ -6883,7 +7081,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6b23a6f1-41ad-158b-f882-006b1f71b3df")
+			(tstamps "bcab1f26-0141-3afe-48b5-673aad107aea")
 			(units
 				(unit
 					(name "A")
@@ -6949,7 +7147,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0ed8b65c-0557-60ec-1910-a187f9b4e97e")
+			(tstamps "d791bfc7-d4ed-2acf-8c30-84c8e0d547c3")
 			(units
 				(unit
 					(name "A")
@@ -7015,7 +7213,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b10b45aa-4ebe-58ee-5414-150f5d2d589f")
+			(tstamps "671a2b6e-a336-8369-a745-e928e6086650")
 			(units
 				(unit
 					(name "A")
@@ -7081,7 +7279,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a54b4729-8819-b029-0845-b9924e10cbef")
+			(tstamps "aea58015-2646-2105-c598-b41f13b23ef0")
 			(units
 				(unit
 					(name "A")
@@ -7147,7 +7345,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "14e9e96f-694e-a2f8-a384-48ccc0488891")
+			(tstamps "62a09d15-64c9-b0f5-f247-10c5a5ee1c0c")
 			(units
 				(unit
 					(name "A")
@@ -7213,7 +7411,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e462afec-9746-da19-af75-b5576c2ce999")
+			(tstamps "349ab75c-f674-00e8-f525-9801dc2ce160")
 			(units
 				(unit
 					(name "A")
@@ -7279,7 +7477,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b6e80bbe-faab-49b8-d830-84d2dc7b5235")
+			(tstamps "162763cb-59e0-72b6-83d7-3c557c47302b")
 			(units
 				(unit
 					(name "A")
@@ -7345,7 +7543,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e669f422-e466-8a24-50cf-b4bc501e89b4")
+			(tstamps "129a0cf0-7817-2a0e-29f8-67f6ce92b65f")
 			(units
 				(unit
 					(name "A")
@@ -7411,7 +7609,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "41481125-dc7c-c7ef-8b77-b78370e57a68")
+			(tstamps "5a09f107-4d63-d38c-0483-55c9595c6f86")
 			(units
 				(unit
 					(name "A")
@@ -7477,7 +7675,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7ff3321a-306a-7a93-337b-ac0506bb73b5")
+			(tstamps "beba2c42-d5ce-4431-f0da-94758a88eb7c")
 			(units
 				(unit
 					(name "A")
@@ -7543,7 +7741,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d7c92365-cb76-8490-ca37-893b88b591a6")
+			(tstamps "b55b3234-78d8-6ce2-e5e4-7fcc9b395fee")
 			(units
 				(unit
 					(name "A")
@@ -7609,7 +7807,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7e7c648d-8ef0-67ad-54e6-547e603178cb")
+			(tstamps "c445e262-1cb9-1d02-c7f5-28480ce4eb80")
 			(units
 				(unit
 					(name "A")
@@ -7675,7 +7873,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c40b2ecc-2ca9-3f8e-4658-341e02dce1bc")
+			(tstamps "acce7a1e-a2c3-4f11-6c81-7063d4aa829f")
 			(units
 				(unit
 					(name "A")
@@ -7744,7 +7942,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "1a7f8d08-3fe1-65a5-9026-4d3f9caeb1b9")
+			(tstamps "2baed992-0157-348c-7ffa-ef36564d5be8")
 			(units
 				(unit
 					(name "A")
@@ -7810,7 +8008,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "28e5b63d-76a3-5bbf-06a1-8afdc750cb5a")
+			(tstamps "668f5b00-3bc8-2a3d-620b-c6f76110fe0f")
 			(units
 				(unit
 					(name "A")
@@ -7876,7 +8074,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "52375101-76ac-9778-7f5e-1e82eefc2a76")
+			(tstamps "e769652a-460b-0c5e-401e-be990bf03b1c")
 			(units
 				(unit
 					(name "A")
@@ -7942,7 +8140,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "21442758-ced1-8fb1-1d1d-47f3b52d511f")
+			(tstamps "03d3465f-5a09-bcf8-e17c-dc55c2c22983")
 			(units
 				(unit
 					(name "A")
@@ -8008,7 +8206,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "f64dcbc7-72ee-6090-0dca-330e9bb9b143")
+			(tstamps "67ac946d-4dfc-5850-9cf9-75af6166ad37")
 			(units
 				(unit
 					(name "A")
@@ -8074,7 +8272,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "75aadf60-0c52-32c5-b880-6cf29ae330bb")
+			(tstamps "61ef0ae4-6227-6704-e436-58bcc00b6bf4")
 			(units
 				(unit
 					(name "A")
@@ -8140,7 +8338,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5acfef64-695d-394e-4f97-041d73211344")
+			(tstamps "5b462084-8246-da51-c865-4fdf2fb6c38a")
 			(units
 				(unit
 					(name "A")
@@ -8206,7 +8404,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "cd12ddfb-f6ba-7cc1-0e27-80ac2f455ce3")
+			(tstamps "f444adf4-6347-d334-a11e-58c6a08da957")
 			(units
 				(unit
 					(name "A")
@@ -8272,7 +8470,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "396bec15-0f89-a786-58e6-970213d33f14")
+			(tstamps "cbad1ae1-99b4-012e-6d64-8f9f6a6178a1")
 			(units
 				(unit
 					(name "A")
@@ -8338,7 +8536,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6e235be4-27ad-1d63-5763-83e2172f831d")
+			(tstamps "40efdeeb-2ce6-21f1-15ff-ae2ead4c2fb7")
 			(units
 				(unit
 					(name "A")
@@ -8404,7 +8602,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7d9feaf3-ae98-493b-fdf9-2f8122c35b95")
+			(tstamps "4ac5ee18-5f7f-a13f-e445-75916441dee3")
 			(units
 				(unit
 					(name "A")
@@ -8470,7 +8668,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5fd885be-50f5-09d0-bc8a-aba27788d159")
+			(tstamps "f101c499-87e1-9b8b-1c12-5c76f350c9dd")
 			(units
 				(unit
 					(name "A")
@@ -8539,7 +8737,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ec726ae5-ccaf-09f0-c1b1-15c8774b8a94")
+			(tstamps "c443f9af-a960-b547-2463-b2a92e4f0a89")
 			(units
 				(unit
 					(name "A")
@@ -8605,7 +8803,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5a4bbb72-e98c-9025-9f59-5a6f9ecbf3cd")
+			(tstamps "a8dc5cff-975e-36a1-699c-4a79328dda6e")
 			(units
 				(unit
 					(name "A")
@@ -8671,7 +8869,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ebae9d41-8844-e019-105d-4b7e2481dfd9")
+			(tstamps "c133d1cb-3161-25a5-6ba0-055ccf4c9f49")
 			(units
 				(unit
 					(name "A")
@@ -8737,7 +8935,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ea5a0e61-81e6-aceb-b409-0a9743ea32fc")
+			(tstamps "3d37197f-9ace-698c-7436-1d55aaac5690")
 			(units
 				(unit
 					(name "A")
@@ -8803,7 +9001,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "cae1962f-1799-c8a3-69d4-1fcf1fdec961")
+			(tstamps "afb9c7cc-76ea-2928-619e-d967ef316c2d")
 			(units
 				(unit
 					(name "A")
@@ -8869,7 +9067,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e9e1e887-f317-0a82-c323-b302a71a9f70")
+			(tstamps "ae9bf36b-40f3-35af-5df5-eaee1f3be919")
 			(units
 				(unit
 					(name "A")
@@ -8935,7 +9133,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a7f6e588-f280-5921-98fd-c857ee321d01")
+			(tstamps "421be60a-db7b-8003-8d5f-42329cb223b3")
 			(units
 				(unit
 					(name "A")
@@ -9001,7 +9199,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c876cc16-3877-10d0-3ab6-243555e25420")
+			(tstamps "3f28110a-bdb6-c216-61d4-5c619fd5b293")
 			(units
 				(unit
 					(name "A")
@@ -9067,7 +9265,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0f6972ea-edac-1233-e877-00a0bdb97d44")
+			(tstamps "2ed6a196-7be4-d513-3283-e36491f0f45c")
 			(units
 				(unit
 					(name "A")
@@ -9133,7 +9331,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "86832e7b-caea-ba75-35ed-3b06e3229521")
+			(tstamps "20377f93-953f-983b-f50e-e3e535752e73")
 			(units
 				(unit
 					(name "A")
@@ -9199,7 +9397,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "59643fd2-a8b4-11bf-ba06-4b54c7f91be5")
+			(tstamps "5f27b1d1-e768-c914-d281-01578470db3a")
 			(units
 				(unit
 					(name "A")
@@ -9265,7 +9463,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5dbade23-e7be-a7a2-61de-a00cf319c0be")
+			(tstamps "c7c85a2b-9d95-08ed-5bde-1ac267de4dd2")
 			(units
 				(unit
 					(name "A")
@@ -9331,7 +9529,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c05f6a78-552f-3dff-10e6-a630cf938a6c")
+			(tstamps "4295dc38-e323-d84f-413f-14e5209d5aa5")
 			(units
 				(unit
 					(name "A")
@@ -9397,7 +9595,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e980a948-4b91-9e91-8453-ae0831827bcd")
+			(tstamps "9213f2bc-4c60-0e2c-cdb3-3d5991e69b74")
 			(units
 				(unit
 					(name "A")
@@ -9463,7 +9661,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "fd314e1b-0e31-63d4-711c-bac57ebd1e51")
+			(tstamps "df71cf3c-df43-98c3-72c9-f1eb87d6581a")
 			(units
 				(unit
 					(name "A")
@@ -9529,7 +9727,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3919edf6-0f41-841e-12d0-be7b5ca09f6e")
+			(tstamps "747e2ea2-d21e-1c11-3e11-df576ba88a65")
 			(units
 				(unit
 					(name "A")
@@ -9595,7 +9793,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "91792456-0218-bcf5-f2cb-5c76102d39cd")
+			(tstamps "97a2695f-9942-8177-1297-9d6e89dbdb61")
 			(units
 				(unit
 					(name "A")
@@ -9661,7 +9859,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e7276fb8-5455-e6dc-f7b2-5fb5fe833194")
+			(tstamps "996aa3d7-4a9a-0078-c1e1-ddc85ee6c801")
 			(units
 				(unit
 					(name "A")
@@ -9727,7 +9925,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "37b88781-a8f8-340f-c299-30359059d518")
+			(tstamps "38b21d40-afe6-6b09-4a4c-c9de4bc5ccdd")
 			(units
 				(unit
 					(name "A")
@@ -9793,7 +9991,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "253af2a2-27f9-8b28-cfed-a9631fc8a10e")
+			(tstamps "cab8ac58-c1d7-0c57-160d-91b20cfa36d0")
 			(units
 				(unit
 					(name "A")
@@ -9859,7 +10057,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "aeca5b1a-3857-cf33-6786-6e7332540db0")
+			(tstamps "bd79a0fc-0792-2754-db1b-9536ad773c95")
 			(units
 				(unit
 					(name "A")
@@ -9925,7 +10123,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9033b48a-afeb-160e-8ec9-dc843dad665b")
+			(tstamps "646930df-65d2-a358-5861-a8a32e0cc29b")
 			(units
 				(unit
 					(name "A")
@@ -9991,7 +10189,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "be95c8b0-f427-5fd8-c20c-601868f545e4")
+			(tstamps "9f6c3c95-6f0b-d583-ecfa-f5ad91117517")
 			(units
 				(unit
 					(name "A")
@@ -10057,7 +10255,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "99431a7d-b7a5-f11b-4d4e-79118d8a641a")
+			(tstamps "ecd69e67-09cd-def1-77da-0c43220115b6")
 			(units
 				(unit
 					(name "A")
@@ -10123,7 +10321,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "65deee02-a8cf-a811-a98d-6b67839cb4f3")
+			(tstamps "1bba4181-0978-27cb-b907-c6f5baadb3da")
 			(units
 				(unit
 					(name "A")
@@ -10189,7 +10387,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6723f8b2-cee8-e66f-5739-e9c74ecf3ba0")
+			(tstamps "6191be7c-6dde-f3fe-87a6-d3c370ab86a6")
 			(units
 				(unit
 					(name "A")
@@ -10255,7 +10453,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "634e4cfc-38cb-69eb-df36-00303f1f6910")
+			(tstamps "6cddaa85-98f1-e840-a791-4a9577f305fb")
 			(units
 				(unit
 					(name "A")
@@ -10321,7 +10519,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ba950dcf-835c-8359-518e-69cf6ba61dc9")
+			(tstamps "67000f60-263f-ec84-0690-71291353a605")
 			(units
 				(unit
 					(name "A")
@@ -10387,7 +10585,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "61cf7312-2530-3774-5830-69f9e5e88fd4")
+			(tstamps "f70ff90d-7884-ad22-af43-0f7f34802e52")
 			(units
 				(unit
 					(name "A")
@@ -10453,7 +10651,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ffd95294-ec05-0b61-415b-63cbe93c1fdf")
+			(tstamps "a776a58d-b9b3-b847-11c7-4228810aaf38")
 			(units
 				(unit
 					(name "A")
@@ -10519,7 +10717,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "fbf805d3-1f46-39da-1760-41666a48d3e9")
+			(tstamps "ab76f758-a680-9838-157b-ab51927ea5dd")
 			(units
 				(unit
 					(name "A")
@@ -10585,7 +10783,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d7413831-7b49-6186-a4cf-4f37b3a0124b")
+			(tstamps "2d8ed9ea-f677-764e-0b0c-71aff90352fe")
 			(units
 				(unit
 					(name "A")
@@ -10651,7 +10849,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "eeaddb79-fa1e-069f-2eb4-1822547b3077")
+			(tstamps "f8f33d40-9c41-99e9-d84b-826121aafd57")
 			(units
 				(unit
 					(name "A")
@@ -10717,7 +10915,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a0601873-d63a-4d80-695a-89a567195300")
+			(tstamps "6e0ff1a7-880c-4cfb-3168-e3331d55392c")
 			(units
 				(unit
 					(name "A")
@@ -10783,7 +10981,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7409bf7a-f4c7-2e42-12c1-4abcbd08e33b")
+			(tstamps "cf6d0615-8216-058e-23c0-59585f9c3810")
 			(units
 				(unit
 					(name "A")
@@ -10849,7 +11047,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ddbddf4c-5dc7-20d9-1cf9-9e264384253e")
+			(tstamps "1b2a15a5-3c8c-97ee-30a7-a8e759c4fe07")
 			(units
 				(unit
 					(name "A")
@@ -10915,7 +11113,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7e803b2f-0e57-b0e2-a50d-019c4c3990d2")
+			(tstamps "a108079b-df4d-a99f-a7b1-6ca6e9049671")
 			(units
 				(unit
 					(name "A")
@@ -10981,7 +11179,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "59f72e7e-14a3-fa5f-d4ba-5a6ee64cd752")
+			(tstamps "3b51d141-8f24-fdc2-540d-f568852fba09")
 			(units
 				(unit
 					(name "A")
@@ -11047,7 +11245,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a8c6bd78-c0a7-1b81-2408-f430134b9784")
+			(tstamps "b91854ff-f6a3-8c90-0dfa-85fb83cd261b")
 			(units
 				(unit
 					(name "A")
@@ -11113,7 +11311,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "f1446aee-b5e9-6370-c059-ed7346e69a60")
+			(tstamps "01e93b7b-98b3-7a6f-e743-a4532ed90fad")
 			(units
 				(unit
 					(name "A")
@@ -11179,7 +11377,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d92cfc75-ef08-7c1c-dc13-42ba61461d21")
+			(tstamps "2d3f29a3-4cb2-2ce8-42cd-1e85c31d7722")
 			(units
 				(unit
 					(name "A")
@@ -11245,7 +11443,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "96d51caf-5087-e6e3-539d-fe60be1a2c47")
+			(tstamps "84d7e5b3-244b-dd72-4ba8-0af94d00a5b8")
 			(units
 				(unit
 					(name "A")
@@ -11311,7 +11509,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "4f3f6774-e8fc-24d6-1e37-6204b9dee921")
+			(tstamps "dcf81268-6769-0d45-e125-8ecbd0251023")
 			(units
 				(unit
 					(name "A")
@@ -11377,7 +11575,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5be89acb-881d-cdb9-1240-a065cf778b37")
+			(tstamps "4bf01015-d35e-0992-f53a-418bc2f32a3f")
 			(units
 				(unit
 					(name "A")
@@ -11443,7 +11641,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2be2bd92-bbb2-0065-d4d8-5e7c7c8abc2b")
+			(tstamps "62dc34f6-5d2f-0d43-40de-c0df4d14a0bc")
 			(units
 				(unit
 					(name "A")
@@ -11509,7 +11707,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b1e2e7d4-e232-6548-724f-d5950ada3b60")
+			(tstamps "ea70c227-396c-97a8-1915-9a0386d082d7")
 			(units
 				(unit
 					(name "A")
@@ -11575,7 +11773,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "55604533-fcdc-1fe2-1b11-896f4e5bb0dc")
+			(tstamps "13a67aec-4a66-733b-0eec-592cb369bf4c")
 			(units
 				(unit
 					(name "A")
@@ -11641,7 +11839,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d67d4eab-0f9e-4392-5288-53e7de94ea90")
+			(tstamps "c0d0cef3-d2c4-703b-5901-96c7d70a2cb5")
 			(units
 				(unit
 					(name "A")
@@ -11707,7 +11905,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0bf2d568-6fe4-4b2e-cb50-520f951a541a")
+			(tstamps "91fad632-fe8c-96ad-8e86-e91243a670d7")
 			(units
 				(unit
 					(name "A")
@@ -11773,7 +11971,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c89bc173-a71b-9520-5e7b-8818331ce4a0")
+			(tstamps "14c9fb0f-e3d0-8ce3-781e-28fb4a809060")
 			(units
 				(unit
 					(name "A")
@@ -11839,7 +12037,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "f4858669-f8e1-6d0a-2789-103fc9ab73ce")
+			(tstamps "057dd49b-f271-8ed4-4783-4c7d3c8e886c")
 			(units
 				(unit
 					(name "A")
@@ -11905,7 +12103,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3b87af31-df05-7608-ae78-40ad99bd8deb")
+			(tstamps "018f14f6-6278-893a-a48f-199914c3f6a0")
 			(units
 				(unit
 					(name "A")
@@ -11971,7 +12169,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "6eb1470a-2020-51f5-83bf-9bf82495f9e4")
+			(tstamps "268a7361-09ff-2643-b4d5-cfafbcd0c4f1")
 			(units
 				(unit
 					(name "A")
@@ -12037,7 +12235,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c515c000-0dbf-3801-ae96-2b0a917bbd06")
+			(tstamps "89538fbe-741e-6766-490d-35b735582de0")
 			(units
 				(unit
 					(name "A")
@@ -12235,7 +12433,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3c9215c2-c3b8-1c94-7dff-efce7cd39f3a")
+			(tstamps "fa618478-f12d-4e88-1d40-7aaee9c3fbb7")
 			(units
 				(unit
 					(name "A")
@@ -12301,7 +12499,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "fb217ca0-a765-5bb2-0252-952e4f3f3e31")
+			(tstamps "c9492474-1e7d-3589-13bc-93050cf18765")
 			(units
 				(unit
 					(name "A")
@@ -12367,7 +12565,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "40da012d-8ec8-c2ed-bb0e-8d3e643fcbc5")
+			(tstamps "f97df550-b3d0-4c2d-5443-812393401f06")
 			(units
 				(unit
 					(name "A")
@@ -12433,7 +12631,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ae468698-8d31-817c-e275-f96a78776804")
+			(tstamps "34b74c1a-51dc-070b-607e-52de06366412")
 			(units
 				(unit
 					(name "A")
@@ -12499,7 +12697,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "93f950d8-3d25-c1a0-66e8-74345053e2ab")
+			(tstamps "bdbddcf6-f4d7-b548-f16d-46cd10e13400")
 			(units
 				(unit
 					(name "A")
@@ -12565,7 +12763,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e8a3c577-7aad-e05b-918b-748ed643cf56")
+			(tstamps "de327b21-e055-c89b-d076-88eab31eaca1")
 			(units
 				(unit
 					(name "A")
@@ -12631,7 +12829,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "73b3b861-e4a7-6800-adae-550de5e19f95")
+			(tstamps "7ce38b35-677f-d8f6-e3e9-703bb543a0b0")
 			(units
 				(unit
 					(name "A")
@@ -12697,7 +12895,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "10e8b4dc-900a-3757-1d47-b8a9e13304f6")
+			(tstamps "f049e703-0282-800e-9717-29472657c824")
 			(units
 				(unit
 					(name "A")
@@ -12763,7 +12961,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b572aad0-c2be-37b9-dadf-5056cab5a46a")
+			(tstamps "3869c69c-22d2-c5ac-c11d-53d692c9f740")
 			(units
 				(unit
 					(name "A")
@@ -12829,7 +13027,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e13cb8aa-95e3-2e6a-025e-07e2a46bc51f")
+			(tstamps "4d713744-ef28-3755-77f6-97487e44935e")
 			(units
 				(unit
 					(name "A")
@@ -12895,7 +13093,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "65cc3723-dfff-b592-9af1-fe505139b1e2")
+			(tstamps "caaf5a57-be10-c286-59b8-961ca26afeb1")
 			(units
 				(unit
 					(name "A")
@@ -12961,7 +13159,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "1d555360-3447-f4b7-350f-30da7b150392")
+			(tstamps "03bb421b-5ba5-7483-9b1f-aee222b648c5")
 			(units
 				(unit
 					(name "A")
@@ -13027,7 +13225,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "22bc75e4-850a-c55a-1f7e-67ba504ff7a3")
+			(tstamps "668639e1-d16a-66e9-a03f-e376d9ee5bbb")
 			(units
 				(unit
 					(name "A")
@@ -13093,7 +13291,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "24326a88-ddb9-9403-d0e6-dab3f58e87a7")
+			(tstamps "e01c86cb-1567-8181-786b-492e88715771")
 			(units
 				(unit
 					(name "A")
@@ -13159,7 +13357,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3772d530-72e8-0483-37cd-40497d9b2a66")
+			(tstamps "dcec9afa-0eda-9f37-5d75-2da7d1d38a7b")
 			(units
 				(unit
 					(name "A")
@@ -13225,7 +13423,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "deb67f97-b510-43f9-3274-b2467eb74d90")
+			(tstamps "e524b243-8937-45a8-688d-107ab74d515c")
 			(units
 				(unit
 					(name "A")
@@ -13291,7 +13489,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "8f7d2eca-b278-d910-5c75-5f7ecc040119")
+			(tstamps "3e35bd92-3d19-892b-88bd-dce0a4cfd240")
 			(units
 				(unit
 					(name "A")
@@ -13357,7 +13555,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7e141002-364f-f4e7-fe46-52556952579b")
+			(tstamps "bc337070-e489-40a9-0b9b-3df9cf0c44fc")
 			(units
 				(unit
 					(name "A")
@@ -13423,7 +13621,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "fabdec82-19a9-1d94-47b0-6757d6bf2a36")
+			(tstamps "1e9021f3-030c-d187-a9e2-4b45fcdda8a0")
 			(units
 				(unit
 					(name "A")
@@ -13489,7 +13687,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5327c019-95a7-05b7-785f-feacdd65c328")
+			(tstamps "0c1423f4-0b94-c046-7c20-776789dea3ac")
 			(units
 				(unit
 					(name "A")
@@ -13555,7 +13753,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "544cf21a-7c2f-48c5-9a91-394b5eace4e1")
+			(tstamps "0c4471fb-a178-f08a-96ee-d8b5cc519a70")
 			(units
 				(unit
 					(name "A")
@@ -13621,7 +13819,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "8e87c380-27a7-4b5c-6d34-7bda284eed75")
+			(tstamps "2fb5cf98-cc4f-f928-3a57-7a4b55a33104")
 			(units
 				(unit
 					(name "A")
@@ -13687,7 +13885,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "19bc44ba-dcaa-5126-753b-cb6855129861")
+			(tstamps "94f44809-9a15-66c3-2e27-bf69726e267a")
 			(units
 				(unit
 					(name "A")
@@ -13753,7 +13951,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "3bfdf1ee-c7e7-0792-bb73-dcb6cf71846f")
+			(tstamps "cf033507-2cb0-9d9f-2b63-4d848fb090b7")
 			(units
 				(unit
 					(name "A")
@@ -13819,7 +14017,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "e4642f6f-ed95-034d-e958-639082212a0a")
+			(tstamps "36e7e167-5b14-2788-8ef0-429cfca83b73")
 			(units
 				(unit
 					(name "A")
@@ -13885,7 +14083,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "76435ea6-639d-8a60-4bc7-bc57e5f3aea8")
+			(tstamps "5888b0ee-8633-8b37-86be-27922c4ed61f")
 			(units
 				(unit
 					(name "A")
@@ -13951,7 +14149,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b4521032-2683-e07a-f7ca-4eab3c8b53e6")
+			(tstamps "17e2acbd-8e84-855f-0e81-931646261ef2")
 			(units
 				(unit
 					(name "A")
@@ -14017,7 +14215,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b3bb513c-77a8-9565-df1d-1dd1f65fe7a8")
+			(tstamps "11996062-a579-4697-9455-5720fa1e0c2a")
 			(units
 				(unit
 					(name "A")
@@ -14083,7 +14281,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "88867852-b827-5a0b-0e8f-386f3a8661c0")
+			(tstamps "add2c353-1454-288a-ef05-e67394e6a21a")
 			(units
 				(unit
 					(name "A")
@@ -14149,7 +14347,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "92752c36-2960-c74d-2be2-a5c76fca3987")
+			(tstamps "9e117fd5-ee14-726e-fafb-8dfd7e45bdc2")
 			(units
 				(unit
 					(name "A")
@@ -14215,7 +14413,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "900239b4-dbeb-6b27-525c-af5ce2e7679e")
+			(tstamps "a0409df6-2f2b-1f31-344b-2db4eeaf8b99")
 			(units
 				(unit
 					(name "A")
@@ -14281,7 +14479,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2d8514ec-0ca2-e86a-2de2-addff4f09346")
+			(tstamps "f423a055-f31c-6a40-d500-ef292b6483cf")
 			(units
 				(unit
 					(name "A")
@@ -14347,7 +14545,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2924fbfe-fdb5-5ec8-151e-23e5e7bcd38c")
+			(tstamps "8dd5ccda-6d70-ceda-c212-1fc2478b0bae")
 			(units
 				(unit
 					(name "A")
@@ -14413,7 +14611,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b62c149b-d5df-98c3-4472-252dadcae081")
+			(tstamps "b6816657-7181-0df9-5c68-6680dd3f5cc4")
 			(units
 				(unit
 					(name "A")
@@ -14479,7 +14677,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "2dc59fec-86f3-7910-9976-1f2872654c30")
+			(tstamps "88eb0d4f-d1ca-ab9d-a995-bacafe78ef3a")
 			(units
 				(unit
 					(name "A")
@@ -14545,7 +14743,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "26cab4b8-b986-b403-f4da-30ff2559d041")
+			(tstamps "aa0295b9-2a38-72f1-380b-b84b3306f856")
 			(units
 				(unit
 					(name "A")
@@ -14611,7 +14809,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "f459494c-6b63-cb80-17a9-29471681c972")
+			(tstamps "fee0ffc9-e339-ae6e-10b1-ac7a463ad810")
 			(units
 				(unit
 					(name "A")
@@ -14677,7 +14875,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "c8c60869-6835-ee90-e9d4-00b3dab5d3bd")
+			(tstamps "94197459-290b-4415-e1a2-d151ec9aa01f")
 			(units
 				(unit
 					(name "A")
@@ -14735,7 +14933,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5711e552-7f1d-d558-9719-d6f1abd00302")
+			(tstamps "45877ba1-96a6-7067-4226-2dbace797731")
 			(units
 				(unit
 					(name "A")
@@ -14802,7 +15000,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "1c91f90c-abba-0a81-e8f1-5ca2457f65dc")
+			(tstamps "15f9df31-bf86-cb69-e84c-d549d475b132")
 			(units
 				(unit
 					(name "A")
@@ -14857,7 +15055,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "13a4d016-4628-5784-b9f5-baa776da94d0")
+			(tstamps "a64ed002-ea81-9de4-fb91-0a93b02278cc")
 			(units
 				(unit
 					(name "A")
@@ -14900,7 +15098,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a9c4922a-39b6-d225-a102-e20f47cefb09")
+			(tstamps "56117014-9094-e05e-261a-c9f20945b915")
 			(units
 				(unit
 					(name "A")
@@ -14943,7 +15141,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "35e922fb-7701-5469-1334-9d7d165f569a")
+			(tstamps "a5f8c4f4-0152-134b-88d8-6e3c1d5baa83")
 			(units
 				(unit
 					(name "A")
@@ -14986,7 +15184,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "11804ebc-61bc-850f-520b-105e9372017b")
+			(tstamps "a47247c7-3f7d-424e-99fe-286a3536e2a6")
 			(units
 				(unit
 					(name "A")
@@ -15029,7 +15227,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7e60e824-3779-33f9-d8ac-0b5c63380655")
+			(tstamps "7e8b8859-ce83-d973-87ee-7b3f313ab5ac")
 			(units
 				(unit
 					(name "A")
@@ -15072,7 +15270,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b4bc5d05-69ae-f5ab-e44a-0b4b9c470368")
+			(tstamps "7827e1b5-f23f-b442-2db1-d86b48242670")
 			(units
 				(unit
 					(name "A")
@@ -15115,7 +15313,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9ef534c4-9095-b5f5-ab4f-7cf7522b360d")
+			(tstamps "14fe7af9-960f-f795-f7a1-998ab73e5ae5")
 			(units
 				(unit
 					(name "A")
@@ -15158,7 +15356,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "ef58b10e-cff2-93a3-53f2-edb7b5e71db4")
+			(tstamps "6fae041d-c16d-d5d3-a0c5-9b07c26e3e15")
 			(units
 				(unit
 					(name "A")
@@ -15213,7 +15411,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "b070a544-0ef6-0ba7-02fb-409dc2a3a531")
+			(tstamps "916e75d7-3991-02bd-459f-5e640c914cdf")
 			(units
 				(unit
 					(name "A")
@@ -15301,7 +15499,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "093a08a5-e79f-3f65-0161-99bee0bb18b1")
+			(tstamps "33347550-0534-8176-e8e0-498b2bd11e89")
 			(units
 				(unit
 					(name "A")
@@ -15476,7 +15674,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "1811ee9d-c514-e822-9157-483f396270b5")
+			(tstamps "7650b4da-b6f0-7172-451d-ade5c6acfeff")
 			(units
 				(unit
 					(name "A")
@@ -15579,7 +15777,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "7faf1241-3166-d91f-07c5-f9616b056297")
+			(tstamps "7e737226-6f84-86f3-7c6c-2619cb4d3863")
 			(units
 				(unit
 					(name "A")
@@ -15690,7 +15888,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "aa2cacfc-9ab7-89d0-03c5-137deda06e8a")
+			(tstamps "907f1be2-097f-a8a4-952e-2c39af5b13e5")
 			(units
 				(unit
 					(name "A")
@@ -15751,7 +15949,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0c6b9fa6-bd3c-8fda-3322-300deea409ab")
+			(tstamps "e43b68df-3e44-6d88-f71b-b075432b8604")
 			(units
 				(unit
 					(name "A")
@@ -15848,7 +16046,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "989a53a1-1238-d1a8-08a6-de2ed0b3200e")
+			(tstamps "942cc8f0-79f4-1d14-1070-7a61714cb345")
 			(units
 				(unit
 					(name "A")
@@ -15959,7 +16157,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "9300bf07-dc4c-8c2f-8196-ec3b9737be6b")
+			(tstamps "2cd16ab8-7c7c-1136-aecb-dd6b0207b459")
 			(units
 				(unit
 					(name "A")
@@ -16131,7 +16329,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "a6748a2b-ed8f-08f3-5975-74fb86e2475d")
+			(tstamps "9ffee62b-3898-5dfe-ca36-64f0f858e199")
 			(units
 				(unit
 					(name "A")
@@ -16192,7 +16390,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "0f7665ef-9d78-6632-f5af-41d42c45ab47")
+			(tstamps "6f0f48a8-adce-65fb-4ccc-e7336ea324c3")
 			(units
 				(unit
 					(name "A")
@@ -16295,7 +16493,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "666279c2-007d-4b99-7727-c81678ef9247")
+			(tstamps "2b718ecf-490d-fd0c-8c47-2189e3fabb00")
 			(units
 				(unit
 					(name "A")
@@ -16425,7 +16623,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d9e61457-b531-44a0-93f6-79cc906c8ca9")
+			(tstamps "3df20c94-850c-0d95-0407-0403460e2108")
 			(units
 				(unit
 					(name "A")
@@ -16480,7 +16678,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "5f85632f-82da-d3f1-baf8-81b951066365")
+			(tstamps "8424380c-c73e-dd38-14ec-e497bd1437a8")
 			(units
 				(unit
 					(name "A")
@@ -16591,7 +16789,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "dd5397c2-d940-2996-f416-0765b5ea01d4")
+			(tstamps "7e49f5b2-b9b4-06e1-1f04-ea4584a55e79")
 			(units
 				(unit
 					(name "A")
@@ -16652,7 +16850,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "da539368-2b7c-5c11-2c5c-183a12cfbb65")
+			(tstamps "303b9029-bdaa-8282-001e-223a281661c7")
 			(units
 				(unit
 					(name "A")
@@ -16755,7 +16953,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "d4534ec9-e323-9677-9ba0-f0428e29bbb4")
+			(tstamps "07259c63-303c-5060-7ab9-a95b91900c6c")
 			(units
 				(unit
 					(name "A")
@@ -16885,7 +17083,7 @@
 				(names "/Signal: clock, retiming, output chains/")
 				(tstamps "/91a696c0-15d4-2f13-0586-9c04941d14e2/")
 			)
-			(tstamps "dd57de9f-7e92-dce1-bc04-145f63ccb8d9")
+			(tstamps "add620f5-0775-b645-2b95-42848dc372f4")
 			(units
 				(unit
 					(name "A")
@@ -21716,13 +21914,11 @@
 		)
 		(comp
 			(ref "R418")
-			(value "16.9k")
+			(value "17.2k")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C852560")
-				(field
-					(name "MPN") "RT0402BRD0716K9L")
+					(name "MPN") "RT0402BRD0717K2L")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -21738,12 +21934,8 @@
 				(description "Resistor")
 			)
 			(property
-				(name "LCSC")
-				(value "C852560")
-			)
-			(property
 				(name "MPN")
-				(value "RT0402BRD0716K9L")
+				(value "RT0402BRD0717K2L")
 			)
 			(property
 				(name "Sheetname")
@@ -23960,13 +24152,13 @@
 		)
 		(comp
 			(ref "R456")
-			(value "33")
+			(value "68")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25105")
+					(name "LCSC") "C25131")
 				(field
-					(name "MPN") "0402WGF330JTCE")
+					(name "MPN") "0402WGF680JTCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -23983,11 +24175,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25105")
+				(value "C25131")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF330JTCE")
+				(value "0402WGF680JTCE")
 			)
 			(property
 				(name "Sheetname")
@@ -26335,13 +26527,13 @@
 		)
 		(comp
 			(ref "U412")
-			(value "TLA2528")
+			(value "ADS7128")
 			(footprint "DroneChirp:WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm")
 			(fields
 				(field
-					(name "LCSC") "C2866175")
+					(name "LCSC") "C2867992")
 				(field
-					(name "MPN") "TLA2528IRTER")
+					(name "MPN") "ADS7128IRTER")
 				(field
 					(name "Footprint") "DroneChirp:WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm")
 				(field
@@ -26353,16 +26545,16 @@
 			)
 			(libsource
 				(lib "DroneChirp")
-				(part "TLA2528")
-				(description "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3")
+				(part "ADS7128")
+				(description "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3")
 			)
 			(property
 				(name "LCSC")
-				(value "C2866175")
+				(value "C2867992")
 			)
 			(property
 				(name "MPN")
-				(value "TLA2528IRTER")
+				(value "ADS7128IRTER")
 			)
 			(property
 				(name "Sheetname")
@@ -28835,13 +29027,13 @@
 		)
 		(comp
 			(ref "R504")
-			(value "100")
+			(value "47")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
-					(name "MPN") "0402WGF1000TCE")
+					(name "MPN") "0402WGF470JTCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -28858,11 +29050,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1000TCE")
+				(value "0402WGF470JTCE")
 			)
 			(property
 				(name "Sheetname")
@@ -29561,13 +29753,13 @@
 		)
 		(comp
 			(ref "R515")
-			(value "100")
+			(value "47")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
-					(name "MPN") "0402WGF1000TCE")
+					(name "MPN") "0402WGF470JTCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -29584,11 +29776,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1000TCE")
+				(value "0402WGF470JTCE")
 			)
 			(property
 				(name "Sheetname")
@@ -30287,13 +30479,13 @@
 		)
 		(comp
 			(ref "R526")
-			(value "100")
+			(value "47")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
-					(name "MPN") "0402WGF1000TCE")
+					(name "MPN") "0402WGF470JTCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -30310,11 +30502,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1000TCE")
+				(value "0402WGF470JTCE")
 			)
 			(property
 				(name "Sheetname")
@@ -31211,13 +31403,13 @@
 		)
 		(comp
 			(ref "R540")
-			(value "100")
+			(value "47")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
-					(name "MPN") "0402WGF1000TCE")
+					(name "MPN") "0402WGF470JTCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -31234,11 +31426,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1000TCE")
+				(value "0402WGF470JTCE")
 			)
 			(property
 				(name "Sheetname")
@@ -44257,6 +44449,72 @@
 			)
 		)
 		(comp
+			(ref "C737")
+			(value "100nF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1525")
+				(field
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1525")
+			)
+			(property
+				(name "MPN")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "c8332db6-e7a8-a705-adf2-ff5801c4507c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C801")
 			(value "33pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
@@ -44307,7 +44565,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "01bcbe68-c84d-a84d-9b6f-9da7e90365ee")
+			(tstamps "9b75ae7a-0f83-ee68-962d-3ff7451dfebb")
 			(units
 				(unit
 					(name "A")
@@ -44373,7 +44631,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "db76b097-1834-b876-16e7-a9debb269783")
+			(tstamps "868f5a50-f7f7-97b7-3b34-cf7cd08a3f05")
 			(units
 				(unit
 					(name "A")
@@ -44439,7 +44697,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7aabb4e1-ba16-15d1-2150-0acdf086b5dd")
+			(tstamps "c7641465-40d2-79c4-37e9-791fe8a9c0cb")
 			(units
 				(unit
 					(name "A")
@@ -44505,7 +44763,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b952833d-24af-2351-0209-695e9bd15769")
+			(tstamps "f793c205-99be-2319-4618-5af58648bbd9")
 			(units
 				(unit
 					(name "A")
@@ -44571,7 +44829,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0074c514-c0c9-bc1d-1fa4-3144991d6a40")
+			(tstamps "31327d89-cb0d-582c-d489-c72db63474c2")
 			(units
 				(unit
 					(name "A")
@@ -44637,7 +44895,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7c16ee76-688a-52ba-b104-9c5d1d6233e3")
+			(tstamps "ec9cead1-217a-4e37-c5b5-0e0aef721528")
 			(units
 				(unit
 					(name "A")
@@ -44703,7 +44961,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "729869eb-0748-4b03-34fa-7c311585a9d5")
+			(tstamps "3a16b4a4-f687-d793-df7d-981d387cb4da")
 			(units
 				(unit
 					(name "A")
@@ -44769,7 +45027,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c93f5db2-0658-90c7-74ec-60df5a2c59f2")
+			(tstamps "f91b1698-205d-58ba-ae00-9e5b901d46be")
 			(units
 				(unit
 					(name "A")
@@ -44835,7 +45093,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f89f9131-4131-2e4c-1d96-bfb71d47156e")
+			(tstamps "0a4fa8bf-de4e-dce8-0f73-55dc5f2d706f")
 			(units
 				(unit
 					(name "A")
@@ -44901,7 +45159,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "eded4590-a431-1e26-540f-d4b69105d432")
+			(tstamps "e94ca5fe-5cdc-97a1-2f06-a191f03934ac")
 			(units
 				(unit
 					(name "A")
@@ -44967,7 +45225,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a0939e4a-585b-595d-a282-f540ed7809dc")
+			(tstamps "f2ce21b9-41a8-e5b5-4d54-264a07ee59ee")
 			(units
 				(unit
 					(name "A")
@@ -45033,7 +45291,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b5ceca46-6414-9f2b-11c8-04bc1441f51d")
+			(tstamps "d7c138d3-75bf-4615-ae66-145891c3b01e")
 			(units
 				(unit
 					(name "A")
@@ -45099,7 +45357,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c5cefe70-38bc-5c80-000a-f9b10fc8fd59")
+			(tstamps "ec445235-2c9a-31f5-ed40-e5d4a5621ba3")
 			(units
 				(unit
 					(name "A")
@@ -45165,7 +45423,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7ec368bc-f07c-d96f-1bee-7a2e64cc6190")
+			(tstamps "fb652218-9551-d11e-b7a8-f9832098b535")
 			(units
 				(unit
 					(name "A")
@@ -45231,7 +45489,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c443650f-6177-d4f2-86d3-3315b0c7f84a")
+			(tstamps "afde54f0-69a7-1f46-0d48-38d43fe2e199")
 			(units
 				(unit
 					(name "A")
@@ -45297,7 +45555,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1a22ada1-d3ed-e006-39ee-221d48009eca")
+			(tstamps "2a98d102-52d8-7e41-9e00-bb3820812d21")
 			(units
 				(unit
 					(name "A")
@@ -45363,7 +45621,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1bcc147c-c53c-a837-19da-88c825ac3c87")
+			(tstamps "dda09f2c-2d4b-01d0-0fc8-022a2cde1b6d")
 			(units
 				(unit
 					(name "A")
@@ -45429,7 +45687,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "180afc32-09c4-1dc8-4637-ff5fcea4bbc6")
+			(tstamps "a90f71e3-17fa-b75d-1c63-6a93910350c5")
 			(units
 				(unit
 					(name "A")
@@ -45495,7 +45753,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3f9b47db-c5a5-d606-ff77-b3a7c0b82dc9")
+			(tstamps "32e13c53-3d3b-3e5f-e18b-707f2b1cbefd")
 			(units
 				(unit
 					(name "A")
@@ -45561,7 +45819,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e6a744d9-1f64-eb54-29f4-3d81eab9cbeb")
+			(tstamps "0ed91334-16f4-f4ab-483b-468c3ff1d1b8")
 			(units
 				(unit
 					(name "A")
@@ -45627,7 +45885,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "aed31f60-bc07-6efb-26ed-5cdec3967dd7")
+			(tstamps "5fede643-e0f3-aa8a-fa7e-5a920c15ec79")
 			(units
 				(unit
 					(name "A")
@@ -45693,7 +45951,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "199183e3-7eb5-b2b4-7842-5f03258a93f4")
+			(tstamps "796df713-b6e1-a264-1c08-46c5304d19a2")
 			(units
 				(unit
 					(name "A")
@@ -45759,7 +46017,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "012bc5d0-b814-4285-eedb-dc9a51e105ed")
+			(tstamps "8ad2ccf4-50c4-3912-bb1b-616dd8d170f8")
 			(units
 				(unit
 					(name "A")
@@ -45825,7 +46083,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e062a717-9281-57e8-8e81-ab3d7bfef1a6")
+			(tstamps "7a861ede-01fb-19ed-ea6d-c83221655001")
 			(units
 				(unit
 					(name "A")
@@ -45891,7 +46149,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fffc9890-4bf0-7bc6-7155-6d216558c43a")
+			(tstamps "aa6df7bc-5f10-fb35-529b-50d98ade8ad6")
 			(units
 				(unit
 					(name "A")
@@ -45957,7 +46215,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1a062a8a-73af-699a-f479-e672e2c73f40")
+			(tstamps "5414e763-26b4-9980-828a-158688678b31")
 			(units
 				(unit
 					(name "A")
@@ -46023,7 +46281,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b9d3758b-7d19-c868-bb70-28c049c5e7de")
+			(tstamps "51e44180-0445-20bc-2cb9-d82c48c855cc")
 			(units
 				(unit
 					(name "A")
@@ -46089,7 +46347,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b6c9fd8e-faf1-b0f4-ddba-54b7c4542a29")
+			(tstamps "7a9428d8-5a7f-1de2-6dbd-704a87a3182e")
 			(units
 				(unit
 					(name "A")
@@ -46155,7 +46413,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "67a3bb5a-63f3-cdcc-351b-e13f245d8ad2")
+			(tstamps "5c1744aa-549e-4615-77fb-046a10ce19bc")
 			(units
 				(unit
 					(name "A")
@@ -46221,7 +46479,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "23ba2924-d596-c6bf-62a6-86fe053a8090")
+			(tstamps "b57adb42-0dd1-454b-d935-579574da2510")
 			(units
 				(unit
 					(name "A")
@@ -46287,7 +46545,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2aefbb7e-f5d2-c79b-e9c0-0dcc02bad0e9")
+			(tstamps "77c321a0-7556-4205-a329-f86189e92888")
 			(units
 				(unit
 					(name "A")
@@ -46353,7 +46611,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5e2d9386-4213-abe9-62c4-126ce32d070a")
+			(tstamps "9d974c5c-2486-acdb-bb06-4ff40158cae8")
 			(units
 				(unit
 					(name "A")
@@ -46485,7 +46743,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3effd056-1e39-610c-3e91-fc702f1c755a")
+			(tstamps "cd085928-4720-a497-3698-15247b47025e")
 			(units
 				(unit
 					(name "A")
@@ -46551,7 +46809,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8d971b93-165a-3f45-ad7c-2c716f5dea36")
+			(tstamps "ed44bff8-9674-2491-73e5-fd5ed99427e4")
 			(units
 				(unit
 					(name "A")
@@ -46617,7 +46875,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3db3b33e-a6cb-0697-ef7b-d0f689d10dc1")
+			(tstamps "aa1ff160-fa09-54fd-2dda-4ed47b0657b7")
 			(units
 				(unit
 					(name "A")
@@ -46683,7 +46941,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a49cc3aa-539d-e658-f449-01040ea104a0")
+			(tstamps "3ea2ad55-b8c1-47b9-e2cb-d5cc5aea51c1")
 			(units
 				(unit
 					(name "A")
@@ -46749,7 +47007,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "bdd58e9b-6b1f-c893-702d-b6c9cd691abc")
+			(tstamps "365a027d-263a-9294-c77b-6b5d46ac0610")
 			(units
 				(unit
 					(name "A")
@@ -46815,7 +47073,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a0cdefd7-2779-ce86-ae0a-e7a62c84916a")
+			(tstamps "967854a3-89ba-ad9b-0a68-52ded858e4b1")
 			(units
 				(unit
 					(name "A")
@@ -46881,7 +47139,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "32355525-65ae-fb19-f64f-2aef0b9eda62")
+			(tstamps "be7e7db4-dfce-c72e-6650-b40ce9e96ef3")
 			(units
 				(unit
 					(name "A")
@@ -46947,7 +47205,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e5f08978-958f-c745-f581-550bfb92a6c3")
+			(tstamps "20c1d862-95f0-8c05-d26d-d1659a37dddc")
 			(units
 				(unit
 					(name "A")
@@ -47013,7 +47271,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "bcd6f53f-2dea-dce2-da33-6bae29d67d29")
+			(tstamps "d0a11ff2-31fa-55b0-7ae6-053a0e36c854")
 			(units
 				(unit
 					(name "A")
@@ -47343,7 +47601,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6d774e95-a66a-21e3-bc58-2fb895bdf83f")
+			(tstamps "d2e91702-9782-27ef-ddc3-355f5f27dae7")
 			(units
 				(unit
 					(name "A")
@@ -47409,7 +47667,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "59313f46-e66d-b6d5-bba1-dda08cc4e0ec")
+			(tstamps "6bd91abe-9487-0d35-779b-d00c6f7f2db0")
 			(units
 				(unit
 					(name "A")
@@ -47475,7 +47733,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f56553d5-734e-e451-3218-24ab82b9c64a")
+			(tstamps "3204886f-8e3e-d953-94d0-81ed1e84be77")
 			(units
 				(unit
 					(name "A")
@@ -47541,7 +47799,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "663a6f14-497d-c451-af63-914805b499ee")
+			(tstamps "b05656d5-7fe9-0991-1f59-abf17a3ea220")
 			(units
 				(unit
 					(name "A")
@@ -47867,7 +48125,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "316820be-c38e-7510-3522-4417e3728c1c")
+			(tstamps "15e9ce80-3008-dbe1-dcb1-623895882609")
 			(units
 				(unit
 					(name "A")
@@ -47934,7 +48192,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dac30e99-76ae-e1a1-0b11-8ed6c11b4161")
+			(tstamps "31b03ae2-0a1b-7cdf-8032-d27dbddb3191")
 			(units
 				(unit
 					(name "A")
@@ -48001,7 +48259,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "74e61f14-b7ed-939b-0c04-6490faf02d85")
+			(tstamps "d43c5260-61cf-6f0a-7ca2-ec4299a1f0dd")
 			(units
 				(unit
 					(name "A")
@@ -48068,7 +48326,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "58e2b1d4-1afd-e63c-df8b-e5a57c5ca368")
+			(tstamps "39d34f9b-8b82-b366-457a-542b982307e8")
 			(units
 				(unit
 					(name "A")
@@ -48209,7 +48467,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ceb072fa-87fb-16fa-4349-1e6ba69fcf0a")
+			(tstamps "02a78461-0c61-01ee-384b-36b7b54813a3")
 			(units
 				(unit
 					(name "A")
@@ -48275,7 +48533,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ba3b3020-8b6d-70e4-4d86-9ba1ed456af6")
+			(tstamps "15289a73-9404-e9a6-5f64-454e9f98c7eb")
 			(units
 				(unit
 					(name "A")
@@ -48341,7 +48599,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a678502b-3d57-5dac-77d1-74e216ac16d6")
+			(tstamps "e6d223f0-f708-fc1f-d24a-a038e3060863")
 			(units
 				(unit
 					(name "A")
@@ -48399,7 +48657,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "67097f2f-2d4d-725a-4e83-a501d891556c")
+			(tstamps "dafaee67-6970-0bf3-a668-b5a002456adf")
 			(units
 				(unit
 					(name "A")
@@ -48472,7 +48730,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "32d344e2-090b-b919-0ba6-bfc78839e091")
+			(tstamps "812bd210-8fa2-dedc-7385-edcebaa2877a")
 			(units
 				(unit
 					(name "A")
@@ -48817,7 +49075,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2850d60b-5a09-8547-f634-9adf873350cc")
+			(tstamps "e88de85d-0100-557b-f13e-209502b96125")
 			(units
 				(unit
 					(name "A")
@@ -48883,7 +49141,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "41e4687b-b5dc-83be-fa75-a525cbad6f7f")
+			(tstamps "5aa940f4-35f5-ab7a-1f7f-c2833212baff")
 			(units
 				(unit
 					(name "A")
@@ -48949,7 +49207,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "297b5977-c71f-0797-7250-7860064f5cf4")
+			(tstamps "a388f9a3-8d2e-0cf5-3bbc-2880cc1582d2")
 			(units
 				(unit
 					(name "A")
@@ -49015,7 +49273,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "61961d74-ff65-913e-99e5-2951ff105089")
+			(tstamps "4e3f7575-c19e-5eb2-4fe1-061e6096e826")
 			(units
 				(unit
 					(name "A")
@@ -49873,7 +50131,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d7140c30-9dd3-a25f-d82f-632e0c350db6")
+			(tstamps "8669ffa0-9bfe-47d0-f7e1-e02cb3a6101a")
 			(units
 				(unit
 					(name "A")
@@ -49939,7 +50197,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0011aa08-17a8-fd53-f2bd-4ee395fa20d4")
+			(tstamps "3ca5306a-4a11-342f-95fd-8ebd47b9e693")
 			(units
 				(unit
 					(name "A")
@@ -50005,7 +50263,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8bc433b6-9b7f-9db8-dc3d-225790c819ce")
+			(tstamps "89bf58be-5ad8-2228-faca-f0ec26c5432b")
 			(units
 				(unit
 					(name "A")
@@ -50071,7 +50329,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b6474e18-c0d6-265a-e039-a674c8d9dac4")
+			(tstamps "a33cb892-9118-1807-4bd6-c0c6491b7d4f")
 			(units
 				(unit
 					(name "A")
@@ -50137,7 +50395,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e1ffc5f-520a-9767-0373-6bf930093de2")
+			(tstamps "510e68a8-b78d-e878-252f-70ffe272e173")
 			(units
 				(unit
 					(name "A")
@@ -50203,7 +50461,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e35d9d17-6768-3a20-439c-6fa57b2e1b2c")
+			(tstamps "3248a00e-d499-70f4-3554-4cc9c586d2ce")
 			(units
 				(unit
 					(name "A")
@@ -50269,7 +50527,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a8f07152-e68d-28c6-308b-af7c939dd0c1")
+			(tstamps "947660e3-6cfd-590b-0ac1-9831f4eb2394")
 			(units
 				(unit
 					(name "A")
@@ -50335,7 +50593,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ce1ca746-2554-e073-bdd4-ddfed5a950cf")
+			(tstamps "c7e87635-4cc6-1285-3396-66857b1ec555")
 			(units
 				(unit
 					(name "A")
@@ -50401,7 +50659,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4796761d-0ea0-7764-3bd1-91eec01dad97")
+			(tstamps "0b2d5a4a-1852-3faa-67df-7285d8ee1b10")
 			(units
 				(unit
 					(name "A")
@@ -50467,7 +50725,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "58ca2ce1-f8de-ed30-70db-2af171863c54")
+			(tstamps "d3e1b4c9-490a-1fa3-b737-4f0bf18718aa")
 			(units
 				(unit
 					(name "A")
@@ -50533,7 +50791,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6f606d67-5697-053e-6e3c-b7acfb52e547")
+			(tstamps "6e8673f7-4ad9-b1ce-8e40-c24d4e87edfb")
 			(units
 				(unit
 					(name "A")
@@ -50599,7 +50857,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7fa5fc4a-7fe6-3bc3-d787-c59c921586f8")
+			(tstamps "53a403af-5810-f5dc-ad4c-272a1778733a")
 			(units
 				(unit
 					(name "A")
@@ -50665,7 +50923,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5e6de624-70a7-5d1d-3cf3-0c74354570b3")
+			(tstamps "76d3a5b3-7de8-09ec-adab-db024aa9eee3")
 			(units
 				(unit
 					(name "A")
@@ -50731,7 +50989,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f852c21a-299a-509a-ec39-374717662b6a")
+			(tstamps "3b012661-6986-4797-3d56-038707a09b29")
 			(units
 				(unit
 					(name "A")
@@ -50797,7 +51055,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5a2d5ea2-c6a2-91a6-4321-45e74156949c")
+			(tstamps "b207abaf-caa0-301e-0a8c-17aa036292d5")
 			(units
 				(unit
 					(name "A")
@@ -50863,7 +51121,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4e0d21e7-2d71-8332-2a1b-aaabd68b6795")
+			(tstamps "6a42f7dd-8906-3381-e5d1-a93ae5a5ccb6")
 			(units
 				(unit
 					(name "A")
@@ -50929,7 +51187,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f2c84813-c5c2-b117-cb2e-0d0824c4fabe")
+			(tstamps "f0bef69f-9074-a653-cf60-34b1034e2bbe")
 			(units
 				(unit
 					(name "A")
@@ -50995,7 +51253,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "752d932c-0cbc-ca94-fdc9-c7b3fb295680")
+			(tstamps "c2be65bd-2e01-f7df-52f4-755e95cb8bdd")
 			(units
 				(unit
 					(name "A")
@@ -51061,7 +51319,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "267d5931-012d-d73b-10f4-01a3c9bf006d")
+			(tstamps "a9651e9d-7cc4-3559-8d1a-c1ee1c047233")
 			(units
 				(unit
 					(name "A")
@@ -51127,7 +51385,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fb9c5219-33bb-22c1-8f17-bc893944ca55")
+			(tstamps "af82feef-9cab-1d3b-07e4-fcbb6e6cc013")
 			(units
 				(unit
 					(name "A")
@@ -51193,7 +51451,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7d506663-afe6-ceac-0bb4-c16f8b33eaf0")
+			(tstamps "eec0d23e-cf4d-37b7-06d1-73a8617485d3")
 			(units
 				(unit
 					(name "A")
@@ -51259,7 +51517,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "75cb44f8-ff31-0da2-7294-247c3223df86")
+			(tstamps "3c1b92e1-f4a8-b9a2-4feb-a8605cf21c96")
 			(units
 				(unit
 					(name "A")
@@ -51325,7 +51583,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ebbe9700-cfea-1630-9f77-0ff24a9cbcf2")
+			(tstamps "841872fc-1347-6b51-95dd-92b41e221082")
 			(units
 				(unit
 					(name "A")
@@ -51394,7 +51652,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "14eb6634-037e-fe29-9ed8-78b34dae66b4")
+			(tstamps "340928d5-92c0-44ef-1e03-5c8e8583f0bc")
 			(units
 				(unit
 					(name "A")
@@ -51463,7 +51721,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b791b6c4-62f6-7332-aa07-327f977a2270")
+			(tstamps "a9650e64-206f-1b1c-12ff-2eae8d2f4b96")
 			(units
 				(unit
 					(name "A")
@@ -51529,7 +51787,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2eb6bd79-2e2d-6a9c-498a-08108570cf07")
+			(tstamps "88180bde-234e-e24b-7dc1-95b606c1199d")
 			(units
 				(unit
 					(name "A")
@@ -51595,7 +51853,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "af1cf03e-f680-d77a-e180-43db0f386340")
+			(tstamps "a780cd44-f8ee-0a2f-5be6-54381df57423")
 			(units
 				(unit
 					(name "A")
@@ -51661,7 +51919,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1e748d29-f3d5-4e68-e7af-0014c0a84564")
+			(tstamps "af0f2702-304f-0323-8990-2b1fa63c5ea4")
 			(units
 				(unit
 					(name "A")
@@ -51727,7 +51985,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "650756be-41d6-9725-3f2c-dbe46b35e717")
+			(tstamps "e57761e8-e344-cef7-da40-b3a7ee404d8a")
 			(units
 				(unit
 					(name "A")
@@ -51793,7 +52051,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "720b6cf8-c05a-4a78-f22d-406e53efdbe3")
+			(tstamps "0a8d21ae-fd8e-2949-c293-6aa8ec7ed8b8")
 			(units
 				(unit
 					(name "A")
@@ -51862,7 +52120,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d00f0392-1c62-18aa-3044-272360f24e25")
+			(tstamps "80e174ff-a957-5084-bc32-dec4a373f1ea")
 			(units
 				(unit
 					(name "A")
@@ -51931,7 +52189,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4fbd43ad-e3e0-b456-2db7-522415a8c5a0")
+			(tstamps "e2b9b94f-e0f3-6743-083a-afb0572c49b0")
 			(units
 				(unit
 					(name "A")
@@ -51997,7 +52255,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3077506b-d3a7-32a4-3fbc-d264bf1292d5")
+			(tstamps "9c346e70-4de4-8052-2399-9a5e6e6c7feb")
 			(units
 				(unit
 					(name "A")
@@ -52063,7 +52321,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8ca2159e-b847-3d08-327f-bf25d833f19b")
+			(tstamps "f100ad1c-b4b8-c9a1-c994-8a5ec2ddd4e3")
 			(units
 				(unit
 					(name "A")
@@ -52129,7 +52387,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7071dc90-ef2d-4c05-c356-58b1a5ec7568")
+			(tstamps "cad3e6f0-73ec-8d5d-67f9-bd2c0b250f32")
 			(units
 				(unit
 					(name "A")
@@ -52195,7 +52453,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "67970f0c-1e6d-81c2-9344-6e10ed0d9d32")
+			(tstamps "c3f04e9d-83fa-c305-6957-facd8ca8c343")
 			(units
 				(unit
 					(name "A")
@@ -52261,7 +52519,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "10bcd327-3f88-cfe3-515c-8ef77320d1c4")
+			(tstamps "9c512bb3-9e81-3663-6b99-4ec1f59d59f8")
 			(units
 				(unit
 					(name "A")
@@ -52327,7 +52585,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f5cb832f-9680-8ca2-20d2-ec4aea08a548")
+			(tstamps "3557cf33-19d4-6cb0-ca69-e1ffc4ad5989")
 			(units
 				(unit
 					(name "A")
@@ -53137,7 +53395,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "983ec7b6-5c61-e72f-7a19-ed501468a44b")
+			(tstamps "ee40c6b4-901e-9b56-6715-4b8f92b40158")
 			(units
 				(unit
 					(name "A")
@@ -53186,7 +53444,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "46150403-9409-2361-af91-38a08cad012d")
+			(tstamps "9c7e45bf-735b-9f97-17fe-80f46feda4f6")
 			(units
 				(unit
 					(name "A")
@@ -53241,7 +53499,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "03ece35f-ed7f-ae11-577a-91f3a98f6c63")
+			(tstamps "0161dcca-eb00-767b-496f-4469b2192115")
 			(units
 				(unit
 					(name "A")
@@ -53296,7 +53554,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "73a82a22-e9be-ae3c-1bf6-c42da33f495b")
+			(tstamps "abf86e3d-a36b-5421-0ddb-953f66498c4d")
 			(units
 				(unit
 					(name "A")
@@ -53351,7 +53609,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4d5f7867-3fd5-361e-9c78-31e8a7fcd1e4")
+			(tstamps "8ff0e441-a6d0-80b3-5efa-67c6a6948b1c")
 			(units
 				(unit
 					(name "A")
@@ -53406,7 +53664,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5d79c676-c980-0e4a-d329-afa5c46f4cb2")
+			(tstamps "42efd3d8-ee22-2fb2-7bf5-36f3be3c22ce")
 			(units
 				(unit
 					(name "A")
@@ -53461,7 +53719,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cf25542c-685a-0901-c2fe-0d1641fac647")
+			(tstamps "7292f889-4799-959d-afea-cc6745d3ed7d")
 			(units
 				(unit
 					(name "A")
@@ -53516,7 +53774,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "762bf8ce-9f53-942d-f172-ac9f2d27b11a")
+			(tstamps "f12014b6-d3b1-edec-2783-4872b7988d70")
 			(units
 				(unit
 					(name "A")
@@ -53571,7 +53829,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9abfacab-abe8-e8d3-e24c-0d47d4b3fe9a")
+			(tstamps "e8e6cdcb-f215-e04b-838f-0616260d0f4b")
 			(units
 				(unit
 					(name "A")
@@ -53626,7 +53884,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1124645f-bcf7-5123-59a5-3ea40128315e")
+			(tstamps "90dbe6d6-0055-8ce3-2603-1e2b50e68c14")
 			(units
 				(unit
 					(name "A")
@@ -53681,7 +53939,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0dcacf8a-0d2f-4347-4b1f-bbbae6135cb2")
+			(tstamps "454c0f95-691b-4fc6-d8ff-2cb6a694e7af")
 			(units
 				(unit
 					(name "A")
@@ -53736,7 +53994,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a203ce65-25db-9672-e26b-71a5f41a654a")
+			(tstamps "0a18861d-b2d2-ca92-42b1-9a5951b78e0c")
 			(units
 				(unit
 					(name "A")
@@ -53791,7 +54049,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b9673a0c-e315-9cf9-7979-b790cc48bf4f")
+			(tstamps "a56cb0a1-a983-9daa-791f-35bcdd93a5e0")
 			(units
 				(unit
 					(name "A")
@@ -53846,7 +54104,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f8103134-3ab0-70fc-7e80-8d8d8aa9cce4")
+			(tstamps "cc7bde70-5464-0288-19ec-1fc81da376b9")
 			(units
 				(unit
 					(name "A")
@@ -54508,7 +54766,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9955cb35-9364-0988-6150-2956d739be47")
+			(tstamps "90ee2078-9974-e9d5-5edb-ecbee0f45bdd")
 			(units
 				(unit
 					(name "A")
@@ -54578,7 +54836,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "77eb0848-3b2b-59a3-eee1-f6e6c37fe013")
+			(tstamps "8c8c1ccc-d1bc-2b16-e725-741905cb1efa")
 			(units
 				(unit
 					(name "A")
@@ -54648,7 +54906,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "bc3e390c-28d7-3f10-259e-cb52804ade1f")
+			(tstamps "82dc389c-c7a9-ecd8-ce4a-ecf468e38f81")
 			(units
 				(unit
 					(name "A")
@@ -54718,7 +54976,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1809f300-c8d7-1d14-8016-5ca0fe5d503f")
+			(tstamps "91ae954f-e9ff-8a16-1f6b-82be4a092958")
 			(units
 				(unit
 					(name "A")
@@ -54782,7 +55040,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ebb329c4-9adc-363e-743c-6f528f30a647")
+			(tstamps "c236b544-da97-df8c-2a51-c0afacf58841")
 			(units
 				(unit
 					(name "A")
@@ -54885,7 +55143,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0f9a577a-8baa-a6b1-c0b9-f6f08b6944bf")
+			(tstamps "5ee49612-0357-e319-a9b8-95937b298ecc")
 			(units
 				(unit
 					(name "A")
@@ -55000,7 +55258,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4db969d1-072d-5d4b-babd-7b1d095f3536")
+			(tstamps "64f825ba-bf8f-15bb-bd42-b30353632b21")
 			(units
 				(unit
 					(name "A")
@@ -55123,7 +55381,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1718f376-2fc6-cc39-5bdc-8fed24c8df92")
+			(tstamps "18f7a343-c913-7955-b3aa-66e1e2870949")
 			(units
 				(unit
 					(name "A")
@@ -55198,7 +55456,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fb292e92-ca3b-9304-4a09-d326a9fea84a")
+			(tstamps "937b67f0-0302-3d40-729f-08d519d013cd")
 			(units
 				(unit
 					(name "A")
@@ -55265,7 +55523,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8b9f3990-0957-7481-7fae-3c17b69e2252")
+			(tstamps "ce786b15-0d48-ca07-44c1-519da8f07238")
 			(units
 				(unit
 					(name "A")
@@ -55341,7 +55599,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3ad95a45-762a-2f33-f791-9f17a0baa7ba")
+			(tstamps "752face4-b4d7-4042-ffee-fec9d213936b")
 			(units
 				(unit
 					(name "A")
@@ -55425,7 +55683,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8b0bfcb3-53c0-bc65-437f-e46170efcb42")
+			(tstamps "e5038253-aadd-698e-8d39-ef5ddbbbaf1b")
 			(units
 				(unit
 					(name "A")
@@ -55922,6 +56180,112 @@
 				(pin
 					(num "EP")
 					(name "EPAD")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "DroneChirp")
+			(part "ADS7128")
+			(description "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "ADS7128")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "AIN2")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "AIN3")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "AIN4")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "AIN5")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "AIN6")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "AIN7")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "AVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "DECAP")
+					(type "power_out")
+				)
+				(pin
+					(num "9")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "10")
+					(name "DVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "11")
+					(name "ADDR")
+					(type "input")
+				)
+				(pin
+					(num "12")
+					(name "ALERT")
+					(type "output")
+				)
+				(pin
+					(num "13")
+					(name "SCL")
+					(type "input")
+				)
+				(pin
+					(num "14")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "15")
+					(name "AIN0")
+					(type "passive")
+				)
+				(pin
+					(num "16")
+					(name "AIN1")
+					(type "passive")
+				)
+				(pin
+					(num "17")
+					(name "EP")
 					(type "power_in")
 				)
 			)
@@ -58685,112 +59049,6 @@
 		)
 		(libpart
 			(lib "DroneChirp")
-			(part "TLA2528")
-			(description "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3")
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "TLA2528")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "AIN2")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "AIN3")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "AIN4")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "AIN5")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "AIN6")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "AIN7")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "AVDD")
-					(type "power_in")
-				)
-				(pin
-					(num "8")
-					(name "DECAP")
-					(type "power_out")
-				)
-				(pin
-					(num "9")
-					(name "GND")
-					(type "power_in")
-				)
-				(pin
-					(num "10")
-					(name "DVDD")
-					(type "power_in")
-				)
-				(pin
-					(num "11")
-					(name "ADDR")
-					(type "input")
-				)
-				(pin
-					(num "12")
-					(name "NC")
-					(type "passive")
-				)
-				(pin
-					(num "13")
-					(name "SCL")
-					(type "input")
-				)
-				(pin
-					(num "14")
-					(name "SDA")
-					(type "bidirectional")
-				)
-				(pin
-					(num "15")
-					(name "AIN0")
-					(type "passive")
-				)
-				(pin
-					(num "16")
-					(name "AIN1")
-					(type "passive")
-				)
-				(pin
-					(num "17")
-					(name "EP")
-					(type "power_in")
-				)
-			)
-		)
-		(libpart
-			(lib "DroneChirp")
 			(part "TLV9061xDBV")
 			(description "10-MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems, SOT-23-5")
 			(docs "https://www.ti.com/lit/ds/symlink/tlv9061.pdf")
@@ -59168,7 +59426,7 @@
 		(net
 			(code "1")
 			(name "+2V5_CML")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C126")
 				(pin "1")
@@ -59200,6 +59458,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C280")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C281")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C286")
 				(pin "1")
 				(pintype "passive")
@@ -59216,6 +59484,11 @@
 			)
 			(node
 				(ref "C306")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C381")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59241,6 +59514,11 @@
 			)
 			(node
 				(ref "C734")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C737")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59504,7 +59782,7 @@
 		(net
 			(code "3")
 			(name "+3V3")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C140")
 				(pin "1")
@@ -60141,7 +60419,7 @@
 		(net
 			(code "4")
 			(name "+3V3_PLL")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C107")
 				(pin "1")
@@ -60279,7 +60557,7 @@
 		(net
 			(code "5")
 			(name "+3V3_RF")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C103")
 				(pin "1")
@@ -60521,7 +60799,7 @@
 		(net
 			(code "6")
 			(name "+3V3_SZG")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "FB401")
 				(pin "1")
@@ -60537,7 +60815,7 @@
 		(net
 			(code "7")
 			(name "+5V")
-			(class "Default")
+			(class "Power_5V")
 			(node
 				(ref "C407")
 				(pin "1")
@@ -60640,7 +60918,7 @@
 		(net
 			(code "8")
 			(name "+5V_SZG")
-			(class "Default")
+			(class "Power_5V")
 			(node
 				(ref "F401")
 				(pin "1")
@@ -61658,7 +61936,7 @@
 		(net
 			(code "61")
 			(name "/Control: connector, power, pMCU/HEAT1_I")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q501")
 				(pin "3")
@@ -61701,7 +61979,7 @@
 		(net
 			(code "63")
 			(name "/Control: connector, power, pMCU/HEAT2_I")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q502")
 				(pin "3")
@@ -61744,7 +62022,7 @@
 		(net
 			(code "65")
 			(name "/Control: connector, power, pMCU/HEAT3_I")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q503")
 				(pin "3")
@@ -61787,7 +62065,7 @@
 		(net
 			(code "67")
 			(name "/Control: connector, power, pMCU/HEAT4_I")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q504")
 				(pin "3")
@@ -63555,7 +63833,7 @@
 		(net
 			(code "141")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_D")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C702")
 				(pin "2")
@@ -63637,7 +63915,7 @@
 		(net
 			(code "145")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_JACK")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C701")
 				(pin "1")
@@ -63723,7 +64001,7 @@
 		(net
 			(code "150")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_N1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C701")
 				(pin "2")
@@ -63756,7 +64034,7 @@
 		(net
 			(code "152")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "R701")
 				(pin "1")
@@ -63794,7 +64072,7 @@
 		(net
 			(code "154")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O3")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C702")
 				(pin "1")
@@ -63810,7 +64088,7 @@
 		(net
 			(code "155")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_P")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "FL703")
 				(pin "1")
@@ -64241,7 +64519,7 @@
 		(net
 			(code "174")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_D")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C802")
 				(pin "2")
@@ -64323,7 +64601,7 @@
 		(net
 			(code "178")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_JACK")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C801")
 				(pin "1")
@@ -64409,7 +64687,7 @@
 		(net
 			(code "183")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_N1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C801")
 				(pin "2")
@@ -64442,7 +64720,7 @@
 		(net
 			(code "185")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "R801")
 				(pin "1")
@@ -64480,7 +64758,7 @@
 		(net
 			(code "187")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O3")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C802")
 				(pin "1")
@@ -64496,7 +64774,7 @@
 		(net
 			(code "188")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_P")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "FL803")
 				(pin "1")
@@ -66759,6 +67037,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C280")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C281")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C286")
 				(pin "2")
 				(pintype "passive")
@@ -66900,6 +67188,11 @@
 			)
 			(node
 				(ref "C370")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C381")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -67280,6 +67573,11 @@
 			)
 			(node
 				(ref "C735")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C737")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -72729,7 +73027,7 @@
 		(net
 			(code "410")
 			(name "Net-(Q501-C)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q501")
 				(pin "2")
@@ -72761,7 +73059,7 @@
 		(net
 			(code "412")
 			(name "Net-(Q502-C)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q502")
 				(pin "2")
@@ -72793,7 +73091,7 @@
 		(net
 			(code "414")
 			(name "Net-(Q503-C)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q503")
 				(pin "2")
@@ -72825,7 +73123,7 @@
 		(net
 			(code "416")
 			(name "Net-(Q504-C)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "Q504")
 				(pin "2")
@@ -72856,7 +73154,7 @@
 		(net
 			(code "418")
 			(name "Net-(R209-Pad2)")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "R209")
 				(pin "2")
@@ -72891,7 +73189,7 @@
 		(net
 			(code "420")
 			(name "Net-(R309-Pad2)")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "R309")
 				(pin "2")
@@ -72941,7 +73239,7 @@
 		(net
 			(code "423")
 			(name "Net-(R507-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R507")
 				(pin "2")
@@ -72956,7 +73254,7 @@
 		(net
 			(code "424")
 			(name "Net-(R508-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R508")
 				(pin "2")
@@ -72971,7 +73269,7 @@
 		(net
 			(code "425")
 			(name "Net-(R509-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R509")
 				(pin "2")
@@ -72986,7 +73284,7 @@
 		(net
 			(code "426")
 			(name "Net-(R510-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R510")
 				(pin "2")
@@ -73016,7 +73314,7 @@
 		(net
 			(code "428")
 			(name "Net-(R518-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R518")
 				(pin "2")
@@ -73031,7 +73329,7 @@
 		(net
 			(code "429")
 			(name "Net-(R519-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R519")
 				(pin "2")
@@ -73046,7 +73344,7 @@
 		(net
 			(code "430")
 			(name "Net-(R520-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R520")
 				(pin "2")
@@ -73061,7 +73359,7 @@
 		(net
 			(code "431")
 			(name "Net-(R521-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R521")
 				(pin "2")
@@ -73091,7 +73389,7 @@
 		(net
 			(code "433")
 			(name "Net-(R529-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R529")
 				(pin "2")
@@ -73106,7 +73404,7 @@
 		(net
 			(code "434")
 			(name "Net-(R530-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R530")
 				(pin "2")
@@ -73121,7 +73419,7 @@
 		(net
 			(code "435")
 			(name "Net-(R531-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R531")
 				(pin "2")
@@ -73136,7 +73434,7 @@
 		(net
 			(code "436")
 			(name "Net-(R532-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R532")
 				(pin "2")
@@ -73166,7 +73464,7 @@
 		(net
 			(code "438")
 			(name "Net-(R543-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R543")
 				(pin "2")
@@ -73181,7 +73479,7 @@
 		(net
 			(code "439")
 			(name "Net-(R544-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R544")
 				(pin "2")
@@ -73196,7 +73494,7 @@
 		(net
 			(code "440")
 			(name "Net-(R545-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R545")
 				(pin "2")
@@ -73211,7 +73509,7 @@
 		(net
 			(code "441")
 			(name "Net-(R546-Pad2)")
-			(class "Default")
+			(class "Heater")
 			(node
 				(ref "R546")
 				(pin "2")
@@ -75299,13 +75597,13 @@
 		)
 		(net
 			(code "562")
-			(name "unconnected-(U412-NC-Pad12)")
+			(name "unconnected-(U412-ALERT-Pad12)")
 			(class "Default")
 			(node
 				(ref "U412")
 				(pin "12")
-				(pinfunction "NC_12")
-				(pintype "passive+no_connect")
+				(pinfunction "ALERT_12")
+				(pintype "output+no_connect")
 			)
 		)
 		(net

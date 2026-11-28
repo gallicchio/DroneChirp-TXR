@@ -216,10 +216,12 @@ PARTS = {
              ["SM02B-GHS-TB"], "JST GH 2-pin side-entry header, latching: the ZED-F9P's TIMEPULSE (PPS) input.  JLCPCB had 628; the "
              "top-entry BM02B-GHS-TBT (C161690, 44,302) is the alternative"),
     # --- round seven (2026-11-25, docs/TELEMETRY.md, the P column): telemetry and test access --------------------------
-    "TLA2528": P("TLA2528", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2866175", "TLA2528IRTER", "TLA2528",
-                 ["TLA2528IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
-                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  JLCPCB had 28 (2026-11-25): consign from "
-                 "Digi-Key if short"),
+    # (2026-11-27) the ADS7128 in the TLA2528's place: JLCPCB had 1 TLA2528IRTER (C2866175) against 4.  The same TI RTE
+    # package and footprint (the copper is unchanged), the same pins but 12 (ALERT, open) and the same address table.
+    "ADS7128": P("ADS7128", "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm", QFN, "C2867992", "ADS7128IRTER", "ADS7128",
+                 ["ADS7128IRTER"], "8-channel 12-bit I2C ADC on the sensors' bus at 0x10 (ADDR open): Vtune, the reference's "
+                 "and the bit clock's levels, two spares (docs/INTERFACES.md).  DroneChirp-ECP5's U1407; JLCPCB's cached "
+                 "listing had 714 (DroneChirp-ECP5 tools/jlc_cache.json): confirm in a JLC cart before ordering"),
     "BME688": P("BME680", "Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering", STOCK + "Package_LGA", "C3664478", "BME688", "BME688",
                 ["BME688"], "pressure, humidity, temperature (and gas, unused) at 0x76 (SDO low), I2C (CSB high): the BME680's "
                 "pins and package; JLCPCB had 3 BME280s and 3,929 of these"),
@@ -274,9 +276,10 @@ def stub_parts():
 RES = {  # value: (LCSC, MPN, footprint, match, note)
     "0": ("C17168", "0402WGF0000TCE", "R_0402_1005Metric", ["0Ω", "0402"], "link (Basic)"),
     "22": ("C25092", "0402WGF220JTCE", "R_0402_1005Metric", ["22Ω", "0402"], "loopback tap (sim/budget.py R_TAP) (Basic)"),
-    "33": ("C25105", "0402WGF330JTCE", "R_0402_1005Metric", ["33Ω", "0402"], "TRIG OUT's series resistor, into 50 ohm (round seven) (Basic)"),
+    "33": ("C25105", "0402WGF330JTCE", "R_0402_1005Metric", ["33Ω", "0402"], "the UART buffers' series resistors (Basic)"),
+    "68": ("C25131", "0402WGF680JTCE", "R_0402_1005Metric", ["68Ω", "0402"], "TRIG OUT's series resistor: a short draws 3.3 V over 68 ohm and the gate's own, under the 74LVC1G17's 50 mA (2026-11-26; was 33 ohm, 53-73 mA; the ECP5's value) (Extended)"),
     "20": ("C25089", "0402WGF200JTCE", "R_0402_1005Metric", ["20Ω", "0402"], "loopback tap (sim/bias_lb.py: 1.26 x the receiver's minimum at 10 MHz)"),
-    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF) (Preferred)"),
+    "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF); the heater loops' BCP56 base resistors (RC2.1: hFE 25's base drive from a TLV9064 on +3V3) (Preferred)"),
     "0.05 SNS": ("C42389461", "HoYH0805-3/4W-50mR-1%", "R_0805_2012Metric", ["50mΩ", "0805"], "rail current shunt: alloy, 1 %, 50 ppm/C, 0.75 W"),
     "0.02 SNS": ("C7420010", "FRM121WFR020TM", "R_1206_3216Metric", ["20mΩ", "1206"], "5 V input current shunt: 1 %, 50 ppm/C, 1 W"),
     "100 TF": ("C705627", "RT0402BRD07100RL", "R_0402_1005Metric", ["100Ω", "0402"], "10 dB pad, shunt arms: thin film, 0.1 %, 25 ppm/C (sim/PARTS_STABILITY.md)"),
@@ -300,6 +303,10 @@ RES = {  # value: (LCSC, MPN, footprint, match, note)
     "16.9k": ("C25858", "0402WGF1692TCE", "R_0402_1005Metric", ["16.9kΩ", "0402"], "TPS7A94 NR/SS: 150 uA x 16.9 k = 2.535 V"),
     "16.9k TF": ("C852560", "RT0402BRD0716K9L", "R_0402_1005Metric", ["16.9kΩ", "0402"],
                  "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C (TI 8.1.10; sim/consigned_parts row 2)"),
+    "17.2k TF": (None, "RT0402BRD0717K2L", "R_0402_1005Metric", ["17.2kΩ", "0402"],
+                 "TPS7A94 NR/SS, RC2 (pod power helper, 2026-11-27): thin film 0.1 %, 25 ppm/C: 150 uA x 17.2 k = 2.580 V "
+                 "(U406, local sense; SIMULATION_PLAN 5).  LCSC number to confirm (docs/TO_FETCH.md); RESI PTFR0402B17K2P9 "
+                 "is the other 0.1 % 0402 series at LCSC"),
     "22k TF": ("C326601", "RT0402BRD0722KL", "R_0402_1005Metric", ["22kΩ", "0402"],
                "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C: 150 uA x 22 k = 3.30 V"),
     "95.3 TF": ("C284730", "ARG02FTC95R3", "R_0402_1005Metric", ["95.3Ω", "0402"],
@@ -357,6 +364,9 @@ for v, (code, mpn, fp, match, note) in RES.items():
     PARTS["R " + v] = P("R", fp, STOCK + "Resistor_SMD", code, mpn, v.split()[0], match, note)
 for v, (code, mpn, fp, match, note) in CAPS.items():
     PARTS["C " + v] = P("C", fp, STOCK + "Capacitor_SMD", code, mpn, v.split()[0], match, note)
+# a part JLCPCB assembles whose LCSC number nobody has confirmed yet (docs/TO_FETCH.md): mfg/make_release.py puts it on
+# the BOM as "LCSC PENDING <MPN>" (not with the parts fitted by hand), and mfg/release_blockers.md says why (Pod fix agent 6)
+PARTS["R 17.2k TF"]["lcsc_pending"] = True
 
 
 # JLCPCB codes swapped for another listing of the same MPN where the fitted one is short (the filters' JSON keep the code

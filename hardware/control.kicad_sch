@@ -676,6 +676,379 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "DroneChirp:ADS7128"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "ADS7128"
+				(at 0 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "TI ADS7128 8-channel 12-bit I2C ADC with GPIO and window comparator, WQFN-16 3x3"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "ADS7128_0_1"
+				(rectangle
+					(start -10.16 11.43)
+					(end 10.16 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "ADS7128_1_1"
+				(pin passive line
+					(at -15.24 8.89 0)
+					(length 5.08)
+					(name "AIN0"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 6.35 0)
+					(length 5.08)
+					(name "AIN1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 3.81 0)
+					(length 5.08)
+					(name "AIN2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 1.27 0)
+					(length 5.08)
+					(name "AIN3"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -1.27 0)
+					(length 5.08)
+					(name "AIN4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -3.81 0)
+					(length 5.08)
+					(name "AIN5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -6.35 0)
+					(length 5.08)
+					(name "AIN6"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -8.89 0)
+					(length 5.08)
+					(name "AIN7"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 15.24 8.89 180)
+					(length 5.08)
+					(name "SCL"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 6.35 180)
+					(length 5.08)
+					(name "SDA"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 15.24 1.27 180)
+					(length 5.08)
+					(name "ADDR"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 15.24 -3.81 180)
+					(length 5.08)
+					(name "ALERT"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -2.54 16.51 270)
+					(length 5.08)
+					(name "AVDD"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 2.54 16.51 270)
+					(length 5.08)
+					(name "DVDD"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at -2.54 -16.51 90)
+					(length 5.08)
+					(name "DECAP"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0.00 -16.51 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 2.54 -16.51 90)
+					(length 5.08)
+					(name "EP"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "DroneChirp:BME680"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -6596,379 +6969,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "DroneChirp:TLA2528"
-			(pin_names
-				(offset 0.762)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at 0 17.78 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "TLA2528"
-				(at 0 -17.78 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "TI TLA2528 8-channel 12-bit I2C ADC with GPIO, 1 MSPS, WQFN-16 3x3"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TLA2528_0_1"
-				(rectangle
-					(start -10.16 11.43)
-					(end 10.16 -11.43)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "TLA2528_1_1"
-				(pin passive line
-					(at -15.24 8.89 0)
-					(length 5.08)
-					(name "AIN0"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "15"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 6.35 0)
-					(length 5.08)
-					(name "AIN1"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "16"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 3.81 0)
-					(length 5.08)
-					(name "AIN2"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 1.27 0)
-					(length 5.08)
-					(name "AIN3"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 -1.27 0)
-					(length 5.08)
-					(name "AIN4"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 -3.81 0)
-					(length 5.08)
-					(name "AIN5"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 -6.35 0)
-					(length 5.08)
-					(name "AIN6"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -15.24 -8.89 0)
-					(length 5.08)
-					(name "AIN7"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 15.24 8.89 180)
-					(length 5.08)
-					(name "SCL"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 15.24 6.35 180)
-					(length 5.08)
-					(name "SDA"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 15.24 1.27 180)
-					(length 5.08)
-					(name "ADDR"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 15.24 -3.81 180)
-					(length 5.08)
-					(name "NC"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -2.54 16.51 270)
-					(length 5.08)
-					(name "AVDD"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 2.54 16.51 270)
-					(length 5.08)
-					(name "DVDD"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin power_out line
-					(at -2.54 -16.51 90)
-					(length 5.08)
-					(name "DECAP"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0.00 -16.51 90)
-					(length 5.08)
-					(name "GND"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 2.54 -16.51 90)
-					(length 5.08)
-					(name "EP"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "17"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "DroneChirp:TMP1075"
 			(pin_names
 				(offset 0.762)
@@ -8946,12 +8946,11 @@
 	(symbol (lib_id "DroneChirp:R") (at 502.9200 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "01c7281a-94d3-9801-3bcf-037db9b4d79b")
 		(property "Reference" "R418" (at 504.1900 76.2000 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
-		(property "Value" "16.9k" (at 504.1900 76.2000 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Value" "17.2k" (at 504.1900 76.2000 0) (effects (font (size 1.00 1.00)) (justify left top)))
 		(property "Footprint" "DroneChirp:R_0402_1005Metric" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C852560" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "MPN" "RT0402BRD0716K9L" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "MPN" "RT0402BRD0717K2L" (at 502.9200 76.2000 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(pin "1" (uuid "c6c47617-1dd6-e470-fd2e-bd70c8f2afaf"))
 		(pin "2" (uuid "2f9f2c89-9575-20ce-b4fc-4f9e7a15e3f1"))
 		(instances (project "DroneChirp-TXR" (path "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/d2d9e9cf-4e79-a73f-dc8d-0eb829768b7c" (reference "R418") (unit 1)))))
@@ -10552,15 +10551,15 @@
 		(pin "1" (uuid "34d19b08-e159-d2ad-00c0-8058b3b9a1b8"))
 		(instances (project "DroneChirp-TXR" (path "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/d2d9e9cf-4e79-a73f-dc8d-0eb829768b7c" (reference "#PWR") (unit 1)))))
 	(text "Telemetry and test access (round seven, docs/TELEMETRY.md)" (exclude_from_sim no) (at 609.6000 30.4800 0) (effects (font (size 2.00 2.00) (bold yes)) (justify left bottom)) (uuid "7004cc6c-657a-fa36-413a-6f5c8eb1d9d7"))
-	(symbol (lib_id "DroneChirp:TLA2528") (at 650.2400 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+	(symbol (lib_id "DroneChirp:ADS7128") (at 650.2400 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "3091697c-40f5-32d9-0bc5-0aedc8928466")
 		(property "Reference" "U412" (at 640.0800 64.7700 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
-		(property "Value" "TLA2528" (at 640.0800 87.6300 0) (effects (font (size 1.27 1.27)) (justify left top)))
+		(property "Value" "ADS7128" (at 640.0800 87.6300 0) (effects (font (size 1.27 1.27)) (justify left top)))
 		(property "Footprint" "DroneChirp:WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "LCSC" "C2866175" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "MPN" "TLA2528IRTER" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C2867992" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "MPN" "ADS7128IRTER" (at 650.2400 76.2000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "15" (uuid "320b48c0-3caa-6b6a-8302-9fc606cc8405"))
 		(pin "16" (uuid "256c2483-5c4f-8470-32d7-114b91d0ece1"))
 		(pin "1" (uuid "d9b5df3e-dfb9-9e66-9357-3053bfbd3e55"))
@@ -11260,12 +11259,12 @@
 	(symbol (lib_id "DroneChirp:R") (at 685.8000 340.3600 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "b280fe1c-07ff-22ba-43c0-973efec09d84")
 		(property "Reference" "R456" (at 685.8000 336.5500 90) (effects (font (size 1.00 1.00)) (justify top)))
-		(property "Value" "33" (at 685.8000 336.5500 90) (effects (font (size 1.00 1.00)) (justify bottom)))
+		(property "Value" "68" (at 685.8000 336.5500 90) (effects (font (size 1.00 1.00)) (justify bottom)))
 		(property "Footprint" "DroneChirp:R_0402_1005Metric" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C25105" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "MPN" "0402WGF330JTCE" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C25131" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "MPN" "0402WGF680JTCE" (at 685.8000 340.3600 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(pin "1" (uuid "b4f1b984-ef62-f454-b890-22e4cb2151b7"))
 		(pin "2" (uuid "b4be5dae-c93b-0ea7-f979-4cce97683691"))
 		(instances (project "DroneChirp-TXR" (path "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/d2d9e9cf-4e79-a73f-dc8d-0eb829768b7c" (reference "R456") (unit 1)))))
@@ -11534,7 +11533,7 @@
 	(text_box "PPS IN takes the GPSDO's 1PPS (3.3 V or 5 V\nCMOS, high impedance; fit the 49.9 ohm for a\nsource that wants 50 ohm).  The Schmitt buffer\nsquares it for the pMCU's timer capture\n(PPS_3V3) and the translator puts it on S13\n(an MRCC pin) at VIO, high-impedance until VIO\nis up." (exclude_from_sim no) (at 35.5600 257.8100 0) (size 43.1800 15.2400)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "fc46d2b9-f0b5-f8ab-dc71-b1a649c05a8c"))
-	(text_box "The Brain-1 gives Port B 5 V at up to\n2.5 A (shared with its USB) and 3.3 V at\n2 A.  The pod draws about 1.78 A from 5\nV with the heaters at their 7.2 W cap (4\ngroups; 0.34 A without them) and 0.72 A\nfrom 3.3 V (sim/budget.py, typical).\nThe 2 A PTC (holds 2 A, trips at 3.5 A)\nkeeps a fault on the pod from browning\nout the Brain-1." (exclude_from_sim no) (at 222.2500 91.4400 0) (size 38.1000 17.7800)
+	(text_box "The Brain-1 gives Port B 5 V at up to\n2.5 A (shared with its USB) and 3.3 V at\n2 A.  The pod draws about 1.84 A from 5\nV with the heaters at their 7.5 W cap (4\ngroups; 0.34 A without them) and 0.72 A\nfrom 3.3 V (sim/budget.py, typical).\nThe 2 A PTC (holds 2 A, trips at 3.5 A)\nkeeps a fault on the pod from browning\nout the Brain-1." (exclude_from_sim no) (at 222.2500 91.4400 0) (size 38.1000 17.7800)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "0db34468-827b-57fd-3941-4559c548903a"))
 	(text_box "+3V3_PLL for the LMX2572 only: 22\nk on NR/SS sets 3.30 V; 4.7 uF\ngives the data sheet's lowest\nnoise and a ~100 ms soft start." (exclude_from_sim no) (at 309.8800 87.6300 0) (size 33.0200 10.1600)
@@ -11543,7 +11542,7 @@
 	(text_box "+3V3_RF: the squarer, the\nreference buffer, the detectors,\nthe attenuators.  3.30 V." (exclude_from_sim no) (at 398.7800 87.6300 0) (size 27.9400 7.6200)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "15cdd277-d1b9-81fc-a1da-9739020defa3"))
-	(text_box "+2V5_CML: the four flip-flops, the\nfanout, their gates, chokes and VT\nbias (~0.61 A, sim/budget.py).\n16.9 k sets 2.54 V; 0.76 V\nheadroom from +3V3." (exclude_from_sim no) (at 487.6800 87.6300 0) (size 31.7500 11.4300)
+	(text_box "+2V5_CML: the four flip-flops, the\nfanout, their gates, chokes and VT\nbias (~0.61 A, sim/budget.py).\n17.2 k sets 2.58 V (raised from\n2.54 V for the ADCLK944's 2.375 V\nminimum past 0.15 V of drop:\nSIMULATION_PLAN 5); 0.72 V\nheadroom from +3V3." (exclude_from_sim no) (at 487.6800 87.6300 0) (size 31.7500 16.5100)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "30eb672a-9b94-2674-58e7-d78c3018b262"))
 	(text_box "The pMCU answers the carrier's SmartVIO\ncontroller at the DNA address R_GA sets (0x31\non Port B) and keeps the pod quiet until it\nhas seen VIO good: REFBUF_SEL stays high-\nimpedance (no REFCLK, no P2C_CLK), FF_EN_A /\nFF_EN_B low (no RF), PLL_CE low.  Firmware:\nfirmware/; registers: docs/INTERFACES.md." (exclude_from_sim no) (at 302.2600 325.1200 0) (size 43.1800 15.2400)
@@ -11561,9 +11560,9 @@
 	(text_box "TELEM (JST GH-6, Pixhawk connector standard, 3.3 V UART, a 1:1 cable):\nVCC 1 not connected (the pod takes nothing from the autopilot); its TX\n2 and RTS 5 in through 100 ohm and a 74LVC2G17 at VIO, 33 ohm onto S8\nand S10; S9 and S12 (the Brain-1's TX and RTS) out through the other\n74LVC2G17 and 100 ohm to its RX 3 and CTS 4.  ESD at every pin; 10 k\nup to +3V3 at the autopilot's TX and RTS (on +3V3 so a live autopilot\ncannot lift VIO before SmartVIO turns it on), 10 k up to VIO on S9 and\nS12 (idle high, not clear to send, while the carrier does not drive\nthem).  The Brain-1 speaks MAVLink on it." (exclude_from_sim no) (at 596.9000 549.9100 0) (size 67.3100 17.7800)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "1ec2e296-53b8-989c-4f7c-4e11e7c69640"))
-	(text_box "Slow ADC (item 3): TLA2528 at 0x10 (ADDR open, Table 2),\nAVDD = DVDD = +3V3 (the reference: 0.81 mV a code).  AIN0\nVTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares\non test pads, AIN5-AIN7 open." (exclude_from_sim no) (at 589.2800 105.4100 0) (size 55.8800 10.1600)
+	(text_box "Slow ADC (item 3): ADS7128 at 0x10 (ADDR open, Table 2),\nAVDD = DVDD = +3V3 (the reference: 0.81 mV a code).  AIN0\nVTUNE_MON, AIN1 DET_REF, AIN2 DET_CLK, AIN3 and AIN4 spares\non test pads, AIN5-AIN7 open.  ALERT (pin 12, the TLA2528's\nNC) open: the comparator is not used." (exclude_from_sim no) (at 589.2800 105.4100 0) (size 55.8800 11.4300)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
-		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "ff1e0a90-8065-fb48-6607-c815de101436"))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "bf10d968-c7c1-1d6c-8dc8-150586b6614c"))
 	(text_box "Environment (item 6): BME688 at 0x76 (SDO low, CSB high:\nI2C).  Motion (item 7): LSM6DSO at 0x6A (SA0 low, CS high),\nits sensor-hub pins grounded.  Both on the sensors' bus." (exclude_from_sim no) (at 609.6000 234.9500 0) (size 54.6100 7.6200)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.00 1.00)) (justify left top)) (uuid "1e69a47b-6543-c273-3217-f9b5be863f9c"))

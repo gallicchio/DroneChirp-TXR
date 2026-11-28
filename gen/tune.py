@@ -30,6 +30,8 @@ ROUNDS = 4
 CLEAR = (0.2, 0.16)         # mm, a meander's copper from any other net's: 0.2 first, then just over the
                             # DIFF and Default classes' 0.15 where 0.2 leaves no room
 AMP_MAX = 0.45              # mm, a meander bump's height
+PARTNER_GAP = 0.14          # mm: a bump's foot from the pair's other leg (Pod fix agent 4, 2026-11-26: a coupled pair's
+                            # legs are 0.151 mm apart, so with CLEAR every bump on one was refused: fin8's TX0 and CLK_Q0)
 AMP_MIN = 0.12              # mm: at 0.11 or lower net_path joins a bump's corners as one point (ends within half a width)
 PITCH = 0.75                # mm along the run a bump takes (its top 0.35, then the gap to the next)
 MM = 1e6
@@ -124,9 +126,10 @@ class _Obstacles:
     """Every other net's copper on one layer (tracks, vias, pads), the board's edge and the track keep-outs there, in
     a 2 mm grid of buckets, for exact pcbnew collision tests."""
 
-    def __init__(self, board, layer, nets):
+    def __init__(self, board, layer, nets, partner=()):
         self.layer = layer
         self.board = board
+        self.partner = set(partner)               # the pair's other leg: kept PARTNER_GAP off, not `clearance`
         self.cells = {}
         self.rules = [z for z in board.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowTracks() and z.IsOnLayer(layer)]
         items = [t for t in board.GetTracks() if _short(t.GetNetname()) not in nets and t.IsOnLayer(layer)]
@@ -156,7 +159,8 @@ class _Obstacles:
                         if id(it) in seen:
                             continue
                         seen.add(id(it))
-                        if shp.Collide(it.GetEffectiveShape(self.layer), cl):
+                        c_ = min(cl, _mm(PARTNER_GAP)) if _short(it.GetNetname()) in self.partner else cl
+                        if shp.Collide(it.GetEffectiveShape(self.layer), c_):
                             return False
             for d in self.edges:
                 if shp.Collide(d.GetEffectiveShape(), _mm(0.3)):
@@ -179,7 +183,7 @@ def _meander(board, net_tracks, layer_name, need, partner_nets, log, clear=0.2):
     for t in runs:
         own = _short(t.GetNetname())
         if own not in obsts:
-            obsts[own] = _Obstacles(board, layer, {own})
+            obsts[own] = _Obstacles(board, layer, {own}, partner_nets or ())
         obst = obsts[own]
         if need - added < 0.02:
             break
@@ -282,7 +286,9 @@ def match(board, out=print):
                         break
                     ppm = RL.ps_per_mm(lname)
                     legs = [t for n in nets for t in tracks.get(n, [])]
-                    got = _meander(board, legs, lname, need_ps / ppm, None, out, clear)
+                    other = "n" if short == "p" else "p"
+                    got = _meander(board, legs, lname, need_ps / ppm, [n for n in r[other + "_nets"] if n], out,
+                                   clear)
                     need_ps -= got * ppm
                     if got:
                         tracks = {}

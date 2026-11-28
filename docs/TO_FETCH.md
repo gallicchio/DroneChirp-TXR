@@ -36,6 +36,24 @@ S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
   priced from Mini-Circuits' list ($6.25).
 - **Needed before ordering.**
 
+S1b. **BLOCKER for the BOM:** R418's part, a 17.2 k 0.1 % thin-film 0402 (pod power helper, 2026-11-27).
+- **Why:** U406's NR/SS resistor sets +2V5_CML to 2.580 V on RC2 (SIMULATION_PLAN 5, rule (b)). gen/parts.py's
+  "R 17.2k TF" names Yageo RT0402BRD0717K2L with no LCSC number.
+- **What failed:** JLCPCB's and LCSC's search pages render by script and returned nothing to a fetch. LCSC's search
+  API was not allowed from here. JLCPCB's parts API (`tools/jlc_api.py`) found 0 hits for either part number on
+  2026-11-27 at 11:23.
+- **Needed:**
+  - the LCSC/JLC number and stock for RT0402BRD0717K2L, or for RESI PTFR0402B17K2P9 (RESI's 17.8 k is C2693054);
+  - failing both, 17.4 k (2.610 V), and the coordinator to re-run rule (b): its no-load high corner, 2.644 V, is over
+    the NB7V52M's 2.625 V.
+- A JLC basic 0.1 % part at 17.2 k or 17.4 k would be preferred if one exists. Not checked: the board's 16.9 k TF (C852560) is Extended. A 1 % part widens the corners past both limits.
+
+S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
+- **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock
+  against the 4 an order of 2 assembled boards buys. `tools/jlc_api.py` read 615 in stock at 11:18 that day. That is
+  the parts search, not a cart.
+- **Needed:** add the release's BOM to a JLCPCB cart and see U412's line placed, with no shortage flag.
+
 S2. Only if the ECP5-5G is pursued: the ECP5-5G Versa board (LFE5UM5G-85F-EVN) at Digi-Key.
 - Mouser has none (Jason, 2026-11-25): 103 on order for 2027-01-01, 31-week factory lead.
 - It is the board to prove 3.75-5 Gb/s on the open toolchain before an ECP5 board is laid out.

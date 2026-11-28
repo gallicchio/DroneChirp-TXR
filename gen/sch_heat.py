@@ -64,8 +64,10 @@ def loop(n, yc, unit, where, gate=None):
     nx, ny = op.pin({1: "2", 2: "6", 3: "9", 4: "13"}[unit])
     qx, qy = op.pin({1: "1", 2: "7", 3: "8", 4: "14"}[unit])
     W((n2 + 7.62, oy), (n2 + 12.7, oy), (n2 + 12.7, py), (px, py))
-    # the output: 100 ohm into the BCP56's base
-    a, b = series("R 100", qx + 7.62, qy, above=True)
+    # the output: 47 ohm into the BCP56's base (RC2.1, 2026-11-27; was 100 ohm: at hFE 25 and 0.40 A the base takes
+    # 16 mA, so the op-amp must reach 0.40 + 1.0-1.1 + 16 mA x (R_B + 5) V: 3.08-3.18 V with 100 ohm, more than a
+    # TLV9064 on +3V3 gives at that current (about 2.7-2.9 V); 2.23-2.33 V with 47.  Phase margin: tools/podfix/heater_loop.py)
+    a, b = series("R 47", qx + 7.62, qy, above=True)
     W((qx, qy), a)
     q = U.part_at_pin("BCP56", "Q50%d" % int(n), "1", b[0] + 2.54, qy)
     W(b, q.pin("1"))
