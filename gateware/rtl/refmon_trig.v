@@ -1,9 +1,12 @@
 // refmon_trig.v - the reference counted (S4, REF_MON) and TRIG OUT (S5): DroneChirp-TXR docs/TELEMETRY.md items 1
 // and 8 (round seven), written for the pod by the DroneChirp-ECP5 gateware agent.
 //
-// REF_MON: the GPSDO's 10 MHz, squared on the pod (LTC6957-1 OUT2 through an SN65LVDS2 at VIO), on S4 (P2, not
-// clock-capable).  It is sampled as data in FCLK0 (125 MHz: 12.5 samples a period), so it needs no clock routing
-// and is counted even with the pod's clocks off.  Its rising edges are counted:
+// REF_MON: the GPSDO's reference at VIO through the pod's SN65LVDS2 (U105) on S4 (P2, not clock-capable): 125 MHz in
+// flight (the LBE-1421 since 2026-12-01; up to 200 MHz), 10 MHz in a lab.  FCLK0 is 125 MHz too, so it can no longer
+// be sampled as data.  It clocks its own counter instead (`ref_clk`: S4 through a BUFG, CLOCK_DEDICATED_ROUTE FALSE,
+// constraints/dctx_pins.xdc), a 32-bit Gray count that FCLK0 samples through two flip-flops and turns back into
+// binary: one bit changes per edge, so a sample is the count or one before it.  With no REF_MON the clock stops, the
+// count stands still and `present` falls after a gate.  Its rising edges are counted:
 //   gate_count  edges in the last 2^GATE_LOG2 FCLK0 cycles (the FREQ_* gate): Hz = count x FCLK_HZ / 2^GATE_LOG2
 //   pps_count   edges between the last two PPS edges (the GPSDO's PPS, the tagger's edge toggle): Hz against GPS
 //   pps_total   the running count at the last PPS edge: differences over n seconds give 100 / n ppb
@@ -21,7 +24,7 @@ module refmon_trig #(
     parameter PRESENT_MIN = 1000
 ) (
     input  wire        clk,            // FCLK0
-    input  wire        ref_mon,        // S4, asynchronous
+    input  wire        ref_clk,        // S4 as a clock (its own BUFG)
     input  wire        pps_tog,        // the tagger's edge toggle (pclk)
     output reg  [31:0] gate_count = 32'd0,
     output reg  [31:0] pps_count = 32'd0,
@@ -32,19 +35,31 @@ module refmon_trig #(
     input  wire [31:0] ctrl,           // clk domain register (quasi-static)
     output reg         trig = 1'b0     // S5
 );
-    // ---- REF_MON, in clk
-    wire       rm_s;
-    cdc_sync u_rm (.clk(clk), .d(ref_mon), .q(rm_s));
-    reg        rm_d = 1'b0;
+    // ---- REF_MON: a Gray count in its own clock, sampled in clk
+    reg [31:0] rbin = 32'd0;
+    (* ASYNC_REG = "FALSE" *) reg [31:0] rgray = 32'd0;
+    always @(posedge ref_clk) begin
+        rbin  <= rbin + 1'b1;
+        rgray <= (rbin + 1'b1) ^ ((rbin + 1'b1) >> 1);
+    end
+    (* ASYNC_REG = "TRUE" *) reg [31:0] g1 = 32'd0, g2 = 32'd0;
     reg [31:0] cnt = 32'd0;
+    integer    b;
+    reg [31:0] bin;
+    always @(*) begin
+        bin[31] = g2[31];
+        for (b = 30; b >= 0; b = b - 1)
+            bin[b] = bin[b + 1] ^ g2[b];
+    end
     reg [GATE_LOG2-1:0] gate = {GATE_LOG2{1'b0}};
     reg [31:0] at_gate = 32'd0;
     wire       pps_s;
     cdc_sync u_pps (.clk(clk), .d(pps_tog), .q(pps_s));
     reg        pps_d = 1'b0;
     always @(posedge clk) begin
-        rm_d  <= rm_s;
-        if (rm_s && !rm_d) cnt <= cnt + 1'b1;
+        g1    <= rgray;
+        g2    <= g1;
+        cnt   <= bin;
         gate  <= gate + 1'b1;
         if (&gate) begin
             gate_count <= cnt - at_gate;

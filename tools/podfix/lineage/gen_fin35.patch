@@ -1,6 +1,6 @@
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board_info.py gen.fin35/board_info.py
---- gen/board_info.py	2026-12-01 20:19:50.663016064 -0800
-+++ gen.fin35/board_info.py	2026-12-01 20:19:50.503444413 -0800
+--- gen/board_info.py	2026-12-01 20:46:58.850871994 -0800
++++ gen.fin35/board_info.py	2026-12-01 20:46:58.694992345 -0800
 @@ -24,27 +24,7 @@
  IMAGE_PREFIX = ""
  SCRATCH = os.path.join(ROOT, "build", NAME)
@@ -80,8 +80,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board_info.py gen.fin35/boar
  # them): In3's over the regulated zone (gen/outline.ZONE), In4's over the zone less IN4_BELT mm along each slot.  Over the
  # whole board the cold end and the SMA end became better fins and the four loops needed 7.56 W in prop wash at 0 C
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board.py gen.fin35/board.py
---- gen/board.py	2026-12-01 20:19:50.662122751 -0800
-+++ gen.fin35/board.py	2026-12-01 20:19:50.498007685 -0800
+--- gen/board.py	2026-12-01 20:46:58.850011061 -0800
++++ gen.fin35/board.py	2026-12-01 20:46:58.689840248 -0800
 @@ -111,28 +111,6 @@
          board.SetLayerType(board.GetLayerID(name), pcbnew.LT_SIGNAL)
      ds.SetAuxOrigin(P(0, O.L))
@@ -221,8 +221,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/board.py gen.fin35/board.py
      project.write(HW)
      if R is not None:
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/decap_plan.py gen.fin35/decap_plan.py
---- gen/decap_plan.py	2026-12-01 20:19:50.662909364 -0800
-+++ gen.fin35/decap_plan.py	2026-12-01 20:19:50.504795548 -0800
+--- gen/decap_plan.py	2026-12-01 20:46:58.850782074 -0800
++++ gen.fin35/decap_plan.py	2026-12-01 20:46:58.695826968 -0800
 @@ -218,85 +218,9 @@
      return parts, cu
  
@@ -325,8 +325,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/decap_plan.py gen.fin35/deca
 -    return [c for _, cu in out for c in cu]
 +    return _all(pin)[1]
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/drcfix.py gen.fin35/drcfix.py
---- gen/drcfix.py	2026-12-01 20:19:50.663137285 -0800
-+++ gen.fin35/drcfix.py	2026-12-01 20:19:50.504844568 -0800
+--- gen/drcfix.py	2026-12-01 20:46:58.850948184 -0800
++++ gen.fin35/drcfix.py	2026-12-01 20:46:58.695883428 -0800
 @@ -8,7 +8,6 @@
  """
  import json, os, subprocess, tempfile
@@ -406,7 +406,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/drcfix.py gen.fin35/drcfix.p
 -            a.SetWidth(pcbnew.FromMM(w0))
 -    return 0
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/lanes.py gen.fin35/lanes.py
---- gen/lanes.py	2026-12-01 20:19:50.662822464 -0800
+--- gen/lanes.py	2026-12-01 20:46:58.850698424 -0800
 +++ gen.fin35/lanes.py	1969-12-31 16:00:00.000000000 -0800
 @@ -1,429 +0,0 @@
 -"""Planned lanes for the differential pairs (Pod layout agent 9's lanes helper and RC3 lanes helper 2, 2026-12-01;
@@ -839,8 +839,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/lanes.py gen.fin35/lanes.py
 -        os._exit(0)
 -    return laid, refused
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/library.py gen.fin35/library.py
---- gen/library.py	2026-12-01 20:19:50.663318065 -0800
-+++ gen.fin35/library.py	2026-12-01 20:19:50.505011639 -0800
+--- gen/library.py	2026-12-01 20:46:58.851119185 -0800
++++ gen.fin35/library.py	2026-12-01 20:46:58.695973608 -0800
 @@ -46,8 +46,7 @@
      ("Connector", "Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical.step"): (None, None),
      ("Diode_SMD", "D_0402_1005Metric.step"): ("R_0402_1005Metric.step", "Resistor_SMD"),
@@ -852,8 +852,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/library.py gen.fin35/library
      ("Package_DFN_QFN", "QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm.step"): ("QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.step", "Package_DFN_QFN"),
      ("Package_DFN_QFN", "Texas_RHA0040B_VQFN-40-1EP_6x6mm_P0.5mm_EP4.15x4.15mm.step"): ("QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.step", "Package_DFN_QFN"),
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/outline.py gen.fin35/outline.py
---- gen/outline.py	2026-12-01 20:19:50.662770624 -0800
-+++ gen.fin35/outline.py	2026-12-01 20:19:50.504361916 -0800
+--- gen/outline.py	2026-12-01 20:46:58.850660333 -0800
++++ gen.fin35/outline.py	2026-12-01 20:46:58.695557577 -0800
 @@ -66,11 +66,6 @@
  #   11-18 lane 0 (TX0, RX0); 30-50 REFCLK, P2C_CLK, the supplies, the SYZYGY I2C, TX_EN, PPS, the heaters' 5 V;
  #   62-69 lane 1
@@ -876,8 +876,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/outline.py gen.fin35/outline
  
  
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pairs.py gen.fin35/pairs.py
---- gen/pairs.py	2026-12-01 20:19:50.663458296 -0800
-+++ gen.fin35/pairs.py	2026-12-01 20:19:50.505314310 -0800
+--- gen/pairs.py	2026-12-01 20:46:58.851271285 -0800
++++ gen.fin35/pairs.py	2026-12-01 20:46:58.696181749 -0800
 @@ -24,15 +24,6 @@
  Portable (the ECP5 board's router is the same family): it needs router.Grid (cells, keep, novia and the classes "pair",
  "via", "mid", "thin") and a Router with items, by_net, groups(), lift()/drop(), track(), via(), rip(), fit_cells(),
@@ -1235,8 +1235,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pairs.py gen.fin35/pairs.py
 -                fan_mm=fan_len[0], legs=(lp, ln), fan=fan, secs=time.time() - t0)
 +                legs=(lp, ln), fan=fan, secs=time.time() - t0)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/parts.py gen.fin35/parts.py
---- gen/parts.py	2026-12-01 20:19:50.652179038 -0800
-+++ gen.fin35/parts.py	2026-12-01 20:19:50.498124655 -0800
+--- gen/parts.py	2026-12-01 20:46:58.843005658 -0800
++++ gen.fin35/parts.py	2026-12-01 20:46:58.689941698 -0800
 @@ -216,12 +216,10 @@
               ["SM02B-GHS-TB"], "JST GH 2-pin side-entry header, latching: the ZED-F9P's TIMEPULSE (PPS) input.  JLCPCB had 628; the "
               "top-entry BM02B-GHS-TBT (C161690, 44,302) is the alternative"),
@@ -1370,8 +1370,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/parts.py gen.fin35/parts.py
 -            assert k not in PARTS or PARTS[k] == p, "RC3 part %s differs from RC2.1's" % k
 -            PARTS[k] = p
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pintables.py gen.fin35/pintables.py
---- gen/pintables.py	2026-12-01 20:19:50.662362432 -0800
-+++ gen.fin35/pintables.py	2026-12-01 20:19:50.503547934 -0800
+--- gen/pintables.py	2026-12-01 20:46:58.850203352 -0800
++++ gen.fin35/pintables.py	2026-12-01 20:46:58.695079125 -0800
 @@ -2321,15 +2321,12 @@
      notes=['Output tolerance +-2 % over line, load and temperature: +2V8_GNSS is 2.744-2.856 V.'],
  )
@@ -1471,8 +1471,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/pintables.py gen.fin35/pinta
      part='HD3SS3212IRKSR',
      lcsc='C544517',
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/placement.py gen.fin35/placement.py
---- gen/placement.py	2026-12-01 20:19:50.658989341 -0800
-+++ gen.fin35/placement.py	2026-12-01 20:19:50.501515647 -0800
+--- gen/placement.py	2026-12-01 20:46:58.846985121 -0800
++++ gen.fin35/placement.py	2026-12-01 20:46:58.693025628 -0800
 @@ -480,19 +480,6 @@
  })
  GROUP_OF = {}
@@ -1710,8 +1710,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/placement.py gen.fin35/place
      # each sampler's injection resistors beside its D (on the D via's line) and D-bar pins
      for h in (7, 8):
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/project.py gen.fin35/project.py
---- gen/project.py	2026-12-01 20:19:50.662286962 -0800
-+++ gen.fin35/project.py	2026-12-01 20:19:50.497863425 -0800
+--- gen/project.py	2026-12-01 20:46:58.850158092 -0800
++++ gen.fin35/project.py	2026-12-01 20:46:58.689704417 -0800
 @@ -49,16 +49,11 @@
      ("Heater", 0.6, 0.15, 0.6, 0.3, 0.6, 0.2),            # each heater string: 0.4 A
      ("GND", 0.5, 0.15, 0.6, 0.3, 0.5, 0.2),
@@ -1733,11 +1733,11 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/project.py gen.fin35/project
  # The RF and DIFF classes bind their nets by name: gen/board.py lists the nets it lays as lines
  # (build/netclasses.json), and the project is written again once it exists (CLAUDE_PCB.md section 10, gate 20).
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3_lanes.json
---- gen/rc3_lanes.json	2026-12-01 20:19:50.662241892 -0800
+--- gen/rc3_lanes.json	2026-12-01 20:46:58.850115862 -0800
 +++ gen.fin35/rc3_lanes.json	1969-12-31 16:00:00.000000000 -0800
-@@ -1,753 +0,0 @@
+@@ -1,763 +0,0 @@
 -{
-- "_doc": "The pod's planned lanes for RC3 (docs/RC3_PLAN.md D5, D6, items 2, 5, 7, 11, 12; section 5 step 2), read by gen/lanes.py on an RC3 build only (gen/rev.py). Drawn for placement tools/rc3/placement_rc3_1a.json on netlist rc3_1; the key's 32 pads stand at the same places on placement_rc3_5a.json (rc3_5), board mm. RC3 lanes helper 2, 2026-12-01. Laid in this order: TX0, TX1, RX1, RX0 (J1 to the DC blocks and the muxes), LOOP0, LOOP1, CLK_Q0, CLK_Q2; REFCLK, P2C_CLK, INJ0 and INJ1 are listed with the reason each is not laid (skip) and go to the old flow. Inner legs 0.15/0.15 (w_layers), outer 0.20/0.15 (gen/pairs.py's W, GAP). in4: RC3_PLAN item 5's In4 GND patch. TX0's reserve keeps F.Cu room beside its outer coupled run for tune.lane_match's trombone (D6). CLK_Q0's In2-to-F via pair stands just west of C203/C204, at (9.9, 57.0): Q504 tab-north on placement 5a (851231d98ff6) and the notch in its drain pour leave room for it.",
+- "_doc": "The pod's planned lanes for RC3 (docs/RC3_PLAN.md D5, D6, items 2, 5, 7, 11, 12; section 5 step 2), read by gen/lanes.py on an RC3 build only (gen/rev.py). Drawn for placement tools/rc3/placement_rc3_1a.json on netlist rc3_1; the key's 32 pads stand at the same places on placement_rc3_5a.json (rc3_5), board mm. RC3 lanes helper 2, 2026-12-01. Laid in this order: TX0, TX1, RX1, RX0 (J1 to the DC blocks and the muxes), CLK_Q0, CLK_Q2, LOOP0, LOOP1 (the transmit clocks before the loop lines, so that the loop lines' In3 keeps out from under them: item 12); REFCLK, P2C_CLK, INJ0 and INJ1 are listed with the reason each is not laid (skip) and go to the old flow. Inner legs 0.15/0.15 (w_layers), outer 0.20/0.15 (gen/pairs.py's W, GAP). in4: RC3_PLAN item 5's In4 GND patch. TX0's reserve keeps F.Cu room beside its outer coupled run for tune.lane_match's trombone (D6). CLK_Q0's In2-to-F via pair stands just west of C203/C204, at (9.9, 57.0): Q504 tab-north on placement 5a (851231d98ff6) and the notch in its drain pour leave room for it. Over the slot bridges only In1 is a plane, so every lane crosses a bridge on In2 or under +2V5_CML's In2 stem: TX0 changes In3 to In2 on the left bridge (15.3, 25.2), clear of P29's via band; RX0 and RX1 run In2 down the centre column; TX1 stays on In3 under the stem, and changes to F.Cu at y 37.1 so its via pair and ground vias stand inside In4 (which starts at y 35).",
 - "key": {
 -  "J1.6": [
 -   34.25,
@@ -1890,10 +1890,12 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -   "layers": [
 -    2,
 -    3,
+-    1,
 -    0
 -   ],
 -   "cost": {
 -    "3": 1.0,
+-    "1": 1.0,
 -    "0": 1.0,
 -    "2": 1.5
 -   },
@@ -1920,8 +1922,16 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -      23.4
 -     ],
 -     [
--      15.3,
--      20.0,
+-      12.2,
+-      23.0,
+-      16.8,
+-      25.2
+-     ]
+-    ],
+-    "1": [
+-     [
+-      12.2,
+-      24.0,
 -      16.8,
 -      37.6
 -     ]
@@ -2002,7 +2012,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -    "0": [
 -     [
 -      60.0,
--      35.0,
+-      36.6,
 -      70.5,
 -      53.8
 -     ]
@@ -2056,13 +2066,13 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -      23.4
 -     ],
 -     [
--      38.1,
+-      40.3,
 -      20.0,
--      39.7,
+-      42.0,
 -      43.5
 -     ],
 -     [
--      38.1,
+-      40.3,
 -      41.0,
 -      45.0,
 -      43.5
@@ -2086,11 +2096,11 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -   ],
 -   "layers": [
 -    2,
--    3,
+-    1,
 -    0
 -   ],
 -   "cost": {
--    "3": 1.0,
+-    "1": 1.0,
 -    "0": 1.2,
 -    "2": 1.2
 -   },
@@ -2103,18 +2113,18 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -      18.0
 -     ]
 -    ],
--    "3": [
+-    "1": [
 -     [
 -      33.6,
--      14.0,
+-      13.0,
 -      40.0,
 -      23.4
 -     ],
 -     [
 -      38.15,
 -      20.0,
--      39.6,
--      50.8
+-      39.7,
+-      50.6
 -     ],
 -     [
 -      38.15,
@@ -2238,6 +2248,115 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -    ]
 -   },
 -   "skip": "refused on placement rc3_1a, as REFCLK (C137/C138 behind Q501's B.Cu pads). Left to the old flow"
+-  },
+-  {
+-   "name": "CLK_Q0",
+-   "pair": [
+-    "CLK_Q0P",
+-    "Net-(U103-Q0_N)"
+-   ],
+-   "layers": [
+-    1,
+-    2,
+-    0
+-   ],
+-   "cost": {
+-    "1": 1.0,
+-    "2": 1.2,
+-    "0": 1.5
+-   },
+-   "corridor": {
+-    "1": [
+-     [
+-      9.5,
+-      53.5,
+-      37.0,
+-      61.1
+-     ]
+-    ],
+-    "2": [
+-     [
+-      30.5,
+-      58.8,
+-      37.6,
+-      66.0
+-     ]
+-    ],
+-    "0": [
+-     [
+-      8.3,
+-      54.2,
+-      10.3,
+-      58.0
+-     ]
+-    ]
+-   },
+-   "close": {
+-    "0": [
+-     [
+-      10.25,
+-      53.0,
+-      14.0,
+-      59.5
+-     ],
+-     [
+-      30.0,
+-      58.0,
+-      40.0,
+-      67.0
+-     ]
+-    ],
+-    "2": [
+-     [
+-      7.0,
+-      53.0,
+-      14.0,
+-      60.0
+-     ]
+-    ]
+-   },
+-   "tries": 8,
+-   "in3_clear": true
+-  },
+-  {
+-   "name": "CLK_Q2",
+-   "pair": [
+-    "CLK_Q2P",
+-    "Net-(U103-Q2_N)"
+-   ],
+-   "layers": [
+-    1,
+-    0
+-   ],
+-   "cost": {
+-    "1": 1.0,
+-    "0": 1.5
+-   },
+-   "corridor": {
+-    "1": [
+-     [
+-      39.5,
+-      53.5,
+-      50.3,
+-      61.1
+-     ],
+-     [
+-      49.7,
+-      53.0,
+-      61.0,
+-      59.1
+-     ]
+-    ],
+-    "0": [
+-     [
+-      59.0,
+-      53.0,
+-      64.5,
+-      58.6
+-     ]
+-    ]
+-   },
+-   "in3_clear": true
 -  },
 -  {
 -   "name": "LOOP0",
@@ -2377,123 +2496,14 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_lanes.json gen.fin35/rc3
 -    ]
 -   },
 -   "skip": "refused: the legs start on either side of U301 (R384.2 at x 70.0, R385.2 at x 64.5). Left to the old flow"
--  },
--  {
--   "name": "CLK_Q0",
--   "pair": [
--    "CLK_Q0P",
--    "Net-(U103-Q0_N)"
--   ],
--   "layers": [
--    1,
--    2,
--    0
--   ],
--   "cost": {
--    "1": 1.0,
--    "2": 1.2,
--    "0": 1.5
--   },
--   "corridor": {
--    "1": [
--     [
--      9.5,
--      53.5,
--      37.0,
--      61.1
--     ]
--    ],
--    "2": [
--     [
--      30.5,
--      58.8,
--      37.6,
--      66.0
--     ]
--    ],
--    "0": [
--     [
--      8.3,
--      54.2,
--      10.3,
--      58.0
--     ]
--    ]
--   },
--   "close": {
--    "0": [
--     [
--      10.25,
--      53.0,
--      14.0,
--      59.5
--     ],
--     [
--      30.0,
--      58.0,
--      40.0,
--      67.0
--     ]
--    ],
--    "2": [
--     [
--      7.0,
--      53.0,
--      14.0,
--      60.0
--     ]
--    ]
--   },
--   "tries": 8,
--   "in3_clear": true
--  },
--  {
--   "name": "CLK_Q2",
--   "pair": [
--    "CLK_Q2P",
--    "Net-(U103-Q2_N)"
--   ],
--   "layers": [
--    1,
--    0
--   ],
--   "cost": {
--    "1": 1.0,
--    "0": 1.5
--   },
--   "corridor": {
--    "1": [
--     [
--      39.5,
--      53.5,
--      50.3,
--      61.1
--     ],
--     [
--      49.7,
--      53.0,
--      61.0,
--      59.1
--     ]
--    ],
--    "0": [
--     [
--      59.0,
--      53.0,
--      64.5,
--      58.6
--     ]
--    ]
--   },
--   "in3_clear": true
 -  }
 - ]
 -}
 \ No newline at end of file
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_place.py gen.fin35/rc3_place.py
---- gen/rc3_place.py	2026-12-01 20:19:50.664015688 -0800
+--- gen/rc3_place.py	2026-12-01 20:46:58.851170915 -0800
 +++ gen.fin35/rc3_place.py	1969-12-31 16:00:00.000000000 -0800
-@@ -1,148 +0,0 @@
+@@ -1,155 +0,0 @@
 -"""RC3's hand placement (Pod layout agent 9, 2026-12-01; docs/RC3_PLAN.md section 3).  Read by gen/placement.py only
 -when gen/rev.RC3 is set, on top of RC2.1's placement held by DRONECHIRP_PLACE_BASE (Plan.pin_base).
 -
@@ -2566,6 +2576,13 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_place.py gen.fin35/rc3_p
 -    ("C538", "U516", "+5V", 4.0, "BF", 0.2), ("C539", "U516", "+5V", 4.0, "BF", 0.2),
 -    ("C540", "U517", "+3V3_HEAT", 4.0, "BF", 0.2), ("C541", "U517", "+5V", 4.0, "BF", 0.2),
 -    ("R553", "U516", "HEAT_EN", 3.0, "FB", 0.2), ("R554", "U516", "HEAT_EN", 3.0, "FB", 0.2),
+-    # netlist rc3_6 (no squarer: U101 DNP on its land, R143/R144 fitted; REF_MON's re-bias from the bypass node).  C153
+-    # taps SQ_P at R143 and R149 stands at C153, so the new AC node is short; REF_OUT2P/N still run from U101's OUT2
+-    # pads to U105 as on RC2.1.  The bias network goes at U105's inputs (Pod layout agent 11, 2026-12-01)
+-    ("C153", "R143", "SQ_P", 2.5, "FB", 0.2), ("R149", "C153", "REF_MON_AC", 2.5, "FB", 0.2),
+-    ("R150", "U105", "REF_OUT2P", 3.0, "BF", 0.2), ("R153", "U105", "REF_OUT2N", 3.0, "BF", 0.2),
+-    ("R151", "R150", "REF_MON_BIAS", 2.5, "BF", 0.2), ("R152", "R153", "REF_MON_BIAS", 2.5, "BF", 0.2),
+-    ("C154", "R150", "REF_MON_BIAS", 2.5, "BF", 0.2),
 -    # N11: the parts given larger packages, placed again at the pad they serve (their RC2.1 spots overlapped)
 -    ("R101", "D101", "Net-(D101-A1)", 3.0, "FB", 0.2),
 -    ("R103", "C101", "REF_PAD", 3.0, "FB", 0.2),
@@ -2643,7 +2660,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_place.py gen.fin35/rc3_p
 -            out[ref] = at(x, y, base[ref][2], base[ref][3])
 -    return out
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_supply.py gen.fin35/rc3_supply.py
---- gen/rc3_supply.py	2026-12-01 20:19:50.664087118 -0800
+--- gen/rc3_supply.py	2026-12-01 20:46:58.851721017 -0800
 +++ gen.fin35/rc3_supply.py	1969-12-31 16:00:00.000000000 -0800
 @@ -1,78 +0,0 @@
 -"""RC3's supply plan (Pod layout agent 10, 2026-12-01; docs/RC3_PLAN.md D3, D4 and section 5, step 3): the rows of
@@ -2725,8 +2742,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rc3_supply.py gen.fin35/rc3_
 -        cu.append(("via", "+2V5_CML", v, TRUNK_VIA))        # 0.62 A on two 0.30 mm drills
 -    return cu
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/revb_plan.py gen.fin35/revb_plan.py
---- gen/revb_plan.py	2026-12-01 20:19:50.663586496 -0800
-+++ gen.fin35/revb_plan.py	2026-12-01 20:19:50.505431450 -0800
+--- gen/revb_plan.py	2026-12-01 20:46:58.851357276 -0800
++++ gen.fin35/revb_plan.py	2026-12-01 20:46:58.696290989 -0800
 @@ -354,16 +354,7 @@
          d = pin("U%d10" % (7 + lane), "2")
          vd = (d[0] - 1.05, d[1])                              # sampler_d(): the via beside D
@@ -2746,7 +2763,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/revb_plan.py gen.fin35/revb_
      return parts, cu
  
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rev.py gen.fin35/rev.py
---- gen/rev.py	2026-12-01 20:19:50.663546776 -0800
+--- gen/rev.py	2026-12-01 20:46:58.851324626 -0800
 +++ gen.fin35/rev.py	1969-12-31 16:00:00.000000000 -0800
 @@ -1,14 +0,0 @@
 -"""Which revision the generator builds (Pod layout agent 9, 2026-12-01; docs/RC3_PLAN.md D10).
@@ -2764,8 +2781,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/rev.py gen.fin35/rev.py
 -RC3 = os.environ.get("DRONECHIRP_REV", "") == "rc3"
 -NAME = "RC3" if RC3 else "RC2.1"
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/routes.py gen.fin35/routes.py
---- gen/routes.py	2026-12-01 20:19:50.663763957 -0800
-+++ gen.fin35/routes.py	2026-12-01 20:19:50.505195729 -0800
+--- gen/routes.py	2026-12-01 20:46:58.851487296 -0800
++++ gen.fin35/routes.py	2026-12-01 20:46:58.696081939 -0800
 @@ -623,21 +623,6 @@
      IN2_EXTRA["+2V5_CML"] = [[(0.5, 59.6), (30.0, 59.6), (30.0, 67.0), (0.5, 67.0)]]
  
@@ -3536,8 +3553,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/routes.py gen.fin35/routes.p
      ns = 0
      for net in list(R.by_net):
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_bands.py gen.fin35/sch_bands.py
---- gen/sch_bands.py	2026-12-01 20:19:50.662080331 -0800
-+++ gen.fin35/sch_bands.py	2026-12-01 20:19:50.503344733 -0800
+--- gen/sch_bands.py	2026-12-01 20:46:58.849969951 -0800
++++ gen.fin35/sch_bands.py	2026-12-01 20:46:58.694910095 -0800
 @@ -18,141 +18,101 @@
  gen/levels.row_items().  Each row meets SW2 on the throw whose code is SW1's with V1 inverted (gen/bank.py): SW1 takes
  the pMCU's BAND_x_V1 / BAND_x_V2, SW2 BAND_x_V1N (a 74LVC2G14 gate, U?08, on +3V3) and BAND_x_V2.  The switches' VDD
@@ -3747,8 +3764,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_bands.py gen.fin35/sch_b
 +    bank("A", 2, 63.5)
 +    bank("B", 3, 381.0)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_control.py gen.fin35/sch_control.py
---- gen/sch_control.py	2026-12-01 20:19:50.663246795 -0800
-+++ gen.fin35/sch_control.py	2026-12-01 20:19:50.503950615 -0800
+--- gen/sch_control.py	2026-12-01 20:46:58.851033205 -0800
++++ gen.fin35/sch_control.py	2026-12-01 20:46:58.695367596 -0800
 @@ -1,24 +1,9 @@
 -"""The control sheet (A0): the SYZYGY connector J1 and what meets it, the power chain, and the pMCU.
 +"""The control sheet (A2): the SYZYGY connector J1 and what meets it there (the P2C clock's VIO bias, the TX_EN and
@@ -5404,8 +5421,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_control.py gen.fin35/sch
 +    sch_telem.control(None)
 +    U.pwr_flag(84.0, 162.0) if False else None
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/schematic.py gen.fin35/schematic.py
---- gen/schematic.py	2026-12-01 20:19:50.661966991 -0800
-+++ gen.fin35/schematic.py	2026-12-01 20:19:50.504546157 -0800
+--- gen/schematic.py	2026-12-01 20:46:58.849871161 -0800
++++ gen.fin35/schematic.py	2026-12-01 20:46:58.695655577 -0800
 @@ -1,15 +1,11 @@
  #!/usr/bin/env python3
  """Draw the schematic: a root sheet that is the block diagram, and the sheets.
@@ -5806,8 +5823,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/schematic.py gen.fin35/schem
  
  
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_gnss.py gen.fin35/sch_gnss.py
---- gen/sch_gnss.py	2026-12-01 20:19:50.663897307 -0800
-+++ gen.fin35/sch_gnss.py	2026-12-01 20:19:50.504264056 -0800
+--- gen/sch_gnss.py	2026-12-01 20:46:58.851621647 -0800
++++ gen.fin35/sch_gnss.py	2026-12-01 20:46:58.695466486 -0800
 @@ -2,7 +2,7 @@
  
  Two lanes, each beside its transmit flip-flop (lane 0 by channel A, lane 1 by channel B):
@@ -6673,8 +6690,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_gnss.py gen.fin35/sch_gn
 +    import sch_telem
 +    sch_telem.gnss(None)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_heat.py gen.fin35/sch_heat.py
---- gen/sch_heat.py	2026-12-01 20:19:50.663957857 -0800
-+++ gen.fin35/sch_heat.py	2026-12-01 20:19:50.503659624 -0800
+--- gen/sch_heat.py	2026-12-01 20:46:58.851672547 -0800
++++ gen.fin35/sch_heat.py	2026-12-01 20:46:58.695160355 -0800
 @@ -1,17 +1,11 @@
 -"""The heater sheet (A2): four linear heater loops, their four TMP117s and four TMP1075s.
 +"""The heater sheet (A3): three linear heater loops and four TMP117s.
@@ -7201,9 +7218,9 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_heat.py gen.fin35/sch_he
 +         "HEATER_MAX_MW caps the sum (%g W, at most %g W a group: the four groups' prop-wash need, sim/THERMAL_LAYOUT.md; about %.2f A of the SYZYGY 5 V in all, sim/budget.py).  " % (POW["heater_max_w"], POW["heater_group_max_w"], POW["from_5v_a"]) + "The BCP56 dissipates up to 0.6 W at 0.23 A.  "
 +         "PWM off (pMCU in reset): 4.7 k holds the set point at 0 V, the heaters off.", cols=60)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_signal.py
---- gen/sch_signal.py	2026-12-01 20:19:50.663659127 -0800
-+++ gen.fin35/sch_signal.py	2026-12-01 20:19:50.504416636 -0800
-@@ -1,135 +1,42 @@
+--- gen/sch_signal.py	2026-12-01 20:46:58.851411986 -0800
++++ gen.fin35/sch_signal.py	2026-12-01 20:46:58.695600947 -0800
+@@ -1,137 +1,42 @@
 -"""The signal sheet (A0): an expanded block diagram, left to right (docs/SCHEMATIC_STYLE.md).
 +"""The signal sheet (A1): the reference input and the PLL across the middle, the clock fanout, and the two
 +channels, A above and B below, each from its transceiver lane to its SMA:
@@ -7267,7 +7284,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -    return a, b
 -
 -
--def jack(key, ref, x, y, value, mirror=None, ref_below=False):
+-def jack(key, ref, x, y, value, mirror=None, ref_below=False, val_at=None):
 -    """A coaxial jack with its pin at (x, y) and its ground below: pin on the left (an output or a monitor), or
 -    mirrored, pin on the right (an input, or a monitor fed from its right).  Its name above the body, what it carries
 -    beside its ground, on the side away from the pin's wire."""
@@ -7278,6 +7295,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -        kw = dict(ref_at=(c - 2.54, y - 5.08), val_at=(c + 2.54, y + 3.81), justify="left")
 -        if ref_below:                                    # (something stands over the jack: both beside its ground)
 -            kw = dict(ref_at=(c + 2.54, y + 3.81), val_at=(c + 2.54, y + 5.08), justify="left")
+-    if val_at:                                           # (a long value: put where there is paper; left-justified)
+-        kw["val_at"], kw["justify"] = val_at, "left"
 -    j = U.part_at_pin(key, ref, "1", x, y, value=value, mirror=mirror, **kw)
 -    gnd(*j.pin("2"))
 -    return j
@@ -7302,12 +7321,12 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -    return yj
 -
 -
--def pull_h(key, ref, x, y, side, pin1_near=True):
+-def pull_h(key, ref, x, y, side, pin1_near=True, **kw):
 -    """A pull-down lying sideways off a vertical wire at (x, y): to the right (side +1) or the left (-1), its far end
 -    to ground.  pin1_near: pin 1 is the end on the wire."""
 -    J(x, y)
 -    left1 = (side > 0) == pin1_near
--    a, b = hres(key, ref, x + side * 6.35, y, pin1="left" if left1 else "right", fsize=1.0)
+-    a, b = hres(key, ref, x + side * 6.35, y, pin1="left" if left1 else "right", fsize=1.0, **kw)
 -    near, far = (a, b) if side > 0 else (b, a)
 -    W((x, y), near)
 -    gnd(*far)
@@ -7354,7 +7373,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
      """A flip-flop output's DC feed from the node (x, y0), going up (d = -1) or down (d = +1): 100 nH, then 330 nH
      with 680 ohm across it, then 10 uH with 680 ohm across it, to +2V5_CML (sim/bias_lb.py: >= 414 ohm from 10 MHz to
      1.5 GHz at every tolerance corner, no dips).  refs: the five references in that order; cap: the 100 nF at the
-@@ -153,261 +60,163 @@
+@@ -155,261 +60,163 @@
          yy = far[1]
      ye = yy + d * G
      W((x, yy), (x, ye))
@@ -7722,7 +7741,7 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
      # --- the printed stubs (every band), the detector tap -----------------------------------------------------------
      items = [("W", 2.54)] + LV.stub_items(base)
      xe, ye = chain(xb, y, items, pitch=12.7)
-@@ -417,545 +226,327 @@
+@@ -419,570 +226,327 @@
      xt = xe + 10.16
      W((xe, y), (xt, y))
      J(xt, y)
@@ -7900,7 +7919,10 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 +    """REF IN on row y (OSCinP's row: the squarer's input and OUT1 share it): the SMA, ESD, a 6 dB pad (so a
      +16 dBm source still meets the LTC6957's 2 Vpp), 100 nF, the LTC6957-1 (rev B: 0.15 ps/C against the -2's 1.8;
 -    LVPECL out).  Under the pad, the reference's level monitor (TELEMETRY.md item 4).  Returns the squarer."""
--    j = jack("SMA", "J101", 35.56, ys, "REF IN", mirror="y")
+-    if U.RC3 >= 6:                       # (RC3 revision 6: no squarer; the jack's statement, its silk too)
+-        j = jack("SMA", "J101", 35.56, ys, "10-200 MHz: square, or sine +4 to +16 dBm", mirror="y", val_at=(22.86, ys - 12.7))
+-    else:
+-        j = jack("SMA", "J101", 35.56, ys, "REF IN", mirror="y")
 -    xs, _ = j.pin("1")
 -    r150, r37 = ("R 150 0603", "R 37.4 0603") if U.RC3 >= 2 else ("R 150", "R 37.4")    # (RC3 item 14: 0.1 W parts)
 -    xm = chain(xs, ys, [("W", 5.08), ("P", "ESD", "D101"), ("W", 12.7), ("P", r150, "R101"), ("S", r37, "R102"),
@@ -7921,7 +7943,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -    name(xm + 5.08, ys, "REF_PAD", size=1.0)             # the pad's output (round seven: DET_REF's pick-off)
 -    J(xtap, ys)
 -    xe = chain(xtap, ys, [("S", "C 100nF", "C101")], pitch=10.16)[0]
--    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 15.24, ys, val_at=(xe + 15.24 + 13.97 + 2.54, ys - 8.89))
+-    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 15.24, ys, val_at=(xe + 15.24 + 13.97 + 2.54, ys - 8.89),
+-                       dnp=U.RC3 >= 6)            # (RC3 revision 6: no squarer; S6, sim/PATH_MODEL.md 11.17.9)
 +    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 12.7, ys)
      W((xe, ys), sq.pin("3"))
 -    name(xe + 1.0, ys, "REF_SQIN", size=1.0)
@@ -8051,11 +8074,12 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -        xe0, ys0 = SQIN["p"]
 -        ytop = ytp - 12.7
 -        J(xe0, ys0)
--        a3, b3 = series("R 0", (xe0 + xp_) / 2, ytop, ref="R143", above=True, fsize=1.0, dnp=True)
+-        a3, b3 = series("R 0", (xe0 + xp_) / 2, ytop, ref="R143", above=True, fsize=1.0, dnp=U.RC3 < 6)
 -        W((xe0, ys0), (xe0, ytop), a3)
 -        W(b3, (xp_, ytop), (xp_, ytp))
 -        J(xp_, ytp)
--        U.S.text((xe0 + xp_) / 2 + 6.0, ytop - 1.0, "R143, R144: unfitted links round U101 (its bypass)", size=1.0)
+-        U.S.text((xe0 + xp_) / 2 + 6.0, ytop - 1.0, "R143, R144: links round U101 (fitted from rc3_6, U101 unfitted)"
+-                 if U.RC3 >= 6 else "R143, R144: unfitted links round U101 (its bypass)", size=1.0)
 -    xu, yu = b1[0] + G, o1y - 5.08
 -    xr, xd = b2[0] + 5.08, ipx - 5.08
 +    a1, b1 = series("C 100nF", o1x + 7.62, o1y, above=True)
@@ -8089,13 +8113,13 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 -        # R144 (DNP): hangs from OUT1- (SQ_N) and meets IN- (REF_SQIN_N, C102's node) by name
 -        xl4 = xo + 58.42
 -        J(xl4, o2y)
--        r4, rb4 = down("R 0", xl4, o2y, net=None, ref="R144", text="left", fsize=1.0, dnp=True)
+-        r4, rb4 = down("R 0", xl4, o2y, net=None, ref="R144", text="left", fsize=1.0, dnp=U.RC3 < 6)
 -        W(rb4, (rb4[0], rb4[1] + G), (rb4[0] + 5.08, rb4[1] + G))
 -        S.label(rb4[0] + 5.08, rb4[1] + G, "REF_SQIN_N", justify="left bottom", size=1.0)
 -    yq = o1y + 25.4
--    pull_h("R 150", "R125", xcn, yq, +1)
--    pull_h("R 150", "R124", xcp, yq, +1)
--    t, b = vpart("R 100", "R126", xo + 12.7, by - 3.81, text="right", fsize=1.0)
+-    pull_h("R 150", "R125", xcn, yq, +1, dnp=U.RC3 >= 6)        # (RC3 revision 6: OUT2's LVPECL pull-downs and
+-    pull_h("R 150", "R124", xcp, yq, +1, dnp=U.RC3 >= 6)        # termination go with U101; refmon_feed() biases U105)
+-    t, b = vpart("R 100", "R126", xo + 12.7, by - 3.81, text="right", fsize=1.0, dnp=U.RC3 >= 6)
 -    W(t, (xcp, t[1]))
 -    J(xcp, t[1])
 -    J(xo + 12.7, by)
@@ -8431,6 +8455,24 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
      return buf
  
  
+-def refmon_feed(x0, y0):
+-    """(RC3 revision 6: no squarer, U101 unfitted) REF_MON's receiver U105 took U101's OUT2.  Now it takes the bypassed
+-    reference from SQ_P (OSCinP's side of R143): AC-coupled by C153, 4.7 k (R149) into REF_OUT2P over 10 k (R150) to
+-    REF_MON_BIAS, VIO / 3 (R151 20 k, R152 10 k, C154), which holds REF_OUT2N through 1 k (R153; the pair walk then
+-    meets the bias, a rail, not the other leg): 1.1 V +- 0.15 to 0.58 V at the receiver (its inputs
+-    0 to VCC - 0.8 V, |VID| 0.1-0.6 V; 0.21-0.85 V peak at SQ_P for a square or a +4 to +16 dBm sine, S6's 11.17.9),
+-    and about 15 k on OSCin's node.  Drawn in clear paper with names: U105's inputs sit between the squarer's OUT2
+-    lines (nets joined by name SQ_P, REF_OUT2P, REF_OUT2N, REF_MON_AC, for that)."""
+-    title(x0 - 12.7, y0 - 15.24, "REF_MON without the squarer (RC3): the reference, biased for U105", size=1.6)
+-    U.series_net("C 100nF", "C153", x0, y0, "SQ_P", "REF_MON_AC")
+-    U.series_net("R 4.7k", "R149", x0 + 38.1, y0, "REF_MON_AC", "REF_OUT2P")
+-    U.series_net("R 10k", "R150", x0 + 76.2, y0, "REF_OUT2P", "REF_MON_BIAS")
+-    U.series_net("R 1k", "R153", x0 + 76.2, y0 + 15.24, "REF_OUT2N", "REF_MON_BIAS")
+-    U.series_net("R 20k", "R151", x0 + 114.3, y0 + 2.54, "VIO", "REF_MON_BIAS")
+-    U.series_net("R 10k", "R152", x0 + 134.62, y0 + 2.54, "REF_MON_BIAS", "GND")
+-    U.series_net("C 100nF", "C154", x0 + 154.94, y0 + 2.54, "REF_MON_BIAS", "GND")
+-
+-
 -def pulls(x0, y0):
 -    """(RC3 revision 2, the rules audit's item 1, adopted by the coordinator) 100 k to ground on four lines from the pMCU
 -    that had no defined state with the pMCU blank, in reset or absent: SPI_SCK and SPI_MOSI (the PLL and both
@@ -8466,6 +8508,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
      refbuf(S, p)
 -    if U.RC3 >= 2:
 -        pulls(X_P - 120.0, Y_P + 86.36)
+-    if U.RC3 >= 6:
+-        refmon_feed(X_P - 120.0, Y_P + 121.92)
 -    note(X_FF + 230, Y_P - 40, "Test points (TELEMETRY.md item 9): MMCX jacks, each behind 1 k (into a 50 ohm probe: "
 -         "-26.4 dB; 0.21 dB on the line it watches).  REF SQ: the squarer's OUT1+.  CLK 3G75: the fanout's Q0+.  FF A, "
 -         "FF B: each balun's output, before the filter bank.  POST A, POST B: after the bank and the stubs, at the "
@@ -8474,8 +8518,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_signal.py gen.fin35/sch_
 +    import sch_telem
 +    sch_telem.signal(S)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_telem.py gen.fin35/sch_telem.py
---- gen/sch_telem.py	2026-12-01 20:19:50.662870944 -0800
-+++ gen.fin35/sch_telem.py	2026-12-01 20:19:50.504622077 -0800
+--- gen/sch_telem.py	2026-12-01 20:46:58.850748774 -0800
++++ gen.fin35/sch_telem.py	2026-12-01 20:46:58.695695917 -0800
 @@ -1,12 +1,8 @@
 -"""Round seven (2026-11-25, docs/TELEMETRY.md, the pod's P column): telemetry and test access.
 +"""Round seven (2026-11-25, docs/TELEMETRY.md, the pod's P column): telemetry and test access, drawn on the sheets
@@ -8823,8 +8867,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_telem.py gen.fin35/sch_t
 +         "lift VIO before SmartVIO turns it on), 10 k up to VIO on S9 and S12 (idle high, not clear to send, while the "
 +         "carrier does not drive them).  The Brain-1 speaks MAVLink on it.", cols=70)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_util.py gen.fin35/sch_util.py
---- gen/sch_util.py	2026-12-01 20:19:50.662648493 -0800
-+++ gen.fin35/sch_util.py	2026-12-01 20:19:50.504310826 -0800
+--- gen/sch_util.py	2026-12-01 20:46:58.850541193 -0800
++++ gen.fin35/sch_util.py	2026-12-01 20:46:58.695511747 -0800
 @@ -18,9 +18,6 @@
  kisch.POWER_LIB = LIB
  
@@ -9191,8 +9235,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/sch_util.py gen.fin35/sch_ut
 -                msgs.append("wire through text %r: wire (%.1f,%.1f)-(%.1f,%.1f)" % ((t[4][:24],) + tuple(sg)))
 -    return msgs
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/silk.py gen.fin35/silk.py
---- gen/silk.py	2026-12-01 20:19:50.663384206 -0800
-+++ gen.fin35/silk.py	2026-12-01 20:19:50.505376740 -0800
+--- gen/silk.py	2026-12-01 20:46:58.851211145 -0800
++++ gen.fin35/silk.py	2026-12-01 20:46:58.696239929 -0800
 @@ -19,24 +19,12 @@
  other labelled connector; on the jack's own face unless none of LABEL_WAYS finds room there; never on bare copper, a
  courtyard or within MARGIN_EDGE of the edge.  A label with no spot on either face stops the step (LabelError).
@@ -9652,8 +9696,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/silk.py gen.fin35/silk.py
      placed = hidden = kept_miss = 0
      for fp in fps:
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/stitch.py gen.fin35/stitch.py
---- gen/stitch.py	2026-12-01 20:19:50.663186485 -0800
-+++ gen.fin35/stitch.py	2026-12-01 20:19:50.504899388 -0800
+--- gen/stitch.py	2026-12-01 20:46:58.850984594 -0800
++++ gen.fin35/stitch.py	2026-12-01 20:46:58.695918248 -0800
 @@ -42,8 +42,7 @@
          self.code = gnd.GetNetCode()
          self.cu = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
@@ -9804,8 +9848,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/stitch.py gen.fin35/stitch.p
              z = pcbnew.ZONE(board)
              z.SetIsRuleArea(True)
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/symbols.py gen.fin35/symbols.py
---- gen/symbols.py	2026-12-01 20:19:50.662710803 -0800
-+++ gen.fin35/symbols.py	2026-12-01 20:19:50.504176016 -0800
+--- gen/symbols.py	2026-12-01 20:46:58.850606653 -0800
++++ gen.fin35/symbols.py	2026-12-01 20:46:58.695418056 -0800
 @@ -87,20 +87,15 @@
      right = ["23", "22", None, "19", "18", None, "12", "35", None, "2", "4", "6", "13", "14", "25", "31", "34", "39", "40"]
      top = ["7", "11", "15", "21", "26", "37", "10"]
@@ -10023,8 +10067,8 @@ diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/symbols.py gen.fin35/symbols
 -        if n >= first:
 -            RAILS[k] = down
 diff -ruN -x __pycache__ -x vendored -x '*.pyc' gen/tune.py gen.fin35/tune.py
---- gen/tune.py	2026-12-01 20:19:50.662958154 -0800
-+++ gen.fin35/tune.py	2026-12-01 20:19:50.504697357 -0800
+--- gen/tune.py	2026-12-01 20:46:58.850825964 -0800
++++ gen.fin35/tune.py	2026-12-01 20:46:58.695744107 -0800
 @@ -41,9 +41,6 @@
      return net.split("/")[-1]
  

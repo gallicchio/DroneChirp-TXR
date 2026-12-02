@@ -631,7 +631,8 @@ class TestRefmon(unittest.TestCase):
     """round seven: REF_MON's decoding (rtl/refmon_trig.v; tb/tb_refmon_trig.v tests the RTL)."""
     def test_fmt_refmon(self):
         import dctx
-        self.assertIn("+100 ppb", dctx.fmt_refmon(10e6, 10000001, True, True))
+        self.assertIn("+100 ppb", dctx.fmt_refmon(10e6, 10000001, True, True))           # a lab 10 MHz
+        self.assertIn("+8 ppb", dctx.fmt_refmon(125e6, 125000001, True, True))           # the drone's 125 MHz
         self.assertIn("absent", dctx.fmt_refmon(0, 0, False, True))
         self.assertIn("no PPS", dctx.fmt_refmon(10e6, 0, True, False))
         self.assertEqual(dctx.TRIG_SOURCES["pps"], 2)

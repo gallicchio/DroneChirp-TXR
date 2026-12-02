@@ -107,7 +107,13 @@ enum {
 #define PLL_SYSREFREQ_DELAY_MS 2        /* after lock, before SysRefReq rises */
 #define PLL_SYNC_PULSE_MS 2
 #define PLL_SAME_PLAN_TRIES 5          /* autodetect: retries of a plan that has locked before moving on */
-#define REF_HZ_DEFAULT 10000000u
+/* The reference: 125 MHz, the drone's LBE-1421 GPSDO (the owner, 2026-12-01; sim/PATH_MODEL.md 11.17.9: the LMX2572's
+ * in-band floor 6-11 dB lower than at 10 MHz, and no reference harmonic in L1), straight into OSCin (the LTC6957-1 is
+ * DNP and its bypass links fitted).  10 MHz stays for a lab reference: autodetect tries PLL_AUTO_REFS in turn, and a
+ * host can write REF_HZ for any plan (25, 50 and 100 MHz too, which autodetect skips: with a 125 MHz input the
+ * 100 MHz plan's R 4 would lock the VCO at 4.6875 GHz, the wrong frequency) */
+#define REF_HZ_DEFAULT 125000000u
+#define PLL_AUTO_REFS { 125000000u, 10000000u }
 
 /* ---- the LMK1D1204's IN_SEL when driven: RFoutB is on IN0, so REFBUF_SEL is driven low (schematic, 2026-11-22) --- */
 #define REFBUF_INPUT 0
@@ -118,7 +124,9 @@ enum {
  * remain.  Automatic rule (schematic notes): FILTA low for references of 100 MHz and up, else high (its pull-up's
  * reset state).  The data sheet's best choice depends on the input's slew rate (Table 2), so REF_FILT (PROPOSED
  * register) can override FILTA. ------------------------------------------------------------------------------------ */
-#define REF_FILTA_LOW_FROM_HZ 100000000u
+#define REF_FILTA_LOW_FROM_HZ 100000000u  /* (2026-12-01: the LTC6957-1 is DNP and REF IN reaches OSCin through its
+                                          * bypass links, so FILTA drives nothing; the rule is kept for a board that
+                                          * fits it.  At 125 MHz it reads low) */
 
 /* ---- band select (INTERFACES 3.3 pins 3, 22, 24, 31; gen/bank.py).  Rev B: each channel has four filter rows
  * between two pSemi PE42540 SP4T switches: row A 10-350 MHz, row B 200-1100 MHz, row C 900-1875 MHz and row D

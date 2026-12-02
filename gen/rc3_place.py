@@ -66,10 +66,42 @@ NEAR = [
     ("NT401", "J1.40", "+3V3_SZG", 1.5, "BF", 0.2),
     # (the switches stand where their feeds enter the heater area, at the strings' tops in the zone's centre column:
     # +5V_HEAT's three string tops R522.2, R533.2, R547.2; +3V3_HTR's R511.2; the tongue has no room for them)
-    ("U516", "R522", "+5V_HEAT", 8.0, "BF", 0.3), ("U517", "R511", "+3V3_HTR", 8.0, "BF", 0.3),
-    ("C538", "U516", "+5V", 4.0, "BF", 0.2), ("C539", "U516", "+5V", 4.0, "BF", 0.2),
-    ("C540", "U517", "+3V3_HEAT", 4.0, "BF", 0.2), ("C541", "U517", "+5V", 4.0, "BF", 0.2),
-    ("R553", "U516", "HEAT_EN", 3.0, "FB", 0.2), ("R554", "U516", "HEAT_EN", 3.0, "FB", 0.2),
+    # (agent 11: U516 and U517 are anchored now, at the sites NEAR gave them on placement 5b/6a: gen/rc3_supply's heater
+    # bus is drawn round them, and the placer keeps every other part off its rows; see SWITCHES below)
+    # (agent 11: C539 off the spot under U516's pins 3-4, where HEAT_EN leaves pin 3 southwards; rc3_supply.heater_bus)
+    # (C538, C539, R553, R554 anchored in SWITCHES at their placement-6c spots: rc3_7's new capacitors moved them)
+    ("C541", "U517", "+5V", 4.0, "B", 0.2),          # (C540 is anchored with the switches: SWITCHES)
+
+    # netlist rc3_6 (no squarer: U101 DNP on its land, R143/R144 fitted; REF_MON's re-bias from the bypass node).  C153
+    # taps SQ_P at R143; REF_OUT2P/N still run from U101's OUT2 pads to U105 as on RC2.1.  The bias network goes at U105's
+    # inputs (Pod layout agent 11, 2026-12-01)
+    # (rc3_8: C155, a 12 pF speed-up across R149, matched to U105's input: R149 and C155 go at U105's pin 3, so REF_OUT2P
+    # is short and the long run is REF_MON_AC, driven from SQ_P through C153)
+    ("C139", "U105", "VIO", 3.0, "FB", 0.2),         # (U105's own VIO capacitor first: the bias network crowds the spot)
+    ("C153", "R143", "SQ_P", 2.5, "FB", 0.2), ("R149", "U105", "REF_OUT2P", 3.0, "BF", 0.2),
+    ("C155", "R149", "REF_OUT2P", 2.0, "BF", 0.2),
+    ("R150", "U105", "REF_OUT2P", 3.0, "BF", 0.2), ("R153", "U105", "REF_OUT2N", 3.0, "BF", 0.2),
+    ("R151", "R150", "REF_MON_BIAS", 2.5, "BF", 0.2), ("R152", "R153", "REF_MON_BIAS", 2.5, "BF", 0.2),
+    ("C154", "R150", "REF_MON_BIAS", 2.5, "BF", 0.2),
+    # audit item 8 / list N9 ("every VIO chip already has a capacitor of its own; only their placement was wrong"): each chip's
+    # own capacitor, the one drawn beside it on its sheet (nearest symbol on the net), placed again at the pin that
+    # tools/rc3/checks.py decoupling found over 3 mm on r4 (Pod layout agent 11, 2026-12-01)
+    ("C424", "U904", "VIO", 3.0, "FB", 0.2), ("C425", "U905", "VIO", 3.0, "FB", 0.2),
+    ("C905", "U903", "VIO", 3.0, "FB", 0.2), ("C906", "U906", "VIO", 3.0, "FB", 0.2), ("C907", "U907", "VIO", 3.0, "FB", 0.2),
+    ("C904", "U902", "VIO", 3.0, "FB", 0.2), ("C405", "U403", "VIO", 3.0, "FB", 0.2),
+    ("C144", "U106.5", "+3V3_RF", 3.0, "FB", 0.2), ("C145", "U106.7", "+3V3_RF", 3.0, "FB", 0.2),
+    ("C213", "U203.5", "+3V3_RF", 3.0, "FB", 0.2), ("C214", "U203.7", "+3V3_RF", 3.0, "FB", 0.2),
+    ("C313", "U303.5", "+3V3_RF", 3.0, "FB", 0.2), ("C314", "U303.7", "+3V3_RF", 3.0, "FB", 0.2),
+    ("C832", "U811.6", "+3V3", 3.0, "FB", 0.2), ("C491", "U411.4", "+3V3", 3.0, "FB", 0.2),
+    ("C433", "U515.8", "+3V3", 3.0, "FB", 0.2), ("C532", "U512.8", "+3V3", 3.0, "FB", 0.2),
+    ("C427", "U412.7", "+3V3", 3.0, "FB", 0.2), ("C434", "U415.5", "+3V3", 3.0, "FB", 0.2),
+    ("C429", "U413.6", "+3V3", 3.0, "FB", 0.2),
+    ("C266", "U206.27", "+3V3", 3.0, "FB", 0.2), ("C366", "U306.27", "+3V3", 3.0, "FB", 0.2),
+    ("C268", "U207.27", "+3V3", 3.0, "FB", 0.2), ("C368", "U307.27", "+3V3", 3.0, "FB", 0.2),
+    ("C411", "U404.1", "+5V_SZG", 3.0, "FB", 0.2), ("C414", "U405.1", "+5V_SZG", 3.0, "FB", 0.2),
+    ("C417", "U406.2", "+3V3", 3.0, "FB", 0.2),
+    # netlist rc3_7 (the coordinator's batch after r5's PDN misses): 10 uF at the pMCU's VDD, 1 uF at the op-amp's V+
+    ("C448", "U407.6", "+3V3", 3.0, "FB", 0.2),     # (C542 is anchored: SWITCHES)
     # N11: the parts given larger packages, placed again at the pad they serve (their RC2.1 spots overlapped)
     ("R101", "D101", "Net-(D101-A1)", 3.0, "FB", 0.2),
     ("R103", "C101", "REF_PAD", 3.0, "FB", 0.2),
@@ -85,6 +117,9 @@ NEAR = [
 FREE = [
     "C510", "C511", "C512", "C513",          # (placed again by NEAR, at their moved sensors)
     "R101", "R103", "R418", "R456",          # (rc3_2's larger packages, placed again by NEAR)
+    # (agent 11: each chip's own capacitor, placed again by NEAR at its pin)
+    "C139", "C424", "C425", "C905", "C906", "C907", "C904", "C405", "C144", "C145", "C213", "C214", "C313", "C314",
+    "C832", "C491", "C433", "C532", "C427", "C434", "C429", "C266", "C366", "C268", "C368", "C411", "C414", "C417",
 ]
 
 # Item T, the heaters (Thermal agent T2, 2026-12-01, "layout A": build/thermal_t2/, g_rc3.json layout 24, every element
@@ -126,6 +161,18 @@ SHIFT = {
 }
 
 
+# (Pod layout agent 11, 2026-12-01) the heater feeds' high-side switches, where NEAR put them on placement 5b/6a (U516 on
+# F with its VOUT pins over R522's pad 2, U517 on B 3.4 mm from R511's pad 2): x, y, turn, face
+SWITCHES = {"U516": (38.75, 34.988, 90.0, "F"), "U517": (42.05, 41.087, 270.0, "B"),
+            "C540": (41.3, 38.457, 90.0, "B"),       # U517's VIN capacitor, inside the +3V3_HEAT pour (rc3_supply)
+            # U516's neighbours as placement 6c had them (its VIN capacitors and HEAT_EN's two resistors)
+            "C538": (37.3, 38.818, 270.0, "F"), "C539": (38.5, 39.448, 270.0, "F"),
+            "R553": (40.7, 36.448, 90.0, "F"), "R554": (41.21, 34.838, 0.0, "F"),
+            # rc3_7's 1 uF at U501's V+: on B under C514 (NEAR put it under U501's body on B, where the + inputs' vias go,
+            # and found no spot on F)
+            "C542": (40.0, 102.9, 270.0, "B")}
+
+
 def anchors(at):
     import json, os
     path = os.environ.get("DRONECHIRP_PLACE_BASE", "")
@@ -142,6 +189,8 @@ def anchors(at):
     for ref, (host, dx) in NTC.items():
         if host in base:
             out[ref] = at(round(base[host][0] + dx, 3), base[host][1], 0, "B")
+    for ref, (x, y, rot, side) in SWITCHES.items():
+        out[ref] = at(x, y, rot, side)
     for ref, (x, y) in SENSORS.items():
         if ref in base:
             out[ref] = at(x, y, base[ref][2], base[ref][3])

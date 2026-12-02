@@ -60,6 +60,7 @@ REGS = {
     "HEAT_STATE": (0x7A, 2),   # the heaters' state beyond STATUS (HS_BITS; firmware/src/regs.h HS_*)
     # the CAL block's power-up settings (CAL + 0x22..0x27; firmware/src/regs.h): store with CONTROL[15]
     "CAL_HEAT_AUTO": (0xA2, 2), "CAL_SETPOINT": (0xA4, 2), "CAL_AT_SETPOINT": (0xA6, 2),
+    "CAL_REF_MHZ": (0xAA, 2),  # the reference tried first at power-up (125 MHz, the drone's GPSDO, if unset)
 }
 NA = 0x8000                    # a telemetry reading whose chip is missing or failed
 RAIL_NAMES = ("+5V", "+3V3_PLL", "+3V3_RF", "+2V5_CML", "+3V3", "VIO")     # RAIL[0..5]; RAIL_MA[0..4]

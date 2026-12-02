@@ -337,7 +337,8 @@ def opamp_rest():
     """U501's power unit (its four amplifiers are the four loops)."""
     x, y = 312.42, 160.02
     p = part("TLV9064", "U501", x, y, unit=5, text="hide")
-    U.decouple(*p.pin("4"), ["C 100nF"], [U.nref("C")], "+5V" if U.RC3 >= 4 else "+3V3", pitch=7.62)   # (RC3: the gates' drive)
+    U.decouple(*p.pin("4"), ["C 100nF"] + (["C 1uF X7R 16V 0603"] if U.RC3 >= 7 else []), [U.nref("C"), "C542"],
+               "+5V" if U.RC3 >= 4 else "+3V3", pitch=12.7 if U.RC3 >= 7 else 7.62)   # (RC3: the gates' drive; rc3_7 the 1 uF)
     gnd(*p.pin("11"))
     U.S.text(x - 12.7, y - 27.5, "U501, TLV9064: quad rail-to-rail op amp.  Its supply" + (" (+5V)" if U.RC3 >= 4 else "") + ";",
              size=1.27)

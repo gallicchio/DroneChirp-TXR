@@ -190,6 +190,92 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
     rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
 
+### Pod layout agent 11's state (2026-12-01, from about 20:50; kept current)
+
+- **Task:** RC3's build, from Pod layout agent 10 (its state below). RC2.1 is history (it will not be produced).
+- **Netlist rc3_6** (build/rc3/frozen_hw_rc3_6, 913 parts; no squarer, the REF_MON re-bias). **Placement 6b**
+  (tools/rc3/placement_rc3_6b.json, `tools/rc3/make_placement.sh 6 6b`):
+  - rc3_6's seven parts by NEAR (gen/rc3_place.py): C153 at R143 on SQ_P, R149 beside it (the AC node short), R150-R153
+    and C154 on B at U105's inputs (inside bank A's box: that box goes to S6 either way);
+  - U516 and U517 anchored (rc3_place.SWITCHES) where NEAR had them on 5b/6a; the heater bus is drawn round them;
+  - C538 moved 1.3 mm south (2.5 mm from U516's VIN), C539 and C541 found no NEAR spot and the placer put them nearby on F.
+- **The heater bus as planned rows** (gen/rc3_supply.heater_bus, under rev.RC3; figure docs/images/rc3/heatbus_rows_u516_u517.png):
+  - +5V: R497.2 by 1.0 mm F.Cu to two trunk vias beside J1, In3 1.2-1.8 mm down the router's own r4 path and across the
+    centre bridge, three trunk vias into an F.Cu pour on U516's VIN pins 1-2, C538 and C539; VBIAS (pin 4) by its own via;
+  - HEAT_EN: U516 pin 3 south to a via, B.Cu to U517 pin 3 (both pins are boxed in by VIN and VBIAS);
+  - +5V_HEAT: an F.Cu pour on U516's VOUT with two trunk vias straight into R522's pad 2;
+  - +3V3_HEAT: NT401.2 by 0.8 mm B.Cu, two trunk vias, In3 1.0 mm, two trunk vias into a B.Cu pour on U517's VIN and C540;
+  - +3V3_HTR: a B.Cu pour from U517's VOUT to R511.2.
+  - The quick test (DRONECHIRP_STOP_AFTER_PLAN) lays every row with no refusal on 6b.
+  - The router's +5V widths fall back to 0.3 and 0.2 mm under RC3 (routes.HEAT_BUS_W_5V): what it joins is light.
+- **Placement 6c** (tools/rc3/placement_rc3_6c.json, `make_placement.sh 6 6c`): 6b plus each chip's own capacitor
+  (list N9: "only their placement was wrong"; the pairing derived from the sheets, the capacitor symbol drawn nearest
+  each chip on its net) placed again by NEAR at the pin checks.py found over 3 mm on r4: C139 (U105), C424/C425
+  (U904/U905), C904-C907 (U902/U903/U906/U907), C405 (U403), C144/C145, C213/C214, C313/C314 (the ADL5904s), C832, C491,
+  C433, C532, C427, C434, C429, C266/C268/C366/C368 (the PE42540s), C411 (U404), C417 (U406); C414 found no spot within
+  3 mm of U405 and stays. C540 anchored with the switches.
+- **Fiducials on both faces** under RC3 (gen/board.marks, routes' keep-out on B too; review B12); the layer ladder and
+  the stack-up block are still to do (the pod has no clear strip yet: both far corners hold parts).
+- **sim/pair_skew.py:** a board with R149 (rc3_6 on) measures "bypass links R143/R144 to PLL OSCin" in place of the
+  squarer row and drops REF_OUT2 (no longer a pair); RC2.1's 27 rows unchanged; pushed.
+- **tools/rc3/campaign.sh NAME REV TAG "SEEDS" [MAXLOAD]:** a load-gated campaign of full builds.
+- **Q501's drain pour** lengthened to y 39.0-55.8 (r4 filled 114.1 mm2 of the 120 drawn).
+- **sim/pi:** cases_pod.py has RC3's loads behind DRONECHIRP_REV=rc3 (_rc3: the strings at 0.50 A and group 1 at 0.75 A
+  through NT401/U517, U516's and U517's on-resistance, U501.4 on +5V, +2V5_CML sensed at R481.2 at 2.505 V, no
+  waivers, U101's load gone, the converters and tap switches on +3V3_RF); dc.py takes per-string amps and v. Both
+  pushed to the ECP5 by parity; RC2.1's dc log is unchanged without the switch. gates_planned.sh sets the switch.
+  On r4's copper: +3V3 1.98 % PASS; +5V 3.27 % FAIL (the router's trunk), which the rows answer.
+- **checks.py:** fill_planned.sh copies the run's netlist beside the board, so checks read RC3's netlist (r4's
+  drain_pour then PASSES at 125.4 mm2 and pulldowns PASS); heat33_path steps through the string's switch and net tie
+  (SERIES), proofs redone (3 of 3). The JLC multilayer checks: ECP5 layout agent 12 has spacing_3w, acid_trap, stitch
+  and in5_split in the shared tools/rules_check.py; asked to generalise the split check and add aspect ratio and
+  annular ring, so the pod calls them rather than copying.
+- **r5's planned-board gates** (rc3_6, 6b, seed 1; build/rc3/gates/planned_r5.txt, tj_r5.txt): dc +5V 2.28 % and +3V3
+  2.02 % PASS (r4: +5V 3.27 % FAIL), the precision rails PASS (+2V5_CML 0.098 % at the sense point), +2V8_GNSS left in
+  pieces by the router; one IPC failure (+3V3_SZG J1.40-FB401 at 0.2 mm: now a planned row, gen/rc3_supply heater_bus);
+  Tj two lines PASS (Q501's pour 126.4 mm2 filled); cavities 0 flagged; PDN: U407 3.2 dB over at 3.5 kHz, U501.4 3.0 dB
+  over at 4 MHz (its only +5V capacitor C514 100 nF). checks.py: heat33_path, drain_pour, drain_guard, pulldowns PASS;
+  kelvin FAILS (R295/R395 on B under pin 12 get a rail via into In2: the tap geometry waits on the coordinator).
+- **Asked of the coordinator (rc3_7):** a 4.7-10 uF at U407's VDD; C514 to 1 uF (or one beside it). Every VIO chip and
+  the ADL5904s do have their own capacitors (placed by 6c's NEAR rows).
+- **Rulings after r5 (the coordinator):** Kelvin taps by a 0.45/0.25 via in pin 12's pad with an In2 antipad (P27's box
+  goes to S6); rc3_7's two capacitors; +2V8_GNSS planned; the campaign only on the final netlist with these in.
+- **Done after r5:**
+  - Kelvin vias (gen/rc3_supply.kelvin): 0.08 mm east of pin 12's centre (0.23 mm to pin 11), into R295/R395's pad on
+    B; an In2 antipad r 0.55 (a new row type, ("keepout", LAYER, pts), in routes.revb_copper); R295/R395 get no rail via
+    (routes: fanout skip_refs).
+  - +3V3_SZG J1.40-FB401 row (0.4-0.6 mm, trunk-via pairs).
+  - +2V8_GNSS: r5's router network frozen as rows (rc3_supply.GNSS_RAIL, 49 items) plus the source link r5 missed
+    (GNSS_LINK: R901 by F.Cu, a via, In3 to FB801's via). Its In2 pieces cut the +2V5_CML plane with 0.2 mm slits, as
+    the router's did: to look at in the split-crossing count.
+  - Netlist rc3_7 (C448 10 uF at U407.6, C542 1 uF at U501.4; Schematic agent 3): placement 7a
+    (tools/rc3/placement_rc3_7a.json, fad12c4a17c4) = 6c + the two, by NEAR; C538/C539/R553/R554 anchored at their 6c
+    spots (rc3_7's capacitors had displaced them). The quick test on 7a lays every row with no refusal.
+- **Netlist rc3_8** (C155 12 pF C0G across R149, matched to U105's input; J101 "+6 to +16 dBm"): placement 8a
+  (tools/rc3/placement_rc3_8a.json, b3e448fb1db4). R149 and C155 now at U105's pin 3 (REF_OUT2P short; the long run is
+  REF_MON_AC from C153 at R143); C139 (U105's VIO) placed first; C542 anchored on B under C514 (on B by NEAR it took
+  U501's + inputs' vias: "PLUS VIA REFUSED" on r7). The placer's 0.3 mm "still overlaps" lines for U516/U517 and their
+  anchored neighbours are NEAR's 0.2 mm gap, not courtyard overlaps. The quick test lays every row on 8a.
+- **r7's planned-board gates** (rc3_7, 7a; build/rc3/gates/planned_r7.txt): dc.py with RC3's loads, no waivers, no
+  IPC-2152 failures, every rail PASS (+2V5_CML 0.103 %, +3V3_PLL 0.846 %, +3V3_RF 0.331 %, +2V8_GNSS 0.165 %, +3V3
+  1.13 %, +5V 2.27 %); cavities 0 flagged; kelvin PASS; decoupling 5 over 3 mm, 0 over 5; PDN: U501 PASS with C542,
+  U407 2.8 dB over at 1 kHz (+3V3 in router pieces on the rails board), the +3V3_RF ports of U410/U416/U712/U812 not yet
+  joined, the +2V5_CML feeds and pull-ups at 100 MHz (RC2.1 fails the same 12, mostly worse); JLC rules before routing:
+  spacing_3w 141, acid_trap 20, stitch 37, split crossings 20, drill_ar PASS.
+- **Running: campaign c1** (tools/rc3/campaign.sh c1 8 8a "1 2 3 4 5 6 7 8" 26; pgid in build/rc3/c1_campaign.pid;
+  seeds in build/rc3/runs/c1_sN; summary build/rc3/c1.txt). gen/ md5 (cat gen/*.py gen/*.json) 6fd67243396c.
+- **The owner's silk request (via the coordinator; for the silk pass after closure, not before):** the board's identity
+  wherever there is room, in this order: (1) the release date YYYY-MM-DD (or YYYY-MM), stamped by the generator from the
+  release build's date, no "rev"/"RC3" needed beside it; (2) "DroneChirp-TXR"; (3) "Jason Gallicchio";
+  (4) "github.com/gallicchio/DroneChirp-TXR" (not with the bare name repeated beside it); the licence line only if room
+  remains. Places: the top near the slots beside the four SMA jacks, the back (plenty of room), other empty places.
+  Move, shrink or drop passive reference labels to make room; vias through the text are fine if readable; the RF jack
+  labels (function, IN/OUT, limits) rank above this and stay. gen/silk.py's identity block (Pod agent 8's) takes this
+  order and these places, the board name from gen/board_info so the ECP5 reuses it; push silk.py if it is shared. On
+  the back the text may turn 90 degrees to run along the long axis, whichever orientation fits the full lines readably.
+- **Next:** the campaign's best seed (fewest nets in pieces, then DRC); closure by rip-and-rework, 15 nets a step; the stitch step
+  (the lanes' 6 return-via and item-12 findings); the U501 +5V branch wider (the router's 0.3/0.2 fallback: a planned
+  branch if the PDN still misses); the layer ladder and stack-up block; silk; checks.py --compare; the release.
 ### Pod layout agent 10's state (2026-12-01, from about 18:58; kept current)
 
 - **Task:** RC3's build, taken over from Pod layout agent 9 (its state below; it stopped at 19:00 with no hand-back).
@@ -281,9 +367,25 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     - the switches U516/U517 in the centre column at the string tops;
     - the converters on B under the row;
     - the NEAR parts kept off the supply rows and B.Cu tracks.
-  - **r4** (rc3_5, 5b, seed 1, the rails; pgid 2745387) is running, with build/rc3/r4_gates.sh after it
-    (build/rc3/gates/planned_r4.txt, tj_r4.txt).
+  - **r4** (rc3_5, 5b, seed 1, the rails; build/rc3/planned/r4, 0914d3e175de):
+    - **In pieces:** +3V3, +3V3_RF and +5V. At 1.0-0.6 mm the router could not route the heater bus.
+    - **dc.py:** +2V5_CML 0.967 %, +3V3_PLL 0.649 %, +3V3_RF 0.487 % and +2V8_GNSS all PASS.
+    - **+3V3 and +5V are NOT SOLVED.** sim/pi/cases_pod.py's load table is RC2.1's: U501.4 is now on +5V, and R511.2
+      on +3V3_HTR. It needs RC3's loads, for U516/U517 and the four strings. sim/ is shared: push with parity_check.
+    - **The rest of the gates** (pdn, cavity, checks, DRC, Tj) finish on their own into build/rc3/gates/planned_r4.txt
+      and tj_r4.txt (build/rc3/r4_gates.sh).
+  - **The owner's guidance (20:35):**
+    - one helper at a time; RC2.1 will not be produced, so it is history and needs no re-proof;
+    - via in pad is allowed (checks.py lists it for the order);
+    - JLCPCB's multilayer guide's checks are to be added to checks.py: 3W and 4-5W, stitching at lambda/10 (3-4 mm) near
+      fast nets and 6 mm elsewhere, acid traps, aspect ratio 10:1 and annular rings, plane reference and split
+      crossings;
+    - TG170.
+  - **The NTC:** no net tie (the coordinator). TH201/TH301 stay on B, pads as close to the exposed pad's via field as
+    the copper rules allow.
+  - **rc3_6 is coming:** U101 DNP, R143/R144 fitted, a six-part re-bias network for REF_MON, and J101's value.
 - **Next (for whoever continues):**
+  0'. **Planned rows for the heater bus (the router failed it in r4), and RC3's load table in sim/pi/cases_pod.py.**
   1. **The +5V heater bus as a supply row:** R497 to U516 (the high-side switch) to +5V_HEAT through the centre bridge
      to the three 5 V strings. Use power class, 1.5 A, and trunk vias at 0.60/0.30. Hold 0.5 mm off every drain pour.
      Then do +3V3_HEAT/+3V3_HTR: NT401 at J1.40 to U517 to R511.2.
@@ -321,11 +423,15 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - gen/tune.py: lane_match, called first in match() under RC3;
   - two lines in gen/routes.py's plan_and_route, after launch_keepout.
 - **RC2.1 still reproduces (20:12):** lineage_regen 9/9 "rebuilds"; repro.sh steps 11, 12, 15 and 17 OK.
-- **Table:** gen/rc3_lanes.json, on placement 5a (851231d98ff6, rc3_5).
+- **Table:** gen/rc3_lanes.json (32871c213906). Its key pads are the same on placements 5a and 6a.
   - Laid: TX0, TX1, RX1, RX0, LOOP0, LOOP1, CLK_Q0, CLK_Q2.
   - Left to the old flow, each with its reason in the table: REFCLK, P2C_CLK, INJ0, INJ1.
-- **Running:** lanes2_p4 (pgid 2735168), the planned build with the table. The proofs are measured on it
-  (build/rc3/lanes2/work/measure_all.sh).
+- **Proofs** (lanes2_p4, 5a, the table before its last fixes):
+  - lane match 0.1 ps after TX0's trombone (8.8 ps before), PASS;
+  - gnss-keepout clean;
+  - the pair_planes, return-via and item-12 failures there were fixed in the final table (32871c213906).
+- **Running:** lanes2_p7 (pgid 2776035), the final planned build on rc3_6 / 6a. Measure it with
+  build/rc3/lanes2/work/measure_all.sh.
 
 ### Pod layout agent 9's state (2026-12-01, from about 18:22; kept current)
 

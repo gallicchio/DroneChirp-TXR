@@ -1439,6 +1439,10 @@ HEAT_W_STRING = (0.4, 0.3, 0.25) if HEAT_NARROW else HEAT_W
 # power class, laid with the rails before any signal (IPC-2152 at 1.5 A: 1.0 mm outer, 10 C)
 HEAT_BUS = ("+5V", "+5V_HEAT", "+3V3_HEAT", "+3V3_HTR")
 HEAT_BUS_W = (1.0, 0.8, 0.6) if __import__("rev").RC3 else HEAT_W
+# (RC3, Pod layout agent 11) +5V's heavy path, R497 to U516, is planned copper (gen/rc3_supply.heater_bus); what the router
+# joins is light (the TLV9064's V+, the converters' bias, C407/C408, U517's VBIAS, R429), so it may narrow to the rails'
+# widths (r4: U501.4's branch was left unjoined at 0.6 mm)
+HEAT_BUS_W_5V = HEAT_BUS_W + ((PWR5_W, PWR_W) if __import__("rev").RC3 else ())
 TOP = {0: 1.0, 1: IN2_SIG_COST, 2: 2.0, 3: 2.0}   # layer costs: F.Cu first, B.Cu second, In2 (the supply pours) last;
 BOT = {0: 1.6, 1: IN2_SIG_COST, 2: 1.0, 3: 1.1}   # In3 (six layers, round seven) a free signal layer, nearly as cheap
 ANY = {0: 1.4, 1: 1.0, 2: 1.2, 3: 1.2}            # the rails: In2 is where their pours are
@@ -2208,6 +2212,19 @@ def revb_copper(R, pads):
     ns = nv = 0
     refused = []
     for c in cu:
+        if c[0] == "keepout":                      # (RC3, agent 11) ("keepout", LAYER, pts): no fill on that layer there
+            z = pcbnew.ZONE(R.board)                # (the Kelvin taps' via antipad in the In2 +2V5_CML plane)
+            z.SetIsRuleArea(True)
+            z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False)
+            z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+            z.SetLayer(RR_LAYER[c[1]])
+            z.SetZoneName("antipad")
+            ol = z.Outline()
+            ol.NewOutline()
+            for x, y in c[2]:
+                ol.Append(R.P(x, y))
+            R.board.Add(z)
+            continue
         net = full.get(c[1])
         if net is None:
             refused.append("no net %s" % c[1])
@@ -2305,8 +2322,8 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     out = {}
     RR._selftest()                                # a line's last cell clear of the other nets (gen/router.py)
     write_classes(pads)
-    for x, y in PL.FIDUCIALS:
-        R.keepout(x - 1.5, y - 1.5, x + 1.5, y + 1.5, [0], via=True)     # a fiducial: bare laminate round its dot
+    for x, y in PL.FIDUCIALS:                     # a fiducial: bare laminate round its dot (RC3, review B12: on both faces)
+        R.keepout(x - 1.5, y - 1.5, x + 1.5, y + 1.5, [0, 2] if REV.RC3 else [0], via=True)
     import outline as O
     for (x0, y0, x1, y1) in O.CUTAWAY:           # the T's cut-away corners: not board
         R.keepout(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, list(range(RR.NL)), via=True)
@@ -2412,7 +2429,8 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     for net in IN2_POURS:
         if rework and POWER_STAGE and net in POWER_AUGMENT:
             continue                              # (pod power helper) SRC's own rail vias come in with its copper
-        nr += R.fanout(net, reach=2.5, skip=("TP",))
+        # (RC3, agent 11) the Kelvin taps' resistors join +2V5_CML only by their via in pin 12's pad (gen/rc3_supply)
+        nr += R.fanout(net, reach=2.5, skip=("TP",), skip_refs=("R295", "R395") if REV.RC3 and net == "+2V5_CML" else ())
     out["rail_vias"] = nr
     print("copper: %d ground vias and %d rail vias beside the passives" % (out["gnd_vias"], nr), flush=True)
     plane_copper_check(R, out["gnd_vias"])
@@ -3924,7 +3942,8 @@ def autoroute(R, pads, rework=False):
         take(net, (BB_W, SIG_W), layer_cost=TOP, max_pop=POP)
     def heat_and_rails():
         for net in [n for n, k in kinds.items() if k == "heat" and R.unrouted(n)]:
-            take(net, (HEAT_BUS_W if net.split("/")[-1] in HEAT_BUS else HEAT_W) if net == "+5V" or (
+            take(net, ((HEAT_BUS_W_5V if net == "+5V" else HEAT_BUS_W) if net.split("/")[-1] in HEAT_BUS else HEAT_W)
+                 if net == "+5V" or (
                 REV.RC3 and net.split("/")[-1] in HEAT_BUS) else HEAT_W_STRING, layer_cost=HEAT_COST if HEAT_IN2 else BOT,
                  max_pop=3 * POP)
         for net in [n for n, k in kinds.items() if k == "pwr5" and R.unrouted(n)]:

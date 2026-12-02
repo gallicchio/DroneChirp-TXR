@@ -432,8 +432,10 @@ analog fold of 3.75 GS/s (FRONTEND.md 2.6), aliasing adds nothing measurable to 
 
 | Source | Period in samples | In which channel |
 |---|---|---|
-| the 10 MHz reference's harmonics, 1560-1600 MHz (FRONTEND.md 2.6) | 375 (divides 6000) | **1560 MHz in B1I (at -1.098 MHz)**; 1600 MHz in G1 (-2.0 MHz); 1570 and 1580 just outside L1 |
-| the PLL's 5 MHz PFD, 1575.000 MHz | 750 (divides 6000) | **L1 at -420 kHz** |
+| the flight's 125 MHz reference's harmonics, 1500 and 1625 MHz (FRONTEND.md 2.6; the LBE-1421 at 125 MHz from 2026-12-01) | 30 (divides 6000) | outside L1 and outside the SAWs' pass band |
+| the PLL's 62.5 MHz PFD (125 MHz reference), 1562.5 MHz | 60 (divides 6000) | **1562.5 MHz in B1I (at +1.402 MHz)**; 1625 MHz outside |
+| a lab 10 MHz reference's harmonics, 1560-1600 MHz | 375 (divides 6000) | **1560 MHz in B1I (at -1.098 MHz)**; 1600 MHz in G1 (-2.0 MHz); 1570 and 1580 just outside L1 |
+| the 10 MHz plan's 5 MHz PFD, 1575.000 MHz | 750 (divides 6000) | **L1 at -420 kHz** |
 | the fabric's 187.5 MHz (`TXUSRCLK`, `RXUSRCLK`) | 20 | harmonics at 1500, 1687.5: outside |
 | REFCLK / P2C_CLK 117.1875 MHz | 32 (not a divisor of 6000: period 12000) | 1523, 1641: outside |
 
@@ -945,7 +947,8 @@ telescope. FRONTEND.md 4.3 has 25 ps overhead, with a flatter sky. Two condition
    about 2 ps; anything else is the front ends.
 3. **The decisive test** (Phase_Coherence_Schemes.md, "the measurement that would close this"):
    - the pod and the ground RFSoC, each on its own LBE-1421;
-   - the RFSoC also records both 10 MHz outputs, for a 1 ps truth;
+   - the RFSoC also records both GPSDOs' references (the drone's LBE-1421 gives 125 MHz on OUT2 and the PPS on OUT1,
+     so it has no 10 MHz output), for a 1 ps truth;
    - antennas on a 10-300 m baseline.
 
    Δt from GNSS minus the truth, smoothed to 0.1 Hz and its mean removed, must stay within ±30 ps over 30 minutes
@@ -1050,7 +1053,7 @@ on one ADC clock, as Scheme 4 says.
 4. **The pod's fold and λ:**
    - λ constant over hours;
    - λ moving by exactly one when a bit is deliberately slipped.
-5. **The full chain against the 10 MHz truth.**
+5. **The full chain against the reference truth** (the GPSDOs' recorded references, 125 MHz on the drone).
 
 ---
 

@@ -204,6 +204,8 @@ if 'C480' in _COMPS:
                                   [(u, None, None), (r, '49.9', '+2V5_CML'), (cc, '100nF', GN + g + m)]))
     # ADCLK944 VREF = (VCC + 1)/2 (adclk944.txt:95): (2.468 + 1)/2 .. (2.538 + 1)/2
     RAILS.update(_checked('Net-(U103-VREF)', (1.734, 1.769), [('U103', None, None), ('C125', '100nF', 'GND')]))
+if 'C153' in _COMPS:                     # (RC3 revision 6) REF_MON's receiver bias: VIO x 10k / 30k, 1 % parts, 100 nF
+    RAILS['/Signal: clock, retiming, output chains/REF_MON_BIAS'] = (1.03, 1.17)
 if 'U516' in _COMPS:
     # (RC3 revision 4) group 1's own 3.3 V feed (net-tied to +3V3_SZG at J1 pin 40) and the two switched heater feeds:
     # each switch's output is its input less 1.5 A (0.75 A) x 25 mohm hot at most; off, 0 V

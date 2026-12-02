@@ -53,14 +53,14 @@ owner = needs a person; noted = recorded, no change.
 | B7 no bending-mode estimate | Estimate it with the cover on; add a mid-span support in the cover if it's under 100 Hz; a tap test in bring-up | both | now |
 | B8 recovery with nobody nearby | A golden bitstream the flash falls back to, a watchdog on PROGRAMN, and a boot strap for the pMCU that the FPGA can drive | ECP5 | now |
 | B9 the ECP5's state is outside git | The placement, hardware set and gate scripts move into tracked directories; hardware/ gets the best board at the next campaign's result | ECP5 | now |
-| B10 the 8-layer template was never read at JLCPCB | Read the cart and the stack-up dialog: ten minutes of a person's time | ECP5 | owner |
+| B10 the 8-layer template was never read at JLCPCB | Closed 2026-12-01: the owner's screenshots of JLCPCB's stack-up dialog show JLC08161H-7628 exactly as designed (1.6028 mm). It is a "special stackup" that needs Standard PCBA, which this board uses anyway. The price is still to read | ECP5 | done / owner |
 | B11 mfg/release/ holds RC1 | Build RC2.1's release now that the parity gate is clear | pod | now |
 | B12 no bottom fiducials, layer numbers or stack-up table | Add all three | ECP5 now; pod RC3 | now |
 | B13 J901's tab is 0.38 mm from the cold slot | Accepted at 0.38 mm. Moving it north doesn't fit (the tabs need 12.94 mm of a 12.0 mm band), and widening the slot's bridge costs 0.15-0.2 ps of P2f. 0.38 mm is above JLCPCB's 0.3 mm copper-to-routed-edge rule. The rule: every pad 1.0 mm from a slot; edge-mounted connector tabs 0.35 mm or more from any routed edge | pod | noted |
 | B14 0.30/0.15 mm vias board-wide | After closure, grow every via to 0.45/0.25 where the copper allows | ECP5 | now |
 | B15 0.12 mm between lands under the BGA | Say so in the order notes; check the DFM preview | ECP5 | now |
 | B16, B17 In1's share of the slot's conduction; the clock section at its rating | Recorded; see A12 for the set point | both | noted |
-| B, sequence | Order the pod first as the pathfinder, and let its measurements settle the ECP5's order | both | owner |
+| B, sequence | Order the pod first as the pathfinder, and let its measurements settle the ECP5's order. The owner agreed on 2026-12-01: "it sounds like I'll order the Syzygy board first and test that as much as possible". So RC3 has priority. The ECP5 is ordered only "if my collaborators preferred it or it ended up being significantly better for some reason" (the owner, 2026-12-01). It pauses at its next checkpoint and resumes once RC3 is upload-ready | both | decided |
 | B, size | No growth. Add 6 mm at y 60 on the ECP5 only if ten or more nets remain after the planned lanes and planes | ECP5 | noted |
 
 ## The pod's RC3
@@ -157,5 +157,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   The guide's other checks become gates: 3W spacing (4-5W for GHz clocks and lanes), ground stitched at lambda/10 or
   less near fast and RF nets, no acute-angle junctions, hole aspect ratio 10:1 or less, three fiducials on each side,
   and no fast net crossing a split in its nearest plane.
-- The LTC6957-1 is in Last Time Buy, so a replacement (ADI's ADCLK905, ADCLK907 or ADCLK925, or no squarer) is being
-  evaluated (S6).
+- **No squarer** (S6, sim/PATH_MODEL.md 11.17.9). The LTC6957-1 is in Last Time Buy, and the flight GPSDO (an
+  LBE-1421) gives 3.3 V CMOS with fast edges, the case the LMX2572 is specified in, so a squarer buys nothing. The
+  LTC6957-1 becomes DNP, with the bypass links fitted, on both boards. ADI's ADCLK905/907/925 aren't adopted: new
+  footprints, 0-7 in stock, and no slow-sine advantage: their data sheet (fetched by the owner) plots added
+  jitter only from about 0.5 to 8 V/ns, rising to about 300 fs at the slow end, against REF IN's 0.006-0.06 V/ns
+  sine. They're built for fast edges. REF IN is now "10-200 MHz: square, or sine +6 to +16
+  dBm" (+6, not +4: RC3's 125 MHz REF_MON feed needs it; one figure for both boards); a slow lab sine's noise is unspecified.
+  On the pod the LTC6957-1's OUT2 also fed the REF_MON LVDS receiver, so RC3 adds a six-part re-bias network from the
+  bypass node; the ECP5 is checked for the same.
+- **The drone's GPSDO (LBE-1421, the only one on the drone) runs at 125 MHz,** the owner's decision of 2026-12-01.
+  The reference's harmonics (1500, 1625 MHz) leave L1. 10 MHz stays a lab option (autodetected, or stored in
+  CAL_REF_MHZ). As built by FG2:
+  - the pod: fPD 62.5 MHz, PLL_N 30, 115 kHz loop, 161 fs;
+  - the ECP5: fPD 31.25 MHz, PLL_N 80 (not 40), because the charge pump's 625/1250 uA steps can't meet the loop at
+    62.5 MHz within the 15 % bound; 102 kHz, 151 fs; still about 5 dB better than 10 MHz. Refitting the ECP5's loop
+    filter for 62.5 MHz would gain 3 dB more.
+  - Open: the phase detector's harmonic at 1562.5 MHz lies in BeiDou B1I. FG2 checks whether fPD 125 MHz fits; if
+    not, bring-up measures the spur at the GNSS inputs.
+- The flip-flop NTCs stay mid-chain (no ground tie): a tie would force the ADS112C04's PGA off, 15 mK a code instead
+  of 1.24 mK. Their thermal coupling comes from placement, pads beside the exposed pad's via field.

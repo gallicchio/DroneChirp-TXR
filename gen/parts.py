@@ -484,6 +484,10 @@ RC3_RES.update({
             "heater pass device's gate resistor (S6: phase margin 72.5-76.6 degrees in ngspice) (Basic)"),
 })
 RC3_CAPS = {  # value: (first revision, LCSC, MPN, footprint, match, note)
+    "12pF": (8, "C1547", "0402CG120J500NT", "C_0402_1005Metric", ["12pF", "0402"],
+             "REF_MON feed's speed-up across R149: 12 pF x 4.7 k matches U105's input x 10 k (build/rc3/refmon_check) (Basic)"),
+    "1uF X7R 16V 0603": (7, "C106248", "CC0603KRX7R7BB105", "C_0603_1608Metric", ["1uF", "0603"],
+                         "U501's V+ on +5V: 16 V X7R (the 0402 X7R line is 6.3 V); Pod layout agent 11's PDN check, r5"),
 }
 RC3_PARTS = {}
 for _v, (_n, _code, _mpn, _fp, _match, _note) in RC3_RES.items():

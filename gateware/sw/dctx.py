@@ -73,7 +73,8 @@ PAT_CTRL, PAT_STAT, PAT_INFO, PAT_ADDR, PAT_DATA = 0x040, 0x044, 0x048, 0x04C, 0
 # version 2 (round seven): TRIG OUT on S5, REF_MON on S4 (rtl/refmon_trig.v)
 TRIG_CTRL, FREQ_REFMON = 0x034, 0x038
 TRIG_SOURCES = {"level": 0, "start": 1, "pps": 2, "eyescan": 3}
-REFMON_HZ = 10e6
+REFMON_HZ = 125e6              # the drone's LBE-1421 (2026-12-01); a lab reference may be 10 MHz: refmon_nominal()
+REFMON_NOMINALS = (125e6, 10e6)
 
 # ---- per lane, at 0x100 (lane 0) and 0x200 (lane 1)
 LANE_BASE = (0x100, 0x200)
@@ -557,11 +558,17 @@ def fmt_interval(d):
     return "%.9f s (%+.1f ns from 1 s)" % (s, (s - 1.0) * 1e9)
 
 
+def refmon_nominal(hz):
+    """The reference REF_MON should be: whichever of REFMON_NOMINALS is nearest the measured rate."""
+    return min(REFMON_NOMINALS, key=lambda n: abs(hz - n))
+
+
 def fmt_refmon(hz_fclk, pps_count, present, have_pps):
     """REF_MON (S4): Hz against FCLK0, and against the GPSDO PPS in ppb (+-100 ppb a second: one count)."""
     if not present:
         return "REF_MON (S4)  : absent (no edges in the last gate; a pod before round seven has none)"
-    ppb = (pps_count - REFMON_HZ) / REFMON_HZ * 1e9 if have_pps and pps_count else None
+    nom = refmon_nominal(pps_count if have_pps and pps_count else hz_fclk)
+    ppb = (pps_count - nom) / nom * 1e9 if have_pps and pps_count else None
     return "REF_MON (S4)  : %.4f MHz against FCLK0%s" % (
         hz_fclk / 1e6, (", %d edges between PPS edges: %+.0f ppb" % (pps_count, ppb)) if ppb is not None else
         ", no PPS to gate it")

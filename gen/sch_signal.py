@@ -53,7 +53,7 @@ def vres(key, ref, x, yc, pin1="top", text="right", fsize=1.27, **kw):
     return a, b
 
 
-def jack(key, ref, x, y, value, mirror=None, ref_below=False):
+def jack(key, ref, x, y, value, mirror=None, ref_below=False, val_at=None):
     """A coaxial jack with its pin at (x, y) and its ground below: pin on the left (an output or a monitor), or
     mirrored, pin on the right (an input, or a monitor fed from its right).  Its name above the body, what it carries
     beside its ground, on the side away from the pin's wire."""
@@ -64,6 +64,8 @@ def jack(key, ref, x, y, value, mirror=None, ref_below=False):
         kw = dict(ref_at=(c - 2.54, y - 5.08), val_at=(c + 2.54, y + 3.81), justify="left")
         if ref_below:                                    # (something stands over the jack: both beside its ground)
             kw = dict(ref_at=(c + 2.54, y + 3.81), val_at=(c + 2.54, y + 5.08), justify="left")
+    if val_at:                                           # (a long value: put where there is paper; left-justified)
+        kw["val_at"], kw["justify"] = val_at, "left"
     j = U.part_at_pin(key, ref, "1", x, y, value=value, mirror=mirror, **kw)
     gnd(*j.pin("2"))
     return j
@@ -87,12 +89,12 @@ def decap_row(x, y, caps, rail, pitch=7.62, dy=7.62):
     return yj
 
 
-def pull_h(key, ref, x, y, side, pin1_near=True):
+def pull_h(key, ref, x, y, side, pin1_near=True, **kw):
     """A pull-down lying sideways off a vertical wire at (x, y): to the right (side +1) or the left (-1), its far end
     to ground.  pin1_near: pin 1 is the end on the wire."""
     J(x, y)
     left1 = (side > 0) == pin1_near
-    a, b = hres(key, ref, x + side * 6.35, y, pin1="left" if left1 else "right", fsize=1.0)
+    a, b = hres(key, ref, x + side * 6.35, y, pin1="left" if left1 else "right", fsize=1.0, **kw)
     near, far = (a, b) if side > 0 else (b, a)
     W((x, y), near)
     gnd(*far)
@@ -543,7 +545,11 @@ def ref_input(S, ys):
     """REF IN on row ys (OSCinP's row: the squarer's input and OUT1+ share it): the SMA, ESD, a 6 dB pad (so a
     +16 dBm source still meets the LTC6957's 2 Vpp), 100 nF, the LTC6957-1 (rev B: 0.15 ps/C against the -2's 1.8;
     LVPECL out).  Under the pad, the reference's level monitor (TELEMETRY.md item 4).  Returns the squarer."""
-    j = jack("SMA", "J101", 35.56, ys, "REF IN", mirror="y")
+    if U.RC3 >= 6:                       # (RC3 revision 6: no squarer; the jack's statement, its silk too)
+        j = jack("SMA", "J101", 35.56, ys, "10-200 MHz: square, or sine +%d to +16 dBm" % (6 if U.RC3 >= 8 else 4),
+                 mirror="y", val_at=(22.86, ys - 12.7))   # (rc3_8: +6 dBm, U105's 0.1 V at its +30 % input capacitance)
+    else:
+        j = jack("SMA", "J101", 35.56, ys, "REF IN", mirror="y")
     xs, _ = j.pin("1")
     r150, r37 = ("R 150 0603", "R 37.4 0603") if U.RC3 >= 2 else ("R 150", "R 37.4")    # (RC3 item 14: 0.1 W parts)
     xm = chain(xs, ys, [("W", 5.08), ("P", "ESD", "D101"), ("W", 12.7), ("P", r150, "R101"), ("S", r37, "R102"),
@@ -556,7 +562,8 @@ def ref_input(S, ys):
     name(xm + 5.08, ys, "REF_PAD", size=1.0)             # the pad's output (round seven: DET_REF's pick-off)
     J(xtap, ys)
     xe = chain(xtap, ys, [("S", "C 100nF", "C101")], pitch=10.16)[0]
-    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 15.24, ys, val_at=(xe + 15.24 + 13.97 + 2.54, ys - 8.89))
+    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 15.24, ys, val_at=(xe + 15.24 + 13.97 + 2.54, ys - 8.89),
+                       dnp=U.RC3 >= 6)            # (RC3 revision 6: no squarer; S6, sim/PATH_MODEL.md 11.17.9)
     W((xe, ys), sq.pin("3"))
     name(xe + 1.0, ys, "REF_SQIN", size=1.0)
     nx, ny = sq.pin("4")                 # IN-: the single-ended input's AC ground
@@ -655,11 +662,12 @@ def pll(S, sq, y):
         xe0, ys0 = SQIN["p"]
         ytop = ytp - 12.7
         J(xe0, ys0)
-        a3, b3 = series("R 0", (xe0 + xp_) / 2, ytop, ref="R143", above=True, fsize=1.0, dnp=True)
+        a3, b3 = series("R 0", (xe0 + xp_) / 2, ytop, ref="R143", above=True, fsize=1.0, dnp=U.RC3 < 6)
         W((xe0, ys0), (xe0, ytop), a3)
         W(b3, (xp_, ytop), (xp_, ytp))
         J(xp_, ytp)
-        U.S.text((xe0 + xp_) / 2 + 6.0, ytop - 1.0, "R143, R144: unfitted links round U101 (its bypass)", size=1.0)
+        U.S.text((xe0 + xp_) / 2 + 6.0, ytop - 1.0, "R143, R144: links round U101 (fitted from rc3_6, U101 unfitted)"
+                 if U.RC3 >= 6 else "R143, R144: unfitted links round U101 (its bypass)", size=1.0)
     xu, yu = b1[0] + G, o1y - 5.08
     xr, xd = b2[0] + 5.08, ipx - 5.08
     W(b1, (xu, o1y), (xu, yu), (xd, yu), (xd, ipy), (ipx, ipy))
@@ -681,13 +689,13 @@ def pll(S, sq, y):
         # R144 (DNP): hangs from OUT1- (SQ_N) and meets IN- (REF_SQIN_N, C102's node) by name
         xl4 = xo + 58.42
         J(xl4, o2y)
-        r4, rb4 = down("R 0", xl4, o2y, net=None, ref="R144", text="left", fsize=1.0, dnp=True)
+        r4, rb4 = down("R 0", xl4, o2y, net=None, ref="R144", text="left", fsize=1.0, dnp=U.RC3 < 6)
         W(rb4, (rb4[0], rb4[1] + G), (rb4[0] + 5.08, rb4[1] + G))
         S.label(rb4[0] + 5.08, rb4[1] + G, "REF_SQIN_N", justify="left bottom", size=1.0)
     yq = o1y + 25.4
-    pull_h("R 150", "R125", xcn, yq, +1)
-    pull_h("R 150", "R124", xcp, yq, +1)
-    t, b = vpart("R 100", "R126", xo + 12.7, by - 3.81, text="right", fsize=1.0)
+    pull_h("R 150", "R125", xcn, yq, +1, dnp=U.RC3 >= 6)        # (RC3 revision 6: OUT2's LVPECL pull-downs and
+    pull_h("R 150", "R124", xcp, yq, +1, dnp=U.RC3 >= 6)        # termination go with U101; refmon_feed() biases U105)
+    t, b = vpart("R 100", "R126", xo + 12.7, by - 3.81, text="right", fsize=1.0, dnp=U.RC3 >= 6)
     W(t, (xcp, t[1]))
     J(xcp, t[1])
     J(xo + 12.7, by)
@@ -922,6 +930,26 @@ def refbuf(S, p):
     return buf
 
 
+def refmon_feed(x0, y0):
+    """(RC3 revision 6: no squarer, U101 unfitted) REF_MON's receiver U105 took U101's OUT2.  Now it takes the bypassed
+    reference from SQ_P (OSCinP's side of R143): AC-coupled by C153, 4.7 k (R149) into REF_OUT2P over 10 k (R150) to
+    REF_MON_BIAS, VIO / 3 (R151 20 k, R152 10 k, C154), which holds REF_OUT2N through 1 k (R153; the pair walk then
+    meets the bias, a rail, not the other leg): 1.1 V +- 0.15 to 0.58 V at the receiver (its inputs
+    0 to VCC - 0.8 V, |VID| 0.1-0.6 V; 0.21-0.85 V peak at SQ_P for a square or a +4 to +16 dBm sine, S6's 11.17.9),
+    and about 15 k on OSCin's node.  Drawn in clear paper with names: U105's inputs sit between the squarer's OUT2
+    lines (nets joined by name SQ_P, REF_OUT2P, REF_OUT2N, REF_MON_AC, for that)."""
+    title(x0 - 12.7, y0 - 15.24, "REF_MON without the squarer (RC3): the reference, biased for U105", size=1.6)
+    U.series_net("C 100nF", "C153", x0, y0, "SQ_P", "REF_MON_AC")
+    U.series_net("R 4.7k", "R149", x0 + 38.1, y0, "REF_MON_AC", "REF_OUT2P")
+    if U.RC3 >= 8:                       # (rc3_8) the speed-up: 3.2 k into U105's 5.8 pF was a pole near 8 MHz (FG2)
+        U.series_net("C 12pF", "C155", x0 + 38.1, y0 + 15.24, "REF_MON_AC", "REF_OUT2P")
+    U.series_net("R 10k", "R150", x0 + 76.2, y0, "REF_OUT2P", "REF_MON_BIAS")
+    U.series_net("R 1k", "R153", x0 + 76.2, y0 + 15.24, "REF_OUT2N", "REF_MON_BIAS")
+    U.series_net("R 20k", "R151", x0 + 114.3, y0 + 2.54, "VIO", "REF_MON_BIAS")
+    U.series_net("R 10k", "R152", x0 + 134.62, y0 + 2.54, "REF_MON_BIAS", "GND")
+    U.series_net("C 100nF", "C154", x0 + 154.94, y0 + 2.54, "REF_MON_BIAS", "GND")
+
+
 def pulls(x0, y0):
     """(RC3 revision 2, the rules audit's item 1, adopted by the coordinator) 100 k to ground on four lines from the pMCU
     that had no defined state with the pMCU blank, in reset or absent: SPI_SCK and SPI_MOSI (the PLL and both
@@ -954,6 +982,8 @@ def build(S):
     refbuf(S, p)
     if U.RC3 >= 2:
         pulls(X_P - 120.0, Y_P + 86.36)
+    if U.RC3 >= 6:
+        refmon_feed(X_P - 120.0, Y_P + 121.92)
     note(X_FF + 230, Y_P - 40, "Test points (TELEMETRY.md item 9): MMCX jacks, each behind 1 k (into a 50 ohm probe: "
          "-26.4 dB; 0.21 dB on the line it watches).  REF SQ: the squarer's OUT1+.  CLK 3G75: the fanout's Q0+.  FF A, "
          "FF B: each balun's output, before the filter bank.  POST A, POST B: after the bank and the stubs, at the "

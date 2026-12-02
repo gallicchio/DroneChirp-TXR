@@ -28,7 +28,7 @@ for the Brain-1 (`docs/research/SYZYGY_TXR_FACTS.md` section 2).
 | 26 | S11 | L4 (MRCC) | `S_PPS_F9P` | pod to carrier | **rev B: the ZED-F9P's TIMEPULSE** (F9P A since round seven), from J901 (pin 5) through a 74LVC1G17 at VIO (U902): labels GPS seconds on the GNSS sample counter (FRONTEND.md I8) |
 | 17 | S2 | N1 | `S_RX_SEL` | carrier to pod | **rev B: RX mode**: low (the pod's 10 k pull-down, R907) = loopback, high = GNSS samplers on RX0/RX1 (FRONTEND.md I2) |
 | 18 | S3 | N3 | `S_GNSS_EN` | carrier to pod | **rev B: GNSS LNAs on**: high = the eight BGA524N6 on: S3 drives the EN pin of their LP5907-2.8 (U901, +2V8_GNSS) through 2.2 k / 10 k (R902, R903: 2.70 V at EN), and the LNAs' PON pins are tied to their own supply (this row said the divider fed the PON pins until 2026-12-01); low or undriven = off. The gateware's `IO_CTRL[17]` (FRONTEND.md I3) |
-| 19 | S4 | P2 | `S_REF_MON` | pod to carrier | **round seven: REF_MON**: the reference, squared: the LTC6957-1's OUT2 (LVPECL) through an SN65LVDS2 at VIO (U105), LVCMOS at the reference's frequency.  The Brain-1's gateware counts it against its own oscillator and each PPS (docs/TELEMETRY.md item 1) |
+| 19 | S4 | P2 | `S_REF_MON` | pod to carrier | **round seven: REF_MON**: the reference through an SN65LVDS2 at VIO (U105), LVCMOS at the reference's frequency (125 MHz in flight, 10 MHz from a lab reference).  RC2.1: the LTC6957-1's OUT2 (LVPECL) into U105.  RC3 (netlist rc3_6, U101 DNP): REF IN's bypass node SQ_P through C153 and 4.7 k (R149) into U105's A input, biased at VIO / 3 (R150-R153, C154).  The Brain-1's gateware counts it against its own oscillator and each PPS (docs/TELEMETRY.md item 1).  **Open at 125 MHz:** the gateware samples S4 in FCLK0, itself 125 MHz, so it cannot count a 125 MHz reference ([gateware/README.md](../gateware/README.md), S4); and RC3's 4.7 k into U105's 5.8 pF (typical, SN65LVDS2 data sheet) is a low-pass near 8 MHz, which leaves about 10-40 mV at U105 against its 100 mV threshold |
 | 20 | S5 | R4 | `S_TRIG` | carrier to pod | **round seven: TRIG OUT**: from the gateware (pattern start, a PPS-aligned marker or a register's choice), 10 k down on the pod, through a 74LVC1G17 on +3V3 (U415) and 68 ohm (R456; this row said 33 ohm until 2026-12-01) to the TRIG OUT MMCX (J404) (item 8) |
 | 22 | S7 | N5 | `S_F9PA_SDA` | both | **round seven: F9P A's Qwiic SDA** (J901 pin 2) through a TCA4307 hot-swap buffer at VIO (U903; IN side on the S line, OUT side on the cable); 4.7 k up to VIO on the pod.  Open drain from the FPGA (docs/research/STORAGE_AND_F9P_LINK.md 3) |
 | 29 | S14 | P5 | `S_F9PA_SCL` | both | **round seven: F9P A's SCL** (J901 pin 3), U903's other channel; 4.7 k up to VIO.  Open drain (the F9P may stretch the clock) |
@@ -96,7 +96,7 @@ gateware leaves S12 undriven, 460800 or 921600 baud.
 
 | Clock | Frequency | From | To |
 |---|---|---|---|
-| reference in | 10-200 MHz (the LBE-1421's OUT2; 10 MHz is the design case) | REF IN SMA | LTC6957-1 (rev B), LVPECL with 150 ohm pull-downs, AC-coupled to the LMX2572's OSCin (100 ohm across it, R108; IPBUF_TERM = 0) |
+| reference in | 10-200 MHz: square, or sine +6 to +16 dBm. In flight **125 MHz**, the LBE-1421's OUT2 (the owner, 2026-12-01; docs/HARNESS.md sets it up); 10 MHz stays a lab reference | REF IN SMA | RC3: the LTC6957-1 (U101) is DNP and REF IN reaches the LMX2572's OSCinP through the bypass links R143 and R144 (C101, R143, C105 to OSCinP; OSCinM AC-grounded through C106, R144 and C102; R108's 100 ohm still across OSCin; sim/PATH_MODEL.md 11.17.9). RC2.1 as released: the LTC6957-1, LVPECL with 150 ohm pull-downs, AC-coupled to the LMX2572's OSCin (100 ohm across it, R108; IPBUF_TERM = 0) |
 | bit clock | 3.75 GHz | LMX2572 RFoutA (VCO direct) | ADCLK944: Q0 flip-flop A, Q2 flip-flop B; rev B: Q1 GNSS sampler 0 (U710), Q3 GNSS sampler 1 (U810), the same edges as the transmit flip-flops (docs/gnss_timing/FRONTEND.md I5); each output has a 100 ohm pull-down at the driver |
 | transceiver reference | 117.1875 MHz = 3750 / (4 x 2 x 4) | LMX2572 RFoutB in SYSREF continuous mode, delay 0-200 steps of ~5 ps | LMK1D1204: OUT0 `REFCLK`, OUT1 `P2C_CLK`, OUT2 and OUT3 unused (100 ohm across each, its data sheet) |
 | GTP PLL | 1.875 GHz = 117.1875 MHz x 16 (N1 = 4, N2 = 4, M = 1), D = 1 | | 3.75 Gb/s, `TXUSRCLK2` = 187.5 MHz for a 20-bit word |
@@ -152,7 +152,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 0x04 | `VERSION` | 16 | firmware version (major.minor) |
 | 0x06 | `STATUS` | 16 | [0] PLL locked, [1] reference present, [2] VIO good, [3] REFCLK enabled, [4] outputs enabled (both enables), [5] zone at set point (all four loops within 0.2 C), [6] a rail out of range (+5V, +3V3_PLL, +3V3_RF, +2V5_CML or the 3.3 V input: the ADC's check and the INA3221s', 3.6), [7] over-temperature (any sensor > 85 C: heaters off, outputs muted), [8] TX_EN from the FPGA, [9] warm-up in progress |
 | 0x08 | `CONTROL` | 16 | [0] output enable request (the pMCU's half of the flip-flop enable), [1] heaters on, [2] REFCLK enable override (1 = follow VIO-good, the default), [3] PLL re-program, [4] PLL SYNC pulse, [8] ALERT_N on lock loss, [9] ALERT_N on zone excursion, [11] ALERT_N on the sensors' alarm, [12] RC3: arm the heaters although a TMP117's limits could not be verified, [15] save CAL (self-clearing).  Power-up **0x0B04: heaters off** until commanded (0x0B06), unless the stored flag `CAL_HEAT_AUTO` (CAL+0x22 = 0x0001) is set |
-| 0x0A | `REF_HZ` | 32 | the reference frequency the PLL is programmed for (10000000 default); writing re-programs it |
+| 0x0A | `REF_HZ` | 32 | the reference frequency the PLL is programmed for (125000000 default, the drone's LBE-1421; 10000000 a lab reference); writing re-programs it.  A lab reference autodetect does not try (25, 50, 100 MHz) is written here, or stored as `CAL_REF_MHZ` (CAL+0x2A, register 0xAA, in MHz; CONTROL[15] saves it) |
 | 0x0E | `SYSREF_DELAY` | 16 | 0-200: the transceiver reference's delay, ~5 ps a step (the eye search writes this) |
 | 0x10 | `ATTEN_A` | 16 | channel A's attenuation in 0.25 dB steps, 0-127; power-up 127 |
 | 0x12 | `ATTEN_B` | 16 | channel B's, the same |
@@ -202,7 +202,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 22 | PB10 | GPIO out | `BAND_B_V1` | channel B's first PE42540's V1 (its second's through one 74LVC2G14 gate, inverted: `BAND_B_V1N`); **100 k pull-down** (with `BAND_B_V2`: L L, channel B's row D, until the pMCU runs; codes in 3.6).  Was a spare ADC input (IN11), no longer scanned |
 | 35, 36 | PA13, PA14 | SWDIO, SWCLK | `SWDIO`, `SWCLK` | Tag-Connect TC2030 |
 | 10 | PF2 | NRST | `NRST` | Tag-Connect; 100 nF to ground |
-| 30 | PC6 | GPIO out | `REF_FILTA` | the LTC6957-1's FILTA (10 k pull-up: high at reset; the -1, LVPECL out, replaced rev A's -2 with the same filter pins).  FILTB is strapped high by its own 10 k, so FILTB/FILTA H/H = 50 MHz input bandwidth (10 MHz sine), H/L = 160 MHz (FILTA low, for 100 MHz and up) |
+| 30 | PC6 | GPIO out | `REF_FILTA` | the LTC6957-1's FILTA (10 k pull-up: high at reset; the -1, LVPECL out, replaced rev A's -2 with the same filter pins).  FILTB is strapped high by its own 10 k, so FILTB/FILTA H/H = 50 MHz input bandwidth (10 MHz sine), H/L = 160 MHz (FILTA low, for 100 MHz and up).  RC3: U101 is DNP, so FILTA drives nothing (the firmware keeps the rule; at 125 MHz it reads low) |
 | 31 | PC7 | GPIO out | `BAND_B_V2` | channel B's V2, to both of its PE42540s; **100 k pull-down**, as `BAND_B_V1`.  Was REF_FILTB |
 | 23 | PB11 | GPIO in | `THERM_N` | the four TMP117 ALERTs wired together (10 k up): low = a sensor over its EEPROM limit (85 C).  It also gates all four heater PWMs in hardware |
 | 24 | PB12 | GPIO out | `BAND_A_V1` | channel A's first PE42540's V1 (its second's inverted, `BAND_A_V1N`); **100 k pull-up**, as `BAND_A_V2` |
@@ -376,9 +376,12 @@ not 0; rev A had -3V3 out of range here), [14] a telemetry chip missing or faile
 of [6], [7], [10]-[12], [13], [14] and [15] are always in the alert latch (two 2-bit rows would not have fitted in
 STATUS: hence `BAND_DRIVEN`).  CONTROL [11] lets STATUS[13] drive ALERT_N (default 1); CONTROL [15] saves the calibration to flash; CONTROL resets
 to 0x0B06 (0x0306 before round seven).  REF_HZ
-accepts 10, 25, 50 and 100 MHz.  The PLL in SYSREF (SYNC) mode halves N: a 10 MHz reference compares at 5 MHz
-(N = 375 at the doubled rate; the loop narrows to 56 kHz, 65 deg, ~180 fs); 25-100 MHz references compare at
-25 MHz (firmware/README.md).
+accepts 10, 25, 50, 100 and 125 MHz; **125 MHz is the default, the drone's LBE-1421** (the owner, 2026-12-01).  At
+power-up the PLL tries 125 MHz, then 10 MHz; 25, 50 and 100 MHz need a host write to REF_HZ or a stored `CAL_REF_MHZ`
+(a 100 MHz lab reference must be stored: autodetect would not find it).  The PLL in SYSREF (SYNC) mode halves N:
+125 MHz compares at 62.5 MHz (N = 30; 115 kHz, 58 deg, ~161 fs); a 10 MHz reference compares at 5 MHz (N = 375 at
+the doubled rate; the loop narrows to 56 kHz, 65 deg, ~180 fs); 25-100 MHz references compare at 25 MHz
+(firmware/README.md).
 
 **The detectors (rev B: ADL5904).**  Specified from DC to 6 GHz with a 10 MHz column, so row A's 10 MHz content is
 now inside its specification (rev A's LTC5582 started at 40 MHz).  The tap is 220 ohm from the line into

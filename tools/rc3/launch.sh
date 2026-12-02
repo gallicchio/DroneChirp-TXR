@@ -66,7 +66,7 @@ echo "gen/ $(cat $W/gen/*.py | md5sum | cut -c1-12)  netlist $(md5sum < $W/hardw
   echo "cd $W"
   echo "echo \$\$ > $W/run.pid"
   echo "export COSTASLINK_ROUTE_SEED=$SEED DRONECHIRP_SNAPSHOT=$W/first_pass.kicad_pcb $EXTRA"
-  printf 'exec nice -n 5'; printf ' %q' "$@"; echo
+  printf 'exec nice -n 15'; printf ' %q' "$@"; echo
 } > $W/run.sh
 chmod +x $W/run.sh
 echo "$N: $(cat $W/INPUTS.txt)"

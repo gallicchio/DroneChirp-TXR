@@ -187,6 +187,21 @@ def rc3_paths():
         out["RC3-4 U517 on HEAT_EN"] = [("U516", "3"), ("U517", "3")]
         out["RC3-4 HEAT_EN pull-down"] = [("U516", "3"), ("=NET", "GND", r"^R554 100k$")]
         out["RC3-4 U501 on +5V"] = [("U501", "4"), ("=NET", "+5V")]
+    if has("C155"):                      # revision 8: REF_MON's speed-up across R149
+        out["RC3-8 REF_MON speed-up"] = [("C153", "2"), ("C155", "1"), ("C155", "2"), ("U105", "3")]
+    if has("C448"):                      # revision 7: Pod layout agent 11's PDN misses on r5
+        out["RC3-7 pMCU VDD 10 uF"] = [("U407", "6"), ("C448", "1"), ("C448", "2"), ("=NET", "GND")]
+        out["RC3-7 U501 V+ 1 uF"] = [("U501", "4"), ("C542", "1"), ("C542", "2"), ("=NET", "GND")]
+    if has("C153"):                      # revision 6: no squarer (U101 DNP, R143/R144 fitted); REF_MON fed from the bypass
+        out["reference"] = [("J101", "1"), ("U101", "3"), ("R143", "1"), ("R143", "2"), ("U102", "8")]
+        out["RC3-6 reference's N side"] = [("U102", "9", r"^C106 "), ("U101", "10"), ("R144", "1"), ("R144", "2"),
+                                           ("C102", "1")]
+        out["RC3-6 REF_MON from the bypass"] = [("U102", "8", r"^C105 "), ("U101", "11"), ("C153", "1"), ("C153", "2"),
+                                                ("R149", "1"), ("R149", "2"), ("U105", "3")]
+        out["RC3-6 REF_MON's P bias"] = [("U105", "3"), ("R150", "1"), ("R150", "2"), ("R151", "2"), ("R151", "1"),
+                                         ("=NET", "VIO")]
+        out["RC3-6 REF_MON's N bias"] = [("U105", "4"), ("R153", "1"), ("R153", "2"), ("R152", "1"), ("R152", "2"),
+                                         ("=NET", "GND")]
     return out
 
 

@@ -75,7 +75,7 @@ lists what to measure first.
 | I2 | **Mode line** | `S_RX_SEL` on S2 (SYZYGY pin 17, FPGA pin N1): high = GNSS, low = loopback. It drives the SEL pins of all four HD3SS3212s (U711, U712, U811, U812), with a 10 k pull-down on the pod (R907), so a Brain-1 running a bitstream that leaves S2 undriven sees the loopback. The gateware drives it from `IO_CTRL[16]` (GATEWARE.md 1.1; `dctx.py rxsel`) |
 | I3 | **Front-end enable** | `S_GNSS_EN` on S3 (SYZYGY pin 18, FPGA pin N3): high = +2V8_GNSS on, so the eight BGA524N6s are on. As built, S3 drives the EN pin of the LP5907-2.8 (U901) through 2.2 k, with 10 k to ground there (R902, R903): 2.70 V at EN, off when undriven; the LNAs' PON pins are tied to their own supply. Settling: the LP5907's turn-on, 80 us typical and 150 us at most (lp5907.pdf, tON), then 8 us for the LNAs' gain (bga524n6.pdf, tS); the software waits 2 ms. (This row said "under 10 us", for PON driven directly, until 2026-12-01.) The gateware drives it from `IO_CTRL[17]` (`dctx.py gnss`). With it low the sampler sees only the injection (I7, about 7 mV): a coarse threshold check, and an on/off test that the front end is alive |
 | I4 | **What a bit is** | RX bit n = 1 when the RF voltage at the sampler's D input is above its threshold at clock edge E(n + K). The GNSS signal is on D; D-bar is at AC ground. As built (RC2.1) the sampler's Q reaches `RX_N`: Q goes through a DC block to the RX mux's C0p (U710 pin 11, C730, U711 pin 15), and the pod swaps P and N at the mux's common pins for both sources alike (INTERFACES.md rows 21-22). The gateware's `RXPOLARITY` = 1, its reset value since 2026-11-26, turns it back. Confirm the polarity from the injection fold (I7) |
-| I5 | **When a bit is taken** | E(k) are the ADCLK944's edges: **the same edges that clock the transmit flip-flops**, period 1/3.75 GHz exactly (REF IN x 375). The transmit flip-flop launches TX bit m at E(m + K_tx). The gateware measures the integer K - K_tx (I7 or loopback) and reports it with every data block. Any change in it is a multiple of 266.67 ps, and must be flagged, never smoothed |
+| I5 | **When a bit is taken** | E(k) are the ADCLK944's edges: **the same edges that clock the transmit flip-flops**, period 1/3.75 GHz exactly (REF IN x 30 from the flight's 125 MHz; x 375 from a lab 10 MHz). The transmit flip-flop launches TX bit m at E(m + K_tx). The gateware measures the integer K - K_tx (I7 or loopback) and reports it with every data block. Any change in it is a multiple of 266.67 ps, and must be flagged, never smoothed |
 | I6 | **What the bits contain** | The L1 group, 1559-1606 MHz (a four-SAW chain, 42 MHz noise bandwidth), in the first Nyquist zone with no spectral inversion. Noise dominated: the satellites are 30-40 dB under the noise in band. Threshold offset typically under 0.1 sigma (harmless up to 0.3 sigma, section 2.4); transitions on about 84 % of bits. Also: the limiter's spread noise (figure in 2.5) and the injected transmit pattern (I7). DDC targets: GPS L1 C/A, Galileo E1 and QZSS at 1575.42, BeiDou B1I at 1561.098, GLONASS G1 at 1598-1606 (FDMA) MHz. **Option (rev B population only):** a tri-band lane adding 1197-1257 (L2C, E5b, B2I, G2) and 1164-1191 (L5/E5a); only once the band plan protects them (section 3.5) |
 | I7 | **The injection** | Each sampler's input also carries its own channel's transmit flip-flop output, through a resistor network and a one-pole low-pass (tau 130 ps), at about -20 dB of the GNSS noise power. It repeats with the TX pattern. The gateware folds each lane's bits modulo the pattern length, or correlates them against the TX stream at a few lags if the pattern is long, over about 1 s. From the fold it reports: K - K_tx; the polarity; the injection's amplitude (a gain monitor); and the sub-bit time of the TX transitions against the sampler, to 0.04-0.07 ps in 1 s (sim/gnss_timing/injection_tdc.py). That time is the only part of the clock path the chirp and the GNSS samples do not share |
 | I8 | **PPS** | S13 stays the GPSDO's PPS (today). S11 (L4, MRCC, today a test pad) gets the ZED-F9P's TIMEPULSE: 3.3 V, rising edge on the GPS second, 30 ns rms (F9P data sheet). It comes from a new 2-pin input and a 74LVC1G17 buffer (as built: pin 5 of F9P A's Qwiic connector J901, through U902; F9P B's on S16 through U907). It labels GPS seconds on the sample counter; no picosecond use |
@@ -94,7 +94,7 @@ The pod owns: the bits being what I4-I7 say.
 
 ```mermaid
 flowchart LR
-    GPSDO["GPSDO 10 MHz<br/>(LBE-1421)"] --> SQ["LTC6957<br/>squarer"] --> PLL["LMX2572<br/>VCO 3.75 GHz"]
+    GPSDO["GPSDO 125 MHz<br/>(LBE-1421 OUT2)"] --> SQ["REF IN, bypass links<br/>(LTC6957-1 DNP from RC3)"] --> PLL["LMX2572<br/>VCO 3.75 GHz"]
     PLL -- RFoutA --> FAN["ADCLK944"]
     FAN -- Q0 --> TXA["TX flip-flop A"] --> CHA["balun, filters,<br/>switches, pad"] --> ANT["TX antenna"]
     FAN -- "Q1 (new)" --> SA["sampler 0<br/>NB7V52M"]
@@ -405,11 +405,19 @@ At 3.75 GS/s the L1 group (1559-1610 MHz) receives three other ranges below 8 GH
   receive LTE bands 7, 41 and n41 (2.5-2.7 GHz) and Wi-Fi 6E. That is another reason to leave them out.
 - **The pod's own clocks.**
   - 3.75 GHz folds to DC, and 117.1875 MHz harmonics fall at 1523 and 1641 MHz, outside the SAWs' pass band.
-  - **The 10 MHz reference's harmonics fall in band**, at 1560, 1570, 1580, 1590 and 1600 MHz. On the REF IN trace the
-    LBE-1421's square wave carries about -50 dBm at 1570 MHz.
-  - The PLL's 5 MHz phase detector has a harmonic at 1575.000 MHz, 420 kHz from L1, but it is weak.
+  - **The flight reference is 125 MHz** (the drone's LBE-1421, the owner's decision of 2026-12-01; docs/HARNESS.md).
+    Its harmonics fall at 1500 and 1625 MHz, outside L1 and outside the SAWs' pass band (1559-1606 MHz). Each is
+    stronger than a 10 MHz harmonic near L1 was, by about 22 dB (a square's 13th harmonic against its 157th), so the
+    SAWs' rejection at 1625 MHz, 19 MHz past their pass band, sets what reaches the samplers.
+  - The phase detector runs at 62.5 MHz on the pod (31.25 MHz on the ECP5). Both have a harmonic at 1562.5 MHz,
+    inside BeiDou B1I (1561.098 MHz), 1.40 MHz from its centre; the ECP5's also at 1593.75 MHz, between L1 and G1.
+    The 10 MHz plan's detector line (below) was judged weak; this one is a lower harmonic (the pod's 25th against the
+    315th), so it is not assumed weak: look for it.
+  - **A lab 10 MHz reference's harmonics fall in band**, at 1560, 1570, 1580, 1590 and 1600 MHz. On the REF IN trace
+    the LBE-1421's square wave at 10 MHz carries about -50 dBm at 1570 MHz. That plan's 5 MHz phase detector has a
+    harmonic at 1575.000 MHz, 420 kHz from L1, but it is weak.
   - **So:** keep the front-end inputs at least 60 dB from the REF IN route (a shield frame, and distance), and look for
-    these lines in a terminated-input capture (section 6).
+    these lines in a terminated-input capture (section 6), with the 125 MHz reference and with a 10 MHz one.
 
 ### 2.7 Stability with 73 dB of gain beside two transmitters
 
@@ -803,7 +811,8 @@ the GPSDO pair holds for 1-2 s, GNSS takes over beyond. The crossover is at abou
 4. on the first board:
    - S21 from each GNSS input to each TX jack (at most -19 dB);
    - the fold's leak test (3.3);
-   - a terminated-input capture for the 10 MHz harmonics;
+   - a terminated-input capture for the reference's lines (2.6: 1500, 1562.5 and 1625 MHz from the flight's 125 MHz;
+     1560-1600 MHz from a lab 10 MHz);
    - from the GPSDO board ([GPSDO_LESSONS.md](GPSDO_LESSONS.md) 4, 6 and 8): with the fold running, toggle every state (TX_EN,
      each channel's band, `S_GNSS_EN`, the other lane) and look for steps in the TDC; step the set point 63 -> 67 C and
      log the TDC, each lane's carrier phase and loop sensors U505 / U508 beside the cans; step REF IN's amplitude and

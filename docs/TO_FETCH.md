@@ -172,3 +172,24 @@ when a file arrives. The ECP5's list has the same two items.
 Held (fetched with curl's own identity, 2026-12-01): TI's TLV9062 PSpice model rev E, the one model TI publishes for
 the TLV906x family, ti.com/lit/zip/SBOMAG1, as the ECP5 repo's `datasheets/spice/TLV9062_ti/tlv9062.lib` (not
 committed). `sim/spice/heater_loop_spice.py` looks for it in either repo's `datasheets/spice/`.
+
+## Simulation agent S6 (2026-12-01): the ADCLK905/907/925 data sheet
+
+1. **ADI's ADCLK905/ADCLK907/ADCLK925 data sheet** (analog.com, technical-documentation/data-sheets/ADCLK905_907_925.pdf)
+   -> `datasheets/`.
+   - **Tried:** curl, plainly: analog.com closed the HTTP/2 stream with no data (2026-12-01 20:33). A retry over HTTP/1.1
+     and the Wayback Machine was refused by the session's permission system and not pursued.
+   - **Unblocks:** their additive jitter against input slew rate (0.006-0.06 V/ns for REF IN's 10 MHz sine), for the
+     LTC6957-1 replacement study (sim/PATH_MODEL.md 11.17.9). Not blocking if the boards go without a squarer.
+
+## FG2's helper C (2026-12-01): the LBE-1421 at 125 MHz (not blocking)
+
+1. **The LBE-1421 configuration software's screens** (Windows, v1.09), to name its fields in docs/HARNESS.md's set-up
+   steps. The vendor's product page (leobodnar.com, products_id=399) and data sheet (V1.0) were fetched and give the
+   ranges, levels, Low Power Mode and that settings persist; they name no fields.
+   - **Tried:** SDR-Kits' "How to setup LBE-1421 Precision GPSDO for VNWA operation" (sdr-kits.net/documents/, a PDF)
+     through WebFetch: HTTP 425 (2026-12-01). Not tried another way.
+   - **Unblocks:** nothing; the steps stand on the vendor's data and bvernoux/lbe-142x's README.
+2. **The LBE-1421's phase noise at 125 MHz.** The vendor's plot (leobodnar.com/files/LBE-1420 phase noise.png) does not
+   state its carrier, and sim/pll_loop.py scales the measured 10 MHz figures. A measurement on the bench, or the maker's
+   answer (support@leobodnar.com), would replace the assumption in firmware/README.md's 125 MHz row.

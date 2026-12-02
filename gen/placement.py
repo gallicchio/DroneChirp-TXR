@@ -1072,7 +1072,7 @@ class Plan:
                     pass
             try:                                   # and gen/rc3_supply.py's rows (U517 had landed on +3V3's trunk)
                 import rc3_supply
-                extra += rc3_supply.copper(pin_, lambda r, n: self.pin_net.get((r, n), "").split("/")[-1])
+                extra += rc3_supply.copper(pin_, lambda r, n: self.pin_net.get((r, n), "").split("/")[-1], strict=False)
             except (KeyError, AssertionError, StopIteration):
                 pass
             keep_ = RP.keepouts(None, [c for c in extra if c[0] != "zone"])

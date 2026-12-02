@@ -58,7 +58,7 @@ module dctx_top #(
     input  wire        s_pps_f9p,     // S11 (L4): rev B, the ZED-F9P's TIMEPULSE (rev A: a test pad)
     output wire        s_rx_sel,      // S2  (N1): rev B, RX muxes: 0 loopback (the pod's pull-down), 1 GNSS samplers
     output wire        s_gnss_en,     // S3  (N3): rev B, the GNSS LNAs on (the pod pulls it down: off)
-    input  wire        s_ref_mon,     // S4  (P2): round seven, REF_MON: the GPSDO's 10 MHz squared, at VIO
+    input  wire        s_ref_mon,     // S4  (P2): round seven, REF_MON: the GPSDO's reference (125 MHz; 10 MHz in a lab), at VIO
     output wire        s_trig,        // S5  (R4): round seven, TRIG OUT (10 k down on the pod, to an MMCX)
 
     output wire [7:0]  led
@@ -528,8 +528,11 @@ module dctx_top #(
     wire [31:0] refmon_gate, refmon_pps, refmon_total;
     wire        refmon_present;
     wire        tx0_start = (tx_idx[0] == {IW{1'b0}});
+    // REF_MON clocks its own counter (refmon_trig.v): 125 MHz in flight, too fast to sample in FCLK0
+    wire refmon_clk;
+    BUFG u_refmon_bufg (.I(s_ref_mon), .O(refmon_clk));
     refmon_trig #(.GATE_LOG2(GATE_LOG2)) u_refmon (
-        .clk(clk), .ref_mon(s_ref_mon), .pps_tog(pps_tog),
+        .clk(clk), .ref_clk(refmon_clk), .pps_tog(pps_tog),
         .gate_count(refmon_gate), .pps_count(refmon_pps), .pps_total(refmon_total), .present(refmon_present),
         .tx_clk(tx_clk[0]), .tx_start(tx0_start), .ctrl(r_trig_ctrl), .trig(s_trig));
 

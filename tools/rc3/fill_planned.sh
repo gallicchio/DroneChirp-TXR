@@ -13,6 +13,8 @@ mkdir -p "$D"; D=$(readlink -f "$D")
 (cd "$R" && DRONECHIRP_REV=$(grep -o 'DRONECHIRP_REV=[a-z0-9]*' run.sh | head -1 | cut -d= -f2) \
     python3 -c "import sys; sys.path.insert(0, 'gen'); import project; project.write('$D')" > /dev/null)
 cp "$B" "$D/DroneChirp-TXR.kicad_pcb"
+# (agent 11) the run's own netlist beside the board, so tools/rc3/checks.py reads it and not hardware/'s (RC2.1's)
+mkdir -p "$D/checks" && cp "$R/hardware/checks/netlist.net" "$D/checks/netlist.net"
 $KP - "$D/DroneChirp-TXR.kicad_pcb" <<'PY'
 import sys, pcbnew
 p = sys.argv[1]

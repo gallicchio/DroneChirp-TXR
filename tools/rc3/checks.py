@@ -91,6 +91,13 @@ import sexp
 # ---------------------------------------------------------------------------------------------------------------------
 DECOUPLE_MAX = 3.0        # mm, supply pin to its capacitor's pad, centre to centre: "decoupling at the pins" (rows_B 181)
 DECOUPLE_FAR = 5.0        # mm: counted apart, the audit's "none within 5 mm" figure (rows_A 35: 21 of 111)
+# (agent 11; the coordinator's ruling, 2026-12-01) reported, not gated: the targets beside the 3 mm gate, 1 mm at the RF and
+# clock chips (by value), 2 mm at the rest
+DECOUPLE_TARGET_RF, DECOUPLE_TARGET = 1.0, 2.0
+DECOUPLE_RF = r"LMX|ADCLK|LMK1D|NB7V|LTC6957|ADL59|PE437|BGA524|SN65LVDS|HD3SS|PGA-1|B39|MAX2|SKY"
+# pins whose data sheet makes the capacitor optional, listed with the not-gated pins rather than gated: the heater feeds'
+# load switches' VOUT (tps22975.pdf 10.1.3, "Output Capacitor (CL) (Optional)"; each feeds a heater string's resistor)
+DECOUPLE_OPTIONAL = {("TPS22975", "7"), ("TPS22975", "8")}
 EP_BIG_AREA = 2.0         # mm2: an exposed pad this large asks EP_DEFAULT_BIG vias when EP_MIN has no row for the part
 EP_DEFAULT_BIG = 4        # vias (a guess: 2 x 2 is the least any land pattern in datasheets/ draws for such a pad)
 EP_DEFAULT_SMALL = 2      # vias, for a pad under EP_BIG_AREA (a guess)
@@ -172,6 +179,9 @@ HEAT33 = "3V3"            # the heater string whose feed net's name holds this i
                           # row T: "the 3.3 V string has its own path from J1's 3.3 V pins: no copper shared with any rail
                           # that feeds the clock, PLL or RF regulators")
 FEED_CONN = r"J1$"        # the carrier connector: the 3.3 V string's copper may meet its feed's other copper at its pads only
+SERIES = r"^(TPS22975|NetTie)"   # (agent 11, RC3 rc3_4+) parts the 3.3 V string's own path passes through on its way to
+#                           the connector: its high-side switch (U517) and the net tie at J1.40 (NT401); the walk steps
+#                           through each to the part's other net with the most of its pins (VIN, not ON or VBIAS)
 DRAIN_MIN = 120.0         # mm2 of drain/collector copper joined to each pass device's tab, all layers (RC3_PLAN D3: "each
                           # one's drain pour is a placement rule: 120 mm2 or more of compact B.Cu"; item 3, rows 12 and 15)
 EDGE_PITCH = 4.0          # mm, ground via to ground via along the outline and each slot (items 17 "13 EMC" and "14
@@ -618,17 +628,28 @@ def decoupling():
             row = dict(d=round(d, 2) if d is not None else 999.0, pin=p.name(), part=fp["value"], fn=fn, net=short(p.net),
                        cap=(c[2]["ref"] + ("" if c[2]["side"] == fp["side"] else " (other face)")) if c else "none on the net",
                        at=(round(p.x, 2), round(p.y, 2)))
-            (rows if pt in ("power_in", "power_out", "") else other).append(row)
+            opt = any(fp["value"].startswith(v) and p.num == n for v, n in DECOUPLE_OPTIONAL)
+            if opt:
+                row["why"] = "capacitor optional (data sheet)"
+            (rows if pt in ("power_in", "power_out", "") and not opt else other).append(row)
     rows.sort(key=lambda r: -r["d"])
     d = [r["d"] for r in rows]
     n3, n5 = sum(1 for v in d if v > DECOUPLE_MAX), sum(1 for v in d if v > DECOUPLE_FAR)
     worst = "; ".join("%s %s %s %.1f mm to %s at %s" % (r["pin"], r["part"][:10], r["net"], r["d"], r["cap"], at(*r["at"]))
                       for r in rows[:3])
-    return R(n3 == 0, "%d supply pins, median %.2f mm, %d over %.1f mm and %d over %.1f mm against 0 over %.1f; worst: %s"
+    for r in rows:
+        r["target"] = DECOUPLE_TARGET_RF if re.search(DECOUPLE_RF, r["part"]) else DECOUPLE_TARGET
+    t_rf = [r for r in rows if r["target"] == DECOUPLE_TARGET_RF]
+    o_rf = sum(1 for r in t_rf if r["d"] > r["target"])
+    o_rest = sum(1 for r in rows if r["target"] == DECOUPLE_TARGET and r["d"] > r["target"])
+    return R(n3 == 0, ("%d supply pins, median %.2f mm, %d over %.1f mm and %d over %.1f mm against 0 over %.1f; targets "
+                       "(reported): %d of %d RF and clock pins over %.0f mm, %d of %d others over %.0f mm; worst: %s") % (
+                 len(rows), median(d), n3, DECOUPLE_MAX, n5, DECOUPLE_FAR, DECOUPLE_MAX, o_rf, len(t_rf),
+                 DECOUPLE_TARGET_RF, o_rest, len(rows) - len(t_rf), DECOUPLE_TARGET, worst) + (
              " (%d more U pins sit on rails but are not typed as supply in the netlist, %d of them over %.1f mm: not gated)" % (
-                 len(rows), median(d), n3, DECOUPLE_MAX, n5, DECOUPLE_FAR, DECOUPLE_MAX, worst, len(other),
-                 sum(1 for r in other if r["d"] > DECOUPLE_MAX), DECOUPLE_MAX),
-             number=n3, limit=0, pins=len(rows), median=round(median(d), 2), over3=n3, over5=n5, items=rows,
+                 len(other), sum(1 for r in other if r["d"] > DECOUPLE_MAX), DECOUPLE_MAX)),
+             number=n3, limit=0, pins=len(rows), median=round(median(d), 2), over3=n3, over5=n5, over_target_rf=o_rf,
+             over_target=o_rest, items=rows,
              not_gated=sorted(other, key=lambda r: -r["d"]))
 
 
@@ -1645,18 +1666,34 @@ def heat33_path():
             items=[])
     rows = []
     for s in s33:
-        cut = [p for p in BRD.by_net.get(s["feed"], ()) if re.match(FEED_CONN, p.ref)]
-        got, hit = island(s["top"], cut)
-        own = set(s["rs"])
-        bad = [it for it in got if it.kind == "pad" and it.obj.ref not in own]
+        own, net, start, bad, hit, via = set(s["rs"]), s["feed"], s["top"], [], [], []
+        for _ in range(4):                           # the string's net, then through its switch and net tie, if any
+            cut = [p for p in BRD.by_net.get(net, ()) if re.match(FEED_CONN, p.ref)]
+            got, hit = island(start, cut)
+            pads = [it.obj for it in got if it.kind == "pad" and it.obj.ref not in own]
+            ser = sorted(set(p.ref for p in pads if re.match(SERIES, p.fp["value"])))
+            # a capacitor from the walked net to ground at a series part is its decoupling, not a shared load
+            caps = [p for p in pads if p.ref.startswith("C") and ser]
+            bad += [p for p in pads if p.ref not in ser and p not in caps]
+            if hit or len(ser) != 1:
+                break
+            own.add(ser[0])
+            mine = [p for p in BRD.pads if p.ref == ser[0] and p.net and p.net != net and short(p.net) != "GND"]
+            if not mine:
+                break
+            cnt = collections.Counter(p.net for p in mine)
+            net = max(cnt, key=lambda n: cnt[n])
+            start = next(p for p in mine if p.net == net)
+            via.append("%s to %s" % (ser[0], short(net)))
         ok = not bad and bool(hit)
         rows.append(dict(q=s["q"], feed=short(s["feed"]), top=s["top"].name(), ok=ok, conn=[p.name() for p in hit],
-                         shared=["%s %s" % (it.obj.name(), it.obj.fp["value"][:14]) for it in bad],
+                         through=via, shared=["%s %s" % (p.name(), p.fp["value"][:14]) for p in bad],
                          at=(round(s["top"].x, 2), round(s["top"].y, 2))))
     nbad = sum(1 for r in rows if not r["ok"])
     return R(nbad == 0, "%d of %d 3.3 V heater strings sharing copper or not fed from %s's pins, against 0; %s" % (
         nbad, len(rows), FEED_CONN.strip("$"), "; ".join("%s's string (%s at %s on %s): %s" % (
-            r["q"], r["top"], at(*r["at"]), r["feed"], ("own path from " + ", ".join(r["conn"])) if r["ok"] else
+            r["q"], r["top"], at(*r["at"]), r["feed"], ("own path from " + ", ".join(r["conn"]) + (
+                " through " + ", ".join(r["through"]) if r["through"] else "")) if r["ok"] else
             ("meets %d other pads: %s" % (len(r["shared"]), ", ".join(r["shared"][:4])) if r["shared"] else
              "touches no %s pad" % FEED_CONN.strip("$"))) for r in rows)), number=nbad, limit=0, items=rows)
 

@@ -120,7 +120,9 @@ A pattern with twice the DC doubles the error: -6.3 ps at 0.1 sigma.
   - It costs 6 dB of slew on a sine source: 0.7 Vpp from +7 dBm, and twice the AM-to-PM of section 1. That
     cancels in the GNSS measurement.
 - **Either way, fix one of them.** Change the value, or correct the note to -10 to +10 dBm (0.2-2 Vpp). The LBE-1421's
-  level into 50 ohm is still "to confirm" (PLAN.md).
+  level into 50 ohm is still "to confirm" (PLAN.md). **Confirmed 2026-12-01** from its data sheet (V1.0, 2025-07-15):
+  a 3.3 V CMOS square, 1.65 V into 50 ohm, +11 dBm below 400 MHz (+6 dBm in Low Power Mode). The drone's unit now
+  runs at 125 MHz with no squarer (docs/HARNESS.md).
 
 ## 3. Undriven inputs and oscillation (GPSDO items 11, 12)
 

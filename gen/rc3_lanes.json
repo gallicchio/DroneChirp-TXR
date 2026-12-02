@@ -1,5 +1,5 @@
 {
- "_doc": "The pod's planned lanes for RC3 (docs/RC3_PLAN.md D5, D6, items 2, 5, 7, 11, 12; section 5 step 2), read by gen/lanes.py on an RC3 build only (gen/rev.py). Drawn for placement tools/rc3/placement_rc3_1a.json on netlist rc3_1; the key's 32 pads stand at the same places on placement_rc3_5a.json (rc3_5), board mm. RC3 lanes helper 2, 2026-12-01. Laid in this order: TX0, TX1, RX1, RX0 (J1 to the DC blocks and the muxes), LOOP0, LOOP1, CLK_Q0, CLK_Q2; REFCLK, P2C_CLK, INJ0 and INJ1 are listed with the reason each is not laid (skip) and go to the old flow. Inner legs 0.15/0.15 (w_layers), outer 0.20/0.15 (gen/pairs.py's W, GAP). in4: RC3_PLAN item 5's In4 GND patch. TX0's reserve keeps F.Cu room beside its outer coupled run for tune.lane_match's trombone (D6). CLK_Q0's In2-to-F via pair stands just west of C203/C204, at (9.9, 57.0): Q504 tab-north on placement 5a (851231d98ff6) and the notch in its drain pour leave room for it.",
+ "_doc": "The pod's planned lanes for RC3 (docs/RC3_PLAN.md D5, D6, items 2, 5, 7, 11, 12; section 5 step 2), read by gen/lanes.py on an RC3 build only (gen/rev.py). Drawn for placement tools/rc3/placement_rc3_1a.json on netlist rc3_1; the key's 32 pads stand at the same places on placement_rc3_5a.json (rc3_5), board mm. RC3 lanes helper 2, 2026-12-01. Laid in this order: TX0, TX1, RX1, RX0 (J1 to the DC blocks and the muxes), CLK_Q0, CLK_Q2, LOOP0, LOOP1 (the transmit clocks before the loop lines, so that the loop lines' In3 keeps out from under them: item 12); REFCLK, P2C_CLK, INJ0 and INJ1 are listed with the reason each is not laid (skip) and go to the old flow. Inner legs 0.15/0.15 (w_layers), outer 0.20/0.15 (gen/pairs.py's W, GAP). in4: RC3_PLAN item 5's In4 GND patch. TX0's reserve keeps F.Cu room beside its outer coupled run for tune.lane_match's trombone (D6). CLK_Q0's In2-to-F via pair stands just west of C203/C204, at (9.9, 57.0): Q504 tab-north on placement 5a (851231d98ff6) and the notch in its drain pour leave room for it. Over the slot bridges only In1 is a plane, so every lane crosses a bridge on In2 or under +2V5_CML's In2 stem: TX0 changes In3 to In2 on the left bridge (15.3, 25.2), clear of P29's via band; RX0 and RX1 run In2 down the centre column; TX1 stays on In3 under the stem, and changes to F.Cu at y 37.1 so its via pair and ground vias stand inside In4 (which starts at y 35).",
  "key": {
   "J1.6": [
    34.25,
@@ -152,10 +152,12 @@
    "layers": [
     2,
     3,
+    1,
     0
    ],
    "cost": {
     "3": 1.0,
+    "1": 1.0,
     "0": 1.0,
     "2": 1.5
    },
@@ -182,8 +184,16 @@
       23.4
      ],
      [
-      15.3,
-      20.0,
+      12.2,
+      23.0,
+      16.8,
+      25.2
+     ]
+    ],
+    "1": [
+     [
+      12.2,
+      24.0,
       16.8,
       37.6
      ]
@@ -264,7 +274,7 @@
     "0": [
      [
       60.0,
-      35.0,
+      36.6,
       70.5,
       53.8
      ]
@@ -318,13 +328,13 @@
       23.4
      ],
      [
-      38.1,
+      40.3,
       20.0,
-      39.7,
+      42.0,
       43.5
      ],
      [
-      38.1,
+      40.3,
       41.0,
       45.0,
       43.5
@@ -348,11 +358,11 @@
    ],
    "layers": [
     2,
-    3,
+    1,
     0
    ],
    "cost": {
-    "3": 1.0,
+    "1": 1.0,
     "0": 1.2,
     "2": 1.2
    },
@@ -365,18 +375,18 @@
       18.0
      ]
     ],
-    "3": [
+    "1": [
      [
       33.6,
-      14.0,
+      13.0,
       40.0,
       23.4
      ],
      [
       38.15,
       20.0,
-      39.6,
-      50.8
+      39.7,
+      50.6
      ],
      [
       38.15,
@@ -500,6 +510,115 @@
     ]
    },
    "skip": "refused on placement rc3_1a, as REFCLK (C137/C138 behind Q501's B.Cu pads). Left to the old flow"
+  },
+  {
+   "name": "CLK_Q0",
+   "pair": [
+    "CLK_Q0P",
+    "Net-(U103-Q0_N)"
+   ],
+   "layers": [
+    1,
+    2,
+    0
+   ],
+   "cost": {
+    "1": 1.0,
+    "2": 1.2,
+    "0": 1.5
+   },
+   "corridor": {
+    "1": [
+     [
+      9.5,
+      53.5,
+      37.0,
+      61.1
+     ]
+    ],
+    "2": [
+     [
+      30.5,
+      58.8,
+      37.6,
+      66.0
+     ]
+    ],
+    "0": [
+     [
+      8.3,
+      54.2,
+      10.3,
+      58.0
+     ]
+    ]
+   },
+   "close": {
+    "0": [
+     [
+      10.25,
+      53.0,
+      14.0,
+      59.5
+     ],
+     [
+      30.0,
+      58.0,
+      40.0,
+      67.0
+     ]
+    ],
+    "2": [
+     [
+      7.0,
+      53.0,
+      14.0,
+      60.0
+     ]
+    ]
+   },
+   "tries": 8,
+   "in3_clear": true
+  },
+  {
+   "name": "CLK_Q2",
+   "pair": [
+    "CLK_Q2P",
+    "Net-(U103-Q2_N)"
+   ],
+   "layers": [
+    1,
+    0
+   ],
+   "cost": {
+    "1": 1.0,
+    "0": 1.5
+   },
+   "corridor": {
+    "1": [
+     [
+      39.5,
+      53.5,
+      50.3,
+      61.1
+     ],
+     [
+      49.7,
+      53.0,
+      61.0,
+      59.1
+     ]
+    ],
+    "0": [
+     [
+      59.0,
+      53.0,
+      64.5,
+      58.6
+     ]
+    ]
+   },
+   "in3_clear": true
   },
   {
    "name": "LOOP0",
@@ -639,115 +758,6 @@
     ]
    },
    "skip": "refused: the legs start on either side of U301 (R384.2 at x 70.0, R385.2 at x 64.5). Left to the old flow"
-  },
-  {
-   "name": "CLK_Q0",
-   "pair": [
-    "CLK_Q0P",
-    "Net-(U103-Q0_N)"
-   ],
-   "layers": [
-    1,
-    2,
-    0
-   ],
-   "cost": {
-    "1": 1.0,
-    "2": 1.2,
-    "0": 1.5
-   },
-   "corridor": {
-    "1": [
-     [
-      9.5,
-      53.5,
-      37.0,
-      61.1
-     ]
-    ],
-    "2": [
-     [
-      30.5,
-      58.8,
-      37.6,
-      66.0
-     ]
-    ],
-    "0": [
-     [
-      8.3,
-      54.2,
-      10.3,
-      58.0
-     ]
-    ]
-   },
-   "close": {
-    "0": [
-     [
-      10.25,
-      53.0,
-      14.0,
-      59.5
-     ],
-     [
-      30.0,
-      58.0,
-      40.0,
-      67.0
-     ]
-    ],
-    "2": [
-     [
-      7.0,
-      53.0,
-      14.0,
-      60.0
-     ]
-    ]
-   },
-   "tries": 8,
-   "in3_clear": true
-  },
-  {
-   "name": "CLK_Q2",
-   "pair": [
-    "CLK_Q2P",
-    "Net-(U103-Q2_N)"
-   ],
-   "layers": [
-    1,
-    0
-   ],
-   "cost": {
-    "1": 1.0,
-    "0": 1.5
-   },
-   "corridor": {
-    "1": [
-     [
-      39.5,
-      53.5,
-      50.3,
-      61.1
-     ],
-     [
-      49.7,
-      53.0,
-      61.0,
-      59.1
-     ]
-    ],
-    "0": [
-     [
-      59.0,
-      53.0,
-      64.5,
-      58.6
-     ]
-    ]
-   },
-   "in3_clear": true
   }
  ]
 }

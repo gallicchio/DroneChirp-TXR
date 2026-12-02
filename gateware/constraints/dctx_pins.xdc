@@ -49,7 +49,7 @@ set_property PACKAGE_PIN M3 [get_ports s_alert_n]   ;# S1,  pin 16: ALERT_N from
 set_property PACKAGE_PIN L4 [get_ports s_pps_f9p]   ;# S11, pin 26: rev B, the ZED-F9P's TIMEPULSE (MRCC)
 set_property PACKAGE_PIN N1 [get_ports s_rx_sel]    ;# S2,  pin 17: rev B, RX muxes (0 loopback, 1 GNSS)
 set_property PACKAGE_PIN N3 [get_ports s_gnss_en]   ;# S3,  pin 18: rev B, the GNSS LNAs on
-set_property PACKAGE_PIN P2 [get_ports s_ref_mon]   ;# S4,  pin 19: round seven, REF_MON (10 MHz at VIO), sampled
+set_property PACKAGE_PIN P2 [get_ports s_ref_mon]   ;# S4,  pin 19: round seven, REF_MON (125 MHz in flight, 10 in a lab), a clock
 set_property PACKAGE_PIN R4 [get_ports s_trig]      ;# S5,  pin 20: round seven, TRIG OUT
 set_property IOSTANDARD $S_IOSTANDARD [get_ports {s_pps s_tx_en s_alert_n s_pps_f9p s_rx_sel s_gnss_en s_ref_mon s_trig}]
 # ALERT_N is open drain with its pull-up on the pod; a weak pull-up here too,
@@ -63,8 +63,14 @@ set_property DRIVE 4       [get_ports s_tx_en]
 set_property SLEW SLOW     [get_ports s_tx_en]
 set_property DRIVE 8       [get_ports s_trig]
 set_property SLEW FAST     [get_ports s_trig]
-# REF_MON is sampled in FCLK0 (an asynchronous input, two flip-flops); TRIG OUT leaves from lane 0's TX clock
-set_false_path -from [get_ports s_ref_mon]
+# REF_MON clocks its own Gray counter (rtl/refmon_trig.v; 125 MHz in flight, up to 200 MHz).  P2 is not clock-capable,
+# so the route to its BUFG is through the fabric; FCLK0 samples the Gray count through two flip-flops, so the count's
+# bits may differ in delay by less than a REF_MON period (5 ns at 200 MHz)
+create_clock -name refmon -period 5.000 [get_ports s_ref_mon]
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets -of_objects [get_pins u_refmon_bufg/I]]
+# (no clock group: it would override this datapath-only limit, which is the crossing's whole constraint)
+set_max_delay -datapath_only -from [get_cells -hierarchical -filter {NAME =~ *u_refmon/rgray_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *u_refmon/g1_reg*}] 4.000
+# TRIG OUT leaves from lane 0's TX clock
 set_false_path -to   [get_ports s_trig]
 
 # ---- LEDs D1..D8 (bank 13, powered from Port A's VIO), as in the bench design

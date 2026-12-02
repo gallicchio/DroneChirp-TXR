@@ -19,7 +19,7 @@ style and Linux access layer it reuses.
 |---|---|
 | Testbenches (Icarus Verilog 14) | 4 of 4 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5), REF_MON and TRIG OUT (8) |
 | Host tests of the Linux tools | 46 of 46 pass (`sw/test_sw.py`, with fake register file and fake pod) |
-| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-01 from the RTL of 2026-11-26 (version 2: lane polarity, S2, S3, REF_MON, TRIG OUT), Vivado 2024.1, timing met: WNS **+0.295 ns**, WHS **+0.020 ns** |
+| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-01 22:07 (version 2: lane polarity, S2, S3, TRIG OUT, and REF_MON counted in its own clock for the 125 MHz reference: rtl/refmon_trig.v), Vivado 2024.1, timing met: WNS **+0.378 ns**, WHS **+0.037 ns**; REF_MON's clock constrained at 200 MHz, +1.171 ns. The 19:49 build (REF_MON sampled in FCLK0) had +0.295 / +0.020 ns |
 | Resources | 12.0 % of LUTs, 11.2 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 8 of 32 BUFGs |
 | On hardware | nothing yet (section 8 lists what to check first) |
 
@@ -216,7 +216,7 @@ Building with `tcl/build.sh <dir> 0` replaces the ISERDES with a two-flop sample
 | S11 (L4) | `S_PPS_F9P` in | rev B: the ZED-F9P's TIMEPULSE (rev A: a test pad); its level only, in `STATUS[7]` (the second tagger is not built); weak pull-down |
 | S2 (N1) | `S_RX_SEL` out | rev B: `IO_CTRL[16]`, low after configuration (and the pod's 10 k pull-down, R907). Low: the pod's four HD3SS3212s put each flip-flop's loopback tap on its RX pair (U712 into U711 on lane 0, U812 into U811 on lane 1); high: the GNSS samplers, with each tap on a 49.9 ohm dummy. `dctx.py rxsel` (section 6). Drive 4 mA, slow |
 | S3 (N3) | `S_GNSS_EN` out | rev B: `IO_CTRL[17]`, low after configuration. High enables the LP5907 (U901) that makes +2V8_GNSS for the eight LNAs, through 2.2 k / 10 k (R902, R903). `dctx.py gnss` (section 6). Drive 4 mA, slow |
-| S4 (P2) | REF_MON in | round seven (version 2): the GPSDO's 10 MHz, squared on the pod, sampled in FCLK0 (P2 is not clock-capable) and counted against FCLK0 and against each PPS (`rtl/refmon_trig.v`); weak pull-down, so a pod without it reads absent |
+| S4 (P2) | REF_MON in | round seven (version 2): the GPSDO's reference through U105 on the pod (RC2.1: the LTC6957-1's OUT2; RC3: REF IN's bypass node, the squarer DNP), sampled in FCLK0 (P2 is not clock-capable) and counted against FCLK0 and against each PPS (`rtl/refmon_trig.v`). Written for 10 MHz (12.5 samples a period). **The flight reference is 125 MHz from 2026-12-01** (the drone's LBE-1421; docs/HARNESS.md), and FCLK0 is 125 MHz too, so this sampler cannot count it: it would count only the beat between the two. RC3's feed is also estimated too weak at 125 MHz (docs/INTERFACES.md, S4). Open: a clock-capable route, an oversampling input (ISERDES), or a divider on the pod. A lab 10 MHz still counts as written; weak pull-down, so a pod without it reads absent |
 | S5 (R4) | TRIG OUT | round seven (version 2): from lane 0's transmit clock, the source in `TRIG_CTRL`; to the pod's 74LVC1G17 and the TRIG OUT MMCX |
 | S13 (L5) | PPS in | as above; weak pull-down |
 
@@ -298,8 +298,8 @@ writing 1 acts once, they read back as 0.
 | `0x320` | `PPS_TX0` | R | lane 0 at the last edge: `[8:0]` word on TXDATA, `[12]` bank, `[13]` pattern, `[31:28]` captures mod 16 (compare with `PPS_SEQ`) |
 | `0x324` | `PPS_TX0_COUNT` | R | lane 0's transmit word count at that capture |
 | `0x328`, `0x32C` | `PPS_TX1`, `PPS_TX1_COUNT` | R | the same for lane 1 |
-| `0x330` | `PPS_REFMON` | R | REF_MON edges between the last two PPS edges (version 2): 10,000,000 a second; one count is 100 ppb |
-| `0x334` | `PPS_REFMON_TOTAL` | R | REF_MON's running count at the last PPS edge: differences over n seconds give 100 / n ppb |
+| `0x330` | `PPS_REFMON` | R | REF_MON edges between the last two PPS edges (version 2): 10,000,000 a second from a 10 MHz reference, one count 100 ppb (125,000,000 and 8 ppb from the flight's 125 MHz, once S4 can count it: S4 above) |
+| `0x334` | `PPS_REFMON_TOTAL` | R | REF_MON's running count at the last PPS edge: differences over n seconds give 100 / n ppb at 10 MHz (8 / n ppb at 125 MHz) |
 
 Multi-word values come from other clock domains as coherent snapshots, a few microseconds
 old. For the PPS registers read `PPS_SEQ` before and after and repeat if it changed

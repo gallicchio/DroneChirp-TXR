@@ -205,7 +205,9 @@ def mcu():
         row[n] = (xv, yt)
     # supplies: VDD (100 nF, 1 uF) with VBAT joined to it; VREF+ from +3V3 with its own 100 nF and 1 uF
     vx, vy = m.pin("6")
-    U.decouple(vx, vy, ["C 100nF", "C 1uF"], ["C420", "C421"], "+3V3", side=-1, dy=12.7)
+    # (RC3 revision 7: Pod layout agent 11's PDN check on r5 found VDD 1.24 ohm at 3.5 kHz, 3.2 dB over: a 10 uF too)
+    U.decouple(vx, vy, ["C 100nF", "C 1uF"] + (["C 10uF"] if U.RC3 >= 7 else []), ["C420", "C421", "C448"], "+3V3",
+               side=-1, dy=12.7)
     bx, by = m.pin("4")
     W((bx, by), (bx, by - 5.08), (vx, by - 5.08))
     J(vx, by - 5.08)

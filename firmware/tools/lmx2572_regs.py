@@ -338,6 +338,11 @@ PLANS = [
     dict(ref_hz=25_000_000, r_pre=1, r=1),
     dict(ref_hz=50_000_000, r_pre=1, r=2),
     dict(ref_hz=100_000_000, r_pre=1, r=4),
+    # 125 MHz, the drone's LBE-1421 (the owner, 2026-12-01; sim/PATH_MODEL.md 11.17.9: the in-band floor 6-11 dB lower
+    # and the reference's harmonics out of L1), last so the other plans keep their indices: fPD 62.5 MHz (R 2; the
+    # integer channel allows 250 MHz, Table 1), N' even, N = N'/2 = 30 at 3.75 GHz and 40 at 5 GHz (Table 3's minimum
+    # is under 30 at both)
+    dict(ref_hz=125_000_000, r_pre=1, r=2),
 ]
 
 

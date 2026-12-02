@@ -122,9 +122,9 @@ Calculated by `sim/budget.py` unless marked; "min" is the flip-flop's minimum ou
 | Level steps | 0.25 dB (PE43711) |
 | Output match | at least 20 dB better than the antenna's, from the 10 dB pad |
 | Out-of-band | >= 50 dB below the band from 2.5 to 3.7 GHz and 4.3 to 5.7 GHz (what the ground's 4 GSPS sampling folds into the band); >= 15 dB more at GPS L1 than the pattern's own 23 dB notch (`sim/filters.py`, design targets) |
-| Reference input | SMA, 10-200 MHz, sine or square, -5 to +13 dBm into 50 ohm (LTC6957 input range; to confirm) |
+| Reference input | SMA, 10-200 MHz, sine or square, -5 to +13 dBm into 50 ohm (LTC6957 input range; to confirm). **2026-12-01:** 10-200 MHz, square, or sine +6 to +16 dBm (no squarer, RC3); in flight 125 MHz from the drone's LBE-1421 (docs/HARNESS.md); 10 MHz a lab reference |
 | PPS input | SMA, 1.8-5 V logic, 1 kohm series, high impedance (50 ohm termination fitted by option) |
-| Bit rate and clocks | 3.75 Gb/s; VCO 3.75 GHz = 375 x 10 MHz; transceiver reference 117.1875 MHz (GTP PLL x16) |
+| Bit rate and clocks | 3.75 Gb/s; VCO 3.75 GHz = 30 x 125 MHz (the flight reference since 2026-12-01; 375 x 10 MHz from a lab reference); transceiver reference 117.1875 MHz (GTP PLL x16) |
 | Sampling-phase knob | 200 x 5 ps (3.75 UI) |
 | Eye margin | 43 ps each side of the flip-flop's 90 ps setup + hold, on the eye measured after 1 m of cable. On the board's own routed channel it is 32 ps each side: a 63 ps window, worst case on both lanes, 72 ps at best (`sim/serdes_eye.py` on RC2.1, build/s4/rc21/serdes_eye.json; settled by S5, 2026-12-01) |
 | Regulated zone | set point 65 C; parts that set the signal within +-1.5 C of their lab temperature from 0 to about 38 C air, with the cover on (`sim/thermal.py`, an estimate) |
@@ -141,7 +141,12 @@ but a lab's sine-wave rubidium does. The LMX2572's phase-frequency detector runs
 frequency up to its limit (the firmware chooses), so a 100 MHz reference lowers the in-band noise
 by 20 dB against 10 MHz.
 
-**The PLL.** LMX2572 (TI, 3.2-6.4 GHz VCO): VCO at exactly 3.75 GHz, integer N (375 at 10 MHz),
+**Since 2026-12-01** (docs/review/DECISIONS.md; sim/PATH_MODEL.md 11.17.9): no squarer. The LTC6957-1 is DNP on RC3
+and REF IN reaches OSCin through bypass links, and the drone's LBE-1421 runs at **125 MHz** (fPD 62.5 MHz, N 30: the
+in-band floor 11 dB lower than the 10 MHz plan's, and no reference harmonic in L1). 10 MHz stays a lab reference
+(firmware/README.md, the plan table).
+
+**The PLL.** LMX2572 (TI, 3.2-6.4 GHz VCO): VCO at exactly 3.75 GHz, integer N (30 at the flight's 125 MHz, 375 at 10 MHz),
 in SYNC mode (`VCO_PHASE_SYNC_EN`), which the data sheet describes as deterministic phase between
 OSCin and RFout. Both outputs come straight from the VCO's divider chain:
 
