@@ -6,6 +6,9 @@
     python3 dctx.py pattern load sim/pattern_A.txt -p 0    # load and switch at a pattern boundary
     python3 dctx.py pattern share on           # lane 1 plays pattern 0 too
     python3 dctx.py txen on --pod              # TX_EN high, and the pod's own output enable
+    python3 dctx.py rxsel gnss                 # S3 high (LNAs on), then S2 high (RX muxes to the samplers), RX reset
+    python3 dctx.py rxsel loopback             # S2 low (RX muxes to the loopback taps), RX reset, checkers re-acquire
+    python3 dctx.py gnss on --pod              # S3 alone: +2V8_GNSS (the LNAs' LDO) on; --pod reads the rail back
     python3 dctx.py loopback -t 10             # clear, wait 10 s, report each lane's errors
     python3 dctx.py pps -n 5                   # the next five PPS tags, with the pattern's phase
     python3 dctx.py eyescan -l 0 -o eye0.csv   # the receiver's eye on lane 0's loopback
@@ -53,6 +56,17 @@ WORD_HZ = 187500000.0          # transmit word clock at 3.75 Gb/s / 20
 
 # ---- global registers
 ID, INFO, CTRL, STATUS, IO_CTRL, ALERT_COUNT = 0x000, 0x004, 0x008, 0x00C, 0x010, 0x014
+# IO_CTRL's bits (rtl/dctx_top.v). Every writer changes only its own bits (io_ctrl_update, a read-modify-write), so
+# `txen` and eye_search.py keep the RX mode and the LNAs, and `rxsel` and `gnss` keep TX_EN.
+IO_TX_EN = 1 << 0              # S0 TX_EN request (0 after configuration)
+IO_TX_FORCE = 1 << 1           # drive TX_EN without the TX-ready interlock
+IO_ALERT_CLR = 1 << 8          # W1: clear the ALERT_N flag (reads back 0)
+IO_RX_SEL = 1 << 16            # S2 S_RX_SEL: 1 = the pod's RX muxes on the GNSS samplers, 0 = loopback (after config.)
+IO_GNSS_EN = 1 << 17           # S3 S_GNSS_EN: 1 = +2V8_GNSS on (the LNAs' LP5907, U901), 0 = off (after configuration)
+IO_PULSES = IO_ALERT_CLR       # write-1 bits: never written back by a read-modify-write
+# S3 high to the LNAs' gain settled: the LP5907's turn-on, 80 us typical and 150 us at most (lp5907.pdf, tON), then the
+# BGA524N6's 8 us (bga524n6.pdf, tS); 2 ms leaves room for the rail's filter capacitors.
+GNSS_EN_SETTLE_S = 0.002
 FREQ_TX0, FREQ_TX1, FREQ_RX0, FREQ_RX1, FREQ_P2C, FREQ_GATE, FCLK_HZ = \
     0x018, 0x01C, 0x020, 0x024, 0x028, 0x02C, 0x030
 PAT_CTRL, PAT_STAT, PAT_INFO, PAT_ADDR, PAT_DATA = 0x040, 0x044, 0x048, 0x04C, 0x050
@@ -411,8 +425,69 @@ def load_pattern(regs, pattern, bits, switch=True):
     return new
 
 
+def io_ctrl_update(regs, mask, value):
+    """Set the IO_CTRL bits in `mask` to those of `value` and keep every other bit as it reads back (the write-1 pulse
+    bits read 0 and are never sent again). Returns IO_CTRL as read back after the write."""
+    regs.wr(IO_CTRL, (regs.rd(IO_CTRL) & ~(mask | IO_PULSES)) | (value & mask))
+    return regs.rd(IO_CTRL)
+
+
 def fpga_tx_en(regs, on, force=False):
-    regs.wr(IO_CTRL, (1 if on else 0) | (2 if force else 0))
+    """TX_EN's request (IO_CTRL[0]) and its interlock override ([1]); the RX mode and the LNAs ([16], [17]) are kept."""
+    io_ctrl_update(regs, IO_TX_EN | IO_TX_FORCE, (IO_TX_EN if on else 0) | (IO_TX_FORCE if force else 0))
+
+
+def rx_soft_reset(regs, lanes, timeout=3.0):
+    """Pulse the wizard's RX soft reset (CTRL[1]) alone, on both lanes, and wait for its RX FSMs. The transmit side is
+    left alone: with TX and RX both on PLL0 the wizard's RX FSM does not reset the PLL, and it has no MMCM to reset
+    (the RX buffer is on), so TX_EN, the patterns and the transmit word phase stay as they are."""
+    c = regs.rd(CTRL) & ~3
+    regs.wr(CTRL, c | 2)
+    time.sleep(0.01)
+    regs.wr(CTRL, c)
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if all(l.status()["rx_fsm_done"] for l in lanes):
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def io_check(io, mask, value, what):
+    """Stop if IO_CTRL did not take a setting: a bitstream built before S2/S3 were driven reads [16] and [17] as 0."""
+    if (io ^ value) & mask:
+        raise SystemExit("%s: IO_CTRL reads back 0x%08x, the setting did not take. Is this the bitstream of 2026-11-22 "
+                         "or older, from before S2 and S3 were driven? (gateware/README.md section 4)" % (what, io))
+
+
+def rx_select(regs, lanes, gnss, gnss_en=True):
+    """docs/gnss_timing/GATEWARE.md 1.1, step 2, and its reverse.
+    To the samplers (gnss): S_GNSS_EN high first (unless gnss_en is False, or it is already high) and GNSS_EN_SETTLE_S
+    for +2V8_GNSS and the LNAs, then S_RX_SEL high. To the loopback: S_RX_SEL low; S_GNSS_EN is left as it is.
+    Then an RX soft reset of both lanes, since the source behind the muxes changed: the CDR relocks and the receive
+    word boundary is new. Back on the loopback, both checkers search again and are cleared.
+    Returns (the RX FSMs finished, IO_CTRL as read back)."""
+    if gnss and gnss_en and not regs.rd(IO_CTRL) & IO_GNSS_EN:
+        io_check(io_ctrl_update(regs, IO_GNSS_EN, IO_GNSS_EN), IO_GNSS_EN, IO_GNSS_EN, "S_GNSS_EN high")
+        time.sleep(GNSS_EN_SETTLE_S)
+    want = IO_RX_SEL if gnss else 0
+    io = io_ctrl_update(regs, IO_RX_SEL, want)
+    io_check(io, IO_RX_SEL, want, "S_RX_SEL %s" % ("high" if gnss else "low"))
+    ok = rx_soft_reset(regs, lanes)
+    if not gnss:
+        for l in lanes:
+            l.lb_relock()
+        time.sleep(0.05)
+        for l in lanes:
+            l.lb_clear()
+    return ok, regs.rd(IO_CTRL)
+
+
+def io_state_text(io):
+    """S2 and S3 as IO_CTRL says they are driven."""
+    return ("RX muxes (S2) : %s;  GNSS LNAs (S3): %s"
+            % ("GNSS samplers (the loopback checkers see sampler bits and do not lock)" if io & IO_RX_SEL
+               else "loopback", "on" if io & IO_GNSS_EN else "off"))
 
 
 # --------------------------------------------------------------------- commands
@@ -453,6 +528,7 @@ def cmd_info(regs, lanes, args):
     print("TX_EN (S0)    : pin %s; requested %s%s; TX ready %s"
           % ("HIGH" if st & 0x10 else "low", "on" if io & 1 else "off",
              " (interlock overridden)" if io & 2 else "", "yes" if st & 8 else "NO"))
+    print(io_state_text(io))
     print("ALERT_N (S1)  : %s; seen low since cleared: %s; falling edges %d;  S11 = %d"
           % ("high" if st & 0x20 else "LOW (pod wants attention)", "YES" if st & 0x40 else "no",
              regs.rd(ALERT_COUNT) & 0xFFFF, (st >> 7) & 1))
@@ -628,12 +704,99 @@ def cmd_txen(regs, lanes, args):
     return 0
 
 
-def cmd_pod(regs, lanes, args):
-    """Everything the pMCU reports (INTERFACES.md 3.2 and 3.6), from one snapshot of its registers over I2C: every
-    rail's voltage and current, -3V3, the input power, the eight temperatures, the heaters, the detectors, the PLL,
-    the bands, and STATUS, FAULTS and ALERT_LATCH decoded.  Needs no FPGA design."""
+# The pMCU reads its INA3221s every 250 ms (INTERFACES.md 3.6): wait two cycles before reading the new +2V8_GNSS.
+POD_TELEMETRY_WAIT_S = 0.6
+
+
+def print_gnss_rail(args):
+    """+2V8_GNSS from the pod's telemetry over I2C (GNSS_MV, GNSS_MA; U411's third channel)."""
     pod = podi2c.Pod(bus=args.bus, addr=args.addr)
     pod.check_id()
+    time.sleep(POD_TELEMETRY_WAIT_S)
+    mv, ma = podi2c.na(pod.read("GNSS_MV")), podi2c.na(pod.read("GNSS_MA"))
+    pod.close()
+    print("+2V8_GNSS     : %s  [expect 0 V, 0 mA off; 2.7-2.9 V, 37-40 mA with the eight LNAs on]"
+          % ("no reading" if mv is None else "%d mV, %s" % (mv, "no current reading" if ma is None else "%d mA" % ma)))
+
+
+def cmd_park(regs, lanes, args):
+    """Parked (docs/BRINGUP.md): TX_EN low, S_RX_SEL low (loopback), S_GNSS_EN low (the LNAs off) on the FPGA's side;
+    CONTROL[0] and [1] clear and both attenuators at 31.75 dB on the pMCU's.  Then HEAT_STATE[7] must read 1."""
+    fpga_tx_en(regs, False)
+    io_ctrl_update(regs, IO_RX_SEL | IO_GNSS_EN, 0)
+    pod = podi2c.Pod(bus=args.bus, addr=args.addr)
+    pod.check_id()
+    parked = pod.park()
+    pod.close()
+    print("parked        : %s (TX_EN, S2, S3 low; CONTROL[0], [1] clear; ATTEN 127, 127)"
+          % ("yes" if parked else "NO: HEAT_STATE[7] still reads 0"))
+    return 0 if parked else 1
+
+
+def cmd_rxsel(regs, lanes, args):
+    """S2 (S_RX_SEL): the pod's four RX muxes (U711 and its tap switch U712 on lane 0, U811 and U812 on lane 1) on the
+    loopback taps or on the GNSS samplers, in GATEWARE.md 1.1's order (rx_select). TX_EN is kept."""
+    if args.mode is None:
+        print(io_state_text(regs.rd(IO_CTRL)))
+        return 0
+    gnss = args.mode == "gnss"
+    ok, io = rx_select(regs, lanes, gnss, gnss_en=not args.no_gnss_en)
+    print(io_state_text(io))
+    print("RX soft reset : %s" % ("both receivers ready" if ok else "TIMEOUT waiting for the RX reset FSMs"))
+    if gnss:
+        print("note          : the TX side is untouched; the receive word boundary is new, so take a new fold "
+              "(GATEWARE.md 1.1, step 3)")
+    else:
+        cmd_loopback_status(regs, lanes)
+    return 0 if ok else 1
+
+
+def cmd_gnss(regs, lanes, args):
+    """S3 (S_GNSS_EN) alone: +2V8_GNSS, the LP5907 (U901) that powers the eight LNAs, on or off. The RX muxes and TX_EN
+    are kept. `rxsel gnss` turns it on by itself."""
+    if args.state is not None:
+        want = IO_GNSS_EN if args.state == "on" else 0
+        io_check(io_ctrl_update(regs, IO_GNSS_EN, want), IO_GNSS_EN, want, "S_GNSS_EN %s" % args.state)
+        time.sleep(GNSS_EN_SETTLE_S)
+    io = regs.rd(IO_CTRL)
+    print(io_state_text(io))
+    if io & IO_RX_SEL and not io & IO_GNSS_EN:
+        print("note          : samplers selected with the LNAs off: each sampler sees only its injection "
+              "(FRONTEND.md I3, I7)")
+    if args.pod:
+        print_gnss_rail(args)
+    return 0
+
+
+def cmd_pod(regs, lanes, args):
+    """Everything the pMCU reports (INTERFACES.md 3.2 and 3.6), from one snapshot of its registers over I2C: every
+    rail's voltage and current, +2V8_GNSS, the input power, the eight temperatures, the heaters and their state, the
+    detectors, the PLL, the bands, and STATUS, FAULTS and ALERT_LATCH decoded.  Needs no FPGA design.  With an action
+    first: heaters on|off, setpoint C (outputs off), autostart on|off [C] (stored in the CAL block), identify (the LEDs
+    flash 10 s), fire-watchdog (bring-up 3.9: the pMCU resets 500 ms later), park-pod (the pMCU's half of parked:
+    CONTROL[0] and [1] clear, both attenuators at 31.75 dB; `dctx.py park` does the FPGA's half as well)."""
+    pod = podi2c.Pod(bus=args.bus, addr=args.addr)
+    pod.check_id()
+    act, arg, arg2 = (getattr(args, k, None) for k in ("action", "arg", "arg2"))   # (callers that only read)
+    if act == "heaters":
+        if arg not in ("on", "off"):
+            raise SystemExit("pod heaters on|off")
+        pod.set_heaters(arg == "on")
+    elif act == "setpoint":
+        pod.set_setpoint(float(arg))
+    elif act == "autostart":
+        if arg not in ("on", "off"):
+            raise SystemExit("pod autostart on|off [set point C]")
+        pod.set_autostart(arg == "on", float(arg2) if arg2 else None)
+    elif act == "identify":
+        pod.identify()
+    elif act == "fire-watchdog":
+        pod.fire_watchdog()
+        print("pMCU: watchdog test sent; it resets in about 0.5 s and returns with RESET_CAUSE 4")
+        pod.close()
+        return 0
+    elif act == "park-pod":
+        pod.park()
     for line in podi2c.format_telemetry(pod.telemetry()):
         print(line)
     pod.close()
@@ -888,8 +1051,13 @@ def main():
     p.add_argument("--bus", type=int, default=1)
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_info)
-    p = sub.add_parser("pod", help="the pod's telemetry: rails, currents, -3V3, power, temperatures, status "
-                                   "(I2C only, no FPGA needed)")
+    p = sub.add_parser("pod", help="the pod's telemetry: rails, currents, power, temperatures, heaters, status; "
+                                   "or heaters on|off, setpoint C, autostart on|off [C], identify, fire-watchdog, "
+                                   "park-pod (I2C only, no FPGA needed)")
+    p.add_argument("action", nargs="?", choices=["heaters", "setpoint", "autostart", "identify", "fire-watchdog",
+                                                 "park-pod"])
+    p.add_argument("arg", nargs="?")
+    p.add_argument("arg2", nargs="?")
     p.add_argument("--bus", type=int, default=1)
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_pod, fabric=False)
@@ -912,12 +1080,29 @@ def main():
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_txen)
 
-    p = sub.add_parser("band", help="the pod's band select: [A|B|both high|low|L|broadband] "
-                                    "(I2C only, no FPGA needed)")
+    p = sub.add_parser("park", help="the parked state: TX_EN, S2, S3 low; the pod's outputs and heaters off, "
+                                    "attenuators at maximum")
+    p.add_argument("--bus", type=int, default=1)
+    p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
+    p.set_defaults(fn=cmd_park)
+    p = sub.add_parser("rxsel", help="S2: the pod's RX muxes on the loopback taps or the GNSS samplers "
+                                     "(no argument: show S2 and S3)")
+    p.add_argument("mode", nargs="?", choices=["loopback", "gnss"])
+    p.add_argument("--no-gnss-en", action="store_true",
+                   help="gnss: leave S3 (the LNAs) as it is instead of turning it on first")
+    p.set_defaults(fn=cmd_rxsel)
+
+    p = sub.add_parser("gnss", help="S3: +2V8_GNSS, the GNSS LNAs' supply, on|off (no argument: show S2 and S3)")
+    p.add_argument("state", nargs="?", choices=["on", "off"])
+    p.add_argument("--pod", action="store_true", help="then read +2V8_GNSS from the pod's telemetry over I2C")
+    p.add_argument("--bus", type=int, default=1)
+    p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
+    p.set_defaults(fn=cmd_gnss)
+
+    p = sub.add_parser("band", help="the pod's band select: [A|B|both A|B|C|D] (rows; I2C only, no FPGA needed)")
     p.add_argument("channel", nargs="?", choices=["A", "B", "both", "a", "b"])
-    p.add_argument("band", nargs="?", type=podi2c.band_name, metavar="{high,low,L,broadband}",
-                   help="high 300-1500 MHz, low 10-250 MHz, L 650-1950 MHz, broadband 10-1875 MHz "
-                        "(the last two with a GNSS stop band, 1559-1610 MHz)")
+    p.add_argument("band", nargs="?", type=podi2c.band_name, metavar="{A,B,C,D}",
+                   help="the row: " + ", ".join("%s %s" % kv for kv in sorted(podi2c.BAND_RANGE.items())))
     p.add_argument("--bus", type=int, default=1)
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_band, fabric=False)

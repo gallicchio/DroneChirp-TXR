@@ -1,0 +1,14 @@
+"""Which revision the generator builds (Pod layout agent 9, 2026-12-01; docs/RC3_PLAN.md D10).
+
+hardware/ holds release candidate 2.1 until RC3 passes its gates, so the generator must still read RC2.1's netlist and
+make RC2.1's geometry by default.  RC3's changes to the outline, the placement and the planned copper stand behind this
+one switch:
+
+    DRONECHIRP_REV=rc3      set by tools/rc3/launch.sh for an RC3 build (and by hand for mech/ or sim/ on RC3's outline)
+
+When RC3 becomes the board in hardware/, the default flips here and nowhere else.
+"""
+import os
+
+RC3 = os.environ.get("DRONECHIRP_REV", "") == "rc3"
+NAME = "RC3" if RC3 else "RC2.1"

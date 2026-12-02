@@ -38,7 +38,8 @@ import sys
 
 T = 'DroneChirp-TXR/datasheets/txt/'
 SZ = 'DroneChirp-TXR/datasheets/Syzygy-Specification-V1p1p1.txt'
-NETLIST = '../hardware/checks/netlist.net'                # relative to this file (tools/)
+NETLIST = os.environ.get('PIN_AUDIT_NETLIST', '../hardware/checks/netlist.net')   # relative to this file (tools/);
+#   PIN_AUDIT_NETLIST names another (RC3's frozen sets: ../build/rc3/frozen_hw_rc3_N/checks/netlist.net)
 C = '/Control: connector, power, pMCU/'
 R7 = 'DroneChirp-TXR/datasheets/revc/'                # round seven's data sheets (pdftotext -layout)
 
@@ -128,7 +129,8 @@ RAILS = {
 # Bias and internal nodes.  1 % resistors throughout.
 for u, r, c in (('U404', 'R412', 'C413'), ('U405', 'R415', 'C416')):          # NR/SS = 150 uA x 22k +-2 %
     RAILS.update(_checked('Net-(%s-NR{slash}SS)' % u, (3.234, 3.367), [(u, None, None), (r, '22k', 'GND'), (c, None, 'GND')]))
-RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.548, 2.612), [('U406', None, None), ('R418', '17.2k', 'GND'), ('C419', None, 'GND')]))
+if 'C480' not in _COMPS:                 # (RC2.1; RC3's remote-sensed U406 is below)
+    RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.548, 2.612), [('U406', None, None), ('R418', '17.2k', 'GND'), ('C419', None, 'GND')]))
 # FB_PG = OUT x 1k / (10k + 1k): 3.232 x 0.99/11.09 .. 3.369 x 1.01/10.91; 2.482 .. 2.588 likewise
 for u, rt, rb, out, rng in (('U404', 'R410', 'R411', C + 'ISNS_PLL', (0.288, 0.312)), ('U405', 'R413', 'R414', C + 'ISNS_RF', (0.288, 0.312)),
                             ('U406', 'R416', 'R417', C + 'ISNS_CML', (0.227, 0.242))):     # (2.546 .. 2.614, 2026-11-27)
@@ -172,6 +174,44 @@ RAILS.update(_checked(GN + 'GNSS_LDO_EN', (0.0, 2.84), [('U901', None, None), ('
 # blocks C216/C217, C316/C317, left the board on 2026-11-26: S2c's output match)
 for u, l in (('U205', 'L201'), ('U305', 'L301')):
     RAILS.update(_checked('Net-(%s-RFOUT)' % u, (3.224, 3.369), [(u, None, None), (l, None, '+3V3_RF')]))
+
+# ---- RC3 (Schematic agent 3, 2026-12-01): +2V5_CML remote-sensed (RC3_PLAN 2.3), applied when the netlist has C480 ----
+# U406 sets its SNS pin, now SNS_CML at the sense point beside U103 through R481 (no current), to 150 uA x 16.7 k
+# (R418, 0.1 %, 25 ppm/C over 50 C: 0.225 %) = 2.505 V: INR/SS +-1 % (tps7a94.txt:280-283) and the resistor, 1.225 %,
+# and VOS +-2 mV (:289-290): 2.472-2.538 V.  The loads sit within about 4 mV of the sense point (RC3_PLAN 2.3): +2V5_CML
+# 2.468-2.538.  OUT (ISNS_CML) is above it by R496's 50 mohm at 0.615 A (31 mV) and the planned copper (13 mV): 2.472-2.585.
+if 'C480' in _COMPS:
+    RAILS['+2V5_CML'] = (2.468, 2.538)
+    RAILS[C + 'SNS_CML'] = (2.472, 2.538)
+    RAILS[C + 'ISNS_CML'] = (2.472, 2.585)
+    RAILS.pop('Net-(U406-NR{slash}SS)', None)
+    RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.477, 2.533), [('U406', None, None), ('R418', '16.7k', 'GND'),
+                                                                     ('C419', None, 'GND')]))
+    # FB_PG = OUT x 1k / 11k: 2.472 x 0.99/11.09 .. 2.585 x 1.01/10.91
+    RAILS.update(_checked('Net-(U406-FB_PG)', (0.220, 0.240), [('U406', None, None), ('R416', '10k', C + 'ISNS_CML'),
+                                                               ('R417', '1k', 'GND')]))
+    # the flip-flops' and samplers' bias at the new rail: 2.468 x 148.5/198.9 .. 2.538 x 151.5/200.9 = 1.843 .. 1.914,
+    # widened +-0.056 V by the inputs' bias currents, as above
+    for u, ra, rb, c in (('U201', 'R201', 'R202', 'C207'), ('U301', 'R301', 'R302', 'C307')):
+        RAILS.update(_checked('Net-(%s-R)' % u, (1.786, 1.970),
+                              [(u, None, None), (ra, '49.9', '+2V5_CML'), (rb, '150', 'GND'), (c, '100nF', 'GND')]))
+    for g, u, ra, rb, c in (('G0', 'U710', 'R710', 'R711', 'C722'), ('G1', 'U810', 'R810', 'R811', 'C822')):
+        RAILS.update(_checked(GN + g + '_VT', (1.786, 1.970),
+                              [(u, None, None), (ra, '49.9', '+2V5_CML'), (rb, '150', 'GND'), (c, '100nF', 'GND')]))
+        for q, r, cc, m in (('_Q', {'G0': 'R715', 'G1': 'R815'}[g], {'G0': 'C730', 'G1': 'C830'}[g], '_MQ'),
+                            ('_QB', {'G0': 'R716', 'G1': 'R816'}[g], {'G0': 'C731', 'G1': 'C831'}[g], '_MQB')):
+            RAILS.update(_checked(GN + g + q, (1.918, 2.538),
+                                  [(u, None, None), (r, '49.9', '+2V5_CML'), (cc, '100nF', GN + g + m)]))
+    # ADCLK944 VREF = (VCC + 1)/2 (adclk944.txt:95): (2.468 + 1)/2 .. (2.538 + 1)/2
+    RAILS.update(_checked('Net-(U103-VREF)', (1.734, 1.769), [('U103', None, None), ('C125', '100nF', 'GND')]))
+if 'U516' in _COMPS:
+    # (RC3 revision 4) group 1's own 3.3 V feed (net-tied to +3V3_SZG at J1 pin 40) and the two switched heater feeds:
+    # each switch's output is its input less 1.5 A (0.75 A) x 25 mohm hot at most; off, 0 V
+    RAILS['+3V3_HEAT'] = (3.135, 3.465)
+    RAILS['+3V3_HTR'] = (0.0, 3.465)
+    RAILS['+5V_HEAT'] = (0.0, 5.50)
+    # HEAT_EN = THERM_N / 2 (R553, R554 100 k): 0 .. 3.465 / 2
+    RAILS['/Heaters and sensors/HEAT_EN'] = (0.0, 1.733)
 # LMX2572 bypass pins: internal nodes, "Bypass" in the pin table, no voltage given; each on its own capacitor only.
 # Range: 0 to the part's own supply (+3V3_PLL).  The check shows only that each is on its own net, not tied to a rail.
 for pin, cap in (('VbiasVCO', 'C114'), ('VregIN', 'C113'), ('VbiasVCO2', 'C115'), ('VrefVCO2', 'C116'),
@@ -457,6 +497,22 @@ PARTS = {
         '9': gnd('GND', Q(R7 + 'ads7128.txt', 229, 'GND 9 Supply')),
         '17': gnd('Thermal pad', Q(R7 + 'ads7128.txt', 233, 'Thermal pad — Supply Exposed thermal pad; connect to GND.')),
     },
+    'TPS22975N': {       # (RC3) TI TPS22975NDSGR, WSON-8 (U516 +5V to +5V_HEAT, U517 +3V3_HEAT to +3V3_HTR), VBIAS on +5V
+        **{p: ('VIN', 0.6, 5.7, Q('tps22975.txt', 241, 'VIN Input voltage 0.6 VBIAS V') + ' (VBIAS +5V, at most 5.7: line 242)')
+           for p in ('1', '2')},
+        '4': ('VBIAS', 2.5, 5.7, Q('tps22975.txt', 242, 'VBIAS Bias voltage 2.5 5.7 V')),
+        # the output follows VIN (less 25 mohm x the heaters' current) when ON is high, 0 V when low
+        '8': ('VOUT', 0.0, 5.7, Q('tps22975.txt', 241, 'VIN Input voltage 0.6 VBIAS V') + ': VOUT is VIN through the switch'),
+        '5': gnd('GND', Q('tps22975.txt', 193, 'GND — Device ground')),
+        '9': gnd('Thermal pad', Q('tps22975.txt', 200, 'Thermal pad (exposed center pad) to alleviate thermal stress. Tie to GND.')),
+    },
+    'ADS112C04': {       # (RC3) TI ADS112C04IRTER, WQFN-16 (U416, U417, the level converters), AVDD = DVDD = +3V3_RF
+        '10': ('AVDD', 2.3, 5.5, Q('ads112c04.txt', 263, 'Unipolar analog power supply AVDD to AVSS 2.3 5.5')),
+        '11': ('DVDD', 2.3, 5.5, Q('ads112c04.txt', 269, 'Digital power supply DVDD to DGND 2.3 5.5 V')),
+        '2': gnd('DGND', Q('ads112c04.txt', 212, 'DGND 2 4 Digital supply Digital ground')),
+        '3': gnd('AVSS', Q('ads112c04.txt', 211, 'AVSS 3 5 Analog supply Negative analog power supply')),
+        '17': gnd('Thermal pad', Q('ads112c04.txt', 220, 'Thermal power pad. Connect to AVSS.')),
+    },
     'BME688': {          # Bosch BME688, LGA-8 (U413), VDD = VDDIO = +3V3
         '8': ('VDD', 1.71, 3.6, Q(R7 + 'bme688.txt', 225, 'VDD ripple max. 50 mVpp 1.71 1.8 3.6')),
         '6': ('VDDIO', 1.2, 3.6, Q(R7 + 'bme688.txt', 228, 'VDDIO 1.2 1.6 3.6')),
@@ -491,7 +547,16 @@ SERIES_C = {'C201', 'C202', 'C301', 'C302',               # TXn_P/N -> flip-flop
             'C130', 'C131',                               # LMX2572 RFoutB -> LMK1D1204 IN0
             'C135', 'C136', 'C137', 'C138',               # LMK1D1204 OUT0, OUT1 -> REFCLK, P2C_CLK
             'C101',                                       # REF IN -> LTC6957 IN+  (the 3.75 GHz monitor jack is gone)
-            'C730', 'C731', 'C830', 'C831'}               # rev B: the GNSS samplers' Q / Q-bar -> the RX muxes' C0
+            'C730', 'C731', 'C830', 'C831',               # rev B: the GNSS samplers' Q / Q-bar -> the RX muxes' C0
+            # (Pod release agent 2, 2026-12-01: the eight complementary pairs pin_audit's section 2b found unwalked on RC2.1,
+            # each stopped at its AC-coupling capacitor; Schematic agent 4's census)
+            'C723', 'C724', 'C823', 'C824',               # ADCLK944 Q1, Q3 -> the GNSS samplers' CLK
+            'C725', 'C726', 'C825', 'C826',               # the flip-flops' Q / Q-bar injection -> the GNSS samplers' D / D_N
+            'C151', 'C152'}                               # LMK1D1204 OUT2 -> J104 (REFCLK TP), its N leg into 49.9 ohm
+
+# (Pod release agent 2, 2026-12-01) every complementary pin pair is walked on RC2.1 (45 of 45, pin_audit section 2b), so a
+# pair left unwalked now fails, as on DroneChirp-ECP5 (the coordinator: the polarity walk extended to every pair on both boards)
+PAIR_COVERAGE = True
 
 J = 'J1'
 PAIRS = [
@@ -535,6 +600,20 @@ PAIRS = [
     ('U201 Q_N -> T201.5 Secondary Dot', ('U201', '10'), ('T201', r'^Secondary_Dot'), ('T201', r'^Secondary_\d+$')),
     ('U301 Q -> T301.3 Secondary', ('U301', '11'), ('T301', r'^Secondary_\d+$'), ('T301', r'^Secondary_Dot')),
     ('U301 Q_N -> T301.5 Secondary Dot', ('U301', '10'), ('T301', r'^Secondary_Dot'), ('T301', r'^Secondary_\d+$')),
+    # (Pod release agent 2, 2026-12-01) the pairs section 2b listed as not walked on RC2.1: the samplers' clocks, their
+    # injection from the transmit flip-flops (Q to D, Q-bar to D_N, through 330 ohm, 1 nF and 1.8 k), the REFCLK test
+    # point's leg, and the LTC6957-1's second output to the LVDS receiver U105 (R126, 100 ohm across it: PASSTHRU)
+    ('U103 Q1 -> U710 CLK', ('U103', '12'), ('U710', r'^CLK_\d+$'), ('U710', r'^CLK_N_')),
+    ('U103 Q1_N -> U710 CLK_N', ('U103', '11'), ('U710', r'^CLK_N_'), ('U710', r'^CLK_\d+$')),
+    ('U103 Q3 -> U810 CLK', ('U103', '7'), ('U810', r'^CLK_\d+$'), ('U810', r'^CLK_N_')),
+    ('U103 Q3_N -> U810 CLK_N', ('U103', '6'), ('U810', r'^CLK_N_'), ('U810', r'^CLK_\d+$')),
+    ('U201 Q -> U710 D (injection)', ('U201', '11'), ('U710', r'^D_\d+$'), ('U710', r'^D_N_')),
+    ('U201 Q_N -> U710 D_N (injection)', ('U201', '10'), ('U710', r'^D_N_'), ('U710', r'^D_\d+$')),
+    ('U301 Q -> U810 D (injection)', ('U301', '11'), ('U810', r'^D_\d+$'), ('U810', r'^D_N_')),
+    ('U301 Q_N -> U810 D_N (injection)', ('U301', '10'), ('U810', r'^D_N_'), ('U810', r'^D_\d+$')),
+    ('U104 OUT2_P -> J104 (REFCLK TP)', ('U104', '13'), ('J104', r'^In'), ('U104', r'^OUT2_N')),
+    ('U101 OUT2+ -> U105 A', ('U101', '8'), ('U105', r'^A'), ('U105', r'^B')),
+    ('U101 OUT2- -> U105 B', ('U101', '9'), ('U105', r'^B'), ('U105', r'^A')),
 ]
 # (The GNSS samplers' Q / Q-bar to their mux's port C cannot be walked here: their nets are in RAILS, for the power
 # check, and walks stop at RAILS.  tools/net_check.py walks them, polarity included: "GNSS n sampler out".)

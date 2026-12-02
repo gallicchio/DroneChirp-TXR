@@ -480,6 +480,19 @@ ANCHORS.update({
 })
 GROUP_OF = {}
 
+# ---- RC3 (docs/RC3_PLAN.md; gen/rev.py) --------------------------------------------------------------------------------
+# RC3's placement is RC2.1's (tools/podfix/lineage/placement_pw5.json, held by DRONECHIRP_PLACE_BASE: Plan.pin_base)
+# with the parts below moved or added.  RC3_ANCHORS: ref -> at(...), a part placed by hand for RC3 (new, or moved);
+# PLACE_FREE: refs released from the base for the placer to put again (parts that follow a moved part).
+import rev as REV
+RC3_ANCHORS = {}
+PLACE_FREE = set()
+if REV.RC3:
+    import rc3_place
+    RC3_ANCHORS.update(rc3_place.anchors(at))
+    PLACE_FREE |= set(rc3_place.FREE)
+    ANCHORS.update(RC3_ANCHORS)
+
 
 # ---- CostasLink's placement engine (gen/placement.py there), its LO blocks and label strips removed ----
 def turn(x, y, rot):
@@ -954,13 +967,123 @@ class Plan:
                     self._bands.append((ref, (x0 - FAN_BAND, y0 - FAN_BAND, x1 + FAN_BAND, y1 + FAN_BAND)))
         return self._bands
 
+    def pin_base(self, first):
+        """(RC3, Pod layout agent 9, 2026-12-01; review B9: a frozen placement, then steps)  DRONECHIRP_PLACE_BASE=FILE
+        holds every part of an earlier placement where that file has it, unless it is named in PLACE_FREE (RC3's moved
+        parts, below) or anchored afresh: a netlist change then places its new parts and nothing else (without this the
+        placer re-dealt 32 passives, C418 and R496 among them, for six new 0402s).  Called after the hand placers (which
+        must run as they always did: they also record which parts are chain parts, on a line or snug), so one that
+        re-derives an old part's spot from the changed netlist cannot move it, and before the new parts are placed."""
+        path = os.environ.get("DRONECHIRP_PLACE_BASE", "")
+        if not path:
+            return
+        base = json.load(open(path))["place"]
+        for ref, p in base.items():
+            if ref in self.comps and ref not in PLACE_FREE and ref not in RC3_ANCHORS:
+                if not first and ref in self.pos and tuple(self.pos[ref]) != tuple(p) and ref not in self.pinned:
+                    self.report.append("pinned %s back to the base placement (a hand placer had moved it)" % ref)
+                self.pos[ref] = tuple(p)
+                self.pinned.add(ref)
+
+    def place_near(self, ref, host, net, reach, faces="FB", gap=GAP):
+        """(RC3) A part put AT the pad it serves: its own pad on `net` as close to `host`'s pad on `net` as courtyards
+        allow, within `reach` (pad centre to pad centre), on the first of `faces` with a spot.  Decoupling, pulls and
+        thermometers are placed this way, before the placer's own pass, so the rule "at its pin" is met by
+        construction (docs/RC3_PLAN.md items 1, 3, 4, 8, 15) and reported when it cannot be."""
+        hpin = None
+        if "." in host:                             # (RC3) "U201.12": that pad of the host, not its first on the net
+            host, hpin = host.split(".", 1)
+        if ref not in self.comps or host not in self.comps or host not in self.pos:
+            return False
+        short = lambda n: n.split("/")[-1]
+        if net == "*":                              # (RC3) beside the host, whatever the nets: its first pad at the host's
+            hp, mp = sorted(self.fp(host)["pads"])[:1], sorted(self.fp(ref)["pads"])[:1]     # first pad (a test pad's
+        else:                                                                               # ground pad by its cluster)
+            hp = [n for n in self.fp(host)["pads"] if short(self.pin_net.get((host, n), "")) == net]
+            mp = [n for n in self.fp(ref)["pads"] if short(self.pin_net.get((ref, n), "")) == net]
+            if hpin is not None:
+                hp = [n for n in hp if n == hpin]
+        if not hp or not mp:
+            self.report.append("RC3: %s or %s has no pad on %s: %s not placed by hand" % (ref, host, net, ref))
+            return False
+        hx, hy = self.pad_xy(host, hp[0])
+        court = self.fp(ref)["court"]
+        mx, my = self.fp(ref)["pads"][mp[0]][:2]
+        tht = self.fp(ref)["tht"]
+        near = []                                     # the courtyards that could be met: within reach + 6 mm
+        for oref, opos in self.pos.items():
+            if oref == ref:
+                continue
+            ob = self.bbox(oref)
+            if ob[2] < hx - reach - 6 or ob[0] > hx + reach + 6 or ob[3] < hy - reach - 6 or ob[1] > hy + reach + 6:
+                continue
+            near.append((ob, opos[3], self.fp(oref)["tht"]))
+        n = int((reach + 1.5) / 0.1)
+        for side in faces:
+            cands = []
+            for rot in (0, 90, 180, 270):
+                px, py = place_pt((mx, my), (0.0, 0.0, rot, side))      # my pad from my centre at this turn
+                for i in range(-n, n + 1):
+                    for j in range(-n, n + 1):
+                        dx, dy = i * 0.1, j * 0.1
+                        d = math.hypot(dx, dy)
+                        if d > reach:
+                            continue
+                        x, y = hx + dx - px, hy + dy - py              # my pad at the host's pad + (dx, dy)
+                        b = bbox_of(court, (x, y, rot, side))
+                        if any((os_ == side or ot or tht) and hit(b, ob, gap) for ob, os_, ot in near):
+                            continue
+                        cands.append((round(d, 3), abs(dx) + abs(dy), rot, x, y))
+            for d, _, rot, x, y in sorted(cands)[:400]:
+                pos = at(round(x, 3), round(y, 3), rot, side)
+                why = self.blocked(ref, pos)
+                if why and why not in self.pos:        # a keep-out, the edge, planned copper: not this spot
+                    continue
+                if why:                                # the placer's own 0.3 mm courtyard gap, tighter here by `gap`
+                    if hit(bbox_of(court, pos), self.bbox(why), gap):
+                        continue
+                self.pos[ref] = pos
+                self.pinned.add(ref)
+                self.near[ref] = gap
+                self.report.append("RC3: %s at %s.%s (%s), pad to pad %.2f mm, face %s" % (ref, host, hp[0], net, d, side))
+                return True
+        self.report.append("RC3: NO SPOT for %s within %.1f mm of %s.%s (%s)" % (ref, reach, host, hp[0], net))
+        return False
+
     def auto(self):
+        self.pinned = set()
+        self.near = {}                             # ref -> the courtyard gap place_near gave it
         self.chains()
         self.clock_parts()
         self.ff_legs()
         self.bank_support()
         self.revb_parts()
         self.rail_caps()
+        self.pin_base(False)
+        if REV.RC3:
+            # (Pod layout agent 10) the parts placed at their pads keep off every planned row the routes lay, not only
+            # the ones revb_parts gathered (rc3_2's C736 had landed on G0_MQ's via, C839 on G1_MQB's)
+            pin_ = lambda r, n: self.pad_xy(r, n)
+            extra = []
+            for f in (RP.mux_lines, RP.gtp_escapes, RP.escapes, RP.power_entry, RP.u104_supply):
+                try:
+                    extra += f(pin_)
+                except (KeyError, AssertionError, StopIteration):
+                    pass
+            try:                                   # and gen/rc3_supply.py's rows (U517 had landed on +3V3's trunk)
+                import rc3_supply
+                extra += rc3_supply.copper(pin_, lambda r, n: self.pin_net.get((r, n), "").split("/")[-1])
+            except (KeyError, AssertionError, StopIteration):
+                pass
+            keep_ = RP.keepouts(None, [c for c in extra if c[0] != "zone"])
+            for c in extra:                        # B.Cu tracks too (C539 had landed on TX0_N's bottom escape):
+                if c[0] != "zone" and c[0] != "via" and c[2] == 2:    # revb_plan.keepouts takes the top layer's only
+                    h = c[4] / 2 + 0.12
+                    for (x0, y0), (x1, y1) in zip(c[3], c[3][1:]):
+                        keep_.append((min(x0, x1) - h, min(y0, y1) - h, max(x0, x1) + h, max(y0, y1) + h, "B"))
+            self.planned_keep = list(getattr(self, "planned_keep", [])) + keep_
+            for row in rc3_place.NEAR:
+                self.place_near(*row)
         todo = [r for r in sorted(self.comps, key=refkey) if r not in self.pos]
         for _ in range(8):
             left = []
@@ -980,7 +1103,7 @@ class Plan:
 
     # ---- pushing apart ---------------------------------------------------------------------
     def fixed(self, ref):
-        return ref in ANCHORS or ref in self.chain_parts
+        return ref in ANCHORS or ref in self.chain_parts or ref in getattr(self, "pinned", ())
 
     def blocked(self, ref, pos):
         """Why a part at `pos` cannot be there: another courtyard, the edge, the socket's pads."""
@@ -1031,6 +1154,9 @@ class Plan:
             if opos[3] != side and not (self.fp(oref)["tht"] or self.fp(ref)["tht"]):
                 continue
             gap = SNUG if (ref in self.snug or oref in self.snug) else GAP
+            near_ = getattr(self, "near", {})
+            if ref in near_ or oref in near_:
+                gap = min(gap, near_.get(ref, gap), near_.get(oref, gap))
             if ref in self.loose and oref in self.loose:
                 gap = LOOSE_GAP
             if hit(b, self.bbox(oref), gap):
@@ -1901,6 +2027,16 @@ def _put_two(self, ref, pads, side="F"):
         if all(math.hypot(got[n][0] - want[n][0], got[n][1] - want[n][1]) < 0.06 for n in nums):
             self.pos[ref] = at(cx, cy, rot, side)
             return
+    if REV.RC3 and len(nums) == 2:
+        # (RC3, Pod layout agent 10: a part given a larger package by list N row 11, e.g. R103 0402 -> 0603) the same
+        # centre and the same pad order along the same axis, its own pitch
+        ux, uy = want[nums[1]][0] - want[nums[0]][0], want[nums[1]][1] - want[nums[0]][1]
+        for rot in (0, 90, 180, 270):
+            got = {n: place_pt(fpp[n][:2], (cx, cy, rot, side)) for n in nums}
+            vx, vy = got[nums[1]][0] - got[nums[0]][0], got[nums[1]][1] - got[nums[0]][1]
+            if ux * vx + uy * vy > 0 and abs(ux * vy - uy * vx) < 1e-6 * (1 + abs(ux) + abs(uy)) * (1 + abs(vx) + abs(vy)):
+                self.pos[ref] = at(cx, cy, rot, side)
+                return
     raise SystemExit("placement: no rotation of %s puts its pads where gen/revb_plan.py says" % ref)
 
 
@@ -1971,8 +2107,11 @@ def opamp_parts(self):
     # gates in, the placer had moved C101 4 mm from the LTC6957's IN+ pin and R104 among the row's vias, and
     # Net-(U101-IN+) failed in the RF stage of every route started so (2026-11-25)
     _put_two(self, "C101", {"REF_PAD": (44.425, 91.02), "REF_SQIN": (44.425, 90.06)})
-    _put_two(self, "C102", {"Net-(U101-IN-)": (44.825, 93.06), "GND": (44.825, 94.02)})
-    _put_two(self, "R103", {"REF_PAD": (44.175, 95.17), "GND": (44.175, 96.19)})
+    # (RC3 rc3_2, N7: U101.4's node is named REF_SQIN_N; the same pad, whichever netlist is read)
+    _put_two(self, "C102", {"Net-(U101-IN-)": (44.825, 93.06), "REF_SQIN_N": (44.825, 93.06), "GND": (44.825, 94.02)})
+    # (RC3 rc3_2: R103 in 0603, its centre 0.4 mm south so its courtyard clears C102's)
+    _put_two(self, "R103", {"REF_PAD": (44.175, 95.57), "GND": (44.175, 96.59)} if REV.RC3 else
+             {"REF_PAD": (44.175, 95.17), "GND": (44.175, 96.19)})
     _put_two(self, "R104", {"+3V3_RF": (45.625, 96.82), "REF_FILTA": (45.625, 95.8)})
     put += ["C101", "C102", "R103", "R104"]
     # loop 1's 100 ohm (section C's output to Q501's base, 30 mm north) just north-east of its section, on its way:
@@ -1988,12 +2127,16 @@ def opamp_parts(self):
     _put_two(self, "R436", {"MON_2V5_CML": (39.75, 122.05), "GND": (39.75, 123.07)})
     _put_two(self, "R430", {'MON_5V': (42.75, 122.05), 'GND': (42.75, 123.07)})
     _put_two(self, "R435", {'+2V5_CML': (44.0, 122.82), 'MON_2V5_CML': (44.0, 121.8)})
-    _put_two(self, "R536", {'+3V3': (47.0, 123.32), 'THERM_N': (47.0, 122.3)})
+    # (RC3 item 1, Pod layout agent 9, 2026-12-01) THERM_N's pull-up is fed from HEAT_ARM on netlist rc3_1 and from +3V3 on
+    # RC2.1's: the same pad, whichever netlist is read
+    _put_two(self, "R536", {'+3V3': (47.0, 123.32), 'HEAT_ARM': (47.0, 123.32), 'THERM_N': (47.0, 122.3)})
     _put_two(self, "R506", {'Net-(U501C--)': (45.25, 123.57), 'HEAT1_I': (45.25, 122.55)})
     _put_two(self, "R517", {'Net-(U501A--)': (41.45, 123.02), 'HEAT2_I': (41.45, 122.0)})
     _put_two(self, "R528", {'Net-(U501B--)': (41.95, 120.77), 'HEAT3_I': (41.95, 119.75)})
     _put_two(self, "R542", {'Net-(U501D--)': (33.75, 123.57), 'HEAT4_I': (33.75, 122.55)})
-    _put_two(self, "R515", {'Net-(C506-Pad2)': (36.285, 120.227), 'Net-(Q502-B)': (36.285, 121.247)})
+    # (RC3 rc3_4: the pass device is a MOSFET, its base net now Net-(Q502-G); the same pad, whichever netlist is read)
+    _put_two(self, "R515", {'Net-(C506-Pad2)': (36.285, 120.227), 'Net-(Q502-B)': (36.285, 121.247),
+                            'Net-(Q502-G)': (36.285, 121.247)})
     put += ["R427", "R428", "R429", "R436", "R430", "R435", "R536", "R506", "R517", "R528", "R542", "R515"]
     for r in ("R506", "R517", "R528", "R542", "R515"):
         self.loose.discard(r)                          # LOOSE_GAP is for the rows by the chip
@@ -2002,7 +2145,8 @@ def opamp_parts(self):
     x4, _ = self.pad_xy("U501", "4")
     fpp = self.fp("C514")["pads"]
     d = math.hypot(*[a - b for a, b in zip(*[fpp[k][:2] for k in sorted(fpp)][:2])])
-    _put_two(self, "C514", {"+3V3": (x4, yo + 5.1 - d / 2), "GND": (x4, yo + 5.1 + d / 2)})
+    _put_two(self, "C514", {"+3V3": (x4, yo + 5.1 - d / 2), "+5V": (x4, yo + 5.1 - d / 2),    # (RC3 rc3_4: U501 on +5V)
+                            "GND": (x4, yo + 5.1 + d / 2)})
     put.append("C514")
     return put
 

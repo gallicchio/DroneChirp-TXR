@@ -3,6 +3,8 @@ import sys, os
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [M + "/gen", M + "/tools", M + "/sim"]
 import pcbnew, tune, stitch
+import board_frame, board_info      # gen/stitch.py and gen/drcfix.py place by board_info.ORIGIN: the board must sit there
+board_frame.need_generator_frame(sys.argv[1], board_info, "join_pass")
 b = pcbnew.LoadBoard(sys.argv[1])
 if stitch.join_return_vias(b, stitch.fast_nets(tune.measure(b))):
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())

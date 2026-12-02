@@ -8,6 +8,7 @@ in gen/board.py's refill step after the last fill; the caller fills again if any
 """
 import json, os, subprocess, tempfile
 import pcbnew
+import board_info as BI
 
 STEPS = (0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2)
 _KEEP = []                  # removed items stay referenced (KiCad 10's SWIG: gen/tidy.py)
@@ -66,7 +67,8 @@ def fix(board, out=print):
         for a, b in (objs, objs[::-1]):
             if a.GetClass() == "PCB_VIA" and a.GetNetname() == "GND":
                 out("   drcfix: a ground via at (%.2f, %.2f) met %s: removed" % (
-                    pcbnew.ToMM(a.GetPosition().x) - 25, pcbnew.ToMM(a.GetPosition().y) - 25, b.GetNetname().split("/")[-1]))
+                    pcbnew.ToMM(a.GetPosition().x) - BI.ORIGIN[0], pcbnew.ToMM(a.GetPosition().y) - BI.ORIGIN[1],
+                    b.GetNetname().split("/")[-1]))
                 board.Remove(a)
                 _KEEP.append(a)
                 n += 1

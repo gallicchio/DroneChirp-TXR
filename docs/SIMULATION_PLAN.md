@@ -270,6 +270,16 @@ leg) / 42 dB (two-leg bound) of isolation at L1 against FRONTEND 3.3's 59 dB. On
 - every fast lane routed as a coupled, delay-matched pair, so its common-mode radiation stays small;
 - checked by `tools/launch_check.py --gnss-keepout` on every board, and confirmed by EM (strip_iso p5/p6) on the
   final copper: at least 59 dB at L1 (67 dB at L5 for a tri-band lane).
+- **How a coupled pair crosses (coordinator, 2026-12-01, from DroneChirp-ECP5's planned lanes).** The routers hold the
+  rule as per-net zones: inside the 3 mm band the inner layers are open to a single track only along one-cell channels
+  at right angles to the input. A pair's centreline is kept a leg's offset off every keep-out, so it can never use a
+  channel: until this date every coupled pair went round the jacks on the outer layers instead (on the ECP5, both
+  transmit lanes down the 1.5 mm edge rails).
+  - A planned lane names a **crossing window**: a box where the inner layers' band is lifted for that lane's two nets
+    only.
+  - The window is drawn where the lane meets the input at 60 deg or more, under solid In1.
+  - The jack's 5 mm disc, the via ban inside the band and the outer layers' band all stay.
+  - `--gnss-keepout` checks the angle on the copper, and the EM run on the planned copper judges the result.
 
 **Waiver, the pod's QTH lane breakout (coordinator, 2026-11-26, from S1c's synthetic models):** the via spec (-20 dB
 to 6 GHz, -15 dB at 6-12 GHz) is waived at J1's GTP lane breakout.
@@ -311,6 +321,24 @@ reference the same plane, one on each face, needs no return via. An example is F
 bridge, where In3/In4 and the F/B fills are cut. The return current passes from one face to the other around the
 via's antipad edge. --return-vias lists such vias; the gate accepts them with this reason. First case: the pod's
 REFCLK_P/N vias on the centre bridge (pw5d).
+
+**Return vias for the fast single-ended class (coordinator, 2026-12-01, on the rules audit; both boards):** SDRAM,
+RGMII, SD and eMMC lines (the HS class, and the eMMC's nets by name until they bind to it). A via between two layers
+that share one reference plane needs no return via, as above. A via that changes reference plane needs a ground via
+within 1.5 mm. In a BGA's ball field, the BGA's own ground-ball vias count. Gated by tools/rules_check.py
+(fast_se_via). Coupled pairs and RF lines keep their own rule: a ground via within 1.0 mm of each fast via (gated);
+"within 1.5 mm, or the partner via" is reported beside it.
+
+**Power and ground via sizes, by role (coordinator, 2026-12-01; both boards):** the net classes keep their sizes
+(gen/project.py: Power, Power_5V and GND vias 0.60/0.30), and the gate classifies each via by what it does:
+- (a) **trunk vias** at class size, 0.60/0.30. These are regulator outputs, In4 (or the pod's supply-layer) spines,
+  hops and feeds, and any rail track of 0.5 mm or more changing layer. Each layer change has at least two, and enough
+  for the rail's current from the supply-plan table at 1.0 A or less per 0.30 mm drill (0.7 A per 0.25 mm), so a
+  heater or core-rail trunk may need three or more.
+- (b) **every other power and ground via** outside a ball field at 0.45/0.25 or more. These are pad fan-outs,
+  stitching, and the return vias beside fast vias (gen/fastvia.py; S4's models).
+- (c) **a ball field** at 0.30/0.15, listed for the order notes (filled and capped).
+- (d) after closure, the grow pass (tools/route_grow_vias.py) takes what it can to the next size.
 
 **PDN target on passive bias ports (coordinator, 2026-11-26, from the pod power helper):** pdn.py's flat 0.269 ohm to
 100 MHz isn't applied to passive bias ports (VT termination resistors, pull-ups, output feed chokes). One 0402 100 nF
@@ -359,3 +387,40 @@ derived, and on both boards it bound no net, because the pairs were written as c
 - **F-B through vias:** leave them unholed (-29.5 dB).
 - **F-In5 and In2-In5:** 0.6 mm on their passed layers passes.
 - **GNSS jack launches:** the voids stay on all six inner layers and B (with In4-In6 not voided: -10.9 dB, a fail).
+
+**Level in the thermal gate (coordinator, 2026-12-01, from strategy review A3 and Thermal agent T1):**
+`sim/thermal_timing.py --level` reports three lab-to-flight level paths per channel and row, beside the timing paths.
+Each term is |dB/°C| times that part's own temperature change. No coefficient is measured yet.
+- **Ls** (the flip-flop's swing at its sibling's 0.0013 dB/°C; every coefficient published, sibling or modelled):
+  **gated at 0.030 dB or less, worst over the variants.** That is the lab-to-flight figure the README quotes, and the
+  one JACOBS row 15 sets against 10^-3. Target: 0.013 dB or less.
+- **LM** (the level monitor's own drift): target 0.0043 dB or less (10^-3 in power), so the monitor can carry the
+  flip-flop's level into flight.
+- **L** (the swing at its data-sheet bound, 0.0392 dB/°C): reported against 0.030 dB, not gated, until board 1
+  measures the swing's tempco. Heater layout can't meet it on either board; if the measured tempco is near the bound,
+  the fix is a loop sensor at each transmit flip-flop.
+- **First results:** pod RC2.1 Ls 0.029 dB, LM 0.008, L 0.137. ECP5 as placed (pl_tap19) Ls 0.034, a fail; with
+  T1's eight heater and sensor moves Ls 0.015, LM 0.006, L 0.086, and P2f 3.44 ps, P3 5.35, P4 1.30.
+- **Within a map:** a hover-to-transit change shifts Ls by 0.0017 dB on a cold day and by 0.010 dB on the hot day at a
+  65 °C set point, where a loop sits at its floor. So the set point is chosen per campaign (see THERMAL.md).
+
+**The heater pass devices' junctions, the Tj gate (coordinator, 2026-12-01, from Thermal agents T1 and T2; both
+boards):** two lines, both at the heater supply's high bound, 5.5 V (the pod's 3.3 V group at 3.465 V):
+- **Steady:** every flight and lab case at the per-campaign rule's set points (58, 65 and 70 C), each pass device at its
+  own share of its group's solved power: **Tj at or below 125 C.**
+- **Fault bound:** one loop stuck at half supply (I* = V / 2 R_total), on the 40 C day at the 70 C set point, the other
+  loops as solved: **Tj under the part's 150 C, with the margin reported,** and the time from the stuck gate to THERM_N
+  falling, with the junction's peak until then.
+- Tj = the plate under the device + P x theta; theta = the device's Rth(j-sp) maximum (BUK98150-55A/CUF, 15 K/W, since
+  2026-12-01) + its drain pour's net path.
+- **Placement rule:** each pass device's drain pour is 120 mm2 or more of compact B.Cu, planned before routing.
+- **Tools:** the ECP5's sim/thermal_passdev.py (sim/thermal_timing.py's TJ lines); the pod's
+  `DRONECHIRP_REV=rc3 tools/podfix/heater_tj.sh` on a routed RC3 board. The pod's RC2.1 keeps its released single line
+  (125 C at the 5.5 V hot-day bound, Q501 accepted past it).
+- **First results** (THERMAL.md 15 in each repo): pod RC3 layout A with 120 mm2 pours, steady 103-114 C, fault bound
+  124-140 C; ECP5 pl_t1 with 10 x 10 mm pours, 108.6 C and 125.0 C. In time, THERM_N falls after 73-321 s for two
+  groups on each board and never for the other two, whose junctions then hold at 113-120 C.
+- **Outside both lines, recorded:** a shorted pass device (THERM_N cannot end it, and 85 C-rated parts pass their rating
+  by 10-25 C on a 40 C day: the coordinator's question of a high-side switch on each heater feed, opened by HEAT_ARM);
+  a string bypassed by a supply-to-drain short (an assembly fault: a bring-up resistance check of each string and a
+  layout rule keeping supply copper off the drain pours).

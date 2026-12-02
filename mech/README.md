@@ -4,6 +4,10 @@ Two printed half-shells close over the regulated zone (y 24.3-144.0), top and bo
 closed-cell PE foam: **9 mm in the roof** (it was 3), 6 mm in the floor. Two zip ties in the grooves across them hold
 them together.
 
+- **Mid-span supports (review finding B7, 2026-12-01):** two props, posts from the floor with silicone pads, press the
+  board up against the top shell at mid-span, and four lugs tie the top shell's ends to the pod's own four screws.
+  With them the first bending mode is 137-182 Hz in the model; without the lugs, 60-105 Hz. See "Bending modes (B7)".
+
 - **Capped ports:** the zone's test points (four MMCX on top, five under the board) and the pMCU's Tag-Connect (J403)
   have printed caps, so they can be probed and programmed with the cover on.
 - **What the model assumes:** `sim/thermal.py`'s "cover" cases take their h over the zone from this cover's 1-D
@@ -92,6 +96,63 @@ outputs, and what voltage or power limits they need to respect."
 - **The check is unchanged (PASS).** A cut-in label cannot reach an opening or a clearance. The shells lose 0.3 g.
 - **Renders:** docs/images/readme/cover_labels_*.png (the built STLs, from `part = "labelled"`).
 
+## Bending modes (B7)
+
+Thermal agent T2's bending-mode helper, 2026-12-01. [Review finding B7](../docs/review/STRATEGY_B.md): nothing
+estimated the board's first bending mode, and a multirotor's motor band is roughly 50-200 Hz.
+[DECISIONS](../docs/review/DECISIONS.md) B7 sets the rule: a mid-span support in the cover if the mode is under 100 Hz.
+
+- **What is modelled** (`mech/modes.py`, the same file in both DroneChirp repos):
+  - the board as a thin plate on a 2 mm grid, with its slots and cut-aways left out (checked against closed forms to
+    0.06 %);
+  - every part of the placement as a point mass, the jacks with their cables' plugs;
+  - the four holes either pinned or clamped (the truth lies between);
+  - each long side of the cover as a beam read from the STLs: both shells' walls with 15 mm of roof or floor.
+    The two sides together are about 7 times as stiff as the board across its width (EI 2.2 N m2 a side, against
+    the board's 0.61);
+  - the props as 20 kN/m pads, the lugs as 30 kN/m springs to the screws.
+- **The supports, as `cover.scad` draws them** (the mode helper, 2026-12-01):
+  - **two props:** posts from the bottom shell's floor at (8.75, 81.75) and (75.75, 79.0), each with a 4 x 2 mm
+    silicone disc (50 Shore A) that presses the board up against the top shell's ledge;
+  - **four lugs:** the top shell's ends reach the pod's own screws, M3 x 12 at H1 and H2 into the Brain-1's standoffs
+    and M2 x 10 at H3 and H4 into the far-end bracket. The cover is then a beam between the screws and carries its own
+    weight.
+- **As built: 137-182 Hz, so no further support is needed.** These are the three rows with the props and lugs:
+  - the ledges loose, 137-179 Hz;
+  - the ledge closed beside each prop, 148-179 Hz;
+  - gripped at the zip ties, 149-182 Hz.
+  - The low end (ledges loose, holes pinned) is 37 Hz over the 100 Hz rule.
+  - The sensitivities nearest 100 Hz, on that row: the lugs half as stiff 119 Hz; PETG at 0.8 GPa 127; the board and
+    parts 20 % heavier, or the pads half as stiff, 128; FR-4 at 17 GPa 131. A 1 mm grid moves it by 0.3 Hz.
+- **The lugs are what carry it.**
+  - Without them (round eight's cover) the cover hangs on the board: 60-101 Hz gripped at the ties, 64-105 with the
+    props alone.
+  - With the lugs and no props it is 148-180 Hz if the ties grip the edges. If the printed ledges do not grip, the
+    board is on its own: the bare board's 87 Hz, pinned. The props make the board follow the cover whatever the fit.
+- **The review's 64 Hz took the cover as dead mass** on the board's edges (58-108 Hz in this model). As built it
+  doesn't apply: the lugs take the cover's weight to the screws, and its walls carry the board at mid-span through the
+  props. It is about what the pod would be without its lugs.
+- **The far-end bracket must be stiff.** The model holds H3 and H4 rigidly. With a bracket of 100 kN/m at each hole
+  the low end is 131 Hz; at 50 kN/m 123; at 20 kN/m 101. With the far end free, the pod is a cantilever from the
+  tongue at 15 Hz. No bracket is drawn yet (docs/LAYOUT.md: "the connector alone cannot carry it on a drone").
+- **It is still in the motor band.** 137-182 Hz passes the rule but sits in the band's upper half. The IMU's spectrum
+  in flight shows whether the motors drive it (docs/BRINGUP.md phase 7).
+- **The cost:**
+  - the props leak about 30 mW from a 65 C zone into 0 C air (`check_cover.txt`; 50 mW allowed);
+  - their foam cut-outs raise the flight h from 3.84 to 3.86;
+  - the shells gain 3.3 g.
+- **Where:**
+  - every row is in `mech/modes.txt` (`python3 mech/modes.py`, about three minutes on one core);
+  - the figure below comes from `python3 mech/modes.py --figure`;
+  - the props' and lugs' check is in `check_cover.txt` (PASS);
+  - the tap test is docs/BRINGUP.md phase 7.
+
+![The pod's first bending mode with the cover on, at the two ends of the as-built range](../docs/images/mech/modes_first.png)
+
+*The first bending mode, cover on as built. Left: the ledges loose, the holes pinned, 137 Hz. Right: gripped at the
+zip ties, the holes clamped, 182 Hz. The colour is the deflection against the antinode's. Marked: the props, the
+lugs, the zip ties, the IMU (U414, 95 % of the antinode's motion) and where to tap.*
+
 ## What changed from round seven
 
 The mech agent ported DroneChirp-ECP5's cover to the pod, 2026-11-26.
@@ -137,7 +198,8 @@ agent 2's moves. `MECH_ROOT` and `MECH_IMG` let the scripts run from outside the
 
 ## The check (check_cover.txt): PASS
 
-On build/placement.json, the current placement (= build/podfix/src/placement_p27.json, docs/LAYOUT.md), 820 parts.
+On build/placement.json, the current placement (docs/LAYOUT.md), 824 parts. Rerun 2026-12-01 with the props and the
+lugs, on STLs rebuilt from `cover.scad`.
 
 | | |
 |---|---|
@@ -150,7 +212,9 @@ On build/placement.json, the current placement (= build/podfix/src/placement_p27
 | J403's TC2030 plug through its 11.6 x 8 port | 0.80 mm to the shell and the foam |
 | The foams in their shells | 0.19 mm (roof), 0.20 mm (floor) from the walls and the ledge's chamfer |
 | The zone | roof and floor closed but for the ten ports; end walls 100 % closed at the tongues; side walls open only at the GNSS notches (118.8 mm² each, a fitted nut fills 55.4) |
-| Foam cut-outs | roof: the cans, the baluns, the GNSS jacks and nuts, the four MMCX test points, the ports (14.4 % of it); floor: the five MMCX ports, the BCP56s, U105, U108, J701/J801's legs (8.1 %) |
+| Foam cut-outs | roof: the cans, the baluns, the GNSS jacks and nuts, the four MMCX test points, the ports (14.4 % of it); floor: the five MMCX ports, the BCP56s, U105, U108, J701/J801's legs, the two props (9.0 %) |
+| The props | each tip 1.70 mm from the board (its disc pressed 0.3 mm), the top ledge bearing beside it; bare board round each disc to 3.63 mm (C266) and 4.97 mm (TP401); 30.0 mW of heat leak in all, of 50 allowed |
+| The lugs | each boss on its hole's pad: M3 x 12 at H1, H2; M2 x 10 at H3, H4. Nearest plugs: J902's GH plug 0.67 mm from the lug at H2, J406's 4.84 mm, the jack end's SMA nuts 1.78 mm |
 
 The same check on round seven's STLs failed in 11 places:
 
@@ -165,10 +229,12 @@ The same check on round seven's STLs failed in 11 places:
 | 1 | Top shell, bottom shell | PETG or ASA, printed solid, roof/floor down, no supports | 1 + 1 | |
 | 2 | Port caps (`cover_caps.stl`) | the same, flange down | 10 | In every port for flight and calibration. Take one out to probe (with a straight MMCX plug) or to program. Nine round, one for J403; every stem 4.0 mm past the wall. |
 | 3 | **Roof foam** | closed-cell PE (crosslinked, e.g. XLPE, about 30 kg/m3, k about 0.038), **9 mm**, adhesive on one side; die-cut to `mech/foam_roof_9mm.dxf` (79.8 x 116.1 mm outline, its cut-outs) | 1 | **Adhesive side to the roof.** Press it into the top shell against the end walls, its cut-outs over the cans and the ports. **The heater budget depends on it** (9 mm, not 3: "The roof foam" above). |
-| 4 | Floor foam | the same, 6 mm; die-cut to `mech/foam_floor_6mm.dxf` (78.2 x 116.1 mm) | 1 | Adhesive side to the floor; its cut-outs over the five floor ports, the BCP56s, U105, U108 and the GNSS jacks' legs. |
+| 4 | Floor foam | the same, 6 mm; die-cut to `mech/foam_floor_6mm.dxf` (78.2 x 116.1 mm) | 1 | Adhesive side to the floor; its cut-outs over the five floor ports, the BCP56s, U105, U108 and the GNSS jacks' legs, and a hole and a slit for each prop's post and rib. |
 | 5 | **End-wall gaskets** | soft closed-cell silicone or EPDM sponge, 2 x 2 mm, adhesive on one side | 43 + 27 mm a shell (the runs `check_cover.txt` lists) | Under each end wall where it stands 1.0 mm off the board. The tallest part under them is U413, 0.78 mm. **The heater budget depends on these.** |
 | 6 | **GNSS-jack foam glands** | closed-cell PE, 6 mm, 12 x 14 mm, 8 mm hole 7.3 mm from one 12 mm edge, slit to that edge | 2 | Round each GNSS plug's nut, pushed into its notch after the cable is on. **The heater budget depends on these.** |
 | 7 | Zip ties | 3 mm | 2 | In the grooves at y 44 and 100. |
+| 8 | **Prop pads** | silicone rubber disc, 50 Shore A, 4.0 mm across, 2.0 mm thick | 2 | On the two props' seats in the bottom shell (a drop of silicone adhesive), before the board goes in. The board presses each in 0.3 mm. **The first bending mode depends on these** ("Bending modes (B7)"). |
+| 9 | Screws through the lugs | M3 x 12 at H1, H2 (into the Brain-1's standoffs); M2 x 10 at H3, H4 (into the far-end bracket) | 2 + 2 | Each head sits in its boss's counterbore. **The first bending mode depends on these and on a stiff far-end bracket.** |
 
 The DXFs (and SVGs of the same) are the foams seen from above the pod, in mm, in the board's frame with y negated (as
 the STLs). The roof foam's adhesive side faces the viewer; the floor foam's faces away. The outlines are not symmetric,
@@ -218,10 +284,11 @@ model has since moved on:
 
 | Item | Mass |
 |---|---:|
-| Shells and caps, printed solid in PETG | **60.3 g** (top 29.2 + bottom 26.8 + caps 4.3), from the STLs' 47.5 cm3 at 1.27 g/cm3 |
-| The same in ASA | 50.8 g |
-| Foams, closed-cell PE at 30 kg/m3 | **3.6 g** (roof 2.14 g, 71.4 cm3; floor 1.50 g, 50.0 cm3), from their STLs |
-| **The cover** | **63.9 g** in PETG (54.4 g in ASA); the gaskets and glands under 1 g more |
+| Shells and caps, printed solid in PETG | **63.6 g** (top 32.4 + bottom 27.0 + caps 4.3), from the STLs' 50.1 cm3 at 1.27 g/cm3; the props and lugs add 3.3 g |
+| The same in ASA | 53.6 g |
+| Foams, closed-cell PE at 30 kg/m3 | **3.6 g** (roof 2.14 g, 71.4 cm3; floor 1.49 g, 49.6 cm3), from their STLs |
+| **The cover** | **67.2 g** in PETG (57.2 g in ASA); the gaskets, glands and prop pads under 1 g more |
+| Before the props and lugs (2026-11-26) | 63.9 g |
 | Round eight with 3 mm of roof foam, for comparison | 63.0 g (60.5 + about 2.5 of foam) |
 | Round seven, for comparison | 54.4 g (42.9 cm3) |
 

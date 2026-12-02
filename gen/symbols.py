@@ -87,15 +87,20 @@ def lmx2572():
     right = ["23", "22", None, "19", "18", None, "12", "35", None, "2", "4", "6", "13", "14", "25", "31", "34", "39", "40"]
     top = ["7", "11", "15", "21", "26", "37", "10"]
     bottom = ["3", "27", "29", "33", "36", "38", "EP"]
+    # (the six supplies at 12.7 mm; VregIN, the last on the top edge, 5.08 mm in from where the pitch would put it:
+    # there its name stood on RFoutAP's)
     return table_symbol("LMX2572", "LMX2572", left, right, top, bottom, 91.44,
-                        "TI LMX2572 6.4 GHz PLL frequency synthesizer with VCO, JESD204B SYSREF, VQFN-40", top_pitch=12.7, bottom_pitch=12.7)
+                        "TI LMX2572 6.4 GHz PLL frequency synthesizer with VCO, JESD204B SYSREF, VQFN-40",
+                        top_x=[-38.1, -25.4, -12.7, 0.0, 12.7, 25.4, 33.02], bottom_pitch=12.7)
 
 
 # NB7V52M (onsemi, QFN-16): D and CLK in on the left, Q out on the right; the six internal-termination pins and the
 # reset pair along the bottom, where one bias bar joins the terminations and R, and R-bar leaves alone for the enable.
 def nb7v52m():
-    left = ["2", "3", None, "6", "7"]
-    right = ["11", "10"]
+    # (an empty row above and below the side pins: the ten termination and reset names stand along the bottom edge,
+    # and CLK_N's ran into VTD's)
+    left = [None, "2", "3", None, "6", "7", None]
+    right = [None, "11", "10"]
     bottom = ["1", "4", "5", "8", "13", "14", "16", "15", "9", "EP"]
     return table_symbol("NB7V52M", "NB7V52M", left, right, ["12"], bottom, 30.48,
                         "onsemi NB7V52M 10 GHz differential D flip-flop with reset, CML outputs, QFN-16", bottom_pitch=2.54)
@@ -158,8 +163,9 @@ def tmp1075():
 def adclk944():
     left = ["1", "4", None, "2", "3"]
     right = ["15", "14", "12", "11", "10", "9", "7", "6"]
+    # (the bottom pins at 5.08: at 7.62 the pad's name, EPAD, stood on Q3_N's)
     return table_symbol("ADCLK944", "ADCLK944", left, right, ["8", "13"], ["5", "16", "EP"], 25.4,
-                        "ADI ADCLK944 7 GHz 1:4 LVPECL clock fanout buffer, LFCSP-16", top_pitch=12.7, bottom_pitch=7.62)
+                        "ADI ADCLK944 7 GHz 1:4 LVPECL clock fanout buffer, LFCSP-16", top_pitch=12.7, bottom_pitch=5.08)
 
 
 # LTC6957-2 (ADI, MSOP-12): the reference in on the left, two LVDS pairs out on the right.
@@ -205,8 +211,11 @@ def pe43711():
 def tps7a94():
     left = ["1", "2", None, "3"]
     right = ["9", "10", "8", None, "4", "5"]
+    # (the bottom pins to the left of the right side's names: at the default pitch the pad's name, Thermal_pad, ran
+    # up through SNS, PG and FB_PG)
     return table_symbol("TPS7A94", "TPS7A94", left, right, [], ["7", "6", "EP"], 17.78,
-                        "TI TPS7A94 1 A ultra-low-noise LDO, Vout = 150 uA x R(NR/SS), WSON-10")
+                        "TI TPS7A94 1 A ultra-low-noise LDO, Vout = 150 uA x R(NR/SS), WSON-10",
+                        bottom_x=[-6.35, -2.54, 1.27])
 
 
 # ETC1-1-13 (MACOM 1:1 transmission-line transformer): drawn as a balun, the balanced pair (the secondary,
@@ -215,8 +224,12 @@ def tps7a94():
 def etc1_1_13():
     # Q drives pin 3 and Q-bar pin 5: on the board the flip-flop's Q pin faces the balun's pin 3 (a sign flip,
     # the same on both channels; the other way the pair would cross between the chips)
-    return table_symbol("ETC1-1-13", "ETC1-1-13", ["3", "5"], ["1", "2"], [], ["4"], 10.16,
-                        "MACOM ETC1-1-13 1:1 transmission-line transformer 4.5-3000 MHz, used as a balun")
+    # (its pin names are hidden: five long names printed over each other in a 10 mm box.  The pin numbers show, and
+    # the sheets' notes say which is which)
+    text, info = table_symbol("ETC1-1-13", "ETC1-1-13", ["3", "5"], ["1", "2"], [], ["4"], 10.16,
+                              "MACOM ETC1-1-13 1:1 transmission-line transformer 4.5-3000 MHz, used as a balun")
+    assert text.count("(pin_names (offset 0.762))") == 1
+    return text.replace("(pin_names (offset 0.762))", "(pin_names (offset 0.762) (hide yes))"), info
 
 
 # The SYZYGY transceiver pod connector (Samtec QTH-020-01-F-D-DP-A): the spec's TXR-2 names; the centre
@@ -251,15 +264,30 @@ def stub_sym():
 # ----------------------------------------------------------------------------------------------------------------------
 # Rev B (2026-11-23, docs/research/REVB_PARTS.md).
 
-# PE42540 (pSemi, LGA-32): RFC on the left, the four throws on the right (RF1-RF4 top to bottom: the band sheet joins
-# them by label), VDD on top, the controls, VSS_EXT (grounded: the internal negative generator) and 24 grounds below.
+# PE42540 (pSemi, LGA-32): RFC on the left, the four throws on the right, VDD on top, the controls, VSS_EXT (grounded:
+# the internal negative generator) and 24 grounds below.
+# Two body styles of the one symbol (KiCad's alternate style; the same part, pin numbers and names):
+#   style 1  the throws RF1, RF3, RF4, RF2 top to bottom, the order they go round the package (pins 18, 23, 2, 7);
+#   style 2  the reverse, RF2, RF4, RF3, RF1.
+# Each row of a bank meets its two switches on throws whose order is reversed (gen/bank.py: V1 inverted), so the band
+# sheet draws one switch of a channel in style 1 and the other in style 2 and no row's wire crosses another's.  A
+# second symbol (as PE4259_R was) would do the same but change two parts' library names in the netlist.
 _PE42540_GND = [p["num"] for p in PT.PINS["PE42540"]["pins"] if p["name"] == "GND"]
 
 
 def pe42540():
-    return table_symbol("PE42540", "PE42540", [None, None, None, "13"], ["18", None, "7", None, "23", None, "2"], ["27"],
-                        ["29", "30", "31"] + _PE42540_GND, 71.12,
-                        "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5", bottom_pitch=2.54)
+    def one(right):
+        return table_symbol("PE42540", "PE42540", [None, None, None, "13"], right, ["27"],
+                            ["29", "30", "31"] + _PE42540_GND, 71.12,
+                            "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5", bottom_pitch=2.54)
+    # (two empty rows under the throws: the 25 ground pins' names stand along the bottom edge, and the lowest throw's
+    # name ran into the nearest one)
+    t1, info = one(["18", None, "23", None, "2", None, "7", None, None])
+    t2, _ = one(["7", None, "2", None, "23", None, "18", None, None])
+    alt = t2[t2.index('(symbol "PE42540_0_1"'):t2.rindex('(embedded_fonts no)')]
+    alt = alt.replace('"PE42540_0_1"', '"PE42540_0_2"').replace('"PE42540_1_1"', '"PE42540_1_2"')
+    k = t1.rindex('(embedded_fonts no)')
+    return t1[:k] + alt + t1[k:], info
 
 
 # ADL5904 (ADI, LFCSP-16): RF in on the left, VRMS and the comparator's outputs on the right, VPOS on top; enable,
@@ -273,8 +301,9 @@ def adl5904():
 
 # LTC6957-1 (ADI, MSOP-12): the LTC6957-2's drawing, LVPECL outputs.
 def ltc6957_1():
-    left = ["3", None, None, "4"]
-    right = ["11", "10", None, "8", "9"]
+    # (an empty row above and below the side pins: SD1, GND and SD2 along the bottom ran into OUT2-)
+    left = [None, "3", None, None, "4", None]
+    right = [None, "11", "10", None, "8", "9", None]
     return table_symbol("LTC6957-1", "LTC6957_1", left, right, ["2"], ["1", "6", "12", "5", "7"], 17.78,
                         "ADI LTC6957-1 low phase noise clock buffer, sine or square in, two LVPECL outputs, MSOP-12", bottom_pitch=2.54)
 
@@ -295,16 +324,19 @@ def b8666():
                         ref="FL")
 
 
-# SAFFB1G56AC0F0A (Murata 1109 GNSS SAW): IN left, OUT right, the three grounds below.
+# SAFFB1G56AC0F0A (Murata 1109 GNSS SAW): IN left, OUT right, the three grounds below (three rows tall, so the
+# grounds' names stand clear of IN and OUT).
 def saffb():
-    return table_symbol("SAFFB1G56AC0F0A", "SAFFB1G56AC0F0A", ["1"], ["4"], [], ["2", "3", "5"], 12.7,
+    return table_symbol("SAFFB1G56AC0F0A", "SAFFB1G56AC0F0A", [None, "1", None], [None, "4", None], [], ["2", "3", "5"], 15.24,
                         "Murata SAFFB1G56AC0F0A GNSS L1 SAW filter 1559-1606 MHz, 1.1x0.9 mm", ref="FL", bottom_pitch=2.54)
 
 
-# BGA524N6 (Infineon TSNP-6): AI left, AO right, VCC on top, PON and the grounds below.
+# BGA524N6 (Infineon TSNP-6): AI left, AO right, VCC and PON on top (PON is tied to the LNA's own supply: beside VCC
+# the tie is one short link; below, it wrapped round the input and crossed the RF line), the grounds below.
 def bga524n6():
-    return table_symbol("BGA524N6", "BGA524N6", ["5"], ["3"], ["2"], ["6", "1", "4"], 12.7,
-                        "Infineon BGA524N6 GNSS LNA 1550-1615 MHz, 19.6 dB, 0.55 dB NF, PON enable, TSNP-6", bottom_pitch=2.54)
+    return table_symbol("BGA524N6", "BGA524N6", [None, "5", None], [None, "3", None], ["2", "6"], ["1", "4"], 15.24,
+                        "Infineon BGA524N6 GNSS LNA 1550-1615 MHz, 19.6 dB, 0.55 dB NF, PON enable, TSNP-6",
+                        top_pitch=5.08, bottom_pitch=5.08)
 
 
 # HD3SS3212 (TI, VQFN-20): ports B (SEL low) and C (SEL high) on the left, the common port A on the right (to the
@@ -358,8 +390,11 @@ def lvc2g17():
 # A 6-pin JST GH, one a ZED-F9P (round seven, after Prompts 41-42): its Qwiic port's 3.3 V 1 (sense only), SDA 2, SCL 3,
 # GND 4, its TIMEPULSE 5, GND 6 (docs/research/STORAGE_AND_F9P_LINK.md 3), MP the mounting pads.
 def gh6q():
-    return box_symbol("GH6Q", "J", [], [("1", "QWIIC_3V3", PA), ("2", "SDA", PA), ("3", "SCL", PA), ("5", "TIMEPULSE", PA)],
-                      [], [("4", "GND", PA), ("6", "GND", PA), ("MP", "MP", PA)], 12.7,
+    # (20.32 wide with two empty rows under the signal pins: in a 12.7 mm box QWIIC_3V3 and TIMEPULSE ran into the
+    # ground pins' names)
+    return box_symbol("GH6Q", "J", [], [("1", "QWIIC_3V3", PA), ("2", "SDA", PA), ("3", "SCL", PA), ("5", "TIMEPULSE", PA),
+                                         None, None],
+                      [], [("4", "GND", PA), ("6", "GND", PA), ("MP", "MP", PA)], 20.32,
                       keywords="JST GH 6-pin, a ZED-F9P's Qwiic I2C and TIMEPULSE: QWIIC_3V3 1, SDA 2, SCL 3, GND 4, "
                                "TIMEPULSE 5, GND 6, MP mounting pads", value="GH-6")
 
@@ -421,3 +456,37 @@ if __name__ == "__main__":
     for n, fn in CUSTOM.items():
         text, geo = fn()
         print(n, len(text.splitlines()), "lines")
+
+# ---- RC3 (Schematic agent 3): symbols only RC3's netlist uses, added by use_rc3(n) so hardware/lib cannot change ----
+def ads112c04():
+    # (the ECP5's drawing) like a multiplexer, each input on its own line into its pin: the thermistor's pair on AIN0 /
+    # AIN1 with REFP beside AIN1 (they share a net) and REFN, then the rail tap, then the detector.  On the right RESET
+    # and A1 (the straps to DVDD), SCL with A0 under it, SDA, DRDY
+    return table_symbol("ADS112C04", "ADS112C04", ["9", None, None, None, "8", "7"] + [None] * 6 + ["6", None, "5"] + [None] * 6 + ["4"],
+                        ["1", "16", None, None, "14", "15", None, "13", None, None, "12"], ["10", "11"], ["3", "2", "17"], 22.86,
+                        "TI ADS112C04 16-bit delta-sigma I2C ADC, 2.048 V reference, 4 inputs, WQFN-16")
+
+
+def tps22975():
+    # IN on the left (VIN twice, ON), OUT on the right (VOUT twice, CT), VBIAS on top, ground below
+    return table_symbol("TPS22975", "TPS22975", ["1", "2", None, "3"], ["8", "7", None, "6"], ["4"], ["5", "9"], 15.24,
+                        "TI TPS22975 5.7 V 6 A 16 mohm load switch, adjustable rise time, WSON-8")
+
+
+RC3_CUSTOM = {"ADS112C04": (3, ads112c04), "TPS22975": (4, tps22975)}
+RC3_RAILS = {"+5V_HEAT": (4, False), "+3V3_HEAT": (4, False), "+3V3_HTR": (4, False)}
+RC3_STOCK = {"Thermistor_NTC": (3, "Device:Thermistor_NTC"),
+             "BUK98150": (4, "Transistor_FET:Q_NMOS_GDS"),          # SC-73 (SOT-223): 1 G, 2 D, 3 S: the BCP56's places
+             "NetTie_2": (4, "Device:NetTie_2")}
+
+
+def use_rc3(n):
+    for k, (first, fn) in RC3_CUSTOM.items():
+        if n >= first:
+            CUSTOM[k] = fn
+    for k, (first, sid) in RC3_STOCK.items():
+        if n >= first:
+            STOCK[k] = sid
+    for k, (first, down) in RC3_RAILS.items():
+        if n >= first:
+            RAILS[k] = down

@@ -31,6 +31,7 @@ void telem_convert(const uint16_t c[ADC_NCH], uint16_t vrefint_cal, const uint8_
         int32_t v = mv * 100000 / slope + icpt;        /* P = V / slope + intercept, in 0.01 dBm */
         t->det_cdbm[ch] = (int16_t)(v > 32767 ? 32767 : (v < -32768 ? -32768 : v));
     }
+    static const uint16_t sense_mohm[HEATER_N] = HEATER_SENSE_MOHM_K;
     for (int k = 0; k < HEATER_N; k++)
-        t->heat_ma[k] = pin_mv(c[heat_ch[k]], t->vdda_mv) * 1000u / HEATER_SENSE_MOHM;
+        t->heat_ma[k] = pin_mv(c[heat_ch[k]], t->vdda_mv) * 1000u / sense_mohm[k];
 }

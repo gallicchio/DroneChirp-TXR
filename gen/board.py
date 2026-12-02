@@ -111,6 +111,28 @@ def setup(board):
         board.SetLayerType(board.GetLayerID(name), pcbnew.LT_SIGNAL)
     ds.SetAuxOrigin(P(0, O.L))
     ds.SetGridOrigin(P(0, O.L))
+    # the sheet (board_info.SHEET, 2026-12-01): the title block here; the paper on the saved file (set_sheet_paper),
+    # because pcbnew's Python has no PAGE_INFO
+    S = BI.SHEET
+    t = board.GetTitleBlock()
+    t.SetTitle(S["title"]); t.SetRevision(S["rev"]); t.SetDate(S["date"]); t.SetCompany(S["company"])
+    for k, c in enumerate(S["comments"]):
+        t.SetComment(k, c)
+    board.SetTitleBlock(t)
+
+
+def set_sheet_paper():
+    """The saved board's page, from board_info.SHEET (a board loaded and saved again keeps it)."""
+    import translate_board
+    translate_board.set_paper(PCB, BI.SHEET["paper"], bool(BI.SHEET.get("portrait")), BI.SHEET.get("size"))
+
+
+def same_sheet(src):
+    """A routed board whose copper is reused or refilled must sit where this generator puts its own.  A board from
+    before a move (2026-12-01: (25, 25) -> board_info.SHEET's origin) is moved first, with
+    `tools/translate_board.py SRC OUT --sheet`."""
+    import board_frame
+    board_frame.need_generator_frame(src, BI, "board")
 
 
 def edge_segment(board, a, b):
@@ -334,6 +356,7 @@ def refill_by_project():
 
 
 def refill_only():
+    same_sheet(PCB)
     board = pcbnew.LoadBoard(PCB)
     # round five (2026-11-25), on the routed board before its last fill; neither moves any other net's copper, so the
     # route is the same with them or without: every differential pair's legs matched in delay (2026-11-26; until then
@@ -470,6 +493,7 @@ def main():
         print("   PLACEMENT: " + p)
     if probs:
         board.Save(PCB)
+        set_sheet_paper()
         raise SystemExit("board: the placement plan and pcbnew disagree; fix gen/placement.py's model")
     R = None
     if "--place" in args:
@@ -481,6 +505,7 @@ def main():
         rework = None
         if "--rework" in args:                    # gen/rework.py: SRC's route, but for the nets named (and the pairs')
             src = os.path.abspath(args[args.index("--rework") + 1])
+            same_sheet(src)
             names = [n for n in os.environ.get("DRONECHIRP_REWORK_NETS", "").split(",") if n]
             if "--rip" in args:
                 names += [n for n in args[args.index("--rip") + 1].split(",") if n]
@@ -501,6 +526,7 @@ def main():
         print("copper: %d tracks, %d vias; %d nets with unjoined pieces%s" % (R.n_tracks, R.n_vias, len(left),
               (": " + ", ".join(sorted(left))[:600]) if left else ""))
     board.Save(PCB)
+    set_sheet_paper()
     import project
     project.write(HW)
     if R is not None:

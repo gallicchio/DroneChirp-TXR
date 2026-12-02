@@ -11,8 +11,10 @@ typedef struct {
     int16_t t_c100[HEATER_N];       /* the loops' sensors */
     uint8_t run[HEATER_N];          /* 0: this loop is off (sensor failed, heater fault, heaters disabled, over-temp) */
     int16_t setpoint_c100;
-    uint16_t total_max_mw;          /* HEATER_MAX_MW */
-    uint16_t group_max_mw[HEATER_N];/* what each group can make: full-scale current x the 5 V rail */
+    uint16_t total_max_mw;          /* the four together: min(HEATER_MAX_MW, F401's cap); the groups on 3.3 V too */
+    uint16_t v5_max_mw;             /* the groups on 5 V together (config.h HEATER_5V_MAX_MW, F401's cap) */
+    uint8_t on_3v3[HEATER_N];       /* 1: this group is fed from 3.3 V (config.h HEATER_SUPPLY_K), outside v5_max_mw */
+    uint16_t group_max_mw[HEATER_N];/* what each group can make: full-scale current x its rail, within its cap */
     uint16_t gain_pct;              /* HEATER_GAIN_PCT */
     float dt_s;
 } heater_in_t;
@@ -21,6 +23,7 @@ void heater_init(void);
 void heater_step(const heater_in_t *in);
 float heater_mw(int k);             /* the applied (limited) command */
 float heater_integral(int k);
+float heater_total_mw(void);        /* the four applied commands' sum */
 void heater_reset(int k);           /* command and integrator to zero */
 /* the 5 V input fuse's warm-up cap (config.h "F401"), mW: v5_mv x (FUSE_HOLD_PCT % of F401's hold at t_c100 - the
  * other draw).  t_ok 0: U515 unreadable, the FUSE_FALLBACK_C point; i_other_ma < 0: not measured, FUSE_I_OTHER_MA. */

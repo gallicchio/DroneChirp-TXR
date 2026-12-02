@@ -39,6 +39,7 @@ REGS = {
     "REF_HZ": (0x0A, 4), "SYSREF_DELAY": (0x0E, 2), "ATTEN_A": (0x10, 2), "ATTEN_B": (0x12, 2),
     "SETPOINT": (0x14, 2), "HEATER_MAX_MW": (0x16, 2),
     "HEATER_GAIN_PCT": (0x18, 2), "ALERT_LATCH": (0x1A, 2), "RESET_CAUSE": (0x1C, 2),     # INTERFACES.md 3.6
+    "BOOT_KEY": (0x1E, 2),     # write-only command keys (KEY_* below)
     "TEMP0": (0x20, 2), "TEMP1": (0x22, 2), "TEMP2": (0x24, 2), "TEMP3": (0x26, 2),    # loops 1-4's sensors
     "HEATER_MW0": (0x28, 2), "HEATER_MW1": (0x2A, 2), "HEATER_MW2": (0x2C, 2), "HEATER_MW3": (0x2E, 2),
     "DET_A": (0x30, 2), "DET_B": (0x32, 2),
@@ -56,6 +57,9 @@ REGS = {
     "GNSS_MV": (0x6A, 2), "POWER_IN_MW": (0x6C, 2),         # rev B: 0x6A is +2V8_GNSS (rev A's NEG3V3_MV)
     "TEMP_X0": (0x6E, 2), "TEMP_X1": (0x70, 2), "TEMP_X2": (0x72, 2), "TEMP_X3": (0x74, 2),
     "GNSS_MA": (0x76, 2),                                     # rev B: the GNSS LNAs' current (U411 channel 3)
+    "HEAT_STATE": (0x7A, 2),   # the heaters' state beyond STATUS (HS_BITS; firmware/src/regs.h HS_*)
+    # the CAL block's power-up settings (CAL + 0x22..0x27; firmware/src/regs.h): store with CONTROL[15]
+    "CAL_HEAT_AUTO": (0xA2, 2), "CAL_SETPOINT": (0xA4, 2), "CAL_AT_SETPOINT": (0xA6, 2),
 }
 NA = 0x8000                    # a telemetry reading whose chip is missing or failed
 RAIL_NAMES = ("+5V", "+3V3_PLL", "+3V3_RF", "+2V5_CML", "+3V3", "VIO")     # RAIL[0..5]; RAIL_MA[0..4]
@@ -76,6 +80,18 @@ STATUS_BITS = ["PLL locked", "reference present", "VIO good", "REFCLK enabled",
                "reserved (rev A: -3V3)", "a telemetry chip missing or failed",   # [13], [14]
                "+2V8_GNSS out of range while drawing current"]                  # [15], rev B
 CONTROL_OUTPUT_EN = 1 << 0
+CONTROL_HEATERS_ON = 1 << 1
+CONTROL_ARM_FORCE = 1 << 12    # RC3: arm the heaters although a TMP117's limits could not be verified
+CONTROL_CAL_SAVE = 1 << 15     # self-clearing: write the CAL block to flash (about 22 ms, SCL stretched)
+CAL_HEAT_AUTO_ON = 0x0001
+KEY_BOOTLOADER, KEY_WDT_TEST, KEY_IDENTIFY = 0xB007, 0x0D06, 0x1DE7
+SETPOINT_MIN_C, SETPOINT_MAX_C = 25.0, 70.0
+ATTEN_MAX = 127                # 31.75 dB
+# HEAT_STATE (INTERFACES.md 3.6; the same bits on DroneChirp-ECP5): [9:8] the ready grade, [15:12] the stuck-loop trip
+HS_BITS = ["armed", "autostart stored", "a loop at its floor or limit", "ready to map",
+           "set point off the calibration's", "no calibration set point", "NOT ARMED (a TMP117's limits unverified)",
+           "parked"]
+READY_GRADES = ("not ready", "1e-3", "3e-4", "1e-4")
 
 # The band select (INTERFACES.md 3.1 and 3.6): a 2-bit code a channel in BAND, A in [1:0], B in [3:2]. Rev B: rows A-D
 # between two PE42540s; the pMCU mutes the channel, sets its switches' V1/V2 (each channel's own codes: gen/bank.py
@@ -162,7 +178,8 @@ def decode(snap):
          "gnss_mv": na(u16(0x6A)), "gnss_ma": na(u16(0x76)), "power_in_mw": None if u16(0x6C) == NA else u16(0x6C),
          "temps_x_c": [na(u16(0x6E + 2 * k), 0.01) for k in range(4)],
          "uptime_s": u32(0x40), "pps_count": u32(0x44), "lock_losses": u16(0x48),
-         "faults": u16(0x50), "bad_writes": u16(0x52), "pll_state": u16(0x54), "band_driven": u16(0x5C)}
+         "faults": u16(0x50), "bad_writes": u16(0x52), "pll_state": u16(0x54), "band_driven": u16(0x5C),
+         "heat_state": u16(0x7A)}
     d["bands"] = band_names(d["band_driven"])
     return d
 
@@ -187,6 +204,11 @@ def format_telemetry(d):
         ", ".join("%s %.2f C" % (n, t) for n, t in zip(TEMP_NAMES, d["temps_c"])), d["setpoint_c"]))
     out.append("TMP1075s      : %s" % ", ".join("%s %s" % (n, "%.2f C" % t if t is not None else "no reading")
                                                 for n, t in zip(TEMP_X_NAMES, d["temps_x_c"])))
+    hs = d["heat_state"]
+    stuck = [str(k + 1) for k in range(4) if hs >> (12 + k) & 1]
+    out.append("heat state    : 0x%04x: %s; ready grade %s%s" % (
+        hs, bits_text(hs & 0xFF, HS_BITS), READY_GRADES[hs >> 8 & 3],
+        ("; STUCK-LOOP TRIP, group " + " ".join(stuck) + " (heaters off until a reset)") if stuck else ""))
     out.append("heaters       : %s  (limit %d mW)" % (", ".join(
         "%d: %d mW %d mA" % (k + 1, d["heater_mw"][k], d["heater_ma"][k]) for k in range(4)), d["heater_max_mw"]))
     out.append("detectors     : A %.2f dBm, B %.2f dBm;  attenuators A %.2f dB, B %.2f dB" % (
@@ -269,6 +291,66 @@ class Pod(object):
         c = self.read("CONTROL")
         c = (c | CONTROL_OUTPUT_EN) if on else (c & ~CONTROL_OUTPUT_EN)
         self.write("CONTROL", c)
+
+    # ---- the parked state, the heaters, the set point (docs/BRINGUP.md; firmware/README.md)
+    def park(self):
+        """Transmit off (CONTROL[0]), heaters off (CONTROL[1]), both attenuators at 31.75 dB.  The FPGA's TX_EN (and
+        S_RX_SEL, S_GNSS_EN) are the gateware's: dctx.py drives those.  Returns HEAT_STATE's parked bit (set only once
+        TX_EN is low as well)."""
+        c = self.read("CONTROL")
+        self.write("CONTROL", c & ~(CONTROL_OUTPUT_EN | CONTROL_HEATERS_ON | CONTROL_CAL_SAVE))
+        self.write("ATTEN_A", ATTEN_MAX)
+        self.write("ATTEN_B", ATTEN_MAX)
+        return bool(self.read("HEAT_STATE") & (1 << 7))
+
+    def set_heaters(self, on):
+        c = self.read("CONTROL") & ~CONTROL_CAL_SAVE
+        self.write("CONTROL", (c | CONTROL_HEATERS_ON) if on else (c & ~CONTROL_HEATERS_ON))
+
+    def set_setpoint(self, celsius):
+        """The zone's set point: 25.00-70.00 C, taken by the pMCU only with the outputs off (CONTROL[0]); it restarts
+        the warm-up.  The campaign's rule (docs/CAMPAIGN.md) picks the number, not this."""
+        if not SETPOINT_MIN_C <= celsius <= SETPOINT_MAX_C:
+            raise ValueError("the set point must be %.2f-%.2f C" % (SETPOINT_MIN_C, SETPOINT_MAX_C))
+        if self.read("CONTROL") & CONTROL_OUTPUT_EN:
+            raise IOError("the pod takes a new set point only with its outputs off (CONTROL[0]): park it first")
+        want = int(round(celsius * 100))
+        bad = self.read("BAD_WRITES")
+        self.write("SETPOINT", want)
+        got = self.read("SETPOINT")
+        if got != want or self.read("BAD_WRITES") != bad:
+            raise IOError("SETPOINT reads %d after writing %d" % (got, want))
+        return got / 100.0
+
+    def save_cal(self, settle=0.05):
+        """CONTROL[15]: the CAL block to flash; then FAULTS[9] (CAL invalid at boot) must be clear."""
+        c = self.read("CONTROL")
+        self.write("CONTROL", c | CONTROL_CAL_SAVE)
+        time.sleep(settle)
+        if self.read("CONTROL") & CONTROL_CAL_SAVE:
+            raise IOError("the CAL save did not complete")
+        if self.read("FAULTS") & (1 << 9):
+            raise IOError("FAULTS[9] still set after the CAL save")
+
+    def set_autostart(self, on, setpoint_c=None):
+        """The stored flag: the heaters start by themselves at every power-up (bring-up sets it once the board is
+        proven), optionally with the set point stored for power-up (CAL_SETPOINT)."""
+        self.write("CAL_HEAT_AUTO", CAL_HEAT_AUTO_ON if on else 0)
+        if setpoint_c is not None:
+            if not SETPOINT_MIN_C <= setpoint_c <= SETPOINT_MAX_C:
+                raise ValueError("the set point must be %.2f-%.2f C" % (SETPOINT_MIN_C, SETPOINT_MAX_C))
+            self.write("CAL_SETPOINT", int(round(setpoint_c * 100)))
+        self.save_cal()
+        return bool(self.read("HEAT_STATE") & (1 << 1)) == bool(on)
+
+    def identify(self):
+        """The pod's LEDs flash at 4 Hz for 10 s (which board is which)."""
+        self.write("BOOT_KEY", KEY_IDENTIFY)
+
+    def fire_watchdog(self):
+        """Bring-up 3.9: the pMCU makes everything safe and stops kicking its watchdog; it resets 500 ms later and
+        comes back with RESET_CAUSE 4."""
+        self.write("BOOT_KEY", KEY_WDT_TEST)
 
     def snapshot(self):
         """Sub-address 0x4000 + 0x00..0x7F in four 32-byte reads: each starts at a multiple of 32, so no register

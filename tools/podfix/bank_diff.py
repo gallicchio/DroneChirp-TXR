@@ -4,12 +4,14 @@ board (rounded to 0.01 mm), and GND vias.  --fills (Pod fix agent 7, 2026-11-27)
 per layer and net, the filled area in the box in each board and the area filled in only one (mm2), and every
 footprint whose place or turn differs, or which is in the box in one board only.  KiCad's python."""
 import sys, pcbnew
-O = 25.0
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
 FILLS = "--fills" in sys.argv
 sys.argv = [a for a in sys.argv if a != "--fills"]
 box = tuple(map(float, sys.argv[3:7])) if len(sys.argv) > 6 else (48.4, 68.5, 79.0, 108.3)
 def items(path):
-    b = pcbnew.LoadBoard(path); mm = pcbnew.ToMM; out = set()
+    b = BF.load(path); mm = pcbnew.ToMM; out = set()
     inb = lambda x, y: box[0] <= x <= box[2] and box[1] <= y <= box[3]
     for t in b.GetTracks():
         n = t.GetNetname().split("/")[-1]
@@ -39,7 +41,7 @@ for n in ("GND",):
 
 
 def fills(path):
-    b = pcbnew.LoadBoard(path); mm = pcbnew.ToMM
+    b = BF.load(path); mm = pcbnew.ToMM
     clip = pcbnew.SHAPE_POLY_SET(); clip.NewOutline()
     for x, y in ((box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])):
         clip.Append(pcbnew.FromMM(x + O), pcbnew.FromMM(y + O))

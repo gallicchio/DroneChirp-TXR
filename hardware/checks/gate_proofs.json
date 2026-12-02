@@ -1,0 +1,311 @@
+{
+ "gates": {
+  "label_check": {
+   "gate": "label_check",
+   "command": "tools/label_check.py",
+   "checker": "tools/label_check.py",
+   "checker_md5": "1d0b355f8f9514c62b2776f2a6a6b1b6",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:17:08",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "label_check: 32 line(s) of 32 checked, 0 failure(s), 27 note(s)",
+    "seconds": 3.3
+   },
+   "build_inputs": [],
+   "fault": "the RF jack J201's silkscreen line 1, \"OUT A -17dBm\", taken off the board (its label text keeps only NO DC,<20dBm)",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "line 164378: (gr_text \"OUT A -17dBm\\nNO DC,<20dBm\" ...) -> (gr_text \"NO DC,<20dBm\" ...)",
+   "broken": {
+    "exit": 1,
+    "last": "label_check: 31 line(s) of 32 checked, 1 failure(s), 27 note(s)",
+    "seconds": 3.9,
+    "named": [
+     "   FAIL: J201: its line 1, 'OUT A -17dBm', is not printed on the board"
+    ],
+    "context": []
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "net_check": {
+   "gate": "net_check",
+   "command": "tools/net_check.py",
+   "checker": "tools/net_check.py",
+   "checker_md5": "84432f2bb141c164ef159ab53e5b8f5e",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:25:33",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "net check: 824 parts, 610 nets, 69 of 69 paths ok, 0 problems",
+    "seconds": 1.5
+   },
+   "build_inputs": [],
+   "fault": "U201 pin 3, the hop after J1.6 on the path 'ch A data', moved from Net-(U201-D_N) onto GND in the netlist: the path is cut",
+   "file": "hardware/checks/netlist.net",
+   "change": "(node (ref \"U201\") (pin \"3\") ...) moved out of (net (name \"Net-(U201-D_N)\")) into (net (name \"GND\"))",
+   "broken": {
+    "exit": 1,
+    "last": "net check: 824 parts, 610 nets, 68 of 69 paths ok, 2 problems",
+    "seconds": 1.5,
+    "named": [
+     "   ch A data                    BROKEN: BREAK TX0_P -> GND"
+    ],
+    "context": [
+     "   ONE-PIN NET Net-(U201-D_N): [('C202', '2')]"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "pin_audit": {
+   "gate": "pin_audit",
+   "command": "tools/pin_audit.py tools/pin_audit_config.py",
+   "checker": "tools/pin_audit.py",
+   "checker_md5": "322456423d2a917cda80afbbac7865bb",
+   "inputs_md5": {
+    "tools/pin_audit_config.py": "d2f035f1a332117d10580401de08d9cf"
+   },
+   "when": "2026-12-01 19:26:03",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)",
+    "seconds": 2.2
+   },
+   "build_inputs": [],
+   "fault": "U101 (LTC6957-1) pin 2, V+ (3.15-3.45 V by its data sheet), moved from +3V3_RF onto +5V (4.468-5.5 V) in the netlist",
+   "file": "hardware/checks/netlist.net",
+   "change": "(node (ref \"U101\") (pin \"2\") ...) moved out of (net (name \"+3V3_RF\")) into (net (name \"+5V\"))",
+   "broken": {
+    "exit": 1,
+    "last": "RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)",
+    "seconds": 2.9,
+    "named": [
+     "FAIL U101    LTC6957-1        2    V+           +5V                          3.15..3.45 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/txt/ltc6957_6957fb.txt:200 \"V+ V+ Operating Supply Voltage Range RLOAD = 50\u03a9 to (V+\u2013 2V) l 3.15 3.3 3.45 V\" (LTC6957-1 table); DroneChirp-TXR/datasheets/txt/ltc6957_6957fb.txt:1192 \"V+ (Pin 2): Supply Voltage (3.15V to 3.45V)\""
+    ],
+    "context": [
+     "RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "doc_check": {
+   "gate": "doc_check",
+   "command": "tools/doc_check.py",
+   "checker": "tools/doc_check.py",
+   "checker_md5": "aee6ab86ef649d29e18138c2b5007c6c",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:25:41",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "doc check: 36 claims in 9 documents, 57 matches, 0 stale",
+    "seconds": 1.0
+   },
+   "build_inputs": [
+    "build/s4/rc21/serdes_eye.json",
+    "build/s5/refclk_zdiff_rc21.json",
+    "build/thermal_t1/window_rc21.json"
+   ],
+   "fault": "the claim 'the board's size (gen/outline.L)' in docs/REVB.md line 19 made stale: 155.6 where the build says 155.5",
+   "file": "docs/REVB.md",
+   "change": "line 19: \"**80 x 155.5 mm**\" -> \"**80 x 155.6 mm**\"",
+   "broken": {
+    "exit": 1,
+    "last": "doc check: 36 claims in 9 documents, 57 matches, 1 stale",
+    "seconds": 0.8,
+    "named": [
+     "docs/REVB.md:19: the board's size (gen/outline.L): reads 155.6, the build says 155.5   [**80 x 155.6 mm**]"
+    ],
+    "context": [
+     "doc check: 36 claims in 9 documents, 57 matches, 1 stale"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "detour_check": {
+   "gate": "detour_check",
+   "command": "tools/detour_check.py",
+   "checker": "tools/detour_check.py",
+   "checker_md5": "cec1d2afafc463b2017cc29c8d4059bf",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:17:42",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "0 RF net(s) detoured",
+    "seconds": 2.8
+   },
+   "build_inputs": [],
+   "fault": "a 40 mm out-and-back pair of segments added to the RF net /Control: connector, power, pMCU/TRIG_OUT (track 4.1 mm, tree 3.4 mm) at its segment end (104.66, 163.2) on F.Cu",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "after line 230230, two segments added: (start 104.66 163.2) (end 64.66 163.2) and back, width 0.2, layer F.Cu, (net \"/Control: connector, power, pMCU/TRIG_OUT\")",
+   "broken": {
+    "exit": 1,
+    "last": "1 RF net(s) detoured",
+    "seconds": 2.8,
+    "named": [
+     "  24.7     84.1      3.4     2  /Control: connector, power, pMCU/TRIG_OUT   <- RF: FAIL"
+    ],
+    "context": [
+     "1 RF net(s) detoured"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "pcb_check": {
+   "gate": "pcb_check",
+   "command": "tools/pcb_check.py",
+   "checker": "tools/pcb_check.py",
+   "checker_md5": "6086d07947179c474bd506d0a20414f7",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:15:10",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net",
+    "seconds": 31.1
+   },
+   "build_inputs": [],
+   "fault": "one track segment of the signal net /Control: connector, power, pMCU/REFBUF_SEL (two pads, no zone), its longest, 31.50 mm on In3.Cu, deleted: the net is cut in two",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "line 257091: deleted (segment (start 61.1 87) (end 61.1 118.5) (width 0.15) (layer \"In3.Cu\") (net \"/Control: connector, power, pMCU/REFBUF_SEL\") (uuid \"cf43b09e-de7f-4fdf-a315-ada94301f0bf\"))",
+   "broken": {
+    "exit": 1,
+    "last": "DRC: 3 items (2 violations, 1 unconnected, 0 parity); 0 copper pads with no net",
+    "seconds": 35.3,
+    "named": [
+     "drc.json unconnected_items: Missing connection between items: Track [/Control: connector, power, pMCU/REFBUF_SEL] on In3.Cu, length 1.2728 mm / Track [/Control: connector, power, pMCU/REFBUF_SEL] on In3.Cu, length 4.5255 mm"
+    ],
+    "context": [
+     "  unconnected_items                1",
+     "DRC: 3 items (2 violations, 1 unconnected, 0 parity); 0 copper pads with no net"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "launch_check": {
+   "gate": "launch_check",
+   "command": "tools/launch_check.py mfg/release/gerbers",
+   "checker": "tools/launch_check.py",
+   "checker_md5": "eec0ffebcb6bc5210e3e123fbf1693b0",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:40:43",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "launch_check: 4 SMA launches and 0 relieved pads as designed -> hardware/checks/launches.json",
+    "seconds": 203.2
+   },
+   "build_inputs": [],
+   "fault": "copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.450000): a pad ring inside the launch's antipad",
+   "file": "mfg/release/gerbers/DroneChirp-TXR-In1_Cu.g1",
+   "change": "before M02*: %LPD*% D10* X14000000Y7000000D03*",
+   "broken": {
+    "exit": 1,
+    "last": "- J201 centre pin: a pad flash on In1_Cu (('C', [0.45])): the ring is back",
+    "seconds": 154.9,
+    "named": [
+     "  - J201 centre pin: a pad flash on In1_Cu (('C', [0.45])): the ring is back"
+    ],
+    "context": [
+     "launch_check: 1 failure(s)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": null
+   },
+   "ok": true
+  },
+  "pair_skew": {
+   "gate": "pair_skew",
+   "command": "sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate",
+   "checker": "sim/pair_skew.py",
+   "checker_md5": "7c24e324025dab5713396a1e64c8e81c",
+   "inputs_md5": {},
+   "when": "2026-12-01 19:24:12",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "wrote build/PAIR_SKEW.json",
+    "seconds": 9.5
+   },
+   "build_inputs": [],
+   "fault": "the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 3.25 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 8.21 mm) bent 4 mm out at its middle",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "line 219325: (segment (start 65.0755 77.6273) (end 59.2727 71.8245) ...) replaced by (start 65.0755 77.6273) (end 65.0025 71.8975) and (start 65.0025 71.8975) (end 59.2727 71.8245), width 0.2, layer In2.Cu, (net \"/Signal: clock, retiming, output chains/CLK_Q0P\")",
+   "broken": {
+    "exit": 1,
+    "last": "wrote build/PAIR_SKEW.json",
+    "seconds": 12.7,
+    "named": [
+     "TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  280.3 ps ({'F.Cu': 4.72, 'In2.Cu': 34.04}, 2 vias)  N  256.8 ps ({'F.Cu': 5.0, 'In2.Cu': 30.44}, 2 vias)  skew  +23.5 ps [+22.9, +24.4]  limit 5.3 FAIL; diff -0.34 dB, CM/diff 0.14"
+    ],
+    "context": [
+     "27 pairs and sums measured; 1 over the limit or not followed: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  }
+ },
+ "board": "DroneChirp-TXR",
+ "tool": "mfg/gate_proofs.py",
+ "gate_order": [
+  "pcb_check",
+  "label_check",
+  "net_check",
+  "pin_audit",
+  "doc_check",
+  "detour_check",
+  "launch_check",
+  "pair_skew"
+ ],
+ "no_fault": {},
+ "updated": "2026-12-01 19:46:45"
+}

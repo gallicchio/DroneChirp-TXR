@@ -36,6 +36,8 @@ typedef struct {
     int tmp117_nak[4];              /* 1: the sensor does not answer */
     uint32_t tmp117_prog_us;        /* EEPROM programming time per location (data sheet: 7 ms typical) */
     int heater_open[4];             /* 1: no current flows whatever the command */
+    double heater_stuck[4];         /* > 0: the set line stuck at this share of full scale ahead of the THERM_N gate (a
+                                     * shorted or driven HEATn_SET): the current is at least that, the PWM aside */
     uint32_t pps_edges;
     uint8_t reset_cause;
     int vio_from_tps;               /* 1: VIO = the TPS65400 model's VIO2 (smartvio tests) */
@@ -92,8 +94,18 @@ extern lmx_model_t lmx;
 extern double (*sim_temp_hook)(int k, void *ctx);
 extern void *sim_temp_ctx;
 extern uint32_t sim_watchdog_max_gap_ms;
+uint32_t sim_watchdog_idle_ms(void);    /* since the last kick */
 extern int sim_bootloader_requested;
 extern int sim_boot_req_ff_en, sim_boot_req_refbuf, sim_boot_req_ce;   /* pins when it was asked for */
+extern int sim_boot_req_arm;        /* ... and HEAT_ARM (RC3) */
+/* the CAL flash as a board that has been through bring-up has it: valid, the defaults, the heaters' autostart flag set
+ * (what sim_reset() leaves: most tests are of a board in service); and blank, as it leaves the factory */
+void sim_cal_proven(void);
+void sim_cal_blank(void);
+void sim_mcu_reset(uint8_t cause);  /* the chip reset without losing power: pins to their reset state, app_init() */
+int sim_led(out_pin_t pin);         /* an LED as the eye sees it: 1 lit (RC3's LED_LOCK: its pin low) */
+double sim_heater_ma(int k);        /* group k's current */
+double sim_i3v3_ma(void);           /* the 3.3 V input's current (RC3: with its 3.3 V heater group) */
 extern uint8_t sim_cal_flash[128];
 extern int sim_cal_saves;
 extern void (*sim_tick_hook)(void);    /* called after every simulated millisecond */

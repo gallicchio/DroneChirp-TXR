@@ -20,7 +20,7 @@ static void t_no_host(void)
     sim_run_ms(2000);
     /* the PLL runs and the heaters work, but with VIO off the clocks to the carrier stay off */
     CHECK_EQ(pll_locked(), 1);
-    CHECK_EQ(sim_pin(PIN_LED_LOCK), 1);
+    CHECK_EQ(sim_led(PIN_LED_LOCK), 1);
     CHECK_EQ(sim_refbuf(), REFBUF_HIZ);
     CHECK_EQ(sim_pin(PIN_FF_EN_A), 0);
     CHECK(sim_pwm(0) > 0);                          /* 25 C against 65 C: heating */
@@ -70,7 +70,7 @@ static void t_vio_good_and_lost(void)
     sim_boot();
     env.vio_mv = 3300;
     sim_run_ms(300);
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT & ~CTL_REFCLK_AUTO);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN & ~CTL_REFCLK_AUTO);
     sim_run_ms(2);
     CHECK_EQ(sim_refbuf(), REFBUF_HIZ);
 }
@@ -83,7 +83,7 @@ static void t_outputs(void)
     sim_run_ms(1000);
     CHECK_EQ(app_view()->warmup, 0);
     CHECK_EQ(sim_pin(PIN_FF_EN_A), 0);              /* no request yet */
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT | CTL_OUTPUT_EN);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_OUTPUT_EN);
     sim_run_ms(2);
     CHECK_EQ(sim_pin(PIN_FF_EN_A), 1);
     CHECK_EQ(sim_pin(PIN_FF_EN_B), 1);
@@ -108,7 +108,7 @@ static void t_outputs(void)
     env.vio_mv = 3300;
     warm_all(30.0);
     sim_run_ms(30);
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT | CTL_OUTPUT_EN);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_OUTPUT_EN);
     sim_run_ms(2000);
     CHECK_EQ(sim_pin(PIN_FF_EN_A), 0);
     CHECK(pod_reg16(REG_STATUS) & ST_WARMUP);
@@ -125,7 +125,7 @@ static void t_overtemp(void)
     env.vio_mv = 3300;
     warm_all(65.0);
     sim_run_ms(30);
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT | CTL_OUTPUT_EN);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_OUTPUT_EN);
     sim_run_ms(1000);
     CHECK_EQ(sim_pin(PIN_FF_EN_A), 1);
     env.temp_c[3] = 86.0;                           /* loop 4's sensor (U508) */
@@ -203,10 +203,10 @@ static void t_heater_fault(void)
     CHECK_EQ(sim_pwm(2), 0);
     /* heaters off and on again clears it */
     env.heater_open[2] = 0;
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT & ~CTL_HEATERS_ON);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN & ~CTL_HEATERS_ON);
     sim_run_ms(600);
     CHECK_EQ(sim_pwm(0) | sim_pwm(1) | sim_pwm(2), 0);
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN);
     sim_run_ms(3000);
     CHECK_EQ(pod_reg16(REG_FAULTS) & (1u << 6), 0);
     CHECK(sim_pwm(2) > 0);
@@ -266,7 +266,9 @@ static void t_zone_alert(void)
     CHECK_EQ(pod_reg16(REG_STATUS) & ST_ZONE_OK, 0);
     CHECK(pod_reg16(REG_ALERT_LATCH) & ST_ZONE_OK);
     CHECK_EQ(sim_pin(PIN_ALERT_N), 0);
-    CHECK_EQ(sim_pin(PIN_LED_HEAT) | 1, 1);
+#ifndef NO_LED_HEAT
+    CHECK_EQ(sim_led(PIN_LED_HEAT) | 1, 1);
+#endif
 }
 
 static void t_watchdog(void)

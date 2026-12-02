@@ -1,0 +1,96 @@
+DroneChirp-TXR rev B -- IMPEDANCE TABLE for JLCPCB
+
+Order: stack-up JLC06161H-7628, Impedance Control +-10%.  Written 2026-12-01 by mfg/fab_notes.py from
+  DroneChirp-TXR.kicad_pcb (md5 53232b995404), the design's stack table (sim/em_lib/stacks.py) and the released
+  project's net classes.  Lengths and widths in mm.
+
+Layers, top to bottom (1.5544 mm):
+  L1 F.Cu    copper   0.035     parts, RF CPWG, pairs, signals
+             prepreg  0.2104 
+  L2 In1.Cu  copper   0.0152    GND plane
+             core     0.4    
+  L3 In2.Cu  copper   0.0152    signals and supply pours (over In3's fill)
+             prepreg  0.2028 
+  L4 In3.Cu  copper   0.0152    signals and supply pours
+             core     0.4    
+  L5 In4.Cu  copper   0.0152    GND plane
+             prepreg  0.2104 
+  L6 B.Cu    copper   0.035     heaters, parts, signals
+
+If your own calculation needs another width or gap for a CONTROLLED row, send the proposed value as an engineering
+  question before changing it.  Change nothing else on any layer.
+
+CONTROLLED: hold each row to its target within +-10%.
+  row  layer      kind                                 width   gap     reference                target   length   nets
+  1    L1 F.Cu    single-ended coplanar, ground below  0.29    0.25    L2 In1.Cu                50 ohm   422.4    108
+  2    L3 In2.Cu  single-ended coplanar stripline      0.22    0.25    L2 In1.Cu and L4 In3.Cu  50 ohm   31.0     6
+
+  row 1: the pour beside it: 0.25 mm as filled (74 % of its length within 0.02 of 0.25, least 0.25).  The stack
+    table's 50 ohm line here is 0.29 mm wide with the pour 0.25 mm off; its own solve of that, as built: 52.7 ohm.
+    1.6 mm of other nets' track on F.Cu is also 0.29 mm wide (Net-(C208-Pad2), Net-(C210-Pad2), Net-(C308-Pad2),
+    Net-(C310-Pad2)): not part of this row.
+    nets: ATTIN_A, ATTIN_B, BANK_A_IN, BANK_A_OUT, BANK_B_IN, BANK_B_OUT, FFQB_A, FFQB_B, FFQ_A, FFQ_B, G0_JACK,
+      G0_N1, G1_JACK, G1_N1, Net-(C2101-Pad2), Net-(C2102-Pad2), Net-(C2103-Pad2), Net-(C2201-Pad2), Net-(C2203-Pad2),
+      Net-(C2205-Pad2), Net-(C2207-Pad2), Net-(C2301-Pad2), Net-(C2303-Pad2), Net-(C2305-Pad2), Net-(C2401-Pad2),
+      Net-(C2403-Pad2), Net-(C2405-Pad2), Net-(C3101-Pad2), Net-(C3102-Pad2), Net-(C3103-Pad2), Net-(C3201-Pad2),
+      Net-(C3203-Pad2), Net-(C3205-Pad2), Net-(C3207-Pad2), Net-(C3301-Pad2), Net-(C3303-Pad2), Net-(C3305-Pad2),
+      Net-(C3401-Pad2), Net-(C3403-Pad2), Net-(C3405-Pad2), Net-(D201-A1), Net-(D301-A1), Net-(FL2101-IN),
+      Net-(FL2201-IN), Net-(FL2301-ANT), Net-(FL2301-CELL), Net-(FL2302-CELL), Net-(FL2303-CELL), Net-(FL2401-IN),
+      Net-(FL2401-OUT), Net-(FL2402-OUT), Net-(FL3101-IN), Net-(FL3201-IN), Net-(FL3301-ANT), Net-(FL3301-CELL),
+      Net-(FL3302-CELL), Net-(FL3303-CELL), Net-(FL3401-IN), Net-(FL3401-OUT), Net-(FL3402-OUT), Net-(L2103-Pad2),
+      Net-(L2105-Pad2), Net-(L2107-Pad2), Net-(L2204-Pad2), Net-(L2206-Pad2), Net-(L292-Pad2), Net-(L293-Pad2),
+      Net-(L294-Pad2), Net-(L295-Pad2), Net-(L3103-Pad2), Net-(L3105-Pad2), Net-(L3107-Pad2), Net-(L3204-Pad2),
+      Net-(L3206-Pad2), Net-(L392-Pad2), Net-(L393-Pad2), Net-(L394-Pad2), Net-(L395-Pad2), Net-(R209-Pad2),
+      Net-(R309-Pad2), Net-(T201-Secondary), Net-(T201-Secondary_Dot), Net-(T301-Secondary), Net-(T301-Secondary_Dot),
+      Net-(U102-RFoutAM), Net-(U102-RFoutAP), Net-(U103-CLK), Net-(U103-CLK_N), Net-(U204-RF2), Net-(U301-CLK),
+      Net-(U301-CLK_N), Net-(U304-RF2), ROW_AA_IN, ROW_AA_OUT, ROW_AB_IN, ROW_AB_OUT, ROW_AC_IN, ROW_AC_OUT,
+      ROW_AD_IN, ROW_AD_OUT, ROW_BA_IN, ROW_BA_OUT, ROW_BB_IN, ROW_BB_OUT, ROW_BC_IN, ROW_BC_OUT, ROW_BD_IN,
+      ROW_BD_OUT
+
+  row 2: the pour beside it: 0.25 mm as filled (0 % of its length within 0.02 of 0.20, least 0.25).  The stack table's
+    50 ohm line here is 0.22 mm wide with the pour 0.2 mm off; its own solve of that, as built: 48.9 ohm.
+    nets: G0_D, G0_N1, G0_O1, G1_D, G1_N1, G1_O1
+  (L6 B.Cu: the table's 50 ohm width is 0.29 mm; no track of the 50 ohm nets has it there)
+
+Where the widths and gaps come from (they must agree): sim/em_lib/stacks.py F 0.29/0.25, In2 0.22/0.2, B 0.29/0.25;
+  sim/rf_lines.py RF_W 0.29, RF_GAP 0.25, IN2_W 0.22, pairs 0.2/0.15; the project's classes RF 0.29 (pairs 0.29/0.25),
+  DIFF 0.2 (pairs 0.2/0.15).
+
+NOT CONTROLLED, build exactly as drawn: the differential pairs.  100 ohm is the design's aim; the widths and gaps
+  below are what was laid and simulated.
+  23 pairs, each followed leg by leg (sim/pair_skew.py's list for this board).  Lengths are mm of LEG: a pair counts twice.
+  layer      leg width  gap between the legs     reference                length   note
+  L1 F.Cu    0.15       0.25 to 0.6 (in all)     L2 In1.Cu                14.9     the legs closing in or parting
+  L1 F.Cu    0.15       apart                    L2 In1.Cu                23.2     each leg alone, over 0.6 mm from its partner
+  L1 F.Cu    0.2        0.15                     L2 In1.Cu                143.7    the stack table's pair (0.2/0.15 with the pour 0.35 off): 98 ohm as built
+  L1 F.Cu    0.2        0.3                      L2 In1.Cu                77.9     no solve of this geometry in the stack table
+  L1 F.Cu    0.2        0.16 to 0.6 (in all)     L2 In1.Cu                20.9     the legs closing in or parting
+  L1 F.Cu    0.2        apart                    L2 In1.Cu                183.3    each leg alone, over 0.6 mm from its partner
+  L1 F.Cu    0.29       apart                    L2 In1.Cu                1.6      each leg alone, over 0.6 mm from its partner
+  L3 In2.Cu  0.15       apart                    L2 In1.Cu and L4 In3.Cu  16.9     each leg alone, over 0.6 mm from its partner
+  L3 In2.Cu  0.2        0.15                     L2 In1.Cu and L4 In3.Cu  183.3    no solve of this geometry in the stack table
+  L3 In2.Cu  0.2        0.29 to 0.6 (in all)     L2 In1.Cu and L4 In3.Cu  8.5      the legs closing in or parting
+  L3 In2.Cu  0.2        apart                    L2 In1.Cu and L4 In3.Cu  58.6     each leg alone, over 0.6 mm from its partner
+  L4 In3.Cu  0.15       apart                    L3 In2.Cu and L5 In4.Cu  13.2     each leg alone, over 0.6 mm from its partner
+  L4 In3.Cu  0.2        0.15                     L3 In2.Cu and L5 In4.Cu  237.9    no solve of this geometry in the stack table
+  L4 In3.Cu  0.2        0.18 to 0.6 (in all)     L3 In2.Cu and L5 In4.Cu  25.8     the legs closing in or parting
+  L4 In3.Cu  0.2        apart                    L3 In2.Cu and L5 In4.Cu  154.4    each leg alone, over 0.6 mm from its partner
+  L6 B.Cu    0.15       0.35                     L5 In4.Cu                20.2     no solve of this geometry in the stack table
+  L6 B.Cu    0.15       apart                    L5 In4.Cu                51.0     each leg alone, over 0.6 mm from its partner
+  L6 B.Cu    0.2        0.15                     L5 In4.Cu                173.5    the stack table's pair (0.2/0.15 with the pour 0.35 off): 98 ohm as built
+  L6 B.Cu    0.2        0.3                      L5 In4.Cu                30.5     no solve of this geometry in the stack table
+  L6 B.Cu    0.2        0.27 to 0.53 (in all)    L5 In4.Cu                8.7      the legs closing in or parting
+  L6 B.Cu    0.2        apart                    L5 In4.Cu                71.4     each leg alone, over 0.6 mm from its partner
+  L6 B.Cu    0.25       0.25                     L5 In4.Cu                2.2      the legs closing in or parting
+  L6 B.Cu    0.25       apart                    L5 In4.Cu                2.6      each leg alone, over 0.6 mm from its partner
+  L6 B.Cu    0.29       apart                    L5 In4.Cu                3.1      each leg alone, over 0.6 mm from its partner
+  The pour beside the legs, as filled (mm from the leg's edge): F.Cu 0.15 mm legs: nearest 0.20, median 0.50; F.Cu 0.2
+    mm legs: nearest 0.20, median 0.27; In2.Cu 0.15 mm legs: nearest 0.20, median 0.21; In2.Cu 0.2 mm legs: nearest
+    0.20, median 0.24; In3.Cu 0.15 mm legs: nearest 0.20, median 0.22; In3.Cu 0.2 mm legs: nearest 0.20, median 0.20;
+    B.Cu 0.15 mm legs: nearest 0.20, median 0.21; B.Cu 0.2 mm legs: nearest 0.20, median 0.20.
+  The project's pair class (DIFF) binds no net in this release, so its pour rule in the .kicad_dru applies to nothing:
+    the pours beside the pairs stand at the zones' own clearance, as measured above.
+
+NOT CONTROLLED, build exactly as drawn: the 50 ohm nets' track at other widths (necks into pins, ties, feeds): F.Cu
+  0.15 mm wide, 17.8 mm; F.Cu 0.2 mm wide, 1.2 mm; F.Cu 0.25 mm wide, 77.1 mm; F.Cu 0.4 mm wide, 36.6 mm; B.Cu 0.25 mm
+  wide, 1.0 mm.

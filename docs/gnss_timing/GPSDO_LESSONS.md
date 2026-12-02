@@ -230,10 +230,9 @@ A pattern with twice the DC doubles the error: -6.3 ps at 0.1 sigma.
   centre joint.
 - **Its standing check:** every pair's rms after any recabling.
 
-**On the pod.** The GNSS inputs are U.FL, on a drone, and the antenna cables and splitter are already the largest
-drift term (3-14 ps, FRONTEND.md 1.4).
-- Check that the pigtails are Hirose U.FL, not MHF4 or IPEX-4.
-- Hold them for flight with a retention clip or tape.
+**On the pod.** The GNSS inputs are edge SMA jacks (J701, J801; this said U.FL until 2026-12-01). They fly on a
+drone, and the antenna cables and splitter are already the largest drift term (3-14 ps, FRONTEND.md 1.4).
+- Seat and tighten each SMA before flight: the GPSDO's marginal one cost about 7 ps per edge (above).
 - After any recabling, check each lane's C/N0 and the fold's scatter.
 
 **Bench trap.** The SDG1032X's output delay jumps about 1.5 ns at its amplitude-range boundary, between 1.6 and

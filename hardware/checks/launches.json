@@ -22,38 +22,78 @@
    "In4_Cu": null,
    "B_Cu": 2.2,
    "F_Cu": 1.900000000000001
+  },
+  {
+   "ref": "J701",
+   "x": 5.4,
+   "y": 124.4,
+   "In1_Cu": 2.2,
+   "In2_Cu": 2.2,
+   "In3_Cu": 2.2,
+   "In4_Cu": 3.949999999999994,
+   "B_Cu": 2.2,
+   "F_Cu": 1.900000000000001
+  },
+  {
+   "ref": "J801",
+   "x": 74.6,
+   "y": 124.4,
+   "In1_Cu": 2.2,
+   "In2_Cu": 2.2,
+   "In3_Cu": 2.2,
+   "In4_Cu": 3.949999999999994,
+   "B_Cu": 2.2,
+   "F_Cu": 1.900000000000001
   }
  ],
  "in2_lines": [
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G1_D",
    "a": [
-    71.2,
-    76.2
-   ],
-   "b": [
     69.49,
-    77.91
-   ],
-   "w": 0.22,
-   "points": 163,
-   "uncovered": 0,
-   "first": null
-  },
-  {
-   "net": "/GNSS: front ends, samplers, RX muxes/G1_D",
-   "a": [
-    69.49,
-    77.91
+    78.91
    ],
    "b": [
     69.49,
     83.35
    ],
    "w": 0.22,
-   "points": 373,
+   "points": 303,
    "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G1_D",
+   "a": [
+    70.4,
+    76.6
+   ],
+   "b": [
+    70.4,
+    78.0
+   ],
+   "w": 0.22,
+   "points": 92,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G1_D",
+   "a": [
+    70.4,
+    78.0
+   ],
+   "b": [
+    69.49,
+    78.91
+   ],
+   "w": 0.22,
+   "points": 98,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G1_O1",
@@ -68,22 +108,8 @@
    "w": 0.22,
    "points": 235,
    "uncovered": 0,
-   "first": null
-  },
-  {
-   "net": "/GNSS: front ends, samplers, RX muxes/G1_N1",
-   "a": [
-    70.65,
-    56.4
-   ],
-   "b": [
-    70.65,
-    60.8
-   ],
-   "w": 0.22,
-   "points": 296,
-   "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G1_N1",
@@ -92,28 +118,78 @@
     53.8
    ],
    "b": [
-    70.65,
-    56.4
+    71.6,
+    53.8
    ],
    "w": 0.22,
-   "points": 247,
+   "points": 107,
    "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G1_N1",
+   "a": [
+    70.4,
+    55.0
+   ],
+   "b": [
+    70.4,
+    56.6
+   ],
+   "w": 0.22,
+   "points": 106,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G1_N1",
+   "a": [
+    71.6,
+    53.8
+   ],
+   "b": [
+    70.4,
+    55.0
+   ],
+   "w": 0.22,
+   "points": 126,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G0_N1",
    "a": [
-    59.35,
-    56.4
+    58.4,
+    53.8
    ],
    "b": [
-    59.35,
-    60.8
+    59.6,
+    55.0
    ],
    "w": 0.22,
-   "points": 296,
+   "points": 126,
    "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_N1",
+   "a": [
+    59.6,
+    55.0
+   ],
+   "b": [
+    59.6,
+    56.6
+   ],
+   "w": 0.22,
+   "points": 106,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G0_N1",
@@ -122,58 +198,14 @@
     53.8
    ],
    "b": [
-    59.35,
-    56.4
+    58.4,
+    53.8
    ],
    "w": 0.22,
-   "points": 247,
+   "points": 107,
    "uncovered": 0,
-   "first": null
-  },
-  {
-   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
-   "a": [
-    59.75,
-    78.6
-   ],
-   "b": [
-    57.09,
-    80.6
-   ],
-   "w": 0.22,
-   "points": 245,
-   "uncovered": 0,
-   "first": null
-  },
-  {
-   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
-   "a": [
-    59.75,
-    69.55
-   ],
-   "b": [
-    59.75,
-    78.6
-   ],
-   "w": 0.22,
-   "points": 644,
-   "uncovered": 0,
-   "first": null
-  },
-  {
-   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
-   "a": [
-    58.8,
-    68.6
-   ],
-   "b": [
-    59.75,
-    69.55
-   ],
-   "w": 0.22,
-   "points": 86,
-   "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
@@ -188,7 +220,56 @@
    "w": 0.22,
    "points": 72,
    "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
+   "a": [
+    59.75,
+    78.6
+   ],
+   "b": [
+    57.09,
+    80.6
+   ],
+   "w": 0.22,
+   "points": 245,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
+   "a": [
+    59.6,
+    76.6
+   ],
+   "b": [
+    59.6,
+    78.45
+   ],
+   "w": 0.22,
+   "points": 121,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_D",
+   "a": [
+    59.6,
+    78.45
+   ],
+   "b": [
+    59.75,
+    78.6
+   ],
+   "w": 0.22,
+   "points": 28,
+   "uncovered": 0,
+   "first": null,
+   "ref": "In3.Cu"
   },
   {
    "net": "/GNSS: front ends, samplers, RX muxes/G0_O1",
@@ -203,7 +284,8 @@
    "w": 0.22,
    "points": 235,
    "uncovered": 0,
-   "first": null
+   "first": null,
+   "ref": "In3.Cu"
   }
  ],
  "failures": []

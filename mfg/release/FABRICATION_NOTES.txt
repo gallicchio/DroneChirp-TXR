@@ -1,0 +1,325 @@
+DroneChirp-TXR rev B -- FABRICATION NOTES (rev B release candidate 2.1, 2026-11-27, awaiting Jason's review)
+Written 2026-12-01 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 53232b995404) and this folder's files.
+Nothing is ordered or uploaded.
+
+JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as it was on 2026-10-09).
+A line marked >> is NOT JLCPCB's default: change it, and do not leave the default named on its right.
+A line marked !! waits on a person: see the end of these notes.  An indented field is a dialog the form raises there.
+13 fields differ from JLCPCB's defaults.
+
+  Upload
+     Add gerber file .............................  DroneChirp-TXR_revB_gerbers.zip  the form reads the size and the layer count from it
+  PCB
+     Base Material ...............................  FR-4
+  >> Layers ......................................  6 (High Precision PCB)        NOT the default 2.  counted in the board file's layer table
+     Dimensions ..................................  80 x 155.5 mm                 the Edge.Cuts outline's box (an 80 x 155.5 mm T (a 50 mm tongue over the
+                                                                                  Brain-1)); check the form shows it
+     PCB Qty .....................................  5                             2 of them assembled
+     Product Type ................................  Industrial/Consumer electronics  the true one of the three; the duty is the same whichever is chosen
+  PCB Specifications
+     Different Design ............................  1
+     Delivery Format .............................  Single PCB                    JLCPCB adds the assembly rails itself (Edge Rails below)
+     PCB Thickness ...............................  1.6mm                         the form's nominal; the stack-up below builds 1.5544 mm
+     PCB Color ...................................  Green
+     Silkscreen ..................................  White
+     Material Type ...............................  FR4 TG135                     the form's default
+  >> Surface Finish ..............................  ENIG                          NOT the default OSP.  flat pads for the 0.5 mm-pitch QFNs and the 0402 RF
+                                                                                  parts; 782 placements on two sides, 23 of them through-hole: OSP is used up by
+                                                                                  each reflow and by the hand soldering
+     Gold Thickness ..............................  1 U"                          appears under ENIG; 2 U" is for gold fingers and wearing contacts
+  High-spec Options
+     Outer Copper Weight .........................  1 oz                          the stack-up's
+     Inner Copper Weight .........................  0.5 oz                        the stack-up's
+     Specify Layer Sequence ......................  No                            the Gerber file names give the order (.gtl, .g1 ... .gbl)
+  >> Specify Stackup .............................  Yes: JLC06161H-7628           NOT the default No.  every line of the impedance table is drawn for its 0.2104
+                                                                                  mm of prepreg under each outer layer; if the form does not offer it, STOP and
+                                                                                  ask.  A 'special stackup': Standard PCBA only
+       then its Reminder dialog ..................  Yes                           it says 'The actual thickness of this stackup is 1.5544mm (tolerance +-10%),
+                                                                                  not 1.6mm ... Do you still want to select this stackup?' (seen for
+                                                                                  JLC06161H-7628 on 2026-10-09).  YES: no connector clamps the board's edge (at
+                                                                                  the edges: J101 J201 J301 J402 J701 J801 (SMA_BWSMA-KWE-Z001): 5 through-hole
+                                                                                  pads, on one face, nothing grips the board; J901
+                                                                                  (JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal): 8 surface on the front
+                                                                                  pads, on one face, nothing grips the board); the printed cover's shells bear
+                                                                                  on the board's faces along a ledge and are zip-tied: no slot grips an edge,
+                                                                                  and the impedances depend on the dielectric under each line, not on the total
+  >> Impedance Control ...........................  +-10%                         NOT the default No requirement.  appears once a stack-up is chosen.  It binds
+                                                                                  JLCPCB to IMPEDANCE_TABLE.txt, which is in the Gerber zip (2 controlled rows;
+                                                                                  the 23 pairs are built as drawn); without the table the order waits on an
+                                                                                  engineering question
+     Via Covering ................................  Epoxy Filled & Capped         RC2.1 is ordered with every via filled and capped, and RC3 moves the vias off
+                                                                                  the pads; 12 via holes cut component pads (C727.2; D403.1; R115.2; R133.2;
+                                                                                  R505.2; R505.2; SH714.1; SH725.1; SH813.1; SH815.1; T201.2; U906.4) and 146
+                                                                                  more sit in exposed pads (thermal vias).  A hole in a pad, open or tented,
+                                                                                  wicks the pad's solder; Plugged is solder mask in the hole, and JLCPCB keeps a
+                                                                                  plugged via 0.35 mm from any mask opening, so it cannot be used in a pad
+                                                                                  (jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-01: Plugged (filled
+                                                                                  with solder mask): "Filled vias must not have soldermask openings on either
+                                                                                  side" and "should have >= 0.35 mm clearance from other soldermask openings
+                                                                                  (e.g. pads)").  Filled and capped leaves the pad flat copper
+                                                                                  (jlcpcb.com/capabilities/pcb-capabilities: Epoxy Filled & Capped: "Vias are
+                                                                                  filled with epoxy resin or copper paste and then plated over to achieve an
+                                                                                  opaque and smooth finish ... This process is the default for 6-layer and above
+                                                                                  multilayer boards.  Compatible with via diameters from 0.15 to 0.55 mm").
+                                                                                  Price: free on 6 layers (jlcpcb.com/news/free-via-in-pad-6-20-layer-pcbs-pofv
+                                                                                  (2026-11-30): via-in-pad on 6-20 layer boards is "upgraded to POFV" (plated
+                                                                                  over filled via), and "its costs will no longer be added to the total price";
+                                                                                  "POFV for 4-layer PCBs still requires charges"; "Via hole size: 0.2 to 0.5
+                                                                                  mm")
+  >> Min via hole size/diameter ..................  0.25mm/(0.35/0.4mm)           NOT the default 0.3mm/(0.4/0.45mm).  the board's smallest via is 0.25 mm drill
+                                                                                  in a 0.45 mm pad (2313 vias, all alike).  Price: 0.25 mm hole in a 0.45 mm pad
+                                                                                  on 6 layers: no extra charge by JLCPCB's published rule (cart.jlcpcb.com/quote
+                                                                                  and jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-01: "Additional
+                                                                                  charges will apply when the via hole<0.3mm and the via diameter<=0.4mm"; "For
+                                                                                  multi-layer boards, if the via diameter>=0.45mm, the 0.2mm hole is also
+                                                                                  without an extra charge"; "0.2mm or 0.25mm hole size with via diameter less
+                                                                                  than 0.45mm, will cost more").  Read the price panel after setting it: the
+                                                                                  cart's figure is the proof (docs/TO_FETCH.md)
+     Board Outline Tolerance .....................  +-0.2mm (Regular)
+  >> Confirm Production file .....................  Yes                           NOT the default No.  about $1: JLCPCB's production Gerbers come back to be
+                                                                                  compared with this release before they make it
+     Mark on PCB .................................  Remove Mark                   no order number is printed.  The board carries no JLCJLCJLCJLC text (searched)
+     Electrical Test .............................  Flying Probe Fully Test
+     Gold Fingers ................................  No
+     Castellated Holes ...........................  No
+     Press-Fit Hole ..............................  No
+     Edge Plating ................................  No
+     Blind Slots .................................  No
+     UL Marking ..................................  No
+     Backdrill ...................................  No
+     Humidity Indicator Card .....................  No
+  PCB Assembly
+  >> PCB Assembly ................................  On                            NOT the default Off.
+  >> PCBA Type ...................................  Standard                      NOT the default Economic.  Economic takes neither a special stack-up nor parts
+                                                                                  on two sides
+  >> Assembly Side ...............................  Both Sides                    NOT the default Top Side.  the upload CPL places 582 on the top and 200 on the
+                                                                                  bottom
+  >> PCBA Qty ....................................  2                             NOT the default 5.
+     Edge Rails/Fiducials ........................  Added by JLCPCB               two 5 mm rails for the line, round an outline that is not a rectangle.  Parts
+                                                                                  reach past the bottom, left, right edges (J101 4.6 mm, J201 4.6 mm, J301 4.6
+                                                                                  mm, J402 4.6 mm, J701 6.2 mm, J801 6.2 mm, J901 0.1 mm), so the order carries
+                                                                                  a PANEL REQUEST (below, PANEL_REQUEST.txt in the zip, the drawing
+                                                                                  PANEL_REQUEST.png): rails on the top and bottom edges only, routed gaps top 2
+                                                                                  mm, bottom 5.6 mm
+  >> Confirm Parts Placement .....................  Yes                           NOT the default No.  free: read the preview against PLACEMENT_CHECKS.txt, BOTH
+                                                                                  sides (the back has 200 parts)
+     Stencil Storage .............................  No
+     Fixture Storage .............................  No
+     Parts Selection .............................  By Customer (Self-Service)    the BOM is 146 lines, one per LCSC code; 1 without a JLCPCB code yet
+                                                                                  (CONSIGNED NB7V52MMNTXG): RELEASE_NOTES.md says what each waits on
+  Advanced Options
+     Bake Components .............................  No
+     Photo Confirmation ..........................  No
+     Board Cleaning ..............................  No
+     Conformal Coating ...........................  No
+     Special stencil .............................  No
+     Packaging ...................................  Antistatic bubble film
+  >> Depanel boards & edge rail before delivery ..  Yes                           NOT the default No.  about $2 on ECP5-2ADC-2DAC's order: the boards come
+                                                                                  without JLCPCB's rails
+     Solder Paste ................................  High temp.                    lead-free
+     Flying Probe Test ...........................  No                            the bare boards are already flying-probe tested
+     Nitrogen reflow soldering ...................  No
+     Function test ...............................  No
+  >> Assembly remark .............................  Yes: the text on the right    NOT the default No.  type: "Panel: process rails on the top and bottom edges
+                                                                                  only (the panel is about 80 x 173.1 mm), not on the other two.  Parts overhang
+                                                                                  the outline by up to 6.2 mm; routed gap board-to-rail at least 2 mm on the top
+                                                                                  edge, at least 5.6 mm on the bottom edge.  Tabs only in the windows of
+                                                                                  PANEL_REQUEST.txt (in the Gerber zip).  Depanel before delivery."  The BOM and
+                                                                                  the CPL already leave out the 9 parts of excluded_from_assembly.csv
+  Stencil
+     Stencil .....................................  Off                           the assembly makes its own
+  Files
+     BOM .........................................  DroneChirp-TXR_revB_bom.csv
+     CPL .........................................  DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv  not the _kicad_native one
+
+THE BOARD AS READ (DroneChirp-TXR.kicad_pcb)
+  outline: 80 x 155.5 mm (6 arcs, 9 cut-outs, 8 lines; not a plain rectangle).  The 9 cut-outs are drawn on Edge.Cuts, the narrowest 3 mm across: routed through
+    the board, not plated
+  copper layers: 6 (F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu); the file's nominal thickness 1.6 mm
+  vias: 2313: 2313 of 0.25 mm drill in a 0.45 mm pad.  Smallest plated hole on the board: 0.25 mm.  Form option: 0.25mm/(0.35/0.4mm)
+  via tenting in the file: front yes, back yes; vias with their own setting: 0
+  via holes that cut a component pad's copper (pad shape against the drilled hole, either face, any net): 12 in ordinary pads,
+    146 in exposed pads (thermal vias: FL2401 4, FL2402 4, FL3401 4, FL3402 4, U102 26, U103 1, U104 1, U106 1, U107 1, U201 1, U203 1, U204 8, U206 9, U207 9,
+      U301 1, U303 1, U304 9, U306 9, U307 9, U407 27, U410 2, U411 4, U412 4, U710 1, U712 2, U810 1, U812 2); 7 more come within 0.05 mm of a pad without
+      cutting it
+    C727   pad 2   front at (28.09, 58.67) mm from the outline's top-left corner: the hole reaches 0.12 mm into the pad
+    D403   pad 1   front at (17.97, 18.78) mm from the outline's top-left corner: the hole reaches 0.08 mm into the pad
+    R115   pad 2   front at (37.37, 62.80) mm from the outline's top-left corner: the hole reaches 0.22 mm into the pad
+    R133   pad 2   back  at (42.30, 61.15) mm from the outline's top-left corner: the hole reaches 0.04 mm into the pad
+    R505   pad 2   back  at (60.88, 56.01) mm from the outline's top-left corner: the hole reaches 0.14 mm into the pad
+    R505   pad 2   back  at (61.49, 56.01) mm from the outline's top-left corner: the hole reaches 0.16 mm into the pad
+    SH714  pad 1   front at (35.22, 41.12) mm from the outline's top-left corner: the hole reaches 0.06 mm into the pad
+    SH725  pad 1   front at (20.28, 47.62) mm from the outline's top-left corner: the hole reaches 0.12 mm into the pad
+    SH813  pad 1   front at (45.72, 41.12) mm from the outline's top-left corner: the hole reaches 0.12 mm into the pad
+    SH815  pad 1   front at (43.78, 35.12) mm from the outline's top-left corner: the hole reaches 0.01 mm into the pad
+    T201   pad 2   front at (16.27, 65.01) mm from the outline's top-left corner: the hole reaches 0.01 mm into the pad
+    U906   pad 4   back  at (44.77, 19.94) mm from the outline's top-left corner: the hole reaches 0.25 mm into the pad
+  JLCJLCJLCJLC text on the board: none
+  parts that reach past the outline (courtyard against the outline's box); in JLCPCB's placement preview each must point off its edge:
+    SMA_BWSMA-KWE-Z001: 5 through-hole pads: sits on one face; the board's thickness does not matter to it.  J101 bottom 4.6, J201 bottom 4.6, J301 bottom
+      4.6, J402 bottom 4.6, J701 left 6.2, J801 right 6.2
+    JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal: 8 surface on the front pads: sits on one face; the board's thickness does not matter to it.  J901 right
+      0.1
+  the Gerber job file (DroneChirp-TXR-job.gbrjob) carries the board file's stack-up, which is KiCad's default (dielectrics 0.274/0.274/0.274/0.274/0.274 mm),
+    not the order's (0.2104/0.4/0.2028/0.4/0.2104 mm): the form's stack-up governs.  The board file has no stack-up of its own
+
+IMPEDANCE TABLE (IMPEDANCE_TABLE.txt, the same text, is in DroneChirp-TXR_revB_gerbers.zip)
+
+  Order: stack-up JLC06161H-7628, Impedance Control +-10%.  Written 2026-12-01 by mfg/fab_notes.py from
+    DroneChirp-TXR.kicad_pcb (md5 53232b995404), the design's stack table (sim/em_lib/stacks.py) and the released
+    project's net classes.  Lengths and widths in mm.
+  
+  Layers, top to bottom (1.5544 mm):
+    L1 F.Cu    copper   0.035     parts, RF CPWG, pairs, signals
+               prepreg  0.2104 
+    L2 In1.Cu  copper   0.0152    GND plane
+               core     0.4    
+    L3 In2.Cu  copper   0.0152    signals and supply pours (over In3's fill)
+               prepreg  0.2028 
+    L4 In3.Cu  copper   0.0152    signals and supply pours
+               core     0.4    
+    L5 In4.Cu  copper   0.0152    GND plane
+               prepreg  0.2104 
+    L6 B.Cu    copper   0.035     heaters, parts, signals
+  
+  If your own calculation needs another width or gap for a CONTROLLED row, send the proposed value as an engineering
+    question before changing it.  Change nothing else on any layer.
+  
+  CONTROLLED: hold each row to its target within +-10%.
+    row  layer      kind                                 width   gap     reference                target   length   nets
+    1    L1 F.Cu    single-ended coplanar, ground below  0.29    0.25    L2 In1.Cu                50 ohm   422.4    108
+    2    L3 In2.Cu  single-ended coplanar stripline      0.22    0.25    L2 In1.Cu and L4 In3.Cu  50 ohm   31.0     6
+  
+    row 1: the pour beside it: 0.25 mm as filled (74 % of its length within 0.02 of 0.25, least 0.25).  The stack
+      table's 50 ohm line here is 0.29 mm wide with the pour 0.25 mm off; its own solve of that, as built: 52.7 ohm.
+      1.6 mm of other nets' track on F.Cu is also 0.29 mm wide (Net-(C208-Pad2), Net-(C210-Pad2), Net-(C308-Pad2),
+      Net-(C310-Pad2)): not part of this row.
+      nets: ATTIN_A, ATTIN_B, BANK_A_IN, BANK_A_OUT, BANK_B_IN, BANK_B_OUT, FFQB_A, FFQB_B, FFQ_A, FFQ_B, G0_JACK,
+        G0_N1, G1_JACK, G1_N1, Net-(C2101-Pad2), Net-(C2102-Pad2), Net-(C2103-Pad2), Net-(C2201-Pad2), Net-(C2203-Pad2),
+        Net-(C2205-Pad2), Net-(C2207-Pad2), Net-(C2301-Pad2), Net-(C2303-Pad2), Net-(C2305-Pad2), Net-(C2401-Pad2),
+        Net-(C2403-Pad2), Net-(C2405-Pad2), Net-(C3101-Pad2), Net-(C3102-Pad2), Net-(C3103-Pad2), Net-(C3201-Pad2),
+        Net-(C3203-Pad2), Net-(C3205-Pad2), Net-(C3207-Pad2), Net-(C3301-Pad2), Net-(C3303-Pad2), Net-(C3305-Pad2),
+        Net-(C3401-Pad2), Net-(C3403-Pad2), Net-(C3405-Pad2), Net-(D201-A1), Net-(D301-A1), Net-(FL2101-IN),
+        Net-(FL2201-IN), Net-(FL2301-ANT), Net-(FL2301-CELL), Net-(FL2302-CELL), Net-(FL2303-CELL), Net-(FL2401-IN),
+        Net-(FL2401-OUT), Net-(FL2402-OUT), Net-(FL3101-IN), Net-(FL3201-IN), Net-(FL3301-ANT), Net-(FL3301-CELL),
+        Net-(FL3302-CELL), Net-(FL3303-CELL), Net-(FL3401-IN), Net-(FL3401-OUT), Net-(FL3402-OUT), Net-(L2103-Pad2),
+        Net-(L2105-Pad2), Net-(L2107-Pad2), Net-(L2204-Pad2), Net-(L2206-Pad2), Net-(L292-Pad2), Net-(L293-Pad2),
+        Net-(L294-Pad2), Net-(L295-Pad2), Net-(L3103-Pad2), Net-(L3105-Pad2), Net-(L3107-Pad2), Net-(L3204-Pad2),
+        Net-(L3206-Pad2), Net-(L392-Pad2), Net-(L393-Pad2), Net-(L394-Pad2), Net-(L395-Pad2), Net-(R209-Pad2),
+        Net-(R309-Pad2), Net-(T201-Secondary), Net-(T201-Secondary_Dot), Net-(T301-Secondary), Net-(T301-Secondary_Dot),
+        Net-(U102-RFoutAM), Net-(U102-RFoutAP), Net-(U103-CLK), Net-(U103-CLK_N), Net-(U204-RF2), Net-(U301-CLK),
+        Net-(U301-CLK_N), Net-(U304-RF2), ROW_AA_IN, ROW_AA_OUT, ROW_AB_IN, ROW_AB_OUT, ROW_AC_IN, ROW_AC_OUT,
+        ROW_AD_IN, ROW_AD_OUT, ROW_BA_IN, ROW_BA_OUT, ROW_BB_IN, ROW_BB_OUT, ROW_BC_IN, ROW_BC_OUT, ROW_BD_IN,
+        ROW_BD_OUT
+  
+    row 2: the pour beside it: 0.25 mm as filled (0 % of its length within 0.02 of 0.20, least 0.25).  The stack table's
+      50 ohm line here is 0.22 mm wide with the pour 0.2 mm off; its own solve of that, as built: 48.9 ohm.
+      nets: G0_D, G0_N1, G0_O1, G1_D, G1_N1, G1_O1
+    (L6 B.Cu: the table's 50 ohm width is 0.29 mm; no track of the 50 ohm nets has it there)
+  
+  Where the widths and gaps come from (they must agree): sim/em_lib/stacks.py F 0.29/0.25, In2 0.22/0.2, B 0.29/0.25;
+    sim/rf_lines.py RF_W 0.29, RF_GAP 0.25, IN2_W 0.22, pairs 0.2/0.15; the project's classes RF 0.29 (pairs 0.29/0.25),
+    DIFF 0.2 (pairs 0.2/0.15).
+  
+  NOT CONTROLLED, build exactly as drawn: the differential pairs.  100 ohm is the design's aim; the widths and gaps
+    below are what was laid and simulated.
+    23 pairs, each followed leg by leg (sim/pair_skew.py's list for this board).  Lengths are mm of LEG: a pair counts twice.
+    layer      leg width  gap between the legs     reference                length   note
+    L1 F.Cu    0.15       0.25 to 0.6 (in all)     L2 In1.Cu                14.9     the legs closing in or parting
+    L1 F.Cu    0.15       apart                    L2 In1.Cu                23.2     each leg alone, over 0.6 mm from its partner
+    L1 F.Cu    0.2        0.15                     L2 In1.Cu                143.7    the stack table's pair (0.2/0.15 with the pour 0.35 off): 98 ohm as built
+    L1 F.Cu    0.2        0.3                      L2 In1.Cu                77.9     no solve of this geometry in the stack table
+    L1 F.Cu    0.2        0.16 to 0.6 (in all)     L2 In1.Cu                20.9     the legs closing in or parting
+    L1 F.Cu    0.2        apart                    L2 In1.Cu                183.3    each leg alone, over 0.6 mm from its partner
+    L1 F.Cu    0.29       apart                    L2 In1.Cu                1.6      each leg alone, over 0.6 mm from its partner
+    L3 In2.Cu  0.15       apart                    L2 In1.Cu and L4 In3.Cu  16.9     each leg alone, over 0.6 mm from its partner
+    L3 In2.Cu  0.2        0.15                     L2 In1.Cu and L4 In3.Cu  183.3    no solve of this geometry in the stack table
+    L3 In2.Cu  0.2        0.29 to 0.6 (in all)     L2 In1.Cu and L4 In3.Cu  8.5      the legs closing in or parting
+    L3 In2.Cu  0.2        apart                    L2 In1.Cu and L4 In3.Cu  58.6     each leg alone, over 0.6 mm from its partner
+    L4 In3.Cu  0.15       apart                    L3 In2.Cu and L5 In4.Cu  13.2     each leg alone, over 0.6 mm from its partner
+    L4 In3.Cu  0.2        0.15                     L3 In2.Cu and L5 In4.Cu  237.9    no solve of this geometry in the stack table
+    L4 In3.Cu  0.2        0.18 to 0.6 (in all)     L3 In2.Cu and L5 In4.Cu  25.8     the legs closing in or parting
+    L4 In3.Cu  0.2        apart                    L3 In2.Cu and L5 In4.Cu  154.4    each leg alone, over 0.6 mm from its partner
+    L6 B.Cu    0.15       0.35                     L5 In4.Cu                20.2     no solve of this geometry in the stack table
+    L6 B.Cu    0.15       apart                    L5 In4.Cu                51.0     each leg alone, over 0.6 mm from its partner
+    L6 B.Cu    0.2        0.15                     L5 In4.Cu                173.5    the stack table's pair (0.2/0.15 with the pour 0.35 off): 98 ohm as built
+    L6 B.Cu    0.2        0.3                      L5 In4.Cu                30.5     no solve of this geometry in the stack table
+    L6 B.Cu    0.2        0.27 to 0.53 (in all)    L5 In4.Cu                8.7      the legs closing in or parting
+    L6 B.Cu    0.2        apart                    L5 In4.Cu                71.4     each leg alone, over 0.6 mm from its partner
+    L6 B.Cu    0.25       0.25                     L5 In4.Cu                2.2      the legs closing in or parting
+    L6 B.Cu    0.25       apart                    L5 In4.Cu                2.6      each leg alone, over 0.6 mm from its partner
+    L6 B.Cu    0.29       apart                    L5 In4.Cu                3.1      each leg alone, over 0.6 mm from its partner
+    The pour beside the legs, as filled (mm from the leg's edge): F.Cu 0.15 mm legs: nearest 0.20, median 0.50; F.Cu 0.2
+      mm legs: nearest 0.20, median 0.27; In2.Cu 0.15 mm legs: nearest 0.20, median 0.21; In2.Cu 0.2 mm legs: nearest
+      0.20, median 0.24; In3.Cu 0.15 mm legs: nearest 0.20, median 0.22; In3.Cu 0.2 mm legs: nearest 0.20, median 0.20;
+      B.Cu 0.15 mm legs: nearest 0.20, median 0.21; B.Cu 0.2 mm legs: nearest 0.20, median 0.20.
+    The project's pair class (DIFF) binds no net in this release, so its pour rule in the .kicad_dru applies to nothing:
+      the pours beside the pairs stand at the zones' own clearance, as measured above.
+  
+  NOT CONTROLLED, build exactly as drawn: the 50 ohm nets' track at other widths (necks into pins, ties, feeds): F.Cu
+    0.15 mm wide, 17.8 mm; F.Cu 0.2 mm wide, 1.2 mm; F.Cu 0.25 mm wide, 77.1 mm; F.Cu 0.4 mm wide, 36.6 mm; B.Cu 0.25 mm
+    wide, 1.0 mm.
+
+PANEL REQUEST (PANEL_REQUEST.txt, the same text, is in DroneChirp-TXR_revB_gerbers.zip; the drawing is PANEL_REQUEST.png)
+
+  Board 80 x 155.5 mm, an 80 x 155.5 mm T (a 50 mm tongue over the Brain-1).  Positions in mm from the outline's top-left corner, x across, y down; the
+     drawing is PANEL_REQUEST.png.
+
+  1. Process rails (5 mm) on the top edge (y = 0) and the bottom edge (y = 155.5) ONLY.  No rail on the other two edges.  Why: the top and bottom edges need a
+     5.6 mm gap at most, the left and right edges 7.2 mm.
+  2. Routed gap between the board and the rail on the top edge (y = 0): at least 2 mm over the whole edge (nothing overhangs it).
+  3. Routed gap between the board and the rail on the bottom edge (y = 155.5): at least 5.6 mm over the whole edge (J101, J201, J301, J402 overhang it by up
+     to 4.6 mm; the gap is that plus 1 mm).
+  4. Tabs (mouse bites, at least 4 mm wide) only inside these windows, x from the corner:
+       the top edge (y = 0): x 16-64
+       the bottom edge (y = 155.5): x 1-9.98, x 18-29.98, x 50-61.98, x 70-79
+     No tab within 1 mm of an overhanging part or within 3 mm of a narrow edge bridge beside a cut-out (left y 24-27, 1.5 mm wide; left y 141.3-144.3, 1.5 mm
+     wide; right y 141.3-144.3, 1.5 mm wide; right y 24-27, 1.5 mm wide).
+  5. Parts that overhang the edges WITHOUT a rail (nothing may be put there: no frame, no tab):
+       the left edge (x = 0): J701 6.2 mm at y 28.1-34.1
+       the right edge (x = 80): J801 6.2 mm at y 28.1-34.1, J901 0.1 mm at y 12.2-24.1
+  6. The panel is then about 80 x 173.1 mm.  Depanel before delivery; the tabs are milled or cut, not snapped, because the edge bridges beside the cut-outs
+     are narrow.
+
+  JLCPCB's rule for the rails and tabs (jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-01): "For SMT assembly at JLCPCB, use 5 mm tooling edges";
+     mouse bites: "Panel board spacing: 1.6 or 2 mm", "The minimum width of breakaway tab is 4mm".
+
+PARTS EXCLUDED FROM ASSEMBLY (excluded_from_assembly.csv): 9.  Their pads are on the board and stay bare; they are on neither the BOM nor the CPL.
+  L201    100nH            L_0603_1608Metric            C98088     Top     DNP in the schematic
+  L301    100nH            L_0603_1608Metric            C98088     Top     DNP in the schematic
+  R407    49.9             R_0402_1005Metric            C25120     Top     DNP in the schematic
+  R912    4.7k             R_0402_1005Metric            C25900     Bottom  DNP in the schematic
+  R913    4.7k             R_0402_1005Metric            C25900     Bottom  DNP in the schematic
+  R919    4.7k             R_0402_1005Metric            C25900     Bottom  DNP in the schematic
+  R920    4.7k             R_0402_1005Metric            C25900     Top     DNP in the schematic
+  U205    PGA-103+ (DNP)   SOT-89-3                     C3008207   Top     DNP in the schematic
+  U305    PGA-103+ (DNP)   SOT-89-3                     C3008207   Top     DNP in the schematic
+  also not fitted by JLCPCB, no part to fit (copper only): 29 (H1 H2 H3 H4 J403 TL201 TL202 TL203 TL204 TL301 TL302 TL303 TL304 TP401 TP402 TP403 TP404 TP405
+    TP406 TP407 TP408 TP409 TP410 TP411 TP412 TP413 TP414 TP415 TP416)
+  also not fitted by JLCPCB, fitted by hand (DroneChirp-TXR_revB_by_hand.csv): 4 (SH701 SH702 SH801 SH802)
+
+FILES IN THIS FOLDER
+  upload: DroneChirp-TXR_revB_gerbers.zip (18 files, IMPEDANCE_TABLE.txt and PANEL_REQUEST.txt among them); DroneChirp-TXR_revB_bom.csv (146 lines);
+    DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv (782 placements: 582 top, 200 bottom)
+  read with the order: RELEASE_NOTES.md (what is still open), PLACEMENT_CHECKS.txt (the preview, both sides), excluded_from_assembly.csv, PANEL_REQUEST.png (the
+    panel)
+  for reference, not uploaded: DroneChirp-TXR_revB_cpl_kicad_native.csv, FOOTPRINT_CHECK.txt, PREVIEW_CHECK.txt, the gerbers/ folder
+
+ACCEPTED FOR THIS RELEASE (stated here, not open; gen/board_info.ORDER["accepted"])
+  - impedance row 1 (F.Cu, 0.29 mm): the design's own solve of the line as drawn is 52.7 ohm against the 50 ohm target: inside +-10%, but JLCPCB's calculator
+    decides whether it asks to change the width: ACCEPTED, 52.7 ohm is inside +-10 % of 50 ohm, and the 0.29 mm line with its 0.25 mm gap is what the EM runs
+    and the eyes used; if JLCPCB asks, the answer is to build it as drawn;
+  - impedance row 2 (In2.Cu, 0.22 mm): the pour sits 0.25 mm from the line as filled, and the stack table's solve (48.9 ohm) is for 0.2 mm: ACCEPTED, 48.9 ohm
+    at the table's 0.2 mm gap, a little higher at the 0.25 mm as filled: both inside +-10 % of 50 ohm, and the six In2 nets run 31 mm in all;
+  - the 23 differential pairs are NOT in the impedance order (gen/board_info.ORDER impedance_for): they are built as drawn and simulated; adding "pairs" would
+    let JLCPCB resize them toward 100 ohm: ACCEPTED, the pairs are built as laid and simulated (mfg/release_blockers.md: RC2's pairs are accepted as laid, the
+    coordinator, 2026-11-27); only the two 50 ohm rows are controlled;
+  - the zip's job file states KiCad's default dielectrics, not JLC06161H-7628's (THE BOARD AS READ): say so if JLCPCB asks which stack-up is meant; the
+    generator should write the stack-up into the board file: ACCEPTED, the form's stack-up governs what JLCPCB builds; RC2.1's board file carries no stack-up
+    of its own, and the generator writes one into the board file from RC3;
+
+FOR A PERSON TO DECIDE OR CHECK BEFORE ORDERING (RELEASE_NOTES.md lists these with the rest)
+  - 12 via holes cut component pads (THE BOARD AS READ lists them): the order fills and caps every via; look at those pads in JLCPCB's production file before
+    confirming;
+  - JLCPCB's production file shows the panel: check its rails are on the top and bottom edges only, the routed gaps (top 2 mm, bottom 5.6 mm) and no tab at a
+    jack, against PANEL_REQUEST.png, before confirming;

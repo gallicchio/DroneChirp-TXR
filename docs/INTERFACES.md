@@ -27,9 +27,9 @@ for the Brain-1 (`docs/research/SYZYGY_TXR_FACTS.md` section 2).
 | 28 | S13 | L5 (MRCC) | `S_PPS` | pod to carrier | **PPS**: the GPSDO's 1PPS, buffered, at VIO |
 | 26 | S11 | L4 (MRCC) | `S_PPS_F9P` | pod to carrier | **rev B: the ZED-F9P's TIMEPULSE** (F9P A since round seven), from J901 (pin 5) through a 74LVC1G17 at VIO (U902): labels GPS seconds on the GNSS sample counter (FRONTEND.md I8) |
 | 17 | S2 | N1 | `S_RX_SEL` | carrier to pod | **rev B: RX mode**: low (the pod's 10 k pull-down, R907) = loopback, high = GNSS samplers on RX0/RX1 (FRONTEND.md I2) |
-| 18 | S3 | N3 | `S_GNSS_EN` | carrier to pod | **rev B: GNSS LNAs on**: high = the eight BGA524N6 on, through 2.2 k / 10 k (2.70 V at their PON pins); low or undriven = off (FRONTEND.md I3) |
+| 18 | S3 | N3 | `S_GNSS_EN` | carrier to pod | **rev B: GNSS LNAs on**: high = the eight BGA524N6 on: S3 drives the EN pin of their LP5907-2.8 (U901, +2V8_GNSS) through 2.2 k / 10 k (R902, R903: 2.70 V at EN), and the LNAs' PON pins are tied to their own supply (this row said the divider fed the PON pins until 2026-12-01); low or undriven = off. The gateware's `IO_CTRL[17]` (FRONTEND.md I3) |
 | 19 | S4 | P2 | `S_REF_MON` | pod to carrier | **round seven: REF_MON**: the reference, squared: the LTC6957-1's OUT2 (LVPECL) through an SN65LVDS2 at VIO (U105), LVCMOS at the reference's frequency.  The Brain-1's gateware counts it against its own oscillator and each PPS (docs/TELEMETRY.md item 1) |
-| 20 | S5 | R4 | `S_TRIG` | carrier to pod | **round seven: TRIG OUT**: from the gateware (pattern start, a PPS-aligned marker or a register's choice), 10 k down on the pod, through a 74LVC1G17 on +3V3 (U415) and 33 ohm to the TRIG OUT MMCX (J404) (item 8) |
+| 20 | S5 | R4 | `S_TRIG` | carrier to pod | **round seven: TRIG OUT**: from the gateware (pattern start, a PPS-aligned marker or a register's choice), 10 k down on the pod, through a 74LVC1G17 on +3V3 (U415) and 68 ohm (R456; this row said 33 ohm until 2026-12-01) to the TRIG OUT MMCX (J404) (item 8) |
 | 22 | S7 | N5 | `S_F9PA_SDA` | both | **round seven: F9P A's Qwiic SDA** (J901 pin 2) through a TCA4307 hot-swap buffer at VIO (U903; IN side on the S line, OUT side on the cable); 4.7 k up to VIO on the pod.  Open drain from the FPGA (docs/research/STORAGE_AND_F9P_LINK.md 3) |
 | 29 | S14 | P5 | `S_F9PA_SCL` | both | **round seven: F9P A's SCL** (J901 pin 3), U903's other channel; 4.7 k up to VIO.  Open drain (the F9P may stretch the clock) |
 | 21 | S6 | P3 | `S_F9PB_SDA` | both | **round seven: F9P B's Qwiic SDA** (J902 pin 2) through the second TCA4307 (U906) |
@@ -151,13 +151,13 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 0x00 | `ID` | 32 | 0x44434852 ("DCHR") |
 | 0x04 | `VERSION` | 16 | firmware version (major.minor) |
 | 0x06 | `STATUS` | 16 | [0] PLL locked, [1] reference present, [2] VIO good, [3] REFCLK enabled, [4] outputs enabled (both enables), [5] zone at set point (all four loops within 0.2 C), [6] a rail out of range (+5V, +3V3_PLL, +3V3_RF, +2V5_CML or the 3.3 V input: the ADC's check and the INA3221s', 3.6), [7] over-temperature (any sensor > 85 C: heaters off, outputs muted), [8] TX_EN from the FPGA, [9] warm-up in progress |
-| 0x08 | `CONTROL` | 16 | [0] output enable request (the pMCU's half of the flip-flop enable), [1] heaters on, [2] REFCLK enable override (1 = follow VIO-good, the default), [3] PLL re-program, [4] PLL SYNC pulse, [8] ALERT_N on lock loss, [9] ALERT_N on zone excursion |
+| 0x08 | `CONTROL` | 16 | [0] output enable request (the pMCU's half of the flip-flop enable), [1] heaters on, [2] REFCLK enable override (1 = follow VIO-good, the default), [3] PLL re-program, [4] PLL SYNC pulse, [8] ALERT_N on lock loss, [9] ALERT_N on zone excursion, [11] ALERT_N on the sensors' alarm, [12] RC3: arm the heaters although a TMP117's limits could not be verified, [15] save CAL (self-clearing).  Power-up **0x0B04: heaters off** until commanded (0x0B06), unless the stored flag `CAL_HEAT_AUTO` (CAL+0x22 = 0x0001) is set |
 | 0x0A | `REF_HZ` | 32 | the reference frequency the PLL is programmed for (10000000 default); writing re-programs it |
 | 0x0E | `SYSREF_DELAY` | 16 | 0-200: the transceiver reference's delay, ~5 ps a step (the eye search writes this) |
 | 0x10 | `ATTEN_A` | 16 | channel A's attenuation in 0.25 dB steps, 0-127; power-up 127 |
 | 0x12 | `ATTEN_B` | 16 | channel B's, the same |
-| 0x14 | `SETPOINT` | 16 | the zone's set point in 0.01 C (6500 default) |
-| 0x16 | `HEATER_MAX_MW` | 16 | the four groups' total power limit, mW (6500 default and maximum: 1.6 A from 5 V with the rest of the pod) |
+| 0x14 | `SETPOINT` | 16 | the zone's set point in 0.01 C: 2500-7000 (25.00-70.00 C), 6500 default; at power-up the stored `CAL_SETPOINT` if valid.  Taken only with CONTROL[0] clear (a new set point voids the calibration and restarts the warm-up) |
+| 0x16 | `HEATER_MAX_MW` | 16 | the four groups' total power limit, mW (7500 default and maximum: firmware/src/config.h HEATER_MAX_MW_DEFAULT and _LIMIT, docs/THERMAL.md 10.2; 1.84 A from 5 V with the rest of the pod. This row said 6500 until 2026-12-01) |
 | 0x20-0x27 | `TEMP[0..3]` | 4 x 16 | the TMP117s in 0.01 C: [k] is loop k+1's sensor, U505-U508 at 0x48-0x4B (placed by sim/THERMAL_LAYOUT.md's four-group layout; U508 was the PLL's logger) |
 | 0x28-0x2F | `HEATER_MW[0..3]` | 4 x 16 | each group's commanded power, mW |
 | 0x30-0x33 | `DET_A`, `DET_B` | 2 x 16 | signed: the level at each channel's ADL5904 in 0.01 dBm, VRMS / slope + intercept (defaults 36.5 mV/dB and -35.2 dBm, its 10 MHz figures; calibrated per board in the lab, `CAL`).  Specified over -30 to +15 dBm (VRMS 0.19-1.83 V); nominal output about -18 dBm.  The tap couples 14.6 dB, so the line there is about DET + 14.6 dB (3.6) |
@@ -172,7 +172,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | Pin | Port | Function | Net | Notes |
 |---|---|---|---|---|
 | 45, 46 | PB6, PB7 | I2C1 SCL, SDA (AF6), slave | `SZG_SCL`, `SZG_SDA` | the SYZYGY bus; pull-ups on the carrier.  PB6/PB7 so the STM32's I2C bootloader (I2C1 on PB6/PB7 only) answers on this bus: firmware updates from the Brain-1 |
-| 25, 26 | PB13, PB14 | I2C2 SCL, SDA (AF6), master | `SNS_SCL`, `SNS_SDA` | the four TMP117s at 0x48-0x4B (the loops), the INA3221s U410 at 0x40 and U411 at 0x41, the TMP1075s U510-U513 at 0x4C-0x4F (telemetry, 3.6); round seven: the TLA2528 ADC U412 at 0x10, the TMP1075s U514 0x50 and U515 0x51, the LSM6DSO U414 at 0x6A, the BME688 U413 at 0x76 (the address table below); 4.7 k pull-ups to +3V3.  One transaction at a time (`firmware/src/sensbus.c`) |
+| 25, 26 | PB13, PB14 | I2C2 SCL, SDA (AF6), master | `SNS_SCL`, `SNS_SDA` | the four TMP117s at 0x48-0x4B (the loops), the INA3221s U410 at 0x40 and U411 at 0x41, the TMP1075s U510-U513 at 0x4C-0x4F (telemetry, 3.6); round seven: the ADS7128 ADC U412 at 0x10, the TMP1075s U514 0x50 and U515 0x51, the LSM6DSO U414 at 0x6A, the BME688 U413 at 0x76 (the address table below); 4.7 k pull-ups to +3V3.  One transaction at a time (`firmware/src/sensbus.c`) |
 | 39 | PD1 | SPI2 SCK (AF1) | `SPI_SCK` | the LMX2572 and both PE43711s |
 | 27 | PB15 | SPI2 MOSI (AF0) | `SPI_MOSI` | |
 | 41 | PD3 | SPI2 MISO (AF1) / GPIO | `PLL_MUXOUT` | the LMX2572's MUXout: lock detect, or register read-back |
@@ -226,8 +226,39 @@ the pin audit showed the input currents could move by volts.)
 THERM_N is the wire-OR of the four TMP117 ALERT outputs.  The pMCU writes each sensor's EEPROM once (therm mode,
 THIGH 85 C, TLOW 80 C, active low, continuous conversion), and from then on the sensors alone hold THERM_N low above
 85 C.  Each of the four heater PWMs passes a 74LVC1G08 (PWM AND THERM_N; U509 for group 4) before its filter, so the
-cut-off works with the pMCU crashed, in reset (the PWM pins float, 4.7 k holds the set points at 0 V) or in its
-bootloader (which may drive PA9 and PA10 high).
+cut-off works with the pMCU crashed, in reset or in its bootloader, **once the firmware has run at least once**.
+
+**What the cut-off does not cover (corrected 2026-12-01; this section used to say that in reset "the PWM pins float,
+4.7 k holds the set points at 0 V", which is not so).**
+- The PWM pins (PA8, PA9, PA10, PA11: HEAT1_SET to HEAT4_SET) go straight to the gates' inputs with no pull-down. The
+  4.7 k is after the gate. With the pMCU in reset or halted, a floating gate input may read high, and its loop then
+  runs at its full 0.4 A.
+- The ROM bootloader's USART1 is on PA9 (TX, "alternate push-pull, pull-up") and PA10 (RX, pull-up): AN2606 Rev 71,
+  Table 108 (datasheets/txt/an2606_rev71_stm32_bootloader.txt). So in the bootloader loops 2 and 3 are full on. A
+  blank STM32G0 starts the bootloader by itself. (The table also gives the bootloader's I2C address: 7-bit 0x51.)
+- So a board whose TMP117s have never been written (their limit is then the part's default, far above 85 C) has no
+  cut-off at all, and a board fresh from assembly turns heaters on at first power: about 0.8 A and 4 W, at worst 1.6 A
+  and 8 W.
+- The pMCU, the TMP117s and the gates run from +3V3; the heaters run only from +5V. So the first power of a new board
+  is 3.3 V alone, to flash the pMCU and let it write the limits ([BRINGUP.md](BRINGUP.md)).
+- RC3 adds a heater arm line (THERM_N's pull-up fed from a pMCU pin with a pull-down) and pull-downs on the four set
+  lines ([mfg/release_blockers.md](../mfg/release_blockers.md)).
+
+**What RC3 does (its netlist, build/rc3/frozen_hw_rc3_4 and later; RC2.1 above is unchanged).**
+- **The arm line.** THERM_N's pull-up is R536, 2.2 k, from HEAT_ARM, the pMCU's PB9 (pin 48), not from +3V3; HEAT_ARM
+  has R552, 1 k, to ground. Blank, in reset or in the ROM bootloader the pin is high-impedance, so THERM_N sits at
+  0.46 V at most (the bootloader's pull-up on PB11, 25 k or more, against 2.2 k and 1 k) and every gate is shut. The
+  firmware drives HEAT_ARM high once it has checked the sensors' limits; THERM_N low while disarmed is not a trip.
+  REFBUF_SEL moves from PB9 to PC14.
+- **The set lines.** 100 k to ground on each of HEAT1_SET to HEAT4_SET, at its gate (R548-R551). The gates stay shut
+  by the arm line whatever the bootloader does to PA9 and PA10.
+- **NRST** has 100 nF to ground (C435).
+- **The feeds.** THERM_N, halved by 100 k / 100 k (HEAT_EN), also switches both heater feeds: U516 (TPS22975N) from +5V
+  to +5V_HEAT for groups 2-4, and U517 from +3V3_HEAT (group 1's own feed from J1 pin 40) to +3V3_HTR. So a shorted
+  pass device is cut too, which the gates alone could not do.
+- **Loops.** BUK98150-55A pass devices, 0.5 ohm sense (HEATn_I is 0.5 V/A), set-point full scale 0.276 V (groups 2-4,
+  0.553 A at +3V3 = 3.3 V) and 0.416 V (group 1, 0.831 A); the firmware caps them at 0.50 A and 0.75 A.
+- First power on an RC3 board needs no 3.3 V-alone step for the heaters' sake: with a blank pMCU nothing arms them.
 
 ### 3.6 Register additions (the firmware's, accepted)
 
@@ -236,7 +267,7 @@ bootloader (which may drive PA9 and PA10 high).
 | 0x18 | `HEATER_GAIN_PCT` | scales all four loops' gains, 10-400 % |
 | 0x1A | `ALERT_LATCH` | the events behind ALERT_N; write 1 to clear |
 | 0x1C | `RESET_CAUSE` | power, pin, watchdog, software |
-| 0x1E | `BOOT_KEY` | write 0xB007 to enter the STM32's I2C bootloader |
+| 0x1E | `BOOT_KEY` | a command key: 0xB007 enters the STM32's I2C bootloader (at 0x51); 0x0D06 makes the outputs, heaters and arm line safe and stops kicking the watchdog, which resets the chip 500 ms later (RESET_CAUSE then reads 4); 0x1DE7 flashes the LEDs at 4 Hz for 10 s (identify).  Any other value counts in BAD_WRITES |
 | 0x4A-0x4F | `HEATER_MA[0..2]` | measured heater currents, groups 1-3, mA (group 4's is at 0x5E: 0x50 was taken) |
 | 0x50 | `FAULTS` | [0-3] TMP117 k failed, [4-7] heater group k's current does not follow its command, [8] no valid R_GA, [9] CAL invalid at boot, [10] U410, [11] U411, [12]-[15] U510-U513 missing or failed (no answer, a wrong ID register, or three bad cycles in a row; eight good ones clear it) |
 | 0x52 | `BAD_WRITES` | rejected or ignored writes |
@@ -251,6 +282,8 @@ bootloader (which may drive PA9 and PA10 high).
 | 0x6C | `POWER_IN_MW` | mW: the pod's input power, 5 V and 3.3 V, V x I |
 | 0x6E-0x75 | `TEMP_X[0..3]` | signed 0.01 C, the TMP1075s: [0] U510 the cold end by the regulators, [1] U511 under channel A's filter bank, [2] U512 under channel B's, [3] U513 the far end beside OUT A.  Monitoring only |
 | 0x76 | `GNSS_MA` | **rev B:** signed mA, +2V8_GNSS's current (U411 channel 3, R901 50 mohm: 0.8 mA LSB).  About 37-40 mA with the eight BGA524N6 on, 0 off |
+| 0x78 | (reserved) | reads 0 (DroneChirp-ECP5's `BOOT_OPT`) |
+| 0x7A | `HEAT_STATE` | the heaters' state beyond STATUS, the same on both boards: [0] armed (always 1 on RC2.1, which has no arm line); [1] the autostart flag is stored; [2] a loop at its floor (under 50 mW) or its limit (over 95 % of what its group can deliver at the measured rail), or the total at its cap, for 10 s; [3] ready to map (all four loops in the band through the window, none at a limit, the heaters' 10 s-averaged total steady within 30 mW over 120 s), [9:8] its grade (1: 10^-3, 2: 18 mW over 180 s, 3 x 10^-4; 3: grade 2 held 180 s more, 10^-4); [4] the set point more than 0.10 C from the calibration's (`CAL_AT_SETPOINT`); [5] no calibration set point stored; [6] RC3: not armed, a TMP117's limits unverified or none answering; [7] parked (TX_EN low, CONTROL[0] and [1] clear, both attenuators at 127); [15:12] the stuck-loop trip, by group (a group's current over its command by 50 mA or over its design current by 25 mA for 2 s: RC3 drops HEAT_ARM, RC2.1 zeroes every PWM; until a reset) |
 
 **Telemetry** (`firmware/src/monitor.c`).  On the sensors' I2C bus, read every 250 ms (each INA3221 channel's average
 is renewed every 106 ms); every reading of a chip that is missing or failed reads 0x8000:

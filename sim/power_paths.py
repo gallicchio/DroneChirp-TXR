@@ -14,14 +14,16 @@ The TPS7A94 has no feedback divider: VOUT = I_NR/SS x R_NR/SS - VOS (data sheet 
 I_NR/SS = 150 uA +-1 % and VOS +-2 mV over line, load and TJ -40..125 C (6.5 p.6).
 
 Monte Carlo (default 20000 boards), two cases:
-  spec : R +-1 % (thick film 0402WGF), I_NR/SS +-1 %, VOS +-2 mV, each a normal with 3 sigma = the limit, truncated
+  spec : R at its part's tolerance (thin film RT0402BRD, +-0.1 %, where gen/sch_control.py names an "R ... TF" set
+         resistor, as all three rails do since rev B and RC2; thick film 0402WGF, +-1 %, otherwise: Thermal agent T1,
+         2026-12-01), I_NR/SS +-1 %, VOS +-2 mV, each a normal with 3 sigma = the limit, truncated
          at the limit; load current 0.8-1.2 x sim/budget.py's estimate (uniform), shunt +-1 %.
   typ  : the same resistor, but I_NR/SS and VOS from the data sheet's population histograms (figures 6-45, 6-46).
 Corners: every tolerance at its limit (and, for flight, the resistor's +-100 ppm/C over -10..+40 C).
 Lab to flight: the regulators sit at the pod's cold end, outside the 65 C zone, so they see ambient: lab 25 C,
 flight -10..+40 C (assumed).  Junction = ambient + P x 46.1 C/W (the data sheet's JEDEC theta_JA, a high estimate).
 Drift = I_NR/SS(TJ) from figure 6-51, VOS(TJ) from figure 6-52 (typical curves) and the resistor's TCR drawn uniform
-in +-100 ppm/C (thick film; the sign of a given part is unknown).
+in its part's limit (thin film +-25 ppm/C, thick film +-100 ppm/C; the sign of a given part is unknown).
 
 At the jack: the NB7V52M's output current sets the level (its swing against VCC from data sheet table 4); the jack's
 phase follows the clock path REF IN -> LTC6957-2 -> LMX2572 -> ADCLK944 -> NB7V52M clock-to-Q.  The LMK1D1204
@@ -62,12 +64,12 @@ def read_ldos():
     """The ldo() calls in gen/sch_control.py: reference, input, rail, R_NR/SS, shunt reference; the shunt's value."""
     path = "gen/sch_control.py"
     t = open(rel(path)).read()
-    rx = re.compile(r'ldo\("(U\d+)",\s*[-\d.]+,\s*[-\d.]+,\s*"([^"]+)",\s*"([^"]+)",\s*"R ([\d.]+)k(?: TF)?"'
+    rx = re.compile(r'ldo\("(U\d+)",\s*[-\d.]+,\s*[-\d.]+,\s*"([^"]+)",\s*"([^"]+)",\s*"R ([\d.]+)k( TF)?"'
                     r'(?:,\s*shunt=\("(R\d+)")?')
     out = {}
     for m in rx.finditer(t):
-        ref, vin, rail, rk, sref = m.groups()
-        out[rail] = dict(ldo=ref, vin_rail=vin, r_set=float(rk) * 1e3, shunt_ref=sref,
+        ref, vin, rail, rk, tf, sref = m.groups()
+        out[rail] = dict(ldo=ref, vin_rail=vin, r_set=float(rk) * 1e3, shunt_ref=sref, res=RES_THIN if tf else RES,
                          where="%s:%d" % (path, line_of(t, m.start())))
     m = re.search(r'series\("R ([\d.]+) SNS",\s*xo', t)
     r_sh = float(m.group(1)) if m else 0.05
@@ -147,6 +149,12 @@ FIG652 = np.array([(-55, 0.015), (-40, 0.033), (0, 0.068), (25, 0.090), (85, 0.1
 RES = dict(tol=0.01, tcr=100e-6,
            src=("0402WGF (UniOhm thick film; gen/parts.py RES '22k' 0402WGF2202TCE, '16.9k' 0402WGF1692TCE): 1 %; "
                 "TCR +-100 ppm/C assumed for thick film (build/part_tempco.json 'thick_film' gives the same bound)"))
+
+# the set resistors fitted since rev B (+3V3_PLL, +3V3_RF: "22k TF") and RC2 (+2V5_CML: "17.2k TF"): each rail takes
+# this model when gen/sch_control.py's ldo() call names an "R ... TF" part, and RES above otherwise
+RES_THIN = dict(tol=0.001, tcr=25e-6,
+                src=("RT0402BRD (Yageo thin film; gen/parts.py RES '22k TF' RT0402BRD0722KL, '17.2k TF' RT0402BRD0717K2L): "
+                     "0.1 %, TCR +-25 ppm/C (its data sheet's limit)"))
 
 # what feeds each regulator (SYZYGY v1.1.1 table: 5 V +-10 %, 3.3 V +-5 %); the PTC's and ferrite's resistances are
 # not in the project's data: 0.15 ohm each assumed
@@ -282,14 +290,15 @@ def main():
     # ---- Monte Carlo, board to board, and lab to flight ----------------------------------------------------------
     mc = {}
     for name, r in rails.items():
-        R = r["r_set"] * (1 + tn(rng, N, RES["tol"] / 3, RES["tol"]))
+        rr = r["res"]                                  # this rail's set resistor: thin or thick film
+        R = r["r_set"] * (1 + tn(rng, N, rr["tol"] / 3, rr["tol"]))
         I_spec = TPS["i_nrss"] * (1 + tn(rng, N, TPS["i_tol"] / 3, TPS["i_tol"]))
         vos_spec = tn(rng, N, TPS["vos"] / 3, TPS["vos"])
         I_typ = TPS["i_nrss"] + rng.normal(mu_i, sd_i, N)
         vos_typ = rng.normal(FIG646_VOS["mean"], FIG646_VOS["sd"], N)
         iload = r["i_nom"] * rng.uniform(0.8, 1.2, N)
         rsh = r["r_shunt"] * (1 + rng.uniform(-0.01, 0.01, N))
-        tcr = rng.uniform(-RES["tcr"], RES["tcr"], N)
+        tcr = rng.uniform(-rr["tcr"], rr["tcr"], N)
         tj_lab = T_LAB + r["self_heat"]
         out = {}
         for case, I, vos in (("spec", I_spec, vos_spec), ("typ", I_typ, vos_typ)):
@@ -315,7 +324,8 @@ def main():
         drift = {}
         for lbl, (t0, t1) in (("lab_to_hot_25_40C", (25.0, 40.0)), ("cold_to_lab_-10_25C", (-10.0, 25.0))):
             row = {}
-            for tlbl, tc in (("tcr_0", 0.0), ("tcr_+100ppm", RES["tcr"]), ("tcr_-100ppm", -RES["tcr"])):
+            ppm = "%.0fppm" % (1e6 * rr["tcr"])
+            for tlbl, tc in (("tcr_0", 0.0), ("tcr_+" + ppm, rr["tcr"]), ("tcr_-" + ppm, -rr["tcr"])):
                 s = (v_typ(t1, tc) - v_typ(t0, tc)) / (t1 - t0)
                 row[tlbl] = dict(mv_per_c=round(1e3 * float(s), 4), ppm_per_c=round(1e6 * float(s) / r["v_set"], 1))
             drift[lbl] = row
@@ -325,9 +335,9 @@ def main():
         # limits already cover temperature)
         corners = {}
         for lbl, dt in (("board_to_board_25C", 0.0), ("with_flight_-10_40C", 35.0)):
-            vmin = (TPS["i_nrss"] * (1 - TPS["i_tol"]) * r["r_set"] * (1 - RES["tol"]) * (1 - RES["tcr"] * dt)
+            vmin = (TPS["i_nrss"] * (1 - TPS["i_tol"]) * r["r_set"] * (1 - rr["tol"]) * (1 - rr["tcr"] * dt)
                     - TPS["vos"] - 1.2 * r["i_nom"] * r["r_shunt"] * 1.01)
-            vmax = (TPS["i_nrss"] * (1 + TPS["i_tol"]) * r["r_set"] * (1 + RES["tol"]) * (1 + RES["tcr"] * dt)
+            vmax = (TPS["i_nrss"] * (1 + TPS["i_tol"]) * r["r_set"] * (1 + rr["tol"]) * (1 + rr["tcr"] * dt)
                     + TPS["vos"] - 0.8 * r["i_nom"] * r["r_shunt"] * 0.99)
             corners[lbl] = dict(v_load_min=round(vmin, 4), v_load_max=round(vmax, 4))
         r["corners"] = corners
@@ -554,8 +564,15 @@ def main():
                 findings.append("comment: %s says the rail sits '%s' below the set point; %s draws %.0f mA through %.0f mohm: "
                                 "%.1f mV (%.1f mV at 1.2 x)" % (shunt_claim["where"], shunt_claim["text"], name, 1e3 * r["i_nom"],
                                                                   1e3 * r["r_shunt"], drop_mv, 1.2 * drop_mv))
-    findings.append("note: %s; the rails use 0402WGF thick film (+-100 ppm/C), which is %.0fx the INR/SS's own ~31 ppm/C "
-                    "near 25-85 C (figure 6-51) and sets most of the lab-to-flight drift" % (TPS["thin_film_note"], RES["tcr"] / 31e-6))
+    for name, r in rails.items():
+        if r["res"] is RES:
+            findings.append("note: %s; %s uses 0402WGF thick film (+-100 ppm/C), which is %.0fx the INR/SS's own ~31 ppm/C "
+                            "near 25-85 C (figure 6-51) and sets most of the lab-to-flight drift" % (
+                                TPS["thin_film_note"], name, RES["tcr"] / 31e-6))
+    thin = [name for name, r in rails.items() if r["res"] is RES_THIN]
+    if thin:
+        findings.append("note: %s; %s use thin film (0.1 %%, +-25 ppm/C), under the INR/SS's own ~31 ppm/C near 25-85 C "
+                        "(figure 6-51)" % (TPS["thin_film_note"], ", ".join(thin)))
     findings.append("note: NB7V52M is a 1.8 V / 2.5 V part (VCC 1.71-2.625 V), not specified at 3.3 V; +2V5_CML at "
                     "%.3f V nominal sits %.0f mV under its 2.625 V maximum" % (rails["+2V5_CML"]["v_load_nom"], 1e3 * (2.625 - rails["+2V5_CML"]["v_load_nom"])))
     missing = [s["part"] + ": " + s["quantity"] + " (" + s["kind"] + ")" for s in sens
@@ -588,7 +605,8 @@ def main():
     def rail_json(name, r):
         out = {k: r[k] for k in ("ldo", "nrss_ref", "vin_rail", "shunt_ref", "where")}
         out.update(
-            r_set_ohm=r["r_set"], r_tol=RES["tol"], r_tcr_ppm_bound=1e6 * RES["tcr"], r_shunt_ohm=r["r_shunt"],
+            r_set_ohm=r["r_set"], r_tol=r["res"]["tol"], r_tcr_ppm_bound=1e6 * r["res"]["tcr"],
+            r_set_part=r["res"]["src"], r_shunt_ohm=r["r_shunt"],
             equation="V_SNS = I_NR/SS x R_NR/SS - VOS;  V_load = V_SNS - I_load x R_shunt",
             v_set_nominal=round(r["v_set"], 4), i_load_nominal_a=round(r["i_nom"], 4),
             v_load_nominal=round(r["v_load_nom"], 4), loads_budget=r["loads_budget"], loads_extra=r["loads_extra"],
@@ -617,7 +635,7 @@ def main():
                                                           dropout=TPS["vdo_src"], ignd=TPS["ignd_src"], theta=TPS["theta_src"],
                                                           inrss_distribution="figure 6-45 p.15", inrss_vs_t="figure 6-51 p.16",
                                                           vos_vs_t="figure 6-52 p.16"),
-                       inrss_vs_t_points_uA=FIG651.tolist(), vos_vs_t_points_mV=FIG652.tolist(), resistor=RES["src"]),
+                       inrss_vs_t_points_uA=FIG651.tolist(), vos_vs_t_points_mV=FIG652.tolist(), resistor="; ".join(sorted({r["res"]["src"] for r in rails.values()}))),
         rails={name: rail_json(name, r) for name, r in rails.items()},
         sensitivities=sens, rf_effects=rf, findings=findings, missing_sensitivities=missing)
     os.makedirs(os.path.dirname(a.json), exist_ok=True)
@@ -627,14 +645,14 @@ def main():
     # ---- summary ------------------------------------------------------------------------------------------------------
     print("power_paths.py: %d boards, seed %d -> %s" % (N, a.seed, os.path.relpath(a.json, ROOT)))
     print("\nRAILS (V at the loads, after the 50 mohm shunt; spec case)")
-    print("%-9s %-5s %-5s %7s %8s %8s %8s %8s | %8s %8s | %s" % ("rail", "LDO", "Rset", "Vset", "Vload", "sd mV", "p0.1", "p99.9", "corner-", "corner+", "drift mV/C (typ; TCR+-100)"))
+    print("%-9s %-5s %-5s %7s %8s %8s %8s %8s | %8s %8s | %s" % ("rail", "LDO", "Rset", "Vset", "Vload", "sd mV", "p0.1", "p99.9", "corner-", "corner+", "drift mV/C (typ; TCR at its limits)"))
     for name, r in rails.items():
         s = mc[name]["spec"]["v_load"]
         c = r["corners"]["with_flight_-10_40C"]
         d = r["drift_per_c"]["lab_to_hot_25_40C"]
         print("%-9s %-5s %-5s %7.4f %8.4f %8.2f %8.4f %8.4f | %8.4f %8.4f | %+.3f (%+.3f..%+.3f)" % (
             name, r["ldo"], r["nrss_ref"] or "?", r["v_set"], r["v_load_nom"], 1e3 * s.std(), np.percentile(s, 0.1),
-            np.percentile(s, 99.9), c["v_load_min"], c["v_load_max"], d["tcr_0"]["mv_per_c"], d["tcr_-100ppm"]["mv_per_c"], d["tcr_+100ppm"]["mv_per_c"]))
+            np.percentile(s, 99.9), c["v_load_min"], c["v_load_max"], d["tcr_0"]["mv_per_c"], min(v["mv_per_c"] for v in d.values()), max(v["mv_per_c"] for v in d.values())))
         st = mc[name]["typ"]["v_load"]
         print("%-9s %-5s %-5s %7s %8s %8.2f %8.4f %8.4f   (typ case: figure 6-45/6-46 reference)" % ("", "", "", "", "", 1e3 * st.std(), np.percentile(st, 0.1), np.percentile(st, 99.9)))
     print("\nLOAD RANGES (margins in mV at the flight corners)")

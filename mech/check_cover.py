@@ -3,8 +3,9 @@
 as obstacles, and the zone's h with the foams' cut-outs: the mech helper (foam), 2026-11-26.)
 Check the printed cover (the STLs) against the placement: every part's clearance to the shells, to the foams and to
 the caps as fitted, every connector's opening (its plug against the shells and the foams, its cap out), the regulated
-zone's enclosure, the foams' fit in their shells, the screws, and the cover's mass.  Any interference is a failure
-(exit 1).
+zone's enclosure, the foams' fit in their shells, the mid-span supports (cover.scad's PROPS: each post's tip, the
+bare board under its disc, the heat it leaks; the lugs on the pod's mounting holes), the screws, and the cover's mass.
+Any interference is a failure (exit 1).
 
     python3 mech/check_cover.py [--placement build/la6/pl_la6a.json] [--top mech/cover_top.stl]
                                 [--bottom mech/cover_bottom.stl] [--foam-roof mech/cover_foam_roof.stl]
@@ -357,6 +358,186 @@ def _ray_h(shell, p, d):
     return float(w.min() if d[ax] > 0 else w.max())
 
 
+# ---- the mid-span supports (cover.scad's PROPS; the mode helper, 2026-12-01, review finding B7) -----------------------------
+K_PETG, K_PAD = 0.20, 0.30     # W/m K: PETG, and silicone rubber (0.2-0.3; the higher figure, so the leak errs high)
+PROP_DT = 65.0                 # K: a 65 C board against 0 C air
+PROP_BUDGET = 0.05             # W: all the props together
+PROP_CLEAR = 0.5               # mm: the least bare board round each disc
+HEATERS = ("R_2512", "SOT-223")            # footprints: the heater resistors and their BCP56s
+SCAD = os.path.join(HERE, "cover.scad")
+
+
+def scad(name, default=None):
+    """A value from cover.scad: a number, true/false, or a list of rows of numbers (PROPS)."""
+    m = re.search(r"(?:^|;)[ \t]*%s\s*=\s*([^;]+);" % name, open(SCAD).read(), re.M)
+    if not m:
+        return default
+    v = m.group(1).strip()
+    if v in ("true", "false"):
+        return v == "true"
+    if v.startswith("["):
+        return [[float(x) for x in r.split(",")] for r in re.findall(r"\[([^\[\]]*)\]", v[1:-1]) if r.strip()]
+    return float(v)
+
+
+def routed_tracks(path):
+    """The segments and vias of a routed board on F.Cu and B.Cu, in the board's frame: (face, x1, y1, x2, y2, half
+    width, net).  The board's offset in the file is found from the first slot's Edge.Cuts rectangle."""
+    t = open(path).read()
+    rects = [tuple(map(float, m.groups())) for m in re.finditer(
+        r'\(gr_rect\s*\(start ([-\d.]+) ([-\d.]+)\)\s*\(end ([-\d.]+) ([-\d.]+)\)(?:(?!\(gr_|\(uuid).)*?\(layer "Edge\.Cuts"\)', t, re.S)]
+    if not rects:
+        return []
+    s0 = min(O.SLOTS)
+    r0 = min((min(r[0], r[2]), min(r[1], r[3])) for r in rects)
+    ox, oy = r0[0] - s0[0], r0[1] - s0[1]
+    out = []
+    for m in re.finditer(r'\(segment\s*\(start ([-\d.]+) ([-\d.]+)\)\s*\(end ([-\d.]+) ([-\d.]+)\)\s*\(width ([-\d.]+)\)\s*'
+                         r'\(layer "([FB])\.Cu"\)\s*\(net "([^"]*)"\)', t):
+        x1, y1, x2, y2, w = map(float, m.groups()[:5])
+        out.append((m.group(6), x1 - ox, y1 - oy, x2 - ox, y2 - oy, w / 2, m.group(7)))
+    for m in re.finditer(r'\(via\s*(?:\(type [a-z_]+\)\s*)?\(at ([-\d.]+) ([-\d.]+)\)\s*\(size ([-\d.]+)\)(?:(?!\(uuid).)*?\(net "([^"]*)"\)', t, re.S):
+        x, y, s = map(float, m.groups()[:3])
+        out += [(f, x - ox, y - oy, x - ox, y - oy, s / 2, m.group(4)) for f in "FB"]
+    return out
+
+
+def _d_rect(x, y, r):
+    return math.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3]))
+
+
+def _d_seg(x, y, x1, y1, x2, y2):
+    vx, vy = x2 - x1, y2 - y1
+    l2 = vx * vx + vy * vy
+    t = min(1.0, max(0.0, ((x - x1) * vx + (y - y1) * vy) / l2)) if l2 > 0 else 0.0
+    return math.hypot(x - x1 - t * vx, y - y1 - t * vy)
+
+
+def on_face(P, face):
+    """Everything a part puts on that face of the board, as rectangles (x0, y0, x1, y1) by ref: its solids there, its
+    courtyard, its pads (a through-hole part's on both faces)."""
+    out = {}
+    for ref, p in P.items():
+        rects = [(b[0], b[1], b[3], b[4]) for b in p["boxes"]
+                 if (face == "F" and b[5] > 0.01) or (face == "B" and b[2] < -M.T - 0.01)]
+        fp = M.footprint(p["fp"])
+        tht = any(pd[1] == "thru_hole" for pd in fp["pads"])
+        if p["side"] == face or tht:
+            if fp["crtyd"] is not None:
+                b = M.to_board([fp["crtyd"][0], fp["crtyd"][1], 0, fp["crtyd"][2], fp["crtyd"][3], 0], p["x"], p["y"], p["rot"], p["side"])
+                rects.append((b[0], b[1], b[3], b[4]))
+            for pd in fp["pads"]:
+                if tht or pd[1] != "thru_hole":
+                    hw = max(pd[4], pd[5]) / 2
+                    b = M.to_board([pd[2] - hw, pd[3] - hw, 0, pd[2] + hw, pd[3] + hw, 0], p["x"], p["y"], p["rot"], p["side"])
+                    rects.append((b[0], b[1], b[3], b[4]))
+        if rects:
+            out[ref] = rects
+    return out
+
+
+def solid_columns(shell, x, y, half, step=0.1):
+    """Round (x, y), on a grid of pitch step out to the radius `half`: each column's solid intervals along z."""
+    tris = shell.near([x - half, y - half, -60, x + half, y + half, 60], 0.01)
+    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+    det = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])
+    ok = np.abs(det) > 1e-12
+    det = np.where(ok, det, 1.0)
+    g = np.arange(-half + step / 2, half, step) + 0.0113            # off the faces that lie on round numbers
+    cols = []
+    for dx in g:
+        for dy in g:
+            if dx * dx + dy * dy > half * half:
+                continue
+            px, py = x + dx, y + dy
+            l1 = ((px - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (py - a[:, 1])) / det
+            l2 = ((b[:, 0] - a[:, 0]) * (py - a[:, 1]) - (px - a[:, 0]) * (b[:, 1] - a[:, 1])) / det
+            m = ok & (l1 >= 0) & (l2 >= 0) & (l1 + l2 <= 1)
+            z = np.sort(a[m, 2] + l1[m] * (b[m, 2] - a[m, 2]) + l2[m] * (c[m, 2] - a[m, 2]))
+            if len(z) % 2 == 0 and len(z):
+                cols.append((z[0::2], z[1::2]))
+    return cols, step * step
+
+
+def prop_check(P, top, bot, lines, fails, routed=None):
+    """cover.scad's props: each post's tip against the board, the bare board under its disc, and the heat it leaks."""
+    props = scad("PROPS") if scad("props", False) else None
+    if not props:
+        return []
+    pad_d, pad_t, squeeze = scad("pad_d"), scad("pad_t"), scad("pad_squeeze")
+    face = "B"                                                     # the props stand on the bottom shell's floor
+    rects = on_face(P, face)
+    trk = [t for t in (routed_tracks(routed) if routed else []) if t[0] == face and t[6] not in ("GND", "")]
+    lines.append("")
+    lines.append("THE MID-SPAN SUPPORTS (cover.scad PROPS: posts from the bottom shell's floor, a %.1f x %.1f mm silicone disc on each "
+                 "tip, pressed in %.1f mm; they press the board up against the top shell's ledge)" % (pad_d, pad_t, squeeze))
+    total, feats = 0.0, []
+    for x, y in props:
+        near = lambda s, px, py: s.near([px, py, -60, px, py, 60], 0.01)
+        zt = ray_z(near(bot, x, y), x, y, -M.T - 0.001, False)            # the post's tip
+        zfl = ray_z(near(bot, x, y + 4.0), x, y + 4.0, -M.T - 0.001, False)   # the floor's inside, beside it
+        if zt is None or zfl is None:
+            fails.append("no prop at (%.2f, %.2f) in the bottom shell" % (x, y))
+            continue
+        gap = -M.T - zt
+        xe = 0.6 if x < O.W / 2 else O.W - 0.6
+        ledge = ray_z(near(top, xe, y), xe, y, -0.3, True)                 # the top shell's ledge on the board beside it
+        seated = ledge is not None and abs(ledge) < 0.05
+        if abs(gap - (pad_t - squeeze)) > 0.05:
+            fails.append("the prop at (%.2f, %.2f) stops %.2f mm from the board, not %.2f" % (x, y, gap, pad_t - squeeze))
+        if not seated:
+            fails.append("no top ledge on the board beside the prop at (%.2f, %.2f)" % (x, y))
+        # the bare board under the disc
+        d = sorted((min(_d_rect(x, y, r) for r in rl) - pad_d / 2, ref) for ref, rl in rects.items())
+        who = lambda test: min(((min(_d_rect(x, y, (b[0], b[1], b[3], b[4])) for b in p["boxes"]) - pad_d / 2, ref)
+                                for ref, p in P.items() if p["boxes"] and test(p)), default=(99.0, "none"))
+        heat = who(lambda p: p["fp"].startswith(HEATERS))
+        sens = who(lambda p: "TMP117" in p["value"])
+        if d and d[0][0] < PROP_CLEAR:
+            fails.append("the prop's disc at (%.2f, %.2f) is %.2f mm from %s" % (x, y, d[0][0], d[0][1]))
+        tk = min(((_d_seg(x, y, t[1], t[2], t[3], t[4]) - t[5] - pad_d / 2, t[6]) for t in trk), default=None)
+        if tk is not None and tk[0] < 0.3:
+            fails.append("the prop's disc at (%.2f, %.2f) is %.2f mm from a track of %s" % (x, y, tk[0], tk[1]))
+        # the heat: the post from its tip down to the rib's top, in slices of 0.1 mm, within 2.6 mm of its axis
+        cols, da = solid_columns(bot, x, y, 2.6)
+        zs = np.arange(zt - 0.05, zfl + scad("rib_h"), -0.1)
+        area = np.array([sum(da for z0, z1 in cols if np.any((z0 <= z) & (z1 >= z))) for z in zs])
+        amin, n = float(area.min()), len(zs)
+        r_post = float(np.sum(0.1e-3 / (K_PETG * area * 1e-6)))
+        r_pad = (pad_t - squeeze) * 1e-3 / (K_PAD * math.pi * (pad_d * 1e-3) ** 2 / 4)
+        g = 1.0 / (r_post + r_pad)
+        total += g * PROP_DT
+        lines.append("  (%5.2f, %6.2f): tip %.2f mm from the board (the disc, pressed in %.2f); the top ledge beside it bears on the "
+                     "board: %s" % (x, y, gap, pad_t - gap, "yes" if seated else "NO"))
+        lines.append("      bare board round the disc, bottom face: %.2f mm to %s, then %s; the nearest heater %s %.2f mm, the nearest "
+                     "loop sensor %s %.2f mm%s" % (d[0][0], d[0][1], ", ".join("%s %.2f" % (r, v) for v, r in d[1:3]), heat[1], heat[0],
+                                                  sens[1], sens[0],
+                                                  "; the nearest signal track on that face %.2f mm (%s)" % tk if tk else ""))
+        lines.append("      the post: least section %.2f mm2, %.1f mm from its tip to the rib; %.0f K/W of PETG (k %.2f) and %.0f K/W of disc "
+                     "(k %.2f): %.3f mW/K, %.1f mW at a %.0f C board in 0 C air. Behind the disc the post is at about %.0f C then, "
+                     "%.0f C on a 35 C day" % (amin, n * 0.1, r_post, K_PETG, r_pad, K_PAD, g * 1e3, g * PROP_DT * 1e3, PROP_DT,
+                                               PROP_DT * (1 - r_pad * g), 35 + (PROP_DT - 35) * (1 - r_pad * g)))
+        # for the foam's checks: the box that holds the prop, and its post and seat as a round (the rib sits in a slit)
+        xw, sd = (-0.75 if x < O.W / 2 else O.W + 0.75), scad("seat_d") / 2
+        feats.append(dict(shell="bottom", name="the prop's post at (%.2f, %.2f)" % (x, y),
+                          hold=[min(xw, x - sd) - 0.05, y - sd - 0.05, zfl - 0.02, max(xw, x + sd) + 0.05, y + sd + 0.05, zt + 0.02],
+                          solids=M._round(sd, x, y, zfl, zt, "z")))
+    lines.append("  all the props: %.1f mW of %.0f allowed (the rib taken to be at the air's temperature, so this errs high)"
+                 % (total * 1e3, PROP_BUDGET * 1e3))
+    if total > PROP_BUDGET:
+        fails.append("the props leak %.1f mW, over %.0f" % (total * 1e3, PROP_BUDGET * 1e3))
+    return feats
+
+
+def without(shell, boxes):
+    """The shell less every triangle that lies wholly inside one of the boxes (a prop): for the check that takes the
+    foam's outline as a box, in which the props stand."""
+    v, keep = shell.v, np.ones(len(shell.v), bool)
+    for b in boxes:
+        keep &= ~(np.all(v >= np.array(b[:3]), axis=(1, 2)) & np.all(v <= np.array(b[3:]), axis=(1, 2)))
+    return Shell(shell.name, v[keep])
+
+
 # ---- main ----------------------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -368,6 +549,8 @@ def main():
     ap.add_argument("--foam-roof", default=os.path.join(HERE, "cover_foam_roof.stl"))
     ap.add_argument("--foam-floor", default=os.path.join(HERE, "cover_foam_floor.stl"))
     ap.add_argument("--out", default=os.path.join(HERE, "check_cover.txt"))
+    ap.add_argument("--routed", default=os.path.join(M.ROOT, "hardware", "DroneChirp-TXR.kicad_pcb"),
+                    help="the routed board: its bottom-face tracks are checked against the props' discs ('' for none)")
     a = ap.parse_args()
 
     top = Shell("top", load_stl(a.top))
@@ -474,6 +657,10 @@ def main():
         lines.append("  %-7s %-24s %s h %.2f at (%.1f, %.1f): %5.2f %5.2f %5.2f"
                      % (ref, p["value"][:24], p["side"], p["height"], p["x"], p["y"], cl, clf, clc))
 
+    # -- the mid-span supports: worked out here, for the foams' checks; printed after the zone
+    plines = []
+    feats = prop_check(P, top, bot, plines, fails, a.routed if a.routed and os.path.exists(a.routed) else None)
+
     # -- the foams
     lines.append("")
     lines.append("THE FOAMS (cover.scad's foam_roof and foam_floor, from the STLs; closed-cell PE, %.0f kg/m3)" % (PE * 1000))
@@ -491,9 +678,14 @@ def main():
         # the foam in its shell: its outline's box, less 0.5 mm at the roof (floor) it is stuck to, against the walls
         bx = [lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]]
         bx[5 if face == "F" else 2] += -0.5 if face == "F" else 0.5
-        cw = clearance([sh], bx, 5.0)
+        mine = [ft_ for ft_ in feats if ft_["shell"] == sh.name]
+        cw = clearance([without(sh, [ft_["hold"] for ft_ in mine])], bx, 5.0)      # (the props stand inside that box)
         if cw < 0:
             fails.append("the %s meets its shell: %.2f mm" % (f.name, -cw))
+        for ft_ in mine:
+            ft_["foam"] = min(clearance([f], b, 5.0) for b in ft_["solids"])
+            if ft_["foam"] < 0:
+                fails.append("the %s meets %s: %.2f mm" % (f.name, ft_["name"], -ft_["foam"]))
         lines.append("  %-10s %4.1f mm thick, its face %.2f mm from the board (the air gap); outline %.1f x %.1f mm "
                      "(x %.2f-%.2f, y %.2f-%.2f); %s"
                      % (f.name, t, gap, hi[0] - lo[0], hi[1] - lo[1], lo[0], hi[0], lo[1], hi[1],
@@ -520,6 +712,9 @@ def main():
                         ((face == "F") == (r[1]["side"] == "F")) and r[4] < 2.0], key=lambda t: t[0])
         lines.append("             the closest parts under it, uncut: " + ", ".join(
             "%s (h %.2f) %.2f" % (r[0], r[1]["height"], c) for c, r in uncut[:5]))
+        if mine:
+            lines.append("             cut round the cover's own: " + ", ".join("%s %.2f" % (ft_["name"], ft_["foam"]) for ft_ in mine)
+                         + " (L-inf; a round taken as boxes, so up to 0.3 under the true gap); each prop's rib sits in a slit")
     cap_rows = sorted([r for r in rows if r[5] < DMAX], key=lambda r: r[5])
     lines.append("  the caps as fitted (each stem 4.0 mm past the wall, and at least 0.5 mm short of the foam's face and of "
                  "the part under its port): the closest parts " + ", ".join("%s %.2f" % (r[0], r[5]) for r in cap_rows[:6]))
@@ -554,11 +749,32 @@ def main():
                      "under it: %s; tallest %.2f mm" % (name, y0, y1, gt, gb, ", ".join("%s(%s %.2f)" % u for u in under)
                                                         or "nothing", hmax))
 
+    lines += plines
+
     # -- the screws
     lines.append("")
-    lines.append("MOUNTING (the board's holes: a boss on each pad under the cover; holes outside it are left alone)")
+    lines.append("MOUNTING (the board's holes: a boss on each pad under the cover; outside it, a lug of the top shell if "
+                 "cover.scad's lugs is on, else left alone)")
     near = lambda s, x, y: s.near([x, y, -60, x, y, 60], 0.01)
+    lug_on = bool(scad("lugs", False))
+    ya, yb = O.COLD_SLOT_Y + scad("slot_clr"), O.SMA_SLOT_Y + O.SLOT_W - scad("slot_clr")
     for (x, y) in O.HOLES:
+        if lug_on and not ya <= y <= yb:
+            # the pod's holes: M3 at the SYZYGY end, M2 at the far end.  A ray between the screw's hole and its
+            # counterbore meets the boss's face on the pad, then the screw head's seat
+            name, rs, lens = ("M3", 2.4, (8, 10, 12, 16, 20)) if y < ya else ("M2", 1.7, (6, 8, 10, 12, 16))
+            zt = ray_z(near(top, x + rs, y), x + rs, y, -0.3, True)
+            seat = ray_z(near(top, x + rs, y), x + rs, y, zt + 0.01, True) if zt is not None else None
+            ok = zt is not None and abs(zt) < 0.05 and seat is not None
+            grip = (seat or 0.0) + M.T
+            std = [l for l in lens if 2.5 <= l - grip <= 5.0]
+            lines.append("  (%5.1f, %6.1f): a lug of the top shell; its boss on the board's pad: %s; the screw's seat %.2f mm above the "
+                         "board, so %.2f mm of grip with the board: %s x %s (%.1f mm of thread past the board)"
+                         % (x, y, "yes" if ok else "NO", seat or float("nan"), grip, name, std[0] if std else "?",
+                            (std[0] - grip) if std else 0.0))
+            if not ok:
+                fails.append("the lug at (%.1f, %.1f) does not bear on the board's pad" % (x, y))
+            continue
         zt = ray_z(near(top, x + 2.4, y), x + 2.4, y, -0.3, True)                # the top boss's face on the board
         if zt is None and ray_z(near(bot, x + 2.4, y), x + 2.4, y, -M.T + 0.3, False) is None:
             lines.append("  (%5.1f, %6.1f): outside the cover" % (x, y))

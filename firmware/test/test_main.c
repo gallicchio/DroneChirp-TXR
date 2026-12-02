@@ -7,11 +7,11 @@ int t_failures, t_checks;
 const char *t_current;
 
 extern const t_case dna_tests[], regs_tests[], lmx_tests[], pe_tests[], tmp117_tests[], app_tests[], heater_tests[],
-    band_tests[], monitor_tests[], sensors_tests[];
+    band_tests[], monitor_tests[], sensors_tests[], boot_tests[], adc16_tests[];
 static const struct { const char *name; const t_case *cases; } groups[] = {
     { "dna", dna_tests }, { "regs", regs_tests }, { "lmx2572", lmx_tests }, { "pe43711", pe_tests },
     { "tmp117", tmp117_tests }, { "app", app_tests }, { "band", band_tests }, { "monitor", monitor_tests },
-    { "sensors", sensors_tests }, { "heater", heater_tests },
+    { "sensors", sensors_tests }, { "adc16", adc16_tests }, { "boot", boot_tests }, { "heater", heater_tests },
 };
 
 int main(int argc, char **argv)

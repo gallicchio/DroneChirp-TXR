@@ -17,7 +17,10 @@ is checked once more with a longer dwell.
 
 The loopback only sees bits when the flip-flops run: TX_EN from the FPGA and
 the pMCU's own output enable (pod STATUS bit 4). The attenuators do not
-matter: the loopback is tapped before them.
+matter: the loopback is tapped before them. On rev B the pod's RX muxes must
+be on the loopback taps (S_RX_SEL low, `dctx.py rxsel loopback`); the search
+refuses to run on the GNSS samplers. --enable sets only TX_EN's bits of
+IO_CTRL, so S_RX_SEL and S_GNSS_EN stay as they were.
 
 Python 3.5 compatible (the Brain-1's stock image).
 """
@@ -96,6 +99,9 @@ def main():
     args = ap.parse_args()
 
     regs, all_lanes = dctx.open_design(args)
+    if regs.rd(dctx.IO_CTRL) & dctx.IO_RX_SEL:
+        raise SystemExit("the pod's RX muxes are on the GNSS samplers (S_RX_SEL high), so the checkers see no "
+                         "loopback: `dctx.py rxsel loopback` first")
     lanes = [all_lanes[int(x)] for x in args.lanes.split(",")]
     pod = podi2c.Pod(bus=args.bus, addr=args.addr)
     pod.check_id()

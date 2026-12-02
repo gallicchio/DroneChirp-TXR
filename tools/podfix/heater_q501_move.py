@@ -11,7 +11,9 @@ Then every zone is refilled.  close4 then joins the three nets to the new pins (
 KiCad's python; IN needs its .kicad_pro/.kicad_dru beside it."""
 import sys, os, shutil
 import pcbnew
-O = 25.0
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
 NEW = (74.25, 42.0, 180.0)
 RIP = {
     "Net-(Q501-C)": "all",
@@ -22,7 +24,7 @@ RIP = {
     "Net-(Q501-B)": [("B.Cu", (53.2, 60.9), (54.8, 62.5)), ("B.Cu", (54.8, 62.5), (55.5, 62.5)), ("B.Cu", (55.5, 62.5), (56.5, 63.5)),
                      ("B.Cu", (56.5, 63.5), (56.5, 66.8))],
 }
-b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM
+b = BF.load(sys.argv[1]); mm = pcbnew.ToMM
 P = lambda x, y: pcbnew.VECTOR2I(pcbnew.FromMM(x + O), pcbnew.FromMM(y + O))
 xy = lambda v: (round(mm(v.x) - O, 3), round(mm(v.y) - O, 3))
 near = lambda a, c: abs(a[0] - c[0]) < 0.02 and abs(a[1] - c[1]) < 0.02
@@ -70,7 +72,7 @@ if len(dg) != 1:
 dg[0].SetEnd(P(*SPLIT[2])) if near(xy(dg[0].GetStart()), SPLIT[0]) else dg[0].SetStart(P(*SPLIT[2]))
 t = pcbnew.PCB_TRACK(b); t.SetLayer(pcbnew.In3_Cu); t.SetStart(P(*SPLIT[2])); t.SetEnd(P(*SPLIT[1])); t.SetWidth(F(0.6)); t.SetNet(hnet); b.Add(t)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-b.Save(sys.argv[2])
+BF.save(b, sys.argv[2])
 for ext in (".kicad_pro", ".kicad_dru"):
     src = os.path.splitext(sys.argv[1])[0] + ext
     if os.path.exists(src) and os.path.abspath(src) != os.path.abspath(os.path.splitext(sys.argv[2])[0] + ext):

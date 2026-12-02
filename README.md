@@ -2,340 +2,109 @@
 
 *Make a chirp out of a Zynq FPGA transceiver for radio telescope calibration.*
 
-**A drone-borne calibration transmitter for radio telescopes, built as a SYZYGY TXR-2 pod for the Opal Kelly Brain-1
-(Zynq 7012S).** The Brain-1's two GTP lanes play designed one-bit patterns at 3.75 Gb/s. On the pod, every bit is retimed
-in an NB7V52M flip-flop clocked by a 3.75 GHz PLL locked to a GPSDO, so the FPGA decides only which bit comes next. Each
-channel then runs through one of four switched filter rows (10 MHz to 1.875 GHz), a stub section, a level monitor, a step
-attenuator and a 10 dB pad to an SMA. Two GNSS L1 front ends sample in one bit on the same clock edges that launch the
-signal, so its emission time is tied to GNSS time. Everything that sets the signal's level, shape or delay sits in a
-heater-regulated zone under a printed, foam-lined cover. The first target is CHORD, then CHIME, the low-frequency
-arrays (EDGES, MIST, PRIZM, REACH, SARAS, HERA, OVRO-LWA, ALBATROS) and DSA-2000. A sister board,
-DroneChirp-ECP5 (its own repository, github.com/gallicchio/DroneChirp-ECP5), does the same job on one board with a
-Lattice ECP5-5G.
+**A drone-borne calibration transmitter for radio telescopes, built as a SYZYGY pod for the Opal Kelly Brain-1.**
 
-**Status (2026-11-27): release candidate 2.1, awaiting Jason's review.** RC2.1 (`hardware/DroneChirp-TXR.kicad_pcb`) is
-routed and frozen. It is release candidate 2 with its heater transistors' fix. RC2 carries three fixes the post-layout
-simulations asked for after release candidate 1 (2026-11-25) ([docs/PARITY.md](docs/PARITY.md)):
-- P27, the flip-flop legs;
-- P28, the loopback tap switches;
-- P29, the GNSS keep-outs for fast lines.
+Telescopes after faint, spectrally smooth signals (the 21 cm line, reionisation, intensity mapping) need their beams
+and bandpasses known to a part in a thousand or better. A drone flying a known broadband signal over the array can map
+them, if the signal radiated in flight is the one measured in the lab and its emission time is known. This board is
+built for those two conditions:
 
-RC2 passes DRC (0 items), the pair-skew gate (27 of 27), power integrity and the thermal gate. It also passes the
-post-layout EM checks on its own copper: P29, P30 and both filter banks' leak. A last check found its four heater pass
-transistors too hot at their worst operating point, up to about 165 C against 125 C, and short of base drive.
+- **A one-bit transmitter, retimed.** The Brain-1's two transceiver lanes play designed one-bit patterns at 3.75 Gb/s.
+  The pod retimes every bit on a GPS-disciplined 3.75 GHz clock, so the FPGA decides only which bit comes next.
+- **Four switched bands, 10 MHz to 1.875 GHz,** on each of two channels, with a level monitor and a step attenuator.
+- **A heated zone.** Everything that sets the signal's level, shape or delay is held at one set point under a
+  printed, foam-lined cover, in the lab and in flight. The set point is chosen for each campaign from the flight air
+  ([docs/CAMPAIGN.md](docs/CAMPAIGN.md)).
+- **GNSS on the same clock.** Two GNSS L1 front ends are sampled on the clock edges that launch the signal, which ties
+  its emission time to GNSS time.
 
-RC2.1 adds a collector pour under each transistor on B.Cu and 47 ohm base resistors. Its gates pass again, and lane
-1's GNSS checks, the one EM region its copper touches, pass on it too. Q501's junction stays over the 125 C margin only
-in the hot-day bound at 5.5 V (137 C), because its pour cannot grow inside lane 1's GNSS window; RC3 moves it. Its
-JLCPCB files are made once the files it shares with DroneChirp-ECP5 are back in step; until then
-[mfg/release/](mfg/release/) holds RC1's. What stands between RC2.1 and an order is in
-[mfg/release_blockers.md](mfg/release_blockers.md).
+The first target is CHORD, then CHIME, the low-frequency arrays and DSA-2000. A sister board,
+[DroneChirp-ECP5](https://github.com/gallicchio/DroneChirp-ECP5), does the same job on one board.
 
-Nothing has been manufactured, ordered or measured. Every number below is a simulation or an estimate.
+![The pod, isometric](docs/images/readme/pod_iso.png)
 
-## Why
-
-Experiments after faint, spectrally smooth signals need their beams and bandpasses known to 10^-3 to 10^-4 on 1-20 MHz
-scales. These are the 21 cm global signal, reionisation and intensity mapping. (D. C. Jacobs 2026, arXiv:2605.20518, set
-against this pod in [docs/research/JACOBS_2026_REQUIREMENTS.md](docs/research/JACOBS_2026_REQUIREMENTS.md).) A drone
-flying a known broadband signal over an array can map that beam in the far field. That works only if two things hold:
-the signal radiated in flight is the one measured in the lab, and its emission time is known.
-
-The architecture follows from those two needs ([PLAN.md](PLAN.md) section 2):
-- **A one-bit transmitter.** A one-bit pattern from FPGA transceivers gives the ground correlator about the same
-  measurement as an RFSoC DAC. Its payload is roughly a quarter of the board area and power
-  ([docs/study/TRANSMITTER_DESIGN_VS_RFSOC.md](docs/study/TRANSMITTER_DESIGN_VS_RFSOC.md)).
-- **Retiming on the pod.** Only the bit's value comes from the Zynq, whose die temperature and rails move with its load.
-- **The heated zone.** It holds the clock chain, flip-flops, filters, attenuators and GNSS front ends at 65 C, with the
-  cover on, in the lab and in flight.
-- **GNSS sampling on the transmit clock.** The GNSS front ends sample on the transmit clock's own edges. An injection
-  fold measures the one path that isn't common to both. Together these put the chirp's time against GNSS time below
-  the RTK position error of 33-67 ps ([docs/gnss_timing/FRONTEND.md](docs/gnss_timing/FRONTEND.md)).
-
-## The board
-
-These are fresh renders of release candidate 2.1 (`hardware/DroneChirp-TXR.kicad_pcb`, 2026-11-27, DRC 0 items). It is
-80 x 155.5 mm on six layers, with 824 parts. The 50 mm tongue plugs into the Brain-1's Port B. The two transmit SMAs, REF IN and PPS IN are on the
-far edge, and the GNSS SMAs J701/J801 are on the long edges near the tongue.
-
-![The pod, isometric (RC2.1)](docs/images/readme/pod_iso.png)
-
-![The pod's top side (RC2.1)](docs/images/readme/pod_top.png)
-
-*The top side, the tongue and Port B connector on the left and the jacks on the right. Along the board in order:*
-- *the GNSS strip, with each lane's two shield cans and its jack (J701, J801) on the edge;*
-- *the clock column (ADCLK944, LMX2572, LTC6957-1) along the middle;*
-- *each channel's four filter rows between its two PE42540 switches, channel A along the lower edge here and B along
-  the upper;*
-- *the stub sections, attenuators and the four SMAs: OUT A, REF IN, PPS IN, OUT B.*
-
-![The pod's bottom side (RC2.1)](docs/images/readme/pod_bottom.png)
-
-*The bottom side, seen from below, with the tongue and the QTH connector J1 on the left. Under the zone are the 2512
-heater resistors and their BCP56 drivers (Q501-Q504), each on its collector pour (RC2.1), and the five bottom MMCX test points (J102-J104, J702, J802)
-that the cover's floor ports reach.*
-
-**The cover** (round eight, [mech/README.md](mech/README.md)). It is two printed PETG half-shells with 3 mm of foam in
-the roof and 6 mm in the floor, closing over the regulated zone (y 24.3-144 mm). End-wall tongues drop through the
-board's slots. Ten capped ports let the test points and the pMCU be probed and programmed with the cover on, so the
-calibration conditions survive. It weighs 60.5 g. The clearance check (`mech/check_cover.py`) passes, with 0.22 mm
-smallest part clearance against RC2's placement.
-
-| Assembly | Sections |
+| Top | Bottom |
 |---|---|
-| ![cover assembly](docs/images/revb/mech/cover_assembly.png) | ![cover sections](docs/images/revb/mech/cover_sections.png) |
+| ![The pod's top side](docs/images/readme/pod_top.png) | ![The pod's bottom side](docs/images/readme/pod_bottom.png) |
 
-*Left: the top shell (orange) and bottom shell (blue) over the board. Right: sections along the pod and across the zone,
-the GNSS jacks and a test-point port. The 11.8 mm roof clears the GNSS plugs' nuts, which pass through the side-wall
-notches.*
+*Release candidate 2.1: 80 x 155.5 mm, six layers, 824 parts. The tongue on the left plugs into the Brain-1. The two
+outputs, REF IN and PPS IN are on the far edge, and the two GNSS inputs are on the long edges. Parts with no 3D model
+(the shield-can clips, the SAW and ceramic filters, the band switches) show as bare pads.*
 
-No render of the pod on its Brain-1 exists yet, because the repo has no Brain-1 3D model, only Opal Kelly's mechanical
-drawing.
+| The cover | In section |
+|---|---|
+| ![The cover over the board](docs/images/revb/mech/cover_assembly.png) | ![Sections through the cover](docs/images/revb/mech/cover_sections.png) |
+
+*Two printed PETG shells with foam inside close over the heated zone. Capped ports let the test points and the
+programming header be reached with the cover on ([mech/README.md](mech/README.md)).*
 
 ## Specifications
 
-Simulated means modelled on release candidate 1's copper unless the row says RC2's or RC2.1's. RC2.1 is RC2 with its heater transistors' fix, so RC2's rows hold for it except where they say otherwise. Measured is for board 1, of which
-none exists yet. Spec names (S2-1, S2-2, ...) are [docs/SIMULATION_PLAN.md](docs/SIMULATION_PLAN.md) section 5's.
+Every number is a simulation or an estimate. No board has been built, so the measured column is empty.
 
-| Parameter | Target | Simulated (tool; where the number is) | Measured |
+| | Target | Simulated (where it comes from) | Measured |
 |---|---|---|---|
-| Band and rows | 10 MHz-1.875 GHz (the first Nyquist zone at 3.75 Gb/s), two channels | rows A 10-350, B 200-1100, C 650-1875 (GNSS L1 stopped), D 200-1500 MHz (CHORD's, with LFCV-1450+ against its fold). Mean loss balun to stubs A 2.0, B 2.4, C 4.25, D 3.1 dB (`sim/integrated_filters/`; table under Details) | TBD |
-| Output level at the jack, 0 dB attenuation |  none set | -16.7 dBm typical, -19.2 dBm minimum in band. The step attenuator gives 0-31.75 dB in 0.25 dB steps (`sim/budget.py`, with the stub loss of [sim/PATH_MODEL.md](sim/PATH_MODEL.md) 11.10.2) | TBD |
-| In-band ripple, peak to peak at the jack | no spec: the flight-state calibration measures the shape | RC1, flight state, ch A / B: A 4.6 / 3.9, B 5.0 / 4.8, C 4.8 / 5.5, D 6.3 / 8.6 dB, with the NRZ roll-off included (`sim/tx_path_12g.py`; PATH_MODEL 10.4). The loopback state moved it by up to 2.8 dB on RC1. P28's switches bring that to 0.34-0.39 dB (`sim/p28_options.py`; PATH_MODEL 11.11.2). **Open:** the rerun on RC2's legs | TBD |
-| Emission, 3.7-12 GHz (S2-1) | at least 40 dB below the row's mean in-band level, worst Monte Carlo board, every bypass included | worst of 300 boards: A 90.0, B 92.9, C 66.7, D 72.3 dB. Combines `em_region/bank_path.py` with bank A's openEMS leak and SW1's footprint leak (PATH_MODEL 11.12.2) and the pod's stub section in openEMS (11.11.3). Pass. On RC2, whose supply lines through both banks were widened, openEMS gives each row's switch-to-switch leak (S2-3, at most -55 dB at 3.7-12 GHz): bank A row A -68.2 dB (13.2 dB margin), bank B row A -64.0 dB (9.0 dB margin) and row B -60.6 dB (5.6 dB margin) (PATH_MODEL 11.14.19). **Open:** bank A's last three excitations and bank B | TBD |
-| Each row's own rejection, 3.7-12 GHz (S2-2) | at least 30 dB (a goal) | worst board, with EM: A 46.0, B 41.2, C 42.8, D 28.6 dB (PATH_MODEL 11.10.2). D's 6-8 GHz, where the LFCV-1450+ re-enters, is the accepted exception: S2-1 covers it | TBD |
-| Output return loss S22 (S2c) | at most -20 dB nominal and -17 dB on the worst board, in every row's band | RC1 as laid: C -15.2 dB nominal, a fail. With the approved fix (a 0.15 mm feed and the pad at 95.3 / 71.5 / 95.3 ohm, in RC2): worst board C -18.4, D -19.2, B -22.6, A -27.7 dB (`sim/output_match.py`; PATH_MODEL 11.9.2). **Open:** the rerun on RC2 | TBD |
-| GNSS isolation at L1, each aggressor into the GNSS input (FRONTEND 3.3) | at least 59 dB with a +6 dB pair bound; the clock at LNA1 at most -32 dBm; the front end's own output-to-input isolation (P30) at least 95 dB | openEMS (`em_region/strip_iso.py`, `strip_analyse.py`; build/strip_iso.json; PATH_MODEL 11.11.5, 11.12.1): **p3**, the flip-flop's Q leg, 90.3 dB, pass. **p7**, the 3.75 GHz clock, -83.1 dBm at LNA1 (51 dB margin), pass. **p5**, GTP lane TX0, was 48.0 dB (one leg) / 42.0 dB (two-leg bound) on RC1, a **fail** by 11-17 dB: the lane ran 1.4 mm from J701's pin. P29's keep-outs fix it. RC2 has 0 keep-out violations (from 344), and its EM check (P29) gives lane 0 69.3 dB at L1 (against 59) and 70.9 dB at L5 (against 67), lane 1 75.2 / 79.8 dB, a pass. On RC2.1, lane 1 gives 75.2 / 77.6 dB. **p9**, the front end's own isolation (P30, the sampler's D into the first SAW), was about 74 dB on RC1. RC2 gives 106.1 dB (lane 0) and 114.6 dB (lane 1), a pass; RC2.1's lane 1 gives 114.6 dB (PATH_MODEL 11.14.19; S4's RC2.1 runs) | TBD |
-| GNSS noise figure |  none set | the pod 2.35 dB. The system at the antenna element is 2.517 dB with a 28 dB antenna (`sim/gnss_chain.py`; PATH_MODEL 11.5). The one-bit loss is 0.56 dB at 3.75 GS/s (FRONTEND 2.5) | TBD |
-| Clocks | NB7V52M CLK at least 100 mV, GTP REFCLK at least 350 mV | on RC2, the worst-case margins at the flip-flops' CLK inputs are 9.8 / 8.9 dB for the TX clocks (lanes 0 / 1) and 9.1 / 9.1 dB for the sampler clocks (RC1 8.6 / 8.1 and 9.0 / 9.2). The receivers' clock phase skew is -4.0 / -8.9 ps typical (RC1 35.2 / 12.9). At the pairs' coupled Zdiff (86 ohm, 82 at the corner): CLK_Q0 10.0 dB, CLK_Q2 9.0 dB and the sampler clocks 9.1 dB. REFCLK keeps 4.1 dB over 250 mV at the minimum VOD, unchanged; it was 500-900 mV on RC1 (`sim/clock_paths.py`; PATH_MODEL 11.3, 11.14.19). Fan-out crosstalk, by openEMS, -20.4 dB: a static offset the injection fold measures, accepted | TBD |
-| Eyes | TX: 90 ps of setup + hold after 0.30 UI of jitter; RX: 150 mV and 80 ps | TX0 715 mV / 103 ps (+13 ps), TX1 771 mV / 153 ps (+63 ps). RX samplers 297 / 265 mV, 200 / 133 ps; loopbacks 190 / 200 mV, 100 / 92 ps (`sim/serdes_eye.py`; PATH_MODEL 11.4). With P28's switches: balun 312-316 mV, loopback 183-188 mV, sampler 302.7 mV (PATH_MODEL 11.12.4). RC2's eyes at the pairs' coupled Zdiff (86 ohm, 82 at the corner) all pass, and the worst move is -0.2 dB. The TX eyes keep 63 ps of width margin and 11.1-11.3 dB of height. The loopbacks are the tightest: RX0 1.6-1.8 dB and 45-62 ps of margin, RX1 2.7-2.9 dB and 78 ps (PATH_MODEL 11.14.19). RC1's pair skews (11 of 21 pairs over 2 % of the period) are fixed in RC2: 27 of 27 pairs and sums within 2 % (`sim/pair_skew.py --gate`) | TBD |
-| Timing drift, lab to flight (the thermal gate) | P2f, the chirp against the GNSS samples with the fold running: at most 4.6 ps worst over the cover's h variants | on RC2's copper as laid (heater layout f953; the ground fills cut over the slots' bridges, whose copper is measured from the board): 2.46 ps nominal, 3.42 ps worst, a pass. Before the cut, the bridges as laid gave 10.43 ps (`sim/thermal_timing.py` with `$THERMAL_BRIDGES`; [docs/THERMAL.md](docs/THERMAL.md) 8.3; [docs/LAYOUT.md](docs/LAYOUT.md), "Pod fix agent 6's state"). P1 (10.5 ps against its 7.0) and P2 (9.8 ps against 6.8) fail over the variants. They rest on a sibling part's delay tempco for the PLL and data-sheet bounds for the flip-flops, so they are reported, not gated, until those are measured | TBD |
-| Zone swing, the 35 critical parts | (+-1.6 C, retired as a gate for P2f) | f953 on the planned RC2 board: 1.39 C (prop wash) / 1.18 C (hot day) on the single-h model. With the round-eight cover's own h per case: 2.76 / 0.69 C, hottest part 80.5 C (THERMAL.md 2). A timing-weighted search is running | TBD |
-| Heater power | 7.5 W: four groups of at most 2.0 W, within the 5 V input | f953 under the 9 mm roof foam as drawn (the cover's flight h 3.84) needs 6.89 W in prop wash, 7.34 W at flight h +10 % (docs/THERMAL.md 10.2). The firmware also caps the heaters from F401's temperature (5.8 W at 45 C). The BCP56 pass transistors at their worst linear point (0.57 W at 5.0 V, 0.69 W at 5.5 V), each on RC2.1's collector pour: Q502-Q504 at most 113 C in the hot-day bound at 5.5 V. Q501 is 114 C steady, 126 C in the bound at 5.0 V and 137 C at 5.5 V, accepted until RC3 moves it. The 47 ohm base resistors give enough base drive at hFE 25 ([docs/THERMAL.md](docs/THERMAL.md) 11) | TBD |
-| Power drawn | within the SYZYGY 5 V supply | 5 V up to 1.84 A with 7.5 W of heater, 3.3 V 0.72 A, so the pod is at most 11.6 W, plus the Brain-1's 3-4 W (build/budget.json; [docs/BOARD_COMPARISON.md](docs/BOARD_COMPARISON.md)) | TBD |
-| Mass |  none set | the assembled pod about 85 g (an estimate); the cover 60.5 g of PETG plus 2.5 g of foam. With the Brain-1 (60 g) and its standoffs, about 213 g flying (BOARD_COMPARISON.md; mech/README.md) | TBD |
-| Cost, 5 boards with 2 assembled |  none set | $1,844-1,989 at JLCPCB with duty and shipping ($922-994 an assembled board), plus two Brain-1s at $880. That is RC2.1's BOM, 2026-11-27, with U412 an ADS7128 and the 47 ohm base resistors (`mfg/cost_estimate.py`; build/COST_ESTIMATE.md). R418 (17.2 k 0.1 %) is not yet priced: its LCSC number is unconfirmed | TBD |
+| Bands, two channels | 10 MHz to 1.875 GHz | A 10-350, B 200-1100, C 650-1875, D 200-1500 MHz (`sim/integrated_filters/`) | TBD |
+| Output at the jack | none set | -16.7 dBm typical; attenuator 0-31.75 dB in 0.25 dB steps (`sim/budget.py`) | TBD |
+| Emission above the band, 3.7-12 GHz | 40 dB below the in-band level | at least 66.7 dB below, worst of 300 boards ([PATH_MODEL](sim/PATH_MODEL.md) 11.12) | TBD |
+| Chirp time against the GNSS samples, lab to flight | 4.6 ps, a gate that ranks layouts | 2.5 ps nominal, 3.4 ps worst (`sim/thermal_timing.py`; [THERMAL](docs/THERMAL.md)) | TBD |
+| Level at the jack, lab to flight | 0.013 dB | 0.02-0.03 dB on published coefficients; up to 0.14 dB if the flip-flop's swing drifts at its data-sheet bound (`sim/thermal_timing.py --level`) | TBD |
+| Transmit eye at the retiming flip-flops | an open window | a 63 ps window, 32 ps each side of the flip-flop's setup + hold, worst case on both lanes as laid (`sim/serdes_eye.py` on RC2.1) | TBD |
+| Transceiver reference at the GTP | 350 mV p-p (DS187) | 1.8-2.3 dB over the GTP's 350 mV at the buffer's minimum output, 4.7-5.2 dB typical (`sim/refclk_zdiff.py` on RC2.1) | TBD |
+| GNSS chain | none set | 62.5 dB of gain as built, with its 10 dB pad; noise figure 2.35 dB (`sim/gnss_chain.py`) | TBD |
+| Heater power | 7.5 W available | 6.9 W in prop wash ([THERMAL](docs/THERMAL.md) 10) | TBD |
+| Set point, per campaign | the rule in [CAMPAIGN](docs/CAMPAIGN.md) | RC2.1: flight air + 48 C until bring-up step 3.6 measures +5V under heater load (then CAMPAIGN's table); RC3: flight air + 55 C; both held between 25 and 65 C; above 36 C air, flight air + 29 C, up to 70 C; calibrate at the set point you will fly | n/a |
+| Power | within the SYZYGY 5 V supply | at most 11.6 W: 5 V 1.84 A with 7.5 W of heater, 3.3 V 0.72 A (build/budget.json) | TBD |
+| First bending mode, cover on | 100 Hz or more (DECISIONS B7) | 137-182 Hz as built (`mech/modes.py`), **if the far-end lugs are fixed to the airframe with a stiffness of at least 100 kN/m per hole** (metal standoffs on a 3 mm aluminium bracket, for example: [HARNESS](docs/HARNESS.md), "Mounting"); without the lugs tied down, 60-105 Hz | TBD (the tap test, bring-up phase 7) |
+| Mass | none set | the board about 85 g; the cover and foam 67.2 g; about 216 g flying with the Brain-1 (`mech/check_cover.py`; [BOARD_COMPARISON](docs/BOARD_COMPARISON.md)) | TBD |
+| Cost | none set | $1,851-1,995 at JLCPCB for five boards with two assembled; $3,475-3,620 for five assembled, $11,190-11,481 for twenty (build/COST_ESTIMATE.md) | n/a |
+
+Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Gallery
 
-The figures below are a sample of the design work, each with the file or section it came from. All of it is in the
-repo: if you work on drone or in-situ calibration, one-bit transmitters, or the systematics these telescopes
-fight, please dig in or get in touch (contact at the bottom).
+| | |
+|---|---|
+| ![Channel A's filter rows](docs/images/readme/closeup_rows_A.png) | ![GNSS lane 0's front end](docs/images/readme/closeup_gnss_A.png) |
+| *Channel A's four filter rows between their two switches.* | *One GNSS front end: four amplifiers and filters in two shielded compartments, then the one-bit sampler.* |
+| ![The heater sheet of the schematic](docs/images/sch/heat.png) | ![The stub section in a 3D field solve](docs/images/sim/section_12g_pod.png) |
+| *One of the six schematic sheets: the four heater loops.* | *The output's stub section in a 3D field solve (openEMS), against its circuit model.* |
+| ![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png) | ![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png) |
+| *One-bit patterns designed against each telescope's own filter and sampling.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
 
-### The board up close
+## Status
+
+Release candidate 2.1's JLCPCB package is built in [mfg/release/](mfg/release/). Every release gate passes, and each
+gate has been shown to fail on a planted fault. Two value-only changes since the freeze leave the copper and every
+Gerber as they were: R418's stocked part, and row A's 37 nH trap inductors. Before an order: reserve and consign the thin
+parts, check U412 in a cart, and read JLCPCB's preview and production file against the notes
+([RELEASE_NOTES.md](mfg/release/RELEASE_NOTES.md)). First power is 3.3 V alone with the cover off
+([docs/BRINGUP.md](docs/BRINGUP.md)). Nothing has been ordered, built or measured. RC3 is being laid out separately, a
+pass through the generator with a full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
+
+## Read more
 
 | | |
 |---|---|
-| ![Flip-flop A's legs](docs/images/readme/closeup_legs_A.png) | ![Channel A's filter rows](docs/images/readme/closeup_rows_A.png) |
-| *Flip-flop A (U201) and its two legs into the balun T201, on RC2.1. P27 re-laid the legs. Each tap and feed-choke pad sits on the line or on its own short arm, and the DC blocks C209/C211 lie across the balun's pins. P28's second switch U712 sits underneath, on the bottom.* | *Channel A's filter bank on RC2.1. Rows A to D run left to right between the two PE42540 SP4T switches, U206 at the top and U207 at the bottom. Row C carries RF360 B8666 SAW notches for GNSS L1. Row D carries the two yellow LFCV-1450+ LTCC filters that stop what CHORD's sampling would fold into its band. Every row's values were refitted to its own copper as laid.* |
-| ![Channel A's output end](docs/images/readme/closeup_out_A.png) | ![GNSS lane 0's front end](docs/images/readme/closeup_gnss_A.png) |
-| *Channel A's output end on RC2.1, in signal order. First the stub section (L292-L295 with the open stubs TL201-TL204), which stops the 3.75 Gb/s images above the band. Then the ADL5904 detector (U203), the PE43711 step attenuator (U204), the 10 dB pad (R210-R212) and a 0.05 pF ESD diode into OUT A (J201). The two dark bars are slots milled through the board, which cut the heated zone off from the jacks. J203 is the channel's MMCX test point after the stubs.* | *GNSS lane 0 on RC2.1: J701 on the board's edge and the two shield cans holding the lane's four L1 SAW filters and four BGA524N6 LNAs, on the way to the sampler flip-flop. A GTP lane routed past this input on RC1 failed the isolation spec. P29 keeps every fast line 3 mm from the input line and 5 mm from the jack, and RC2.1 passes it (69.3 dB at L1 against 59).* |
+| [docs/DETAILS.md](docs/DETAILS.md) | everything this page leaves out: the full specification table, more figures, where each part of the design stands |
+| [PLAN.md](PLAN.md) | the design and the argument for it |
+| [docs/INTERFACES.md](docs/INTERFACES.md), [docs/HARNESS.md](docs/HARNESS.md) | pins, registers, protocols, and every cable to the drone |
+| [docs/LAYOUT.md](docs/LAYOUT.md), [docs/THERMAL.md](docs/THERMAL.md) | the floorplan and how the routed board is rebuilt; the heaters and the cover |
+| [docs/SIMULATION_PLAN.md](docs/SIMULATION_PLAN.md), [sim/PATH_MODEL.md](sim/PATH_MODEL.md) | what was simulated, and the results |
+| [docs/gnss_timing/](docs/gnss_timing/) | the GNSS front end and the timing budget |
+| [docs/BRINGUP.md](docs/BRINGUP.md) | the measurements to make on the first board |
+| [docs/review/](docs/review/), [docs/CLAUDE_PCB_AUDIT.md](docs/CLAUDE_PCB_AUDIT.md) | two independent reviews with the decisions taken, and the audit against our own design rules |
+| [docs/BOARD_COMPARISON.md](docs/BOARD_COMPARISON.md) | this board beside DroneChirp-ECP5 |
+| [docs/TO_FETCH.md](docs/TO_FETCH.md) | what only a person can get or confirm |
+| [`gen/`](gen/), [`tools/`](tools/), [`sim/`](sim/), [`mech/`](mech/), [`firmware/`](firmware/), [`gateware/`](gateware/) | the generator that makes the board, its checks, the simulations, the cover, the pMCU firmware and the Brain-1 gateware |
 
-![Flip-flop A in the schematic](docs/images/readme/sch_flipflop_A.png)
+## Credits and licence
 
-*From the signal sheet, flip-flop A as drawn:*
-- *Each of the NB7V52M's outputs gets three things. A feed choke stack from +2V5_CML (100 nH, 330 nH || 680 ohm,
-  10 uH || 680 ohm). A 20 ohm tap to the loopback (LOOP0_T, now through P28's switch). And a 10 nF block into the
-  ETC1-1-13 balun.*
-- *R284/R285 (330 ohm) carry the same bits to the GNSS sampler as the injection that the fold measures.*
-- *The 74LVC1G08 holds the flip-flop in reset unless both the FPGA and the pMCU enable the output, so a Brain-1 that
-  is off or still configuring leaves OUT A silent.*
-
-### Spectra and circuit models
-
-![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png)
-
-*What a telescope would see. Three ways to design the one-bit pattern, judged after each telescope's own front-end
-filter and sampling. For CHIME, designing against the telescope (green) takes what it would alias into its band from
--20 dB to -49 dB. For CHORD, row D's LFCV-1450+ already keeps the fold near -70 dB with any of the three designs
-(`sim/pattern_inst.py`; [docs/research/TELESCOPE_FRONT_ENDS.md](docs/research/TELESCOPE_FRONT_ENDS.md)).*
-
-![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png)
-
-*Each channel through every row, 10 kHz to 12 GHz, as laid on RC1, with the 300-board Monte Carlo envelope. The red
-bands are the 3.75 Gb/s images of each row's band. S2-1 asks for 40 dB under the pass band there, and the circuit's
-worst board has 67 dB or more (row C, 3.7-5 GHz) (`sim/tx_path_12g.py`; [PATH_MODEL](sim/PATH_MODEL.md) 11.1).*
-
-| | |
-|---|---|
-| ![P28's options](docs/images/sim/p28_options.png) | ![RC1's leg branches](docs/images/sim/tap_branches_pod_rc1.png) |
-| *P28, found after layout. On RC1, a deselected loopback line hangs on the flip-flop's output as an open stub, so the loopback switch changed the transmit band's shape by up to 2.8 dB. Option Y (green), a second HD3SS3212 that swaps in a 49.9 ohm dummy in flight, keeps the two states within 0.34-0.39 dB (`sim/p28_options.py`; PATH_MODEL 11.11.2).* | *P27, also found after layout. On RC1, the taps and feed chokes on each 3.75 Gb/s leg formed short open trees. Their reflection reached -11 to -13 dB below 6 GHz against the -20 dB land spec (left), and the flip-flop-to-balun response dipped 2-4 dB at 4.6 and 6.5 GHz (right). RC2 re-lays the legs (`sim/tap_branches.py`; PATH_MODEL 11.10.4).* |
-
-### 3D electromagnetics and power integrity (openEMS)
-
-| | |
-|---|---|
-| ![The stub section in openEMS](docs/images/sim/section_12g_pod.png) | ![The ADCLK944 fan-out's crosstalk](docs/images/sim/fanout_xtalk.png) |
-| *The pod's stub section in openEMS, as placed, against its circuit model. The EM finds a mild bypass 2-12 dB over the circuit at 6-12 GHz (21-26 dB on the ECP5 board's). S2-1 still holds with it: row D's worst board is 72.3 dB (PATH_MODEL 11.11.3).* | *The ADCLK944 fan-out in openEMS, with lane 1's 3.75 GHz transmit clock driven. The worst victim, lane 0's sampler clock at the part's 0.5 mm pin pitch, sits at -20.4 dB, within 0.6 dB of the circuit estimate. That is a static offset the injection fold measures, so only its drift counts (PATH_MODEL 11.3).* |
-
-![A ground-cavity mode near the clock](docs/images/sim/pi_cavity_pod_In2-In3_3.65GHz.png)
-
-*A parallel-plate mode between the In2 and In3 fills at 3.645 GHz, 2.8 % under the 3.75 GHz clock. On RC1 it
-is driven at 94 % of its peak by TX0_P's via, whose nearest ground via was 5.7 mm away. Ten modes like it set the rule
-both boards now follow: a ground via within 1 mm of every fast via ([docs/SIMULATION_PLAN.md](docs/SIMULATION_PLAN.md)
-5 (f); `sim/pi/`).*
-
-### Timing
-
-![The timing budget](docs/images/gnss_timing/timing_budget.png)
-
-*Why GNSS sampling on the transmit clock is worth it. The GNSS clock terms (blue) and the whole front end's budget
-(green, 12 ps RSS and 30 ps worst case) sit under the RTK position error (orange; the grey band, 33-67 ps) that the
-chirp's time has to beat ([docs/gnss_timing/FRONTEND.md](docs/gnss_timing/FRONTEND.md) 4).*
-
-## How it was made
-
-Designed by Jason Gallicchio and Claude (Anthropic), with every prompt and response logged in
+Designed by Jason Gallicchio and Claude (Anthropic). Every prompt and response is in
 [CLAUDE_CODE_CHAT.md](CLAUDE_CODE_CHAT.md).
 
-The schematic, library, placement, routing and silkscreen are generated by Python in [`gen/`](gen/), so a change is a
-code change that rebuilds the board. Every release passes gates in [`tools/`](tools/):
-- ERC, pin audit and net checks;
-- `pcb_check.py`, DRC and `launch_check.py` (including P29's `--gnss-keepout`);
-- `pair_skew.py` and the return-via and antipad checks;
-- `doc_check.py`, which holds the documents' numbers to the build's;
-- `parity_check.py`, which keeps the shared files identical with DroneChirp-ECP5.
-
-The simulations are in [`sim/`](sim/):
-- circuit models of each path as laid, with Monte Carlo over the parts (`as_laid_rows.py`, `tx_path_12g.py`);
-- openEMS 0.37 with CSXCAD for the 3D electromagnetics (`sim/em_lib/` for the line and launch library, `em_region.py`
-  for windows of the board), with scikit-rf for the networks;
-- a 2D finite-difference thermal model of the board, with each case's h from the cover (`thermal.py`,
-  `thermal_layout.py`, `thermal_timing.py`).
-
-**Regenerating this page's figures.** `python3 tools/readme_figures.py` re-renders the 3D views, the close-ups and the
-schematic excerpt from the current board into `docs/images/readme/`. `--board PCB` takes another board file, `--only
-render,closeup,sch` picks the kinds and `--list` lists the figures. Run it at each release, before writing the release
-notes.
-
-## Details
-
-### The signal chain
-
-A SYZYGY transceiver (TXR-2) pod for the Opal Kelly Brain-1:
-- The Brain-1's two GTP lanes play designed bit patterns at 3.75 Gb/s.
-- The pod locks a 3.75 GHz clock to a GPSDO and retimes every bit in CML flip-flops.
-- Each channel then passes through four filter rows (A 10-350, B 200-1100, C 650-1875 and D 200-1500 MHz, C and D
-  stopping GNSS L1; D is CHORD's row) between two SP4T switches, a shared stub section, a level monitor, a step attenuator and a 10 dB
-  pad to an SMA.
-- Two L1 front ends sample GNSS in one bit on the transmit flip-flops' own clock edges, onto the GTP receivers
-  (docs/gnss_timing/).
-- The parts that set the signal sit in a heater-regulated zone.
-
-### Which telescopes
-
-Jason is targeting many radio telescopes; the rows' table below lists who each row serves. The
-initial set this must work for (CLAUDE_CODE_CHAT.md Prompt 33, 2026-11-25) is:
-- **CHORD** (300-1500 MHz; row D), the first target;
-- **CHIME** (400-800 MHz; row B);
-- **the low-frequency telescopes** (row A, 10-350 MHz): the global 21 cm experiments and low-frequency arrays, such as
-  EDGES, MIST, PRIZM, REACH, SARAS, HERA, OVRO-LWA and ALBATROS;
-- **DSA-2000** (0.7-2 GHz; row C, 650-1875 MHz).
-
-How each one filters and samples its input, and so what it would fold into its band, is in
-[docs/research/TELESCOPE_FRONT_ENDS.md](docs/research/TELESCOPE_FRONT_ENDS.md). CHIME, CHORD and DSA-2000 are there so
-far; the low-frequency ones are still to do. The patterns designed for a telescope are in
-[sim/patterns_instrument/](sim/patterns_instrument/).
-
-### Where each part of the design stands
-
-Release candidate 2.1 (2026-11-27) is the board in hardware/, awaiting Jason's review. It supersedes RC2 (2026-11-27) and release candidate 1 (2026-11-25), neither of them released, ordered or uploaded; until RC2's files are made, [mfg/release/](mfg/release/) holds RC1's ([RELEASE_NOTES.md](mfg/release/RELEASE_NOTES.md)). [docs/REVB.md](docs/REVB.md) lists what changed from
-rev A and why; rev A is snapshotted in archive/ (not in git).
-
-| Stage | State |
-|---|---|
-| Schematic (6 sheets, 824 parts) | done for rev B. ERC 0; the generator reports 0 touches, net problems and overlaps |
-| Parts ([docs/research/REVB_PARTS.md](docs/research/REVB_PARTS.md)) | every rev B part has a symbol, footprint, pin table and sourcing. Four lines are consigned from Digi-Key (PE42540, ADL5904, NB7V52M, B8666); the $170 N016MD9S notches went on 2026-11-24 |
-| pMCU firmware (`firmware/`, [CHANGES-revB.md](firmware/CHANGES-revB.md)) | rev B: rows A-D, PE42540, ADL5904, +2V8_GNSS telemetry, the 7.5 W heater cap; 16,241 host checks pass; not yet on a chip |
-| Brain-1 gateware and tools (`gateware/`) | S2 (RX mode) and S3 (GNSS LNAs) driven, S11 the F9P's PPS; `dctx.py band A\|B A\|B\|C\|D`; 32 tool tests pass; the GNSS DDC is designed (docs/gnss_timing/GATEWARE.md), not yet written |
-| Filter rows ([sim/integrated_filters/README.md](sim/integrated_filters/README.md)) | chains A-1, B-1, C-7 (650 MHz high-pass, three RF360 B8666 for the GNSS stop), D-6 (LC GNSS arms fitted over an ensemble of boards, and since 2026-11-25 an LFCV-1450+ that stops what CHORD would fold into its band); LC + Mini-Circuits LTCC; no L2/L5 notches (docs/REVB.md) |
-| Placement (`gen/placement.py`, [docs/LAYOUT.md](docs/LAYOUT.md)) | done: 824 parts, 0 overlaps, 80 x 155.5 mm, six layers; the placement gate (`tools/pcb_check.py --placement` on the planned board) 0 items |
-| Heater and sensor layout ([sim/THERMAL_LAYOUT.md](sim/THERMAL_LAYOUT.md), [docs/THERMAL.md](docs/THERMAL.md)) | rev B on the six-layer board: f953 as placed, 65 C, 7.5 W, under the 9 mm roof foam as drawn (the cover's flight h 3.84). **The acceptance is timing** (2026-11-26): P2f, the chirp against the GNSS samples, at most 4.6 ps lab to flight; on RC2 as laid, 2.46 ps nominal and 3.42 ps worst over the cover's h variants (docs/THERMAL.md 8, 10; the slots' bridges measured on the board) |
-| Routing (`gen/routes.py`, `gen/board.py`) | **RC2.1 done** (2026-11-27, frozen as md5 484ce68c7fda): RC2 (57b03e91a895) plus B.Cu collector pours under the heater transistors Q501-Q504 (tools/podfix/heater_pours.py). RC2: P27's legs, P28's switches, P29's keep-outs and the power stage, every step rebuildable from `gen/` ([docs/LAYOUT.md](docs/LAYOUT.md), "RC2's recipe"). DRC 0 violations, 0 unconnected, 0 schematic parity; pair skew 27 of 27; every In2 50 ohm line over In3's ground fill and 0 GNSS keep-out violations, from RC1's 344 (`tools/launch_check.py`). RC1 (2026-11-25, seed 8 of the sixth six-layer campaign) was the first complete routing; the as-laid table below is RC1's |
-| DRC, silkscreen, JLCPCB files | RC2.1's files wait on the release's parity gate (the files shared with DroneChirp-ECP5). A dry run of `mfg/make_release.py` on RC2.1 passes the footprint, rotation and preview checks (734 placements on their pads, 0 wrong), with 160 BOM lines. mfg/release/ still holds RC1's, **superseded** |
-| Antenna isolation ([docs/gnss_timing/ISOLATION_MEASUREMENT.md](docs/gnss_timing/ISOLATION_MEASUREMENT.md)) | planned: decides whether rows C and D need L2/L5 notches |
-| Thermal cover ([mech/README.md](mech/README.md)) | **round eight** (2026-11-26): 11.8 mm roof over the GNSS plugs, end-wall tongues through the slots, ten capped test-point ports, 3 / 6 mm foam; `mech/check_cover.py` passes against RC2's placement; 60.5 g |
-
-The argument is in [`PLAN.md`](PLAN.md); the conversation that made it is in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md).
-Sources and answers only a person can get (theses, telescope teams, stock checks, vendor files) are listed in
-[docs/TO_FETCH.md](docs/TO_FETCH.md).
-
-### Specifications in detail (rev A's targets, with rev B's rows; rev B's changes are in docs/REVB.md)
-
-**Rev B's rows** (sim/integrated_filters, simulated balun to stubs through both switches; nothing measured):
-
-| Row | For | Chain | Mean loss | Stop bands (nominal) |
-|---|---|---|---|---|
-| **A, 10-350 MHz** | cosmic dawn, EoR and low-frequency arrays (EDGES, MIST, PRIZM, REACH, SARAS, LEDA, HERA, MWA, LOFAR, SKA-Low, OVRO-LWA, ALBATROS) | A-1 | 2.0 dB | 420-3700 MHz 47 dB; 0.5-1.7 MHz 70 dB |
-| **B, 200-1100 MHz** | intensity mapping (CHIME, HIRAX, PUMA, MeerKAT UHF, Tianlai, SKA-Mid B1) | B-1 | 2.4 dB | 0.5-150 MHz 47 dB; 1300-3700 MHz 41 dB; 2500-3700 MHz 74 dB |
-| **C, 650-1875 MHz, GNSS L1 stopped** | DSA-2000 and the L-band arrays (MeerKAT L, ASKAP, FAST, GBT L, DSA-110, uGMRT B5, VLA L) | C-7 | 4.25 dB | 1559-1610 MHz 22.7 dB (20.7 worst board); 2500-3700 MHz 48 dB; 0.5-500 MHz 47 dB |
-| **D, 200-1500 MHz** | **CHORD** (the first target), and arrays to 1.5 GHz | D-7 (round seven: LC high-pass + 2 x LFCV-1450+ + LFCG-1800+) | 3.1 dB | 1559-1610 MHz 21.9 dB (the patterns notch GNSS L1); **1700-2900 MHz, CHORD's fold, 69 dB**; 0.5-150 MHz 41 dB |
-
-As laid on the routed board (`sim/as_laid_rows.py --mc 300`, build/as_laid_rows.json, 2026-11-25; nominal, then the
-worst of 300 drawn boards): A-1 pass -2.18 / -2.55 dB, 420-3700 MHz 45.6 / 40.7 dB; B-1 pass -2.24 / -3.70 dB,
-1300-3700 MHz 40.5 / 30.3 dB, GNSS 49.6 / 44.3 dB; C-7 GNSS 23.4 / 21.3 dB, 2500-3700 MHz 46.0 / 42.0 dB; D-7 pass
--4.19 / -5.04 dB, GNSS 23.2 / 13.2 dB, 1700-2900 MHz 70.1 / 68.4 dB.  B-1's 1300-3700 MHz and D-7's GNSS worst cases
-are below their asks in the chains' own Monte Carlo too (32.3 and 12.1 dB): the parts' spread, not the layout.
-
-The table below is rev A's, kept for its other figures.
-
-Calculated by `sim/` (budget.py, filters_bank.py, bias_lb.py, thermal_layout.py); nothing is measured yet.
-
-| | |
-|---|---|
-| Host | Opal Kelly Brain-1, Port B (SYZYGY TXR-2), Samtec QTH-020-01-F-D-DP-A on the pod |
-| Outputs | 2 right-angle SMA jacks on the far edge, 50 ohm. The patterns are the same or independent (orthogonal for a dual-polarised antenna); each channel's band is chosen independently |
-| Bit rate | 3.75 Gb/s (the Brain-1's -1 speed grade maximum), retimed on the pod by NB7V52M flip-flops clocked at 3.75 GHz. Lines every 625 kHz for a 6000-bit pattern; a longer pattern gives a finer comb |
-
-**Bands** (rev A), each through both ADRF5040 switches and the stubs, with the level at the jack at 0 dB attenuation
-(typical part; 400-board Monte Carlo in sim/FILTER_BANK.md):
-
-| Band | For | Mean loss | Level | Rejection |
-|---|---|---|---|---|
-| **High, 300-1500 MHz** | CHIME/HIRAX-class arrays, DSA's HI mode, the ground RFSoC | 2.6 dB | -17.3 dBm | GPS L1 18 dB; at least 50 dB at 4.3-5.7 GHz and 30 dB at 6.5-8 GHz on the worst board |
-| **Low, 10-250 MHz** | ALBATROS, OVRO-LWA, MIST, PRIZM, EDGES, HERA, REACH, SARAS | 1.8 dB | -15.8 dBm | about 80 dB at the AM band; at least 42 dB from 290 MHz to 3 GHz |
-| **L band, 650-1950 MHz** | Caltech's DSA (0.7-2.0 GHz: pulsar timing and HI) | 3.1 dB | -19.0 dBm | GNSS stop band 1559-1610 MHz, 43 dB (34 on the worst board) |
-| **Broadband, 10-1875 MHz** | everything the pattern can place; PUMA-style 200-1100 MHz | 1.9 dB | -16.9 dBm | the same GNSS stop band, 34 dB (26 worst); AM band 64 dB |
-
-(Rev B's level at the jack, sim/budget.py: -19.2 dBm minimum, -16.7 dBm typical in band at 0 dB of attenuation, with
-the stub section's dielectric loss the post-layout models added on 2026-11-26: 0.02-0.11 dB mean in band, rows A-D,
-0.03-0.21 dB at the band top.)
-
-| | |
-|---|---|
-| Attenuation | PE43711, 0-31.75 dB in 0.25 dB steps |
-| Output match | a 10 dB pad at each jack (95.3 / 71.5 / 95.3 ohm, 1 %; S2c's output match): the antenna's mismatch reaches the filters 20 dB down |
-| Telemetry | an RMS detector on each channel (rev B: ADL5904, specified from 10 MHz; rev A's LTC5582 from 40 MHz); eight thermometers (four TMP117 loop sensors, +-0.1 C, and four TMP1075 monitors); every rail's voltage and current, the pod's 5 V and 3.3 V input power, and the GNSS LNAs' +2V8_GNSS (two INA3221s; rev B has no -3.3 V); each heater group's current; PLL lock; PPS; the band as driven; the loopback's bit errors.  Round seven (docs/TELEMETRY.md): REF_MON on S4, Vtune and two more ADL5904s (the reference, the 3.75 GHz clock) on an ADS7128, two more TMP1075s, a BME688, an LSM6DSO IMU, TRIG OUT on an MMCX, test points; the two ZED-F9Ps' Qwiic I2C buses (J901, J902) on S6, S7, S14, S15 with F9P B's TIMEPULSE on S16, and the Cube Orange's TELEM2 (J406, Pixhawk GH-6) on S8-S10, S12 |
-| Reference in | SMA, 10-200 MHz sine or square (the Leo Bodnar GPSDO's output), squared by an LTC6957-1 (rev B; 0.15 ps/C) |
-| PPS in | SMA, logic level, to the Brain-1's fabric for time tags |
-| Clocks | LMX2572: 3.75 GHz to the flip-flops; 117.1875 MHz to the GTPs' reference and the fabric |
-| Temperature | four heater loops (20 x 2 ohm 2512 and four BCP56s, on the bottom) hold the zone at 65 C. Rev B's layout f953, as placed, keeps the critical parts within +-1.54 C of the lab in flight with the cover on (hottest part 85.1 C on the hot day), regulating from -0.7 to 41.4 C air and down to a 4.9 V rail (1.77 C there) (build/thermal_layout_revb.json, re-evaluated as placed 2026-11-25; sim/THERMAL_LAYOUT.md has f953 as searched). The heater cap is 7.5 W, four groups of at most 2.0 W; a hardware cut-off acts at 85 C. Rev A's s84 held +-0.92 C with 6.5 W |
-| Stability, lab to flight | the passive path: at most about +-0.015 dB and +-0.15 deg at +-0.92 C (sim/PARTS_STABILITY.md, scaled). The whole chain, worst case summed: about 0.05 dB and 3 deg at 1.5 GHz (RSS 0.03 dB, 1.4 deg), set by the flip-flops' and the PLL's unpublished delay drifts (sim/consigned_parts/README.md); measure them on board 1 |
-| Power | from the Brain-1: 5 V up to about 1.8 A (with up to 7.5 W of heater), 3.3 V about 0.72 A (rev B, `sim/budget.py`: build/budget.json). **The 5 V fuse F401 (ASMD1206-200) holds less when warm** (1.74 A at 40 C, 1.42 A at 60 C), so the firmware also caps the heaters from U515's temperature: 7.3 W at 25 C, 5.8 W at 45 C, 5.1 W at 55 C (firmware/src/config.h "F401"; docs/THERMAL.md). **The zone regulates only with the cover on:** on the bench without it the heaters cap at about 6.0 W (F401 near 41 C) against the 6.5 W the zone needs, and it stays below the set point |
-| Size | a T: a 50 mm tongue over the Brain-1 (the SYZYGY pod width there) and an 80 mm body beyond its edge; **80 x 155.5 mm overall in rev B** (rev A 123 mm), six layers since 2026-11-25 (JLC06161H-7628, DroneChirp-ECP5's stack; four until round seven's routing needed two more) |
-| Holes | two M3 at the connector (SYZYGY), two M3 at the far end for a bracket |
-| pMCU | STM32G071: SYZYGY DNA, PLL and attenuator setup, band select, heater loops, telemetry on the SYZYGY I2C bus |
-| Recording | the Brain-1's own microSD (J4, on its underside at the edge opposite Port B) is its boot card too, so each card in the pile carries the boot image plus a recording partition (docs/research/STORAGE_AND_F9P_LINK.md 4).  The pod and its thermal cover sit at Port B, the Brain-1's other end, so they cannot block the slot (Opal Kelly's Brain-1 mechanical drawing); keep the slot reachable in the drone's mounting |
-| GNSS and autopilot links | round seven: each ZED-F9P's unused Qwiic I2C port on its own JST-GH 6 (J901, J902) through a TCA4307 hot-swap buffer, both F9Ps at 0x42, plus both TIMEPULSEs (S11, S16); the Cube Orange's TELEM2 on a Pixhawk-standard JST-GH 6 (J406, MAVLink 2) (docs/INTERFACES.md 1) |
-| Cost | **rev B, RC2:** $1,844-1,989 for 5 boards with 2 assembled, $922-994 an assembled board (`mfg/cost_estimate.py`, build/COST_ESTIMATE.md, 2026-11-27, six layers: bare boards $43-139 by the 6-layer model; R418 not yet priced, its LCSC number unconfirmed). Rev A was $680-710 an assembled board |
-
-### Layout of this repository
-
-| | |
-|---|---|
-| [`PLAN.md`](PLAN.md) | the design and why |
-| [`docs/`](docs/) | the prior work, the research (SYZYGY and Brain-1 facts, the JLCPCB parts survey) |
-| [`sim/`](sim/) | the design arithmetic: level budget, filter, thermal model, the 1-bit pattern study |
-| [`docs/INTERFACES.md`](docs/INTERFACES.md) | the pin map, registers and protocols the schematic, firmware and gateware share |
-| [`docs/LAYOUT.md`](docs/LAYOUT.md) | the floorplan and why |
-| `gen/`, `tools/`, `hardware/` | the board's generators (schematic, library, placement, board) and checks |
-| [`firmware/`](firmware/), [`gateware/`](gateware/) | the pMCU firmware (STM32G071) and the Brain-1 gateware and Linux tools |
-
-## Licence
-
-Hardware (KiCad design, manufacturing files, the cover and foam, drawings and renders): CERN-OHL-P-2.0, full text
-in [LICENSE-HARDWARE.txt](LICENSE-HARDWARE.txt). Software (generator, simulations, checks, firmware, gateware) and the
-documentation text: MIT. See [LICENSE](LICENSE).
+Hardware (the KiCad design, manufacturing files, the cover, drawings and renders): CERN-OHL-P-2.0,
+[LICENSE-HARDWARE.txt](LICENSE-HARDWARE.txt). Software and the documentation text: MIT, [LICENSE](LICENSE).
 
 ---
 

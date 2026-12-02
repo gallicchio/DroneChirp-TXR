@@ -24,7 +24,27 @@ RELEASE = os.path.join(ROOT, "mfg", "release")
 IMAGE_PREFIX = ""
 SCRATCH = os.path.join(ROOT, "build", NAME)
 LIB = "DroneChirp"                      # the project library's nickname (hardware/lib/DroneChirp.*)
-ORIGIN = (25.0, 25.0)                   # the board's top-left corner on KiCad's page
+# The PCB's sheet (2026-12-01): KiCad's page, where the board sits on it, and its title block, as ONE constant.
+# gen/board.py makes a new board with it; `tools/translate_board.py IN OUT --sheet` moves a routed one to it;
+# tools/pcb_check.py checks the board in hardware/ against it.
+# - The page hugs the board (the owner: "make the sheet of the PCB the correct size"), by one rule for both DroneChirp
+#   boards, tools/board_frame.hug_sheet: as wide as the wider of the whole drawing and the title block, plus the frame
+#   and 2 mm of air each side, the drawing centred; as high as the frame, 2 mm, the drawing, 3 mm, the title block and
+#   the frame, so the title block sits below the board; each rounded up to 5 mm; the outline's corner on a whole mm.
+# - The numbers below are that rule's for this board, whose whole drawing is 92.43 x 160.44 mm (the edge SMAs' bodies
+#   reach 6.2 mm past the left and right edges and 4.6 mm past the bottom): a 140 x 225 mm User page, the outline's
+#   top-left corner at (30, 15).  They are written out because the generator needs the page and the origin before it
+#   has a board; `tools/translate_board.py --check BOARD` (and pcb_check, and --sheet) compare them with the rule on the
+#   board as it is, and `--fit BOARD` prints the rule's numbers.
+# - Until 2026-12-01 the corner was at (25, 25) on A4 landscape: tools/board_frame.py's design frame, in which every
+#   tool still reads a routed board.
+# - rev and date are those of the copper in hardware/ (moving the board on its sheet changes neither).
+SHEET = dict(paper="User", size=(140.0, 225.0), rule="hug", origin=(30.0, 15.0),
+             title=TITLE, rev=REV + " RC2.1", date="2026-11-27", company=AUTHORS,
+             comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 155.5 mm, 6 layers", LICENCE, "https://" + URL])
+if os.environ.get("DRONECHIRP_REV", "") == "rc3":     # (gen/rev.py: an RC3 build names itself on its sheet and its back)
+    SHEET = dict(SHEET, rev=REV + " RC3", date="2026-12-01")
+ORIGIN = SHEET["origin"]                # the board's top-left corner on KiCad's page
 BUDGET = os.path.join(ROOT, "build", "budget.json")
 FILTER = os.path.join(ROOT, "build", "filter_hb_switched.json")   # the high band as refitted round the band switches
                                                                     # (sim/filters_lb.py; sim/filters.py's unswitched fit is
@@ -38,6 +58,48 @@ VIA_IN_PAD = False
 OUTLINE_DESC = "an 80 x 155.5 mm T (a 50 mm tongue over the Brain-1)"
 PCB_MODEL = dict(ref_price=60.0, ref_area_cm2=100.0, per_m2_low=300.0, per_m2_high=900.0, enig_extra=(0.0, 25.0),
                  via_in_pad=(0.0, 40.0))
+
+# The order's choices that are this board's own, for mfg/fab_notes.py (FABRICATION_NOTES.txt: JLCPCB's order form field
+# by field; 2026-12-01, the audit against CLAUDE_PCB.md section 8).  They are the release notes' "Order settings" as
+# they stood on 2026-12-01.  What the board file and the release say is computed there and is NOT repeated here: the
+# size, the layer count, the smallest via and its form option, the via covering, the sides that carry parts, the counts.
+ORDER = dict(
+    pcb_qty=5, pcba_qty=2,              # "5 PCBs, 2 assembled": mfg/cost_estimate.py's default order
+    thickness="1.6mm",
+    stackup="JLC06161H-7628",           # since round seven: gen/board.STACKUP, sim/rf_lines.STACK6, sim/em_lib/stacks.py
+    impedance_control="+-10%",          # the release notes' "impedance control: yes" (sim/PARTS_STABILITY.md: in the
+                                        # high band the board's etch and laminate spread rivals all the parts)
+    impedance_for=("single",),          # the 50 ohm lines (F.Cu coplanar over In1, In2 stripline), as those notes said.
+                                        # The pairs are built as drawn: mfg/release_blockers.md, "RC2's pairs are
+                                        # accepted as laid" (the coordinator, 2026-11-27).  Adding "pairs" asks JLCPCB
+                                        # to hold them to 100 ohm, which lets it resize them: a person's decision
+    outer_copper="1 oz", inner_copper="0.5 oz",
+    surface_finish="ENIG", gold_thickness='1 U"', color="Green", silkscreen="White",
+    pcba_type="Standard",               # both sides (computed), and JLCPCB's Economic assembly takes no special stack-up
+    why={"Surface Finish": "flat pads for the 0.5 mm-pitch QFNs and the 0402 RF parts",
+         # the audit of 2026-12-01 found via holes cutting pads on RC2.1 (fab_notes.py counts and lists them); the
+         # coordinator's ruling the same day: filled and capped, not plugged
+         "Via Covering": "RC2.1 is ordered with every via filled and capped, and RC3 moves the vias off the pads"},
+    # (2026-12-01, the coordinator) accepted for RC2.1 and stated in FABRICATION_NOTES.txt, not left open.  Each text
+    # quotes its figure, so a changed solve or count is open again.
+    accepted=[
+        ("impedance row 1 (F.Cu, 0.29 mm): the design's own solve of the line as drawn is 52.7 ohm",
+         "52.7 ohm is inside +-10 % of 50 ohm, and the 0.29 mm line with its 0.25 mm gap is what the EM runs and the eyes "
+         "used; if JLCPCB asks, the answer is to build it as drawn"),
+        ("impedance row 2 (In2.Cu, 0.22 mm): the pour sits 0.25 mm from the line as filled, and the stack table's solve "
+         "(48.9 ohm) is for 0.2 mm",
+         "48.9 ohm at the table's 0.2 mm gap, a little higher at the 0.25 mm as filled: both inside +-10 % of 50 ohm, and "
+         "the six In2 nets run 31 mm in all"),
+        ("differential pairs are NOT in the impedance order",
+         "the pairs are built as laid and simulated (mfg/release_blockers.md: RC2's pairs are accepted as laid, the "
+         "coordinator, 2026-11-27); only the two 50 ohm rows are controlled"),
+        ("the zip's job file states KiCad's default dielectrics",
+         "the form's stack-up governs what JLCPCB builds; RC2.1's board file carries no stack-up of its own, and the "
+         "generator writes one into the board file from RC3"),
+    ],
+    # what holds the board by its edges, for the stack-up's "actual thickness 1.5544 mm" dialog (mech/README.md)
+    edge_note="the printed cover's shells bear on the board's faces along a ledge and are zip-tied: no slot grips an edge",
+)
 
 # Six layers' inner ground fills (round seven, 2026-11-25; gen/routes.ground_fills lays them, sim/thermal.assemble models
 # them): In3's over the regulated zone (gen/outline.ZONE), In4's over the zone less IN4_BELT mm along each slot.  Over the

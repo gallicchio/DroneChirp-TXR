@@ -1,4 +1,4 @@
-708 placements land on their pads with their bodies the right way (565 top, 143 bottom checked); 0 look wrong; 49 not checked (no land drawing, or no code)
-pin 1: 88 parts of three or more pads with JLCPCB's pin 1 on ours; body: 6 parts whose drawing's outline faces our courtyard's way
+732 placements land on their pads with their bodies the right way (533 top, 199 bottom checked); 0 look wrong; 50 not checked (no land drawing, or no code)
+pin 1: 90 parts of three or more pads with JLCPCB's pin 1 on ours; body: 6 parts whose drawing's outline faces our courtyard's way
 polarity: 3 diodes and LEDs with JLCPCB's marked pin on ours
 (the bottom side by jlc_rotation.BOTTOM_FLIP's model of JLCPCB's mirrored view: the preview is the authority)

@@ -9,7 +9,9 @@ other net by the board's rules, and the launches' and fast vias' antipad rule ar
 named "Q50x collector" is replaced, so the pass can be rerun.  tools/podfix/heater_tj.sh gives each pour's Tj."""
 import sys, os, re
 import pcbnew
-O = 25.0
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
 # board mm (x right, y down from the board's top-left corner); see docs/LAYOUT.md, Pod fix agent 7's state
 POURS = {
     # Q502 (31.0, 135.5), tab x 33.15-35.15, y 133.6-137.4: free GND fill to the east, above the SMA slot (y 141.3),
@@ -36,7 +38,7 @@ FAST_RE = re.compile(r"(^|/)(TX\d|RX\d|LOOP\d|REFCLK|P2C_CLK|INJ\d|CLK_|SQ_|REF_
 def fast(ni):
     return bool(FAST_RE.search(ni.GetNetname())) or ni.GetNetClassName() in ("RF", "DIFF")
 ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 else sorted(POURS)
-b = pcbnew.LoadBoard(sys.argv[1])
+b = BF.load(sys.argv[1])
 pcbnew.KIID.SeedGenerator(5021)     # the new zones' uuids, the same each run (gen/board.py seeds 4881)
 P = lambda x, y: pcbnew.VECTOR2I(pcbnew.FromMM(x + O), pcbnew.FromMM(y + O))
 old = [z for z in b.Zones() if z.GetZoneName().split(" collector")[0] in ONLY and " collector" in z.GetZoneName()]
@@ -99,7 +101,7 @@ for q in ONLY:
         one.thisown = 0         # the zone keeps the outline: Python must not free it (a later fill read freed memory)
         b.Add(z)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-b.Save(sys.argv[2])
+BF.save(b, sys.argv[2])
 for q in ONLY:
     zs = [z for z in b.Zones() if z.GetZoneName().startswith(q + " collector")]
     fp = pcbnew.SHAPE_POLY_SET()

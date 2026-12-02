@@ -11,14 +11,16 @@ import pcbnew
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "gen"))
 import outline as OL
-O = 25.0
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
 F = pcbnew.FromMM
 LN = {"F.Cu": "fr_l1", "In1.Cu": "fr_l2", "In2.Cu": "fr_l3", "B.Cu": "fr_l4", "In3.Cu": "fr_l5", "In4.Cu": "fr_l6"}
 TABLE = {"LANE": dict(fr_l1=0.25, fr_l2=1.0, fr_l3=0.1, fr_l4=0.1, fr_l5=0.0, fr_l6=0.0),
          "CENTRE": dict(fr_l1=0.35, fr_l2=1.0, fr_l3=0.4, fr_l4=0.35, fr_l5=0.0, fr_l6=0.0),
          "SMA_LINE": dict(fr_l1=0.2, fr_l2=1.0, fr_l3=0.0, fr_l4=0.0, fr_l5=0.0, fr_l6=0.0)}
 
-b = pcbnew.LoadBoard(sys.argv[1])
+b = BF.load(sys.argv[1])
 LID = {b.GetLayerName(l): l for l in b.GetEnabledLayers().CuStack()}
 
 

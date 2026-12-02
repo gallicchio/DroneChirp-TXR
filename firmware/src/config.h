@@ -7,6 +7,32 @@
 #define FW_VERSION_MINOR 2              /* 0.2: rev B (firmware/CHANGES-revB.md); 0.1 was rev A */
 #define POD_ID 0x44434852u              /* "DCHR" (INTERFACES 3.2) */
 
+/* ---- the board this build is for.  POD_RC3 0, the default: rev B RC2.1 (the board being released).  POD_RC3 1: RC3
+ * (`make POD_RC=3`, built in build_rc3/; `make test` runs its unit tests as well), netlist revision 1 frozen
+ * 2026-12-01 (build/rc3/frozen_hw_rc3_1; docs/review/DECISIONS.md "The pod's RC3"):
+ *   - the heater arm line HEAT_ARM on PB9 (pin 48): THERM_N's pull-up is R536 2.2 k from HEAT_ARM, with R552 1 k from
+ *     HEAT_ARM to GND and R548-R551 100 k from each HEATn_SET to GND, so every heater's gate is shut until the
+ *     firmware drives PB9 high: with the pMCU blank, in reset or in its ROM bootloader (which drives PA9, HEAT2_SET,
+ *     high and pulls PA10, HEAT3_SET, up: AN2606 Table 108).  Raised once the TMP117s' boot check is over and every
+ *     answering sensor holds the cut-off's limits (tmp117.c); CONTROL[12] raises it all the same.  The HEAT LED (D403,
+ *     R440) hangs from HEAT_ARM: lit while armed, not a pMCU pin any more;
+ *   - REFBUF_SEL moved from PB9 to PC14 (pin 2).  PC14 is also OSC32_IN: the firmware never enables the LSE;
+ *   - the LOCK LED (D402, R439) sinks into PC13 from +3V3 (DS12232: PC13-PC15 must not source an LED).
+ *   - from rc3_4, load switches on both heater feeds (U516 +5V to +5V_HEAT, groups 2-4; U517 +3V3_HEAT to +3V3_HTR,
+ *     group 1), on while THERM_N is high: disarmed, tripped or a TMP117 over its limit, the strings lose their supply
+ *     as well as their gate drive, so a shorted pass device is cut too (the stuck-loop trip drops HEAT_ARM).
+ * Revisions 2-4 (frozen 2026-12-01, build/rc3/) moved no pMCU pin; rc3_3 adds the ADS112C04s (sensors_config.h).
+ * RC2.1 has no arm line (THERM_N's 10 k pull-up is on +3V3) and both LEDs sourced by their pins; it runs the same code
+ * with the arm line taken as always high. ---------------------------------------------------------------------------- */
+#ifndef POD_RC3
+#define POD_RC3 0
+#endif
+#if POD_RC3
+#define HEAT_ARM_PIN 1                  /* PB9 */
+#define LED_ACTIVE_LOW 1                /* LED_LOCK on PC13 sinks its LED */
+#define NO_LED_HEAT 1                   /* the HEAT LED shows HEAT_ARM itself */
+#endif
+
 /* ---- ADC channels (INTERFACES 3.3; ADC_IN13 is VREFINT), in scan order IN0-IN5, IN7-IN10, IN13.  IN5 (PA5) was
  * MON_3V3_PLL and is now HEAT4_I; IN6 (PA6) was MON_3V3_RF and is now S_ALERT_N, a GPIO; PB10 (ADC_IN11) was a spare
  * monitor input and is now BAND_B_V1.  +3V3_PLL and +3V3_RF are no longer measured. ----------------------------- */
@@ -116,11 +142,43 @@ enum {
 
 /* ---- heaters (schematic): four groups, TIM1 CH1-CH4 on PA8, PA9, PA10, PA11 (HEAT1-4_SET).  Each PWM's 0-3.3 V
  * passes a 74LVC1G08 gated by THERM_N, then 16.9 k + 1 uF + 16.9 k + 1 uF || 4.7 k (gain 4.7 / 38.5, poles 15.6 and
- * 46.5 Hz), setting 0-0.403 V across the group's 1 ohm sense, i.e. 0-0.403 A ----------------------------------------- */
-#define HEATER_FS_MA_AT_3V3 403         /* full-scale current with VDD = 3.3 V; scales with the measured VDD */
-#define HEATER_SENSE_MOHM 1000          /* 1 ohm sense resistor (INTERFACES 3.3) */
+ * 46.5 Hz), setting 0-0.403 V across the group's 1 ohm sense, i.e. 0-0.403 A (RC2.1) ---------------------------------- */
 #define HEATER_PWM_TOP 4095u            /* TIM1 ARR: 16 MHz / 4096 = 3.9 kHz before the 2-pole RC filter */
-#define HEATER_GROUP_MAX_MW 2000        /* 0.4 A x 5 V */
+/* Each board's groups, beside its arm line (POD_RC3 above).  A group's power is its current times the rail it is fed
+ * from (HEATER_SUPPLY_K: the pass device's drop heats the zone too), as measured once the monitors are up.
+ *   HEATER_FS_MA_AT_3V3_K  each group's full-scale current with VDD = 3.3 V; it scales with the measured VDD, and the
+ *                          CAL block may override it per board (CAL_HEATER_FS_MA)
+ *   HEATER_SENSE_MOHM_K    each group's sense resistor, through which the pMCU measures its current (HEATn_I)
+ *   HEATER_GROUP_MAX_MA_K  RC3: each group's design current, its cap whatever the full scale and the supply
+ *   HEATER_GROUP_MAX_MW_K  each group's cap in power
+ *   HEATER_5V_MAX_MW       the groups on 5 V together (the SYZYGY 5 V pin; F401's cap below also applies to them)
+ *   HEATER_MAX_MW_*        all four together: the host's HEATER_MAX_MW, its default and the most it may be */
+enum { HEATER_ON_5V = 0, HEATER_ON_3V3 = 1 };
+#if POD_RC3
+/* RC3 (Thermal agent T2 and Simulation agent S6, 2026-12-01; plate model, string arithmetic and SPICE, nothing
+ * measured).  Three groups on 5 V: five 1.5 ohm 2512s a string, 0.50 A design, 2.5 W a group, 7.5 W the three (1.84 A
+ * on the 5 V pin, as RC2.1).  Group 1 (HEAT1_SET, Q501) on 3.3 V, fed from J1's 3.3 V pins on its own path
+ * (+3V3_HEAT): five 0.56 ohm, 0.75 A design, 2.48 W.  The 3.3 V pins at full heat: 0.72 + 0.75 = 1.47 A, under their
+ * 1.6 A.  9.98 W in all.  Every sense is 0.5 ohm, read straight on HEATn_I (0.5 V/A).  The full scale is the design
+ * current x 3.3 / 3.0 (S6: +3V3 can sag to about 3.08 V, and a ladder sized for the design current at 3.3 V would then
+ * cap the command): the ladder 16.9 k, 1 uF, 16.9 k, 1 uF to 3.09 k (groups 2-4: 553 mA at 3.3 V) or 4.87 k (group 1:
+ * 831 mA; Schematic agent 3, rc3_4).  The caps stay at the design currents (HEATER_GROUP_MAX_MA_K): a PWM at 100 %
+ * would give 0.58 A on a 5 V group. */
+#define HEATER_FS_MA_AT_3V3_K { 831, 553, 553, 553 }
+#define HEATER_SENSE_MOHM_K { 500, 500, 500, 500 }
+#define HEATER_GROUP_MAX_MA_K { 750, 500, 500, 500 }
+#define HEATER_GROUP_MAX_MW_K { 2480, 2500, 2500, 2500 }
+#define HEATER_SUPPLY_K { HEATER_ON_3V3, HEATER_ON_5V, HEATER_ON_5V, HEATER_ON_5V }
+#define HEATER_5V_MAX_MW 7500
+#define HEATER_MAX_MW_DEFAULT 9980
+#define HEATER_MAX_MW_LIMIT 9980
+#else
+/* RC2.1: every group on 5 V, 0.403 A full scale, 2 W a group */
+#define HEATER_FS_MA_AT_3V3_K { 403, 403, 403, 403 }
+#define HEATER_SENSE_MOHM_K { 1000, 1000, 1000, 1000 }   /* 1 ohm (INTERFACES 3.3) */
+#define HEATER_GROUP_MAX_MW_K { 2000, 2000, 2000, 2000 }   /* 0.4 A x 5 V */
+#define HEATER_SUPPLY_K { HEATER_ON_5V, HEATER_ON_5V, HEATER_ON_5V, HEATER_ON_5V }
+#define HEATER_5V_MAX_MW 7500
 #define HEATER_MAX_MW_DEFAULT 7500       /* f953 under the 9 mm roof foam as drawn (the cover's flight h 3.84): 6.89 W in
                                          * prop wash, 7.34 W at flight h +10 % (docs/THERMAL.md 10.2).  With the rest of
                                          * the pod's 0.34 A, 1.84 A from the SYZYGY 5 V at 5.0 V (2 A a pod; the
@@ -128,6 +186,7 @@ enum {
                                          * 5 V, so 2 A holds down to 4.52 V, and below that the groups' full scale
                                          * (4 x 0.403 A) holds it to 1.95 A */
 #define HEATER_MAX_MW_LIMIT 7500
+#endif
 #define HEATER_OVERTEMP_C100 8500       /* any sensor above 85 C: heaters off, outputs muted */
 #define HEATER_OVERTEMP_CLEAR_C100 8000
 #define HEATER_OVERTEMP_CLEAR_MS 10000
@@ -136,6 +195,16 @@ enum {
 #define HEATER_WARMUP_TIMEOUT_S 1200    /* warm-up ends after 20 min even if the zone never reaches the set point */
 #define HEATER_I_FAULT_MA 40            /* |measured - commanded| beyond 40 mA + 10 % ... */
 #define HEATER_I_FAULT_MS 3000          /* ... for this long = heater fault */
+/* The stuck-loop trip (Thermal agent T2, 2026-12-01): a group's measured current above its command by more than
+ * HEATER_STUCK_MA, or above its design current by more than HEATER_STUCK_OVER_MA, for HEATER_STUCK_MS (well past the
+ * ladder's 15.6 / 46.5 Hz poles): its set line or its loop drives it whatever the firmware commands.  RC3 drops
+ * HEAT_ARM, which shuts every group's gate; RC2.1, with no arm line, zeroes every PWM.  Latched until a reset, with the
+ * group named in HEAT_STATE[15:12].  Without it, T2's fault bound (a loop stuck at half supply) is cut only when a loop
+ * sensor reaches 85 C: 82 s on the pod's group 1.  HEATER_STUCK_OVER_MA is this firmware's allowance for the current's
+ * measurement at the design current (the sense's 1 %, the ADC, the op-amp's offset): 25 mA, 5 % of 0.50 A. */
+#define HEATER_STUCK_MA 50
+#define HEATER_STUCK_OVER_MA 25
+#define HEATER_STUCK_MS 2000
 /* ---- the 5 V input fuse's warm-up cap (thermal agent, 2026-11-26; docs/THERMAL.md "F401").  F401 (ASMD1206-200,
  * +5V_SZG to +5V, on the tongue at (28.5, 2.6), outside the cover, near the Brain-1's temperature) holds 2.00 A at
  * 25 C, but its hold falls as its surroundings warm (the JDTfuse datasheet's "maximum ambient operating temperature vs
@@ -154,8 +223,40 @@ enum {
 #define FUSE_FALLBACK_C 60
 #define FUSE_I_OTHER_MA 340             /* the pod's 5 V without its heaters (sim/budget.py, rev B: 0.34 A) */
 #define FUSE_TMPX_K 1                   /* U515: the second of SENS_TMPX_ADDRS (sensors_config.h) */
+/* The zone's set point is a number for each campaign (strategy review A12; thermal agent T1, 2026-12-01: plate model,
+ * not measured).  Every loop regulates only while the set point is about 26-61 C above the air in flight; the rule
+ * for choosing it (docs/THERMAL.md 14, docs/CAMPAIGN.md and the host tools hold it, not this firmware; the coordinator,
+ * 2026-12-01, after Thermal agent T2's low-supply windows) is the flight's air + an offset held between 25 and 65 C,
+ * and above 36 C air the air + 29 C up to 70 C: +55 C on RC3; on RC2.1 +48 C until bring-up step 3.6 measures +5V
+ * under heater load (CAMPAIGN.md's table, +48 to +58 C).  65 C, the default, serves air from about +10 (RC3) or +17
+ * (RC2.1 at +48) to +36 C.
+ *   - SETPOINT_MAX 70 C: the 85 C-rated passives in the zone; junctions are safe there (T1).  SETPOINT_MIN 25 C.
+ *   - The over-temperature levels stay 85 / 80 C at every set point.
+ *   - A calibration holds at the set point it was taken at, so SETPOINT_CAL_TOL is 0.10 C between the one flown and
+ *     the one calibrated (CAL_AT_SETPOINT); HEAT_STATE says when they differ.
+ *   - A new set point is taken only with the outputs off (CONTROL[0] clear): it voids the calibration and the zone needs
+ *     minutes to settle again.  It restarts the warm-up.
+ * At power-up the set point is the stored one (CAL_SETPOINT) if that is inside the limits, else the default. */
 #define SETPOINT_DEFAULT_C100 6500
-#define SETPOINT_MAX_C100 8000
+#define SETPOINT_MIN_C100 2500
+#define SETPOINT_MAX_C100 7000
+#define SETPOINT_CAL_TOL_C100 10
+/* "A loop at its floor or its limit" (HEAT_STATE[2]): a running loop under HEATER_FLOOR_MW or over HEATER_LIMIT_PCT % of
+ * what its group can make, or the four together over that share of the cap in force, held HEATER_LIMIT_HOLD_MS either
+ * way: the set point is wrong for the air, or the supply is short, which the +-0.2 C band alone does not show (T1).
+ * "Ready to map" (HEAT_STATE[3]) is more than "warm-up over": all four loops inside the band for the whole window, no
+ * loop at a floor or limit, and the heaters' total, averaged over HEATER_AVG_S, changed by less than HEATER_READY_MW
+ * between now and HEATER_READY_S ago (the level within 10^-3 of its end value in T1's transients).  HEAT_STATE[9:8]
+ * grades it: 1 that; 2 less than HEATER_READY2_MW over HEATER_READY2_S (3 x 10^-4); 3 grade 2 held HEATER_READY2_S
+ * more (10^-4).  The same numbers as DroneChirp-ECP5's. */
+#define HEATER_FLOOR_MW 50
+#define HEATER_LIMIT_PCT 95
+#define HEATER_LIMIT_HOLD_MS 10000
+#define HEATER_AVG_S 10
+#define HEATER_READY_MW 30
+#define HEATER_READY_S 120
+#define HEATER_READY2_MW 18
+#define HEATER_READY2_S 180
 
 /* ---- TMP117 (Table 7-6: MOD 00 continuous, CONV 010, AVG 01 = 8 x 15.5 ms every 250 ms; T/nA = 1 therm mode and
  * POL = 0 active-low ALERT, for THERM_N.  Also programmed into each sensor's EEPROM, with THigh = 85 C and TLow =

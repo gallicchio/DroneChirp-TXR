@@ -455,10 +455,16 @@ class FakeDesign(FakePatternRegs):
     """Plausible values for every register, so each command's code runs."""
     GATE = 1 << 26
 
+    # IO_CTRL as rtl/dctx_top.v stores and reads it back: [0] [1] [16] [17]; [8] is a pulse that reads 0
+    IO_RW = dctx.IO_TX_EN | dctx.IO_TX_FORCE | dctx.IO_RX_SEL | dctx.IO_GNSS_EN
+
     def __init__(self):
         FakePatternRegs.__init__(self)
         self.lb = {0x100: 1, 0x200: 1}
         self.ioc = 0
+        self.gctrl = 0                           # CTRL: [0] TX soft reset, [1] RX soft reset, [4] P2C MMCM reset
+        self.alert_clears = 0
+        self.log = []                            # every write, in order: (offset, value)
         self.pps_seq = 3
 
     def cnt(self, hz):
@@ -468,7 +474,7 @@ class FakeDesign(FakePatternRegs):
 
     def rd(self, off):
         g = {dctx.ID: dctx.EXPECTED_ID, dctx.INFO: (1 << 24) | (1 << 23) | (1 << 20) | (1 << 16) | 3750,
-             dctx.STATUS: 0x31D | 0x20, dctx.IO_CTRL: self.ioc, dctx.ALERT_COUNT: 2,
+             dctx.STATUS: 0x31D | 0x20, dctx.IO_CTRL: self.ioc, dctx.CTRL: self.gctrl, dctx.ALERT_COUNT: 2,
              dctx.FREQ_TX0: self.cnt(187.5e6), dctx.FREQ_TX1: self.cnt(187.5e6),
              dctx.FREQ_RX0: self.cnt(187.5e6), dctx.FREQ_RX1: self.cnt(187.5e6),
              dctx.FREQ_P2C: self.cnt(117.1875e6), dctx.FREQ_GATE: self.GATE, dctx.FCLK_HZ: 125000000,
@@ -491,8 +497,13 @@ class FakeDesign(FakePatternRegs):
         return 0
 
     def wr(self, off, val):
+        self.log.append((off, val))
         if off == dctx.IO_CTRL:
-            self.ioc = val
+            self.ioc = val & self.IO_RW
+            if val & dctx.IO_ALERT_CLR:
+                self.alert_clears += 1
+        elif off == dctx.CTRL:
+            self.gctrl = val & 0x13
         elif off in (0x110, 0x210):
             self.lb[off & 0xF00] = val & 1
         else:
@@ -649,6 +660,169 @@ class LanePolarity(unittest.TestCase):
         dctx.set_pod_polarity(lanes)
         for l in lanes:
             self.assertEqual(l.f, {"txpolarity": 1, "rxpolarity": 1})
+
+
+class IoCtrl(unittest.TestCase):
+    """IO_CTRL holds TX_EN [0], its override [1], S_RX_SEL [16] and S_GNSS_EN [17]. Every writer must change only its
+    own bits: `txen` and eye_search.py once wrote the whole register and cleared S2 and S3 (2026-12-01)."""
+    S2S3 = dctx.IO_RX_SEL | dctx.IO_GNSS_EN
+
+    def setUp(self):
+        import io
+        self.out = io.StringIO()
+        self._stdout = sys.stdout
+        sys.stdout = self.out
+        self.r = FakeDesign()
+        self.lanes = [dctx.Lane(self.r, 0), dctx.Lane(self.r, 1)]
+
+    def tearDown(self):
+        sys.stdout = self._stdout
+
+    def io_writes(self):
+        return [v for off, v in self.r.log if off == dctx.IO_CTRL]
+
+    def test_bits_match_the_rtl(self):
+        import re
+        with open(os.path.join(HERE, "..", "rtl", "dctx_top.v")) as fh:
+            src = fh.read()
+        dec = re.search(r"8'h10: begin(.*?)end", src, re.S).group(1)
+        bit = dict((n, int(b)) for n, b in re.findall(r"(\w+)\s*<=\s*wr_data\[(\d+)\]", dec))
+        self.assertEqual(bit, {"r_tx_en": 0, "r_tx_force": 1, "p_alert_clr": 8, "r_rx_sel": 16, "r_gnss_en": 17})
+        for name, mask in (("r_tx_en", dctx.IO_TX_EN), ("r_tx_force", dctx.IO_TX_FORCE),
+                           ("p_alert_clr", dctx.IO_ALERT_CLR), ("r_rx_sel", dctx.IO_RX_SEL),
+                           ("r_gnss_en", dctx.IO_GNSS_EN)):
+            self.assertEqual(1 << bit[name], mask, name)
+        # the readback: what a read-modify-write gets back, the fake's model of it, and no pulse bit in it
+        rd = re.search(r"8'h10: rd_data = \{([^}]*)\};", src).group(1)
+        pos, back = 32, {}
+        for f in [x.strip() for x in rd.split(",")]:
+            m = re.match(r"(\d+)'d0$", f)
+            pos -= int(m.group(1)) if m else 1
+            if not m:
+                back[f] = pos
+        self.assertEqual(pos, 0)
+        self.assertEqual(back, {"r_gnss_en": 17, "r_rx_sel": 16, "r_tx_force": 1, "r_tx_en": 0})
+        self.assertEqual(sum(1 << b for b in back.values()), FakeDesign.IO_RW)
+        self.assertFalse(FakeDesign.IO_RW & dctx.IO_PULSES)
+
+    def test_txen_keeps_s2_and_s3(self):
+        class A(object):
+            state, force, pod = "on", False, False
+        for start in (self.S2S3, dctx.IO_RX_SEL, dctx.IO_GNSS_EN, 0):
+            self.r.ioc = start
+            A.state, A.force = "on", False
+            dctx.cmd_txen(self.r, self.lanes, A())
+            self.assertEqual(self.r.ioc, start | dctx.IO_TX_EN)
+            A.force = True
+            dctx.cmd_txen(self.r, self.lanes, A())
+            self.assertEqual(self.r.ioc, start | dctx.IO_TX_EN | dctx.IO_TX_FORCE)
+            A.state, A.force = "off", False
+            dctx.cmd_txen(self.r, self.lanes, A())
+            self.assertEqual(self.r.ioc, start)
+        self.assertTrue(all(v & self.S2S3 == self.S2S3 for v in self.io_writes()[:3]))
+
+    def test_no_write_repeats_the_alert_pulse(self):
+        rd = self.r.rd
+        self.r.rd = lambda off: rd(off) | (dctx.IO_ALERT_CLR if off == dctx.IO_CTRL else 0)   # even if it read 1
+        dctx.fpga_tx_en(self.r, True)
+        dctx.io_ctrl_update(self.r, dctx.IO_GNSS_EN, dctx.IO_GNSS_EN)
+        self.assertEqual(self.r.alert_clears, 0)
+        self.assertEqual(self.r.ioc, dctx.IO_TX_EN | dctx.IO_GNSS_EN)
+
+    def run_eye_search(self, argv):
+        import io
+        pod = FakePod()
+        lanes = [FakeLoopLane(0, pod, [(40, 56)]), FakeLoopLane(1, pod, [(44, 60)])]
+        r = self.r
+        rd = r.rd
+        r.rd = lambda off: (0x10 if r.ioc & dctx.IO_TX_EN else 0) if off == dctx.STATUS else rd(off)
+        old = (dctx.open_design, podi2c.Pod, sys.argv, sys.stdout, sys.stderr)
+        try:
+            dctx.open_design = lambda args: (r, lanes)
+            podi2c.Pod = lambda bus, addr: pod
+            sys.argv = ["eye_search.py", "--dwell", "0", "--settle", "0", "--verify", "0", "--no-preflight"] + argv
+            sys.stdout = io.StringIO()
+            sys.stderr = io.StringIO()
+            rc = eye_search.main()
+        finally:
+            dctx.open_design, podi2c.Pod, sys.argv, sys.stdout, sys.stderr = old
+        return rc, pod
+
+    def test_eye_search_enable_keeps_s2_and_s3(self):
+        self.r.ioc = dctx.IO_GNSS_EN              # the LNAs on, the muxes on the loopback: the search may run
+        rc, pod = self.run_eye_search(["--enable"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(pod.delay, 50)
+        self.assertEqual(self.r.ioc, dctx.IO_GNSS_EN | dctx.IO_TX_EN)
+        self.assertEqual(self.io_writes(), [dctx.IO_GNSS_EN | dctx.IO_TX_EN])
+
+    def test_eye_search_refuses_on_the_samplers(self):
+        self.r.ioc = self.S2S3
+        with self.assertRaises(SystemExit) as e:
+            self.run_eye_search(["--enable"])
+        self.assertIn("rxsel loopback", str(e.exception))
+        self.assertEqual(self.io_writes(), [])
+        self.assertEqual(self.r.ioc, self.S2S3)
+
+    def test_rxsel_gnss_lnas_first_then_the_muxes_then_an_rx_reset(self):
+        class A(object):
+            mode, no_gnss_en = "gnss", False
+        self.r.ioc = dctx.IO_TX_EN
+        self.assertEqual(dctx.cmd_rxsel(self.r, self.lanes, A()), 0)
+        self.assertEqual(self.io_writes(), [dctx.IO_TX_EN | dctx.IO_GNSS_EN,
+                                            dctx.IO_TX_EN | dctx.IO_GNSS_EN | dctx.IO_RX_SEL])
+        ctrl = [v for off, v in self.r.log if off == dctx.CTRL]
+        self.assertEqual(ctrl, [2, 0])            # RX soft reset alone: the TX side is never reset
+        last_io = max(i for i, (off, v) in enumerate(self.r.log) if off == dctx.IO_CTRL)
+        first_ctrl = min(i for i, (off, v) in enumerate(self.r.log) if off == dctx.CTRL)
+        self.assertLess(last_io, first_ctrl)      # the reset follows the switch
+        self.assertIn("RX muxes (S2) : GNSS samplers", self.out.getvalue())
+
+    def test_rxsel_gnss_without_the_lnas(self):
+        class A(object):
+            mode, no_gnss_en = "gnss", True
+        dctx.cmd_rxsel(self.r, self.lanes, A())
+        self.assertEqual(self.r.ioc, dctx.IO_RX_SEL)
+
+    def test_rxsel_loopback_keeps_s3_and_tx_en_and_reacquires(self):
+        class A(object):
+            mode, no_gnss_en = "loopback", False
+        self.r.ioc = self.S2S3 | dctx.IO_TX_EN
+        self.assertEqual(dctx.cmd_rxsel(self.r, self.lanes, A()), 0)
+        self.assertEqual(self.r.ioc, dctx.IO_GNSS_EN | dctx.IO_TX_EN)
+        self.assertEqual([v for off, v in self.r.log if off == dctx.CTRL], [2, 0])
+        lb = [(off, v) for off, v in self.r.log if off in (0x110, 0x210)]
+        self.assertEqual(lb, [(0x110, 0x11), (0x210, 0x11), (0x110, 0x21), (0x210, 0x21)])   # search again, clear
+
+    def test_gnss_on_off_keeps_s2_and_tx_en(self):
+        class A(object):
+            state, pod = "on", False
+        self.r.ioc = dctx.IO_RX_SEL | dctx.IO_TX_EN
+        dctx.cmd_gnss(self.r, self.lanes, A())
+        self.assertEqual(self.r.ioc, self.S2S3 | dctx.IO_TX_EN)
+        A.state = "off"
+        dctx.cmd_gnss(self.r, self.lanes, A())
+        self.assertEqual(self.r.ioc, dctx.IO_RX_SEL | dctx.IO_TX_EN)
+        self.assertIn("only its injection", self.out.getvalue())
+
+    def test_a_bitstream_without_s2_s3_is_caught(self):
+        rd = self.r.rd
+        self.r.rd = lambda off: rd(off) & ~self.S2S3 if off == dctx.IO_CTRL else rd(off)   # the 2026-11-22 build
+
+        class A(object):
+            state, pod, mode, no_gnss_en = "on", False, "gnss", False
+        with self.assertRaises(SystemExit):
+            dctx.cmd_gnss(self.r, self.lanes, A())
+        with self.assertRaises(SystemExit):
+            dctx.cmd_rxsel(self.r, self.lanes, A())
+
+    def test_info_shows_s2_and_s3(self):
+        class A(object):
+            pass
+        self.r.ioc = self.S2S3
+        dctx.cmd_info(self.r, self.lanes, A())
+        self.assertIn("RX muxes (S2) : GNSS samplers", self.out.getvalue())
+        self.assertIn("GNSS LNAs (S3): on", self.out.getvalue())
 
 
 if __name__ == "__main__":

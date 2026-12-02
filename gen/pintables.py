@@ -2356,6 +2356,65 @@ PINS['ADS7128'] = dict(
            'ADDR open (both resistors not fitted, Table 2): address 0x10.'],
 )
 
+# (RC3 revision 3, Schematic agent 3, 2026-12-01; the ECP5's rp13 part) ADS112C04IRTER, one a lane: read on the pages
+# quoted.  RTE0016D: KiCad's Texas_RTE0016D_WQFN-16-1EP footprint numbers the thermal pad 17, as the ADS7128's does.
+PINS['ADS112C04'] = dict(
+    part='ADS112C04IRTER',
+    lcsc='C2670434',
+    package='WQFN-16 (TI RTE0016D), 3 x 3 mm, 0.5 mm pitch, thermal pad 0.8 mm',
+    source=("datasheets/ads112c04.pdf, TI SBAS894A (txt datasheets/txt/ads112c04.txt): the RTE pin figure (lines 166-193) "
+            "and Pin Functions (196-220), compared; Recommended Operating Conditions (260-270); Table 14, the I2C "
+            "address (2378-2395)"),
+    pins=[
+        dict(num='1', name='RESET', kind='input', function='Reset, active low: to DVDD (unused, 9.1.3)'),
+        dict(num='2', name='DGND', kind='ground', function='Digital ground'),
+        dict(num='3', name='AVSS', kind='ground', function='Negative analog supply: ground (unipolar)'),
+        dict(num='4', name='AIN3', kind='analog', function='Analog input 3: the lane\'s detector'),
+        dict(num='5', name='AIN2', kind='analog', function='Analog input 2: the Kelvin tap of +2V5_CML'),
+        dict(num='6', name='REFN', kind='analog', function='Negative reference input: ground (the 200 k\'s foot)'),
+        dict(num='7', name='REFP', kind='analog', function='Positive reference input: the 200 k\'s top, AIN1\'s net'),
+        dict(num='8', name='AIN1', kind='analog', function='Analog input 1: the NTC\'s lower end'),
+        dict(num='9', name='AIN0', kind='analog', function='Analog input 0: the NTC\'s upper end'),
+        dict(num='10', name='AVDD', kind='power_in', function='Positive analog supply; 100 nF', vmin=2.3, vmax=5.5,
+             quote='line 263: "Unipolar analog power supply AVDD to AVSS 2.3 5.5"'),
+        dict(num='11', name='DVDD', kind='power_in', function='Positive digital supply; 100 nF', vmin=2.3, vmax=5.5,
+             quote='line 269: "Digital power supply DVDD to DGND 2.3 5.5 V"'),
+        dict(num='12', name='DRDY', kind='output', function='Data ready, active low: unused, open (9.1.3; the pMCU polls)'),
+        dict(num='13', name='SDA', kind='bidir', function='I2C data'),
+        dict(num='14', name='SCL', kind='input', function='I2C clock'),
+        dict(num='15', name='A0', kind='input', function='Address select 0 (Table 14)'),
+        dict(num='16', name='A1', kind='input', function='Address select 1 (Table 14)'),
+        dict(num='17', name='EP', kind='ground', function='Thermal pad: to AVSS (Pin Functions)'),
+    ],
+    notes=['Lane A (U416): A1 DVDD, A0 SCL: 100 0111, 0x47.  Lane B (U417): A1 DVDD, A0 SDA: 100 0110, 0x46 (Table 14).'],
+)
+
+# (RC3 revision 4, Schematic agent 3) TPS22975NDSGR, the heater feeds' high-side switches (U516 on the 5 V heater bus,
+# U517 on group 1's 3.3 V branch), enabled by THERM_N through a 1:2 divider (HEAT_EN)
+PINS['TPS22975'] = dict(
+    part='TPS22975NDSGR',
+    lcsc='C2149871',
+    package='WSON-8 (TI DSG0008A), 2 x 2 mm, 0.5 mm pitch, thermal pad 0.9 x 1.6 mm (pad 9 of KiCad\'s footprint)',
+    source=("datasheets/tps22975.pdf, TI SLVSDD0B (txt datasheets/txt/tps22975.txt): the pin figure and Pin Functions "
+            "(lines 170-200), Recommended Operating Conditions (241-248), Electrical Characteristics at VBIAS = 5 V "
+            "(283-330: RON 16 mohm typical, 19 at 25 C, 25 at 105 C)"),
+    pins=[
+        dict(num='1', name='VIN', kind='power_in', function='Switch input (with pin 2); a bypass capacitor', vmin=0.6, vmax=5.7,
+             quote='line 241: "VIN Input voltage 0.6 VBIAS V"'),
+        dict(num='2', name='VIN', kind='power_in', function='Switch input (with pin 1)', vmin=0.6, vmax=5.7,
+             quote='line 241: "VIN Input voltage 0.6 VBIAS V"'),
+        dict(num='3', name='ON', kind='input', function='Active high switch control; do not leave floating: HEAT_EN'),
+        dict(num='4', name='VBIAS', kind='power_in', function='Bias supply 2.5-5.7 V: +5V; 100 nF', vmin=2.5, vmax=5.7,
+             quote='line 242: "VBIAS Bias voltage 2.5 5.7 V"'),
+        dict(num='5', name='GND', kind='ground', function='Device ground'),
+        dict(num='6', name='CT', kind='output', function='Slew rate control: left floating (the fastest rise; a resistive load)'),
+        dict(num='7', name='VOUT', kind='passive', function='Switch output (with pin 8; passive here so that ERC sees one driver)'),
+        dict(num='8', name='VOUT', kind='power_out', function='Switch output (with pin 7)'),
+        dict(num='9', name='EP', kind='ground', function='Thermal pad: tie to GND (Pin Functions)'),
+    ],
+    notes=['ON: VIH 1.1-1.2 V minimum, VIL 0.5 V maximum (lines 245-248), leakage 0.1 uA (line 304).'],
+)
+
 PINS['HD3SS3212'] = dict(
     part='HD3SS3212IRKSR',
     lcsc='C544517',

@@ -9,15 +9,28 @@
 /* push-pull outputs (ALERT_N is open drain: 1 = released, 0 = pulled low) */
 typedef enum {
     PIN_FF_EN_A, PIN_FF_EN_B, PIN_PLL_CE, PIN_PLL_SYNC, PIN_PLL_SYSREFREQ, PIN_PLL_CSB,
-    PIN_ATTA_LE, PIN_ATTB_LE, PIN_LED_LOCK, PIN_LED_HEAT, PIN_ALERT_N,
+    PIN_ATTA_LE, PIN_ATTB_LE, PIN_LED_LOCK,
+#ifndef NO_LED_HEAT
+    PIN_LED_HEAT,                   /* PC14 (RC2.1); RC3's HEAT LED hangs from HEAT_ARM and PC14 is REFBUF_SEL */
+#endif
+    PIN_ALERT_N,
     PIN_REF_FILTA,                  /* the LTC6957-1's FILTA (10 k pull-up); FILTB is strapped high on the board */
     /* each channel's first PE42540's V1 / V2 (the second takes V1 inverted, by a 74LVC2G14 gate, and V2 itself).
      * 100 k pulls hold the lines until the pMCU drives them: channel A's up (H H, row C), channel B's down (L L,
      * row D).  PC15 was LED_TX, PC7 was REF_FILTB. */
     PIN_BAND_A_V1, PIN_BAND_A_V2,   /* PB12, PC15 */
     PIN_BAND_B_V1, PIN_BAND_B_V2,   /* PB10, PC7 */
+#ifdef HEAT_ARM_PIN
+    PIN_HEAT_ARM,                   /* PB9 (RC3): high lets THERM_N rise and so the heaters run (config.h) */
+#endif
     PIN_COUNT
 } out_pin_t;
+/* the LEDs: the pin level that lights one (RC3: LED_LOCK's pin sinks it) */
+#ifdef LED_ACTIVE_LOW
+#define LED_LEVEL(on) ((on) ? 0 : 1)
+#else
+#define LED_LEVEL(on) ((on) ? 1 : 0)
+#endif
 
 #define REFBUF_HIZ (-1)             /* IN_SEL as an analog input: the LMK1D1204's outputs are static */
 

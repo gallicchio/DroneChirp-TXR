@@ -1,39 +1,39 @@
-mech/check_cover.py: mech/cover_top.stl, mech/cover_bottom.stl, the foams (cover_foam_roof.stl, cover_foam_floor.stl) and the caps as fitted (cover_caps_fitted.stl) against build/placement.json (820 parts)
+mech/check_cover.py: mech/cover_top.stl, mech/cover_bottom.stl, the foams (cover_foam_roof.stl, cover_foam_floor.stl) and the caps as fitted (cover_caps_fitted.stl) against build/placement.json (824 parts)
 
 THE SHELLS
-  top      43220 triangles, closed;   23.0 cm3 =  29.2 g PETG; x -1.85..81.85 y 24.30..144.00 z -0.80..13.40
-  bottom   30496 triangles, closed;   21.1 cm3 =  26.8 g PETG; x -1.85..81.85 y 24.30..144.00 z -11.20..-0.80
+  top      45764 triangles, closed;   25.5 cm3 =  32.4 g PETG; x -1.85..81.85 y 2.50..154.30 z -0.80..13.40
+  bottom   32452 triangles, closed;   21.3 cm3 =  27.0 g PETG; x -1.85..81.85 y 24.30..144.00 z -11.20..-0.80
   caps      2872 triangles;   3.36 cm3 =   4.3 g (as fitted: 3.36 cm3)
-  printed   47.5 cm3 =  60.3 g PETG printed solid (ASA: 50.8 g), the caps included (4.3 g)
-  foams    121.5 cm3 =   3.6 g closed-cell PE at 30 kg/m3
-  the cover 63.9 g in PETG (54.4 g in ASA), foams included; the gaskets and glands not (under 1 g)
+  printed   50.1 cm3 =  63.6 g PETG printed solid (ASA: 53.6 g), the caps included (4.3 g)
+  foams    121.0 cm3 =   3.6 g closed-cell PE at 30 kg/m3
+  the cover 67.2 g in PETG (57.2 g in ASA), foams included; the gaskets and glands not (under 1 g)
 
 CONNECTORS: the part, and its mating plug / lid / tool (clearances: the L-inf gap to the shells, to the foams and to the caps as fitted; above: to whatever is over it; a plug's with its cap out)
   ref     value                  side exit     shell   foam   caps  above   mating envelope                 shell   foam
-  J101    REF IN                 F    bottom    1.50   3.30  20.00   open   SMA plug, 8 mm hex nut           9.50  11.30
+  J101    REF IN                 F    bottom    1.50   3.30  20.00   open   SMA plug, 8 mm hex nut           1.78  11.30
   J102    REF SQ                 B    floor     4.55   1.00   0.55   0.55   straight MMCX plug               0.76   0.88
   J103    CLK 3G75               B    floor     4.55   1.00   0.55   0.55   straight MMCX plug               0.76   0.88
   J104    REFCLK                 B    floor     4.55   1.00   0.55   0.55   straight MMCX plug               0.76   0.88
-  J201    OUT A                  F    bottom    1.50   3.30  10.50   open   SMA plug, 8 mm hex nut           9.50  11.30
+  J201    OUT A                  F    bottom    1.50   3.30  10.50   open   SMA plug, 8 mm hex nut           1.78  11.30
   J202    FF A                   F    roof      2.50   0.60   3.30   3.30   straight MMCX plug               0.76   0.78
   J203    POST A                 F    roof      2.01   0.60   3.30   3.30   straight MMCX plug               0.76   0.78
-  J301    OUT B                  F    bottom    1.50   3.30   9.75   open   SMA plug, 8 mm hex nut           9.50  11.30
+  J301    OUT B                  F    bottom    1.50   3.30   9.75   open   SMA plug, 8 mm hex nut           1.78  11.30
   J302    FF B                   F    roof      1.00   0.60   3.30   3.30   straight MMCX plug               0.76   0.78
   J303    POST B                 F    roof      1.00   0.60   3.30   3.30   straight MMCX plug               0.76   0.78
-  J402    PPS IN                 F    bottom    1.50   3.30  20.00   open   SMA plug, 8 mm hex nut           9.50  11.30
+  J402    PPS IN                 F    bottom    1.50   3.30  20.00   open   SMA plug, 8 mm hex nut           1.78  11.30
   J403    TC2030 SWD             F    roof     20.00  20.00  20.00   open   TC2030-IDC-NL plug               0.80   0.80
   J404    TRIG OUT               F    roof      5.70   7.50  13.95   open   straight MMCX plug               5.40   7.20
-  J406    TELEM                  F    left      4.37   6.17  20.00   open   GHR-06V-S plug                   9.30  11.10
+  J406    TELEM                  F    left      4.37   6.17  20.00   open   GHR-06V-S plug                   4.84  11.10
   J701    GNSS 1                 F    left      1.21   1.00  17.75   2.15   SMA plug, 8 mm hex nut           0.53   1.00
   J702    SAMP 0                 B    floor     4.55   1.00   0.55   0.55   straight MMCX plug               0.76   0.88
   J801    GNSS 2                 F    right     1.21   1.00  16.35   2.15   SMA plug, 8 mm hex nut           0.53   1.00
   J802    SAMP 1                 B    floor     4.55   1.00   0.55   0.55   straight MMCX plug               0.76   0.88
   J901    F9P A                  F    right     0.78   3.84  20.00   open   GHR-06V-S plug                   1.40   8.75
-  J902    F9P B                  F    top       5.62   7.42  20.00   open   GHR-06V-S plug                  10.55  12.35
+  J902    F9P B                  F    top       1.55   7.42  20.00   open   GHR-06V-S plug                   0.67  12.35
 
 TALL PARTS (1.5 mm or more), not connectors
   ref     value                  side      h  shell   foam   caps  above  where from
-  J1      SYZYGY TXR-2 (Brain-1  B      3.56  16.33  18.12  20.00   open  QTH-020-01-F-D-DP-A.stp
+  J1      SYZYGY TXR-2 (Brain-1  B      3.56   4.40  18.12  20.00   open  QTH-020-01-F-D-DP-A.stp
   SH701   GNSS 1 can in          F      3.15   4.90   1.00  11.20   8.65  Harwin_S03_box.wrl
   SH702   GNSS 1 can out         F      3.15   8.65   1.00   5.60   8.65  Harwin_S03_box.wrl
   SH801   GNSS 2 can in          F      3.15   4.90   1.00  11.00   8.65  Harwin_S03_box.wrl
@@ -51,7 +51,7 @@ TALL PARTS (1.5 mm or more), not connectors
   U205    PGA-103+ (DNP)         F      1.52   6.84   1.28  10.85   1.28  SOT-89-3.step
   U305    PGA-103+ (DNP)         F      1.52   7.34   1.28   7.66   1.28  SOT-89-3.step
 
-THE OTHER 755 PARTS: 238 within 2 mm of the cover or the foams; the closest (shell / foam / caps):
+THE OTHER 759 PARTS: 247 within 2 mm of the cover or the foams; the closest (shell / foam / caps):
   U413    BME688                   F h 0.78 at (13.2, 23.0):  0.22  2.00  2.00
   R495    0.05                     F h 0.45 at (64.1, 24.0):  0.55  2.00  2.00
   R407    49.9                     F h 0.35 at (45.0, 143.9):  0.65  2.00  2.00
@@ -71,7 +71,7 @@ THE FOAMS (cover.scad's foam_roof and foam_floor, from the STLs; closed-cell PE,
              SH802   3.15:  1.00 /  8.65 /  5.60   T201    2.95:  1.00 /  8.85 /  4.85   T301    2.95:  1.00 /  8.85 /  4.85
              the closest parts under it, uncut: C122 (h 1.60) 1.20, U901 (h 1.55) 1.25, U205 (h 1.52) 1.28, U305 (h 1.52) 1.28, U511 (h 1.35) 1.45
   floor foam  6.0 mm thick, its face 2.00 mm from the board (the air gap); outline 78.2 x 116.1 mm (x 0.90-79.10, y 26.10-142.20); closed
-             8341 mm2 of foam, 738 mm2 (8.1 %) cut out; 50.0 cm3 = 1.50 g; clear of its shell's walls and the ledge's chamfer by 0.20 (L-inf)
+             8264 mm2 of foam, 815 mm2 (9.0 %) cut out; 49.6 cm3 = 1.49 g; clear of its shell's walls and the ledge's chamfer by 0.20 (L-inf)
              its cut-outs, and the parts in them (or within 0.5 mm of its face): ref h, clearance to this foam / the shells / the caps
              J102    3.45:  1.00 /  4.55 /  0.55   J103    3.45:  1.00 /  4.55 /  0.55   J104    3.45:  1.00 /  4.55 /  0.55
              J701    9.65:  1.00 /  1.21 / 17.75   J702    3.45:  1.00 /  4.55 /  0.55   J801    9.65:  1.00 /  1.21 / 16.35
@@ -79,6 +79,7 @@ THE FOAMS (cover.scad's foam_roof and foam_floor, from the STLs; closed-cell PE,
              Q503    1.70:  1.00 /  5.65 /  9.40   Q504    1.70:  1.00 /  0.56 /  9.40   U105    1.55:  1.00 /  6.45 /  8.05
              U108    1.55:  1.00 /  6.45 /  3.95
              the closest parts under it, uncut: U514 (h 1.35) 0.65, U208 (h 1.10) 0.90, U308 (h 1.10) 0.90, U712 (h 1.00) 1.00, U812 (h 1.00) 1.00
+             cut round the cover's own: the prop's post at (8.75, 81.75) 0.45, the prop's post at (75.75, 79.00) 0.45 (L-inf; a round taken as boxes, so up to 0.3 under the true gap); each prop's rib sits in a slit
   the caps as fitted (each stem 4.0 mm past the wall, and at least 0.5 mm short of the foam's face and of the part under its port): the closest parts J102 0.55, J103 0.55, J104 0.55, J702 0.55, J802 0.55, C101 2.00
 
 THE REGULATED ZONE (x 0-80, y 27-141.3, both faces), as sim/thermal.py's cover cases assume it
@@ -92,16 +93,25 @@ THE REGULATED ZONE (x 0-80, y 27-141.3, both faces), as sim/thermal.py's cover c
   under the jack-end wall, top    face: 27.0 mm of its width open at 0.5 mm from the board (1.0-2.5, 11.0-17.0, 31.0-37.0, 43.0-49.0, 63.0-69.0, 77.5-79.0): the gasket's length
   under the jack-end wall, bottom face: 27.0 mm of its width open at 0.5 mm from the board (1.0-2.5, 11.0-17.0, 31.0-37.0, 43.0-49.0, 63.0-69.0, 77.5-79.0): the gasket's length
   roof underside 11.80 above the board, 9.0 mm foam: an air gap of 2.80 mm; floor 8.00 below, 6.0 mm foam: 2.00 mm
-  effective h, flight, prop wash (outside h 35): uncut: top 3.00, bottom 4.11, mean 3.55 W/m2 K; with the cut-outs and the caps: top 3.28, bottom 4.41, mean 3.84 (4.01 with e 0.9 everywhere)
-  effective h, lab, still air (outside h 9):     uncut: top 2.40, bottom 3.07, mean 2.74 W/m2 K; with the cut-outs and the caps: top 2.55, bottom 3.20, mean 2.88 (2.95 with e 0.9 everywhere)
+  effective h, flight, prop wash (outside h 35): uncut: top 3.00, bottom 4.11, mean 3.55 W/m2 K; with the cut-outs and the caps: top 3.28, bottom 4.45, mean 3.86 (4.03 with e 0.9 everywhere)
+  effective h, lab, still air (outside h 9):     uncut: top 2.40, bottom 3.07, mean 2.74 W/m2 K; with the cut-outs and the caps: top 2.55, bottom 3.22, mean 2.89 (2.96 with e 0.9 everywhere)
   (uncut: sim/thermal.py's 1-D h_cover, each foam whole. With the cut-outs: the same 1-D stack in each 1 mm cell of the zone, from the STLs: the air from the part's top or the board to the foam, the cap or the roof, the foam, the PETG; the cans' and jacks' metal tops at e 0.1)
   the cold-end wall, y 24.30-25.90, stands 1.00 (top) / 1.00 (bottom) off the board over its bridges; on them, under it: R452(F 0.35), R495(F 0.45), R920(F 0.35), U413(F 0.78); tallest 0.78 mm
   the jack-end wall, y 142.40-144.00, stands 1.00 (top) / 1.00 (bottom) off the board over its bridges; on them, under it: R407(F 0.35), R455(F 0.35); tallest 0.35 mm
 
-MOUNTING (the board's holes: a boss on each pad under the cover; holes outside it are left alone)
-  ( 21.1,    7.0): outside the cover
-  ( 58.9,    7.0): outside the cover
-  ( 24.0,  150.5): outside the cover
-  ( 56.0,  150.5): outside the cover
+THE MID-SPAN SUPPORTS (cover.scad PROPS: posts from the bottom shell's floor, a 4.0 x 2.0 mm silicone disc on each tip, pressed in 0.3 mm; they press the board up against the top shell's ledge)
+  ( 8.75,  81.75): tip 1.70 mm from the board (the disc, pressed in 0.30); the top ledge beside it bears on the board: yes
+      bare board round the disc, bottom face: 3.63 mm to C266, then C293 4.42, C294 5.27; the nearest heater R544 27.48 mm, the nearest loop sensor U508 37.04 mm; the nearest signal track on that face 3.47 mm (/Control: connector, power, pMCU/SNS_SDA)
+      the post: least section 5.34 mm2, 4.8 mm from its tip to the rib; 3968 K/W of PETG (k 0.20) and 451 K/W of disc (k 0.30): 0.226 mW/K, 14.7 mW at a 65 C board in 0 C air. Behind the disc the post is at about 58 C then, 62 C on a 35 C day
+  (75.75,  79.00): tip 1.70 mm from the board (the disc, pressed in 0.30); the top ledge beside it bears on the board: yes
+      bare board round the disc, bottom face: 4.97 mm to TP401, then C427 5.65, C394 5.84; the nearest heater Q501 22.41 mm, the nearest loop sensor U507 38.00 mm; the nearest signal track on that face 1.08 mm (/Control: connector, power, pMCU/S_TRIG)
+      the post: least section 5.34 mm2, 4.8 mm from its tip to the rib; 3807 K/W of PETG (k 0.20) and 451 K/W of disc (k 0.30): 0.235 mW/K, 15.3 mW at a 65 C board in 0 C air. Behind the disc the post is at about 58 C then, 62 C on a 35 C day
+  all the props: 30.0 mW of 50 allowed (the rib taken to be at the air's temperature, so this errs high)
 
-PASS: nothing touches the cover, the foams or the caps. Smallest part clearance to the shells 0.22 mm, to the foams 0.60, to the caps 0.55; smallest mating clearance 0.53 mm; mass 63.9 g
+MOUNTING (the board's holes: a boss on each pad under the cover; outside it, a lug of the top shell if cover.scad's lugs is on, else left alone)
+  ( 21.1,    7.0): a lug of the top shell; its boss on the board's pad: yes; the screw's seat 6.00 mm above the board, so 7.60 mm of grip with the board: M3 x 12 (4.4 mm of thread past the board)
+  ( 58.9,    7.0): a lug of the top shell; its boss on the board's pad: yes; the screw's seat 6.00 mm above the board, so 7.60 mm of grip with the board: M3 x 12 (4.4 mm of thread past the board)
+  ( 24.0,  150.5): a lug of the top shell; its boss on the board's pad: yes; the screw's seat 5.00 mm above the board, so 6.60 mm of grip with the board: M2 x 10 (3.4 mm of thread past the board)
+  ( 56.0,  150.5): a lug of the top shell; its boss on the board's pad: yes; the screw's seat 5.00 mm above the board, so 6.60 mm of grip with the board: M2 x 10 (3.4 mm of thread past the board)
+
+PASS: nothing touches the cover, the foams or the caps. Smallest part clearance to the shells 0.22 mm, to the foams 0.60, to the caps 0.55; smallest mating clearance 0.53 mm; mass 67.2 g

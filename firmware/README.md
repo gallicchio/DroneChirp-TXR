@@ -59,13 +59,17 @@ built. Flashing from the Brain-1:
 1. `i2cset -y 1 0x31 0x40 0x1E 0x07 0xB0 i` writes BOOT_KEY = 0xB007 to sub-address 0x401E (a proposed register,
    below). The pod makes its outputs safe (muted, REFCLK off, PLL off, heaters off) and resets into the bootloader.
    The DNA address 0x31 then disappears from the bus.
-2. Probe the bootloader with `i2cdetect -y -r 1`. The address is not settled. AN2606 (st.com timed out when this
-   was written; the figure is as quoted on ST's community forum) gives 0b1010110x, i.e. 7-bit 0x56, while ST's
-   STM32CubeProgrammer how-to for a G071 uses 0x51. Check which one answers.
-3. `stm32flash -a 0x56 -w firmware.bin -v -g 0x0 /dev/i2c-1`, using the bus that `syzygy_smartvio.sh` uses.
+2. Probe the bootloader with `i2cdetect -y -r 1`. It should answer at 7-bit 0x51: AN2606 Rev 71, Table 108
+   (STM32G07xxx/08xxx) gives the I2C1 and I2C2 target address as 0b1010001x (read 2026-12-01; the note's text is in
+   datasheets/txt/an2606_rev71_stm32_bootloader.txt). An earlier version of this step quoted 0x56 from a forum post.
+3. `stm32flash -a 0x51 -w firmware.bin -v -g 0x0 /dev/i2c-1`, using the bus that `syzygy_smartvio.sh` uses.
 
-A blank chip starts the bootloader on its own (the G0's empty-flash check), so a new board can be flashed this way
-with no SWD at all. Things to check on the bench first:
+A blank chip starts the bootloader on its own (the G0's empty-flash check), so a new board could be flashed this way
+with no SWD at all. **Do not do that on RC2.1** (2026-12-01): the same table puts the bootloader's USART1 on PA9 (TX,
+alternate push-pull, pull-up) and PA10 (RX, pull-up), which are HEAT2_SET and HEAT3_SET, so a blank or bootloading pMCU
+turns heater loops 2 and 3 full on, and a new board's TMP117s have no 85 C limit yet. Flash a new board over SWD
+(J403) with 3.3 V alone and 5 V absent (docs/BRINGUP.md, docs/INTERFACES.md 3.5). Once the firmware has run once, an
+update through the bootloader is covered by the TMP117 cut-off, cover on or off. Things to check on the bench first:
 
 - that nothing else on `/dev/i2c-1` sits at 0x51 or 0x56;
 - the bootloader's other I2C, I2C2 on PB10/PB11, sees BAND_B_V1 (100 k down) and THERM_N there. Both are inputs
@@ -505,7 +509,8 @@ What the unit tests cover:
   heat capacity behind them (26.4 J/K) is PLAN.md's estimate scaled by area.
 - TIM1 CH4 on PA11 and ADC IN5 on PA5 (group 4); that the TPS7A9401s are up within LDO_SETTLE_MS of +5V; that
   the system bootloader, whose SPI1 uses PA4-PA7, leaves PA6 (S_ALERT_N, its MISO) alone.
-- Whether the Brain-1's 5 V gives 1.6 A (sim/THERMAL_LAYOUT.md asks for that confirmation).
+- Whether the Brain-1's 5 V gives 1.84 A: 7.5 W of heater (1.5 A) plus 0.34 A for the rest (build/budget.json,
+  `power.from_5v_a`). This asked for 1.6 A until 2026-12-01.
 - That THERM_N really cuts the heaters: heat one sensor past 85 °C with a hot-air tool and watch the heater
   currents.
 - The detector intercepts and slopes (CAL), per channel: the ADL5904 against a power meter at the tap, on each
@@ -522,7 +527,7 @@ These all sit in offsets 3.2 leaves unused:
 | 0x18 | HEATER_GAIN_PCT | 10-400 %, scales every loop's Kp and Ki (default 100) |
 | 0x1A | ALERT_LATCH | the events behind ALERT_N, at their STATUS bit positions ([0] lock lost, [5] zone excursion, [6] rail, [7] over-temperature, [10] sensor, [11] heater, [12] THERM_N); write 1 to clear |
 | 0x1C | RESET_CAUSE | 1 power, 2 pin, 4 watchdog, 8 software, 16 other |
-| 0x1E | BOOT_KEY | write 0xB007: safe outputs, reset into the system bootloader |
+| 0x1E | BOOT_KEY | a command key: 0xB007 safe outputs, reset into the system bootloader; 0x0D06 safe outputs, heaters and arm line, then no more watchdog kicks (the reset follows in 500 ms; RESET_CAUSE 4); 0x1DE7 the LEDs flash at 4 Hz for 10 s (identify); anything else counts in BAD_WRITES |
 | 0x4A-0x4F | HEATER_MA[0..2] | measured heater currents, groups 1-3, mA (group 4's: 0x5E) |
 | 0x50 | FAULTS | [0-3] TMP117 k failed, [4-7] heater k fault, [8] no valid R_GA, [9] CAL invalid at boot |
 | 0x52 | BAD_WRITES | writes rejected or ignored |
@@ -537,6 +542,7 @@ These all sit in offsets 3.2 leaves unused:
 | 0x6C | POWER_IN_MW | mW: the 5 V and 3.3 V inputs, V × I |
 | 0x6E-0x75 | TEMP_X[0..3] | signed 0.01 °C: TMP1075 U510 (cold end), U511 (bank A), U512 (bank B), U513 (far end) |
 | 0x76 | GNSS_MA | rev B: signed mA, +2V8_GNSS's current (U411 ch3, 50 mΩ) |
+| 0x7A | HEAT_STATE | [0] armed, [1] autostart stored, [2] a loop at its floor or limit, [3] ready to map with [9:8] its grade, [4] set point off the calibration's by over 0.10 °C, [5] no calibration set point, [6] RC3 not armed, [7] parked, [15:12] the stuck-loop trip by group (src/regs.h HS_*; INTERFACES.md 3.6) |
 
 The new readings read 8000h while their chip is missing or failed. FAULTS gains [10] U410, [11] U411, [12-15]
 U510-U513. ALERT_LATCH also carries [12], THERM_N. STATUS gains five bits, and [13] is reserved:
@@ -548,14 +554,30 @@ U510-U513. ALERT_LATCH also carries [12], THERM_N. STATUS gains five bits, and [
 - [14] a telemetry chip missing or failed;
 - [15] (rev B) +2V8_GNSS outside 2.7-2.9 V while it carries more than 5 mA.
 
-CONTROL gains [15], save CAL to flash (self-clearing). CONTROL's default is 0x0B06 (round seven added [11], ALERT_N on the sensors' alarm: CHANGES-telemetry.md): heaters on, REFCLK follows
-VIO, both ALERT masks on, outputs not requested. The CAL block (0x80-0xFF) is laid out in `src/regs.h`:
+CONTROL gains [12], arm the heaters although a TMP117's limits could not be verified (RC3), and [15], save CAL to flash
+(self-clearing). CONTROL's power-up value is 0x0B04 (round seven added [11], ALERT_N on the sensors' alarm:
+CHANGES-telemetry.md): **heaters off** until commanded, REFCLK follows VIO, both ALERT masks on, outputs not requested.
+With the CAL block's autostart flag set (CAL_HEAT_AUTO, CAL+0x22 = 0x0001, which bring-up stores once a board is
+proven) it is 0x0B06, the heaters on. The CAL block (0x80-0xFF) is laid out in `src/regs.h`:
 
 - magic 0xCA1B;
 - per channel, the detector intercept (0.01 dBm) and slope (µV/dB);
 - four TMP117 offsets (0.01 °C);
 - four heater full-scale currents (mA, 0x92-0x99 in the block: group 4's was free);
+- the slow ADC's two detectors (0x9A-0xA1);
+- CAL_HEAT_AUTO at 0xA2 (0x0001: the heaters start at power-up; anything else, erased 0xFFFF included: off until
+  commanded), CAL_SETPOINT at 0xA4 (the set point taken at power-up, if 2500-7000) and CAL_AT_SETPOINT at 0xA6 (the
+  set point the calibration was taken at; HEAT_STATE[4] when the one in use is more than 0.10 °C from it);
 - a CRC-16 at 0xFE.
+
+The two boards. `make` builds RC2.1's firmware (build/); `make POD_RC=3` builds RC3's (build_rc3/: config.h
+POD_RC3), and `make test` runs both boards' unit tests. RC3 differs in its pins (HEAT_ARM on PB9, armed once the
+TMP117s' limits are checked; REFBUF_SEL on PC14, so the LSE is never enabled; the LOCK LED sinking into PC13; the
+HEAT LED on HEAT_ARM itself) and its heaters (group 1 on 3.3 V; 0.5 ohm senses; full scales 831/553 mA capped at the
+design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (DRONECHIRP_REV=rc3 tools/heater_design.py, from T2's build/thermal_layout_rc3_cover.json).
+
+`tools/swd_regs.py` reads this register image over SWD (J403) with no Brain-1: it finds regs.c's `img` by its ELF
+symbol and reads it with openocd without halting the chip (docs/BRINGUP.md 2.5).
 
 ## Layout
 

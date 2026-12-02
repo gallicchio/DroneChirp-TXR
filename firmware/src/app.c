@@ -78,6 +78,33 @@ static uint32_t last_step_ms;
 static uint8_t ref_from_host;
 static uint16_t gain_pct = 100;
 static uint8_t band_now;                /* BAND's layout: the rows V1/V2 now select */
+#ifdef HEAT_ARM_PIN
+static uint8_t heat_armed;              /* HEAT_ARM is high (config.h, RC3); low again only by a reset */
+static uint8_t arm_fault;               /* the boot check is over and it is still low (HEAT_STATE[6]) */
+#else
+#define heat_armed 1                    /* RC2.1: no arm line, THERM_N's pull-up is always fed */
+#define arm_fault 0
+#endif
+/* the stuck-loop trip (config.h HEATER_STUCK_*): latched until a reset */
+static uint8_t stuck_mask, stuck_timing[HEATER_N];
+static uint32_t stuck_since[HEATER_N];
+/* the command keys (REG_BOOT_KEY): the watchdog test, and identify's LED flashing until identify_until */
+static uint8_t wdt_test, identifying;
+static uint32_t identify_until;
+/* "a loop at its floor or its limit" and "ready to map" (config.h; HEAT_STATE) */
+static flag_t at_limit;
+static uint32_t at_limit_since;
+static uint8_t at_limit_cand;
+/* the heaters' total in averages of HEATER_AVG_S, the newest first in ring order, back to HEATER_READY2_S */
+#define READY_RING (HEATER_READY2_S / HEATER_AVG_S + 1)
+static float tot_avg[READY_RING], tot_sum;
+static uint16_t tot_n;
+static uint8_t tot_have, tot_i, ready_grade, steady1, steady2;
+static uint32_t tot_start, zone_in_since, grade2_since;
+static uint8_t grade2_on;
+static const uint16_t group_fs_default[HEATER_N] = HEATER_FS_MA_AT_3V3_K;
+static const uint16_t group_cap_mw[HEATER_N] = HEATER_GROUP_MAX_MW_K;
+static const uint8_t group_supply[HEATER_N] = HEATER_SUPPLY_K;
 
 static const out_pin_t ff_en_pin[2] = { PIN_FF_EN_A, PIN_FF_EN_B };
 static const out_pin_t band_v1_pin[2] = { PIN_BAND_A_V1, PIN_BAND_B_V1 };
@@ -116,7 +143,20 @@ static void safe_outputs(void)
         hw_heater_pwm(k, 0);
 }
 
+static void led(out_pin_t pin, int on) { hw_pin_write(pin, LED_LEVEL(on)); }
+
 static int16_t cal16(unsigned off) { const uint8_t *c = regs_cal(); return (int16_t)(c[off] | (c[off + 1] << 8)); }
+
+static int setpoint_ok(int16_t c100) { return c100 >= SETPOINT_MIN_C100 && c100 <= SETPOINT_MAX_C100; }
+
+static void settle_restart(uint32_t now)
+{
+    tot_have = tot_i = ready_grade = steady1 = steady2 = 0;
+    tot_sum = 0.0f;
+    tot_n = 0;
+    tot_start = zone_in_since = grade2_since = now;
+    grade2_on = 0;
+}
 
 static void apply_cal(void)
 {
@@ -166,8 +206,14 @@ void app_init(void)
     hw_pin_write(PIN_PLL_SYSREFREQ, 0);
     hw_pin_write(PIN_ATTA_LE, 0);
     hw_pin_write(PIN_ATTB_LE, 0);
-    hw_pin_write(PIN_LED_LOCK, 0);
-    hw_pin_write(PIN_LED_HEAT, 0);
+    led(PIN_LED_LOCK, 0);
+#ifndef NO_LED_HEAT
+    led(PIN_LED_HEAT, 0);
+#endif
+#ifdef HEAT_ARM_PIN
+    hw_pin_write(PIN_HEAT_ARM, 0);                  /* not armed: THERM_N low, every heater's gate shut */
+    heat_armed = arm_fault = 0;
+#endif
     hw_pin_write(PIN_REF_FILTA, 1);                 /* the pull-up's state: with FILTB strapped high, 50 MHz */
     hw_spi_enable(0);
     hw_uid(uid);
@@ -192,14 +238,27 @@ void app_init(void)
     overtemp_clear_valid = 0;
     warmup_start = hw_millis();
     warmup_done = 0;
-    heaters_were_on = 1;
     zone_was_ok = zone_out = 0;
     memset(heater_fault_timing, 0, sizeof heater_fault_timing);
     faults = FAULT_RGA;
     last_step_ms = hw_millis();
     ref_from_host = 0;
     gain_pct = 100;
+    at_limit = (flag_t){ 0, 0 };
+    at_limit_cand = 0;
+    wdt_test = identifying = 0;
+    stuck_mask = 0;
+    memset(stuck_timing, 0, sizeof stuck_timing);
+    at_limit_since = hw_millis();
+    settle_restart(hw_millis());
     load_cal();
+    /* what the CAL block stores for power-up: the heaters' start (off unless the flag is set: regs.h CONTROL_DEFAULT)
+     * and the set point */
+    if ((uint16_t)cal16(CAL_HEAT_AUTO) == CAL_HEAT_AUTO_ON)
+        regs_set16(REG_CONTROL, CONTROL_RUN);
+    if (setpoint_ok(cal16(CAL_SETPOINT)))
+        regs_set16(REG_SETPOINT, (uint16_t)cal16(CAL_SETPOINT));
+    heaters_were_on = (uint8_t)((regs_get16(REG_CONTROL) & CTL_HEATERS_ON) != 0);   /* the warm-up runs from here */
     regs_set16(REG_RESET_CAUSE, hw_reset_cause());
 }
 
@@ -272,8 +331,21 @@ static void monitor_cycle(void)
     regs_set16(REG_GNSS_MV, na_or(gv, gmv));
     regs_set16(REG_GNSS_MA, na_or(gv, gma));
     int pv = monitor_rail_valid(MRAIL_5V);
-    int32_t p = (monitor_rail_mv(MRAIL_5V) * monitor_rail_ma(MRAIL_5V) +
-                 monitor_rail_mv(MRAIL_3V3) * monitor_rail_ma(MRAIL_3V3) + 500) / 1000;
+    int32_t i5 = monitor_rail_ma(MRAIL_5V), i3 = monitor_rail_ma(MRAIL_3V3);
+#if POD_RC3
+    /* RC3 (Schematic agent 3, rc3_2 on): U411 ch1 reads F401's current alone (the 5 V heater groups, U501, the
+     * monitors); the LDOs for +3V3_PLL and +3V3_RF are fed ahead of it, their input current about their outputs'
+     * (U410's channels); group 1's string hangs on J1's 3.3 V ahead of U411 ch2's shunt, so its current is HEAT1_I's */
+    if (monitor_rail_valid(MRAIL_3V3_PLL))
+        i5 += monitor_rail_ma(MRAIL_3V3_PLL);
+    if (monitor_rail_valid(MRAIL_3V3_RF))
+        i5 += monitor_rail_ma(MRAIL_3V3_RF);
+    if (have_tm)
+        for (int k = 0; k < HEATER_N; k++)
+            if (group_supply[k] == HEATER_ON_3V3)
+                i3 += (int32_t)v.tm.heat_ma[k];
+#endif
+    int32_t p = (monitor_rail_mv(MRAIL_5V) * i5 + monitor_rail_mv(MRAIL_3V3) * i3 + 500) / 1000;
     regs_set16(REG_POWER_IN_MW, pv ? (uint16_t)(p < 0 ? 0 : (p > 32767 ? 32767 : p)) : MON_NA);
     for (int k = 0; k < MON_NTEMP; k++)
         regs_set16((uint8_t)(REG_TEMP_X + 2 * k), na_or(monitor_temp_valid(k), monitor_temp_c100(k)));
@@ -382,35 +454,38 @@ static uint32_t group_fs_ma(int k)
     /* full-scale current scales with VDD (the PWM's high level) */
     uint32_t fs = (uint16_t)cal16(CAL_HEATER_FS_MA(k));
     if (fs == 0 || fs > 1000)
-        fs = HEATER_FS_MA_AT_3V3;
+        fs = group_fs_default[k];
     return have_tm ? fs * v.tm.vdda_mv / 3300u : fs;
 }
 
 static uint32_t v5_mv(void) { return (have_tm && v.tm.rail_mv[RAIL_5V] > 1000) ? v.tm.rail_mv[RAIL_5V] : 5000u; }
+static uint32_t v3_mv(void) { return (have_tm && v.tm.rail_mv[RAIL_3V3] > 1000) ? v.tm.rail_mv[RAIL_3V3] : 3300u; }
+/* the rail group k is fed from (config.h HEATER_SUPPLY_K): its power is its current times this */
+static uint32_t group_v_mv(int k) { return group_supply[k] == HEATER_ON_3V3 ? v3_mv() : v5_mv(); }
 
-/* the heaters' total: the host's HEATER_MAX_MW, and F401's warm-up cap at U515's temperature (config.h "F401"), the
- * lower.  The pod's other 5 V draw: U411 ch1 (the 5 V input) less the four heater currents, when both are read. */
-static uint16_t heater_total_cap(uint32_t v5)
+/* the groups on 5 V together: F401's warm-up cap at U515's temperature (config.h "F401").  The pod's other 5 V draw:
+ * U411 ch1 (the 5 V input) less the heater currents it carries, when both are read.  (The host's HEATER_MAX_MW caps
+ * all four; RC3's 3.3 V group is outside F401.) */
+static uint16_t heater_fuse_cap(uint32_t v5)
 {
-    uint16_t host = regs_get16(REG_HEATER_MAX_MW);
     int16_t t = 0;
     int t_ok = sensors_tmpx_c100(FUSE_TMPX_K, &t);
     int32_t other = -1;
     if (have_tm && monitor_rail_valid(MRAIL_5V)) {
         other = monitor_rail_ma(MRAIL_5V);
         for (int k = 0; k < HEATER_N; k++)
-            other -= (int32_t)v.tm.heat_ma[k];
+            if (group_supply[k] == HEATER_ON_5V)
+                other -= (int32_t)v.tm.heat_ma[k];
         if (other < 0)
             other = 0;
     }
-    uint16_t fuse = heater_fuse_cap_mw(t, t_ok, other, v5);
-    return host < fuse ? host : fuse;
+    return heater_fuse_cap_mw(t, t_ok, other, v5);
 }
 
 static void heater_outputs(void)
 {
     for (int k = 0; k < HEATER_N; k++) {
-        float ma = heater_mw(k) * 1000.0f / (float)v5_mv();
+        float ma = heater_mw(k) * 1000.0f / (float)group_v_mv(k);
         uint32_t fs = group_fs_ma(k);
         uint32_t duty = fs ? (uint32_t)(ma * (float)HEATER_PWM_TOP / (float)fs + 0.5f) : 0;
         if (duty > HEATER_PWM_TOP)
@@ -457,6 +532,7 @@ static void temperature_cycle(uint32_t now)
     if (heaters_on && !heaters_were_on) {
         warmup_start = now;
         warmup_done = 0;
+        settle_restart(now);
         for (int k = 0; k < HEATER_N; k++) {        /* a fresh start clears the heater faults */
             faults &= (uint16_t)~FAULT_HEATER(k);
             heater_fault_timing[k] = 0;
@@ -497,32 +573,171 @@ static void temperature_cycle(uint32_t now)
     uint32_t dt = now - last_step_ms;
     last_step_ms = now;
     hin.setpoint_c100 = sp;
-    hin.total_max_mw = heater_total_cap(v5);
+    /* the caps in force: the host's on all four; on the groups on 5 V also their own and F401's (on RC2.1, where every
+     * group is on 5 V, the lowest of the three is the total's) */
+    uint16_t host = regs_get16(REG_HEATER_MAX_MW), fuse = heater_fuse_cap(v5), cap5 = HEATER_5V_MAX_MW;
+    if (fuse < cap5)
+        cap5 = fuse;
+    if (host < cap5)
+        cap5 = host;
+    hin.total_max_mw = host;
+    hin.v5_max_mw = cap5;
     hin.gain_pct = gain_pct;
     hin.dt_s = (dt > 2000 ? 2000 : dt) / 1000.0f;
     for (int k = 0; k < HEATER_N; k++) {
-        uint32_t gmax = group_fs_ma(k) * v5 / 1000u;
-        hin.group_max_mw[k] = (uint16_t)(gmax > HEATER_GROUP_MAX_MW ? HEATER_GROUP_MAX_MW : gmax);
+        uint32_t ima = group_fs_ma(k);
+#ifdef HEATER_GROUP_MAX_MA_K
+        static const uint16_t design_ma[HEATER_N] = HEATER_GROUP_MAX_MA_K;
+        if (ima > design_ma[k])
+            ima = design_ma[k];                     /* RC3: the full scale has headroom; the cap is the design current */
+#endif
+        uint32_t gmax = ima * group_v_mv(k) / 1000u;
+        hin.group_max_mw[k] = (uint16_t)(gmax > group_cap_mw[k] ? group_cap_mw[k] : gmax);
+        hin.on_3v3[k] = (uint8_t)(group_supply[k] == HEATER_ON_3V3);
         hin.t_c100[k] = tmp117_c100(k);
         /* THERM_N low: the hardware has cut the heaters; holding the loops off too keeps their integrators from
          * winding up against a heater that is not heating */
-        hin.run[k] = (uint8_t)(heaters_on && !v.overtemp && !v.therm && tmp117_valid(k) &&
+        hin.run[k] = (uint8_t)(heaters_on && heat_armed && !stuck_mask && !v.overtemp && !v.therm && tmp117_valid(k) &&
                                !(faults & FAULT_HEATER(k)));
     }
     heater_step(&hin);
     heater_outputs();
+
+    /* a loop at its floor or its limit, or the total at the cap (config.h): held HEATER_LIMIT_HOLD_MS either way */
+    int lim = 0;
+    float total = heater_total_mw();
+    for (int k = 0; k < HEATER_N; k++)
+        if (hin.run[k] && (heater_mw(k) < (float)HEATER_FLOOR_MW ||
+                           heater_mw(k) * 100.0f > (float)hin.group_max_mw[k] * (float)HEATER_LIMIT_PCT))
+            lim = 1;
+    float total5 = 0.0f;
+    for (int k = 0; k < HEATER_N; k++)
+        if (group_supply[k] == HEATER_ON_5V)
+            total5 += heater_mw(k);
+    if (heaters_on && (total * 100.0f > (float)host * (float)HEATER_LIMIT_PCT ||
+                       total5 * 100.0f > (float)cap5 * (float)HEATER_LIMIT_PCT))
+        lim = 1;
+    if (!heaters_on)
+        lim = 0;
+    if (lim != at_limit_cand) {
+        at_limit_cand = (uint8_t)lim;
+        at_limit_since = now;
+    }
+    if (lim == at_limit.on) {
+        at_limit_since = now;
+    } else if (now - at_limit_since >= HEATER_LIMIT_HOLD_MS) {
+        at_limit.on = (uint8_t)lim;
+        at_limit_since = now;
+    }
+    /* ready to map: the total, in averages of HEATER_AVG_S, now against HEATER_READY_S (and HEATER_READY2_S) ago */
+    if (!v.zone_ok)
+        zone_in_since = now;
+    tot_sum += total;
+    tot_n++;
+    if (now - tot_start >= (uint32_t)HEATER_AVG_S * 1000u) {
+        tot_i = (uint8_t)((tot_i + 1) % READY_RING);
+        tot_avg[tot_i] = tot_sum / (float)tot_n;
+        tot_sum = 0.0f;
+        tot_n = 0;
+        tot_start = now;
+        if (tot_have < READY_RING)
+            tot_have++;
+        float d1 = tot_avg[tot_i] - tot_avg[(tot_i + READY_RING - HEATER_READY_S / HEATER_AVG_S) % READY_RING];
+        float d2 = tot_avg[tot_i] - tot_avg[(tot_i + 1) % READY_RING];    /* the oldest: HEATER_READY2_S back */
+        steady1 = (uint8_t)(tot_have > HEATER_READY_S / HEATER_AVG_S && d1 < (float)HEATER_READY_MW &&
+                            d1 > -(float)HEATER_READY_MW);
+        uint8_t s2 = (uint8_t)(tot_have >= READY_RING && d2 < (float)HEATER_READY2_MW && d2 > -(float)HEATER_READY2_MW);
+        steady2 = s2;
+    }
+    uint32_t in_band = now - zone_in_since;
+    uint8_t grade = 0;
+    uint8_t base = (uint8_t)(heaters_on && warmup_done && v.zone_ok && !at_limit.on);
+    if (base && steady1 && in_band >= (uint32_t)HEATER_READY_S * 1000u)
+        grade = 1;
+    /* grade 2: the 3 x 10^-4 window; grade 3: grade 2 itself held HEATER_READY2_S more (T2's definition) */
+    uint8_t g2 = (uint8_t)(base && steady2 && in_band >= (uint32_t)HEATER_READY2_S * 1000u);
+    if (g2 && !grade2_on)
+        grade2_since = now;
+    grade2_on = g2;
+    if (g2) {
+        grade = 2;
+        if (now - grade2_since >= (uint32_t)HEATER_READY2_S * 1000u)
+            grade = 3;
+    }
+    ready_grade = grade;
+}
+
+/* ---- the heater arm line (config.h, RC3) ------------------------------------------------------------------------ */
+#ifdef HEAT_ARM_PIN
+static void arm_poll(void)
+{
+    if (heat_armed || stuck_mask || wdt_test || !tmp117_ee_done())
+        return;                                     /* armed until the next reset; tripped; or the check still runs */
+    int good = 0, bad = 0;
+    for (int k = 0; k < TMP117_N; k++) {
+        int r = tmp117_ee_result(k);
+        if (r == TMP117_EE_OK || r == TMP117_EE_PROGRAMMED)
+            good++;
+        else if (r != TMP117_EE_ABSENT)
+            bad++;
+    }
+    if ((good && !bad) || (regs_get16(REG_CONTROL) & CTL_ARM_FORCE)) {
+        hw_pin_write(PIN_HEAT_ARM, 1);
+        heat_armed = 1;
+        arm_fault = 0;
+    } else {
+        arm_fault = 1;
+    }
+}
+#endif
+
+/* each group's design current: RC3's caps; RC2.1's is its full scale at 3.3 V */
+static uint32_t group_design_ma(int k)
+{
+#ifdef HEATER_GROUP_MAX_MA_K
+    static const uint16_t design_ma[HEATER_N] = HEATER_GROUP_MAX_MA_K;
+    return design_ma[k];
+#else
+    return group_fs_default[k];
+#endif
+}
+
+/* the trip itself: the arm line down (RC3), every PWM to zero, the loops held off (temperature_cycle) */
+static void stuck_trip(int k)
+{
+    stuck_mask |= (uint8_t)(1u << k);
+#ifdef HEAT_ARM_PIN
+    hw_pin_write(PIN_HEAT_ARM, 0);
+    heat_armed = 0;
+#endif
+    for (int g = 0; g < HEATER_N; g++) {
+        heater_reset(g);
+        hw_heater_pwm(g, 0);
+    }
+    v.alert_latch |= ST_HEATER_FAULT;
 }
 
 static void heater_current_check(uint32_t now)
 {
     if (!have_tm || v.therm) {                       /* the hardware cut-off zeroes the current on purpose */
         for (int k = 0; k < HEATER_N; k++)
-            heater_fault_timing[k] = 0;
+            heater_fault_timing[k] = stuck_timing[k] = 0;
         return;
     }
     for (int k = 0; k < HEATER_N; k++) {
-        uint32_t cmd = (uint32_t)(heater_mw(k) * 1000.0f / (float)v5_mv());
+        uint32_t cmd = (uint32_t)(heater_mw(k) * 1000.0f / (float)group_v_mv(k));
         uint32_t meas = v.tm.heat_ma[k];
+        /* the stuck-loop trip first (2 s, against the fault's 3 s) */
+        if (meas > cmd + HEATER_STUCK_MA || meas > group_design_ma(k) + HEATER_STUCK_OVER_MA) {
+            if (!stuck_timing[k]) {
+                stuck_timing[k] = 1;
+                stuck_since[k] = now;
+            } else if (now - stuck_since[k] >= HEATER_STUCK_MS && !(stuck_mask & (1u << k))) {
+                stuck_trip(k);
+            }
+        } else {
+            stuck_timing[k] = 0;
+        }
         uint32_t d = meas > cmd ? meas - cmd : cmd - meas;
         if (d > HEATER_I_FAULT_MA + cmd / 10) {
             if (!heater_fault_timing[k]) {
@@ -559,6 +774,11 @@ static void handle_events(void)
         atten_pending |= 2;
     if (ev & EV_HEATER_CFG)
         gain_pct = regs_get16(REG_HEATER_GAIN_PCT);
+    if (ev & EV_SETPOINT) {                         /* a new set point: the warm-up and the settling start again */
+        warmup_start = hw_millis();
+        warmup_done = 0;
+        settle_restart(hw_millis());
+    }
     if (ev & EV_CAL)
         apply_cal();
     if (ev & EV_CONTROL) {
@@ -576,9 +796,26 @@ static void handle_events(void)
             regs_clear16(REG_CONTROL, CTL_CAL_SAVE);
         }
     }
+    if (ev & EV_IDENTIFY) {
+        identifying = 1;
+        identify_until = hw_millis() + IDENTIFY_MS;
+    }
+    if (ev & EV_WDT_TEST) {                         /* everything safe, then no more kicks: the watchdog resets us */
+        safe_outputs();
+        hw_pin_write(PIN_PLL_CE, 0);
+#ifdef HEAT_ARM_PIN
+        hw_pin_write(PIN_HEAT_ARM, 0);
+        heat_armed = 0;
+#endif
+        wdt_test = 1;
+    }
     if (ev & EV_BOOTLOADER) {
         safe_outputs();
         hw_pin_write(PIN_PLL_CE, 0);
+#ifdef HEAT_ARM_PIN
+        hw_pin_write(PIN_HEAT_ARM, 0);              /* the reset would do it: the ROM drives two set lines high */
+        heat_armed = 0;
+#endif
         hw_enter_bootloader();
     }
 }
@@ -635,7 +872,7 @@ static void band_apply(void)
 }
 
 /* ---- outputs, ALERT_N, LEDs, STATUS ---------------------------------------------------------------------------- */
-static void blink(out_pin_t pin, uint32_t now, uint32_t half_period_ms) { hw_pin_write(pin, (int)((now / half_period_ms) & 1)); }
+static void blink(out_pin_t pin, uint32_t now, uint32_t half_period_ms) { led(pin, (int)((now / half_period_ms) & 1)); }
 
 static void outputs(uint32_t now)
 {
@@ -672,7 +909,7 @@ static void outputs(uint32_t now)
         v.alert_latch |= ST_RAIL_BAD;
     if (faults & FAULT_SENSORS)
         v.alert_latch |= ST_SENSOR_FAULT;
-    if (faults & FAULT_HEATERS)
+    if ((faults & FAULT_HEATERS) || arm_fault)
         v.alert_latch |= ST_HEATER_FAULT;
     uint16_t mask = AL_ALWAYS | ((ctl & CTL_ALERT_LOCK) ? AL_LOCK_LOST : 0) | ((ctl & CTL_ALERT_ZONE) ? AL_ZONE : 0) |
                     ((ctl & CTL_ALERT_SENS) ? ST_SENS_ALARM : 0);
@@ -680,19 +917,21 @@ static void outputs(uint32_t now)
 
     /* LEDs */
     if (pll_locked())
-        hw_pin_write(PIN_LED_LOCK, 1);
+        led(PIN_LED_LOCK, 1);
     else if (pll_state() == PLL_OFF)
-        hw_pin_write(PIN_LED_LOCK, 0);
+        led(PIN_LED_LOCK, 0);
     else
         blink(PIN_LED_LOCK, now, 125);
-    if (v.overtemp || v.therm || (faults & (FAULT_SENSORS | FAULT_HEATERS)))
+#ifndef NO_LED_HEAT
+    if (v.overtemp || v.therm || (faults & (FAULT_SENSORS | FAULT_HEATERS)) || arm_fault || stuck_mask)
         blink(PIN_LED_HEAT, now, 125);
     else if (!(ctl & CTL_HEATERS_ON))
-        hw_pin_write(PIN_LED_HEAT, 0);
+        led(PIN_LED_HEAT, 0);
     else if (v.zone_ok)
-        hw_pin_write(PIN_LED_HEAT, 1);
+        led(PIN_LED_HEAT, 1);
     else
         blink(PIN_LED_HEAT, now, 500);
+#endif                                          /* (RC3: the HEAT LED is HEAT_ARM itself) */
 
     uint16_t st = 0;
     if (pll_locked()) st |= ST_PLL_LOCKED | ST_REF_PRESENT;   /* the pMCU sees the reference only through lock */
@@ -705,7 +944,7 @@ static void outputs(uint32_t now)
     if (tx_en) st |= ST_TX_EN;
     if (v.warmup) st |= ST_WARMUP;
     if (faults & FAULT_SENSORS) st |= ST_SENSOR_FAULT;
-    if (faults & FAULT_HEATERS) st |= ST_HEATER_FAULT;
+    if ((faults & FAULT_HEATERS) || arm_fault || stuck_mask) st |= ST_HEATER_FAULT;
     if (v.therm) st |= ST_THERM;
     if ((faults & FAULT_MONS) || sensors_faults()) st |= ST_MON_FAULT;
     if (sensors_alarm()) st |= ST_SENS_ALARM;
@@ -726,19 +965,50 @@ static void outputs(uint32_t now)
     regs_set16(REG_BAND_DRIVEN, band_now);
     if (!ref_from_host)
         regs_set32(REG_REF_HZ, pll_ref_hz());
+    /* identify: both LEDs flash together at 4 Hz for IDENTIFY_MS, over whatever they showed */
+    if (identifying && (int32_t)(now - identify_until) >= 0)
+        identifying = 0;
+    if (identifying) {
+        blink(PIN_LED_LOCK, now, 125);
+#ifndef NO_LED_HEAT
+        blink(PIN_LED_HEAT, now, 125);
+#endif
+    }
+    /* the heaters' state beyond STATUS: armed, the stored start, at a limit, ready, the calibration's set point */
+    int16_t sp = (int16_t)regs_get16(REG_SETPOINT), at = cal16(CAL_AT_SETPOINT);
+    int tagged = setpoint_ok(at);
+    int d = sp - at;
+    uint16_t hs = 0;
+    if (heat_armed) hs |= HS_ARMED;
+    if (arm_fault) hs |= HS_NOT_ARMED;
+    hs |= (uint16_t)(stuck_mask << 12);
+    if ((uint16_t)cal16(CAL_HEAT_AUTO) == CAL_HEAT_AUTO_ON) hs |= HS_AUTOSTART;
+    if (at_limit.on) hs |= HS_AT_LIMIT;
+    if (!tx_en && !(ctl & (CTL_OUTPUT_EN | CTL_HEATERS_ON)) && regs_get16(REG_ATTEN_A) == 127 &&
+        regs_get16(REG_ATTEN_B) == 127)
+        hs |= HS_PARKED;
+    if (ready_grade) hs |= (uint16_t)(HS_READY | (ready_grade << 8));
+    if (!tagged) hs |= HS_CAL_UNTAGGED | HS_CAL_MISMATCH;
+    else if (d > SETPOINT_CAL_TOL_C100 || d < -SETPOINT_CAL_TOL_C100) hs |= HS_CAL_MISMATCH;
+    regs_set16(REG_HEAT_STATE, hs);
 }
 
 void app_poll(void)
 {
     uint32_t now = hw_millis();
+    if (wdt_test)
+        return;                                     /* KEY_WDT_TEST: the outputs are safe; wait for the watchdog */
     hw_watchdog_kick();
-    v.therm = (uint8_t)!hw_therm_n();
+    /* THERM_N low is a sensor above its limit only while HEAT_ARM feeds its pull-up (RC3); not armed, it rests low */
+    v.therm = (uint8_t)(heat_armed && !hw_therm_n());
 
     if (hw_adc_poll(codes)) {
         on_scan(now);
         heater_current_check(now);
     }
     handle_events();
+    if (wdt_test)
+        return;                                     /* KEY_WDT_TEST taken just now: nothing more runs */
     rail_gates();
     pll_poll(now, have_tm && pll_rail_ok);
 
@@ -756,13 +1026,16 @@ void app_poll(void)
 
     ref_filter();
     band_apply();
+#ifdef HEAT_ARM_PIN
+    arm_poll();
+#endif
     if (tmp117_poll(now))
         temperature_cycle(now);
     if (tmp117_ee_done() && monitor_poll(now))    /* after the TMP117s' boot check: the bus is shared (sensbus.c) */
         monitor_cycle();
     if (tmp117_ee_done())                          /* the slow ADC, extra TMP1075s, BME688 and IMU (sensors.c) */
         sensors_poll(now, have_tm ? v.tm.vdda_mv : 3300u, regs_cal());
-    if (v.overtemp)                                  /* belt and braces: heaters off between cycles too */
+    if (v.overtemp || stuck_mask)                    /* belt and braces: heaters off between cycles too */
         for (int k = 0; k < HEATER_N; k++)
             hw_heater_pwm(k, 0);
     outputs(now);

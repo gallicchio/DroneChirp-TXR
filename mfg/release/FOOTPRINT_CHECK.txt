@@ -3,11 +3,11 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../hardware/DroneChirp-TXR.kicad_pcb
 BOM    release/DroneChirp-TXR_revB_bom.csv
-run    2026-11-25T23:17:54-08:00
-803 footprint(s) placed, 2094 drill(s) on the board
+run    2026-12-01T19:57:23-08:00
+824 footprint(s) placed, 2513 drill(s) on the board
 
-  ok C1525       C_0402_1005Metric                            C0402              87 placement(s)
-  ok C1525       C_0402_1005Metric                            C0402              22 placement(s) bottom
+  ok C1525       C_0402_1005Metric                            C0402              74 placement(s)
+  ok C1525       C_0402_1005Metric                            C0402              43 placement(s) bottom
   ok C52923      C_0402_1005Metric                            C0402              13 placement(s)
   ok C52923      C_0402_1005Metric                            C0402              9 placement(s) bottom
   ok C471404     C_0402_1005Metric                            C0402              1 placement(s)
@@ -16,8 +16,8 @@ run    2026-11-25T23:17:54-08:00
   ok C2987940    C_0402_1005Metric                            C0402              1 placement(s)
   ok C107006     C_0402_1005Metric                            C0402              1 placement(s)
   ok C170182     C_1206_3216Metric                            C1206              1 placement(s)
-  ok C1546       C_0402_1005Metric                            C0402              20 placement(s)
-  ok C1546       C_0402_1005Metric                            C0402              8 placement(s) bottom
+  ok C1546       C_0402_1005Metric                            C0402              14 placement(s)
+  ok C1546       C_0402_1005Metric                            C0402              21 placement(s) bottom
   ok C22400107   C_0402_1005Metric                            C0402              6 placement(s)
   ok C22400107   C_0402_1005Metric                            C0402              2 placement(s) bottom
   !! C237511     C_0402_1005Metric                            ?                  2 placement(s)
@@ -25,8 +25,7 @@ run    2026-11-25T23:17:54-08:00
   ok C162095     C_0402_1005Metric                            C0402              2 placement(s)
   ok C22075527   C_0402_1005Metric                            C0402              2 placement(s)
   ok C88892      C_0402_1005Metric                            C0402              2 placement(s)
-  !! C2176222    C_0402_1005Metric                            ?                  2 placement(s)
-       nofp  no land pattern published for C2176222: confirm in the preview
+  ok C2169817    C_0402_1005Metric                            C0402              2 placement(s)
   ok C2203129    C_0402_1005Metric                            C0402              2 placement(s)
   ok C162117     C_0402_1005Metric                            C0402              4 placement(s)
   !! C2220884    C_0402_1005Metric                            ?                  2 placement(s)
@@ -51,6 +50,7 @@ run    2026-11-25T23:17:54-08:00
   ok C882567     C_0402_1005Metric                            C0402              2 placement(s)
   ok C3832943    C_0402_1005Metric                            C0402              2 placement(s)
   ok C3853959    C_0402_1005Metric                            C0402              2 placement(s)
+  ok C307427     C_0402_1005Metric                            C0402              4 placement(s) bottom
   ok C45783      C_0805_2012Metric                            C0805              1 placement(s)
   ok C19666      C_0603_1608Metric                            C0603              3 placement(s)
   ok C237166     C_0402_1005Metric                            C0402              8 placement(s)
@@ -78,53 +78,20 @@ run    2026-11-25T23:17:54-08:00
   ok C910729     Murata_SAW_1109-5_1.1x0.9mm                  FILTER-SMD_5P-L1.1 8 placement(s)
   !! C3654517    Samtec_QTH-020-01-F-D-DP-A                   ?                  1 placement(s) bottom
        nofp  no land pattern published for C3654517: confirm in the preview
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
+  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 6 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 1 placement(s) bottom
+  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 5 placement(s) bottom
        land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
        names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 1 placement(s) bottom
-       land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
-       names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 1 placement(s) bottom
-       land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
-       names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   1 placement(s)
+  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   5 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C133065     JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon CONN-TH_SM06B-GHS- 1 placement(s)
-       shape the fit puts their origin (+0.000, -0.176) mm from ours, but on part of the pads only: with all of them a land is 0.15 mm off, so the two drawings differ in shape and the CPL is NOT moved (each library's origin taken as the body's centre)
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 1 placement(s) bottom
-       land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
-       names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 1 placement(s)
-       names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 1 placement(s) bottom
-       land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
-       names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C133065     JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon CONN-TH_SM06B-GHS- 1 placement(s)
-       shape the fit puts their origin (+0.000, -0.176) mm from ours, but on part of the pads only: with all of them a land is 0.15 mm off, so the two drawings differ in shape and the CPL is NOT moved (each library's origin taken as the body's centre)
-  !! C133065     JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon CONN-TH_SM06B-GHS- 1 placement(s)
+  !! C133065     JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon CONN-TH_SM06B-GHS- 3 placement(s)
        shape the fit puts their origin (+0.000, -0.176) mm from ours, but on part of the pads only: with all of them a land is 0.15 mm off, so the two drawings differ in shape and the CPL is NOT moved (each library's origin taken as the body's centre)
   ok C91630      L_0603_1608Metric                            IND-SMD_L1.6-W0.8- 2 placement(s)
   ok C6584860    L_0603_1608Metric                            IND-SMD_L1.6-W0.8- 2 placement(s)
   ok C5788432    L_0603_1608Metric                            IND-SMD_L1.7-W1.0- 2 placement(s)
-  ok C86134      L_0603_1608Metric                            L0603              4 placement(s)
+  !! C2050434    L_0603_1608Metric                            ?                  2 placement(s)
+       nofp  no land pattern published for C2050434: confirm in the preview
   !! C701182     L_0603_1608Metric                            ?                  4 placement(s)
        nofp  no land pattern published for C701182: confirm in the preview
   !! C2048899    L_0603_1608Metric                            ?                  4 placement(s)
@@ -132,16 +99,19 @@ run    2026-11-25T23:17:54-08:00
   ok C7521726    L_0603_1608Metric                            IND-SMD_L1.7-W1.0- 2 placement(s)
   ok C98088      L_0603_1608Metric                            IND-SMD_L1.6-W0.8- 8 placement(s)
   ok C113126     L_0603_1608Metric                            L0603              4 placement(s)
+  ok C86134      L_0603_1608Metric                            L0603              2 placement(s)
   ok C113109     L_0402_1005Metric                            L0402-SMD_L1.0-W0. 2 placement(s)
   ok C1330566    L_0402_1005Metric                            L0402-SMD_L1.0-W0. 2 placement(s)
-  ok C90642      L_0402_1005Metric                            L0402              4 placement(s)
+  ok C6287432    L_0402_1005Metric                            IND-SMD_L1.0-W0.6  2 placement(s)
   ok C464439     L_0402_1005Metric                            IND-SMD_L1.0-W0.6  2 placement(s)
   ok C91627      L_0402_1005Metric                            IND-SMD_L1.0-W0.5- 2 placement(s)
   ok C167478     L_0402_1005Metric                            L0402              2 placement(s)
   ok C113110     L_0402_1005Metric                            L0402              2 placement(s)
+  ok C90642      L_0402_1005Metric                            L0402              2 placement(s)
   ok C5788430    L_0603_1608Metric                            L0603              2 placement(s)
-  ok C162651     L_0603_1608Metric                            L0603              4 placement(s)
-  ok C91613      L_Murata_LQH2MCNxxxx02_2.0x1.6mm             L0806              4 placement(s)
+  ok C162651     L_0603_1608Metric                            L0603              4 placement(s) bottom
+  ok C91613      L_Murata_LQH2MCNxxxx02_2.0x1.6mm             L0806              2 placement(s)
+  ok C91613      L_Murata_LQH2MCNxxxx02_2.0x1.6mm             L0806              2 placement(s) bottom
   ok C412260     L_0402_1005Metric                            IND-SMD_L1.0-W0.5- 4 placement(s)
   ok C2041629    L_0402_1005Metric                            IND-SMD_L1.0-W0.6  6 placement(s)
   ok C84404      L_0402_1005Metric                            IND-SMD_L1.0-W0.5- 8 placement(s)
@@ -151,10 +121,10 @@ run    2026-11-25T23:17:54-08:00
   ok C5159685    R_0402_1005Metric                            R0402              2 placement(s)
   ok C25744      R_0402_1005Metric                            R0402              24 placement(s)
   ok C25744      R_0402_1005Metric                            R0402              12 placement(s) bottom
-  ok C25076      R_0402_1005Metric                            R0402              14 placement(s)
-  ok C25076      R_0402_1005Metric                            R0402              7 placement(s) bottom
+  ok C25076      R_0402_1005Metric                            R0402              11 placement(s)
+  ok C25076      R_0402_1005Metric                            R0402              6 placement(s) bottom
   ok C25120      R_0402_1005Metric                            R0402              8 placement(s)
-  ok C25120      R_0402_1005Metric                            R0402              1 placement(s) bottom
+  ok C25120      R_0402_1005Metric                            R0402              5 placement(s) bottom
   ok C11702      R_0402_1005Metric                            R0402              23 placement(s)
   ok C11702      R_0402_1005Metric                            R0402              5 placement(s) bottom
   ok C25741      R_0402_1005Metric                            R0402              5 placement(s)
@@ -169,23 +139,28 @@ run    2026-11-25T23:17:54-08:00
   ok C25089      R_0402_1005Metric                            R0402              4 placement(s)
   ok C478868     R_0402_1005Metric                            R0402              2 placement(s)
   ok C17168      R_0402_1005Metric                            R0402              2 placement(s)
-  ok C705627     R_0402_1005Metric                            R0402              4 placement(s)
-  ok C705639     R_0402_1005Metric                            R0402              4 placement(s)
-  ok C25130      R_0402_1005Metric                            R0402              8 placement(s)
+  ok C284730     R_0402_1005Metric                            R0402              8 placement(s)
+  ok C2998146    R_0402_1005Metric                            R0402              2 placement(s)
+  ok C25130      R_0402_1005Metric                            R0402              2 placement(s)
+  ok C25130      R_0402_1005Metric                            R0402              6 placement(s) bottom
   ok C25765      R_0402_1005Metric                            R0402              2 placement(s)
   ok C326601     R_0402_1005Metric                            R0402              2 placement(s)
-  ok C852560     R_0402_1005Metric                            R0402              1 placement(s)
-  ok C25105      R_0402_1005Metric                            R0402              3 placement(s)
+  !! C2075320    R_0402_1005Metric                            ?                  1 placement(s)
+       nofp  no land pattern published for C2075320: confirm in the preview
+  ok C25105      R_0402_1005Metric                            R0402              2 placement(s)
+  ok C25131      R_0402_1005Metric                            R0402              1 placement(s)
   ok C42389461   R_0805_2012Metric                            R0805              5 placement(s)
   ok C7420010    R_1206_3216Metric                            R1206              1 placement(s)
   ok C25858      R_0402_1005Metric                            R0402              4 placement(s)
   ok C25858      R_0402_1005Metric                            R0402              4 placement(s) bottom
   ok C25900      R_0402_1005Metric                            R0402              4 placement(s)
   ok C25900      R_0402_1005Metric                            R0402              6 placement(s) bottom
+  ok C25118      R_0402_1005Metric                            R0402              3 placement(s)
+  ok C25118      R_0402_1005Metric                            R0402              1 placement(s) bottom
   ok C17928      R_1206_3216Metric                            R1206              1 placement(s)
   ok C17928      R_1206_3216Metric                            R1206              3 placement(s) bottom
   ok C3013321    R_2512_6332Metric                            R2512              20 placement(s) bottom
-  ok C284730     R_0402_1005Metric                            R0402              4 placement(s)
+  ok C705639     R_0402_1005Metric                            R0402              2 placement(s)
   ok C25871      R_0402_1005Metric                            R0402              4 placement(s)
   ok C25879      R_0402_1005Metric                            R0402              1 placement(s)
   ok C25092      R_0402_1005Metric                            R0402              1 placement(s)
@@ -217,7 +192,7 @@ run    2026-11-25T23:17:54-08:00
   ok C5220127    Texas_DSC0010J                               WSON-10_L3.0-W3.0- 3 placement(s)
   ok C529343     QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm          UFQFPN-48_L7.0-W7. 1 placement(s)
   ok C181255     Texas_RGV0016A_VQFN-16-1EP_4x4mm_P0.65mm_EP2 QFN-16_L4.0-W4.0-P 2 placement(s) bottom
-  ok C2866175    WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm       WQFN-16_L3.0-W3.0- 1 placement(s) bottom
+  ok C2867992    WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm       WQFN-16_L3.0-W3.0- 1 placement(s) bottom
   ok C3664478    Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumberi LGA-8_L3.0-W3.0-P0 1 placement(s)
   ok C2655100    LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y       LGA-14_L3.0-W2.5-P 1 placement(s) bottom
   ok C779410     TSSOP-14_4.4x5mm_P0.65mm                     TSSOP-14_L5.0-W4.4 1 placement(s)
@@ -227,11 +202,12 @@ run    2026-11-25T23:17:54-08:00
   ok C2864807    VSSOP-8_3x3mm_P0.65mm                        VSSOP-8_L3.0-W3.0- 2 placement(s) bottom
   ok C6752883    Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0 TSNP-6_L1.1-W0.7-P 8 placement(s)
   ok C544517     Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_ DHVQFN-20_L4.5-W2. 2 placement(s)
+  ok C544517     Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_ DHVQFN-20_L4.5-W2. 2 placement(s) bottom
   ok C186700     SOT-23-5                                     TSOT-23-5_L2.9-W1. 1 placement(s)
   ok C880333     VSSOP-8_3x3mm_P0.65mm                        VSSOP-8_L3.0-W3.0- 2 placement(s) bottom
   ok C50714      SOT-363_SC-70-6                              SOT-363_L2.0-W1.3- 2 placement(s) bottom
 
-worth a look: land x12, names x20, nofp x11, pads x1, shape x4
+worth a look: land x8, names x7, nofp x12, pads x1, shape x2
   land  a pad centre out by less than half a millimetre
   datum the two libraries measure from different zeroes, and
         JLCPCB places THEIR zero where the CPL says: the JLCPCB

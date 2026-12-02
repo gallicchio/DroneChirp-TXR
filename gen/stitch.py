@@ -630,7 +630,7 @@ def antipads(board, out=print, radius=ANTIPAD):
             if r < radius[L] - 1e-6:
                 shrunk.append((nm, L, round(r, 2)))
                 if r < ANTIPAD_FLOOR[L] - 1e-6:
-                    short.append((nm, L, round(r, 2), round(pcbnew.ToMM(p.x) - 25, 2), round(pcbnew.ToMM(p.y) - 25, 2)))
+                    short.append((nm, L, round(r, 2), round(pcbnew.ToMM(p.x) - BI.ORIGIN[0], 2), round(pcbnew.ToMM(p.y) - BI.ORIGIN[1], 2)))
                 r = max(r, ANTIPAD_FLOOR[L])
             z = pcbnew.ZONE(board)
             z.SetIsRuleArea(True)

@@ -2,8 +2,10 @@
 (KiCad's origin 25,25 removed): tracks, vias, pad polygons, filled zones per layer (net, outlines, holes), rule areas,
 Edge.Cuts, footprints (ref, fp id, x, y, rot) and the net classes.  KiCad's python."""
 import sys, json, pcbnew
-O = 25.0
-b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
+b = BF.load(sys.argv[1]); mm = pcbnew.ToMM
 CU = [l for l in b.GetEnabledLayers().CuStack()]
 LN = {l: b.GetLayerName(l) for l in CU}
 

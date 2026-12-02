@@ -3,6 +3,8 @@ SRC missing from a rework's IMPORTED snapshot (runs/NAME/imported.kicad_pcb), th
 new item (IMPORTED's copper SRC lacks, and new pads) that overlaps it, board mm (PCB - 25).  Run with KiCad's python.
 Prints one line per (net, cause) and a last line "dropped nets: ..." (the gate: none outside the stage's own)."""
 import pcbnew, sys, math
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
 mm = pcbnew.ToMM
 
 
@@ -33,7 +35,7 @@ def segd(p1, p2, q1, q2):
     return min(pd(p1, q1, q2), pd(p2, q1, q2), pd(q1, p1, p2), pd(q2, p1, p2))
 
 
-sb, ib = pcbnew.LoadBoard(sys.argv[1]), pcbnew.LoadBoard(sys.argv[2])
+sb, ib = BF.load(sys.argv[1]), BF.load(sys.argv[2])
 rip = set(x for x in sys.argv[3].split(",") if x)
 src, imp = items(sb), items(ib)
 ik, sk = set(map(key, imp)), set(map(key, src))

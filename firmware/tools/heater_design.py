@@ -36,6 +36,9 @@ out: in it this layout's loop 3 sits at 0 W and loop 1 near 2 W.
 
     python3 tools/heater_design.py           # writes src/gen/heater_params.h and test/gen/thermal_model.h
     python3 tools/heater_design.py --check   # fails if they are stale
+    DRONECHIRP_REV=rc3 python3 tools/heater_design.py    # RC3: build/thermal_layout_rc3_cover.json (Thermal agent
+                                             # T2: layout A, 1.5 ohm strings) -> src/gen/heater_params_rc3.h and
+                                             # test/gen/thermal_model_rc3.h, which the POD_RC3 build includes
 """
 import argparse
 import json
@@ -56,6 +59,14 @@ LAYOUT = os.path.join(ROOT, "build", "thermal_layout_revb.json")   # rev B: f953
 LAYOUT_COVER = os.path.join(ROOT, "build", "thermal_layout_revb_cover.json")
 if os.path.exists(LAYOUT_COVER):
     LAYOUT = LAYOUT_COVER
+REV = os.environ.get("DRONECHIRP_REV", "rc21").lower()  # sim/thermal.py reads the same variable for the strings
+if REV not in ("rc21", "rc3"):
+    raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
+if REV == "rc3":
+    # Thermal agent T2, 2026-12-01: layout A (build/thermal_t1/g_rc3.json, layout 24) saved by sim/thermal_layout.py
+    # --show placed --json with DRONECHIRP_REV=rc3, h 3.84, the 9.98 W total and 2.5 W a group (the model has no
+    # sub-cap for the three 5 V groups, nor group 1's 3.3 V heat split; neither binds at 65 C)
+    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_cover.json")
 
 
 def frozen_placement(root, layout):
@@ -67,6 +78,10 @@ def frozen_placement(root, layout):
         return
     if p and not os.environ.get("THERMAL_PLACEMENT") and os.path.exists(os.path.join(root, p)):
         os.environ["THERMAL_PLACEMENT"] = os.path.join(root, p)
+    # the measured bridges the layout was solved with (RC3's file names RC2.1's: Thermal agent T2), the same way
+    b = json.load(open(layout)).get("bridges")
+    if b and not os.environ.get("THERMAL_BRIDGES") and os.path.exists(os.path.join(root, b)):
+        os.environ["THERMAL_BRIDGES"] = os.path.join(root, b)
 
 
 frozen_placement(ROOT, LAYOUT)                 # before thermal.py reads the placement
@@ -75,8 +90,9 @@ import thermal  # noqa: E402
 import thermal_layout as TL  # noqa: E402
 import outline  # noqa: E402  (thermal.py puts gen/ on the path)
 
-OUT_PARAMS = os.path.join(FW, "src", "gen", "heater_params.h")
-OUT_MODEL = os.path.join(FW, "test", "gen", "thermal_model.h")
+SUFFIX = "_rc3" if REV == "rc3" else ""
+OUT_PARAMS = os.path.join(FW, "src", "gen", "heater_params%s.h" % SUFFIX)
+OUT_MODEL = os.path.join(FW, "test", "gen", "thermal_model%s.h" % SUFFIX)
 CASES = ["lab, fan, cover", "flight, prop wash, cover", "flight, hot day, cover"]   # load_layout(): the file's
 DESIGN_CASE = "flight, prop wash, cover"
 NG = 4
@@ -84,6 +100,14 @@ T_SET = 65.0
 C_TOTAL = 11.0 * 2.4 * 9144 / 6544   # J/K: PLAN.md section 7's 11 J/K, scaled by the zone's area; rev B's zone is
                                      # 9144 against rev A's 6544 mm2 (sim/THERMAL_LAYOUT.md "Rev B"): 36.9 J/K
 TAU_C = 10.0                   # s, closed-loop time constant
+if REV == "rc3":
+    # RC3 has 9.98 W against RC2.1's 7.5 W, so its warm-up overshoots more where the plant is slower than modelled:
+    # at tau_c 10 s the lab case with the dead time x3 or the heat capacity x0.5 overshot 1.4-2.3 C (test_heater.c
+    # t_robustness's bound is 1.5 C); 15 s gave 1.22 C, 20 s 0.95-1.07 C, with the 10 C drop's peak 1.50 -> 1.76 C
+    # (FG2, 2026-12-01, the heater group alone)
+    TAU_C = 20.0
+if os.environ.get("HEATER_TAU_C"):              # a trial value (the outputs are then not the committed design)
+    TAU_C = float(os.environ["HEATER_TAU_C"])
 SENSOR_LAG = 1.0               # s, TMP117 package to the board (estimate)
 T_SAMPLE = 0.25                # s, TMP117 CONV = 010, AVG = 01 (Table 7-7)
 T_AVG = 8 * 0.0155             # s, eight 15.5 ms conversions
@@ -94,6 +118,10 @@ KR = TL.KR                     # the resistors' share: KR P^2
 # the heater current set point (schematic): PWM 0-3.3 V -> R1 16.9 k -> C1 1 uF -> R2 16.9 k -> C2 1 uF || R3 4.7 k
 # -> 0-0.403 V across the 1 ohm sense = 0-0.403 A
 PWM_R1, PWM_C1, PWM_R2, PWM_C2, PWM_R3 = 16.9e3, 1e-6, 16.9e3, 1e-6, 4.7e3
+if REV == "rc3":
+    # RC3 (rc3_4): 3.09 k on the 5 V groups (0.2764 V across 0.5 ohm: 553 mA at 3.3 V) and 4.87 k on group 1 (831 mA);
+    # the model takes one filter, the 5 V groups' (group 1's poles are within 2 % of it)
+    P_GROUP_MAX, P_TOTAL_MAX, PWM_R3 = 2.5, 9.98, 3.09e3
 RATE_W_PER_S = 0.2             # W/s per group
 
 
@@ -249,9 +277,11 @@ def main():
     ripple = fgain * 4 / math.pi * 1.65 * np.prod(fpoles / (2 * math.pi * 16e6 / 4096))   # fundamental at 3.9 kHz
     print("   PWM set-point filter: gain %.4f (3.3 V -> %.1f mV = %.1f mA), poles %.1f and %.1f Hz (time constants %.1f "
           "and %.1f ms: %.3f s of the dead time); ripple at 3.9 kHz %.1f uA" % (
-              fgain, 3300 * fgain, 3300 * fgain, fpoles[0] / 2 / math.pi, fpoles[1] / 2 / math.pi,
+              fgain, 3300 * fgain, 3300 * fgain / (0.5 if REV == "rc3" else 1.0), fpoles[0] / 2 / math.pi,
+              fpoles[1] / 2 / math.pi,
               1e3 / fpoles[0], 1e3 / fpoles[1], t_filter, ripple * 1e6))
-    assert abs(3300 * fgain - 403) < 1, "the filter's DC gain must give the schematic's 0.403 A full scale"
+    fs_ma, sense = (553, 0.5) if REV == "rc3" else (403, 1.0)     # config.h HEATER_FS_MA_AT_3V3_K, _SENSE_MOHM_K
+    assert abs(3300 * fgain / sense - fs_ma) < 1, "the filter's DC gain must give the schematic's %d mA full scale" % fs_ma
     theta = [lg + SENSOR_LAG + T_SAMPLE / 2 + T_AVG / 2 + t_filter for lg in lags]
     print("2. dynamics: C_k = %.2f J/K (%.0f J/(m^2 K) over %.0f mm^2); time constants %s s; diffusivity %.2e m^2/s; "
           "nearest heater %s mm; diffusion lags %s s; dead time theta %s s" % (

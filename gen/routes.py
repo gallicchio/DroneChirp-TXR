@@ -623,6 +623,21 @@ if os.environ.get("DRONECHIRP_NO_BAR", "0") == "1":
     IN2_EXTRA["+2V5_CML"] = [[(0.5, 59.6), (30.0, 59.6), (30.0, 67.0), (0.5, 67.0)]]
 
 
+import rev as REV
+if REV.RC3:
+    # ---- RC3 (docs/RC3_PLAN.md D1, D4; Pod layout agent 9, 2026-12-01): the supplies as planned copper ----------------
+    # +2V5_CML: one In2 piece.  The lane-1 bridge's crossing as RC2.1's (x 63-66: no conductance added to the cold slot);
+    # the stem 5 mm wide inside the zone (x 61-66, from 0.5 mm under the slot; RC2.1's was 3 mm); a block under each
+    # transmit flip-flop as before (y 59.6-67); and across the flip-flop row a piece 5 mm high (y 62-67, x 30-50; RC2.1's
+    # bar was 1.2 mm high, 16.7 squares, 26 mV of the rail's 94).  The clock pairs CLK_Q0 and CLK_Q2 keep In2 north of
+    # y 61.5 in the row (gen/rc3_lanes.json); no other In2 track may cross the piece (rc3 rails are laid before signals).
+    # (Pod layout agent 10) the piece starts 1.7 mm north of the slot, in the +3V3 pour's channel (y 21-23.5), so the
+    # F.Cu feed from R496 joins it by three vias there (gen/rc3_supply.py) and not on the bridge (no F.Cu across it)
+    IN2_POURS["+2V5_CML"] = [(63.0, _CS - 1.7), (66.0, _CS - 1.7), (66.0, 59.6), (_W - 0.5, 59.6), (_W - 0.5, 67.0),
+                             (0.5, 67.0), (0.5, 59.6), (30.0, 59.6), (30.0, 62.0), (50.0, 62.0), (50.0, 59.6),
+                             (61.0, 59.6), (61.0, _CS + _O.SLOT_W + 0.5), (63.0, _CS + _O.SLOT_W + 0.5)]
+
+
 def supply_pours(R):
     for net, poly in IN2_POURS.items():
         polys = [poly] + IN2_EXTRA.get(net, [])
@@ -1390,6 +1405,8 @@ def net_kind(pads, net):
     keys = pads.of.get(net, [])
     if net == "GND":
         return "gnd"
+    if REV.RC3 and net.split("/")[-1] in HEAT_BUS:
+        return "heat"
     if net == "+5V" or any(pads.fp.get(r, "").startswith("R_2512") or (pads.fp.get(r, "").startswith("SOT-223") and n != "1")
                            for r, n in keys):
         return "heat"
@@ -1417,6 +1434,11 @@ HEAT_W = (0.6, 0.4, 0.25)                 # the heater currents (0.4 A a group, 
 HEAT_NARROW = os.environ.get("DRONECHIRP_HEAT_NARROW", "0") == "1"
 HEAT_IN2 = os.environ.get("DRONECHIRP_HEAT_IN2", "0") == "1"
 HEAT_W_STRING = (0.4, 0.3, 0.25) if HEAT_NARROW else HEAT_W
+# (RC3, rc3_4, Pod layout agent 10) the heater bus: +5V to the high-side switch U516 and +5V_HEAT on to the three 5 V
+# strings (1.5 A), and the 3.3 V group's own path, +3V3_HEAT from J1.40's net tie to U517 and +3V3_HTR on (0.75 A):
+# power class, laid with the rails before any signal (IPC-2152 at 1.5 A: 1.0 mm outer, 10 C)
+HEAT_BUS = ("+5V", "+5V_HEAT", "+3V3_HEAT", "+3V3_HTR")
+HEAT_BUS_W = (1.0, 0.8, 0.6) if __import__("rev").RC3 else HEAT_W
 TOP = {0: 1.0, 1: IN2_SIG_COST, 2: 2.0, 3: 2.0}   # layer costs: F.Cu first, B.Cu second, In2 (the supply pours) last;
 BOT = {0: 1.6, 1: IN2_SIG_COST, 2: 1.0, 3: 1.1}   # In3 (six layers, round seven) a free signal layer, nearly as cheap
 ANY = {0: 1.4, 1: 1.0, 2: 1.2, 3: 1.2}            # the rails: In2 is where their pours are
@@ -2179,6 +2201,10 @@ def revb_copper(R, pads):
     except ImportError:
         pass
     cu += RVB.u104_supply(lambda r, n: pads.xy[(r, n)])
+    if REV.RC3:                                                    # (RC3 D3, D4: gen/rc3_supply.py, the supply plan's
+        import rc3_supply                                          # rows laid as planned copper, before any signal)
+        cu += rc3_supply.copper(lambda r, n: pads.xy[(r, n)],
+                                lambda r, n: pads.net.get((r, n), "").split("/")[-1])
     ns = nv = 0
     refused = []
     for c in cu:
@@ -2196,12 +2222,13 @@ def revb_copper(R, pads):
             box = (x - 1.0, y - 1.0, x + 1.0, y + 1.0)
             copper = {L: local_copper(R, L, box) for L in range(RR.NL)}
             why = []
+            size = c[3] if len(c) > 3 else RT.VIA     # (RC3 rows may name their via's size: the trunk class 0.60/0.30)
             for L in range(RR.NL):
-                _clear_of(copper[L], net, (x, y), (x, y), RT.VIA[0] / 2 + RR.CLEAR, why)
+                _clear_of(copper[L], net, (x, y), (x, y), size[0] / 2 + RR.CLEAR, why)
             if why:
                 refused.append("via %s at (%.2f, %.2f): %s" % (c[1], x, y, ", ".join(sorted(set(why))[:4])))
                 continue
-            R.via(net, x, y)
+            R.via(net, x, y, size) if len(c) > 3 else R.via(net, x, y)
             nv += 1
             continue
         _, _, L, pts, w = c
@@ -2262,7 +2289,7 @@ def revb_copper(R, pads):
 # The slow signals before the heaters and rails (2026-11-24: side by side, 30 nets in pieces after the first pass against
 # 38-41 with the heaters first; the heaters' wide lines round the pMCU had shut its lines in).  SIG_POP: a trial switch,
 # that many times the search budget and box for them (twice: no change, the failures being walled in, not cut short).
-SIG_FIRST = os.environ.get("DRONECHIRP_SIG_FIRST", "1") == "1"
+SIG_FIRST = os.environ.get("DRONECHIRP_SIG_FIRST", "0" if __import__("rev").RC3 else "1") == "1"
 COLUMN_HEAT_FIRST = os.environ.get("DRONECHIRP_COLUMN_HEAT", "1") == "1"
 SIG_POP = float(os.environ.get("DRONECHIRP_SIG_POP", "1"))
 
@@ -2297,6 +2324,10 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
           flush=True)
     for r in refused:
         print("   PLANNED COPPER REFUSED: " + r)
+    if os.environ.get("DRONECHIRP_STOP_AFTER_PLAN"):      # (RC3, Pod layout agent 10: a quick look at revb_copper's
+        R.board.Save(os.environ["DRONECHIRP_STOP_AFTER_PLAN"])   # rows, gen/rc3_supply.py's among them, and what each refused)
+        print("router: stopped after the planned rows -> " + os.environ["DRONECHIRP_STOP_AFTER_PLAN"], flush=True)
+        sys.exit(0)
     print("copper: %d heater transistors' collector pins tied to their tabs" % tab_ties(R), flush=True)
     print("copper: %d pins given a via of their own (PIN_VIAS)" % pin_vias(R, pads), flush=True)
     laid, segs = rf_lines_by_plan(R, pads)
@@ -2348,6 +2379,8 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     # next chip's pin row and walled its pins in (Response 9); from its via a local net has every
     # layer to choose from and goes round
     launch_keepout(R, pads)                      # after the fence vias (planned), before any routed net
+    import lanes                                 # (RC3_PLAN D5) the planned lanes of gen/rc3_lanes.json, before every
+    out["lanes"] = lanes.planned_lanes(R, pads)  # fan-out; RC3 only (gen/rev.py), nothing without a table
     for ref in fine:
         if ref in NO_FAN:
             continue
@@ -3891,7 +3924,8 @@ def autoroute(R, pads, rework=False):
         take(net, (BB_W, SIG_W), layer_cost=TOP, max_pop=POP)
     def heat_and_rails():
         for net in [n for n, k in kinds.items() if k == "heat" and R.unrouted(n)]:
-            take(net, HEAT_W if net == "+5V" else HEAT_W_STRING, layer_cost=HEAT_COST if HEAT_IN2 else BOT,
+            take(net, (HEAT_BUS_W if net.split("/")[-1] in HEAT_BUS else HEAT_W) if net == "+5V" or (
+                REV.RC3 and net.split("/")[-1] in HEAT_BUS) else HEAT_W_STRING, layer_cost=HEAT_COST if HEAT_IN2 else BOT,
                  max_pop=3 * POP)
         for net in [n for n, k in kinds.items() if k == "pwr5" and R.unrouted(n)]:
             take(net, (PWR5_W, PWR_W), layer_cost=ANY, max_pop=3 * POP)
@@ -3917,6 +3951,15 @@ def autoroute(R, pads, rework=False):
             take(net, HEAT_W_STRING, layer_cost=HEAT_COST if HEAT_IN2 else BOT, max_pop=3 * POP)
     if not SIG_FIRST:
         heat_and_rails()
+    if os.environ.get("DRONECHIRP_STOP_AFTER_RAILS"):    # (RC3: the planned board with its rails whole, for the planned-
+        left_ = sorted(n.split("/")[-1] for n, k in kinds.items()      # board gates: dc.py, pdn.py, cavity.py, heater_tj)
+                       if k in ("heat", "pwr5", "prec", "isns", "pwr") and R.unrouted(n))
+        ground_fills(R)                                  # (Pod layout agent 10) the GND fills and launch voids, as build()
+        rf_voids(R, pads)                                # lays them after the route: the cavity and PDN gates need them
+        R.board.Save(os.environ["DRONECHIRP_STOP_AFTER_RAILS"])
+        print("router: stopped after the rails -> %s; rails in pieces: %s" % (
+            os.environ["DRONECHIRP_STOP_AFTER_RAILS"], ", ".join(left_) or "none"), flush=True)
+        sys.exit(0)
     # the SPI bus first (Response 14): shortest-first left the board-wide lines to the end, after the
     # synthesizers' clock pins were walled in (SPI_SCLK failed in four builds of five).  Routing the
     # synthesizers' latches and MUX lines first too (Response 15) only walled in three other nets.

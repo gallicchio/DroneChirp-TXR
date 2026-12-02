@@ -39,14 +39,15 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 3. The Brain-1's stock image:
    - one CPU core;
    - no DMA-buffer allocator (no CMA);
-   - **no USB serial driver at all (`CONFIG_USB_ACM` and `CONFIG_USB_SERIAL` unset)**, so the ZED-F9Ps cannot
-     appear on its USB without a kernel module;
+   - no USB serial driver (`CONFIG_USB_ACM` and `CONFIG_USB_SERIAL` unset). That no longer matters for the
+     ZED-F9Ps: they are read over their Qwiic I2C ports, never USB (section 6);
    - SD in high-speed mode (25 MB/s bus).
 
    Storage of the full L1 group from two lanes, 25 MB/s, would need Gigabit Ethernet to a companion computer.
    **There is none** (Jason, 2026-11-25: a Cube Orange flight controller and this board only). So the recording is
    L1/E1 + B1I (12.5 MB/s, two lanes) to the Brain-1's microSD, with G1 dropped or recorded in short snapshots.
-   docs/TELEMETRY.md §5 adds the ZED-F9P's UART and the Cube Orange's MAVLink TELEM port on SYZYGY S lines.
+   docs/TELEMETRY.md §5 adds each ZED-F9P's Qwiic I2C port (item 12) and the Cube Orange's MAVLink TELEM port
+   (item 13) on SYZYGY S lines.
 4. Slips of whole bits (266.67 ps each). The fold and the lag tracker catch them within 10 ms. They must be
    flagged, never smoothed.
 5. Tier (c)'s cost: months of correlator, loop and verification work, for monitoring only.
@@ -57,15 +58,15 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 
 | FRONTEND.md | What the gateware does | Section |
 |---|---|---|
-| I1 lanes, one HD3SS3212 for both | GNSS mode feeds sampler bits to `RX0` (antenna 1) and `RX1` (antenna 2); loopback mode is today's design, unchanged | 1.1 |
-| I2 `S_RX_SEL` on S2 (FPGA pin **N1**) | driven by `GNSS_CTRL[0]`; low after configuration, so start-up is loopback; every change forces an RX reset and a new fold | 1.1 |
-| I3 `S_GNSS_EN` on S3 (pin **N3**) | `GNSS_CTRL[1]`; the "front end alive" test toggles it and compares in-band power and bit balance | 1.1, 4.2 |
+| I1 lanes, two HD3SS3212s a lane (RX mux U711 / U811, tap switch U712 / U812), all four on S2 | GNSS mode feeds sampler bits to `RX0` (antenna 1) and `RX1` (antenna 2); loopback mode is today's design, unchanged | 1.1 |
+| I2 `S_RX_SEL` on S2 (FPGA pin **N1**) | driven by `IO_CTRL[16]` (built, `rtl/dctx_top.v`); low after configuration, so start-up is loopback; every change is followed by an RX soft reset (`dctx.py rxsel`) and a new fold | 1.1 |
+| I3 `S_GNSS_EN` on S3 (pin **N3**) | `IO_CTRL[17]` (built; `dctx.py gnss`); the "front end alive" test toggles it and compares in-band power and bit balance | 1.1, 4.2 |
 | I4 what a bit is | RX bit n = 1 when D is above threshold at edge E(n + K); polarity from the fold, applied with `RXPOLARITY` | 1.2, 1.4 |
 | I5 when a bit is taken | the DDC's output lattice is locked to the TX bit index through Delta = K - K_tx; **every data block carries it** (the block index, 3.2) | 1.4 |
 | I6 what the bits contain | the L1 group 1559-1606 MHz: channels L1/E1, B1I, G1 (2.1); the tri-band lane is Appendix A | 2 |
 | I7 the injection | **the fold**: 6000 counters a lane, BRAM, read out each second (1 s: K - K_tx, polarity, gain, sub-bit TDC); a three-lag tracker every 10 ms; a correlator for long patterns | 1.5 |
 | I8 PPS | S13 (FPGA pin L5) stays the GPSDO's PPS; **a second tagger on S11 (pin L4)** for the ZED-F9P's TIMEPULSE, sharing the P2C_CLK MMCM's BUFIO/BUFR region | 4.2, 6 |
-| I9 ZED-F9P data | USB through a hub, as specified, **but the stock kernel has no CDC-ACM driver**: build `cdc-acm.ko` for 4.6.0-xilinx-v2016.3, or log the F9Ps on the companion computer | 6 |
+| I9 ZED-F9P data | **each F9P's Qwiic I2C port**, never its UARTs and no USB: two buses, each through a TCA4307 hot-swap buffer on the pod (F9P A on S7/S14, F9P B on S6/S15; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md item 12). The gateware needs two I2C masters on those pins: not written yet | 6 |
 | I10 logged telemetry | the pod's registers at 4 Hz with the data, plus the Zynq's XADC die temperature | 4.2 |
 | I11 per-board constants | carried in the session file; the data product applies them | 4.1 |
 
@@ -75,18 +76,27 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 
 ### 1.1 Modes, the S lines and the sequence
 
-Three new outputs and one input on bank 34 (LVCMOS33, as today's S lines):
+Two outputs and two inputs on bank 34 (LVCMOS33, as the other S lines). The two outputs are built
+(`rtl/dctx_top.v`, `constraints/dctx_pins.xdc`; in the bitstream of 2026-12-01). They are bits 16 and 17 of
+`IO_CTRL` (0x010), the register that also holds TX_EN's request, not a register of their own (an earlier draft of
+this section named one `GNSS_CTRL`; there is none):
 
 | Line | Pin | Direction | Register |
 |---|---|---|---|
-| `S_RX_SEL` (S2) | N1 | out | `GNSS_CTRL[0]`: 1 = GNSS, 0 = loopback (after configuration) |
-| `S_GNSS_EN` (S3) | N3 | out | `GNSS_CTRL[1]`: 1 = LNAs on |
-| `S_F9P_PPS` (S11) | L4 | in | second PPS tagger, as `PPS_*` at 0x300 |
+| `S_RX_SEL` (S2) | N1 | out | `IO_CTRL[16]`: 1 = the GNSS samplers, 0 = loopback (after configuration). `dctx.py rxsel gnss\|loopback` |
+| `S_GNSS_EN` (S3) | N3 | out | `IO_CTRL[17]`: 1 = +2V8_GNSS on, the LNAs' supply (0 after configuration). `dctx.py gnss on\|off` |
+| `S_PPS_F9P` (S11) | L4 | in | its level in `STATUS[7]` today; the second PPS tagger, as `PPS_*` at 0x300, is not built |
 | `S_PPS` (S13) | L5 | in | today's tagger, unchanged |
 
-The pod pulls S2 and S3 down with 10 k. During configuration the FPGA's pull-ups (up to 330 uA if PUDC_B is low)
-can win against 10 k, as gateware/README.md section 10 item 1 found for TX_EN. The consequence is harmless: GNSS
-mode and powered LNAs while no design runs. The bitstream sets both low at once.
+`IO_CTRL` is written only by read-modify-write of the writer's own bits (`dctx.io_ctrl_update`), so TX_EN's
+commands leave S2 and S3 alone and the reverse (gateware/README.md section 3).
+
+On the pod (RC2.1, `hardware/checks/netlist.net`), S2 drives the SEL pins of all four HD3SS3212s and has a 10 k
+pull-down (R907). S3 drives the EN pin of the LP5907-2.8 (U901) that makes +2V8_GNSS for the eight BGA524N6s,
+through 2.2 k with 10 k to ground (R902, R903); the LNAs' PON pins are tied to their own supply. During
+configuration the FPGA's pull-ups (up to 330 uA if PUDC_B is low) can win against those pull-downs, as
+gateware/README.md section 10 item 1 found for TX_EN. The consequence is harmless: GNSS mode and powered LNAs while
+no design runs. The bitstream sets both low at once.
 
 **The sequence** (a Linux start-up script, as the eye search is):
 
@@ -97,10 +107,14 @@ mode and powered LNAs while no design runs. The bitstream sets both low at once.
    - a loopback BER count.
 
    The loopback alignment is kept as a cross-check on the fold's.
-2. **Switch to GNSS:**
-   - `S_GNSS_EN` = 1, then 10 us for the LNAs (FRONTEND.md I3), then `S_RX_SEL` = 1;
-   - an RX soft reset of both lanes, because the source behind the mux changed. The CDR relocks on the sampler's
-     data (dense transitions), and the RX word boundary and buffer latency are new.
+2. **Switch to GNSS** (`dctx.py rxsel gnss` does both; `dctx.py rxsel loopback` is the reverse):
+   - `S_GNSS_EN` = 1, then the LNAs' supply and gain settle: the LP5907 turns on in 80 us typical, 150 us at most
+     (lp5907.pdf, tON), and a BGA524N6 settles in 8 us (bga524n6.pdf, tS); `dctx.py` waits 2 ms. Then
+     `S_RX_SEL` = 1;
+   - an RX soft reset of both lanes, because the source behind the muxes changed: `CTRL[1]` alone, the wizard's RX
+     reset machine. With TX and RX both on PLL0 it resets neither the PLL nor a TX MMCM (the generated
+     `gtp_core_init.v` leaves its PLL and MMCM resets unconnected), so the transmit side carries on. The CDR
+     relocks on the sampler's data (dense transitions), and the RX word boundary and buffer latency are new.
 3. **The fold** runs for 100 ms. Software correlates it against the playing pattern and gets λ (the lag), the
    polarity, the injection's amplitude and, from a 1 s fold, the TDC (1.5).
 4. **Lock the lattice.** Software writes the lattice shift and the lag tracker's alignment (1.4, 1.7), clears the
@@ -109,8 +123,9 @@ mode and powered LNAs while no design runs. The bitstream sets both low at once.
    tracker.
 
 **The loopback check and the eye search coexist with GNSS by time-sharing.**
-- **One mux, one select.** The single HD3SS3212 switches both lanes together, so there is no "one lane checks while
-  the other records."
+- **Four muxes, one select.** Each lane has two HD3SS3212s, its RX mux (U711, U811) and the tap switch behind it
+  (U712, U812), and S2 drives all four, so both lanes switch together: there is no "one lane checks while the other
+  records."
 - **The policy:**
   - run the eye search and a loopback BER count at start-up;
   - run them again after any PLL relock, REFCLK interruption, `ALERT_N` or TX reset;
@@ -196,7 +211,7 @@ receiver time, which counts samples, is then **the chirp clock**, and its clock 
 
 | Event | Δ | What the gateware does | Detected by |
 |---|---|---|---|
-| RX reset, mode switch, CDR relock | changes, by any amount | re-fold (100 ms), re-lock the lattice, restart the DDC. The block index records the gap and the TX bit index of the first new sample, so the converter inserts exactly the right number of zero samples | `RXRESETDONE`, `GNSS_CTRL` writes, the fold |
+| RX reset, mode switch, CDR relock | changes, by any amount | re-fold (100 ms), re-lock the lattice, restart the DDC. The block index records the gap and the TX bit index of the first new sample, so the converter inserts exactly the right number of zero samples | `RXRESETDONE`, `IO_CTRL[16:17]` writes, the fold |
 | a CDR slip (not expected with a clean eye) | changes by +-1 | flag at once; re-lock the lattice at the next block boundary | the lag tracker within 10 ms; the PPS-latched counters; GNSS-SDR sees a common 0.42-cycle step at L1 (below) |
 | TX reset, SYNC, the TX MMCM's phase (five, gateware/README.md section 9 item 1) | changes | as an RX reset; m_0 recorded | `TX_STAT`, the fold |
 | pattern switch at a boundary | none | the fold and the canceller switch reference at the switch; m_0 and L recorded | `PAT_STAT` |
@@ -620,7 +635,8 @@ the rest estimated):
 
 **The recommendation:** stream over GbE to a small companion computer with an NVMe drive.
 - **The companion** is a Raspberry Pi 5 class, about 50-80 g and 5-8 W.
-- **It also logs the two ZED-F9Ps over USB,** which sidesteps the stock kernel's missing CDC-ACM driver.
+- **The ZED-F9Ps do not go through it:** each is read over its own Qwiic I2C port by the pod's gateware (section 6),
+  never over USB. (There is no companion on the drone: the Summary, risk 3.)
 - **The fallback** is L1 + B1I (12.5 MB/s) on a USB SSD on the Brain-1 itself.
 - **A DDR ring** of 256 MB in the reserved region covers 10 s of stalls at 25 MB/s.
 - **The one-core budget.** Moving 25 MB/s from uncached memory to a TCP socket is the CPU's main load. The phase-1
@@ -932,24 +948,34 @@ telescope. FRONTEND.md 4.3 has 25 ps overhead, with a flatter sky. Two condition
    - the RFSoC also records both 10 MHz outputs, for a 1 ps truth;
    - antennas on a 10-300 m baseline.
 
-   Δt from GNSS minus the truth, smoothed to 0.1 Hz, should be under 15-30 ps over 30 minutes.
+   Δt from GNSS minus the truth, smoothed to 0.1 Hz and its mean removed, must stay within ±30 ps over 30 minutes
+   (the worst-case sum, FRONTEND.md 4.2: the gate). Its rms should be about 12 ps (the RSS); over 15 ps is
+   investigated, not failed. (This read "under 15-30 ps" until 2026-12-01; FG2 settled it with FRONTEND.md 6.)
 4. **The F9P zero baseline,** per satellite, as 4.2.
 
 ---
 
 ## 6. The ZED-F9P interfaces
 
-| | USB | I2C (DDC, 0x42) |
-|---|---|---|
-| Rate | full speed, 12 Mb/s | 400 kHz at most, about 40 kB/s raw |
-| Need | RXM-RAWX at 10 Hz with 40-60 signals is about 20 kB/s a receiver; SFRBX, NAV and TIM add a few kB/s | the same: two F9Ps would fill it |
-| On the Brain-1 | the Type-C host port, a hub for two (FRONTEND.md I9). **The stock kernel has `CONFIG_USB_ACM` and `CONFIG_USB_SERIAL` unset**, so an F9P enumerates but no `/dev/ttyACM*` appears | the PS's I2C is the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU). Both F9Ps default to 0x42, and the traffic would compete with the pod's telemetry |
-| Verdict | **yes**, with `cdc-acm.ko` built for 4.6.0-xilinx-v2016.3 (`CONFIG_MODULES` is on), or a small libusb/usbfs logger; or, better, **log both F9Ps on the companion computer**: RAWX carries GPS time, so nothing needs the Brain-1's clock | no |
+**The link is each F9P's Qwiic I2C port** (the owner's decision; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md
+item 12, docs/research/STORAGE_AND_F9P_LINK.md 3). Never the F9Ps' UARTs, and no USB. Until 2026-12-01 this section
+chose USB through a hub and rejected I2C because it assumed the F9Ps would share the SYZYGY bus; the pod gives each
+F9P a bus of its own instead.
+
+| | Qwiic I2C (the link) |
+|---|---|
+| Wiring on the pod (RC2.1) | two buses, one a F9P, each through a TI TCA4307 hot-swap buffer at VIO: F9P A's JST-GH J901 through U903 to S7 (SDA, FPGA pin N5) and S14 (SCL, P5); F9P B's J902 through U906 to S6 (SDA, P3) and S15 (SCL, R7). Each buffer's EN follows its cable's 3.3 V, so an unpowered F9P is never back-fed. Not the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU) |
+| Addresses | both F9Ps stay at their default 0x42, each on its own bus; nothing is written to their flash |
+| Rate | 100 kHz on each bus (about 8 kB/s): RXM-RAWX is about 1.9 kB an epoch with 50-60 signals, 2 kB/s at 1 Hz; 5 Hz needs 400 kHz |
+| In the gateware | two I2C masters, open drain, on those four pins (the F9P may stretch the clock): **not written yet**. Polled at 10-20 Hz, under the F9P's 1.5 s I2C timeout |
+| Configuration | the RAM layer only, the I2C port's own keys only (CFG-MSGOUT-..._I2C, CFG-I2COUTPROT-NMEA off), re-applied at each power-up; never CFG-RATE, CFG-TP, the signal set or the dynamic model, which belong to the autopilot |
+| Not used | USB (the stock kernel has `CONFIG_USB_ACM` and `CONFIG_USB_SERIAL` unset anyway); the UARTs, which are the autopilot's (UART1) and the RTK cross-link's (UART2) |
 
 UART1 (the flight controller) and UART2 (RTCM between the two F9Ps for the moving baseline) stay as ArduPilot uses
-them (FRONTEND.md I9).
+them (FRONTEND.md I9). UBX-MON-COMMS, polled over I2C, shows UART1's txPending and overruns, which proves in flight
+that reading the I2C port does not disturb the Cube.
 
-**What to log, from each F9P, at 1-10 Hz:**
+**What to log, from each F9P, at 1-10 Hz** (1 Hz for RXM-RAWX on a 100 kHz bus):
 - **RXM-RAWX** and **RXM-SFRBX**: the RTK, the ephemeris, the zero-baseline check;
 - **NAV-PVT**, **NAV-HPPOSECEF/LLH** with their accuracy estimates (`sig_rtk_ns`), **NAV-RELPOSNED** (the
   moving-base vector between the antennas);
@@ -1010,9 +1036,9 @@ on one ADC clock, as Scheme 4 says.
 
 | Phase | What | Effort | Gate |
 |---|---|---|---|
-| **0. Sampler B on the bench, now** | Today's Brain-1 and SZG-DUALSFP, or the SZG-BRK-TXR. One RX pair from a GNSS chain: antenna, splitter (F9P on the other port), the GPIO Labs L1 LNA, filter, 30-40 dB more gain, about 300 mV rms. Or a HackRF playing gps-sdr-sim at a known C/N0. Tier (a)'s DMA snapshot in a test build with `RXCDRHOLD` patched in (1.3); offline `onebit_ddc.py`, acquisition, then GNSS-SDR on 10-60 s | 2-3 weeks | satellites acquired; C/N0 within 1-2 dB of the F9P's less the predicted 0.6 + 0.5 dB |
-| **1. Tier (a) in `dctx`** | the DMA writer, the reserved memory, the fold, the lane front, the second PPS tagger, `GNSS_CTRL`; capture tools; **measure**: `/dev/mem` read speed, GbE throughput, SD and USB write speeds; a terminated-input capture for spurs (2.3) | 2-4 weeks | the storage path chosen with numbers; fold and λ working through sampler B's injection-free path (λ from loopback) |
-| **2. Tier (b)** | the three DDC channels a lane (RTL written: 2.6), canceller, packer, recorder daemon (C) streaming over GbE, the block index, the converter, the GNSS-SDR configuration; roof recordings: one antenna on both lanes (5.4 test 2), then two antennas, then against the ground RFSoC with both 10 MHz recorded (test 3) | 6-10 weeks | Δt against the truth under 15-30 ps over 30 min |
+| **0. Sampler B on the bench, now** | Today's Brain-1 and SZG-DUALSFP, or the SZG-BRK-TXR. One RX pair from a GNSS chain: antenna, splitter (F9P on the other port), the GPIO Labs L1 LNA, filter, 30-40 dB more gain, about 300 mV rms. Or a HackRF playing gps-sdr-sim at a known C/N0. Tier (a)'s DMA snapshot in a test build with `RXCDRHOLD` patched in (1.3); offline `onebit_ddc.py`, acquisition, then GNSS-SDR on 10-60 s | 2-3 weeks | satellites acquired; C/N0 within 1-2 dB of the F9P's less the predicted 0.6 dB with the offline DDC at 8 bits (the sampler's one-bit loss: the gate), and 0.6 + 0.5 dB at 2 bits (the recorder's format; reported, not the gate) |
+| **1. Tier (a) in `dctx`** | the DMA writer, the reserved memory, the fold, the lane front, the second PPS tagger (`IO_CTRL[16:17]`, S2 and S3, is built: `dctx.py rxsel`, `gnss`); capture tools; **measure**: `/dev/mem` read speed, GbE throughput, SD and USB write speeds; a terminated-input capture for spurs (2.3) | 2-4 weeks | the storage path chosen with numbers; fold and λ working through sampler B's injection-free path (λ from loopback) |
+| **2. Tier (b)** | the three DDC channels a lane (RTL written: 2.6), canceller, packer, recorder daemon (C) streaming over GbE, the block index, the converter, the GNSS-SDR configuration; roof recordings: one antenna on both lanes (5.4 test 2), then two antennas, then against the ground RFSoC with both 10 MHz recorded (test 3) | 6-10 weeks | Δt against the truth within ±30 ps over 30 min, smoothed to 0.1 Hz with its mean removed; rms about 12 ps |
 | **3. The pod with sampler A** (FRONTEND.md phase 3) | the mux, `S_RX_SEL`, `S_GNSS_EN`, the injection: the start-up sequence (1.1), the fold's TDC against FRONTEND.md's 0.04-0.07 ps, the slip tests (5.4 test 1) | 2-3 weeks of gateware and software | λ steady for hours; TDC within its prediction |
 | **4. Flights** | with the ground RFSoC; the antennas' thermal test (a heated antenna against a shaded one on a zero baseline) | | the NF2FF phase closes |
 | 5. Optional | tier (c) (4-6 months), or the live-health acquisition alone (a few days); the tri-band lane (Appendix A) | | |
@@ -1044,7 +1070,7 @@ on one ADC clock, as Scheme 4 says.
    - one core;
    - no CMA;
    - uncached `/dev/mem`;
-   - no USB serial drivers;
+   - no USB serial drivers (no longer needed: the F9Ps are read over I2C, section 6);
    - SD at 25 MB/s.
 
    Each has a way round (3.2, 6), and each needs measuring or building. A PetaLinux/PYNQ image with CMA and the
@@ -1088,7 +1114,8 @@ Proposed; neither document was edited.
 5. **INTERFACES.md section 1:**
    - S2 (N1) and S3 (N3) as outputs, S11 (L4) as the F9P's PPS input;
    - section 4's sketch gains: the GNSS lanes, the fold, the DDC and the DMA.
-6. **The stock image's missing `cdc-acm`** should be noted beside I9.
+6. **I9.** Withdrawn: this note asked for the stock image's missing `cdc-acm` beside I9, when I9 was USB. I9 is
+   now each F9P's Qwiic I2C port (FRONTEND.md I9, 2026-12-01), so the driver does not matter.
 
 ---
 

@@ -1,0 +1,161 @@
+# The top-to-bottom reassessment: what was found and what is being done
+
+2026-12-01, the coordinator, answering Prompt 59 ("take a step back and reassess the whole strategy from top to
+bottom"). Two independent, read-only reviews were run:
+- [STRATEGY_A.md](STRATEGY_A.md): the concept, the electrical architecture, the parts and the simulations (findings
+  A1-A13).
+- [STRATEGY_B.md](STRATEGY_B.md): the floorplan, size, layers, routing method, remote use and first-run assembly
+  (findings B1-B17).
+
+This file records the coordinator's decision on each finding. One copy, for both boards.
+
+## The answers in brief
+
+| The owner's question | Answer |
+|---|---|
+| Is this the right architecture? | **Yes.** Retimed one-bit patterns, a per-line lab calibration and GNSS sampled on the launch edges fit the job; no alternative in this cost class beats it (A §1). The board alone can't deliver 10^-3; that comes from in-field ties and differencing, so what the board lets you observe in flight matters more than tighter open-loop drift. |
+| Is it implemented the right way? | **Mostly.** Under-engineered: the retiming (one delay knob, unmatched lanes, no in-flight view of the eye) and the level readout. Over-engineered: timing policed to 0.1 ps while level isn't policed at all. |
+| Are the parts right? | **Yes.** The risks are supply, not performance: the LTC6957-1 is end-of-life with no bypass. |
+| Do the simulations inform? | **The as-laid circuit and EM campaign does** (it found P27-P30). Three numbers aren't decision-grade as absolutes: P30's 100+ dB, the lab-to-flight headline, and the 4.6 ps gate. Missing: level in the thermal gate, a transient thermal run, P30 from the sampler's outputs, the seamed cans, and any SPICE. |
+| Floorplan and routing strategy? | **The order of the floorplan is right.** Its weak point is one 24 mm centre column that is clock tree, north-south artery, pMCU and telemetry at once. The router isn't the bottleneck; what it is asked to do is. Rails, long pairs and long slow nets should be planned copper, and the last nets closed by rework on a frozen board. |
+| Board size? | **80 mm is right for both.** Area isn't what is short. |
+| Layers? | **ECP5 on 8 layers: yes,** with In4 drawn as a real split plane. **Pod on 6 layers** for its first article: 8 layers would cost heater power it doesn't have. |
+| Robust, remote, first-run? | Lands, paste, slots and clearances are sound. Weak: recovery with nobody nearby (ECP5), no vibration estimate, no bottom fiducials, state kept outside git, and JLCPCB's 8-layer template never read from a cart. |
+
+## Decisions
+
+**Status key:** now = being done this week; RC3 = in the pod's next revision (RC2.1 stays the released fallback);
+owner = needs a person; noted = recorded, no change.
+
+| Finding | Decision | Boards | Status |
+|---|---|---|---|
+| A1 lanes unmatched (pod 45.2 ps by pair_skew, 33 ps by the review's hand figure; ECP5 73.8 ps) | Match each lane's data-minus-clock delay within 5 ps; a gated lane-match row in pair_skew | ECP5 now; pod RC3 | now |
+| A1 bench: the GTP's lane skew and its drift | Measure on the two bench Brain-1s before ordering; it needs a fast scope | pod | owner |
+| A2 no in-flight view of the eye | Gateware and firmware: dither the delay word on command, with the injection fold's bit-exact check as the detector; log both edges | both | now |
+| A3 level isn't in the thermal gate | Add a level path to sim/thermal_timing.py, reported beside P2f; re-rank the ECP5's heater layout before its placement is frozen; correct the README's stability row | both | now |
+| A4 level readout too coarse (0.022 dB a code) | A 16-bit I2C converter with its own reference in the zone: both detectors, and a Kelvin tap of +2V5_CML at each flip-flop | ECP5 now; pod RC3 | now |
+| A3, the flip-flop's own temperature (T1's study) | An 0402 NTC on the bottom face directly under each transmit flip-flop, read by the new converter: it turns the largest level unknown (0.086-0.137 dB at the swing's bound) into a measured term of about 10^-3 | ECP5 now; pod RC3 | now |
+| A5 two unbudgeted level terms | P28 tap switches fed from +3V3_RF. +2V5_CML: the pod gets remote sense at RC3 with the regulator's corner re-planned; the ECP5's In4 plane keeps the drop small, and the Kelvin taps make it observable | both | now / RC3 |
+| A6 P30 only from the sampler's input, ideal cans | Two more EM runs: from the sampler's Q and Q-bar (95 dB pass, 85 dB floor), and with seamed cans | both | now |
+| A7 no transient thermal | Add heat capacity; step ground idle to prop wash; give the settle time | both | now |
+| A8 bring-up plan thin | One ordered list in BRINGUP.md, each step with its pass number | both | now |
+| A9 FRONTEND.md names a bypass that isn't on the board | Fix the document | pod | now |
+| A10 LTC6957-1 end-of-life, no bypass | Two unfitted 0402 links round it; the owner buys the stock both boards need | ECP5 now; pod RC3 | now / owner |
+| A11 a tripped F401 drops the PLL and RF rails | Feed the two LDOs ahead of the fuse, so a trip drops only the heaters | pod | RC3 |
+| A12 the 85 C limit is an ambient rating | The set point becomes a per-campaign firmware number: flight air + 55 C (pod RC3 and ECP5; RC2.1 its own offset, +48 C by default, set from the measured +5V; first written as +58 C, which fails at the low supply corner) between 25 and 65 C; above 36 C air, flight air + 29 C up to 70 C. Every loop then regulates from -20 to 40 C air on both boards. A cold campaign needs a cold calibration (on site or in a cold box): the calibration and the flight must share one set point, and a stronger fan can't substitute. See docs/CAMPAIGN.md | both | now |
+| A13 bounds used as coefficients | Say in THERMAL.md that the gate ranks layouts and doesn't predict; replace the inputs with board 1's measurements | both | now |
+| A, flip-flop feed chokes | A bring-up experiment on one channel of board 1; no change now | both | noted |
+| B1, B3 the ECP5's open nets are walls in the centre column | Stop whole-board campaigns once the placement is frozen; close clusters by rip-and-rework. Move the telemetry chips out from under the fan-outs | ECP5 | now |
+| B2 rails are routed, not planned | Draw In4 in the zone by hand as a split plane; take every rail and GND off the router | ECP5 | now |
+| B4 the delay chip's pairs route on no stack | Lay DLY_IN/OUT, RX2, REF_MON and U104's outputs first, in reserved lanes; lanes on In5 under the banks for the long slow nets | ECP5 | now |
+| B5 no plane under the pod's pairs at the connector end | Solve it first (2D and the eye); then an In4 ground patch under the corridor, and RX1 off B.Cu over the bridge | pod | RC3 |
+| B6 the pod's flip-flop row has no margin | Addressed with A5, A11, the six decaps and Q501's re-siting; decided by a study of the row at the start of RC3 | pod | RC3 |
+| B7 no bending-mode estimate | Estimate it with the cover on; add a mid-span support in the cover if it's under 100 Hz; a tap test in bring-up | both | now |
+| B8 recovery with nobody nearby | A golden bitstream the flash falls back to, a watchdog on PROGRAMN, and a boot strap for the pMCU that the FPGA can drive | ECP5 | now |
+| B9 the ECP5's state is outside git | The placement, hardware set and gate scripts move into tracked directories; hardware/ gets the best board at the next campaign's result | ECP5 | now |
+| B10 the 8-layer template was never read at JLCPCB | Read the cart and the stack-up dialog: ten minutes of a person's time | ECP5 | owner |
+| B11 mfg/release/ holds RC1 | Build RC2.1's release now that the parity gate is clear | pod | now |
+| B12 no bottom fiducials, layer numbers or stack-up table | Add all three | ECP5 now; pod RC3 | now |
+| B13 J901's tab is 0.38 mm from the cold slot | Accepted at 0.38 mm. Moving it north doesn't fit (the tabs need 12.94 mm of a 12.0 mm band), and widening the slot's bridge costs 0.15-0.2 ps of P2f. 0.38 mm is above JLCPCB's 0.3 mm copper-to-routed-edge rule. The rule: every pad 1.0 mm from a slot; edge-mounted connector tabs 0.35 mm or more from any routed edge | pod | noted |
+| B14 0.30/0.15 mm vias board-wide | After closure, grow every via to 0.45/0.25 where the copper allows | ECP5 | now |
+| B15 0.12 mm between lands under the BGA | Say so in the order notes; check the DFM preview | ECP5 | now |
+| B16, B17 In1's share of the slot's conduction; the clock section at its rating | Recorded; see A12 for the set point | both | noted |
+| B, sequence | Order the pod first as the pathfinder, and let its measurements settle the ECP5's order | both | owner |
+| B, size | No growth. Add 6 mm at y 60 on the ECP5 only if ten or more nets remain after the planned lanes and planes | ECP5 | noted |
+
+## The pod's RC3
+
+RC2.1 passes every gate and stays the released, orderable board. **RC3 is now a pass through the generator with a
+full re-route,** not a rework of RC2.1. The reason is the rules audit of 2026-12-01
+([../CLAUDE_PCB_AUDIT.md](../CLAUDE_PCB_AUDIT.md)): 631 rows, 286 open, and findings spread over the whole board. The
+owner has said a full re-route is acceptable. The pod stays on 6 layers.
+
+**Safety, first:**
+1. A heater arm line: the over-temperature interlock's pull-up fed from a pMCU pin with a pull-down, so a blank,
+   reset or bootloading pMCU holds every heater off. Two set lines sit on the ROM bootloader's UART pins, and a blank
+   chip runs that bootloader. Plus 100 k on each set line and 100 nF on NRST.
+
+**From the two strategy reviews:**
+2. The lane match within 5 ps (A1).
+3. The flip-flop row (B6): +2V5_CML's remote sense or a real plane, the six decoupling capacitors, Q501 re-sited with
+   its junction temperature as a placement rule, the heater pass devices as on the ECP5.
+4. The 16-bit converter with Kelvin taps (A4), an NTC under each transmit flip-flop, the tap switches on +3V3_RF
+   (A5), the LTC6957-1 links (A10), the two LDOs fed ahead of the fuse (A11).
+5. An In4 ground patch under the connector-end pairs (B5; for the return path, not eye margin).
+6. Bottom and local fiducials, layer numbers, the stack-up block, J901 1 mm north (B12, B13).
+7. The pairs' uncoupled stretches and a derived pair-to-pour rule.
+
+**From the rules audit (each measured on RC2.1):**
+8. Decoupling at its pins: about 20 of 100 IC supply pins have no capacitor within 5 mm; all nine VIO capacitors sit on
+   the tongue, up to 75 mm from their loads.
+9. Ground vias under the exposed pads that have none (the three TPS7A94s, the two HD3SS3212s) or only one.
+10. No via holes in component pads (12 today).
+11. A ground via within 1 mm of every fast via, or the acceptance rule met by construction (33-36 of 127 fail today).
+12. Ground under the CLK_Q2 pair (12 mm of each leg has none); the heater track out of J801's launch.
+13. A series capacitor on the GNSS sampler taps J702 and J802 (DC-coupled through 1 k today).
+14. Parts at their power: R456 into a short (0.16 W on an 0402), R101-R103, and the 1 ohm heater sense resistors
+    (0.25 W parts at 0.18-0.22 W).
+15. A bypass capacitor at the rail end of each flip-flop output feed. The Q feeds have C286 and C386; the two Q-bar
+    feeds get one each. Not on the first choke's far pad: that would short the low band through 100 nH.
+16. SMA spacing for a torque wrench (J101 to J402 is 12.0 mm; the rule is 14).
+17. Power and ground vias at their class size with two per layer change; ground vias at the far ground pads; fences;
+    RF shunt parts' ground vias; the tap nets' class; the test points' grounds.
+18. A Basic-parts pass on the BOM (115 of 139 codes are Extended: about $297 of feeder fees).
+
+**Thermal (T1):** 1.5 ohm heater strings (2.5 W a group, as on the ECP5), with one string fed from 3.3 V. That gives
++6.7 C of cold-end window at today's 5 V current (all strings on 5 V would need 2.0 A, SYZYGY's per-port limit).
+Conditions: the new pass devices pass the Tj gate at the higher peak; the 3.3 V string has its own path from the
+connector, sharing no copper with the clock, PLL or RF regulators' feeds; the 3.3 V pin's total at full heat is 1.6 A
+or less. Also the heater re-rank: RC3 gets its own, since RC2.1's positions fail the level gate with 1.5 ohm
+strings. No foam change.
+
+**The heater pass device and scaling (both boards, 2026-12-01, from S6's low-supply check):** the groups were
+limited by headroom across the FET at the low supply corner (SYZYGY's 4.5 V; the ECP5 buck's minimum), and by
+ladders scaled from a sagging +3V3. So:
+- BUK98150-55A/CUF replaces the BSP295 (same SOT-223 land): a third of the on-resistance, 15 K/W against 25.
+  Linear-mode use was checked: the derated DC SOA is 2.7-3.3 x each worst point's power, and the electrothermal loop
+  gain is 0.23-0.48. The phase margin is 72-76 degrees (51 degrees in the cautious nodal sweep).
+- The pod's sense resistors are 0.5 ohm.
+- Each ladder reaches full scale at +3V3 = 3.0 V (design x 3.3/3.0), and the firmware caps each group at its design
+  current.
+- Every group then delivers its design current at every corner. The pod's Tj is 103-114 C steady and 124-140 C in
+  the fault bound.
+
+**A shorted heater pass device (both boards, 2026-12-01):** THERM_N acts only on the gates, so it can't stop it, and
+with one group shorted, 18-32 parts in the zone exceed their 85 C rating (flip-flop A up to 119 C). So each heater feed
+gets a high-side cut, enabled by THERM_N:
+- the pod: a load switch on the 5 V heater bus and one on group 1's 3.3 V branch;
+- the ECP5: the TPS2121 mux's OV pins, driven from THERM_N low.
+THERM_N's pull-up comes from HEAT_ARM, so the cut also covers a blank or reset pMCU and the firmware's stuck-loop trip.
+
+**Mounting (B7):** the first bending mode with the cover is 137-197 Hz, so no cover support is needed. The pod's
+far-end lugs must be fixed to the airframe at 100 kN/m or stiffer per hole; without them it is 60-105 Hz.
+
+**The pass devices' Tj gate (both boards, 2026-12-01), in two lines:**
+- Steady: every flight and lab case at 5.5 V, junction 125 C or less.
+- Fault bound: one loop stuck at half supply, 5.5 V, a 40 C day, the 70 C set point. The junction stays under the
+  part's 150 C maximum, with the margin reported, along with the over-temperature cut-off's time to act.
+
+A single-layer pour can't hold the fault bound to 125 C with 1.5 ohm strings. Holding it there would cost the 1.5 ohm
+strings and their +6.7 C. The bound is a stuck-gate fault, which the cut-off ends; RC2.1's Q501 was accepted on the
+same standard. Drain pours of 120 mm2 or more are a placement rule.
+
+**Also decided for RC3 (2026-12-01):**
+- +2V5_CML: a planned In2 plane through the flip-flop row plus remote sense, no board growth (RC3_PLAN option B).
+  R418 16.7 k.
+- No ferrites between the channels' rails: a bead after the sense point puts a drop back.
+- The GTP REFCLK has 1.8-2.3 dB over the GTP's 350 mV at the buffer's minimum output (4.7-5.2 dB typical), with
+  0.1-0.2 dB lost on the way. No change is needed. A bring-up step measures it at J104.
+
+**RC2.1 will not be produced** (the owner, 2026-12-01: "I hope that Pod RC2 will not be produced, given the issues
+found"). RC3 is the pod board; RC2.1's release stays in git as history.
+
+**Also decided 2026-12-01 (Prompt 62), both boards:**
+- Via in pad is allowed: JLCPCB's Epoxy Filled & Capped is the 6-20 layer default. Vias in pads are listed for the
+  order, not failed.
+- Material FR4 TG170 (High-Tg, for two lead-free reflows on a multilayer board), per JLCPCB's multilayer design guide.
+  The guide's other checks become gates: 3W spacing (4-5W for GHz clocks and lanes), ground stitched at lambda/10 or
+  less near fast and RF nets, no acute-angle junctions, hole aspect ratio 10:1 or less, three fiducials on each side,
+  and no fast net crossing a split in its nearest plane.
+- The LTC6957-1 is in Last Time Buy, so a replacement (ADI's ADCLK905, ADCLK907 or ADCLK925, or no squarer) is being
+  evaluated (S6).

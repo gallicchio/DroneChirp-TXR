@@ -13,11 +13,25 @@
 #include "config.h"
 #include "regs.h"
 #include "heater.h"
+#if POD_RC3
+#include "gen/thermal_model_rc3.h"          /* RC3's layout A (Thermal agent T2) */
+#else
 #include "gen/thermal_model.h"
+#endif
 #include "sim_sensors.h"
 
 _Static_assert(TM_NG == HEATER_N, "the thermal model and the firmware must have the same number of loops");
 _Static_assert(TM_P_TOTAL_MAX_MW == HEATER_MAX_MW_DEFAULT, "the model was designed for the firmware's budget");
+/* each group's cap, the largest (config.h) */
+static double group_cap_max(void)
+{
+    static const uint16_t g[HEATER_N] = HEATER_GROUP_MAX_MW_K;
+    double m = 0;
+    for (int k = 0; k < HEATER_N; k++)
+        if (g[k] > m)
+            m = g[k];
+    return m;
+}
 
 typedef struct {
     int c;              /* the case */
@@ -30,6 +44,7 @@ typedef struct {
 } plant_t;
 
 static plant_t pl;
+static int boot_blank;              /* setup() boots a new board (blank CAL flash) instead of one in service */
 
 /* Gauss-Jordan with partial pivoting; returns 0 if singular */
 static int inv_n(const double a_in[TM_NG][TM_NG], double o[TM_NG][TM_NG])
@@ -139,7 +154,10 @@ static void setup(int c, double lag_x, double c_x)
         pl.lag[k] = tm_lag_s[k] * lag_x;
         pl.T[k] = pl.T0[k];
     }
-    sim_boot();
+    sim_reset();
+    if (boot_blank)
+        sim_cal_blank();
+    app_init();
     /* U515 at the model's board temperature beside F401 in this case (sim/thermal.py, docs/THERMAL.md "F401"; the
      * Brain-1 18 C over the lab's air, 10 C over flight's): F401's warm-up cap (config.h) follows it */
     senv.tmpx_c[FUSE_TMPX_K] = strstr(tm_cases[c].name, "prop wash") ? 11.6
@@ -230,15 +248,15 @@ static void t_closed_loop(void)
         CHECK(r.step_peak < 2.0);
         CHECK(r.final_err < 0.05);
         CHECK(r.crossings <= 2);
-        CHECK(pl.peak_total_mw <= HEATER_MAX_MW_DEFAULT * 1.01);
-        CHECK(pl.peak_group_mw <= HEATER_GROUP_MAX_MW * 1.01);
+        CHECK(pl.peak_total_mw <= TM_P_TOTAL_MAX_MW * 1.01);
+        CHECK(pl.peak_group_mw <= group_cap_max() * 1.01);
         CHECK_EQ(pod_reg16(REG_STATUS) & ST_OVERTEMP, 0);
         if (all_regulate(tm_cases[c].reg))
             CHECK(r.zone_ok);
         /* where 10 C colder needs more than the budget (prop wash at 0 C uses all 6.5 W), the firmware holds the
          * groups at the total limit, no more */
         if (none_regulate(tm_cases[c].reg_drop))
-            CHECK(pl.last_total_mw > HEATER_MAX_MW_DEFAULT * 0.97 && pl.last_total_mw <= HEATER_MAX_MW_DEFAULT * 1.01);
+            CHECK(pl.last_total_mw > TM_P_TOTAL_MAX_MW * 0.97 && pl.last_total_mw <= TM_P_TOTAL_MAX_MW * 1.01);
     }
     /* every loop runs: each group's heater, PWM channel 4 included, carries current at the set point */
     setup(case_named("prop wash"), 1.0, 1.0);
@@ -246,7 +264,7 @@ static void t_closed_loop(void)
     for (int k = 0; k < HEATER_N; k++) {
         CHECK(sim_pwm(k) > 0);
         CHECK_NEAR(pod_reg16(REG_HEATER_MW + 2 * k), tm_cases[pl.c].p_w[k] * 1000.0, 120.0);
-        CHECK_NEAR(pod_reg16(REG_HEATER_MA_K(k)), sim_heater_mw(k) / 5.0, 3);
+        CHECK_NEAR(pod_reg16(REG_HEATER_MA_K(k)), sim_heater_ma(k), 3);     /* (RC3: group 1 on 3.3 V) */
         CHECK_NEAR((int16_t)pod_reg16(REG_TEMP + 2 * k), 6500, 2);
     }
 }
@@ -272,7 +290,7 @@ static void t_limits(void)
 {
     /* a 3 W total limit is respected from cold, and the rate limit holds the steps */
     setup(case_named("prop wash"), 1.0, 1.0);
-    CHECK_EQ(pod_reg16(REG_HEATER_MAX_MW), HEATER_MAX_MW_DEFAULT);
+    CHECK_EQ(pod_reg16(REG_HEATER_MAX_MW), TM_P_TOTAL_MAX_MW);
     pod_wreg16(REG_HEATER_MAX_MW, 3000);
     double prev[TM_NG] = { 0 }, worst = 0;
     for (int s = 0; s < 4 * 600; s++) {         /* 10 min in 250 ms steps */
@@ -328,25 +346,280 @@ static void t_fuse_cap(void)
     /* the app: from cold in prop wash with U515 at 55 C, the heaters together climb to the 55 C cap, and no further */
     setup(case_named("prop wash"), 1.0, 1.0);
     senv.tmpx_c[FUSE_TMPX_K] = 55.0;
-    double peak = 0, cap = heater_fuse_cap_mw(5500, 1, 320, 5000);    /* the sim's other 5 V draw: 320 mA */
+    /* F401 carries the groups on 5 V (RC3's 3.3 V group is outside it: config.h HEATER_SUPPLY_K) */
+    static const int sup[TM_NG] = HEATER_SUPPLY_K;
+    /* the sim's other draw through F401: 320 mA (RC3: less the two LDOs', 70 + 120 mA, fed ahead of it) */
+    int32_t other = (int32_t)env.i5_base_ma;
+#if POD_RC3
+    other -= (int32_t)(env.i_pll_ma + env.i_rf_ma);
+#endif
+    double peak = 0, cap = heater_fuse_cap_mw(5500, 1, other, 5000);
     for (int s = 0; s < 4 * 120; s++) {         /* 2 min in 250 ms steps: past the rate limit's ramp */
         sim_run_ms(250);
         double tot = 0;
         for (int k = 0; k < TM_NG; k++)
-            tot += sim_heater_mw(k);
+            if (sup[k] == HEATER_ON_5V)
+                tot += sim_heater_mw(k);
         if (tot > peak)
             peak = tot;
     }
     CHECK(peak <= cap * 1.01 + 10.0);
     CHECK(peak >= cap * 0.97);
+    for (int k = 0; k < TM_NG; k++)
+        if (sup[k] == HEATER_ON_3V3)
+            CHECK(sim_heater_mw(k) > 1000.0);  /* RC3: the 3.3 V group heats on, outside F401's cap */
     /* U515 silent (it NAKs until the sensors' cycle marks it failed): the 60 C point, lower still */
     senv.nak[SIM_S_TMPX0 + FUSE_TMPX_K] = 1;
-    double tot = 0, fallback = heater_fuse_cap_mw(0, 0, 320, 5000);
+    double tot = 0, fallback = heater_fuse_cap_mw(0, 0, other, 5000);
     sim_run_ms(30000);
     for (int k = 0; k < TM_NG; k++)
-        tot += sim_heater_mw(k);
+        if (sup[k] == HEATER_ON_5V)
+            tot += sim_heater_mw(k);
     CHECK(tot <= fallback * 1.01 + 10.0);
     senv.nak[SIM_S_TMPX0 + FUSE_TMPX_K] = 0;
 }
 
-TESTS(heater_tests) = { T(t_closed_loop), T(t_robustness), T(t_limits), T(t_fuse_cap), { 0, 0 } };
+static uint16_t hs(void) { return pod_reg16(REG_HEAT_STATE); }
+static double pwm_total(void)
+{
+    double p = 0;
+    for (int k = 0; k < HEATER_N; k++)
+        p += sim_heater_mw(k);
+    return p;
+}
+
+static void t_power_up_default(void)
+{
+    /* a new board (blank CAL flash): the heaters wait for a command, so a first power-up draws the board's own
+     * current and nothing else (the coordinator, 2026-12-01) */
+    boot_blank = 1;
+    setup(case_named("lab"), 1.0, 1.0);
+    boot_blank = 0;
+    sim_run_ms(60000);
+    CHECK_EQ(pod_reg16(REG_CONTROL), CONTROL_DEFAULT);
+    CHECK_EQ(pod_reg16(REG_CONTROL) & CTL_HEATERS_ON, 0);
+    CHECK_EQ(pl.peak_total_mw, 0.0);
+    CHECK_EQ(pod_reg16(REG_STATUS) & (ST_WARMUP | ST_ZONE_OK | ST_HEATER_FAULT), 0);
+    CHECK_EQ(hs() & (HS_AUTOSTART | HS_AT_LIMIT | HS_READY), 0);
+    CHECK(pod_reg16(REG_FAULTS) & FAULT_CAL);
+#ifndef NO_LED_HEAT
+    CHECK_EQ(sim_led(PIN_LED_HEAT), 0);
+#endif
+    CHECK_EQ((int16_t)pod_reg16(REG_SETPOINT), SETPOINT_DEFAULT_C100);
+    /* commanded, they warm the zone up as before */
+    pod_wreg16(REG_CONTROL, CONTROL_RUN);
+    sim_run_ms(2000);
+    CHECK(pod_reg16(REG_STATUS) & ST_WARMUP);
+    CHECK(pwm_total() > 1000.0);
+    sim_run_ms(30 * 60 * 1000);
+    CHECK(pod_reg16(REG_STATUS) & ST_ZONE_OK);
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_WARMUP, 0);
+    /* bring-up sets the stored flag once the board is proven: the next power-up starts them itself */
+    pod_wreg16(REG_CAL + CAL_HEAT_AUTO, CAL_HEAT_AUTO_ON);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_CAL_SAVE);
+    sim_run_ms(50);
+    CHECK(hs() & HS_AUTOSTART);
+    CHECK_EQ(pod_reg16(REG_FAULTS) & FAULT_CAL, 0);
+    sim_mcu_reset(RESET_CAUSE_POWER);
+    sim_run_ms(30);                                             /* R_GA read again: the pod answers */
+    CHECK_EQ(pod_reg16(REG_CONTROL), CONTROL_RUN);
+    sim_run_ms(3000);
+    CHECK(hs() & HS_AUTOSTART);
+    /* and any other value of the flag, an erased FFFFh included, does not */
+    static const uint16_t off[] = { 0x0000, 0xFFFF, 0x0002, 0x0101 };
+    for (unsigned i = 0; i < sizeof off / sizeof off[0]; i++) {
+        pod_wreg16(REG_CAL + CAL_HEAT_AUTO, off[i]);
+        pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_CAL_SAVE);
+        sim_run_ms(50);
+        sim_mcu_reset(RESET_CAUSE_POWER);
+        sim_run_ms(30);
+        CHECK_EQ(pod_reg16(REG_CONTROL), CONTROL_DEFAULT);
+        pl.peak_total_mw = 0;
+        sim_run_ms(5000);
+        CHECK_EQ(pl.peak_total_mw, 0.0);
+        CHECK_EQ(hs() & HS_AUTOSTART, 0);
+    }
+}
+
+static void t_setpoint(void)
+{
+    /* the set point per campaign (review A12; config.h): limits, taken only with the outputs off, the warm-up again,
+     * the stored value, and the calibration's tag */
+    setup(case_named("lab"), 1.0, 1.0);
+    sim_run_ms(25 * 60 * 1000);
+    CHECK(pod_reg16(REG_STATUS) & ST_ZONE_OK);
+    CHECK_EQ(hs() & (HS_CAL_MISMATCH | HS_CAL_UNTAGGED), 0);    /* calibrated at 65.00 C, flown at 65.00 C */
+    /* a hot-day campaign: 68 C */
+    uint16_t bw = pod_reg16(REG_BAD_WRITES);
+    pod_wreg16(REG_SETPOINT, 6800);
+    sim_run_ms(1000);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 6800);
+    CHECK_EQ(pod_reg16(REG_BAD_WRITES), bw);
+    CHECK(pod_reg16(REG_STATUS) & ST_WARMUP);                   /* the warm-up starts again */
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_ZONE_OK, 0);
+    CHECK(hs() & HS_CAL_MISMATCH);                              /* the calibration was taken at 65 C */
+    CHECK_EQ(hs() & (HS_CAL_UNTAGGED | HS_READY), 0);
+    sim_run_ms(20 * 60 * 1000);
+    CHECK(pod_reg16(REG_STATUS) & ST_ZONE_OK);
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_WARMUP, 0);
+    for (int k = 0; k < HEATER_N; k++)
+        CHECK_NEAR(pl.T[k], 68.0, 0.05);
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_OVERTEMP, 0);
+    /* the limits: 25.00 to 70.00 C */
+    static const uint16_t bad[] = { 2499, 7001, 8000, 0, 0xFFFF, 0x8000 };
+    for (unsigned i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        bw = pod_reg16(REG_BAD_WRITES);
+        pod_wreg16(REG_SETPOINT, bad[i]);
+        sim_run_ms(2);
+        CHECK_EQ(pod_reg16(REG_SETPOINT), 6800);
+        CHECK_EQ(pod_reg16(REG_BAD_WRITES), bw + 1);
+    }
+    pod_wreg16(REG_SETPOINT, 2500);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 2500);
+    pod_wreg16(REG_SETPOINT, 7000);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 7000);
+    /* not with the outputs on: it would void the calibration under a map */
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_OUTPUT_EN);
+    bw = pod_reg16(REG_BAD_WRITES);
+    pod_wreg16(REG_SETPOINT, 6500);
+    sim_run_ms(2);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 7000);
+    CHECK_EQ(pod_reg16(REG_BAD_WRITES), bw + 1);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN);
+    pod_wreg16(REG_SETPOINT, 6500);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 6500);
+    /* the calibration's tag: within 0.10 C or flagged; none recorded is flagged too */
+    static const struct { int16_t sp; int mismatch; } tol[] = {
+        { 6500, 0 }, { 6510, 0 }, { 6511, 1 }, { 6490, 0 }, { 6489, 1 }, { 6800, 1 }, { 6500, 0 },
+    };
+    for (unsigned i = 0; i < sizeof tol / sizeof tol[0]; i++) {
+        pod_wreg16(REG_SETPOINT, (uint16_t)tol[i].sp);
+        sim_run_ms(3);
+        CHECK_EQ((hs() & HS_CAL_MISMATCH) != 0, tol[i].mismatch);
+        CHECK_EQ(hs() & HS_CAL_UNTAGGED, 0);
+    }
+    pod_wreg16(REG_CAL + CAL_AT_SETPOINT, 0xFFFF);
+    sim_run_ms(3);
+    CHECK_EQ(hs() & (HS_CAL_MISMATCH | HS_CAL_UNTAGGED), HS_CAL_MISMATCH | HS_CAL_UNTAGGED);
+    /* a calibration taken at 68 C, the set point stored for the campaign: the next power-up flies it */
+    pod_wreg16(REG_CAL + CAL_AT_SETPOINT, 6800);
+    pod_wreg16(REG_CAL + CAL_SETPOINT, 6800);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_CAL_SAVE);
+    sim_run_ms(50);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 6500);                    /* storing does not move the one in use */
+    CHECK(hs() & HS_CAL_MISMATCH);
+    sim_mcu_reset(RESET_CAUSE_POWER);
+    sim_run_ms(30);                                             /* R_GA read again: the pod answers */
+    sim_run_ms(100);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), 6800);
+    CHECK_EQ(hs() & (HS_CAL_MISMATCH | HS_CAL_UNTAGGED), 0);
+    /* a stored value outside the limits is not taken */
+    pod_wreg16(REG_CAL + CAL_SETPOINT, 8000);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN | CTL_CAL_SAVE);
+    sim_run_ms(50);
+    sim_mcu_reset(RESET_CAUSE_POWER);
+    sim_run_ms(30);                                             /* R_GA read again: the pod answers */
+    sim_run_ms(100);
+    CHECK_EQ(pod_reg16(REG_SETPOINT), SETPOINT_DEFAULT_C100);
+}
+
+static void t_ready_to_map(void)
+{
+    /* "a loop at its floor or limit" and "ready to map" (T1; config.h), from a cold start in the lab's air */
+    setup(case_named("lab"), 1.0, 1.0);
+    sim_run_ms(30000);
+    CHECK(hs() & HS_AT_LIMIT);                                  /* warming up: every group at its full scale */
+    CHECK_EQ(hs() & HS_READY, 0);
+    int t_zone = -1, t_free = -1, t_g[4] = { -1, -1, -1, -1 };
+    for (int sec = 30; sec < 40 * 60; sec++) {
+        sim_run_ms(1000);
+        uint16_t h = hs();
+        if (t_zone < 0 && (pod_reg16(REG_STATUS) & ST_ZONE_OK))
+            t_zone = sec;
+        if (t_free < 0 && !(h & HS_AT_LIMIT))
+            t_free = sec;
+        for (unsigned g = 1; g <= 3; g++)
+            if (t_g[g] < 0 && HS_GRADE(h) >= g)
+                t_g[g] = sec;
+        CHECK_EQ((h & HS_READY) != 0, HS_GRADE(h) != 0);
+    }
+    printf("    lab, from cold: in the band at %d s, no loop at a limit from %d s, ready to map at %d s (3e-4: %d s, "
+           "1e-4: %d s)\n", t_zone, t_free, t_g[1], t_g[2], t_g[3]);
+    CHECK(t_zone > 0 && t_free > 0 && t_g[1] > 0 && t_g[2] > 0 && t_g[3] > 0);
+    CHECK(t_g[1] >= t_zone + HEATER_READY_S);                   /* the whole window inside the band */
+    CHECK(t_g[1] >= t_free);
+    CHECK(t_g[2] >= t_zone + HEATER_READY2_S && t_g[2] >= t_g[1]);
+    CHECK(t_g[3] >= t_g[2] + HEATER_READY2_S);
+    CHECK(t_g[3] < 30 * 60);
+    /* the air drops 3 C: the loops hold the band, but the heaters' total moves, and "ready" goes until it is steady */
+    double before = pl.last_total_mw;
+    for (int k = 0; k < TM_NG; k++)
+        pl.T0[k] -= 3.0;
+    int t_lost = -1, t_back = -1, zone_lost = 0;
+    for (int sec = 0; sec < 15 * 60; sec++) {
+        sim_run_ms(1000);
+        if (!(pod_reg16(REG_STATUS) & ST_ZONE_OK))
+            zone_lost = 1;
+        if (t_lost < 0 && !(hs() & HS_READY))
+            t_lost = sec;
+        if (t_lost >= 0 && t_back < 0 && (hs() & HS_READY))
+            t_back = sec;
+    }
+    printf("    the air 3 C colder: the total from %.0f to %.0f mW; ready lost after %d s, back after %d s%s\n", before,
+           pl.last_total_mw, t_lost, t_back, zone_lost ? " (the band was left)" : " (the band held throughout)");
+    CHECK(pl.last_total_mw - before > HEATER_READY_MW);
+    CHECK(t_lost >= 0 && t_lost < 60);
+    CHECK(t_back > t_lost + HEATER_READY_S - HEATER_AVG_S);
+    /* the band left, however briefly: gone at once */
+    CHECK(hs() & HS_READY);
+    pl.T[0] += 0.6;
+    sim_run_ms(1500);
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_ZONE_OK, 0);
+    CHECK_EQ(hs() & HS_READY, 0);
+    sim_run_ms(60000);
+    CHECK_EQ(hs() & HS_READY, 0);                               /* and not back before its window */
+    /* the cap below what the zone needs: the total sits at it; "at a limit", never "ready" */
+    sim_run_ms(10 * 60 * 1000);
+    CHECK(hs() & HS_READY);
+    pod_wreg16(REG_HEATER_MAX_MW, 800);
+    sim_run_ms(5000);
+    CHECK_EQ(hs() & HS_AT_LIMIT, 0);                            /* not yet 10 s */
+    sim_run_ms(8000);
+    CHECK(hs() & HS_AT_LIMIT);
+    sim_run_ms(10 * 60 * 1000);
+    CHECK(hs() & HS_AT_LIMIT);
+    CHECK_EQ(hs() & HS_READY, 0);
+    pod_wreg16(REG_HEATER_MAX_MW, TM_P_TOTAL_MAX_MW);
+    /* a set point the air does not suit: where the model says a loop cannot regulate, or needs less than the floor
+     * (HEATER_FLOOR_MW) or more than HEATER_LIMIT_PCT of its group to hold it (T2's definition; RC3's hot day at 65 C
+     * puts groups 1 and 4 under 50 mW), the bit says so */
+    static const uint16_t gcap[HEATER_N] = HEATER_GROUP_MAX_MW_K;
+    for (int c = 0; c < TM_NCASES; c++) {
+        setup(c, 1.0, 1.0);
+        sim_run_ms(45 * 60 * 1000);
+        int all = all_regulate(tm_cases[c].reg);
+        for (int k = 0; k < HEATER_N; k++)
+            if (tm_cases[c].p_w[k] * 1000.0 < HEATER_FLOOR_MW || tm_cases[c].p_w[k] * 1000.0 * 100.0 >
+                                                                    (double)gcap[k] * HEATER_LIMIT_PCT)
+                all = 0;
+        printf("    %-26s after 45 min: %s, HEAT_STATE %04x\n", tm_cases[c].name,
+               all ? "every loop regulates inside its floor and limit" : "a loop cannot regulate, or sits at its "
+               "floor or limit", hs());
+        if (all) {
+            CHECK_EQ(hs() & HS_AT_LIMIT, 0);
+            CHECK(hs() & HS_READY);
+        } else {
+            CHECK(hs() & HS_AT_LIMIT);
+            CHECK_EQ(hs() & HS_READY, 0);
+        }
+    }
+    /* heaters off: neither */
+    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT);
+    sim_run_ms(15000);
+    CHECK_EQ(hs() & (HS_AT_LIMIT | HS_READY), 0);
+}
+
+TESTS(heater_tests) = {
+    T(t_power_up_default), T(t_setpoint), T(t_ready_to_map), T(t_closed_loop), T(t_robustness), T(t_limits),
+    T(t_fuse_cap), { 0, 0 }
+};

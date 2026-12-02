@@ -82,9 +82,10 @@ NXM, NYM = TH.grid()[0].shape                        # cells along the board (th
 
 # ---- the heater circuit (gen/sch_heat.py; firmware/src/config.h) ----
 V_HEAT = 5.0
-R_STRING = 10.0                  # five 2 ohm 2512s
+R_STRING = TH.R_STRING          # five 2 ohm 2512s (RC2.1), five 1.5 ohm (RC3: DRONECHIRP_REV=rc3, sim/thermal.py)
 KR = R_STRING / V_HEAT ** 2      # P_resistors = KR P^2, P = V_HEAT I the group's power (the firmware's mW)
-P_GROUP_MAX = 2.0                # 0.40 A x 5 V (HEATER_GROUP_MAX_MW)
+I_GROUP = 0.50 if R_STRING < 10.0 else 0.40     # a group's design current, A
+P_GROUP_MAX = I_GROUP * V_HEAT  # 0.40 A x 5 V (HEATER_GROUP_MAX_MW); RC3 0.50 A x 5 V
 P_TOTAL_MAX = 5.0                # HEATER_MAX_MW_DEFAULT: the 5 V budget
 P_MIN = 0.05                     # a margin above zero, so no loop sits on its floor
 P_CAP = P_GROUP_MAX              # the search's ceilings per group and in total (prop wash): --p-max, --p-total
@@ -777,6 +778,10 @@ class Scorer:
             tps = dt @ TIMING["W"].T                     # (B, K, cases, paths)
             tfrac = tps / TIMING["budget"]
             main = T_SCALE * tfrac.max((1, 2, 3)) + C_WEIGHT * worst
+            if TIMING.get("wall") is not None:           # (--paths with L, Ls or LM: the timing paths hold their budgets)
+                gm = sum(tfrac[..., g].max((1, 2, 3)) for g in TIMING["groups"] if g.any()) / len(TIMING["groups"])
+                main = (T_SCALE * gm + C_WEIGHT * worst
+                        + 20.0 * np.clip(tfrac[..., TIMING["wall"]].max((1, 2, 3)) - 1.0, 0, None))
         Pu = P[:, self.used_all]
         viol = (np.clip(P_MIN - Pu, 0, None).sum((1, 2)) + np.clip(Pu - P_CAP, 0, None).sum((1, 2))
                 + np.clip(P[:, self.wash_all].sum(-1) - P_TOTAL_CAP, 0, None).sum(-1))
@@ -1361,7 +1366,7 @@ def sensitivity(el, sensor_nodes, tset, split, hot=True):
     save = (KR, P_GROUP_MAX)
     for v in (4.75, 5.25):
         try:
-            KR, P_GROUP_MAX = R_STRING / v ** 2, 0.40 * v
+            KR, P_GROUP_MAX = R_STRING / v ** 2, I_GROUP * v
             res = direct(el, sensor_nodes, tset, split)
         finally:
             KR, P_GROUP_MAX = save
@@ -1518,7 +1523,8 @@ def print_result(model, lay, sc, tset, split, title=""):
         tw = timing_worst(det)
         d["timing"] = tw
         print("   timing (worst over the variants and cases, against each path's budget): worst %.0f %% of budget; %s"
-              % (100 * tw["worst_frac"], "; ".join("%s %.2f ps (%.0f %%)" % (k, v["ps"], 100 * v["frac"])
+              % (100 * tw["worst_frac"], "; ".join(("%s %.4f dB (%.0f %%)" if k.startswith("L") else
+                                                    "%s %.2f ps (%.0f %%)") % (k, v["ps"], 100 * v["frac"])
                                                    for k, v in tw["paths"].items())), flush=True)
     return det, d
 
@@ -1530,7 +1536,7 @@ def timing_worst(det):
     for i, pid in enumerate(TIMING["ids"]):
         ps, fr = float(tps[..., i].max()), float(tf[..., i].max())
         if pid not in out or fr > out[pid]["frac"]:
-            out[pid] = dict(ps=round(ps, 2), frac=round(fr, 3), budget_ps=float(TIMING["budget"][i]),
+            out[pid] = dict(ps=round(ps, 4 if pid.startswith("L") else 2), frac=round(fr, 3), budget_ps=float(TIMING["budget"][i]),
                             label=TIMING["labels"][i])
     return dict(worst_frac=round(float(tf.max()), 3), paths=out)
 
@@ -1544,15 +1550,36 @@ def setup_timing(only=None):
     P = TT.parts()
     names = list(P)
     EXTRA = [(n, [TH.xy(r) for r in P[n]]) for n in names]
+    # (Thermal agent T1, 2026-12-01) the level paths, only when --paths names them (L, Ls): sim/thermal_timing.py's
+    # level points as further rows, each path's weights in dB/C and its budget in dB.  The timing paths then become
+    # walls as well (TIMING["wall"]): a layout may not buy level with a timing path over its budget.
+    lev = [i for i in (only or ()) if i in TT.LEVEL_BUDGET and TT.LEVEL_BUDGET[i][0]]
+    LP = TT.level_points() if lev else {}
+    lnames = list(LP)
+    EXTRA += [("level " + n, [(by, bx) for bx, by in LP[n]]) for n in lnames]
     NO = NC + len(EXTRA)
     PS = [p for p in TT.paths(P) if not only or p[0] in only]
-    W = np.zeros((len(PS), NO))
+    LS = [p for p in TT.level_paths(LP) if p[0] in lev]
+    W = np.zeros((len(PS) + len(LS), NO))
     for i, (pid, label, budget, terms) in enumerate(PS):
         for tname, key, ns in terms:
             for n in ns:
                 W[i, NC + names.index(n)] += abs(TT.TEMPCO[key][0]) / len(ns)
+    for i, (pid, label, budget, terms) in enumerate(LS):
+        for tname, key, ns in terms:
+            for n in ns:
+                W[len(PS) + i, NC + len(names) + lnames.index(n)] += abs(TT.level_coef(key)[0]) / len(ns)
+    PS = PS + LS
     TIMING = dict(W=W, budget=np.array([b for _, _, b, _ in PS], float), labels=[lb for _, lb, _, _ in PS],
                   ids=[pid for pid, _, _, _ in PS])
+    if LS:
+        TIMING["wall"] = np.array([pid not in lev for pid, _, _, _ in PS])
+        # the score's main term is then the mean of each group's worst fraction (the timing paths together, and each
+        # level id), so the search works on every one of them, not only on whichever is furthest over
+        TIMING["groups"] = [TIMING["wall"]] + [np.array([pid == i for pid, _, _, _ in PS]) for i in lev]
+        print("level objective: %d level points, %d level paths (%s; budgets %s dB); the timing paths are walls at "
+              "their budgets" % (len(lnames), len(LS), ", ".join(lev),
+                                 ", ".join("%g" % TT.LEVEL_BUDGET[i][0] for i in lev)), flush=True)
     print("timing objective: %d parts observed beside the %d critical ones, %d paths (%s); score = %.2f x the worst "
           "path's drift / budget + %.2f x the worst C" % (len(EXTRA), NC, len(PS), ", ".join(sorted(set(TIMING["ids"]))),
                                                           T_SCALE, C_WEIGHT), flush=True)

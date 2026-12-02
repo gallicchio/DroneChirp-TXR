@@ -126,7 +126,7 @@ Calculated by `sim/budget.py` unless marked; "min" is the flip-flop's minimum ou
 | PPS input | SMA, 1.8-5 V logic, 1 kohm series, high impedance (50 ohm termination fitted by option) |
 | Bit rate and clocks | 3.75 Gb/s; VCO 3.75 GHz = 375 x 10 MHz; transceiver reference 117.1875 MHz (GTP PLL x16) |
 | Sampling-phase knob | 200 x 5 ps (3.75 UI) |
-| Eye margin | 43 ps each side of the flip-flop's 90 ps setup + hold, on the eye measured after 1 m of cable |
+| Eye margin | 43 ps each side of the flip-flop's 90 ps setup + hold, on the eye measured after 1 m of cable. On the board's own routed channel it is 32 ps each side: a 63 ps window, worst case on both lanes, 72 ps at best (`sim/serdes_eye.py` on RC2.1, build/s4/rc21/serdes_eye.json; settled by S5, 2026-12-01) |
 | Regulated zone | set point 65 C; parts that set the signal within +-1.5 C of their lab temperature from 0 to about 38 C air, with the cover on (`sim/thermal.py`, an estimate) |
 | Power | from the Brain-1's SYZYGY rails only: 5 V 1.84 A with 7.5 W of heater (0.34 A without), 3.3 V 0.72 A (rev B, `sim/budget.py`; rev A: 1.32 A with 5 W, 3.3 V 0.35 A) |
 | Size | 50 mm wide (SYZYGY transceiver pod), about 95 mm long, 12 mm of it over the Brain-1 |
@@ -193,7 +193,8 @@ be safe").
 **The eye search.** At start-up (and on demand) the gateware, through the pMCU, steps the SYSREF
 delay over its 200 steps, counts the loopback's errors at each, finds the two edges of the
 error-free window and sets the delay at its middle. Expected: a window of about 0.66 UI less the
-flip-flop's 90 ps, about 86 ps (`sim/budget.py`, section 8). In flight the error count is logged;
+flip-flop's 90 ps, about 86 ps on the cable-measured eye (`sim/budget.py`, section 8), and 63 ps on RC2.1's routed channel
+(`sim/serdes_eye.py`). In flight the error count is logged;
 the window's edges drift with the Brain-1's temperature, and a re-centring moves only the GTP's
 bits, never the output's timing.
 
@@ -240,6 +241,9 @@ sweep.
 
 ## 7. The regulated zone
 
+The case table, conclusion 2 and the warm-up below are rev A's (three groups, 5 W). Rev B's cases, cover,
+heater layout and caps are in docs/THERMAL.md.
+
 `sim/thermal.py` models the pod as a plate (copper and FR4 on a 0.5 mm grid), tied to the Brain-1
 through the connector and the standoffs, losing heat to the air from both faces, with two milled
 slots across the board and narrow bridges where lines must cross.
@@ -257,7 +261,7 @@ Three conclusions shape the board:
    SYZYGY rails can feed. The cover (a printed shell over both faces of the pod, foam-lined) is
    fitted for the lab calibration too, so the calibration and the flight see the same board.
    Its drawing is part of this project (to be designed with the layout).
-2. **Three heater groups, three loops.** One sensor in the middle lets the flip-flops near the
+2. **Three heater groups, three loops** (rev A; rev B has four, below). One sensor in the middle lets the flip-flops near the
    cold end move 4 C. Heater groups along the cold slot, along the long edges and along the SMA
    slot, each with its own TMP117 (+-0.1 C) near the parts it protects, hold every critical part
    within +-1.5 C. A fourth TMP117 at the PLL is logged.
@@ -265,12 +269,14 @@ Three conclusions shape the board:
    day with the cover the parts alone nearly reach the set point; a set point of 65 C keeps
    regulation to about 38 C air. Every part is rated to 85 C ambient.
 
-**The heaters** are 2512 resistors in three groups, each fed through a MOSFET in a linear current
-loop (an op-amp of a TLV9064 quad, a sense resistor, a PWM from the pMCU filtered to DC). Linear,
-not switched: no heater edges near the RF, and the MOSFET's heat lands in the zone too. Up to
-5 W from the 5 V rail; each group is limited in hardware by its sense resistor.
+**The heaters** (rev B) are four groups, each five 2 ohm 2512 resistors in series, fed through a
+BCP56 transistor in a linear current loop (an op-amp of a TLV9064 quad, a 1 ohm sense resistor, a PWM
+from the pMCU filtered to DC). Linear, not switched: no heater edges near the RF, and the
+transistor's heat lands in the zone too. Up to 2.0 W a group, and 7.5 W in all from the 5 V rail
+(the firmware's cap); each group is limited in hardware by its sense resistor. Rev A planned three
+groups, a MOSFET each, and 5 W.
 
-**Warm-up**: about 11 J/K of board and parts against 5 W: a few minutes to the set point
+**Warm-up** (rev A's estimate): about 11 J/K of board and parts against 5 W: a few minutes to the set point
 (estimate; to measure).
 
 ## 8. Power
@@ -284,7 +290,7 @@ All from the Brain-1's Port B: 5 V (the Brain-1 rates it 2.5 A, shared with its 
 | 3V3_RF | 5 V | TPS7A9401 | LTC6957-1, LMK1D1204, two ADL5904, two PE43711 |
 | 2V5_CML | 3.3 V | TPS7A9401 | ADCLK944, four NB7V52M (two transmit, two GNSS samplers) |
 | 2V8_GNSS | 3.3 V | LP5907-2.8 | the eight BGA524N6 GNSS LNAs |
-| 3V3 | 3.3 V direct, through a ferrite | | pMCU, TMP117s, TMP1075s, INA3221s, op-amps, four PE42540, two HD3SS3212, LEDs |
+| 3V3 | 3.3 V direct, through a ferrite | | pMCU, TMP117s, TMP1075s, INA3221s, op-amps, four PE42540, four HD3SS3212, LEDs |
 | VHEAT | 5 V, through a PTC | | the four heater groups (rev A planned three) |
 
 The TPS7A9401 is one part number for all three (input limit about 6 V; SYZYGY's 5 V is +-10 %).
@@ -380,7 +386,7 @@ Digi-Key. No other stocked flip-flop is fast enough (the survey swept all 830).
 | duty (35 %) and shipping | $371 | $396 |
 | **total** | **$1358** | **$1414** |
 
-That was rev A's order, then $1358-1414. Rev B's build is now **$1844-1989** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, 2026-11-27, release candidate 2.1's BOM with U412 an ADS7128, the 47 ohm base resistors and R418 not yet priced; $1833-1977 on 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
+That was rev A's order, then $1358-1414. Rev B's build is now **$1851-1995** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, 2026-11-27, release candidate 2.1's BOM with U412 an ADS7128, the 47 ohm base resistors and R418 not yet priced; $1833-1977 on 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
 
 That is about $680-710 an assembled board, with the four bands' switches, the telemetry and the thin-film pad and
 taps. It was $890-920 for the 50 mm, one-band pod first planned. Ordering with JLCPCB's impedance control on the

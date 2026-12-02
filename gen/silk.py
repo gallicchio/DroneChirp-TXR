@@ -19,11 +19,23 @@ label": it had gone 9 mm off, on the far face): within LABEL_NEAR (3 mm) of it, 
 other labelled connector; on the jack's own face unless none of LABEL_WAYS finds room there; never on bare copper, a
 courtyard or within MARGIN_EDGE of the edge.  A label with no spot on either face stops the step (LabelError).
 place_labels() has the order of preference; it prints a table, one row per connector.
+
+What the board is, and the names of what is plugged in, watched and probed (2026-12-01, the audit against
+CLAUDE_PCB.md: neither silkscreen said what the board is; the four cable connectors had no name, J901 not even its
+reference; the LEDs printed only D402-D404 and the test pads only TP4xx).  IDENT is the board's own block (its name,
+the copper's revision and date, the hardware's licence, where the design lives), from gen/board_info.py; NAMES the
+short name beside each connector that is not an RF jack, each LED and each test pad, from the netlist.  place_names()
+lays both after the connector labels and before the references, by the labels' rules, and what finds no room is left
+off and reported: on a tight board the jacks' labels come first (Jason, Prompt 56, above) and the rest is cosmetic.
+tools/podfix/silk_names.py adds them to a board that is already routed and labelled, and moves nothing.
 """
 import bisect
+import heapq
 import math
 
 import pcbnew
+
+import board_info as BI
 
 MARGIN = 0.12                 # mm between a reference and any obstacle
 MARGIN_EDGE = 0.35            # mm between silk and the board's edge
@@ -78,6 +90,26 @@ LABEL_WAYS = (("clear", "whole", SIZES, False), ("split", "split", SIZES, False)
               ("small", "whole", (LABEL_SMALL,), False), ("small split", "split", (LABEL_SMALL,), False),
               ("small over silk", "whole", (LABEL_SMALL,), True),
               ("small split over silk", "split", (LABEL_SMALL,), True))
+
+# ---- what the board is, and the parts' names (2026-12-01, the audit against CLAUDE_PCB.md) ---------------------------
+# The board's own lines, from gen/board_info.py and never typed here: what it calls itself, the revision and the date
+# of the copper (the PCB sheet's title block has the same two), the hardware's licence, where the design lives.  One
+# block of text; its last lines are left off where all have no room, down to IDENT_MIN (the URL goes first)
+IDENT = (BI.TITLE, "rev %s %s" % (BI.SHEET["rev"], BI.SHEET["date"]), BI.LICENCE.split(",")[0].split()[-1], BI.URL)
+IDENT_MIN = 3
+IDENT_STEP = 0.25                                   # mm, the cells the block's place is looked for on
+IDENT_AIR = (0.5, 1.0)                              # mm: the clear room the block must have all round it, and the
+                                                    # most that counts for more (it is the board's title, not a part's)
+# What gets a name beside it (_names() reads the netlist): every connector that is not an RF jack (those have LABELS)
+# by its value, but for NAME_NOT; every LED by the net that lights it; every test pad by its value (the rail or the
+# net it is on).  NAME_AS is the explicit table, {reference: name}, for a part whose value is not a good label.
+NAME_NOT = ("J1",)                                  # the SYZYGY connector: its value is a sentence, not a name
+NAME_AS = {}
+NAME_NEAR = LABEL_NEAR                              # mm: a name's ink at most this from its own part, edge to edge
+NAME_TIGHT = 1.0                                    # mm: within this it stands against its part: no other named part
+                                                    # may be that near it; beyond it, no other part at all may be nearer
+NAME_GAP = 0.6                                      # mm: and this clear of any other word along its own line (a
+                                                    # space's width: "R512" and "GND" end to end read as one word)
 
 
 def _mm(v):
@@ -493,8 +525,389 @@ def place_labels(board, fields, outline, out=print):
     return done
 
 
+def _short(net):
+    """A net's name as a person says it: its last element, without the LED_ in front or the level (_3V3) behind, spaces
+    for underscores ("/Control: connector, power, pMCU/TX_EN_3V3": "TX EN")."""
+    s = net.split("/")[-1]
+    s = s[4:] if s.startswith("LED_") else s
+    s = s[:-4] if s.endswith("_3V3") else s
+    return s.replace("_", " ")
+
+
+def _names(path=None):
+    """NAMES, from the netlist (gen/board_info.NETLIST), in the order they matter: the connectors, the LEDs, the test
+    pads.  A connector's and a test pad's name is its value (J406 "TELEM", TP410 "3V3 PLL").  An LED's value says only
+    "LED": its name is the net that lights it, found through the one part in series with it (D402: R439's other end,
+    LED_LOCK, so "LOCK"); an LED lit any other way gets a name only from NAME_AS, which overrides them all."""
+    import os
+    import sys
+    tools = os.path.join(BI.ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.append(tools)
+    from sexp import parse, kids, kid, val
+    doc = parse(open(path or BI.NETLIST, encoding="utf-8").read())[0]
+    value = {val(kid(c, "ref")): val(kid(c, "value")) for c in kids(kid(doc, "components"), "comp")}
+    nets = {val(kid(n, "name")): [val(kid(x, "ref")) for x in kids(n, "node")] for n in kids(kid(doc, "nets"), "net")}
+    of = {}
+    for net, refs in nets.items():
+        for r in refs:
+            of.setdefault(r, set()).add(net)
+
+    def lit_by(ref):
+        for net in sorted(of.get(ref, ())):
+            series = sorted(set(nets[net]) - {ref})
+            if net.startswith("Net-(") and len(series) == 1:
+                far = sorted(of[series[0]] - {net})
+                if len(far) == 1:
+                    return _short(far[0])
+        return None
+
+    kinds = ([], [], [])
+    for ref in sorted(value):
+        if ref.startswith("J") and ref not in LABELS and ref not in NAME_NOT:
+            kinds[0].append((ref, value[ref]))
+        elif value[ref] == "LED":
+            kinds[1].append((ref, lit_by(ref)))
+        elif ref.startswith("TP"):
+            kinds[2].append((ref, value[ref]))
+    return {ref: NAME_AS.get(ref, name) for kind in kinds for ref, name in kind if NAME_AS.get(ref, name)}
+
+
+NAMES = _names()                                    # {reference: the short name printed beside it}
+
+
+def _drop_names(board):
+    """The board's block and the names an earlier run laid: removed, as _drop_labels() removes the labels (the refill
+    step can run on a board more than once; the labels are then laid as on a board that never had the names).  The
+    block is known by its first line (the board's name; its other lines change with the revision), a name by its
+    whole text."""
+    words = set(NAMES.values())
+    n = 0
+    for d in list(board.GetDrawings()):
+        if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+            t = d.Cast() if hasattr(d, "Cast") else d
+            ls = t.GetText().split("\n")
+            if (len(ls) > 1 and ls[0] == IDENT[0]) or (len(ls) == 1 and ls[0] in words):
+                board.Remove(d)
+                _KEEP.append(d)
+                n += 1
+    return n
+
+
+def _edge_cells(outline, x0, y0, nx, ny, g):
+    """The board as rows of g-wide cells from (x0, y0): 1 where a cell is not wholly on the board and MARGIN_EDGE in
+    from its edge and its slots (the outline drawn in by MARGIN_EDGE and one cell, and each cell's centre asked)."""
+    ol = pcbnew.SHAPE_POLY_SET(outline)
+    ol.Deflate(_mm(MARGIN_EDGE) + g, pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, _mm(0.01))
+    return [[0 if ol.Contains(pcbnew.VECTOR2I(int(x0 + i * g + g // 2), int(y0 + j * g + g // 2))) else 1
+             for i in range(nx)] for j in range(ny)]
+
+
+class _Map:
+    """One face as cells: marked where anything stands (a box of one of `fields` touches the cell, or `edge` marks it:
+    _edge_cells()), and summed, so that whether a rectangle of cells is clear is four look-ups.  The board's block is
+    placed on it: a block 30 mm long has too many spots on a whole face to ask the fields box by box."""
+
+    def __init__(self, fields, edge, x0, y0, g):
+        self.ny, self.nx = len(edge), len(edge[0])
+        rows = [r[:] for r in edge]
+        for f in fields:
+            for b in {b for bs in f.cells.values() for b in bs}:
+                i0, i1 = max(0, int((b[0] - x0) // g)), min(self.nx - 1, int((b[2] - x0) // g))
+                if i1 < i0:
+                    continue
+                for j in range(max(0, int((b[1] - y0) // g)), min(self.ny - 1, int((b[3] - y0) // g)) + 1):
+                    rows[j][i0:i1 + 1] = [1] * (i1 - i0 + 1)
+        self.s = [[0] * (self.nx + 1)]
+        for r in rows:
+            acc, prev, line = 0, self.s[-1], [0]
+            for i, v in enumerate(r):
+                acc += v
+                line.append(prev[i + 1] + acc)
+            self.s.append(line)
+
+    def clear(self, i0, j0, i1, j1):
+        """No marked cell in columns i0 to i1 - 1 of rows j0 to j1 - 1 (False where that leaves the board's box)."""
+        if i0 < 0 or j0 < 0 or i1 > self.nx or j1 > self.ny:
+            return False
+        s = self.s
+        return s[j1][i1] - s[j0][i1] - s[j1][i0] + s[j0][i0] == 0
+
+
+def place_names(board, fields, outline, out=print, texts=None):
+    """IDENT and NAMES laid as board text on the silkscreen (2026-12-01, the audit against CLAUDE_PCB.md); each one's
+    box added to `fields` (tidy_silk()'s references, placed after, go round them).
+
+    `fields`, {silk layer: _Field}, is what the caller has standing on each face: tidy_silk()'s pads, footprint silk
+    and connector labels; tools/podfix/silk_names.py's are a routed board's as it is, its printed references too.
+    `texts`, the same shape or None, is the words among them that the board's own drawings do not hold (those
+    references).  Nothing that is there is moved.  A text never lies on bare copper (a pad, a mask window), on a
+    part's courtyard, on other silk, or within MARGIN_EDGE of the edge or a slot: the labels' rules, none of them
+    relaxed (there is no "over silk" and no 0.7 mm here).  It is 1.0 mm tall, or the rules' 0.8; upright or turned.
+
+    The board's block first: IDENT's lines as one text, anywhere on either face with IDENT_AIR[0] mm clear all round
+    it.  The order of preference: all the lines before the last is left off (down to IDENT_MIN); 1.0 mm before 0.8;
+    where the cover leaves the board in view (VISIBLE: with every line at 1.0 mm it has to be under the cover on
+    rev B, the tongue's bottom has room for three lines at 0.8); upright; more room round it (to IDENT_AIR[1]); out of
+    the reach of the parts still to be named; centred across the board; nearest the tongue's end.
+
+    Then each of NAMES, in their order (the connectors, the LEDs, the test pads), on its own part's face.  A name is
+    its part's when: its ink is within NAME_NEAR of the part (its pads and courtyard, edge to edge); no other named or
+    labelled part seen on that face is within NAME_TIGHT of it, or less than LABEL_OWN further off than its own; no
+    other word is within NAME_GAP of it along its line; and, where it is more than NAME_TIGHT from its part, no other
+    part's courtyard and no other word but its part's own reference is nearer it than its part is ("3V3 PLL" under
+    "TP410" reads; "SDA" 3 mm from its pad beside "C420" does not).  The order of preference is the labels': nearest
+    (within 1, 2, 3 mm); out of the other named parts' reach (they may need the room, and a name there stands
+    between two parts); the larger height; upright; nearest (by the half mm); centred on its part.  The spots tried
+    are the labels' too: a 0.25 mm grid and flush against every obstacle.
+
+    What finds no spot is left off and reported with what stood in its way; nothing is raised (the jacks' labels are
+    what the board must have, these are the cosmetics a tight board goes without).  Prints a table, one row per text.
+    Returns {"board" or the part's reference: (face "F"/"B", size, angle, (x, y) in the board's frame, readable with
+    the cover on, text), or None where it found no spot}."""
+    F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
+    ox, oy = BI.ORIGIN
+    fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    crt, own = _courtyards(board)
+    hard, soft = _label_obstacles(board)
+    laid = {F: _Field(), B: _Field()}
+    words = {F: _Field(), B: _Field()}              # every word a name must not run into: the board's texts so far
+    for d in board.GetDrawings():
+        if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in words:
+            words[d.GetLayer()].add(_box(d.GetBoundingBox()))
+    part = {}                                       # each named or labelled part: its pads and its courtyard
+    for ref in list(NAMES) + list(LABELS):
+        if ref in fps:
+            b = own[ref]
+            for p in fps[ref].Pads():
+                q = _box(p.GetBoundingBox())
+                b = (min(b[0], q[0]), min(b[1], q[1]), max(b[2], q[2]), max(b[3], q[3]))
+            part[ref] = b
+
+    def face(ref):
+        return B if fps[ref].IsFlipped() else F
+
+    # the named parts a person sees on each face: those mounted there and those with copper there (a jack's legs)
+    seen = {layer: {r: b for r, b in part.items() if face(r) == layer or any(p.IsOnLayer(cu) for p in fps[r].Pads())}
+            for layer, cu in ((F, pcbnew.F_Cu), (B, pcbnew.B_Cu))}
+    bodies = {layer: [(r, own[r]) for r in fps if face(r) == layer] for layer in (F, B)}    # every part's courtyard
+    step, near = _mm(LABEL_STEP), _mm(NAME_NEAR)
+    ob_ = outline.BBox()
+    rim = (ob_.GetX() + _mm(MARGIN_EDGE) + 1000, ob_.GetY() + _mm(MARGIN_EDGE) + 1000,
+           ob_.GetRight() - _mm(MARGIN_EDGE) - 1000, ob_.GetBottom() - _mm(MARGIN_EDGE) - 1000)
+
+    def frame(b):
+        return (pcbnew.ToMM(b[0]) - ox, pcbnew.ToMM(b[1]) - oy, pcbnew.ToMM(b[2]) - ox, pcbnew.ToMM(b[3]) - oy)
+
+    def stands(layer, b, ang):
+        """What the text box `b` would lie on or run into on that face; None where it is clear."""
+        if not hard[layer].free(b):
+            return "bare copper"
+        if not crt[layer].free(b):
+            return "a part's body"
+        if not (soft[layer].free(b) and fields[layer].free(b) and laid[layer].free(b)):
+            return "other silk"
+        e = _mm(NAME_GAP)
+        along = (b[0] - e, b[1], b[2] + e, b[3]) if ang == 0 else (b[0], b[1] - e, b[2], b[3] + e)
+        if not (words[layer].free(along) and (texts is None or texts[layer].free(along))):
+            return "another word on its line"
+        if not _inside_all(outline, b):
+            return "the edge"
+        return None
+
+    rows, done = [], {}
+
+    def lay(what, text, layer, size, ang, b, rel):
+        t = _text(board, text, layer, size, ang)
+        t.SetPosition(pcbnew.VECTOR2I(int(b[0] - rel[0]), int(b[1] - rel[1])))
+        board.Add(t)
+        tb = _box(t.GetBoundingBox())
+        for f in (fields, laid):
+            f[layer].add(_box_grow(tb, MARGIN))
+        words[layer].add(tb)
+        p = t.GetPosition()
+        at = (round(pcbnew.ToMM(p.x) - ox, 2), round(pcbnew.ToMM(p.y) - oy, 2))
+        vis = _visible(frame(tb))
+        done[what] = ("F" if layer == F else "B", size, ang, at, vis, text)
+        ib = t.GetEffectiveTextShape().BBox()
+        bi = (ib.GetX(), ib.GetY(), ib.GetRight(), ib.GetBottom())
+        if what in part:                            # (as laid, the distances are measured again on the ink)
+            gap = _dist(bi, part[what])
+            o = min([(_dist(bi, jb), r2) for r2, jb in seen[layer].items() if r2 != what] + [(99.0, "-")])
+            dist = "%7.2f  %-6s %6.2f" % (gap, o[1], o[0])
+        else:
+            dist = "%7s  %-6s %6s" % ("-", "-", "-")
+        ls = text.split("\n")                       # (the block's row shows its first line; the summary has them all)
+        rows.append("   %-6s %-38s %s %4.1f %4d  (%6.2f, %6.2f) %s   %s" % (
+            what, ls[0] + (" (and %d more lines)" % (len(ls) - 1) if len(ls) > 1 else ""), done[what][0], size, ang,
+            at[0], at[1], dist, "yes" if vis else "no"))
+
+    # ---- the board's own block: on a map of each face, since it may go anywhere
+    g = _mm(IDENT_STEP)
+    x0, y0 = ob_.GetX(), ob_.GetY()
+    nx, ny = int(-(-ob_.GetWidth() // g)), int(-(-ob_.GetHeight() // g))
+    edge = _edge_cells(outline, x0, y0, nx, ny, g)
+    maps, reach = {}, {}
+    for layer in (F, B):
+        maps[layer] = _Map((fields[layer], hard[layer], crt[layer], soft[layer]), edge, x0, y0, g)
+        f = _Field()
+        for r in NAMES:
+            if r in part and face(r) == layer:
+                f.add(_box_grow(part[r], NAME_NEAR))
+        reach[layer] = _Map((f,), [[0] * nx for _ in range(ny)], x0, y0, g)
+    a0, a1 = [int(round(a / IDENT_STEP)) for a in IDENT_AIR]
+    best = []
+    for drop in range(len(IDENT) - IDENT_MIN + 1):
+        text = "\n".join(IDENT[:len(IDENT) - drop])
+        for layer in (F, B):
+            m, mr = maps[layer], reach[layer]
+            for zi, size in enumerate(SIZES):
+                for ai, ang in enumerate((0, 90)):
+                    t = _text(board, text, layer, size, ang)
+                    rel = _box(t.GetBoundingBox())
+                    w, h = rel[2] - rel[0], rel[3] - rel[1]
+                    cw, ch = int(-(-w // g)), int(-(-h // g))
+                    found = []
+                    for j in range(a0, ny - ch - a0 + 1):
+                        for i in range(a0, nx - cw - a0 + 1):
+                            if not m.clear(i - a0, j - a0, i + cw + a0, j + ch + a0):
+                                continue
+                            air = a0
+                            while air < a1 and m.clear(i - air - 1, j - air - 1, i + cw + air + 1, j + ch + air + 1):
+                                air += 1
+                            bx, by = x0 + i * g + (cw * g - w) // 2, y0 + j * g + (ch * g - h) // 2
+                            b = (bx, by, bx + w, by + h)
+                            key = (drop, zi, not _visible(frame(b)), ai, a1 - air, not mr.clear(i, j, i + cw, j + ch),
+                                   abs(2 * i + cw - nx), j)
+                            found.append((key, text, layer, size, ang, b, rel))
+                    best += heapq.nsmallest(4, found, key=lambda c: c[0])
+    done["board"] = None
+    for key, text, layer, size, ang, b, rel in sorted(best, key=lambda c: c[0]):
+        if stands(layer, b, ang) is None:           # (the map is the coarser test; this is the labels' own)
+            lay("board", text, layer, size, ang, b, rel)
+            break
+    if done["board"] is None:
+        rows.append("   %-6s %-38s did not fit: no clear rectangle on either face for %d lines at %.1f mm with %.1f mm "
+                    "round them" % ("board", " / ".join(IDENT[:IDENT_MIN]), IDENT_MIN, SIZES[-1], IDENT_AIR[0]))
+
+    # ---- the parts' names: each beside its own part
+    def edges(layer, win):
+        """The x and the y edges of every obstacle in `win` on that face, and the board's (MARGIN_EDGE in): a name may
+        stand flush against any of them, as a label may."""
+        xs, ys, seen_ = {rim[0], rim[2]}, {rim[1], rim[3]}, set()
+        c = int(_mm(CELL))
+        for f in (hard[layer], crt[layer], soft[layer], fields[layer], laid[layer]):
+            for cx in range(int(win[0] // c), int(win[2] // c) + 1):
+                for cy in range(int(win[1] // c), int(win[3] // c) + 1):
+                    for o in f.cells.get((cx, cy), ()):
+                        if o not in seen_:
+                            seen_.add(o)
+                            xs.update((o[0], o[2]))
+                            ys.update((o[1], o[3]))
+        return xs, ys
+
+    def spots(ref, text, layer):
+        """Every box for `text` whose ink is within NAME_NEAR of its part, best first: [(key, size, angle, box, rel,
+        its ink's box, its distance)]; and how many more had another named part too near (within NAME_TIGHT, or not
+        LABEL_OWN further than its own)."""
+        body = part[ref]
+        res, nearer = [], 0
+        for zi, size in enumerate(SIZES):
+            for ai, ang in enumerate((0, 90)):
+                t = _text(board, text, layer, size, ang)
+                rel = _box(t.GetBoundingBox())
+                w, h = rel[2] - rel[0], rel[3] - rel[1]
+                ib = t.GetEffectiveTextShape().BBox()
+                ink = (ib.GetX() - rel[0], ib.GetY() - rel[1], rel[2] - ib.GetRight(), rel[3] - ib.GetBottom())
+                win = (body[0] - near - w, body[1] - near - h, body[2] + near + w, body[3] + near + h)
+                ex, ey = edges(layer, win)
+                nbr = [(r2, jb) for r2, jb in seen[layer].items()
+                       if r2 != ref and _dist(jb, win) < NAME_NEAR + LABEL_OWN + 0.1]
+                xs = {body[0] - near - w + i * step for i in range(int((win[2] - win[0] - w) // step) + 1)}
+                ys = {body[1] - near - h + j * step for j in range(int((win[3] - win[1] - h) // step) + 1)}
+                xs |= {e for e in ex} | {e - w for e in ex}
+                ys |= {e for e in ey} | {e - h for e in ey}
+                xs = sorted(x for x in xs if win[0] <= x <= win[2] - w)
+                ys = sorted(y for y in ys if win[1] <= y <= win[3] - h)
+                for bx in xs:
+                    dx = max(body[0] - bx - w, bx - body[2], 0)
+                    if dx > near:
+                        continue
+                    dy = math.sqrt(near * near - dx * dx)
+                    for by in ys[bisect.bisect_left(ys, body[1] - h - dy):bisect.bisect_right(ys, body[3] + dy)]:
+                        b = (bx, by, bx + w, by + h)
+                        bi = (bx + ink[0], by + ink[1], bx + w - ink[2], by + h - ink[3])
+                        gap = _dist(bi, body)
+                        if gap > NAME_NEAR:
+                            continue
+                        o = min([_dist(bi, jb) for r2, jb in nbr] + [99.0])
+                        if o < max(gap + LABEL_OWN, NAME_TIGHT):
+                            nearer += 1
+                            continue
+                        cd = math.hypot((b[0] + b[2] - body[0] - body[2]) / 2.0,
+                                        (b[1] + b[3] - body[1] - body[3]) / 2.0)
+                        # (o < NAME_NEAR: the spot is within another named part's reach too, which may need it, and
+                        # a name there stands between two parts)
+                        res.append(((0 if gap <= 1.0 else 1 if gap <= 2.0 else 2, o < NAME_NEAR, zi, ai,
+                                     round(gap * 2) / 2.0, round(cd / step)), size, ang, b, rel, bi, gap))
+        res.sort(key=lambda c: c[0])
+        return res, nearer
+
+    def within(f, b, reach):
+        """The boxes of the field `f` in the cells within `reach` mm of the box `b`."""
+        c, e, got = int(_mm(CELL)), _mm(reach), set()
+        for cx in range(int((b[0] - e) // c), int((b[2] + e) // c) + 1):
+            for cy in range(int((b[1] - e) // c), int((b[3] + e) // c) + 1):
+                got.update(f.cells.get((cx, cy), ()))
+        return got
+
+    for ref, text in NAMES.items():
+        done[ref] = None
+        if ref not in fps:
+            rows.append("   %-6s %-38s did not fit: %s is not on the board" % (ref, text, ref))
+            continue
+        layer = face(ref)
+        mine = _box(fps[ref].Reference().GetBoundingBox())     # (its own reference may stand between: "TP407 PPS")
+        cands, nearer = spots(ref, text, layer)
+        why = {"too near another named part": nearer} if nearer else {}
+        for key, size, ang, b, rel, bi, gap in cands:
+            r = stands(layer, b, ang)
+            if r is None and gap > NAME_TIGHT:
+                if any(_dist(bi, o) < gap for r2, o in bodies[layer] if r2 != ref):
+                    r = "nearer another part"
+                elif any(_dist(bi, o) < gap for f in (words[layer],) + ((texts[layer],) if texts else ())
+                         for o in within(f, bi, gap) if o != mine):
+                    r = "nearer another word"
+            if r is None:
+                lay(ref, text, layer, size, ang, b, rel)
+                break
+            why[r] = why.get(r, 0) + 1
+        if done[ref] is None:
+            rows.append("   %-6s %-38s did not fit: of %d spots within %.1f mm on the %s face, %s" % (
+                ref, text, len(cands) + nearer, NAME_NEAR, "F" if layer == F else "B",
+                ", ".join("%d %s%s" % (n, "" if "near" in r else "on ", r)
+                          for r, n in sorted(why.items(), key=lambda x: -x[1]))))
+    out("silk: the board's block and the parts' names (each name's ink's distance, edge to edge, to its own part's "
+        "pads and courtyard, and to the nearest other named or labelled part's):")
+    out("   %-6s %-38s %s %4s %4s  %-16s %7s  %-13s   %s" % ("what", "text", "f", "mm", "deg", "at, board mm", "own mm",
+                                                              "nearest other", "cover shows it"))
+    for r in rows:
+        out(r)
+    got = [r for r in NAMES if done[r]]
+    lines = len(done["board"][5].split("\n")) if done["board"] else 0
+    out("silk: the board's block %s; %d of %d names laid (%d where the cover leaves the board in view)"
+        % ("laid, %d of its %d lines, on the %s face (%s)" % (lines, len(IDENT), done["board"][0],
+                                                              " / ".join(IDENT[:lines])) if lines else "NOT LAID",
+           len(got), len(NAMES), sum(1 for r in got if done[r][4])))
+    missed = [r for r in NAMES if not done[r]]
+    if missed:
+        out("silk: NO ROOM FOR THE NAME OF %s" % ", ".join("%s %r" % (r, NAMES[r]) for r in missed))
+    return done
+
+
 def tidy_silk(board, out=print):
     _drop_labels(board)
+    _drop_names(board)
     outline = pcbnew.SHAPE_POLY_SET()
     board.GetBoardPolygonOutlines(outline, True)
     silk = {pcbnew.F_SilkS: pcbnew.F_Mask, pcbnew.B_SilkS: pcbnew.B_Mask}
@@ -566,6 +979,15 @@ def tidy_silk(board, out=print):
             if d.GetLayer() in (layer, mask):
                 f.add(_box(d.GetBoundingBox(), MARGIN))
     place_labels(board, fields, outline, out)       # the connector labels first: the references go round them
+    # then the board's block and the parts' names (2026-12-01, the audit against CLAUDE_PCB.md), before the references,
+    # which go round them too: a pad's net name is worth more than "TP408", an LED's more than "D402".  Everything above
+    # this line is as it was (_drop_names() takes off nothing on a board without them), so the labels land where they
+    # did.  The references below now find these texts in `fields`: A BEHAVIOUR CHANGE FOR THE NEXT FULL BUILD, not yet
+    # seen in one.  Tried on a copy of RC2.1 (this function alone, in memory; gen/board.py not run): the 16 labels to
+    # the nanometre where the old code lays them, the block and all 23 names laid, 367 references printed against 385
+    # (19 give way, J902's among them: "F9P B" stands where it stood; one gains a spot; 16 move).  RC2.1 itself got
+    # its names from tools/podfix/silk_names.py, which moves no reference and so found room for only 17 of the 23
+    place_names(board, fields, outline, out)
     fps = sorted(board.GetFootprints(), key=lambda fp: (not KEEP(fp.GetReference()), fp.GetReference()))
     placed = hidden = kept_miss = 0
     for fp in fps:

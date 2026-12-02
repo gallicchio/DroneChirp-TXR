@@ -12,7 +12,9 @@ are refilled and the board saved as OUT (.kicad_pro/.kicad_dru copied beside it)
 on one layer only (a waypoint leg's two legs on the same layer) is left out (Pod fix agent 6).  KiCad's python."""
 import sys, os, json, shutil, math
 import pcbnew
-O = 25.0
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
 args = sys.argv[1:]
 nofill = "--nofill" in args
 args = [a for a in args if a != "--nofill"]
@@ -35,7 +37,7 @@ def _multi(flag):
 removes, renets, dropnets, extra = _multi("--remove"), _multi("--renet"), _multi("--drop-net"), _multi("--track")
 widths = _multi("--width")
 src, paths, out = args
-b = pcbnew.LoadBoard(src)
+b = BF.load(src)
 for ext in (".kicad_pro", ".kicad_dru"):
     a = os.path.splitext(src)[0] + ext
     if os.path.exists(a) and os.path.abspath(a) != os.path.abspath(os.path.splitext(out)[0] + ext):
@@ -337,7 +339,7 @@ for name in P.get("fail", []):
     print("close4_apply: %s NOT closed by close4" % name.split("/")[-1])
 for spec in rest:
     name, ref = spec.split("=", 1)
-    rb = pcbnew.LoadBoard(ref); ni = net_of(name)
+    rb = BF.load(ref); ni = net_of(name)
     old = [t for t in b.GetTracks() if t.GetNetname() == ni.GetNetname()]
     for t in old:
         b.Remove(t)
@@ -367,5 +369,5 @@ for spec in rest:
 if not nofill:
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.SetFileName(out)
-b.Save(out)
+BF.save(b, out)
 print("close4_apply: %d tracks, %d vias added, %d items ripped -> %s" % (n_t, n_v, n_r, out))

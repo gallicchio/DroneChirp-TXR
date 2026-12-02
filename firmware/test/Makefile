@@ -6,15 +6,24 @@
 HOSTCC   ?= gcc
 HOSTCXX  ?= g++
 PYTHON   ?= python3
+# POD_RC=3: the unit tests built for RC3 (../src/config.h POD_RC3; unset or 2: RC2.1), in their own directory
+ifeq ($(POD_RC),3)
+B        := build_rc3
+RCDEF    := -DPOD_RC3=1
+else ifneq ($(filter-out 2,$(POD_RC)),)
+$(error POD_RC=$(POD_RC): expected 2 or 3)
+else
 B        := build
+RCDEF    :=
+endif
 FWSRC    := ../src/app.c ../src/dna.c ../src/heater.c ../src/lmx2572.c ../src/pe43711.c ../src/regs.c ../src/rga.c \
             ../src/szg_i2c_isr.c ../src/szg_slave.c ../src/telemetry.c ../src/tmp117.c \
-            ../src/sensbus.c ../src/monitor.c ../src/sensors.c
-SIMSRC   := sim.c sim_sensors.c i2c_slave_model.c
+            ../src/sensbus.c ../src/monitor.c ../src/sensors.c ../src/adc16.c
+SIMSRC   := sim.c sim_sensors.c sim_adc16.c i2c_slave_model.c
 TESTSRC  := test_main.c test_dna.c test_regs.c test_lmx2572.c test_pe43711.c test_tmp117.c test_app.c test_band.c test_monitor.c \
-            test_sensors.c test_heater.c
+            test_sensors.c test_heater.c test_boot.c test_adc16.c
 CFLAGS   := -std=c11 -O2 -g -Wall -Wextra -Wshadow -Werror -Wno-unused-function -I. -I../src -DHOST_TEST \
-            -fsanitize=address,undefined -fno-omit-frame-pointer
+            -fsanitize=address,undefined -fno-omit-frame-pointer $(RCDEF)
 BT       := vendor/brain-tools
 SVFLAGS  := -O0 -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -I$(BT)/include -I. -I../src -DHOST_TEST
 WRAP     := -Wl,--wrap=open,--wrap=ioctl,--wrap=read,--wrap=write,--wrap=close
@@ -61,4 +70,4 @@ $(B)/smartvio_sim: $(B)/sv/smartvio-brain.o $(B)/sv/syzygy.o $(SVOBJ)
 	$(HOSTCXX) $^ $(WRAP) -o $@ -lm
 
 clean:
-	rm -rf $(B) *.o
+	rm -rf build build_rc3 *.o

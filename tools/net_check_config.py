@@ -6,8 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen")]
 
-NETLIST = os.path.join("hardware", "checks", "netlist.net")
-DNP_OK = set()
+NETLIST = os.environ.get("NET_CHECK_NETLIST", os.path.join("hardware", "checks", "netlist.net"))   # RC3's sets: build/rc3/frozen_hw_rc3_N/checks/netlist.net
+DNP_OK = {"RC3-2 squarer bypass +", "RC3-2 squarer bypass -"}      # (RC3: the LTC6957-1's unfitted links)
 NC_PADS = {}
 
 
@@ -122,3 +122,72 @@ PATHS = {
 }
 PATHS.update(bank_paths())
 PATHS.update(gnss_paths())
+
+
+def rc3_paths():
+    """RC3's netlist items (docs/review/DECISIONS.md, "The pod's RC3"), a path each.  Each applies once the netlist it is
+    run on holds the item's part, so RC2.1's netlist keeps its 69 paths and an RC3 revision gains its own."""
+    text = open(os.path.join(ROOT, NETLIST), encoding="utf-8").read()
+    has = lambda ref: '(ref "%s")' % ref in text
+    out = {}
+    if has("R552"):                      # item 1: the heater arm line, the set lines' pull-downs, NRST's capacitor
+        out["RC3-1 arm line to the gates"] = [("U407", "48"), ("U502", "2", r"^R536 2\.2k$")]
+        out["RC3-1 arm line to the sensors"] = [("U407", "48"), ("U505", "3", r"^R536 2\.2k$")]
+        out["RC3-1 arm pull-down"] = [("U407", "48"), ("=NET", "GND", r"^R552 1k$")]
+        for k, (gate, r) in enumerate((("U502", "R548"), ("U503", "R549"), ("U504", "R550"), ("U509", "R551")), 1):
+            out["RC3-1 set line %d pull-down" % k] = [(gate, "1"), ("=NET", "GND", r"^%s 100k$" % r)]
+        out["RC3-1 NRST capacitor"] = [("U407", "10"), ("=NET", "GND", r"^C435 100nF$")]
+        out["RC3-1 REFBUF_SEL on PC14"] = [("U407", "2"), ("U104", "2")]
+        out["RC3-1 LOCK LED sinks"] = [("U407", "1"), ("=NET", "+3V3", r"^D402 ")]
+    if has("C480"):                      # revision 2 (Schematic agent 3): list N rows 2, 3, 6-13 and the audit's pulls
+        # N2: +2V5_CML's remote sense, its set point, the second output capacitor
+        out["RC3-2 sense line to the sense point"] = [("U406", "8"), ("=NET", "+2V5_CML", r"^R481 100$")]
+        out["RC3-2 sense line's capacitor to OUT"] = [("U406", "8"), ("C480", "2"), ("C480", "1"), ("U406", "9")]
+        out["RC3-2 second output capacitor"] = [("U406", "9"), ("C482", "1"), ("C482", "2"), ("=NET", "GND")]
+        out["RC3-2 set point 16.7 k"] = [("U406", "7"), ("R418", "1"), ("R418", "2"), ("=NET", "GND")]
+        # N8: U404 and U405 ahead of F401; the fuse then feeds the heaters' rail through its shunt
+        out["5 V"] = [("J1", "2"), ("F401", "1"), ("F401", "2"), ("R497", "1")]
+        out["RC3-2 U404 ahead of F401"] = [("J1", "2"), ("U404", "1")]
+        out["RC3-2 U405 ahead of F401"] = [("J1", "2"), ("U405", "1")]
+        # N6: the P28 tap switches on +3V3_RF
+        out["RC3-2 tap switch 0 on +3V3_RF"] = [("U712", "6"), ("=NET", "+3V3_RF")]
+        out["RC3-2 tap switch 1 on +3V3_RF"] = [("U812", "6"), ("=NET", "+3V3_RF")]
+        # N7: the LTC6957-1's two unfitted links
+        out["RC3-2 squarer bypass +"] = [("U101", "3"), ("R143", "1"), ("R143", "2"), ("U101", "11")]
+        out["RC3-2 squarer bypass -"] = [("U101", "4"), ("R144", "2"), ("R144", "1"), ("U101", "10")]
+        # N10: the sampler taps' series capacitors
+        out["RC3-2 sampler tap 0 DC block"] = [("U710", "2"), ("J702", "1", r"^C740 100pF$")]
+        out["RC3-2 sampler tap 1 DC block"] = [("U810", "2"), ("J802", "1", r"^C840 100pF$")]
+        # the audit's pulls (item 1, adopted): lines from the pMCU held low at the PLL
+        for net_pin, r in ((("U102", "16"), "R145"), (("U102", "17"), "R146"), (("U102", "5"), "R147"),
+                           (("U102", "28"), "R148")):
+            out["RC3-2 %s pull-down" % r] = [net_pin, ("=NET", "GND", r"^%s 100k$" % r)]
+    if has("U416"):                      # revision 3: the level converters, the flip-flops' NTCs, the Kelvin taps (N4, N5)
+        for ln, u, ff, th, rk, rref, rtop, rdet, det, addr in (
+                ("A", "U416", "U201", "TH201", "R295", "R460", "R459", "R457", "U203", "SNS_SCL"),
+                ("B", "U417", "U301", "TH301", "R395", "R464", "R463", "R461", "U303", "SNS_SDA")):
+            out["RC3-3 lane %s NTC across AIN0-AIN1" % ln] = [(u, "9"), (th, "1"), (th, "2"), (u, "8")]
+            out["RC3-3 lane %s NTC's feed from +3V3_RF" % ln] = [(u, "9"), (rtop, "1"), (rtop, "2"), ("=NET", "+3V3_RF")]
+            out["RC3-3 lane %s REFP over the 200 k" % ln] = [(u, "7"), (rref, "1"), (rref, "2"), ("=NET", "GND")]
+            out["RC3-3 lane %s REFN on ground" % ln] = [(u, "6"), ("=NET", "GND")]
+            out["RC3-3 lane %s Kelvin tap at the flip-flop" % ln] = [(ff, "12"), (rk, "1"), (rk, "2"), (u, "5")]
+            out["RC3-3 lane %s detector" % ln] = [(det, "10"), (u, "4", r"^%s 1k$" % rdet)]
+            out["RC3-3 lane %s address strap A0" % ln] = [(u, "15"), ("=NET", addr)]
+            out["RC3-3 lane %s address strap A1 on DVDD" % ln] = [(u, "16"), ("=NET", "+3V3_RF")]
+            out["RC3-3 lane %s on the sensors' bus" % ln] = [(u, "14"), ("=NET", "SNS_SCL")]
+    if has("U516"):                      # revision 4: the heaters (N15, S6's set) and their feeds' high-side switches
+        for g, q, rs_, top, rail in (("1", "Q501", "R505", "R511", "+3V3_HTR"), ("2", "Q502", "R516", "R522", "+5V_HEAT"),
+                                     ("3", "Q503", "R527", "R533", "+5V_HEAT"), ("4", "Q504", "R541", "R547", "+5V_HEAT")):
+            out["RC3-4 group %s sense 0.5 ohm" % g] = [(q, "3"), ("=NET", "GND", r"^%s 0\.5$" % rs_)]
+            out["RC3-4 group %s string to its feed" % g] = [(top, "2"), ("=NET", rail)]
+        out["RC3-4 5 V heater bus switch"] = [("R497", "2"), ("U516", "1"), ("U516", "8"), ("R522", "2")]
+        out["RC3-4 group 1 feed from J1 pin 40"] = [("J1", "40"), ("NT401", "1"), ("NT401", "2"), ("U517", "1"),
+                                                     ("U517", "8"), ("R511", "2")]
+        out["RC3-4 switches enabled by THERM_N"] = [("U505", "3"), ("U516", "3", r"^R553 100k$")]
+        out["RC3-4 U517 on HEAT_EN"] = [("U516", "3"), ("U517", "3")]
+        out["RC3-4 HEAT_EN pull-down"] = [("U516", "3"), ("=NET", "GND", r"^R554 100k$")]
+        out["RC3-4 U501 on +5V"] = [("U501", "4"), ("=NET", "+5V")]
+    return out
+
+
+PATHS.update(rc3_paths())

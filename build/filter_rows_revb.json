@@ -119,11 +119,11 @@
       },
       {
        "name": "L7",
-       "value": 3.9000000000000005e-08,
+       "value": 3.7e-08,
        "tol": "G",
-       "mpn": "LQW18AN39NG00D",
-       "lcsc": "C86134",
-       "stock": 12560,
+       "mpn": "LQW18AN37NG80D",
+       "lcsc": "C2050434",
+       "stock": 3700,
        "package": "0603"
       },
       {

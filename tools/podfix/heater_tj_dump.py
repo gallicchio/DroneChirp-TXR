@@ -3,8 +3,10 @@ build/podrel/heater/q_dump.py) each heater pass transistor Q501-Q504: its positi
 copper on B.Cu as polygons (pads, tracks, arcs, the zone fills), in board mm (KiCad's origin 25,25 removed), for
 tools/podfix/heater_tj.py.  KiCad's python."""
 import sys, json, pcbnew
-O = 25.0
-b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+import board_frame as BF        # tools/board_frame.py: BF.load opens a board in the design frame (board + 25), wherever it sits on its page
+O = BF.DESIGN_CORNER[0]         # design frame = board + 25, both axes
+b = BF.load(sys.argv[1]); mm = pcbnew.ToMM
 ERR = pcbnew.FromMM(0.005)
 
 

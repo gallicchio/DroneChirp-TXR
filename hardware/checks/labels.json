@@ -1,0 +1,643 @@
+{
+ "board": "hardware/DroneChirp-TXR.kicad_pcb",
+ "jacks": {
+  "J101": {
+   "value": "REF IN",
+   "face": "F",
+   "lines": [
+    {
+     "text": "REF IN NO DC",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 0.0,
+     "gap_mm": 0.34,
+     "nearest_other": "J201",
+     "nearest_other_mm": 4.02,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      25.84,
+      146.54
+     ]
+    },
+    {
+     "text": "-4..+16dBm",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 0.0,
+     "gap_mm": 0.34,
+     "nearest_other": "J201",
+     "nearest_other_mm": 4.02,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      25.84,
+      146.54
+     ]
+    }
+   ]
+  },
+  "J102": {
+   "value": "REF SQ",
+   "face": "B",
+   "lines": [
+    {
+     "text": "REF SQ TP",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J103",
+     "nearest_other_mm": 11.12,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      32.13,
+      80.09
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J103",
+     "nearest_other_mm": 11.12,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      32.13,
+      80.09
+     ]
+    }
+   ]
+  },
+  "J103": {
+   "value": "CLK 3G75",
+   "face": "B",
+   "lines": [
+    {
+     "text": "CLK 3G75 TP",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.28,
+     "nearest_other": "J702",
+     "nearest_other_mm": 8.73,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      33.46,
+      69.26
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.28,
+     "nearest_other": "J702",
+     "nearest_other_mm": 8.73,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      33.46,
+      69.26
+     ]
+    }
+   ]
+  },
+  "J104": {
+   "value": "REFCLK",
+   "face": "B",
+   "lines": [
+    {
+     "text": "REFCLK TP",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.28,
+     "nearest_other": "J102",
+     "nearest_other_mm": 12.71,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      54.91,
+      74.06
+     ]
+    },
+    {
+     "text": "LVDS+ AC R/O",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.28,
+     "nearest_other": "J102",
+     "nearest_other_mm": 12.71,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      54.91,
+      74.06
+     ]
+    }
+   ]
+  },
+  "J201": {
+   "value": "OUT A",
+   "face": "F",
+   "lines": [
+    {
+     "text": "OUT A -17dBm",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 0.0,
+     "gap_mm": 0.38,
+     "nearest_other": "J203",
+     "nearest_other_mm": 18.28,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      5.4,
+      151.93
+     ]
+    },
+    {
+     "text": "NO DC,<20dBm",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 0.0,
+     "gap_mm": 0.38,
+     "nearest_other": "J203",
+     "nearest_other_mm": 18.28,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      5.4,
+      151.93
+     ]
+    }
+   ]
+  },
+  "J202": {
+   "value": "FF A",
+   "face": "F",
+   "lines": [
+    {
+     "text": "FF A TP",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.24,
+     "nearest_other": "J701",
+     "nearest_other_mm": 16.84,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      4.6,
+      57.19
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.24,
+     "nearest_other": "J701",
+     "nearest_other_mm": 16.84,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      4.6,
+      57.19
+     ]
+    }
+   ]
+  },
+  "J203": {
+   "value": "POST A",
+   "face": "F",
+   "lines": [
+    {
+     "text": "POST A TP",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.23,
+     "nearest_other": "J201",
+     "nearest_other_mm": 4.38,
+     "side": "right",
+     "cover_shows": false,
+     "at": [
+      9.2,
+      134.87
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.23,
+     "nearest_other": "J201",
+     "nearest_other_mm": 4.38,
+     "side": "right",
+     "cover_shows": false,
+     "at": [
+      9.2,
+      134.87
+     ]
+    }
+   ]
+  },
+  "J301": {
+   "value": "OUT B",
+   "face": "F",
+   "lines": [
+    {
+     "text": "OUT B -17dBm",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 90.0,
+     "gap_mm": 0.3,
+     "nearest_other": "J402",
+     "nearest_other_mm": 10.05,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      60.87,
+      150.27
+     ]
+    },
+    {
+     "text": "NO DC,<20dBm",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 90.0,
+     "gap_mm": 0.3,
+     "nearest_other": "J402",
+     "nearest_other_mm": 10.05,
+     "side": "left",
+     "cover_shows": true,
+     "at": [
+      60.87,
+      150.27
+     ]
+    }
+   ]
+  },
+  "J302": {
+   "value": "FF B",
+   "face": "F",
+   "lines": [
+    {
+     "text": "FF B TP",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.11,
+     "nearest_other": "J801",
+     "nearest_other_mm": 9.8,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      71.91,
+      50.15
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.11,
+     "nearest_other": "J801",
+     "nearest_other_mm": 9.8,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      71.91,
+      50.15
+     ]
+    }
+   ]
+  },
+  "J303": {
+   "value": "POST B",
+   "face": "F",
+   "lines": [
+    {
+     "text": "POST B TP",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.2,
+     "nearest_other": "J301",
+     "nearest_other_mm": 7.55,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      71.82,
+      131.73
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.2,
+     "nearest_other": "J301",
+     "nearest_other_mm": 7.55,
+     "side": "left",
+     "cover_shows": false,
+     "at": [
+      71.82,
+      131.73
+     ]
+    }
+   ]
+  },
+  "J402": {
+   "value": "PPS IN",
+   "face": "F",
+   "lines": [
+    {
+     "text": "PPS IN CMOS",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.35,
+     "nearest_other": "J301",
+     "nearest_other_mm": 9.59,
+     "side": "right",
+     "cover_shows": true,
+     "at": [
+      51.38,
+      149.88
+     ]
+    },
+    {
+     "text": "0..+5V MAX",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.35,
+     "nearest_other": "J301",
+     "nearest_other_mm": 9.59,
+     "side": "right",
+     "cover_shows": true,
+     "at": [
+      51.38,
+      149.88
+     ]
+    }
+   ]
+  },
+  "J404": {
+   "value": "TRIG OUT",
+   "face": "F",
+   "lines": [
+    {
+     "text": "TRIG OUT 3V3",
+     "found": true,
+     "face": "F",
+     "height": 0.8,
+     "angle": 90.0,
+     "gap_mm": 0.22,
+     "nearest_other": "J301",
+     "nearest_other_mm": 8.54,
+     "side": "right",
+     "cover_shows": true,
+     "at": [
+      78.67,
+      149.87
+     ]
+    },
+    {
+     "text": "68R SHORT OK",
+     "found": true,
+     "face": "B",
+     "height": 0.8,
+     "angle": 90.0,
+     "gap_mm": 0.0,
+     "nearest_other": "J301",
+     "nearest_other_mm": 8.24,
+     "side": "right",
+     "cover_shows": true,
+     "at": [
+      78.36,
+      150.37
+     ]
+    }
+   ]
+  },
+  "J701": {
+   "value": "GNSS 1",
+   "face": "F",
+   "lines": [
+    {
+     "text": "GNSS IN 0 L1",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.35,
+     "nearest_other": "J702",
+     "nearest_other_mm": 19.35,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      7.76,
+      36.48
+     ]
+    },
+    {
+     "text": "<-45dBm NO BIAS",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.35,
+     "nearest_other": "J702",
+     "nearest_other_mm": 19.35,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      7.76,
+      36.48
+     ]
+    }
+   ]
+  },
+  "J702": {
+   "value": "SAMP 0",
+   "face": "B",
+   "lines": [
+    {
+     "text": "SAMP 0 TP",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J103",
+     "nearest_other_mm": 8.59,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      26.13,
+      52.84
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J103",
+     "nearest_other_mm": 8.59,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      26.13,
+      52.84
+     ]
+    }
+   ]
+  },
+  "J801": {
+   "value": "GNSS 2",
+   "face": "F",
+   "lines": [
+    {
+     "text": "GNSS IN 1 L1",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.36,
+     "nearest_other": "J302",
+     "nearest_other_mm": 3.77,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      76.5,
+      42.23
+     ]
+    },
+    {
+     "text": "<-45dBm NO BIAS",
+     "found": true,
+     "face": "F",
+     "height": 1.0,
+     "angle": 90.0,
+     "gap_mm": 0.36,
+     "nearest_other": "J302",
+     "nearest_other_mm": 3.77,
+     "side": "below",
+     "cover_shows": false,
+     "at": [
+      76.5,
+      42.23
+     ]
+    }
+   ]
+  },
+  "J802": {
+   "value": "SAMP 1",
+   "face": "B",
+   "lines": [
+    {
+     "text": "SAMP 1 TP",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J702",
+     "nearest_other_mm": 13.94,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      48.79,
+      51.29
+     ]
+    },
+    {
+     "text": "1k -26dB R/O",
+     "found": true,
+     "face": "B",
+     "height": 1.0,
+     "angle": 0.0,
+     "gap_mm": 0.14,
+     "nearest_other": "J702",
+     "nearest_other_mm": 13.94,
+     "side": "above",
+     "cover_shows": false,
+     "at": [
+      48.79,
+      51.29
+     ]
+    }
+   ]
+  }
+ },
+ "failures": [],
+ "notes": [
+  "J102: 'REF SQ TP' is under the cover",
+  "J102: '1k -26dB R/O' is under the cover",
+  "J103: 'CLK 3G75 TP' is under the cover",
+  "J103: '1k -26dB R/O' is under the cover",
+  "J104: 'REFCLK TP' is under the cover",
+  "J104: 'LVDS+ AC R/O' is under the cover",
+  "J202: 'FF A TP' is under the cover",
+  "J202: '1k -26dB R/O' is under the cover",
+  "J203: 'POST A TP' is under the cover",
+  "J203: '1k -26dB R/O' is under the cover",
+  "J302: 'FF B TP' is under the cover",
+  "J302: '1k -26dB R/O' is under the cover",
+  "J303: 'POST B TP' is under the cover",
+  "J303: '1k -26dB R/O' is under the cover",
+  "J404: '68R SHORT OK' is on the far face (B) from its jack",
+  "J701: 'GNSS IN 0 L1' is under the cover",
+  "J701: '<-45dBm NO BIAS' is under the cover",
+  "J702: 'SAMP 0 TP' is under the cover",
+  "J702: '1k -26dB R/O' is under the cover",
+  "J801: 'GNSS IN 1 L1' is under the cover",
+  "J801: '<-45dBm NO BIAS' is under the cover",
+  "J802: 'SAMP 1 TP' is under the cover",
+  "J802: '1k -26dB R/O' is under the cover",
+  "row J101 J201 J301 J402: the labels are not laid alike (J101 F/0.0/left; J201 F/0.0/left; J301 F/90.0/left; J402 F/90.0/right)",
+  "row J701 J801: the labels are not laid alike (J701 F/0.0/below; J801 F/90.0/below)",
+  "row J302 J303 J404: the labels are not laid alike (J302 F/90.0/left; J303 F/90.0/left; J404 F/90.0/right)",
+  "row J202 J203: the labels are not laid alike (J202 F/90.0/above; J203 F/90.0/right)"
+ ]
+}

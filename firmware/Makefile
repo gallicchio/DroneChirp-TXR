@@ -1,7 +1,8 @@
 # DroneChirp-TXR pMCU firmware (STM32G071CBU6).
 #
 #   make            firmware.elf / .bin / .hex in build/, and the size
-#   make test       the host tests (gcc on this PC)
+#   make test       the host tests (gcc on this PC), for RC2.1 and then RC3's unit tests
+#   make POD_RC=3   the firmware for RC3 (config.h POD_RC3), in build_rc3/; unset or 2: RC2.1, in build/
 #   make gen        regenerate src/gen/ and test/gen/ from the data-sheet transcriptions, the thermal model and
 #                   the filter bank's table (gen/bank.py)
 #   make check-gen  fail if the committed generated files are stale
@@ -18,13 +19,20 @@ PYTHON   ?= python3
 HOSTCC   ?= gcc
 HOSTCXX  ?= g++
 
+ifeq ($(POD_RC),3)
+EXTRA_CFLAGS += -DPOD_RC3=1
+BUILD    := build_rc3
+else ifneq ($(filter-out 2,$(POD_RC)),)
+$(error POD_RC=$(POD_RC): expected 2 or 3)
+else
 BUILD    := build
+endif
 TARGET   := $(BUILD)/firmware
 
 PORTABLE := src/app.c src/dna.c src/heater.c src/lmx2572.c src/pe43711.c src/regs.c src/rga.c src/szg_i2c_isr.c \
-            src/szg_slave.c src/telemetry.c src/tmp117.c src/sensbus.c src/monitor.c src/sensors.c
+            src/szg_slave.c src/telemetry.c src/tmp117.c src/sensbus.c src/monitor.c src/sensors.c src/adc16.c
 TGTSRC   := src/target/startup_stm32g071.c src/target/hw_stm32.c src/target/main.c
-GEN      := src/gen/lmx2572_regs.h src/gen/dna_image.h src/gen/heater_params.h
+GEN      := src/gen/lmx2572_regs.h src/gen/dna_image.h src/gen/heater_params.h src/gen/heater_params_rc3.h
 
 CFLAGS   := -mcpu=cortex-m0plus -mthumb -mfloat-abi=soft -Os -g3 -std=c11 -Wall -Wextra -Wshadow -Werror \
             -ffunction-sections -fdata-sections -fno-common \
@@ -56,20 +64,25 @@ gen:
 	$(PYTHON) tools/lmx2572_regs.py
 	$(PYTHON) tools/make_dna.py
 	$(PYTHON) tools/heater_design.py
+	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py
 	$(PYTHON) tools/band_table.py
 
 check-gen:
 	$(PYTHON) tools/lmx2572_regs.py --check
 	$(PYTHON) tools/make_dna.py --check
 	$(PYTHON) tools/heater_design.py --check
+	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py --check
 	$(PYTHON) tools/band_table.py --check
 
 test:
 	$(MAKE) -C test HOSTCC=$(HOSTCC) HOSTCXX=$(HOSTCXX) PYTHON=$(PYTHON)
+	$(MAKE) -C test HOSTCC=$(HOSTCC) POD_RC=3 unit
+	$(PYTHON) test/test_swd_regs.py
+	$(PYTHON) test/test_pin_modes.py
 
 flash: $(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32g0x.cfg -c "program $(TARGET).elf verify reset exit"
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf build build_rc3
 	$(MAKE) -C test clean

@@ -24,6 +24,15 @@ leg's offset; on In2/In3 it may cross a GNSS band only along a channel (Router.g
 Portable (the ECP5 board's router is the same family): it needs router.Grid (cells, keep, novia and the classes "pair",
 "via", "mid", "thin") and a Router with items, by_net, groups(), lift()/drop(), track(), via(), rip(), fit_cells(),
 own_via_guard()/restore_novia(), lay(), route_net(); the zones are optional.
+
+Planned lanes (Pod layout agent 9's lanes helper, 2026-12-01; docs/RC3_PLAN.md D5; ported back from DroneChirp-ECP5's
+gen/pairs.py, Layout agent 11): route_coupled's corridor=, w_layers= and fan_via=, used by gen/lanes.py only.
+  corridor   {router layer: [(x0, y0, x1, y1), ...]}: the centreline stays inside these boxes (corridor_keep), and
+             BRIDGE_IN from every slot piece's side;
+  w_layers   {router layer: leg width}: the inner legs 0.15 mm beside the outer 0.20 (wl(), offl());
+  fan_via    False: a leg's fan-out takes no via of its own, so every layer change is the centreline's via pair;
+  a lane's "cross" windows reach centre_keep through Router.gnss_cross (gen/lanes.py sets it).
+Without them every search is what it was (RC2.1's rework path).
 """
 import heapq
 import math
@@ -36,6 +45,21 @@ import router as RR
 W = 0.20                       # the legs (sim/rf_lines.DIFF_W)
 GAP = 0.151                    # the gap (rf_lines.DIFF_GAP 0.15, and 1 um so nm rounding never makes 0.1499)
 OFF = (W + GAP) / 2.0          # a leg's centre from the pair's centreline
+# (RC3 lanes) per-layer leg widths, set for one route_coupled call (w_layers=) and cleared after it: the inner legs
+# 0.15 / 0.15 (95 ohm on In2/In3, sim/em_lib/stacks.py's pour table) beside the outer 0.20 / 0.15; a layer not named
+# takes W.  The "pair" class (0.29) is the wide pair's, so a narrow pair keeps 0.025 mm more than it needs.
+W_L = {}
+
+
+def wl(L):
+    return W_L.get(L, W)
+
+
+def offl(L):
+    """A leg's centre from the centreline on router layer L."""
+    return (wl(L) + GAP) / 2.0
+
+
 VIA_AX = 4                     # cells: a pair via's centre from the centreline on an axis run (0.40 mm; 0.8 pitch)
 VIA_DG = 3                     # ... on a diagonal run, (3, 3) cells (0.42 mm)
 RV_AX = 9                      # cells: a pair via's ground via outside it (0.9 mm: outside the fast via's 0.8/0.9 mm
@@ -59,6 +83,9 @@ FAN_MAX = 8.0                  # mm: the four fan-outs together may exceed the c
 FAN_W = 1.0                    # a leg's fan-out mm against a centreline mm (which carries both legs)
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
 KEEP_GROW = 0.21               # mm: the keep-outs grown for the centreline (a leg's centre is OFF from it)
+BRIDGE_IN = 1.2                # mm: a planned lane's centre from a slot piece's side, where it crosses a bridge
+#                                (corridor_keep; the ECP5's: In1, the bridge's one plane, ends 0.3 mm inside the edge,
+#                                and the pair wants three gaps of plane beyond its outer leg)
 DEBUG = os.environ.get("DRONECHIRP_COUPLED_DEBUG", "0") == "1"
 TRACE2 = [0] if os.environ.get("DRONECHIRP_COUPLED_TRACE2") else None
 assert abs(RR.CLASSES["pair"] - (OFF + W / 2 + 0.0145)) < 0.002, "router.CLASSES['pair'] must fit both legs"
@@ -186,6 +213,13 @@ def centre_keep(R, nets):
     zk = getattr(R, "zone_keep", {}) or {}
     zones = [zk.get(n) for n in nets if zk.get(n)]
     key = (id(zones[0][0]) if zones else None, sum(sum(g.keep[L][::97]) for L in range(RR.NL)))
+    # (RC3 lanes) a lane's crossing windows (gen/lanes.py, Router.gnss_cross[net]): cells where the inner layers' band
+    # is lifted for these nets; the jack's disc stays
+    win = set()
+    for n in nets:
+        win |= (getattr(R, "gnss_cross", None) or {}).get(n, set())
+    if win:
+        key += (len(win), sum(win))
     if key in _KD_CACHE:
         return _KD_CACHE[key]
     t0 = time.time()
@@ -203,7 +237,7 @@ def centre_keep(R, nets):
                     zd = _dilate(g, zc, KEEP_GROW)
                     kd = bytearray(a | b for a, b in zip(kd, zd))
             else:
-                inner = _dilate(g, parts["inner"], KEEP_GROW)
+                inner = _dilate(g, (parts["inner"] - win) if win else parts["inner"], KEEP_GROW)
                 for k in parts["chan_ext"]:
                     inner[k] = 0
                 jack = _dilate(g, parts["jack"], KEEP_GROW)
@@ -212,6 +246,54 @@ def centre_keep(R, nets):
     _KD_CACHE.clear()
     _KD_CACHE[key] = out
     _log("centre keep-outs built in %.1f s" % (time.time() - t0))
+    return out
+
+
+def _gbox(g, x0, y0, x1, y1):
+    """The cell box (i0, j0, i1, j1) of a board-mm box, inside the grid (i1 < i0 when it lies outside)."""
+    i0, j0 = g.cell(min(x0, x1), min(y0, y1))
+    i1, j1 = g.cell(max(x0, x1), max(y0, y1))
+    return max(0, i0), max(0, j0), min(g.nx - 1, i1), min(g.ny - 1, j1)
+
+
+def corridor_keep(g, kd, corridor, ends, rads, layers=(), bridge_in=BRIDGE_IN):
+    """(Planned lanes; from DroneChirp-ECP5's gen/pairs.py, Layout agent 11, 2026-12-01.)  kd with every cell outside
+    a lane closed to the centreline.  corridor: {router layer: [(x0, y0, x1, y1), ...]} in board mm, the boxes the
+    pair's centre may run in on that layer; a layer not named is closed.  The squares round the pair's two ends (where
+    its fan-outs start; `ends` their middles, `rads` their radii) stay as kd has them on every one of the pair's
+    `layers`, so the fan-outs at a pin are the pair router's own.  And the centre stays bridge_in from every slot
+    piece's side (a bridge's one plane is In1, which ends short of the bridge's edge).  corridor["close"]: {router
+    layer: [boxes]} shut to the centre even inside the end squares (a lane's "close": where its via pair must not stand)."""
+    nx = g.nx
+    strips = []
+    if bridge_in:
+        try:
+            import outline as _O
+            for (x0, y0, x1, y1) in _O.SLOTS:
+                strips += [(x0 - bridge_in, y0 - 0.3, x0, y1 + 0.3), (x1, y0 - 0.3, x1 + bridge_in, y1 + 0.3)]
+        except ImportError:
+            pass
+    out = {}
+    for L in kd:
+        m = bytearray(b"\x01") * g.n
+        boxes = [tuple(b) for b in corridor.get(L, corridor.get(str(L), ()))]
+        if boxes or L in layers:
+            boxes += [(mx - r, my - r, mx + r, my + r) for (mx, my), r in zip(ends, rads)]
+        for x0, y0, x1, y1 in boxes:
+            i0, j0, i1, j1 = _gbox(g, x0, y0, x1, y1)
+            if i1 < i0:
+                continue
+            z = bytes(i1 - i0 + 1)
+            for j in range(j0, j1 + 1):
+                m[j * nx + i0:j * nx + i1 + 1] = z
+        for x0, y0, x1, y1 in strips + [tuple(b) for b in corridor.get("close", {}).get(L, ())]:
+            i0, j0, i1, j1 = _gbox(g, x0, y0, x1, y1)
+            if i1 < i0:
+                continue
+            one = b"\x01" * (i1 - i0 + 1)
+            for j in range(j0, j1 + 1):
+                m[j * nx + i0:j * nx + i1 + 1] = one
+        out[L] = bytearray((int.from_bytes(kd[L], "little") | int.from_bytes(m, "little")).to_bytes(g.n, "little"))
     return out
 
 
@@ -291,10 +373,10 @@ def ends(R, P, N):
 
 
 # ---- searches ---------------------------------------------------------------------------------------------------
-def _field(R, net, ids, layers, radius, centre, cls="mid"):
+def _field(R, net, ids, layers, radius, centre, cls="mid", via=True):
     """{(L, k): cost (mm)} of reaching each cell within `radius` of `centre` from the piece `ids` as a single leg of
-    class `cls` on `layers`, with a via of its own where one fits (FAN_VIA mm) (the net lifted; its own zones
-    applied)."""
+    class `cls` on `layers`, with a via of its own where one fits (FAN_VIA mm; none with via=False: a planned lane's
+    layer changes are the centreline's via pairs) (the net lifted; its own zones applied)."""
     g = R.g
     nx = g.nx
     R.lift(net)
@@ -331,7 +413,7 @@ def _field(R, net, ids, layers, radius, centre, cls="mid"):
                 if nd < dist.get((L, kk), 1e18) - 1e-9:
                     dist[(L, kk)] = nd
                     heapq.heappush(pq, (nd, L, kk))
-            if len(layers) > 1 and not g.novia[k] and not any(g.g[(LL, "via")][k] for LL in range(RR.NL)):
+            if via and len(layers) > 1 and not g.novia[k] and not any(g.g[(LL, "via")][k] for LL in range(RR.NL)):
                 nd = d + FAN_VIA
                 for LL in layers:
                     if LL != L and not g.g[(LL, cls)][k] and not g.keep[LL][k] and \
@@ -359,7 +441,7 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
     def fan(e, L, k, d):
         u = DIRS[d]
         ln = math.hypot(u[0], u[1])
-        ox, oy = -u[1] / ln * OFF * lam, u[0] / ln * OFF * lam
+        ox, oy = -u[1] / ln * offl(L) * lam, u[0] / ln * offl(L) * lam
         x, y = g.pos(k)
         a = e["fP"].get((L, g.k(x + ox, y + oy)))
         b = e["fN"].get((L, g.k(x - ox, y - oy)))
@@ -697,12 +779,12 @@ def _geometry(R, path, lam):
     for r, (L, cells) in enumerate(runs):
         pts = _simplify([g.pos(k) for k in cells])
         for sgn in (+1, -1):
-            o = _offset(pts, sgn * OFF)
+            o = _offset(pts, sgn * offl(L))
             # jog to this run's vias: at its start (from the previous run) and its end (to the next)
             if r > 0:
                 vx, vy = vias[r - 1][0 if sgn > 0 else 1]
                 u = _unit(pts[0], pts[1])
-                dlt = math.hypot(vx - pts[0][0], vy - pts[0][1]) - OFF
+                dlt = math.hypot(vx - pts[0][0], vy - pts[0][1]) - offl(L)
                 o[0] = (o[0][0] + u[0] * dlt, o[0][1] + u[1] * dlt)
                 o.insert(0, (vx, vy))
             if r < len(runs) - 1:
@@ -718,10 +800,10 @@ def _geometry(R, path, lam):
                         sx, sy = (1 if n[0] > 0 else -1), (1 if n[1] > 0 else -1)
                         va = (c[0] + sx * m * RR.PITCH, c[1] + sy * m * RR.PITCH)
                         vb = (c[0] - sx * m * RR.PITCH, c[1] - sy * m * RR.PITCH)
-                    vias.append((va, vb))
+                    vias.append((va, vb, u))
                 vx, vy = vias[r][0 if sgn > 0 else 1]
                 u = _unit(pts[-2], pts[-1])
-                dlt = math.hypot(vx - pts[-1][0], vy - pts[-1][1]) - OFF
+                dlt = math.hypot(vx - pts[-1][0], vy - pts[-1][1]) - offl(L)
                 o[-1] = (o[-1][0] - u[0] * dlt, o[-1][1] - u[1] * dlt)
                 o.append((vx, vy))
             legs[sgn].append((L, o))
@@ -733,7 +815,7 @@ def _self_conflict(R, path, lam):
     over itself on another layer laid fin19's TX1 via pairs 0.1 mm apart, P's via on N's (23 shorts).  Returns why, or
     None when the two legs keep their gap and every via its pitch."""
     legs, vias = _geometry(R, path, lam)
-    pts = [(p, s) for v in vias for p, s in zip(v, (+1, -1))]
+    pts = [(p, s) for v in vias for p, s in zip(v[:2], (+1, -1))]
     for i in range(len(pts)):
         for j in range(i + 1, len(pts)):
             (a, sa), (b, sb) = pts[i], pts[j]
@@ -742,11 +824,11 @@ def _self_conflict(R, path, lam):
     segs = {sd: [(L, a, b) for L, ps in legs[sd] for a, b in zip(ps, ps[1:])] for sd in (+1, -1)}
     for (L1, a1, b1) in segs[+1]:
         for (L2, a2, b2) in segs[-1]:
-            if L1 == L2 and _seg_dist(a1, b1, a2, b2) < W + 0.13:
+            if L1 == L2 and _seg_dist(a1, b1, a2, b2) < wl(L1) + 0.13:
                 return "legs %.2f mm apart on layer %d at (%.2f, %.2f)" % (_seg_dist(a1, b1, a2, b2), L1, a1[0], a1[1])
     for (p, sd) in pts:
         for (L, a, b) in segs[-sd]:
-            if _seg_dist(p, p, a, b) < 0.225 + W / 2 + 0.13:
+            if _seg_dist(p, p, a, b) < 0.225 + wl(L) / 2 + 0.13:
                 return "a via %.2f mm from the other leg at (%.2f, %.2f)" % (_seg_dist(p, p, a, b), p[0], p[1])
     return None
 
@@ -759,7 +841,7 @@ def _unit(a, b):
 def _lay_leg(R, net, runs, vias_of_net):
     n0 = len(R.items)
     for L, pts in runs:
-        R.polyline(net, L, pts, W)
+        R.polyline(net, L, pts, wl(L))
     for (x, y) in vias_of_net:
         R.via(net, x, y)
     for it in R.items[n0:]:
@@ -788,7 +870,7 @@ def _fanout(R, net, piece, end_pt, L, partner_segs, margin=1.5, layers=None):
     width (else 0.15 mm) to a free cell within 0.25 mm of the end, then a straight piece onto the end itself, kept a
     gap from the partner's leg (partner_segs: its segments on L near this end).  True if laid."""
     g = R.g
-    for cls, w in (("mid", W), ("thin", 0.15)):
+    for cls, w in ((("mid", W), ("thin", 0.15)) if wl(L) == W else (("thin", 0.15),)):
         R.lift(net)
         guard = R.own_via_guard(net)
         try:
@@ -799,7 +881,7 @@ def _fanout(R, net, piece, end_pt, L, partner_segs, margin=1.5, layers=None):
                 if gl[k] or kl[k]:
                     continue
                 q = g.pos(k)
-                if all(_seg_dist(q, end_pt, a, b) >= W / 2 + w / 2 + GAP - 1e-4 for a, b in partner_segs):
+                if all(_seg_dist(q, end_pt, a, b) >= wl(L) / 2 + w / 2 + GAP - 1e-4 for a, b in partner_segs):
                     goals.add((L, k))
             path = None
             if starts and goals:
@@ -874,7 +956,7 @@ def _crossed(R, path, vias, hard, owners):
     g = R.g
     cells = {(L, k) for (L, k) in path if g.g[(L, "pair")][k] > hard["pair"][L][k]}
     vk = set()
-    for va, vb in vias:
+    for va, vb in [v[:2] for v in vias]:
         for (x, y) in (va, vb):
             k = g.k(x, y)
             if any(g.g[(L, "via")][k] > hard["via"][L][k] for L in range(RR.NL)):
@@ -900,28 +982,36 @@ def default_rip_ok(R):
 
 
 def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0), rip_ok=None,
-                  tries=None):
+                  tries=None, w_layers=None, corridor=None, fan_via=True, end_grow=None):
     """route_coupled_once, and again with the centre kept 1 mm further from an end whose fan-outs could not be laid
-    (up to `tries` times).  The nets ripped up on the way are all listed."""
+    (up to `tries` times).  The nets ripped up on the way are all listed.
+    Planned lanes (gen/lanes.py): w_layers {layer: leg width}, corridor {layer: [boxes]}, fan_via=False (no via in a
+    fan-out), end_grow (the tries' additions to an end's radius; a lane's ends stay small)."""
     exclude, ripped = [], []
     res = None
-    for t in range(tries or TRIES):
-        res = route_coupled_once(R, P, N, layers, layer_cost, max_pop, margins, rip_ok, exclude)
-        ripped += [n for n in res.get("ripped", []) if n not in ripped]
-        if res["ok"] or res.get("fail_end") is None:
-            break
-        exclude.append((res["fail_end"], res["fail_pt"], 1.0 + 0.5 * t))
-        if t >= 2:                                  # (then the ends' search radius grows too)
-            exclude.append((res["fail_end"], res["fail_pt"], 2.0 + 0.5 * t))
-        _log("%s: fan-outs failed at end %s; again with the centre 1 mm off (%.2f, %.2f)" % (
-            P.split("/")[-1], "AB"[res["fail_end"]], res["fail_pt"][0], res["fail_pt"][1]))
+    W_L.clear()
+    W_L.update(w_layers or {})
+    try:
+        for t in range(tries or TRIES):
+            res = route_coupled_once(R, P, N, layers, layer_cost, max_pop, margins, rip_ok, exclude,
+                                     corridor=corridor, fan_via=fan_via, end_grow=end_grow)
+            ripped += [n for n in res.get("ripped", []) if n not in ripped]
+            if res["ok"] or res.get("fail_end") is None:
+                break
+            exclude.append((res["fail_end"], res["fail_pt"], 1.0 + 0.5 * t))
+            if t >= 2:                                  # (then the ends' search radius grows too)
+                exclude.append((res["fail_end"], res["fail_pt"], 2.0 + 0.5 * t))
+            _log("%s: fan-outs failed at end %s; again with the centre 1 mm off (%.2f, %.2f)" % (
+                P.split("/")[-1], "AB"[res["fail_end"]], res["fail_pt"][0], res["fail_pt"][1]))
+    finally:
+        W_L.clear()
     res["ripped"] = ripped
     res["tries"] = t + 1
     return res
 
 
 def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0),
-                       rip_ok=None, exclude=()):
+                       rip_ok=None, exclude=(), corridor=None, fan_via=True, end_grow=None):
     """Lay the pair P / N coupled (see the module's notes).  Returns a dict: ok, why, and on success the centreline's
     length, the legs' fan-outs, the vias and the polarity.  On failure nothing of it is left on the board.
     rip_ok(net): the router copper of such nets is a soft wall (crossed at SOFT_COST); the nets the pair crosses are
@@ -931,7 +1021,7 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
     E, why = ends(R, P, N)
     if E is None:
         return dict(ok=False, why=why)
-    kd = centre_keep(R, (P, N))
+    kd0 = kd = centre_keep(R, (P, N))
     if os.environ.get("DRONECHIRP_COUPLED_PROBE"):          # (debug: what blocks the pair's centre at these cells)
         for spec_ in os.environ["DRONECHIRP_COUPLED_PROBE"].split(";"):
             x, y, L = spec_.split(",")
@@ -960,17 +1050,22 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
     best = None
     tried = []
     twisted = False
-    for grow in END_GROW:
+    for grow in (END_GROW if end_grow is None else end_grow):
         # the ends' centre cells, within rad (+ grow, when the last try was walled in near an end) of the anchors
         ep = []
+        if corridor:
+            # (a planned lane: the centre stays inside its boxes and the squares round its two ends)
+            mids = [((e[P][0][0] + e[N][0][0]) / 2, (e[P][0][1] + e[N][0][1]) / 2) for e in E]
+            rads = [max(1.8, math.hypot(e[P][0][0] - e[N][0][0], e[P][0][1] - e[N][0][1]) / 2 + 1.6) + grow for e in E]
+            kd = corridor_keep(g, kd0, corridor, mids, rads, layers)
         for e in E:
             (aP, LP, idsP, _), (aN, LN, idsN, _) = e[P], e[N]
             Ls = list(layers)                   # (a leg's fan-out may take a via of its own to the centre's layer)
             m = ((aP[0] + aN[0]) / 2, (aP[1] + aN[1]) / 2)
             s = (aP[0] - aN[0], aP[1] - aN[1])
             rad = max(1.8, math.hypot(*s) / 2 + 1.6) + grow
-            fP = _field(R, P, idsP, Ls, rad + 0.6, m)
-            fN = _field(R, N, idsN, Ls, rad + 0.6, m)
+            fP = _field(R, P, idsP, Ls, rad + 0.6, m, via=fan_via)
+            fN = _field(R, N, idsN, Ls, rad + 0.6, m, via=fan_via)
             cells = set()
             ex = [(pt, rr) for (ei, pt, rr) in exclude if ei == len(ep)]
             for (L, k), dp in fP.items():
@@ -1054,7 +1149,7 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
                          if min(math.hypot(u[0] - pt[0], u[1] - pt[1]), math.hypot(v[0] - pt[0], v[1] - pt[1])) < 3.0
                          or _seg_dist(pt, pt, u, v) < 1.0]
                 n0 = len(R.items)
-                if not _fanout(R, net, e[net][2], pt, L, psegs, layers=list(layers)):
+                if not _fanout(R, net, e[net][2], pt, L, psegs, layers=list(layers) if fan_via else None):
                     ok = False
                     notes.append("%s %s end: FAILED" % (net.split("/")[-1], which))
                     break
@@ -1088,10 +1183,15 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
     for net in (P, N):
         if R.unrouted(net):
             R.route_net(net, W, layers=tuple(layers), layer_cost=layer_cost, max_pop=200000)
+            if R.unrouted(net) and corridor:    # (a lane's third pad, a termination on the other face: thin, any layer)
+                n0 = len(R.failed)
+                R.route_net(net, 0.15, layers=tuple(range(RR.NL)), layer_cost=layer_cost, max_pop=200000)
+                R.failed = R.failed[:n0]
     left = R.unrouted(P) + R.unrouted(N)
     lp, ln = _length(R, P, R.by_net.get(P, [])), _length(R, N, R.by_net.get(N, []))
     return dict(ok=not left, why="" if not left else "%d pieces left" % left, total=tot, polarity=lam, twisted=twisted,
                 ripped=ripped,
                 vias=len(vias), centre=sum(math.hypot(b[0] - a[0], b[1] - a[1]) for L, pts in legs[+1]
                                            for a, b in zip(pts, pts[1:])),
-                legs=(lp, ln), fan=fan, secs=time.time() - t0)
+                vias_xy=[(v[0 if sideP > 0 else 1], v[1 if sideP > 0 else 0], v[2]) for v in vias],
+                fan_mm=fan_len[0], legs=(lp, ln), fan=fan, secs=time.time() - t0)

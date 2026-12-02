@@ -36,23 +36,27 @@ S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
   priced from Mini-Circuits' list ($6.25).
 - **Needed before ordering.**
 
-S1b. **BLOCKER for the BOM:** R418's part, a 17.2 k 0.1 % thin-film 0402 (pod power helper, 2026-11-27).
-- **Why:** U406's NR/SS resistor sets +2V5_CML to 2.580 V on RC2 (SIMULATION_PLAN 5, rule (b)). gen/parts.py's
-  "R 17.2k TF" names Yageo RT0402BRD0717K2L with no LCSC number.
-- **What failed:** JLCPCB's and LCSC's search pages render by script and returned nothing to a fetch. LCSC's search
-  API was not allowed from here. JLCPCB's parts API (`tools/jlc_api.py`) found 0 hits for either part number on
-  2026-11-27 at 11:23.
-- **Needed:**
-  - the LCSC/JLC number and stock for RT0402BRD0717K2L, or for RESI PTFR0402B17K2P9 (RESI's 17.8 k is C2693054);
-  - failing both, 17.4 k (2.610 V), and the coordinator to re-run rule (b): its no-load high corner, 2.644 V, is over
-    the NB7V52M's 2.625 V.
-- A JLC basic 0.1 % part at 17.2 k or 17.4 k would be preferred if one exists. Not checked: the board's 16.9 k TF (C852560) is Extended. A 1 % part widens the corners past both limits.
-
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock
   against the 4 an order of 2 assembled boards buys. `tools/jlc_api.py` read 615 in stock at 11:18 that day. That is
   the parts search, not a cart.
 - **Needed:** add the release's BOM to a JLCPCB cart and see U412's line placed, with no shortage flag.
+
+S1d. RC2.1's two order-form prices, read in a JLCPCB cart with the release's Gerber zip uploaded (Pod release agent 2,
+2026-12-01). Not a blocker.
+- **The 0.25 mm via option.** Every via on RC2.1 is a 0.25 mm hole in a 0.45 mm pad, so the form's "Min via hole
+  size/diameter" is 0.25mm/(0.35/0.4mm), not the default 0.3mm/(0.4/0.45mm). JLCPCB's published rule says this costs
+  nothing:
+  - its quote page (read plainly 2026-12-01): "For multi-layer boards, if the via diameter>=0.45mm, the 0.2mm hole is
+    also without an extra charge";
+  - its capabilities page: "0.2mm or 0.25mm hole size with via diameter less than 0.45mm, will cost more".
+  - The cart's price panel is the proof. Both pages render their prices by script, so a fetch can't read the panel.
+  - Needed: the PCB price with the default option and with 0.25mm/(0.35/0.4mm), the rest of
+    mfg/release/FABRICATION_NOTES.txt set.
+- **Epoxy Filled & Capped on six layers.** JLCPCB's news of 2026-11-30 says via-in-pad (POFV) on 6-20 layer boards is
+  free. Needed: the cart showing no charge on the Via Covering line.
+- Where it goes: FABRICATION_NOTES.txt quotes both rules (mfg/fab_notes.py JLC_SAID); a measured price goes into
+  mfg/cost_estimate.py's FEES.
 
 S2. Only if the ECP5-5G is pursued: the ECP5-5G Versa board (LFE5UM5G-85F-EVN) at Digi-Key.
 - Mouser has none (Jason, 2026-11-25): 103 on order for 2027-01-01, 31-week factory lead.
@@ -138,3 +142,33 @@ sim/em_lib/README.md section 4. Still missing, each needing a person (a licence 
   Mini-Circuits for a 12 GHz file), PE42540 (10 GHz), the GRM 0402 C0G caps (8.5 GHz), GRM1555C1H103 (the 10 nF DC
   blocks, 6 GHz), ETC1-1-13 (3 GHz). Above each file's end the library extrapolates, and says so.
 - Murata publishes nothing for the NRND 300 pF (pod) and 130 pF (ECP5) GRM parts; neighbouring values stand in.
+
+## Vendor SPICE models for the heater loops (simulation agent S5, 2026-12-01)
+
+Both need a person with a browser. Neither blocks: `sim/spice/heater_loop_*.cir` run today on TI's own op-amp model
+and data-sheet stand-ins for the two pass devices (`sim/spice/standin_models.lib`), and each deck has the line to change
+when a file arrives. The ECP5's list has the same two items.
+
+1. **Nexperia's BCP56 SPICE model** -> `datasheets/spice/BCP56_nexperia/` (this board's pass device, Q501-Q504).
+   - **What:** assets.nexperia.com/documents/spice-model/BCP56.txt (and the -16 selection's, if the product page
+     lists one).
+   - **Tried:** curl and WebFetch both get HTTP 403: Nexperia's file server refuses automated clients (2026-12-01).
+     Not fetched any other way.
+   - **Unblocks:** the pod's heater loop in ngspice with the vendor's device, in place of the stand-in. The stand-in
+     has no quasi-saturation terms, and the pod runs the transistor at 0.35-0.75 V of VCE at full scale
+     (docs/THERMAL.md has today's figures).
+   - The fitted part is a hongjiacheng BCP56-16 (LCSC C41375109), so Nexperia's model stands in for it too.
+2. **Infineon's BSP295 SPICE model** -> the ECP5 repo's `datasheets/spice/BSP295_infineon/` (the ECP5's pass device).
+   - **What:** the PSpice or SPICE model file from infineon.com/part/BSP295, under simulation models.
+   - **Tried:** the part page through WebFetch returns only the site's navigation, and a search found no direct link
+     (2026-12-01).
+   - **Unblocks:** the ECP5's heater loop in ngspice with the vendor's device.
+   - **Tried again (simulation agent S6, 2026-12-01 18:52), plainly with curl's own identity:** infineon.com/part/BSP295
+     answers HTTP 202 with an empty body. The Wayback Machine's index of infineon.com/dgdl/ holds the BSP295's data
+     sheets and Infineon's 240-800 V OptiMOS small-signal model zip, but no SIPMOS 60 V or BSP295 model file. Left
+     here. Not blocking if the BUK98150-55A/CUF replaces the BSP295 on both boards (adopted 2026-12-01, subject to
+     S6's SOA and phase-margin checks; Nexperia's own model of it is held, sim/PATH_MODEL.md 11.17).
+
+Held (fetched with curl's own identity, 2026-12-01): TI's TLV9062 PSpice model rev E, the one model TI publishes for
+the TLV906x family, ti.com/lit/zip/SBOMAG1, as the ECP5 repo's `datasheets/spice/TLV9062_ti/tlv9062.lib` (not
+committed). `sim/spice/heater_loop_spice.py` looks for it in either repo's `datasheets/spice/`.

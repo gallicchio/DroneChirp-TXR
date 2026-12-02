@@ -385,6 +385,11 @@ G_STANDOFF = 0.04       # W/K each, M3 standoff to the Brain-1: a case's g_stand
 G_SMA = 0.008           # W/K each, down the barrel and cable
 T_SET = 65.0
 V_HEAT, R_STRING = 5.0, 10.0                     # a group's supply and its five 2 ohm resistors
+# RC3 (DRONECHIRP_REV=rc3, gen/rev.py's switch; Thermal agent T2, 2026-12-01): five 1.5 ohm resistors, 0.50 A, 2.5 W a
+# group.  The model keeps every group's heat split as a 5 V string's; group 1's 3.3 V string (five 0.56 ohm) puts a
+# little more of its heat in its pass device (docs/THERMAL.md 12).
+if os.environ.get("DRONECHIRP_REV", "") == "rc3":
+    R_STRING = 7.5
 
 
 def inside(x, y, r):

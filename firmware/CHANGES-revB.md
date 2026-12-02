@@ -206,3 +206,27 @@ section 3.
   - Kp 605.4, 603.7, 632.8, 301.2 mW/C;
   - Ki 12.61, 9.33, 10.73, 3.58 mW/(C s).
 - 16,241 checks pass, and check-gen passes. The ARM build is 29.7 kB.
+
+## 2026-12-01: the safety items, and RC3 (FG2)
+
+- **Two boards from one tree:** `make` builds RC2.1 (build/); `make POD_RC=3` builds RC3 (build_rc3/). `make test`
+  runs both unit suites, the LMX words, smartvio, tools/swd_regs.py's test and test/test_pin_modes.py.
+- **RC2.1 and RC3:**
+  - **Heaters:** off at power-up unless CAL_HEAT_AUTO (CAL+0x22) is set.
+  - **Set point:** 25.00-70.00 C, taken only with CONTROL[0] clear, with CAL_SETPOINT (0xA4) and CAL_AT_SETPOINT (0xA6).
+  - **HEAT_STATE (0x7A):** the same bits as DroneChirp-ECP5's.
+  - **The stuck-loop trip:** RC3 drops HEAT_ARM; RC2.1 zeroes every PWM.
+  - **BOOT_KEY's command keys:** the watchdog test and identify.
+  - **HEAT_STATE[7]:** parked.
+- **RC3 only:**
+  - **Arm line:** HEAT_ARM on PB9, raised after the TMP117 check; CONTROL[12] overrides.
+  - **Pins:** REFBUF_SEL on PC14; the LOCK LED sinks into PC13; no firmware HEAT LED.
+  - **Heater groups, per board:**
+    - group 1 on 3.3 V, 831 mA full scale capped at 750 mA;
+    - groups 2-4 on 5 V, 553 mA capped at 500 mA;
+    - 0.5 ohm senses;
+    - 7.5 W for the 5 V groups, with F401's cap applied to them alone; 9.98 W in all.
+  - **POWER_IN** follows RC3's supply paths.
+  - **ADS112C04s:** U416 at 0x47 and U417 at 0x46, through the shared adc16.c, with the block at 0x4300.
+  - **Heater gains and tests:** RC3's own, from Thermal agent T2's layout A (`DRONECHIRP_REV=rc3 tools/heater_design.py`: src/gen/heater_params_rc3.h, test/gen/thermal_model_rc3.h; `make gen` and `check-gen` run both boards). SIMC at tau_c 20 s (RC2.1: 10 s; RC3's 9.98 W overshot the robustness bound at 10 s): Kp 276.4, 296.4, 375.3, 301.3 mW/C; Ki 2.16, 3.01, 3.79, 2.46 mW/(C s).
+- **tools/swd_regs.py:** reads the register image over SWD (J403) with no Brain-1.

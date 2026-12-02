@@ -303,10 +303,11 @@ RES = {  # value: (LCSC, MPN, footprint, match, note)
     "16.9k": ("C25858", "0402WGF1692TCE", "R_0402_1005Metric", ["16.9kΩ", "0402"], "TPS7A94 NR/SS: 150 uA x 16.9 k = 2.535 V"),
     "16.9k TF": ("C852560", "RT0402BRD0716K9L", "R_0402_1005Metric", ["16.9kΩ", "0402"],
                  "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C (TI 8.1.10; sim/consigned_parts row 2)"),
-    "17.2k TF": (None, "RT0402BRD0717K2L", "R_0402_1005Metric", ["17.2kΩ", "0402"],
+    "17.2k TF": ("C2075320", "TNPW040217K2BEED", "R_0402_1005Metric", ["17.2kΩ", "0402"],
                  "TPS7A94 NR/SS, RC2 (pod power helper, 2026-11-27): thin film 0.1 %, 25 ppm/C: 150 uA x 17.2 k = 2.580 V "
-                 "(U406, local sense; SIMULATION_PLAN 5).  LCSC number to confirm (docs/TO_FETCH.md); RESI PTFR0402B17K2P9 "
-                 "is the other 0.1 % 0402 series at LCSC"),
+                 "(U406, local sense; SIMULATION_PLAN 5).  Vishay TNPW040217K2BEED (0.1 %, 25 ppm/C, 0402), C2075320: 115 in "
+                 "stock at JLCPCB on 2026-12-01 (tools/jlc_api.py, Pod release agent 2); the Yageo RT0402BRD0717K2L first "
+                 "named here is not listed there"),
     "22k TF": ("C326601", "RT0402BRD0722KL", "R_0402_1005Metric", ["22kΩ", "0402"],
                "TPS7A94 NR/SS, rev B: thin film 0.1 %, 25 ppm/C: 150 uA x 22 k = 3.30 V"),
     "95.3 TF": ("C284730", "ARG02FTC95R3", "R_0402_1005Metric", ["95.3Ω", "0402"],
@@ -365,8 +366,8 @@ for v, (code, mpn, fp, match, note) in RES.items():
 for v, (code, mpn, fp, match, note) in CAPS.items():
     PARTS["C " + v] = P("C", fp, STOCK + "Capacitor_SMD", code, mpn, v.split()[0], match, note)
 # a part JLCPCB assembles whose LCSC number nobody has confirmed yet (docs/TO_FETCH.md): mfg/make_release.py puts it on
-# the BOM as "LCSC PENDING <MPN>" (not with the parts fitted by hand), and mfg/release_blockers.md says why (Pod fix agent 6)
-PARTS["R 17.2k TF"]["lcsc_pending"] = True
+# the BOM as "LCSC PENDING <MPN>" (not with the parts fitted by hand), and mfg/release_blockers.md says why (Pod fix agent 6).
+# None now: R418's 17.2 k was the last, and has its code since 2026-12-01 (Pod release agent 2).
 
 
 # JLCPCB codes swapped for another listing of the same MPN where the fitted one is short (the filters' JSON keep the code
@@ -446,3 +447,83 @@ if os.path.exists(FILTER_ROWS):
             json.dump({"fitted": _part["fitted"]}, open(_tmp, "w"))
             PARTS.update(filter_parts(_tmp, "R%s%d" % (_row, _k), "row %s %s %%s (sim/integrated_filters)" % (_row, _part["section"])))
             os.remove(_tmp)
+
+
+# ---- RC3's parts (Schematic agent 3, 2026-12-01) --------------------------------------------------------------------
+# Parts only RC3's netlist uses.  They stay out of PARTS until gen/schematic.py --rc3 N calls use_rc3(N), so RC2.1's
+# hardware/ (its library, BOM and checks, all built from PARTS) cannot change by their being here.  A key is used by
+# revision N and later when its row's first number is N or less.  Stock: tools/find_part.py, 2026-12-01.
+RC3_RES = {  # value: (first revision, LCSC, MPN, footprint, match, note)
+    "16.7k TF 0603": (2, "C861155", "RT0603BRD0716K7L", "R_0603_1608Metric", ["16.7kΩ", "0603"],
+                      "TPS7A94 NR/SS for +2V5_CML with remote sense (RC3_PLAN 2.3): 150 uA x 16.7 k = 2.505 V at the "
+                      "sense point; thin film 0.1 %, 25 ppm/C.  JLCPCB stocks no 0.1 % 16.7 k in 0402 (2026-12-01), so 0603"),
+    "150 0603": (2, "C22808", "0603WAF1500T5E", "R_0603_1608Metric", ["150Ω", "0603"],
+                 "REF IN's pad, shunt arm (R101): 0.1 W, 13 mW at +16 dBm in, 33 mW at +20 dBm (RC3 item 14) (Basic)"),
+    "37.4 0603": (2, "C2933212", "FRC0603F37R4TS", "R_0603_1608Metric", ["37.4Ω", "0603"],
+                  "REF IN's pad, series and output arms (R102, R103): 0.1 W, 13 mW each at +16 dBm in (RC3 item 14)"),
+    "68 1206 0.5W": (2, "C137210", "RC1206FR-7W68RL", "R_1206_3216Metric", ["68Ω", "1206"],
+                     "TRIG OUT's series resistor (R456): a shorted jack puts about 0.16 W in it; 0.5 W 1206 (RC3 item 14)"),
+}
+RC3_RES["200k TF"] = (3, "C728556", "RT0402BRD07200KL", "R_0402_1005Metric", ["200kΩ", "0402"],
+                      "the level converters' thermometer reference (REFP-REFN across it): thin film 0.1 %, 25 ppm/C (the ECP5's)")
+# revision 4: the heater loops as S6 set them and the coordinator adopted (2026-12-01; the pod's build/s6/heater/):
+# full scale at +3V3 = 3.0 V, 0.5 ohm sense, 1.5 ohm strings on the 5 V groups, 0.56 ohm on group 1 (3.3 V)
+RC3_RES.update({
+    "0.5 1206 1W": (4, "C601092", "HoYH1206-1W-500mR-1%", "R_1206_3216Metric", ["500mΩ", "1206"],
+                    "heater current sense, all four groups: 1 %, 100 ppm/C, 1 W; 0.125 W at 0.50 A (5 V groups), "
+                    "0.28 W at 0.75 A (group 1), 0.5 W with a shorted pass device (RC3 item 14: twice or more)"),
+    "1.5 2512": (4, "C2934054", "FRC2512F1R50TS", "R_2512_6332Metric", ["1.5Ω", "2512"],
+                 "heater element, groups 2-4 (5 V): 1 W, 0.375 W each at 0.50 A (the ECP5's part)"),
+    "0.56 2512": (4, "C7467482", "FRL2512FR560TS", "R_2512_6332Metric", ["560mΩ", "2512"],
+                  "heater element, group 1 (3.3 V, +3V3_HEAT): 1 W, 0.32 W each at 0.75 A, 0.56 W with a shorted pass device"),
+    "3.09k": (4, "C185419", "RC0402FR-073K09L", "R_0402_1005Metric", ["3.09kΩ", "0402"],
+              "heater set-point ladder's foot, groups 2-4: 3.3 V x 3.09 / 36.89 = 0.276 V, 0.553 A at +3V3 = 3.3 V, 0.503 A at 3.0 V"),
+    "4.87k": (4, "C25902", "0402WGF4871TCE", "R_0402_1005Metric", ["4.87kΩ", "0402"],
+              "heater set-point ladder's foot, group 1: 3.3 V x 4.87 / 38.67 = 0.416 V, 0.831 A at 3.3 V, 0.756 A at 3.0 V"),
+    "220": (4, "C25091", "0402WGF2200TCE", "R_0402_1005Metric", ["220Ω", "0402"],
+            "heater pass device's gate resistor (S6: phase margin 72.5-76.6 degrees in ngspice) (Basic)"),
+})
+RC3_CAPS = {  # value: (first revision, LCSC, MPN, footprint, match, note)
+}
+RC3_PARTS = {}
+for _v, (_n, _code, _mpn, _fp, _match, _note) in RC3_RES.items():
+    RC3_PARTS["R " + _v] = (_n, P("R", _fp, STOCK + "Resistor_SMD", _code, _mpn, _v.split()[0], _match, _note))
+for _v, (_n, _code, _mpn, _fp, _match, _note) in RC3_CAPS.items():
+    RC3_PARTS["C " + _v] = (_n, P("C", _fp, STOCK + "Capacitor_SMD", _code, _mpn, _v.split()[0], _match, _note))
+
+
+RC3_PARTS["ADS112C04"] = (3, P("ADS112C04", "Texas_RTE0016D_WQFN-16-1EP_3x3mm_P0.5mm_EP0.8x0.8mm", QFN, "C2670434",
+                               "ADS112C04IRTER", "ADS112C04", ["ADS112C04IRTER"],
+                               "16-bit delta-sigma I2C converter with its own 2.048 V reference, one a lane beside its "
+                               "transmit flip-flop in the zone (RC3 item 4, DECISIONS A4; the ECP5's rp13 part): the "
+                               "flip-flop's NTC, a Kelvin tap of +2V5_CML at its VCC pin, the lane's detector.  U416 0x47, "
+                               "U417 0x46 on the sensors' bus.  886 in stock (2026-12-01, the ECP5's survey)"))
+RC3_PARTS["NTC 10k"] = (3, P("Thermistor_NTC", "R_0402_1005Metric", STOCK + "Resistor_SMD", "C77131", "NCP15XH103F03RC",
+                             "10k NTC", ["NCP15XH103F03RC"],
+                             "0402 NTC thermistor, 10 k +-1 %, B(25/50) 3380 K +-1 %: on the bottom under each transmit "
+                             "flip-flop, read ratiometrically by its lane's ADS112C04 against a 200 k thin film (the ECP5's)"))
+
+
+RC3_PARTS["BUK98150"] = (4, P("BUK98150", "SOT-223-3_TabPin2", SOT, "C458219", "BUK98150-55A/CUF", "BUK98150-55A",
+                              ["BUK98150"],
+                              "N-MOSFET 55 V 5.5 A, TrenchMOS logic level, SC-73 (SOT-223): each heater group's linear pass "
+                              "device (VGS(th) 1-2 V at 1 mA, RDS(on) 161 mohm max at 4.5 V, Rth(j-sp) 15 K/W); pins 1 G, "
+                              "2 D, 3 S, the tab D (datasheets/txt/BUK98150-55A_Nexperia_2014-03-19.txt, Table 2): the "
+                              "BCP56's land.  S6's choice for RC3 (headroom at SYZYGY's 4.5 V), the ECP5's from rp15"))
+RC3_PARTS["TPS22975N"] = (4, P("TPS22975", "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm", SON, "C2149871",
+                               "TPS22975NDSGR", "TPS22975N", ["TPS22975NDSGR"],
+                               "load switch, 5.7 V 6 A, 16 mohm typical (25 at 105 C, VBIAS 5 V): the heater feeds' high-side "
+                               "switches (U516 the 5 V heater bus, U517 group 1's 3.3 V branch), on while THERM_N is high, "
+                               "so a shorted pass device is cut too (the coordinator, on T2's shorted-device result).  "
+                               "3,826 in stock (2026-12-01)"))
+RC3_PARTS["NETTIE"] = (4, P("NetTie_2", "NetTie-2_SMD_Pad0.5mm", STOCK + "NetTie", None, "", "NetTie",
+                            [], "copper, not a part: joins +3V3_HEAT to +3V3_SZG at J1 pin 40, so group 1's heater feed "
+                            "shares no copper with FB401's branch (Pod layout agent 10's ruling)"))
+
+
+def use_rc3(n):
+    """Add RC3's parts for netlist revision n to PARTS (gen/schematic.py --rc3 n; the library built for that set)."""
+    for k, (first, p) in RC3_PARTS.items():
+        if n >= first:
+            assert k not in PARTS or PARTS[k] == p, "RC3 part %s differs from RC2.1's" % k
+            PARTS[k] = p

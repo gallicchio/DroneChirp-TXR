@@ -28,21 +28,32 @@ typedef struct { GPIO_TypeDef *port; uint8_t pin; } pin_t;
 
 /* The SYZYGY I2C is on PB6/PB7 (pins 45/46), the pins the system bootloader's I2C1 uses (DS12232 3.5), so the
  * Brain-1 can reach the bootloader; PLL_SYSREFREQ is on PB8 (47) and REFBUF_SEL on PB9 (48).  (The first draft of
- * INTERFACES.md had these two pairs the other way round.) */
+ * INTERFACES.md had these two pairs the other way round.)  RC3: REFBUF_SEL on PC14 (pin 2) and HEAT_ARM on PB9; PC14
+ * is OSC32_IN as well, and nothing here enables the LSE (RCC_BDCR stays at its reset value) */
 #define SZG_SCL   { GPIOB, 6 }
 #define SZG_SDA   { GPIOB, 7 }
 #define SYSREFREQ { GPIOB, 8 }
+#if POD_RC3
+#define REFBUF    { GPIOC, 14 }
+#else
 #define REFBUF    { GPIOB, 9 }
+#endif
 
 static const pin_t out_pins[PIN_COUNT] = {
     [PIN_FF_EN_A] = { GPIOF, 0 },  [PIN_FF_EN_B] = { GPIOF, 1 },  [PIN_PLL_CE] = { GPIOB, 4 },
     [PIN_PLL_SYNC] = { GPIOB, 5 }, [PIN_PLL_SYSREFREQ] = SYSREFREQ, [PIN_PLL_CSB] = { GPIOD, 0 },
     [PIN_ATTA_LE] = { GPIOD, 2 },  [PIN_ATTB_LE] = { GPIOB, 3 },  [PIN_LED_LOCK] = { GPIOC, 13 },
-    [PIN_LED_HEAT] = { GPIOC, 14 }, [PIN_ALERT_N] = { GPIOA, 6 }, [PIN_REF_FILTA] = { GPIOC, 6 },
+#ifndef NO_LED_HEAT
+    [PIN_LED_HEAT] = { GPIOC, 14 },
+#endif
+    [PIN_ALERT_N] = { GPIOA, 6 }, [PIN_REF_FILTA] = { GPIOC, 6 },
     /* the band selects: pins 24, 3, 22, 31.  PC15 was LED_TX (the TX LED now shows TX_EN_3V3 itself), PC7 was
      * REF_FILTB (strapped high now), PB10 was ADC_IN11 (no longer scanned) */
     [PIN_BAND_A_V1] = { GPIOB, 12 }, [PIN_BAND_A_V2] = { GPIOC, 15 },
     [PIN_BAND_B_V1] = { GPIOB, 10 }, [PIN_BAND_B_V2] = { GPIOC, 7 },
+#ifdef HEAT_ARM_PIN
+    [PIN_HEAT_ARM] = { GPIOB, 9 },                 /* pin 48 (RC3): REFBUF_SEL's pin on RC2.1 */
+#endif
 };
 static const pin_t pin_scl = SZG_SCL, pin_sda = SZG_SDA, pin_refbuf = REFBUF;
 
@@ -404,6 +415,12 @@ void hw_enter_bootloader(void)
 /* ---- init ------------------------------------------------------------------------------------------------------ */
 void hw_init(void)
 {
+    /* FLASH_ACR.EMPTY (RM0444 3.7.1) is latched at the option-byte load and "not affected by a system reset": after the
+     * ROM bootloader has programmed a blank chip it still reads 1, so every later reset (NRST from the host, the
+     * watchdog) would start the ROM again until a power cycle.  This code runs from the main flash, which is therefore
+     * programmed: clear it */
+    if (FLASH->ACR & FLASH_ACR_PROGEMPTY)
+        FLASH->ACR &= ~FLASH_ACR_PROGEMPTY;
     uint32_t csr = RCC->CSR;
     reset_cause = (csr & RCC_CSR_IWDGRSTF) ? RESET_CAUSE_WATCHDOG : (csr & RCC_CSR_SFTRSTF) ? RESET_CAUSE_SOFTWARE
                 : (csr & RCC_CSR_PWRRSTF) ? RESET_CAUSE_POWER : (csr & RCC_CSR_PINRSTF) ? RESET_CAUSE_PIN
@@ -425,22 +442,28 @@ void hw_init(void)
         const pin_t *p = &out_pins[i];
         int band_a = (i == PIN_BAND_A_V1 || i == PIN_BAND_A_V2), band_b = (i == PIN_BAND_B_V1 || i == PIN_BAND_B_V2);
         int band = band_a || band_b;
+#ifdef NO_LED_HEAT
+        int led = (i == PIN_LED_LOCK);
+#else
+        int led = (i == PIN_LED_LOCK || i == PIN_LED_HEAT);
+#endif
         /* ALERT_N released; REF_FILTA and channel A's band lines high like their pull-ups; channel B's band lines low
-         * like their pull-downs; everything else low */
-        pin_set(p->port, p->pin, (i == PIN_ALERT_N || i == PIN_REF_FILTA || band_a) ? 1 : 0);
+         * like their pull-downs; the LEDs dark (RC3: LED_LOCK's pin high); everything else low, HEAT_ARM (RC3)
+         * included: not armed */
+        pin_set(p->port, p->pin, (i == PIN_ALERT_N || i == PIN_REF_FILTA || band_a) ? 1 : led ? LED_LEVEL(0) : 0);
         if (i == PIN_ALERT_N)
             pin_od(p->port, p->pin);
         if (i == PIN_PLL_CSB)
             continue;                              /* stays analog (released) until hw_spi_enable(1) */
         pin_mode(p->port, p->pin, MODE_OUT);
-        if (i == PIN_LED_LOCK || i == PIN_LED_HEAT || i == PIN_REF_FILTA || band)
+        if (led || i == PIN_REF_FILTA || band)
             pin_speed(p->port, p->pin, 0);         /* static lines; PC13-15 (3 mA RTC-domain pins): 2 MHz maximum */
     }
     hw_refbuf_sel(REFBUF_HIZ);
     pin_mode(GPIOD, 3, MODE_IN);                   /* MUXout: pull-down so an unpowered PLL reads unlocked */
     pin_pd(GPIOD, 3);
     pin_mode(GPIOA, 12, MODE_IN);                  /* TX_EN_3V3 (10 k pull-down on the board) */
-    pin_mode(GPIOB, 11, MODE_IN);                  /* THERM_N (10 k pull-up to +3V3 on the board) */
+    pin_mode(GPIOB, 11, MODE_IN);                  /* THERM_N (RC2.1: 10 k pull-up to +3V3; RC3: 2.2 k to HEAT_ARM) */
 
     SPI2->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI;    /* mode 0, MSB first, PCLK / 2 = 8 MHz */
     SPI2->CR2 = (7u << SPI_CR2_DS_Pos) | SPI_CR2_FRXTH;      /* 8-bit frames */

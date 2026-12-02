@@ -354,7 +354,16 @@ def taps(pin, between):
         d = pin("U%d10" % (7 + lane), "2")
         vd = (d[0] - 1.05, d[1])                              # sampler_d(): the via beside D
         a = (vd[0] + dx * TAP_PAD + ox, vd[1] + dy * TAP_PAD)
-        parts[between("G%d_D" % lane, "TP_G%d_D" % lane)] = {"G%d_D" % lane: a, "TP_G%d_D" % lane: (a[0] + dx * 1.02, a[1] + dy * 1.02)}
+        try:
+            parts[between("G%d_D" % lane, "TP_G%d_D" % lane)] = {"G%d_D" % lane: a, "TP_G%d_D" % lane: (a[0] + dx * 1.02, a[1] + dy * 1.02)}
+        except (AssertionError, StopIteration):
+            # RC3 (netlist rc3_2, list N row 10; Pod layout agent 10, 2026-12-01): the tap's 1 k now ends on G%d_TPD and a
+            # 100 pF in series follows it on the same line, end to end (pad to pad 1.17 mm), to TP_G%d_D
+            p_, q_ = (a[0] + dx * 1.02, a[1] + dy * 1.02), (a[0] + dx * 2.19, a[1] + dy * 2.19)
+            parts[between("G%d_D" % lane, "G%d_TPD" % lane)] = {"G%d_D" % lane: a, "G%d_TPD" % lane: p_}
+            parts[between("G%d_TPD" % lane, "TP_G%d_D" % lane)] = {"G%d_TPD" % lane: q_,
+                                                                  "TP_G%d_D" % lane: (a[0] + dx * 3.21, a[1] + dy * 3.21)}
+            t("G%d_TPD" % lane, [p_, q_], W)
         t("G%d_D" % lane, [vd, a], W)
     return parts, cu
 

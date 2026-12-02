@@ -13,6 +13,7 @@
 #include "dna.h"
 #include "regs.h"
 #include "sensors.h"
+#include "adc16.h"
 
 enum { PH_IDLE, PH_SUB_HI, PH_SUB_LO, PH_DATA, PH_READ };
 
@@ -40,6 +41,10 @@ uint8_t szg_read_byte(uint16_t sub)
         return regs_read_live((uint8_t)(sub - SZG_SUB_POD));
     if (sub >= SENS_SUB_BASE && sub < SENS_SUB_BASE + SENS_SIZE)
         return sensors_read_byte((uint16_t)(sub - SENS_SUB_BASE));     /* the sensors' block, read-only */
+#ifdef SENS_ADC16
+    if (sub >= ADC16_SUB_BASE && sub < ADC16_SUB_BASE + ADC16_SIZE)
+        return adc16_read_byte((uint16_t)(sub - ADC16_SUB_BASE));      /* RC3's 16-bit converters, read-only */
+#endif
     if (sub >= SZG_SUB_DNA && sub < SZG_SUB_DNA + 0x1000u)
         return dna_read((uint16_t)(sub - SZG_SUB_DNA));
     return 0xFF;

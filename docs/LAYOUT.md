@@ -190,6 +190,301 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
     rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
 
+### Pod layout agent 10's state (2026-12-01, from about 18:58; kept current)
+
+- **Task:** RC3's build, taken over from Pod layout agent 9 (its state below; it stopped at 19:00 with no hand-back).
+- **RC2.1 still reproduces byte for byte from today's tree** (checked after each of my gen/ edits):
+  - `tools/podfix/lineage_regen.sh` (every step tree rebuilds);
+  - `build/rc3/repro/repro.sh` (steps 11, 12, 15 and 17 rerun with today's gen/ and tools/: 3cac32953ff6,
+    484ce68c7fda, 73337219581d, 750ab94f9d44).
+- **Step 0 (the baseline, base0):** today's gen/ is RC2's last tree (9c7918523cef) in every planned-copper function.
+  It differs only in the RC3-switched blocks, the DIFF class and the sheet. But RC2.1's routed copper is not that
+  plan:
+  - `tools/rc3/plan_in.py base0 RC2.1` finds 184 non-rail planned items in the kept boxes that RC2.1 does not have
+    (build/rc3/base0chk/plan_in.txt);
+  - they are fan-out stubs re-routed by the lineage, P27's tuned legs, GND vias moved by the post-passes, and P30 items
+    up to 0.08 mm off;
+  - so "laid by the same code" cannot by itself give bank_diff 0. The final bank_diff RC3 against RC2.1 decides, and
+    each changed box goes to S6.
+- **The netlist:** build/rc3/frozen_hw_rc3_2 (Schematic agent 3; 871 parts: list N rows 2, 3, 7, 9, 10, 11 (part),
+  12, 13, the pulls).
+- **The placement:** tools/rc3/placement_rc3_2a.json (fc3804ac0c72; `tools/rc3/make_placement.sh 2 2a`). It is
+  RC2.1's, with:
+  - D7: REF IN at x 33 and PPS IN at x 47, their bridges with them (gen/outline.py under rev.RC3), their front parts
+    shifted with them;
+  - J901 1 mm north;
+  - T2's heater layout A (gen/rc3_place.HEAT and SENSORS);
+  - rc3_2's 47 new parts, each placed at the pad it serves (gen/rc3_place.NEAR);
+  - the larger packages placed again.
+  No overlaps.
+- **The supply plan:** gen/rc3_supply.py (rows laid by routes.revb_copper under rev.RC3):
+  - the four drain pours, about 120-132 mm2 each;
+  - +2V5_CML's F.Cu feed from R496 to the lane-1 bridge, with three vias into the In2 piece, which now starts at
+    y 22.8.
+- **First planned-board figures** (r1: rc3_1, placement 1a, the router's rails; tools/rc3/fill_planned.sh then
+  sim/pi/dc.py; build/pi/dc_pod_rc3_r1.log), against RC2.1:
+
+  | rail | r1 | RC2.1 | limit |
+  |---|---|---|---|
+  | +2V5_CML | 52.8 mV (2.06 %) | 94.2 mV (3.7 %) | 1 % |
+  | +3V3_PLL | 23.1 mV (0.70 %) | 71.3 mV | 1 % |
+  | +3V3_RF | 18.9 mV (0.57 %) | 37.1 mV | 1 % |
+  | +3V3 | 143 mV (4.3 %), **FAIL** | 31.9 mV | 3 % |
+  | IPC-2152 failures | 6 (+3V3 and +5V) | 0 | 0 |
+
+  The +3V3 and +5V trunks at the cold end were left to the router. They become supply rows next.
+- **Later the same evening (to about 20:00):**
+  - **Netlists:** rc3_3 (the converters, NTCs, Kelvin taps), rc3_4 (BUK98150 pass devices, the high-side switches
+    U516/U517, +5V_HEAT, +3V3_HTR, NT401) and rc3_5 (37 nH L2104/L3104, the ladders' 0.1 % 16.9 k) are frozen.
+    **rc3_5 is complete for list N; build from it.**
+  - **Placement:** placement_rc3_3a (b7955d88d1c9) is a DRAFT. U416 sits north of U201 in lane 0's TX path, five of its
+    parts found no spot, and R457 went to (28, 124). The site of U416/U417 is open.
+    - rc3_4's parts have no NEAR rows yet: U516/U517 where the feeds enter the heater area, C538-C541 at their pins,
+      R553/R554, and NT401 on J1.40.
+  - **J901's 1 mm north is withdrawn.** Its tabs need 12.94 mm in the 12.0 mm band between the edge and the slot. It
+    needs another site or turn (open).
+  - **N12:** C289/C389 now go at the Q strings' rail ends L288.1/L388.1. C286/C386 already serve L291/L391
+    (checks.py spare_caps). The coordinator's wording had them the other way round: to confirm.
+  - **The supply rows' vias** are at the trunk class 0.60/0.30 (audit item 17's shared rule). Each lays without a
+    refusal on placement 2b (build/rc3/runs/plan_t3).
+  - **RC2.1's release went to 53232b995404 at 19:49** (Pod release agent 2: values only, 37 nH and R418's LCSC).
+    build/rc3/repro/repro.sh now pins step 12 to HEAD's netlist.
+  - **tools/rc3/checks.py is finished** (RC3 checks helper 2): 24 rules, 24 planted-fault proofs
+    (tools/rc3/checks_proof.py) and `--compare A B`. RC2.1 gives 20 FAIL and 4 info. RC3_PLAN section 9 maps the 74
+    audit rows.
+- **r3, the first planned board with supply rows** (rc3_2, placement 2b, seed 1; build/rc3/planned/r3, 02a8cea2e19c;
+  build/rc3/gates/planned_r3.txt, tj_r3.txt; build/pi/*_pod_rc3_r3.log):
+
+  | gate | r3 | RC2.1 |
+  |---|---|---|
+  | +2V5_CML copper | **0.995 %, PASS, no waiver** | 3.7 %, waived |
+  | +3V3_PLL / +3V3_RF | 0.86 % / 0.45 %, PASS | 2.2 % / 1.1 %, waived |
+  | +3V3 | 1.77 %, PASS | 0.97 % |
+  | +5V | **3.43 %, FAIL; 3 IPC-2152 failures**; +5V in pieces | 1.18 % |
+  | cavities | 0 flagged | 0 flagged |
+  | heater Tj, two lines | PASS (pours 114-132 mm2) | (one line) |
+  | checks.py | PASS: jack_spacing 14.0, drain_pour, cp_ground, drain_guard | 20 FAIL |
+
+  checks.py FAILs on r3 are expected on a planned board: decoupling 28 pins over 3 mm (RC2.1 36), via_in_pad 1 (12),
+  sma_legs 1 (4), tp_ground 10 (23), spare_caps 2 (4). The pulldowns FAIL only because checks read hardware/'s
+  netlist. pad_to_slot is 0.00 mm because 2b still had J901 north; the move is now withdrawn.
+- **From 20:20 (carrying on at the coordinator's request):**
+  - **Rulings:**
+    - J901 stays at its RC2.1 spot, with B13 accepted at 0.38 mm. checks.py pad_to_slot now allows edge-mounted
+      connector tabs (J406, J901, J902) 0.35 mm, and the proof is redone.
+    - N12 is confirmed.
+    - DC test-point ground reach is 10 mm.
+    - Decoupling is gated at 3 mm and reported at 1 or 2 mm.
+  - **The heater bus** (gen/routes.HEAT_BUS: +5V, +5V_HEAT, +3V3_HEAT, +3V3_HTR) is laid with the rails at 1.0, 0.8 or
+    0.6 mm. It is router-laid, not yet a hand-drawn row.
+  - **Placement 5b** (1584ef1001cf) is on rc3_5, with all 906 parts placed:
+    - the switches U516/U517 in the centre column at the string tops;
+    - the converters on B under the row;
+    - the NEAR parts kept off the supply rows and B.Cu tracks.
+  - **r4** (rc3_5, 5b, seed 1, the rails; pgid 2745387) is running, with build/rc3/r4_gates.sh after it
+    (build/rc3/gates/planned_r4.txt, tj_r4.txt).
+- **Next (for whoever continues):**
+  1. **The +5V heater bus as a supply row:** R497 to U516 (the high-side switch) to +5V_HEAT through the centre bridge
+     to the three 5 V strings. Use power class, 1.5 A, and trunk vias at 0.60/0.30. Hold 0.5 mm off every drain pour.
+     Then do +3V3_HEAT/+3V3_HTR: NT401 at J1.40 to U517 to R511.2.
+  2. Build the planned board on rc3_5 with tools/rc3/placement_rc3_5a.json (851231d98ff6), plus the lanes helper's
+     gen/rc3_lanes.json. Converters U416/U417 sit on B under the row. Q504 is turned 90° at (5.5, 56.0) for CLK_Q0's
+     via pair; T2 is re-scoring that. C445, C444 and R457 still found no spot at their converter pins.
+  3. The +2V5_CML regulator corner: ISNS_CML from U406 pins 9-10 to C418/C482/R496 as F.Cu pour, and SNS_CML on its
+     own line to R481 at U103.
+  4. Then the rest of section 5: fan-outs, slow-net lanes, one campaign, closure, and checks.py --compare against
+     RC2.1.
+  0. **First, two placement collisions on rc3_5/5a.** The planned-rows test (DRONECHIRP_STOP_AFTER_PLAN, about 2 min)
+     refuses two things:
+     - +3V3's trunk on F.Cu under U517, which NEAR put beside NT401;
+     - TX0_N's B.Cu escape under C539.
+     The placer's planned_keep holds neither gen/rc3_supply.py's rows nor any B.Cu track (revb_plan.keepouts takes
+     F.Cu tracks only). Add both in placement.py's RC3 block, or re-site U517 off x 47-52, y 2-12. Q504's pour now runs
+     to x 3.0 (T2: 17.6 K/W, fault 141.1 C).
+- **Helpers:**
+  - RC3 lanes helper 2: the ECP5's planned lanes and trombone ported into live gen/ behind the switch, gen/rc3_lanes.json;
+  - RC3 checks helper 2: tools/rc3/checks.py's planted-fault proofs and missing rules, and the audit's 74 rows mapped to
+    gates in RC3_PLAN section 9.
+- **New tools:**
+  - tools/rc3/plan_in.py (a planned board's copper inside a routed one, by box);
+  - tools/rc3/fill_planned.sh (a stopped board filled with its run's own rules);
+  - tools/rc3/plot_nets.py (nets' copper by layer; docs/images/rc3/).
+
+### RC3 lanes helper 2's state (2026-12-01, from about 19:05; kept current)
+
+- **Task:** [RC3_PLAN.md](RC3_PLAN.md) section 5 step 2, for Pod layout agent 10. It ports the ECP5's planned lanes
+  and lane match into the pod's gen/, behind gen/rev.py's RC3 switch, then writes and proves gen/rc3_lanes.json.
+- **Code (inert on RC2.1):**
+  - gen/lanes.py: the lane pass, the lane server, and the table keys "in4", "close", "in3_clear", "reserve" and
+    "skip";
+  - gen/pairs.py: route_coupled's corridor= and w_layers=, and corridor_keep's "close";
+  - gen/tune.py: lane_match, called first in match() under RC3;
+  - two lines in gen/routes.py's plan_and_route, after launch_keepout.
+- **RC2.1 still reproduces (20:12):** lineage_regen 9/9 "rebuilds"; repro.sh steps 11, 12, 15 and 17 OK.
+- **Table:** gen/rc3_lanes.json, on placement 5a (851231d98ff6, rc3_5).
+  - Laid: TX0, TX1, RX1, RX0, LOOP0, LOOP1, CLK_Q0, CLK_Q2.
+  - Left to the old flow, each with its reason in the table: REFCLK, P2C_CLK, INJ0, INJ1.
+- **Running:** lanes2_p4 (pgid 2735168), the planned build with the table. The proofs are measured on it
+  (build/rc3/lanes2/work/measure_all.sh).
+
+### Pod layout agent 9's state (2026-12-01, from about 18:22; kept current)
+
+- **Task:** release candidate 3, a pass through the generator with a full re-route
+  ([RC3_PLAN.md](RC3_PLAN.md); review/DECISIONS.md "The pod's RC3"). hardware/ keeps RC2.1; RC3 builds under
+  build/rc3/.
+- **Job 1, the plan: written 18:34, accepted by the coordinator as written (D1-D10).** Its answers are in
+  RC3_PLAN.md section 8: R418 16.7 k; no ferrites between the channels' rails; 1.5 ohm heater strings with group 1
+  on 3.3 V; BSP295 pass devices with drain pours of 120 mm2 or more and a two-line Tj gate on the planned board;
+  the feed strings' bypass at their rail ends (item 15 corrected).
+- **Job 2, the build, step 0 and step 1 under way.**
+  - **How an RC3 build runs.** `tools/rc3/launch.sh NAME HW=build/rc3/frozen_hw_rc3_N PLACEMENT=tools/rc3/
+    placement_rc3_TAG.json DRONECHIRP_REV=rc3 [VAR=VALUE ...] -- python3 gen/board.py [--planned]` makes a frozen
+    code tree build/rc3/runs/NAME/ (copies of gen/, tools/ and sim/'s code, the netlist set as its hardware/) and runs
+    there; nothing touches the main tree's hardware/. run.pid holds the process-group id: stop with
+    `kill -- -$(cat build/rc3/runs/NAME/run.pid)`. INPUTS.txt and code_md5.txt name what went in.
+  - **The revision switch:** gen/rev.py (`DRONECHIRP_REV=rc3`). Without it gen/ still makes RC2.1's geometry from
+    RC2.1's netlist. RC3's changes stand behind it: gen/rc3_place.py (the placement table), gen/routes.py's
+    +2V5_CML plane and rails-before-signals order, gen/board_info.py's sheet revision.
+  - **The netlist:** build/rc3/frozen_hw_rc3_1 (`python3 gen/schematic.py --rc3 1`; the arm line only: 830 parts).
+    Schematic agent 3 builds rc3_2 onward (list N, RC3_PLAN.md section 6) and sends each delta.
+  - **The placement:** `tools/rc3/make_placement.sh N TAG` writes tools/rc3/placement_rc3_TAG.json: RC2.1's
+    placement held part for part (gen/placement.py Plan.pin_base on tools/podfix/lineage/placement_pw5.json), with
+    gen/rc3_place.py's parts placed at the pads they serve (Plan.place_near). placement_rc3_1a.json (b03704be8a00):
+    830 parts, 6 new, 0 moved.
+  - **The planned-board gates:** `tools/rc3/gates_planned.sh BOARD TAG` on a build stopped by
+    `DRONECHIRP_STOP_AFTER_RAILS=FILE` (sim/pi's dc, pdn, jitter and cavity; tools/rc3/checks.py; DRC).
+- **Running (mine):**
+  - build/rc3/runs/base0: the baseline, `gen/board.py --planned` on RC2.1's netlist and placement, to prove that
+    today's gen/ lays RC2.1's planned copper in every kept box (tools/podfix/bank_diff.py).
+  - build/rc3/runs/r1: the first RC3 build (rc3_1, placement 1a, seed 1), stopped after the rails, for the first
+    dc.py figure on +2V5_CML's planned plane.
+  - Two helpers: the checks helper (tools/rc3/checks.py: the audit's measurable rules, with RC2.1's numbers) and the
+    lanes helper (the ECP5's planned lanes and lane-match trombone ported in its own copy,
+    build/rc3/lanes_helper/gen/, with a first gen/rc3_lanes.json; its runs are build/rc3/runs/lanes_*).
+- **Waiting on:** Thermal agent T1 (RC3's heater re-rank, the drain-pour sites scored: my candidates are in
+  CLAUDE_CODE_CHAT.md); Schematic agent 3 (rc3_2); Layout agent 11's helpers (the fast-via rule, the supply-plan
+  table: both "wait").
+- **Next:** bank_diff on base0; dc.py on r1; fold the lanes helper's code into live gen/; the regulators' row
+  re-planned (each TPS7A94 turned so OUT faces its shunt and the bridge, its output capacitor at the pins);
+  the pass devices' pours; the jacks' and J901's moves; decoupling at its pins.
+- **Tracked files of mine so far:** docs/RC3_PLAN.md; gen/rev.py, gen/rc3_place.py; edits behind the switch in
+  gen/placement.py, gen/routes.py, gen/board_info.py; tools/rc3/ (launch.sh, make_placement.sh, gates_planned.sh,
+  ffrow_study.py, placement_rc3_1a.json). After any change to gen/, tools/podfix/lineage_regen.sh must be rerun
+  before RC2.1's recipe is used again (not yet rerun today).
+
+### Pod release agent 2's state (2026-12-01, from about 19:00; kept current)
+
+- **RC2.1's release is built (19:58)** in mfg/release/, from hardware/'s board **53232b995404**, at a green parity
+  reading. Every gate passes, and each has a planted-fault proof on record (hardware/checks/gate_proofs.txt). The run is
+  build/rel2/release.sh; its log is build/rel2/log/release.log.
+- **Changes since the freeze (values and fields only; the copper and all 13 Gerbers as 750ab94f9d44's):**
+  - L2104/L3104 37 nH, LQW18AN37NG80D C2050434 (S6's single change; build/as_laid_fit.json, build/filter_rows_revb.json);
+  - R418 TNPW040217K2BEED C2075320.
+  - The netlist differs from HEAD's in those three parts' fields only. build/rel2/netlist_expected_rc21.net is the
+    reference the release script compares against.
+- **The tooling** (pushed; shared): mfg/make_release.py, mfg/fab_notes.py, mfg/cost_estimate.py, mfg/gate_proofs.py.
+  Filled and capped vias, a panel request with its drawing, cost columns for 1/2/5/20 boards, the proof check.
+- **To rerun:** `bash build/rel2/release.sh`. If a gate's checker has changed, first `python3 mfg/gate_proofs.py GATE`.
+- **Running jobs (mine):** none.
+
+### Pod agent 8's state (2026-12-01, from about 16:40; kept current)
+
+- **Tasks:** (1) the PCB's sheet; (2) the audit against ~/OpticsPCBs/CLAUDE_PCB.md (docs/CLAUDE_PCB_AUDIT.md); (3) the
+  README; (4) RC2.1's release (mfg/make_release.py), which the coordinator has put ahead of the README.
+- **Job 1, the sheet: done (17:40).** hardware/DroneChirp-TXR.kicad_pcb is RC2.1 on **a 140 x 225 mm User sheet that
+  hugs it, the outline's corner at (30, 15)**, title block filled below the board; md5 **73337219581d** (frozen copy
+  and FREEZE.txt in build/podfix/rc2_1_sheet/). It was at (25, 25) on A4 landscape, no title block (484ce68c7fda,
+  build/podfix/rc2_1/). Recipe row 15.
+  - **First on A4 portrait (17:13, b1806cf13921), then on the hugging sheet (17:38):** the coordinator's rule, after
+    the owner's "the correct size". The rule is tools/board_frame.hug_sheet (under the recipe).
+  - **The constant:** gen/board_info.SHEET (paper, size, rule, origin, title block); ORIGIN is its origin.
+    gen/board.py writes a new board with it. The size and origin are the rule's numbers, written out because the
+    generator needs them before it has a board; `tools/translate_board.py --check BOARD`, `--sheet` and pcb_check
+    compare them with the rule on the board as it is.
+  - **The tools:** tools/translate_board.py (the move, `--hug`, `--sheet`, `--fit`, `--check`, `--verify`) and
+    tools/board_frame.py (the one place that knows where a file's board is). Both are generic and pushed to
+    DroneChirp-ECP5, whose sheet by the same rule is 140 x 305 mm with the corner at (30, 17).
+  - **Nothing else changed** (`tools/podfix/sheet_verify.sh build/podfix/rc2_1/... hardware/... TAG`, nine checks,
+    all pass):
+    - `translate_board.py --verify`: 824 footprints, 9730 tracks, 2313 vias and 321219 zone points each moved by
+      exactly (+5, -10) mm; no other token differs but the page and the title block.
+    - DRC 0/0/0 through parity.sh, against the committed sheets and against today's redrawn ones.
+    - pair_skew 27/27; the table is identical to RC2.1's.
+    - make_release's exports (from the drill/place origin, which moved with the board): no line of the 13 Gerbers, the
+      2 drill files or the 782-row placement list differs but the date and revision headers. Exported in page
+      coordinates, all 180576 points of F.Cu, B.Cu and the outline are off by exactly (+5, +10) mm (y up).
+    - close4_dump, heater_tj_dump, bridge_copper and sim/pi/extract.py read the two boards byte-identically; bank_diff
+      over the whole board: 0 of 12033 items and 0.00 mm2 of fill differ.
+    - sim/em_region's GNSS lane 0 model (339 x 346 x 66 cells): the geometry XML is byte-identical, 6022683 bytes.
+  - **The frame conversions, at one place** (tools/board_frame.py; the three frames are under the recipe):
+    - sim/extract_rf.load, sim/em_region's second pad reader, sim/em_lib/board_geom, sim/em_stubs/section_em and
+      tools/launch_check read a board's text through `board_frame.parse`: the design frame, to the bit;
+    - tools/podfix (close4_apply, close4_dump, heater_pours, heater_q501_move, heater_tj_dump, bank_diff,
+      bridge_copper, dropped) and sim/pi/extract.py open it with `board_frame.load` and save with `board_frame.save`;
+    - gen/board.py (`--rework`, `--refill`), postfix.py and join_pass.py refuse a board that isn't at ORIGIN;
+    - tools/pcb_check.py prints positions from the file's own origin and fails if the drill/place origin isn't the
+      outline's bottom-left corner, or if hardware/'s board isn't at ORIGIN; tools/readme_figures.py likewise.
+    - Checked old code on RC2.1 against new code on the moved board, byte for byte: close4's geometry dump, the heater
+      Tj dump, bridge_copper, rv_classes, the PI extraction, launch_check's launches.json. bank_diff across the two
+      pages: 0 items and 0.00 mm2 of fill differ. mech/ reads the placement, not the board: unaffected.
+  - **Found on the way:**
+    - mech/check_cover.txt was RC1's (820 parts). Rerun on build/placement.json (824): it passes; the file is updated.
+    - sim/pair_skew.py with no `--board` measured build/tx_path_12g_board.kicad_pcb, a copy of 2026-11-25, and failed
+      17 rows. S5 changed its default to hardware/'s board at 17:32.
+    - tools/label_check.py was CostasLink's check and imported a gen/label_rows.py that neither DroneChirp repo has.
+      Rewritten (17:40) to check each RF jack's two lines (gen/silk.py's LABELS) on the written board; pushed. On
+      RC2.1: 16 RF jacks, 32 of 32 lines printed, each within 0.38 mm of its own jack, 0 failures. Its notes: 11
+      labels are under the cover (the nine test points and both GNSS IN jacks), and the rows are not laid alike.
+    - hardware/DroneChirp-TXR.kicad_pro was rewritten by KiCad on 2026-12-01 16:30 (56ee2c2ff96d: its classes in
+      another order, KiCad's defaults added; the patterns and values are RC2.1's 98e12f8722fe). Left as it is.
+- **Job 4, the release: built (17:50).** mfg/release/ holds RC2.1's files, made from hardware/'s board
+  (73337219581d) at a green parity reading, with the netlist IDENTICAL to the committed one, pcb_check 0/0/0 and the
+  lineage regenerated just before. Recipe row 16.
+  - 160 BOM lines; 782 placements, of which the preview check lands 734 on their pads (535 top, 199 bottom), 0 wrong,
+    48 unchecked (no land drawing or no code); 104 carry a predicted rotation; 4 part numbers have no JLCPCB drawing.
+  - The released Gerbers and drill files equal the frozen RC2.1's exports to the line, but for the date and revision
+    headers. pair_skew 27/27 (PAIR_SKEW.txt; its new lane-match row reports 45.2 ps, not gated).
+  - mfg/release_blockers.md's parity line is out; RELEASE_NOTES.md lists six open items (R418's LCSC number, U412's
+    stock in a cart, the four part numbers to confirm in the preview, the consigned parts, the hand-fitted cans, the
+    refit filter values).
+- **Job 3, the README: done (18:05).** README.md is a first page of 100 lines (it was 342): what and why, the renders
+  of the board and the cover, a ten-row specification table with an empty measured column, four captioned figures,
+  the status, links, the credit, the licence, the contact last. Everything it carried is in docs/DETAILS.md, moved
+  whole with its links rewritten (68, all resolving) and brought up to date: the release, the routing row's new md5,
+  the cover check's 824 parts, and the stability row marked under revision (review finding A3).
+  - tools/doc_check_config.py: the README's four claims follow the text to docs/DETAILS.md, and the new README has
+    four of its own (size and parts, the clock, the power, the cost). doc_check: 21 claims, 42 matches, 0 stale.
+  - tools/parity_manifest.json has a forked rule for docs/DETAILS.md (pushed).
+- **A9 (review A): done.** docs/gnss_timing/FRONTEND.md no longer names a 0 ohm bypass of LNA4.
+- **Job 2, the audit: read, being assembled (18:30).** Three readers went through all 6,837 lines of CLAUDE_PCB.md and
+  wrote 631 rows (build/pod8/audit/rows_A.md, rows_B.md, rows_C.md): 263 done, 286 open, 82 that cannot apply.
+  - **The finding that matters most:** a board fresh from assembly turns heaters on. HEAT2_SET and HEAT3_SET are on
+    PA9 and PA10, the ROM bootloader's USART1 (AN2606 Rev 71, Table 108, now in datasheets/), with no pull-down, and a
+    blank STM32G0 runs that bootloader. First power on RC2.1 is therefore 3.3 V alone (the pMCU, the TMP117s and the
+    gates are on +3V3; the heaters only on +5V): mfg/release_blockers.md, docs/INTERFACES.md 3.5, docs/BRINGUP.md.
+  - **The coordinator's decision:** RC3 is a pass through the generator with a full re-route (docs/review/DECISIONS.md,
+    18 items); Pod layout agent 9 builds it under build/rc3/. hardware/ keeps RC2.1.
+  - **In flight:** a fourth reader gives each open row its disposition (build/pod8/audit/dispositions.json);
+    build/pod8/audit/assemble.py then writes docs/CLAUDE_PCB_AUDIT.md from head.md and the rows.
+  - **Fixers at work (their results are not in until each reports):** release tooling (mfg/fab_notes.py, the order
+    form, one BOM line per LCSC code, the gates the release never called; tested in build/pod8/reltest/); an add-only
+    silkscreen pass (the board's name, revision, date and licence, four connector names, the LEDs, the test pads;
+    proven in build/pod8/silk/ before it is installed); docs/BRINGUP.md as one ordered list (A8).
+  - **Fixed by me so far:** tools/detour_check.py (ISNS_RF is not an RF net); design_reviews/README.md;
+    docs/INTERFACES.md 3.5; firmware/README.md (the bootloader's address 0x51, and no first flash through it);
+    the README's table (targets and sources), gallery (a schematic sheet and a field solve) and cover mass (63.9 g).
+  - **The silkscreen pass is installed (18:50):** hardware/'s board is 750ab94f9d44, step 15's board plus 18 texts and
+    nothing else (recipe row 17; frozen in build/podfix/rc2_1_silk/). pcb_check 0/0/0, label_check 32 of 32, the sheet
+    check the same.
+  - **docs/CLAUDE_PCB_AUDIT.md is assembled** (build/pod8/audit/assemble.py --write): 631 rows; the RC3 rows under the
+    coordinator's 18 items, his decisions on the 12 undecided rows in decided.json.
+  - **Then:** the release-tooling fixer's last additions (the panel request and its drawing, filled and capped vias,
+    the cost columns, a planted fault for each gate), lineage_regen, and the release at a green parity reading with
+    the final sheets. S6 may send a fitted value that changes the BOM; the release is rerun once if so.
+- **A9 and T1's figures: done.** docs/gnss_timing/FRONTEND.md; the README's level row and docs/DETAILS.md's
+  stability, temperature and power-rail rows.
+- **Running jobs (mine):** none.
+
 ### Pod fix agent 7's state (2026-11-27, from about 16:45; kept current)
 
 - **Task: RC2.1,** RC2 with the heater pass transistors fixed (the coordinator's decisions on build/podrel/heater/):
@@ -610,6 +905,9 @@ of the tree with build/placement.json and build/netclasses.json). Boards are md5
 | 12 R_B's fields | 11 | `tools/podfix/close4_apply.py IN build/podfix/rc21/none.json OUT --sync-values` (none.json = `{"add": [], "rip": []}`): R504/R515/R526/R540 to 47, C25118, 0402WGF470JTCE from hardware/checks/netlist.net; refill. KiCad's save rewrites the .kicad_pro beside OUT (the classes in another order, four keys at KiCad's defaults); the release keeps hardware/'s 98e12f8722fe, which is the same in substance | gen/ 29ef4e493a8b | **484ce68c7fda** (RC2.1; build/podfix/rc2_1/, frozen) |
 | 13 RC2.1's gates | RC2.1 with hardware/'s .kicad_pro/.kicad_dru | as step 9 (build/podfix/rc21/gates.sh), plus `tools/podfix/heater_tj.sh BOARD OUTDIR BRIDGES` (the Tj gate, docs/THERMAL.md 11) and `tools/podfix/bank_diff.py RC2 RC2.1 BOX --fills` per region (build/podfix/rc21/bank_diff_rc2.txt) | - | - |
 | 14 release of RC2.1 (Pod release agent) | RC2.1 (484ce68c7fda, build/podfix/rc2_1/) | in hardware/ since step 13 with hardware/'s .kicad_pro 98e12f8722fe and .kicad_dru 96881cee38a6; `python3 gen/board.py --sync-values` (0 changes: the file is saved byte for byte); `python3 tools/pcb_check.py` and `tools/podfix/parity.sh hardware/DroneChirp-TXR.kicad_pcb rc21rel`: DRC 0/0/0; `sim/pair_skew.py --gate` 27/27; the heater gate redone on its copper (build/podrel/heater/: q_dump.py, q_local.py, pod_tj.py); `mfg/make_release.py --label "rev B release candidate 2.1, 2026-11-27, awaiting Jason's review"` stops at its parity gate on the owner's three files, and a scratch dry run past it gives 160 BOM lines and 734 placements on their pads | gen/ 29ef4e493a8b | **484ce68c7fda** (hardware/DroneChirp-TXR.kicad_pcb) |
+| 15 the sheet (Pod agent 8, 2026-12-01) | RC2.1 (484ce68c7fda, build/podfix/rc2_1/) | `python3 tools/translate_board.py IN OUT --sheet`: every item moved by (+5, -10) mm (824 footprints, 9730 tracks, 2313 vias, 184 zones with their fills, the outline and texts), the drill/place and grid origins with them, the page set to a 140 x 225 mm User sheet that hugs the board and the title block filled, all from gen/board_info.SHEET (`--hug` gives the same file from the rule alone). It works on a scratch copy and ends with its own `--verify`: a token-by-token proof that nothing but positions, page and title block differs. Only the .kicad_pcb is copied into hardware/. Gates: `tools/podfix/sheet_verify.sh OLD NEW TAG`, nine checks: the pure move; the sheet is the one that hugs it; DRC 0/0/0 through parity.sh against the committed sheets and today's; pair_skew 27/27 with an identical table; make_release's 13 Gerbers, 2 drill files and placement list the same but for date and revision headers; the tools' readings byte-identical; bank_diff 0; the GNSS lane 0 EM model's XML byte-identical | gen/ with board_info.SHEET (origin (30, 15)); tools/board_frame.py | **73337219581d** (hardware/DroneChirp-TXR.kicad_pcb; build/podfix/rc2_1_sheet/, frozen) |
+| 16 the release (Pod agent 8, 2026-12-01 17:50) | step 15's board (73337219581d, hardware/) | with tools/parity_check.py passing, `tools/netlist_same.py` IDENTICAL to the committed netlist (824 components, 610 nets), `tools/pcb_check.py` 0/0/0 and tools/podfix/lineage_regen.sh rerun: `python3 mfg/make_release.py --label "rev B release candidate 2.1, 2026-11-27, awaiting Jason's review"`. It gives 160 BOM lines and 782 placements; PREVIEW_CHECK: 734 land on their pads (535 top, 199 bottom), 0 look wrong, 48 not checked; pair_skew 27/27. The released Gerbers and drill files are RC2.1's to the line (against the frozen 484ce68c7fda's exports, only the date and revision headers differ). Then `python3 tools/launch_check.py` on mfg/release/gerbers | gen/ a6e5fc13a82e | mfg/release/ (RELEASE_NOTES.md: six open items, none of them the parity gate) |
+| 17 the silkscreen's identity and names (Pod agent 8, 2026-12-01 18:50; a release follows it) | step 15's board (73337219581d), with its .kicad_pro and .kicad_dru beside it, at the generator's origin | `tools/podfix/silk_names.py IN OUT`: gen/silk.py's place_names laid add-only on the routed board (every existing silk item, pad opening and courtyard is an obstacle and stays where it is; uuids seeded, 5031): the board's block on the bottom (name, rev B RC2.1 2026-11-27, CERN-OHL-P-2.0, the URL) and 17 names (TC2030 SWD, TELEM, F9P B, and 14 test pads' nets). Six names found no clean spot (F9P A, LOCK, HEAT, TX EN, SDA, 2V5 CML). Proof in build/pod8/silk/: the file gains 205 lines (18 gr_text) and loses none; DRC through parity.sh 0/0/0; label_check 32 of 32 with every gap unchanged; 14 of make_release's 16 Gerber and drill files identical but for date headers, the two silkscreen Gerbers only gain lines, the placement list identical; pair_skew 27/27 | gen/silk.py with IDENT, NAMES and place_names | **750ab94f9d44** (hardware/DroneChirp-TXR.kicad_pcb; build/podfix/rc2_1_silk/, frozen) |
 
 close4's specs and the files' md5s are filled in when steps 6-8 run. **The power stage is on by default since RC2** (gen/routes.POWER_STAGE; DRONECHIRP_POWER_STAGE=0 turns it off), so a
 clean-tree rebuild keeps it; launch.sh's explicit DRONECHIRP_POWER_STAGE=1 is now redundant but harmless. Checked:
@@ -618,6 +916,27 @@ pw5d's own import gate (runs/pwt5g; md5 d61ae6d19bb7). make_release does not reb
 refills the zones, and without the board's own rules pcbnew fills to the defaults (on pw5, about 500 GND clearance
 errors against the fast nets and a broken +2V5_CML). Copy the three files together, e.g. `cp RUN/hardware/DroneChirp-
 TXR.{kicad_pcb,kicad_pro,kicad_dru} DIR/`, or pass the run's hardware/ board itself. Every staged board's DRC is run through tools/podfix/parity.sh: kicad-cli checks schematic parity only against a schematic beside the board, so a board in build/ alone reports 0 parity unchecked. **The gates must use the board's own .kicad_pro and .kicad_dru** (the coordinator, 2026-11-27): since then parity.sh takes the pair beside the board and prints which it used, falling back to hardware/'s. Until then it took hardware/'s, so RC2's gates ran with RC1's project, which lacks 14 of RC2's RF names (G0/G1's JACK, P, N1, O1, O3, D and Net-(R209/R309-Pad2)). RC2 with its own project: DRC 0/0/0.
+
+- **Steps 1-14 are on the old page; step 15 moves the board (Pod agent 8, 2026-12-01).** Up to RC2.1 the outline's corner
+  sat at (25, 25) on A4 landscape; it is now at (30, 15) on a 140 x 225 mm sheet of its own
+  ([the sheet](images/pcb_sheet_rc21.png)).
+  - **The sheet hugs the board, by one rule for both DroneChirp boards** (tools/board_frame.hug_sheet): as wide as the
+    wider of the whole drawing and the title block, plus the frame and 2 mm of air each side, the drawing centred; as
+    high as the frame, 2 mm, the drawing, 3 mm, the title block and the frame, so the title block sits below the board;
+    each rounded up to 5 mm; the outline's corner on a whole millimetre. The pod's drawing is 92.43 x 160.44 mm (the
+    edge SMAs' bodies), which gives 140 x 225 mm and the corner at (30, 15).
+  - **Three frames** (tools/board_frame.py is the one place that converts): board mm, from the outline's top-left
+    corner; the design frame, board + (25, 25), in which sim/ and every tool read a routed board, wherever its file
+    puts it; and KiCad's page, today board + (30, 15). A page position quoted in these notes or in sim/'s documents
+    before 2026-12-01 is a design-frame one: add (5, -10) to find it in KiCad.
+  - **Each old step still runs as written.** Its gen/ (the lineage patches) has ORIGIN (25, 25). tools/podfix's scripts
+    open any board in the design frame, so steps 7-13 give the same boards as before: rebuilt from RC2 on 2026-12-01,
+    steps 11 and 12 gave 3cac32953ff6 and 484ce68c7fda again. Run on RC2 moved first, they gave the moved RC2.1.
+  - **Today's gen/ refuses a board on the old page** (`gen/board.py --rework` and `--refill`, postfix.py, join_pass.py):
+    move it first with `tools/translate_board.py SRC OUT --sheet`.
+  - The lineage patches were rewritten against gen/ as it stood on 2026-12-01 at 17:40 (`cat gen/*.py | md5sum`
+    a6e5fc13a82e: board_info.SHEET, and Schematic agent 1's redraw of gen/sch_*.py under way). Run
+    tools/podfix/lineage_regen.sh again after any change to gen/; it prints the md5 and checks every step's tree.
 
 - **Step 6's launch gate, the import test (pod power helper, pw5):** before a power-stage rework, run its import only
   (tools/podfix/power_import_test.sh NAME SRC RIP_ONLY). Its "rework: X meets Y" lines and the dropped list

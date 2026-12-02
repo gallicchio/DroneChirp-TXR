@@ -17,7 +17,8 @@ Tj = the board under the transistor + P x theta.
   stands in for the fringing the model leaves out).
 - The gate: Tj <= 125 C in the hot-day bound at 5.5 V (and so at 5.0 V and steady), k 0.30.
 --add Q50x:"x,y;x,y;..." adds a polygon of copper by hand (a what-if, before the pour is laid); --only Q50x,.. limits
-the run to those transistors."""
+the run to those transistors.
+--two-line: RC3's gate (BUK98150, two lines; the plates at 5.5 V for the set points 58, 65 and 70 C): see the code."""
 import json, sys
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 from matplotlib.path import Path
@@ -33,8 +34,12 @@ if "--only" in args:
 while "--add" in args:
     i = args.index("--add"); q, poly = args[i + 1].split(":"); del args[i:i + 2]
     ADD.setdefault(q, []).append([tuple(map(float, p.split(","))) for p in poly.split(";")])
+TWO = "--two-line" in args
+if TWO:
+    args.remove("--two-line")
 Q = json.load(open(args[0]))
-PLATE = {5.0: json.load(open(args[1])), 5.5: json.load(open(args[2]))}
+if not TWO:
+    PLATE = {5.0: json.load(open(args[1])), 5.5: json.load(open(args[2]))}
 RJSP, LIMIT = 16.0, 125.0
 K_CU, OZ1, OZ05 = 390.0, 35e-6, 15.2e-6
 SHEET = 0.0364224                                   # sim/thermal.sheet(), the pod's six layers
@@ -119,6 +124,61 @@ def theta_local(q, k_fr4, extra=()):
     # the copper that conducts: the collector's B.Cu joined to the tab (a sliver cut off by the fill is not counted)
     return float(np.nanmean(TA[tab])), float(np.nanmax(TP[patch])), float((cu & ~edge).sum() * 0.01)
 
+
+if TWO:
+    # RC3's two-line gate (the coordinator, 2026-12-01; Thermal agent T2; docs/THERMAL.md 15, SIMULATION_PLAN 5):
+    #   heater_tj.py DUMP.json PLATE_T58.json PLATE_T65.json PLATE_T70.json --two-line   (plates at 5.5 V, RC3's strings)
+    #   steady: every case and variant at the set points 58, 65 and 70 C, the device at its own share at the supply's
+    #           high bound (5.5 V; group 1 on 3.3 V at 3.465 V): Tj <= 125 C;
+    #   fault bound: the hot day at 70 C, the group held at I* = V / 2 R_total: Tj < 150 C, the margin reported.
+    # The device: BUK98150-55A/CUF, Rth(j-sp) 15 K/W max (Simulation agent S6).  R_total: five 1.5 ohm + 0.5 ohm sense
+    # (8.0 ohm) at 5.5 V; group 1 five 0.56 ohm + 0.5 ohm (3.3 ohm) at 3.465 V (its plate as a 5 V string's).
+    RJSP2, L_ST, L_FA = 15.0, 125.0, 150.0
+    SUP = {1: (3.465, 3.3), 2: (5.5, 8.0), 3: (5.5, 8.0), 4: (5.5, 8.0)}
+    rows = []
+    for f, ts in zip(args[1:4], (58, 65, 70)):
+        for x in json.load(open(f)):
+            x["tset"] = ts
+            rows.append(x)
+    res, ok_all = {}, True
+    print("Q     k     drain copper            net path   -> theta = 15 + net   steady (<= 125)   fault bound (< 150)   margin")
+    for r in sorted(Q):
+        if ONLY and r not in ONLY:
+            continue
+        q, g = Q[r], int(r[-1])
+        V, RT = SUP[g]
+        pd = lambda P: (P / V) * (V - (P / V) * RT)
+        ps = V * V / (4 * RT)
+        rg = [x for x in rows if x["group"] == g]
+        fl = [x for x in rg if x["tset"] == 70 and "hot day" in x["case"]]
+        for k in (0.30, 0.54):
+            t_tab, t_plate, area = theta_local(q, k, ADD.get(r, ()))
+            net = t_tab - t_plate
+            th = RJSP2 + net
+            st = max(rg, key=lambda x: x["T"] + pd(x["P"]) * th)
+            fa = max(fl, key=lambda x: x["Tstar"])
+            T_st, T_fa = st["T"] + pd(st["P"]) * th, fa["Tstar"] + ps * th
+            gate = T_st <= L_ST and T_fa < L_FA
+            if k == 0.30:
+                ok_all &= gate
+            need_st = min((L_ST - x["T"]) / max(pd(x["P"]), 1e-6) for x in rg) - RJSP2
+            need_fa = (L_FA - fa["Tstar"]) / ps - RJSP2
+            res["%s|%.2f" % (r, k)] = dict(theta=round(th, 1), net_path=round(net, 1), copper_mm2=round(area, 1),
+                                            steady=round(T_st, 1), steady_at=[st["case"], st["variant"], st["tset"], st["T"]],
+                                            fault=round(T_fa, 1), fault_at=[fa["variant"], fa["Tstar"], round(ps, 3)],
+                                            margin=round(L_FA - T_fa, 1), net_allowed=round(min(need_st, need_fa), 1))
+            print("%s  %.2f  %6.1f mm2 in window   %5.1f K/W  -> %5.1f K/W         %5.1f C           %5.1f C             %5.1f C %s" % (
+                r, k, area, net, th, T_st, T_fa, L_FA - T_fa, ("PASS" if gate else "FAIL") if k == 0.30 else "(info)"), flush=True)
+            if k == 0.30:
+                print("      net path allowed: %.1f K/W (steady %.1f, fault %.1f); worst steady %s at %d C, %s" % (
+                    min(need_st, need_fa), need_st, need_fa, st["case"], st["tset"], st["variant"]))
+    for r in sorted(Q):
+        for z in Q[r]["zones"]:
+            print("%s's pour %s: %.1f mm2 filled in %d piece(s)" % (r, z["name"], z["fill_area_mm2"], z["pieces"]))
+    print("heater Tj gate, two lines (k 0.30; steady <= %.0f C, fault bound < %.0f C): %s" % (L_ST, L_FA, "PASS" if ok_all else "FAIL"))
+    if OUT:
+        json.dump(res, open(OUT, "w"), indent=1)
+    sys.exit(0 if ok_all else 1)
 
 res = {}
 print("Q     k     B.Cu collector copper   tab rise  plate patch  -> theta = 16 + diff   steady   bound 5.0 V   bound 5.5 V")

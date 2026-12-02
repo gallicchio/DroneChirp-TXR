@@ -27,7 +27,7 @@ static void t_devices_and_readings(void)
 {
     sim_boot();
     sim_run_ms(30);                                                 /* R_GA read: the pod answers */
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT & ~CTL_HEATERS_ON);   /* no heater current: the 5 V input exact */
+    pod_wreg16(REG_CONTROL, CONTROL_RUN & ~CTL_HEATERS_ON);   /* no heater current: the 5 V input exact */
     sim_run_ms(SIM_BOOT_MS + 2 * CYCLE);
     for (int k = 0; k < MON_NDEV; k++) {
         CHECK(monitor_ok(k));
@@ -49,7 +49,11 @@ static void t_devices_and_readings(void)
     CHECK_NEAR(pod_reg16(REG_RAIL + 10), 0, 10);
     /* currents: 40 uV shunt LSB, so 0.8 mA through 50 mohm and 2 mA through U411's 20 mohm */
     CHECK_NEAR(s16(REG_RAIL_MA + 0), sim_i5_ma(), 2);
+#if POD_RC3
+    CHECK_NEAR(s16(REG_RAIL_MA + 0), 320 - 70 - 120, 2);  /* RC3: F401's current alone, the LDOs fed ahead of it */
+#else
     CHECK_NEAR(s16(REG_RAIL_MA + 0), 320, 2);
+#endif
     CHECK_NEAR(s16(REG_RAIL_MA + 2), 70, 1);
     CHECK_NEAR(s16(REG_RAIL_MA + 4), 120, 1);
     CHECK_NEAR(s16(REG_RAIL_MA + 6), 350, 1);
@@ -75,7 +79,7 @@ static void t_devices_and_readings(void)
     CHECK_NEAR(s16(REG_TEMP_X + 4), -1230, 7);
     /* the heaters' current shows on the 5 V input, and in the power */
     uint16_t p0 = pod_reg16(REG_POWER_IN_MW);
-    pod_wreg16(REG_CONTROL, CONTROL_DEFAULT);
+    pod_wreg16(REG_CONTROL, CONTROL_RUN);
     sim_run_ms(8000);
     CHECK(s16(REG_RAIL_MA + 0) > 320 + 500);
     CHECK_NEAR(s16(REG_RAIL_MA + 0), sim_i5_ma(), 50);   /* the heaters ramp between a reading and the check */

@@ -15,7 +15,7 @@ parts and the on-pod GNSS timing receiver. Each change and the study behind it:
 | Reference squarer | LTC6957-2 (1.8 ps/C) | **LTC6957-1** (0.15 ps/C), LVPECL out with its terminations | same |
 | Regulators' NR/SS resistors | thick film | **thin film** (+-25 ppm/C) | same |
 | Flip-flops | 2 x NB7V52M | **4 x NB7V52M**: 2 transmit, 2 GNSS samplers (consigned from Digi-Key) | FRONTEND.md 2.3 |
-| GNSS timing receiver | none | two L1 front ends, each 4 SAFFB1G56AC0F0A SAWs, 4 BGA524N6 LNAs and a pi-pad, in shield frames; samplers on ADCLK944 Q1/Q3; injection networks; an HD3SS3212 RX mux; an LP5907-2.8; an MMCX input each; the F9P's PPS to S11; S_RX_SEL on S2 and S_GNSS_EN on S3 | FRONTEND.md, GATEWARE.md |
+| GNSS timing receiver | none | two L1 front ends, each 4 SAFFB1G56AC0F0A SAWs, 4 BGA524N6 LNAs and a pi-pad, in shield frames; samplers on ADCLK944 Q1/Q3; injection networks; four HD3SS3212s, two a lane (the RX mux U711 / U811 and, since P28, the tap switch U712 / U812), all on S2; an LP5907-2.8; an MMCX input each; the F9P's PPS to S11; S_RX_SEL on S2 and S_GNSS_EN on S3 | FRONTEND.md, GATEWARE.md |
 | Board | 80 x 123 mm T, four layers | **80 x 155.5 mm** T: a 26.5 mm GNSS strip below the cold slot (two cans a lane), and the rows 6 mm longer; **six layers** since 2026-11-25 (JLC06161H-7628, DroneChirp-ECP5's stack: round seven's added lines did not route on four) | this document; docs/LAYOUT.md, "Six layers" |
 
 ## Floorplan (y down from the connector end)

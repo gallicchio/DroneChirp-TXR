@@ -9,6 +9,8 @@ for ext in (".kicad_pro", ".kicad_dru"):
     a = os.path.splitext(src)[0] + ext
     if os.path.exists(a) and os.path.abspath(a) != os.path.abspath(os.path.splitext(out)[0] + ext):
         shutil.copy(a, os.path.splitext(out)[0] + ext)
+import board_frame, board_info      # gen/stitch.py and gen/drcfix.py place by board_info.ORIGIN: the board must sit there
+board_frame.need_generator_frame(src, board_info, "postfix")
 b = pcbnew.LoadBoard(src)
 stitch.ep_vias(b)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())

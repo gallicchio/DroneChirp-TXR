@@ -17,7 +17,7 @@ or polarity mark (JLCPCB's dot) against the board, and write what it shows into 
 
 LOOK HARDEST at the bottom side, where BOTTOM_FLIP (read on the Icepi Zero's preview) meets this board for
 the first time:
-  D901 D902 D903 D904 J1 J102 J103 J104 J702 J802 Q501 Q502 Q503 Q504 U105 U106 U107 U108 U208 U308 U410 U411 U412 U414 U513 U514 U903 U904 U905 U906 U907
+  D901 D902 D903 D904 J1 J102 J103 J104 J702 J802 Q501 Q502 Q503 Q504 U105 U106 U107 U108 U208 U308 U410 U411 U412 U414 U513 U514 U712 U812 U903 U904 U905 U906 U907
 
 Not yet seen right in a preview:
   J1                             C3654517     Samtec_QTH-020-01-F-D-DP-A
@@ -34,12 +34,14 @@ Not yet seen right in a preview:
       value 74LVC2G14; predicted correction 180, from the bottom-side fit at 180 deg, 6 pads by number, worst 0.11 mm
   U410, U411                     C181255      Texas_RGV0016A_VQFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm
       value INA3221; predicted correction 0, from the bottom-side fit at 0 deg, 16 pads by number, worst 0.11 mm
-  U412                           C2866175     WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm
-      value TLA2528; predicted correction 0, from the bottom-side fit at 0 deg, 17 pads by number, worst 0.02 mm
+  U412                           C2867992     WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm
+      value ADS7128; predicted correction 0, from the bottom-side fit at 0 deg, 17 pads by number, worst 0.02 mm
   U414                           C2655100     LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y
       value LSM6DSO; predicted correction 0, from the bottom-side fit at 0 deg, 14 pads by number, worst 0.10 mm
   U513, U514, U510, U511, U512,  C2864807     VSSOP-8_3x3mm_P0.65mm
       value TMP1075; predicted correction 270, from the top-side fit at 90 deg, 8 pads by number, worst 0.09 mm; the other side's fit says the same
+  U712, U812, U711, U811         C544517      Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm
+      value HD3SS3212; predicted correction 270, from the top-side fit at 90 deg, 20 pads by number, worst 0.01 mm; the other side's fit says the same
   U903, U906                     C880333      VSSOP-8_3x3mm_P0.65mm
       value TCA4307; predicted correction 270, from the bottom-side fit at 90 deg, 8 pads by number, worst 0.09 mm
   U904, U905                     C50714       SOT-363_SC-70-6
@@ -92,8 +94,6 @@ Not yet seen right in a preview:
       value TMP117; predicted correction 0, from the top-side fit at 0 deg, 6 pads by number, worst 0.14 mm
   U702, U703, U704, U705, U802,  C6752883     Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm
       value BGA524N6; predicted correction 270, from the top-side fit at 90 deg, 6 pads by number, worst 0.00 mm
-  U711, U811                     C544517      Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm
-      value HD3SS3212; predicted correction 270, from the top-side fit at 90 deg, 20 pads by number, worst 0.01 mm
   U901                           C186700      SOT-23-5
       value LP5907-2.8; correction 270 (predicted): LP5907MFX-2.8 on SOT-23-5 (U901): footprint_check's fit by pin number lays JLCPCB's TSOT-23-5 drawing on ours at 90 deg, 5 pads to 0.01 mm, so 270; th
 

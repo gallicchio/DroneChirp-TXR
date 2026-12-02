@@ -66,6 +66,11 @@ COLD_BRIDGES = [(0.0, 1.5), (11.0, 18.0), (30.0, 50.0), (62.0, 69.0), (78.5, 80.
 #   11-18 lane 0 (TX0, RX0); 30-50 REFCLK, P2C_CLK, the supplies, the SYZYGY I2C, TX_EN, PPS, the heaters' 5 V;
 #   62-69 lane 1
 SMA_BRIDGES = [(0.0, 1.5), (12.0, 16.0), (32.0, 36.0), (44.0, 48.0), (64.0, 68.0), (78.5, 80.0)]
+import rev as _REV
+if _REV.RC3:
+    # (RC3, docs/RC3_PLAN.md D7; Pod layout agent 10, 2026-12-01) REF IN 1 mm west and PPS IN 1 mm east, 14 mm apart for a
+    # torque wrench (RC2.1: 12.0 mm); each one's bridge across the SMA slot moves with its line
+    SMA_BRIDGES = [(0.0, 1.5), (12.0, 16.0), (31.0, 35.0), (45.0, 49.0), (64.0, 68.0), (78.5, 80.0)]
 
 
 def slot_pieces(y0, bridges):
@@ -83,6 +88,8 @@ SLOTS = slot_pieces(COLD_SLOT_Y, COLD_BRIDGES) + slot_pieces(SMA_SLOT_Y, SMA_BRI
 SMA_Y = L - 7.0                # the jacks' centre pins: rot 270, the barrel 4.6 mm past the edge (body to 11.63)
 SMA_ROT = 270
 SMA_X = {"OUT_A": 14.0, "REF_IN": 34.0, "PPS_IN": 46.0, "OUT_B": 66.0}
+if _REV.RC3:
+    SMA_X = dict(SMA_X, REF_IN=33.0, PPS_IN=47.0)          # (RC3 D7, with SMA_BRIDGES above)
 LINE_X = {"A": 14.0, "B": 66.0}  # each channel's RF line (its switch column), straight down to its jack
 
 
