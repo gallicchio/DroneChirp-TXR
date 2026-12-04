@@ -14,7 +14,11 @@ for s in $SEEDS; do
       DRONECHIRP_REV=rc3 -- python3 gen/board.py > /dev/null 2>&1 < /dev/null &
   sleep 90
 done
-wait
+# launch.sh returns once its build is started: wait on each seed's process group (run.pid) instead of the shell's jobs
+for s in $SEEDS; do
+  P=$(cat build/rc3/runs/${N}_s$s/run.pid 2>/dev/null)
+  [ -n "$P" ] && while kill -0 -"$P" 2>/dev/null; do sleep 60; done
+done
 for s in $SEEDS; do
   L=build/rc3/runs/${N}_s$s/run.log
   echo "seed $s: $(grep -E 'nets with unjoined pieces|Traceback' $L | tail -1 | cut -c1-200) | $(grep -c 'UNROUTED' $L) UNROUTED lines"

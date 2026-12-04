@@ -46,6 +46,9 @@ The table (JSON):
                                                     net's via (its In3 antipad) within IN3_VIA_REACH, both for the
                                                     copper already laid (in3_close: shut to its centreline) and,
                                                     after it, for everything laid later (in3_clear: keep-outs)
+              "in3_keep": true,                     (agent 12, 2026-12-02, S6's P30 rule 3 for RX0/RX1) in3_clear's
+                                                    keep-outs for everything laid after the lane, without in3_close
+                                                    (the planned copper already there stays; the lane is not shut by it)
               "w_layers": {...}, "pop": N, "tries": N, "fixed": true, "gnd_vias": true, "debug": false   per-lane
              }, ...]}
 
@@ -192,11 +195,14 @@ def in3_clear(R, nets, step=0.25):
     return n
 
 
-def lane_gnd_vias(R, nets, vias_xy):
+def lane_gnd_vias(R, nets, vias_xy, reach=None, outs=None, gmin=None):
     """A ground via outside each signal via of each via pair, on the line through the two (GND_OUT mm out, GND_ALONG
     along the run), then routes.grid_return_vias for a via still without one within GND_REACH.  Returns (laid outside,
     laid by the ring search, signal vias left without)."""
     import routes as RS
+    # (Pod layout agent 12, 2026-12-02: a lane's "gnd" table entry, {"reach": mm, "out": [mm, ...], "min": mm}, for S6's
+    # P30 rule 2: RX0/RX1 each via with a ground via within 0.85 mm, the pair's two set symmetrically outside it)
+    GND_REACH_, GND_OUT_, GND_MIN_ = reach or GND_REACH, outs or GND_OUT, gmin or GND_MIN
     g = R.g
     padb = RS._pad_buckets(R)
 
@@ -213,7 +219,7 @@ def lane_gnd_vias(R, nets, vias_xy):
                 if R.items[i].what == "via" and R.items[i].seg]
 
     def served(x, y, gxy):
-        return any(math.hypot(x - a, y - b) <= GND_REACH for a, b in gxy)
+        return any(math.hypot(x - a, y - b) <= GND_REACH_ for a, b in gxy)
     out = 0
     gxy = gnd_xy()
     for vp, vn, u in vias_xy:
@@ -223,14 +229,14 @@ def lane_gnd_vias(R, nets, vias_xy):
             d = math.hypot(a[0] - b[0], a[1] - b[1]) or 1.0
             ox, oy = (a[0] - b[0]) / d, (a[1] - b[1]) / d
             done = False
-            for r in GND_OUT:
+            for r in GND_OUT_:
                 for t in GND_ALONG:
                     kk = g.k(a[0] + ox * r + u[0] * t, a[1] + oy * r + u[1] * t)
                     if not 0 <= kk < g.n:
                         continue
                     px, py = g.pos(kk)
                     dd = math.hypot(px - a[0], py - a[1])
-                    if dd > GND_REACH or dd < GND_MIN or g.novia[kk] or near_pad(px, py) or \
+                    if dd > GND_REACH_ or dd < GND_MIN_ or g.novia[kk] or near_pad(px, py) or \
                             any(g.g[(L, "via")][kk] for L in range(RR.NL)) or any(g.keep[L][kk] for L in range(RR.NL)):
                         continue
                     R.via("GND", px, py)
@@ -303,9 +309,11 @@ def _lane_server(R, pads, d):
     os._exit(0)
 
 
-def planned_lanes(R, pads, table=None, serving=False):
-    """Lay the table's lanes (gen/rc3_lanes.json, or `table`).  Returns (laid, [refused names])."""
-    if os.environ.get("DRONECHIRP_LANES_SERVER") and table is None and LANES_ON:
+def planned_lanes(R, pads, table=None, serving=False, stage=None):
+    """Lay the table's lanes (gen/rc3_lanes.json, or `table`).  Returns (laid, [refused names]).
+    stage (Pod layout agent 13): only the lanes whose "stage" key is this ("rails": laid by gen/routes.autoroute right
+    after the rails, so the rails are routed before them; None: the plan's lanes, before every fan-out)."""
+    if os.environ.get("DRONECHIRP_LANES_SERVER") and table is None and LANES_ON and stage is None:
         _lane_server(R, pads, os.environ["DRONECHIRP_LANES_SERVER"])
     table = table or LANES_FILE
     if not LANES_ON or not os.path.exists(table):
@@ -325,7 +333,9 @@ def planned_lanes(R, pads, table=None, serving=False):
         print("copper: PLANNED LANES NOT LAID: %s not where %s's key stands them (LANE REFUSED x %d)" % (
             ", ".join(off), tname, len(spec["lanes"])), flush=True)
         return 0, [l["name"] for l in spec["lanes"]]
-    if spec.get("in4"):
+    if stage is not None and not any(l.get("stage") == stage for l in spec["lanes"]):
+        return 0, []
+    if spec.get("in4") and stage is None:
         print("copper: %d In4 GND patches (%s)" % (in4_patches(R, spec["in4"]), tname), flush=True)
     full = {}
     for n in R.by_net:
@@ -337,6 +347,8 @@ def planned_lanes(R, pads, table=None, serving=False):
     for lane in spec["lanes"]:
         name = lane["name"]
         if only and name not in only:
+            continue
+        if lane.get("stage") != stage:
             continue
         if lane.get("skip"):
             print("   lane %s: skipped (%s)" % (name, lane["skip"]), flush=True)
@@ -393,9 +405,11 @@ def planned_lanes(R, pads, table=None, serving=False):
             print("   LANE REFUSED %s (%s / %s): %s (%.0f s)" % (name, lane["pair"][0], lane["pair"][1],
                                                               res["why"][:600], time.time() - t), flush=True)
             continue
-        gv = lane_gnd_vias(R, (P_, N_), res.get("vias_xy", [])) if lane.get("gnd_vias", True) else (0, 0, 0)
+        gk = lane.get("gnd", {})
+        gv = lane_gnd_vias(R, (P_, N_), res.get("vias_xy", []), gk.get("reach"), gk.get("out"), gk.get("min")) \
+            if lane.get("gnd_vias", True) else (0, 0, 0)
         R.coupled_nets = getattr(R, "coupled_nets", set()) | {P_, N_}
-        if lane.get("in3_clear"):
+        if lane.get("in3_clear") or lane.get("in3_keep"):
             in3_clear(R, (P_, N_))
         for L, bxs in lane.get("reserve", {}).items():     # (room kept for the lane match's trombone, gen/tune.py)
             for x0, y0, x1, y1 in bxs:

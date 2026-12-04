@@ -209,6 +209,107 @@ def marks(board):
             v = P(x + 1.5 * math.cos(a), y + 1.5 * math.sin(a))
             ol.Append(v.x, v.y)
         board.Add(z)
+    if rev.RC3:                       # (review B12: the layer numbers and the stack-up block)
+        ladder(board)
+        stackup_block(board)
+
+
+def ladder(board):
+    """(RC3, review B12; ported from DroneChirp-ECP5's gen/board.py, Pod layout agent 12, 2026-12-02) the copper layer
+    numbers (gen/outline.LADDER): each copper layer's number, top down, in copper on that layer, in a strip where no
+    layer has fill, track or via (a rule area on every copper layer; gen/routes.plan_and_route keeps the router out)."""
+    if not hasattr(O, "LADDER"):
+        return
+    x, y0, pitch, h = O.LADDER
+    cu = [name for name, kind, _ in STACKUP if kind == "copper"]
+    for k, name in enumerate(cu):
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(str(k + 1))
+        t.SetLayer(board.GetLayerID(name))
+        t.SetPosition(P(x, y0 + k * pitch))
+        t.SetTextSize(pcbnew.VECTOR2I(mm(h * 0.8), mm(h)))
+        t.SetTextThickness(mm(0.2))
+        t.SetMirrored(name == "B.Cu")
+        board.Add(t)
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    ls = pcbnew.LSET()
+    for name in cu:
+        ls.AddLayer(board.GetLayerID(name))
+    z.SetLayerSet(ls)
+    z.SetZoneName("layer numbers")
+    ol = z.Outline()
+    ol.NewOutline()
+    x0, ya, x1, yb = O.LADDER_BOX
+    for px, py in ((x0, ya), (x1, ya), (x1, yb), (x0, yb)):
+        v = P(px, py)
+        ol.Append(v.x, v.y)
+    board.Add(z)
+
+
+def stackup_block(board):
+    """(RC3, review B12) the stack-up as a printed block on User.Comments, on the sheet right of the outline, from
+    STACKUP (what set_stackup writes into the file's (setup (stackup ...))).  Nothing on copper, mask or silk."""
+    rows = ["STACK-UP", BI.ORDER.get("stackup", "JLC06161H-7628"), "%.2f mm, 6 layers, FR4 TG170" % sum(t for _, _, t in STACKUP)]
+    role = {"In1.Cu": "GND", "In4.Cu": "GND", "In2.Cu": "sig, supplies", "In3.Cu": "sig, GND fill"}
+    k = 0
+    for name, kind, th in STACKUP:
+        if kind == "copper":
+            k += 1
+            outer = name in ("F.Cu", "B.Cu")
+            rows.append("%d %s %s" % (k, name if outer else name.split(".")[0],
+                                      "%gum" % round(th * 1000) if outer else role.get(name, "sig")))
+        else:
+            rows.append("  %s %g" % ("7628" if kind == "prepreg" else "core", th))
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText("\n".join(rows))
+    t.SetLayer(pcbnew.Cmts_User)
+    t.SetPosition(P(*STACKUP_AT))
+    t.SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
+    t.SetTextThickness(mm(0.09))
+    t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+    t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+    board.Add(t)
+
+
+STACKUP_AT = (81.0, 66.0)          # board mm: the block's top-left, right of the outline on the sheet
+
+
+def stackup_text():
+    """The board's stack-up as KiCad stores it in (setup ...), from STACKUP (review B12: the file had none, so KiCad
+    showed its default).  JLC06161H-7628: 7628 prepreg er 4.4, cores 4.6; the mask 0.01 mm nominal (as the ECP5's)."""
+    er = {"prepreg": 4.4, "core": 4.6}
+    rows = ['(layer "F.SilkS" (type "Top Silk Screen"))', '(layer "F.Paste" (type "Top Solder Paste"))',
+            '(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))']
+    for name, kind, t in STACKUP:
+        if kind == "copper":
+            rows.append('(layer "%s" (type "copper") (thickness %g))' % (name, t))
+        else:
+            rows.append('(layer "%s" (type "%s") (thickness %g) (material "FR4") (epsilon_r %g) (loss_tangent 0.02))' % (
+                name, kind, t, er[kind]))
+    rows += ['(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))', '(layer "B.Paste" (type "Bottom Solder Paste"))',
+             '(layer "B.SilkS" (type "Bottom Silk Screen"))', '(copper_finish "ENIG")', '(dielectric_constraints yes)']
+    return "\t\t(stackup\n" + "".join("\t\t\t%s\n" % r for r in rows) + "\t\t)\n"
+
+
+def set_stackup(path=None):
+    """(RC3) Write the stack-up into the saved board's (setup ...) where it has none (pcbnew's Python builds none)."""
+    import rev
+    if not rev.RC3:
+        return False
+    path = path or PCB
+    text = open(path, encoding="utf-8").read()
+    if "(stackup" in text:
+        return False
+    i = text.find("\n\t(setup\n")
+    if i < 0:
+        print("board: no (setup ...) to put the stack-up in")
+        return False
+    j = i + len("\n\t(setup\n")
+    open(path, "w", encoding="utf-8").write(text[:j] + stackup_text() + text[j:])
+    return True
 
 
 def load_fp(fpid):
@@ -529,10 +630,12 @@ def main():
               (": " + ", ".join(sorted(left))[:600]) if left else ""))
     board.Save(PCB)
     set_sheet_paper()
+    set_stackup()
     import project
     project.write(HW)
     if R is not None:
         refill_by_project()
+        set_stackup()
         project.write(HW)
     print("board: %d footprints placed%s -> %s (%.0f s)" % (len(fps), ("; NOT IN THE PLAN: " + " ".join(missing)) if missing else "",
                                                            os.path.relpath(PCB, ROOT), time.time() - t0))

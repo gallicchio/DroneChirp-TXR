@@ -767,10 +767,12 @@ def bridge_cuts(layer):
 
 # ---------------------------------------------------------------------------------------------
 # exact geometry for the planned lines (a grid judges a line at any angle only to within its pitch)
-def local_copper(R, L_, box):
+def local_copper(R, L_, box, round_pads=False):
     """The copper on grid layer L_ (pads as their bounding boxes, tracks, vias) inside `box`
     (board mm), for exact clearance checks of planned lines: [(net, kind, shape, bbox, what)].
-    Zones are left out: a fill backs off round whatever is laid in it."""
+    Zones are left out: a fill backs off round whatever is laid in it.  round_pads (agent 13, for lay_slow only): a
+    circular pad as its disc, as the router sees it (its bounding box refused trial copper beside mounting holes and
+    SMA legs that the router had laid legally in the same state)."""
     lid = RT.LAYERS[L_]
     bx0, by0, bx1, by1 = box
     out = []
@@ -796,7 +798,12 @@ def local_copper(R, L_, box):
             x1, y1 = R.B(pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom()))
             b = bbox(x0, y0, x1, y1)
             if near(b):
-                out.append((p.GetNetname(), "rect", b, b, "%s.%s" % (fp.GetReference(), p.GetNumber())))
+                if round_pads and p.GetShape(lid) == pcbnew.PAD_SHAPE_CIRCLE:
+                    cx, cy = R.B(p.GetPosition())
+                    out.append((p.GetNetname(), "disc", (cx, cy, (b[2] - b[0]) / 2), b,
+                                "%s.%s" % (fp.GetReference(), p.GetNumber())))
+                else:
+                    out.append((p.GetNetname(), "rect", b, b, "%s.%s" % (fp.GetReference(), p.GetNumber())))
         for it in fp.GraphicalItems():
             if it.GetClass() == "PCB_SHAPE" and it.GetLayer() == lid and it.GetShape() == pcbnew.SHAPE_T_SEGMENT:
                 a, c = R.B(it.GetStart()), R.B(it.GetEnd())
@@ -936,6 +943,10 @@ def span(R, net):
     return (max(xs) - min(xs)) + (max(ys) - min(ys))
 
 
+POP_CAP = int(os.environ.get("DRONECHIRP_POP_CAP", "1500000"))   # (agent 14) the last width's search cap (a closure step's
+#                                                                  larger budget: SIG_POP alone stops at this cap)
+
+
 def route_power(R, net, widths, **kw):
     """Join a net's pieces at the first width that fits each, then narrower; the last
     try searches four times as far.  hug_of=NET: the second leg of a pair, drawn along NET's copper (pair_hug)."""
@@ -988,7 +999,7 @@ def route_power(R, net, widths, **kw):
             kw["hug"] = pair_hug(R, hug_of, w)
             kw["hug_factor"] = 0.12               # (held loosely: a step beside the first leg costs an eighth)
         if k == len(widths) - 1:
-            kw = dict(kw, max_pop=min(1500000, 3 * kw.get("max_pop", 500000)))
+            kw = dict(kw, max_pop=min(POP_CAP, 3 * kw.get("max_pop", 500000)))
             kw.pop("bbox_margin", None)
         n0 = len(R.failed)
         ok = R.route_net(net, w, **kw)
@@ -1367,6 +1378,15 @@ def launch_keepout(R, pads, half=3.1):
         if (ref, "1") in pads.xy:
             cx, cy = pads.xy[(ref, "1")]
             R.keepout(cx - half, cy - half, cx + half, cy + half, list(range(len(R.g.keep))), via=True)
+    if REV.RC3:
+        # (RC3, Pod layout agent 12; tools/rc3/checks.py sma_legs, audit row 46) nothing of a third net inside the circle
+        # through a launch SMA's legs (r 3.61 mm), a via's ring included: three boxes round the circle of 3.9 mm.  (Not
+        # REF IN's and PPS IN's jacks, J101 and J402: their own lines are the router's, and a keep-out is every net's)
+        for ref in LAUNCH_SMAS:
+            if (ref, "1") in pads.xy:
+                cx, cy = pads.xy[(ref, "1")]
+                for hx, hy in ((3.9, 1.6), (1.6, 3.9), (2.8, 2.8)):
+                    R.keepout(cx - hx, cy - hy, cx + hx, cy + hy, list(range(len(R.g.keep))), via=True)
 
 
 def chip_keepout(R, pads, ref, inset=0.9):
@@ -2316,15 +2336,98 @@ IN2_FIRST = ("CLK_Q0P", "Net-(U103-Q0_N)", "CLK_Q2P", "Net-(U103-Q2_N)")
 INNER = {0: 4.0, 1: 1.0, 2: 4.0, 3: 4.0}           # Q0 and Q2 stay on In2, over In3's fill
 
 
+# (RC3, Pod layout agent 12, 2026-12-02; audit item 9, tools/rc3/checks.py ep_vias) each exposed pad's ground vias by
+# its part's pattern, before anything is routed (on campaign c1's boards the inner layers ran under the pads and no
+# via could be added after): {part value prefix: [(dx, dy), ...] in the pad's own frame, long axis along x}
+EP_PATTERNS = {
+    "TPS7A94": [(-0.6, 0.0), (0.6, 0.0), (0.0, -0.45), (0.0, 0.45)],           # tps7a94.pdf p. 56: four in a diamond
+    "HD3SS3212": [(-1.2, 0.0), (0.0, 0.0), (1.2, 0.0)],                       # hd3ss3212.pdf p. 21: three in a row (1.25)
+    "LMK1D1204": [(0.0, 0.0), (-0.44, -0.44), (0.44, -0.44), (-0.44, 0.44), (0.44, 0.44)],   # four round one (p. 33)
+    "INA3221": [(0.0, 0.0), (-0.65, 0.0), (0.65, 0.0), (0.0, -0.65), (0.0, 0.65)],          # a cross of five (p. 48)
+    "ADCLK944": [(0.0, 0.0), (-0.44, -0.44), (0.44, -0.44), (-0.44, 0.44), (0.44, 0.44)],
+    "NB7V52M": [(0.0, 0.0), (-0.44, -0.44), (0.44, -0.44), (-0.44, 0.44), (0.44, 0.44)],
+    "ADL5904": [(0.0, 0.0), (-0.4, -0.4), (0.4, -0.4), (-0.4, 0.4), (0.4, 0.4)],
+}
+
+
+def ep_more(R):
+    """The vias of EP_PATTERNS that the grid of Router.ep_vias did not lay: each where no other net's copper is within a
+    via's clearance on any layer (GND lifted, so the pad's own copper and its paste windows do not count), the centre
+    inside the pad by a via's radius, 0.5 mm or more from every ground via already in the pad.  Returns how many."""
+    import pcbnew
+    vals = {fp.GetReference(): fp.GetValue() for fp in R.board.GetFootprints()}
+    pads = []
+    for net, shape, ref in getattr(R, "eps", []):
+        pads.append((ref, shape))
+    for pad, shape, ref in getattr(R, "tabs", []):
+        pads.append((ref, shape))
+    # (a part whose ground paddle is split in pieces, as the TPS7A94's: its largest ground pad)
+    for fp in R.board.GetFootprints():
+        ref = fp.GetReference()
+        if any(r == ref for r, _ in pads) or not any(k in fp.GetValue() for k in EP_PATTERNS):
+            continue
+        big = None
+        for pd in fp.Pads():
+            if pd.GetNetname() == "GND" and pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
+                sh = RT.Router.pad_shape(pd, R.B)
+                if sh[0] == "rect" and (big is None or sh[3] * sh[4] > big[3] * big[4]):
+                    big = sh
+        if big is not None and min(big[3], big[4]) * 2 >= 0.9:
+            pads.append((ref, big))
+    n = 0
+    gxy = [(R.items[i].seg[1], R.items[i].seg[2]) for i in R.by_net.get("GND", []) if R.items[i].what == "via" and R.items[i].seg]
+    R.lift("GND")
+    lay = []
+    try:
+        for ref, shape in pads:
+            pat = next((v for k, v in EP_PATTERNS.items() if k in vals.get(ref, "")), None)
+            if pat is None or shape[0] != "rect":
+                continue
+            _, cx, cy, hw, hh, ang = shape
+            swap = hh > hw                          # (the pattern's long axis along the pad's)
+            ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            for dx, dy in pat:
+                if swap:
+                    dx, dy = dy, dx
+                x, y = cx + dx * ca - dy * sa, cy + dx * sa + dy * ca
+                dbg = os.environ.get("DRONECHIRP_EP_DEBUG") == "1"
+                if abs(dx) > hw - RT.VIA[0] / 2 - 0.05 + 1e-6 or abs(dy) > hh - RT.VIA[0] / 2 - 0.05 + 1e-6:
+                    if dbg:
+                        print("   EP %s (%.2f, %.2f): past the pad (%.2f x %.2f)" % (ref, x, y, 2 * hw, 2 * hh))
+                    continue
+                if any(math.hypot(x - a, y - b) < 0.5 for a, b in gxy + lay):
+                    if dbg:
+                        print("   EP %s (%.2f, %.2f): a ground via within 0.5 mm" % (ref, x, y))
+                    continue
+                k = R.g.k(x, y)
+                if any(R.g.g[(L, "via")][k] for L in range(RR.NL)):
+                    if dbg:
+                        print("   EP %s (%.2f, %.2f): copper on %s" % (ref, x, y, [RR.LAYERS[L] for L in range(RR.NL)
+                                                                         if R.g.g[(L, "via")][k]]))
+                    continue
+                lay.append((x, y))
+    finally:
+        R.drop("GND")
+    for x, y in lay:
+        R.via("GND", x, y)
+        n += 1
+    print("copper: %d more ground vias in exposed pads (EP_PATTERNS)" % n, flush=True)
+    return n
+
+
 def plan_and_route(R, pads, planned_only=False, rework=None):
     """Everything from the pours to the last widened rail; returns a dict of counts.  rework=(SRC, [nets]): the
     plan, then SRC's router copper put back but for those nets (gen/rework.py), then the router for what is left."""
     out = {}
+    _why_snap(R, "pads and drills")
     RR._selftest()                                # a line's last cell clear of the other nets (gen/router.py)
     write_classes(pads)
     for x, y in PL.FIDUCIALS:                     # a fiducial: bare laminate round its dot (RC3, review B12: on both faces)
         R.keepout(x - 1.5, y - 1.5, x + 1.5, y + 1.5, [0, 2] if REV.RC3 else [0], via=True)
     import outline as O
+    if REV.RC3 and hasattr(O, "LADDER_BOX"):      # (RC3, review B12) the layer numbers' strip: nothing on any copper layer
+        x0, y0, x1, y1 = O.LADDER_BOX
+        R.keepout(x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, list(range(RR.NL)), via=True)
     for (x0, y0, x1, y1) in O.CUTAWAY:           # the T's cut-away corners: not board
         R.keepout(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, list(range(RR.NL)), via=True)
     for (x0, y0, x1, y1) in O.SLOTS:             # the milled slots: nothing crosses them but the bridges.  0.5 mm: the
@@ -2335,6 +2438,7 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
         # from the slot; the keep-out's 0.5 mm holds a line up to 0.4 mm wide)
         R._item("<edge>", ("rect", (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, 0.0), list(range(RR.NL)),
                 clear=0.3, what="edge")
+    _why_snap(R, "fiducials, slots, cut-aways")
     supply_pours(R)
     ns, nv, refused = revb_copper(R, pads)
     print("copper: rev B's GNSS chains, D feeds and clock legs: %d segments, %d vias; %d refused" % (ns, nv, len(refused)),
@@ -2345,6 +2449,7 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
         R.board.Save(os.environ["DRONECHIRP_STOP_AFTER_PLAN"])   # rows, gen/rc3_supply.py's among them, and what each refused)
         print("router: stopped after the planned rows -> " + os.environ["DRONECHIRP_STOP_AFTER_PLAN"], flush=True)
         sys.exit(0)
+    _why_snap(R, "revb_copper (planned rows, cans, In2 crossings)")
     print("copper: %d heater transistors' collector pins tied to their tabs" % tab_ties(R), flush=True)
     print("copper: %d pins given a via of their own (PIN_VIAS)" % pin_vias(R, pads), flush=True)
     laid, segs = rf_lines_by_plan(R, pads)
@@ -2373,12 +2478,15 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     for l in left:
         print("   pair line left to the router: " + l)
     out["ep_vias"] = R.ep_vias()
+    if REV.RC3:
+        out["ep_vias"] += ep_more(R)
     nt, left = ep_ties(R, pads)
     out["ep_ties"] = nt
     if left:
         print("   paddle ties left to the router: " + " ".join(left))
     # (gen/rework.py: the items laid so far are the plan's own; an item of the plan's that SRC lacks is new copper, kept;
     # the fan-outs and local nets from here on are the old flow's, whose unused pieces SRC's prune had taken out)
+    _why_snap(R, "tab ties, pin vias, rf lines, row and leg ties, fences, stubs, pair lines, ep vias")
     power_trunks(R, pads)                        # (pod power helper) planned, so what they meet is routed round them
     R.plan_end = len(R.items)
     nz = gnss_keepouts(R, pads)
@@ -2389,6 +2497,7 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
             sys.exit(0)
     print("copper: P30 (provisional) fence room: %s" % p30_reserve(R), flush=True)
     print("copper: P29 keep-outs for %d fast nets: %s" % (len(R.zone_keep), nz), flush=True)
+    _why_snap(R, "power trunks, gnss_keepouts, P30 reserve")
     fine = fine_chips(pads)
     nf = nl = 0
     t0 = time.time()
@@ -2396,8 +2505,19 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     # next chip's pin row and walled its pins in (Response 9); from its via a local net has every
     # layer to choose from and goes round
     launch_keepout(R, pads)                      # after the fence vias (planned), before any routed net
+    lay_slow(R, pads, stage="early")             # (agent 13: rails copper a good build routed, before the lanes go round it)
+    if os.environ.get("DRONECHIRP_TRIAL_EARLY"):  # (agent 13: a trial at this point, before the lanes; then the run goes on)
+        _t = os.environ.get("DRONECHIRP_TRIAL")
+        os.environ["DRONECHIRP_TRIAL"] = os.environ["DRONECHIRP_TRIAL_EARLY"]
+        print("router: trial before the lanes (DRONECHIRP_TRIAL_EARLY)", flush=True)
+        trial(R, pads)
+        if _t is None:
+            os.environ.pop("DRONECHIRP_TRIAL")
+        else:
+            os.environ["DRONECHIRP_TRIAL"] = _t
     import lanes                                 # (RC3_PLAN D5) the planned lanes of gen/rc3_lanes.json, before every
     out["lanes"] = lanes.planned_lanes(R, pads)  # fan-out; RC3 only (gen/rev.py), nothing without a table
+    _why_snap(R, "launch keep-outs and the planned lanes (in3_clear, reserve)")
     for ref in fine:
         if ref in NO_FAN:
             continue
@@ -2410,17 +2530,33 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
             #                                       pMCU's way out north (the op-amp's +3V3 via, the passives' ground vias)
     # the filter banks' rows, top layer: nothing routed through them after their own copper and the switches' fan-outs
     # (the first planned build ran SNS_SCL, THERM_N and a heater gate's line between the rows)
+    _why_snap(R, "fan-outs and escapes")
     keep0, novia0 = bytearray(R.g.keep[0]), bytearray(R.g.novia)
     for (x0, y0, x1, y1) in PL.BANK_KEEP:
         R.keepout(x0, y0, x1, y1, [0], via=True)
     bank_windows(R, pads, keep0, novia0)
     plus_vias(R, pads)
     row_pad_vias(R, pads)
+    # (agent 14) slow rows with "stage": "local", laid before the chips' local nets (F9PA_SCL_C: walled at U903 by
+    # F9PA_EN's local route when trialled after it), and a trial point there (DRONECHIRP_TRIAL_LOCAL); both inert
+    # without such rows or the switch
+    lay_slow(R, pads, stage="local")
+    if os.environ.get("DRONECHIRP_TRIAL_LOCAL"):
+        _t = os.environ.get("DRONECHIRP_TRIAL")
+        os.environ["DRONECHIRP_TRIAL"] = os.environ["DRONECHIRP_TRIAL_LOCAL"]
+        print("router: trial before the local nets (DRONECHIRP_TRIAL_LOCAL)", flush=True)
+        trial(R, pads)
+        if _t is None:
+            os.environ.pop("DRONECHIRP_TRIAL")
+        else:
+            os.environ["DRONECHIRP_TRIAL"] = _t
     for ref in fine:
         nl += local_first(R, ref)
+    _why_snap(R, "BANK_KEEP, bank windows, plus/row vias, local nets")
     route_unfanned(R)
     for ref in fine:
         chip_keepout(R, pads, ref)
+    _why_snap(R, "route_unfanned, chip keep-outs")
     out["local_nets"], out["fanned_pins"] = nl, nf
     print("copper: %d RF nets by plan, %d fence vias, %d pair segments, %d paddle vias, %d paddle ties, %d local nets, %d pins fanned out (%.0f s)"
           % (out["rf_nets"], out["fence_vias"], npair, out["ep_vias"], nt, nl, nf, time.time() - t0), flush=True)
@@ -2434,17 +2570,30 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
     out["rail_vias"] = nr
     print("copper: %d ground vias and %d rail vias beside the passives" % (out["gnd_vias"], nr), flush=True)
     plane_copper_check(R, out["gnd_vias"])
+    _why_snap(R, "ground and rail vias beside the passives")
     if planned_only:
+        if os.environ.get("DRONECHIRP_TRIAL"):
+            lay_slow(R, pads)                     # (agent 12: a trial runs on the whole plan, the frozen slow nets in)
         trial(R, pads)
         return out
     if rework:
         import rework as RW
+        if os.environ.get("DRONECHIRP_REWORK_ROWS"):   # (agent 13) some slow nets' planned rows laid before SRC's copper
+            n0_ = len(R.items)                            # comes back: what meets them goes (gen/rework.py keeps them
+            lay_slow(R, pads, only=os.environ["DRONECHIRP_REWORK_ROWS"].split(","))   # as new copper)
+            R.rework_keep = set(range(n0_, len(R.items)))
         if POWER_STAGE:
             RW.AUGMENT |= set(POWER_AUGMENT)      # (pod power helper) new parts on these rails: SRC's copper kept, added to
         RW.run(R, pads, rework[0], rework[1])
         if POWER_STAGE:
             power_dedupe_vias(R)                  # (pod power helper) AUGMENT's planned via beside SRC's own
         sense_lines(R, pads)                      # (pod power helper) the remote-sense lines first, kept out of the EM regions
+        if os.environ.get("DRONECHIRP_TRIAL") and os.environ.get("DRONECHIRP_TRIAL_REWORK") == "1":
+            # (agent 14) a trial on the imported board (SRC's copper less the ripped and boxed nets'): each named net as
+            # the router would route it, and with DRONECHIRP_TRIAL_WHY whose copper walls it in; then stop
+            trial(R, pads)
+            R.board.Save(os.path.join(os.getcwd(), "trial_rework.kicad_pcb"))
+            sys.exit(0)
         if os.environ.get("DRONECHIRP_POWER_TEST"):
             # (pod power helper) a quick check of the power stage on the imported board: the second feeds at once, the
             # board saved to that path, no routing
@@ -2461,9 +2610,149 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
             sys.exit(0)
         autoroute(R, pads, rework=True)
         return out
+    lay_slow(R, pads)                             # (RC3: the stubborn nets' planned routes, gen/rc3_slow.json)
+    if os.environ.get("DRONECHIRP_TRIAL_PLAN"):  # (agent 13: a trial at this point of the full flow, before the sense lines
+        _t = os.environ.get("DRONECHIRP_TRIAL")   # and the router, then the after-the-rails trial in the same run)
+        os.environ["DRONECHIRP_TRIAL"] = os.environ["DRONECHIRP_TRIAL_PLAN"]
+        print("router: trial on the plan (DRONECHIRP_TRIAL_PLAN)", flush=True)
+        trial(R, pads)
+        if _t is None:
+            os.environ.pop("DRONECHIRP_TRIAL")
+        else:
+            os.environ["DRONECHIRP_TRIAL"] = _t
     sense_lines(R, pads)
     autoroute(R, pads)
     return out
+
+
+# (Pod layout agent 12, 2026-12-02) DRONECHIRP_TRIAL_WHY=1: why a trial net is walled in.  plan_and_route keeps the via
+# ban (novia) and the track bans (keep) after each stage, and trial() names, for each pocket, the stage that banned its
+# cells' vias and the items whose via-class copper covers them (a pocket escapes only through a via spot free on every
+# layer); DRONECHIRP_TRIAL_RIP=1 takes each trial net out again, so each one meets the plan alone.  Inert otherwise.
+TRIAL_WHY = os.environ.get("DRONECHIRP_TRIAL_WHY") == "1"
+
+
+def _why_snap(R, tag):
+    if TRIAL_WHY:
+        if not hasattr(R, "_why_snaps"):
+            R._why_snaps = []
+        R._why_snaps.append((tag, bytearray(R.g.novia), [bytearray(R.g.keep[L]) for L in range(RR.NL)]))
+
+
+def _why(R, net, cls, cells):
+    from collections import Counter
+    g = R.g
+    n = g.n
+    ks = {st % n for st in cells}
+    snaps = getattr(R, "_why_snaps", [])
+    novia_by = Counter()
+    sole = Counter()
+    item_by = Counter()
+    per = {k: set() for k in ks}
+    for k in ks:
+        if g.novia[k]:
+            tag = "after the last snapshot"
+            for t, nv, _ in snaps:
+                if nv[k]:
+                    tag = t
+                    break
+            novia_by[tag] += 1
+            per[k].add("novia: " + tag)
+    xs = [g.pos(k) for k in ks]
+    bx = (min(x for x, _ in xs) - 1.0, min(y for _, y in xs) - 1.0, max(x for x, _ in xs) + 1.0, max(y for _, y in xs) + 1.0)
+    for other, ids in R.by_net.items():
+        if other == net:
+            continue
+        for i in ids:
+            it = R.items[i]
+            if it.what == "dead" or not it.stamp:
+                continue
+            sh = it.shape
+            if sh is not None and sh[0] in ("disc", "rect") and not (bx[0] - 2 < sh[1] < bx[2] + 2 and bx[1] - 2 < sh[2] < bx[3] + 2):
+                continue
+            for (L, c), cs in it.stamp.items():
+                if c != "via":
+                    continue
+                hit = ks.intersection(cs)
+                if not hit:
+                    continue
+                w = it.what if "." not in it.what or it.what in ("track", "via") else "pad " + it.what
+                key = "%s %s on %s%s" % (other.split("/")[-1], w, RR.LAYERS[L], "" if it.routed else " (planned)")
+                item_by[key] += len(hit)
+                for k in hit:
+                    per[k].add(key)
+    free = sum(1 for k in ks if not per[k])
+    for k, why in per.items():
+        if len(why) == 1:
+            sole[next(iter(why))] += 1
+    print("      via spots in the pocket: %d cells, %d free on every layer; via bans by stage: %s" % (
+        len(ks), free, "; ".join("%s %d" % (t, c) for t, c in novia_by.most_common(6)) or "none"), flush=True)
+    print("      via-class copper over the pocket: %s" % ("; ".join("%s %d" % kc for kc in item_by.most_common(10)) or "none"))
+    print("      the only ban on a cell: %s" % ("; ".join("%s %d" % kc for kc in sole.most_common(8)) or "none"))
+    ws = R.walls(net, cls, cells, planned=True)
+    wc = Counter(w.split(":")[0].split("/")[-1] + ":" + w.split(":", 1)[1] if ":" in w and not w.startswith("keep") else w
+                 for w in ws)
+    print("      walls: %s" % "; ".join("%s x%d" % kc for kc in wc.most_common(14)), flush=True)
+
+
+
+SLOW_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rc3_slow.json")
+
+
+def lay_slow(R, pads, stage=None, only=None):
+    """(RC3, Pod layout agent 12, 2026-12-02; RC3_PLAN section 5 step 5, the coordinator's "plan the stubborn nets")
+    gen/rc3_slow.json: each net's route as the router laid it alone on the plan (a trial, gen/routes.trial with
+    DRONECHIRP_TRIAL_KEEP and _DUMP), laid here as planned copper, in the same state the trial had (after the plan's
+    fan-outs, local nets and ground vias, before the sense lines and the router).  Each segment and via is checked
+    against the copper already there and refused (and named) if anything is too near.  Returns (laid, refused).
+    stage="rails" (Pod layout agent 13): the nets whose "stage" is "rails", from a trial run after the rails
+    (DRONECHIRP_TRIAL_AFTER_RAILS=1), laid at that point of autoroute; stage="early": rails copper from a build whose
+    rails were whole (c5_s2), laid before the planned lanes so they and the slow nets go round it (rt1: the lanes and slow
+    rows planned without the rails had walled ISNS_PLL, ISNS_RF, +3V3 and R521's link in).  DRONECHIRP_SLOW_SKIP=NET,...:
+    those left out.  only=[NET,...] (agent 13, a rework's DRONECHIRP_REWORK_ROWS): just those nets' rows, any stage."""
+    import json as _json
+    if not (REV.RC3 and os.path.exists(SLOW_FILE)):
+        return 0, []
+    rows = _json.load(open(SLOW_FILE))
+    full = {n.split("/")[-1]: n for n in R.by_net}
+    laid, refused = 0, []
+    skip = [n for n in os.environ.get("DRONECHIRP_SLOW_SKIP", "").split(",") if n]   # (agent 13: a re-trial's nets left out)
+    for name, rec in rows.get("nets", {}).items():
+        if name in skip or (only is None and rec.get("stage") != stage) or (only is not None and name not in only):
+            continue
+        net = full.get(name)
+        if net is None:
+            refused.append("no net " + name)
+            continue
+        for r in rec["rows"]:
+            if r[0] == "via":
+                x, y = r[2]
+                box = (x - 1.0, y - 1.0, x + 1.0, y + 1.0)
+                why = []
+                for L in range(RR.NL):
+                    _clear_of(local_copper(R, L, box, round_pads=True), net, (x, y), (x, y), RT.VIA[0] / 2 + RR.CLEAR, why)
+                if why:
+                    refused.append("via %s at (%.2f, %.2f): %s" % (name, x, y, ", ".join(sorted(set(why))[:3])))
+                    continue
+                R.via(net, x, y)
+                laid += 1
+            else:
+                _, _, L, (p, q), w = r
+                box = (min(p[0], q[0]) - 1.5, min(p[1], q[1]) - 1.5, max(p[0], q[0]) + 1.5, max(p[1], q[1]) + 1.5)
+                why = []
+                if not _clear_of(local_copper(R, L, box, round_pads=True), net, tuple(p), tuple(q), w / 2 + 0.1499, why):
+                    refused.append("%s on %s (%.2f, %.2f)-(%.2f, %.2f): %s" % (name, RR.LAYERS[L], p[0], p[1], q[0], q[1],
+                                                                              ", ".join(sorted(set(why))[:3])))
+                    continue
+                R.track(net, L, tuple(p), tuple(q), w)
+                laid += 1
+    if stage and not laid and not refused:
+        return 0, []
+    print("copper: %d planned slow-net items laid (gen/rc3_slow.json%s), %d refused" % (
+        laid, ", stage %s" % stage if stage else "", len(refused)), flush=True)
+    for r_ in refused:
+        print("   SLOW ROW REFUSED: " + r_, flush=True)
+    return laid, refused
 
 
 def trial(R, pads):
@@ -2478,8 +2767,12 @@ def trial(R, pads):
             continue
         kind = net_kind(pads, net)
         widths, cost = {"pwr": ((PWR_W, SIG_W), ANY), "pwr5": ((PWR5_W, PWR_W), ANY), "heat": (HEAT_W_STRING, BOT),
-                        "bb": ((BB_W, SIG_W), TOP), "rf": ((BB_W, SIG_W), TOP)}.get(kind, ((SIG_W,), BOT))
+                        "bb": ((BB_W, SIG_W), TOP), "rf": ((BB_W, SIG_W), TOP),
+                        "isns": (ISNS_W, OUTER_PWR)}.get(kind, ((SIG_W,), BOT))   # (agent 13: isns as sense_lines routes it)
+        if name in os.environ.get("DRONECHIRP_TRIAL_OUTER", "").split(","):
+            cost = {0: 1.0, 2: 1.0, 1: 60.0, 3: 60.0}   # (agent 12: outer layers only, over In1/In4's ground: cp_ground)
         n0 = len(R.failed)
+        i0 = len(R.items)                         # (agent 14: what the trial lays; a rework trial's net has imported copper)
         ok = route_power(R, net, widths, layer_cost=cost, max_pop=1500000)
         laid = [R.items[i] for i in R.by_net[net] if R.items[i].routed and R.items[i].seg]
         layers = sorted({RR.LAYERS[it.seg[0]] for it in laid if it.seg[0] != "via"})
@@ -2497,6 +2790,30 @@ def trial(R, pads):
                 b[0], b[1], b[2], b[3], b[4] = min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y), b[4] + 1
             print("      pocket: %s" % "  ".join("%s %d cells (%.1f,%.1f)-(%.1f,%.1f)" % (RR.LAYERS[L], b[4], b[0], b[1],
                                                  b[2], b[3]) for L, b in sorted(box.items())))
+            if TRIAL_WHY:
+                _why(R, net, cls, cells)
+        if os.environ.get("DRONECHIRP_TRIAL_DUMP") and name in os.environ.get("DRONECHIRP_TRIAL_KEEP", "").split(","):
+            # (agent 12) a kept net's router copper as planned-row tuples (gen/rc3_supply's form), for freezing a route
+            import json as _json
+            rows = []
+            for i in R.by_net[net]:
+                it = R.items[i]
+                if not it.routed or not it.seg or it.what == "dead":
+                    continue
+                if it.seg[0] == "via":
+                    rows.append(["via", name, [round(it.seg[1], 3), round(it.seg[2], 3)], [0.45, 0.25]])
+                else:
+                    L, a_, b_, w_ = it.seg
+                    rows.append(["line", name, L, [[round(a_[0], 3), round(a_[1], 3)], [round(b_[0], 3), round(b_[1], 3)]], w_])
+            dump = os.environ["DRONECHIRP_TRIAL_DUMP"]
+            have = _json.load(open(dump)) if os.path.exists(dump) else {}
+            have[name] = dict(whole=bool(ok), rows=rows)
+            _json.dump(have, open(dump, "w"), indent=0)
+        if os.environ.get("DRONECHIRP_TRIAL_RIP") == "1" and name not in os.environ.get("DRONECHIRP_TRIAL_KEEP", "").split(","):
+            for i_ in R.by_net.get(net, []):      # (DRONECHIRP_TRIAL_KEEP=NET,...: those stay laid, to be read off the board)
+                if i_ >= i0 and R.items[i_].routed and R.items[i_].what != "dead":
+                    R._kill(i_)                   # (agent 14: only the trial's own copper, not a rework's imported copper)
+            R.region.pop(net, None)
 
 
 def tab_ties(R, widths=(0.6, 0.4)):
@@ -2543,10 +2860,24 @@ PIN_VIAS += [("C825", "1", 0.0, 0.8), ("C825", "1", 0.0, -0.8), ("C825", "1", 0.
              ("U202", "1", -1.0, 0.0), ("U202", "1", 0.0, -0.75), ("U202", "1", -0.9, -0.6)]
 
 
+# (RC3, Pod layout agent 12, trial f5 on placement 8f) J1's S_RX_SEL (17) and S_REF_MON (19) sit between REFCLK's rev B
+# escape (P south to its via, N round north and east to its via) and its planned lane's fan-out: each gets a B.Cu stub and
+# a via in the escape's mouth, laid before the lanes (to F.Cu, past R405 and U401's pads); VIO at R919.1, walled in on B.Cu
+# by U903's row with P2C_CLK's In2 lane over its via spots
+# S_TX_EN (R405.1 to U401.3, f7: walled in by those two) gets its via in the gap between R405.1 and U401.3 first, and
+# S_REF_MON's via stands south of it, beside C407.2
+PIN_VIAS_RC3 = [("U401", "3", -0.51, 0.9), ("J1", "19", -0.3, 4.405), ("J1", "19", -0.35, 4.6),
+                ("J1", "17", -0.25, 3.505), ("J1", "17", -0.25, 3.7),
+                ("R919", "1", 0.0, 0.75), ("R919", "1", 0.0, -0.75), ("R919", "1", 0.75, 0.0),
+                # S_RX_SEL at the lane 1 mux U811.9: its via spot north-west of the pin, kept from REFCLK's lane (its
+                # In3 to B.Cu via pair had taken it, f6)
+                ("U811", "9", 0.0, -0.8), ("U811", "9", -0.35, -0.8), ("U811", "9", -0.7, -0.55)]
+
+
 def pin_vias(R, pads):
     n = 0
     done = set()
-    for ref, num, dx, dy in PIN_VIAS:
+    for ref, num, dx, dy in PIN_VIAS + (PIN_VIAS_RC3 if REV.RC3 else []):
         if (ref, num) not in pads.xy or (ref, num) in done:
             continue
         x, y = pads.xy[(ref, num)]
@@ -3970,6 +4301,21 @@ def autoroute(R, pads, rework=False):
             take(net, HEAT_W_STRING, layer_cost=HEAT_COST if HEAT_IN2 else BOT, max_pop=3 * POP)
     if not SIG_FIRST:
         heat_and_rails()
+    if REV.RC3 and not rework:
+        # (Pod layout agent 13) the lanes and the slow nets whose "stage" is "rails" (gen/rc3_lanes.json,
+        # gen/rc3_slow.json): laid here, after the rails, so the rails find the room they had before those lanes were
+        # planned (rt1: REFCLK's B.Cu column and P2C_CLK's In2 run walled in ISNS_PLL, ISNS_RF and R521's link); the
+        # rails are seed-independent (the seed's jitter starts below), so a trial run here sees what every seed sees
+        import lanes
+        lanes.planned_lanes(R, pads, stage="rails")
+        lay_slow(R, pads, stage="rails")
+        if os.environ.get("DRONECHIRP_TRIAL") and os.environ.get("DRONECHIRP_TRIAL_AFTER_RAILS") == "1":
+            left_ = sorted(n.split("/")[-1] for n, k in kinds.items()
+                           if k in ("heat", "pwr5", "prec", "isns", "pwr") and R.unrouted(n))
+            print("router: trial after the rails; rails in pieces: %s" % (", ".join(left_) or "none"), flush=True)
+            trial(R, pads)
+            R.board.Save(os.path.join(os.getcwd(), "trial_after_rails.kicad_pcb"))
+            sys.exit(0)
     if os.environ.get("DRONECHIRP_STOP_AFTER_RAILS"):    # (RC3: the planned board with its rails whole, for the planned-
         left_ = sorted(n.split("/")[-1] for n, k in kinds.items()      # board gates: dc.py, pdn.py, cavity.py, heater_tj)
                        if k in ("heat", "pwr5", "prec", "isns", "pwr") and R.unrouted(n))
@@ -4118,7 +4464,13 @@ def autoroute(R, pads, rework=False):
     PREC_FAT_ = PREC_FAT + ((0.3, 0.25) if POWER_STAGE else ())
     R5_ = (RAILS_5V_WIDE + RAILS_5V) if POWER_STAGE else RAILS_5V     # (pod power helper, pw5) up to 1.6 mm where free
     fat_nets = [n for n, k in kinds.items() if k in ("pwr5", "pwr", "prec", "isns") or n.split("/")[-1] == "+5V"]
-    hidden = _hide_boxed(R, FEED_KEEP, fat_nets) if POWER_STAGE else {}  # (pw5b) the protected regions' copper as it was
+    keep_boxes = list(FEED_KEEP)
+    if REV.RC3:     # (RC3, Pod layout agent 12) not round the Kelvin taps' vias in U201.12/U301.12: widened to 0.8 mm,
+        for u in ("U201", "U301"):              # pin 12's stub covered the tap's via (checks.py kelvin failed on c4)
+            if (u, "12") in pads.xy:
+                x_, y_ = pads.xy[(u, "12")]
+                keep_boxes.append((x_ - 1.0, y_ - 1.0, x_ + 1.0, y_ + 1.0))
+    hidden = _hide_boxed(R, keep_boxes, fat_nets) if POWER_STAGE else {}  # (pw5b) the protected regions' copper as it was
     for net, k in kinds.items():
         if net.split("/")[-1] == "+5V" and POWER_STAGE:
             wide += R.fatten(net, R5_, keep_narrow=pins)[0]

@@ -30,9 +30,9 @@ NEAR = [
     ("R481", "U103", "+2V5_CML", 3.0, "BF", 0.2),      # N2: the sense point, at the fanout's supply pin
     ("C380", "R301", "+2V5_CML", 2.5, "FB", 0.2),      # N3
     ("C736", "R715", "+2V5_CML", 2.5, "FB", 0.2), ("C836", "R815", "+2V5_CML", 2.5, "FB", 0.2),
-    ("C739", "R716", "+2V5_CML", 2.5, "FB", 0.2), ("C839", "R816", "+2V5_CML", 2.5, "FB", 0.2),
+    ("C839", "R816", "+2V5_CML", 2.5, "FB", 0.2),     # (C739: CONVERTERS below, agent 12)
     ("C837", "R810", "+2V5_CML", 2.5, "FB", 0.2),
-    ("C738", "R710", "+2V5_CML", 2.5, "FB", 0.2), ("C838", "R810", "+2V5_CML", 2.5, "FB", 0.2),
+    ("C738", "R710", "+2V5_CML", 2.5, "FB", 0.2),   # (C838: CONVERTERS below, agent 12)
     ("C216", "U202", "+2V5_CML", 2.5, "FB", 0.2), ("C316", "U302", "+2V5_CML", 2.5, "FB", 0.2),     # N9
     ("C217", "U204", "+3V3_RF", 2.5, "FB", 0.2), ("C317", "U304", "+3V3_RF", 2.5, "FB", 0.2),
     ("C534", "U502", "+3V3", 2.5, "FB", 0.2), ("C535", "U503", "+3V3", 2.5, "FB", 0.2),
@@ -44,24 +44,33 @@ NEAR = [
     ("C218", "C286", "+2V5_CML", 2.5, "FB", 0.2), ("C219", "C289", "+2V5_CML", 2.5, "FB", 0.2),
     ("C318", "C386", "+2V5_CML", 2.5, "FB", 0.2), ("C319", "C389", "+2V5_CML", 2.5, "FB", 0.2),
     ("R143", "U101", "REF_SQIN", 2.5, "FB", 0.2), ("R144", "U101", "SQ_N", 2.5, "FB", 0.2),      # N7
-    ("R145", "U102", "SPI_SCK", 2.5, "FB", 0.2), ("R146", "U102", "SPI_MOSI", 2.5, "FB", 0.2),   # the pulls
-    ("R147", "U102", "PLL_SYNC", 2.5, "FB", 0.2), ("R148", "U102", "PLL_SYSREFREQ", 2.5, "FB", 0.2),
+    # the pulls (100 k to ground, for a host that is absent), never under a fine-pitch chip (Pod layout agent 12,
+    # 2026-12-02: at the PLL, R147 sat on B under U102's exposed pad, R148 over U416, R145/R146 where SPI_SCK leaves
+    # U102.16; campaign c1 left PLL_SYNC, PLL_SYSREFREQ and SPI_SCK in pieces in all 8 seeds, their via spots shut)
+    ("R145", "TP405", "SPI_SCK", 4.0, "FB", 0.2), ("R146", "TP406", "SPI_MOSI", 4.0, "FB", 0.2),
+    ("R147", "U102.5", "PLL_SYNC", 5.0, "FB", 0.2), ("R148", "U102.28", "PLL_SYSREFREQ", 5.0, "FB", 0.2),
     # netlist rc3_3 (list N rows 4, 5): each lane's ADS112C04 near its transmit flip-flop, its parts at its pins, the
     # Kelvin resistor at the flip-flop's own pin-12 pad.  (The NTCs are anchored below, under the chips.)
     # (the coordinator, 20:00: the converters need not sit at the flip-flops; inside the zone, on the bottom under the
     # flip-flop row is fine, lines up to about 40 mm, run over solid ground as pairs, off heater copper and the lanes)
-    ("U416", "U103", "*", 10.0, "B", 0.3), ("U417", "U104", "*", 10.0, "B", 0.3),
+    # (Pod layout agent 12, 2026-12-02) U416 keeps its spot but is anchored turned 90 (CONVERTERS), so its inputs (pins
+    # 5-9) face west, toward U201 and away from the PLL; and every part of both converters goes on B beside its chip.
+    # On placement 8a NEAR had put R459, C441, C436 (U416) and R461, R462, C442, C443 (U417) on F straight over the
+    # chip's B pins, and R458/C439 on B under U102's north pins: each pad then had no via spot on any layer (the via
+    # through one face meets the other face's pads), and c1 left CML_SNS_A/B, FF_NTC_A_P/N, +3V3_RF, SNS_SCL and
+    # U104's input pair (behind U417's F parts) in pieces in all 8 seeds
+    ("U417", "U104", "*", 10.0, "B", 0.3),
     ("R295", "U201.12", "+2V5_CML", 1.5, "FB", 0.2), ("R395", "U301.12", "+2V5_CML", 1.5, "FB", 0.2),
-    ("R459", "U416", "FF_NTC_A_P", 2.5, "FB", 0.2), ("R463", "U417", "FF_NTC_B_P", 2.5, "FB", 0.2),
-    ("C441", "U416", "FF_NTC_A_P", 2.5, "FB", 0.2), ("C447", "U417", "FF_NTC_B_P", 2.5, "FB", 0.2),
-    ("R460", "U416", "FF_NTC_A_N", 2.5, "FB", 0.2), ("R464", "U417", "FF_NTC_B_N", 2.5, "FB", 0.2),
-    ("C440", "U416", "FF_NTC_A_N", 6.0, "BF", 0.2), ("C446", "U417", "FF_NTC_B_N", 6.0, "BF", 0.2),
-    ("R458", "U416", "CML_SNS_A", 2.5, "FB", 0.2), ("R462", "U417", "CML_SNS_B", 2.5, "FB", 0.2),
-    ("C439", "U416", "CML_SNS_A", 6.0, "BF", 0.2), ("C445", "U417", "CML_SNS_B", 6.0, "BF", 0.2),
-    ("R457", "U416", "Net-(U416-AIN3)", 6.0, "BF", 0.2), ("R461", "U417", "Net-(U417-AIN3)", 2.5, "FB", 0.2),
-    ("C438", "U416", "Net-(U416-AIN3)", 6.0, "BF", 0.2), ("C444", "U417", "Net-(U417-AIN3)", 6.0, "BF", 0.2),
-    ("C436", "U416", "+3V3_RF", 2.5, "FB", 0.2), ("C442", "U417", "+3V3_RF", 2.5, "FB", 0.2),
-    ("C437", "U416", "+3V3_RF", 2.5, "FB", 0.2), ("C443", "U417", "+3V3_RF", 2.5, "FB", 0.2),
+    ("C437", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C443", "U417", "+3V3_RF", 4.0, "B", 0.2),   # (the supply pins first)
+    ("C436", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C442", "U417", "+3V3_RF", 4.0, "B", 0.2),
+    ("R459", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("R463", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
+    ("C441", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("C447", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
+    ("R460", "U416", "FF_NTC_A_N", 5.0, "B", 0.2), ("R464", "U417", "FF_NTC_B_N", 5.0, "B", 0.2),
+    ("C440", "U416", "FF_NTC_A_N", 6.0, "B", 0.2), ("C446", "U417", "FF_NTC_B_N", 6.0, "B", 0.2),
+    ("R458", "U416", "CML_SNS_A", 5.0, "B", 0.2), ("R462", "U417", "CML_SNS_B", 5.0, "B", 0.2),
+    ("C439", "U416", "CML_SNS_A", 6.0, "B", 0.2), ("C445", "U417", "CML_SNS_B", 6.0, "B", 0.2),
+    ("R457", "U416", "Net-(U416-AIN3)", 6.0, "B", 0.2), ("R461", "U417", "Net-(U417-AIN3)", 5.0, "B", 0.2),
+    ("C438", "U416", "Net-(U416-AIN3)", 6.0, "B", 0.2), ("C444", "U417", "Net-(U417-AIN3)", 6.0, "B", 0.2),
     # netlist rc3_4 (the heater feeds' high-side switches and the 3.3 V string's own path)
     ("NT401", "J1.40", "+3V3_SZG", 1.5, "BF", 0.2),
     # (the switches stand where their feeds enter the heater area, at the strings' tops in the zone's centre column:
@@ -134,10 +143,13 @@ HEAT = {
     "Q501": (70.0, 47.5, 0), "Q502": (29.0, 134.0, 0), "Q503": (60.5, 131.5, 90), "Q504": (5.5, 56.0, 90),
     "R507": (62.5, 48.0, 90), "R508": (67.0, 39.0, 90), "R509": (66.0, 30.0, 0), "R510": (62.5, 39.0, 90),
     "R511": (38.5, 45.0, 90),
-    "R518": (17.5, 126.5, 90), "R519": (19.5, 138.0, 0), "R520": (41.5, 116.5, 90), "R521": (36.0, 109.5, 90),
+    # (agent 12: R521 1.5 mm south of T2's spot, RC2.1's y: its pad 1 had sat under U407's pin 8, FF_EN_A in pieces in
+    # every c1 seed)
+    "R518": (17.5, 126.5, 90), "R519": (19.5, 138.0, 0), "R520": (41.5, 116.5, 90), "R521": (36.0, 111.0, 90),
     "R522": (38.5, 37.0, 90),
     "R529": (71.0, 132.0, 90), "R530": (72.0, 124.0, 90), "R531": (52.0, 114.0, 0), "R532": (45.0, 93.0, 90),
-    "R533": (38.5, 88.5, 0),
+    "R533": (36.5, 88.5, 0),      # (agent 12: 2 mm west of T2's spot, within its +-2 mm: its pad 2 had sat under U101's
+    #                               pins 1-4, and REF_SQIN_N at U101.4 found no via spot in any c1 seed)
     "R543": (11.0, 47.0, 0), "R544": (17.5, 49.0, 90), "R545": (15.0, 42.5, 0), "R546": (17.5, 36.0, 90),
     "R547": (13.0, 33.5, 90),
 }
@@ -173,6 +185,28 @@ SWITCHES = {"U516": (38.75, 34.988, 90.0, "F"), "U517": (42.05, 41.087, 270.0, "
             "C542": (40.0, 102.9, 270.0, "B")}
 
 
+# (Pod layout agent 12, 2026-12-02) U416 on its 8a spot, turned so its inputs face west (NEAR row note above)
+CONVERTERS = {"U416": (36.312, 69.206, 90.0, "B"),
+              # C838 (+2V5_CML at R810.1, list N3) turned north-south 0.47 mm west of where NEAR put it (no F spot within
+              # 5 mm): across, its +2V5_CML pad sat on G1_VT's way out of R810.2 on B (RC2.1's route), G1_VT in pieces in
+              # every c1 seed
+              "C838": (42.45, 55.39, 90.0, "B"),
+              # (S6's P30 rule 1, corrected, 2026-12-02) lane 1's sampler-output blocks where lane 0's stand against their
+              # mux: C730/C731's offsets from U711.14 (-1.104, +1.10 / +2.15), turned the same way, from U811.14 (53.75,
+              # 59.55); gen/revb_plan.mux_lines then lays lane 0's crossing on lane 1
+              "C830": (52.646, 60.65, 0.0, "F"), "C831": (52.646, 61.70, 0.0, "F"),
+              # INJ1_N's block 0.9 mm east, off G1_MQB's lane-0 via spot below C831
+              "C826": (55.505, 61.994, 180.0, "F"),
+              # C739 (+2V5_CML at R716.1, list N3) where 8a had it: the opposite-face rule moved it 0.7 mm and +2V5_CML
+              # could not reach its pad there (r8, r9)
+              "C739": (37.726, 58.54, 0.0, "B"),
+              # (agent 12, the coordinator's "REFCLK/P2C_CLK as planned lanes", 2026-12-02) R924 (F9P B's PPS series
+              # resistor) turned north-south above U907's pin 4: across at (40.18, 20.35) it shut the one B.Cu column
+              # between the cans (U907 west, R918/R915 east), the only way left for REFCLK's lane once In2/In3 there are
+              # RX0/RX1's (S6's P30 rule 3: In3 kept whole ground under them)
+              "R924": (38.75, 18.45, 90.0, "B")}
+
+
 def anchors(at):
     import json, os
     path = os.environ.get("DRONECHIRP_PLACE_BASE", "")
@@ -190,6 +224,8 @@ def anchors(at):
         if host in base:
             out[ref] = at(round(base[host][0] + dx, 3), base[host][1], 0, "B")
     for ref, (x, y, rot, side) in SWITCHES.items():
+        out[ref] = at(x, y, rot, side)
+    for ref, (x, y, rot, side) in CONVERTERS.items():
         out[ref] = at(x, y, rot, side)
     for ref, (x, y) in SENSORS.items():
         if ref in base:

@@ -183,7 +183,8 @@ def run(R, pads, src, rip_names, log=print):
         if k in matched:
             continue
         for i in ids:
-            if R.items[i].net in rip or _short(R.items[i].net) in AUGMENT or i < getattr(R, "plan_end", 0):
+            if R.items[i].net in rip or _short(R.items[i].net) in AUGMENT or i < getattr(R, "plan_end", 0) or \
+                    i in getattr(R, "rework_keep", ()):  # (agent 13: DRONECHIRP_REWORK_ROWS' rows, gen/routes.py)
                 new_items.append(i)              # (a ripped net's, ground's, or the plan's own: new copper)
             else:
                 R._kill(i)
@@ -213,7 +214,10 @@ def run(R, pads, src, rip_names, log=print):
         else:
             _, L, a, b, w = cu
             cells = g.shape_cells(("seg", a[0], a[1], b[0], b[1], 0.0), 0.0)
-            keys = [(L, RR.width_class(w))]
+            try:
+                keys = [(L, RR.width_class(w))]
+            except ValueError:                    # (RC3, agent 12: a planned row wider than the widest class, e.g.
+                keys = [(L, "huge")]              # the heater bus's 1.8 mm In3 trunk, that SRC's tidy moved by a hair)
         for key in keys:
             d = block.get(key)
             if not d:
@@ -246,6 +250,7 @@ def run(R, pads, src, rip_names, log=print):
             gnd_out += 1
         else:
             met.add(net)
+    boxed = _box_rip(R, pads, srcs, rip, skip, log)
     n_in = 0
     for j, (net, cu) in enumerate(srcs):
         if net in rip or net not in R.nets or j in skip:
@@ -276,4 +281,61 @@ def run(R, pads, src, rip_names, log=print):
         R.board.Save(os.environ["DRONECHIRP_REWORK_SNAPSHOT"])
     R.rework_ripped = sorted(rip | extra)
     R.rework_met = sorted(met)
+    R.rework_boxed = sorted(boxed)
     return rip | extra
+
+
+def _in_boxes(cu, boxes):
+    if cu[0] == "via":
+        pts = [(cu[1], cu[2])]
+    else:
+        (ax, ay), (bx, by) = cu[2], cu[3]
+        n = max(1, int(max(abs(bx - ax), abs(by - ay)) / 0.05))
+        pts = [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n + 1)]
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts for x0, y0, x1, y1 in boxes)
+
+
+def _box_rip(R, pads, srcs, rip, skip, log):
+    """DRONECHIRP_REWORK_BOX="x0,y0,x1,y1[;...]" (Pod layout agent 14, 2026-12-03; the regional rip-up): every SRC track
+    and via of the router's that lies in a box (board mm, the router's frame) is left out, for the signal nets only (the
+    router's kind "sig", or the kinds DRONECHIRP_REWORK_BOX_KINDS names): never ground, a rail, a fast or paired net, a
+    sense line or a planned slow-row net (gen/rc3_slow.json), whose copper is the plan's.  A net with copper both in and
+    out of the box keeps the rest; the router joins its pieces again (as for the items that meet new copper), prune and
+    tidy take the stubs.  With DRONECHIRP_EARLY naming the stuck nets, those go first into the emptied box.  Returns the
+    nets whose items were left out."""
+    spec = os.environ.get("DRONECHIRP_REWORK_BOX", "")
+    boxes = [tuple(map(float, b.split(","))) for b in spec.split(";") if b.strip()]
+    if not boxes:
+        return set()
+    import routes as RS
+    kinds = set(os.environ.get("DRONECHIRP_REWORK_BOX_KINDS", "sig").split(","))
+    slow = set()
+    if os.path.exists(RS.SLOW_FILE):
+        slow = set(json.load(open(RS.SLOW_FILE)).get("nets", {}))
+    paired = {x for p, n, _, _ in RS.ROUTE_PAIRS for x in (p, n)}
+    ok = {}
+    # DRONECHIRP_REWORK_BOX_NETS=NET,...: nets the box may take besides (a named slow row or a fast net's router copper that
+    # walls a stuck pin: a small, local plan change, listed in the log); never ground or a rail, never a paired lane
+    named = {n for n in os.environ.get("DRONECHIRP_REWORK_BOX_NETS", "").split(",") if n}
+
+    def boxable(net):
+        if net not in ok:
+            s = _short(net)
+            if net == "GND" or RS.is_rail(net) or s in paired or s.startswith("ISNS_"):
+                ok[net] = False
+            elif s in named:
+                ok[net] = True
+            else:
+                ok[net] = (RS.net_kind(pads, net) in kinds and not RS.is_fast(net) and s not in slow
+                           and s not in RS.SENSE_NETS)
+        return ok[net]
+    boxed, n = {}, 0
+    for j, (net, cu) in enumerate(srcs):
+        if j in skip or net in rip or not boxable(net) or not _in_boxes(cu, boxes):
+            continue
+        skip.add(j)
+        boxed[net] = boxed.get(net, 0) + 1
+        n += 1
+    log("rework: box rip %s: %d router items of %d signal nets left out: %s" % (
+        spec, n, len(boxed), " ".join("%s(%d)" % (_short(k), v) for k, v in sorted(boxed.items(), key=lambda q: _short(q[0])))))
+    return set(boxed)

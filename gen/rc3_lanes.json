@@ -342,13 +342,34 @@
     ],
     "0": [
      [
-      52.0,
+      54.6,
       52.6,
       58.5,
       58.6
      ]
     ]
-   }
+   },
+   "close": {
+    "0": [
+     [
+      50.0,
+      54.4,
+      54.65,
+      57.7
+     ]
+    ]
+   },
+   "note": "Pod layout agent 12, 2026-12-02: the F.Cu end east of U811's pin 6 (F corridor from x 54.6, the strip west of it closed): on 8a the stub ran between pin 6 (+3V3) and its capacitor C832 with CLK_Q2 on In2 under the pin, so +3V3 at U811.6 had no way out in any c1 seed",
+   "gnd": {
+    "reach": 0.85,
+    "out": [
+     0.8,
+     0.85,
+     0.75
+    ],
+    "min": 0.7
+   },
+   "in3_keep": true
   },
   {
    "name": "RX0",
@@ -403,113 +424,17 @@
       55.0
      ]
     ]
-   }
-  },
-  {
-   "name": "REFCLK",
-   "pair": [
-    "REFCLK_P",
-    "REFCLK_N"
-   ],
-   "layers": [
-    2,
-    3,
-    0
-   ],
-   "cost": {
-    "3": 1.0,
-    "2": 1.0,
-    "0": 1.3
    },
-   "corridor": {
-    "3": [
-     [
-      38.3,
-      12.0,
-      42.0,
-      23.4
-     ],
-     [
-      40.2,
-      20.0,
-      41.95,
-      47.5
-     ],
-     [
-      40.2,
-      44.5,
-      44.3,
-      47.5
-     ]
+   "gnd": {
+    "reach": 0.85,
+    "out": [
+     0.8,
+     0.85,
+     0.75
     ],
-    "2": [
-     [
-      42.0,
-      44.5,
-      62.0,
-      68.5
-     ]
-    ],
-    "0": [
-     [
-      52.5,
-      60.0,
-      60.5,
-      69.5
-     ]
-    ]
+    "min": 0.7
    },
-   "skip": "refused on placement rc3_1a: the column between the cans holds RX0 (In3) and RX1 (In2), and below it no via-pair site is left for a third pair; the approach to C135/C136 is shut on B.Cu by Q501's pads, on In2 by +2V5_CML and on In3 by CLK_Q2's band (item 12). Left to the old flow (routes.ROUTE_PAIRS)"
-  },
-  {
-   "name": "P2C_CLK",
-   "pair": [
-    "P2C_CLK_P",
-    "P2C_CLK_N"
-   ],
-   "layers": [
-    2,
-    1,
-    0
-   ],
-   "cost": {
-    "1": 1.0,
-    "2": 1.0,
-    "0": 1.3
-   },
-   "corridor": {
-    "1": [
-     [
-      38.0,
-      15.0,
-      47.0,
-      23.4
-     ],
-     [
-      40.3,
-      20.0,
-      42.0,
-      39.6
-     ]
-    ],
-    "2": [
-     [
-      40.6,
-      36.2,
-      62.0,
-      68.5
-     ]
-    ],
-    "0": [
-     [
-      54.0,
-      59.5,
-      61.5,
-      68.5
-     ]
-    ]
-   },
-   "skip": "refused on placement rc3_1a, as REFCLK (C137/C138 behind Q501's B.Cu pads). Left to the old flow"
+   "in3_keep": true
   },
   {
    "name": "CLK_Q0",
@@ -758,6 +683,158 @@
     ]
    },
    "skip": "refused: the legs start on either side of U301 (R384.2 at x 70.0, R385.2 at x 64.5). Left to the old flow"
+  },
+  {
+   "name": "REFCLK",
+   "pair": [
+    "REFCLK_P",
+    "REFCLK_N"
+   ],
+   "layers": [
+    2,
+    3,
+    0
+   ],
+   "cost": {
+    "2": 1.0,
+    "3": 1.0,
+    "0": 1.3
+   },
+   "corridor": {
+    "2": [
+     [
+      36.5,
+      9.0,
+      44.6,
+      30.0
+     ],
+     [
+      33.0,
+      26.0,
+      44.6,
+      50.0
+     ],
+     [
+      33.0,
+      44.0,
+      57.0,
+      64.5
+     ]
+    ],
+    "3": [
+     [
+      41.0,
+      44.0,
+      56.0,
+      58.0
+     ]
+    ],
+    "0": [
+     [
+      51.5,
+      60.0,
+      58.5,
+      69.5
+     ]
+    ]
+   },
+   "note": "agent 12, 2026-12-02 (the coordinator: REFCLK/P2C_CLK as planned lanes): B.Cu down the one column between the cans (In2 there is RX0/RX1's, In3 under them kept whole ground, S6's P30 rule 3), past U907 with R924 turned north-south (rc3_place.CONVERTERS), In3 under the lower right can south-west of RX1's B.Cu run, B.Cu and F.Cu to C135/C136; laid after the RX and clock lanes; its In3 to B.Cu via pair kept 2.4 mm from RX1's B.Cu end (its via pair at (54.8, 56.1)) by the close boxes, clear of U811.9's pin via",
+   "close": {
+    "2": [
+     [
+      53.6,
+      55.0,
+      56.0,
+      57.5
+     ]
+    ],
+    "3": [
+     [
+      53.6,
+      55.0,
+      56.0,
+      57.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "P2C_CLK",
+   "pair": [
+    "P2C_CLK_P",
+    "P2C_CLK_N"
+   ],
+   "layers": [
+    2,
+    1,
+    3,
+    0
+   ],
+   "cost": {
+    "2": 1.0,
+    "1": 1.5,
+    "3": 1.0,
+    "0": 1.3
+   },
+   "corridor": {
+    "2": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      139.5
+     ]
+    ],
+    "1": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      139.5
+     ]
+    ],
+    "3": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      139.5
+     ]
+    ],
+    "0": [
+     [
+      55.5,
+      59.5,
+      61.5,
+      65.0
+     ]
+    ]
+   },
+   "note": "agent 12, 2026-12-02: laid last, after REFCLK took the B.Cu column between the cans: off J1 by rev B's planned vias, In2 east along y 18-21 (the only way out of that pocket: REFCLK's B.Cu lane west, U906 and +5V_SZG on B, TX1's In3 diagonal), In3 down the east side at x 66 (closed 0.4 mm short of TX1's column: 1.4 mm centre to centre; the J801 band east of it), F.Cu to C137/C138.  The centre column is closed to it on In2/In3 (RX0/RX1)",
+   "close": {
+    "3": [
+     [
+      62.6,
+      21.0,
+      65.9,
+      38.5
+     ],
+     [
+      30.0,
+      22.0,
+      48.0,
+      52.0
+     ]
+    ],
+    "1": [
+     [
+      30.0,
+      22.0,
+      48.0,
+      56.0
+     ]
+    ]
+   }
   }
  ]
 }

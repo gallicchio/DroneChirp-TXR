@@ -51,7 +51,8 @@ def KEEP(ref):
 # ---- the connector labels (docs/HARNESS.md "Connector labels" has each one's source) -----------------------------------
 # ref: (line 1: what it is, and IN / OUT / TP; line 2: the limit to respect).  R/O: a test point, read only (probe it,
 # never drive it).  The limits: RF OUT, the 10 dB pad's shunt by the jack (62.5 mW: +20 dBm) and the PE43711's 0 V DC;
-# REF IN, the 6 dB pad (50 ohm to ground at DC) and the LTC6957-1's 0.2-2 Vpp; PPS IN, the ESD part's 5 V continuous;
+# REF IN, RC2.1: the 6 dB pad and the LTC6957-1's 0.2-2 Vpp; RC3 (no squarer): 10-200 MHz, square or sine +6 to +16 dBm;
+# PPS IN, the ESD part's 5 V continuous;
 # GNSS IN, LNA4's 0 dBm absolute maximum 43 dB of gain in, and no antenna bias (the 33 pF); TRIG OUT, the 74LVC1G17's
 # 50 mA through 33 ohm.
 LABELS = {
@@ -72,6 +73,9 @@ LABELS = {
     "J702": ("SAMP 0 TP", "1k -26dB R/O"),
     "J802": ("SAMP 1 TP", "1k -26dB R/O"),
 }
+import rev as _rev_labels
+if _rev_labels.RC3:      # (RC3: no squarer, so REF IN is the LMX2572's OSCin through the bypass links; docs/HARNESS.md)
+    LABELS["J101"] = ("REF IN 10-200MHz", "SQR, SINE +6..+16dBm")
 # where the board can be read with the cover on (mech/cover.scad), both faces, in the board's frame (mm): the cover's
 # two shells close over y 24.3-144.0, so the jack end (y 144.0 on, past the jack-end wall) and the tongue
 VISIBLE = [(-1.0, 144.0, 81.0, 156.0), (-1.0, -1.0, 81.0, 24.3)]
@@ -97,6 +101,23 @@ LABEL_WAYS = (("clear", "whole", SIZES, False), ("split", "split", SIZES, False)
 # block of text; its last lines are left off where all have no room, down to IDENT_MIN (the URL goes first)
 IDENT = (BI.TITLE, "rev %s %s" % (BI.SHEET["rev"], BI.SHEET["date"]), BI.LICENCE.split(",")[0].split()[-1], BI.URL)
 IDENT_MIN = 3
+# (RC3, the owner's request of 2026-12-01, Pod layout agent 12) the board's identity in HIS order of priority: (1) the
+# date, YYYY-MM-DD, as the release build stamps it (a definite time and the revision's stand-in; DRONECHIRP_RELEASE_DATE
+# sets it, else the day the silk is laid), (2) the board's name, (3) his name, (4) where the design lives, never with the
+# bare name right beside the URL (the URL holds it), the licence only if room remains.  Each block is the fullest of
+# IDENT_RC3 that fits; one on the top near the SMA slot (beside the four jacks), one on the back (turned 90 degrees, along
+# the long axis, where that fits more).  The board's name comes from gen/board_info, so the ECP5's silk can do the same.
+import os as _os, time as _time
+RELEASE_DATE = _os.environ.get("DRONECHIRP_RELEASE_DATE") or _time.strftime("%Y-%m-%d")
+OWNER = BI.AUTHORS.split(" and ")[0]                 # "Jason Gallicchio"
+# (agent 13: the coordinator's order, all four where they fit; the name stands two lines from the URL, not beside it)
+IDENT_RC3 = [(RELEASE_DATE, BI.TITLE, OWNER, BI.URL, BI.LICENCE.split(",")[0].split()[-1]),
+             (RELEASE_DATE, BI.TITLE, OWNER, BI.URL),
+             (RELEASE_DATE, OWNER, BI.URL),
+             (RELEASE_DATE, BI.TITLE, OWNER),
+             (RELEASE_DATE, BI.TITLE),
+             (RELEASE_DATE,)]
+IDENT_TOP_Y = 118.0                                  # board mm: the top block below this (the SMA slot's side of the zone)
 IDENT_STEP = 0.25                                   # mm, the cells the block's place is looked for on
 IDENT_AIR = (0.5, 1.0)                              # mm: the clear room the block must have all round it, and the
                                                     # most that counts for more (it is the board's title, not a part's)
@@ -587,7 +608,9 @@ def _drop_names(board):
         if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
             t = d.Cast() if hasattr(d, "Cast") else d
             ls = t.GetText().split("\n")
-            if (len(ls) > 1 and ls[0] == IDENT[0]) or (len(ls) == 1 and ls[0] in words):
+            import re as _re                        # (RC3: the owner's blocks start with the date)
+            if (len(ls) > 1 and ls[0] == IDENT[0]) or (len(ls) == 1 and ls[0] in words) or \
+                    _re.match(r"^\d{4}-\d{2}(-\d{2})?$", ls[0]):
                 board.Remove(d)
                 _KEEP.append(d)
                 n += 1
@@ -756,8 +779,47 @@ def place_names(board, fields, outline, out=print, texts=None):
                 f.add(_box_grow(part[r], NAME_NEAR))
         reach[layer] = _Map((f,), [[0] * nx for _ in range(ny)], x0, y0, g)
     a0, a1 = [int(round(a / IDENT_STEP)) for a in IDENT_AIR]
+    import rev as _rev
+    if _rev.RC3:                                    # (the owner's request: a block on each face, his order of lines)
+        for what, layer in (("board", F), ("board B", B)):
+            done[what] = None
+            m, mr = maps[layer], reach[layer]
+            jtop = int((_mm(IDENT_TOP_Y + oy) - y0) // g) if layer == F else 0
+            got = None
+            for vi, lines in enumerate(IDENT_RC3):
+                text = "\n".join(lines)
+                cands = []
+                for zi, size in enumerate(SIZES):
+                    for ai, ang in enumerate((0, 90)):
+                        t = _text(board, text, layer, size, ang)
+                        rel = _box(t.GetBoundingBox())
+                        w, h = rel[2] - rel[0], rel[3] - rel[1]
+                        cw, ch = int(-(-w // g)), int(-(-h // g))
+                        for j in range(max(a0, jtop), ny - ch - a0 + 1):
+                            for i in range(a0, nx - cw - a0 + 1):
+                                if not m.clear(i - a0, j - a0, i + cw + a0, j + ch + a0):
+                                    continue
+                                air = a0
+                                while air < a1 and m.clear(i - air - 1, j - air - 1, i + cw + air + 1, j + ch + air + 1):
+                                    air += 1
+                                bx, by = x0 + i * g + (cw * g - w) // 2, y0 + j * g + (ch * g - h) // 2
+                                bb = (bx, by, bx + w, by + h)
+                                # top: nearest the SMA slot (the bottom); back: the larger text, more room, centred
+                                key = (zi, a1 - air, not mr.clear(i, j, i + cw, j + ch),
+                                       (ny - j - ch) if layer == F else abs(2 * i + cw - nx), ai if layer == F else 0, j)
+                                cands.append((key, size, ang, bb, rel))
+                for key, size, ang, bb, rel in sorted(cands, key=lambda c: c[0])[:400]:
+                    if stands(layer, bb, ang) is None:
+                        got = (text, size, ang, bb, rel)
+                        break
+                if got:
+                    break
+            if got:
+                lay(what, got[0], layer, got[1], got[2], got[3], got[4])
+            else:
+                rows.append("   %-6s %-38s did not fit on the %s face" % (what, RELEASE_DATE, "F" if layer == F else "B"))
     best = []
-    for drop in range(len(IDENT) - IDENT_MIN + 1):
+    for drop in range(len(IDENT) - IDENT_MIN + 1) if not _rev.RC3 else ():
         text = "\n".join(IDENT[:len(IDENT) - drop])
         for layer in (F, B):
             m, mr = maps[layer], reach[layer]
@@ -781,12 +843,13 @@ def place_names(board, fields, outline, out=print, texts=None):
                                    abs(2 * i + cw - nx), j)
                             found.append((key, text, layer, size, ang, b, rel))
                     best += heapq.nsmallest(4, found, key=lambda c: c[0])
-    done["board"] = None
+    if not _rev.RC3:
+        done["board"] = None
     for key, text, layer, size, ang, b, rel in sorted(best, key=lambda c: c[0]):
         if stands(layer, b, ang) is None:           # (the map is the coarser test; this is the labels' own)
             lay("board", text, layer, size, ang, b, rel)
             break
-    if done["board"] is None:
+    if done["board"] is None and not _rev.RC3:
         rows.append("   %-6s %-38s did not fit: no clear rectangle on either face for %d lines at %.1f mm with %.1f mm "
                     "round them" % ("board", " / ".join(IDENT[:IDENT_MIN]), IDENT_MIN, SIZES[-1], IDENT_AIR[0]))
 
@@ -894,6 +957,16 @@ def place_names(board, fields, outline, out=print, texts=None):
     for r in rows:
         out(r)
     got = [r for r in NAMES if done[r]]
+    if _rev.RC3:
+        out("silk: the identity blocks: %s; %d of %d names laid (%d where the cover leaves the board in view)" % (
+            "; ".join("%s %s" % (w, ("on %s, %.1f mm, %d deg: %s" % (done[w][0], done[w][1], done[w][2],
+                                                                     " / ".join(done[w][5].split("\n"))))
+                                 if done.get(w) else "NOT LAID") for w in ("board", "board B")),
+            len(got), len(NAMES), sum(1 for r in got if done[r][4])))
+        missed = [r for r in NAMES if not done[r]]
+        if missed:
+            out("silk: NO ROOM FOR THE NAME OF %s" % ", ".join("%s %r" % (r, NAMES[r]) for r in missed))
+        return done
     lines = len(done["board"][5].split("\n")) if done["board"] else 0
     out("silk: the board's block %s; %d of %d names laid (%d where the cover leaves the board in view)"
         % ("laid, %d of its %d lines, on the %s face (%s)" % (lines, len(IDENT), done["board"][0],

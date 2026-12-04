@@ -1019,7 +1019,18 @@ class Plan:
                 continue
             near.append((ob, opos[3], self.fp(oref)["tht"]))
         n = int((reach + 1.5) / 0.1)
-        for side in faces:
+        # (Pod layout agent 12, 2026-12-02) not under a fine-pitch chip on the other face: its pins escape through vias
+        # beside its pads, and a part's pads on the other face shut those spots (a through via meets them).  On RC3's
+        # placement 8a NEAR's nearest spot put pulls and filter parts on B under U102's and U407's pin rows and on F over
+        # U416's and U417's, and campaign c1 left those nets in pieces in every seed.  Only if no spot is left without it
+        # is the rule dropped (and the report says so).
+        under = []
+        for oref, opos in self.pos.items():
+            if oref != ref and len(self.fp(oref)["pads"]) >= 10 and not self.fp(oref)["tht"]:
+                ob = self.bbox(oref)
+                if ob[2] >= hx - reach - 8 and ob[0] <= hx + reach + 8 and ob[3] >= hy - reach - 8 and ob[1] <= hy + reach + 8:
+                    under.append((ob, opos[3]))
+        for side, strict in [(f, True) for f in faces] + [(f, False) for f in faces]:
             cands = []
             for rot in (0, 90, 180, 270):
                 px, py = place_pt((mx, my), (0.0, 0.0, rot, side))      # my pad from my centre at this turn
@@ -1033,6 +1044,8 @@ class Plan:
                         b = bbox_of(court, (x, y, rot, side))
                         if any((os_ == side or ot or tht) and hit(b, ob, gap) for ob, os_, ot in near):
                             continue
+                        if strict and any(os_ != side and hit(b, ob, 1.0) for ob, os_ in under):
+                            continue
                         cands.append((round(d, 3), abs(dx) + abs(dy), rot, x, y))
             for d, _, rot, x, y in sorted(cands)[:400]:
                 pos = at(round(x, 3), round(y, 3), rot, side)
@@ -1045,7 +1058,8 @@ class Plan:
                 self.pos[ref] = pos
                 self.pinned.add(ref)
                 self.near[ref] = gap
-                self.report.append("RC3: %s at %s.%s (%s), pad to pad %.2f mm, face %s" % (ref, host, hp[0], net, d, side))
+                self.report.append("RC3: %s at %s.%s (%s), pad to pad %.2f mm, face %s%s" % (ref, host, hp[0], net, d, side,
+                                   "" if strict else " (UNDER a fine-pitch chip on the other face: no other spot)"))
                 return True
         self.report.append("RC3: NO SPOT for %s within %.1f mm of %s.%s (%s)" % (ref, reach, host, hp[0], net))
         return False
@@ -2012,6 +2026,10 @@ def _put_two(self, ref, pads, side="F"):
     """A two-pad part where gen/revb_plan says its pads go: pads {net (last path component): (x, y)}, on the top or
     (side "B") the bottom.  Refuses if the part's nets are not the plan's (CLAUDE_PCB.md section 5: a hand anchor keyed
     by reference follows the number)."""
+    if REV.RC3 and ref in getattr(__import__("rc3_place"), "CONVERTERS", {}):
+        x_, y_, r_, s_ = __import__("rc3_place").CONVERTERS[ref]      # (RC3, agent 12: a hand anchor of RC3's wins)
+        self.pos[ref] = at(x_, y_, r_, s_)
+        return
     fpp = self.fp(ref)["pads"]
     nums = sorted(fpp, key=lambda n: (len(n), n))
     want = {}

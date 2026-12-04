@@ -123,3 +123,12 @@ def revb_y(y):
     a, b = REVA_BANK
     t = min(1.0, max(0.0, (y - a) / (b - a)))
     return y + STRIP + ROW_EXTRA * t
+
+
+# (RC3, review B12; Pod layout agent 12, 2026-12-02) the copper layer numbers, top down, each in copper on its own layer:
+# x, the first number's y, the pitch and the text height, board mm; LADDER_BOX is the rule area (no fill, track or via on
+# any copper layer) round them.  On the left edge below bank A, beside channel A's line column (x 9-19), where campaign
+# c1 had no part on either face and only two router tracks
+LADDER = (2.0, 112.6, 1.4, 1.0)
+LADDER_BOX = (0.9, 111.8, 3.1, 112.6 + 1.4 * 5 + 1.0)
+

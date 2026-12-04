@@ -406,6 +406,9 @@ def mux_lines(pin):
     p14, p15 = pin("U711", "14"), pin("U711", "15")
     q1, q2 = (c_mq[0] - 0.93, c_mq[1] - 0.8), (p15[0] + 0.25, p15[1] + 1.35)
     b1, b2 = (c_mqb[0] + 0.72, c_mqb[1] + 0.05), (p14[0] + 0.05, p14[1] + 1.4)
+    import rev as _rev
+    if _rev.RC3:      # (RC3, Pod layout agent 12: MQB's via 0.1 mm up-left, 0.99 mm off CLK_Q2P's In2 start (item 12 asks
+        b1 = (c_mqb[0] + 0.674, c_mqb[1] - 0.05)      # 0.95; it stood 0.88), 0.165 mm off C731's pad; lane 1 the same)
     # (0.15 mm between pin 12's pad and C730's G0_Q pad: 0.49 mm apart, 0.245 mm each side)
     cu.append(("track", "G0_MQ", 0, [c_mq, (c_mq[0] - 0.4, c_mq[1] - 0.555), (q1[0] + 0.2, q1[1] + 0.245), q1], 0.15))
     cu.append(("via", "G0_MQ", q1))
@@ -420,21 +423,44 @@ def mux_lines(pin):
     # lane 1 (U811)
     c_mq, c_mqb = pin("C830", "2"), pin("C831", "2")
     p14, p15 = pin("U811", "14"), pin("U811", "15")
-    v1 = (c_mq[0] + 0.9, c_mq[1] + 0.33)                      # between Q501's E and C pads: 0.175 mm to each
-    v2 = (p15[0] + 0.1, p15[1] + 1.3)                          # below pin 15, clear of MQB's via and pin 16
-    b1 = (c_mqb[0] + 0.35, c_mqb[1] + 1.02)                    # below C831, 0.3 mm off Q501's base pad (B.Cu)
-    b2 = (p14[0], p14[1] + 1.0)                                # below pin 14, 0.27 mm off Q501's base pad
-    cu.append(("track", "G1_MQ", 0, [c_mq, v1], W_CLK))
-    cu.append(("via", "G1_MQ", v1))
-    cu.append(("track", "G1_MQ", 1, [v1, (v1[0] + 0.45, v1[1]), (p15[0], v1[1] + p15[0] - v1[0] - 0.45),
-                                      (p15[0], v2[1] - 0.1), v2], W_CLK))
-    cu.append(("via", "G1_MQ", v2))
-    cu.append(("track", "G1_MQ", 0, [v2, p15], W_CLK))
-    cu.append(("track", "G1_MQB", 0, [c_mqb, b1], W_CLK))
-    cu.append(("via", "G1_MQB", b1))
-    cu.append(("track", "G1_MQB", 3, [b1, (b1[0] + 0.85, b1[1] + 0.85), (b2[0], b1[1] + 0.85), b2], W_CLK))
-    cu.append(("via", "G1_MQB", b2))
-    cu.append(("track", "G1_MQB", 0, [b2, p14], W_CLK))
+    import rev as _rev
+    if _rev.RC3:
+        # (RC3, Pod layout agent 12, 2026-12-02; S6's P30 rule 1, corrected) lane 1 the image of lane 0: C830 and C831
+        # stand where C730 and C731 stand against their mux (gen/rc3_place.LANE1_CAPS), and the same crossing is laid,
+        # MQ on In2 and MQB on In3, each about 3.0 mm (lane 0's passed P30 at 101-107 dB on RC2.1; lane 1's 5.4-6.8 mm
+        # hops, MQ's via between Q501's pads, gave 83 dB)
+        q1, q2 = (c_mq[0] - 0.93, c_mq[1] - 0.8), (p15[0] + 0.25, p15[1] + 1.35)
+        b1, b2 = (c_mqb[0] + 0.674, c_mqb[1] - 0.05), (p14[0] + 0.05, p14[1] + 1.4)
+        cu.append(("track", "G1_MQ", 0, [c_mq, (c_mq[0] - 0.4, c_mq[1] - 0.555), (q1[0] + 0.2, q1[1] + 0.245), q1], 0.15))
+        cu.append(("via", "G1_MQ", q1))
+        cu.append(("track", "G1_MQ", 1, [q1, (q2[0] - 0.45, q1[1]), q2], W_CLK))
+        cu.append(("via", "G1_MQ", q2))
+        cu.append(("track", "G1_MQ", 0, [q2, p15], W_CLK))
+        cu.append(("track", "G1_MQB", 0, [c_mqb, b1], W_CLK))
+        cu.append(("via", "G1_MQB", b1))
+        cu.append(("track", "G1_MQB", 3, [b1, (c_mqb[0] - 0.43, b1[1]), (c_mqb[0] - 0.43, b2[1]), b2], W_CLK))
+        cu.append(("via", "G1_MQB", b2))
+        cu.append(("track", "G1_MQB", 0, [b2, p14], W_CLK))
+        c_mq = None
+    if c_mq is None:                                            # (RC3: laid above)
+        v1 = None
+    else:
+        v1 = (c_mq[0] + 0.9, c_mq[1] + 0.33)                    # between Q501's E and C pads: 0.175 mm to each
+    if v1 is not None:
+        v2 = (p15[0] + 0.1, p15[1] + 1.3)                      # below pin 15, clear of MQB's via and pin 16
+        b1 = (c_mqb[0] + 0.35, c_mqb[1] + 1.02)                # below C831, 0.3 mm off Q501's base pad (B.Cu)
+        b2 = (p14[0], p14[1] + 1.0)                            # below pin 14, 0.27 mm off Q501's base pad
+        cu.append(("track", "G1_MQ", 0, [c_mq, v1], W_CLK))
+        cu.append(("via", "G1_MQ", v1))
+        cu.append(("track", "G1_MQ", 1, [v1, (v1[0] + 0.45, v1[1]), (p15[0], v1[1] + p15[0] - v1[0] - 0.45),
+                                          (p15[0], v2[1] - 0.1), v2], W_CLK))
+        cu.append(("via", "G1_MQ", v2))
+        cu.append(("track", "G1_MQ", 0, [v2, p15], W_CLK))
+        cu.append(("track", "G1_MQB", 0, [c_mqb, b1], W_CLK))
+        cu.append(("via", "G1_MQB", b1))
+        cu.append(("track", "G1_MQB", 3, [b1, (b1[0] + 0.85, b1[1] + 0.85), (b2[0], b1[1] + 0.85), b2], W_CLK))
+        cu.append(("via", "G1_MQB", b2))
+        cu.append(("track", "G1_MQB", 0, [b2, p14], W_CLK))
     # LOOP0_P (pin 19) and LOOP0_N (18) of U711 drop straight down to a via each, below heater R533's bottom pad (no
     # via may stand under the pins) and east of the sampler crossing's vias; the router goes on from the vias as a
     # pair (2026-11-26: routed from the pins, whichever leg went first walled the other's pin in)
@@ -493,10 +519,16 @@ def gtp_escapes(pin):
     # (round A, round B's first runs: 165 steps from J1.15)
     p13, p15 = pin("J1", "13"), pin("J1", "15")
     vrp, vrn = (p13[0] + 0.45, p13[1] + 3.3), (p15[0] + 2.35, p15[1] + 3.2)
+    # (RC3, Pod layout agent 12, trial f9) N's via 0.5 mm further east and 0.3 mm south, off the mouth of the escape, where
+    # S_TX_EN's pin via (gen/routes.PIN_VIAS_RC3, U401.3) now stands beside J1.17's and J1.19's
+    import rev as _rev
+    n_end = [(p15[0] + 2.35, p15[1] + 3.0), (p15[0] + 2.85, p15[1] + 3.5)] if _rev.RC3 else [vrn]
+    if _rev.RC3:
+        vrn = n_end[-1]
     cu.append(("track", "REFCLK_P", 2, [p13, (p13[0] + 0.05, p13[1] + 0.9), (p13[0] + 0.45, p13[1] + 1.3), vrp], 0.2))
     cu.append(("track", "REFCLK_N", 2, [p15, (p15[0] - 0.05, p15[1] - 1.3), (p15[0] + 0.15, p15[1] - 1.5),
                                        (p15[0] + 1.35, p15[1] - 1.5), (p15[0] + 1.95, p15[1] - 0.9),
-                                       (p15[0] + 1.95, p15[1] + 0.9), (p15[0] + 2.35, p15[1] + 1.3), vrn], 0.15))
+                                       (p15[0] + 1.95, p15[1] + 0.9), (p15[0] + 2.35, p15[1] + 1.3)] + n_end, 0.15))
     cu += [("via", "REFCLK_P", vrp), ("via", "REFCLK_N", vrn)]
     # RX0 (pins 5, 7) and RX1 (pins 9, 11), the odd row: each leg straight south on B.Cu 1.2 mm past its pad's end, so
     # no leg can cross under its neighbour's pin (pod fix agent 2, 2026-11-26: rw2 and rw3 both left RX1_P walled in at

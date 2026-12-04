@@ -544,9 +544,15 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
                 t.SetStart(pcbnew.VECTOR2I(int(ax), int(ay)))
             if math.hypot(ex - bx, ey - by) < tol:
                 t.SetEnd(pcbnew.VECTOR2I(int(ax), int(ay)))
-    drop = set(drop)
+    # (Pod layout agent 12, 2026-12-02) a count per spot, not a set: two vias of one net at the SAME point (a planned
+    # row's via and the rail fan-out's, laid on it again) share one key, and a set removed both of them, which left
+    # +2V8_GNSS in 8 pieces on every c1 seed; now only as many as were merged go, and the first stays
+    from collections import Counter
+    left = Counter(drop)
     for v in [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]:     # fresh proxies: older ones went stale
-        if (v.GetNetCode(), v.GetPosition().x, v.GetPosition().y) in drop:
+        k = (v.GetNetCode(), v.GetPosition().x, v.GetPosition().y)
+        if left.get(k, 0) > 0:
+            left[k] -= 1
             _remove(board, v)
     for t in [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"]:     # the tracks that joined the pair: no length now
         if t.GetStart().x == t.GetEnd().x and t.GetStart().y == t.GetEnd().y:

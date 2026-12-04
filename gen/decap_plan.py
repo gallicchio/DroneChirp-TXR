@@ -119,8 +119,14 @@ def sampler1(pin):
     _v(cu, N, v)
     _t(cu, N, 2, [v, b], W_SUP)
     _t(cu, N, 2, [v, a, c], W_SUP)
+    import rev as _rev
     for (px, py), g in (((a[0], a[1] + 0.96), (x + 0.394, y + 2.05)), ((b[0], b[1] + 0.96), (x - 0.156, y + 2.1)),
                         ((c[0], c[1] + 0.96), (x + 2.144, y + 0.65))):
+        if _rev.RC3 and g == (x + 2.144, y + 0.65):
+            # (RC3, Pod layout agent 12: the 1 uF's ground pad tied to the 100 pF's beside it, which has its own via: its
+            # own via stood on the line of G1_Q's 45 degree run to C830, now where C730 stands against its mux)
+            _t(cu, "GND", 2, [(px, py), (a[0], a[1] + 0.96)], W_GND)    # (to the 100 pF's ground pad and its via)
+            continue
         _t(cu, "GND", 2, [(px, py), g], W_GND)
         _v(cu, "GND", g)
     return parts, cu

@@ -27,7 +27,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
     GEN=*) GEN=$(readlink -f "${1#GEN=}");;
     SEED=*) SEED=${1#SEED=};;
     WAIT=*) WAIT=${1#WAIT=};;
-    *=*) EXTRA="$EXTRA $1";;
+    *=*) EXTRA="$EXTRA ${1%%=*}=$(printf %q "${1#*=}")";;   # (agent 14: quoted: a box list has ";", a net name "(")
     *) echo "launch.sh: unknown argument $1"; exit 2;;
   esac
   shift

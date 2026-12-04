@@ -192,6 +192,156 @@ def kelvin(pin, netof):
     return cu
 
 
+def sns_escape(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) +2V5_CML's remote sense leaves U406's pin 8 (SNS) by a planned stub east to a
+    via 0.97 mm out, and on B back to C480's SNS pad (C480, SNS to OUT, stands under the pin).  Pin 8 sits between NR/SS
+    (pin 7) and OUT (pin 9), C480 under it on B and the exposed pad behind it, so the router found no via spot: SNS_CML in
+    pieces in every seed of campaign c1."""
+    if netof("U406", "8") != "SNS_CML" or netof("C480", "2") != "SNS_CML":
+        return []
+    try:
+        x8, y8 = pin("U406", "8")
+        xc, yc = pin("C480", "2")
+    except KeyError:
+        return []
+    # (r8: a via straight out at (61.25, 17.0), with NR/SS's via moved east, took the spot where ISNS_CML drops to reach
+    # U410.2 (the telemetry's IN-, on B, whose only way out is west): ISNS_CML in pieces.  So the via goes up-right,
+    # 0.55 mm toward pin 9's row, and NR/SS keeps its own via where RC2.1 had it)
+    k = (round(x8 + 0.57, 3), y8)
+    v = (round(x8 + 1.02, 3), round(y8 - 0.55, 3))
+    return [("line", "SNS_CML", 0, [(x8, y8), k, v], 0.2), ("via", "SNS_CML", v, (0.45, 0.25)),
+            ("line", "SNS_CML", 2, [v, (xc, yc)], 0.2)]
+
+
+def mux_supply(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) U811's VDD pin 6 to its own capacitor C832 on F.Cu, laid before anything else
+    can pass between them (RX1's lane, CLK_Q2's In2 run under the pin row: +3V3 in pieces at U811.6 in every c1 seed)."""
+    if netof("U811", "6") != "+3V3" or netof("C832", "1") != "+3V3":
+        return []
+    try:
+        return [("line", "+3V3", 0, [pin("U811", "6"), pin("C832", "1")], 0.25)]
+    except KeyError:
+        return []
+
+
+def pad_vias(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) a via in the pad (filled and capped, the 6-layer default; listed for the order)
+    for two pins every c1 seed left shut in, with no via spot outside their pads on any layer:
+      - REF_SQIN_N at U101.4 (the squarer is DNP: its pad is a land only), between REF_SQIN's line and pin 5;
+      - F9PB_SCL_C at D907.1 (the GNSS B connector's ESD diode), among the +3V3_RF and ground vias round J902.
+    Each at the pad's centre across and on its outer half along (0.225 mm or more from the neighbouring pads)."""
+    cu = []
+    for ref, num, net, dy in (("U101", "4", "REF_SQIN_N", 0.25), ("D907", "1", "F9PB_SCL_C", 0.0),
+                              # (agent 12, trial f5 on 8f) SQ_P at C153.1: shut in on F.Cu between C103 (and its
+                              # +3V3_RF line north), the ground-via row 0.7 mm south and C153.2; R143.2's B.Cu line meets it
+                              ("C153", "1", "SQ_P", 0.0)):
+        if netof(ref, num) != net:
+            continue
+        try:
+            x, y = pin(ref, num)
+        except KeyError:
+            continue
+        cu.append(("via", net, (round(x, 3), round(y + dy, 3)), (0.45, 0.25)))
+    return cu
+
+
+# (Pod layout agent 12, 2026-12-02) +5V_SZG, J1.2 to U404's and U405's inputs (list N8: the two LDOs fed ahead of the
+# fuse), frozen from the router's own route on the planned board (build/rc3/runs/d2, placement 8b, a trial with the
+# plan alone: whole, 0.3 mm, gen/routes.PWR5_W): in campaign c1 the signals' first pass shut C414's end in, and +5V_SZG
+# was left in pieces in all 8 seeds.  Drawn for placements 8b/8c (C411 and C414 where those put them).
+SZG_RAIL = [
+    ("line", "+5V_SZG", 2, [(32.7, 5.5), (32.7, 4.5)], 0.3),
+    # (agent 12, trial f6 on 8f) east along under J1's odd row and down x 42, no longer through the mouth of REFCLK's
+    # rev B escape, where S_RX_SEL's and S_REF_MON's pin vias (gen/routes.PIN_VIAS_RC3) now stand
+    ("line", "+5V_SZG", 1, [(32.7, 5.5), (38.0, 10.8), (41.3, 10.8), (42.0, 11.5), (42.0, 15.9)], 0.3),
+    ("via", "+5V_SZG", (32.7, 5.5), (0.45, 0.25)),
+    ("via", "+5V_SZG", (42.0, 15.9), (0.45, 0.25)),
+    ("line", "+5V_SZG", 2, [(41.5, 15.9), (42.0, 15.9)], 0.3),
+    ("line", "+5V_SZG", 0, [(42.0, 15.9), (43.1, 15.9)], 0.3),
+    ("line", "+5V_SZG", 0, [(43.2, 16.0), (43.2, 16.5)], 0.3),
+    ("line", "+5V_SZG", 0, [(43.2, 17.0), (43.2, 16.6)], 0.3),
+    ("line", "+5V_SZG", 1, [(42.0, 15.9), (42.2, 16.0), (48.8, 16.0), (49.5, 16.7), (49.7, 16.8)], 0.3),
+    ("via", "+5V_SZG", (49.7, 16.8), (0.45, 0.25)),
+    ("line", "+5V_SZG", 0, [(49.7, 16.8), (50.1, 16.8)], 0.3),
+    ("line", "+5V_SZG", 0, [(50.2, 16.0), (50.2, 16.5)], 0.3),
+    ("line", "+5V_SZG", 0, [(50.2, 17.0), (50.2, 16.6)], 0.3),
+    ("line", "+5V_SZG", 2, [(49.7, 16.8), (49.7, 18.5), (49.0, 19.2), (48.9, 19.2), (48.8, 19.3)], 0.3),
+    ("via", "+5V_SZG", (48.8, 19.3), (0.45, 0.25)),
+    ("line", "+5V_SZG", 0, [(48.8, 19.9), (48.8, 19.3)], 0.3),
+]
+
+
+def g1vt_escape(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) G1_VT out of U810.1 and R810.2 to a via west of them, RC2.1's own route (its
+    copper, laid as planned rows): on RC3 the ground vias of the new parts beside them (C838 and its neighbours) took
+    that via spot first, and G1_VT was left in pieces in every c1 seed and on the plan alone (d3).  The via is 1.4 mm
+    off G1_D's In2 crossing (its 1.125 mm via ban)."""
+    if netof("U810", "1") != "G1_VT" or netof("R810", "2") != "G1_VT":
+        return []
+    try:
+        u, r = pin("U810", "1"), pin("R810", "2")
+    except KeyError:
+        return []
+    if abs(u[0] - 45.544) > 0.02 or abs(u[1] - 57.85) > 0.02 or abs(r[0] - 44.0) > 0.02 or abs(r[1] - 56.41) > 0.02:
+        return []                                   # (drawn for the sampler where RC2.1 and RC3 have it)
+    return [("line", "G1_VT", 0, [u, (44.9, 57.8), (44.7, 57.8), (44.0, 57.1), (43.2, 57.1), (43.1, 57.3)], 0.15),
+            ("line", "G1_VT", 0, [r, (43.8, 56.6), (43.8, 57.1)], 0.15),
+            ("via", "G1_VT", (43.1, 57.3), (0.45, 0.25))]
+
+
+def converter_escapes(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) the three nets the converters' own corners shut in on the plan alone (trial d4,
+    placement 8e): FF_NTC_A_P at U416 (pin 9 to C441's pad on B, and R459 to the pin, before the ground fan-out's vias
+    take the corner), SNS_SCL at U416 (pins 14 and 15 east between C436 and C437 to a via) and at U417 (pin 14 west to
+    a via), CML_SNS_B at U417 (pin 5 east to a via 0.67 mm out, between pin 6 and R464)."""
+    cu = []
+    try:
+        if netof("U416", "9") == "FF_NTC_A_P" and netof("C441", "1") == "FF_NTC_A_P":
+            p9, c1, r2 = pin("U416", "9"), pin("C441", "1"), pin("R459", "2")
+            y = p9[1] + 0.23
+            # (d5: the group's way on to TH201, a via between R459 and pin 9: the spot by C441.1 is J103's ground pad's)
+            vv = (round(r2[0] - 0.41, 3), round(r2[1] + 0.53, 3))
+            cu += [("line", "FF_NTC_A_P", 2, [p9, (p9[0], y), (c1[0] + 0.3, y), c1], 0.15),
+                   ("line", "FF_NTC_A_P", 2, [r2, (p9[0], p9[1] - 0.44)], 0.15),
+                   ("line", "FF_NTC_A_P", 2, [r2, vv], 0.15), ("via", "FF_NTC_A_P", vv, (0.45, 0.25))]
+        if netof("U416", "14") == "SNS_SCL" and netof("U416", "15") == "SNS_SCL":
+            p14, p15 = pin("U416", "14"), pin("U416", "15")
+            # (d5: a run east between C436 and C437 cut C436's +3V3_RF pad off; the via at the pins' toes instead)
+            v = (round(p15[0] + 0.8, 3), round((p14[1] + p15[1]) / 2, 3))
+            cu += [("line", "SNS_SCL", 2, [p15, v], 0.15), ("line", "SNS_SCL", 2, [p14, v], 0.15),
+                   ("via", "SNS_SCL", v, (0.45, 0.25))]
+        if netof("U417", "14") == "SNS_SCL":
+            p = pin("U417", "14")
+            v = (round(p[0] - 0.75, 3), p[1])                # (C147.2 on B 0.3 mm west of a via at 0.95)
+            cu += [("line", "SNS_SCL", 2, [p, v], 0.15), ("via", "SNS_SCL", v, (0.45, 0.25))]
+        if netof("U417", "5") == "CML_SNS_B":
+            p = pin("U417", "5")
+            v = (round(p[0] + 0.67, 3), round(p[1] - 0.04, 3))
+            cu += [("line", "CML_SNS_B", 2, [p, v], 0.15), ("via", "CML_SNS_B", v, (0.45, 0.25))]
+    except KeyError:
+        return []
+    return cu
+
+
+def lane1_q(pin, netof):
+    """(Pod layout agent 12, 2026-12-02) lane 1's sampler outputs from U810's Q/Q-bar pins to their blocks C830/C831 (where
+    lane 0's stand against their mux, rc3_place.CONVERTERS) as two parallel 45 degree F.Cu lines past their 49.9 ohm
+    pull-ups R815/R816, 0.49 mm apart: left to the router on c4, G1_Q went round by B.Cu (2 vias) and the sampler-1
+    output pair measured 42.5 ps of skew against pair_skew's 5.3."""
+    try:
+        if netof("U810", "11") != "G1_Q" or netof("C830", "1") != "G1_Q" or netof("C831", "1") != "G1_QB":
+            return []
+        q, qb = pin("U810", "11"), pin("U810", "10")
+        cq, cqb = pin("C830", "1"), pin("C831", "1")
+        rqb = pin("R816", "2")
+    except KeyError:
+        return []
+    k = (round(cq[0] - (cq[1] - q[1]), 3), q[1])                   # the Q line's turn: 45 degrees down to C830.1
+    return [("line", "G1_Q", 0, [q, k, cq], 0.2),
+            ("line", "G1_QB", 0, [qb, (rqb[0] - 0.25, qb[1]), rqb], 0.2),
+            ("line", "G1_QB", 0, [rqb, cqb], 0.2)]
+
+
 def copper(pin, netof, strict=True):
     cu = []
     import rev
@@ -199,6 +349,14 @@ def copper(pin, netof, strict=True):
         cu += heater_bus(pin, netof, strict)
         if strict:                          # (not as the placer's keep-out: the via sits in pin 12's pad, over its resistor)
             cu += kelvin(pin, netof)
+            cu += sns_escape(pin, netof)
+            cu += mux_supply(pin, netof)
+            cu += pad_vias(pin, netof)
+            cu += g1vt_escape(pin, netof)
+            cu += converter_escapes(pin, netof)
+            cu += lane1_q(pin, netof)
+            if netof("U405", "1") == "+5V_SZG" and netof("C414", "1") == "+5V_SZG":
+                cu += SZG_RAIL
             if netof("R901", "1") == "+2V8_GNSS":
                 cu += GNSS_RAIL + GNSS_LINK
     for q, pts in POURS.items():
