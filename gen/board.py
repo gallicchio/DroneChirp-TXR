@@ -598,6 +598,19 @@ def main():
         board.Save(PCB)
         set_sheet_paper()
         raise SystemExit("board: the placement plan and pcbnew disagree; fix gen/placement.py's model")
+    if os.environ.get("DRONECHIRP_REV") == "rc3":
+        # (Pod layout agent 19, 2026-12-09; the CostasLink-FMC lesson, the coordinator's finish checklist item 1) every
+        # part at its frozen placement row, or the run stops before routing (tools/rc3/anchor_check.py)
+        sys.path.insert(0, os.path.join(ROOT, "tools", "rc3"))
+        import anchor_check
+        import board_info as _BI
+        drift = anchor_check.check(board, plan, _BI.ORIGIN)
+        for ref, why in drift:
+            print("   ANCHOR DRIFT %s: %s" % (ref, why))
+        if drift:
+            board.Save(PCB)
+            raise SystemExit("board: %d parts off their placement rows (anchor drift): the run is refused" % len(drift))
+        print("board: anchors: %d parts at their placement rows" % len(plan))
     R = None
     if "--place" in args:
         seed("planes")

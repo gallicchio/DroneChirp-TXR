@@ -550,6 +550,72 @@ class Router:
         for arr, k, v in reversed(saved):
             arr[k] = v
 
+    # (Pod layout agent 19, 2026-12-09; the coordinator's clk_clear ruling, CostasLink-FMC's halo lesson) while a clock net
+    # is routed, the switching nets' tracks on the same layer stand HALO mm wider, and while a switching net is routed,
+    # the clocks' do: tools/rc3/clk_clear.py's same-layer case (0.5 mm edge to edge) kept by the search itself.  Only
+    # tracks (not pads, which sit 0.5 mm apart on the PLL's pins), only the route's own layers, and not within about
+    # 1-2 mm of the route's own starts and goals (1 mm blocks), so a pin next to a clock's pin is never walled in.
+    # DRONECHIRP_HALO=1 turns it on (off by default).
+    HALO = 0.5
+    HALO_CLOCKS = ("*REFCLK_P", "*REFCLK_N", "*P2C_CLK_P", "*P2C_CLK_N", "*CLK_Q0P", "*U103-Q0_N*", "*CLK_Q2P",
+                   "*U103-Q2_N*", "*CLK_S0_P", "*CLK_S0_N", "*CLK_S1_P", "*CLK_S1_N", "*U102-RFout*", "*U103-CLK*",
+                   "*REFCLK2_P", "*REFCLK2_N", "*REF_OUT2P", "*REF_OUT2N", "*REF_SQIN*", "*U104-OUT*", "*U104-IN*")
+    HALO_SWITCHING = ("*SPI_SCK", "*SPI_MOSI", "*PLL_CSB", "*SNS_SCL", "*SZG_SCL", "*PWM*")
+
+    def halo(self, net, cls, layers, starts, goals):
+        if os.environ.get("DRONECHIRP_HALO", "0") != "1":
+            return None
+        import fnmatch
+        m = lambda n, pats: any(fnmatch.fnmatchcase(n, p) for p in pats)
+        if m(net, self.HALO_CLOCKS):
+            other = self.HALO_SWITCHING
+        elif m(net, self.HALO_SWITCHING):
+            other = self.HALO_CLOCKS
+        else:
+            return None
+        blk = int(round(1.0 / R.PITCH))
+        near = set()
+        xs, ys = [], []
+        for _L, k in list(starts) + list(goals):
+            i, j = k % self.g.nx, k // self.g.nx
+            xs.append(i); ys.append(j)
+            bi, bj = i // blk, j // blk
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    near.add((bi + di, bj + dj))
+        if not xs:
+            return None
+        mrg = int(round(10.0 / R.PITCH))
+        box = (min(xs) - mrg, min(ys) - mrg, max(xs) + mrg, max(ys) + mrg)
+        r = R.CLEAR + self.HALO + R.CLASSES[cls]
+        added = []
+        for n_, ids in self.by_net.items():
+            if n_ == net or not m(n_, other):
+                continue
+            for i in ids:
+                it = self.items[i]
+                if it.what != "track" or it.shape is None or it.seg is None:
+                    continue
+                L = it.seg[0] if isinstance(it.seg[0], int) else None
+                if L is None or L not in layers:
+                    continue
+                sh = it.shape
+                cx, cy = sh[1] / R.PITCH, sh[2] / R.PITCH
+                if not (box[0] <= cx <= box[2] and box[1] <= cy <= box[3]):
+                    continue
+                arr = self.g.g[(L, cls)]
+                for k in self.g.shape_cells(sh, r):
+                    if (k % self.g.nx // blk, k // self.g.nx // blk) in near:
+                        continue
+                    arr[k] += 1
+                    added.append((arr, k))
+        return added
+
+    def unhalo(self, added):
+        for arr, k in added or ():
+            if arr[k] > 0:
+                arr[k] -= 1
+
     def fit_cells(self, ids, layers, cls):
         """The cells of these items a track of class `cls` may start or end on.  A cell where another net's clearance
         for that class reaches is one only if the track's end there lies wholly inside the item's own copper
@@ -609,12 +675,19 @@ class Router:
                                 min(self.g.nx - 1, int((max(p[0] for p in pts) + m) / R.PITCH)),
                                 min(self.g.ny - 1, int((max(p[1] for p in pts) + m) / R.PITCH)))
                     guard = self.own_via_guard(net)
+                    halo = self.halo(net, cls, layers, starts, goals)      # (agent 19: DRONECHIRP_HALO=1)
                     try:
                         soft = self.soft.args(net, cls) if getattr(self, "soft", None) is not None else None
                         path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via, max_pop=max_pop,
                                             bbox=bbox, via_cost=via_cost, layer_cost=layer_cost, hug=hug, mask=mask,
                                             hug_factor=hug_factor, soft=soft)
+                        if path is None and halo:         # (walled with the halo: the search again without it)
+                            self.unhalo(halo); halo = None
+                            path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via,
+                                                max_pop=max_pop, bbox=bbox, via_cost=via_cost, layer_cost=layer_cost,
+                                                hug=hug, mask=mask, hug_factor=hug_factor, soft=soft)
                     finally:
+                        self.unhalo(halo)
                         self.restore_novia(guard)
             finally:
                 self.drop(net)

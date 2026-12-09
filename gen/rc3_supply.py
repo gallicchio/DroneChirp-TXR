@@ -504,12 +504,28 @@ def copper(pin, netof, strict=True):
 # entries whose vias land within 0.15 mm share the first one.  Laid by gen/edge_plan.gnd_islands, after the edge vias
 GND_ISLAND_VIAS = [("R202", "2", 0.25, -0.433, None),     # (F) R202.2 and C281.2 (B, stacked under it): one via
                 ("C281", "2", 0.18, -0.383, None),
-                ("C837", "2", -0.25, -0.433, None),    # (F), with J802.2 (B)
-                ("J802", "2", 0.5, 0.0, (46.65, 62.8)),  # (B) beside the pad, or (refused on g7's plan: U810.14,
-                ("J802", "2", 0.0, 0.0, (46.65, 62.8))]  # U810.15 by the pads' boxes) in it: a later entry for a pad
-#                                                          that has its via already is passed over
+                ("C837", "2", -0.25, -0.433, None)]    # (F), with J802.2 (B; its leg joined by GND_ISLAND_TRACKS)
+# (agent 19: J802.2's two via entries, beside the SW leg and in it, were refused on g7's plan by U810.14-16; the join
+# track was laid without its via, a dangling stub.  The legs now join by GND_ISLAND_TRACKS)
 # (named apart from agent 18's GND_PAD_VIAS / gnd_pad_vias, laid in copper(): a spot that already has a ground via
 # within 0.3 mm is passed over, so the two can stand together)
 # the island pads with no spot on pb8 (planned copper under or beside them): gen/edge_plan.gnd_islands searches each at
 # its point of the plan (before the fan-outs and the planned rows) for a spot clear of the rows laid after it too
-GND_ISLAND_SEARCH = [("C440", "2", None), ("C540", "2", None), ("C132", "1", None), ("J802", "2", (46.65, 62.8))]
+# (Pod layout agent 19, 2026-12-09) the island pads with no via spot, joined instead by a ground track on the pad's own
+# layer to an existing ground via: tools/rc3/gnd_join.py's shortest paths on pb10's planned board after the rails (every
+# point 0.2 mm from other nets' copper at 0.25 mm wide), laid by gen/edge_plan.gnd_islands before the vias (gen/routes
+# ._lay_cu checks each exactly).  (ref, pin, the pad's board (x, y) where the part has several pads of that number or
+# None, [points], width).  C540.2 has no path on B within 6 mm (HEAT_EN's B row, C540.1, THERM_N's and +3V3_HEAT's vias
+# round it; RX1's In2 lane bans a via): it stays in GND_ISLAND_SEARCH, for a row change
+GND_ISLAND_TRACKS = [
+    ("C440", "2", None, [(31.564, 75.606), (31.564, 75.656), (31.914, 76.006), (32.314, 76.006), (32.764, 76.456),
+                         (32.764, 76.656), (32.8, 76.7)], 0.25),              # to the ground via at (32.80, 76.70)
+    ("C132", "1", None, [(51.05, 73.733), (51.05, 75.082), (51.9, 75.932), (51.9, 76.0)], 0.25),  # to (51.90, 76.00)
+    ("J802", "2", (46.65, 62.8), [(46.55, 63.15), (46.55, 64.1), (46.56, 64.16)], 0.25),  # SW leg to (46.56, 64.16)
+    ("J802", "2", (46.65, 59.6), [(46.3, 60.1), (45.85, 60.1), (45.81, 60.157)], 0.25)]   # NW leg to C837.2's via
+GND_ISLAND_SEARCH = [("C540", "2", None)]
+# (Pod layout agent 19, 2026-12-09) pads of a moved part joined on their own layer (ref, pin, None, [points], width),
+# laid with the pad's own net by edge_plan.gnd_islands where the pad stands at the first point.  Empty: C540's move west
+# of U517 (pb12) put its pads 0.19 mm from R522.1 and R511.2 (their 2512 pads reach x 40.17) and from U517.1: no 0402
+# fits the 1.0 mm between them
+PAD_JOIN_TRACKS = []

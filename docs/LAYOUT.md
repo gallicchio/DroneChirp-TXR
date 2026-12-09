@@ -286,6 +286,105 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   5. Plan test e18_p3: launch.sh as for pb8, with GEN=build/rc3/gen_edge.
   6. `tools/rc3/plan_gates.sh e18_p3 tools/rc3/placement_rc3_9e.json`.
 
+### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
+
+- **Task:** RC3 from agent 18's hand-back (below) to "ready to install": g8 (n5 folded), its plan test and gates,
+  campaign c15 with the negotiation, closure to 0 nets in pieces by the router and by tools/rc3/kicad_pieces.py (GND
+  included), then the finish to the coordinator's bar. Not to install into hardware/. PGIDs: build/rc3/a19_pgids.txt.
+- **Pruned (14:07):** agent 18's list (runs a18_t1, a18_t2, a18_n1-n3, a18_w1, a18_d13, pb7, pb9; finish_dry,
+  gen_a18dbg) and, looked at first, superseded runs on older plans: e18_p1, p2, q1, t1-t7, t8a; pb4-pb6; a16_w1;
+  a17_p2, a17_p4, a17_r13; c7_s3, c9_s4, e1; c13_s1-s12 and s14 (kept c13_s13, c12_s10, a17_r14). build/rc3 3.1 -> 1.9 GB.
+- **Adopted jobs:** a18_x2 stopped 14:12 (after its negotiation 6 in pieces, undone 5 -> 9: behind x1's line). a18_x3
+  (the c14 line) runs on. a18_n5: its 17 nets all whole at the plan point (negotiated 2 -> 0, round 9, 571 s), but
+  **HEAT3_I in pieces after the rails** (walled at once; whole in pb10 without the 17) and SZG_SDA walled in the
+  after-rails trial (before its negotiation). By agent 18's rule (a rail left in pieces: trial its link first at the
+  plan point), not folded as is.
+- **Trials a19_n6a / a19_n6b (from 14:15):** HEAT3_I first at the plan point, then n5's 17 negotiated, the nine after
+  the rails; n6a on g7's code, n6b on g7 with my plan additions (below). The one that ends all whole folds into g8.
+- **Plan additions (gen/, each env-gated, default on):**
+  - gen/edge_plan.ruled_vias (DRONECHIRP_RULED_VIAS): the coordinator's two GND vias at (74.6, 33.8) and (5.4, 33.8)
+    (J801/J701 slot-side gaps), laid as planned copper before the edge walk. Both launch boxes go on S6's list.
+  - gen/routes EP_PATTERNS/EP_NEED "ADS112C04": 1 via in the 0.8 mm pad (DRONECHIRP_EP_ADS; EP_SMALL lets a paddle
+    under 0.9 mm take its pattern). tools/rc3/checks.py: EP_MIN "ADS112C04" (1, ds), EP_EITHER (2 vias in the pour within
+    1.5 mm, the ruling's alternative), and every GND pad under a chip's body counted (EP_UNDER_INSET: inside the box of
+    the part's other pads' centres): ep_vias lists 32 pads (30 + U416/U417). On a18_x1: U417 1 of 1, U416 0 of 1 (its
+    pour has 1 via of 2): FAIL until the plan's via.
+  - GND islands: tools/rc3/gnd_join.py (new; shortest ground track on the pad's layer to an existing GND via, 0.2 mm
+    from other nets, on a 0.05 mm grid). On pb10's planned board after the rails: C440.2 1.84 mm to (32.80, 76.70),
+    C132.1 2.62 mm to (51.90, 76.00), J802.2's SW leg 1.0 mm to (46.56, 64.16), its NW leg 0.5 mm to C837.2's via;
+    all B.Cu, 0.25 mm. gen/rc3_supply.GND_ISLAND_TRACKS, laid by edge_plan.gnd_islands (DRONECHIRP_GND_JOINS).
+    J802's two refused via entries taken out (each had left its join as a dangling stub). **C540.2: no path within
+    6 mm** (HEAT_EN's B row north and east, C540.1 south, THERM_N's and +3V3_HEAT's vias west; RX1's In2 lane bans a
+    via): needs a row change.
+- **tools/rc3/clk_clear.py to the ruling:** switching nets (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL, *PWM*) gated:
+  within 0.5 mm, within 30 degrees of parallel, 1.0 mm or more (summed per pair and layer pair, no shorter than a
+  stretch); the slow nets listed ("list"). On a18_x1: 3 FAIL (REF_SQIN_N by SPI_SCK on In3 2.8 mm, closest 0.45;
+  U102-RFoutBM by SPI_MOSI on F 1.9 mm, 0.32; U102-RFoutAP by PLL_CSB on F 1.4 mm, 0.33), 2 listed.
+  The two U102 FAILs are planned copper (pb10, n5: the only FAILs on the plan); router copper adds 1-3 a seed on c14
+  (REF_SQIN_N/SPI_SCK or SPI_MOSI on In3, CLK_Q0P/SNS_SCL on In2 5.8 mm, REFCLK2_P/SNS_SCL, REF_OUT2N/SNS_SCL or
+  PLL_CSB, U102-RFoutAM/SNS_SCL).
+- **U102's escapes (gen/revb_plan.escapes, RC3):** PLL_CSB (pin 24) leaves its pad's end at 45 degrees to the same via
+  (40.5, 76.96); SPI_MOSI (pin 17) gets a planned escape that steps 0.18 mm off RFoutBM's line past the pad, to the
+  fan-out's own via spot (44.38, 80.25); both pins out of the fan-out (routes.NO_FAN_PINS). By my arithmetic the
+  counted runs drop to 0.89 mm each (limit 1.0); the plan test and clk_clear on it decide.
+- **Clock halo (gen/routing.Router.halo, DRONECHIRP_HALO=1, off by default):** while a clock net is routed the
+  switching nets' tracks on the same layer stand 0.5 mm wider (and the other way round); not near the route's own
+  starts and goals (1 mm blocks); a search walled with it is run again without it. Trial a19_n6c tests it.
+- **Anchor check (CostasLink item 1):** tools/rc3/anchor_check.py (every part against its placement row: position
+  0.01 mm, rotation, side); gen/board.py runs the same test after placing and refuses the run on any drift ("board:
+  anchors: 916 parts at their placement rows" in n6c). a18_x1's board: 0 drifted.
+- **tools/rc3/stitch_rc3.py:** the "pour" step (EP_POUR's 2 vias within 1.5 mm) also serves the ADS112C04s that have no
+  via in the pad; the "ep" step asks 2 of ADL5904 (the ruling), not 4.
+- **ADS112C04 U416:** its pad stands on +3V3_RF's planned 0.8 mm In3 trunk (x 35.9-36.7), so the plan's via in the pad
+  is refused ("EP U416: 0 of 1"). It takes EP_POUR's condition instead (the ruling's alternative): stitch's pour step.
+- **c14's systematic nets (router count, 14 seeds on g6):** REF_OUT2N 14, REF_MON_AC 14, HEAT_ARM 14, FF_EN_B 14,
+  SNS_SDA 11, DET_CLK 11, SNS_SCL 9, HEAT3_I 7, SPI_SCK 6, PLL_SYSREFREQ 6, F9PB_PPS_IN 5. n5's 17 cover REF_MON_AC,
+  HEAT_ARM, SNS_SDA, SNS_SCL, F9PB_PPS_IN; n6 adds HEAT3_I. **Trial a19_n7 (from 14:31, PGID 2826890):** DET_CLK,
+  REF_OUT2N and FF_EN_B also at the plan point (first), with HEAT3_I and the 17; for closure (as g9) if it ends whole.
+- **x3 done (14:31):** KiCad 4 nets / 8 links (GND 5, F9PB_PPS_IN, REF_MON_AC, DET_CLK); HEAT_ARM closed by skipping
+  BAND_A_V2's row. **Closure x4 (from 14:33, PGID 2827592)** on x3's board with gen_g6a: F9PB_PPS_IN, REF_MON_AC,
+  DET_CLK, REF_MON_BIAS and their walls (11 nets), negotiation on, BAND_A_V2's row skipped.
+- **Gate map (helper, 14:40):** docs/review/RC3_GATE_MAP.md: each of RC3_PLAN 3's 20 rows and 9's 74 rows with its
+  gate's file:line. 15 of 20 and 66 of 74 have one; 22 audit rows have no copper gate (netlist, BOM, by hand). Gates
+  cited that do not exist: pair_skew's uncoupled column, dc.py's VIO and 1.6 A rows, launch_check's legs check
+  (checks.py sma_legs does it), tools/rc3/gates.sh. No runner fails on an error (gates_planned.sh runs checks.py with
+  --report); the finish runs each gate itself and reads its exit.
+- **Trials (15:15):** n6a/n6b (HEAT3_I first, then the 17): 18 whole at the plan point (n6b 792 s), but after the rails
+  HEAT2_I, Net-(R520-Pad2), Net-(R543-Pad2) in pieces; identical on g7's code and on mine (the plan additions are
+  neutral there). n6c (the same with the halo): 18 whole (745 s), after the rails HEAT2_I, Net-(R520-Pad2): the halo
+  routes as before. n7 (DET_CLK, REF_OUT2N, FF_EN_B too): 21 whole (920 s), after the rails +5V and HEAT2_I. n8 (on g8:
+  the four heater links): HEAT3_I walled at R528.2 by the 17's planned rows (MON_5V, MON_2V5_CML, SNS_SCL,
+  Net-(U501B--)): only a joint negotiation frees it. **a19_n9 (from 15:22, PGID 2859729): all 24 at the plan point on
+  g7, negotiated together, the nine after the rails**, for g9 (closure).
+- **Plan g8 (14:50)** = `tools/rc3/fold_stages.py build/rc3/runs/a18_n5/a18_n5_rows.json build/rc3/rc3_slow_g7.json
+  build/rc3/rc3_slow_g8.json "a18_n5 ..." --plan "<n5's 17>" --rails "<the nine>"`: 84 nets, 2367 items, none left to the
+  router; gen/rc3_slow.json = rc3_slow_g8.json (f61318a904fb); gen/*.py 6758bfc566d2. **Plan test pb11 PASS on refusals**
+  (rev B 591 segments / 225 vias, early 142, lanes 10 of 10, local 29, plan 1406, all 0 refused; ruled vias laid; GND
+  tracks C440.2, C132.1, J802 x2 laid; C540.2 left); rails in pieces after the rails: HEAT3_I (as n5).
+- **pb11's gates (build/rc3/gates/*pb11*, plan_gates.sh):** DC: +3V3_PLL **1.210 % FAIL** (pb10 0.899 %; the rails-stage
+  route goes round the 17's rows: F.Cu 0.8 mm 82.7 mm against 43.1, In2 51 against 34); +2V5_CML 0.117, +3V3_RF 0.438,
+  +2V8_GNSS 0.149, +3V3 1.534 (3 %), +5V 2.065 (3 %); IPC row: +2V5_CML In2 0.20 mm 0.615 A 12.7 C. Tj PASS. Thermal
+  PASS (P2f 4.14 of 4.6 ps, Ls 0.0167 of 0.030 dB). PDN: U501 -1.5 dB; U407 and U901 10.2 ohm at 1 kHz on +3V3 (e18_p3
+  0.87): to judge on the closed board. checks.py: edge_stitch 8 mm in 2 gaps (the SMA bridges), sma_legs PASS, ep_vias 2
+  (U416, as above), tp_ground 2 (J802's legs: the finish's tp step), layer_marks (stack-up block absent on the planned
+  board), copper_short 1 (FL2301-CELL, as before). clk_clear 0 FAIL (U102's runs 0.9 mm each).
+- **C540.2:** a move west of U517 (placement 9f, trial pb12) put its pads 0.19 mm from R522.1/R511.2 (2512 pads to x 40.17)
+  and from U517.1: 9f withdrawn (rc3_supply.PAD_JOIN_TRACKS left empty, the code kept). Needs a row change (HEAT_EN's B
+  row, THERM_N's via, or +3V3_HEAT's trunk vias), for closure.
+- **Campaign c15 (from 14:51, gen 6758bfc566d2, g8, placement 9e):** `tools/rc3/campaign.sh c15 9m 9e "1 ... 7" 24
+  DRONECHIRP_NEGOTIATE=1` (PGID 2836457) and `tools/rc3/campaign.sh c15h 9m 9e "8 ... 14" 24 DRONECHIRP_NEGOTIATE=1
+  DRONECHIRP_HALO=1` (PGID 2837268). All 14 launched by 15:00 on the same gen; gen/ frozen until then.
+- **Stopped as not useful:** x4 (6 in pieces from x3's 3), n6a, n6c, n7, n8 (results above).
+- **The coordinator on pb11 (15:30):** g8 and c15 accepted. To fix in g9 or closure, no waiver: DC's IPC row (+2V5_CML on
+  In2 at 0.20 mm, 0.615 A, 12.7 C: widen the neck or add copper in parallel) and +3V3_PLL's 1.21 %. Accepted: U416 takes
+  the pour alternative; C540.2 a row change in closure; the halo stays off by default unless c15h shows it costs
+  nothing. Silk (Jason, CostasLink Prompt 55): with room, top to bottom: board name (largest), "Jason Gallicchio", date,
+  URL; short of room, drop from the bottom of the priority list (the date last). Finish items from CostasLink's lessons:
+  (a) test the U416 pour step and any stitch_rc3 pour change by refilling a copy of the output and measuring that;
+  (b) accurate analog nets (REF_MON_AC, the ADS112C04 inputs, heater sense, the PLL's tuning node): no rail track or pour
+  on In2 or In3 under them, fixed or listed; (c) a mask-dam sweep of every pad pair of different nets on each face
+  (copper distance less both mask expansions), fail under 0.10 mm.
+
 ### Pod layout agent 18's state (2026-12-09, from 08:58; kept current)
 
 - **Task:** RC3 from agent 17's hand-back (below) to "ready to install": prune, the EP "guess" counts, the plan

@@ -548,6 +548,38 @@ def gnd_islands(R, C, out=print):
     import routes as RS
     import rc3_supply as SUP
     laid, left, vias, done = [], [], [], []
+    # (Pod layout agent 19) the pads with no via spot: a ground track on the pad's layer to an existing ground via
+    joins = getattr(SUP, "GND_ISLAND_TRACKS", []) if os.environ.get("DRONECHIRP_GND_JOINS", "1") == "1" else []
+    for ref, pin, near, pts, w in joins:
+        p = _pad(R, ref, pin, near)
+        if p is None or p.GetNetname() != "GND":
+            left.append("%s.%s: no such ground pad" % (ref, pin))
+            continue
+        L = 0 if p.IsOnLayer(pcbnew.F_Cu) else 2
+        ns, nv, ref_ = RS._lay_cu(R, [("track", "GND", L, [tuple(q) for q in pts], w)])
+        if ref_:
+            left.append("%s.%s: its ground track (%d of %d segments laid): %s" % (ref, pin, ns, len(pts) - 1,
+                                                                                 "; ".join(ref_)))
+        else:
+            done.append(p)
+            laid.append("%s.%s ground track %s, %.2f mm wide, to (%.2f, %.2f)" % (ref, pin, RR.LAYERS[L], w, pts[-1][0],
+                                                                                 pts[-1][1]))
+    for ref, pin, near, pts, w in getattr(SUP, "PAD_JOIN_TRACKS", []) if joins else []:
+        p = _pad(R, ref, pin, near)                   # (agent 19: a moved part's pads, joined on their own layer)
+        if p is None:
+            continue
+        px, py = R.B(p.GetPosition())
+        if math.hypot(px - pts[0][0], py - pts[0][1]) > 0.05:
+            continue                                  # (the part is not where these were drawn: another placement)
+        L = 0 if p.IsOnLayer(pcbnew.F_Cu) else 2
+        ns, nv, ref_ = RS._lay_cu(R, [("track", p.GetNetname(), L, [tuple(q) for q in pts], w)])
+        if ref_:
+            left.append("%s.%s: its join (%d of %d segments laid): %s" % (ref, pin, ns, len(pts) - 1, "; ".join(ref_)))
+        else:
+            if p.GetNetname() == "GND":
+                done.append(p)
+            laid.append("%s.%s join on %s, %.2f mm wide, to (%.2f, %.2f)" % (ref, pin, RR.LAYERS[L], w, pts[-1][0],
+                                                                             pts[-1][1]))
     for ref, pin, dx, dy, near in getattr(SUP, "GND_ISLAND_VIAS", []):
         p = _pad(R, ref, pin, near)
         if p is None or p.GetNetname() != "GND":
@@ -635,9 +667,27 @@ def gnd_islands(R, C, out=print):
     return laid, left
 
 
+# (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3 "Four finish questions": "J701/J801 edge gaps: add the ground
+# vias at (74.6, 33.8) and (5.4, 33.8)"; inside the EM-verified GNSS launches, so both launch boxes go on S6's list.
+# Pod layout agent 19: laid as planned copper with the edge vias, so every seed has them)
+RULED_VIAS = (("J801's slot-side gap", (74.6, 33.8)), ("J701's slot-side gap", (5.4, 33.8)))
+
+
+def ruled_vias(R, out=print):
+    import routes as RS
+    if os.environ.get("DRONECHIRP_RULED_VIAS", "1") != "1":
+        return
+    for why, v in RULED_VIAS:
+        ns, nv, ref_ = RS._lay_cu(R, [("via", "GND", v)])
+        out("copper: ruled edge via %s at (%.2f, %.2f): %s" % (why, v[0], v[1], "laid" if nv else "REFUSED: " +
+                                                                  "; ".join(ref_)), flush=True)
+
+
 def run(R, pads):
     if os.environ.get("DRONECHIRP_EDGE_PLAN", "1") != "1":
         return
+    C = Copper(R)
+    ruled_vias(R)                               # (agent 19: the coordinator's two, before the edge walk sees the gaps)
     C = Copper(R)
     edge_vias(R, pads, C)                       # (first: a ground via may stand inside an SMA's legs' circle)
     lane_returns(R, C)

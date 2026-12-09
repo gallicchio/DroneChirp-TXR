@@ -134,11 +134,23 @@ EP_MIN = {
     # depending on application"; about 12 mW in the switch (0.75 A at about 22 mOhm).  U517's pad lies over RX1's planned
     # In2 lane, so no through via can stand in it.  0 vias asked IN the pad, and EP_POUR's condition instead
     "TPS22975": (0, "ds"),
+    # (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3 "Four finish questions"; Pod layout agent 19) ADS112C04
+    # (U416, U417): ads112c04.pdf pin table "Thermal power pad. Connect to AVSS"; its 0.8 x 0.8 mm pad.  1 via in the pad
+    # (filled and capped; preferred: the pad is the converter's analog ground), or EP_EITHER's pour condition
+    "ADS112C04": (1, "ds"),
 }
+# (the same ruling) parts whose EP_MIN count may instead be met by EP_POUR's condition (N vias in the face's GND pour
+# within D mm of the pad's edge, the pad joined solidly): either passes
+EP_EITHER = {"ADS112C04": (2, 1.5)}
 # (the same ruling) a part whose exposed pad needs no via of its own must, instead: join its face's GND pour solidly
 # (the effective zone connection full, no thermal relief, and the fill touching the pad), with at least N ground vias
 # in that pour (the fill on the pad's layer under the via's centre) within D mm of the pad's edge
 EP_POUR = {"TPS22975": (2, 1.5)}
+# (the CostasLink paddle lesson, the coordinator 2026-12-09: "ep_vias must count every ground pad under a chip, named
+# in EP_MIN or not"; Pod layout agent 19) a GND SMD pad of an EP_REFS part with 4 or more SMD pads, whose centre lies
+# inside the box of the part's other SMD pads' centres by EP_UNDER_INSET or more on every side, is a ground paddle
+# whatever its size (ADS112C04's 0.8 mm pad).  Gated when EP_MIN has the part's row, else listed with its count
+EP_UNDER_INSET = 0.2
 EP_REFS = r"(U|Q)\d"          # the parts whose exposed pad is gated (QFN, DFN, LGA and the like); the large ground pads
 EP_OTHER = r"(FL|T)\d"        # of filters and transformers are counted and listed, not gated (no drawing read)
 VIA_IN_PAD_OK = ("exposed",)   # footprint kinds whose pads may hold a via hole (gate 29): "exposed" is every exposed
@@ -549,6 +561,19 @@ class Board:
             big = [p for p in smd if p.w * p.h > EP_PAD_MIN * EP_PAD_MIN and p.w * p.h >= EP_PAD_RATIO * med]
             for p in big:
                 p.ep = True
+            # (agent 19) a ground pad under the body, whatever its size: inside the other SMD pads' centres' box
+            if len(smd) >= 4 and re.match(EP_REFS, fp["ref"]):
+                for p in smd:
+                    if p.ep or not p.net or short(p.net) != "GND":
+                        continue
+                    o = [q for q in smd if q.num != p.num]
+                    if len(o) < 3:
+                        continue
+                    x0, x1 = min(q.x for q in o), max(q.x for q in o)
+                    y0, y1 = min(q.y for q in o), max(q.y for q in o)
+                    if x0 + EP_UNDER_INSET <= p.x <= x1 - EP_UNDER_INSET and y0 + EP_UNDER_INSET <= p.y <= y1 - EP_UNDER_INSET:
+                        p.ep = True
+                        big.append(p)
             # an exposed pad drawn as several pads (TPS7A94's ears, a filter's ground land): the pads of its number and
             # net that touch it are part of it (not a SOT-223's middle pin, which only shares its tab's number)
             grew = bool(big)
@@ -759,6 +784,15 @@ def ep_vias():
         if pour is not None:
             ok, why, nv = ep_pour(fp, ep, *pour)
             row.update(pour_ok=ok, pour=why, pour_vias=nv)
+        either = next((v for k, v in EP_EITHER.items() if fp["value"].upper().startswith(k.upper())), None)
+        if either is not None and n < need:       # (agent 19) the via count missed: the pour's condition may meet it
+            ok, why, nv = ep_pour(fp, ep, *either)
+            row.update(pour_ok=ok, pour=("or: " if ok else "nor: ") + why, pour_vias=nv)
+            if ok:
+                row["need"] = n                   # met by the pour instead
+        small = ep.w * ep.h <= EP_PAD_MIN * EP_PAD_MIN
+        if small and key == "default" and gated:  # (agent 19) a small paddle with no data-sheet row: listed, not gated
+            row.update(gated=False, why="a ground pad under the body with no EP_MIN row (listed)")
         rows.append(row)
     rows.sort(key=lambda r: (r["vias"] - r["need"] - (0 if r.get("pour_ok", True) else 100), r["ref"]))
     bad = [r for r in rows if r["gated"] and (r["vias"] < r["need"] or not r.get("pour_ok", True))]

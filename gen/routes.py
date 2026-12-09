@@ -1473,6 +1473,9 @@ RF_PINS |= {(u % h, n) for h in (2, 3) for u, ns in (("U%d04", ("5", "14")), ("U
 # rev B: the samplers' data, clock and output pins, the fanout's Q1 and Q3, the RX muxes' signal pins
 RF_PINS |= {("U103", n) for n in ("12", "11", "7", "6")}
 RF_PINS |= {(u, n) for u in ("U710", "U810") for n in ("2", "3", "6", "7", "10", "11")}
+# (Pod layout agent 19, 2026-12-09) pins with a planned escape of their own that the fan-out must leave alone (a second
+# stub straight out of U102.24 or U102.17 would run beside the PLL's RF output line on the next pin: clk_clear.py)
+NO_FAN_PINS = {("U102", "24"), ("U102", "17")} if __import__("rev").RC3 else set()
 BB_PINS = {("J1", n) for n in ("5", "7", "9", "11", "13", "15", "6", "8", "10", "12", "33", "35")} | \
           {("U104", n) for n in ("9", "10", "11", "12")}
 BB_PINS |= {(u, n) for u in ("U711", "U811") for n in ("3", "4", "19", "18", "15", "14")}
@@ -2439,6 +2442,11 @@ EP_PATTERNS = {
     "NB7V52M": [(0.0, 0.0), (-0.44, -0.44), (0.44, -0.44), (-0.44, 0.44), (0.44, 0.44)],
     "ADL5904": [(0.0, 0.0), (-0.4, -0.4), (0.4, -0.4), (-0.4, 0.4), (0.4, 0.4)],
 }
+# (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3 "Four finish questions"; Pod layout agent 19) the ADS112C04's
+# 0.8 x 0.8 mm thermal pad ("Connect to AVSS"): one via in it (filled and capped), preferred over the pour's condition
+if os.environ.get("DRONECHIRP_EP_ADS", "1") == "1":
+    EP_PATTERNS["ADS112C04"] = [(0.0, 0.0)]
+EP_SMALL = ("ADS112C04",)       # paddles under 0.9 mm that still get their pattern (agent 19)
 
 
 def ep_more(R):
@@ -2463,7 +2471,7 @@ def ep_more(R):
                 sh = RT.Router.pad_shape(pd, R.B)
                 if sh[0] == "rect" and (big is None or sh[3] * sh[4] > big[3] * big[4]):
                     big = sh
-        if big is not None and min(big[3], big[4]) * 2 >= 0.9:
+        if big is not None and (min(big[3], big[4]) * 2 >= 0.9 or any(k in fp.GetValue() for k in EP_SMALL)):
             pads.append((ref, big))
     n = 0
     gxy = [(R.items[i].seg[1], R.items[i].seg[2]) for i in R.by_net.get("GND", []) if R.items[i].what == "via" and R.items[i].seg]
@@ -2603,6 +2611,8 @@ EP_PROTECT = ("G1_VT", "G0_VT")
 # (agent 18) ADL5904 2: the coordinator's ruling, 2026-12-09 (DECISIONS.md RC3; tools/rc3/checks.py EP_MIN)
 EP_NEED = {"TPS7A94": 4, "HD3SS3212": 3, "LMK1D1204": 5, "INA3221": 5, "ADCLK944": 4, "NB7V52M": 4, "ADL5904": 2,
            "LMX2572": 9, "STM32G071": 9, "PE42540": 9}
+if os.environ.get("DRONECHIRP_EP_ADS", "1") == "1":
+    EP_NEED["ADS112C04"] = 1    # (agent 19, the ruling above)
 
 
 def plan_and_route(R, pads, planned_only=False, rework=None):
@@ -2729,7 +2739,7 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
         if ref in NO_FAN:
             continue
         t = time.time()
-        b = fan(R, ref, no_fan=RF_PINS)
+        b = fan(R, ref, no_fan=RF_PINS | NO_FAN_PINS)
         nf += b
         print("   %-5s %2d pins fanned %.0f s" % (ref, b, time.time() - t), flush=True)
         if ref in ESCAPE_CHIPS and (not planned_only or os.environ.get("DRONECHIRP_TRIAL")):

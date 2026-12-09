@@ -615,7 +615,17 @@ def escapes(pin):
     esc("C825", "2", "G1_INJP", [(0.0, 1.55)])
     # the PLL's PLL_CSB (U102.24, top row): its fan-out had no via, and the decoupling's vias under the PLL (2026-11-26,
     # gen/decap_plan) left its pin a 0.8 mm pocket between pin 26's +3V3_PLL via and RFoutA's line: a via in it
-    esc("U102", "24", "PLL_CSB", [(0.0, -0.8), (-0.25, -1.1)], w=0.15)
+    # (Pod layout agent 19, 2026-12-09; tools/rc3/clk_clear.py, the coordinator's ruling: a switching net within 0.5 mm
+    # of a clock, near parallel, for 1.0 mm or more fails) RC3: PLL_CSB leaves the pin's pad at 45 degrees, away from
+    # RFoutAP's line on pin 23 (straight up it ran 1.4 mm beside it, 0.33 mm off), to the same via; U102.24 is not fanned
+    # out (routes.NO_FAN_PINS).  SPI_MOSI's fan-out on pin 17 ran 1.9 mm beside RFoutBM's line (pin 18, 0.32 mm off): a
+    # planned escape that steps 0.18 mm away from it past the pad, to the fan-out's own via spot (44.38, 80.25), where
+    # the planned SPI_MOSI rows meet it
+    if __import__("rev").RC3:
+        esc("U102", "24", "PLL_CSB", [(0.0, -0.44), (-0.25, -0.69), (-0.25, -1.1)], w=0.15)
+        esc("U102", "17", "SPI_MOSI", [(0.44, 0.0), (0.61, 0.18), (1.27, 0.18), (1.44, 0.0)], w=0.15)
+    else:
+        esc("U102", "24", "PLL_CSB", [(0.0, -0.8), (-0.25, -1.1)], w=0.15)
     # the slow ADC's VTUNE_MON (U412.15, bottom row), between DET_REF's and SNS_SDA's escapes
     esc("U412", "15", "VTUNE_MON", [(0.0, 0.43), (-0.35, 1.3)], layer=2, w=0.15)
     # the rail monitors' ISNS_RF (U410.15) and the GNSS LDO's +2V8_GNSS at U411.1, under J902's pad row

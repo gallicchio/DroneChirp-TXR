@@ -93,7 +93,8 @@ def main():
     # ---- exposed pads: the via count tools/rc3/checks.py's EP_MIN asks (audit item 9: the TPS7A94s and HD3SS3212s had
     # none; the 3 x 3 mm QFNs one), inside the pad, 0.65 mm apart or more, each 0.1 mm inside the pad's edge
     if only is None or "ep" in only:
-        need_of = dict(TPS7A94=4, HD3SS3212=3, LMK1D1204=5, INA3221=5, ADCLK944=4, NB7V52M=4, ADL5904=4)
+        # (agent 19: ADL5904 2, the coordinator's EP ruling of 2026-12-09 (checks.py EP_MIN); the stitch only adds)
+        need_of = dict(TPS7A94=4, HD3SS3212=3, LMK1D1204=5, INA3221=5, ADCLK944=4, NB7V52M=4, ADL5904=2)
         add, short_ = 0, []
         for fp in b.GetFootprints():
             val = fp.GetValue()
@@ -380,12 +381,17 @@ def main():
     if only is None or "pour" in only:
         add, miss = 0, []
         for fp in b.GetFootprints():
-            if not fp.GetValue().startswith("TPS22975"):
+            # (agent 19: and the ADS112C04s, U416/U417, the coordinator's ruling: 1 via in the 0.8 mm pad, or this
+            # condition; U416's pad stands over +3V3_RF's planned In3 trunk, so no via can go in it)
+            if not fp.GetValue().startswith(("TPS22975", "ADS112C04")):
                 continue
             eps = [pd for pd in fp.Pads() if pd.GetNetname() == "GND" and pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
             if not eps:
                 continue
             ep = max(eps, key=lambda q: q.GetBoundingBox().GetWidth() * q.GetBoundingBox().GetHeight())
+            if fp.GetValue().startswith("ADS112C04") and any(v.GetNetCode() == F.code and ep.HitTest(v.GetPosition())
+                                                              for v in F.vias):
+                continue                          # (its via in the pad: the preferred way, met)
             bb = ep.GetBoundingBox()
             cx, cy, hw, hh = mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()) / 2, mm(bb.GetHeight()) / 2
 

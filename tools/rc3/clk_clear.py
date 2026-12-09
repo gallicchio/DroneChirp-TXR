@@ -10,7 +10,14 @@ of clock copper.  Prints each stretch; exit 1 if any fails.  KiCad's Python (re-
 The clocks: the GTP reference (REFCLK), the parallel-to-serial clock (P2C_CLK), the 3.75 GHz fan-out legs to the
 flip-flops and samplers (CLK_Q0/Q2, CLK_S0/S1), the PLL's outputs, the 10 MHz reference chain (REF_*, REFCLK2).
 The noisy: the heater gate drives and set points (Net-(Q50x-G), HEATn_SET, HEAT_EN, HEAT_ARM), the heater strings'
-currents (+5V_HEAT, +3V3_HTR, HEATn_I), the pMCU's SPI and I2C clocks (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL)."""
+currents (+5V_HEAT, +3V3_HTR, HEATn_I), the pMCU's SPI and I2C clocks (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL).
+
+The coordinator's ruling (2026-12-09, docs/review/DECISIONS.md RC3 "Four finish questions", Pod layout agent 19's
+code): against the SWITCHING nets (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL, any PWM line) a clock net FAILS where
+its copper runs within 0.5 mm of one, edge to edge, same layer or the facing inner layer, within 30 degrees of
+parallel, for 1.0 mm or more (summed over the pair's stretches on that layer pair: no shorter than any one stretch).
+A crossing at a steeper angle passes.  The SLOW nets (heater links, gate drives, current-sense lines, enables, set
+lines: DC or a slow loop, the pass devices run linear) are listed with their lengths ("list"), not gated."""
 import fnmatch, json, math, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,10 +31,13 @@ import pcbnew                                                           # noqa: 
 CLOCKS = ("*REFCLK_P", "*REFCLK_N", "*P2C_CLK_P", "*P2C_CLK_N", "*CLK_Q0P", "*U103-Q0_N*", "*CLK_Q2P", "*U103-Q2_N*",
           "*CLK_S0_P", "*CLK_S0_N", "*CLK_S1_P", "*CLK_S1_N", "*U102-RFout*", "*U103-CLK*", "*REFCLK2_P", "*REFCLK2_N",
           "*REF_OUT2P", "*REF_OUT2N", "*REF_SQIN*", "*U104-OUT*", "*U104-IN*")
-NOISY = ("*Q50?-G*", "*HEAT?_SET", "*HEAT_EN", "*HEAT_ARM", "+5V_HEAT", "+3V3_HTR", "*HEAT?_I", "*SPI_SCK",
-         "*SPI_MOSI", "*PLL_CSB", "*SNS_SCL", "*SZG_SCL", "*R5??-Pad*")
-CLK_FROM_NOISY = 0.5        # mm, copper edge to copper edge (about 3 x the 0.15 mm lines; the 3.75 GHz legs are 0.2 mm)
-MIN_RUN = 0.3               # mm of clock copper inside the distance before it fails
+SWITCHING = ("*SPI_SCK", "*SPI_MOSI", "*PLL_CSB", "*SNS_SCL", "*SZG_SCL", "*PWM*")
+SLOW = ("*Q50?-G*", "*HEAT?_SET", "*HEAT_EN", "*HEAT_ARM", "+5V_HEAT", "+3V3_HTR", "*HEAT?_I", "*R5??-Pad*")
+NOISY = SWITCHING + SLOW
+CLK_FROM_NOISY = 0.5        # mm, copper edge to copper edge (the ruling)
+MIN_RUN = 1.0               # mm of clock copper inside the distance, near parallel, before it fails (the ruling)
+MAX_ANGLE = 30.0            # degrees from parallel; a steeper crossing passes (the ruling)
+LIST_RUN = 0.3              # mm: shorter stretches are not printed
 STEP = 0.1
 FACING = {"In2.Cu": ("In2.Cu", "In3.Cu"), "In3.Cu": ("In2.Cu", "In3.Cu")}
 
@@ -41,6 +51,16 @@ def dseg(p, a, b):
     L = dx * dx + dy * dy
     t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
     return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def angle(a0, a1, b0, b1):
+    """Degrees between two segments' directions, 0-90 (a point-like segment counts as parallel)."""
+    u = (a1[0] - a0[0], a1[1] - a0[1]); v = (b1[0] - b0[0], b1[1] - b0[1])
+    nu, nv = math.hypot(*u), math.hypot(*v)
+    if nu < 1e-6 or nv < 1e-6:
+        return 0.0
+    c = abs(u[0] * v[0] + u[1] * v[1]) / nu / nv
+    return math.degrees(math.acos(min(1.0, c)))
 
 
 def main(a):
@@ -67,20 +87,27 @@ def main(a):
             for L2 in FACING.get(L, (L,)):
                 for m, _, c, d, w2 in noisy.get(L2, ()):
                     g = dseg(p, c, d) - w / 2 - w2 / 2
-                    if g < CLK_FROM_NOISY and (near is None or g < near[0]):
+                    if g < CLK_FROM_NOISY and (near is None or g < near[0]) and angle(p0, p1, c, d) <= MAX_ANGLE:
                         near = (g, m, L2)
             if near:
                 key = (n.split("/")[-1], near[1].split("/")[-1], L, near[2])
                 run[key] = run.get(key, 0.0) + math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / k
                 worst[key] = min(worst.get(key, 9.0), near[0])
-    bad = {k: v for k, v in run.items() if v >= MIN_RUN}
-    for k, v in sorted(run.items(), key=lambda kv: -kv[1]):
-        print("%s %-18s on %-6s %.1f mm within %.2f mm of %-14s on %s (closest %.2f mm)"
-              % ("FAIL" if k in bad else "    ", k[0], k[2], v, CLK_FROM_NOISY, k[1], k[3], worst[k]))
-    print("clk_clear: %d clock nets' copper, %d stretches within %.2f mm of a noisy net, %d of %.1f mm or more"
-          % (len({c[0] for c in clocks}), len(run), CLK_FROM_NOISY, len(bad), MIN_RUN))
+    sw = {k for k in run if match(k[1], SWITCHING)}
+    bad = {k: v for k, v in run.items() if k in sw and v >= MIN_RUN}
+    for k, v in sorted(run.items(), key=lambda kv: (kv[0] not in sw, -kv[1])):
+        if v < LIST_RUN and k not in bad:
+            continue
+        print("%s %-18s on %-6s %.1f mm within %.2f mm (within %d deg of parallel) of %-14s on %s (closest %.2f mm)"
+              % ("FAIL" if k in bad else ("    " if k in sw else "list"), k[0], k[2], v, CLK_FROM_NOISY, MAX_ANGLE,
+                 k[1], k[3], worst[k]))
+    nslow = sum(1 for k, v in run.items() if k not in sw and v >= LIST_RUN)
+    print("clk_clear: %d clock nets' copper; against switching nets %d stretches, %d FAIL (%.1f mm or more within "
+          "%.2f mm, %d deg of parallel); against slow nets %d stretches of %.1f mm or more listed (not gated)"
+          % (len({c[0] for c in clocks}), len(sw), len(bad), MIN_RUN, CLK_FROM_NOISY, MAX_ANGLE, nslow, LIST_RUN))
     if "--json" in a:
-        json.dump([dict(clock=k[0], noisy=k[1], layer=k[2], noisy_layer=k[3], mm=round(v, 2), closest=round(worst[k], 3))
+        json.dump([dict(clock=k[0], noisy=k[1], layer=k[2], noisy_layer=k[3], mm=round(v, 2), closest=round(worst[k], 3),
+                        kind="switching" if k in sw else "slow", fail=k in bad)
                    for k, v in sorted(run.items(), key=lambda kv: -kv[1])], open(a[a.index("--json") + 1], "w"), indent=1)
     return 1 if bad else 0
 

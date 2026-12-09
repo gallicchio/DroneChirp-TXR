@@ -78,9 +78,10 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 **RC3 is the board to be ordered, and it is being routed (2026-12-09).** It is a pass through the generator with a
 full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
-- Its plan (supply rails, transceiver lanes and hand-planned rows) passes its voltage-drop, heater-temperature and
-  thermal-timing gates.
-- The best routed board so far has 7 nets left in pieces.
+- Its plan (supply rails, transceiver lanes and hand-planned rows) passes its heater-temperature and thermal-timing
+  gates, and its voltage-drop gate on every rail but +3V3_PLL (1.21 % against 1 %), which the next plan fixes.
+- The best routed board so far has 4 nets left in pieces (KiCad's count). A new plan with fixes for most of
+  them is being routed in a fresh campaign.
 - Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
   RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
 
