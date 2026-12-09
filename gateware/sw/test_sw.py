@@ -665,8 +665,8 @@ class LanePolarity(unittest.TestCase):
 
 class IoCtrl(unittest.TestCase):
     """IO_CTRL holds TX_EN [0], its override [1], S_RX_SEL [16] and S_GNSS_EN [17]. Every writer must change only its
-    own bits: `txen` and eye_search.py once wrote the whole register and cleared S2 and S3 (2026-12-01)."""
-    S2S3 = dctx.IO_RX_SEL | dctx.IO_GNSS_EN
+    own bits: `txen` and eye_search.py once wrote the whole register and cleared S_RX_SEL and S_GNSS_EN (2026-12-01)."""
+    RX_GNSS = dctx.IO_RX_SEL | dctx.IO_GNSS_EN
 
     def setUp(self):
         import io
@@ -709,7 +709,7 @@ class IoCtrl(unittest.TestCase):
     def test_txen_keeps_s2_and_s3(self):
         class A(object):
             state, force, pod = "on", False, False
-        for start in (self.S2S3, dctx.IO_RX_SEL, dctx.IO_GNSS_EN, 0):
+        for start in (self.RX_GNSS, dctx.IO_RX_SEL, dctx.IO_GNSS_EN, 0):
             self.r.ioc = start
             A.state, A.force = "on", False
             dctx.cmd_txen(self.r, self.lanes, A())
@@ -720,7 +720,7 @@ class IoCtrl(unittest.TestCase):
             A.state, A.force = "off", False
             dctx.cmd_txen(self.r, self.lanes, A())
             self.assertEqual(self.r.ioc, start)
-        self.assertTrue(all(v & self.S2S3 == self.S2S3 for v in self.io_writes()[:3]))
+        self.assertTrue(all(v & self.RX_GNSS == self.RX_GNSS for v in self.io_writes()[:3]))
 
     def test_no_write_repeats_the_alert_pulse(self):
         rd = self.r.rd
@@ -758,12 +758,12 @@ class IoCtrl(unittest.TestCase):
         self.assertEqual(self.io_writes(), [dctx.IO_GNSS_EN | dctx.IO_TX_EN])
 
     def test_eye_search_refuses_on_the_samplers(self):
-        self.r.ioc = self.S2S3
+        self.r.ioc = self.RX_GNSS
         with self.assertRaises(SystemExit) as e:
             self.run_eye_search(["--enable"])
         self.assertIn("rxsel loopback", str(e.exception))
         self.assertEqual(self.io_writes(), [])
-        self.assertEqual(self.r.ioc, self.S2S3)
+        self.assertEqual(self.r.ioc, self.RX_GNSS)
 
     def test_rxsel_gnss_lnas_first_then_the_muxes_then_an_rx_reset(self):
         class A(object):
@@ -777,7 +777,7 @@ class IoCtrl(unittest.TestCase):
         last_io = max(i for i, (off, v) in enumerate(self.r.log) if off == dctx.IO_CTRL)
         first_ctrl = min(i for i, (off, v) in enumerate(self.r.log) if off == dctx.CTRL)
         self.assertLess(last_io, first_ctrl)      # the reset follows the switch
-        self.assertIn("RX muxes (S2) : GNSS samplers", self.out.getvalue())
+        self.assertIn("RX muxes (S9) : GNSS samplers", self.out.getvalue())
 
     def test_rxsel_gnss_without_the_lnas(self):
         class A(object):
@@ -785,30 +785,30 @@ class IoCtrl(unittest.TestCase):
         dctx.cmd_rxsel(self.r, self.lanes, A())
         self.assertEqual(self.r.ioc, dctx.IO_RX_SEL)
 
-    def test_rxsel_loopback_keeps_s3_and_tx_en_and_reacquires(self):
+    def test_rxsel_loopback_keeps_gnss_en_and_tx_en_and_reacquires(self):
         class A(object):
             mode, no_gnss_en = "loopback", False
-        self.r.ioc = self.S2S3 | dctx.IO_TX_EN
+        self.r.ioc = self.RX_GNSS | dctx.IO_TX_EN
         self.assertEqual(dctx.cmd_rxsel(self.r, self.lanes, A()), 0)
         self.assertEqual(self.r.ioc, dctx.IO_GNSS_EN | dctx.IO_TX_EN)
         self.assertEqual([v for off, v in self.r.log if off == dctx.CTRL], [2, 0])
         lb = [(off, v) for off, v in self.r.log if off in (0x110, 0x210)]
         self.assertEqual(lb, [(0x110, 0x11), (0x210, 0x11), (0x110, 0x21), (0x210, 0x21)])   # search again, clear
 
-    def test_gnss_on_off_keeps_s2_and_tx_en(self):
+    def test_gnss_on_off_keeps_rx_sel_and_tx_en(self):
         class A(object):
             state, pod = "on", False
         self.r.ioc = dctx.IO_RX_SEL | dctx.IO_TX_EN
         dctx.cmd_gnss(self.r, self.lanes, A())
-        self.assertEqual(self.r.ioc, self.S2S3 | dctx.IO_TX_EN)
+        self.assertEqual(self.r.ioc, self.RX_GNSS | dctx.IO_TX_EN)
         A.state = "off"
         dctx.cmd_gnss(self.r, self.lanes, A())
         self.assertEqual(self.r.ioc, dctx.IO_RX_SEL | dctx.IO_TX_EN)
         self.assertIn("only its injection", self.out.getvalue())
 
-    def test_a_bitstream_without_s2_s3_is_caught(self):
+    def test_a_bitstream_without_rx_sel_gnss_en_is_caught(self):
         rd = self.r.rd
-        self.r.rd = lambda off: rd(off) & ~self.S2S3 if off == dctx.IO_CTRL else rd(off)   # the 2026-11-22 build
+        self.r.rd = lambda off: rd(off) & ~self.RX_GNSS if off == dctx.IO_CTRL else rd(off)   # the 2026-11-22 build
 
         class A(object):
             state, pod, mode, no_gnss_en = "on", False, "gnss", False
@@ -817,13 +817,13 @@ class IoCtrl(unittest.TestCase):
         with self.assertRaises(SystemExit):
             dctx.cmd_rxsel(self.r, self.lanes, A())
 
-    def test_info_shows_s2_and_s3(self):
+    def test_info_shows_rx_sel_and_gnss_en(self):
         class A(object):
             pass
-        self.r.ioc = self.S2S3
+        self.r.ioc = self.RX_GNSS
         dctx.cmd_info(self.r, self.lanes, A())
-        self.assertIn("RX muxes (S2) : GNSS samplers", self.out.getvalue())
-        self.assertIn("GNSS LNAs (S3): on", self.out.getvalue())
+        self.assertIn("RX muxes (S9) : GNSS samplers", self.out.getvalue())
+        self.assertIn("GNSS LNAs (S7): on", self.out.getvalue())
 
 
 if __name__ == "__main__":

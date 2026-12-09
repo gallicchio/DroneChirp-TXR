@@ -6,17 +6,18 @@
 # planned slow rows), then the stuck nets are routed first (DRONECHIRP_EARLY, ahead of the short-connection pass and
 # everything else; and DRONECHIRP_LEAD among the signals), with a larger search budget, then the rest, the repair and
 # the full refill.  RIP names nets ripped whole (default none: a stuck net keeps its copper outside the box).
-# GEN: the plan's gen/ (default build/rc3/close/gen_e1: e1's plan, c7's gen/rc3_slow.json).  The command, the
+# GEN: the plan's gen/ (default the main tree's gen/; agent 14's e1 runs named build/rc3/close/gen_e1).  RC3_PT=TAG
+# names the placement (default 9b, phase B's; agent 15: it was fixed at 8f).  The command, the
 # environment and every input's md5 are in the tree (run.sh, INPUTS.txt, code_md5.txt): the recipe row.
 set -eu
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 N=$1; SRC=$(readlink -f "$2"); SEED=$3; STUCK=$4; BOX=$5; RIP=${6:-}
 shift 5; [ $# -gt 0 ] && shift
-GEN=$M/build/rc3/close/gen_e1
+GEN=$M/gen
 EXTRA=()
 for a in "$@"; do case $a in GEN=*) GEN=$(readlink -f "${a#GEN=}");; *) EXTRA+=("$a");; esac; done
 for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "regional.sh: no ${SRC%.kicad_pcb}.$ext beside SRC"; exit 2; }; done
-bash $M/tools/rc3/launch.sh $N GEN=$GEN HW=$M/build/rc3/frozen_hw_rc3_8 PLACEMENT=$M/tools/rc3/placement_rc3_8f.json \
+bash $M/tools/rc3/launch.sh $N GEN=$GEN HW=$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m} PLACEMENT=$M/tools/rc3/placement_rc3_${RC3_PT:-9e}.json \
     SEED=$SEED DRONECHIRP_REV=rc3 DRONECHIRP_REWORK_ONLY=1 DRONECHIRP_SIG_POP=6 DRONECHIRP_REPAIR_S=900 \
     DRONECHIRP_REPAIR_MORE=0 DRONECHIRP_REWORK_BOX="$BOX" DRONECHIRP_EARLY="$STUCK,SPI_SCK" \
     DRONECHIRP_LEAD="$STUCK,SPI_SCK,SPI_MOSI,G1_INJP" \

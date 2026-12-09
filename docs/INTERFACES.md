@@ -8,45 +8,56 @@ Rev B, 2026-11-23 (rev A 2026-11-22; docs/REVB.md lists what changed). A change 
 Pin numbers and directions are the SYZYGY specification's (Table 4, TXR-2); FPGA pins are Opal Kelly's pin list
 for the Brain-1 (`docs/research/SYZYGY_TXR_FACTS.md` section 2).
 
-| Pin | SYZYGY name | FPGA pin | Pod net | Direction | Use |
-|---|---|---|---|---|---|
-| 1 | SCL | (SmartVIO controller, PS I2C) | `SZG_SCL` | carrier to pod | I2C: the pMCU's DNA and registers (pull-ups on the carrier) |
-| 3 | SDA | | `SZG_SDA` | both | |
-| 2 | +5V | | `+5V_SZG` | carrier to pod | the pod's RF regulators and the heaters: 1.84 A with the heaters at their 7.5 W limit (sim/budget.py, docs/THERMAL.md 10.2; the DNA's max 5 V load is 1850 mA).  Brain-1: 2.5 A, shared with its USB |
-| 40 | +3.3V | | `+3V3_SZG` | carrier to pod | the 2.5 V regulator, the pMCU, sensors, logic (Brain-1: 2 A) |
-| 39 | VIO | | `VIO` | carrier to pod | the S-line translators' carrier side, ALERT_N's pull-up, the P2C_CLK bias; **the DNA asks for 3.3 V only** (the gateware's S lines are LVCMOS33; SmartVIO would otherwise pick 1.8 V) |
-| 4 | R_GA | | `R_GA` | | 10 kohm 1 % to +3.3 V on the pod, read by the pMCU's ADC (Brain-1 Port B: 0x31) |
-| 6, 8 | TX0 P/N | AA3/AB3 (GTP X0Y0) | `TX0_P/N` | carrier to pod | lane 0's bits into flip-flop A (AC-coupled on the pod). **P and N swapped on the pod** (TX0_P to D-bar, 2026-11-26, so the lane runs as a coupled pair with no crossing); the GTP's TXPOLARITY = 1 inverts it back, so the pattern at the jack is unchanged |
-| 10, 12 | TX1 P/N | W4/Y4 (GTP X0Y1) | `TX1_P/N` | carrier to pod | lane 1's bits into flip-flop B (P and N swapped on the pod, TXPOLARITY = 1, as lane 0) |
-| 5, 7 | RX0 P/N | AA7/AB7 | `RX0_P/N` | pod to carrier | **P and N swapped on the pod at the mux's common pins** (RX0_P on COM_N, 2026-11-26; both sources inverted alike), the GTP's RXPOLARITY = 1 inverts them back. **rev B: lane 0's RX mux** (HD3SS3212 U711, DC-coupled: the GTP's termination biases it). `S_RX_SEL` low: flip-flop A's 20 ohm loopback tap (AC-coupled at the tap, as rev A, through the tap's own switch U712); high: GNSS sampler 0 (antenna 1; docs/gnss_timing/FRONTEND.md I1, I4), and U712 puts a 49.9 ohm dummy on the tap (P28 option Y) |
-| 9, 11 | RX1 P/N | W8/Y8 | `RX1_P/N` | pod to carrier | (P and N swapped at U811's common pins, RXPOLARITY = 1, as lane 0) **rev B: lane 1's RX mux** (U811): loopback from flip-flop B (through its tap switch U812), or GNSS sampler 1 (antenna 2), U812 then dummying the tap (P28) |
-| 13, 15 | REFCLK P/N | U9/V9 (MGTREFCLK0_112) | `REFCLK_P/N` | pod to carrier | 117.1875 MHz LVDS, AC-coupled on the pod; off until VIO is good |
-| 33, 35 | P2C_CLK P/N | U2/U1 (SRCC) | `P2C_CLK_P/N` | pod to carrier | the same 117.1875 MHz, LVDS, AC-coupled on the pod, then 2 x 49.9 ohm across the pair whose centre is biased at 0.33 x VIO (1.1 V at VIO 3.3 V, inside LVDS_25's input range; FPGA: DIFF_TERM FALSE): with VIO off the bias is 0 V, so nothing reaches the carrier; off until VIO is good |
-| 14 | S0 | P1 | `S_TX_EN` | carrier to pod | **TX_EN**: high lets the flip-flops run; pulled down on the pod by **1 k** (the FPGA's configuration pull-ups, up to 330 uA, reach only 0.33 V), so a Brain-1 that is off, configuring or running another design leaves the outputs silent |
-| 16 | S1 | M3 | `S_ALERT_N` | pod to carrier | **ALERT_N**: open drain from the pMCU, pulled up to VIO on the pod: low = something the FPGA should read (unlock, over-temperature, a rail out of range (rev B: +2V8_GNSS too; rev A's -3V3 is gone), a telemetry chip missing: the pMCU's ALERT_LATCH says which) |
-| 28 | S13 | L5 (MRCC) | `S_PPS` | pod to carrier | **PPS**: the GPSDO's 1PPS, buffered, at VIO |
-| 26 | S11 | L4 (MRCC) | `S_PPS_F9P` | pod to carrier | **rev B: the ZED-F9P's TIMEPULSE** (F9P A since round seven), from J901 (pin 5) through a 74LVC1G17 at VIO (U902): labels GPS seconds on the GNSS sample counter (FRONTEND.md I8) |
-| 17 | S2 | N1 | `S_RX_SEL` | carrier to pod | **rev B: RX mode**: low (the pod's 10 k pull-down, R907) = loopback, high = GNSS samplers on RX0/RX1 (FRONTEND.md I2) |
-| 18 | S3 | N3 | `S_GNSS_EN` | carrier to pod | **rev B: GNSS LNAs on**: high = the eight BGA524N6 on: S3 drives the EN pin of their LP5907-2.8 (U901, +2V8_GNSS) through 2.2 k / 10 k (R902, R903: 2.70 V at EN), and the LNAs' PON pins are tied to their own supply (this row said the divider fed the PON pins until 2026-12-01); low or undriven = off. The gateware's `IO_CTRL[17]` (FRONTEND.md I3) |
-| 19 | S4 | P2 | `S_REF_MON` | pod to carrier | **round seven: REF_MON**: the reference through an SN65LVDS2 at VIO (U105), LVCMOS at the reference's frequency (125 MHz in flight, 10 MHz from a lab reference).  RC2.1: the LTC6957-1's OUT2 (LVPECL) into U105.  RC3 (netlist rc3_6, U101 DNP): REF IN's bypass node SQ_P through C153 and 4.7 k (R149) into U105's A input, biased at VIO / 3 (R150-R153, C154).  The Brain-1's gateware counts it against its own oscillator and each PPS (docs/TELEMETRY.md item 1).  **Open at 125 MHz:** the gateware samples S4 in FCLK0, itself 125 MHz, so it cannot count a 125 MHz reference ([gateware/README.md](../gateware/README.md), S4); and RC3's 4.7 k into U105's 5.8 pF (typical, SN65LVDS2 data sheet) is a low-pass near 8 MHz, which leaves about 10-40 mV at U105 against its 100 mV threshold |
-| 20 | S5 | R4 | `S_TRIG` | carrier to pod | **round seven: TRIG OUT**: from the gateware (pattern start, a PPS-aligned marker or a register's choice), 10 k down on the pod, through a 74LVC1G17 on +3V3 (U415) and 68 ohm (R456; this row said 33 ohm until 2026-12-01) to the TRIG OUT MMCX (J404) (item 8) |
-| 22 | S7 | N5 | `S_F9PA_SDA` | both | **round seven: F9P A's Qwiic SDA** (J901 pin 2) through a TCA4307 hot-swap buffer at VIO (U903; IN side on the S line, OUT side on the cable); 4.7 k up to VIO on the pod.  Open drain from the FPGA (docs/research/STORAGE_AND_F9P_LINK.md 3) |
-| 29 | S14 | P5 | `S_F9PA_SCL` | both | **round seven: F9P A's SCL** (J901 pin 3), U903's other channel; 4.7 k up to VIO.  Open drain (the F9P may stretch the clock) |
-| 21 | S6 | P3 | `S_F9PB_SDA` | both | **round seven: F9P B's Qwiic SDA** (J902 pin 2) through the second TCA4307 (U906) |
-| 30 | S15 | R7 | `S_F9PB_SCL` | both | **round seven: F9P B's SCL** (J902 pin 3), U906 |
-| 31 | S16 | P6 | `S_PPS_F9PB` | pod to carrier | **round seven: F9P B's TIMEPULSE** (J902 pin 5): ESD, 100 ohm, 100 k down, a 74LVC1G17 at VIO (U907), 22 ohm, as F9P A's (J901 pin 5, U902) onto S11 |
-| 23 | S8 | N4 | `S_FC_TX` | pod to carrier | **round seven: the autopilot's TELEM TX** (J406 pin 2, the Cube Orange's output; Pixhawk connector standard): ESD, 100 ohm, 10 k up to +3V3, a 74LVC2G17 at VIO (U904), 33 ohm (item 13) |
-| 25 | S10 | R5 | `S_FC_RTS` | pod to carrier | **round seven: the autopilot's RTS** (J406 pin 5): the same, U904's second channel.  The gateware's CTS: low = the autopilot may be sent to |
-| 24 | S9 | N6 | `S_FC_RX` | carrier to pod | **round seven: to the autopilot's RX** (J406 pin 3): 10 k up to VIO, a 74LVC2G17 at VIO (U905), 100 ohm, ESD |
-| 27 | S12 | M4 | `S_FC_CTS` | carrier to pod | **round seven: to the autopilot's CTS** (J406 pin 4): the same, U905's second channel.  The gateware's RTS: low = it can take more; the pull-up holds it high (not clear) while the carrier does not drive it |
-| 32 | S17 | P7 | | | not connected on the pod |
-| 34, 36 | C2P_CLK P/N | M2/M1 | | | not connected |
-| 37, 38 | RSVD | | | | not connected |
-| spine | ground | | `GND` | | |
+| Pin | SYZYGY name | FPGA pin | Pod net (RC3) | Direction | Use | RC2.1's net on this pin |
+|---|---|---|---|---|---|---|
+| 1 | SCL | (SmartVIO controller, PS I2C) | `SZG_SCL` | carrier to pod | I2C: the pMCU's DNA and registers (pull-ups on the carrier) | the same |
+| 3 | SDA | | `SZG_SDA` | both | | the same |
+| 2 | +5V | | `+5V_SZG` | carrier to pod | the pod's RF regulators and the heaters: 1.84 A with the heaters at their 7.5 W limit (sim/budget.py, docs/THERMAL.md 10.2; the DNA's max 5 V load is 1850 mA).  Brain-1: 2.5 A, shared with its USB | the same |
+| 40 | +3.3V | | `+3V3_SZG` | carrier to pod | the 2.5 V regulator, the pMCU, sensors, logic (Brain-1: 2 A) | the same |
+| 39 | VIO | | `VIO` | carrier to pod | the S-line translators' carrier side, ALERT_N's pull-up, the P2C_CLK bias; **the DNA asks for 3.3 V only** (the gateware's S lines are LVCMOS33; SmartVIO would otherwise pick 1.8 V) | the same |
+| 4 | R_GA | | `R_GA` | | 10 kohm 1 % to +3.3 V on the pod, read by the pMCU's ADC (Brain-1 Port B: 0x31) | the same |
+| 6, 8 | TX0 P/N | AA3/AB3 (GTP X0Y0) | `TX0_P/N` | carrier to pod | lane 0's bits into flip-flop A (AC-coupled on the pod). **P and N swapped on the pod** (TX0_P to D-bar, 2026-11-26, so the lane runs as a coupled pair with no crossing); the GTP's TXPOLARITY = 1 inverts it back, so the pattern at the jack is unchanged | the same |
+| 10, 12 | TX1 P/N | W4/Y4 (GTP X0Y1) | `TX1_P/N` | carrier to pod | lane 1's bits into flip-flop B (P and N swapped on the pod, TXPOLARITY = 1, as lane 0) | the same |
+| 5, 7 | RX0 P/N | AA7/AB7 | `RX0_P/N` | pod to carrier | **P and N swapped on the pod at the mux's common pins** (RX0_P on COM_N, 2026-11-26; both sources inverted alike), the GTP's RXPOLARITY = 1 inverts them back. **rev B: lane 0's RX mux** (HD3SS3212 U711, DC-coupled: the GTP's termination biases it). `S_RX_SEL` low: flip-flop A's 20 ohm loopback tap (AC-coupled at the tap, as rev A, through the tap's own switch U712); high: GNSS sampler 0 (antenna 1; docs/gnss_timing/FRONTEND.md I1, I4), and U712 puts a 49.9 ohm dummy on the tap (P28 option Y) | the same |
+| 9, 11 | RX1 P/N | W8/Y8 | `RX1_P/N` | pod to carrier | (P and N swapped at U811's common pins, RXPOLARITY = 1, as lane 0) **rev B: lane 1's RX mux** (U811): loopback from flip-flop B (through its tap switch U812), or GNSS sampler 1 (antenna 2), U812 then dummying the tap (P28) | the same |
+| 13, 15 | REFCLK P/N | U9/V9 (MGTREFCLK0_112) | `REFCLK_P/N` | pod to carrier | 117.1875 MHz LVDS, AC-coupled on the pod; off until VIO is good | the same |
+| 33, 35 | P2C_CLK P/N | U2/U1 (SRCC) | `P2C_CLK_P/N` | pod to carrier | the same 117.1875 MHz, LVDS, AC-coupled on the pod, then 2 x 49.9 ohm across the pair whose centre is biased at 0.33 x VIO (1.1 V at VIO 3.3 V, inside LVDS_25's input range; FPGA: DIFF_TERM FALSE): with VIO off the bias is 0 V, so nothing reaches the carrier; off until VIO is good | the same |
+| 19 | S4 | P2 | `S_TX_EN` | carrier to pod | **TX_EN**: high lets the flip-flops run; pulled down on the pod by **1 k** (the FPGA's configuration pull-ups, up to 330 uA, reach only 0.33 V), so a Brain-1 that is off, configuring or running another design leaves the outputs silent | `S_REF_MON` |
+| 17 | S2 | N1 | `S_ALERT_N` | pod to carrier | **ALERT_N**: open drain from the pMCU, pulled up to VIO on the pod: low = something the FPGA should read (unlock, over-temperature, a rail out of range (rev B: +2V8_GNSS too; rev A's -3V3 is gone), a telemetry chip missing: the pMCU's ALERT_LATCH says which) | `S_RX_SEL` |
+| 21 | S6 | P3 | `S_PPS` | pod to carrier | **PPS**: the GPSDO's 1PPS, buffered, at VIO.  Not a clock-capable pin, and it needs none: the gateware's ISERDES takes its clocks from the P2C_CLK MMCM's BUFIO and BUFR, which reach every bank-34 pin | `S_F9PB_SDA` |
+| 26 | S11 | L4 (MRCC) | `S_PPS_F9P` | pod to carrier | **rev B: the ZED-F9P's TIMEPULSE** (F9P A since round seven), from J901 (pin 5) through a 74LVC1G17 at VIO (U902): labels GPS seconds on the GNSS sample counter (FRONTEND.md I8) | `S_PPS_F9P` |
+| 24 | S9 | N6 | `S_RX_SEL` | carrier to pod | **rev B: RX mode**: low (the pod's 10 k pull-down, R907) = loopback, high = GNSS samplers on RX0/RX1 (FRONTEND.md I2) | `S_FC_RX` |
+| 22 | S7 | N5 (VREF) | `S_GNSS_EN` | carrier to pod | **rev B: GNSS LNAs on**: high = the eight BGA524N6 on: S_GNSS_EN drives the EN pin of their LP5907-2.8 (U901, +2V8_GNSS) through 2.2 k / 10 k (R902, R903: 2.70 V at EN), and the LNAs' PON pins are tied to their own supply (this row said the divider fed the PON pins until 2026-12-01); low or undriven = off. The gateware's `IO_CTRL[17]` (FRONTEND.md I3) | `S_F9PA_SDA` |
+| 23 | S8 | N4 | `S_REF_MON` | pod to carrier | **round seven: REF_MON**: the reference through an SN65LVDS2 at VIO (U105), LVCMOS at the reference's frequency (125 MHz in flight, 10 MHz from a lab reference).  RC2.1: the LTC6957-1's OUT2 (LVPECL) into U105.  RC3 (netlist rc3_6, U101 DNP): REF IN's bypass node SQ_P through C153 and 4.7 k (R149) into U105's A input, biased at VIO / 3 (R150-R153, C154); R149 into U105's 5.8 pF (typical, SN65LVDS2 data sheet) made a low-pass near 8 MHz, about 10-40 mV at U105 against its 100 mV threshold, fixed in rc3_8 by 12 pF across R149 (C155).  The Brain-1's gateware counts it against its own oscillator and each PPS (docs/TELEMETRY.md item 1), clocking its own counter through a BUFG reached over the fabric (N4 is not clock-capable, nor was RC2.1's P2), so a 125 MHz reference can be counted ([gateware/README.md](../gateware/README.md), "S lines").  **Neither has run on a board yet**; until then bring-up counts a lab 10 MHz (docs/BRINGUP.md 4.2) | `S_FC_TX` |
+| 27 | S12 | M4 | `S_TRIG` | carrier to pod | **round seven: TRIG OUT**: from the gateware (pattern start, a PPS-aligned marker or a register's choice), 10 k down on the pod, through a 74LVC1G17 on +3V3 (U415) and 68 ohm (R456; this row said 33 ohm until 2026-12-01) to the TRIG OUT MMCX (J404) (item 8) | `S_FC_CTS` |
+| 28 | S13 | L5 (MRCC) | `S_F9PA_SDA` | both | **round seven: F9P A's Qwiic SDA** (J901 pin 2) through a TCA4307 hot-swap buffer at VIO (U903; IN side on the S line, OUT side on the cable); 4.7 k up to VIO on the pod.  Open drain from the FPGA (docs/research/STORAGE_AND_F9P_LINK.md 3) | `S_PPS` |
+| 30 | S15 | R7 | `S_F9PA_SCL` | both | **round seven: F9P A's SCL** (J901 pin 3), U903's other channel; 4.7 k up to VIO.  Open drain (the F9P may stretch the clock) | `S_F9PB_SCL` |
+| 31 | S16 | P6 | `S_F9PB_SDA` | both | **round seven: F9P B's Qwiic SDA** (J902 pin 2) through the second TCA4307 (U906) | `S_PPS_F9PB` |
+| 29 | S14 | P5 | `S_F9PB_SCL` | both | **round seven: F9P B's SCL** (J902 pin 3), U906 | `S_F9PA_SCL` |
+| 25 | S10 | R5 | `S_PPS_F9PB` | pod to carrier | **round seven: F9P B's TIMEPULSE** (J902 pin 5): ESD, 100 ohm, 100 k down, a 74LVC1G17 at VIO (U907), 22 ohm, as F9P A's (J901 pin 5, U902) onto S11 | `S_FC_RTS` |
+| 14 | S0 | P1 | `S_FC_TX` | pod to carrier | **round seven: the autopilot's TELEM TX** (J406 pin 2, the Cube Orange's output; Pixhawk connector standard): ESD, 100 ohm, 10 k up to +3V3, a 74LVC2G17 at VIO (U904), 33 ohm (item 13) | `S_TX_EN` |
+| 16 | S1 | M3 | `S_FC_RTS` | pod to carrier | **round seven: the autopilot's RTS** (J406 pin 5): the same, U904's second channel.  The gateware's CTS: low = the autopilot may be sent to | `S_ALERT_N` |
+| 20 | S5 | R4 | `S_FC_RX` | carrier to pod | **round seven: to the autopilot's RX** (J406 pin 3): 10 k up to VIO, a 74LVC2G17 at VIO (U905), 100 ohm, ESD | `S_TRIG` |
+| 18 | S3 | N3 | `S_FC_CTS` | carrier to pod | **round seven: to the autopilot's CTS** (J406 pin 4): the same, U905's second channel.  The gateware's RTS: low = it can take more; the pull-up holds it high (not clear) while the carrier does not drive it | `S_GNSS_EN` |
+| 32 | S17 | P7 | | | not connected on the pod (the SYZYGY I/O population rule: the highest S line is the one left) | none |
+| 34, 36 | C2P_CLK P/N | M2/M1 | | | not connected | the same |
+| 37, 38 | RSVD | | | | not connected | the same |
+| spine | ground | | `GND` | | | the same |
+
+**RC3's S lines (netlist rc3_9, 2026-12-08).**  RC3 moved 16 of the 17 S-line nets to other pins (S11 stayed) so that
+each leaves J1 toward where it goes on the board: the four TELEM lines on the upper row's west pins toward the TELEM
+port, F9P B's bus down the B.Cu channel beside REFCLK's lane, then F9P A's bus, PPS_F9P along the north edge, and
+ALERT_N, TX_EN, PPS, REF_MON and TRIG south.  The order came from routing trials (docs/LAYOUT.md, "Pod layout agent
+16's state"); the last column keeps RC2.1's, which was never manufactured.  Every S pin is in bank 34 at VIO2.  Only
+S11 (L4) and S13 (L5) are clock-capable (MRCC; S13 the P side), and the gateware needs neither: S_PPS's ISERDES is
+clocked by a BUFIO and a BUFR from the P2C_CLK MMCM, which reach any bank-34 pin (one clock region), and REF_MON
+reaches its BUFG through the fabric (`CLOCK_DEDICATED_ROUTE FALSE`), as it did from RC2.1's P2.  S7 (N5) is a VREF
+pin, a plain I/O at LVCMOS33.  The gateware's pins follow this table (`gateware/constraints/dctx_pins.xdc`, built
+2026-12-08); `tools/doc_check.py` checks the table against the netlist and the constraints against the table.
 
 **The F9P links and the autopilot's port (round seven, docs/TELEMETRY.md items 12-13; the F9P links as rebuilt after
 Prompts 41-42, docs/research/STORAGE_AND_F9P_LINK.md 3-4), all 3.3 V.**  The Brain-1's S lines are all wired to bank 34
-(`docs/research/SYZYGY_TXR_FACTS.md`: S0-S17 connected), so S6-S10, S12 and S14-S16 are live pins; S17 is the one left.
+(`docs/research/SYZYGY_TXR_FACTS.md`: S0-S17 connected), so every S line is a live pin; S17 is the one left.
 
 - **The ZED-F9Ps:** their UART1 belongs to the Cube Orange and their UART2 to the RTK yaw link, so the pod reads each
   F9P on its unused Qwiic I2C port, one bus each, both F9Ps at their default 0x42 (nothing written to their flash),
@@ -68,29 +79,29 @@ Prompts 41-42, docs/research/STORAGE_AND_F9P_LINK.md 3-4), all 3.3 V.**  The Bra
 | Connector | Pin | Name (the far end's) | Direction | S line |
 |---|---|---|---|---|
 | J901, JST GH-6 (SM06B-GHS-TB), F9P A (SparkFun GPS-16481's Qwiic port plus its PPS pin) | 1 | QWIIC_3V3 | in (sense) | U903's EN |
-| | 2 | SDA | both | S7 |
-| | 3 | SCL | both | S14 |
+| | 2 | SDA | both | S13 (RC2.1: S7) |
+| | 3 | SCL | both | S15 (RC2.1: S14) |
 | | 4 | GND | | |
-| | 5 | TIMEPULSE | in | S11 (U902) |
+| | 5 | TIMEPULSE | in | S11 (U902; RC2.1 the same) |
 | | 6 | GND | | |
 | J902, the same, F9P B | 1 | QWIIC_3V3 | in (sense) | U906's EN |
-| | 2 | SDA | both | S6 |
-| | 3 | SCL | both | S15 |
+| | 2 | SDA | both | S16 (RC2.1: S6) |
+| | 3 | SCL | both | S14 (RC2.1: S15) |
 | | 4 | GND | | |
-| | 5 | TIMEPULSE | in | S16 (U907) |
+| | 5 | TIMEPULSE | in | S10 (U907; RC2.1: S16) |
 | | 6 | GND | | |
 | J406, JST GH-6 (SM06B-GHS-TB), the Cube Orange's TELEM2 port: the Pixhawk connector standard's pinout, named from the autopilot's side; a 1:1 cable | 1 | VCC (the autopilot's 5 V) | | not connected: the pod takes nothing from it |
-| | 2 | TX (its output) | in | S8 |
-| | 3 | RX (its input) | out | S9 |
-| | 4 | CTS (its input) | out | S12 (the gateware's RTS) |
-| | 5 | RTS (its output) | in | S10 (the gateware's CTS) |
+| | 2 | TX (its output) | in | S0 (RC2.1: S8) |
+| | 3 | RX (its input) | out | S5 (RC2.1: S9) |
+| | 4 | CTS (its input) | out | S3 (the gateware's RTS; RC2.1: S12) |
+| | 5 | RTS (its output) | in | S1 (the gateware's CTS; RC2.1: S10) |
 | | 6 | GND | | |
 
 The F9P cable: a Qwiic JST-SH 4 at the F9P's end (black GND, red 3.3 V, blue SDA, yellow SCL) plus a wire from the
 SparkFun board's PPS pin, each signal twisted with a ground, 1 m at most; the SH end has only a friction lock, so tie
 it.  The firmware's rules for the F9Ps' I2C keys (RAM layer only, I2C-port keys only, polled at 10-20 Hz) are in
 STORAGE_AND_F9P_LINK.md 3.  ArduPilot: SERIAL2_PROTOCOL 2 (MAVLink 2) on TELEM2, BRD_SER2_RTSCTS 2 (auto) or 0 if the
-gateware leaves S12 undriven, 460800 or 921600 baud.
+gateware leaves S_FC_CTS (S3) undriven, 460800 or 921600 baud.
 
 ## 2. Clocks
 
@@ -106,7 +117,7 @@ gateware leaves S12 undriven, 460800 or 921600 baud.
 **What the pMCU controls (rev B, firmware 0.2; `firmware/CHANGES-revB.md`).** The PLL, both attenuators, both
 filter banks (rows A-D, 3.6), the flip-flops' half of the transmit enable (3.4), the heaters, ALERT_N and the
 telemetry. **Not the GNSS timing receiver:** its LNAs, samplers and RX muxes belong to the Brain-1's gateware.
-S2 (`S_RX_SEL`) switches the RX muxes and S3 (`S_GNSS_EN`) the LNAs' LP5907 (section 1); neither line reaches a
+`S_RX_SEL` (S9) switches the RX muxes and `S_GNSS_EN` (S7) the LNAs' LP5907 (section 1); neither line reaches a
 pMCU pin, and the pMCU has no free pin to read them. Its only view of the receiver is the LNAs' rail, +2V8_GNSS, on
 U411 channel 3 (`GNSS_MV`, `GNSS_MA`, STATUS[15]: 3.6). Rev B also removed the -3.3 V rail (the PE42540s make their
 own), so STATUS[13] is reserved.
@@ -196,7 +207,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 14 | PA3 | ADC IN3 | `DET_B_ADC` | channel B's, through 1 k (bench check: the bootloader with PA3 low) |
 | 15 | PA4 | ADC IN4 | `MON_5V` | +5V (after the fuse) through 20 k / 10 k |
 | 16 | PA5 | ADC IN5 | `HEAT4_I` | group 4's sense resistor (1 ohm: 0-0.4 V), as HEAT1-3_I.  Was MON_3V3_PLL |
-| 17 | PA6 | GPIO, open drain | `S_ALERT_N` (via the S1 line) | 10 k pull-up to VIO on the pod.  Was MON_3V3_RF (ADC IN6, no longer scanned).  PA6 is also the system bootloader's SPI1 MISO (AF0): check on the bench that the bootloader leaves it alone |
+| 17 | PA6 | GPIO, open drain | `S_ALERT_N` (via the S2 line; RC2.1's S1) | 10 k pull-up to VIO on the pod.  Was MON_3V3_RF (ADC IN6, no longer scanned).  PA6 is also the system bootloader's SPI1 MISO (AF0): check on the bench that the bootloader leaves it alone |
 | 18 | PA7 | ADC IN7 | `MON_2V5_CML` | through 10 k / 10 k |
 | 19, 20, 21 | PB0, PB1, PB2 | ADC IN8-10 | `HEAT1_I`, `HEAT2_I`, `HEAT3_I` | groups 1-3's sense resistors (1 ohm: 0-0.4 V) |
 | 22 | PB10 | GPIO out | `BAND_B_V1` | channel B's first PE42540's V1 (its second's through one 74LVC2G14 gate, inverted: `BAND_B_V1N`); **100 k pull-down** (with `BAND_B_V2`: L L, channel B's row D, until the pMCU runs; codes in 3.6).  Was a spare ADC input (IN11), no longer scanned |
@@ -278,7 +289,7 @@ cut-off works with the pMCU crashed, in reset or in its bootloader, **once the f
 | 0x5C | `BAND_DRIVEN` | read-only, `BAND`'s layout: the rows the V1/V2 lines now select (equal to `BAND` within a main-loop pass) |
 | 0x5E | `HEATER_MA3` | group 4's measured current, mA (HEAT4_I) |
 | 0x60-0x69 | `RAIL_MA[0..4]` | signed mA, `RAIL`'s order: the 5 V input (heaters included), +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V input |
-| 0x6A | `GNSS_MV` | **rev B:** signed mV, +2V8_GNSS (the GNSS LNAs' LP5907, U901), U411 channel 3's bus voltage.  0 while S3 holds the LNAs off.  Rev A had `NEG3V3_MV` here (the -3V3 rail, gone) |
+| 0x6A | `GNSS_MV` | **rev B:** signed mV, +2V8_GNSS (the GNSS LNAs' LP5907, U901), U411 channel 3's bus voltage.  0 while `S_GNSS_EN` holds the LNAs off.  Rev A had `NEG3V3_MV` here (the -3V3 rail, gone) |
 | 0x6C | `POWER_IN_MW` | mW: the pod's input power, 5 V and 3.3 V, V x I |
 | 0x6E-0x75 | `TEMP_X[0..3]` | signed 0.01 C, the TMP1075s: [0] U510 the cold end by the regulators, [1] U511 under channel A's filter bank, [2] U512 under channel B's, [3] U513 the far end beside OUT A.  Monitoring only |
 | 0x76 | `GNSS_MA` | **rev B:** signed mA, +2V8_GNSS's current (U411 channel 3, R901 50 mohm: 0.8 mA LSB).  About 37-40 mA with the eight BGA524N6 on, 0 off |
@@ -350,9 +361,9 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
   +2V5_CML and +3V3): +3V3_PLL, +3V3_RF and the 3.3 V input 3.135-3.465 V, +2V5_CML 2.375-2.625 V (+-5 %), the
   5 V input 4.5-5.5 V.
 - **+2V8_GNSS** (rev B): bad when it carries more than 5 mA (the LNAs on, or a fault) and reads outside 2.7-2.9 V,
-  two cycles in a row either way: STATUS[15] and the alert latch.  The carrier switches the rail with S3, which the
-  pMCU cannot see, so 0 V at 0 mA is "off", not a fault; a dead LDO with S3 high looks the same, and only the
-  gateware, which drives S3, can tell the two apart (`GNSS_MV`, `GNSS_MA`).
+  two cycles in a row either way: STATUS[15] and the alert latch.  The carrier switches the rail with `S_GNSS_EN`,
+  which the pMCU cannot see, so 0 V at 0 mA is "off", not a fault; a dead LDO with it high looks the same, and only
+  the gateware, which drives it, can tell the two apart (`GNSS_MV`, `GNSS_MA`).
 - **-3V3** (rev A only): gone with the ADRF5040s and the LM2776.  STATUS[13] now carries the round-seven sensors'
   alarm (below).
 - **A chip missing or failed:** its FAULTS bit (the round-seven chips: SENS_FAULTS), STATUS[14], the alert latch.
@@ -437,7 +448,7 @@ line it watches.  The GNSS inputs themselves (J701, J801) are edge SMAs (docs/HA
 | J202, J302 | FF A, FF B | each channel's flip-flop output after the balun, before the rows (BANK_x_IN) | 1 k |
 | J203, J303 | POST A, POST B | each channel's filtered signal at the attenuator's input (the detector tap) | 1 k |
 | J702, J802 | SAMP 0, SAMP 1 | each GNSS sampler's D input; SMT MMCX, on the bottom beside its tap | 1 k |
-| J404 | TRIG OUT | S5 through a 74LVC1G17 and 68 ohm (short-proof) | - |
+| J404 | TRIG OUT | `S_TRIG` (S12) through a 74LVC1G17 and 68 ohm (short-proof) | - |
 
 Test pads (1 mm): the ADC's spare inputs AIN3 and AIN4, SNS_SCL, SNS_SDA, SPI_SCK, SPI_MOSI, PPS, +5V, +3V3, +3V3_PLL,
 +3V3_RF, +2V5_CML, +2V8_GNSS, VIO and two grounds.

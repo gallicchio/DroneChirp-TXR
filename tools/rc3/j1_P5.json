@@ -1,0 +1,22 @@
+{
+ "note": "P1 with S_REF_MON on the pin 17 mouth and S_PPS on 21",
+ "pins": {
+  "S_FC_TX": "14",
+  "S_FC_RTS": "16",
+  "S_FC_CTS": "18",
+  "S_FC_RX": "20",
+  "S_ALERT_N": "22",
+  "S_TRIG": "24",
+  "S_PPS_F9P": "26",
+  "S_F9PA_SDA": "28",
+  "S_F9PA_SCL": "30",
+  "S_PPS": "21",
+  "S_TX_EN": "19",
+  "S_REF_MON": "17",
+  "S_GNSS_EN": "23",
+  "S_RX_SEL": "25",
+  "S_PPS_F9PB": "27",
+  "S_F9PB_SCL": "29",
+  "S_F9PB_SDA": "31"
+ }
+}

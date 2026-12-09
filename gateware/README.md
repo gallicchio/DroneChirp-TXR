@@ -13,14 +13,14 @@ design is adapted from the bench design in `Quantum-FPGA/Brain-1_Jason` (its REA
 sections 3, 4, 8, 10 and 13), whose transceiver settings, clock-domain helpers, register
 style and Linux access layer it reuses.
 
-**Status (2026-12-01): simulated and built; never run on hardware.** No pod exists yet.
+**Status (2026-12-08): simulated and built for RC3's S lines; never run on hardware.** No pod exists yet.
 
 | | |
 |---|---|
 | Testbenches (Icarus Verilog 14) | 4 of 4 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5), REF_MON and TRIG OUT (8) |
 | Host tests of the Linux tools | 46 of 46 pass (`sw/test_sw.py`, with fake register file and fake pod) |
-| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-01 22:07 (version 2: lane polarity, S2, S3, TRIG OUT, and REF_MON counted in its own clock for the 125 MHz reference: rtl/refmon_trig.v), Vivado 2024.1, timing met: WNS **+0.378 ns**, WHS **+0.037 ns**; REF_MON's clock constrained at 200 MHz, +1.171 ns. The 19:49 build (REF_MON sampled in FCLK0) had +0.295 / +0.020 ns |
-| Resources | 12.0 % of LUTs, 11.2 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 8 of 32 BUFGs |
+| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-08 22:15 **for RC3's S-line pins** (netlist rc3_9: section 2, "S lines"; on an RC2.1 pod its S lines would land on the wrong pins), Vivado 2024.1, timing met: WNS **+0.314 ns**, WHS **+0.025 ns**; REF_MON's clock constrained at 200 MHz, +1.354 ns (section 4). Version 2 as before (lane polarity, S_RX_SEL and S_GNSS_EN driven, TRIG OUT, and REF_MON counted in its own clock for the 125 MHz reference: rtl/refmon_trig.v); only the pins and comments changed. The 2026-12-01 22:07 build (RC2.1's pins) had +0.378 / +0.037 ns, its 19:49 build (REF_MON sampled in FCLK0) +0.295 / +0.020 ns |
+| Resources | 12.1 % of LUTs, 11.4 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 9 of 32 BUFGs |
 | On hardware | nothing yet (section 8 lists what to check first) |
 
 ## Contents
@@ -48,10 +48,10 @@ style and Linux access layer it reuses.
 | [`rtl/pps_frontend.v`](rtl/pps_frontend.v) | P2C_CLK input, its MMCM, and the 8x ISERDES on the PPS pin (Xilinx primitives; not simulated) |
 | [`rtl/cdc.v`](rtl/cdc.v), [`rtl/axil_bridge.v`](rtl/axil_bridge.v), [`rtl/drp_bridge.v`](rtl/drp_bridge.v), [`rtl/freq_counter.v`](rtl/freq_counter.v) | Copied unchanged from the bench design |
 | [`tb/`](tb/) | `tb_lb_checker.v`, `tb_pattern_switch.v`, `tb_pps_tagger.v`, `gen_mem.py` (pattern files to `$readmemh`), `run_tests.sh` |
-| [`constraints/dctx_pins.xdc`](constraints/dctx_pins.xdc) | Port B pins from INTERFACES.md; **`S_IOSTANDARD` is the one setting that follows VIO** |
+| [`constraints/dctx_pins.xdc`](constraints/dctx_pins.xdc) | Port B pins from INTERFACES.md (RC3's S lines; `tools/doc_check.py` checks them against its table); **`S_IOSTANDARD` is the one setting that follows VIO** |
 | [`constraints/dctx_impl.xdc`](constraints/dctx_impl.xdc) | Clock groups, the P2C_CLK MMCM's site, eye-scan enable |
 | [`tcl/build.tcl`](tcl/build.tcl), [`tcl/build.sh`](tcl/build.sh), [`tcl/gtp_core.tcl`](tcl/gtp_core.tcl), [`tcl/ps7_brain1.tcl`](tcl/ps7_brain1.tcl) | Scripted Vivado 2024.1 build (the last copied from the bench design) |
-| [`sw/dctx.py`](sw/dctx.py) | Runs on the Brain-1: status, patterns, TX_EN, the RX mode (`rxsel`, S2) and the GNSS LNAs (`gnss`, S3), loopback, PPS, TX controls, DRP, eye scan, the pod's band select (`band`) and its telemetry (`pod`, `info --pod`), both I2C only |
+| [`sw/dctx.py`](sw/dctx.py) | Runs on the Brain-1: status, patterns, TX_EN, the RX mode (`rxsel`, S_RX_SEL) and the GNSS LNAs (`gnss`, S_GNSS_EN), loopback, PPS, TX controls, DRP, eye scan, the pod's band select (`band`) and its telemetry (`pod`, `info --pod`), both I2C only |
 | [`sw/eye_search.py`](sw/eye_search.py) | Runs on the Brain-1: steps the pod's `SYSREF_DELAY`, sets the middle of the widest error-free window |
 | [`sw/podi2c.py`](sw/podi2c.py), [`sw/dctx_pattern.py`](sw/dctx_pattern.py) | The pod's I2C registers (with `BAND`, `BAND_DRIVEN` and the telemetry), a snapshot and its decoding; the pattern file format, and what a pattern looks like to the checker and the receiver (`window_report`) |
 | [`sw/memio.c`](sw/memio.c) | Register access for a Python without `mmap` (not needed on the stock image) |
@@ -186,7 +186,7 @@ run exceeds 31 bits (PRBS-31's, which the bench verified the receiver with).
 
 P2C_CLK (117.1875 MHz LVDS on U2/U1, no internal termination: bank 34 is at 3.3 V) drives
 an MMCM (VCO 937.5 MHz) that makes the fabric clock `pclk` and, through a BUFIO and a BUFR,
-the clocks of a 1:8 DDR ISERDES on the PPS pin (S13, L5): eight samples per P2C_CLK cycle,
+the clocks of a 1:8 DDR ISERDES on the PPS pin (S6, P3; RC2.1's S13, L5): eight samples per P2C_CLK cycle,
 1.067 ns apart (937.5 Mb/s, within the -1 grade's 950 Mb/s and BUFIO's 600 MHz). An edge is
 taken in cycle *n* when the last sample of cycle *n-1* was low, a sample of cycle *n* is
 high, and all of cycle *n+1* is high (so glitches shorter than a cycle are ignored); after
@@ -209,16 +209,27 @@ Building with `tcl/build.sh <dir> 0` replaces the ISERDES with a two-flop sample
 
 ### S lines
 
-| Pin | Signal | Here |
-|---|---|---|
-| S0 (P1) | TX_EN out | low after configuration. `IO_CTRL[0]` asks for it; it goes high only while the GTP PLL is locked and both transmitters are out of reset, unless `IO_CTRL[1]` overrides that |
-| S1 (M3) | ALERT_N in | live level, a sticky flag (cleared by `IO_CTRL[8]`) and a count of falling edges; weak pull-up |
-| S11 (L4) | `S_PPS_F9P` in | rev B: the ZED-F9P's TIMEPULSE (rev A: a test pad); its level only, in `STATUS[7]` (the second tagger is not built); weak pull-down |
-| S2 (N1) | `S_RX_SEL` out | rev B: `IO_CTRL[16]`, low after configuration (and the pod's 10 k pull-down, R907). Low: the pod's four HD3SS3212s put each flip-flop's loopback tap on its RX pair (U712 into U711 on lane 0, U812 into U811 on lane 1); high: the GNSS samplers, with each tap on a 49.9 ohm dummy. `dctx.py rxsel` (section 6). Drive 4 mA, slow |
-| S3 (N3) | `S_GNSS_EN` out | rev B: `IO_CTRL[17]`, low after configuration. High enables the LP5907 (U901) that makes +2V8_GNSS for the eight LNAs, through 2.2 k / 10 k (R902, R903). `dctx.py gnss` (section 6). Drive 4 mA, slow |
-| S4 (P2) | REF_MON in | round seven (version 2): the GPSDO's reference through U105 on the pod (RC2.1: the LTC6957-1's OUT2; RC3: REF IN's bypass node, the squarer DNP), sampled in FCLK0 (P2 is not clock-capable) and counted against FCLK0 and against each PPS (`rtl/refmon_trig.v`). Written for 10 MHz (12.5 samples a period). **The flight reference is 125 MHz from 2026-12-01** (the drone's LBE-1421; docs/HARNESS.md), and FCLK0 is 125 MHz too, so this sampler cannot count it: it would count only the beat between the two. RC3's feed is also estimated too weak at 125 MHz (docs/INTERFACES.md, S4). Open: a clock-capable route, an oversampling input (ISERDES), or a divider on the pod. A lab 10 MHz still counts as written; weak pull-down, so a pod without it reads absent |
-| S5 (R4) | TRIG OUT | round seven (version 2): from lane 0's transmit clock, the source in `TRIG_CTRL`; to the pod's 74LVC1G17 and the TRIG OUT MMCX |
-| S13 (L5) | PPS in | as above; weak pull-down |
+RC3's assignment (netlist rc3_9, 2026-12-08; docs/INTERFACES.md section 1, whose last column gives RC2.1's): Pod
+layout agent 16 moved the S lines so that each leaves J1 toward where it goes on the board, by routing trials
+(docs/LAYOUT.md, "Pod layout agent 16's state"). All are bank 34 at VIO2. Only S11 (L4) and S13 (L5) are
+clock-capable (MRCC) and neither port here needs that: the PPS ISERDES takes its clocks from the P2C_CLK MMCM's BUFIO
+and BUFR, which reach any bank-34 pin (one clock region, X1Y1), and REF_MON reaches its BUFG through the fabric
+(`CLOCK_DEDICATED_ROUTE FALSE`), as it did from RC2.1's P2. S7 (N5) is a VREF pin, a plain I/O at LVCMOS33. S11
+did not move.
+
+| Pin (RC3) | Signal | RC2.1 | Here |
+|---|---|---|---|
+| S4 (P2), pin 19 | TX_EN out | S0 (P1) | low after configuration. `IO_CTRL[0]` asks for it; it goes high only while the GTP PLL is locked and both transmitters are out of reset, unless `IO_CTRL[1]` overrides that |
+| S2 (N1), pin 17 | ALERT_N in | S1 (M3) | live level, a sticky flag (cleared by `IO_CTRL[8]`) and a count of falling edges; weak pull-up |
+| S11 (L4), pin 26 | `S_PPS_F9P` in | the same | rev B: the ZED-F9P's TIMEPULSE (rev A: a test pad); its level only, in `STATUS[7]` (the second tagger is not built); weak pull-down |
+| S9 (N6), pin 24 | `S_RX_SEL` out | S2 (N1) | rev B: `IO_CTRL[16]`, low after configuration (and the pod's 10 k pull-down, R907). Low: the pod's four HD3SS3212s put each flip-flop's loopback tap on its RX pair (U712 into U711 on lane 0, U812 into U811 on lane 1); high: the GNSS samplers, with each tap on a 49.9 ohm dummy. `dctx.py rxsel` (section 6). Drive 4 mA, slow |
+| S7 (N5), pin 22 | `S_GNSS_EN` out | S3 (N3) | rev B: `IO_CTRL[17]`, low after configuration. High enables the LP5907 (U901) that makes +2V8_GNSS for the eight LNAs, through 2.2 k / 10 k (R902, R903). `dctx.py gnss` (section 6). Drive 4 mA, slow |
+| S8 (N4), pin 23 | REF_MON in | S4 (P2) | round seven (version 2): the GPSDO's reference through U105 on the pod (RC2.1: the LTC6957-1's OUT2; RC3: REF IN's bypass node, the squarer DNP, with C155's speed-up across R149 since rc3_8). It clocks its own Gray counter through a BUFG (N4 is not clock-capable, so the route is through the fabric), constrained to 200 MHz; FCLK0 samples the count, and counts it against FCLK0 and against each PPS (`rtl/refmon_trig.v`): 125 MHz in flight (the drone's LBE-1421; docs/HARNESS.md) or a lab 10 MHz. Not yet run on a board. Weak pull-down, so a pod without it reads absent |
+| S12 (M4), pin 27 | TRIG OUT | S5 (R4) | round seven (version 2): from lane 0's transmit clock, the source in `TRIG_CTRL`; to the pod's 74LVC1G17 and the TRIG OUT MMCX |
+| S6 (P3), pin 21 | PPS in | S13 (L5) | as above; weak pull-down |
+
+The round-seven lines (the autopilot's TELEM port on S0, S1, S3 and S5; the F9P I2C buses on S13-S16; F9P B's PPS on
+S10) are not in the gateware yet. S17 (P7) is not connected on the pod.
 
 ### Transceiver controls kept from the bench design
 
@@ -249,17 +260,17 @@ writing 1 acts once, they read back as 0.
 | Offset | Name | Access | Contents |
 |---|---|---|---|
 | `0x000` | `ID` | R | `0x44435458` ("DCTX") |
-| `0x004` | `INFO` | R | `[15:0]` line rate in Mb/s (3750), `[19:16]` RX output divider (1), `[20]` TX buffer bypassed, `[21]` RX buffer bypassed (0), `[23]` PPS ISERDES built in, `[31:24]` version (2; 1 before REF_MON, TRIG OUT, S2 and S3) |
+| `0x004` | `INFO` | R | `[15:0]` line rate in Mb/s (3750), `[19:16]` RX output divider (1), `[20]` TX buffer bypassed, `[21]` RX buffer bypassed (0), `[23]` PPS ISERDES built in, `[31:24]` version (2; 1 before REF_MON, TRIG OUT, S_RX_SEL and S_GNSS_EN) |
 | `0x008` | `CTRL` | RW | `[0]` TX soft reset, `[1]` RX soft reset (both lanes, the wizard's), `[4]` reset the P2C_CLK MMCM (it also resets itself every 8 ms while unlocked) |
-| `0x00C` | `STATUS` | R | `[0]` GTP PLL0 locked, `[1]` PLL0 reference lost, `[2]` P2C_CLK MMCM locked, `[3]` TX ready (PLL0 locked, both TX reset FSMs done), `[4]` TX_EN pin as driven, `[5]` ALERT_N pin (1 = no alert), `[6]` ALERT_N seen low since cleared, `[7]` S11, `[8]` `[9]` lane 0 / lane 1 TX MMCM locked, `[10]` REF_MON present (more than 1000 edges in the last gate; version 2) |
-| `0x010` | `IO_CTRL` | RW | `[0]` TX_EN request (S0); `[1]` drive TX_EN without the TX-ready interlock; W1 `[8]` clear the ALERT_N flag (reads 0); `[16]` `S_RX_SEL` (S2): 1 = the pod's RX muxes on the GNSS samplers, 0 = on the loopback taps; `[17]` `S_GNSS_EN` (S3): 1 = +2V8_GNSS (the LNAs) on. `[7:2]`, `[15:9]`, `[31:18]` read 0. All 0 after configuration. **Write it only by read-modify-write of your own bits** (`dctx.io_ctrl_update`): a whole-register write turns off the bits it does not mean to touch. The gateware does not reset the receivers when `[16]` changes: `dctx.py rxsel` does (`CTRL[1]`) |
+| `0x00C` | `STATUS` | R | `[0]` GTP PLL0 locked, `[1]` PLL0 reference lost, `[2]` P2C_CLK MMCM locked, `[3]` TX ready (PLL0 locked, both TX reset FSMs done), `[4]` TX_EN pin as driven, `[5]` ALERT_N pin (1 = no alert), `[6]` ALERT_N seen low since cleared, `[7]` S11 (`S_PPS_F9P`), `[8]` `[9]` lane 0 / lane 1 TX MMCM locked, `[10]` REF_MON present (more than 1000 edges in the last gate; version 2) |
+| `0x010` | `IO_CTRL` | RW | `[0]` TX_EN request (S4); `[1]` drive TX_EN without the TX-ready interlock; W1 `[8]` clear the ALERT_N flag (reads 0); `[16]` `S_RX_SEL` (S9): 1 = the pod's RX muxes on the GNSS samplers, 0 = on the loopback taps; `[17]` `S_GNSS_EN` (S7): 1 = +2V8_GNSS (the LNAs) on. `[7:2]`, `[15:9]`, `[31:18]` read 0. All 0 after configuration. **Write it only by read-modify-write of your own bits** (`dctx.io_ctrl_update`): a whole-register write turns off the bits it does not mean to touch. The gateware does not reset the receivers when `[16]` changes: `dctx.py rxsel` does (`CTRL[1]`) |
 | `0x014` | `ALERT_COUNT` | R | `[15:0]` ALERT_N falling edges since configuration |
 | `0x018`, `0x01C` | `FREQ_TX0`, `FREQ_TX1` | R | transmit word clock cycles in one gate |
 | `0x020`, `0x024` | `FREQ_RX0`, `FREQ_RX1` | R | recovered word clock cycles in one gate |
 | `0x028` | `FREQ_P2C` | R | P2C_CLK (`pclk`) cycles in one gate |
 | `0x02C`, `0x030` | `FREQ_GATE`, `FCLK_HZ` | R | gate length in FCLK0 cycles (2^26), nominal FCLK0 (125000000) |
-| `0x034` | `TRIG_CTRL` | RW | TRIG OUT on S5 (version 2): `[2:0]` source (0 the level `[4]`, 1 lane 0's pattern start, 2 the PPS edge, 3 the eye-search level `[6]`), `[5]` invert, `[31:16]` pulse width in transmit words (5.33 ns); after configuration 0x0020_0001 (the pattern start, 32 words) |
-| `0x038` | `FREQ_REFMON` | R | REF_MON (S4) rising edges in one gate (version 2): Hz = count x `FCLK_HZ` / `FREQ_GATE` |
+| `0x034` | `TRIG_CTRL` | RW | TRIG OUT on S12, `S_TRIG` (version 2): `[2:0]` source (0 the level `[4]`, 1 lane 0's pattern start, 2 the PPS edge, 3 the eye-search level `[6]`), `[5]` invert, `[31:16]` pulse width in transmit words (5.33 ns); after configuration 0x0020_0001 (the pattern start, 32 words) |
+| `0x038` | `FREQ_REFMON` | R | REF_MON (S8, `S_REF_MON`) rising edges in one gate (version 2): Hz = count x `FCLK_HZ` / `FREQ_GATE` |
 | `0x040` | `PAT_CTRL` | RW | `[0]` pattern 0 bank, `[1]` pattern 1 bank, `[2]` shared (lane 1 plays pattern 0): applied together at the next pattern boundary. W1 `[8]` SYNC: restart both lanes at word 0 now |
 | `0x044` | `PAT_STAT` | R | `[2:0]` lane 0's setting in use, `[3]` lane 0 pending, `[6:4]` lane 1's, `[7]` lane 1 pending, `[8]` some lane does not yet play `PAT_CTRL` |
 | `0x048` | `PAT_INFO` | R | `[9:0]` words per pattern (300), `[15:10]` bits per word (20) |
@@ -298,7 +309,7 @@ writing 1 acts once, they read back as 0.
 | `0x320` | `PPS_TX0` | R | lane 0 at the last edge: `[8:0]` word on TXDATA, `[12]` bank, `[13]` pattern, `[31:28]` captures mod 16 (compare with `PPS_SEQ`) |
 | `0x324` | `PPS_TX0_COUNT` | R | lane 0's transmit word count at that capture |
 | `0x328`, `0x32C` | `PPS_TX1`, `PPS_TX1_COUNT` | R | the same for lane 1 |
-| `0x330` | `PPS_REFMON` | R | REF_MON edges between the last two PPS edges (version 2): 10,000,000 a second from a 10 MHz reference, one count 100 ppb (125,000,000 and 8 ppb from the flight's 125 MHz, once S4 can count it: S4 above) |
+| `0x330` | `PPS_REFMON` | R | REF_MON edges between the last two PPS edges (version 2): 10,000,000 a second from a 10 MHz reference, one count 100 ppb (125,000,000 and 8 ppb from the flight's 125 MHz; not yet seen on a board: REF_MON in section 2) |
 | `0x334` | `PPS_REFMON_TOTAL` | R | REF_MON's running count at the last PPS edge: differences over n seconds give 100 / n ppb at 10 MHz (8 / n ppb at 125 MHz) |
 
 Multi-word values come from other clock domains as coherent snapshots, a few microseconds
@@ -315,7 +326,7 @@ tcl/build.sh /tmp/dctx_build          # build directory: anywhere with ~5 GB fre
 `build.sh` sources `~/Downloads/Xilinx/Vivado/2024.1/settings64.sh` (override with
 `VIVADO_SETTINGS=`), even when another Vivado is first on the PATH (2022.1 is, on the lab
 PC); `build.tcl` refuses any version but 2024.1. Without an argument the project goes to
-`gateware/build/` (git-ignored); the pod repository's disk is 99 % full, so build elsewhere.
+`gateware/build/` (git-ignored); the pod repository's disk is 94 % full (2026-12-08), so build elsewhere.
 A build takes about 3 minutes. The script:
 
 1. makes a block design holding only the Zynq PS with Opal Kelly's settings (FCLK0 125 MHz,
@@ -332,30 +343,42 @@ A build takes about 3 minutes. The script:
    copying the bitstream if timing is not met**;
 5. copies `dctx_3g75.bit` and `.hwh` into `bitstreams/`.
 
-The result of the build in `bitstreams/` (2026-12-01, Vivado 2024.1, from the RTL of 2026-11-26: version 2, the
-lane polarity, S2 and S3, REF_MON and TRIG OUT; reports and log kept in `build/dctx_3g75_20261201/`):
+The result of the build in `bitstreams/` (2026-12-08 22:12-22:15, Vivado 2024.1, for RC3's S lines, netlist rc3_9;
+the RTL of 2026-12-01 22:07 with only comments changed; reports, log and shim kept in `build/dctx_3g75_rc3_9/`, the
+project in `/tmp/dctx_build_rc3_9`):
 
 | | |
 |---|---|
-| Worst setup slack (WNS) | **+0.295 ns**, in lane 1's receive clock (187.5 MHz, 5.333 ns) |
-| Worst hold slack (WHS) | **+0.020 ns**, in FCLK0 |
-| Per clock (setup / hold slack) | FCLK0 +0.749 / +0.020; lane 0 TX +0.671 / +0.065; lane 1 TX +0.943 / +0.122; lane 0 RX +0.510 / +0.043; lane 1 RX +0.295 / +0.030; P2C_CLK (`pclk`) +2.927 / +0.119; ISERDES CLKDIV (BUFR) to `pclk` +5.807 / +0.222 |
-| LUTs | 4110 of 34400 (12.0 %) |
-| Registers | 7738 of 68800 (11.2 %) |
-| Block RAM | 5 of 72 tiles (4 RAMB36 + 2 RAMB18): lane 0's two copies 1 RAMB36 each, lane 1's two 1 RAMB36 + 1 RAMB18 each |
-| Clocking | 3 of 3 MMCMs (two the wizard's, at X1Y2 and X0Y0; P2C_CLK's at X1Y1), 8 of 32 BUFGs, 1 BUFIO, 1 BUFR |
-| I/O | 18 bonded pins, 1 ILOGIC (the ISERDES at L5), 2 GTPE2_CHANNELs (X0Y0, X0Y1) |
-| Build time | 8.5 minutes on the lab PC under load (`nice -n 15`, `general.maxThreads` 4); 3 minutes when it had all 32 threads |
+| Worst setup slack (WNS) | **+0.314 ns**, in lane 0's receive clock (187.5 MHz, 5.333 ns) |
+| Worst hold slack (WHS) | **+0.025 ns**, in lane 0's receive clock |
+| Per clock (setup / hold slack) | FCLK0 +0.703 / +0.055; lane 0 TX +1.135 / +0.058; lane 1 TX +1.744 / +0.055; lane 0 RX +0.314 / +0.025; lane 1 RX +0.567 / +0.042; P2C_CLK (`pclk`) +2.416 / +0.116; ISERDES CLKDIV (BUFR) to `pclk` +5.725 / +0.242; REF_MON (200 MHz) +1.354 / +0.263, its Gray count into FCLK0 (4 ns datapath limit) +2.683 |
+| Pins (read back from the routed design) | `s_tx_en` P2 (S4), `s_alert_n` N1 (S2), `s_pps_f9p` L4 (S11), `s_rx_sel` N6 (S9), `s_gnss_en` N5 (S7, IO_L19N_T3_VREF_34), `s_ref_mon` N4 (S8), `s_trig` M4 (S12), `s_pps` P3 (S6): all bank 34, LVCMOS33, clock region X1Y1 |
+| PPS ISERDES | at P3's ILOGIC (ILOGIC_X1Y64), its BUFIO at BUFIO_X1Y5 and BUFR at BUFR_X1Y5, the P2C_CLK MMCM at MMCME2_ADV_X1Y1 (the same buffers as with L5, ILOGIC_X1Y76) |
+| REF_MON | N4's IBUF (IOB_X1Y58) through the fabric to its BUFG at BUFGCTRL_X0Y3 (DRC PLCK-12, the expected warning for `CLOCK_DEDICATED_ROUTE FALSE`) |
+| LUTs | 4159 of 34400 (12.1 %) |
+| Registers | 7863 of 68800 (11.4 %) |
+| Block RAM | 5 of 72 tiles |
+| Clocking | 3 of 3 MMCMs (two the wizard's, at X1Y2 and X0Y0; P2C_CLK's at X1Y1), 9 of 32 BUFGs, 1 BUFIO, 1 BUFR |
+| I/O | 18 bonded pins, 1 ILOGIC (the ISERDES at P3), 2 GTPE2_CHANNELs (X0Y0, X0Y1) |
+| Checks | no critical warnings; routed DRC: PLCK-12 (above) and REQP-1577 (below), warnings only |
+| Build time | 3 minutes on the lab PC (`nice -n 15`, `general.maxThreads` 8) |
 
-The build of 2026-11-22 (version 1, before the lane polarity, S2, S3, REF_MON and TRIG OUT) had WNS +0.363 ns and
-WHS +0.052 ns, 3953 LUTs and 7444 registers. Its bitstream left S2 and S3 undriven, so the pod's pull-downs held
-it in loopback with the LNAs off; `dctx.py rxsel` and `gnss` say so if they meet it (IO_CTRL reads back 0 there).
+Earlier builds, for RC2.1's S lines: 2026-12-01 22:07 (REF_MON in its own clock; WNS +0.378 ns, WHS +0.037 ns,
+REF_MON +1.171 ns; ISERDES at L5; reports in `build/dctx_3g75_refmon125/`) and 2026-12-01 19:49 (REF_MON sampled
+in FCLK0; WNS +0.295 ns in lane 1's receive clock, WHS +0.020 ns in FCLK0, 4110 LUTs, 7738 registers, 8 BUFGs;
+`build/dctx_3g75_20261201/`; 8.5 minutes under load with 4 threads).
+
+The build of 2026-11-22 (version 1, before the lane polarity, S_RX_SEL, S_GNSS_EN, REF_MON and TRIG OUT) had WNS
++0.363 ns and WHS +0.052 ns, 3953 LUTs and 7444 registers. Its bitstream left S_RX_SEL and S_GNSS_EN (RC2.1's S2 and
+S3) undriven, so the pod's pull-downs held it in loopback with the LNAs off; `dctx.py rxsel` and `gnss` say so if
+they meet it (IO_CTRL reads back 0 there).
 
 To cap Vivado's threads on a shared machine without touching `build.tcl`, point `VIVADO_SETTINGS` at a script
 that sources the real `settings64.sh` and puts a `vivado` wrapper first on the PATH; the wrapper sources a
 two-line Tcl file (`set_param general.maxThreads 4`, then `source .../tcl/build.tcl`) in place of `build.tcl`.
 Vivado copies the parameter into every run script it writes (checked in `synth_1` and the IP runs). The three
-files used on 2026-12-01 are in `build/dctx_3g75_20261201/shim/`.
+files used on 2026-12-01 are in `build/dctx_3g75_20261201/shim/`; those of 2026-12-08 (`maxThreads 8`, the
+implementation's log confirms 8 threads) in `build/dctx_3g75_rc3_9/shim/`, with `started.txt` saying how it was run.
 
 The first build missed timing by 0.30 ns in the checkers (the 16-bit error-sum adder, the
 threshold compare and the state machine in one 5.33 ns clock); latching each block's sum
@@ -455,25 +478,26 @@ python3 dctx.py band A A            # channel A on row A, 10-350 MHz
 python3 dctx.py band both C         # A, B or both; rows A, B, C or D
 python3 dctx.py pod                 # the pod's telemetry (I2C only)
 python3 dctx.py info --pod          # the FPGA's status, then the pod's
-python3 dctx.py gnss on --pod       # S3 high: +2V8_GNSS on; reads the rail back over I2C
-python3 dctx.py rxsel gnss          # S3 high if it is not, S2 high, RX soft reset: the receivers take the samplers
-python3 dctx.py rxsel loopback      # S2 low, RX soft reset, both checkers search again and are cleared
-python3 dctx.py gnss off            # S3 low: the LNAs off
+python3 dctx.py gnss on --pod       # S_GNSS_EN (S7) high: +2V8_GNSS on; reads the rail back over I2C
+python3 dctx.py rxsel gnss          # S7 high if it is not, S9 (RX_SEL) high, RX soft reset: the receivers take the samplers
+python3 dctx.py rxsel loopback      # S9 low, RX soft reset, both checkers search again and are cleared
+python3 dctx.py gnss off            # S7 low: the LNAs off
 ```
 
 **The RX mode and the GNSS LNAs** (rev B; `IO_CTRL[16]` and `[17]`). `rxsel gnss` follows
-docs/gnss_timing/GATEWARE.md 1.1, step 2: S3 high first (unless `--no-gnss-en`, or it is already high),
+docs/gnss_timing/GATEWARE.md 1.1, step 2: S_GNSS_EN (S7) high first (unless `--no-gnss-en`, or it is already high),
 2 ms for +2V8_GNSS and the LNAs (the LP5907's turn-on is 150 us at most, the BGA524N6's settling 8 us), then
-S2 high, then an RX soft reset of both lanes (`CTRL[1]` alone), because the source behind the muxes changed:
-each CDR relocks on its sampler and the receive word boundary is new. The transmit side is not touched: with TX
-and RX both on PLL0 the wizard's RX reset machine does not reset the PLL, and it has no MMCM to reset (the RX
-buffer is on), so TX_EN, the patterns and the transmit word phase carry on. `rxsel loopback` lowers S2, resets
-the receivers the same way, and makes both checkers search again; it leaves S3 as it is. `gnss on|off` moves S3
-alone (the "front end alive" test of GATEWARE.md 4.2). `rxsel` or `gnss` with no argument, and `info`, show both
-lines. Every command changes only its own bits of `IO_CTRL`, so `txen` keeps S2 and S3, and `rxsel` and `gnss`
-keep TX_EN. `eye_search.py` refuses to run with S2 high (it would see sampler bits, not the loopback). With S2
-high the loopback checkers see the samplers' random bits and stay in `search`; that is expected. The bitstream
-of 2026-11-22 (version 1) reads `IO_CTRL[16:17]` as 0, and the two commands stop with a message.
+S_RX_SEL (S9) high, then an RX soft reset of both lanes (`CTRL[1]` alone), because the source behind the muxes
+changed: each CDR relocks on its sampler and the receive word boundary is new. The transmit side is not touched:
+with TX and RX both on PLL0 the wizard's RX reset machine does not reset the PLL, and it has no MMCM to reset (the
+RX buffer is on), so TX_EN, the patterns and the transmit word phase carry on. `rxsel loopback` lowers S_RX_SEL,
+resets the receivers the same way, and makes both checkers search again; it leaves S_GNSS_EN as it is. `gnss on|off`
+moves S_GNSS_EN alone (the "front end alive" test of GATEWARE.md 4.2). `rxsel` or `gnss` with no argument, and
+`info`, show both lines. Every command changes only its own bits of `IO_CTRL`, so `txen` keeps S_RX_SEL and
+S_GNSS_EN, and `rxsel` and `gnss` keep TX_EN. `eye_search.py` refuses to run with S_RX_SEL high (it would see
+sampler bits, not the loopback). With S_RX_SEL high the loopback checkers see the samplers' random bits and stay in
+`search`; that is expected. The bitstream of 2026-11-22 (version 1) reads `IO_CTRL[16:17]` as 0, and the two
+commands stop with a message.
 
 `pod` reads the pMCU's register block (0x4000-0x407F) in four aligned 32-byte reads and prints
 every rail's voltage and current (+5V, +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V input; VIO),
@@ -543,7 +567,7 @@ switches.
 | | |
 |---|---|
 | Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures |
-| Verified by the build | the wizard's PLL settings for 117.1875 MHz; each lane's receiver on its own recovered clock; the P2C_CLK clocking (MMCM in the CMT beside bank 34, BUFIO and BUFR in its region, the ISERDES at L5); timing met in every domain; the RAMs mapped to block RAM with the power-up contents |
+| Verified by the build | the wizard's PLL settings for 117.1875 MHz; each lane's receiver on its own recovered clock; the P2C_CLK clocking (MMCM in the CMT beside bank 34, BUFIO and BUFR in its region, the ISERDES at P3 since RC3's pins, L5 before); timing met in every domain; the RAMs mapped to block RAM with the power-up contents |
 | Verified on the PC | the tools' packing, window choice, I2C byte layout and command code paths against fakes |
 | **Not verified at all** | anything on hardware: the GTP at 117.1875 MHz, the loopback through a real flip-flop, the ISERDES bit order, P2C_CLK's signal quality without termination at the FPGA, the I2C protocol against the real pMCU firmware, the FCLK0 checks on the stock image, timing of the PPS path against real GPS |
 
@@ -655,7 +679,7 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
 
 Proposed changes; INTERFACES.md itself was not edited.
 
-1. **S0 TX_EN during configuration.** If the Brain-1 holds PUDC_B low, every user pin of an
+1. **TX_EN (S4; RC2.1's S0) during configuration.** If the Brain-1 holds PUDC_B low, every user pin of an
    unconfigured or configuring PL has a pull-up of 90-330 uA (DS187, about 10 kohm to
    3.3 V at worst). That holds whenever the PL is reconfigured, not only at power-up. The
    pod's pull-down must win: 2.2 kohm or less on the connector side of the TX_EN buffer

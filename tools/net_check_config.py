@@ -11,6 +11,31 @@ DNP_OK = {"RC3-2 squarer bypass +", "RC3-2 squarer bypass -"}      # (RC3: the L
 NC_PADS = {}
 
 
+# ---- J1's S lines: the pin is looked up by net name in the netlist being checked.  RC3 (netlist rc3_9 on, Pod layout
+# agent 16, 2026-12-08) put the S lines on other J1 pins than RC2.1 (hardware/), so a path names the S line's net and
+# reaches J1 on whichever pin carries it there.  Which pin each net should be on is docs/INTERFACES.md section 1's
+# table (RC3's nets, RC2.1's in its last column), and tools/doc_check_config.py checks that table against the netlist;
+# these paths check the wiring from each chip to the connector.
+def _j1_pins():
+    from net_check import read_netlist, short
+    _, _, pins = read_netlist(os.path.join(ROOT, NETLIST))
+    out = {}
+    for (ref, pin), (net, _f, _t) in pins.items():
+        if ref == "J1":
+            out.setdefault(short(net), []).append(pin)
+    return out
+
+
+J1_PINS = _j1_pins()
+
+
+def S(net):
+    """The hop at J1's pin on the S line `net` in the netlist being checked.  A net J1 does not carry on exactly one pin
+    gives a pin no netlist has, so the path reports it MISSING."""
+    pins = J1_PINS.get(net, [])
+    return ("J1", pins[0] if len(pins) == 1 else "%s on %d pins" % (net, len(pins)))
+
+
 # the paths, as (ref, pin) hops; each consecutive pair must share a net, through two-pin parts
 def bank_paths():
     """Each channel's four rows, flip-flop to jack (rev B): the balun, the incoming PE42540 (U?06) from RFC (13) to the
@@ -71,27 +96,27 @@ def gnss_paths():
                                                 ("R%s20" % g, "2"), ("R%s21" % g, "2"), ("R%s21" % g, "1"), (U(12), "15"),
                                                 (U(12), "3"), (ff, "10")]
         out["GNSS %d injection" % lane] = [(ff, "11"), (U(10), "2"), (U(10), "3"), (ff, "10")]
-        out["GNSS %d RX select" % lane] = [("J1", "17"), (U(11), "9")]
-        out["ch %s tap switch select" % "AB"[lane]] = [("J1", "17"), (U(12), "9")]
-    out["GNSS LNAs' enable"] = [("J1", "18"), ("U901", "3")]
+        out["GNSS %d RX select" % lane] = [S("S_RX_SEL"), (U(11), "9")]
+        out["ch %s tap switch select" % "AB"[lane]] = [S("S_RX_SEL"), (U(12), "9")]
+    out["GNSS LNAs' enable"] = [S("S_GNSS_EN"), ("U901", "3")]
     # round seven (docs/TELEMETRY.md items 1, 8, 12, 13): REF_MON, TRIG OUT, the F9P's UART, the autopilot's TELEM
-    out["REF_MON"] = [("U101", "8"), ("U105", "3"), ("U105", "5"), ("J1", "19")]
-    out["TRIG OUT"] = [("J1", "20"), ("U415", "2"), ("U415", "4"), ("J404", "1")]
+    out["REF_MON"] = [("U101", "8"), ("U105", "3"), ("U105", "5"), S("S_REF_MON")]
+    out["TRIG OUT"] = [S("S_TRIG"), ("U415", "2"), ("U415", "4"), ("J404", "1")]
     # the ZED-F9Ps' Qwiic buses (round seven, docs/research/STORAGE_AND_F9P_LINK.md 3): each TCA4307's OUT side on the
     # cable, its IN side on the S line (stuck-bus recovery clocks OUT); its EN from the cable's 3.3 V
-    out["F9P A SDA"] = [("J901", "2"), ("U903", "7"), ("U903", "6"), ("J1", "22")]
-    out["F9P A SCL"] = [("J901", "3"), ("U903", "2"), ("U903", "3"), ("J1", "29")]
-    out["F9P B SDA"] = [("J902", "2"), ("U906", "7"), ("U906", "6"), ("J1", "21")]
-    out["F9P B SCL"] = [("J902", "3"), ("U906", "2"), ("U906", "3"), ("J1", "30")]
+    out["F9P A SDA"] = [("J901", "2"), ("U903", "7"), ("U903", "6"), S("S_F9PA_SDA")]
+    out["F9P A SCL"] = [("J901", "3"), ("U903", "2"), ("U903", "3"), S("S_F9PA_SCL")]
+    out["F9P B SDA"] = [("J902", "2"), ("U906", "7"), ("U906", "6"), S("S_F9PB_SDA")]
+    out["F9P B SCL"] = [("J902", "3"), ("U906", "2"), ("U906", "3"), S("S_F9PB_SCL")]
     out["F9P A enable"] = [("J901", "1"), ("U903", "1")]
     out["F9P B enable"] = [("J902", "1"), ("U906", "1")]
-    out["F9P B PPS"] = [("J902", "5"), ("U907", "2"), ("U907", "4"), ("J1", "31")]
-    out["TELEM TX in"] = [("J406", "2"), ("U904", "1"), ("U904", "6"), ("J1", "23")]
-    out["TELEM RTS in"] = [("J406", "5"), ("U904", "3"), ("U904", "4"), ("J1", "25")]
-    out["TELEM RX out"] = [("J1", "24"), ("U905", "1"), ("U905", "6"), ("J406", "3")]
-    out["TELEM CTS out"] = [("J1", "27"), ("U905", "3"), ("U905", "4"), ("J406", "4")]
+    out["F9P B PPS"] = [("J902", "5"), ("U907", "2"), ("U907", "4"), S("S_PPS_F9PB")]
+    out["TELEM TX in"] = [("J406", "2"), ("U904", "1"), ("U904", "6"), S("S_FC_TX")]
+    out["TELEM RTS in"] = [("J406", "5"), ("U904", "3"), ("U904", "4"), S("S_FC_RTS")]
+    out["TELEM RX out"] = [S("S_FC_RX"), ("U905", "1"), ("U905", "6"), ("J406", "3")]
+    out["TELEM CTS out"] = [S("S_FC_CTS"), ("U905", "3"), ("U905", "4"), ("J406", "4")]
     out["Vtune buffer"] = [("U102", "35"), ("U108", "3"), ("U108", "1"), ("U412", "15")]
-    out["F9P PPS"] = [("J901", "5"), ("U902", "2"), ("U902", "4"), ("J1", "26")]     # F9P A's TIMEPULSE (GH-6 pin 5)
+    out["F9P PPS"] = [("J901", "5"), ("U902", "2"), ("U902", "4"), S("S_PPS_F9P")]     # F9P A's TIMEPULSE (GH-6 pin 5)
     return out
 
 
@@ -111,9 +136,9 @@ PATHS = {
     "bit clock": [("U102", "23"), ("U103", "1"), ("U103", "4"), ("U102", "22")],
     "REFCLK": [("U102", "19"), ("U104", "6"), ("U104", "9"), ("J1", "13"), ("J1", "15"), ("U104", "10")],
     "P2C_CLK": [("U104", "11"), ("J1", "33"), ("J1", "35"), ("U104", "12")],
-    "PPS": [("J402", "1"), ("U402", "2"), ("U402", "4"), ("U403", "4"), ("U403", "3"), ("J1", "28")],
+    "PPS": [("J402", "1"), ("U402", "2"), ("U402", "4"), ("U403", "4"), ("U403", "3"), S("S_PPS")],
     "PPS to pMCU": [("U402", "4"), ("U407", "37")],
-    "TX_EN": [("J1", "14"), ("U401", "3"), ("U401", "4"), ("U407", "34")],
+    "TX_EN": [S("S_TX_EN"), ("U401", "3"), ("U401", "4"), ("U407", "34")],
     "SYZYGY I2C": [("J1", "1"), ("U407", "45"), ("U407", "46"), ("J1", "3")],
     "5 V": [("J1", "2"), ("F401", "1"), ("F401", "2"), ("U404", "1")],
     # loop 1 on the TLV9064's section C since 2026-11-25 (gen/sch_heat.UNIT): + pin 10, out pin 8

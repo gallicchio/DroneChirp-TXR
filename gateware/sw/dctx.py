@@ -6,9 +6,9 @@
     python3 dctx.py pattern load sim/pattern_A.txt -p 0    # load and switch at a pattern boundary
     python3 dctx.py pattern share on           # lane 1 plays pattern 0 too
     python3 dctx.py txen on --pod              # TX_EN high, and the pod's own output enable
-    python3 dctx.py rxsel gnss                 # S3 high (LNAs on), then S2 high (RX muxes to the samplers), RX reset
-    python3 dctx.py rxsel loopback             # S2 low (RX muxes to the loopback taps), RX reset, checkers re-acquire
-    python3 dctx.py gnss on --pod              # S3 alone: +2V8_GNSS (the LNAs' LDO) on; --pod reads the rail back
+    python3 dctx.py rxsel gnss                 # S7 high (LNAs on), then S9 high (RX muxes to the samplers), RX reset
+    python3 dctx.py rxsel loopback             # S9 low (RX muxes to the loopback taps), RX reset, checkers re-acquire
+    python3 dctx.py gnss on --pod              # S7 alone: +2V8_GNSS (the LNAs' LDO) on; --pod reads the rail back
     python3 dctx.py loopback -t 10             # clear, wait 10 s, report each lane's errors
     python3 dctx.py pps -n 5                   # the next five PPS tags, with the pattern's phase
     python3 dctx.py eyescan -l 0 -o eye0.csv   # the receiver's eye on lane 0's loopback
@@ -57,20 +57,21 @@ WORD_HZ = 187500000.0          # transmit word clock at 3.75 Gb/s / 20
 # ---- global registers
 ID, INFO, CTRL, STATUS, IO_CTRL, ALERT_COUNT = 0x000, 0x004, 0x008, 0x00C, 0x010, 0x014
 # IO_CTRL's bits (rtl/dctx_top.v). Every writer changes only its own bits (io_ctrl_update, a read-modify-write), so
-# `txen` and eye_search.py keep the RX mode and the LNAs, and `rxsel` and `gnss` keep TX_EN.
-IO_TX_EN = 1 << 0              # S0 TX_EN request (0 after configuration)
+# `txen` and eye_search.py keep the RX mode and the LNAs, and `rxsel` and `gnss` keep TX_EN.  The S lines named here
+# are RC3's (netlist rc3_9; RC2.1 had TX_EN on S0, RX_SEL on S2, GNSS_EN on S3: docs/INTERFACES.md section 1).
+IO_TX_EN = 1 << 0              # S4 TX_EN request (0 after configuration)
 IO_TX_FORCE = 1 << 1           # drive TX_EN without the TX-ready interlock
 IO_ALERT_CLR = 1 << 8          # W1: clear the ALERT_N flag (reads back 0)
-IO_RX_SEL = 1 << 16            # S2 S_RX_SEL: 1 = the pod's RX muxes on the GNSS samplers, 0 = loopback (after config.)
-IO_GNSS_EN = 1 << 17           # S3 S_GNSS_EN: 1 = +2V8_GNSS on (the LNAs' LP5907, U901), 0 = off (after configuration)
+IO_RX_SEL = 1 << 16            # S9 S_RX_SEL: 1 = the pod's RX muxes on the GNSS samplers, 0 = loopback (after config.)
+IO_GNSS_EN = 1 << 17           # S7 S_GNSS_EN: 1 = +2V8_GNSS on (the LNAs' LP5907, U901), 0 = off (after configuration)
 IO_PULSES = IO_ALERT_CLR       # write-1 bits: never written back by a read-modify-write
-# S3 high to the LNAs' gain settled: the LP5907's turn-on, 80 us typical and 150 us at most (lp5907.pdf, tON), then the
-# BGA524N6's 8 us (bga524n6.pdf, tS); 2 ms leaves room for the rail's filter capacitors.
+# S_GNSS_EN high to the LNAs' gain settled: the LP5907's turn-on, 80 us typical and 150 us at most (lp5907.pdf, tON),
+# then the BGA524N6's 8 us (bga524n6.pdf, tS); 2 ms leaves room for the rail's filter capacitors.
 GNSS_EN_SETTLE_S = 0.002
 FREQ_TX0, FREQ_TX1, FREQ_RX0, FREQ_RX1, FREQ_P2C, FREQ_GATE, FCLK_HZ = \
     0x018, 0x01C, 0x020, 0x024, 0x028, 0x02C, 0x030
 PAT_CTRL, PAT_STAT, PAT_INFO, PAT_ADDR, PAT_DATA = 0x040, 0x044, 0x048, 0x04C, 0x050
-# version 2 (round seven): TRIG OUT on S5, REF_MON on S4 (rtl/refmon_trig.v)
+# version 2 (round seven): TRIG OUT on S12, REF_MON on S8 (RC2.1: S5, S4; rtl/refmon_trig.v)
 TRIG_CTRL, FREQ_REFMON = 0x034, 0x038
 TRIG_SOURCES = {"level": 0, "start": 1, "pps": 2, "eyescan": 3}
 REFMON_HZ = 125e6              # the drone's LBE-1421 (2026-12-01); a lab reference may be 10 MHz: refmon_nominal()
@@ -455,10 +456,12 @@ def rx_soft_reset(regs, lanes, timeout=3.0):
 
 
 def io_check(io, mask, value, what):
-    """Stop if IO_CTRL did not take a setting: a bitstream built before S2/S3 were driven reads [16] and [17] as 0."""
+    """Stop if IO_CTRL did not take a setting: a bitstream built before S_RX_SEL and S_GNSS_EN were driven reads [16]
+    and [17] as 0."""
     if (io ^ value) & mask:
         raise SystemExit("%s: IO_CTRL reads back 0x%08x, the setting did not take. Is this the bitstream of 2026-11-22 "
-                         "or older, from before S2 and S3 were driven? (gateware/README.md section 4)" % (what, io))
+                         "or older, from before S_RX_SEL and S_GNSS_EN were driven? (gateware/README.md section 4)"
+                         % (what, io))
 
 
 def rx_select(regs, lanes, gnss, gnss_en=True):
@@ -485,8 +488,8 @@ def rx_select(regs, lanes, gnss, gnss_en=True):
 
 
 def io_state_text(io):
-    """S2 and S3 as IO_CTRL says they are driven."""
-    return ("RX muxes (S2) : %s;  GNSS LNAs (S3): %s"
+    """S_RX_SEL (S9) and S_GNSS_EN (S7) as IO_CTRL says they are driven."""
+    return ("RX muxes (S9) : %s;  GNSS LNAs (S7): %s"
             % ("GNSS samplers (the loopback checkers see sampler bits and do not lock)" if io & IO_RX_SEL
                else "loopback", "on" if io & IO_GNSS_EN else "off"))
 
@@ -526,23 +529,23 @@ def cmd_info(regs, lanes, args):
               % (l.n, "".join("1" if (w >> i) & 1 else "0" for i in range(20)),
                  "  all zeros: flip-flop muted (TX_EN or the pod's enable off)?" if w == 0 else ""))
     io = regs.rd(IO_CTRL)
-    print("TX_EN (S0)    : pin %s; requested %s%s; TX ready %s"
+    print("TX_EN (S4)    : pin %s; requested %s%s; TX ready %s"
           % ("HIGH" if st & 0x10 else "low", "on" if io & 1 else "off",
              " (interlock overridden)" if io & 2 else "", "yes" if st & 8 else "NO"))
     print(io_state_text(io))
-    print("ALERT_N (S1)  : %s; seen low since cleared: %s; falling edges %d;  S11 = %d"
+    print("ALERT_N (S2)  : %s; seen low since cleared: %s; falling edges %d;  S11 = %d"
           % ("high" if st & 0x20 else "LOW (pod wants attention)", "YES" if st & 0x40 else "no",
              regs.rd(ALERT_COUNT) & 0xFFFF, (st >> 7) & 1))
     cmd_pattern_status(regs, lanes, args)
     cmd_loopback_status(regs, lanes)
     pst = regs.rd(PPS_STAT)
-    print("PPS (S13)     : line %d, %d edges since clear, last interval %s"
+    print("PPS (S6)      : line %d, %d edges since clear, last interval %s"
           % (pst & 1, regs.rd(PPS_SEQ), fmt_interval(regs.rd(PPS_DELTA))))
     if info >> 24 >= 2:
         print(fmt_refmon(regs.freq(FREQ_REFMON), regs.rd(PPS_REFMON), bool(st & (1 << 10)), regs.rd(PPS_SEQ) > 1))
         tc = regs.rd(TRIG_CTRL)
         name = [k for k, v in TRIG_SOURCES.items() if v == tc & 7]
-        print("TRIG OUT (S5) : %s%s, %d words wide" % (name[0] if name else tc & 7, ", inverted" if tc & 0x20 else "",
+        print("TRIG OUT (S12): %s%s, %d words wide" % (name[0] if name else tc & 7, ", inverted" if tc & 0x20 else "",
                                                        max(1, tc >> 16)))
     if getattr(args, "pod", False):
         try:
@@ -564,12 +567,12 @@ def refmon_nominal(hz):
 
 
 def fmt_refmon(hz_fclk, pps_count, present, have_pps):
-    """REF_MON (S4): Hz against FCLK0, and against the GPSDO PPS in ppb (+-100 ppb a second: one count)."""
+    """REF_MON (S8): Hz against FCLK0, and against the GPSDO PPS in ppb (+-100 ppb a second: one count)."""
     if not present:
-        return "REF_MON (S4)  : absent (no edges in the last gate; a pod before round seven has none)"
+        return "REF_MON (S8)  : absent (no edges in the last gate; a pod before round seven has none)"
     nom = refmon_nominal(pps_count if have_pps and pps_count else hz_fclk)
     ppb = (pps_count - nom) / nom * 1e9 if have_pps and pps_count else None
-    return "REF_MON (S4)  : %.4f MHz against FCLK0%s" % (
+    return "REF_MON (S8)  : %.4f MHz against FCLK0%s" % (
         hz_fclk / 1e6, (", %d edges between PPS edges: %+.0f ppb" % (pps_count, ppb)) if ppb is not None else
         ", no PPS to gate it")
 
@@ -577,7 +580,8 @@ def fmt_refmon(hz_fclk, pps_count, present, have_pps):
 def cmd_trig(regs, lanes, args):
     v = TRIG_SOURCES[args.source] | (0x10 if args.level else 0) | (0x20 if args.invert else 0) | (args.width << 16)
     regs.wr(TRIG_CTRL, v)
-    print("TRIG OUT (S5): %s%s, %d words (5.33 ns each)" % (args.source, " inverted" if args.invert else "", args.width))
+    print("TRIG OUT (S12): %s%s, %d words (5.33 ns each)"
+          % (args.source, " inverted" if args.invert else "", args.width))
 
 
 def cmd_pattern_status(regs, lanes, args=None):
@@ -735,13 +739,13 @@ def cmd_park(regs, lanes, args):
     pod.check_id()
     parked = pod.park()
     pod.close()
-    print("parked        : %s (TX_EN, S2, S3 low; CONTROL[0], [1] clear; ATTEN 127, 127)"
+    print("parked        : %s (TX_EN, RX_SEL, GNSS_EN low; CONTROL[0], [1] clear; ATTEN 127, 127)"
           % ("yes" if parked else "NO: HEAT_STATE[7] still reads 0"))
     return 0 if parked else 1
 
 
 def cmd_rxsel(regs, lanes, args):
-    """S2 (S_RX_SEL): the pod's four RX muxes (U711 and its tap switch U712 on lane 0, U811 and U812 on lane 1) on the
+    """S9 (S_RX_SEL): the pod's four RX muxes (U711 and its tap switch U712 on lane 0, U811 and U812 on lane 1) on the
     loopback taps or on the GNSS samplers, in GATEWARE.md 1.1's order (rx_select). TX_EN is kept."""
     if args.mode is None:
         print(io_state_text(regs.rd(IO_CTRL)))
@@ -759,7 +763,7 @@ def cmd_rxsel(regs, lanes, args):
 
 
 def cmd_gnss(regs, lanes, args):
-    """S3 (S_GNSS_EN) alone: +2V8_GNSS, the LP5907 (U901) that powers the eight LNAs, on or off. The RX muxes and TX_EN
+    """S7 (S_GNSS_EN) alone: +2V8_GNSS, the LP5907 (U901) that powers the eight LNAs, on or off. The RX muxes and TX_EN
     are kept. `rxsel gnss` turns it on by itself."""
     if args.state is not None:
         want = IO_GNSS_EN if args.state == "on" else 0
@@ -1087,19 +1091,20 @@ def main():
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_txen)
 
-    p = sub.add_parser("park", help="the parked state: TX_EN, S2, S3 low; the pod's outputs and heaters off, "
+    p = sub.add_parser("park", help="the parked state: TX_EN, RX_SEL, GNSS_EN low; the pod's outputs and heaters off, "
                                     "attenuators at maximum")
     p.add_argument("--bus", type=int, default=1)
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_park)
-    p = sub.add_parser("rxsel", help="S2: the pod's RX muxes on the loopback taps or the GNSS samplers "
-                                     "(no argument: show S2 and S3)")
+    p = sub.add_parser("rxsel", help="S9 (RX_SEL): the pod's RX muxes on the loopback taps or the GNSS samplers "
+                                     "(no argument: show S9 and S7)")
     p.add_argument("mode", nargs="?", choices=["loopback", "gnss"])
     p.add_argument("--no-gnss-en", action="store_true",
-                   help="gnss: leave S3 (the LNAs) as it is instead of turning it on first")
+                   help="gnss: leave S7 (GNSS_EN, the LNAs) as it is instead of turning it on first")
     p.set_defaults(fn=cmd_rxsel)
 
-    p = sub.add_parser("gnss", help="S3: +2V8_GNSS, the GNSS LNAs' supply, on|off (no argument: show S2 and S3)")
+    p = sub.add_parser("gnss", help="S7 (GNSS_EN): +2V8_GNSS, the GNSS LNAs' supply, on|off "
+                                    "(no argument: show S9 and S7)")
     p.add_argument("state", nargs="?", choices=["on", "off"])
     p.add_argument("--pod", action="store_true", help="then read +2V8_GNSS from the pod's telemetry over I2C")
     p.add_argument("--bus", type=int, default=1)
@@ -1153,7 +1158,7 @@ def main():
     p.add_argument("addr")
     p.add_argument("value", nargs="?")
     p.set_defaults(fn=cmd_drp)
-    p = sub.add_parser("trig", help="TRIG OUT on S5: level | start (lane 0's pattern start) | pps | eyescan")
+    p = sub.add_parser("trig", help="TRIG OUT on S12: level | start (lane 0's pattern start) | pps | eyescan")
     p.add_argument("source", choices=list(TRIG_SOURCES))
     p.add_argument("--level", type=int, default=0)
     p.add_argument("--invert", action="store_true")

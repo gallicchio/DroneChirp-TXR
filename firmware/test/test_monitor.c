@@ -58,10 +58,10 @@ static void t_devices_and_readings(void)
     CHECK_NEAR(s16(REG_RAIL_MA + 4), 120, 1);
     CHECK_NEAR(s16(REG_RAIL_MA + 6), 350, 1);
     CHECK_NEAR(s16(REG_RAIL_MA + 8), 350, 1);
-    /* +2V8_GNSS: S3 undriven, so the LP5907 and the eight LNAs are off: 0 V, 0 mA, no fault */
+    /* +2V8_GNSS: S_GNSS_EN undriven, so the LP5907 and the eight LNAs are off: 0 V, 0 mA, no fault */
     CHECK_NEAR(s16(REG_GNSS_MV), 0, 8);
     CHECK_NEAR(s16(REG_GNSS_MA), 0, 1);
-    /* the gateware raises S3: 2.80 V (8 mV LSB) and 37 mA (40 uV through 50 mohm: 0.8 mA) */
+    /* the gateware raises S_GNSS_EN: 2.80 V (8 mV LSB) and 37 mA (40 uV through 50 mohm: 0.8 mA) */
     env.gnss_mv = 2800;
     env.i_gnss_ma = 37;
     sim_run_ms(CYCLE + 50);
@@ -129,7 +129,7 @@ static void t_limits(void)
     sim_run_ms(3 * CYCLE);
     CHECK_EQ(pod_reg16(REG_ALERT_LATCH) & ST_GNSS_BAD, 0);
     /* the limits: 2.7-2.9 V in; and off (0 V, no current), or out of range at 5 mA or less, is no fault: the pMCU
-     * cannot see S3, and an LDO coming up or going down carries little */
+     * cannot see S_GNSS_EN, and an LDO coming up or going down carries little */
     static const struct { double mv, ma; int bad; } g[] = {
         { 2712, 37, 0 }, { 2888, 37, 0 }, { 2648, 37, 1 }, { 2952, 37, 1 }, { 0, 0, 0 }, { 1200, 4, 0 },
         { 1200, 8, 1 }, { 0, 40, 1 },

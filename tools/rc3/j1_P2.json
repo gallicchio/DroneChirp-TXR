@@ -1,0 +1,22 @@
+{
+ "note": "keep the mouths (17 RX_SEL, 19 REF_MON); PPS/TX_EN on the upper west, FC on the upper middle and 23",
+ "pins": {
+  "S_PPS": "14",
+  "S_TX_EN": "16",
+  "S_FC_TX": "18",
+  "S_FC_RTS": "20",
+  "S_FC_CTS": "22",
+  "S_TRIG": "24",
+  "S_PPS_F9P": "26",
+  "S_F9PA_SDA": "28",
+  "S_F9PA_SCL": "30",
+  "S_RX_SEL": "17",
+  "S_REF_MON": "19",
+  "S_ALERT_N": "21",
+  "S_FC_RX": "23",
+  "S_GNSS_EN": "25",
+  "S_PPS_F9PB": "27",
+  "S_F9PB_SCL": "29",
+  "S_F9PB_SDA": "31"
+ }
+}

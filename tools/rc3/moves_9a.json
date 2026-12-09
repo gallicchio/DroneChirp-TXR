@@ -1,0 +1,6 @@
+{"note": "phase B variant a: on the 6 mm grown 8f, the GNSS I2C/PPS buffer row on B (U903, U906, U907, their resistors) and their VIO capacitors on F moved 4.5 mm south into the new band, R916 back beside U906, the supply test points 4 mm south",
+ "moves": [["U907", 0, 4.5], ["R922", 0, 4.5], ["R923", 0, 4.5], ["R924", 0, 4.5],
+           ["U906", 0, 4.5], ["R915", 0, 4.5], ["R918", 0, 4.5], ["R919", 0, 4.5], ["R921", 0, 4.5], ["R916", 0, -1.5],
+           ["U903", 0, 4.5], ["R908", 0, 4.5], ["R909", 0, 4.5], ["R912", 0, 4.5], ["R913", 0, 4.5], ["R914", 0, 4.5], ["R910", 0, 4.5],
+           ["C905", 0, 4.5], ["C906", 0, 4.5], ["C907", 0, 4.5],
+           ["TP408", 0, 4.0], ["TP409", 0, 4.0], ["TP420", 0, 4.0]]}

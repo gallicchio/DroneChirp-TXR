@@ -1,4 +1,4 @@
-"""stitch_rc3.py IN OUT [--only edge,fast,grid,shunt,lanes] -- (Pod layout agent 12, 2026-12-02; RC3_PLAN section 5 step 8,
+"""stitch_rc3.py IN OUT [--only ep,lanes,ret,shunt,edge,fast,grid,pads,pour,tp] -- (Pod layout agent 12, 2026-12-02; RC3_PLAN section 5 step 8,
 the coordinator's stitch step) ground stitching vias ADDED to a routed, filled RC3 board, then every zone refilled with the
 board's own rules (its .kicad_pro/.kicad_dru beside IN are copied beside OUT).  KiCad's Python, DRONECHIRP_REV=rc3.
 
@@ -27,6 +27,10 @@ import stitch as ST                 # noqa: E402
 
 LANE_NETS = ("G0_MQ", "G0_MQB", "G1_MQ", "G1_MQB", "RX0_P", "RX0_N", "RX1_P", "RX1_N")
 LANE_REACH, LANE_AWAY = 0.85, 0.66
+RET_REACH = 1.0
+GND_PAD_MAX = 3.0          # (agent 17) tools/rc3/checks.py GND_PAD_MAX
+POUR_VIAS, POUR_REACH = 2, 1.5   # (agent 17) checks.py EP_POUR's TPS22975 row
+TP_LEG = 1.5               # (agent 17) checks.py tp_ground: an MMCX leg's ground via within this
 SHUNT_TO = 0.3
 EDGE_BAND, EDGE_PITCH = 1.5, 4.0
 FAST_MM, GRID_MM = 3.0, 6.0
@@ -180,6 +184,32 @@ def main():
         print("stitch_rc3: lanes: %d of %d vias given a ground via within %.2f mm; %d with no room%s" % (
             add, len(lv), LANE_REACH, len(left), (": " + ", ".join(left)) if left else ""), flush=True)
 
+    # ---- ret (Pod layout agent 16, 2026-12-08): every via of a net sim/pi/cavity.py counts as fast (its FAST pattern:
+    # the clocks, lanes, injection and loop lines, the reference's SQ_ nets) that has no ground via within RET_REACH
+    # gets one, LANE_AWAY or more off every other fast via: the return path where the signal changes planes, and the
+    # short that pins a ground cavity's mode down at the via (pb2: In1-In2 at 11.19 GHz driven by SQ_N's and SQ_P's
+    # vias, In1-In3 by CLK_Q2P's)
+    if only is None or "ret" in only:
+        import re as _re
+        FASTRX = _re.compile(r"(CLK_Q|U103-Q|U1401-Q|TX\d_|RX\d_|REFCLK|P2C_CLK|G\d_N1|INJ\d|LOOP\d|CLK_FO|CLK_SM|SQ_|"
+                             r"RFOUT|DCU|HDOUT|HDIN|SD_|CLK_5G|LMX)", _re.I)
+        allf = [(mm(v.GetPosition().x), mm(v.GetPosition().y), v.GetNetname()) for v in F.vias
+                if v.GetNetCode() != F.code and FASTRX.search(v.GetNetname())]
+        add, left = 0, []
+        for x, y, n in allf:
+            if near_gnd(x, y, RET_REACH):
+                continue
+            spot = try_ring(x, y, (0.7, 0.75, 0.8, 0.85, 0.9, 1.0), cond=lambda px, py: all(
+                math.hypot(px - u, py - w) >= LANE_AWAY - 1e-6 for u, w, _ in allf))
+            if spot is None:
+                left.append("%s (%.2f, %.2f)" % (n.split("/")[-1], x - OX, y - OY))
+                continue
+            F.place(*spot)
+            add += 1
+        report["ret"] = (add, left)
+        print("stitch_rc3: ret: %d of %d fast vias given a ground via within %.2f mm; %d with no room%s" % (
+            add, len(allf), RET_REACH, len(left), (": " + ", ".join(left)) if left else ""), flush=True)
+
     # ---- shunt parts' ground pads
     if only is None or "shunt" in only:
         add, left = 0, []
@@ -323,6 +353,79 @@ def main():
         report["grid"] = (add, miss)
         print("stitch_rc3: the board: %d ground vias added (every point within %.0f mm); %d grid points with no room%s" % (
             add, GRID_MM, len(miss), (": " + ", ".join("(%.1f, %.1f)" % m for m in miss[:15])) if miss else ""), flush=True)
+
+    # ---- pads (Pod layout agent 17, 2026-12-09): every SMD ground pad with a ground via under GND_PAD_MAX mm, centre to
+    # centre (tools/rc3/checks.py gnd_pad_via, audit rows 56; pb5: 11 pads 3.0 mm or more away)
+    if only is None or "pads" in only:
+        add, miss = 0, []
+        for fp in b.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetname() != "GND" or pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                    continue
+                x, y = mm(pd.GetPosition().x), mm(pd.GetPosition().y)
+                if near_gnd(x, y, GND_PAD_MAX - 0.1):
+                    continue
+                spot = try_ring(x, y, (0.6, 0.8, 1.0, 1.3, 1.6, 2.0, 2.4, 2.8), n=36)
+                if spot:
+                    F.place(*spot)
+                    add += 1
+                else:
+                    miss.append("%s.%s" % (fp.GetReference(), pd.GetNumber()))
+        report["pads"] = (add, miss)
+        print("stitch_rc3: ground pads: %d ground vias added (each pad within %.1f mm of one); %d with no room%s" % (
+            add, GND_PAD_MAX, len(miss), (": " + ", ".join(miss[:15])) if miss else ""), flush=True)
+
+    # ---- pour (agent 17; the coordinator's ruling on U517): a part in checks.py's EP_POUR (the TPS22975s) has no via in
+    # its exposed pad, so its pour needs POUR_VIAS ground vias within POUR_REACH mm of the pad's edge
+    if only is None or "pour" in only:
+        add, miss = 0, []
+        for fp in b.GetFootprints():
+            if not fp.GetValue().startswith("TPS22975"):
+                continue
+            eps = [pd for pd in fp.Pads() if pd.GetNetname() == "GND" and pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+            if not eps:
+                continue
+            ep = max(eps, key=lambda q: q.GetBoundingBox().GetWidth() * q.GetBoundingBox().GetHeight())
+            bb = ep.GetBoundingBox()
+            cx, cy, hw, hh = mm(bb.GetCenter().x), mm(bb.GetCenter().y), mm(bb.GetWidth()) / 2, mm(bb.GetHeight()) / 2
+
+            def d_edge(px, py):
+                return math.hypot(max(abs(px - cx) - hw, 0.0), max(abs(py - cy) - hh, 0.0))
+            have = sum(1 for gx, gy in gxy() if 0.0 < d_edge(gx, gy) <= POUR_REACH - 0.05)
+            while have < POUR_VIAS:
+                radii = [round(min(hw, hh) + 0.4 + 0.1 * k, 2) for k in range(int((max(hw, hh) + POUR_REACH) / 0.1))]
+                spot = try_ring(cx, cy, radii, n=48, cond=lambda px, py: 0.35 <= d_edge(px, py) <= POUR_REACH - 0.1)
+                if not spot:
+                    miss.append(fp.GetReference())
+                    break
+                F.place(*spot)
+                add += 1
+                have += 1
+        report["pour"] = (add, miss)
+        print("stitch_rc3: EP_POUR pads: %d ground vias added (%d within %.1f mm of each pad); %d short%s" % (
+            add, POUR_VIAS, POUR_REACH, len(miss), (": " + ", ".join(miss)) if miss else ""), flush=True)
+
+    # ---- tp (agent 17): each MMCX test jack's ground legs with a ground via within TP_LEG mm (checks.py tp_ground)
+    if only is None or "tp" in only:
+        add, miss = 0, []
+        for fp in b.GetFootprints():
+            if "MMCX" not in str(fp.GetFPID().GetLibItemName()).upper():
+                continue
+            for pd in fp.Pads():
+                if pd.GetNetname() != "GND" or pd.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                    continue                      # (checks.py tp_ground: the SMD legs; a through-hole leg is its own via)
+                x, y = mm(pd.GetPosition().x), mm(pd.GetPosition().y)
+                if near_gnd(x, y, TP_LEG - 0.05):
+                    continue
+                spot = try_ring(x, y, tuple(round(0.7 + 0.1 * k, 2) for k in range(int((TP_LEG - 0.7) / 0.1))), n=48)
+                if spot:
+                    F.place(*spot)
+                    add += 1
+                else:
+                    miss.append("%s.%s" % (fp.GetReference(), pd.GetNumber()))
+        report["tp"] = (add, miss)
+        print("stitch_rc3: MMCX legs: %d ground vias added (each within %.1f mm); %d with no room%s" % (
+            add, TP_LEG, len(miss), (": " + ", ".join(miss)) if miss else ""), flush=True)
 
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     b.Save(dst)

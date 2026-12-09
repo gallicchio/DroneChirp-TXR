@@ -74,7 +74,7 @@ flowchart LR
     FFB -. "loopback" .-> RX1
     RFB -- "REFCLK" --> GTP0
     RFB -- "P2C_CLK" --> FAB
-    PB -- "S13" --> FAB
+    PB -- "S_PPS" --> FAB
     MCU -- "I2C" --- B1
 ```
 
@@ -327,11 +327,12 @@ spec gives an ATtiny44A, and everything else the pod needs:
 
 From the bench design in `Quantum-FPGA/Brain-1_Jason`, cut down: two GTP lanes in raw mode at
 3.75 Gb/s with the TX buffer bypassed, each playing a 6000-bit pattern (300 words of 20 bits)
-from block RAM, loadable from Linux; each receiver checking the loopback against the pattern; the
-PPS time-tagged on S13 against `P2C_CLK`; `TX_EN`; the eye search through the pMCU. The pattern
-pair for a dual-polarised antenna: two patterns whose lines interleave (A on the even 625 kHz
-lines, B on the odd), so one receiver separates them by frequency. Written and simulated before
-the order (CLAUDE_PCB.md section 9, "Firmware is part of the design").
+from block RAM, loadable from Linux; each receiver checking the loopback against the pattern;
+the PPS time-tagged on `S_PPS` (S6 on RC3, S13 on RC2.1) against `P2C_CLK`; `TX_EN`; the eye
+search through the pMCU. The pattern pair for a dual-polarised antenna: two patterns whose lines
+interleave (A on the even 625 kHz lines, B on the odd), so one receiver separates them by
+frequency. Written and simulated before the order (CLAUDE_PCB.md section 9, "Firmware is part of
+the design").
 
 ## 11. Layout plan
 

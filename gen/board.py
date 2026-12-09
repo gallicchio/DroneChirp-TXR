@@ -639,6 +639,28 @@ def main():
         project.write(HW)
     print("board: %d footprints placed%s -> %s (%.0f s)" % (len(fps), ("; NOT IN THE PLAN: " + " ".join(missing)) if missing else "",
                                                            os.path.relpath(PCB, ROOT), time.time() - t0))
+    if R is not None and "--planned" not in args and os.environ.get("DRONECHIRP_KICAD_PIECES", "1") == "1" \
+            and os.path.exists(os.path.join(ROOT, "tools", "rc3", "kicad_pieces.py")):
+        # (Pod layout agent 18, 2026-12-09; the coordinator) the count of nets in pieces taken again on the finished
+        # board, by KiCad's DRC: the router's own ("copper: ... nets with unjoined pieces") is taken before tidy,
+        # drcfix and the refill, and called +2V5_CML and +3V3_RF whole on every c13 board where KiCad found them broken.
+        # A report only: the copper is not touched.  Written to build/route_report.json as "kicad".
+        import subprocess
+        env_ = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "LD_LIBRARY", "APPDIR", "APPIMAGE"))}
+        r = subprocess.run(["/usr/bin/env", "python3", os.path.join(ROOT, "tools", "rc3", "kicad_pieces.py"), PCB, "--json",
+                            os.path.join(ROOT, "build", "kicad_pieces.json")], capture_output=True, text=True, env=env_)
+        # (the system python3, with KiCad's AppImage settings taken out of its environment: under them it fails at once,
+        # "Failed to import encodings module", every c14 seed)
+        lines = r.stdout.strip().splitlines()
+        print("kicad: " + (lines[0] if lines else "kicad_pieces.py gave nothing: " + r.stderr.strip()[-300:]))
+        for ln in lines[1:]:
+            print("kicad:" + ln)
+        try:
+            rep = json.load(open(os.path.join(ROOT, "build", "route_report.json")))
+            rep["kicad"] = json.load(open(os.path.join(ROOT, "build", "kicad_pieces.json")))
+            json.dump(rep, open(os.path.join(ROOT, "build", "route_report.json"), "w"), indent=1)
+        except (OSError, ValueError):
+            pass
     return 0
 
 

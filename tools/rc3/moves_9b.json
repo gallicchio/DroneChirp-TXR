@@ -1,0 +1,2 @@
+{"note": "phase B variant b = 9a, then C137/C138 swapped (as 8g) and R920 (F9PB_SCL_C's pull-up) off the lane-1 bridge into the band by D907 (b2: its VIO pad shut in on the bridge by ISNS_RF's planned rows)",
+ "moves": [["C137", "at", 58.99, 68.1], ["C138", "at", 56.74, 69.1], ["R920", "at", 66.0, 24.6, 0.0, "F"]]}

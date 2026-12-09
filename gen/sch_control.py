@@ -1056,19 +1056,373 @@ def rails_and_holes():
         gnd(*h.pin("1"))
 
 
+# ---- RC3 netlist revision 9 (Pod layout agent 16, 2026-12-08; the coordinator's decision, Prompt 75): J1's single-ended
+# S pins re-assigned so that on the board each line leaves the connector toward where it goes (docs/LAYOUT.md, "Pod
+# layout agent 16's state"; tools/rc3/j1_*.json the candidates and their trials).  The SYZYGY standard fixes the rest;
+# S17 (pin 32) stays the one left unconnected (spec 2's population rule).  On this sheet J1 is drawn mirrored, the even
+# (upper-row) pins on the left, where the TELEM port's four lines now land, and the odd (lower-row) pins on the right,
+# toward ALERT_N's pull-up and the pMCU, the TX_EN and PPS translators and TRIG OUT.
+J1_S_RC21 = {"S_TX_EN": "14", "S_ALERT_N": "16", "S_RX_SEL": "17", "S_GNSS_EN": "18", "S_REF_MON": "19", "S_TRIG": "20",
+             "S_F9PB_SDA": "21", "S_F9PA_SDA": "22", "S_FC_TX": "23", "S_FC_RX": "24", "S_FC_RTS": "25", "S_PPS_F9P": "26",
+             "S_FC_CTS": "27", "S_PPS": "28", "S_F9PA_SCL": "29", "S_F9PB_SCL": "30", "S_PPS_F9PB": "31"}
+J1_S_RC3 = {"S_FC_TX": "14", "S_FC_RTS": "16", "S_ALERT_N": "17", "S_FC_CTS": "18", "S_TX_EN": "19", "S_FC_RX": "20",
+            "S_PPS": "21", "S_GNSS_EN": "22", "S_REF_MON": "23", "S_RX_SEL": "24", "S_PPS_F9PB": "25", "S_PPS_F9P": "26",
+            "S_TRIG": "27", "S_F9PA_SDA": "28", "S_F9PB_SCL": "29", "S_F9PA_SCL": "30", "S_F9PB_SDA": "31"}
+S_LINE = {"14": 0, "16": 1, "17": 2, "18": 3, "19": 4, "20": 5, "21": 6, "22": 7, "23": 8, "24": 9, "25": 10, "26": 11,
+          "27": 12, "28": 13, "29": 14, "30": 15, "31": 16, "32": 17}
+# the S lines that leave this sheet (a hierarchical label at J1's pin) and their shapes
+S_OFF_SHEET = [("S_RX_SEL", "output"), ("S_GNSS_EN", "output"), ("S_REF_MON", "input"), ("S_F9PA_SDA", "bidirectional"),
+               ("S_F9PA_SCL", "bidirectional"), ("S_F9PB_SDA", "bidirectional"), ("S_F9PB_SCL", "bidirectional"),
+               ("S_PPS_F9P", "input"), ("S_PPS_F9PB", "input")]
+
+
+def jpin(net):
+    """J1's pin for an S line: RC3 revision 9 on, the re-assigned map; before it (and RC2.1), the first one."""
+    return (J1_S_RC3 if U.RC3 >= 9 else J1_S_RC21)[net]
+
+
+def sname(net):
+    """'S6' for the S line a net is on (in this revision)."""
+    return "S%d" % S_LINE[jpin(net)]
+
+
+# right of J1 (revision 9): the columns the lower-row lines take, the TX_EN and PPS translators, TRIG OUT, P2C_CLK's bias
+X9_ALERT = XR + 17.78                  # ALERT_N's way up to the pMCU's row (clear of the RX/REFCLK labels)
+X9_TRIG = XR + 20.32                   # TRIG's way down to its buffer
+X9_PPS = XR + 22.86                    # S_PPS's way down to its translator
+X9_P2CN, X9_P2CP = XR + 12.7, XR + 15.24    # P2C_CLK's two legs down to their bias, under the TRIG and PPS blocks
+Y9_PPS = YM + 3.81                     # U403's row: PPS_3V3's own row into the pMCU (the translator taps it at XD)
+Y9_TRIG = 487.68                       # U415's row
+Y9_P2C = 505.46                        # P2C_CLK_P's row (N 35.56 below)
+X9_TX = 322.58                         # U401's A pin
+X9_U403 = 271.78                       # U403's A pin
+XE9_1, XE9_2 = 418.11, 420.65          # SZG_SDA's and SZG_SCL's way down to their rows (right of the translators)
+Y9_SZG = 368.3                         # SZG_SCL's row over J1 (SZG_SDA's 2.54 below), above ALERT_N's pull-up
+# left of J1: the TELEM port's two outgoing lines down to U905
+X9_CTS, X9_RX = 162.56, 167.64         # S_FC_CTS's way down (outer), S_FC_RX's (inner)
+
+
+def connector9():
+    """J1 drawn mirrored (revision 9): the lanes' and the off-sheet S lines' hierarchical labels on the side their pins
+    are, VIO, the supplies' flags."""
+    title(XL - 1.6, Y9_SZG - 5.08, "J1: SYZYGY pod connector, Port B (drawn mirrored: the upper row left)", size=1.5)
+    j = part("QTH020", "J1", XJ, YJ, mirror="y", value="SYZYGY TXR-2 (Brain-1 Port B)", ref_at=(XJ, YJ - 27.94),
+             val_at=(XL + 2.54, YJ + 38.1))
+    pin = j.pin
+
+    def label(n, name, shape):
+        x, y = pin(n)
+        if x < XJ:
+            W((x, y), (x - 5.08, y))
+            hier(x - 5.08, y, name, shape, 180)
+        else:
+            W((x, y), (x + 2.54, y))
+            hier(x + 2.54, y, name, shape, 0)
+    for n, name, shape in (("5", "RX0_P", "input"), ("7", "RX0_N", "input"), ("9", "RX1_P", "input"), ("11", "RX1_N", "input"),
+                           ("13", "REFCLK_P", "input"), ("15", "REFCLK_N", "input"),
+                           ("6", "TX0_P", "output"), ("8", "TX0_N", "output"), ("10", "TX1_P", "output"), ("12", "TX1_N", "output")):
+        label(n, name, shape)
+    for name, shape in S_OFF_SHEET:
+        label(jpin(name), name, shape)
+    for n in ("37", "32", "34", "36", "38"):
+        U.S.nc(*pin(n))
+    # VIO: out of pin 39 (right), down a row and right, clear of P2C_CLK's legs above it
+    vx, vy = pin("39")
+    W((vx, vy), (vx + 2.54, vy), (vx + 2.54, vy + 5.08), (vx + 7.62, vy + 5.08))
+    flag("VIO", vx + 7.62, vy + 5.08)
+    px, py = pin("2")
+    W((px, py), (px - 2.54, py))
+    flag("+5V_SZG", px - 2.54, py)
+    px, py = pin("40")
+    W((px, py), (px - 10.16, py))
+    flag("+3V3_SZG", px - 10.16, py)
+    gnd(*pin("0"))
+    return j
+
+
+def p2c_bias9(j):
+    """P2C_CLK (revision 9: pins 33/35 on J1's right): the legs drop past VIO and TRIG OUT to the bias, laid out as
+    before turned toward the right: 2 x 49.9 ohm across the pair, the centre at VIO / 3 (20 k / 10 k) and decoupled,
+    the hierarchical labels at the block's right."""
+    (xp, yp), (xn, yn) = j.pin("33"), j.pin("35")
+    yP, yN = Y9_P2C, Y9_P2C + 35.56
+    xr, xb, xc, xl = 274.32, 284.48, 294.64, 307.34
+    W((xp, yp), (X9_P2CP, yp), (X9_P2CP, yP), (xl, yP))
+    W((xn, yn), (X9_P2CN, yn), (X9_P2CN, yN), (xl, yN))
+    hier(xl, yP, "P2C_CLK_P", "input", 0)
+    hier(xl, yN, "P2C_CLK_N", "input", 0)
+    ym = (yP + yN) / 2
+    t1, b1 = vpart("R 49.9", "R401", xr, yP + G + 3.81, text="left")
+    t2, b2 = vpart("R 49.9", "R402", xr, yN - G - 3.81, text="left")
+    W((xr, yP), t1)
+    W(b2, (xr, yN))
+    W(b1, (xr, ym), t2)
+    J(xr, yP)
+    J(xr, yN)
+    J(xr, ym)
+    W((xr, ym), (xb, ym), (xc, ym))
+    J(xb, ym)
+    pu("R 20k", "R403", xb, ym, "VIO", text="right")
+    pd("R 10k", "R404", xb, ym, text="left")
+    pd("C 100nF", "C401", xc, ym, text="right")
+    note(xl + 25.4, yP, "P2C_CLK: the LMK1D1204's LVDS, AC-coupled on the signal sheet, re-biased here: 2 x 49.9 ohm "
+         "across the pair (the 100 ohm termination), its centre at VIO / 3 (20 k / 10 k; 1.1 V at VIO 3.3 V, inside "
+         "LVDS_25's input range: the FPGA's DIFF_TERM stays FALSE).  With VIO off the bias is 0 V: nothing reaches the "
+         "carrier before VIO is good (SYZYGY 2.5).", cols=30, size=1.0)
+
+
+def smartvio9(j, m, row):
+    """Revision 9: the SmartVIO I2C leaves J1's right (pins 1, 3), up and over to its column and down to PB6 / PB7;
+    R_GA (pin 4, now left) climbs past J1's top to the pMCU's PA0 row with its 10 k up; ALERT_N (S2, pin 17, right)
+    climbs to its row with 10 k up to VIO."""
+    for n, mp, xu, yo, xe in (("1", "45", XR + 5.08, Y9_SZG, XE9_2), ("3", "46", XR + 7.62, Y9_SZG + 2.54, XE9_1)):
+        px, py = j.pin(n)
+        tx, ty = row[mp]
+        W((px, py), (xu, py), (xu, yo), (xe, yo), (xe, ty), (tx, ty))
+    U.name(XR + 33.02, Y9_SZG, "SZG_SCL", size=1.0)
+    U.name(XR + 20.32, Y9_SZG + 2.54, "SZG_SDA", size=1.0)
+    px, py = j.pin("4")
+    tx, ty = row["11"]
+    xr = XL - 7.62
+    W((px, py), (xr, py), (xr, ty), (tx, ty))
+    J(320.04, ty)
+    pu("R 10k", "R425", 320.04, ty, "+3V3")
+    U.name(330.2, ty, "R_GA")
+    px, py = j.pin(jpin("S_ALERT_N"))
+    tx, ty = row["17"]
+    W((px, py), (X9_ALERT, py), (X9_ALERT, ty), (tx, ty))
+    J(403.86, ty)
+    pu("R 10k", "R426", 403.86, ty, "VIO")
+    U.name(X9_ALERT + 10.16, ty, "S_ALERT_N")
+
+
+def tx_en9(j, row):
+    """Revision 9: TX_EN as tx_en(), its translator at the pin's height right of J1; TX_EN_3V3 rises to the pMCU's
+    PA12 row after its pull-down, its label and its LED (the LED's branch climbs above the line)."""
+    sx, sy = j.pin(jpin("S_TX_EN"))
+    u = U.part_at_pin("LVC1T45", "U401", "3", X9_TX, sy, ref_at=(X9_TX + 2.54, sy + 10.9), val_at=(X9_TX + 12.7, sy + 9.5))
+    ax, ay = u.pin("3")
+    W((sx, sy), (ax, ay))
+    J(X9_TX - 15.24, sy)
+    pd("R 1k", "R405", X9_TX - 15.24, sy)
+    U.name(X9_TX - 40.64, sy, "S_TX_EN")
+    dx, dy = u.pin("5")
+    W((dx, dy), (dx - 2.54, dy), (dx - 2.54, dy + 5.08), (dx - 7.62, dy + 5.08))
+    flag("VIO", dx - 7.62, dy + 5.08)
+    U.decouple(*u.pin("1"), ["C 100nF"], ["C402"], "VIO", side=-1, pitch=7.62, dy=5.08)
+    U.decouple(*u.pin("6"), ["C 100nF"], ["C403"], "+3V3", side=+1, pitch=7.62, dy=5.08)
+    gnd(*u.pin("2"))
+    bx, by = u.pin("4")
+    tx, ty = row["34"]
+    xj = bx + 66.04                              # the line's step up to PA12's row
+    W((bx, by), (xj, by), (xj, ty), (tx, ty))
+    J(bx + 10.16, by)
+    pd("R 10k", "R406", bx + 10.16, by)
+    xh = bx + 17.78                              # off the sheet (the flip-flops' enable gates, signal sheet)
+    J(xh, by)
+    W((xh, by), (xh, by + 7.62), (xh + 2.54, by + 7.62))
+    hier(xh + 2.54, by + 7.62, "TX_EN_3V3", "output", 0)
+    xl, yl = bx + 30.48, by - 12.7               # its LED, above the line
+    J(xl, by)
+    W((xl, by), (xl, yl))
+    a, b = rs("R 1k", "R441", xl + 7.62, yl)
+    W((xl, yl), a)
+    W(b, led("D404", b[0] + 7.62, yl, "TX"))
+    U.name(bx + 45.72, by, "TX_EN_3V3")
+    note(262, 334, "TX_EN: 74LVC1T45 level translator.  The FPGA's %s at VIO, translated to 3.3 V for the flip-flops' "
+         "enable gates and the pMCU (PA12).  Pulled down on both sides: an absent, unconfigured or VIO-off carrier "
+         "leaves both outputs silent.  %s's pull-down is 1 k: the FPGA's pull-ups during configuration (up to 330 uA) "
+         "reach only 0.33 V." % (sname("S_TX_EN"), sname("S_TX_EN")), cols=56, size=1.27)
+
+
+def telem9(j):
+    """Revision 9: the TELEM port as telem_port() draws it, its four S lines on J1's left (the upper row): S_FC_TX and
+    S_FC_RTS from U904 over the top of the block, S_FC_CTS and S_FC_RX down to U905 (the one crossing on this sheet that
+    no symbol removes: U905's gate 1 takes S_FC_RX, the lower pin, and its gate 2 S_FC_CTS)."""
+    xj, yj = 30.48, 430.53
+    title(xj - 10, 352, "The Cube Orange's TELEM port: Pixhawk standard JST GH-6", size=1.6)
+    c = part("GH6", "J406", xj, yj, value="TELEM", ref_at=(xj - 6.35, yj - 12.7), val_at=(xj - 6.35, yj - 11.43))
+    U.S.nc(*c.pin("1"))
+    gx, gy = c.pin("6")
+    W((gx, gy), (gx + 2.54, gy))
+    gnd(gx + 2.54, gy)
+    gnd(*c.pin("MP"))
+    (txx, txy), (rxx, rxy), (ctx, cty), (rtx, rty) = c.pin("2"), c.pin("3"), c.pin("4"), c.pin("5")
+    yT, yR = 370.84, 398.78
+    b4 = part("LVC2G17", "U904", 135.0, yT + G, ref_at=(135.0 - 16.51, yT - 1.5), val_at=(135.0 + 2.54, yT + G + 6.0))
+    a1, a2, y1, y2 = b4.pin("1"), b4.pin("3"), b4.pin("6"), b4.pin("4")
+    xa, xb = 49.53, 64.77
+    W((txx, txy), (xa, txy), (xa, yT))
+    W((rtx, rty), (xb, rty), (xb, yR))
+    for y, x0, esd, rser, rpu, pin_a, nm in ((yT, xa, "D405", "R442", "R443", a1, "FC_TX"),
+                                             (yR, xb, "D406", "R445", "R446", a2, "FC_RTS")):
+        xe, xs, xn = x0 + 11.43, x0 + 26.67, x0 + 39.37
+        a, b = rs("R 100", rser, xs, y)
+        W((x0, y), a)
+        J(xe, y)
+        pd("ESD", esd, xe, y)
+        U.name(x0 + 1.27, y, nm)
+        if y == pin_a[1]:
+            W(b, pin_a)
+        else:
+            W(b, (pin_a[0] - 5.08, y), (pin_a[0] - 5.08, pin_a[1]), pin_a)
+        J(xn, y)
+        pu("R 10k", rpu, xn, y, "+3V3")
+        U.name(xn + 1.9, y, nm + "_B")
+    U.decouple(*b4.pin("5"), ["C 100nF"], ["C424"], "VIO", side=+1, pitch=7.62, dy=5.08)
+    gnd(*b4.pin("2"))
+    for (ox, oy), rref, xt, nm, above in ((y1, "R444", 172.72, "FC_TX", True), (y2, "R447", 170.18, "FC_RTS", False)):
+        a, b = rs("R 33", rref, 160.02, oy, above=above)
+        W((ox, oy), a)
+        px, py = j.pin(jpin("S_" + nm))
+        W(b, (xt, oy), (xt, py), (px, py))
+        U.name(ox + 0.6, oy, nm + "_OUT", size=1.0)
+        U.name(xt + 2.54, py, "S_" + nm, size=1.0)
+    yX, yC = Y_LOOP, Y_LOOP + 25.4
+    b5 = part("LVC2G17", "U905", 106.68, yX + G, mirror="y", ref_at=(106.68 + 3.81, yX + G - 8.89), val_at=(106.68 + 2.54, yX + G + 10.16))
+    i1, i2, o1, o2 = b5.pin("1"), b5.pin("3"), b5.pin("6"), b5.pin("4")
+    # S_FC_RX (the lower of the two pins) takes the inner column to gate 1, S_FC_CTS the outer to gate 2
+    px, py = j.pin(jpin("S_FC_RX"))
+    W((px, py), (X9_RX, py), (X9_RX, i1[1]), i1)
+    J(X9_RX, i1[1] - 25.4)
+    W((X9_RX, i1[1] - 25.4), (X9_RX + 5.08, i1[1] - 25.4))
+    pu("R 10k", "R448", X9_RX + 5.08, i1[1] - 25.4, "VIO")
+    U.name(X9_RX + 15.24, py, "S_FC_RX", size=1.0)
+    px, py = j.pin(jpin("S_FC_CTS"))
+    W((px, py), (X9_CTS, py), (X9_CTS, i2[1]), i2)
+    J(X9_CTS, i2[1] - 12.7)
+    W((X9_CTS, i2[1] - 12.7), (X9_CTS - 5.08, i2[1] - 12.7))
+    pu("R 10k", "R450", X9_CTS - 5.08, i2[1] - 12.7, "VIO", text="left")
+    U.name(X9_RX + 15.24, py, "S_FC_CTS", size=1.0)
+    xr2, xe2 = 78.74, 67.31
+    for (ox, oy), yl, rref, esd, xd, (cx, cy), nm in ((o1, yX, "R449", "D407", 59.69, (rxx, rxy), "FC_RX"),
+                                                     (o2, yC, "R451", "D408", 54.61, (ctx, cty), "FC_CTS")):
+        a, b = rs("R 100", rref, xr2, yl, flip=True)
+        if yl == oy:
+            W((ox, oy), b)
+        else:
+            W((ox, oy), (ox - 2.54, oy), (ox - 2.54, yl), b)
+        W(a, (xd, yl), (xd, cy), (cx, cy))
+        J(xe2, yl)
+        pd("ESD", esd, xe2, yl)
+        U.name(b[0] + 0.6, yl, nm + "_OUT", size=1.0)
+        U.name(xd + 0.6, yl, nm, size=1.0)
+    U.decouple(*b5.pin("5"), ["C 100nF"], ["C425"], "VIO", side=-1, pitch=7.62, dy=5.08)
+    gnd(*b5.pin("2"))
+    note(20.32, 292, "TELEM (JST GH-6, Pixhawk connector standard, 3.3 V UART, a 1:1 cable): VCC 1 not connected (the "
+         "pod takes nothing from the autopilot); its TX 2 and RTS 5 in through 100 ohm and a 74LVC2G17 Schmitt buffer at "
+         "VIO, 33 ohm onto %s and %s; %s and %s (the Brain-1's TX and RTS) out through the other 74LVC2G17 and 100 ohm "
+         "to its RX 3 and CTS 4.  ESD at every pin; 10 k up to +3V3 at the autopilot's TX and RTS (on +3V3 so a live "
+         "autopilot cannot lift VIO before SmartVIO turns it on), 10 k up to VIO on %s and %s (idle high, not clear to "
+         "send, while the carrier does not drive them).  The Brain-1 speaks MAVLink on it." % (
+             sname("S_FC_TX"), sname("S_FC_RTS"), sname("S_FC_RX"), sname("S_FC_CTS"), sname("S_FC_RX"),
+             sname("S_FC_CTS")), cols=60, size=1.27)
+
+
+def pps9(j, m):
+    """Revision 9: PPS IN as pps_in() draws it, the translator (B at 3.3 V to A at VIO, DIR low) moved right of J1 onto
+    PPS_3V3's own row into the pMCU: its B side taps that row at XD, its A side meets S_PPS coming down from J1."""
+    y = Y_PPS
+    title(25.4, y - 17.78, "PPS input", size=2.0)
+    jp = part("SMA", "J402", 40.64, y, value="PPS IN", mirror="y", ref_at=(45.72, y - 8.89), val_at=(45.72, y - 3.81))
+    gnd(*jp.pin("2"))
+    xs, ys = jp.pin("1")
+    x1, x2, x3 = 55.88, 73.66, 88.9
+    a, b2 = rs("R 1k", "R409", 104.14, ys)
+    W((xs, ys), a)
+    J(x1, ys)
+    pd("ESD", "D401", x1, ys)
+    J(x2, ys)
+    t, b = vpart("R 49.9", "R407", x2, ys + G + 3.81, text="right", fsize=1.27, dnp=True)
+    W((x2, ys), t)
+    gnd(*b)
+    J(x3, ys)
+    pd("R 100k", "R408", x3, ys)
+    buf = U.part_at_pin("LVC1G17", "U402", "2", b2[0] + 6.35, ys, ref_at=(b2[0] + 6.35 - 3.81, ys + 9.6), val_at=(b2[0] + 6.35 + 12.7, ys + 8.0))
+    W(b2, buf.pin("2"))
+    U.S.nc(*buf.pin("1"))
+    U.decouple(*buf.pin("5"), ["C 100nF"], ["C404"], "+3V3", side=+1, pitch=7.62, dy=5.08)
+    gnd(*buf.pin("3"))
+    yx, yy = buf.pin("4")
+    xn = yx + 12.7
+    # PPS_3V3 on to the pMCU: along the row, up XD, across under the Tag-Connect, into PA15; the translator taps it at XD
+    mx, my = m.pin("37")
+    yr = Y9_PPS
+    W((yx, yy), (XD, yy), (XD, yr), (XF - 2.54, yr), (XF - 2.54, my), (mx, my))
+    U.name(xn + 2.54, yy, "PPS_3V3")
+    J(xn + 22.86, yy)
+    W((xn + 22.86, yy), (xn + 22.86, yy - 2.54))
+    tpad("TP407", xn + 22.86, yy - 2.54, "PPS")
+    tr = U.part_at_pin("LVC1T45", "U403", "3", X9_U403, yr, ref_at=(X9_U403 + 2.54, yr + 10.9), val_at=(X9_U403 + 12.7, yr + 9.5))
+    bx, by = tr.pin("4")
+    W((bx, by), (XD, by))
+    J(XD, by)
+    dx, dy = tr.pin("5")                         # DIR low: B to A
+    W((dx, dy), (dx - 2.54, dy), (dx - 2.54, dy + 5.08))
+    gnd(dx - 2.54, dy + 5.08)
+    U.decouple(*tr.pin("1"), ["C 100nF"], ["C405"], "VIO", side=-1, pitch=7.62, dy=5.08)
+    U.decouple(*tr.pin("6"), ["C 100nF"], ["C406"], "+3V3", side=+1, pitch=7.62, dy=5.08)
+    gnd(*tr.pin("2"))
+    ax, ay = tr.pin("3")
+    px, py = j.pin(jpin("S_PPS"))
+    W((px, py), (X9_PPS, py), (X9_PPS, ay), (ax, ay))
+    U.name(X9_PPS + 1.27, ay, "S_PPS")
+    note(xs - 10, ys + 22, "PPS IN takes the GPSDO's 1PPS (3.3 V or 5 V CMOS, high impedance; fit the 49.9 ohm for a "
+         "source that wants 50 ohm).  The 74LVC1G17 Schmitt buffer squares it for the pMCU's timer capture (PPS_3V3) "
+         "and the 74LVC1T45 translator (U403, right of J1) puts it on %s at VIO, high-impedance until VIO is up." %
+         sname("S_PPS"), cols=60, size=1.27)
+
+
+def trig9(j):
+    """Revision 9: TRIG OUT as trig_out(), its line down from J1's right to the buffer under the translators."""
+    px, py = j.pin(jpin("S_TRIG"))
+    xv, y = X9_TRIG, Y9_TRIG
+    b = U.part_at_pin("LVC1G17", "U415", "2", xv + 22.86, y, ref_at=(xv + 22.86 - 3.81, y + 9.6), val_at=(xv + 22.86 + 12.7, y + 8.0))
+    W((px, py), (xv, py), (xv, y), b.pin("2"))
+    J(xv + 10.16, y)
+    pd("R 10k", "R455", xv + 10.16, y)
+    U.name(xv + 1.27, y, "S_TRIG")
+    U.S.nc(*b.pin("1"))
+    U.decouple(*b.pin("5"), ["C 100nF"], ["C434"], "+3V3", side=+1, pitch=7.62, dy=5.08)
+    gnd(*b.pin("3"))
+    ox, oy = b.pin("4")
+    a, b2 = rs("R 68 1206 0.5W" if U.RC3 >= 2 else "R 68", "R456", ox + 11.43, oy)
+    W((ox, oy), a)
+    U.name(ox + 0.6, oy, "TRIG_BUF", size=1.0)
+    jk = U.part_at_pin("MMCX", "J404", "1", b2[0] + 12.7, oy, value="TRIG OUT", production="fit", ref_at=(b2[0] + 12.7, oy - 6.35), val_at=(b2[0] + 12.7, oy - 5.08))
+    W(b2, jk.pin("1"))
+    U.name(b2[0] + 0.6, oy, "TRIG_OUT", size=1.0)
+    gnd(*jk.pin("2"))
+    note(xv + 60, y - 6, "TRIG OUT: SYZYGY %s (the Brain-1's gateware: pattern start, a PPS marker or a register's "
+         "choice), 10 k down so an undriven line is low, a 74LVC1G17 Schmitt buffer on +3V3 and 68 ohm (short-proof; "
+         "about 1.4 V into 50 ohm) to an MMCX." % sname("S_TRIG"), cols=44, size=1.27)
+
+
 def build(S):
     U.begin(S, ref_base=400)
     title(20, 18, "Control: the SYZYGY connector, power, and the pod's microcontroller", size=3.0)
-    j = connector()
-    p2c_bias(j)
-    m, row = mcu()
-    smartvio(j, m, row)
-    tx_en(j, row)
-    mcu_left(m, row)
-    mcu_right(m)
-    telem_port(j)
-    pps_in(j, m)
-    trig_out(j)
+    if U.RC3 >= 9:                               # (agent 16: J1's S pins re-assigned, the sheet's J1 drawn mirrored)
+        j = connector9()
+        p2c_bias9(j)
+        m, row = mcu()
+        smartvio9(j, m, row)
+        tx_en9(j, row)
+        mcu_left(m, row)
+        mcu_right(m)
+        telem9(j)
+        pps9(j, m)
+        trig9(j)
+    else:
+        j = connector()
+        p2c_bias(j)
+        m, row = mcu()
+        smartvio(j, m, row)
+        tx_en(j, row)
+        mcu_left(m, row)
+        mcu_right(m)
+        telem_port(j)
+        pps_in(j, m)
+        trig_out(j)
     power()
     sensors(row)
     rails_and_holes()

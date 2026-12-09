@@ -167,7 +167,8 @@ for g, u, ra, rb, c in (('G0', 'U710', 'R710', 'R711', 'C722'), ('G1', 'U810', '
                         ('_QB', {'G0': 'R716', 'G1': 'R816'}[g], {'G0': 'C731', 'G1': 'C831'}[g], '_MQB')):
         RAILS.update(_checked(GN + g + q, (1.965, 2.614),
                               [(u, None, None), (r, '49.9', '+2V5_CML'), (cc, '100nF', GN + g + m)]))
-# the LNAs' LP5907 EN: S3 (0 to VIO) through 2.2 k over 10 k: 0 .. 3.465 x 10/12.2 = 2.84 V (gen/sch_gnss.py)
+# the LNAs' LP5907 EN: S_GNSS_EN (RC3's S7, RC2.1's S3; 0 to VIO) through 2.2 k over 10 k: 0 .. 3.465 x 10/12.2
+# = 2.84 V (gen/sch_gnss.py)
 RAILS.update(_checked(GN + 'GNSS_LDO_EN', (0.0, 2.84), [('U901', None, None), ('R902', '2.2k', '/S_GNSS_EN'),
                                                          ('R903', '10k', 'GND')]))
 # the optional PGA-103+'s output (DNP): fitted, its choke (DNP too) feeds it from +3V3_RF: the rail itself (its DC

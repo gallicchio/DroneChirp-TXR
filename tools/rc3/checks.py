@@ -68,6 +68,10 @@ build/rc3/checks_proof/proof.txt).
  24 drain_guard   supply copper (+5V, the heater bus, +3V3_SZG/+3V3_HEAT,  2 (+5V 0.6 mm track 0.28 mm  0
                   the strings' feeds) on B.Cu or In4 within 0.5 mm of a    from Q504's pour)
                   heater drain net's B.Cu copper; supply pads by drain pads
+ 25 copper_short  KiCad's DRC (the board's own rules beside it, else       0                            0
+                  hardware/'s): two nets' copper shorted, crossing or
+                  under clearance (shorting_items, tracks_crossing,
+                  clearance, hole_clearance); every one listed
 
 Each limit is a constant below with its reason (CLAUDE_PCB.md's section or gate, the audit row, RC3_PLAN, the
 coordinator's ruling).  Rule 5's via sizes and rule 24 were asked by Pod layout agent 10 (T2, the coordinator and
@@ -112,13 +116,29 @@ EP_MIN = {
     "HD3SS3212": (3, "ds"),       # revb/hd3ss3212.pdf p. 21, RKS0020A: three in a row at 1.25 mm ("vias are optional")
     "LMK1D1204": (5, "ds"),       # lmk1d1204.pdf p. 33, RGT0016C: four at +-0.58 mm and one at the centre (optional)
     "INA3221": (5, "ds"),         # ina3221.pdf p. 48, RGV0016A: a cross of five at 0.83 mm (optional)
-    "ADCLK944": (4, "guess"),     # its Figure 17 draws "a grid of vias to the VEE plane", uncounted in the text: 2 x 2
-    "NB7V52M": (4, "guess"),      # onsemi rates it on a board with 8 filled vias under the pad (note 3); 2 x 2 fits 0.45 mm
-    "ADL5904": (4, "guess"),      # no land pattern in the data sheet's text: 2 x 2 in the 1.6 mm pad
+    # (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3, after U517; Pod layout agent 18's data-sheet reading)
+    # ADCLK944: p. 10 "This requires a grid of vias from the top layer of the PCB down to the VEE power plane (see Figure
+    # 17)"; 2 x 2 is the least grid; 0.35 W with theta-JC 1.5 C/W to the paddle, an 85 C part in the zone
+    "ADCLK944": (4, "ds"),
+    # NB7V52M: "The exposed pad must be attached to a heat-sinking conduit"; theta-JA 42 C/W is rated "with 8 filled thermal
+    # vias under exposed pad" (note 3); 0.27 W, an 85 C part in the zone: half the rating board's eight
+    "NB7V52M": (4, "ds"),
+    # ADL5904: "Connect Pin 11 (GND) and the exposed pad to a ground plane with low electrical and thermal impedance"; no
+    # land pattern or count; 12 mW (any count < 0.5 C).  A part with more keeps them (gen/routes' fill only adds)
+    "ADL5904": (2, "ds"),
     "LMX2572": (9, "guess"),      # "well-grounded with many vias" (data sheet 11.1); the board has 26
     "STM32G071": (9, "guess"),    # ST draws none; the pad is the part's ground; the board has 27
     "PE42540": (9, "guess"),      # pSemi's LGA-32 drawing not read; the board has 3 x 3
+    # (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3; Pod layout agent 17) the TPS22975 heater load switches
+    # (U516, U517): tps22975.pdf pin table "Thermal pad ... Tie to GND", DSG0008A land pattern note 5 "Vias are optional
+    # depending on application"; about 12 mW in the switch (0.75 A at about 22 mOhm).  U517's pad lies over RX1's planned
+    # In2 lane, so no through via can stand in it.  0 vias asked IN the pad, and EP_POUR's condition instead
+    "TPS22975": (0, "ds"),
 }
+# (the same ruling) a part whose exposed pad needs no via of its own must, instead: join its face's GND pour solidly
+# (the effective zone connection full, no thermal relief, and the fill touching the pad), with at least N ground vias
+# in that pour (the fill on the pad's layer under the via's centre) within D mm of the pad's edge
+EP_POUR = {"TPS22975": (2, 1.5)}
 EP_REFS = r"(U|Q)\d"          # the parts whose exposed pad is gated (QFN, DFN, LGA and the like); the large ground pads
 EP_OTHER = r"(FL|T)\d"        # of filters and transformers are counted and listed, not gated (no drawing read)
 VIA_IN_PAD_OK = ("exposed",)   # footprint kinds whose pads may hold a via hole (gate 29): "exposed" is every exposed
@@ -213,7 +233,7 @@ LANE_LIMIT = 5.0          # ps, the lane match (RC3_PLAN D6; sim/pair_skew.py LA
 RULES = ("decoupling", "ep_vias", "via_in_pad", "fast_return", "power_vias", "gnd_pad_via", "sma_legs", "jack_spacing",
          "pad_to_slot", "fiducials", "layer_marks", "shunt_gnd", "rail_width",
          "kelvin", "heat33_path", "drain_pour", "edge_stitch", "tp_ground", "spare_caps", "cp_ground", "pulldowns",
-         "void_size", "lane_match", "drain_guard")
+         "void_size", "lane_match", "drain_guard", "copper_short")
 # --compare: a rule whose number is better high (the rest: better low)
 HIGH_BETTER = ("jack_spacing", "pad_to_slot", "fiducials", "layer_marks", "drain_pour")
 
@@ -681,16 +701,67 @@ def exposed():
     return out
 
 
+def ep_pour(fp, ep, nvias, dist):
+    """EP_POUR's condition for one exposed pad: (ok, why, vias found).  The pad's face's GND zones: the effective
+    connection (the pad's own override, else its footprint's, else the zone's) must be full, and the zone's fill must
+    touch the pad; then the ground vias whose centre lies in that fill and within `dist` of the pad's edge are counted."""
+    fills()
+    L = pcbnew.F_Cu if ep.front else pcbnew.B_Cu
+    lname = BRD.b.GetLayerName(L)
+    P = ep.obj
+    shape = P.GetEffectivePolygon(L, pcbnew.ERROR_INSIDE)
+    full = pcbnew.ZONE_CONNECTION_FULL
+    inh = pcbnew.ZONE_CONNECTION_INHERITED
+    touched, conn_bad, nv = [], [], 0
+    for z in BRD.b.Zones():
+        if z.GetIsRuleArea() or short(z.GetNetname()) != "GND" or not z.IsOnLayer(L):
+            continue
+        fill = z.GetFilledPolysList(L)
+        hit = fill.OutlineCount() and fill.Collide(shape, int(0.01 * IU))
+        if not hit:
+            continue
+        c = P.GetLocalZoneConnection()
+        if c == inh:
+            c = fp["obj"].GetLocalZoneConnection()
+        if c == inh:
+            c = z.GetPadConnection()
+        (touched if c == full else conn_bad).append(z.GetZoneName() or "GND")
+        if c != full:
+            continue
+        poly = ep.poly()
+        for v in BRD.gnd.within(ep.x, ep.y, math.hypot(ep.w, ep.h) / 2 + dist + 0.5):
+            x, y = v[0], v[1]
+            if lname not in v[2]["span"]:
+                continue
+            d = pt_poly(poly, x, y)
+            if d <= 0 or d > dist:
+                continue
+            if fill.Contains(pcbnew.VECTOR2I(int((x + BRD.cx) * IU), int((y + BRD.cy) * IU))):
+                nv += 1
+    if not touched:
+        return False, ("the %s fill does not join the pad solidly (%s)" % (lname, "thermal relief: " + ", ".join(conn_bad)
+                                                                         if conn_bad else "no GND fill touches it")), nv
+    if nv < nvias:
+        return False, "%d ground vias in the %s fill within %.1f mm of the pad's edge, against %d" % (nv, lname, dist, nvias), nv
+    return True, "joined solidly to the %s fill, %d ground vias in it within %.1f mm" % (lname, nv, dist), nv
+
+
 def ep_vias():
     """Rule 2.  Ground vias (and the footprint's own plated ground holes) whose centre lies in the exposed pad, against
-    EP_MIN's row for the part, or the default for its pad's area.  Gated for EP_REFS parts; EP_OTHER's are listed."""
+    EP_MIN's row for the part, or the default for its pad's area.  Gated for EP_REFS parts; EP_OTHER's are listed.
+    A part in EP_POUR (no via of its own asked) must meet ep_pour's condition instead (the coordinator, 2026-12-09)."""
     rows = []
     for fp, ep, n, gated in exposed():
         need, key, basis = ep_min(fp, ep.w * ep.h)
-        rows.append(dict(ref=fp["ref"], part=fp["value"], lib=fp["lib"], pad=ep.num, size=(round(ep.w, 2), round(ep.h, 2)),
-                         vias=n, need=need, rule=key, basis=basis, gated=gated, at=(round(ep.x, 2), round(ep.y, 2))))
-    rows.sort(key=lambda r: (r["vias"] - r["need"], r["ref"]))
-    bad = [r for r in rows if r["gated"] and r["vias"] < r["need"]]
+        row = dict(ref=fp["ref"], part=fp["value"], lib=fp["lib"], pad=ep.num, size=(round(ep.w, 2), round(ep.h, 2)),
+                   vias=n, need=need, rule=key, basis=basis, gated=gated, at=(round(ep.x, 2), round(ep.y, 2)))
+        pour = next((v for k, v in EP_POUR.items() if fp["value"].upper().startswith(k.upper())), None)
+        if pour is not None:
+            ok, why, nv = ep_pour(fp, ep, *pour)
+            row.update(pour_ok=ok, pour=why, pour_vias=nv)
+        rows.append(row)
+    rows.sort(key=lambda r: (r["vias"] - r["need"] - (0 if r.get("pour_ok", True) else 100), r["ref"]))
+    bad = [r for r in rows if r["gated"] and (r["vias"] < r["need"] or not r.get("pour_ok", True))]
 
     def table(sel):
         kinds = collections.OrderedDict()
@@ -700,9 +771,12 @@ def ep_vias():
                                                  k[1], "" if k[2] == "ds" else "?") for k, v in kinds.items())
     gat = [r for r in rows if r["gated"]]
     oth = [r for r in rows if not r["gated"]]
-    worst = "; ".join("%s %s %d of %d at %s" % (r["ref"], r["part"][:12], r["vias"], r["need"], at(*r["at"])) for r in bad[:3])
-    return R(not bad, "%d of %d exposed ground pads under their via count against 0 (\"?\": the count asked is a guess)%s; %s%s" % (
+    worst = "; ".join("%s %s %d of %d at %s%s" % (r["ref"], r["part"][:12], r["vias"], r["need"], at(*r["at"]),
+                                                   (": " + r["pour"]) if not r.get("pour_ok", True) else "") for r in bad[:3])
+    pours = [r for r in gat if "pour" in r]
+    return R(not bad, "%d of %d exposed ground pads under their via count against 0 (\"?\": the count asked is a guess)%s; %s%s%s" % (
         len(bad), len(gat), ("; worst: " + worst) if bad else "", table(gat),
+        ("; EP_POUR: " + "; ".join("%s %s" % (r["ref"], r["pour"]) for r in pours)) if pours else "",
         ("; not gated, filters' and transformers' large ground pads: " + table(oth)) if oth else ""),
              number=len(bad), limit=0, items=rows)
 
@@ -798,7 +872,8 @@ def rail_amps():
             for n in cs_["nets"]:
                 amps[short(n)] = max(amps.get(short(n), 0.0), tot)
         if cs_.get("strings"):
-            amps["heater"] = cs_["amps"]
+            a_ = cs_["amps"]                     # (agent 17: RC3's cases give each group its own current, a dict; the
+            amps["heater"] = max(a_.values()) if isinstance(a_, dict) else a_     # largest is the gate's case)
     return amps, "sim/pi/cases_pod.py"
 
 
@@ -942,6 +1017,51 @@ def layer_poly(net, L):
         ps.Simplify()
         ps.Fracture()
     return ps
+
+
+COPPER_SHORT_TYPES = ("shorting_items", "tracks_crossing", "clearance", "hole_clearance")
+
+
+def copper_short():
+    """Rule 25 (Pod layout agent 15, 2026-12-08).  KiCad's own DRC, errors only, with the board's .kicad_pro/.kicad_dru
+    when they sit beside it (else hardware/'s): every short, crossing and clearance or hole-clearance violation between
+    copper items, gated at 0 and each listed with its nets and board-mm position.  Added after c7_s3's refill (and so
+    e1) carried a 6.6 mm GND track across RX0_P/RX0_N, laid by gen/tidy.py's near-miss join to a shield can's centre,
+    and a ground step 0.07 mm from FL2301's pad 9: a board that reached the release would have been caught only by
+    the release's own DRC run."""
+    import shutil, subprocess, tempfile, kienv
+    d = tempfile.mkdtemp(prefix="checks_drc_")
+    try:
+        stem = os.path.splitext(BRD.path)[0]
+        shutil.copy(BRD.path, os.path.join(d, "b.kicad_pcb"))
+        for ext in (".kicad_pro", ".kicad_dru"):
+            src = stem + ext if os.path.exists(stem + ext) else os.path.join(ROOT, "hardware", "DroneChirp-TXR" + ext)
+            if os.path.exists(src):
+                shutil.copy(src, os.path.join(d, "b" + ext))
+        js = os.path.join(d, "drc.json")
+        kienv.run_cli(["pcb", "drc", "--format", "json", "--severity-error", "-o", js, os.path.join(d, "b.kicad_pcb")],
+                      ok=(0, 5))
+        rep = json.load(open(js))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    rows = []
+    for v in rep.get("violations", []):
+        if v.get("type") not in COPPER_SHORT_TYPES:
+            continue
+        items = v.get("items", [])
+        nets = []
+        for i in items:
+            m = re.search(r"\[([^\]]+)\]", i.get("description", ""))
+            nets.append(short(m.group(1)) if m else "?")
+        p = items[0].get("pos", {}) if items else {}
+        rows.append(dict(type=v["type"], nets=nets, at=(round(p.get("x", 0) - BRD.cx, 2), round(p.get("y", 0) - BRD.cy, 2)),
+                         what=" | ".join(i.get("description", "")[:70] for i in items)))
+    worst = "; ".join("%s %s at %s" % (r["type"], "/".join(r["nets"]), at(*r["at"])) for r in rows[:3])
+    by = collections.Counter(r["type"] for r in rows)
+    return R(not rows, "%d copper shorts, crossings or clearance errors (KiCad's DRC%s)%s" % (
+        len(rows), (": " + ", ".join("%s %d" % kv for kv in sorted(by.items()))) if by else "",
+        ("; " + worst) if rows else ""), number=len(rows), limit=0, items=rows,
+        lines=["%s %s at %s: %s" % (r["type"], "/".join(r["nets"]), at(*r["at"]), r["what"]) for r in rows[3:40]])
 
 
 def drain_guard():

@@ -131,29 +131,81 @@ CLAIMS = [
 ]
 
 
-# ---- docs/INTERFACES.md's port table against the netlist (round seven moved a dozen S lines) -------------------------
-NB = NC.Board(os.path.join(ROOT, "hardware", "checks", "netlist.net"))
+# ---- docs/INTERFACES.md's port table against the netlist (round seven moved a dozen S lines; RC3's rc3_9 moved 16) ------
+# The table gives RC3's net on each J1 pin (the "Pod net" column: RC3 is the board to build) and, in its last column,
+# RC2.1's (the released set, still in hardware/ until RC3's is installed there).  A run checks one board's column
+# against that board's netlist, chosen plainly, never by which column happens to match:
+#   DOC_CHECK_NETLIST=build/rc3/frozen_hw_rc3_N/checks/netlist.net   RC3's column against that netlist (N >= 9)
+#   (no variable)                                                     HARDWARE_BOARD's column against hardware/
+# DOC_CHECK_BOARD=RC3|RC2.1 overrides the column.  When RC3's set is installed into hardware/, set HARDWARE_BOARD to
+# "RC3" (the RC2.1 column then stays as a record, unchecked).
+HARDWARE_BOARD = "RC2.1"
+_NL_ENV = os.environ.get("DOC_CHECK_NETLIST")
+S_NETLIST = _NL_ENV or os.path.join("hardware", "checks", "netlist.net")
+S_BOARD = os.environ.get("DOC_CHECK_BOARD") or ("RC3" if _NL_ENV else HARDWARE_BOARD)
+if S_BOARD not in ("RC3", "RC2.1"):
+    raise SystemExit("DOC_CHECK_BOARD must be RC3 or RC2.1, not %r" % S_BOARD)
+NB = NC.Board(S_NETLIST if os.path.isabs(S_NETLIST) else os.path.join(ROOT, S_NETLIST))
 
 
 # S lines the schematic leaves without a label (KiCad names the net after J1's pin), and the name the table gives them
 UNLABELLED = {}                              # (S0 was, until it was labelled S_TX_EN on 2026-11-25)
 
+# Opal Kelly's Brain-1 Port B balls, S line -> ball (docs/research/SYZYGY_TXR_FACTS.md section 2's table)
+BALL = {int(m.group(1)): m.group(2) for m in re.finditer(r"^\| S(\d+) \| ([A-Z]+\d+) \| IO_\w+_34 \|$", open(
+    os.path.join(ROOT, "docs", "research", "SYZYGY_TXR_FACTS.md"), encoding="utf-8").read(), re.M)}
+# a row '| pin | Sn | ball | `NET` | direction | use | `RC2.1 NET` |' (RC2.1's net last; the S17 row has no net)
+S_ROW = re.compile(r"^\| (\d+) \| S(\d+) \| ([^|]*) \| `([A-Z0-9_]+)` \|.*\| `([A-Z0-9_]+)` \|$", re.M)
+
+
+def s_rows(text):
+    """[(pin, S index, ball, RC3 net, RC2.1 net)] from docs/INTERFACES.md's port table."""
+    return [(m.group(1), int(m.group(2)), m.group(3).split()[0] if m.group(3).split() else "", m.group(4), m.group(5))
+            for m in S_ROW.finditer(text["docs/INTERFACES.md"])]
+
 
 def s_lines(text):
-    """Each row '| pin | Sn | ball | `NET` | ...' of the port table: J1's pin carries that net (its last path part)."""
+    """Each S row of the port table: its SYZYGY pin number and Brain-1 ball follow its S index, and J1's pin carries
+    S_BOARD's net for it (its last path part) in S_NETLIST."""
     hits, bad = 0, []
-    for m in re.finditer(r"^\| (\d+) \| S(\d+) \| [^|]* \| `([A-Z0-9_]+)` \|", text["docs/INTERFACES.md"], re.M):
+    every = re.findall(r"^\| \d+ \| S\d+ \| [^|]* \| `[A-Z0-9_]+` \|", text["docs/INTERFACES.md"], re.M)
+    if len(every) != len(s_rows(text)):
+        bad.append("%d S rows with a net, %d of them with RC2.1's net as the last column" % (len(every), len(s_rows(text))))
+    if len(BALL) != 18:
+        bad.append("docs/research/SYZYGY_TXR_FACTS.md: %d of S0-S17's balls found" % len(BALL))
+    for pin, s, ball, net3, net21 in s_rows(text):
         hits += 1
-        pin, s, net = m.group(1), int(m.group(2)), m.group(3)
+        net = net3 if S_BOARD == "RC3" else net21
         got = NC.short(NB.pin_net.get(("J1", pin), ""))
         if int(pin) != (14 if s == 0 else 15 + s):
             bad.append("S%d is pin %s in the table; the SYZYGY numbering puts it on %d" % (s, pin, 14 if s == 0 else 15 + s))
+        if ball != BALL.get(s):
+            bad.append("S%d's ball is %s in the table; the Brain-1's pin list says %s" % (s, ball, BALL.get(s)))
         if got != net and UNLABELLED.get(got) != net:
-            bad.append("J1 pin %s (S%d): the table says %s, the netlist %s" % (pin, s, net, got or "nothing"))
+            bad.append("J1 pin %s (S%d): %s's column says %s, %s has %s" % (pin, s, S_BOARD, net, S_NETLIST, got or "nothing"))
     return hits, bad
 
 
-CHECKS = [("docs/INTERFACES.md's S lines against the netlist", s_lines)]
+def xdc_lines(text):
+    """gateware/constraints/dctx_pins.xdc: each S-line port's ball is the one docs/INTERFACES.md's table gives its net
+    (RC3's column: the gateware is built for RC3), and its comment names that row's S line and pin."""
+    rows = {net3: (pin, s, ball) for pin, s, ball, net3, _ in s_rows(text)}
+    hits, bad = 0, []
+    xdc = open(os.path.join(ROOT, "gateware", "constraints", "dctx_pins.xdc"), encoding="utf-8").read()
+    for m in re.finditer(r"^set_property PACKAGE_PIN (\w+) +\[get_ports (s_\w+)\] *;# S(\d+), +pin (\d+):", xdc, re.M):
+        hits += 1
+        ball, port, s, pin = m.group(1), m.group(2), int(m.group(3)), m.group(4)
+        want = rows.get(port.upper())
+        if want is None:
+            bad.append("dctx_pins.xdc: %s has no row in the table" % port)
+        elif (pin, s, ball) != want:
+            bad.append("dctx_pins.xdc: %s on %s (S%d, pin %s); the table puts %s on %s (S%d, pin %s)"
+                       % (port, ball, s, pin, port.upper(), want[2], want[1], want[0]))
+    return hits, bad
+
+
+CHECKS = [("docs/INTERFACES.md's S lines against the netlist (%s's column)" % S_BOARD, s_lines),
+          ("gateware/constraints/dctx_pins.xdc's S-line balls against docs/INTERFACES.md", xdc_lines)]
 
 
 # ---- docs/CAMPAIGN.md (shared; Thermal agent T2, 2026-12-01): the firmware's set-point limits and status criteria

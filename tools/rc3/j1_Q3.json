@@ -1,0 +1,22 @@
+{
+ "note": "Q3: the schematic's sides (J1 drawn mirrored: the upper row left, toward the TELEM block; ALERT_N, TRIG, TX_EN and PPS on the lower row, toward their blocks on the right) with P1's board directions",
+ "pins": {
+  "S_FC_TX": "14",
+  "S_FC_RTS": "16",
+  "S_FC_CTS": "18",
+  "S_FC_RX": "20",
+  "S_GNSS_EN": "22",
+  "S_PPS_F9PB": "24",
+  "S_PPS_F9P": "26",
+  "S_F9PA_SDA": "28",
+  "S_F9PA_SCL": "30",
+  "S_PPS": "17",
+  "S_TX_EN": "19",
+  "S_REF_MON": "21",
+  "S_ALERT_N": "23",
+  "S_RX_SEL": "25",
+  "S_TRIG": "27",
+  "S_F9PB_SCL": "29",
+  "S_F9PB_SDA": "31"
+ }
+}

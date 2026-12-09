@@ -58,15 +58,15 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 
 | FRONTEND.md | What the gateware does | Section |
 |---|---|---|
-| I1 lanes, two HD3SS3212s a lane (RX mux U711 / U811, tap switch U712 / U812), all four on S2 | GNSS mode feeds sampler bits to `RX0` (antenna 1) and `RX1` (antenna 2); loopback mode is today's design, unchanged | 1.1 |
-| I2 `S_RX_SEL` on S2 (FPGA pin **N1**) | driven by `IO_CTRL[16]` (built, `rtl/dctx_top.v`); low after configuration, so start-up is loopback; every change is followed by an RX soft reset (`dctx.py rxsel`) and a new fold | 1.1 |
-| I3 `S_GNSS_EN` on S3 (pin **N3**) | `IO_CTRL[17]` (built; `dctx.py gnss`); the "front end alive" test toggles it and compares in-band power and bit balance | 1.1, 4.2 |
+| I1 lanes, two HD3SS3212s a lane (RX mux U711 / U811, tap switch U712 / U812), all four on `S_RX_SEL` | GNSS mode feeds sampler bits to `RX0` (antenna 1) and `RX1` (antenna 2); loopback mode is today's design, unchanged | 1.1 |
+| I2 `S_RX_SEL` on S9 (FPGA pin **N6**; RC2.1: S2, N1) | driven by `IO_CTRL[16]` (built, `rtl/dctx_top.v`); low after configuration, so start-up is loopback; every change is followed by an RX soft reset (`dctx.py rxsel`) and a new fold | 1.1 |
+| I3 `S_GNSS_EN` on S7 (pin **N5**; RC2.1: S3, N3) | `IO_CTRL[17]` (built; `dctx.py gnss`); the "front end alive" test toggles it and compares in-band power and bit balance | 1.1, 4.2 |
 | I4 what a bit is | RX bit n = 1 when D is above threshold at edge E(n + K); polarity from the fold, applied with `RXPOLARITY` | 1.2, 1.4 |
 | I5 when a bit is taken | the DDC's output lattice is locked to the TX bit index through Delta = K - K_tx; **every data block carries it** (the block index, 3.2) | 1.4 |
 | I6 what the bits contain | the L1 group 1559-1606 MHz: channels L1/E1, B1I, G1 (2.1); the tri-band lane is Appendix A | 2 |
 | I7 the injection | **the fold**: 6000 counters a lane, BRAM, read out each second (1 s: K - K_tx, polarity, gain, sub-bit TDC); a three-lag tracker every 10 ms; a correlator for long patterns | 1.5 |
-| I8 PPS | S13 (FPGA pin L5) stays the GPSDO's PPS; **a second tagger on S11 (pin L4)** for the ZED-F9P's TIMEPULSE, sharing the P2C_CLK MMCM's BUFIO/BUFR region | 4.2, 6 |
-| I9 ZED-F9P data | **each F9P's Qwiic I2C port**, never its UARTs and no USB: two buses, each through a TCA4307 hot-swap buffer on the pod (F9P A on S7/S14, F9P B on S6/S15; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md item 12). The gateware needs two I2C masters on those pins: not written yet | 6 |
+| I8 PPS | `S_PPS` (S6, FPGA pin P3; RC2.1: S13, L5) stays the GPSDO's PPS; **a second tagger on S11 (pin L4)** for the ZED-F9P's TIMEPULSE, sharing the P2C_CLK MMCM's BUFIO/BUFR region | 4.2, 6 |
+| I9 ZED-F9P data | **each F9P's Qwiic I2C port**, never its UARTs and no USB: two buses, each through a TCA4307 hot-swap buffer on the pod (F9P A on S13/S15, F9P B on S16/S14, SDA/SCL; RC2.1: S7/S14, S6/S15; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md item 12). The gateware needs two I2C masters on those pins: not written yet | 6 |
 | I10 logged telemetry | the pod's registers at 4 Hz with the data, plus the Zynq's XADC die temperature | 4.2 |
 | I11 per-board constants | carried in the session file; the data product applies them | 4.1 |
 
@@ -77,26 +77,26 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 ### 1.1 Modes, the S lines and the sequence
 
 Two outputs and two inputs on bank 34 (LVCMOS33, as the other S lines). The two outputs are built
-(`rtl/dctx_top.v`, `constraints/dctx_pins.xdc`; in the bitstream of 2026-12-01). They are bits 16 and 17 of
+(`rtl/dctx_top.v`, `constraints/dctx_pins.xdc`; in the bitstream of 2026-12-01, and on RC3's pins in that of 2026-12-08). They are bits 16 and 17 of
 `IO_CTRL` (0x010), the register that also holds TX_EN's request, not a register of their own (an earlier draft of
 this section named one `GNSS_CTRL`; there is none):
 
-| Line | Pin | Direction | Register |
+| Line (RC3, netlist rc3_9) | Pin | Direction | Register |
 |---|---|---|---|
-| `S_RX_SEL` (S2) | N1 | out | `IO_CTRL[16]`: 1 = the GNSS samplers, 0 = loopback (after configuration). `dctx.py rxsel gnss\|loopback` |
-| `S_GNSS_EN` (S3) | N3 | out | `IO_CTRL[17]`: 1 = +2V8_GNSS on, the LNAs' supply (0 after configuration). `dctx.py gnss on\|off` |
-| `S_PPS_F9P` (S11) | L4 | in | its level in `STATUS[7]` today; the second PPS tagger, as `PPS_*` at 0x300, is not built |
-| `S_PPS` (S13) | L5 | in | today's tagger, unchanged |
+| `S_RX_SEL` (S9; RC2.1 S2, N1) | N6 | out | `IO_CTRL[16]`: 1 = the GNSS samplers, 0 = loopback (after configuration). `dctx.py rxsel gnss\|loopback` |
+| `S_GNSS_EN` (S7; RC2.1 S3, N3) | N5 | out | `IO_CTRL[17]`: 1 = +2V8_GNSS on, the LNAs' supply (0 after configuration). `dctx.py gnss on\|off` |
+| `S_PPS_F9P` (S11; RC2.1 the same) | L4 | in | its level in `STATUS[7]` today; the second PPS tagger, as `PPS_*` at 0x300, is not built |
+| `S_PPS` (S6; RC2.1 S13, L5) | P3 | in | today's tagger, unchanged (its ISERDES at P3 since 2026-12-08) |
 
 `IO_CTRL` is written only by read-modify-write of the writer's own bits (`dctx.io_ctrl_update`), so TX_EN's
-commands leave S2 and S3 alone and the reverse (gateware/README.md section 3).
+commands leave `S_RX_SEL` and `S_GNSS_EN` alone and the reverse (gateware/README.md section 3).
 
-On the pod (RC2.1, `hardware/checks/netlist.net`), S2 drives the SEL pins of all four HD3SS3212s and has a 10 k
-pull-down (R907). S3 drives the EN pin of the LP5907-2.8 (U901) that makes +2V8_GNSS for the eight BGA524N6s,
-through 2.2 k with 10 k to ground (R902, R903); the LNAs' PON pins are tied to their own supply. During
-configuration the FPGA's pull-ups (up to 330 uA if PUDC_B is low) can win against those pull-downs, as
-gateware/README.md section 10 item 1 found for TX_EN. The consequence is harmless: GNSS mode and powered LNAs while
-no design runs. The bitstream sets both low at once.
+On the pod (RC2.1, `hardware/checks/netlist.net`, and RC3 alike), `S_RX_SEL` drives the SEL pins of all four
+HD3SS3212s and has a 10 k pull-down (R907). `S_GNSS_EN` drives the EN pin of the LP5907-2.8 (U901) that makes
++2V8_GNSS for the eight BGA524N6s, through 2.2 k with 10 k to ground (R902, R903); the LNAs' PON pins are tied to
+their own supply. During configuration the FPGA's pull-ups (up to 330 uA if PUDC_B is low) can win against those
+pull-downs, as gateware/README.md section 10 item 1 found for TX_EN. The consequence is harmless: GNSS mode and
+powered LNAs while no design runs. The bitstream sets both low at once.
 
 **The sequence** (a Linux start-up script, as the eye search is):
 
@@ -124,7 +124,7 @@ no design runs. The bitstream sets both low at once.
 
 **The loopback check and the eye search coexist with GNSS by time-sharing.**
 - **Four muxes, one select.** Each lane has two HD3SS3212s, its RX mux (U711, U811) and the tap switch behind it
-  (U712, U812), and S2 drives all four, so both lanes switch together: there is no "one lane checks while the other
+  (U712, U812), and `S_RX_SEL` drives all four, so both lanes switch together: there is no "one lane checks while the other
   records."
 - **The policy:**
   - run the eye search and a loopback BER count at start-up;
@@ -796,7 +796,7 @@ not an interpolator.** The GPSDO pair is better than GNSS below 1-3 s (Phase_Coh
 | **RINEX obs** | GNSS-SDR, 10 Hz | the observables for RTKLIB | the standard check (`rnx2rtkp`), and the cross-check with the F9P |
 | **Lane 0 minus lane 1** | the processing | the two antennas' and front ends' delay difference, plus the two positions' error | flat to about 2 x 5 ps is healthy (FRONTEND.md 4.2); a temperature-correlated drift is the off-pod delay drift, the one term nothing else sees |
 | **The F9P against the pod, zero baseline** (same antenna, through the splitter) | F9P RXM-RAWX against the pod's RINEX, per satellite | single differences on one antenna: no geometry, no multipath difference | the residual scatter is the two receivers' combined carrier noise; a jump on one satellite is a slip in one of them (Phase_Coherence_Schemes.md, "cross-validation") |
-| **F9P TIM-TP and its PPS on S11; the GPSDO's PPS on S13** | the two taggers, 1 Hz | the GPS second on the TX bit count, three ways: the GPSDO's PPS; the F9P's (30 ns rms, corrected by qErr); the GNSS solution | they agree to tens of ns; a disagreement is a bookkeeping error (a wrong second or word), not noise |
+| **F9P TIM-TP and its PPS on S11; the GPSDO's PPS on `S_PPS` (S6; RC2.1 S13)** | the two taggers, 1 Hz | the GPS second on the TX bit count, three ways: the GPSDO's PPS; the F9P's (30 ns rms, corrected by qErr); the GNSS solution | they agree to tens of ns; a disagreement is a bookkeeping error (a wrong second or word), not noise |
 | **The pod's telemetry** (FRONTEND.md I10) | I2C, 4 Hz: `TEMP[0..3]`, `TEMP_X[0..3]`, `RAIL` (+2V5_CML), `BAND`, `ATTEN_A/B`, `SYSREF_DELAY`, `LOCK_LOSSES`, `STATUS`, `ALERT_LATCH` | the zone's temperature, the CML supply, the transmit settings | regress the TDC, lane 0 minus lane 1, and Δt's residual against them: what correlates is a delay coefficient |
 | **The Zynq's die temperature** | XADC (`CONFIG_XILINX_XADC` is on), 1 Hz | the FPGA's temperature | it should correlate with nothing; with sampler B it would |
 | **GTP status** | `RXRESETDONE`, `RXBUFSTATUS`, PLL lock, `FREQ_RX*`, 1 Hz and on change | the receive path | every event is in the index and the product's flags |
@@ -967,7 +967,7 @@ F9P a bus of its own instead.
 
 | | Qwiic I2C (the link) |
 |---|---|
-| Wiring on the pod (RC2.1) | two buses, one a F9P, each through a TI TCA4307 hot-swap buffer at VIO: F9P A's JST-GH J901 through U903 to S7 (SDA, FPGA pin N5) and S14 (SCL, P5); F9P B's J902 through U906 to S6 (SDA, P3) and S15 (SCL, R7). Each buffer's EN follows its cable's 3.3 V, so an unpowered F9P is never back-fed. Not the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU) |
+| Wiring on the pod (RC3, netlist rc3_9) | two buses, one a F9P, each through a TI TCA4307 hot-swap buffer at VIO: F9P A's JST-GH J901 through U903 to S13 (SDA, FPGA pin L5) and S15 (SCL, R7); F9P B's J902 through U906 to S16 (SDA, P6) and S14 (SCL, P5). (RC2.1: A on S7/N5 and S14/P5, B on S6/P3 and S15/R7.) Each buffer's EN follows its cable's 3.3 V, so an unpowered F9P is never back-fed. Not the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU) |
 | Addresses | both F9Ps stay at their default 0x42, each on its own bus; nothing is written to their flash |
 | Rate | 100 kHz on each bus (about 8 kB/s): RXM-RAWX is about 1.9 kB an epoch with 50-60 signals, 2 kB/s at 1 Hz; 5 Hz needs 400 kHz |
 | In the gateware | two I2C masters, open drain, on those four pins (the F9P may stretch the clock): **not written yet**. Polled at 10-20 Hz, under the F9P's 1.5 s I2C timeout |
@@ -1040,7 +1040,7 @@ on one ADC clock, as Scheme 4 says.
 | Phase | What | Effort | Gate |
 |---|---|---|---|
 | **0. Sampler B on the bench, now** | Today's Brain-1 and SZG-DUALSFP, or the SZG-BRK-TXR. One RX pair from a GNSS chain: antenna, splitter (F9P on the other port), the GPIO Labs L1 LNA, filter, 30-40 dB more gain, about 300 mV rms. Or a HackRF playing gps-sdr-sim at a known C/N0. Tier (a)'s DMA snapshot in a test build with `RXCDRHOLD` patched in (1.3); offline `onebit_ddc.py`, acquisition, then GNSS-SDR on 10-60 s | 2-3 weeks | satellites acquired; C/N0 within 1-2 dB of the F9P's less the predicted 0.6 dB with the offline DDC at 8 bits (the sampler's one-bit loss: the gate), and 0.6 + 0.5 dB at 2 bits (the recorder's format; reported, not the gate) |
-| **1. Tier (a) in `dctx`** | the DMA writer, the reserved memory, the fold, the lane front, the second PPS tagger (`IO_CTRL[16:17]`, S2 and S3, is built: `dctx.py rxsel`, `gnss`); capture tools; **measure**: `/dev/mem` read speed, GbE throughput, SD and USB write speeds; a terminated-input capture for spurs (2.3) | 2-4 weeks | the storage path chosen with numbers; fold and λ working through sampler B's injection-free path (λ from loopback) |
+| **1. Tier (a) in `dctx`** | the DMA writer, the reserved memory, the fold, the lane front, the second PPS tagger (`IO_CTRL[16:17]`, `S_RX_SEL` and `S_GNSS_EN`, is built: `dctx.py rxsel`, `gnss`); capture tools; **measure**: `/dev/mem` read speed, GbE throughput, SD and USB write speeds; a terminated-input capture for spurs (2.3) | 2-4 weeks | the storage path chosen with numbers; fold and λ working through sampler B's injection-free path (λ from loopback) |
 | **2. Tier (b)** | the three DDC channels a lane (RTL written: 2.6), canceller, packer, recorder daemon (C) streaming over GbE, the block index, the converter, the GNSS-SDR configuration; roof recordings: one antenna on both lanes (5.4 test 2), then two antennas, then against the ground RFSoC with both 10 MHz recorded (test 3) | 6-10 weeks | Δt against the truth within ±30 ps over 30 min, smoothed to 0.1 Hz with its mean removed; rms about 12 ps |
 | **3. The pod with sampler A** (FRONTEND.md phase 3) | the mux, `S_RX_SEL`, `S_GNSS_EN`, the injection: the start-up sequence (1.1), the fold's TDC against FRONTEND.md's 0.04-0.07 ps, the slip tests (5.4 test 1) | 2-3 weeks of gateware and software | λ steady for hours; TDC within its prediction |
 | **4. Flights** | with the ground RFSoC; the antennas' thermal test (a heated antenna against a shaded one on a zero baseline) | | the NF2FF phase closes |
@@ -1104,7 +1104,7 @@ on one ADC clock, as Scheme 4 says.
 
 Proposed; neither document was edited.
 
-1. **S2, S3 pull-downs.** 10 k loses to the FPGA's configuration pull-ups if PUDC_B is low (gateware/README.md
+1. **`S_RX_SEL`, `S_GNSS_EN` pull-downs.** 10 k loses to the FPGA's configuration pull-ups if PUDC_B is low (gateware/README.md
    section 10 item 1). Harmless here: GNSS mode and LNAs on while no design runs. Say so, or use 2.2 k as for
    TX_EN.
 2. **I5's integer.** The fold measures λ, the lag of the injected waveform. Δ = K - K_tx = λ + d, where d (1 or 2) is
@@ -1115,7 +1115,7 @@ Proposed; neither document was edited.
 4. **Patterns.** The L1 notch should cover 1559-1606 MHz in every band's pattern (2.5); today's ±12 MHz notch leaves
    B1I and the upper G1 carriers open to the transmitter's leakage.
 5. **INTERFACES.md section 1:**
-   - S2 (N1) and S3 (N3) as outputs, S11 (L4) as the F9P's PPS input;
+   - `S_RX_SEL` and `S_GNSS_EN` as outputs (RC3: S9 N6, S7 N5; RC2.1: S2 N1, S3 N3), S11 (L4) as the F9P's PPS input;
    - section 4's sketch gains: the GNSS lanes, the fold, the DDC and the DMA.
 6. **I9.** Withdrawn: this note asked for the stock image's missing `cdc-acm` beside I9, when I9 was USB. I9 is
    now each F9P's Qwiic I2C port (FRONTEND.md I9, 2026-12-01), so the driver does not matter.

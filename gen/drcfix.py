@@ -88,11 +88,37 @@ def fix(board, out=print):
                     break
                 a.SetWidth(pcbnew.FromMM(w0))
         if not done:
+            done = _in_own_pad(board, objs, out)
+            n += done
+        if not done:
             done = _fine(board, objs, out)
             n += done
         if not done:
             out("   drcfix: left for the report: %s" % "; ".join(i.get("description", "")[:70] for i in v.get("items", [])))
     return n
+
+
+def _in_own_pad(board, objs, out=print):
+    """(Pod layout agent 15, 2026-12-08) A track whose two ends both lie on one pad of its own net joins nothing that
+    pad does not, so when it meets another net it is removed: rt10's ground fan-out laid a 0.25 mm GND step from grid
+    point (48.8, 106.4) to (48.6, 106.3), both on FL2301's 0.22 mm ground bar, whose round end overhung the bar 0.07 mm
+    from the B8666's pad 9 (the rule's 0.10).  Returns 1 if it removed one."""
+    for a, b in (objs, objs[::-1]):
+        if a.GetClass() != "PCB_TRACK":
+            continue
+        L = a.GetLayer()
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetCode() != a.GetNetCode() or not pd.IsOnLayer(L):
+                    continue
+                if pd.HitTest(a.GetStart(), 0) and pd.HitTest(a.GetEnd(), 0):
+                    out("   drcfix: %s's %.2f mm step inside its own pad %s.%s met %s: removed" % (
+                        a.GetNetname().split("/")[-1], pcbnew.ToMM(a.GetLength()), fp.GetReference(), pd.GetNumber(),
+                        b.GetNetname().split("/")[-1]))
+                    board.Remove(a)
+                    _KEEP.append(a)
+                    return 1
+    return 0
 
 
 FINE_MAX = 0.03             # mm: the most _fine narrows a short track's width or moves a via (Pod fix agent 4)

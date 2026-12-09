@@ -600,9 +600,10 @@ class Router:
                                 min(self.g.ny - 1, int((max(p[1] for p in pts) + m) / R.PITCH)))
                     guard = self.own_via_guard(net)
                     try:
+                        soft = self.soft.args(net, cls) if getattr(self, "soft", None) is not None else None
                         path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via, max_pop=max_pop,
                                             bbox=bbox, via_cost=via_cost, layer_cost=layer_cost, hug=hug, mask=mask,
-                                            hug_factor=hug_factor)
+                                            hug_factor=hug_factor, soft=soft)
                     finally:
                         self.restore_novia(guard)
             finally:
@@ -680,6 +681,8 @@ class Router:
             self.via(net, x, y)
         for it in self.items[n0:]:
             it.routed = True
+        if getattr(self, "soft", None) is not None and net in self.soft.nets:     # (gen/negotiate.py: its conflicts)
+            self.soft.paths[net].append((R.width_class(width), list(path), n0, len(self.items)))
 
     # ---- rip-up -------------------------------------------------------------------
     def freeze_vias(self):

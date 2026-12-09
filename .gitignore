@@ -29,6 +29,14 @@
 !/build/filter_rows_revb.json
 !/build/part_tempco.json
 !/build/bias_lb.json
+# RC3's frozen schematic set: the design source RC3 builds from until it is installed in hardware/ (the coordinator,
+# 2026-12-09). Its 3D models and check outputs stay untracked.
+!/build/rc3/
+/build/rc3/*
+!/build/rc3/frozen_hw_rc3_9m/
+/build/rc3/frozen_hw_rc3_9m/checks/
+/build/rc3/frozen_hw_rc3_9m/lib/DroneChirp.3dshapes/
+/build/rc3/frozen_hw_rc3_9m/*.kicad_prl
 
 # ---- Tools' droppings ---------------------------------------------------------------------------
 fp-info-cache

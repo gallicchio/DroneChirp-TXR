@@ -25,8 +25,9 @@
  * write to BAND moves a channel only with that channel muted: FF_EN_x low, V1, V2 (BAND_EDGE_GAP_US later if both
  * move), a wait of BAND_SETTLE_US for its two PE42540s, FF_EN_x back as it was.  BAND_DRIVEN reports the rows the
  * lines now select.
- * The GNSS front ends (their LNAs, samplers and RX muxes) are the carrier's: S2 (S_RX_SEL) and S3 (S_GNSS_EN) come
- * from the Brain-1's gateware and reach no pMCU pin.  The pMCU only watches the LNAs' rail, +2V8_GNSS, on U411.
+ * The GNSS front ends (their LNAs, samplers and RX muxes) are the carrier's: S_RX_SEL (S9 on RC3, S2 on RC2.1) and
+ * S_GNSS_EN (S7 on RC3, S3 on RC2.1) come from the Brain-1's gateware and reach no pMCU pin.  The pMCU only watches
+ * the LNAs' rail, +2V8_GNSS, on U411.
  * The TX LED is no longer the pMCU's: it shows TX_EN_3V3 directly, in hardware. */
 #include <string.h>
 #include "app.h"
@@ -328,7 +329,7 @@ static void monitor_cycle(void)
         if (!monitor_rail_valid(r))
             regs_set16((uint8_t)(REG_RAIL_MA + 2 * r), MON_NA);
     hold(&mon_rail_bad, bad);
-    /* +2V8_GNSS: S3 (the gateware's S_GNSS_EN) switches it and the pMCU cannot see S3, so 0 V at 0 mA is "off".
+    /* +2V8_GNSS: the gateware's S_GNSS_EN (S7 on RC3) switches it and the pMCU cannot see it, so 0 V at 0 mA is "off".
      * Bad only while the LNAs draw current and the rail is out of range (a sagging LDO, a short, a wrong part).
      * A switch-on or -off inside one 106 ms average shows on one cycle at most; the hold needs two. */
     int gv = monitor_gnss_valid();

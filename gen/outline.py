@@ -32,12 +32,79 @@ The floorplan (docs/LAYOUT.md has the reasons):
   the SMA slot   crossed by one line per jack
   the far end    the jacks (OUT A, REF IN, PPS IN, OUT B), barrels out past the edge, and two M3 holes between them
 """
+import os as _os
+import rev as _REV
 W = 80.0                       # the body's width
+# (Pod layout agent 15, 2026-12-08; RC3 phase B, the owner's "grow the board by 4-6 mm and re-place the chips in that
+# corner") the cold end grown at its south side: everything from COLD_CUT down (the cold slot, the zone, the far end)
+# moves COLD_GROW mm down the board, so the cold end gains a band of new room just north of the slot, where the J1
+# corner's chips can be re-placed; J1, the tongue and the rest of the cold end keep their coordinates.  Every absolute
+# y the generator writes for the zone goes through gy() (a literal of its own, or planned copper computed in the old
+# frame and moved by shift_items); with COLD_GROW 0 every one of them is the identity.
+COLD_GROW = float(_os.environ.get("DRONECHIRP_COLD_GROW", "6")) if _REV.RC3 else 0.0   # (RC3: 6 mm since phase B)
+COLD_CUT = float(_os.environ.get("DRONECHIRP_COLD_CUT", "23.5"))   # the band's top (23.5: between the cold end's last
+#                                parts and the slot; a cut nearer J1 moves the cold end's rows below it too)
+
+
+BAND_TAG = 10000.0             # old_xy's mark on a point in the new band (it has no place in the old frame)
+
+
+def gy(y):
+    """A y written for the board before the cold end grew: moved with the zone when it lies from COLD_CUT down.  A y
+    old_xy marked as the band's (BAND_TAG on) goes back to where it was, so gy(old_xy(p)) is p everywhere."""
+    if y >= BAND_TAG / 2:
+        return y - BAND_TAG
+    return y + COLD_GROW if y >= COLD_CUT else y
+
+
+def gp(p):
+    return (p[0], gy(p[1]))
+
+
+def old_xy(p):
+    """A position on the grown board, back in the frame the plan's literals were written in.  A point in the new band
+    (a part re-placed there) has no old position: it is marked (BAND_TAG added), so copper computed from that part's
+    own pins (a pin plus an offset) comes back exactly where the pin is (agent 15: without the mark, b1's vias in the
+    pads of the re-placed R910 and U906 went 6 mm south of their pads)."""
+    if not COLD_GROW:
+        return (p[0], p[1])
+    if p[1] >= COLD_CUT + COLD_GROW:
+        return (p[0], p[1] - COLD_GROW)
+    if p[1] >= COLD_CUT:
+        return (p[0], p[1] + BAND_TAG)
+    return (p[0], p[1])
+
+
+def shift_items(cu):
+    """Planned copper items computed in the old frame (gen/routes.revb_copper's: "track"/"line", "via", "zone",
+    "keepout"), each point moved by gy."""
+    if not COLD_GROW:
+        return cu
+    out = []
+    for c in cu:
+        c = list(c)
+        if c[0] == "via":
+            c[2] = gp(c[2])
+        elif c[0] == "keepout":
+            c[2] = [gp(q) for q in c[2]]
+        elif c[0] in ("zone",):
+            c[3] = [gp(q) for q in c[3]]
+        else:
+            c[3] = [gp(q) for q in c[3]]
+        out.append(tuple(c))
+    for c in out:                             # (a point mixed from a band pin and another: not placeable; say so)
+        pts = [c[2]] if c[0] == "via" else (c[2] if c[0] == "keepout" else c[3])
+        if any(not (-5.0 < q[1] < L + 5.0) for q in pts):
+            print("   SHIFT ITEM OFF THE BOARD (a band pin mixed with another point): %r" % (c,), flush=True)
+    return out
+
+
+
 # rev B (2026-11-23, docs/REVB.md): the GNSS strip below the cold slot (FRONTEND.md 5: two front ends in shield frames),
 # and the filter rows longer for their integrated filters and notch parts (sim/integrated_filters/README.md)
 STRIP = 26.5                   # the GNSS strip, y 27-53.5: everything below it moves down by this (the cans: 22.2 mm a lane, the U.FL above)
 ROW_EXTRA = 6.0                # what the rows A-D add to the banks' length over rev A's (gen/placement.py reports the rows' ends)
-L = 123.0 + STRIP + ROW_EXTRA  # the length, connector end to the far edge (the jacks' barrels stand 4.6 mm past it)
+L = 123.0 + STRIP + ROW_EXTRA + COLD_GROW  # the length, connector end to the far edge (the jacks' barrels stand 4.6 mm past it)
 REVA_BANK = (42.0, 71.8)       # rev A's bank rows (y): the stretch below maps rev A's zone coordinates to rev B's
 CORNER_R = 1.0
 TONGUE = (15.0, 65.0, 12.0)    # x0, x1, and the y where the body starts: 12, flush with the Brain-1's edge, since round seven
@@ -58,7 +125,7 @@ HOLE_KEEP = [3.4, 3.4, 3.4, 3.4]   # radius kept clear round each hole (M3: head
 
 # the regulated zone and the slots that cut it off
 SLOT_W = 3.0
-COLD_SLOT_Y = 24.0             # y 24-27 (21-24 until the regulators' telemetry shunts needed room)
+COLD_SLOT_Y = 24.0 + COLD_GROW # y 24-27 (RC3 phase B: + COLD_GROW) (21-24 until the regulators' telemetry shunts needed room)
 SMA_SLOT_Y = L - 14.2          # 0.55 mm from the jacks' leg pads
 ZONE = (0.0, W, COLD_SLOT_Y + SLOT_W, SMA_SLOT_Y)
 # bridges: the board left whole across a slot, x ranges.  The slot pieces are what is left between them.
@@ -66,7 +133,6 @@ COLD_BRIDGES = [(0.0, 1.5), (11.0, 18.0), (30.0, 50.0), (62.0, 69.0), (78.5, 80.
 #   11-18 lane 0 (TX0, RX0); 30-50 REFCLK, P2C_CLK, the supplies, the SYZYGY I2C, TX_EN, PPS, the heaters' 5 V;
 #   62-69 lane 1
 SMA_BRIDGES = [(0.0, 1.5), (12.0, 16.0), (32.0, 36.0), (44.0, 48.0), (64.0, 68.0), (78.5, 80.0)]
-import rev as _REV
 if _REV.RC3:
     # (RC3, docs/RC3_PLAN.md D7; Pod layout agent 10, 2026-12-01) REF IN 1 mm west and PPS IN 1 mm east, 14 mm apart for a
     # torque wrench (RC2.1: 12.0 mm); each one's bridge across the SMA slot moves with its line
@@ -129,6 +195,6 @@ def revb_y(y):
 # x, the first number's y, the pitch and the text height, board mm; LADDER_BOX is the rule area (no fill, track or via on
 # any copper layer) round them.  On the left edge below bank A, beside channel A's line column (x 9-19), where campaign
 # c1 had no part on either face and only two router tracks
-LADDER = (2.0, 112.6, 1.4, 1.0)
-LADDER_BOX = (0.9, 111.8, 3.1, 112.6 + 1.4 * 5 + 1.0)
+LADDER = (2.0, gy(112.6), 1.4, 1.0)
+LADDER_BOX = (0.9, gy(111.8), 3.1, gy(112.6) + 1.4 * 5 + 1.0)
 

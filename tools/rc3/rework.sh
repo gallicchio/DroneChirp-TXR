@@ -9,12 +9,12 @@
 # environment and every input's md5 are in the tree (run.sh, INPUTS.txt, code_md5.txt): the recipe row.
 set -eu
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
-N=$1; SRC=$(readlink -f "$2"); SEED=$3; NETS=$4; PT=${5:-8d}
+N=$1; SRC=$(readlink -f "$2"); SEED=$3; NETS=$4; PT=${5:-9e}
 shift 4; [ $# -gt 0 ] && shift
 n=$(echo "$NETS" | tr ',' '\n' | grep -c .)
 [ "$n" -le 15 ] || { echo "rework.sh: $n nets: at most 15 a step (RC3_PLAN D9)"; exit 2; }
 for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "rework.sh: no ${SRC%.kicad_pcb}.$ext beside SRC"; exit 2; }; done
-bash $M/tools/rc3/launch.sh $N HW=$M/build/rc3/frozen_hw_rc3_8 PLACEMENT=$M/tools/rc3/placement_rc3_$PT.json SEED=$SEED \
+bash $M/tools/rc3/launch.sh $N HW=$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m} PLACEMENT=$M/tools/rc3/placement_rc3_$PT.json SEED=$SEED \
     DRONECHIRP_REV=rc3 DRONECHIRP_REWORK_ONLY=1 DRONECHIRP_SIG_POP=4 DRONECHIRP_REPAIR_S=2400 DRONECHIRP_REPAIR_MORE=1 \
     DRONECHIRP_REWORK_SNAPSHOT=$M/build/rc3/runs/$N/imported.kicad_pcb "$@" \
     -- python3 gen/board.py --rework "$SRC" --rip "$NETS"

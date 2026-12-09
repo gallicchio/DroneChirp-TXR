@@ -1,0 +1,22 @@
+{
+ "note": "FC_TX/RTS on the lower mouths (17, 19), FC_CTS/RX upper west, PPS/TX_EN upper",
+ "pins": {
+  "S_FC_CTS": "14",
+  "S_FC_RX": "16",
+  "S_PPS": "18",
+  "S_TX_EN": "20",
+  "S_ALERT_N": "22",
+  "S_TRIG": "24",
+  "S_PPS_F9P": "26",
+  "S_F9PA_SDA": "28",
+  "S_F9PA_SCL": "30",
+  "S_FC_TX": "17",
+  "S_FC_RTS": "19",
+  "S_REF_MON": "21",
+  "S_GNSS_EN": "23",
+  "S_RX_SEL": "25",
+  "S_PPS_F9PB": "27",
+  "S_F9PB_SCL": "29",
+  "S_F9PB_SDA": "31"
+ }
+}

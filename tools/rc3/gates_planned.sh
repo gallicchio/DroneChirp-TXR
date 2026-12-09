@@ -21,7 +21,7 @@ grep -iE "FAIL|PASS|worst" build/pi/pdn_pod_rc3_$T.log | tail -8 | cut -c1-200
 grep -iE "flag|FAIL|PASS" build/pi/cavity_pod_rc3_$T.log | tail -4 | cut -c1-200
 if [ -f tools/rc3/checks.py ]; then
   echo "== tools/rc3/checks.py"
-  python3 tools/rc3/checks.py "$B" --report --json $G/checks_$T.json 2>&1 | grep -E "^(PASS|FAIL|info)" | cut -c1-200
+  DRONECHIRP_REV=rc3 python3 tools/rc3/checks.py "$B" --report --json $G/checks_$T.json 2>&1 | grep -E "^(PASS|FAIL|info)" | cut -c1-200
 fi
 echo "== JLCPCB's multilayer guide (tools/rules_check.py, shared with the ECP5: ECP5 layout agent 12's rules)"
 NL=$(dirname "$B")/checks/netlist.net; [ -f "$NL" ] || NL=$M/hardware/checks/netlist.net

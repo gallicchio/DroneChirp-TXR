@@ -78,7 +78,8 @@ if _rev_labels.RC3:      # (RC3: no squarer, so REF IN is the LMX2572's OSCin th
     LABELS["J101"] = ("REF IN 10-200MHz", "SQR, SINE +6..+16dBm")
 # where the board can be read with the cover on (mech/cover.scad), both faces, in the board's frame (mm): the cover's
 # two shells close over y 24.3-144.0, so the jack end (y 144.0 on, past the jack-end wall) and the tongue
-VISIBLE = [(-1.0, 144.0, 81.0, 156.0), (-1.0, -1.0, 81.0, 24.3)]
+import outline as _O_vis   # (agent 15, RC3 phase B: the cover's shells move with the zone, outline.gy)
+VISIBLE = [(-1.0, _O_vis.gy(144.0), 81.0, _O_vis.gy(156.0)), (-1.0, -1.0, 81.0, _O_vis.gy(24.3))]
 VISIBLE_HOLES = []                                  # (x, y, r): circles inside VISIBLE that the cover hides
 LABEL_NEAR = 3.0                                    # mm: a label's box at most this from its own jack, edge to edge
 LABEL_OWN = 0.5                                     # mm: and nearer its own jack than any other labelled one by this
@@ -117,7 +118,7 @@ IDENT_RC3 = [(RELEASE_DATE, BI.TITLE, OWNER, BI.URL, BI.LICENCE.split(",")[0].sp
              (RELEASE_DATE, BI.TITLE, OWNER),
              (RELEASE_DATE, BI.TITLE),
              (RELEASE_DATE,)]
-IDENT_TOP_Y = 118.0                                  # board mm: the top block below this (the SMA slot's side of the zone)
+IDENT_TOP_Y = _O_vis.gy(118.0)                                  # board mm: the top block below this (the SMA slot's side of the zone)
 IDENT_STEP = 0.25                                   # mm, the cells the block's place is looked for on
 IDENT_AIR = (0.5, 1.0)                              # mm: the clear room the block must have all round it, and the
                                                     # most that counts for more (it is the board's title, not a part's)

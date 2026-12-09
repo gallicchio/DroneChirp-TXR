@@ -10,7 +10,7 @@ Two lanes, each beside its transmit flip-flop (lane 0 by channel A, lane 1 by ch
         its common port -> RXn on the connector (the GTP's own termination biases the mux: SEL low = loopback)
 
 Shared: the LNAs' 2.8 V (LP5907-2.8 from +3V3, through a 50 mohm shunt the INA3221 U411 reads), the LNAs' PON from
-S_GNSS_EN (S3) into the LP5907's EN (the LNAs' PON pins tied to their supply), and the two ZED-F9Ps' connectors: each
+S_GNSS_EN (an S line) into the LP5907's EN (the LNAs' PON pins tied to their supply), and the two ZED-F9Ps' connectors: each
 one's PPS in through a 74LVC1G17 at VIO, its Qwiic I2C through a TCA4307.
 
 The drawing (docs/SCHEMATIC_STYLE.md): each lane is one row, left to right, from its jack to RXn at the right, the two
@@ -26,6 +26,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sch_util as U
+from sch_control import sname                  # (agent 16: J1's S line for a net, by the netlist revision drawn)
 from sch_util import G, part, vpart, gnd, flag, W, J, note, title, series, down, up, hier
 from parts import PARTS
 
@@ -478,7 +479,7 @@ def supply(x0, y):
     U.pwr_flag(x3 + 12.7, vout[1])
     flag("+2V8_GNSS", xe, vout[1] - 5.08)
     U.S.text(x2 + 3.81, vout[1] + 8.89, "50 mohm: 1 mA LSB\nat U411, channel 3", size=1.0)
-    # the enable: S_GNSS_EN (S3) through 2.2 k, 10 k to ground, into EN
+    # the enable: S_GNSS_EN through 2.2 k, 10 k to ground, into EN
     ye = y + 22.86
     xk = en[0] - 6.35
     xn = xi - 5.08
@@ -493,10 +494,10 @@ def supply(x0, y):
     down("R 10k", xn, ye, ref="R903", fsize=1.27, text="left")
     note(x0 + 215.0, y - 25.0, "+2V8_GNSS.  LP5907-2.8: TI 250 mA low-noise LDO, 2.8 V.  It feeds the eight BGA524N6s "
          "(2.6-5 mA each, 40 mA at most; 2.8 V is their characterised point) from +3V3, through the 50 mohm shunt "
-         "U411's channel 3 reads (1 mA LSB).  S_GNSS_EN (S3): high = the LNAs on (FRONTEND.md I3), by the LP5907's EN "
+         "U411's channel 3 reads (1 mA LSB).  S_GNSS_EN (%s): high = the LNAs on (FRONTEND.md I3), by the LP5907's EN "
          "through 2.2 k (should VIO rise before +3V3), 10 k to ground (the pod's pull-down: a carrier that does not "
-         "drive S3 leaves them off); each LNA's PON is tied to its supply, since the BGA524N6's PON may not exceed "
-         "VCC + 0.3 V, VCC off included.  On in about 0.3 ms.", cols=66, size=1.27)
+         "drive %s leaves them off); each LNA's PON is tied to its supply, since the BGA524N6's PON may not exceed "
+         "VCC + 0.3 V, VCC off included.  On in about 0.3 ms." % (sname("S_GNSS_EN"), sname("S_GNSS_EN")), cols=66, size=1.27)
 
 
 F9P = {                                        # every reference of each ZED-F9P's tile, as first numbered
@@ -520,7 +521,7 @@ def f9p(x0, y0, tag):
     v3, sda_c, scl_c = "F9P%s_3V3" % tag, "F9P%s_SDA_C" % tag, "F9P%s_SCL_C" % tag
     en, rdy, s_sda, s_scl = "F9P%s_EN" % tag, "F9P%s_READY" % tag, "S_F9P%s_SDA" % tag, "S_F9P%s_SCL" % tag
     pps_in, pps_buf, pps_out, s_pps = r["pps"]
-    title(x0 - 10.16, y0 - 62.0, "ZED-F9P %s: its PPS onto %s, its Qwiic I2C onto the carrier's bus %s" % (tag, r["s"], tag), size=2.2)
+    title(x0 - 10.16, y0 - 62.0, "ZED-F9P %s: its PPS onto %s, its Qwiic I2C onto the carrier's bus %s" % (tag, sname(r["pps"][3]), tag), size=2.2)
     j = part(key("PPSJ"), r["j"], x0, y0, value="F9P %s" % tag, ref_at=(x0 - 10.16, y0 - 12.7), val_at=(x0 - 10.16, y0 - 11.43))
     U.gnd_row([j.pin(p_) for p_ in pns("PPSJ", "GND")] + [j.pin(pn("PPSJ", "MP"))])
     p3, pd, pc, pp = (j.pin(pn("PPSJ", k_)) for k_ in ("V3", "SDA", "SCL", "SIG"))
@@ -629,7 +630,7 @@ def build(S):
     U.S.text(20, 20, "GNSS timing receiver: two L1 front ends, their samplers on the transmit clock, the RX muxes",
              size=3.0, bold=True)
     sel = [lane(L, Y_LANE[L]) for L in (0, 1)]
-    # S_RX_SEL (S2): one rail down the right of both lanes, from the top switch to the bottom mux; it comes in at
+    # S_RX_SEL: one rail down the right of both lanes, from the top switch to the bottom mux; it comes in at
     # the foot, where its 10 k pull-down stands (loopback by default)
     ys = sorted(y for pair in sel for y in pair)
     W((X_TRUNK, ys[0]), (X_TRUNK, ys[-1]))
@@ -642,7 +643,7 @@ def build(S):
     down("R 10k", xr, ys[-1], ref="R907", fsize=1.27)
     nm(xr + 2.54, ys[-1], "S_RX_SEL", size=1.27)
     hier(xh, ys[-1], "S_RX_SEL", "input", 0)
-    U.S.text(xr + 8.89, ys[-1] + 10.16, "S_RX_SEL (S2): 10 k to ground,\nloopback by default", size=1.0)
+    U.S.text(xr + 8.89, ys[-1] + 10.16, "S_RX_SEL (%s): 10 k to ground,\nloopback by default" % sname("S_RX_SEL"), size=1.0)
     # the shared column
     supply(X_SHARED, 78.74)
     f9p(X_SHARED, 259.08, "A")
@@ -650,15 +651,18 @@ def build(S):
     note(X_SHARED + 215.0, 200.0, "The ZED-F9Ps (J901 F9P A, J902 F9P B), JST GH-6: QWIIC_3V3 1 (sense only: the buffer's "
          "enable), SDA 2, SCL 3, GND 4, TIMEPULSE 5, GND 6; a Qwiic JST-SH 4 at the F9P's end plus a wire from the "
          "SparkFun board's PPS pin, each signal twisted with a ground, 1 m at most.  Both F9Ps stay at 0x42, one bus "
-         "each, 100 kHz: the Brain-1's PL I2C masters drive S6/S7/S14/S15 open drain (both directions on SDA, so no "
-         "one-way buffer).  Bus A is on S7 (SDA) and S14 (SCL), bus B on S6 and S15.", cols=66, size=1.27)
+         "each, 100 kHz: the Brain-1's PL I2C masters drive %s open drain (both directions on SDA, so no "
+         "one-way buffer).  Bus A is on %s (SDA) and %s (SCL), bus B on %s and %s." % (
+             "/".join(sorted((sname(n_) for n_ in ("S_F9PA_SDA", "S_F9PA_SCL", "S_F9PB_SDA", "S_F9PB_SCL")),
+                             key=lambda s_: int(s_[1:]))),
+             sname("S_F9PA_SDA"), sname("S_F9PA_SCL"), sname("S_F9PB_SDA"), sname("S_F9PB_SCL")), cols=66, size=1.27)
     note(X_SHARED + 215.0, 245.0, "TCA4307: TI hot-swappable I2C bus buffer with stuck-bus recovery, at VIO: IN to the S "
          "lines, OUT to the cable (its recovery clocks OUT), enabled by the cable's 3.3 V through 10 k / 100 k, so it "
          "joins the bus only while that F9P is powered; 4.7 k up to VIO on the S lines, 4.7 k DNP on the cable side "
          "(the SparkFun board's own pull-ups and the F9P's do it).  The READY pins are pulled up and not taken to the "
          "carrier (S17 stays free).", cols=66, size=1.27)
     note(X_SHARED + 215.0, 290.0, "74LVC1G17: Schmitt-trigger buffer, at VIO.  The ZED-F9P's TIMEPULSE (3.3 V CMOS, rising "
-         "on the GPS second, 30 ns rms): ESD, 100 ohm, 100 k down, the buffer, 22 ohm onto S11 (F9P A, FRONTEND.md I8) "
-         "or S16 (F9P B); the GPSDO's PPS stays on PPS IN and S13.  The 74LVC1G17's input tolerates 5 V with VIO off; "
+         "on the GPS second, 30 ns rms): ESD, 100 ohm, 100 k down, the buffer, 22 ohm onto %s (F9P A, FRONTEND.md I8) "
+         "or %s (F9P B); the GPSDO's PPS stays on PPS IN and %s.  The 74LVC1G17's input tolerates 5 V with VIO off; "
          "its output is high impedance until VIO is up.  The F9Ps' UARTs belong to the autopilot (UART1) and the RTK "
-         "yaw link (UART2).", cols=66, size=1.27)
+         "yaw link (UART2)." % (sname("S_PPS_F9P"), sname("S_PPS_F9PB"), sname("S_PPS")), cols=66, size=1.27)

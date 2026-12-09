@@ -27,7 +27,8 @@ STITCH_PITCH = 3.0              # mm, at most, between ground vias in STITCH_REG
 # board mm (x0, y0, x1, y1): the centre corridor through the GNSS strip and the cold slot's centre bridge, and round
 # flip-flop A's D input (S3 gave them in KiCad's page frame, 25 mm further on each axis: x 60-75, y 45-70 and x 35-48,
 # y 50-80)
-STITCH_REGIONS = [(35.0, 20.0, 50.0, 45.0), (10.0, 25.0, 23.0, 55.0)]
+import outline as _O_st   # (agent 15, RC3 phase B: the regions' zone ends move with the zone, outline.gy)
+STITCH_REGIONS = [(35.0, 20.0, 50.0, _O_st.gy(45.0)), (10.0, _O_st.gy(25.0), 23.0, _O_st.gy(55.0))]
 INJ = ("INJ",)                  # the injection lines' nets (name contains)
 
 

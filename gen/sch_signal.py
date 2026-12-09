@@ -676,7 +676,7 @@ def pll(S, sq, y):
     J(xr, yu)
     J(xr, iny)
     # --- OUT2 to REF_MON (TELEMETRY.md item 1): its legs pulled down at the squarer (150 ohm, as OUT1's), 100 ohm
-    # across at the receiver, an SN65LVDS2 at VIO, LVCMOS out to SYZYGY S4
+    # across at the receiver, an SN65LVDS2 at VIO, LVCMOS out to SYZYGY S4 (RC3 revision 9: S8)
     (p2x, p2y), (n2x, n2y) = sq.pin("8"), sq.pin("9")
     xcn, xcp = xo + 5.08, xo + 22.86
     rx = part("SN65LVDS2", "U105", xo + 45.72, o1y + 35.56, val_at=(xo + 45.72 + 2.54, o1y + 35.56 + 8.89))
@@ -706,8 +706,8 @@ def pll(S, sq, y):
     hier(ox_ + 10.16, oy_, "S_REF_MON", "output", 0)
     note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
          "(TELEMETRY.md item 1).  The LTC6957-1's OUT2, on since round seven (SD2 low), LVPECL with its 150 ohm "
-         "pull-downs: the reference, squared, to SYZYGY S4.  The Brain-1 counts it against its oscillator and each "
-         "PPS.", cols=44, size=1.27)
+         "pull-downs: the reference, squared, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
+         "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
     # --- control (CE's pull-down and CSB's pull-up are drawn at the pMCU)
     for pin, net, shape in (("1", "PLL_CE", "input"), ("24", "PLL_CSB", "input"), ("16", "SPI_SCK", "input"), ("17", "SPI_MOSI", "input"),
                             ("20", "PLL_MUXOUT", "output"), ("5", "PLL_SYNC", "input"), ("28", "PLL_SYSREFREQ", "input")):

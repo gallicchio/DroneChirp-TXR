@@ -44,7 +44,7 @@ typedef struct {
     /* the telemetry chips (monitor.h's order: U410, U411, U510-U513): currents in mA, voltages in mV, temperatures */
     double i_pll_ma, i_rf_ma, i_cml_ma;     /* U410: the three regulators' outputs */
     double i5_base_ma, i3v3_ma;             /* U411: the 5 V input without the heaters (added from the PWMs), 3.3 V */
-    double gnss_mv, i_gnss_ma;              /* U411 ch3: +2V8_GNSS and its current (0, 0 at reset: S3 low, LNAs off) */
+    double gnss_mv, i_gnss_ma;              /* U411 ch3: +2V8_GNSS and its current (0, 0 at reset: GNSS_EN low) */
     double tx_temp_c[4];                    /* TMP1075 U510-U513 */
     int mon_nak[6];                         /* 1: the chip does not answer */
     int mon_wrong_id[6];                    /* 1: its ID registers read something else */

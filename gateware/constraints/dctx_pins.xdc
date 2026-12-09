@@ -42,15 +42,18 @@ set_property IOSTANDARD LVDS_25 [get_ports {p2c_clk_p p2c_clk_n}]
 set_property DIFF_TERM FALSE    [get_ports {p2c_clk_p p2c_clk_n}]
 create_clock -name p2c_clk -period 8.533 [get_ports p2c_clk_p]
 
-# ---- S lines (bank 34, VIO2)
-set_property PACKAGE_PIN L5 [get_ports s_pps]       ;# S13, pin 28: PPS from the GPSDO (MRCC)
-set_property PACKAGE_PIN P1 [get_ports s_tx_en]     ;# S0,  pin 14: TX_EN to the pod
-set_property PACKAGE_PIN M3 [get_ports s_alert_n]   ;# S1,  pin 16: ALERT_N from the pMCU
-set_property PACKAGE_PIN L4 [get_ports s_pps_f9p]   ;# S11, pin 26: rev B, the ZED-F9P's TIMEPULSE (MRCC)
-set_property PACKAGE_PIN N1 [get_ports s_rx_sel]    ;# S2,  pin 17: rev B, RX muxes (0 loopback, 1 GNSS)
-set_property PACKAGE_PIN N3 [get_ports s_gnss_en]   ;# S3,  pin 18: rev B, the GNSS LNAs on
-set_property PACKAGE_PIN P2 [get_ports s_ref_mon]   ;# S4,  pin 19: round seven, REF_MON (125 MHz in flight, 10 in a lab), a clock
-set_property PACKAGE_PIN R4 [get_ports s_trig]      ;# S5,  pin 20: round seven, TRIG OUT
+# ---- S lines (bank 34, VIO2): RC3's assignment (netlist rc3_9, docs/INTERFACES.md section 1, whose last column
+# gives RC2.1's).  Only S11 (L4) and S13 (L5) are clock-capable (MRCC); neither port below needs it: the PPS ISERDES is
+# clocked by the P2C_CLK MMCM's BUFIO/BUFR (any bank-34 pin, one clock region) and REF_MON reaches its BUFG through
+# the fabric (below).  N5 (S7) is a VREF pin, a plain I/O with no VREF standard in the bank.
+set_property PACKAGE_PIN P3 [get_ports s_pps]       ;# S6,  pin 21: PPS from the GPSDO (RC2.1: S13, L5)
+set_property PACKAGE_PIN P2 [get_ports s_tx_en]     ;# S4,  pin 19: TX_EN to the pod (RC2.1: S0, P1)
+set_property PACKAGE_PIN N1 [get_ports s_alert_n]   ;# S2,  pin 17: ALERT_N from the pMCU (RC2.1: S1, M3)
+set_property PACKAGE_PIN L4 [get_ports s_pps_f9p]   ;# S11, pin 26: rev B, the ZED-F9P's TIMEPULSE (MRCC; RC2.1 the same)
+set_property PACKAGE_PIN N6 [get_ports s_rx_sel]    ;# S9,  pin 24: rev B, RX muxes (0 loopback, 1 GNSS) (RC2.1: S2, N1)
+set_property PACKAGE_PIN N5 [get_ports s_gnss_en]   ;# S7,  pin 22: rev B, the GNSS LNAs on (RC2.1: S3, N3)
+set_property PACKAGE_PIN N4 [get_ports s_ref_mon]   ;# S8,  pin 23: round seven, REF_MON (125 MHz in flight, 10 in a lab), a clock (RC2.1: S4, P2)
+set_property PACKAGE_PIN M4 [get_ports s_trig]      ;# S12, pin 27: round seven, TRIG OUT (RC2.1: S5, R4)
 set_property IOSTANDARD $S_IOSTANDARD [get_ports {s_pps s_tx_en s_alert_n s_pps_f9p s_rx_sel s_gnss_en s_ref_mon s_trig}]
 # ALERT_N is open drain with its pull-up on the pod; a weak pull-up here too,
 # so an absent pod reads "no alert". PPS and the test pad are pulled down so
@@ -63,7 +66,7 @@ set_property DRIVE 4       [get_ports s_tx_en]
 set_property SLEW SLOW     [get_ports s_tx_en]
 set_property DRIVE 8       [get_ports s_trig]
 set_property SLEW FAST     [get_ports s_trig]
-# REF_MON clocks its own Gray counter (rtl/refmon_trig.v; 125 MHz in flight, up to 200 MHz).  P2 is not clock-capable,
+# REF_MON clocks its own Gray counter (rtl/refmon_trig.v; 125 MHz in flight, up to 200 MHz).  N4 is not clock-capable,
 # so the route to its BUFG is through the fabric; FCLK0 samples the Gray count through two flip-flops, so the count's
 # bits may differ in delay by less than a REF_MON period (5 ns at 200 MHz)
 create_clock -name refmon -period 5.000 [get_ports s_ref_mon]

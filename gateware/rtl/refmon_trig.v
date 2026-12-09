@@ -1,9 +1,9 @@
-// refmon_trig.v - the reference counted (S4, REF_MON) and TRIG OUT (S5): DroneChirp-TXR docs/TELEMETRY.md items 1
+// refmon_trig.v - the reference counted (S8, REF_MON) and TRIG OUT (S12): DroneChirp-TXR docs/TELEMETRY.md items 1
 // and 8 (round seven), written for the pod by the DroneChirp-ECP5 gateware agent.
 //
-// REF_MON: the GPSDO's reference at VIO through the pod's SN65LVDS2 (U105) on S4 (P2, not clock-capable): 125 MHz in
-// flight (the LBE-1421 since 2026-12-01; up to 200 MHz), 10 MHz in a lab.  FCLK0 is 125 MHz too, so it can no longer
-// be sampled as data.  It clocks its own counter instead (`ref_clk`: S4 through a BUFG, CLOCK_DEDICATED_ROUTE FALSE,
+// REF_MON: the GPSDO's reference at VIO through the pod's SN65LVDS2 (U105) on S8 (N4, not clock-capable; RC2.1's
+// S4, P2, was not either): 125 MHz in flight (the LBE-1421 since 2026-12-01; up to 200 MHz), 10 MHz in a lab.  FCLK0
+// is 125 MHz too, so it can no longer be sampled as data.  It clocks its own counter instead (`ref_clk`: S8 through a BUFG, CLOCK_DEDICATED_ROUTE FALSE,
 // constraints/dctx_pins.xdc), a 32-bit Gray count that FCLK0 samples through two flip-flops and turns back into
 // binary: one bit changes per edge, so a sample is the count or one before it.  With no REF_MON the clock stops, the
 // count stands still and `present` falls after a gate.  Its rising edges are counted:
@@ -13,7 +13,8 @@
 //   present     gate_count > PRESENT_MIN
 // The PPS toggle crosses from pclk by a two-flop synchroniser: +-1 FCLK0 cycle (8 ns) of jitter on each PPS gate.
 //
-// TRIG OUT on S5, from lane 0's transmit clock (the pattern's own clock, so its edge is fixed against the words):
+// TRIG OUT on S12 (M4; RC2.1: S5, R4), from lane 0's transmit clock (the pattern's own clock, so its edge is fixed
+// against the words):
 //   ctrl[2:0] source: 0 the level ctrl[4]; 1 lane 0's pattern start (the word with index 0, every 300 words);
 //                     2 the GPSDO PPS (the tagger's edge, synchronised: +-1 word, 5.3 ns); 3 the eye-search level
 //                     ctrl[6] (sw/eye_search.py holds it high while it counts at each step)
@@ -24,7 +25,7 @@ module refmon_trig #(
     parameter PRESENT_MIN = 1000
 ) (
     input  wire        clk,            // FCLK0
-    input  wire        ref_clk,        // S4 as a clock (its own BUFG)
+    input  wire        ref_clk,        // S8 (S_REF_MON) as a clock (its own BUFG)
     input  wire        pps_tog,        // the tagger's edge toggle (pclk)
     output reg  [31:0] gate_count = 32'd0,
     output reg  [31:0] pps_count = 32'd0,
@@ -33,7 +34,7 @@ module refmon_trig #(
     input  wire        tx_clk,         // lane 0's TXUSRCLK2
     input  wire        tx_start,       // tx_clk: lane 0's word index is 0
     input  wire [31:0] ctrl,           // clk domain register (quasi-static)
-    output reg         trig = 1'b0     // S5
+    output reg         trig = 1'b0     // S12 (S_TRIG)
 );
     // ---- REF_MON: a Gray count in its own clock, sampled in clk
     reg [31:0] rbin = 32'd0;

@@ -759,7 +759,7 @@ void sim_reset(void)
      * board call sim_tmp117_eeprom(k, TMP117_FACTORY_...) */
     env.tmp117_prog_us = 7000;
     env.i_pll_ma = 70; env.i_rf_ma = 120; env.i_cml_ma = 350; env.i5_base_ma = 320; env.i3v3_ma = 350;
-    env.gnss_mv = 0; env.i_gnss_ma = 0;                     /* S3 undriven: the LP5907 and the LNAs off */
+    env.gnss_mv = 0; env.i_gnss_ma = 0;                     /* S_GNSS_EN undriven: the LP5907 and the LNAs off */
     env.tx_temp_c[0] = 30.0; env.tx_temp_c[1] = 62.0; env.tx_temp_c[2] = 63.0; env.tx_temp_c[3] = 28.0;
     ina_cfg[0] = ina_cfg[1] = 0x7127;
     ina_ptr[0] = ina_ptr[1] = 0;

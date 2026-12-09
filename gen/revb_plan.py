@@ -511,8 +511,19 @@ def gtp_escapes(pin):
     # and three of round B's routes).
     p33, p35 = pin("J1", "33"), pin("J1", "35")
     vcp, vcn = (p33[0] - 0.55, p33[1] + 8.5), (p35[0], p35[1] + 9.2)    # (P's 0.185 mm off U404's EP tab)
-    cu.append(("track", "P2C_CLK_P", 2, [p33, (p33[0], p33[1] + 8.0), vcp], 0.15))
-    cu.append(("track", "P2C_CLK_N", 2, [p35, vcn], 0.15))
+    import rev as _rev
+    if _rev.RC3:
+        # (Pod layout agent 17, 2026-12-09) both legs 0.6 mm west from 5.55 mm below the pins (past ISNS_PLL's via at
+        # (44.1, 15.2)), so the east half of U404's exposed pad, straight over them, takes its ground vias (checks.py
+        # ep_vias: 0 of the TPS7A94's 4 with the legs under the pad's middle); N's via 0.6 mm and P's 0.1 mm west with them
+        j, s_ = 5.55, 0.6                    # (0.5 left the pad room for three, r3; 0.7 put N on P's via, r4)
+        vcp, vcn = (p33[0] - 0.65, p33[1] + 8.5), (p35[0] - s_, p35[1] + 9.2)
+        cu.append(("track", "P2C_CLK_P", 2, [p33, (p33[0], p33[1] + j), (p33[0] - s_, p33[1] + j + s_),
+                                              (p33[0] - s_, p33[1] + 8.0), vcp], 0.15))
+        cu.append(("track", "P2C_CLK_N", 2, [p35, (p35[0], p35[1] + j), (p35[0] - s_, p35[1] + j + s_), vcn], 0.15))
+    else:
+        cu.append(("track", "P2C_CLK_P", 2, [p33, (p33[0], p33[1] + 8.0), vcp], 0.15))
+        cu.append(("track", "P2C_CLK_N", 2, [p35, vcn], 0.15))
     cu += [("via", "P2C_CLK_P", vcp), ("via", "P2C_CLK_N", vcn)]
     # REFCLK (pins 13, 15): as rev B's first route had them (DRC-clean there): P south 3.3 mm to its via; N north round
     # its own pin, east 1.2 mm and south between the rows to its via 2.4 mm east of P's.  The router walled N's pin in

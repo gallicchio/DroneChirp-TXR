@@ -163,11 +163,14 @@ class Grid:
 
     # ---- the search -------------------------------------------------------
     def route(self, starts, goals, cls, layers=None, allow_via=True, max_pop=600000, bbox=None,
-              via_cost=VIA_COST, layer_cost=None, hug=None, mask=None, hug_factor=None):
+              via_cost=VIA_COST, layer_cost=None, hug=None, mask=None, hug_factor=None, soft=None):
         """starts, goals: sets of (L, k).  Returns [(L, k), ...] or None.
         layer_cost: {L: multiplier} on a layer's step costs (default 1).  hug: a set of states (L * n + k) where a step
         costs HUG of its usual (a pair's second leg along its first, gen/routes.pair_hug); mask: a set of states
-        outside which the search may not step (the second leg kept to its first's corridor).  A search that
+        outside which the search may not step (the second leg kept to its first's corridor).  soft: (occ, hist, pf,
+        vocc, vban) from gen/negotiate.py, or None: the negotiated nets' copper, lifted out of the grid, costs a step
+        (1 + hist[L][k]) * (1 + pf * occ[L][k]) times its usual, and a via (1 + hist) * (1 + pf * (its cells' via-class
+        occupancy on every layer + vban)) (PathFinder, McMurchie and Ebeling 1995).  A search that
         fails leaves the cells it explored in last_region (for the rip-up) and why in
         last_why."""
         nx, n = self.nx, self.n
@@ -232,6 +235,8 @@ class Grid:
             cost[L] = (ph * lc, pv * lc, (ph + pv) * lc / 2.0)
         pops, found = 0, -1
         hf = HUG if hug_factor is None else hug_factor
+        if soft is not None:
+            socc, shist, spf, svocc, svban = soft
         seen = self.last_region = []          # where a search that walls in went (rip-up)
         self.last_why = "?"
         while pq:
@@ -271,6 +276,10 @@ class Grid:
                     cc = ph if di else pv
                 if hug is not None and s2 in hug:
                     cc *= hf
+                if soft is not None:
+                    o_, h_ = socc[L][kk], shist[L][kk]
+                    if o_ or h_:
+                        cc *= (1.0 + h_) * (1.0 + spf * o_)
                 if d >= 0 and d != nd:
                     cc += TURN_COST
                 ng = gc + cc
@@ -291,6 +300,11 @@ class Grid:
                     if (grid[LL][k] or keep[LL][k]) and s2 not in goal:
                         continue
                     ng = gc + via_cost
+                    if soft is not None:
+                        o_ = svban[k] + sum(svocc[L2][k] for L2 in use)
+                        h_ = shist[LL][k]
+                        if o_ or h_:
+                            ng = gc + via_cost * (1.0 + h_) * (1.0 + spf * o_)
                     if stamp[s2] != gen or ng < best[s2]:
                         best[s2], stamp[s2], par[s2] = ng, gen, st
                         if hv is None:

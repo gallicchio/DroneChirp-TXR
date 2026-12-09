@@ -1,0 +1,13 @@
+{
+ "note": "agent 17 (2026-12-09), the checks.py decoupling and spare_caps rules on 9d's copper (a16_w1: 10 supply pins 3.0 mm or more from their capacitor; C386 1.05 mm from L391.1): each capacitor moved to the free spot nearest its pins on r1's planned board (tools: the agent's cap_spot search; courtyards clear, pads 0.2 mm from other nets' copper and every via, clear of small planned pours). C429 back beside U413 (the 6 mm grow had put it 7.4 mm away); C442 over U417 on F; C414 under U405 on B; C149 between U107.5 and U107.7; C436 over U416 on F; C539 on B east of U516.4 (its F spots are inside the +5V entry pour); C532 between U308.5 and U512.8; C386 0.1 mm toward L391.1",
+ "moves": [
+  ["C429", "at", 12.35, 25.79, 270.0, "F"],
+  ["C442", "at", 49.19, 78.92, 180.0, "F"],
+  ["C414", "at", 50.54, 17.05, 270.0, "B"],
+  ["C149", "at", 49.44, 70.25, 270.0, "B"],
+  ["C436", "at", 35.46, 71.67, 90.0, "F"],
+  ["C539", "at", 41.50, 41.94, 0.0, "B"],
+  ["C532", "at", 68.36, 108.52, 180.0, "F"],
+  ["C386", 0.1, -0.1]
+ ]
+}

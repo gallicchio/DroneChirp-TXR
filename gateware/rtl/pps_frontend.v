@@ -6,7 +6,8 @@
 //          CLKOUT0  468.75 MHz  -> BUFIO -> ISERDES CLK (DDR: 937.5 Mb/s)
 //          CLKOUT1  117.1875 MHz -> BUFG -> pclk (all the PPS logic)
 //          CLKOUT2  117.1875 MHz -> BUFR -> ISERDES CLKDIV
-//   PPS (S13, L5, bank 34) -> IBUF -> ISERDESE2 1:8 DDR -> samp[7:0] on pclk
+//   PPS (S6, P3, bank 34; RC2.1: S13, L5) -> IBUF -> ISERDESE2 1:8 DDR -> samp[7:0] on pclk
+//   (any bank-34 pin will do: the BUFIO reaches every ILOGIC in the bank, the BUFR the whole clock region)
 //
 // The -1 speed grade allows BUFIO to 600 MHz and a DDR input to 950 Mb/s
 // (DS187 tables 50 and 68); BUFG stops at 464 MHz, which is why the fast clock

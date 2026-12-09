@@ -96,8 +96,12 @@ def heater_bus(pin, netof, strict=True):
           ("line", "+3V3_HEAT", 2, [(47.75, 2.42), (49.4, 4.07), (49.4, 5.4), (52.2, 8.2), (52.2, 12.2), (50.2, 14.2),
                                     (50.2, 14.8), (48.6, 16.4), (47.5, 16.4), (47.1, 16.8), (47.1, 18.7), (47.8, 19.1)], 0.8),
           ("via", "+3V3_HEAT", (47.1, 18.7), TRUNK_VIA), ("via", "+3V3_HEAT", (47.8, 19.1), TRUNK_VIA),
-          ("line", "+3V3_HEAT", 3, [(47.8, 19.1), (47.3, 19.6), (47.3, 24.5), (43.1, 28.7), (43.1, 35.9), (40.65, 38.35),
-                                    (40.65, 39.75)], 1.0),
+          # (Pod layout agent 17, 2026-12-09) the In3 run's last leg goes down x 41.6 and then west into the trunk vias,
+          # not diagonally to (40.65, 38.35): the diagonal lay under R553.1 (THERM_N's pull-up, on F) and banned every
+          # via spot in its pocket, so THERM_N was walled in at R553.1 in every c10 and c12 seed (agent 16's trial p1).
+          # 0.56 mm longer; the via spot (40.55, 38.15) (grown frame (40.55, 44.15)) is now 0.9 mm from its centre line
+          ("line", "+3V3_HEAT", 3, [(47.8, 19.1), (47.3, 19.6), (47.3, 24.5), (43.1, 28.7), (43.1, 35.9), (41.6, 37.4),
+                                    (41.6, 39.05), (40.65, 39.05), (40.65, 39.75)], 1.0),
           ("line", "+3V3_HEAT", 3, [(47.1, 18.7), (47.3, 19.1)], 1.0),
           ("via", "+3V3_HEAT", (40.65, 39.05), TRUNK_VIA), ("via", "+3V3_HEAT", (40.65, 39.75), TRUNK_VIA),
           ("zone", "+3V3_HEAT", 2, _box(40.35, 38.55, 41.95, 40.44)),
@@ -110,6 +114,38 @@ def heater_bus(pin, netof, strict=True):
           ("line", "+3V3_SZG", 1, [(51.45, 3.35), (51.45, 4.0)], 0.6),
           ("via", "+3V3_SZG", (51.45, 3.35), TRUNK_VIA), ("via", "+3V3_SZG", (51.45, 4.0), TRUNK_VIA),
           ("line", "+3V3_SZG", 0, [(51.45, 4.0), (51.45, 3.35), (50.9, 2.8)], 0.6)]
+    # (Pod layout agent 17, 2026-12-09) THERM_N's escape from R553.1 (its pull-up, on F between U516's pins, the +5V_HEAT
+    # pour and HEAT_EN's via): a via 1.1 mm south of the pad, laid here before the fan-outs. With +3V3_HEAT's In3 leg
+    # moved off it (above), C540.2's ground fan-out took the freed spot first in trial a17_r1, and THERM_N stayed walled
+    # in at R553.1 (every c10 and c12 seed)
+    try:
+        r553 = pin("R553", "1") if netof("R553", "1") == "THERM_N" else None
+    except KeyError:
+        r553 = None
+    if r553:
+        cu += [("line", "THERM_N", 0, [r553, (40.6, 38.05)], 0.15), ("via", "THERM_N", (40.6, 38.05), V)]
+    # (Pod layout agent 18, 2026-12-09) HEAT_EN's escape from R553.2 (the pull-up's other pad, boxed in on F by U516.4's
+    # +5V, THERM_N's R553.1 and the +5V_HEAT pour): F.Cu down x 40.1 between the +5V via (0.2 mm) and R553.1 (0.255 mm)
+    # to a via at (40.1, 37.5) old frame, then B.Cu onto the planned HEAT_EN line at (40.0, 37.05): the way c12's router
+    # took (its via at (40.1, 37.5)), which THERM_N's escape and U516.4's fan-out via (now not laid: routes.FAN_HAS_VIA)
+    # had walled in every c13 seed (agent 17's trial p4).  Clearances by hand: THERM_N's via 0.29 mm, its line 0.25 mm
+    try:
+        r553e = pin("R553", "2") if netof("R553", "2") == "HEAT_EN" else None
+    except KeyError:
+        r553e = None
+    if r553 and r553e:
+        cu += [("line", "HEAT_EN", 0, [r553e, (40.1, 36.5), (40.1, 37.5)], 0.15), ("via", "HEAT_EN", (40.1, 37.5), V),
+               ("line", "HEAT_EN", 2, [(40.1, 37.5), (40.0, 37.05)], 0.15)]
+    # (agent 17) TX_EN_3V3's escape from U202.1 (the flip-flop A's enable, between L286's pads and the INJ0_P row): F.Cu
+    # north to a via at (20.2, 58.9) old frame, as trial a17_r8's router laid it. Routed after the rails (r7) its pocket
+    # had lost every via spot to +3V3_RF's In2 run; routed before them (r8) its 64 items walled +3V3_RF, +5V and HEAT2_I
+    try:
+        u202 = pin("U202", "1") if netof("U202", "1") == "TX_EN_3V3" else None
+    except KeyError:
+        u202 = None
+    if u202:
+        cu += [("line", "TX_EN_3V3", 0, [u202, (21.1, u202[1]), (21.1, 59.1), (20.9, 58.9), (20.2, 58.9)], 0.15),
+               ("via", "TX_EN_3V3", (20.2, 58.9), V)]
     return cu
 
 
@@ -224,6 +260,37 @@ def mux_supply(pin, netof):
         return []
 
 
+# (Pod layout agent 18, 2026-12-09) ground pads the plan gave no via and that KiCad's DRC found apart from the main GND
+# on every c13 and c14 seed (the router walled them in): a planned ground via beside each, joined by a 0.25 mm track on
+# the pad's layer, at the spot found free on plan test pb8's board (0.2 mm from every other net on every layer, the
+# join 0.2 mm clear on its layer): (ref, pin, dx, dy) from the pad's centre, mm.  R202.2 (F) and C281.2 (B, under it)
+# share one via.  C440.2, C540.2 and C132.1 have no spot within 2.6 mm on pb8 (planned rows round them): plan g7's.
+GND_PAD_VIAS = (("R202", "2", 0.25, -0.433), ("C281", "2", None, None), ("C837", "2", -0.25, -0.433),
+                ("J802", "2", 0.5, 0.0))
+
+
+def gnd_pad_vias(pin, netof):
+    cu, last = [], None
+    for ref, num, dx, dy in GND_PAD_VIAS:
+        if netof(ref, num) != "GND":
+            continue
+        try:
+            x, y = pin(ref, num)
+        except KeyError:
+            continue
+        if dx is None:                      # joins the via laid for the pad before it (stacked on the other face)
+            if last is None:
+                continue
+            v, L0 = last
+            cu.append(("line", "GND", 2 if L0 == 0 else 0, [(round(x, 3), round(y, 3)), v], 0.25))
+            continue
+        v = (round(x + dx, 3), round(y + dy, 3))
+        L = 0 if ref.startswith(("R202", "C837")) else 2         # the pad's face: R202 and C837 on F, J802 on B
+        cu += [("via", "GND", v, (0.45, 0.25)), ("line", "GND", L, [(round(x, 3), round(y, 3)), v], 0.25)]
+        last = (v, L)
+    return cu
+
+
 def pad_vias(pin, netof):
     """(Pod layout agent 12, 2026-12-02) a via in the pad (filled and capped, the 6-layer default; listed for the order)
     for two pins every c1 seed left shut in, with no via spot outside their pads on any layer:
@@ -242,7 +309,39 @@ def pad_vias(pin, netof):
         except KeyError:
             continue
         cu.append(("via", net, (round(x, 3), round(y + dy, 3)), (0.45, 0.25)))
+    # (Pod layout agent 15, 2026-12-08; the coordinator's phase A, step 2) the pins agent 14 found with every via spot
+    # outside the pad banned (t3b on e1, and rt10's "ROW VIA REFUSED: R540.2"): a via in the pad, on the pad's outer
+    # half along its axis (away from its partner pad or the chip body), filled and capped.  Each (ref, pin, net, dx, dy)
+    # from the pad's centre, in board mm; the pad's own width across keeps the ring inside it or 0.25 mm or more from
+    # the next pin (SC-70's 0.35 mm pads: 0.05 mm over each side, 0.25 mm from pins 2 and 4)
+    for ref, num, net, dx, dy in (("R540", "2", "Net-(Q504-G)", 0.0, -0.12),     # 0402 turned 90: outer half is north
+                                  ("U403", "3", "S_PPS", -0.25, 0.0),           # SC-70-6 pin 3: outer end, west
+                                  ("R920", "2", "F9PB_SCL_C", 0.1, 0.0),        # 0402: outer half, east
+                                  ("U906", "2", "F9PB_SCL_C", -0.4, 0.0),       # VSSOP-8 pin 2 (B.Cu): outer end, west
+                                  # (C725.1, INJ0_P: dropped, p1: INJ0_P is a whole planned row on rt10, and the
+                                  # via refused G0_INJP's planned In3 row)
+                                  # (agent 16: a via in U810.5's pad for G1_VT, tried in r4/r5, left CLK_Q2's lane with
+                                  # no centreline at all; G1_VT's via is the zone pass's instead, after the lanes, with
+                                  # CLK_Q2 kept out of that corner by its "close" box in gen/rc3_lanes.json)
+                                  ("R910", "2", "S_F9PA_SDA", -0.1, 0.0),       # 0402 on B.Cu: outer half, west
+                                  # (agent 17, placement 9e) C442 (U417's AVDD/DVDD 100 nF) stands on F over U417's pins
+                                  # 10 and 11 (both +3V3_RF, on B): its +3V3_RF pad's via lands between them (trial
+                                  # a17_r10: walled in at C442.1, every via spot beside it banned by U417's pads)
+                                  ("C442", "1", "+3V3_RF", 0.02, 0.0)):
+        if netof(ref, num) != net or "%s.%s" % (ref, num) in PAD_VIA_SKIP:
+            continue
+        if ref in ("U906", "R910") and not __import__("outline").COLD_GROW:
+            continue          # (p1: on placement 8f both lie under another part's pad on F: R413.1 and C418.2)
+        try:
+            x, y = pin(ref, num)
+        except KeyError:
+            continue
+        cu.append(("via", net, (round(x + dx, 3), round(y + dy, 3)), (0.45, 0.25)))
     return cu
+
+
+# (agent 15) DRONECHIRP_PAD_VIA_SKIP=REF.PIN,...: those of pad_vias' agent-15 vias left out (a trial without them)
+PAD_VIA_SKIP = set(__import__("os").environ.get("DRONECHIRP_PAD_VIA_SKIP", "").split(","))
 
 
 # (Pod layout agent 12, 2026-12-02) +5V_SZG, J1.2 to U404's and U405's inputs (list N8: the two LDOs fed ahead of the
@@ -253,14 +352,20 @@ SZG_RAIL = [
     ("line", "+5V_SZG", 2, [(32.7, 5.5), (32.7, 4.5)], 0.3),
     # (agent 12, trial f6 on 8f) east along under J1's odd row and down x 42, no longer through the mouth of REFCLK's
     # rev B escape, where S_RX_SEL's and S_REF_MON's pin vias (gen/routes.PIN_VIAS_RC3) now stand
-    ("line", "+5V_SZG", 1, [(32.7, 5.5), (38.0, 10.8), (41.3, 10.8), (42.0, 11.5), (42.0, 15.9)], 0.3),
+    ("line", "+5V_SZG", 1, [(32.7, 5.5), (38.0, 10.8), (41.3, 10.8), (42.0, 11.5), (42.0, 15.9)], 0.3)
+    if not __import__("os").environ.get("DRONECHIRP_SZG_UNDER_J1", "1") == "1" else     # (agent 16: RC3's default)
+    # (Pod layout agent 15, 2026-12-08, phase B) In2 under J1 between its two pin rows, east to x 47 and down x 47.8 to
+    # the run along y 16: the old run's diagonal and its x 42 leg took every via spot south of J1's lower row east of
+    # pin 17, where the pins 21-31 need their dogbones
+    ("line", "+5V_SZG", 1, [(32.7, 5.5), (33.5, 6.3), (47.0, 6.3), (47.8, 7.1), (47.8, 15.9), (47.8, 16.0)], 0.3),
     ("via", "+5V_SZG", (32.7, 5.5), (0.45, 0.25)),
     ("via", "+5V_SZG", (42.0, 15.9), (0.45, 0.25)),
     ("line", "+5V_SZG", 2, [(41.5, 15.9), (42.0, 15.9)], 0.3),
     ("line", "+5V_SZG", 0, [(42.0, 15.9), (43.1, 15.9)], 0.3),
     ("line", "+5V_SZG", 0, [(43.2, 16.0), (43.2, 16.5)], 0.3),
     ("line", "+5V_SZG", 0, [(43.2, 17.0), (43.2, 16.6)], 0.3),
-    ("line", "+5V_SZG", 1, [(42.0, 15.9), (42.2, 16.0), (48.8, 16.0), (49.5, 16.7), (49.7, 16.8)], 0.3),
+    # (agent 17) along y 15.9, not 16.0, so U404's exposed pad takes its ground vias from y 16.4 down (checks.py ep_vias)
+    ("line", "+5V_SZG", 1, [(42.0, 15.9), (48.8, 15.9), (49.7, 16.8)], 0.3),
     ("via", "+5V_SZG", (49.7, 16.8), (0.45, 0.25)),
     ("line", "+5V_SZG", 0, [(49.7, 16.8), (50.1, 16.8)], 0.3),
     ("line", "+5V_SZG", 0, [(50.2, 16.0), (50.2, 16.5)], 0.3),
@@ -352,6 +457,7 @@ def copper(pin, netof, strict=True):
             cu += sns_escape(pin, netof)
             cu += mux_supply(pin, netof)
             cu += pad_vias(pin, netof)
+            cu += gnd_pad_vias(pin, netof)
             cu += g1vt_escape(pin, netof)
             cu += converter_escapes(pin, netof)
             cu += lane1_q(pin, netof)

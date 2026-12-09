@@ -190,6 +190,718 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
     rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
 
+### Pod layout agent 18's state (2026-12-09, from 08:58; kept current)
+
+- **Task:** RC3 from agent 17's hand-back (below) to "ready to install": prune, the EP "guess" counts, the plan
+  fixes (HEAT_EN, the two rail breaks), a negotiated rip-up, campaign c14, closure to 0 nets in pieces by the router's
+  count and by KiCad's DRC, then the finishing steps. Not to install into hardware/.
+- **Pruned (09:05):** agent 17's safe-to-delete list (build/rc3/runs/pb1-pb3, rt10, w1, b10, base0, c9_s3, c10_s1,
+  c10_s6, a16_r7, a16_r8, a16_r10, a16_Q4, a16_t1, a16_p1, a17_r10, a17_p3, a17_p9e, a17_web0, a17_web1;
+  build/rc3/planned/pb1, pb1s, pb2, pb2s, pb3, rt1, rt6, rt10, r10), each looked at first; about 0.7 GB.
+  a17_p3's rows kept as build/rc3/a17_p3_rows.json.
+- **EP counts (the coordinator's ruling, about 09:13, DECISIONS.md RC3 after U517):** ADCLK944 4 "ds", NB7V52M 4 "ds",
+  ADL5904 2 "ds" (tools/rc3/checks.py EP_MIN; gen/routes.EP_NEED ADL5904 4 -> 2). The fill only adds vias, so U106,
+  U203 and U303 keep their 5; only U107 gives back the two the fill added (c12_s10 had 2). On the board U103 is the
+  ADCLK944, U107 an ADL5904 (DET_CLK's detector, on B), U201/U301 the transmit NB7V52Ms. The numbers: each 0.45/0.25
+  via F.Cu to In1 (0.2104 mm) about 32 K/W and 0.093 nH; ADCLK944 0.35 W (2.8 C across 4 vias, 5.6 across 2), NB7V52M
+  0.265 W (2.1 / 4.3 C), ADL5904 12 mW. They are 85 C parts in the zone (THERMAL.md 3); sim/thermal.py does not see
+  the vias.
+- **Tools:** tools/rc3/kicad_pieces.py BOARD [--refill] [--rules DIR]: KiCad's own count of nets in pieces (kicad-cli
+  DRC, the run's rules beside it), one line a net. c13_s13: 16 nets, 28 links (agent 17's tally).
+
+- **HEAT_EN's escape (planned, 09:35):** gen/rc3_supply.heater_bus: R553.2 by F.Cu (40.1, 36.5) down x 40.1 to a via at
+  (40.1, 37.5) old frame (grown (40.1, 43.5)), B.Cu onto the planned HEAT_EN line at (40.0, 37.05): c12_s10's router
+  path. What had walled it: U516.4's fan-out laid a second +5V via at (40.125, 37.638) though the heater bus gives pin 4
+  its own via (and tidy removed the fan via as dangling on every finished board). **U516 is in routes.NO_FAN for RC3**
+  (the heater bus plans every pin it has; U517.4 is not planned and keeps its fan). Trial a18_t2 (today's gen/): 839
+  plan items, **0 refused**; HEAT_EN and THERM_N each whole alone; rails in pieces after the rails none. A broader
+  rule (routes.FAN_HAS_VIA: no fan via for a pin whose planned copper already has one within 1 mm) changed some 20
+  chips' fan-outs and refused 6-9 rows in a18_t1/a18_n1: in the code, off.
+- **Negotiated rip-up (gen/negotiate.py; 09:20-09:50):** PathFinder rounds over a set of nets: their router copper out
+  of the hard grid, a step onto another's copper costing (1 + hist) x (1 + pf x occupancy) (gen/router.Grid.route
+  `soft`, inert when None), pf 0.5 x 1.6 a round, +0.5 history on each cell still contested; then the overlapping are
+  ripped and routed hard; kept only if fewer of the set end in pieces, else every net's copper back exactly.
+  DRONECHIRP_TRIAL_NEGOTIATE=1 (a trial's nets), DRONECHIRP_NEGOTIATE=1 (full flow and reworks: after the repair, the
+  signal nets in pieces and the signal nets walling them, at most DRONECHIRP_NEG_MOST 24). Off by default.
+  - a18_n2 (p3's 16 nets, reverse order, BAND_A_V2's row skipped): ordinary pass 3 walled; negotiation overlapping
+    cells 597, 261, 178, 80, 42, 16, 8, 0: **all 16 whole**, round 8, 519 s.
+  - a18_n1 (p2's 15 in p2's order): 2 walled -> 14 of 15 whole (SPI_MOSI with SNS_SDA, REF_MON_AC with REF_MON_BIAS
+    both whole), round 8, 466 s; HEAT_ARM walled by BAND_A_V2's planned row (outside the set).
+- **KiCad's count at the end of every build:** gen/board.py runs tools/rc3/kicad_pieces.py on the finished board
+  ("kicad: N nets in pieces" in run.log, route_report.json "kicad"; campaign.sh's summary carries it). A report only.
+- **The two rail breaks: found and fixed at the cause (10:25; corrected 11:10), gen/tidy.py.** c13_s13 rebuilt from
+  c13's exact gen/ (d61f2132e22f, seed 13) with board snapshots after each repair, the pruning, the widening, the sweep,
+  the fill and tidy (build/rc3/gen_a18dbg, run a18_d13; same log as c13_s13's). The repair re-laid +3V3_RF and
+  +2V5_CML at 0.8 mm over their own vias and C280's pad (F.Cu (79.1, 82.8)-(78.9, 82.8) by U107.5's via; B.Cu (43.7,
+  74.9)-(43.7, 75.0) by C280.1, sheet frame): stubs no longer than they are wide, one end touching nothing, the body the
+  only link. tidy's drop_covered_stubs picks stubs by KiCad's TestTrackEndpointDangling (ends only) and assumed "nothing
+  comes apart"; it removed them, and the router's count (taken before tidy) still called both rails whole.
+  - **Fix (DRONECHIRP_TIDY_GUARD, on by default):** tidy takes each net's count of KiCad pieces holding a pad
+    (pad_pieces) after its snap, and after each removal batch (covered stubs, dead stubs and trims, dangling vias) puts
+    back every item and trim of a net whose count rose, and protects it. Proof on a18_d13's s6 (the filled board before
+    tidy): "merging vias, removing duplicates and covered stubs would split +2V5_CML +3V3_RF: 15 items put back"; KiCad's
+    count after it is the router's own 13 signal nets; the old tidy on the same board (s7) had those 13 plus +2V5_CML
+    and +3V3_RF. KiCad's DRC (refilled, the run's rules): old 450 violations and 30 unconnected, new 450 (same count by
+    type) and 28. On c13_s13's first pass the guard also kept +3V3 whole (a trim had cut a pad off).
+  - Also (a safety net; no case on these boards): join_overlaps joins two of a net's KiCad pieces whose copper overlaps
+    with a split where two track axes cross, else a join track from one item's anchor to the other's axis, the widest of
+    the narrower item's width, 0.3, 0.25, 0.2, 0.15 mm that lies wholly inside both (sampled), never under 0.15 (the
+    coordinator: board minimum 0.127, JLC 0.09). Synthetic test: a 0.30 mm join inside a via and a 0.4 mm track, and a
+    split at a crossing. KiCad 10 itself joins overlapping copper of one net (both synthetic cases were joined before),
+    so it found nothing on a18_d13 or c13_s13's first pass.
+  - The EP fill vias were not the cause (C280.1 is 3.2 mm from U201's pad; U107's break was at pin 5's decap via).
+
+- **Plan test pb7 (09:56-10:15; today's plan on g5b's rows):** plan 839 items 0 refused, rails whole, but 26
+  rails-stage items refused (S_REF_MON, S_RX_SEL, TX_EN_3V3, S_TRIG ... by ISNS_5V, ISNS_GNSS, +3V3, +2V5_CML: the
+  rails took other ways). **Trial a18_r1 (10:16-10:32):** the nine rails-stage nets skipped and re-trialled after the
+  rails (r14's recipe, DRONECHIRP_TRIAL_NEGOTIATE=1 as a fallback, not needed): every stage 0 refused, rails whole, all
+  nine whole. **Plan g6** = `tools/rc3/fold_stages.py build/rc3/runs/a18_r1/a18_r1_rows.json build/rc3/rc3_slow_g5b.json
+  build/rc3/rc3_slow_g6.json "a18_r1 (agent 18, 2026-12-09)" --rails "TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,F9PB_3V3,
+  SNS_CML,SZG_SCL,SZG_SDA"`: 68 nets, 1628 items, none left to the router; gen/rc3_slow.json = rc3_slow_g6.json
+  (f97e94e560f2).
+- **Plan test pb8 PASS (10:33-10:49; gen/ f1e43c22cf54, rc3_9m, 9e):** rev B copper 586 segments 0 refused, early 146,
+  lanes 10 of 10, local 29, plan 839, rails-stage 614 items, all 0 refused; rails in pieces after the rails none.
+  Its gates: tools/rc3/plan_gates.sh pb8 (from 10:49, PGID 2659307; build/rc3/gates/*_pb8*).
+- **Campaign c14 (from 10:49):** `tools/rc3/campaign.sh c14 9m 9e "1 ... 14" 24 DRONECHIRP_NEGOTIATE=1` (plan g6,
+  the tidy guard on by default, the negotiation after the repair; campaign.sh now passes VAR=VALUE after MAXLOAD to
+  every seed, and its summary carries KiCad's count). PGID 2659370 (build/rc3/c14_campaign.pid); each seed's own in
+  build/rc3/runs/c14_sN/run.pid. All 14 launched by 11:09. **Three gen/ versions** (I changed tidy.py's join while
+  seeds were launching, against my own freeze): s1-s5 gen/ f1e43c22cf54 (the guard, with a 0.15 x 0.01 mm overlap
+  join); s6-s8 0749b2ae7578 (the join wholly inside both items, the coordinator's rule); s9-s14 7d8a9b9a7e3b (the same
+  code as s6-s8, docstrings only). The join found no case on a18_d13 or c13_s13, so the three should route alike;
+  each tree's own gen/ is its recipe.
+- **Also running:** a18_w1 (PGID 2632354; c13_s13's 13 signal nets reworked on the 10:00 plan, before g6 and the tidy
+  guard, with DRONECHIRP_NEGOTIATE=1: a test of the negotiation in a closure step). a18_d13 done (its snapshots in
+  build/rc3/runs/a18_d13/snaps). PGIDs in build/rc3/a18_pgids.txt.
+
+- **Negotiation in a closure step (a18_w1, 11:05-11:26): not converged, undone.** c13_s13 reworked on the 10:00 plan
+  (13 signal nets ripped): after three repair passes 9 nets in pieces (7 signal); negotiating 24 (the 7 and the signal
+  nets walling them): overlapping cells 2013, 1046, 688, 572, 410, 319, 314, 239, 154, 72, 70, 67 in 12 rounds (about
+  100 s a round), and 5 nets stayed in pieces in every round (SNS_SDA, SNS_SCL, F9PB_PPS_IN, FF_NTC_B_N, REFBUF_SEL):
+  walled by copper outside the set (the set takes no rail, fast net or pair). 7 -> 7: undone, 1231 s. On the plan the
+  walls are the set's own; on a full board they are mostly rails. **Change:** when the rounds end with overlaps, the
+  overlapping nets are now ripped one at a time, the most contested first, the rest measured again (a pair loses one
+  net, not both); then routed hard as before.
+- **Fallback trial a18_n3 (from 11:28, PGID 2681286):** agent 17's fallback with the negotiation: p3's 16 nets (BAND_A_V2's
+  row skipped) at the plan point and the nine rails-stage nets after the rails, each set negotiated
+  (DRONECHIRP_TRIAL_NEGOTIATE=1), kept and dumped: a plan g7 candidate if c14 does not close.
+
+- **The finish's bar (the coordinator's ruling, 11:45, DECISIONS.md RC3 "The bar RC3's finish must reach"):** by gate.
+  Must pass on the closed board: tp_ground (move TP424), power_vias (grow_vias, then local fixes), sma_legs (J402's
+  +3V3 In2 out of the legs' circle), fast_return for every fast via outside an EM-verified box (TX1's vias by J1 and
+  U104's outputs first). Inside EM-verified boxes (shunt_gnd's chokes and shunts, gnd_pad_via's filter lands,
+  fast_return at lane and pick-off vias): the stitch tools add what fits; each item stays listed until S6's EM run on
+  the closed board meets the box's spec (a list with box names after closure). edge_stitch: a plan-level trial now
+  (the 1.5 mm band kept clear for stitch vias at 4 mm pitch); if it plans with 0 refused and DC passes, fold g7, run
+  c15 with negotiation, and close c15's best; c14's closure goes on as the fallback. rules_check: acid_trap removed
+  where tidy can; spacing_3w judged on fast and RF nets, each pair listed; in5_split not applicable (the ECP5's stack)
+  unless it measures something real on the pod; stitch follows edge_stitch and fast_return. Floor: RC3 beats RC2.1 on
+  every gate in RC3_PLAN 7's table; anything still over a limit goes to the coordinator one item at a time.
+- **The finish rehearsed on c13_s13's final board (build/rc3/finish_dry):** stitch_rc3.py (all steps, 3 min, 222
+  ground vias), grow_vias.py (35 min): checks.py then fails fast_return 42 of 114, power_vias 100 (233 before
+  grow_vias; 79 lone vias found no room), gnd_pad_via 8 (LFCG/LFCV lands in the banks), shunt_gnd 10 of 18, edge_stitch
+  292 of 742 mm in 19 gaps (east edge x 80 y 57-139 82 mm: rails and sense lines in the band), sma_legs J402, tp_ground
+  TP414; every other gate passes (layer_marks, ep_vias with U517's pour, copper_short 0, KiCad unconnected 28 -> 26).
+- **Plan g7 helper (from 11:50):** a helper agent works in build/rc3/gen_edge (a copy of gen/) on the edge band, J402's
+  legs and TX1's return vias at J1; its runs are named e18_*, its PGIDs in build/rc3/e18_pgids.txt.
+
+- **Finishing tools (new, 12:00):** tools/rc3/move_part.py IN OUT REF --within REF:MM,... [--near X,Y] (a part moved to
+  the nearest free spot: pads 0.2 mm from other nets on its face, courtyards and holes clear): on the rehearsal board
+  TP424 to (43.60, 34.20) B, tp_ground PASS, copper_short 0 (the pad lands in a B fill island: needs a ground via).
+  tools/rc3/gnd_islands.py IN OUT: each GND piece apart from the main one gets a via (inside its copper or fill
+  island, else beside a pad with a 0.25/0.15 mm join, else in a pad), refilled after each and undone if any other net
+  then has more pieces. On the rehearsal board it joined J802.2 twice; C281.2, C132.1, C440.2, TP424.1 and C540.2
+  found no spot within 2.4 mm on any layer (tracks on F/In2/In3/B and holes all round), and they were GND pieces
+  already before tidy (a18_d13's s6: 9 GND pieces; final 7). **So GND islands are closure items like the signal
+  nets:** a planned ground via at each (in the pad where possible), with the nets in the way ripped in the rework.
+- **rules_check in5_split on the pod:** tools/rules_check.py's DroneChirp-TXR config has split_planes {"In3.Cu":
+  "In2.Cu"} (agent 11): In2 carries the supply pours beside In3's fast lines, so it measures a real reference split on
+  the pod (pb8: 15 crossings on 8 nets); kept, to be listed in the finish.
+
+- **c14 so far (12:25; router counts after the repair -> after the negotiation):** s1 16 -> 15, s2 15 -> 11, s3 14 -> 11,
+  s4 14 -> 14, s5 13 -> 11, s6 9 -> 7, s7 16 -> 11, s8 16 -> 10, s12 12 -> 9 (the rest still routing). **The negotiation
+  in the full flow takes 2-6 nets off a seed** (DRONECHIRP_NEGOTIATE=1; c13 after the repair 14-17). Best: **c14_s6**,
+  router 7, KiCad 9 nets / 14 links (GND 6, +2V5_CML at U410.1, +5V_HEAT by U516's pour, HEAT_ARM, FF_EN_B,
+  F9PB_PPS_IN, REF_OUT2N, REF_MON_AC, DET_CLK); the tidy guard fired there too ("would split +2V5_CML +3V3_RF: 15 items
+  put back"). gen/board.py's own KiCad count failed in every c14 seed (the system python3 under KiCad's AppImage
+  environment: "Failed to import encodings module"); fixed (the AppImage's variables taken out); counted by hand.
+  - +2V5_CML at U410.1 (sheet (92.5, 33.6)): two 0.4 mm B.Cu tracks end 0.4 mm apart (copper just touching) where the
+    first pass had a via; +5V_HEAT: an F.Cu link ran into U516's VOUT pour without ending in it (KiCad joins a track to
+    a fill at its ends), then tidy trimmed it back. **gen/tidy.join_overlaps now also splits such a track at its point
+    deepest inside the fill (_join_fills).**
+- **GND islands are plan-level:** the same six ground pads are apart from the main GND on every c13 and c14 seed
+  (R202.2 with C281.2 under it, C440.2, C540.2, C837.2 with J802.2, J802.2, C132.1), and the plan gives none of them a
+  via (pb8: none within 1.2 mm). Spots on pb8 (0.2 mm from every other net on every layer, a 0.25 mm join on the pad's
+  layer): **gen/rc3_supply.GND_PAD_VIAS** (R202.2 and C281.2 share one via; C837.2; J802.2). C440.2 (U416-AIN3 on F),
+  C540.2 (+3V3_HEAT's In3 trunk) and C132.1 (REFCLK2_P on In3) have no spot within 2.6 mm: sent to the g7 helper.
+- **Closure x1 on c14_s6 (from 12:25, PGID 2723545):** `tools/rc3/rework.sh a18_x1 build/rc3/runs/c14_s6/hardware/
+  DroneChirp-TXR.kicad_pcb 6 "HEAT_ARM,FF_EN_B,F9PB_PPS_IN,REF_OUT2N,REF_MON_AC,DET_CLK,+5V_HEAT,+2V5_CML" 9e
+  DRONECHIRP_NEGOTIATE=1` (gen/ 88433f6d7b0a: before GND_PAD_VIAS). **Plan test pb9 (from 12:28, PGID 2726763):** g6 with
+  GND_PAD_VIAS and today's tidy. **Trial a18_n4 (from 12:08):** n3 with Net-(R519-Pad2) (walled in n3 after the rails)
+  trialled first at the plan point.
+
+### Pod layout agent 17's state (2026-12-09, from 03:50; kept current)
+
+- **Task:** RC3 from agent 16's hand-back (below) to "ready to install": the B8666 GND web, plan g5, a plan test and
+  its gates, campaign c13, closure to 0 nets in pieces, then the finishing steps. Not to install into hardware/.
+- **The B8666 GND web (done, 04:10):** gen/routes.revb_copper, after the GNSS port tie: four 0.15 mm F.Cu GND tracks a
+  part in its own frame (from pads 1, 4 and 9: any rotation): y 0 from x -0.25 to 0.35, x -0.225 and x 0.225 from y
+  -0.3375 to 0.3375, x 0.675 from y -0.3375 to -0.06. Each checked at 0.15 mm before it is laid (it clears pads 1, 4, 9
+  by 0.1975 mm or more). Proof, planned build a17_web0 (rc3_9, 9d, plan g4; build/rc3/runs/a17_web0/drc): 0 refused;
+  KiCad DRC with the run's rules after the fill: no clearance, short or mask-bridge item anywhere and no ratsnest
+  from any FL?30? land; rules_check (acid_trap, spacing_3w, drill_ar, via_in_pad) has no GND row there. Figure:
+  docs/images/rc3/a17_b8666_web.png.
+  - What the "GND in pieces" was: the router's own view (it does not count fills). On a16_w1's finished board KiCad's
+    DRC already had the FL lands joined (the F.Cu fill reaches them); KiCad's GND unconnected items on w1 are fill
+    islands elsewhere: R202.2, C440.2, J802.2 with C837.2, C132.1 (for closure and the stitch step).
+- **The B8666's mask dams, checked (the coordinator's question; 04:25):** can a solder bridge short ANT, CELL or GNSS
+  to a ground bar at assembly?
+  - **Measured on the plotted gerbers** (a17_web0, rc3_9's footprint; kicad-cli F.Cu/F.Mask/F.Paste, every flash at
+    each B8666's pads read back): mask and paste openings 1:1 with the copper (pad_to_mask_clearance 0,
+    solder_mask_min_width 0, no pad margins), so the RF-to-GND dams were **0.1025 mm** at all six parts (pad 1 and pad 9
+    to bar 10, pad 4 to bar 5), as were the GND-to-GND dams; nothing else is open under the body.
+  - **JLCPCB** (jlcpcb.com/capabilities/pcb-capabilities, fetched 2026-12-09): openings 1:1 since the June 2025 LDI
+    upgrade; "Soldermask bridge ... 1oz: Min. pad spacing: 0.10 mm (green ...)", 0.13 for black or white, 0.20 at
+    2 oz. The board is green, 1 oz outer (mfg/fab_notes.py). So the dams survived, by 2.5 um: too little against
+    mask registration.
+  - **The data sheet** (page 4) gives the land pattern only: rows 0.275 tall, bars 0.25, **0.0625 mm** between the RF
+    pads and the bars, where no dam can exist; it gives no mask or stencil pattern, and its section 19.2 leaves "careful
+    process development" to the user. The part's own terminals are 0.2 x 0.225 mm (rows) and 0.2 mm tall (bars).
+  - **Change (frozen set rc3_9m, gen/footprints.b8666):** solder-mask-defined openings with the stencil to match:
+    each pad's mask and paste margin -0.0125 mm on the 0.25 mm squares and -0.01 mm on the 0.22 mm bars. Openings
+    0.225 x 0.225 and 0.58/0.48 x 0.20 mm (still covering the terminals); copper unchanged, so every planned line and
+    the bank's EM-verified copper is unchanged. Re-measured on planned build a17_web1 (rc3_9m): **RF-to-GND dams
+    0.125 mm** (and GND-to-GND 0.125) in F.Mask and F.Paste at all six parts; least distance from a B8666 opening to
+    another net's F.Cu track 0.1125 mm (JLC: 0.09); KiCad DRC identical to a17_web0's (no clearance, short or
+    solder-mask-bridge item). Paste area ratio 0.56 at a 0.10 mm stencil, the same as the Murata 1109's 0.20 x 0.25 mm
+    pads already on the board.
+  - **Still under a JLC row:** the copper gap itself is 0.1025 mm against JLCPCB's "SMD pad to pad clearance
+    (different nets) 0.15mm" (the project's DRU "B8666 pad to pad" rule allows 0.10, since rev B). Widening the copper
+    would move the lands the bank's EM model was verified with (row C, S6's box): for the coordinator.
+  - **Decided (the coordinator, 04:20, docs/review/DECISIONS.md RC3 section):** keep the copper at 0.1025 mm and the
+    solder-mask-defined mask and paste (trimming to 0.15 would make the lands narrower than the 0.2 mm terminals); the
+    EM model stays valid. mfg/fab_notes.py (shared) now puts a B8666 sentence in the Assembly remark whenever the
+    board's .kicad_dru has the "B8666 pad to pad" rule, gaps and dams measured from the board (my patch,
+    build/rc3/shared_fab_notes_b8666.patch; pushed to both repos by the coordinator).
+  - rc3_9m is rc3_9 with only that file changed (build/rc3/frozen_hw_rc3_9m/FROZEN_FROM.txt); tools/rc3/rework.sh,
+    regional.sh, refill_tree.sh and place_moves.py now default to rc3_9m and placement 9d.
+- **THERM_N's pocket:** gen/rc3_supply.heater_bus: +3V3_HEAT's In3 trunk's last leg goes down x 41.6 (old frame (43.1,
+  35.9)-(41.6, 37.4)-(41.6, 39.05)-(40.65, 39.05)) instead of diagonally under R553.1; 0.56 mm longer.
+- **Plan g5 trial a17_r1 (04:11-04:27):** S_FC_RX and the nine rails-stage nets skipped; at the plan point FC_RX,
+  S_FC_RX, FF_EN_A, THERM_N, REF_FILTA, Net-(U501A--), PLL_CSB, PLL_MUXOUT, DET_B, BAND_A_V2; after the rails S_TRIG,
+  S_REF_MON, S_RX_SEL, VIO, F9PB_3V3, SNS_CML, TX_EN_3V3, SZG_SCL, SZG_SDA (p1 showed the seven folded alone would refuse
+  52 of their rows). Every stage 0 refused; **every trialled net whole but THERM_N** (FC_RX before S_FC_RX: both whole);
+  rails in pieces after the rails: none. THERM_N still walled at R553.1: the freed via spot (40.6, 44.1) went to
+  C540.2's ground fan-out via, laid before any signal.
+- **THERM_N's escape, planned (gen/rc3_supply.heater_bus, 04:30):** R553.1 by F.Cu 0.15 mm to a via at (40.6, 38.05)
+  old frame (grown (40.6, 44.05)), laid with the heater bus before the fan-outs. Clearances by hand on r1's board:
+  +5V via 0.18 mm, C540.2 (B) 0.165, +3V3_HEAT's In3 leg 0.275, +5V_HEAT 0.475 mm. Trial **a17_r2** (r1's recipe, on
+  rc3_9m, from 04:31, PGID 2454660).
+
+- **r2 (04:31-04:45, rc3_9m, 9d, THERM_N's escape):** every plan-point net whole, THERM_N too (75 items); after the
+  rails all whole but TX_EN_3V3 (walled at U202.1 by S_RX_SEL's In3 run, trialled before it: r1 had it whole).
+- **Placement-level and plan-level checks.py FAILs, found by checks.py on a16_w1 (04:35), fixed before c13 (the
+  coordinator agreed, 04:45):**
+  - **decoupling** (10 supply pins 3.0 mm or more from their capacitor; pin centre to cap pad): **placement 9e**
+    (tools/rc3/moves_9e.json on 9d; tools/rc3/placement_rc3_9e.json; place_moves' hole check 0 failures): C429 back
+    beside U413 (12.35, 25.79; the 6 mm grow had left it 7.4 mm away), C442 over U417 on F (49.19, 78.92), C414
+    under U405 on B (50.54, 17.05), C149 between U107.5 and .7 (49.44, 70.25 B), C436 over U416 on F (35.46, 71.67),
+    C539 on B east of U516.4 (41.50, 41.94; its F spots lie in the +5V entry pour), C532 between U308.5 and U512.8
+    (68.36, 108.52 F), C386 0.1 mm toward L391.1 (spare_caps 1.05 -> 0.91 mm). Each spot from a search on r1's
+    planned board (courtyards clear on the same face, pads 0.2 mm from other nets' copper and off every via, clear
+    of small planned pours). On a --place build of 9e (a17_p9e): decoupling **PASS** (0 over 3.0 mm; worst U412.10
+    2.8 mm), DRC no courtyard overlap.
+  - **ep_vias** (9 of 30 pads short): gen/routes.ep_more now fills each gated part's exposed pad to its count
+    (EP_NEED, checks.py's EP_MIN) from any free spot 0.5 mm from other ground vias, farthest from the pad's vias
+    first. U404 (TPS7A94, 0 of 4) had P2C_CLK's rev B escape straight under its pad on B.Cu: gen/revb_plan.gtp_escapes
+    (RC3) jogs both legs 0.5 mm west 5.55 mm below J1's pins (past ISNS_PLL's via) and N's via with them; +5V_SZG's
+    In2 run under it moved from y 16.0 to 15.9 (gen/rc3_supply.SZG_RAIL), leaving the pad's east half for four vias.
+  - **drain_guard** (a16_w1's +5V heater link 0.2 mm beside Q501's drain pour): gen/routes.route_power keeps the
+    supply nets (DRAIN_GUARD_NETS) off B.Cu and vias within DRAIN_GUARD 0.5 mm (+0.7 for the track) of every
+    rc3_supply.POURS box, in every pass; no supply pad lies inside those boxes.
+- **Trials r3, r4 (stopped):** r3's EP fill took ISNS_RF's early In3 run under U406 (4 early rows refused); r4's 0.7 mm
+  jog put P2C's N leg 0.05 mm from P's via (refused) and its fill, kept off every slow row, left U404 1 of 4 (S_ALERT_N's
+  and S_F9PB_SCL's plan rows run on In3 under its pad) and U406 3 of 4.
+- **Now:** the fill is kept off the early and local rows only (a plan or rails row a fill via takes is re-trialled);
+  the P2C jog is 0.6 mm with P's via 0.1 mm west; ISNS_RF's early In3 run under U406 moved from x 59.2 to 59.6
+  (build/rc3/rc3_slow_g4e.json, installed in gen/ for the trials; g4 kept). **U517 (the coordinator's ruling):** RX1's
+  In2 lane runs under its pad, so tools/rc3/checks.py EP_MIN has a TPS22975 row (0 vias in the pad; the data sheet's
+  "Tie to GND", land-pattern note 5, about 12 mW) and EP_POUR's condition replaces the count: the pad joined solidly
+  (effective zone connection full, the fill touching it) to its face's GND pour, with 2 or more ground vias in that
+  fill within 1.5 mm of the pad's edge. On a16_w1: U517 PASS (B.Cu, 2 vias), U516 PASS (F.Cu, 2); on faulted copies
+  (scratch: U517's pad set to thermal relief; the vias within 1.6 mm removed) each FAILs with its reason.
+- **Trial a17_r7 (from 05:05, PGID 2473430; r5 stopped for the fill fix below; r6 stopped: U516's two fill vias
+  closed lane RX0's In2 corridor under it, x 38.15-39.7, so the TPS22975s are left out of the fill, as EP_POUR's):** 9e, rc3_9m, g4e; S_ALERT_N, S_F9PB_SCL, DET_CLK_DECL re-trialled first
+  at the plan point (their rows lay under U404's and U103's pads), then r2's plan-point nets, then the nine after the
+  rails (TX_EN_3V3 before S_RX_SEL). The fill now tries every free spot as the first and grows each set farthest-
+  first, keeping the start that seats the most: a test build (a17_ep1, stopped after the fill) has every gated pad at
+  its count (U404 4 of 4, U406 4, U410 5, U103 4, U201 4, U301 4, U107 4, U516 2); U517 is EP_POUR's.
+
+- **r7 (05:05-05:20):** every EP at its count, 10 lanes, early and local rows 0 refused; but 6 plan rows refused by
+  9e's moved capacitors' fan-out vias and the new EP vias: R_GA (C429's vias on its In3 run at x 11.8), REFBUF_SEL,
+  Net-(U104-OUT1_N) (REFCLK2_P moved round C149), G0_INJP (2), G1_VT (U107's EP via under its In3 run); every
+  plan-point trial net whole; after the rails TX_EN_3V3 walled at U202.1 (+3V3_RF's rail now on its cells).
+- **Trial a17_r8 (from 05:22, PGID 2480583):** those six and S_ALERT_N, S_F9PB_SCL, DET_CLK_DECL re-trialled first at
+  the plan point (G1_VT first, from its exact via), TX_EN_3V3 at the plan point (before the rails take its cells),
+  then p1's nets; the other eight after the rails. R_GA and S_ALERT_N on In3 (TRIAL_INNER), off the edges (NOEDGE).
+- **r8 (05:22-05:38):** every re-trialled plan net whole but DET_CLK_DECL (walled at U107.4 by G1_VT's new 18-item
+  route: its old In3 row lay under U107's fill via); TX_EN_3V3 whole at the plan point; but after the rails the router
+  had +3V3_RF, +5V and HEAT2_I in pieces (KiCad's DRC on the filled board finds them joined through their pours:
+  the router's own count). G1_VT's and G0_VT's rows are now kept clear by the fill (routes.EP_PROTECT).
+- **TX_EN_3V3's escape, planned (gen/rc3_supply.heater_bus's tail, 05:40):** U202.1 by F.Cu north between L286's
+  pads to a via at (20.2, 58.9) old frame (grown 64.9), as r8's router laid it; laid with the supply rows (0 refused).
+  After the rails (r7) its pocket had lost every via spot to +3V3_RF's In2 run; before them (r8) its 64 items walled
+  +3V3_RF, +5V and HEAT2_I. r9 stopped for this.
+- **Trial a17_r10 (from 05:40, PGID 2490445):** r8's plan-point list less G1_VT and TX_EN_3V3; after the rails
+  +3V3_RF, +5V, HEAT2_I (WHY, if still in pieces), then TX_EN_3V3 from its escape, then the other eight.
+- **r10 (05:40-05:56):** every stage 0 refused, 10 lanes, every EP at its count; at the plan point every re-trialled
+  net whole (DET_CLK_DECL too, with G1_VT's rows kept); after the rails TX_EN_3V3 (from its escape) and the other eight
+  whole; the router's rails in pieces: +3V3_RF only, walled at C442.1 (9e's spot on F over U417: every via spot beside
+  it banned by U417's pads on B). Fix: a via in C442.1's pad (gen/rc3_supply.pad_vias), landing between U417's pins
+  10 and 11 (both +3V3_RF).
+- **Plan g5 folded (05:57):** `tools/rc3/fold_stages.py build/rc3/runs/a17_r10/a17_r10_rows.json
+  build/rc3/rc3_slow_g4e.json build/rc3/rc3_slow_g5.json ... --plan "DET_CLK_DECL,G0_INJP,Net-(U104-OUT1_N),REFBUF_SEL,
+  R_GA,S_ALERT_N,S_F9PB_SCL,FC_RX,S_FC_RX,FF_EN_A,THERM_N,REF_FILTA,Net-(U501A--),PLL_CSB,PLL_MUXOUT,DET_B,BAND_A_V2"
+  --rails "TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,F9PB_3V3,SNS_CML,SZG_SCL,SZG_SDA"`: 66 nets, 1614 items (7 early,
+  3 local, 47 plan, 9 rails), none left to the router; gen/rc3_slow.json = rc3_slow_g5.json (23e23c360302).
+- **Plan test pb5 (05:57-06:13):** rev B copper, early, 10 lanes, local, plan (825 items) all 0 refused; **rails in
+  pieces after the rails: none**; but 3 rails-stage rows refused (S_TRIG's via by +3V3, SNS_CML's via by +3V3_RF,
+  SZG_SDA by +2V5_CML: the rails take other ways now +3V3_RF is whole), and Net-(U102-OSCinM) FAILED at once: its via
+  spot by R108.2 (39.4, 91.2), which pb4's router used, now lies on DET_B's new planned B.Cu diagonal (from r10).
+  Planned-board gates on pb5 started anyway (DC etc.; the rails are what they test): PGID 2506512.
+- **pb5's planned-board gates (06:14-06:21; build/rc3/gates/*_pb5*):** DC every rail PASS, no waivers (+2V5_CML
+  0.114 %, +3V3_PLL 0.850 %, +3V3_RF 0.532 %, +2V8_GNSS 0.149 %, +3V3 1.373 %, +5V 2.093 %); heater Tj PASS (Q504 113.9 /
+  141.1 C); thermal PASS (P2f 4.11 of 4.6 ps, Ls 0.0168 of 0.030 dB); checks.py decoupling, spare_caps, drain_guard,
+  kelvin, cp_ground, pulldowns, drain_pour, heat33_path PASS; ep_vias: U517's EP_POUR only (1 ground via in its B.Cu
+  pour within 1.5 mm, 2 asked: for the stitch step); cavity: pb4's In1-In3 CLK_Q2P patch gone, an In3-In4 mode at 7.54
+  GHz by the SQ_N/SQ_P vias flagged (the stitch step); PDN U407 -2.8 dB, U501 -0.6 dB at 100 MHz (as every planned
+  board); copper_short 1 (the FL2301 step drcfix removes).
+- **r12, r13:** OSCinM routed first walled OSCinP (r12); OSCinP, OSCinM, DET_B in that order all whole and the rails
+  whole (r13), but the rails then take other ways and 10 rails-stage rows were refused (TX_EN_3V3, S_REF_MON, VIO,
+  SZG_SCL): every change before the rails moves them, so all nine rails-stage nets are re-trialled after the rails in
+  the same run.
+- **r14 (06:47-07:05):** every stage 0 refused; OSCinP, OSCinM, DET_B whole at the plan point; rails whole; all nine
+  after the rails whole. **Plan g5b** = `fold_stages.py build/rc3/runs/a17_r14/a17_r14_rows.json
+  build/rc3/rc3_slow_g5.json build/rc3/rc3_slow_g5b.json ... --plan "Net-(U102-OSCinP),Net-(U102-OSCinM),DET_B" --rails
+  "TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,F9PB_3V3,SNS_CML,SZG_SCL,SZG_SDA"`: 68 nets, 1626 items, none left to the
+  router; gen/rc3_slow.json = rc3_slow_g5b.json (b05797558d62). DC on r14's own rails (filled: build/rc3/planned/r14;
+  build/pi/dc_pod_rc3_r14.log): every rail PASS, no waivers (+3V3_RF 0.648 %, +3V3_PLL 0.850 %, +5V 2.088 %, +3V3
+  1.375 %, +2V5_CML 0.115 %, +2V8_GNSS 0.149 %).
+- **Plan test pb6 (from 07:05, PGID 2547130)** on g5b (the formal check of r14's state; if it refuses anything, c13
+  stops). **Campaign c13 (from 07:05):** `tools/rc3/campaign.sh c13 9m 9e "1 ... 14" 24` (rc3_9m, placement 9e,
+  g5b; campaign.sh's PGID 2547411 in build/rc3/c13_campaign.pid; each seed's own in build/rc3/runs/c13_sN/run.pid).
+  gen/ must not change until the last seed has launched (about 07:30): each launch copies gen/.
+- **pb6 (07:05-07:22) PASS:** every stage 0 refused (rev B copper 583 segments / 223 vias, early 146, lanes 10 of 10,
+  local 29, plan 839, rails-stage 612), rails in pieces after the rails none, no net failing at once. Its gates:
+  build/rc3/gates/*_pb6* (DC identical to r14's).
+- **Finishing tools ready (not yet run on a closed board):**
+  - tools/rc3/grow_vias.py: on a16_w1, power_vias 216 -> 79 failing (trunk vias under size 204 -> 29; lone 142 -> 61),
+    copper_short 0, unconnected items 12 before and after; it adds via-in-pad listings (31 -> 41, info) where a second
+    via can only land in its own net's pad (those spots are tried last).
+  - tools/rc3/stitch_rc3.py new steps: pads (each SMD ground pad within 3.0 mm of a ground via: checks.py
+    gnd_pad_via), pour (EP_POUR's 2 vias within 1.5 mm of each TPS22975 pad), tp (each MMCX SMD leg within 1.5 mm). On
+    a16_w1: gnd_pad_via 13 -> 8 (the rest are the LFCG/LFCV filters' ground lands in the banks, the EM boxes, and U404's
+    pad on the old plan), tp_ground's MMCX row fixed, U517's pour 2 vias.
+  - **Placement item left:** tp_ground's TP414 (VIO, B at (48.5, 30.25)) has its nearest ground test pad TP424 12.2 mm
+    away (10 mm asked). The plan: move TP424 (a GND pad only) on the closed board to about (43.5, 33.5) on B, within
+    10 mm of both TP413 and TP414, with a DRC check; or 9f if the closure needs a new placement anyway.
+- **c13 (running):** before the repair 19-23 nets in pieces a seed (c12_s10 21), but after the first repair 15-17 (c12_s10
+  8). Left by the first repair in most of 7 seeds: INJ1_P, SPI_MOSI, SNS_SDA, SNS_SCL, REF_MON_AC, MON_5V, HEAT_ARM (7
+  each), F9PB_PPS_IN (6), BAND_B_V1N (5), FF_NTC_B_N (4), Net-(U501B--), MON_2V5_CML (3). **Trial a17_p2 (from 07:56,
+  PGID 2572548):** those 15 at the plan point in that order, kept and dumped (WHY on), stop after the rails: whole ones
+  fold as plan g6; walled ones get their wall found. **p2 (07:56-08:11):** 12 of 15 whole; walled by the router's own
+  order: HEAT_ARM at R440.1 (BAND_A_V2's planned row), FF_NTC_B_N at C447.2 (SNS_SDA/SNS_SCL trialled before it),
+  REF_MON_BIAS at C154.1/R150.2 (REF_MON_AC trialled before it). c13 after its wider repair: 15-18 nets a seed.
+- **p3 (08:12-08:33, stopped, not folded):** HEAT_ARM, FF_NTC_B_N, REF_MON_BIAS, BAND_A_V2, SNS_SDA, SNS_SCL, INJ1_P,
+  MON_5V, F9PB_PPS_IN, BAND_B_V1N, U501B--, MON_2V5_CML, PPS_3V3, DET_A whole; SPI_MOSI walled at U102.17 (SNS_SDA's new
+  B.Cu run there), REF_MON_AC at R149.1 (REF_MON_BIAS's run: the two wall each other in either order, p2 and p3); and
+  16 more planned nets were too many: after the rails Net-(R543-Pad2) (a heater link) in pieces, VIO walled at R151.1
+  and F9PB_3V3 at R915.1. **Saturation:** each fold moves the rails and the walls. gen/ stays plan g5b.
+- **c13 result (done 08:45; build/rc3/c13.txt; boards kept, as the coordinator asked):** the router's count 14-17 nets
+  in pieces a seed (s13, s14 14; s2, s4, s6, s8-s11 15), against c12's 8-12. KiCad's DRC on each final board (scratch
+  tally, `kicad-cli pcb drc` unconnected items): c13 28-34 broken links on 16-19 nets a seed; c12_s10 15 links on 9
+  nets; a16_w1 12 on 6.
+  - **By region** (links a seed, c13 typical / c12_s10): cold end y 0-24 W/C/E 1/2/1 / 1/0/0; GNSS strip y 24-56
+    3/2/2 / 3/0/1; flip-flop and sampler row y 56-80 2/5-6/3 / 2/2/0; PLL, clock and bank tops y 80-112 1/5/1 / 0/4/1;
+    banks low, pMCU, jacks y 112-162 0/1-4/0 / 0/1/0. Summed over 12 seeds: FF row centre 65, PLL/clock centre 64, GNSS W
+    36, low centre 33, FF row E 33, FF row W 27. **So: spread over the board's centre column and the FF row, not one
+    knot; the centre column (x 27-53) from y 56 to 112 carries half.**
+  - **By layer** (link ends, 12 seeds): B.Cu 391, F.Cu 299, In3 37, In2 10, In1 5 (c12_s10: F 18, B 10, In3 1, In2 1).
+    The breaks are at pads on the outer faces (escapes), not inner runs.
+  - **By net (seeds of 12):** GND 12, +2V5_CML 12, SPI_MOSI, SNS_SCL, SNS_SDA, HEAT_ARM, FF_EN_B, REF_OUT2N, INJ1_P,
+    HEAT_EN, REF_MON_AC 12, +3V3_RF 11, BAND_B_V1N, F9PB_PPS_IN 10, F9PA_SDA_C 8, MON_5V 6, FF_NTC_B_N 5, MON_2V5_CML 4,
+    Net-(Q501-G) 4, REF_MON_BIAS, DET_A, Net-(U501B--) 3. **Two rails broken in every seed, at KiCad level (not the
+    router's view):** +2V5_CML at C280.1 (B.Cu, (13.1, 59.6), a 0.22 mm stub left unjoined beside U201) and +3V3_RF by
+    U107 ((48.1-48.3, 67.8-68.4), In3/B stubs): both beside pads that the EP fill gave new vias (U201 +2, U107 +2), so
+    those fill vias (or their effect on the decoupling stubs/drcfix) are the first suspects.
+- **Trial p4 (08:42-08:55, each net alone on the plan, TRIAL_RIP, WHY):** FF_EN_B, F9PA_SDA_C, REF_OUT2N, SPI_MOSI,
+  INJ1_P, REF_MON_AC, SNS_SCL all **whole alone** (they fail on order: p2/p3 showed SPI_MOSI vs SNS_SDA and REF_MON_AC
+  vs REF_MON_BIAS walling each other by order). **HEAT_EN walled at R553.2/R554.1** (F.Cu pocket; walls: GND tracks x6
+  (the R553/R554 fan-out), +5V and +5V_HEAT planned copper, U516.4/.5/.9, THERM_N's R553.1): my THERM_N escape
+  (rc3_supply, the via 1.1 mm south of R553.1) took the spot HEAT_EN's router via used on pb4 ((40.1, 43.5), grown
+  frame). THERM_N was fixed by taking HEAT_EN's way out: plan HEAT_EN's escape beside it too (rc3_supply), or move it.
+- **What 9e and g5 added, and why** (required = a checks.py gate or a data sheet; default = my choice or a guess,
+  room that can be given back first):
+  - 9e C429 to U413 (decoupling 7.4 mm, gate 3.0): required. C414 under U405 on B (4.5): required. C149 to U107.5/.7
+    (3.46): required. C436 over U416 on F (3.22): required. C539 on B by U516.4 (3.19): required. C532 3 mm to between
+    U308.5 and U512.8 (3.02 by 0.02 mm): required, but no nearer free spot was found; a 0.1 mm nudge would do if room
+    is made. C386 0.1 mm (spare_caps 1.05 against 1.0): required. **C442 on F over U417 with a via in its pad** (4.8):
+    the rule is required, the F spot is a default (no B spot within 3 mm at 0.2 mm clearance on r1's board; a B spot
+    needs SNS_SDA/SNS_SCL's planned rows by U417 moved).
+  - EP fill (checks.py ep_vias, gate 21, EP_MIN): U404 +3, U406 +3 (TPS7A94, "ds" 4: required), U410 +1 (INA3221,
+    "ds" 5: required); **U201 +2, U301 +1, U107 +2, U103 +1 (NB7V52M, ADL5904, ADCLK944: EP_MIN "guess" 4: defaults)**;
+    U516/U517 none (EP_POUR, the coordinator's ruling).
+  - For U404's vias (required): P2C_CLK's escape jogged 0.6 mm (gen/revb_plan), +5V_SZG's In2 run to y 15.9
+    (rc3_supply.SZG_RAIL). For U406's (required): ISNS_RF's early In3 run x 59.2 -> 59.6 (rc3_slow g4e).
+  - Escapes (routing, defaults): THERM_N's at R553 (heater bus; fixed THERM_N, broke HEAT_EN), TX_EN_3V3's at U202.1,
+    +3V3_HEAT's In3 leg moved (THERM_N's pocket); EP_PROTECT (G1_VT/G0_VT rows kept clear of the fill).
+  - drain_guard keep-out in route_power (checks.py drain_guard, rule 24): required. The B8666 web: required for the
+    router's count only (KiCad's DRC had the lands joined by the fill), the coordinator asked for it.
+  - Plan rows folded (g5, g5b; defaults: each is a router net frozen): p1's seven (FF_EN_A, REF_FILTA, U501A--,
+    PLL_CSB, PLL_MUXOUT, DET_B, BAND_A_V2), FC_RX, S_FC_RX, THERM_N, the re-trialled DET_CLK_DECL, G0_INJP,
+    Net-(U104-OUT1_N), REFBUF_SEL, R_GA, S_ALERT_N, S_F9PB_SCL, OSCinP, OSCinM, and the nine rails-stage rows again.
+- **Best c13 seed:** build/rc3/runs/c13_s13/hardware/DroneChirp-TXR.kicad_pcb (14 router nets; 28 DRC links on 16
+  nets) and c13_s14 (14; 28 on 16). **A w-rework on it first? Not before the plan fixes:** HEAT_EN is walled by the plan
+  (THERM_N's escape), +2V5_CML and +3V3_RF break at the same spot in all 14 seeds (plan-level), and the other twelve
+  fail by order in all seeds, which a 15-net rework of one seed (agent 16's w1: 8 -> 6) is unlikely to clear. Worth it
+  only as a cheap probe in parallel with the plan fixes.
+- **Next, in order (for the next agent):**
+  1. HEAT_EN's escape planned beside THERM_N's (rc3_supply.heater_bus), checked by a trial with both alone.
+  2. The +2V5_CML break at C280.1 and the +3V3_RF break by U107: look at a c13 board there, against the EP fill vias
+     of U201 and U107 (both "guess" counts: the coordinator may give them back, or the fill must keep off decap_plan's
+     stubs).
+  3. Give back room where defaults allow (the coordinator's choice): the "guess" EP counts, C442's F spot.
+  4. Then a plan trial of the order-failing nets (p2/p3/p4 rows are in build/rc3/runs/a17_p2|p3 dumps: p2's and p3's
+     orders each leave 2-3 walled; REF_MON_AC/REF_MON_BIAS need a joint plan or a geometric look), fold, plan test
+     with every rails-stage net re-trialled after the rails in the same run (the rails move with every fold), DC, c14.
+- **Safe to delete** (all superseded; about 0.7 GB): build/rc3/runs/pb1, pb2, pb3, rt10, w1, b10, base0, c9_s3,
+  c10_s1, c10_s6, a16_r7, a16_r8, a16_r10, a16_Q4, a16_t1, a16_p1 (its rows are folded into g4/g5), a17_r10 (folded into
+  g5), a17_p3 (not folded; its rows are in a17_p3_rows.json, copy that first if wanted), a17_p9e, a17_web0 and a17_web1
+  (the web and mask proofs are recorded above); build/rc3/planned/pb1, pb1s, pb2, pb2s, pb3, rt1, rt6, rt10, r10.
+  Keep: e1, c7_s3, c9_s4, c12_s10, a16_w1, every c13_sN (the coordinator), a17_r14 (g5b's source), a17_p2 and a17_p4
+  (their logs), pb5, pb6, planned/pb4-pb6 and r14.
+- **State at hand-back (08:57): nothing of mine running.** gen/ = plan g5b (gen/rc3_slow.json b05797558d62), placement
+  9e, netlist set rc3_9m; tools/rc3/rework.sh, regional.sh and refill_tree.sh
+  default to rc3_9m and placement 9e.
+- **tools/rc3/checks.py fix:** rail_amps took RC3's per-group heater currents (a dict in sim/pi/cases_pod.py under
+  DRONECHIRP_REV=rc3) as one number and power_vias crashed; it now takes the largest group's (0.75 A). (Runs without
+  DRONECHIRP_REV use RC2.1's cases: the gates should run checks.py with DRONECHIRP_REV=rc3.)
+- **tools/rc3/grow_vias.py (new, for the finish):** checks.py power_vias' trunk vias grown to 0.60/0.30 and lone ones
+  given a second via beside them, each change kept only if KiCad's DRC (the board's rules) names none of its items.
+
+### Pod layout agent 16's state (2026-12-08, from 20:50; kept current, last 04:05)
+
+- **Task:** RC3 to "ready to install": J1's single-ended S pins re-assigned (the coordinator's decision; Prompt 75, the
+  owner: every pin whose role the SYZYGY standard does not fix may move), J1's escapes planned as one stage, the zone
+  four planned before the rows that wall them, a plan test and gates, a 12-16 seed campaign, closure to 0 nets in
+  pieces, then the finishing steps. Not to install into hardware/ (the coordinator tags RC2.1 first).
+- **c10 (plan g2) finished:** 13-18 nets in pieces (s1, s6 13). Best board still c9_s4 (plan g1, 9 signal nets).
+- **Which J1 pins may move.** The SYZYGY TXR-2 standard fixes power, ground, VIO, R_GA, SCL/SDA, the TX/RX pairs,
+  REFCLK, P2C_CLK and C2P_CLK; S0-S17 are general single-ended I/O, but its I/O population rule (spec 2: "lower
+  ordinal pin numbers must be connected before higher ordinal pin numbers") keeps S17 (J1.32) the one left
+  unconnected. So the 17 nets on S0-S16 are permuted among themselves.
+- **Brain-1 Port B (checked):** S0-S17 all bank 34 at VIO2 (datasheets/opalkelly/SYZYGY-Brain-1_pins.csv); in
+  xc7z012s_clg485 (Vivado 2024.1's package file) only S11 (L4, IO_L12N_T1_MRCC) and S13 (L5, IO_L12P_T1_MRCC) are
+  clock-capable, S13 the P side (the one a single-ended clock may use); S7 (N5) is a VREF pin, a plain I/O at
+  LVCMOS33. The gateware's uses: S13's PPS feeds an ISERDES clocked by a BUFIO/BUFR from the P2C_CLK MMCM (any bank 34
+  pin serves: one clock region); S4's REF_MON clocks a BUFG through the fabric (CLOCK_DEDICATED_ROUTE FALSE: S13 would
+  give it a dedicated route); the round-seven lines (S6-S10, S12, S14-S16) are not in the gateware yet. So every S
+  pin serves every S net; only REF_MON would gain from S13.
+- **Tools:** tools/rc3/j1_permute.py (a TRIAL netlist set with J1's S pins re-assigned; `--check` compares a drawn
+  netlist with the map), tools/rc3/j1_trial.sh (one candidate on the J1 plan), tools/rc3/j1_P1..P3.json (candidates),
+  placement 9c (tools/rc3/moves_9c.json: U401 with R405/C402/C403 to the band west on F, R441 by D404, U902 with
+  R904-R906/C904 to the band's east end on B as U907's group turned 180, R911/R917 to U903/U906),
+  gen/routes.DRONECHIRP_J1_DOG_PINS (a dogbone per named pin, depths alternating by pin pair), build/rc3/gen_a16 (gen/
+  with TX1's In3 "close" box under J1's lower row, from agent 15's gen_b9j).
+- **The pinout chosen (22:00): netlist rc3_9** (build/rc3/frozen_hw_rc3_9; 0 ERC; netlist_same against rc3_8: the 16
+  J1 node moves and nothing else; tools/rc3/j1_Q4.json is the map, `j1_permute.py --check` OK):
+
+  | J1 pin | S | ball | RC3 (rc3_9) | RC2.1 |   | J1 pin | S | ball | RC3 (rc3_9) | RC2.1 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 14 | S0 | P1 | S_FC_TX | S_TX_EN | | 17 | S2 | N1 | S_ALERT_N | S_RX_SEL |
+  | 16 | S1 | M3 | S_FC_RTS | S_ALERT_N | | 19 | S4 | P2 | S_TX_EN | S_REF_MON |
+  | 18 | S3 | N3 | S_FC_CTS | S_GNSS_EN | | 21 | S6 | P3 | S_PPS | S_F9PB_SDA |
+  | 20 | S5 | R4 | S_FC_RX | S_TRIG | | 23 | S8 | N4 | S_REF_MON | S_FC_TX |
+  | 22 | S7 | N5 | S_GNSS_EN | S_F9PA_SDA | | 25 | S10 | R5 | S_PPS_F9PB | S_FC_RTS |
+  | 24 | S9 | N6 | S_RX_SEL | S_FC_RX | | 27 | S12 | M4 | S_TRIG | S_FC_CTS |
+  | 26 | S11 | L4 | S_PPS_F9P | S_PPS_F9P | | 29 | S14 | P5 | S_F9PB_SCL | S_F9PA_SCL |
+  | 28 | S13 | L5 | S_F9PA_SDA | S_PPS | | 31 | S16 | P6 | S_F9PB_SDA | S_PPS_F9PB |
+  | 30 | S15 | R7 | S_F9PA_SCL | S_F9PB_SCL | | 32 | S17 | P7 | (free) | (free) |
+
+  - How: nine maps routed as trials on the J1 plan (a16_t0-t3, v1-v7, Q1-Q4; build/rc3/runs/a16_*). On the plan alone
+    today's pinout already gets 16 of 17 S nets whole (S_ALERT_N not); P1 (the FC four on the upper row's west pins,
+    the F9PB bus down the B.Cu channel between REFCLK's column and P2C_CLK at pins 29/31, the F9PA bus and PPS_F9P
+    along the north edge from 26-30) gets 17 of 17 and a clean fan (docs/images/rc3/a16_t1_corner.png). Q4 keeps
+    P1's board directions and puts ALERT_N, TX_EN, PPS and TRIG on the lower row, so the schematic draws without
+    crossings round J1 (only one, at U905's two gates).
+  - The schematic (gen/sch_control.py, U.RC3 >= 9: connector9, p2c_bias9, smartvio9, tx_en9, telem9, pps9, trig9; the
+    S numbers in the notes of every sheet through sch_control.sname): J1 drawn mirrored, the upper row's even pins on
+    the left toward the TELEM port, the lower row's odd pins on the right toward ALERT_N's pull-up, the TX_EN and PPS
+    translators, TRIG OUT and P2C_CLK's bias. RC2.1's sheets regenerate byte-identical (checked in a scratch copy).
+    Figure: docs/images/rc3/a16_rc3_9_control_j1.png.
+  - Placement 9c (tools/rc3/moves_9c.json): U401 with R405/C402/C403 into the band over the centre bridge's mouth on F
+    (x 35.7-43, y 19.5-23.5, east of the P2C bias node's planned F.Cu diagonal), R441 by D404, R911/R917 to U903/U906
+    on B. U902/R906 stay (moved, they met F9PA_SCL_C's, ISNS_PLL's or +3V3's planned rows wherever they went).
+  - The gateware, docs and audits (the helper, done 22:20): gateware/constraints/dctx_pins.xdc (s_tx_en P2, s_alert_n
+    N1, s_rx_sel N6, s_gnss_en N5, s_ref_mon N4, s_trig M4, s_pps P3; s_pps_f9p L4 as before), RTL comments, sw/dctx.py
+    labels and tests (46/46, tb 4/4, podi2c 4/4), gateware/README.md; **the bitstream rebuilt** (Vivado 2024.1, niced,
+    8 threads: WNS +0.314 ns, WHS +0.025 ns; PPS ISERDES at P3's ILOGIC_X1Y64, BUFIO/BUFR at X1Y5 as before; REF_MON's
+    BUFG through the fabric; reports gateware/build/dctx_3g75_rc3_9/; this bitstream is RC3's). docs/INTERFACES.md's
+    port table is RC3's with RC2.1's net in a last column; FRONTEND.md, GATEWARE.md, BRINGUP.md, DETAILS.md, PLAN.md
+    and the firmware's comments follow. net_check (RC2.1 69/69, rc3_9 134/134; J1 ends looked up by net name),
+    pin_audit (both PASS), doc_check (0 stale; DOC_CHECK_NETLIST picks RC3's column, HARDWARE_BOARD = "RC2.1" in
+    tools/doc_check_config.py flips at install; it also checks the XDC's balls now), parity_check PASS, firmware tests
+    21152/0. docs/TELEMETRY.md, docs/research/MODULES_COMPARED.md and STORAGE_AND_F9P_LINK.md (shared with
+    DroneChirp-ECP5) took the same edit through the coordinator's parity push (build/rc3/shared_docs_rc3_pins.patch,
+    applied 23:45; parity PASSES in both repos).
+- **The zone four:** routing them before the lanes (a16_z1) cost two lanes (CLK_Q2, LOOP1); a via at each walled pad
+  laid before the lanes (r1, first try) cost the same two. Now gen/routes.ZONE_VIAS (RC3 default; rings of candidate
+  spots 0.75-2.1 mm round U202.1, C722.1, U810.4/5 and C826.1, laid just after the lanes): C722.1 and C826.1 take one,
+  and with G0_INJP's and U104-OUT1_N's rows routed again after them G0_VT and INJ1_N come out whole; TX_EN_3V3 is whole
+  without one (U401 moved). **G1_VT at U810.4/5 is still open:** the two pins sit between the D pair's and the CK
+  pair's planned F.Cu legs, over U107 and C146 on B, and CLK_Q2's In2 lane climbs the only channel (x 44.6-46.3,
+  between G1_D's In2 run and U810's paddle vias) right under them. A via in U810.5's pad (r4), or a "close" box keeping
+  CLK_Q2 out of that corner (r6; and with its corridor widened south, a lanes-only debug run), each leave CLK_Q2 with no
+  centreline at all (its corridor is cut in two there; the search stamp shows it never leaves F.Cu at the U301 end) and
+  LOOP1 refused with it; routing G1_VT before the lanes (z1) does the same. With CLK_Q2 absent the zone pass finds
+  spots at U810.4/5 at once. Left for now; the ways out are a second channel for CLK_Q2 (G1_D's In2 feed moved to
+  In3, or the lane crossing north of it) or C146 and DET_CLK_IN's B.Cu route moved 0.3 mm for a via at (44.98, 65.75).
+- **Trials on rc3_9 (21:55-22:40):** r2: every J1 S net, F9P_PPS_IN (at the local stage), U104-OUT1_N, G0_INJP, G0_VT,
+  INJ1_N whole at the plan point (S_ALERT_N with the trial's search cap raised: DRONECHIRP_TRIAL_POP / _POP_CAP 4e6),
+  no row refused; after the rails S_TRIG, S_REF_MON, S_RX_SEL, VIO, F9PB_3V3, SNS_CML, TX_EN_3V3, SZG_SCL, SZG_SDA
+  all whole. But +3V3 in pieces after the rails: C410.1 (the +3V3 entry's 100 nF, over J1's spine) shut in by the upper
+  row's south-going lines on F. C410 moved east of C409 (48.5, 9.4): r3, every net whole but G1_VT and VIO (VIO shut in
+  at R911.1 over J1's spine). R911 moved to B at (51.0, 20.9), on S_F9PA_SCL's way down beside VIO's B run: r7 (the
+  plan g3 candidate, gen/'s lanes).
+- **G1_VT solved (r8, 23:20):** the one spot geometry allows, 0.51 mm west of U810.4's centre (half on the pad's outer
+  end), is banned by the router's grid but passes the exact clearance test; gen/routes.plan_and_route lays it after the
+  zone pass with _lay_cu (RC3, when U810.4 is where 9c has it). With G1_INJN's and DET_CLK_DECL's rows routed again
+  after it, G1_VT is whole (4 items on B).
+- **Plan g3, installed in gen/ (23:25):** trial a16_r8 folded over g2 by tools/rc3/fold_stages.py (new --append: a net
+  whose rows stayed and that the trial completed): F9P_PPS_IN at the local stage; U104-OUT1_N, G0_INJP, the 14 J1 nets,
+  G1_INJN, DET_CLK_DECL, INJ1_N, then G0_VT and G1_VT completed, at the plan point; S_TRIG, S_REF_MON, S_RX_SEL, VIO,
+  F9PB_3V3, SNS_CML, TX_EN_3V3, SZG_SCL, SZG_SDA after the rails. r8: every stage 0 refused, every lane laid, every
+  trialled net whole, after the rails only +5V in pieces. gen/rc3_slow.json = build/rc3/rc3_slow_g3.json (b004e25f2ee2);
+  g2's saved as build/rc3/rc3_slow_g2.json, its lanes as rc3_lanes_g2.json; r7's fold (G1_VT not whole) as
+  rc3_slow_g3a.json. RC3 defaults now in gen/: J1_DOG_RC3, ZONE_VIAS (+ G1_VT's exact via), SZG_UNDER_J1, TX1's
+  In3 close box. tools/rc3/rework.sh, regional.sh, refill_tree.sh default to netlist rc3_9 (RC3_NL) and placement 9c.
+- **Plan test pb3 PASS (23:40):** rev B copper 0 refused, early rows 0, lanes 10 of 10, local rows 0, plan rows 600
+  items 0 refused, rails-stage rows 589 items 0 refused; after the rails only +5V (the heater links) in pieces. (The
+  "ROW VIA REFUSED: R540.2" line is row_pad_vias' own, as on pb2: R540.2 has its via in the pad, rc3_supply.)
+- **pb3's planned-board gates (00:00) and c11 stopped:** heater Tj PASS; thermal PASS (P2f 4.19 of 4.6 ps, Ls 0.0168 of
+  0.030 dB); kelvin, cp_ground, pulldowns PASS; dc PASS on every rail but **+3V3_PLL 1.097 % (FAIL, limit 1 %; pb2
+  0.921 %)**, +5V 2.051 % (pb2 2.625 %); cavity: the known In1-In3 1 mm2 patch by CLK_Q2P (10.79 GHz) flagged, nothing
+  else; copper_short: pb2's FL2301 pair and **a new hole_clearance: C410's ground pad 0.4 mm from J1's east peg hole
+  (49.29, 9.09)** (9c's move; tools/rc3/place_moves.py checks no holes); the other checks.py FAILs are pb2's (a planned
+  board: stitching, layer marks, decoupling ...). +3V3_PLL's cause: F9P_PPS_IN's local row (B.Cu diagonal (53, 8)-(58,
+  13), then y 13 to J901) and S_F9PA_SDA's In3 hop at x 55.6 (y 9.2-11.3) shut R494's east exit on B and In2, and the
+  rail router's 0.8 mm search found only the long way: north, along the top, down the west edge (about 175 mm).
+  Campaign c11 stopped by its PGIDs (8 seeds started), trees removed.
+- **Fix, trial a16_r9 (00:05):** placement 9d (tools/rc3/moves_9d.json: C410 to R911's old spot (48.3, 7.6), turned
+  180); +3V3_PLL trialled at the local point (DRONECHIRP_TRIAL_LOCAL=+3V3_PLL,F9P_PPS_IN; routes.trial now takes a
+  precision rail at heat_and_rails' widths and costs), so the lanes, fan-outs and early rows are there but not the rows
+  that shut it in; then F9P_PPS_IN again at the local point, S_F9PA_SDA and S_ALERT_N (pb2's trunk crossed it) at the
+  plan point, and the nine rails-stage nets after the rails. To fold as plan g4 (+3V3_PLL a planned row, stage local).
+- **r9 (00:40), not kept:** +3V3_PLL whole at the local point at 0.8 mm (118 mm, 96 of them on B.Cu: R494 east on F
+  along y 12.3 under ISNS_PLL's arc, B to U410, then south on B by x 60 to the PLL) and F9P_PPS_IN whole round it; but
+  routed before the chips' local nets, the long rail moved them, and 19 plan rows were refused: F9PA_3V3, REFBUF_SEL
+  and +5V_HEAT on the rail's way south, U102-CPout, C401-Pad1 and DET_CLK_DECL on moved GND / +3V3_RF copper.
+- **g3p and trial a16_r10 (00:45):** only r9's first stretch is planned: the link R494.2 -> U410.11's planned via, 8
+  rows (F y 12.3, x 54.7-62.1; via; B to (68.7, 17.0)), +3V3_PLL in gen/rc3_slow.json at stage local, first
+  (build/rc3/rc3_slow_g3p.json; g3 kept as rc3_slow_g3.json). Checked first by KiCad's DRC with the project's rules
+  on pb3's rails board with pb3's own +3V3_PLL routing swapped for the link: its only conflicts are F9P_PPS_IN,
+  S_ALERT_N and S_TRIG, all re-trialled (no local net, early row, lane or other plan row is touched). The rest of the
+  rail is the rail router's, after the plan rows. r10: F9P_PPS_IN again at the local point, S_F9PA_SDA and S_ALERT_N at
+  the plan point, the nine rails-stage nets after the rails; placement 9d.
+- **r10 (00:35) and plan g4:** every stage 0 refused (rev B copper, early, 10 lanes, local 20 items, plan 558), every
+  trialled net whole (F9P_PPS_IN at the local point; S_F9PA_SDA, S_ALERT_N at the plan point; the nine after the
+  rails), 76 local nets as on pb3, after the rails only +5V in pieces. The rail router now takes +3V3_PLL from the link
+  down the east side as on pb2 (0.8 mm: F 55 mm, In2 41 mm, B 30 mm, 27 vias; pb2 F 51, In2 38, B 29; pb3 F 98 + 69 at
+  0.4, In2 36, B 48 + 21 at 0.4, 38 vias). Folded by tools/rc3/fold_stages.py over g3p:
+  gen/rc3_slow.json = build/rc3/rc3_slow_g4.json (93ac07b88a1c; 57 nets, 1382 items: 7 early, 3 local, 38 plan, 9
+  rails).
+- **Plan test pb4 PASS (00:50; netlist rc3_9, placement 9d, gen/ = plan g4, no switches):** rev B copper 0 refused, early
+  0, lanes 10 of 10, zone vias 2 and G1_VT's laid, local 29 items 0 refused, 76 local nets, plan 610 items 0 refused,
+  rails-stage 597 items 0 refused; after the rails only +5V (the heater links) in pieces. **Its gates**
+  (build/rc3/gates/planned_pb4.txt, tj_pb4.txt, therm_pb4.txt; build/pi/*_pod_rc3_pb4.log): dc every rail PASS, no
+  waivers (+2V5_CML 0.124 %, **+3V3_PLL 0.838 %** (pb3 1.097, pb2 0.921), +3V3_RF 0.645 %, +2V8_GNSS 0.149 %, +3V3
+  1.561 %, **+5V 2.066 %** of 3 %); heater Tj PASS; thermal PASS (P2f 4.11 of 4.6 ps, Ls 0.0168 of 0.030 dB); kelvin,
+  cp_ground, pulldowns, drain_guard, heat33_path, drain_pour PASS; cavity: In1-In2's SQ mode no longer flagged, only
+  the known In1-In3 1 mm2 patch by CLK_Q2P (10.79 GHz; for the stitch step); copper_short 2, the FL2301 step pb2 had
+  (gen/drcfix.py removes it in the full flow, after the rails); C410's hole_clearance gone. PDN: U407 -0.4 dB at 1.4 kHz
+  and U501 -1.8 dB at 10 MHz over (planned boards have always missed these: the rails are not finished; pb2 -4.6 / -3.8
+  dB): to check on the closed board. The rest of checks.py's and JLC's FAILs are a planned board's (stitching, layer
+  marks, decoupling distances, spacing_3w ...), as on pb2.
+- **Campaign c12 done (02:45):** `tools/rc3/campaign.sh c12 9 9d "1 ... 14" 22` (netlist rc3_9, placement 9d, plan g4;
+  build/rc3/c12.txt; per seed build/rc3/runs/c12_sN). Nets in pieces: s10 **8**; s7, s8, s12, s13, s14 9; s1, s3, s4,
+  s6, s9 10; s2, s5, s11 12 (c10: 12-16, c9: 9-14). **No J1 S net is in pieces in any seed** (c9/c10 lost S_ALERT_N,
+  S_FC_CTS, S_FC_TX, S_PPS_F9PB, TX_EN_3V3, G0_VT and G1_VT in most). In every seed: FC_RX (from R449.2), FF_EN_A (from
+  U202.2), THERM_N (from R553.1), GND (the B8666 filters' ground pads FL2301-FL3303 .2, "walled in (2 steps)"; c9/c10
+  the same); REF_FILTA in 13 (R104.2, U101.1); Net-(U501A--) 9; DET_B 8; BAND_A_V2, PLL_MUXOUT, PLL_CSB 6; SNS_SCL,
+  SNS_SDA 5. s10: FC_RX, FF_EN_A, PLL_CSB, PLL_MUXOUT, REF_FILTA, THERM_N, GND, Net-(U501A--); its repair passes undid
+  every try on REF_FILTA, PLL_MUXOUT, PLL_CSB and U501A--. s10 also: lane match 6.9 ps (limit 5; the re-tune step),
+  RX0's paths not measured. Trees but s10 trimmed (run logs and boards kept).
+- **Plan trial a16_p1 (03:20; plan g4, placement 9d; each net alone at the plan point in this order, WHY on, kept;
+  rows in build/rc3/runs/a16_p1/a16_p1_rows.json):**
+  - **Whole on the plan alone, so the router's order:** FF_EN_A (19 items), REF_FILTA (21), Net-(U501A--) (14),
+    PLL_CSB (24), PLL_MUXOUT (19), DET_B (20), BAND_A_V2 (21). Next: fold them as plan rows, plan g5:
+    `fold_stages.py build/rc3/runs/a16_p1/a16_p1_rows.json build/rc3/rc3_slow_g4.json build/rc3/rc3_slow_g5.json "..."
+    --plan "FF_EN_A,REF_FILTA,Net-(U501A--),PLL_CSB,PLL_MUXOUT,DET_B,BAND_A_V2"`. Then a plan test and its gates (rails
+    whole, DC), and campaign c13.
+  - **FC_RX, walled by the plan, and by my J1 rows.** It is walled at R449.2 (U905's FC_RX side). The pocket is B.Cu
+    (12.7, 19.5)-(14.3, 20.9), with no via spot free on every layer. The walls are:
+    - S_FC_RX's planned B.Cu track, 3 times (netlist rc3_9's J1 row, from r8);
+    - a VIO planned via;
+    - R449.1 and FC_RX_OUT's track.
+    Fix: trial FC_RX first at the plan point, with S_FC_RX (and VIO, if it is in the way) SKIPped and trialled after
+    it. Then fold.
+  - **THERM_N, walled by the heater bus's planned copper** (c10 lost it too). It is walled at R553.1. The pocket is
+    F.Cu (39.8, 41.1)-(41.7, 44.7), with no via spot free. The walls are:
+    - +5V's planned tracks (4) and vias (2), +5V_HEAT's track;
+    - U516.9 and R554.2 (GND), a +3V3_HEAT via;
+    - R554.1 and R553.2 (HEAT_EN).
+    The only bans on its cells are +3V3_HEAT's In3 track (29 cells) and HEAT_EN's B.Cu track (2). Fix: in
+    gen/rc3_supply's heater bus, either leave R553.1 a via spot (move +3V3_HEAT's In3 run off it), or move R553 a
+    little (place_moves.py now checks holes). Then trial THERM_N on the plan.
+- **The B8666 GND fault, diagnosed (every c9/c10/c12 seed; s10's GND "from FL2301.2 ... FL3303.2: walled in (2
+  steps)"):**
+  - The part (gen/footprints.b8666, RF360_SMD1713-10P_1.7x1.3mm; FL2301-FL2303, FL3301-FL3303) has seven separate
+    ground lands, all numbered 2:
+    - two middle bars: pad 10 at (-0.5, 0), 0.6 x 0.22; pad 5 at (0.55, 0), 0.5 x 0.22;
+    - five 0.25 mm squares: (-0.225, +-0.3375), (0.225, +-0.3375), (0.675, -0.3375).
+    They sit 0.10 mm from each other and from ANT 1 (-0.675, 0.3375), GNSS 4 (0.675, 0.3375) and CELL 9 (-0.675,
+    -0.3375). Those are footprint coordinates, top view, y down.
+  - KiCad joins pads that share a number only by copper. The generator ties one bar to the ground vias (the fan-out
+    step gen/drcfix trims) and leaves the other six lands to the router. The router's 0.15 mm clearance grid cannot
+    enter a 0.10 mm gap, and the F.Cu fill cannot either (the zone's clearance to pads 1, 4 and 9), so the lands stay
+    islands.
+  - Fix: a planned GND web inside each B8666, six 0.15 mm F.Cu tracks under the mask. In footprint coordinates:
+    - the middle line y 0 from x -0.25 to 0.35 (inside both bars);
+    - x -0.225 and x 0.225, each from y -0.3375 to 0.3375 (four lands onto the middle line);
+    - x 0.675 from y -0.3375 to -0.06 (into bar 5).
+    Each track clears pads 1, 4 and 9 by 0.20-0.25 mm (checked by hand against 0.15), and every other land it touches
+    is GND.
+  - Lay the web with the B8666 GNSS-port rows in gen/routes.py (the loop over pads.fp ==
+    "RF360_SMD1713-10P_1.7x1.3mm", about line 2289), transformed by the part's position and rotation. The tracks
+    could go in the footprint itself, but the lands should keep their own paste and mask openings, so tracks are
+    better. Then check GND's pieces on a plan test.
+- **Closure step a16_w1 (done 04:00; kept: build/rc3/runs/a16_w1/hardware/DroneChirp-TXR.kicad_pcb):**
+  - The command: `tools/rc3/rework.sh a16_w1 build/rc3/runs/c12_s10/hardware/DroneChirp-TXR.kicad_pcb 1
+    "FC_RX,FF_EN_A,PLL_CSB,PLL_MUXOUT,REF_FILTA,THERM_N,Net-(U501A--)" 9d`, on gen/ plan g4.
+  - Nets in pieces went from 8 to **6**: FF_EN_A, PLL_CSB, PLL_MUXOUT, REF_FILTA, GND (the B8666 lands, every FL) and
+    Net-(U501A--).
+  - FC_RX and THERM_N joined in the repair pass:
+    - FC_RX by ripping S_FC_RX and FC_RX_OUT;
+    - THERM_N by ripping HEAT_EN and +5V_HEAT.
+  - The refill's lane tune took the lane match from 7.0 ps to 0.6 ps (PASS, limit 5).
+  - pair_skew still lists 8 paths over the limit or not followed:
+    - the sampler clock of lane 1;
+    - P2C_CLK;
+    - GTP RX0;
+    - lane 1's loop line;
+    - the loopbacks through U712/U711 and U812/U811.
+    These are for the re-tune step; some may come from GND being in pieces.
+  - The five signal nets left are the ones p1 routes whole on the plan alone: fold them (g5) rather than rework them
+    again.
+  - Not run on w1: its gates (checks.py, DRC, dc/pdn/cavity, Tj).
+- **State at hand-back (04:05), nothing running:**
+  - **Kept:** c12_s10, a16_w1, a16_p1 (rows), a16_r10 (g4's trial), a16_r8 (g3's), a16_r7 (g3a's), a16_Q4 and a16_t1
+    (the J1 map and its corner).
+  - **Deleted:** c12's other seeds, r9, and the superseded J1 trials.
+  - **Next, in order:**
+    1. The B8666 GND web (above) in gen/routes.py.
+    2. Plan g5:
+       - fold p1's seven whole nets (FF_EN_A, REF_FILTA, Net-(U501A--), PLL_CSB, PLL_MUXOUT, DET_B, BAND_A_V2) as
+         plan rows;
+       - re-trial FC_RX before S_FC_RX at the plan point;
+       - fix THERM_N's R553.1 pocket in the heater bus.
+    3. Plan test and gates (tools/rc3/plan_gates.sh TAG tools/rc3/placement_rc3_9d.json).
+    4. Campaign c13, then closure from its best seed.
+    5. The finishing list in the brief: stitch with ret and the cavity re-check, Kelvin narrowing, the lane re-tune,
+       silk with the release date, sheet hug, cover, Tj and thermal, checks/DRC/JLC, and the comparison table against
+       RC2.1.
+
+- **C410's cause fixed (00:20, the coordinator's ask):** tools/rc3/place_moves.py now refuses a move that lands a
+  part too near a hole, and writes nothing then. tools/rc3/place_holes.py (KiCad's Python) places every part as
+  gen/board.place_parts does (footprints and nets from the netlist set, --hw, default build/rc3/frozen_hw_rc3_9) and
+  tests each moved part's pads against every other part's holes (NPTH always, PTH of another net) at min_hole_clearance
+  0.2 mm, its holes against their pads, and hole to hole at min_hole_to_hole 0.25 mm (KiCad's Collide on the pads'
+  effective shapes and the effective hole shapes). Proof: 9c's moves on 9b are REFUSED ("C410.2 (GND) copper to hole
+  J1.hole (NPTH) at (49.24, 9.04): 0.000 mm, rule 0.20"); 9d's moves pass and reproduce placement_rc3_9d.json byte
+  for byte; every one of 9d's 916 parts passes the same test.
+
+- **Task:** RC3 to an upload-ready release. Phase A (the J1 corner planned before the rails on 8f) **failed** by its
+  rule (17:20): the corner plan could not be laid cleanly. On 8f the B-side GNSS I2C/PPS buffer row (U903, U906, U907,
+  R908-R924) lies under P2C_CLK's In2 lane (y 18-21) and the heater bus's In3 run, every via spot there is banned, and
+  each trial order walled the next corner net or a rail (p2c: S_F9PB_SCL/SDA, VIO; p3: +2V5_CML, +3V3_RF, ISNS_CML;
+  p3b: +2V5_CML). **Phase B** (the cold end grown 6 mm) is the plan now.
+- **Phase B's plan (17:50): placement 9b + gen copy build/rc3/gen_b9d** (gen/*.py as the main tree's, rc3_lanes.json
+  grown by tools/rc3/grow.py with RX1's first In2 box ending at y 19, rc3_slow.json = grown rt10 rows + trial b5 folded by
+  tools/rc3/fold_stages.py). Trial b5: every stage 0 refused, every corner net whole on the plan, after the rails only
+  +5V in pieces, every rails-stage row whole. Plan test pb1 (STOP_AFTER_RAILS on gen_b9d) running.
+  - 9b = 8f grown 6 mm (tools/rc3/grow.py, cut y 23.5: the slot to y 30-33, L 161.5) + tools/rc3/moves_9a.json (the
+    buffer row and its VIO capacitors 4.5 mm south into the band, R916 by U906, TP408/409/420 4 mm south) +
+    moves_9b.json (C137/C138 swapped, R920 off the lane-1 bridge into the band by D907).
+  - Runs: env DRONECHIRP_COLD_GROW=6 (to be made RC3's default in gen/outline.py when the plan is installed in gen/).
+- **Also fixed:** U104-OUT1_N, stuck since c5 (8f's P2C P fan-out looped round C138 and shut C138.1 in): C137/C138
+  swapped (placement 8g on the old frame, in 9b on the new). Vias in pads (gen/rc3_supply.pad_vias): R540.2, U403.3,
+  R920.2, and on the grown board U906.2 and R910.2. DRONECHIRP_TRIAL_NOEDGE keeps a long In3 net 3 mm off the board's
+  edges (the edge stitching's room).
+- **e1's two faults, traced and fixed at the cause** (both were in c7_s3's own build):
+  - the RX0 short: gen/tidy.py's near-miss join took a GND end to a shield can's (SH802) pad centre 6.6 mm away; a join
+    now goes to where the line meets the pad's copper, must be within REACH (0.45 mm; an assertion), and must keep
+    0.15 mm from every other net (tidy.join_clear), or it is not made;
+  - FL2301: the ground fan-out's 0.25 mm step ends on the B8666's 0.22 mm bar and overhangs it toward pad 9 (0.07 mm
+    against 0.10); gen/drcfix.py `_in_own_pad` removes a step whose two ends lie on one pad of its own net;
+  - the check: tools/rc3/checks.py rule 25 `copper_short` (KiCad's DRC shorts, crossings, clearance, hole clearance,
+    gated at 0, each listed); e1: 7 items; checks_proof (build/rc3/checks_proof_a15): RC2.1 PASS 0, fault FAIL 3.
+- **Phase B frame code (gen/outline.py):** COLD_GROW (DRONECHIRP_COLD_GROW, RC3 only), COLD_CUT 23.5, gy/gp/old_xy
+  (band points marked by BAND_TAG so gy(old_xy(p)) = p)/shift_items; routes.revb_copper runs revb_plan, decap_plan and
+  rc3_supply in the old frame and moves their copper; the zone and cold-end literals in routes, silk, stitch and the
+  ladder go through gy. tools/rc3/grow.py (placement|slow|lanes), place_moves.py, fold_stages.py, view.py.
+- **Thermal baseline (rt10's planned board):** heater Tj two-line PASS (Q504 114.1 C steady, 140.9 C fault); thermal
+  gate P2f 4.13 ps of 4.6, Ls 0.0159 dB of 0.030 PASS (build/rc3/gates/tj_rt10*, therm_rt10*). To repeat on B's board.
+- **Since 18:00 (kept current, last 20:10):**
+  - Plan g1 (pb1): +5V dc 3.17 % FAIL (the new In3 rows pushed the heater bus's R533 feed onto a long 0.6 mm
+    detour). Plan **g2** (build/rc3/gen_b9f, installed in gen/: +5V_HEAT planned at the plan point before Q504-G;
+    trial nets of the heater bus get the bus widths): plan test pb2 PASS, dc every rail PASS no waivers (+5V 2.086 %),
+    Tj PASS (g1: Q504 113.9/141.1 C), thermal P2f 4.04 ps / Ls 0.0166 dB (g1), kelvin and cp_ground PASS; cavity 2
+    local modes flagged (SQ_N/SQ_P vias In1-In2 11.19 GHz, the squarer DNP; a 1 mm2 In1-In3 patch by CLK_Q2P), still
+    2 on a stitched copy (pb2s). Gates: build/rc3/gates/*_pb1*, *_pb2*.
+  - Campaigns: c9 on g1 (12 seeds, best c9_s3/s4 10 after the repair; c9_s3 final: SNS_SCL, SNS_SDA, S_ALERT_N,
+    S_FC_CTS, S_FC_TX, S_PPS_F9PB, TX_EN_3V3, G0_VT, G1_VT, INJ1_N); c10 on g2 (12 seeds, 13-19 after the repair so
+    far). pgids in build/rc3/c9_campaign.pid, c10_campaign.pid.
+  - The J1 corner is now the problem: the unplanned J1 signal pins (SZG_SCL/SDA, S_ALERT_N, S_FC_TX/RX/CTS,
+    S_PPS_F9P, S_PPS_F9PB) are walled at J1 by the planned B.Cu rows of their neighbours. J1 dogbones
+    (gen/routes.J1_DOGBONES via PIN_VIAS; DRONECHIRP_J1_DOGBONES=all for every upper-row pin from J1.16): b9 laid
+    all upper-row ones. The lower row's east pins (21-31) have no via spot: TX1's In3 lane diagonal and +5V_SZG's
+    In2 trunk (rc3_supply.SZG_RAIL) run under them. Next (b10): SZG_RAIL's In2 run moved under J1 (between its rows,
+    y 6.3) and down x 47.8; TX1's lane kept off In3 south of the lower row (a "close" box); dogbones for pins 21-31.
+- **20:40, where it stands (handed back):**
+  - c9 (plan g1, build/rc3/runs/c9_sN, frozen gen in each tree) finished: 10-14 nets in pieces; best **c9_s4: 9 signal
+    nets** (DET_B, S_ALERT_N, S_FC_CTS, S_FC_TX, S_PPS_F9PB, TX_EN_3V3, G0_VT, G1_VT, INJ1_N) + GND. Eight of them are
+    in pieces in every seed: walls of planned copper, not router order. g1's final board (c9_s3) passes dc: +5V
+    2.987 % after the widening (planned board 3.17 %).
+  - c10 (plan g2, gen/ now) 13-18 so far: the heater bus planned first costs the signals more than it buys.
+  - What walls the eight (trial w1 after the rails on g1, build/rc3/runs/w1/run.log): S_ALERT_N at J1.16 (S_PPS's and
+    S_TX_EN's planned B.Cu rows along the upper row); S_FC_TX at J1.23 and S_FC_CTS at J1.27 (S_F9PB_SDA's planned
+    row, VIO); S_PPS_F9PB at J1.31 (S_F9PA_SCL's row, P2C); TX_EN_3V3 at U202.1 (INJ0_P's row, FFQ_A, +2V5_CML);
+    G0_VT at C722.1 (G0_INJP's and G0_INJN's rows); G1_VT at U810.4/5 (GND planned vias, LOOP0_N's lane, G1_INJN's
+    row); INJ1_N at C826.1 (LOOP1's and P2C's planned lanes).
+  - The J1 fix in hand: dogbones for every J1 signal pin (gen/routes.J1_DOGBONES, DRONECHIRP_J1_DOGBONES=all: all eight
+    upper-row ones lay, b9/b10) with their rows re-trialled from the vias; for the lower row's east half (J1.21-31)
+    the via field must be cleared on every layer: U401/U902 and their passives off F.Cu above it (a placement move,
+    the band has room), +5V_SZG's In2 run under J1 (DRONECHIRP_SZG_UNDER_J1=1) and TX1 kept off In3 there (a lane
+    "close" box). Then the zone four: route them at the plan point before the rows that wall them (or Freerouting's
+    G0_VT/G1_VT, as on c7_s3).
+  - Option for the coordinator/owner: re-assign J1's single-ended S pins (S_FC_*, S_PPS*, S_ALERT_N, the F9P I2C) so
+    each leaves J1 toward its destination without crossing a neighbour (a netlist and gateware-constraint change).
+- **Next:** the J1 fan-out plan (above), the zone four, a plan test and gates, a campaign, closure from the best seed
+  (rework.sh NAME SRC SEED NETS 9b; regional.sh; both default to placement 9b and gen/; for a c9 board use its own
+  frozen gen: GEN=build/rc3/runs/c9_s4/gen), then stitch, re-tune, silk, gates vs RC2.1, install (RC3's sheet:
+  translate_board.py --hug, User 140 x 235 at (26, 15); SHEET comments 80 x 161.5 mm), mech (cover, check_cover),
+  release.
+
 ### Pod layout agent 14's state (2026-12-03, 06:08 to 07:55)
 
 - **Task:** close RC3's routing from e1 (17 nets in pieces) by regional rip-up within e1's own plan, then the stitch,

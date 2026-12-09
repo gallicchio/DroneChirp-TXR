@@ -139,8 +139,9 @@ From power-up, with no host (`src/app.c`):
   - **Limits**, two cycles in a row either way: the five rails ±5 % (+2V5_CML 2.375-2.625 V, the 3.3 V rails
     3.135-3.465 V, the 5 V input 4.5-5.5 V), into STATUS[6] beside the ADC's 5 ms check.
   - **+2V8_GNSS** outside 2.7-2.9 V while it carries more than 5 mA (the LNAs on, or a fault): STATUS[15]. The
-    carrier switches it with S3 (S_GNSS_EN), which the pMCU cannot see, so 0 V at 0 mA is "off" and no fault. Both
-    go to the alert latch. Rev A's -3V3 check is gone with its rail; STATUS[13] is reserved and reads 0.
+    carrier switches it with S_GNSS_EN (S7 on RC3, S3 on RC2.1), which the pMCU cannot see, so 0 V at 0 mA is
+    "off" and no fault. Both go to the alert latch. Rev A's -3V3 check is gone with its rail; STATUS[13] is reserved
+    and reads 0.
 - **Round seven's sensors** (`src/sensors.c`, the same file as DroneChirp-ECP5's; `src/sensors_config.h` the map;
   CHANGES-telemetry.md): every second the slow ADC's (U412, an ADS7128) AIN0-4 (Vtune, DET_REF and DET_CLK in dBm, two spares), the
   TMP1075s U514/U515 at 0x50/0x51 and the BME688 at 0x76 (forced mode, gas heater off); every 20 ms the LSM6DSO's
@@ -186,8 +187,8 @@ From power-up, with no host (`src/app.c`):
   10 MHz). Specified over -30 to +15 dBm (VRMS 0.19-1.83 V). The tap (220 Ω into 49.9 Ω || the ADL5904) couples
   14.6 dB, so the nominal output reads about -18 dBm and the line is about DET + 14.6 dB. Over 10-1900 MHz the
   data sheet's slope and intercept stay within about 0.3 dB of the 10 MHz pair at -18 dBm.
-- **The GNSS timing receiver is not the pMCU's.** Its LNAs, samplers and RX muxes follow S2 (S_RX_SEL) and S3
-  (S_GNSS_EN) from the Brain-1's gateware; neither reaches a pMCU pin. The pMCU only reports the LNAs' rail
+- **The GNSS timing receiver is not the pMCU's.** Its LNAs, samplers and RX muxes follow S_RX_SEL (S9 on RC3)
+  and S_GNSS_EN (S7) from the Brain-1's gateware; neither reaches a pMCU pin. The pMCU only reports the LNAs' rail
   (+2V8_GNSS: GNSS_MV, GNSS_MA, STATUS[15]).
 - **The hardware heater cut-off.** The four TMP117 ALERT pins are wire-ORed onto THERM_N (PB11, active low), and a
   74LVC1G08 gates each heater PWM with it. At boot, before reading temperatures, the firmware makes sure each
@@ -530,7 +531,7 @@ What the unit tests cover:
   currents.
 - The detector intercepts and slopes (CAL), per channel: the ADL5904 against a power meter at the tap, on each
   row; and the TMP117 offsets.
-- +2V8_GNSS's real reading with S3 high and low (37-40 mA expected with the eight LNAs on), and the sanity flag
+- +2V8_GNSS's real reading with S_GNSS_EN high and low (37-40 mA expected with the eight LNAs on), and the sanity flag
   with the LNAs on.
 
 ## Registers added (proposed for INTERFACES.md 3.2)

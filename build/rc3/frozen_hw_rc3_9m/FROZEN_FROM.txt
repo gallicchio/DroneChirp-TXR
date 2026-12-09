@@ -1,0 +1,6 @@
+frozen_hw_rc3_9m (Pod layout agent 17, 2026-12-09): frozen_hw_rc3_9 with one library change and nothing else.
+lib/DroneChirp.pretty/RF360_SMD1713-10P_1.7x1.3mm.kicad_mod (the B8666): each pad's solder_mask_margin and
+solder_paste_margin set to -0.0125 mm (the 0.25 mm squares) and -0.01 mm (the 0.22 mm bars), as gen/footprints.b8666
+now writes them; copper unchanged. The netlist, schematic sheets and every other file are rc3_9's byte for byte.
+Why: the coordinator's mask check (docs/LAYOUT.md, agent 17's state): 0.125 mm mask dams between ANT/CELL/GNSS and
+the ground bars instead of 0.1025 mm, against JLCPCB's 0.10 mm minimum bridge (green, 1 oz, 1:1 openings).

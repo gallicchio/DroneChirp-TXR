@@ -5,7 +5,8 @@
 //   pat_player x2 (TXUSRCLK of each lane): 6000-bit pattern -> GTP TX -> pod flip-flop
 //   lb_checker x2 (recovered clock of each lane): pod flip-flop -> GTP RX -> errors
 //   pps_frontend + pps_tagger (P2C_CLK): PPS time tags, and the pattern's phase at each edge
-//   S0 TX_EN out, S1 ALERT_N in, S11 spare in
+//   S lines (RC3's, netlist rc3_9): S4 TX_EN out, S2 ALERT_N in, S9 RX_SEL out, S7 GNSS_EN out, S8 REF_MON in,
+//   S12 TRIG out, S6 PPS in, S11 the F9P's PPS in
 //
 // The pin-by-pin contract is docs/INTERFACES.md; the register map is in
 // gateware/README.md and is mirrored in sw/dctx.py.
@@ -52,19 +53,20 @@ module dctx_top #(
     // Port B fabric pins (bank 34, VIO2)
     input  wire        p2c_clk_p,     // P2C_CLK: 117.1875 MHz LVDS, U2/U1
     input  wire        p2c_clk_n,
-    input  wire        s_pps,         // S13 (L5): GPSDO 1PPS
-    output wire        s_tx_en,       // S0  (P1): TX_EN, high lets the flip-flops run
-    input  wire        s_alert_n,     // S1  (M3): ALERT_N from the pMCU, open drain
-    input  wire        s_pps_f9p,     // S11 (L4): rev B, the ZED-F9P's TIMEPULSE (rev A: a test pad)
-    output wire        s_rx_sel,      // S2  (N1): rev B, RX muxes: 0 loopback (the pod's pull-down), 1 GNSS samplers
-    output wire        s_gnss_en,     // S3  (N3): rev B, the GNSS LNAs on (the pod pulls it down: off)
-    input  wire        s_ref_mon,     // S4  (P2): round seven, REF_MON: the GPSDO's reference (125 MHz; 10 MHz in a lab), at VIO
-    output wire        s_trig,        // S5  (R4): round seven, TRIG OUT (10 k down on the pod, to an MMCX)
+    // (RC3's S lines, netlist rc3_9; RC2.1's in brackets: docs/INTERFACES.md section 1)
+    input  wire        s_pps,         // S6  (P3; RC2.1 S13, L5): GPSDO 1PPS
+    output wire        s_tx_en,       // S4  (P2; RC2.1 S0, P1): TX_EN, high lets the flip-flops run
+    input  wire        s_alert_n,     // S2  (N1; RC2.1 S1, M3): ALERT_N from the pMCU, open drain
+    input  wire        s_pps_f9p,     // S11 (L4; RC2.1 the same): rev B, the ZED-F9P's TIMEPULSE (rev A: a test pad)
+    output wire        s_rx_sel,      // S9  (N6; RC2.1 S2, N1): rev B, RX muxes: 0 loopback (the pod's pull-down), 1 GNSS samplers
+    output wire        s_gnss_en,     // S7  (N5; RC2.1 S3, N3): rev B, the GNSS LNAs on (the pod pulls it down: off)
+    input  wire        s_ref_mon,     // S8  (N4; RC2.1 S4, P2): round seven, REF_MON: the GPSDO's reference (125 MHz; 10 MHz in a lab), at VIO
+    output wire        s_trig,        // S12 (M4; RC2.1 S5, R4): round seven, TRIG OUT (10 k down on the pod, to an MMCX)
 
     output wire [7:0]  led
 );
     localparam [31:0] ID       = 32'h44435458;   // "DCTX"
-    localparam [7:0]  VERSION  = 8'd2;          // 2: REF_MON counter (S4), TRIG OUT (S5)
+    localparam [7:0]  VERSION  = 8'd2;          // 2: REF_MON counter (S_REF_MON), TRIG OUT (S_TRIG)
     localparam        GATE_LOG2 = 26;
     localparam        W  = 20;                   // bits per word
     localparam        NW = 300;                  // words per pattern (6000 bits)
@@ -123,9 +125,9 @@ module dctx_top #(
     reg         r_mmcm_rst   = 1'b0;       // P2C_CLK MMCM, by hand
     reg         r_tx_en      = 1'b0;       // TX_EN request: low after configuration
     reg         r_tx_force   = 1'b0;       // drive TX_EN without the TX-ready interlock
-    reg         r_rx_sel     = 1'b0;       // rev B: S2, RX muxes to the GNSS samplers (0: loopback)
-    reg         r_gnss_en    = 1'b0;       // rev B: S3, the GNSS LNAs on
-    reg  [31:0] r_trig_ctrl  = 32'h0020_0001;   // TRIG OUT (S5): lane 0's pattern start, 32 words (171 ns) wide
+    reg         r_rx_sel     = 1'b0;       // rev B: S_RX_SEL (S9), RX muxes to the GNSS samplers (0: loopback)
+    reg         r_gnss_en    = 1'b0;       // rev B: S_GNSS_EN (S7), the GNSS LNAs on
+    reg  [31:0] r_trig_ctrl  = 32'h0020_0001;   // TRIG OUT (S_TRIG, S12): lane 0's pattern start, 32 words (171 ns) wide
     reg         p_alert_clr  = 1'b0;
     reg  [2:0]  r_pat_cfg    = 3'b000;     // {shared, pattern 1 bank, pattern 0 bank}
     reg         pat_cfg_tog  = 1'b0;
@@ -524,7 +526,7 @@ module dctx_top #(
     endgenerate
     freq_counter #(.GATE_LOG2(GATE_LOG2)) u_fp2c (.ref_clk(clk), .meas_clk(pclk), .count(freq_p2c));
 
-    // ---------------------------------------------------------------- REF_MON (S4) and TRIG OUT (S5)
+    // ---------------------------------------------------------------- REF_MON (S8) and TRIG OUT (S12)
     wire [31:0] refmon_gate, refmon_pps, refmon_total;
     wire        refmon_present;
     wire        tx0_start = (tx_idx[0] == {IW{1'b0}});

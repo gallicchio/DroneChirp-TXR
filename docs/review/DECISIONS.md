@@ -177,3 +177,65 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     not, bring-up measures the spur at the GNSS inputs.
 - The flip-flop NTCs stay mid-chain (no ground tie): a tie would force the ADS112C04's PGA off, 15 mK a code instead
   of 1.24 mK. Their thermal coupling comes from placement, pads beside the exposed pad's via field.
+- **The B8666's copper keeps its 0.1025 mm gaps; its mask and stencil become solder-mask-defined** (the coordinator,
+  2026-12-09, from Pod layout agent 17's measurements).
+  - The part's own land pattern has 0.0625 mm between ground and signal. gen/footprints trims it to 0.1025 mm, above
+    JLCPCB's 0.09-0.10 mm copper spacing, but below the 0.15 mm "SMD pad to pad (different nets)" row of their
+    capabilities page.
+  - Trimming to 0.15 would make the lands narrower than the part's 0.2 mm terminals: a weaker joint, traded for a
+    review flag. The copper also stays as row C's EM model was verified.
+  - The real risk was a solder bridge from an RF pad to ground. The mask and paste are now solder-mask-defined:
+    margins -0.0125 mm on the squares and -0.01 mm on the bars, giving 0.125 mm dams against JLCPCB's 0.10 mm (green,
+    1 oz). Paste area ratio is 0.56 at a 0.10 mm stencil.
+  - The order's assembly remark names the parts and asks JLCPCB not to change their pads.
+- **U517 (TPS22975, the +3V3 heater switch on B) needs no vias in its thermal pad** (the coordinator, 2026-12-09).
+  - RX1's planned In2 lane runs under the pad, so no through via can land in it. Moving U517 would redraw the heater
+    bus; moving the lane would need a new EM proof.
+  - The data sheet says the pad is "Tie to GND" and that vias are "optional depending on application". The switch
+    dissipates about 12 mW (0.75 A at about 22 mOhm).
+  - checks.py's ep_vias asked for 2 only by its default ("guess"), with no row for this part. It gets its own row: 0
+    vias in the pad, but the pad must join the B.Cu ground pour solidly (no thermal relief), with at least 2 GND vias
+    in that pour within 1.5 mm of the pad's edge.
+- **Exposed-pad via counts for the parts that had only a guess** (the coordinator, 2026-12-09, from Pod layout agent
+  18's data sheet reading). Each row now cites its data sheet. Each via (0.45/0.25 mm, F.Cu to In1 through 0.21 mm of
+  7628) is about 32 K/W and 0.09 nH. sim/thermal.py spreads each part's heat over a 4 x 4 mm patch and can't judge a
+  count, so the count is set here.
+  - **ADCLK944 (U103): 4.** It dissipates 0.35 W, and theta-JC to the paddle is 1.5 C/W, so nearly all its heat leaves
+    through the vias. The data sheet asks for "a grid of vias ... down to the VEE power plane". Four vias put 2.8 C
+    across them; two would put 5.6 C, in a zone whose hottest parts already run near 90 C.
+  - **NB7V52M (U201, U301, U710, U810): 4.** Each dissipates about 0.27 W. The data sheet says the pad "must be
+    electrically and thermally connected to VEE", and its theta-JA of 42 C/W is on a board with 8 filled vias under
+    the pad. Four vias put 2.1 C across them; two would put 4.3 C.
+  - **ADL5904 (U107; also U106, U203, U303): 2.** It dissipates 12 mW, and any count gives under 0.5 C. The data sheet
+    asks for a low-impedance ground plane and gives no count. Two vias give about 0.05 nH, and pins 11 and 15 are
+    ground as well. U106, U203 and U303 keep the vias they have. U107 gives back the two the fill added, beside
+    the +3V3_RF break.
+- **The bar RC3's finish must reach, gate by gate** (the coordinator, 2026-12-09, from Pod layout agent 18's checks.py
+  run on c13_s13 after the stitch tools). No bound is loosened. RC3_PLAN section 7 already lets EM-verified boxes pass
+  by S6's re-run; this ruling says how that applies to each failing gate.
+  - **Must pass on the closed board:**
+    - tp_ground: move TP424.
+    - power_vias: grow_vias.py, then local fixes.
+    - sma_legs: J402's +3V3 run leaves the legs' circle, as a plan row if it is planned copper.
+    - fast_return: every fast via outside an EM-verified box. TX1's vias by J1 (2.7 mm) and U104's outputs come
+      first.
+  - **Inside an EM-verified box** (shunt_gnd at the bank-front chokes, R701/R801, R703/R803, R114 and D701;
+    gnd_pad_via at the LFCG/LFCV filters' ground lands; fast_return at the lane and pick-off vias):
+    - The stitch tools may add ground vias there where they fit.
+    - Each item stays listed against the gate's own number. It is closed only by S6's EM run on the closed board's
+      copper meeting that box's own specification.
+    - A miss changes the copper.
+  - **edge_stitch:** RC3 has 292 mm of gaps against RC2.1's 718. The gaps are where routed copper runs in the 1.5 mm
+    band, so only a plan change closes them.
+    - A plan-level trial keeps the band clear for stitch vias at 4 mm: planned rails and router copper move in.
+    - If it passes its plan test with 0 refused and DC still passes, it becomes plan g7 and a campaign c15, and closure
+      takes c15's best.
+    - If not, each remaining gap is listed with the copper that fills it, for a ruling.
+  - **The rules_check rows** (spacing_3w, acid_trap, stitch, in5_split), all of which RC2.1 also fails:
+    - acid_trap: removed where tidy can do it.
+    - spacing_3w: judged on fast and RF nets only, each pair listed.
+    - in5_split: describes the ECP5's 8-layer stack. It is marked not applicable in the pod's configuration, with that
+      reason, unless it measures something real on the pod.
+    - stitch: follows edge_stitch and fast_return.
+  - **The floor:** RC3 must beat RC2.1 on every gate, in RC3_PLAN section 7's table. Anything above a gate's limit
+    after the finish comes to the coordinator one item at a time.

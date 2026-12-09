@@ -37,6 +37,7 @@ The cases (one line a rule; "fix" makes the clean copy, "fault" is the one fault
   void_size     (info) the RC2.1 count                             fault: a 1.6 mm void cut in In1 under a fast 0402 pad
   lane_match    clean: a pair_skew JSON at 3 ps                    fault: the same at 6 ps (RC2.1's own: 45.2 ps)
   drain_guard   fix: the +5V pieces by Q504's pour deleted          fault: a +5V via 0.2 mm off Q501's collector copper
+  copper_short  (RC2.1 passes as it is)                            fault: a GND track across RX0_P/RX0_N on F.Cu (e1's)
 """
 import json, math, os, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -618,6 +619,22 @@ def case_drain_guard(base, R):
     ed.via(x, y, "+5V")
     return clean, ed.save(path("drain_guard_fault")), "fix: the %d supply pieces by the pours deleted; fault: a +5V via 0.2 mm " \
         "(edge to edge) east of Q501's collector copper on B.Cu, at %s" % (n, C.at(x, y)), []
+
+
+def case_copper_short(base, R):
+    """(Pod layout agent 15) RC2.1 passes KiCad's DRC as it is; the fault is e1's: a 3 mm GND track on F.Cu laid across
+    the middle of RX0_P's longest F.Cu piece and on over RX0_N."""
+    ed = Ed(base)
+    segs = [t for t in ed.b.GetTracks() if t.GetClass() != "PCB_VIA" and t.GetLayer() == pcbnew.F_Cu
+            and t.GetNetname().split("/")[-1] == "RX0_P"]
+    t = max(segs, key=lambda t: t.GetLength())
+    (ax, ay), (bx, by) = ed.xy(t.GetStart()), ed.xy(t.GetEnd())
+    mx_, my_ = (ax + bx) / 2, (ay + by) / 2
+    L = math.hypot(bx - ax, by - ay) or 1.0
+    nx, ny = -(by - ay) / L, (bx - ax) / L
+    ed.track((mx_ - 1.5 * nx, my_ - 1.5 * ny), (mx_ + 1.5 * nx, my_ + 1.5 * ny), "GND", "F.Cu", 0.15)
+    return None, ed.save(path("copper_short_fault")), "fault: a 3 mm 0.15 mm GND track on F.Cu across RX0_P's %.1f mm " \
+        "F.Cu piece at %s, on over RX0_N (e1's short)" % (L, C.at(mx_, my_)), []
 
 
 def case_cp_ground(base, R):

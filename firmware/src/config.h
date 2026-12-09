@@ -91,9 +91,10 @@ enum {
 #define MON_BAD_CYCLES 2                /* a rail out of (or back in) range on this many cycles in a row */
 #define MON_INA_FRESH_MS 120            /* a reading this long after +5V came back: past one 106 ms average */
 /* +2V8_GNSS (U411 ch3, 50 mohm; gen/sch_gnss.py shared()): the LP5907-2.8 that feeds the eight BGA524N6 LNAs.  The
- * carrier switches it with S3 (S_GNSS_EN, into the LP5907's EN), a line the pMCU cannot see, so 0 V at 0 mA is the
- * normal "off".  The rail is bad only when the LNAs draw current (more than GNSS_ON_MA: on, or a fault) and it is
- * outside GNSS_RAIL_MIN_MV .. GNSS_RAIL_MAX_MV.  Eight LNAs draw about 37-40 mA (4.6 mA each, typical). */
+ * carrier switches it with S_GNSS_EN (S7 on RC3, S3 on RC2.1; into the LP5907's EN), a line the pMCU cannot see,
+ * so 0 V at 0 mA is the normal "off".  The rail is bad only when the LNAs draw current (more than GNSS_ON_MA: on, or
+ * a fault) and it is outside GNSS_RAIL_MIN_MV .. GNSS_RAIL_MAX_MV.  Eight LNAs draw about 37-40 mA (4.6 mA each,
+ * typical). */
 #define GNSS_RAIL_MIN_MV 2700
 #define GNSS_RAIL_MAX_MV 2900
 #define GNSS_ON_MA 5
