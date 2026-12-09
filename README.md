@@ -27,9 +27,11 @@ The first target is CHORD, then CHIME, the low-frequency arrays and DSA-2000. A 
 |---|---|
 | ![The pod's top side](docs/images/readme/pod_top.png) | ![The pod's bottom side](docs/images/readme/pod_bottom.png) |
 
-*Release candidate 2.1: 80 x 155.5 mm, six layers, 824 parts. The tongue on the left plugs into the Brain-1. The two
-outputs, REF IN and PPS IN are on the far edge, and the two GNSS inputs are on the long edges. Parts with no 3D model
-(the shield-can clips, the SAW and ceramic filters, the band switches) show as bare pads.*
+*Release candidate 2.1, the last fully routed board: 80 x 155.5 mm, six layers, 824 parts. It will not be ordered.
+RC3, 6 mm longer at the cold end (80 x 161.5 mm, the same six layers), replaces it, and these renders will be replaced
+once RC3 is routed. The tongue on the left plugs into the Brain-1. The two outputs, REF IN and PPS IN are on the far
+edge, and the two GNSS inputs are on the long edges. Parts with no 3D model (the shield-can clips, the SAW and ceramic
+filters, the band switches) show as bare pads.*
 
 | The cover | In section |
 |---|---|
@@ -66,21 +68,25 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 | | |
 |---|---|
 | ![Channel A's filter rows](docs/images/readme/closeup_rows_A.png) | ![GNSS lane 0's front end](docs/images/readme/closeup_gnss_A.png) |
-| *Channel A's four filter rows between their two switches.* | *One GNSS front end: four amplifiers and filters in two shielded compartments, then the one-bit sampler.* |
+| *Channel A's four filter rows between its two band switches, U206 and U207 (turned 90 degrees from the renders above).* | *One GNSS front end, its jack and its two shield cans, closed. Inside them are four amplifiers and filters; the one-bit sampler is just out of frame.* |
 | ![The heater sheet of the schematic](docs/images/sch/heat.png) | ![The stub section in a 3D field solve](docs/images/sim/section_12g_pod.png) |
 | *One of the six schematic sheets: the four heater loops.* | *The output's stub section in a 3D field solve (openEMS), against its circuit model.* |
 | ![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png) | ![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png) |
-| *One-bit patterns designed against each telescope's own filter and sampling.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
+| *Three ways to design a one-bit pattern, judged by what each telescope's front end and sampling fold into its band. For CHIME (row B, top), the design weighted by CHIME's own filter and sampling cuts the aliased power from -20 to -49 dB. For CHORD (row D, bottom), all three are near -70 dB.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
 
 ## Status
 
-Release candidate 2.1's JLCPCB package is built in [mfg/release/](mfg/release/). Every release gate passes, and each
-gate has been shown to fail on a planted fault. Two value-only changes since the freeze leave the copper and every
-Gerber as they were: R418's stocked part, and row A's 37 nH trap inductors. Before an order: reserve and consign the thin
-parts, check U412 in a cart, and read JLCPCB's preview and production file against the notes
-([RELEASE_NOTES.md](mfg/release/RELEASE_NOTES.md)). First power is 3.3 V alone with the cover off
-([docs/BRINGUP.md](docs/BRINGUP.md)). Nothing has been ordered, built or measured. RC3 is being laid out separately, a
-pass through the generator with a full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
+**RC3 is the board to be ordered, and it is being routed (2026-12-09).** It is a pass through the generator with a
+full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
+- Its plan (supply rails, transceiver lanes and hand-planned rows) passes its voltage-drop, heater-temperature and
+  thermal-timing gates.
+- The best routed board so far has 7 nets left in pieces.
+- Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
+  RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
+
+Release candidate 2.1's JLCPCB package is in [mfg/release/](mfg/release/) and passes every release gate, but it will
+not be ordered. Nothing has been ordered, built or measured. First power will be 3.3 V alone with the cover off
+([docs/BRINGUP.md](docs/BRINGUP.md)).
 
 ## Read more
 
