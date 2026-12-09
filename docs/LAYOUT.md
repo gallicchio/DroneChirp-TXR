@@ -190,6 +190,102 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - **The as-laid rows** (`sim/as_laid_rows.py --mc 300`, today's row values) are identical on RC1 and round A: the
     rework does not touch the rows.  PF/as_laid_rc1_now.json and PF/as_laid_roundA.json; PF/aslaid_cmp.py compares two.
 
+### Plan g7 helper's state (2026-12-09)
+
+- **Task:** agent 18's helper. DECISIONS.md RC3, "The bar RC3's finish must reach", item 3 (edge_stitch), done as plan
+  g7 in my own gen copy, build/rc3/gen_edge. Also J402's legs (sma_legs), TX1's return vias by J1 (fast_return) and
+  agent 18's GND islands. Agent 18 merges and runs c15. The diff against the 11:41 base is in build/rc3/gen_edge.diff.
+  PGIDs are in build/rc3/e18_pgids.txt.
+- **gen_edge/edge_plan.py (new).** routes.plan_and_route calls run() right after the lanes and G1_VT's via, and late()
+  after the plan rows, before sense_lines.
+  - edge_vias: GND 0.45/0.25 vias along the outline and every slot. Centres sit 0.8 mm in (0.7-1.3 tried), at most
+    3.6 mm apart along the edge, or 3.9 mm where that keeps a later planned row whole. Gaps are measured as checks.py
+    edge_stitch measures them.
+  - A via spot must be clear of the router's via bans and keep-outs, of other nets' copper and the ground's own pads
+    (exact test), of the GNSS cans, the bank keep-outs and the SMA launch voids, and 0.85 mm from fast vias. The grid's
+    via class is not tested: the drain "entry" pours and the In2 pours fill round a via (Q501's pour was 137.8 mm2 on
+    pb8, limit 120). A via may stand wholly inside a connector's GND mounting tab ("MP"); this closes J901's corner.
+  - The SMA slot's two edge bridges (x 0-1.5 and 78.5-80, y 147.3-150.3) keep a 0.4 mm routing channel: no edge via
+    nearer the edge than 1.25 mm, nor within 2 mm past each end. With the legs' circles kept clear, these bridges are
+    the only way into the SMA strip (c13_s13 used them for SNS_SCL, SNS_SDA, +3V3 and S_TRIG). With them stitched,
+    trials e18_t1/t2 left +3V3 in pieces after the rails and S_TRIG walled in at U415.2.
+  - The cold slot's edge bridges are stitched. Set DRONECHIRP_EDGE_BRIDGES=1 to open them as well. With them
+    stitched, e18_t8b routed all nine rails-stage nets whole in the ordinary pass; with them open, e18_t8a left
+    F9PB_3V3 walled in before negotiation.
+  - sma_keep: each through-hole SMA's legs' circle (r 3.61 + 0.45) is kept clear on all four routing layers, with a
+    via ban inside. F.Cu stays open to the jack's own net and to GND (routing.Router.keep_except, read in
+    own_via_guard).
+  - gnd_islands (late): the tables are rc3_supply.GND_ISLAND_VIAS and GND_ISLAND_SEARCH, named apart from agent 18's
+    GND_PAD_VIAS. A spot that already has a GND via within 0.3 mm is skipped. Laid with the edge vias (before the
+    fan-outs), e18_t6/t7 refused DET_CLK_DECL's and U104-OUT1_N's plan rows; late, they refuse nothing.
+  - lane_returns: no spot fits for TX1_P/TX1_N's vias by J1, 0.66-0.98 mm out. The spots are taken by their own In3
+    and B.Cu legs, +5V_SZG on In2, +5V on F and In3, J1's pads and the via bans. Left.
+- **Other plan changes:**
+  - outline.LADDER moved 0.7 mm in (x 2.7, box 1.6-3.8). The old box left 9.4 mm of the west edge unstitchable.
+  - ISNS_RF's early rows lose R413's branch along the x 50-62 slot's south side (tools/rc3/prune_isns.py,
+    build/rc3/rc3_slow_g6_isns.json). R413.1 is left to sense_lines, and ISNS_RF ended whole in every trial.
+  - The lanes are laid identical to pb8's, checked both by the log lines and item by item (20 of 20 nets).
+- **Plan g7** = `tools/rc3/fold_stages.py build/rc3/runs/e18_t8b/e18_t8b_rows.json build/rc3/rc3_slow_g6_isns.json
+  build/rc3/rc3_slow_g7.json "e18_t8b (plan g7 helper, 2026-12-09)" --rails "TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,
+  F9PB_3V3,SNS_CML,SZG_SCL,SZG_SDA"`: 68 nets, 1722 items, none left to the router (77a9356a8d52).
+  gen_edge/rc3_slow.json is this file.
+- **Edge gaps left on the plan (e18_t8b): 24 mm in 4 gaps** (c13_s13 finished: 292 mm in 19; pb8 planned: 726 in 15).
+  - 7.9 mm on the x 69-78.5 slot's south side by J801, and 7.6 mm on the x 1.5-11 slot's by J701. The only thing there
+    is routes.launch_keepout's box for those launches; no copper lies within 0.9 mm of (74.6, 33.8) or (5.4, 33.8). A
+    GND via at each would close both (3.3 mm from the pin, inside the legs' circle, outside the 2.2 mm launch void),
+    but that is inside an EM-verified launch: for the coordinator.
+  - 4.2 mm each on the outline at the SMA slot's two edge bridges: the routing channel above.
+- **GND islands on the plan:** R202.2 and C281.2 share a via at (12.17, 58.26); C837.2 has one at (45.81, 60.16). No
+  spot within 2.6 mm on the whole plan for:
+  - C440.2: U416-AIN3 on F and B.
+  - C540.2: HEAT_EN rows, +3V3_HEAT's In3 trunk, In3 keep-out.
+  - C132.1: U104-VAC_REF0 on F and B, REFCLK2_P on In3.
+  - J802.2: (47.15, 62.80) and in-pad (46.65, 62.80) are both refused by U810.14-16, G1_RB, G1_VT and CLK_Q2P.
+- **Plan test e18_p3 PASS (13:19-13:37, gen/ fafebcb6b072, rc3_9m, 9e).** Every stage refused 0: rev B copper 586
+  segments, early 142, lanes 10 of 10, local 29, plan 839, rails-stage 712. GND islands: 3 pads. Rails in pieces
+  after the rails: none.
+- **gen_edge now:**
+  - md5 of all its .py together: 1633d8177a9a. It differs from e18_p3's frozen tree only in edge_plan.py's
+    docstring (the code is AST-identical).
+  - Per file: edge_plan.py 48a7623a11ed, routes.py e21fc4464fed, routing.py 6724f759f704, outline.py e13354835bb3,
+    rc3_supply.py fe8286a5a9dd, rc3_slow.json 77a9356a8d52 (= rc3_slow_g7.json).
+  - The other files are gen/ as it stood at 11:41. Since then agent 18 has changed gen/board.py, gen/tidy.py and
+    gen/rc3_supply.py (GND_PAD_VIAS). Merge my changes as a diff, not by copying the files over.
+- **Running:** nothing. plan_gates.sh e18_p3 (PGID 2793126) ran 13:37-13:42. All my runs have finished or been
+  stopped (build/rc3/e18_pgids.txt).
+- **Gates on e18_p3** (build/rc3/gates/*_e18_p3*; board build/rc3/planned/e18_p3, 87ac6c236002):
+  - DC passes on every rail with no waiver. +2V5_CML 0.114 %, +3V3_PLL 0.899 %, +3V3_RF 0.429 % and +2V8_GNSS
+    0.149 % (limit 1 %); +3V3 1.321 % and +5V 2.076 % (limit 3 %). pb8 had +3V3_PLL 0.851 % and +3V3_RF 0.648 %.
+  - Tj PASS. Thermal PASS: P2f 4.07 ps of 4.6, Ls 0.0166 dB of 0.030.
+  - PDN: U407 FAIL by 0.1 dB at 1.6 kHz (pb8: by 3.7 dB at 100 MHz); U501 FAIL by 1.1 dB (as pb8). The rest PASS.
+  - drain_pour 136.0 mm2 (pb8 137.8; limit 120). sma_legs PASS (pb8 FAIL). copper_short: the same 2 as pb8
+    (FL2301-CELL/GND at (19.0, 97.7)). gnd_pad_via 9 (pb8 11). Stitch grid points over 6 mm: 75 (pb8 344).
+- **On the planned board** (checks.py --only edge_stitch,sma_legs,fast_return, build/rc3/gates/edge_e18_p3.json):
+  - edge_stitch: 24 of 742 mm in 4 gaps, 228 stitches (pb8: 726 mm in 15 gaps, 24 stitches).
+  - sma_legs PASS.
+  - fast_return: 55 of 111, as on pb8; the return vias come at the finish's stitch step. TX1_P and TX1_N are still
+    2.73 and 2.26 mm from a ground via.
+- **Not done:**
+  - The J701/J801 slot-side gaps: they need a GND via inside each GNSS launch's keep-out, which is for the coordinator.
+  - TX1's return vias.
+  - GND islands C440.2, C540.2, C132.1 and J802.2: each needs a planned row or the part moved.
+  - The SMA strip's 4.2 mm bridge gaps: they would need the strip's nets fed another way.
+  - No finished board was built from g7: c15 is agent 18's.
+- **Recipe, in order** (NINE = TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,F9PB_3V3,SNS_CML,SZG_SCL,SZG_SDA):
+  1. `python3 tools/rc3/prune_isns.py build/rc3/rc3_slow_g6.json build/rc3/rc3_slow_g6_isns.json`.
+  2. Make build/rc3/gen_edge_b: gen_edge with rc3_slow.json = rc3_slow_g6_isns.json.
+  3. Trial e18_t8b: `bash tools/rc3/launch.sh e18_t8b HW=build/rc3/frozen_hw_rc3_9m
+     PLACEMENT=tools/rc3/placement_rc3_9e.json GEN=build/rc3/gen_edge_b SEED=1 DRONECHIRP_REV=rc3
+     DRONECHIRP_EDGE_BRIDGES=sma DRONECHIRP_SLOW_SKIP=$NINE DRONECHIRP_TRIAL=$NINE DRONECHIRP_TRIAL_AFTER_RAILS=1
+     DRONECHIRP_TRIAL_KEEP=$NINE DRONECHIRP_TRIAL_NOEDGE=S_TRIG,S_REF_MON DRONECHIRP_TRIAL_WHY=1
+     DRONECHIRP_TRIAL_POP=4000000 DRONECHIRP_POP_CAP=4000000 DRONECHIRP_TRIAL_NEGOTIATE=1
+     DRONECHIRP_TRIAL_DUMP=$PWD/build/rc3/runs/e18_t8b/e18_t8b_rows.json
+     DRONECHIRP_STOP_AFTER_RAILS=$PWD/build/rc3/runs/e18_t8b/rails.kicad_pcb -- python3 gen/board.py`.
+     Result: plan 0 refused, rails whole, all nine whole in the ordinary pass.
+  4. The fold above, then `cp build/rc3/rc3_slow_g7.json build/rc3/gen_edge/rc3_slow.json`.
+  5. Plan test e18_p3: launch.sh as for pb8, with GEN=build/rc3/gen_edge.
+  6. `tools/rc3/plan_gates.sh e18_p3 tools/rc3/placement_rc3_9e.json`.
+
 ### Pod layout agent 18's state (2026-12-09, from 08:58; kept current)
 
 - **Task:** RC3 from agent 17's hand-back (below) to "ready to install": prune, the EP "guess" counts, the plan
@@ -363,6 +459,76 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   28-34 links). build/rc3/c14_kicad.txt.
 - **Trial a18_n4 (12:08-12:58):** Net-(R519-Pad2) whole first; p3's 16 negotiated 3 -> 0 in pieces (966 s); rails whole
   after the rails; the nine rails-stage nets whole. The set to fold for c15, on top of the helper's g7.
+
+- **c14 done (13:10):** router / KiCad nets / KiCad links: s9 12/13/20, s10 8/9/15, s11 10/12/19, s13 11/13/21, s14
+  11/13/18 (the rest above). Best **s6 7/9/14** and **s10 8/9/15**. Both have +5V_HEAT broken at (72.70, 55.00) (by
+  U516's VOUT pour) and the same six GND pads: systematic.
+- **Closure x2 on c14_s10 (from 13:14, PGID 2778646; gen/ f0228bad03a3 = g6a and today's tidy):** `tools/rc3/rework.sh
+  a18_x2 build/rc3/runs/c14_s10/hardware/DroneChirp-TXR.kicad_pcb 10 "ISNS_GNSS,PLL_SYSREFREQ,HEAT_ARM,FF_EN_B,REF_OUT2N,
+  REF_MON_AC,DET_CLK,+5V_HEAT" 9e DRONECHIRP_NEGOTIATE=1`.
+- **ep_vias' reach (the CostasLink checklist, item 4):** it lists 30 pads (every chip's paddle, HD3SS3212's 1.0 x 3.0,
+  TPS7A94's four-part pad, TPS22975's) but not U416/U417's ADS112C04 0.8 x 0.8 mm GND pad 17 ("Thermal power pad.
+  Connect to AVSS"): c14_s6 has 1 via in U417's, 0 in U416's. For the finish report (an EP_MIN row after its land
+  pattern).
+
+- **tools/rc3/clk_clear.py (new, the CostasLink checklist item 2; written on the idea of their ref_clear.py):** the clock
+  nets (REFCLK, P2C_CLK, CLK_Q0/Q2, CLK_S0/S1, the PLL's RFout, the 10 MHz chain, U104's legs) against noisy nets (heater
+  gate drives and links, HEATn_SET/_I, HEAT_EN/ARM, +5V_HEAT, +3V3_HTR, SPI_SCK/MOSI, PLL_CSB, SNS_SCL, SZG_SCL), same
+  layer and In2 against In3 (no plane between); fails at 0.3 mm or more of clock copper within 0.5 mm edge to edge (my
+  limit, for the coordinator's ruling). c14_s6: 8 FAIL: REF_OUT2P on In2 over Net-(R532-Pad2) on In3 4.5 mm (overlapping
+  in plan), REF_SQIN_N on In3 under the same 3.0 mm and beside SPI_SCK 2.9 mm (0.45), U102-RFoutBM beside SPI_MOSI on F
+  1.9 mm (0.32), REF_OUT2N/P over Net-(Q504-G) 1.8/1.3 mm, U102-RFoutAP beside PLL_CSB 1.4 mm (0.33), P2C_CLK_N beside
+  +5V_HEAT on In3 0.9 mm (0.41).
+
+- **Closure on the c14 line (the fallback):** x1 (12:25-13:44) on c14_s6: router 5, **KiCad 5 nets / 11 links** (GND 7,
+  HEAT_ARM, F9PB_PPS_IN, REF_MON_AC, DET_CLK; every rail whole; the guard put back +3V3_RF items twice; its negotiation
+  over 16 nets 4 -> 4, undone). **x3 (from 13:45, PGID 2798723, gen/ g6a f0228bad03a3):** `tools/rc3/rework.sh a18_x3
+  build/rc3/runs/a18_x1/hardware/DroneChirp-TXR.kicad_pcb 6 "HEAT_ARM,BAND_A_V2,REF_MON_AC,REF_MON_BIAS,F9PB_PPS_IN,DET_CLK"
+  9e DRONECHIRP_NEGOTIATE=1 DRONECHIRP_SLOW_SKIP=BAND_A_V2` (BAND_A_V2's planned row walls HEAT_ARM at R440.1 in every
+  seed; skipped, both routed together). x2 (from 13:14, PGID 2778646) on c14_s10. g6a's gen kept as build/rc3/gen_g6a
+  (f0228bad03a3) for further steps on this line (rework.sh takes no GEN: launch with tools/rc3/launch.sh GEN=... as
+  rework.sh does, or copy it over gen/ in a scratch tree).
+- **Plan g7 merged into gen/ (13:45):** the helper's build/rc3/gen_edge (its section above) as a diff over my later
+  edits: edge_plan.py (new), routes.py, routing.py, outline.py copied (gen/ had not changed them since its 11:41 base);
+  its rc3_supply.py hunk patched in (GND_ISLAND_VIAS, GND_ISLAND_SEARCH) and my gnd_pad_vias call taken out (the code
+  stays, unused); gen/rc3_slow.json = build/rc3/rc3_slow_g7.json (77a9356a8d52); my tidy.py, board.py, negotiate.py
+  kept. **gen/*.py 8836c6d16f45.** Running on it: plan test **pb10** (PGID 2799467; to match the helper's e18_p3: every
+  stage 0 refused, rails whole) and trial **a18_n5** (PGID 2799946: n4's set on g7: Net-(R519-Pad2) and p3's 16 at the
+  plan point, BAND_A_V2's row skipped, negotiated; the nine rails-stage nets after the rails; kept and dumped to
+  build/rc3/runs/a18_n5/a18_n5_rows.json).
+- **State at hand-back (14:05):** running a18_x2, a18_x3 (c14 line), a18_n5 (g7 line); PGIDs in
+  build/rc3/a18_pgids.txt; nothing else of mine. The helper finished; its PGIDs (build/rc3/e18_pgids.txt) all ended.
+- **Next, in order:**
+  1. **pb10 PASS (13:45-14:05): the merge is good**: rev B 586, early 142, lanes 10 of 10, local 29, plan 839,
+     rails-stage 712, every stage 0 refused, rails in pieces none (as the helper's e18_p3). plan_gates.sh on it is optional
+     (e18_p3's gates passed on the same plan).
+  2. a18_n5: if all 17 are whole at the plan point, no rail is in pieces after the rails and the nine are whole, fold:
+     `python3 tools/rc3/fold_stages.py build/rc3/runs/a18_n5/a18_n5_rows.json build/rc3/rc3_slow_g7.json
+     build/rc3/rc3_slow_g8.json "a18_n5" --plan "Net-(R519-Pad2),DET_A,PPS_3V3,MON_2V5_CML,Net-(U501B--),BAND_B_V1N,
+     F9PB_PPS_IN,MON_5V,REF_MON_AC,SPI_MOSI,INJ1_P,SNS_SCL,SNS_SDA,BAND_A_V2,REF_MON_BIAS,FF_NTC_B_N,HEAT_ARM" --rails
+     "TX_EN_3V3,S_TRIG,S_REF_MON,S_RX_SEL,VIO,F9PB_3V3,SNS_CML,SZG_SCL,SZG_SDA"`, install it as gen/rc3_slow.json, plan
+     test, tools/rc3/plan_gates.sh (DC with no waiver, Tj, thermal, checks.py edge_stitch/sma_legs). If n5 leaves a rail
+     in pieces, trial that rail's link first at the plan point (as Net-(R519-Pad2) in n4).
+  3. Campaign c15 on it: `tools/rc3/campaign.sh c15 9m 9e "1 ... 14" 24 DRONECHIRP_NEGOTIATE=1` (gen/ frozen until
+     the last seed launches); count each seed with tools/rc3/kicad_pieces.py (the in-build count is fixed from g6a on).
+  4. Closure from c15's best (the coordinator: closure takes c15's best; the c14 line, x3 next, is the fallback):
+     rework.sh steps of 15 nets or fewer with DRONECHIRP_NEGOTIATE=1; a net walled by a planned row needs that row
+     skipped (DRONECHIRP_SLOW_SKIP) and both named (x3's trick); GND islands still open on g7: C440.2, C540.2,
+     C132.1, J802.2 (no spot within 2.6 mm on the plan: a row nudged or the part moved). 0 by the router and by
+     tools/rc3/kicad_pieces.py, GND included.
+  5. The finish (the coordinator's bar, above): TP424 (tools/rc3/move_part.py TP424 --within TP414:9.5,TP413:9.5
+     --near 43.5,33.5, then a GND via: tools/rc3/gnd_islands.py), stitch_rc3.py, grow_vias.py then local fixes to
+     power_vias 0, fast_return outside the EM boxes (TX1's vias by J1: no spot on the plan, see the helper's notes;
+     U104's outputs), the EM-box list for S6 with box names, the two J701/J801 edge gaps (a GND via each at (74.6, 33.8)
+     and (5.4, 33.8), inside EM-verified launches: the coordinator's call) and the two SMA-bridge gaps, rules_check
+     (acid_trap, spacing_3w on fast/RF nets listed, in5_split kept: it measures the pod's In2 pours under In3's fast
+     lines), clk_clear.py (8 FAIL on c14_s6: for the coordinator's ruling on its 0.5 mm limit), the CostasLink
+     checklist (1-6 above; item 3 done), ep_vias' ADS112C04 pads (U416/U417), lane re-tune, silk with the release
+     date, sheet hug, cover, final Tj/thermal/PDN, checks.py DRONECHIRP_REV=rc3, DRC, JLC, the RC2.1 comparison table.
+- **Safe to delete (about 1 GB):** build/rc3/runs/a18_t1, a18_t2, a18_n1, a18_n2, a18_n3, a18_w1, a18_d13 (its snaps
+  served), pb7, pb9, build/rc3/finish_dry (the rehearsal), build/rc3/gen_a18dbg; c14_s1-s5, s7-s9, s11, s13, s14
+  once x2/x3 are judged (keep s6, s10, s12). Keep: a18_r1 (g6's source), a18_n4 (until n5 folds), a18_n5, pb8, pb10,
+  a18_x1, a18_x2, a18_x3, gen_g6a, gen_edge and the helper's e18_t8b and e18_p3.
 
 ### Pod layout agent 17's state (2026-12-09, from 03:50; kept current)
 

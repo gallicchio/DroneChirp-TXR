@@ -534,6 +534,16 @@ class Router:
                 if not nv[k]:
                     saved.append((nv, k, 0))
                     nv[k] = 1
+        # (plan g7 helper, 2026-12-09) cells a keep-out holds for every net but this one, open for its own searches
+        # (gen/edge_plan.sma_keep: an SMA's legs' circle on F.Cu, open to the jack's own line and the ground)
+        ex = getattr(self, "keep_except", {}).get(net)
+        if ex:
+            for L, cells in ex.items():
+                arr = self.g.keep[L]
+                for k in cells:
+                    if arr[k]:
+                        saved.append((arr, k, arr[k]))
+                        arr[k] = 0
         return saved
 
     def restore_novia(self, saved):

@@ -458,7 +458,7 @@ def copper(pin, netof, strict=True):
             cu += sns_escape(pin, netof)
             cu += mux_supply(pin, netof)
             cu += pad_vias(pin, netof)
-            cu += gnd_pad_vias(pin, netof)
+            # (agent 18's gnd_pad_vias, laid here in g6a, replaced in g7 by GND_ISLAND_VIAS, laid late by gen/edge_plan.py)
             cu += g1vt_escape(pin, netof)
             cu += converter_escapes(pin, netof)
             cu += lane1_q(pin, netof)
@@ -495,3 +495,21 @@ def copper(pin, netof, strict=True):
     for v in ((64.95, 22.8), (65.65, 22.8)):          # (R910 on B at x 63.2-64.4, R495 from y 23.3, C419 from x 66.05)
         cu.append(("via", "+2V5_CML", v, TRUNK_VIA))        # 0.62 A on two 0.30 mm drills
     return cu
+
+
+# (plan g7 helper, 2026-12-09; agent 18's GND islands: KiCad's DRC found these ground pads apart from the main GND in every
+# c13 and c14 seed, none with a ground via; spots from agent 18's search of pb8's planned board, 0.2 mm clear of every
+# other net on every layer) (ref, pin, dx, dy, the pad's board (x, y) where the part has several pads of that number or
+# None): a 0.45/0.25 ground via at the pad's centre + (dx, dy), joined to the pad by a 0.25 mm track on the pad's layer;
+# entries whose vias land within 0.15 mm share the first one.  Laid by gen/edge_plan.gnd_islands, after the edge vias
+GND_ISLAND_VIAS = [("R202", "2", 0.25, -0.433, None),     # (F) R202.2 and C281.2 (B, stacked under it): one via
+                ("C281", "2", 0.18, -0.383, None),
+                ("C837", "2", -0.25, -0.433, None),    # (F), with J802.2 (B)
+                ("J802", "2", 0.5, 0.0, (46.65, 62.8)),  # (B) beside the pad, or (refused on g7's plan: U810.14,
+                ("J802", "2", 0.0, 0.0, (46.65, 62.8))]  # U810.15 by the pads' boxes) in it: a later entry for a pad
+#                                                          that has its via already is passed over
+# (named apart from agent 18's GND_PAD_VIAS / gnd_pad_vias, laid in copper(): a spot that already has a ground via
+# within 0.3 mm is passed over, so the two can stand together)
+# the island pads with no spot on pb8 (planned copper under or beside them): gen/edge_plan.gnd_islands searches each at
+# its point of the plan (before the fan-outs and the planned rows) for a spot clear of the rows laid after it too
+GND_ISLAND_SEARCH = [("C440", "2", None), ("C540", "2", None), ("C132", "1", None), ("J802", "2", (46.65, 62.8))]

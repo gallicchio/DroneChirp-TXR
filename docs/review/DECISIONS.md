@@ -239,3 +239,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - stitch: follows edge_stitch and fast_return.
   - **The floor:** RC3 must beat RC2.1 on every gate, in RC3_PLAN section 7's table. Anything above a gate's limit
     after the finish comes to the coordinator one item at a time.
+- **Four finish questions from Pod layout agent 18's hand-back** (the coordinator, 2026-12-09).
+  - **Clocks against noisy nets (tools/rc3/clk_clear.py), a new gate.**
+    - Against switching nets (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL, and any PWM line): a stretch fails where
+      a clock net's copper runs within 0.5 mm of one, edge to edge, on the same layer or on the facing inner layer
+      (In2 and In3), within 30 degrees of parallel, for 1.0 mm or more. A crossing at a steeper angle passes. These
+      must pass on the closed board.
+    - The heater links, gate drives, current-sense lines, enables and set lines carry DC or a slow loop: the heaters'
+      pass devices run linear. Their stretches are listed with their lengths and fixed where a rework does it
+      cheaply. They are not gated.
+    - Why: a clock's jitter comes from fast edges near it. A DC line beside a differential clock adds little.
+  - **J701/J801 edge gaps:** add the ground vias at (74.6, 33.8) and (5.4, 33.8). They sit inside EM-verified
+    launches, so both launch boxes go on S6's list for re-verification on the closed board. That follows the finish's
+    bar above.
+  - **in5_split stays a gate on the pod:** In2's supply pours under In3's fast lines are a real reference split.
+    - Each crossing is listed with its net.
+    - A transceiver lane or a reference or bit clock crossing a split is fixed, or goes to S6 if it lies in an
+      EM-verified box.
+    - A slow net crossing one passes, since In4's ground stays under it.
+  - **ADS112C04 (U416, U417): the 0.8 mm thermal pad ("Connect to AVSS") gets an EP_MIN row.**
+    - Either 1 via in the pad (filled and capped), or EP_POUR's condition: the pad joined solidly to its face's
+      ground pour, with 2 or more ground vias in that pour within 1.5 mm.
+    - The via in the pad is preferred, since the pad is the converter's analog ground.
+    - Like the CostasLink paddle lesson, ep_vias must count every ground pad under a chip, named in EP_MIN or not.

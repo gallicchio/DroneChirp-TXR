@@ -2721,6 +2721,9 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
                 _lay_cu(R, [("track", net, 0, [g1, v_], 0.2)])
             print("copper: G1_VT's via at U810.4 (%.2f, %.2f): %s" % (v_[0], v_[1], "laid" if nv_ else
                   "refused: " + "; ".join(ref_)), flush=True)
+    if REV.RC3:                                  # (plan g7 helper, 2026-12-09: DECISIONS.md RC3, the finish's bar, item 3)
+        import edge_plan                         # the edge stitching's GND vias, the SMA legs' circles and TX1's return
+        edge_plan.run(R, pads)                   # vias, planned here: what is laid after them goes round (gen/edge_plan.py)
     _why_snap(R, "launch keep-outs and the planned lanes (in3_clear, reserve)")
     for ref in fine:
         if ref in NO_FAN:
@@ -2824,6 +2827,9 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
             os.environ.pop("DRONECHIRP_TRIAL")
         else:
             os.environ["DRONECHIRP_TRIAL"] = _t
+    if REV.RC3:                                  # (plan g7 helper: agent 18's GND islands, laid on the whole plan, so
+        import edge_plan                         # no fan-out or planned row moves for them; e18_t6, with them laid
+        edge_plan.late(R, pads)                  # with the edge vias: DET_CLK_DECL's and U104-OUT1_N's rows refused)
     sense_lines(R, pads)
     autoroute(R, pads)
     return out

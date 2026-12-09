@@ -195,6 +195,8 @@ def revb_y(y):
 # x, the first number's y, the pitch and the text height, board mm; LADDER_BOX is the rule area (no fill, track or via on
 # any copper layer) round them.  On the left edge below bank A, beside channel A's line column (x 9-19), where campaign
 # c1 had no part on either face and only two router tracks
-LADDER = (2.0, gy(112.6), 1.4, 1.0)
-LADDER_BOX = (0.9, gy(111.8), 3.1, gy(112.6) + 1.4 * 5 + 1.0)
+# (plan g7 helper, 2026-12-09) 0.7 mm further in (x 2.0 -> 2.7, the box 0.9-3.1 -> 1.6-3.8): the edge stitching's
+# ground vias at x 0.8 then stand beside the strip (gen/edge_plan.py; the old box left 9.4 mm of the west edge unstitched)
+LADDER = (2.7, gy(112.6), 1.4, 1.0)
+LADDER_BOX = (1.6, gy(111.8), 3.8, gy(112.6) + 1.4 * 5 + 1.0)
 
