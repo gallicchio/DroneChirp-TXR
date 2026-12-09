@@ -340,6 +340,30 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   GND_PAD_VIAS and today's tidy. **Trial a18_n4 (from 12:08):** n3 with Net-(R519-Pad2) (walled in n3 after the rails)
   trialled first at the plan point.
 
+- **Finish checklist from CostasLink-FMC's lessons (the coordinator, 12:40; CLAUDE_PCB.md section 45's end):** each to
+  be answered in the finish report (where it is met):
+  1. anchor drift: every part's position, side and rotation against placement_rc3_9e.json, the run refused if any moved;
+  2. old findings as gates on the routed copper: for RC3_PLAN's 18 items and its section 9 audit rows, the gate (file,
+     line) that measures each on the routed board; a named-class spacing check for REFCLK, P2C_CLK and the 3.75 GHz
+     legs against noisy nets (heater gate drives, the pMCU's SPI, switching supplies), a tools/rc3 tool on the idea of
+     CostasLink-FMC's tools/ref_clear.py (read only: their tree is another session's);
+  3. tidy judges copper by its full width: **done 12:45** (gen/tidy._touches takes a radius; the dangling-end, the
+     free-end and the trim tests pass the stub's half width less 0.05 mm; on a18_d13's s6 the same 13 nets, 218 removed
+     against 222);
+  4. ep_vias lists every GND pad under a chip body, not only EP_MIN's parts;
+  5. a pass that removes a pour or fill piece cuts the stray piece out, not the whole pour, heavy rails first;
+  6. at release: the CPL rotation check against JLCPCB's EasyEDA land patterns, both faces (make_release.py for RC3).
+  (Already checked by the coordinator: no chained GetBoundingBox().Inflate(); dc.py judges tracks and vias by IPC-2152.)
+
+- **Plan test pb9 (12:28-12:50; g6 with GND_PAD_VIAS, today's tidy):** every stage 0 refused but one rev B copper item
+  (J802.2's via, laid by U810.14/15: J802's legs are all pad 2; J802 taken out of GND_PAD_VIAS after), rails whole.
+  **Plan g6a** = gen/ now (g6's rows f97e94e560f2, GND_PAD_VIAS for R202.2/C281.2 and C837.2).
+- **c14, KiCad's count by hand (tools/rc3/kicad_pieces.py; router / KiCad nets / KiCad links):** s1 15/17/24, s2 11/13/19,
+  s3 11/12/19, s4 14/15/24, s5 11/13/21, **s6 7/9/14**, s7 11/13/22, s8 10/11/16, s12 9/10/16 (c13: KiCad 16-19 nets,
+  28-34 links). build/rc3/c14_kicad.txt.
+- **Trial a18_n4 (12:08-12:58):** Net-(R519-Pad2) whole first; p3's 16 negotiated 3 -> 0 in pieces (966 s); rails whole
+  after the rails; the nine rails-stage nets whole. The set to fold for c15, on top of the helper's g7.
+
 ### Pod layout agent 17's state (2026-12-09, from 03:50; kept current)
 
 - **Task:** RC3 from agent 16's hand-back (below) to "ready to install": the B8666 GND web, plan g5, a plan test and

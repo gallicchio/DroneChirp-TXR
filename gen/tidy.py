@@ -364,24 +364,26 @@ def _seg_near(p, a, b):
     return math.hypot(p[0] - q[0], p[1] - q[1]), q
 
 
-def _touches(board, item, p, layer, net, pads, zones):
-    """does same-net copper other than `item` touch the point p (mm) on `layer`?"""
+def _touches(board, item, p, layer, net, pads, zones, r=0.0):
+    """does same-net copper other than `item` touch the point p (mm) on `layer`?  r: the radius of copper round p that
+    counts (agent 18, 2026-12-09, the coordinator: judge a stub by its full width, as the router did; tidy passes the
+    stub's half width, so a stub whose body, not its end, reaches a pad or a fill is not called dangling or trimmed)"""
     vp = pcbnew.VECTOR2I(pcbnew.FromMM(p[0]), pcbnew.FromMM(p[1]))
     for pad in pads.get(net, []):
-        if pad.IsOnLayer(layer) and pad.HitTest(vp, pcbnew.FromMM(0.001)):
+        if pad.IsOnLayer(layer) and pad.HitTest(vp, pcbnew.FromMM(0.001 + r)):
             return True
     for t in board.GetTracks():
         if t.GetNetCode() != net or _id(t) == _id(item):
             continue
         if t.GetClass() == "PCB_VIA":
-            if t.IsOnLayer(layer) and math.hypot(*(a - b for a, b in zip(_mm(t.GetPosition()), p))) <= pcbnew.ToMM(t.GetWidth(layer)) / 2.0 + 0.001:
+            if t.IsOnLayer(layer) and math.hypot(*(a - b for a, b in zip(_mm(t.GetPosition()), p))) <= pcbnew.ToMM(t.GetWidth(layer)) / 2.0 + 0.001 + r:
                 return True
         elif t.GetLayer() == layer:
             d, _ = _seg_near(p, _mm(t.GetStart()), _mm(t.GetEnd()))
-            if d <= pcbnew.ToMM(t.GetWidth()) / 2.0 + 0.001:
+            if d <= pcbnew.ToMM(t.GetWidth()) / 2.0 + 0.001 + r:
                 return True
     for z in zones.get(net, []):
-        if z.IsOnLayer(layer) and z.HitTestFilledArea(layer, vp):
+        if z.IsOnLayer(layer) and z.HitTestFilledArea(layer, vp, pcbnew.FromMM(r)):
             return True
     return False
 
@@ -736,7 +738,8 @@ def tidy(board, log=print):
         for t in tracks:
             net, layer = t.GetNetCode(), t.GetLayer()
             ends = [_mm(t.GetStart()), _mm(t.GetEnd())]
-            free = [e for e in ends if not _touches(board, t, e, layer, net, pads, zones)]
+            hw_ = max(0.0, pcbnew.ToMM(t.GetWidth()) / 2.0 - 0.05)     # (overlap of 0.05 mm or more counts)
+            free = [e for e in ends if not _touches(board, t, e, layer, net, pads, zones, hw_)]
             if not free:
                 continue
             w = pcbnew.ToMM(t.GetWidth())
@@ -775,14 +778,15 @@ def tidy(board, log=print):
                 # touches the stub (a line may meet it mid-length, Response 14's LOOP_HOLD); remove it
                 # only when nothing does short of its anchored end
                 net, layer = t.GetNetCode(), t.GetLayer()
-                fe = ends[0] if not _touches(board, t, ends[0], layer, net, pads, zones) else ends[1]
+                hw_ = max(0.0, pcbnew.ToMM(t.GetWidth()) / 2.0 - 0.05)     # (overlap of 0.05 mm or more counts)
+                fe = ends[0] if not _touches(board, t, ends[0], layer, net, pads, zones, hw_) else ends[1]
                 ae = ends[1] if fe is ends[0] else ends[0]
                 steps = max(2, int(length / 0.025))
                 cut = None
                 for k in range(1, steps):
                     f = k / float(steps)
                     pt = (fe[0] + (ae[0] - fe[0]) * f, fe[1] + (ae[1] - fe[1]) * f)
-                    if _touches(board, t, pt, layer, net, pads, zones):
+                    if _touches(board, t, pt, layer, net, pads, zones, hw_):
                         cut = pt
                         break
                 if cut is not None and math.hypot(cut[0] - ae[0], cut[1] - ae[1]) > 0.01 and _id(t) not in _PROTECT:

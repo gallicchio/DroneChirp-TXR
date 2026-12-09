@@ -265,8 +265,9 @@ def mux_supply(pin, netof):
 # the pad's layer, at the spot found free on plan test pb8's board (0.2 mm from every other net on every layer, the
 # join 0.2 mm clear on its layer): (ref, pin, dx, dy) from the pad's centre, mm.  R202.2 (F) and C281.2 (B, under it)
 # share one via.  C440.2, C540.2 and C132.1 have no spot within 2.6 mm on pb8 (planned rows round them): plan g7's.
-GND_PAD_VIAS = (("R202", "2", 0.25, -0.433), ("C281", "2", None, None), ("C837", "2", -0.25, -0.433),
-                ("J802", "2", 0.5, 0.0))
+GND_PAD_VIAS = (("R202", "2", 0.25, -0.433), ("C281", "2", None, None), ("C837", "2", -0.25, -0.433))
+# (J802.2 left out: the MMCX's legs are all pad 2, pin() names one of them, and pb9's via landed by U810.14/15 and was
+# refused; its legs are stitch_rc3.py's "tp" step's and gnd_islands.py's)
 
 
 def gnd_pad_vias(pin, netof):
@@ -285,7 +286,7 @@ def gnd_pad_vias(pin, netof):
             cu.append(("line", "GND", 2 if L0 == 0 else 0, [(round(x, 3), round(y, 3)), v], 0.25))
             continue
         v = (round(x + dx, 3), round(y + dy, 3))
-        L = 0 if ref.startswith(("R202", "C837")) else 2         # the pad's face: R202 and C837 on F, J802 on B
+        L = 0 if ref.startswith(("R202", "C837")) else 2         # the pad's face: R202 and C837 on F
         cu += [("via", "GND", v, (0.45, 0.25)), ("line", "GND", L, [(round(x, 3), round(y, 3)), v], 0.25)]
         last = (v, L)
     return cu
