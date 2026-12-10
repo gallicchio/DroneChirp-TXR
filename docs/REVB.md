@@ -1,7 +1,9 @@
 # DroneChirp-TXR rev B: what changes and where it goes
 
 Rev B (2026-11-23, CLAUDE_CODE_CHAT.md Prompts 13-18) folds in the band plan, the integrated filters, the consigned
-parts and the on-pod GNSS timing receiver. Each change and the study behind it:
+parts and the on-pod GNSS timing receiver. Each change and the study behind it (this table is rev A to rev B as of
+RC2.1; RC3's changes, among them the board's 161.5 mm, the squarer made DNP and the heater set, are in
+[docs/RC3_PLAN.md](RC3_PLAN.md) and [docs/review/DECISIONS.md](review/DECISIONS.md)):
 
 | Block | Rev A (as routed 2026-11-23) | Rev B | Why (document) |
 |---|---|---|---|

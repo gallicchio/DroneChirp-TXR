@@ -69,7 +69,10 @@ with no SWD at all. **Do not do that on RC2.1** (2026-12-01): the same table put
 alternate push-pull, pull-up) and PA10 (RX, pull-up), which are HEAT2_SET and HEAT3_SET, so a blank or bootloading pMCU
 turns heater loops 2 and 3 full on, and a new board's TMP117s have no 85 C limit yet. Flash a new board over SWD
 (J403) with 3.3 V alone and 5 V absent (docs/BRINGUP.md, docs/INTERFACES.md 3.5). Once the firmware has run once, an
-update through the bootloader is covered by the TMP117 cut-off, cover on or off. Things to check on the bench first:
+update through the bootloader is covered by the TMP117 cut-off, cover on or off. On RC3 the heater arm line
+(HEAT_ARM, PB9, 1 k to ground) holds THERM_N, every heater gate and both heater-feed switches off while the pMCU is
+blank, in reset or in its bootloader (docs/review/DECISIONS.md, "The pod's RC3" item 1), so this hazard is RC2.1's.
+Things to check on the bench first:
 
 - that nothing else on `/dev/i2c-1` sits at 0x51 or 0x56;
 - the bootloader's other I2C, I2C2 on PB10/PB11, sees BAND_B_V1 (100 k down) and THERM_N there. Both are inputs
@@ -525,8 +528,10 @@ What the unit tests cover:
   heat capacity behind them (26.4 J/K) is PLAN.md's estimate scaled by area.
 - TIM1 CH4 on PA11 and ADC IN5 on PA5 (group 4); that the TPS7A9401s are up within LDO_SETTLE_MS of +5V; that
   the system bootloader, whose SPI1 uses PA4-PA7, leaves PA6 (S_ALERT_N, its MISO) alone.
-- Whether the Brain-1's 5 V gives 1.84 A: 7.5 W of heater (1.5 A) plus 0.34 A for the rest (build/budget.json,
-  `power.from_5v_a`). This asked for 1.6 A until 2026-12-01.
+- Whether the Brain-1's 5 V gives 1.81 A on RC3: groups 2-4's 7.5 W of heater (1.5 A) plus 0.31 A for the rest; and
+  its 3.3 V 1.45 A, group 1's 0.75 A included, against the 1.6 A ruled for that pin (build/budget.json,
+  `power.from_5v_a` and `power.from_3v3_a`, 2026-12-09). RC2.1: 1.84 A from 5 V (`power_rc21`). This asked for 1.6 A
+  until 2026-12-01.
 - That THERM_N really cuts the heaters: heat one sensor past 85 °C with a hot-air tool and watch the heater
   currents.
 - The detector intercepts and slopes (CAL), per channel: the ADL5904 against a power meter at the tap, on each

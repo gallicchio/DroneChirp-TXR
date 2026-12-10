@@ -18,10 +18,17 @@ def J(name):
 B = J("budget.json")
 import outline as O                                # noqa: E402
 import parts as PARTS_MOD                          # noqa: E402
+import subprocess                                  # noqa: E402
+# (the consistency audit, 2026-12-09) RC3's length, from gen/outline.py under RC3's switch (gen/rev.py): RC3 is the board to
+# order; O.L above is RC2.1's (hardware/, build/placement.json)
+L_RC3 = subprocess.check_output([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import outline; print('%%g' %% outline.L)"
+                                 % os.path.join(ROOT, "gen")], env=dict(os.environ, DRONECHIRP_REV="rc3"), text=True).strip()
 
 PLACED = len(J("placement.json")["place"])
 POW, CLK, EYE, DET, CHAIN = B["power"], B["clocks"], B["eye"], B["detector"], B["chain"]
-HEAT_A = POW["heater_max_w"] / 5.0                 # the heaters run from 5 V
+# (the consistency audit, 2026-12-09) budget.json's "power" is RC3's, the board to order: groups 2-4 on 5 V, group 1 on
+# 3.3 V (sim/budget.py section 7); RC2.1's is "power_rc21"
+HEAT_A = POW["heater_on_5v_a"]                     # the heater current on the 5 V pin
 
 
 
@@ -39,7 +46,9 @@ _m = re.search(r"\| \*\*total\*\* \| \*\*\$(\d+)-(\d+)\*\* \| \*\*\$(\d+)-(\d+)\
 COST_COLS = list(_m.groups()) if _m else ["?"] * 8
 
 # (2026-12-01: the README is a first page now; what it carried, and so the claims on it, moved to docs/DETAILS.md)
-_m = re.search(r"the cover ([\d.]+) g in PETG", open(os.path.join(ROOT, "mech", "check_cover.txt"), encoding="utf-8").read())
+# (2026-12-09) RC3's cover, regenerated for the 161.5 mm board (docs/images/rc3/mech/; mech/check_cover.txt is RC2.1's)
+_m = re.search(r"the cover ([\d.]+) g in PETG", open(os.path.join(ROOT, "docs", "images", "rc3", "mech", "check_cover_rc3.txt"),
+                                                    encoding="utf-8").read())
 COVER_G = _m.group(1) if _m else "?"                # mech/check_cover.py's own total, foams included
 
 # (2026-12-01, settled by S5) the transmit eye's window on the routed channel (sim/serdes_eye.py: build/serdes_eye.json) and
@@ -78,12 +87,14 @@ def dk(m, num, stock_i, price_i):
 # function of the match giving one)
 CLAIMS = [
     ("the board's size (gen/outline.L)", r"\*\*80 x ([\d.]+) mm\*\*", ["docs/REVB.md", "docs/LAYOUT.md"], ["%g" % O.L]),
-    ("the board's size", r"80 x ([\d.]+) mm overall", ["docs/DETAILS.md"], ["%g" % O.L]),
+    ("the board's size (RC3)", r"80 x ([\d.]+) mm overall in RC3", ["docs/DETAILS.md"], [L_RC3]),
     ("the README's size and parts (gen/outline.L, build/placement.json)", r"80 x ([\d.]+) mm, six layers, (\d+) parts",
      ["README.md"], ["%g" % O.L, "%d" % PLACED]),
     ("the README's clock (budget clocks)", r"a GPS-disciplined ([\d.]+) GHz clock", ["README.md"], [num(CLK["f_vco_hz"] / 1e9)]),
-    ("the README's power (budget power)", r"at most ([\d.]+) W: 5 V (\d\.\d\d) A with ([\d.]+) W of heater, 3\.3 V (\d\.\d\d) A",
-     ["README.md"], ["%.1f" % POW["total_max_w"], "%.2f" % POW["from_5v_a"], "%g" % POW["heater_max_w"], "%.2f" % POW["from_3v3_a"]]),
+    ("the README's power (budget power, RC3)", r"at most ([\d.]+) W: 5 V (\d\.\d\d) A with ([\d.]+) W of heater, 3\.3 V "
+     r"(\d\.\d\d) A with ([\d.]+) W of heater", ["README.md"],
+     ["%.1f" % POW["total_max_w"], "%.2f" % POW["from_5v_a"], "%g" % round(POW["heater_on_5v_w"] + 1e-6, 2), "%.2f" % POW["from_3v3_a"],
+      "%g" % round(POW["heater_on_3v3_w"] + 1e-6, 2)]),
     ("the transmit eye's window as laid (build/serdes_eye.json)", r"a (\d+) ps window, worst case on both lanes, (\d+) ps at best",
      ["PLAN.md"], [EYE_WORST, EYE_BEST]),
     ("the GNSS chain's gain as built (build/gnss_chain.json)", r"from ([\d.]+) dB as built to", ["docs/gnss_timing/FRONTEND.md"],
@@ -102,7 +113,7 @@ CLAIMS = [
     ("the README's cost for five and twenty assembled (build/COST_ESTIMATE.md, by order size)",
      r"\$(\d+),(\d\d\d)-(\d+),(\d\d\d) for five assembled, \$(\d+),(\d\d\d)-(\d+),(\d\d\d) for twenty", ["README.md"],
      [x for v in COST_COLS[4:8] for x in (v[:-3], v[-3:])]),
-    ("the parts placed (build/placement.json) and the size", r"done: (\d+) parts, 0 overlaps, 80 x ([\d.]+) mm", ["docs/DETAILS.md"],
+    ("the parts placed (build/placement.json) and the size, RC2.1", r"RC2.1: (\d+) parts, 0 overlaps, 80 x ([\d.]+) mm", ["docs/DETAILS.md"],
      ["%d" % PLACED, "%g" % O.L]),
     ("the clocks (budget clocks)", r"LMX2572: ([\d.]+) GHz to the flip-flops; ([\d.]+) MHz", ["docs/DETAILS.md"],
      [num(CLK["f_vco_hz"] / 1e9), num(CLK["f_refclk_hz"] / 1e6)]),
@@ -112,17 +123,17 @@ CLAIMS = [
     ("the eye margin (budget eye)", r"Eye margin \| (\d+) ps each side of the flip-flop's (\d+) ps setup \+ hold", ["PLAN.md"],
      ["%.0f" % EYE["margin_each_side_ps"], "%.0f" % EYE["setup_hold_ps"]]),
     ("the power (budget power)", r"5 V (\d\.\d\d) A with (\d+(?:\.\d)?) W of heater \((\d\.\d\d) A without\), 3\.3 V (\d\.\d\d) A", ["PLAN.md"],
-     ["%.2f" % POW["from_5v_a"], "%g" % POW["heater_max_w"], "%.2f" % (POW["from_5v_a"] - HEAT_A), "%.2f" % POW["from_3v3_a"]]),
+     ["%.2f" % POW["from_5v_a"], "%g" % round(POW["heater_on_5v_w"] + 1e-6, 2), "%.2f" % (POW["from_5v_a"] - HEAT_A), "%.2f" % POW["from_3v3_a"]]),
     ("the power totals (budget power)", r"5 V (\d\.\d\d) A plus up to (\d+(?:\.\d+)?) A of heater; 3\.3 V (\d\.\d\d) A", ["PLAN.md"],
      ["%.2f" % (POW["from_5v_a"] - HEAT_A), "%g" % HEAT_A, "%.2f" % POW["from_3v3_a"]]),
-    ("the power in DETAILS.md (budget power)", r"5 V up to about (\d\.\d) A \(with up to ([\d.]+) W of heater\), 3\.3 V about (\d\.\d\d) A",
-     ["docs/DETAILS.md"], ["%.1f" % POW["from_5v_a"], "%g" % POW["heater_max_w"], "%.2f" % POW["from_3v3_a"]]),
+    ("the power in DETAILS.md (budget power, RC3)", r"5 V up to about (\d\.\d) A \(with up to ([\d.]+) W of heater\), 3\.3 V about (\d\.\d\d) A",
+     ["docs/DETAILS.md"], ["%.1f" % POW["from_5v_a"], "%g" % round(POW["heater_on_5v_w"] + 1e-6, 2), "%.2f" % POW["from_3v3_a"]]),
     ("the zone's own parts (budget power)", r"the zone's own parts dissipate (\d\.\d) W", ["PLAN.md"], ["%.1f" % POW["zone_parts_w"]]),
     ("the detector tap (budget detector)", r"(\d+) ohm from the line into the detector's 50 ohm input: ([\d.]+) dB down, ([\d.]+) dB of loss",
      ["PLAN.md"], ["%.0f" % DET["r_tap_ohm"], "%.1f" % DET["coupling_db"], "%.1f" % DET["tap_insertion_loss_db"]]),
     ("the output pad (budget chain)", r"(\d+) dB pi pad, thin-film ([\d.]+) / ([\d.]+) ohm", ["PLAN.md"],
      ["%.0f" % CHAIN["pad_db"], "%.1f" % CHAIN["pad_shunt_ohm"], "%.1f" % CHAIN["pad_series_ohm"]]),
-    ("the order's total now (build/COST_ESTIMATE.md)", r"Rev B's build is now \*\*\$(\d+)-(\d+)\*\*", ["PLAN.md"], COST_TOTAL),
+    ("the order's total now (build/COST_ESTIMATE.md)", r"Rev B's RC3 is now \*\*\$(\d+)-(\d+)\*\*", ["PLAN.md"], COST_TOTAL),
     ("a consigned part at Digi-Key (gen/parts.py consign=)", r"Digi-Key ([0-9A-Z+-]+-ND), ([\d,]+)(?: in stock)?, \$([\d.]+)",
      ["docs/research/REVB_PARTS.md"], lambda m: [m.group(1)] + DK[m.group(1)] if m.group(1) in DK else [None] * 3),
     #   (a Digi-Key number gen/parts.py does not consign, such as the shield cans fitted by hand, is not checked)

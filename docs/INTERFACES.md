@@ -12,8 +12,8 @@ for the Brain-1 (`docs/research/SYZYGY_TXR_FACTS.md` section 2).
 |---|---|---|---|---|---|---|
 | 1 | SCL | (SmartVIO controller, PS I2C) | `SZG_SCL` | carrier to pod | I2C: the pMCU's DNA and registers (pull-ups on the carrier) | the same |
 | 3 | SDA | | `SZG_SDA` | both | | the same |
-| 2 | +5V | | `+5V_SZG` | carrier to pod | the pod's RF regulators and the heaters: 1.84 A with the heaters at their 7.5 W limit (sim/budget.py, docs/THERMAL.md 10.2; the DNA's max 5 V load is 1850 mA).  Brain-1: 2.5 A, shared with its USB | the same |
-| 40 | +3.3V | | `+3V3_SZG` | carrier to pod | the 2.5 V regulator, the pMCU, sensors, logic (Brain-1: 2 A) | the same |
+| 2 | +5V | | `+5V_SZG` | carrier to pod | the pod's RF regulators and the heaters: RC3 1.81 A with heater groups 2-4 at their 7.5 W (sim/budget.py, 2026-12-09); RC2.1 1.84 A with all four at 7.5 W (docs/THERMAL.md 10.2). The DNA's max 5 V load is 1850 mA.  Brain-1: 2.5 A, shared with its USB | the same |
+| 40 | +3.3V | | `+3V3_SZG` | carrier to pod | the 2.5 V regulator, the pMCU, sensors, logic; on RC3 also heater group 1 (0.75 A, its own net through U517): 1.45 A at full heat against the 1.6 A ruled for this pin (sim/budget.py, 2026-12-09; RC2.1 0.72 A). Brain-1: 2 A. The DNA's max 3.3 V load is 750 mA (firmware/tools/pod_dna.json), RC2.1's figure | the same |
 | 39 | VIO | | `VIO` | carrier to pod | the S-line translators' carrier side, ALERT_N's pull-up, the P2C_CLK bias; **the DNA asks for 3.3 V only** (the gateware's S lines are LVCMOS33; SmartVIO would otherwise pick 1.8 V) | the same |
 | 4 | R_GA | | `R_GA` | | 10 kohm 1 % to +3.3 V on the pod, read by the pMCU's ADC (Brain-1 Port B: 0x31) | the same |
 | 6, 8 | TX0 P/N | AA3/AB3 (GTP X0Y0) | `TX0_P/N` | carrier to pod | lane 0's bits into flip-flop A (AC-coupled on the pod). **P and N swapped on the pod** (TX0_P to D-bar, 2026-11-26, so the lane runs as a coupled pair with no crossing); the GTP's TXPOLARITY = 1 inverts it back, so the pattern at the jack is unchanged | the same |
@@ -168,7 +168,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 0x10 | `ATTEN_A` | 16 | channel A's attenuation in 0.25 dB steps, 0-127; power-up 127 |
 | 0x12 | `ATTEN_B` | 16 | channel B's, the same |
 | 0x14 | `SETPOINT` | 16 | the zone's set point in 0.01 C: 2500-7000 (25.00-70.00 C), 6500 default; at power-up the stored `CAL_SETPOINT` if valid.  Taken only with CONTROL[0] clear (a new set point voids the calibration and restarts the warm-up) |
-| 0x16 | `HEATER_MAX_MW` | 16 | the four groups' total power limit, mW (7500 default and maximum: firmware/src/config.h HEATER_MAX_MW_DEFAULT and _LIMIT, docs/THERMAL.md 10.2; 1.84 A from 5 V with the rest of the pod. This row said 6500 until 2026-12-01) |
+| 0x16 | `HEATER_MAX_MW` | 16 | the four groups' total power limit, mW. RC3: 9980 default and maximum (firmware/src/config.h POD_RC3: HEATER_MAX_MW_DEFAULT and _LIMIT; groups 2-4 on 5 V together at most HEATER_5V_MAX_MW 7500). RC2.1: 7500 (docs/THERMAL.md 10.2; 1.84 A from 5 V with the rest of the pod). This row said 6500 until 2026-12-01 |
 | 0x20-0x27 | `TEMP[0..3]` | 4 x 16 | the TMP117s in 0.01 C: [k] is loop k+1's sensor, U505-U508 at 0x48-0x4B (placed by sim/THERMAL_LAYOUT.md's four-group layout; U508 was the PLL's logger) |
 | 0x28-0x2F | `HEATER_MW[0..3]` | 4 x 16 | each group's commanded power, mW |
 | 0x30-0x33 | `DET_A`, `DET_B` | 2 x 16 | signed: the level at each channel's ADL5904 in 0.01 dBm, VRMS / slope + intercept (defaults 36.5 mV/dB and -35.2 dBm, its 10 MHz figures; calibrated per board in the lab, `CAL`).  Specified over -30 to +15 dBm (VRMS 0.19-1.83 V); nominal output about -18 dBm.  The tap couples 14.6 dB, so the line there is about DET + 14.6 dB (3.6) |
@@ -206,10 +206,10 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 13 | PA2 | ADC IN2 | `DET_A_ADC` | channel A's ADL5904 VRMS (`DET_A`, 0.19-1.83 V over its range), through 1 k (the bootloader may drive PA2 as USART2 TX: 1 k keeps that to about 3 mA into the detector's output) |
 | 14 | PA3 | ADC IN3 | `DET_B_ADC` | channel B's, through 1 k (bench check: the bootloader with PA3 low) |
 | 15 | PA4 | ADC IN4 | `MON_5V` | +5V (after the fuse) through 20 k / 10 k |
-| 16 | PA5 | ADC IN5 | `HEAT4_I` | group 4's sense resistor (1 ohm: 0-0.4 V), as HEAT1-3_I.  Was MON_3V3_PLL |
+| 16 | PA5 | ADC IN5 | `HEAT4_I` | group 4's sense resistor, as HEAT1-3_I (RC3: 0.5 ohm, 0-0.28 V at the full-scale 553 mA; RC2.1: 1 ohm, 0-0.4 V).  Was MON_3V3_PLL |
 | 17 | PA6 | GPIO, open drain | `S_ALERT_N` (via the S2 line; RC2.1's S1) | 10 k pull-up to VIO on the pod.  Was MON_3V3_RF (ADC IN6, no longer scanned).  PA6 is also the system bootloader's SPI1 MISO (AF0): check on the bench that the bootloader leaves it alone |
 | 18 | PA7 | ADC IN7 | `MON_2V5_CML` | through 10 k / 10 k |
-| 19, 20, 21 | PB0, PB1, PB2 | ADC IN8-10 | `HEAT1_I`, `HEAT2_I`, `HEAT3_I` | groups 1-3's sense resistors (1 ohm: 0-0.4 V) |
+| 19, 20, 21 | PB0, PB1, PB2 | ADC IN8-10 | `HEAT1_I`, `HEAT2_I`, `HEAT3_I` | groups 1-3's sense resistors (RC3: 0.5 ohm each, 0-0.42 V on group 1 at its full-scale 831 mA and 0-0.28 V on groups 2-3; RC2.1: 1 ohm, 0-0.4 V; firmware/src/config.h HEATER_FS_MA_AT_3V3_K, HEATER_SENSE_MOHM_K) |
 | 22 | PB10 | GPIO out | `BAND_B_V1` | channel B's first PE42540's V1 (its second's through one 74LVC2G14 gate, inverted: `BAND_B_V1N`); **100 k pull-down** (with `BAND_B_V2`: L L, channel B's row D, until the pMCU runs; codes in 3.6).  Was a spare ADC input (IN11), no longer scanned |
 | 35, 36 | PA13, PA14 | SWDIO, SWCLK | `SWDIO`, `SWCLK` | Tag-Connect TC2030 |
 | 10 | PF2 | NRST | `NRST` | Tag-Connect; 100 nF to ground |
@@ -283,7 +283,7 @@ cut-off works with the pMCU crashed, in reset or in its bootloader, **once the f
 | 0x50 | `FAULTS` | [0-3] TMP117 k failed, [4-7] heater group k's current does not follow its command, [8] no valid R_GA, [9] CAL invalid at boot, [10] U410, [11] U411, [12]-[15] U510-U513 missing or failed (no answer, a wrong ID register, or three bad cycles in a row; eight good ones clear it) |
 | 0x52 | `BAD_WRITES` | rejected or ignored writes |
 | 0x54 | `PLL_STATE` | PLL state and plan index |
-| 0x56 | `REF_FILT` | [0] the LTC6957-1's FILTA as driven; [1] FILTB, always 1 (strapped high on the board: a written bit 1 is ignored, not counted); [15] 1 = drive [0] as written, 0 = automatic from REF_HZ (the data sheet picks the filter by the input's slew rate).  Other bits: the write is rejected and counted |
+| 0x56 | `REF_FILT` | (RC2.1; on RC3 U101 is DNP and the bits drive nothing) [0] the LTC6957-1's FILTA as driven; [1] FILTB, always 1 (strapped high on the board: a written bit 1 is ignored, not counted); [15] 1 = drive [0] as written, 0 = automatic from REF_HZ (the data sheet picks the filter by the input's slew rate).  Other bits: the write is rejected and counted |
 | 0x58 | `TMP117_EEPROM` | 4 bits per sensor: 0 not yet checked, 1 already right, 2 programmed and verified, 3 programming failed, 4 no answer |
 | 0x5A | `BAND` | [1:0] channel A's row, [3:2] channel B's: 0-3 = rows A-D (table below); power-on **0x000E**, A on row C and B on row D (the pulls' state: A's up, B's down; row C stops GNSS L1, row D takes it 20 dB or more down).  [15:4] read 0; a write that sets them still takes [3:0] and counts in `BAD_WRITES`, as `CONTROL` does.  Applied as in 3.1 |
 | 0x5C | `BAND_DRIVEN` | read-only, `BAND`'s layout: the rows the V1/V2 lines now select (equal to `BAND` within a main-loop pass) |
@@ -308,7 +308,7 @@ is renewed every 106 ms); every reading of a chip that is missing or failed read
 | TMP1075 U510-U513 | 0x4C-0x4F | | temperature, 0.0625 C, +-1 C max; ALERT not connected | |
 | **round seven** (docs/TELEMETRY.md): | | | | |
 | ADS7128 U412 (the TLA2528 until 2026-11-27, short at JLCPCB; ALERT, pin 12, open) | 0x10 | AIN0 | `VTUNE_MON`: the LMX2572's Vtune through 100 k and a TLV9061 follower (U108); expected 0.4-2.8 V | 12 bits of AVDD (+3V3): 0.81 mV |
-| | | AIN1 | `DET_REF`: the reference's level at the squarer's input, ADL5904 U106 behind 330 / 49.9 ohm (36.5 mV/dB, -30 dBm at about 0.19 V) | |
+| | | AIN1 | `DET_REF`: the reference's level after REF IN's pad (RC2.1: the squarer's input; RC3: the feed to OSCin through the bypass links), ADL5904 U106 behind 330 / 49.9 ohm (36.5 mV/dB, -30 dBm at about 0.19 V) | |
 | | | AIN2 | `DET_CLK`: the 3.75 GHz bit clock's level at the fanout's Q2+, ADL5904 U107 behind 470 / 49.9 ohm | |
 | | | AIN3, AIN4 | spares, each on a test pad | |
 | | | AIN5-AIN7 | open | |
@@ -316,9 +316,10 @@ is renewed every 106 ms); every reading of a chip that is missing or failed read
 | TMP1075 U515 | 0x51 | | the 5 V entry (A2 low, A1 SDA, A0 SCL) | |
 | LSM6DSO U414 | 0x6A | | 6-axis IMU: acceleration and rotation (SA0 low through 10 k; interrupts open) | |
 | BME688 U413 | 0x76 | | pressure, humidity, temperature (SDO low through 10 k; gas heater unused) | |
+| ADS112C04 U416, U417 (RC3 only) | 0x47, 0x46 | AIN0-3 | the 16-bit converters in the zone, on +3V3_RF (DECISIONS A4): lane A's (U416) and lane B's (U417) flip-flop NTC (TH201, TH301, under each transmit flip-flop), the Kelvin tap of +2V5_CML at the flip-flop's pin 12 (CML_SNS_A, CML_SNS_B) and the level detector; read-only to the host at sub-address 0x4300 (firmware/src/adc16.h ADC16_SUB_BASE; firmware/src/sensors_config.h) | |
 
-The sensors' bus addresses in all: 0x10 ADC; 0x40, 0x41 INA3221; 0x48-0x4B TMP117; 0x4C-0x4F, 0x50, 0x51 TMP1075;
-0x6A IMU; 0x76 BME688.  None shared.  The pMCU's firmware for the round-seven parts is the firmware agent's
+The sensors' bus addresses in all: 0x10 ADC; 0x40, 0x41 INA3221; 0x46, 0x47 ADS112C04 (RC3); 0x48-0x4B TMP117;
+0x4C-0x4F, 0x50, 0x51 TMP1075; 0x6A IMU; 0x76 BME688.  None shared.  The pMCU's firmware for the round-seven parts is the firmware agent's
 (`firmware/src/sensors.c`, `src/sensors_config.h`; `firmware/CHANGES-telemetry.md`).
 
 **The round-seven sensors' registers** (firmware, 2026-11-25): a read-only block at **sub-addresses 0x4200-0x425F**,
@@ -442,7 +443,7 @@ line it watches.  The GNSS inputs themselves (J701, J801) are edge SMAs (docs/HA
 
 | Ref | Label | Signal | Pick-off |
 |---|---|---|---|
-| J102 | REF SQ | the reference after the squarer (LTC6957-1 OUT1+); SMT MMCX, on the bottom | 1 k |
+| J102 | REF SQ | RC2.1: the reference after the squarer (LTC6957-1 OUT1+). RC3 (U101 DNP): the reference itself at OSCin's P side, through the bypass link R143 (net SQ_P), not squared; SMT MMCX, on the bottom | 1 k |
 | J103 | CLK 3G75 | the 3.75 GHz bit clock (ADCLK944 Q0+); SMT MMCX, on the bottom by its tap at Q0's In2 via | 1 k |
 | J104 | REFCLK | the GTP reference's twin: LMK1D1204 OUT2, + to the jack, - into 49.9 ohm, both AC-coupled; SMT MMCX, on the bottom | direct |
 | J202, J302 | FF A, FF B | each channel's flip-flop output after the balun, before the rows (BANK_x_IN) | 1 k |

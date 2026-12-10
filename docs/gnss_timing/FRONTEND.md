@@ -15,7 +15,7 @@ lists what to measure first.
 
 1. **Sampler A ties the GNSS measurement to the chirp.** A CML flip-flop beside each transmit flip-flop, clocked from the
    ADCLK944's spare outputs (Q1, Q3), samples the GNSS signal. The GNSS receiver-clock bias then measures the same
-   3.75 GHz edges that launch the chirp. The GPSDO, the squarer, the PLL and the fanout are common to both and cancel.
+   3.75 GHz edges that launch the chirp. The GPSDO, the PLL and the fanout (and RC2.1's squarer; RC3 has none) are common to both and cancel.
    - **What is not common:** the transmit flip-flop's clock-to-Q against the sampler's aperture. It is bounded at
      3.8 ps over the zone's temperature and supply.
    - **A new measurement covers it.** The transmit bits are injected 20 dB under the noise at the sampler. Folding the
@@ -123,7 +123,7 @@ so
 
     L - b = (skew_Q0 - skew_Q1) + (trace_0 - trace_1) + (tCQ_TX - tap_S) + d_TXchain + d_GNSSpath + (K - K_tx) T
 
-- **These cancel:** theta_VCO and d_944. That is the GPSDO's wander, the squarer's 1.8 ps/C, the PLL's REF-to-RF delay
+- **These cancel:** theta_VCO and d_944. That is the GPSDO's wander, the squarer's 1.8 ps/C (rev A's LTC6957-2; RC2.1's LTC6957-1 is 0.15 ps/C, and RC3 has no squarer), the PLL's REF-to-RF delay
   (about 2.5 ps/C by its sibling's data sheet) and the fanout's common delay.
 - **What remains, all but two inside the zone:** two output skews, two traces, a clock-to-Q against an aperture, the
   transmit chain after the flip-flop, the GNSS path, and an integer.
@@ -423,7 +423,7 @@ At 3.75 GS/s the L1 group (1559-1610 MHz) receives three other ranges below 8 GH
 
 | risk | requirement | how |
 |---|---|---|
-| the chain oscillating on its own | output-to-input isolation at least 85-95 dB in band (73 dB of gain + 10-20 dB of margin) | two compartments of about 37 and 36 dB in one shield frame per lane (the assembler places the frame; lid later); input and output at opposite ends; a SAW between every two gain stages, so loop gain out of band is 40+ dB lower again; a via fence every 1.2 mm; each LNA's supply through its own ferrite. The fall-back is the pad's value: R701-R703 and R801-R803 changed from 10 dB (95.3 / 75 / 95.3 ohm) to 17-20 dB (66.5 / 174 / 66.5 to 61.9 / 249 / 61.9 ohm) take the chain from 62.5 dB as built to 52.5-55.5 dB. (73 dB is the four amplifiers and SAWs with no pad; the chain as built, with its 10 dB pad, has 62.5 dB: section 2.3. Settled by S5, 2026-12-01.) No bypass of LNA4 is on the board (corrected 2026-12-01, review finding A9: this row had named a 0 ohm bypass, which was never drawn) |
+| the chain oscillating on its own | output-to-input isolation at least 85-95 dB in band (73 dB of gain + 10-20 dB of margin) | two compartments of about 37 and 36 dB in one shield frame per lane (the assembler places the frame; lid later); input and output at opposite ends; a SAW between every two gain stages, so loop gain out of band is 40+ dB lower again; a via fence every 1.2 mm; each LNA's supply through its own ferrite. The fall-back is the pad's value: R701-R703 and R801-R803 changed from 10 dB (95.3 / 75 / 95.3 ohm) to 17-20 dB (66.5 / 174 / 66.5 to 61.9 / 249 / 61.9 ohm) take the chain from 62.4 dB as built to 52.4-55.4 dB. (73 dB is the four amplifiers and SAWs with no pad; the chain as built, with its 10 dB pad and its input copper, has 62.4 dB (`sim/gnss_chain.py` on RC2.1's copper, rerun 2026-12-09; 62.5 dB in section 2.3's arithmetic). Settled by S5, 2026-12-01.) No bypass of LNA4 is on the board (corrected 2026-12-01, review finding A9: this row had named a 0 ohm bypass, which was never drawn) |
 | the transmitter into the front end | section 3.3: 43-59 dB from each transmit flip-flop's output to its front end's input | the front-end input at the far end of its frame from the flip-flops |
 | the front end and the sampler into the transmitter, back through the air | section 3.4: 59-81 dB from the sampler's input node to the transmit jack, 67-89 dB from its output | the jacks are 80 mm away at the other end; fenced lines; measure S21 (GNSS in -> OUT A/B) |
 | the 3.75 GHz clock into the GNSS input | none for timing: it folds to DC; but keep it out of LNA1 (compression) | |

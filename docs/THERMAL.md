@@ -17,6 +17,12 @@ the ECP5 board, read its own copy. The earlier layout study is each repo's sim/T
 
 ## 0. Where it stands (thermal agent 2, at hand-back)
 
+**Now (2026-12-09, the consistency audit):** RC3 is the board to order. Its heater set (1.5 ohm strings, group 1 on
+3.3 V, BUK98150-55A, 9.98 W), layout A and its gates are sections 12-15. On RC3's planned board (placement 9e,
+build/rc3/gates/therm_pb12.txt and tj_pb12.txt): P2f 3.35 / 4.14 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
+against 0.030; the pass devices at most 114.1 C steady and 140.6 C in the fault bound. The closed board reruns both
+gates. The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
+
 - **Both boards meet the gate as laid out today:** ECP5 (t2 #1 as placed in pl_tap4, cover as built) P2f 3.49 ps;
   pod (f953, 9 mm roof foam as drawn, h 3.84, 7.5 W) 4.00 ps, against 4.6 ps worst over the variants. **The ECP5 now
   meets its P3 / P4 targets too** (6.07 / 1.41 ps against 7.0 / 1.5; pl_tap1's heaters gave 9.82 / 3.05 ps): all 24
@@ -277,7 +283,7 @@ publishes a sign for its bound, so nothing may cancel.
 
 | part | ps/C | kind | source |
 |---|---:|---|---|
-| LTC6957-1 (U101, the reference squarer) | 0.15 | data sheet | datasheets/6957fb.pdf: dtPD/dT at FILTB = FILTA = H, the 10 MHz setting. **DNP from 2026-12-01** (the pod's RC3 and the ECP5: REF IN reaches the LMX2572's OSCin through bypass links, and the flight reference is 125 MHz), so this term leaves P1; `sim/thermal_timing.py` still counts it, which errs high. The LMX2572's own input buffer takes its place, inside its 2.5 ps/C sibling figure |
+| LTC6957-1 (U101, the reference squarer) | 0.15 | data sheet | datasheets/6957fb.pdf: dtPD/dT at FILTB = FILTA = H, the 10 MHz setting. **DNP from 2026-12-01** (the pod's RC3 and the ECP5: REF IN reaches the LMX2572's OSCin through bypass links, and the flight reference is 125 MHz), so this term leaves P1. Since 2026-12-09 `sim/thermal_timing.py` drops it under `DRONECHIRP_REV=rc3` (the consistency audit): on RC3's planned board (placement 9e) P1 is 4.67 / 7.46 ps nominal / worst, against 4.79 / 7.73 with the term (build/audit/therm_pb12_rc3.txt; build/rc3/gates/therm_pb12.txt); P2f, P3 and the level paths do not change. The LMX2572's own input buffer takes its place, inside its 2.5 ps/C sibling figure |
 | LMX2572 (U102, the PLL) | 2.5 | sibling | unpublished; the LMX2594's REF-to-output 2.5 ps/C (sim/consigned_parts/lab_to_flight.py) |
 | ADCLK944 (U103; the ECP5's second stage U1401) | 0.075 | data sheet | adclk944.pdf Table 2: 75 fs/C |
 | NB7V52M (the transmit flip-flops, the GNSS samplers, the ECP5's monitor sampler U1403) | 1.2 | bound | nb7v52m.pdf Table 5: tPD 200 typ / 350 max over -40..85 C; its sibling NBSG53A publishes 0.09 |

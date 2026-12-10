@@ -2,7 +2,9 @@
 
 A SYZYGY transceiver pod for an Opal Kelly Brain-1 that turns two 3.75 Gb/s transceiver lanes
 into two calibrated 300-1500 MHz test signals for a drone flying over a radio telescope.
-Status: **rev A, in design** (started 2026-11-22). This file is the design's argument;
+Status (2026-12-09): **rev B's release candidate 3, the board to order, is being routed** (begun 2026-11-22 as rev A;
+[docs/RC3_PLAN.md](docs/RC3_PLAN.md), [docs/review/DECISIONS.md](docs/review/DECISIONS.md)). This file is the design's
+argument, written for rev A and updated where a later decision changed it;
 [`README.md`](README.md) is the summary and the specifications.
 
 Numbers in this plan come from scripts in [`sim/`](sim/); the build writes them to
@@ -58,7 +60,7 @@ flowchart LR
         FAB["fabric:<br/>PPS time tag,<br/>eye search"]
     end
     subgraph POD["DroneChirp-TXR pod"]
-        REF["REF IN SMA<br/>10-200 MHz"] --> SQ["LTC6957<br/>squarer"] --> PLL["LMX2572<br/>VCO 3.75 GHz"]
+        REF["REF IN SMA<br/>10-200 MHz"] --> SQ["bypass links<br/>(LTC6957-1 DNP)"] --> PLL["LMX2572<br/>VCO 3.75 GHz"]
         PLL -- "RFoutA 3.75 GHz" --> FAN["ADCLK944<br/>1:4 fanout"]
         PLL -- "RFoutB 117.1875 MHz<br/>delay 5 ps steps" --> RFB["LMK1D1204<br/>LVDS 1:4"]
         FAN --> FFA["NB7V52M<br/>flip-flop A"]
@@ -128,7 +130,7 @@ Calculated by `sim/budget.py` unless marked; "min" is the flip-flop's minimum ou
 | Sampling-phase knob | 200 x 5 ps (3.75 UI) |
 | Eye margin | 43 ps each side of the flip-flop's 90 ps setup + hold, on the eye measured after 1 m of cable. On the board's own routed channel it is 32 ps each side: a 63 ps window, worst case on both lanes, 72 ps at best (`sim/serdes_eye.py` on RC2.1, build/s4/rc21/serdes_eye.json; settled by S5, 2026-12-01) |
 | Regulated zone | set point 65 C; parts that set the signal within +-1.5 C of their lab temperature from 0 to about 38 C air, with the cover on (`sim/thermal.py`, an estimate) |
-| Power | from the Brain-1's SYZYGY rails only: 5 V 1.84 A with 7.5 W of heater (0.34 A without), 3.3 V 0.72 A (rev B, `sim/budget.py`; rev A: 1.32 A with 5 W, 3.3 V 0.35 A) |
+| Power | from the Brain-1's SYZYGY rails only: 5 V 1.81 A with 7.5 W of heater (0.31 A without), 3.3 V 1.45 A with group 1's 2.48 W of heater (RC3, `sim/budget.py`, 2026-12-09; RC2.1: 5 V 1.84 A, 3.3 V 0.72 A; rev A: 1.32 A with 5 W, 3.3 V 0.35 A) |
 | Size | 50 mm wide (SYZYGY transceiver pod), about 95 mm long, 12 mm of it over the Brain-1 |
 
 ## 4. The clock
@@ -270,7 +272,7 @@ Three conclusions shape the board:
    cold end move 4 C. Heater groups along the cold slot, along the long edges and along the SMA
    slot, each with its own TMP117 (+-0.1 C) near the parts it protects, hold every critical part
    within +-1.5 C. A fourth TMP117 at the PLL is logged.
-3. **The regulators stay outside the zone**, and the zone's own parts dissipate 2.7 W (rev B; rev A 1.9 W). On a hot
+3. **The regulators stay outside the zone**, and the zone's own parts dissipate 2.6 W (RC3, `sim/budget.py`; RC2.1 2.7 W, with its squarer; rev A 1.9 W). On a hot
    day with the cover the parts alone nearly reach the set point; a set point of 65 C keeps
    regulation to about 38 C air. Every part is rated to 85 C ambient.
 
@@ -279,7 +281,10 @@ BCP56 transistor in a linear current loop (an op-amp of a TLV9064 quad, a 1 ohm 
 from the pMCU filtered to DC). Linear, not switched: no heater edges near the RF, and the
 transistor's heat lands in the zone too. Up to 2.0 W a group, and 7.5 W in all from the 5 V rail
 (the firmware's cap); each group is limited in hardware by its sense resistor. Rev A planned three
-groups, a MOSFET each, and 5 W.
+groups, a MOSFET each, and 5 W. **RC3** (docs/review/DECISIONS.md, "The pod's RC3"; docs/THERMAL.md 12-15): five 1.5 ohm
+2512s a group on groups 2-4 (2.5 W each from 5 V) and five 0.56 ohm on group 1 (2.48 W from J1's 3.3 V pin), each through a
+BUK98150-55A MOSFET and a 0.5 ohm sense resistor, 9.98 W in all; a high-side switch on each heater feed, opened by
+THERM_N and the arm line, so a shorted pass device is cut too.
 
 **Warm-up** (rev A's estimate): about 11 J/K of board and parts against 5 W: a few minutes to the set point
 (estimate; to measure).
@@ -291,15 +296,16 @@ All from the Brain-1's Port B: 5 V (the Brain-1 rates it 2.5 A, shared with its 
 
 | Rail | From | Regulator | Load |
 |---|---|---|---|
-| 3V3_PLL | 5 V | TPS7A9401 (0.46 uV rms, 1 A) | LMX2572 |
-| 3V3_RF | 5 V | TPS7A9401 | LTC6957-1, LMK1D1204, two ADL5904, two PE43711 |
+| 3V3_PLL | 5 V (RC3: ahead of the PTC) | TPS7A9401 (0.46 uV rms, 1 A) | LMX2572 |
+| 3V3_RF | 5 V (RC3: ahead of the PTC) | TPS7A9401 | LMK1D1204, four ADL5904, two PE43711; on RC3 also the two ADS112C04 converters and the two P28 tap switches (HD3SS3212); the LTC6957-1 is DNP on RC3 |
 | 2V5_CML | 3.3 V | TPS7A9401 | ADCLK944, four NB7V52M (two transmit, two GNSS samplers) |
 | 2V8_GNSS | 3.3 V | LP5907-2.8 | the eight BGA524N6 GNSS LNAs |
-| 3V3 | 3.3 V direct, through a ferrite | | pMCU, TMP117s, TMP1075s, INA3221s, op-amps, four PE42540, four HD3SS3212, LEDs |
-| VHEAT | 5 V, through a PTC | | the four heater groups (rev A planned three) |
+| 3V3 | 3.3 V direct, through a ferrite | | pMCU, TMP117s, TMP1075s, INA3221s, the ADS7128, four PE42540, the two RX muxes (HD3SS3212), LEDs (RC2.1: also the op-amps and the two tap switches) |
+| VHEAT | 5 V, through a PTC | | RC3: heater groups 2-4 through the switch U516 (+5V_HEAT), and the heaters' op-amp; group 1 from J1's 3.3 V pin on its own net through the switch U517 (+3V3_HTR). RC2.1: the four heater groups (rev A planned three) |
 
 The TPS7A9401 is one part number for all three (input limit about 6 V; SYZYGY's 5 V is +-10 %).
-Totals (rev B, typical data-sheet currents, `sim/budget.py`): 5 V 0.34 A plus up to 1.5 A of heater; 3.3 V 0.72 A.
+Totals (RC3, typical data-sheet currents, `sim/budget.py`, 2026-12-09): 5 V 0.31 A plus up to 1.5 A of heater; 3.3 V 1.45 A,
+of which group 1's heater is 0.75 A (RC2.1: 5 V 0.34 A plus 1.5 A, 3.3 V 0.72 A).
 Rev A's were 0.32 A plus 1 A, and 0.35 A. Rev B has no -3.3 V: the PE42540 switches need none, so the LM2776 went.
 
 ## 9. The pMCU
@@ -316,7 +322,7 @@ spec gives an ATtiny44A, and everything else the pod needs:
   (temperatures, detector levels, rails, lock, heater powers) the FPGA or Linux reads.
 - **At power-up, with no help from the host**: program the PLL for the reference it finds, start
   the heater loops, keep the outputs muted and REFCLK off until VIO is good and the PLL locked.
-- **SPI master** to the LMX2572 and both PE43711s; **I2C2 master** to the four TMP117s.
+- **SPI master** to the LMX2572 and both PE43711s; **I2C2 master** to the four TMP117s (and on RC3 the two ADS112C04s).
 - **ADC**: R_GA, VIO, both detectors, every rail through dividers (CLAUDE_PCB.md section 9: "let
   the firmware read its own rails").
 - **Programming**: SWD on a Tag-Connect TC2030 footprint, and the STM32's own I2C bootloader,
@@ -392,7 +398,7 @@ Digi-Key. No other stocked flip-flop is fast enough (the survey swept all 830).
 | duty (35 %) and shipping | $371 | $396 |
 | **total** | **$1358** | **$1414** |
 
-That was rev A's order, then $1358-1414. Rev B's build is now **$1851-1995** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, 2026-11-27, release candidate 2.1's BOM with U412 an ADS7128, the 47 ohm base resistors and R418 not yet priced; $1833-1977 on 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
+That was rev A's order, then $1358-1414. Rev B's RC3 is now **$1884-2029** (5 boards, 2 assembled; `build/COST_ESTIMATE.md`, RC3's netlist priced 2026-12-09). Before it, RC2.1's build was $1851-1995 (2026-11-27, release candidate 2.1's BOM with U412 an ADS7128, the 47 ohm base resistors and R418 not yet priced; $1833-1977 on 2026-11-25, after round seven, six layers): a larger board (80 x 155.5 mm), the GNSS strip, five consigned lines and the shield cans; round seven's telemetry, test points, connectors and edge SMAs added about $131.
 
 That is about $680-710 an assembled board, with the four bands' switches, the telemetry and the thin-film pad and
 taps. It was $890-920 for the 50 mm, one-band pod first planned. Ordering with JLCPCB's impedance control on the

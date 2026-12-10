@@ -65,7 +65,8 @@ owner = needs a person; noted = recorded, no change.
 
 ## The pod's RC3
 
-RC2.1 passes every gate and stays the released, orderable board. **RC3 is now a pass through the generator with a
+RC2.1 passes every gate. It was kept as the released, orderable board until 2026-12-01, when the owner ruled that it
+will not be produced (below), so RC3 is the board to order. **RC3 is now a pass through the generator with a
 full re-route,** not a rework of RC2.1. The reason is the rules audit of 2026-12-01
 ([../CLAUDE_PCB_AUDIT.md](../CLAUDE_PCB_AUDIT.md)): 631 rows, 286 open, and findings spread over the whole board. The
 owner has said a full re-route is acceptable. The pod stays on 6 layers.
@@ -128,8 +129,9 @@ gets a high-side cut, enabled by THERM_N:
 - the ECP5: the TPS2121 mux's OV pins, driven from THERM_N low.
 THERM_N's pull-up comes from HEAT_ARM, so the cut also covers a blank or reset pMCU and the firmware's stuck-loop trip.
 
-**Mounting (B7):** the first bending mode with the cover is 137-197 Hz, so no cover support is needed. The pod's
-far-end lugs must be fixed to the airframe at 100 kN/m or stiffer per hole; without them it is 60-105 Hz.
+**Mounting (B7):** the first bending mode with the cover is 131-175 Hz on RC3 (80 x 161.5 mm and its cover,
+mech/modes.py, 2026-12-09; RC2.1 137-182 Hz), so no cover support is needed. The pod's far-end lugs must be fixed to
+the airframe at 100 kN/m or stiffer per hole; without them it is 54-92 Hz (RC2.1 60-105 Hz).
 
 **The pass devices' Tj gate (both boards, 2026-12-01), in two lines:**
 - Steady: every flight and lab case at 5.5 V, junction 125 C or less.
@@ -349,3 +351,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
         anti-walling stub design: in the model, no change.
       - **RX0:** the finish's join of the two near-miss ends (RX0_P 0.175 mm, P2C_CLK_N 0.150 mm) is accepted in
         place of lane_ends.patch. It moves no lane.
+- **Six questions from the consistency audit** (the coordinator, 2026-12-09, 21:40; docs/review/CONSISTENCY_2026-12-09.md
+  section 5).
+  - **The SYZYGY DNA's 3.3 V load:** RC3's image states 1600 mA, the design bound that the firmware's cap on group 1
+    holds. Today's image says 750 mA, and RC3 draws 1.45 A at full heat. RC2.1's image keeps its own figure. test_dna.c
+    checks each build's 5 V and 3.3 V loads against sim/budget.py's figures for that revision.
+  - **`make` builds RC3 by default.** RC2.1 stays buildable with POD_RC=2.
+  - **The MMCX test jack C3174373** had 11 in stock against the 10 that two assembled boards need. Nothing is
+    reserved: the owner reserves parts near ordering. A footprint-compatible alternate is found and recorded beside it
+    in docs/TO_FETCH.md S1d, and stock is checked again at ordering.
+  - **rc3_9m's stale sheet text** (REF IN, REF_MON, REF SQ and +3V3_RF still describe the squarer; OUTLINE_DESC says
+    155.5 mm) gets a text-only patch to gen/ and the frozen set, with the same netlist proof as the power note.
+  - **tools/podfix/thermal_gate.sh** reads RC3's heater total from build/budget.json instead of a typed 7.5 W.
+    pb12's verdict must come out the same.
+  - **sim/power_paths.py gains RC3's path:**
+    - the squarer DNP;
+    - +2V5_CML sensed remotely at its sense point, with the frozen netlist's set point;
+    - heater group 1 on 3.3 V;
+    - the BUK98150 pass devices.
+    RC2.1's path is kept. It is rerun, and DETAILS' precision-rails row gives RC3's numbers.

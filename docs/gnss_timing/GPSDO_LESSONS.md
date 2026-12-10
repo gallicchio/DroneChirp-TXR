@@ -1,5 +1,10 @@
 # Lessons from GPSDO-PYNQ-Z2 for the pod's receive side
 
+*Written for RC2.1's reference input, with the LTC6957-1 squarer (U101). Since 2026-12-01 the LTC6957-1 is DNP on the
+pod's RC3 and on DroneChirp-ECP5, REF IN reaches the LMX2572's OSCin through bypass links, and the flight reference is
+125 MHz ([docs/review/DECISIONS.md](../review/DECISIONS.md)); what follows about the squarer's input and REF IN's pad
+loaded by it is RC2.1's. (Note added by the consistency audit, 2026-12-09.)*
+
 Jason, 2026-11-24: "Are there any lessons from $HOME/pcbs/GPSDO* that are relevant for accurate timing here,
 especially on the input RX side? Like the inverter or flip flop for accurate timing and mid-supply threshold setting
 or AC coupling techniques?"

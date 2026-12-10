@@ -1,12 +1,26 @@
 # DroneChirp-TXR thermal cover (round eight)
 
+**RC3's cover (2026-12-09).** RC3, the board to order, is 6 mm longer at the cold end (80 x 161.5 mm), so the cover
+was regenerated from this design on RC3's placement (`DRONECHIRP_REV=rc3`; its tree build/rc3/cover_rc3/, its
+check and figures in [docs/images/rc3/mech/](../docs/images/rc3/mech/)):
+- the zone's shells moved with the board: the bottom shell spans y 30.3-150.0, the top shell with its lugs y 2.5-160.3;
+- `mech/check_cover.py` passes against RC3's 916 parts (smallest clearance to the shells 0.17 mm, to the foams 0.60,
+  to the caps 0.55; smallest mating clearance 0.53 mm): docs/images/rc3/mech/check_cover_rc3.txt;
+- **67.6 g** in PETG with its foams (top 32.7, bottom 27.0, caps 4.3, foams 3.6 g; 57.6 g in ASA);
+- first bending mode **131-175 Hz as built**, with the far-end lugs fixed; without the lugs 54-92 Hz
+  (`mech/modes.py` on RC3's board and cover: docs/images/rc3/mech/modes_rc3.txt, 2026-12-09).
+
+The rest of this file is round eight as drawn for RC2.1 (80 x 155.5 mm, 824 parts); RC3's cover is the same design.
+mech/'s STLs, DXFs and check_cover.txt are RC2.1's until RC3's are installed here.
+
 Two printed half-shells close over the regulated zone (y 24.3-144.0), top and bottom. Each is lined with die-cut
 closed-cell PE foam: **9 mm in the roof** (it was 3), 6 mm in the floor. Two zip ties in the grooves across them hold
 them together.
 
 - **Mid-span supports (review finding B7, 2026-12-01):** two props, posts from the floor with silicone pads, press the
   board up against the top shell at mid-span, and four lugs tie the top shell's ends to the pod's own four screws.
-  With them the first bending mode is 137-182 Hz in the model; without the lugs, 60-105 Hz. See "Bending modes (B7)".
+  With them the first bending mode is 137-182 Hz in the model on RC2.1 (131-175 Hz on RC3); without the lugs, 60-105 Hz
+  (RC3 54-92 Hz). See "Bending modes (B7)".
 
 - **Capped ports:** the zone's test points (four MMCX on top, five under the board) and the pMCU's Tag-Connect (J403)
   have printed caps, so they can be probed and programmed with the cover on.
@@ -117,7 +131,8 @@ estimated the board's first bending mode, and a multirotor's motor band is rough
   - **four lugs:** the top shell's ends reach the pod's own screws, M3 x 12 at H1 and H2 into the Brain-1's standoffs
     and M2 x 10 at H3 and H4 into the far-end bracket. The cover is then a beam between the screws and carries its own
     weight.
-- **As built: 137-182 Hz, so no further support is needed.** These are the three rows with the props and lugs:
+- **As built: 137-182 Hz on RC2.1 (RC3: 131-175 Hz, docs/images/rc3/mech/modes_rc3.txt), so no further support is
+  needed.** These are RC2.1's three rows with the props and lugs:
   - the ledges loose, 137-179 Hz;
   - the ledge closed beside each prop, 148-179 Hz;
   - gripped at the zip ties, 149-182 Hz.
@@ -287,7 +302,7 @@ model has since moved on:
 | Shells and caps, printed solid in PETG | **63.6 g** (top 32.4 + bottom 27.0 + caps 4.3), from the STLs' 50.1 cm3 at 1.27 g/cm3; the props and lugs add 3.3 g |
 | The same in ASA | 53.6 g |
 | Foams, closed-cell PE at 30 kg/m3 | **3.6 g** (roof 2.14 g, 71.4 cm3; floor 1.49 g, 49.6 cm3), from their STLs |
-| **The cover** | **67.2 g** in PETG (57.2 g in ASA); the gaskets, glands and prop pads under 1 g more |
+| **The cover** | **67.2 g** in PETG (57.2 g in ASA); the gaskets, glands and prop pads under 1 g more. RC3's: 67.6 g (above) |
 | Before the props and lugs (2026-11-26) | 63.9 g |
 | Round eight with 3 mm of roof foam, for comparison | 63.0 g (60.5 + about 2.5 of foam) |
 | Round seven, for comparison | 54.4 g (42.9 cm3) |

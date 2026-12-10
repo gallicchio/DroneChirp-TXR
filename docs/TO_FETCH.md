@@ -36,6 +36,12 @@ S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
   priced from Mini-Circuits' list ($6.25).
 - **Needed before ordering.**
 
+S1d. **The MMCX test jack's stock at JLCPCB, for RC3** (the consistency audit, 2026-12-09). C3174373
+(Samtec MMCX-J-P-H-ST-SM1; J102, J103, J104, J702, J802: five a board) read 11 in stock in JLCPCB's parts API on
+2026-12-09 20:55, against 10 for two assembled boards and 25 for five (it read 56 on 2026-12-01). `mfg/cost_estimate.py`
+on RC3's netlist (build/COST_ESTIMATE.md) flags it. **Check it in a cart before the order;** if it is short, the
+choices are consigning them, a JLCPCB pre-order, or fitting some DNP (they are test points).
+
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock
   against the 4 an order of 2 assembled boards buys. `tools/jlc_api.py` read 615 in stock at 11:18 that day. That is
@@ -149,7 +155,11 @@ Both need a person with a browser. Neither blocks: `sim/spice/heater_loop_*.cir`
 and data-sheet stand-ins for the two pass devices (`sim/spice/standin_models.lib`), and each deck has the line to change
 when a file arrives. The ECP5's list has the same two items.
 
-1. **Nexperia's BCP56 SPICE model** -> `datasheets/spice/BCP56_nexperia/` (this board's pass device, Q501-Q504).
+*(The consistency audit, 2026-12-09: both items are moot for the boards to be built. RC3 and the ECP5 fit the
+BUK98150-55A/CUF, whose Nexperia model is held (sim/PATH_MODEL.md 11.17); the BCP56 is RC2.1's only, and RC2.1 will not
+be ordered. Kept for the record.)*
+
+1. **Nexperia's BCP56 SPICE model** -> `datasheets/spice/BCP56_nexperia/` (RC2.1's pass device, Q501-Q504).
    - **What:** assets.nexperia.com/documents/spice-model/BCP56.txt (and the -16 selection's, if the product page
      lists one).
    - **Tried:** curl and WebFetch both get HTTP 403: Nexperia's file server refuses automated clients (2026-12-01).

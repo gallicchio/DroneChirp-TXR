@@ -1,9 +1,34 @@
 # DroneChirp-TXR bring-up: every measurement the budgets rest on
 
 This is the one ordered list of the measurements the pod's budgets rest on, from bench work that needs no new board to
-the checks before a flight. No board exists yet (rev B, release candidate 2.1, is not ordered), so nothing here has been
-measured. Each numbered row is one step: what is measured, the state the board is in, where and with what, the pass
+the checks before a flight. No board exists yet, so nothing here has been measured. The board to be built is release
+candidate 3 (being routed, 2026-12-09); RC2.1 will not be ordered. The steps were written on RC2.1's netlist
+(2026-12-01); where RC3 differs a row gives RC3's value, and "RC3's differences" below collects them. Each numbered row is one step: what is measured, the state the board is in, where and with what, the pass
 number and where it comes from, the budget that rests on it, and what to do if it fails.
+
+## RC3's differences, step by step (the consistency audit, 2026-12-09)
+
+RC3's netlist is build/rc3/frozen_hw_rc3_9m (916 parts); its decisions are [DECISIONS][DECISIONS], "The pod's RC3".
+Build the pMCU firmware with `make POD_RC=3` for it.
+- **2.2a, the heater strings:** drain to supply, 7.5 ohm on groups 2-4 (Q502-Q504 to +5V_HEAT) and 2.8 ohm on group 1
+  (Q501 to +3V3_HTR), within 5 %. The pass devices are BUK98150-55A MOSFETs (drain on the tab).
+- **3.6, each loop's current:** the sense resistors R505, R516, R527 and R541 are 0.5 ohm. HEATn_I reads 0-0.28 V on
+  groups 2-4 (full scale 553 mA at a 3.3 V PWM) and 0-0.42 V on group 1 (831 mA); the firmware caps each group at its
+  design current, 0.50 A on groups 2-4 and 0.75 A on group 1 (firmware/src/config.h POD_RC3). With the BUK98150-55A
+  every group reaches its design current down to SYZYGY's 4.50 V and 3.135 V corners ([THERMAL][THERMAL] 15), so the
+  sagging-supply notes under step 3.6 are RC2.1's.
+- **3.6a, Port B under full heat:** +5V_SZG about 1.81 A with groups 2-4 at 7.5 W; +3V3_SZG about 1.45 A with group 1
+  at 2.48 W, against the 1.6 A ruled for that pin (`sim/budget.py`, 2026-12-09).
+- **3.12, the bootloader:** on RC3 the arm line holds every heater off while the pMCU is blank, in reset or in its
+  bootloader (HEAT_ARM floats low, so THERM_N and both heater-feed switches stay off): no loop should turn on. Check
+  RAIL_MA[0] stays at its heaters-off value.
+- **4.1, the reference:** RC3 has no squarer (U101 DNP); J102 shows the reference itself at OSCin through the bypass
+  link, not squared.
+- **Phase 7, the tap test:** RC3's model gives 131-175 Hz as built and 54-92 Hz without the far-end lugs
+  (docs/images/rc3/mech/modes_rc3.txt).
+- **8.5, Q501's tab:** RC2.1's step. RC3 moves Q501 out of lane 1's GNSS window to a 120 mm2 drain pour; on RC3's planned
+  board the four pass devices read at most 114.1 C steady and 140.6 C in the fault bound (build/rc3/gates/tj_pb12.txt).
+- **The set point:** RC3 flies at flight air + 55 C with no +5V-dependent offset ([CAMPAIGN][CAMPAIGN] 1).
 
 ## How to read this file
 
@@ -267,7 +292,7 @@ check here. Steps 3.2, 3.3, 3.8, 3.10 and 3.11 can run unattended.
 | 3.4 | **The cut-off acts.** **HEATERS ON** | The cover off, heaters on (HEATER_MAX_MW may be lowered), transmit off. Park at the end | A hot-air tool on one TMP117 at a time (U505-U508); HEATER_MA[0..2], HEATER_MA3 and STATUS[12]; D403 | Above 85 C THERM_N goes low and all four heater currents fall to 0. It releases below 80 C ([firmware][firmware], "What only the board can show"; [INTERFACES][INTERFACES] 3.5). D403 blinks fast meanwhile | The same | Do not fit the cover |
 | 3.5 | **Readings against a meter** | Parked | A multimeter on TP408-TP414; RAIL[0..5]; the eight thermometers with the board cold | **RAIL[0..4] within +-(0.25 % + 8 mV) of the meter at the same node,** after the copper drop that board 1 records: U410 and U411 read at the shunts, so a rail reads above its loads by that drop (step 5.3). 0.25 % and 8 mV are the INA3221's bus gain error and LSB (`datasheets/txt/ina3221.txt` lines 10-11, 272-278). **Cold, at the first reading after a soak: each TMP117 within 0.15 C of the four's mean, each TMP1075 within 1.1 C of it.** TMP117 +-0.1 C (`tmp117.txt` line 9); TMP1075 +-1 C max (`tmp1075.txt` line 149) ([DETAILS][DETAILS]; [INTERFACES][INTERFACES] 3.6). RAIL[5], U413 and U414: record | Every telemetry reading in this file | CAL holds the sensors' offsets ([INTERFACES][INTERFACES] 3.2) |
 | 3.6 | **Each heater loop's current.** **HEATERS ON** | The cover off, heaters on, transmit off. Park at the end | HEATER_MA[0..2], HEATER_MA3, FAULTS[4-7]. A scope across each 1 ohm sense resistor: R505, R516, R527, R541 (0-0.4 V) | Full scale 0.40 A a group ([THERMAL][THERMAL] 10.2). FAULTS[4-7] clear: each current follows its command. No overshoot or ringing on a small step: the SPICE run shows none, with a 2.4-8.1 us rise ([THERMAL][THERMAL] 11). **At a low supply: 0.40 A a loop while RAIL[0] reads 4.90 V or more** (4.40 V of string and sense plus the BCP56's 0.5 V VCEsat; under about 4.9 V a loop may fall short of 0.40 A, [THERMAL][THERMAL] 11, "Not checked"). **Below 4.90 V, record each loop's current against RAIL[0]:** a curve, not a failure. On RC2.1 a warm-up from a sagging Port B may not reach full scale on every loop: a known RC2.1 limit ([blockers][blockers]) that RC3's heater set removes. **Record RAIL[0] with all four loops at full command:** this +5V sets RC2.1's set-point offset ([CAMPAIGN][CAMPAIGN] 1; the table under this one). **With a loop commanded, the stuck-loop trip stays clear:** HEAT_STATE[15:12] reads 0 and STATUS[11] is clear. The trip fires when a group runs more than 50 mA over its command, or more than 25 mA over its design current, for 2 s; RC2.1 then zeroes every PWM, latched until a reset, and HEAT_STATE names the group (FG2, 2026-12-01) | The 7.5 W heater budget. An oscillating loop would be a spur source in the zone ([review A][review A] 4) | A stuck-loop trip: the group HEAT_STATE[15:12] names is the fault; a reset clears the latch. Otherwise none named. Nexperia's BCP56 model is still to fetch ([TO_FETCH][TO_FETCH]) |
-| 3.6a | **Port B's 5 V at the pod's own pin, under the heaters' full draw.** **HEATERS ON** | On a Brain-1, the cover on or off. Heaters on at their full cap (7.5 W: about 1.84 A from 5 V), transmit off. Park at the end | A multimeter, Kelvin-style: the + lead on F401's J1-side pad (+5V_SZG, the net of J1 pin 2), the - lead on TP415 or TP416; RAIL_MA[0] to confirm the draw; the same reading on FB401's J1-side pad (+3V3_SZG, J1 pin 40). Read: (1) +5V_SZG at 1.84 +-0.05 A, held 60 s, noting the Brain-1's supply (USB or barrel) and the air temperature; (2) +5V_SZG with the heaters off; (3) +3V3_SZG at full heat | **+5V_SZG at least 4.50 V at 1.84 A** (SYZYGY 1.1.1's -10 %); **+3V3_SZG at least 3.135 V** (its -5 %). Record both values in any case: the measured 5 V replaces SYZYGY's 4.50 V floor in the heater study, rerun with `sim/spice/heater_headroom.py --set pod_v5=<V>` (and pod_v33) ([PATH_MODEL][PATH_MODEL] 11.17.1; Simulation agent S6, 2026-12-01) | The heater groups' power at the cold end; step 3.6's full scale | Under 4.50 V: report the value and the drop from heaters off to on; the groups' power at the cold end then falls further ([PATH_MODEL][PATH_MODEL] 11.17.1). For RC3, whose one 3.3 V group is fed from J1 pin 40, the same step reads +3V3_SZG at 1.47 A |
+| 3.6a | **Port B's 5 V at the pod's own pin, under the heaters' full draw.** **HEATERS ON** | On a Brain-1, the cover on or off. Heaters on at their full cap (7.5 W: about 1.84 A from 5 V), transmit off. Park at the end | A multimeter, Kelvin-style: the + lead on F401's J1-side pad (+5V_SZG, the net of J1 pin 2), the - lead on TP415 or TP416; RAIL_MA[0] to confirm the draw; the same reading on FB401's J1-side pad (+3V3_SZG, J1 pin 40). Read: (1) +5V_SZG at 1.84 +-0.05 A, held 60 s, noting the Brain-1's supply (USB or barrel) and the air temperature; (2) +5V_SZG with the heaters off; (3) +3V3_SZG at full heat | **+5V_SZG at least 4.50 V at 1.84 A** (SYZYGY 1.1.1's -10 %); **+3V3_SZG at least 3.135 V** (its -5 %). Record both values in any case: the measured 5 V replaces SYZYGY's 4.50 V floor in the heater study, rerun with `sim/spice/heater_headroom.py --set pod_v5=<V>` (and pod_v33) ([PATH_MODEL][PATH_MODEL] 11.17.1; Simulation agent S6, 2026-12-01) | The heater groups' power at the cold end; step 3.6's full scale | Under 4.50 V: report the value and the drop from heaters off to on; the groups' power at the cold end then falls further ([PATH_MODEL][PATH_MODEL] 11.17.1). For RC3, whose one 3.3 V group is fed from J1 pin 40, the same step reads +3V3_SZG at about 1.45 A (`sim/budget.py`, 2026-12-09) |
 | 3.7 | **The outputs stay silent until told** | Parked; then the same with the FPGA not configured | A multimeter across R405, the 1 k pull-down on S_TX_EN; D404 (the TX LED); a spectrum analyser on J201 and J301 | S_TX_EN at most 0.33 V against the FPGA's configuration pull-ups ([INTERFACES][INTERFACES] 1, S4 on RC3, S0 on RC2.1). D404 dark. Nothing at the jacks | "A control whose idle must be safe" ([PLAN][PLAN] 5) | None named |
 | 3.8 | **Start-up and clocks** | Parked, from a fresh power-up | `dctx.py pod`; a watch | The pod is back at 0x31 with its ID. RESET_CAUSE reads 1 (power). UPTIME_S counts one a second: **3573-3618 counts over 3600 s at the bench, and within +-1 % over 0-85 C.** It counts SysTick on HSI16 (`firmware/src/target/hw_stm32.c` line 470): 15.88-16.08 MHz at 30 C, +-1 % over 0-85 C (`datasheets/txt/stm32g071cb.txt` lines 4234, 4236) | The STM32's clocks, GPIO modes, ADC and timers have never run ([firmware][firmware]) | None named |
 | 3.9 | **The watchdog (500 ms), and three power cycles in a row** | Parked after each power-up | RESET_CAUSE after each; `gateware/sw/podi2c.py` fire_watchdog() | Each time the pod returns to the bus with its outputs off and RESET_CAUSE 1. A watchdog reset reads 4. Fire it on purpose with `gateware/sw/podi2c.py`'s fire_watchdog() (BOOT_KEY 0x0D06): the pMCU makes the outputs and heaters safe, stops kicking the watchdog and resets 500 ms later, back with RESET_CAUSE 4 | The pod recovering by itself in flight | None named |
@@ -425,8 +450,9 @@ of that period across the pass band. The echo's height is the loop's gain. The l
 The pod's first bending mode with the cover on, held as it flies, against [DECISIONS][DECISIONS] B7's rule: a mid-span
 support in the cover if the mode is under 100 Hz. [review B][review B] B7's hand estimate was about 64 Hz, with the
 cover as dead mass on the board. The model ([mech/modes.txt](../mech/modes.txt), `mech/modes.py`) gives
-**137-182 Hz** with the cover as built: its two props (posts with silicone pads, pressing the board up at y 80) and its
-four lugs (the top shell's ends on the pod's four screws). Without the lugs it gives 60-105 Hz. With the far end free
+**137-182 Hz** on RC2.1 with the cover as built: its two props (posts with silicone pads, pressing the board up at y 80)
+and its four lugs (the top shell's ends on the pod's four screws). Without the lugs it gives 60-105 Hz. RC3's board and
+cover give 131-175 Hz, and 54-92 Hz without the lugs (docs/images/rc3/mech/modes_rc3.txt, 2026-12-09). With the far end free
 it gives 15 Hz. The mode's shape and where to tap: [docs/images/mech/modes_first.png](images/mech/modes_first.png).
 [mech/README.md](../mech/README.md) "Bending modes (B7)" has the reasons.
 

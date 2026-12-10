@@ -237,6 +237,12 @@ def parts():
     return {k: v for k, v in out.items() if v}
 
 
+# (the consistency audit, 2026-12-09) the pod's RC3 has no squarer: the LTC6957-1 (U101) is DNP and REF IN reaches the
+# LMX2572's OSCin through bypass links (docs/review/DECISIONS.md, Prompt 62), so P1 drops its term there (docs/THERMAL.md
+# 8.1 noted the error, high). The LMX2572's own input buffer is inside its 2.5 ps/C sibling figure. RC2.1 keeps it.
+SQUARER_FITTED = os.environ.get("DRONECHIRP_REV", "") != "rc3"
+
+
 def paths(P):
     """[(path id, label, budget ps, [(term, tempco key, [part names])])]: a term's temperature change is the mean over
     its parts' (one part each, but the passive path's), counted as a magnitude."""
@@ -249,8 +255,8 @@ def paths(P):
         lane = 0 if ch == "A" else 1
         ff = "TX flip-flop %s" % ch
         out.append(("P1", "chirp vs REF IN, %s" % row[8:], BUDGET["P1"][0],
-                    [("squarer", "LTC6957-1", ["reference input"]), ("PLL", "LMX2572", ["PLL"]),
-                     ("fan-out", "ADCLK944", ["fan-out"]), ("flip-flop", "NB7V52M", [ff]),
+                    ([("squarer", "LTC6957-1", ["reference input"])] if SQUARER_FITTED else []) +
+                    [("PLL", "LMX2572", ["PLL"]), ("fan-out", "ADCLK944", ["fan-out"]), ("flip-flop", "NB7V52M", [ff]),
                      ("passive path", "passive", [row])]))
         common = [("passive path", "passive", [row]), ("SAWs", "SAW x4", ["GNSS SAWs %d" % lane]),
                   ("LNAs", "LNA x4", ["GNSS LNAs %d" % lane]), ("fan-out skew", "ADCLK944", ["fan-out"])]
