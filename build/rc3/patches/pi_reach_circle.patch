@@ -1,0 +1,43 @@
+pi_reach_circle.patch - sim/pi/network.py, ON TOP OF pi_via_tap.patch.  Helper to Pod layout agent 20, 2026-12-09.
+NOT FOR FOLDING AS IS: it moves rail figures by up to 0.9 % (listed below), and those moves are not all explained.
+
+When an end's own cell is bare, cell_node looks for the nearest cell.  It counts in whole cells from the end's
+cell, over a square window.  So an end on a cell corner leans to one side.  The square's corners also reach
+0.49 mm when the cap is 0.3 mm.  This patch takes the cell nearest the point itself, among cells the cap could
+touch: centre within reach + h/sqrt2, inside the same window.
+  - 7_grow heater 4 R546 -> R545: 2.80 (pi_via_tap) -> 3.15 mV.  grow_back gives 3.36.  The difference is
+    the 0.3 mm barrel (0.88 -> 0.74 mV) plus 0.06 mV in the larger lands.  The In3 bend (44.5, 71.7) is a
+    free node again, as it is on grow_back.
+  - It moves figures on grow_back and c15h_s13.  The rails' copper_mv/drop_mv move by up to about 0.9 %:
+    - VIO about -0.35 %;
+    - +3V3 U406 input 28.22 -> 28.46 mV copper (c15h);
+    - heater 1 Q501 -> R505 +0.78 %;
+    - heater 2 R522 -> R521 +0.6 %;
+    - heater 2 HEAT2_I 1.95 -> 2.00 mV.  Its B.Cu end (51.9, 161.6) had been put on a cell 0.43 mm away
+      from a 0.3 mm cap.
+    Many worst_path breakdowns are re-ordered.  No verdict changes, and no gap appears or goes.
+    test_pi.py: PASS.
+--- a/sim/pi/network.py
++++ b/sim/pi/network.py
+@@ -94,12 +94,20 @@
+             if g.inside(i, j) and ix[i, j] >= 0:
+                 return ix[i, j]
+             if reach > 0:                    # a track ending just off a pad's edge
++                # (helper to Pod layout agent 20, 2026-12-09) the cell nearest the point itself, among those the cap
++                # could touch (centre within reach and half a cell's diagonal).  It was the nearest in whole cells from
++                # the point's own cell, over a square: an end on a cell corner leaned to one side (a B.Cu end on
++                # R546.1's corner took a via land's cell over the pad's), and the square's corners reached 0.49 mm
++                # for a 0.3 mm cap (an In3 bend 0.41 mm clear of a 0.6 mm via land was put on it, shorting 0.7 mm of
++                # track).  The window is as it was.
+                 r = int(math.ceil(reach / h))
+                 best = None
+                 for di in range(-r, r + 1):
+                     for dj in range(-r, r + 1):
+                         if g.inside(i + di, j + dj) and ix[i + di, j + dj] >= 0:
+-                            d = di * di + dj * dj
++                            d = math.hypot(g.x0 + (j + dj + 0.5) * h - x, g.y0 + (i + di + 0.5) * h - y)
++                            if d > reach + h / math.sqrt(2):
++                                continue
+                             if best is None or d < best[0]:
+                                 best = (d, ix[i + di, j + dj])
+                 if best:

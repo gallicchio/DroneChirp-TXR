@@ -81,11 +81,14 @@ full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
 - Its plan (supply rails, transceiver lanes and hand-planned rows) is g9.2, installed 2026-12-10. Its plan test lays
   every planned item with none refused and every supply rail whole, and passes the heater-temperature and
   thermal-timing gates. Its voltage-drop gate fails only on +3V3_PLL (1.47 % against 1 % on the planned board); the
-  finish's widening step brought that rail from 1.16 % to 0.897 % on an earlier board, and must do so again on the
-  closed one.
+  finish's widening step brings that rail to 0.777 % (the rehearsal finish, 2026-12-10).
 - The routing is being closed by rip-and-rework. The best board so far has 3 nets left in pieces by KiCad's count
-  (2026-12-10, 07:25), and its next closure step is running. The board's chain from plan to copper is recorded in
-  [docs/LAYOUT.md](docs/LAYOUT.md), which has the latest.
+  (2026-12-10). A rehearsal of the finish on it is ahead of RC2.1 on most checks, and the release bar for the rest is
+  in [docs/review/DECISIONS.md](docs/review/DECISIONS.md).
+- RC3's timing drift on a hot day trails RC2.1's (4.17 against 3.42 ps, both within the 4.6 ps gate). The cause is one
+  heater transistor placed close to its loop's sensor. The next round moves it and re-routes, which the thermal model
+  puts at about 2.9 ps. [docs/HANDOFF.md](docs/HANDOFF.md) and [docs/LAYOUT.md](docs/LAYOUT.md) have the state and
+  the next steps.
 - Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
   RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
 

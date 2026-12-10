@@ -1,0 +1,15 @@
+--- a/gen/tidy.py
++++ b/gen/tidy.py
+@@ -385,6 +385,12 @@
+     for z in zones.get(net, []):
+         if z.IsOnLayer(layer) and z.HitTestFilledArea(layer, vp, pcbnew.FromMM(r)):
+             return True
++        # (Pod layout agent 22, 2026-12-10; the coordinator's ruling on +5V_HEAT's feed) a zone not filled yet is judged
++        # by its outline: copper reaching r into it (tidy passes the half width less 0.05 mm, so real overlap, not edge
++        # to edge) is joined once the zone fills.  gen/board.py fills before both tidy passes, so this serves a board
++        # tidied unfilled; a planned end that only meets its pour edge to edge is still a stub (KiCad counts it apart).
++        if z.IsOnLayer(layer) and not z.IsFilled() and z.Outline().Collide(vp, pcbnew.FromMM(r)):
++            return True
+     return False
+ 
+ 

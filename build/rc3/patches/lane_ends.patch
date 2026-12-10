@@ -1,0 +1,101 @@
+lane_ends.patch -- helper to Pod layout agent 20, 2026-12-09 (agent 20's round 3, item 5).  Apply from the repo root:
+    patch -p1 < build/rc3/patches/lane_ends.patch
+What it changes (RC3 builds only: both changes stand behind gen/rev.RC3, so RC2.1's build is as it was):
+  1. gen/pairs.py _fanout: a fan-out's first cell lies on its piece's copper but not on its centre line, so the fan-out
+     met its piece only by overlap.  KiCad joins overlapping copper; sim/net_path.py (pair_skew) does not, and
+     gen/tidy.py can delete the stub the overlap was on.  With EXACT_END the fan-out gets a straight piece from its first
+     cell to the piece's nearest centre-line point (a track's end or middle, a via's or a pad's centre): end to end or a
+     T, which the walker follows.  Cases on c15h_s13 and dry_x3: RX0_P at J1.5's stub (0.175 mm) and P2C_CLK_N at its
+     escape via (0.150 mm; tidy later removed the via, which joined only B.Cu).
+  2. gen/revb_plan.py gtp_escapes: RC3's RX0 stubs stop straight south (RX1's keep their south-east diagonals).  RC3's
+     RX0 lane leaves J1 south-west to its via pair at (34.2, 13.6): the diagonal's far end dangled, tidy removed it, and
+     the lane's fan-out had been laid onto it.
+Not tried in a build (no gen/ edit while the closure reworks run).  Expect: pair_skew follows GTP RX0 and P2C_CLK, and a
+rescan (every lane net's track ends 0.05-0.3 mm apart on one net and layer, neither joined) finds none.
+diff -ru a/gen/pairs.py b/gen/pairs.py
+--- a/gen/pairs.py	2026-12-09 19:13:52.311029153 -0800
++++ b/gen/pairs.py	2026-12-09 19:13:52.319878219 -0800
+@@ -41,6 +41,14 @@
+ from array import array
+ 
+ import router as RR
++import rev as _REV
++
++# (helper to Pod layout agent 20, 2026-12-09) RC3: a fan-out's first cell lies on its piece's copper, not on its centre
++# line, so the fan-out met its piece only by overlap.  KiCad joins overlapping copper, but sim/net_path.py (pair_skew)
++# walks centre lines and gen/tidy.py may delete the stub the overlap was on: RX0_P at J1.5 and P2C_CLK_N at its escape
++# via, c15h_s13, 0.175 and 0.150 mm apart ("no copper from ...").  With EXACT_END the fan-out is joined to its piece's
++# nearest centre-line point (a track's end or middle, a via's or a pad's centre) by a straight piece.
++EXACT_END = _REV.RC3
+ 
+ W = 0.20                       # the legs (sim/rf_lines.DIFF_W)
+ GAP = 0.151                    # the gap (rf_lines.DIFF_GAP 0.15, and 1 um so nm rounding never makes 0.1499)
+@@ -898,6 +906,11 @@
+         if path:
+             n0 = len(R.items)
+             R.lay(net, path, w)
++            if EXACT_END:
++                L0, p0 = path[0][0], g.pos(path[0][1])
++                a0 = _piece_point(R, piece, p0, L0)
++                if a0 is not None and math.hypot(a0[0] - p0[0], a0[1] - p0[1]) > 1e-6:
++                    R.track(net, L0, a0, p0, w)
+             q = g.pos(path[-1][1])
+             if math.hypot(q[0] - end_pt[0], q[1] - end_pt[1]) > 1e-6:
+                 R.track(net, L, q, end_pt, w)
+@@ -907,6 +920,36 @@
+     return False
+ 
+ 
++def _piece_point(R, ids, p, L):
++    """The point of a piece's centre lines nearest p on router layer L: on a track of L (its end or its middle), a via's
++    centre, or the centre of a pad on L; None for an empty piece."""
++    best = None
++    for i in ids:
++        it = R.items[i]
++        if it.what == "dead":
++            continue
++        cands = []
++        if it.seg and it.seg[0] == "via":
++            cands.append((it.seg[1], it.seg[2]))
++        elif it.seg:
++            Ls, a, b, _w = it.seg
++            if Ls == L:
++                dx, dy = b[0] - a[0], b[1] - a[1]
++                n2 = dx * dx + dy * dy
++                t = 0.0 if n2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n2))
++                cands.append((a[0] + t * dx, a[1] + t * dy))
++        elif L in it.cells and "." in it.what and getattr(R, "pads", None) is not None:
++            ref, num = it.what.rsplit(".", 1)
++            xy = R.pads.xy.get((ref, num))
++            if xy is not None:
++                cands.append(xy)
++        for c in cands:
++            d = math.hypot(c[0] - p[0], c[1] - p[1])
++            if best is None or d < best[0]:
++                best = (d, c)
++    return best[1] if best else None
++
++
+ def _length(R, net, ids):
+     o = i = v = 0.0
+     for t in ids:
+diff -ru a/gen/revb_plan.py b/gen/revb_plan.py
+--- a/gen/revb_plan.py	2026-12-09 19:13:52.311093343 -0800
++++ b/gen/revb_plan.py	2026-12-09 19:13:52.319958479 -0800
+@@ -547,10 +547,15 @@
+     # and then 0.7 mm on the diagonal toward the muxes (south-east), each pair's P (west, outer) turning 0.207 mm lower
+     # so the diagonals stay 0.5 mm apart: the router goes on from ends side by side, heading away (the first try, with
+     # straight stubs only, had each pair's first leg turn across its second's stub end)
++    # (helper to Pod layout agent 20, 2026-12-09) RC3: RX0's lane (gen/rc3_lanes.json) leaves J1 south-west, to its via
++    # pair at (34.2, 13.6), so its diagonal pointed nowhere: its far end dangled, gen/tidy.py removed it, and the lane's
++    # fan-out, laid onto the diagonal's copper, was left touching the straight stub only by overlap (RX0_P, c15h_s13).
++    # RC3's RX0 stubs stop straight; RX1's lane leaves south-east, as the diagonals do, and keeps them
+     for net, num, d in (("RX0_P", "5", 0.207), ("RX0_N", "7", 0.0), ("RX1_P", "9", 0.207), ("RX1_N", "11", 0.0)):
+         p = pin("J1", num)
+         yb = p[1] + 1.925 + d
+-        cu.append(("track", net, 2, [p, (p[0], yb), (p[0] + 0.707, yb + 0.707)], 0.2))
++        straight = _rev.RC3 and net.startswith("RX0")
++        cu.append(("track", net, 2, [p, (p[0], yb)] + ([] if straight else [(p[0] + 0.707, yb + 0.707)]), 0.2))
+     return cu
+ 
+ 

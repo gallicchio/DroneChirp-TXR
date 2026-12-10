@@ -1005,7 +1005,9 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
      IMU_SA0, Net-(U102-VbiasVCO2), DET_CLK, Net-(U102-VrefVCO2), SPI_SCK, Net-(U103-VREF), Net-(C515-Pad1),
      Net-(U501C--), BAND_A_V1, FF_EN_B, NRST; KiCad 3 / 9.
   6. **a22_zy95 / a22_zy96** (g9.2, b048e0bd014b): rework of zv93, seeds 95 / 96, rip as listed above; zy95 the 3
-     soft, zy96 their g9.2 rows hard.
+     soft, zy96 their g9.2 rows hard. **zy95 ended 09:11: KiCad 3 / 7** (SNS_SCL 2, SNS_SDA 4, Net-(C501-Pad1) 1;
+     router 4 after the repair, negotiation 3 -> 6 undone): **the zt line's best board**,
+     build/rc3/runs/a22_zy95/hardware/DroneChirp-TXR.kicad_pcb. zy96 stopped 08:45 (router 10 after its wider repair).
   7. **The finish** (to come): FIX_PLAN=build/rc3/runs/pb12/rails.kicad_pcb, plus g9.1/g9.2's rows only where the board
      carries the same copper (#1 +3V3, #4 +2V8_GNSS, and the nets zy96 re-lays), tools/rc3/restore_items.py from pb15.
 - **The coordinator's ruling on a zt board (07:32):** plan_ends.py on the closed board before the finish and after it,
@@ -1060,8 +1062,10 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 (Kept current from 08:10; the final lines are written last.)
 
 - **Release line: the zt line** (the coordinator, 07:32). Its chain is listed above (c15h_s13 -> z2 -> zs61 -> zt91 ->
-  zv93 -> zy95/96). **Best board by KiCad's count: a22_zv93, 3 nets / 9 links** (SNS_SCL 3, SNS_SDA 5,
-  Net-(C501-Pad1) 1), build/rc3/runs/a22_zv93/hardware/DroneChirp-TXR.kicad_pcb, unless zy95/zy96 beat it (below).
+  zv93 -> zy95). **Best board by KiCad's count: a22_zy95, 3 nets / 7 links** (SNS_SCL 2, SNS_SDA 4,
+  Net-(C501-Pad1) 1), build/rc3/runs/a22_zy95/hardware/DroneChirp-TXR.kicad_pcb (zv93 3 / 9, the rehearsal's board).
+- **Nothing of ours runs at hand-back** (build/rc3/a22_pgids.txt: every job ended or stopped by PGID, losing runs pruned
+  to board, run.log, run.sh, INPUTS.txt, KICAD.txt).
 - **The zu line (pure g9) stalled;** its record is build/rc3/runs/a22_zu01 (KiCad 7/9).
 - **Plans:** gen/rc3_slow.json = g9.2 (b048e0bd014b; plan test pb15, plan_gates as pb14/pb13); g9.1 (63a7962f67da,
   pb14), g9 (342749375aa7, pb13), g8b, g8 all kept and un-ignored in .gitignore.
@@ -1089,6 +1093,110 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     hug (translate_board.py --hug) is not run in finish.sh.
   - **S6 list (outside every box, to the coordinator item by item on the closed board):** fast_return 19, power_vias 44,
     return_vias 17, pair_planes 14, shunt_gnd 4, ep_vias 1, uncoupled 9 (the model).
+
+#### Next commands, in order (for the next session; copy them)
+
+0. **First: the 9f / g10 round (the coordinator, 09:02: the owner allows moving Q501 and re-routing for it; no rush).**
+   The zt line's step below becomes a fallback, run only on idle cores.
+   - **Placement 9f from 9e with Q501 at least 25 mm from its sensor U505** (layout A has 13.7 mm; RC2.1's spot was
+     27.5 mm; a22h's model: Q501 alone at RC2.1's spot (55.5, 64.0) gives P2f worst 2.92 ps against 4.15, the hot-day
+     SAWs +0.81 C). Q501's drain pour, its string R511 (3.3 V group 1) and +3V3_HTR's path go with it (checks.py's
+     drain_pour 120 mm2, heat33_path, drain_guard; the Tj gate). tools/rc3/make_placement.sh / place_moves.py /
+     moves_9e.json are 9e's recipe.
+   - **Check 9f with the gate's thermal model before any routing:** tools/podfix/thermal_gate.sh on the placement (P2f
+     worst, and its hot-day number against RC2.1's 3.42 ps), and heater_tj.sh. a22h's runner (build/rc3/a22h/gate.sh,
+     run.py, mkplace.py) moves a part in the model.
+   - **Then plan g10 from g9.2, re-laying only the rows Q501's move touches** (cut_rows.py round the moved pads, trials
+     as agent 21's g9W; plan_rows.py / moved_rows.py to show what moved; plan_ends.py 0), **its plan test (pb16) with
+     plan_gates.sh, and a full-build campaign** (tools/rc3/campaign.sh, NEGOTIATE, HALO, ANALOG_OUTER), closure steps
+     with every rip list from link_walls.py, and the finish as below.
+   - **Next-revision items the same re-placement could fold in** (each needs its own yes): the uncoupled stretches'
+     fix list (agent 21's state: CLK_Q2 / CLK_Q0 at U103: R114 and its via, R132, R133, C146, R137 off the lanes'
+     side-by-side spots; the sampler clocks: R115-R118, C723/C724/C823/C824; TX0 / TX1 at J1: lay each lane's via
+     pair side by side; every fan-out at U103, the samplers and J1 inside the 1.5 mm breakout budget), which S6's model
+     closes for RC3 otherwise; the pads walled by the plan's own copper in every campaign (INJ0_N at R285.2 by
+     Net-(U201-R); Net-(D402-K) at D402.1 / R439.2; C501.1 boxed by REF_FILTA, SQ_P and Net-(C515-Pad1); C827.2's GND
+     island); analog_ref's rail-facing sense runs (HEAT1_I In3 34.6 mm under +2V5_CML, FF_NTC_A_P 21.4 mm, HEAT4_I
+     14.4 mm under +3V3_RF on dry_zv93).
+
+1. **(Fallback, idle cores only) The base: a22_zy95, KiCad 3 nets / 7 links** (SNS_SCL 2, SNS_SDA 4, Net-(C501-Pad1)
+   1; zv93 3 / 9; zy96 stopped at router 10). Its stuck nets' walls (link_walls.py, 09:12): DET_CLK, SPI_SCK,
+   Net-(C3401-Pad2), Net-(C3403-Pad2), IMU_SA0, IMU_SDX, Net-(U102-VbiasVCO2), Net-(U103-VREF), Net-(C515-Pad1),
+   Net-(U501C--), and Net-(C122-Pad1) (charge pump), Net-(R544-Pad2) (heater string link), REF_SQIN_N (hard row), left:
+   ```
+   cd ~/pcbs/DroneChirp-TXR
+   BEST=build/rc3/runs/a22_zy95/hardware/DroneChirp-TXR.kicad_pcb      # the best: KiCad 3 / 7 (09:11)
+   python3 tools/rc3/kicad_pieces.py $BEST --json /tmp/best_pieces.json
+   ~/.local/kicad10/AppDir/AppRun python3.11 tools/rc3/link_walls.py $BEST /tmp/best_pieces.json 1.2 gen/rc3_slow.json
+   ```
+2. **The next zt step (the coordinator, 07:54): the stuck nets, +5V_HEAT with its g9.2 rows hard (the 1.0 mm feed and
+   g9.1's jog), the router walls at the link ends; at most 15 nets; two seeds.** On zy95 (14 nets):
+   ```
+   RIP='SNS_SCL,SNS_SDA,Net-(C501-Pad1),+5V_HEAT,DET_CLK,SPI_SCK,Net-(C3401-Pad2),Net-(C3403-Pad2),IMU_SA0,IMU_SDX,Net-(U102-VbiasVCO2),Net-(U103-VREF),Net-(C515-Pad1),Net-(U501C--)'
+   ROWS_SOFT='SNS_SCL,SNS_SDA,Net-(C501-Pad1)' bash tools/rc3/rework.sh a23_zz97 $BEST 97 "$RIP" 9e DRONECHIRP_NEGOTIATE=1 DRONECHIRP_HALO=1 DRONECHIRP_ANALOG_OUTER=1 > build/rc3/launch_a23_zz97.txt 2>&1 < /dev/null &
+   ROWS_SOFT='SNS_SCL,SNS_SDA,Net-(C501-Pad1)' bash tools/rc3/rework.sh a23_zz98 $BEST 98 "$RIP" 9e DRONECHIRP_NEGOTIATE=1 DRONECHIRP_HALO=1 DRONECHIRP_ANALOG_OUTER=1 > build/rc3/launch_a23_zz98.txt 2>&1 < /dev/null &
+   cat build/rc3/runs/a23_zz97/run.pid build/rc3/runs/a23_zz98/run.pid      # record both PGIDs
+   grep -o 'DRONECHIRP_REWORK_ROWS=[^ ]*' build/rc3/runs/a23_zz9?/run.sh     # +5V_HEAT must be in both
+   ```
+   Both seeds route the three signal nets free (as zt/zv/zy95) and lay +5V_HEAT's rows hard: zy96, which laid the three
+   nets' g9.2 rows hard, disturbed 26 nets round them and stood at router 10 after its wider repair (stopped 08:45).
+   Expect +5V_HEAT's long 1.0 mm rows to displace router copper too: if the first pass is far behind, stop it early. Never pipe rework.sh (its background child holds the pipe). A
+   step takes about 1 h 36 min.
+
+   **The release bar on the rehearsal's level-or-behind items (the coordinator, 08:35; DECISIONS.md):**
+   - **Must PASS on the release board** (fixed in the closure or the finish): launch_check --in2 (2 failures on
+     dry_zv93) and JLC in5_split (23 crossings on 8 nets): signals over plane splits; **DRC at 0** (dry_zv93's 19
+     violations: track_dangling 9, via_dangling 5, silk_over_copper 2, silk_overlap 2, zones_intersect 1; its 9
+     parity items are all footprint_symbol_field_mismatch "Missing symbol field 'Production'" on the MMCX test jacks
+     J102, J103, J104, J202, J203, J302, J303, J702, J802: a field on the footprints their symbols lack, for gen's
+     schematic or footprint side); **the dc IPC row on +2V5_CML** (g8b's 0.20 mm In2 row at 0.615 A, at (92.1, 54.3)):
+     widen it with widen_net.py in the finish (as the pll step does +3V3_PLL), or re-lay g9.2's +2V5_CML rows in the next
+     step if DRC won't let it widen; **the sheet:** the real finish runs translate_board.py --hug.
+   - **fast_return:** the 19 outside the boxes reach 0 or come to the coordinator item by item, and the total at most
+     30 (RC2.1 40). The knob that adds return vias is fix_vias.py's "ret" fix (a ground via 0.66-1.00 mm off each
+     listed fast via, RET_RING; run alone with --only ret, more passes with --rounds N); --nudge-planned (moves a
+     planned ground via too: 37 on dry_z2) needs a ruling first.
+   - **To the coordinator item by item, with the facts:** analog_ref's 10 nets (for each its bandwidth or filter, the
+     rail above or below it and that rail's noise source; the planned HEATn_I rows under +2V5_CML / +3V3_RF are
+     expected to be slow sense lines); cp_ground's 13.2 of 73.0 mm.
+   - Thermal P2f (4.17 on dry_zv93) stays the recorded hot-day exception; uncoupled 11/11 the known limit.
+3. **When a board reaches 0 nets / 0 links by kicad_pieces.py (GND included), before its finish:**
+   ```
+   B=build/rc3/runs/<closed>/hardware/DroneChirp-TXR.kicad_pcb
+   K="$HOME/.local/kicad10/AppDir/AppRun python3.11"
+   $K tools/rc3/plan_in.py build/rc3/runs/pb12/rails.kicad_pcb $B --box all --nets "$(cat build/rc3/a22/hard_nets.txt)"   # against c15h_s13's 71 (tune's meanders)
+   python3 tools/rc3/plan_rows.py $B build/rc3/rc3_slow_g8b.json build/rc3/rc3_slow_g9_2.json
+   bash build/rc3/a22/moved_board.sh $B <tag>          # moved rows against pb12 -> build/rc3/a22/moved_<tag>.json
+   python3 tools/rc3/anchor_check.py $B
+   python3 tools/rc3/plan_ends.py $B --rules $(dirname $B) --json build/rc3/a22/ends_<tag>.json
+   python3 tools/rc3/plan_ends_fix.py $B build/rc3/a22/ends_<tag>.json <OUT>   # one segment each; HOLD over 0.05 mm2 -> coordinator
+   ```
+   Then on OUT: kicad_pieces.py --refill (no net worse), KiCad's DRC refilled (no new violation), plan_ends.py again
+   (0). **+5V_HEAT:** its narrowest segment from the entry pour to the strings at least 0.80 mm (Power_5V), KiCad 0,
+   dc.py +5V with no MODEL GAP (the coordinator's conditions).
+4. **g9.2's rows the zt board carries:** #1 +3V3 and #4 +2V8_GNSS (as on dry_zv93), plus the nets the step re-laid:
+   ```
+   python3 tools/rc3/restore_items.py build/rc3/runs/pb15/rails.kicad_pcb <OUT> <s1> +3V3 108.8,56.95,109.15,57.05 --layers F.Cu
+   python3 tools/rc3/restore_items.py build/rc3/runs/pb15/rails.kicad_pcb <s1> <s2> +2V8_GNSS 72.15,62.55,72.95,62.85 --layers F.Cu
+   cp -r $(dirname $B)/checks $(dirname <s2>)/
+   ```
+5. **The finish (about 60 min; dry_zv93 took 53):**
+   ```
+   FIX_PLAN=$PWD/build/rc3/runs/pb12/rails.kicad_pcb setsid nohup bash tools/rc3/finish.sh FINAL <s2> > build/rc3/finish_FINAL.log 2>&1 < /dev/null &
+   ```
+   Then plan_ends.py on build/rc3/finish/FINAL's last board (0); translate_board.py --hug, then --check (140 x 235 mm at
+   (25, 15)); hole_keepout.py; the silk read (CLAUDE_PCB.md section 6, DECISIONS' silk rulings); the gate table and S6:
+   ```
+   python3 build/rc3/a22/gate_pair.py build/rc3/finish/FINAL/gates build/rc3/rc21_gates/gates build/rc3/a22/gate_table_FINAL_vs_rc21.txt
+   python3 tools/rc3/s6_list.py build/rc3/finish/FINAL/gates --moved build/rc3/a22/moved_<tag>.json=zt-line --out build/rc3/a22/s6_list_FINAL.txt
+   ```
+   Bring the coordinator, item by item: fast_return (must end clearly ahead of RC2.1's 40), analog_ref, cp_ground,
+   in2, in5_split, the +2V5_CML IPC row, +5V's DC, P2f (the recorded exception under 4.6), and the S6 "outside" items.
+6. **Thermal:** on the closed board, the gate's model at each of CAMPAIGN.md's set points for RC3 and RC2.1 (THERMAL.md
+   16's open item: the 0 C campaign at 55 C read 4.82 ps).
+7. **Docs:** README, docs/DETAILS.md, THERMAL.md and BRINGUP.md lines citing pb13 (`grep -n pb13`) to the closed
+   board's numbers; the shared BOARD_COMPARISON.md and DESIGN_REVIEW_PROMPT.md as a patch for the coordinator
+   (tools/parity_check.py --push). Not installed into hardware/ until the coordinator says.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

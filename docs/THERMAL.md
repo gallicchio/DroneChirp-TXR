@@ -984,6 +984,10 @@ only: the floor rule is judged by the gate's own model, as RC2.1's 3.42 was.
 - If the closed board stays behind RC2.1 but under 4.6 ps, it is a recorded exception for RC3: hot day only, cause
   identified, fix listed for the next revision.
 - **For the next placement:** Q501 at least 25 mm from its sensor U505, as on RC2.1. The model measures -1.23 ps for it.
+- **Changed at 09:02 (the coordinator, with the owner's yes to moving Q501 and re-routing for it):** the next round
+  starts from placement 9f with Q501 at least 25 mm from U505, checked with this gate's model (P2f worst, and its hot
+  day against RC2.1's 3.42 ps) before any routing; then plan g10, its plan test and a campaign (docs/LAYOUT.md, agent
+  22's next commands).
 - **The hot day in flight is a campaign setting, not hardware.** Section 14's rule already flies a 40 C day at 69 C
   (3.69 ps).
 

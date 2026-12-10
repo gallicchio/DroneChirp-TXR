@@ -28,7 +28,36 @@ Read these, in this order:
 
 ## 2. RC3's state at the hand-off
 
-<!-- STATE: filled at 09:45 from Pod layout agent 22's final report -->
+*From Pod layout agent 22's final report at 09:12. Nothing of this session's was running at 09:13: every PGID in
+build/rc3/a22_pgids.txt was checked.*
+
+- **RC3 isn't closed.** The best board is build/rc3/runs/a22_zy95, at **KiCad 3 nets / 7 links** in pieces:
+  SNS_SCL 2, SNS_SDA 4, Net-(C501-Pad1) 1.
+  - It is on the zt line, which became the release line once the pure-g9 line stalled.
+  - Its chain (recorded in LAYOUT.md): c15h_s13 (g8) -> z2 (g8b) -> zs61 (g8b) -> zt91 (g9) -> zv93 (g9) -> zy95
+    (g9.2).
+  - It fits neither plan exactly: earlier repairs re-routed parts of 17 of g8b's planned nets, S_RX_SEL, TX_EN_3V3,
+    +5V_HEAT and SPI_MOSI among them. Its hard rows match c15h_s13's.
+  - Its +5V_HEAT is router copper at 0.60 mm, with a 0.15 mm neck. That fails the 07:54 ruling, and the zt fallback
+    step re-lays it.
+- **The installed plan is g9.2** (gen/rc3_slow.json, b048e0bd014b). Its plan test pb15 passes: nothing refused, rails
+  whole, plan_ends 0. Every plan in the chains is tracked as build/rc3/rc3_slow_{g8,g8b,g9,g9_1,g9_2}.json.
+- **The rehearsal finish on zv93** gives the gate table against RC2.1 and S6's list (build/rc3/a22/). Section 3,
+  item 4 has the results and the release bar.
+- **The next round, the owner's call (Prompt 80): move Q501.** Placement 9f puts Q501 at least 25 mm from its sensor
+  U505; check it in the thermal model first. Then plan g10 from g9.2, plan test pb16, and a full-build campaign. The
+  uncoupled stretches' fix list and the pads that kept being walled in are named in LAYOUT.md to fold in at the same
+  time.
+  - The zt line's next step (zy95, +5V_HEAT's rows hard, seeds 97/98) is a fallback, on idle cores only.
+  - **The commands for both, ready to copy, are in docs/LAYOUT.md under "Next commands, in order".**
+- **Rough time to closure** after the restart: about 10-14 hours of machine time. That covers the placement check
+  and plan test (about 1 h 10 min), a campaign (about 1 h 40 min), 4-5 closure steps (about 1 h 40 min each), and the
+  finish (about 1 h). It isn't certain to close in that time.
+- **Pending rulings:**
+  - On the closed board, item by item: analog_ref's 10 nets, cp_ground, and fast_return's items outside the boxes.
+  - fix_vias.py --nudge-planned (37 items on dry_z2): the coordinator's pre-ruling is to allow it outside the EM boxes,
+    with every nudged item listed; a nudge inside a box comes to the coordinator.
+  - build/rc3/patches/*.patch are now tracked as the record. The tidy patch stays unapplied.
 
 ## 3. What is left before RC3 can be ordered, in order
 

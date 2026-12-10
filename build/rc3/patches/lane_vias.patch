@@ -1,0 +1,53 @@
+lane_vias.patch -- helper to Pod layout agent 20, 2026-12-09 (round 4; the coordinator's "What counts as coupled").  Apply
+ON TOP OF build/rc3/patches/lane_ends.patch, from the repo root:
+    patch -p1 < build/rc3/patches/lane_ends.patch && patch -p1 < build/rc3/patches/lane_vias.patch
+What it changes (RC3 only, behind gen/rev.RC3): gen/revb_plan.py gtp_escapes, the planned escapes out of J1 that the TX0
+and TX1 lanes start from.  Both stay inside their lane's own B.Cu corridor in gen/rc3_lanes.json (TX0: x 31.0-37.0,
+y 0.3-3.6; TX1: x 34.0-38.0, y 4.6-9.0) and move no part:
+  1. TX0 (its lane leaves the vias south on In3): the two vias on one line across that run, P's from (33.72, 2.47) to
+     (33.70, 2.17), N's from (34.32, 2.17) to (34.42, 2.17), 0.72 mm apart (0.27 mm between pads); each leg's 45-degree
+     run onto its via from its pin's line; P's run passes N's via 0.18 mm clear.
+  2. TX1 (its lane leaves the vias south-east on In3, P on the south-west side): P's via from (35.60, 5.35) to
+     (35.75, 5.67), N's from (36.30, 5.60) to (36.30, 5.10): 0.79 mm apart across that run.  P's via stays 0.25 mm clear
+     of +5V_SZG's planned 0.3 mm In2 rail at y 6.3 (a first try 0.48 mm lower cut it: refused).
+Not in it (each needs a part moved, or is P28's EM-verified copper): CLK_Q2 and CLK_Q0 at U103 (R114, R111 and the
+DET_CLK and TP_CLK_3G75 taps stand where the second via would go), the sampler clocks (pull-downs and DC blocks on
+0.5 mm-pitch legs), RX1's J1 stubs, LOOP0's escape from U712 (gen/routes.py's P28 leg ties).
+diff -ru a/gen/revb_plan.py b/gen/revb_plan.py
+--- a/gen/revb_plan.py	2026-12-09 19:38:09.574615050 -0800
++++ b/gen/revb_plan.py	2026-12-09 19:38:09.583395107 -0800
+@@ -494,16 +494,30 @@
+     rows, to two vias clear of the row (R497's pad 2 stands over its north side).  The router goes on from the vias as a
+     pair.  Each leg's stub and via are mirror images of its partner's.  pin(ref, num) -> (x, y)."""
+     cu = []
++    import rev as _rev
+     p6, p8, p10, p12 = pin("J1", "6"), pin("J1", "8"), pin("J1", "10"), pin("J1", "12")
+     top = p6[1] - 0.725                                          # the row's pads' north end
+     v0p, v0n = (p6[0] - 0.53, top - 0.725), (p8[0] - 0.43, top - 1.025)
+-    cu.append(("track", "TX0_P", 2, [p6, (p6[0], top - 0.195), v0p], 0.2))
+-    cu.append(("track", "TX0_N", 2, [p8, (p8[0], top - 0.595), v0n], 0.2))
+-    cu += [("via", "TX0_P", v0p), ("via", "TX0_N", v0n)]
++    p_bend, n_bend = (p6[0], top - 0.195), (p8[0], top - 0.595)
+     bot = p10[1] + 0.725                                         # their south end
+     v1p, v1n = (p10[0] - 0.15, bot + 0.705), (p12[0] + 0.05, bot + 0.955)
++    n1_bend = (p12[0], bot + 0.305)
++    if _rev.RC3:
++        # (helper to Pod layout agent 20, 2026-12-09; the coordinator's "What counts as coupled": the staggered via pairs
++        # are the fault) each via pair side by side across the run its lane leaves them on, on In3:
++        # TX0 runs south: both vias on one line across it, 0.72 mm apart (0.27 mm between the pads; P's 45-degree run
++        # passes N's via 0.18 mm clear), each leg's 45-degree run onto its via from its pin's line
++        v0p, v0n = (p6[0] - 0.55, top - 1.025), (p8[0] - 0.33, top - 1.025)
++        p_bend, n_bend = (p6[0], v0p[1] + 0.55), (p8[0], v0n[1] + 0.33)
++        # TX1 runs south-east, P on the south-west side: N's via 0.5 mm higher than it was and P's 0.32 mm lower, 0.79 mm
++        # apart across that run; P's stays 0.25 mm clear of +5V_SZG's In2 rail at y bot + 1.655 (its 0.3 mm track)
++        v1p, v1n = (p10[0], bot + 1.025), (p12[0] + 0.05, bot + 0.455)
++        n1_bend = (p12[0], bot + 0.255)
++    cu.append(("track", "TX0_P", 2, [p6, p_bend, v0p], 0.2))
++    cu.append(("track", "TX0_N", 2, [p8, n_bend, v0n], 0.2))
++    cu += [("via", "TX0_P", v0p), ("via", "TX0_N", v0n)]
+     cu.append(("track", "TX1_P", 2, [p10, v1p], 0.2))
+-    cu.append(("track", "TX1_N", 2, [p12, (p12[0], bot + 0.305), v1n], 0.2))
++    cu.append(("track", "TX1_N", 2, [p12, n1_bend, v1n], 0.2))
+     cu += [("via", "TX1_P", v1p), ("via", "TX1_N", v1n)]
+     # P2C_CLK (pins 33, 35, the odd row): both south on B.Cu in the 1.1 mm between S_F9PB_SCL's track (x 45.8) and the
+     # row's next pins, P's via 0.5 mm west of its line at 8.5 mm, N's 9.2 mm down (the vias 0.86 mm apart, as rev B's

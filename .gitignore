@@ -91,3 +91,13 @@ __pycache__/
 /hardware/lib/DroneChirp.3dshapes/*BWMMCX*
 /gen/vendored/*BWSMA*.wrl
 /gen/vendored/*BWMMCX*.wrl
+# The patches agents wrote for the coordinator (applied or not, the record), and a22h's thermal what-if summary
+# (docs/THERMAL.md 16) (the coordinator, 2026-12-10)
+!/build/rc3/patches/
+/build/rc3/patches/*
+!/build/rc3/patches/*.patch
+!/build/rc3/a22h/
+/build/rc3/a22h/*
+!/build/rc3/a22h/exp/
+/build/rc3/a22h/exp/*
+!/build/rc3/a22h/exp/summary.txt

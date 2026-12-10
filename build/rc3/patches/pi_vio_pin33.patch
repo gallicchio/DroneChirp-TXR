@@ -1,0 +1,131 @@
+--- a/sim/pi/cases_pod.py
++++ b/sim/pi/cases_pod.py
+@@ -95,7 +95,7 @@
+     out.append(dict(rail="heaters", strings=strings, sense={1: "R505", 2: "R516", 3: "R527", 4: "R541"},
+                     amps=HEATER_A, v=5.0, limit_pct=3.0, precision=False))
+     if RC3:
+-        _rc3(out, adl, pe)
++        _rc3(out, adl, pe, b)
+     return out
+ 
+ 
+@@ -114,9 +114,31 @@
+ RC3_GROUP1_A = 0.75                 # the 3.3 V group (2.5 W at 3.3 V)
+ TPS22975_RON = 0.023                # TPS22975N on-resistance, ohm: 16 mohm typical at 5 V, the high-temperature maximum
+ NETTIE_R = 0.001                    # NT401's copper (a 0.5 mm pad pair): a token, so the solve sees a part
++# (helper to Pod layout agent 20, 2026-12-09) RC3_PLAN section 3's second T row and section 9 rows 17, 57 and 71:
++#   - J1's 3.3 V pin (pin 40, +3V3_SZG) at full heat, 1.6 A or less of SYZYGY's 2 A a pod (docs/review/DECISIONS.md
++#     "The pod's RC3", Thermal (T1): "the 3.3 V pin's total at full heat is 1.6 A or less"; docs/THERMAL.md: "over the
++#     1.6 A condition, under SYZYGY's 2 A").  The total (dc.py's pin row): every sink of the +3V3 case (U406's and
++#     U901's inputs, the pMCU, string 1 at RC3_GROUP1_A) and the +3V3 loads build/budget.json lists that the case does
++#     not draw (the RX muxes and tap switches, the band switches, the sensors: an upper bound, since RC3 moves U712, U812
++#     and U410 to +3V3_RF; the TLV9064 is on +5V on RC3).
++#   - VIO (J1 pin 39, the carrier's; the DNA holds it at 3.3 V: docs/INTERFACES.md) as a rail of the DC solve, its drop
++#     against SIMULATION_PLAN 3.2's 3 % ("3 % on the rest") as +3V3's: each chip's supply pin at its data sheet's maximum
++#     (SN65LVDS2 ICC 7 mA, no load; TCA4307 4.5 mA, at 5.5 V; 74LVC1G17/2G17 10 uA; 74LVC1T45 ICCA 2 uA) and each pull-up
++#     to VIO at VIO / R, its line held low (the bound).  The LVDS receiver's switching current into S_REF_MON is not in
++#     its "no load" figure and is not counted.  No PDN target is ruled for VIO, so pdn.py skips it (pdn=False).
++PIN33_LIMIT_A = 1.6                 # A, J1's 3.3 V pin at full heat (the condition of T1's 3.3 V string)
++PIN33_OF_A = 2.0                    # A, SYZYGY's 3.3 V limit a pod
++VIO_V = 3.3
++VIO_ICS = [("U105", "1", 0.007, "SN65LVDS2 U105 (ICC max, no load)"),
++           ("U903", "8", 0.0045, "TCA4307 U903"), ("U906", "8", 0.0045, "TCA4307 U906"),
++           ("U902", "5", 10e-6, "74LVC1G17 U902"), ("U907", "5", 10e-6, "74LVC1G17 U907"),
++           ("U904", "5", 10e-6, "74LVC2G17 U904"), ("U905", "5", 10e-6, "74LVC2G17 U905"),
++           ("U401", "1", 2e-6, "74LVC1T45 U401 VCCA"), ("U403", "1", 2e-6, "74LVC1T45 U403 VCCA")]
++VIO_PULLUPS = {"R151": 20e3, "R403": 20e3, "R426": 10e3, "R437": 10e3, "R448": 10e3, "R450": 10e3, "R914": 10e3,
++               "R910": 4.7e3, "R911": 4.7e3, "R912": 4.7e3, "R913": 4.7e3, "R917": 4.7e3, "R918": 4.7e3}
+ 
+ 
+-def _rc3(out, adl, pe):
++def _rc3(out, adl, pe, b):
+     by = {c["rail"]: c for c in out}
+     for r in ("+2V5_CML", "+3V3_PLL", "+3V3_RF"):
+         by[r].pop("waiver", None)
+@@ -141,6 +163,15 @@
+     h = by["heaters"]
+     h["amps"] = {1: RC3_GROUP1_A, 2: RC3_GROUP_A, 3: RC3_GROUP_A, 4: RC3_GROUP_A}
+     h["v"] = {1: 3.3, 2: 5.0, 3: 5.0, 4: 5.0}
++    drawn = ("pMCU", "TLV9064")                    # a sink of the case; on +5V on RC3
++    v33["pin_total"] = dict(
++        pin="J1.40 (+3V3_SZG)", limit_a=PIN33_LIMIT_A, of_a=PIN33_OF_A, what="at full heat (string 1 at %.2f A)" % RC3_GROUP1_A,
++        extra=[(d["ma"] / 1e3, d["name"]) for d in b["power"]["loads"] if d["rail"] == "+3V3" and not d["name"].startswith(drawn)])
++    out.insert([c["rail"] for c in out].index("heaters"), dict(
++        rail="VIO", v=VIO_V, limit_pct=3.0, precision=False, pdn=False,
++        nets=["VIO"], source=("J1", ["39"]), lumped=[],
++        sinks=[(u, [p], a, n) for u, p, a, n in VIO_ICS] +
++              [(r, ["1"], VIO_V / ohm, "pull-up %s %gk (line low)" % (r, ohm / 1e3)) for r, ohm in sorted(VIO_PULLUPS.items())]))
+ 
+ 
+ # ---- the PDN model's sources, series parts and targets (pdn.py) -------------------------------------------------
+--- a/sim/pi/dc.py
++++ b/sim/pi/dc.py
+@@ -12,7 +12,10 @@
+   heat   IPC-2152 for a 10 C rise, through Brooks and Adam's fit to its baseline chart (no planes, the conservative
+          case): dT = 215.3 I^2 W^-1.15 Th^-1 (I in A, W and Th in mils).  A pour is taken as the track that would carry
+          its whole current at its peak sheet density (W_eff = I_total / K_max);
+-  vias   1.0 A a 0.25 mm barrel (the same fit with W = its circumference, Th = 18 um: 1.3 A; 1.0 A kept as margin).
++  vias   1.0 A a 0.25 mm barrel (the same fit with W = its circumference, Th = 18 um: 1.3 A; 1.0 A kept as margin);
++  pins   (2026-12-09) a case with "pin_total" (its source pin's whole current: every sink of the case and the loads it
++         names but does not draw, "extra") against that pin's limit; budget arithmetic, not a solve, so it is reported
++         even when the rail's copper cannot be solved.
+ Copper at 70 C (the zone holds 65 C; its hottest parts run 80 C): rho x 1.197; the 20 C figures scale by 1/1.197.
+ 
+     python3 sim/pi/dc.py --board pod [--h 0.1] [--temp 70] [--json build/pi/dc_pod.json] [--plots docs/images/sim]
+@@ -370,10 +373,12 @@
+         lay = f[2] if len(f) > 2 else None
+         B.tracks[net] = [(l, x1, y1, x2, y2, max(ww, w) if ww >= 0.35 and (lay is None or l == lay) else ww)
+                          for (l, x1, y1, x2, y2, ww) in B.tracks[net]]
+-    out = dict(board=a.board, pcb=B.d["pcb"], h_mm=a.h, copper_c=a.temp, rails=[], heaters=[], widen=a.widen)
++    out = dict(board=a.board, pcb=B.d["pcb"], h_mm=a.h, copper_c=a.temp, rails=[], heaters=[], pins=[], widen=a.widen)
+     for case in CS.cases(root):
+         if a.only and case["rail"] != a.only:
+             continue
++        if case.get("pin_total"):
++            out["pins"].append(pin_total(case))
+         if case["rail"] == "heaters":
+             out["heaters"] = run_heaters(B, case, a.h, a.temp)
+             continue
+@@ -398,6 +403,17 @@
+         print("->", dst)
+ 
+ 
++def pin_total(case):
++    """(helper to Pod layout agent 20, 2026-12-09) The whole current through a case's source pin: its sinks (all of
++    them, joined or not: this is the budget) and its "extra" loads, against the pin's limit."""
++    pt = case["pin_total"]
++    rows = [dict(load=n, ma=round(1e3 * a, 2)) for _, _, a, n in case["sinks"]] + \
++        [dict(load=n, ma=round(1e3 * a, 2), drawn=False) for a, n in pt.get("extra", [])]
++    amps = sum(r["ma"] for r in rows) / 1e3
++    return dict(rail=case["rail"], pin=pt["pin"], what=pt.get("what", ""), amps=round(amps, 4), limit_a=pt["limit_a"],
++                of_a=pt.get("of_a"), loads=rows, verdict="PASS" if amps <= pt["limit_a"] + 1e-9 else "FAIL")
++
++
+ def report(out):
+     print("DC drop at %g C copper, h = %g mm (%s)" % (out["copper_c"], out["h_mm"], out["pcb"]))
+     for r in out["rails"]:
+@@ -439,6 +455,12 @@
+             else:
+                 print("   via over 1.0 A: %-10s drill %.2f  %.3f A at %s" % (hh["net"][:10], hh["drill_mm"], hh["amps"],
+                                                                          hh["at"]))
++    for p in out.get("pins", []):
++        big = sorted(p["loads"], key=lambda d: -d["ma"])
++        print("\n%s pin %s (limit %g A %s%s): total %.3f A -> %s; %s" % (
++            p["rail"], p["pin"], p["limit_a"], p["what"], (", of %g A" % p["of_a"]) if p.get("of_a") else "", p["amps"],
++            p["verdict"], ", ".join("%s %.1f mA%s" % (d["load"], d["ma"], "" if d.get("drawn", True) else " (not drawn)")
++                                    for d in big)))
+     if out["heaters"]:
+         print("\nheater links:")
+         for r in out["heaters"]:
+--- a/sim/pi/pdn.py
++++ b/sim/pi/pdn.py
+@@ -383,6 +383,9 @@
+     for case in CS.cases(root):
+         if case["rail"] == "heaters" or (a.only and case["rail"] != a.only):
+             continue
++        if case.get("pdn") is False:            # (2026-12-09) a rail for the DC solve only: no target ruled for it
++            print("%s: DC solve only (no PDN target ruled), not modelled here" % case["rail"])
++            continue
+         res, pdn, Z = run_case(B, case, CS, a.h, plots, lab)
+         out.append(res)
+         print("%s: target %.3f ohm (%s); %d nodes, %d caps" % (res["rail"], res["target_ohm"], res["target_why"], res["n_nodes"],
