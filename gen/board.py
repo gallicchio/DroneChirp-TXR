@@ -611,6 +611,14 @@ def main():
             board.Save(PCB)
             raise SystemExit("board: %d parts off their placement rows (anchor drift): the run is refused" % len(drift))
         print("board: anchors: %d parts at their placement rows" % len(plan))
+        # (Pod layout agent 19, 2026-12-09; the coordinator's finish item (c), tools/rc3/mask_dams.py) J1's Samtec QTH pads,
+        # 0.2 mm apart, at the board's 0.0508 mm mask expansion left 0.098 mm dams (JLCPCB green: 0.10); a local 0.04 mm
+        # expansion on its SMD pads makes them 0.12 mm.  Copper unchanged.
+        _j1 = board.FindFootprintByReference("J1")
+        if _j1 is not None:
+            for _p in _j1.Pads():
+                if _p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
+                    _p.SetLocalSolderMaskMargin(pcbnew.FromMM(0.04))
     R = None
     if "--place" in args:
         seed("planes")

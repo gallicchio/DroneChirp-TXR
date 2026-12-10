@@ -384,6 +384,55 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   (b) accurate analog nets (REF_MON_AC, the ADS112C04 inputs, heater sense, the PLL's tuning node): no rail track or pour
   on In2 or In3 under them, fixed or listed; (c) a mask-dam sweep of every pad pair of different nets on each face
   (copper distance less both mask expansions), fail under 0.10 mm.
+- **Finish tools (15:30):** tools/rc3/mask_dams.py (item c): on x3's board 20 pairs under 0.10 mm, all J1's (Samtec QTH,
+  0.2 mm copper gaps, 0.0508 mm mask each side: 0.098 mm); the B8666s read 0.125 (agent 17's solder-mask-defined lands).
+  **gen/board.py now sets J1's SMD pads' mask expansion to 0.04 mm (RC3): 0.12 mm dams, 0 under 0.10 on a test copy.**
+  tools/rc3/analog_ref.py (item b): the coordinator's nets (REF_MON_AC, U416/U417's inputs Net-(U41x-AIN3), CML_SNS_A/B,
+  FF_NTC_*; HEATn_I; VTUNE, Net-(U102-CPout), Net-(C122-Pad1)) on In2/In3 against rail copper on the facing layer.
+  On x3's board 6 nets fail (HEAT1_I 22 mm, mostly under In2's +2V5_CML/+3V3_RF pours; HEAT2_I 9; FF_NTC_B_P 6.3;
+  FF_NTC_B_N; CML_SNS_A; CML_SNS_B); REF_MON_AC and the PLL's nodes clean. **gen/routing.Router.analog_outer
+  (DRONECHIRP_ANALOG_OUTER=1, off by default):** those nets searched on F.Cu/B.Cu first, the asked layers only if
+  walled: for closure reworks that rip them. tools/rc3/cap_spot.py: free spots for a two-pad part (C540: none on B
+  outside HEAT_EN's U; on F 2.2 mm from U517.1, but its +3V3_HEAT pad then has no path to a via).
+- **DC's IPC row on pb11:** the 0.2 mm +2V5_CML run is router copper from the rails stage (In2, page (95.6-97.5,
+  42.0-44.3), 4.05 mm, 0.615 A) between the planned trunk vias' In2 piece and the via at (67.3, 27.0) board; the full
+  flow's post-route widening (routes.POWER_AUGMENT, "the 0.2 mm In3 run's twin") does not run in a plan test. Judged
+  on c15's finished seeds; fixed in closure if it stays.
+- **C540.2's row change (g8b, 15:35):** THERM_N's escape via moved from (40.6, 44.05) to (39.9, 44.6) (where its In3 row
+  turns), its F line from R553.1 round the east of the old spot (41.06, 43.32)-(41.06, 44.35)-(40.9, 44.51)-(40.3,
+  44.51)-(40.1, 44.6) (0.165 mm from +5V_HEAT's 1 mm F track); its two stubs to the old via out of rc3_slow.json (68 ->
+  66 rows); C540.2 gets a ground via at (40.6, 44.05) (GND_ISLAND_VIAS, a B.Cu join). gen/rc3_slow.json =
+  build/rc3/rc3_slow_g8b.json (1de5ec192f5d). **Plan test pb12 PASS on refusals (15:40-15:57, PGID 2868682):** rev B
+  596 segments / 225 vias (the first try refused THERM_N's via at (39.9, 44.6), 0.15 mm from +3V3_HEAT's 1 mm In3 leg:
+  moved to (39.85, 44.5)), early 142, lanes 10 of 10, local 29, plan 1404, all 0 refused; rails in pieces: HEAT3_I (as
+  g8). C540.2 is joined: its own fan-out took the freed spot, a GND via at (40.60, 43.90) with a 0.25 mm B join;
+  THERM_N whole round the move (KiCad: its join at the old via spot, apart on pb11, is whole on pb12). Gates:
+  plan_gates.sh pb12 (PGID 2880054).
+- **edge_plan.gnd_islands bug fixed:** a pad done by an earlier table was searched again ("is" between two SWIG wrappers of
+  one pad never matched): _same_pad compares reference, number and position.
+- **Finish item (a) tested on x3's board:** stitch_rc3 --only pour added 2 vias (U416 and one TPS22975); the output
+  refilled twice (BuildConnectivity between) and measured: checks.py ep_vias PASS, U416 met by the pour (0 of 0 in the
+  pad, 2 in the B fill within 1.5 mm).
+- **c15 so far (16:20):** after the repair 11-16 nets in pieces by the router (c14 on g6: 7-16); the negotiation took
+  none off on s3 and h9 (12 -> 12). The new walled set is SPI_SCK, HEAT3_I, Net-(C501-Pad1), FF_NTC_A_P/N, CML_SNS_B,
+  PLL_SYSREFREQ, FF_EN_B, Net-(Q501-G), Net-(D402-K), HEAT1_I/HEAT2_I, BAND_B_V1: the 17 nets planned in g8 moved the
+  walls (agent 18's "planned rows saturate"). c15h_s9 finished: KiCad 13 nets / 18 links.
+- **Trial n9 (15:22-16:20):** the 24 nets whole at the plan point (1110 s), +5V in pieces after the rails (n7 too).
+- **Rebase y1 (from 16:05, PGID 2884132):** `tools/rc3/rework.sh a19_y1 build/rc3/runs/a18_x3/hardware/DroneChirp-TXR.kicad_pcb
+  6 "F9PB_PPS_IN,REF_MON_AC,DET_CLK" 9e DRONECHIRP_NEGOTIATE=1` on today's gen (g8b): x3's router copper onto g8b's plan.
+  The import left out the items of 26 nets that meet the new copper: 27 nets in pieces before routing.
+- **c15 finished seeds (16:40; KiCad nets / links):** s1 14/19, s3 13/17, s4 14/19, s6 14/19, h8 13/17, h9 13/18,
+  **h13 12/16** (GND 2, INJ0_N, SPI_SCK, PLL_SYSREFREQ 2, HEAT3_I 2, REF_OUT2N, Net-(Q501-G), Net-(C501-Pad1),
+  Net-(D402-K), +5V_HEAT, CML_SNS_B 2, FF_NTC_A_P), h14 14/18; s2, s5, s7, h10, h11, h12 still finishing (router 12-15).
+  c14's best was 9/14. GND 2 links (c14: 5-7): the planned ground tracks work. The halo costs nothing (c15h 12-14
+  against c15 13-14): off by default (the coordinator), on in closure reworks for clk_clear.
+- **Closure z1, z2 on c15h_s13 (from 16:39; PGIDs 2905119, 2905607):** `tools/rc3/rework.sh a19_z1
+  build/rc3/runs/c15h_s13/hardware/DroneChirp-TXR.kicad_pcb 13 "INJ0_N,SPI_SCK,PLL_SYSREFREQ,HEAT3_I,REF_OUT2N,
+  Net-(Q501-G),Net-(C501-Pad1),Net-(D402-K),+5V_HEAT,CML_SNS_B,FF_NTC_A_P" 9e DRONECHIRP_NEGOTIATE=1 DRONECHIRP_HALO=1`;
+  z2 the same with DRONECHIRP_ANALOG_OUTER=1 (finish item b). Both on gen g8b (THERM_N/C540, J1's mask).
+- **CostasLink item 6 (CPL rotation against JLCPCB's land patterns):** mfg/make_release.py (shared) imports
+  footprint_check and jlc_rotation and fits every code on top and bottom (lines 46-48, 132-199): met at release, after
+  the install.
 
 ### Pod layout agent 18's state (2026-12-09, from 08:58; kept current)
 

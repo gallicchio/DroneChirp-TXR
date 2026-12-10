@@ -611,6 +611,22 @@ class Router:
                     added.append((arr, k))
         return added
 
+    # (Pod layout agent 19, 2026-12-09; the coordinator's finish item (b), tools/rc3/analog_ref.py) the accurate analog nets
+    # first searched on F.Cu and B.Cu alone (they face In1's and In4's ground), and only if walled there on the layers
+    # asked: In2 and In3 face each other, and In2 holds the supply pours.  DRONECHIRP_ANALOG_OUTER=1 turns it on.
+    ANALOG = ("REF_MON_AC", "Net-(U416-AIN3)", "Net-(U417-AIN3)", "CML_SNS_A", "CML_SNS_B", "FF_NTC_?_?", "HEAT?_I",
+              "VTUNE", "Net-(U102-CPout)", "Net-(C122-Pad1)")
+
+    def analog_outer(self, net, layers):
+        if os.environ.get("DRONECHIRP_ANALOG_OUTER", "0") != "1":
+            return None
+        import fnmatch
+        n = net.split("/")[-1]
+        if not any(fnmatch.fnmatchcase(n, p) for p in self.ANALOG):
+            return None
+        out = tuple(L for L in (layers if layers is not None else range(R.NL)) if L in (0, 2))
+        return out if out and len(out) < len(tuple(layers if layers is not None else range(R.NL))) else None
+
     def unhalo(self, added):
         for arr, k in added or ():
             if arr[k] > 0:
@@ -678,9 +694,16 @@ class Router:
                     halo = self.halo(net, cls, layers, starts, goals)      # (agent 19: DRONECHIRP_HALO=1)
                     try:
                         soft = self.soft.args(net, cls) if getattr(self, "soft", None) is not None else None
-                        path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via, max_pop=max_pop,
-                                            bbox=bbox, via_cost=via_cost, layer_cost=layer_cost, hug=hug, mask=mask,
-                                            hug_factor=hug_factor, soft=soft)
+                        path = None
+                        outer = self.analog_outer(net, layers)         # (agent 19: DRONECHIRP_ANALOG_OUTER=1)
+                        if outer:
+                            path = self.g.route(starts, goals, cls, layers=outer, allow_via=allow_via,
+                                                max_pop=max_pop, bbox=bbox, via_cost=via_cost, layer_cost=layer_cost,
+                                                hug=hug, mask=mask, hug_factor=hug_factor, soft=soft)
+                        if path is None:
+                            path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via,
+                                                max_pop=max_pop, bbox=bbox, via_cost=via_cost, layer_cost=layer_cost,
+                                                hug=hug, mask=mask, hug_factor=hug_factor, soft=soft)
                         if path is None and halo:         # (walled with the halo: the search again without it)
                             self.unhalo(halo); halo = None
                             path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via,

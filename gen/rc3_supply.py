@@ -123,7 +123,13 @@ def heater_bus(pin, netof, strict=True):
     except KeyError:
         r553 = None
     if r553:
-        cu += [("line", "THERM_N", 0, [r553, (40.6, 38.05)], 0.15), ("via", "THERM_N", (40.6, 38.05), V)]
+        # (Pod layout agent 19, 2026-12-09) the via moved south-west to (39.85, 38.5) old frame, by where THERM_N's
+        # planned In3 trunk (gen/rc3_slow.json) turns (at (39.9, 38.6) it stood 0.15 mm from +3V3_HEAT's 1 mm In3 leg), and the F.Cu line goes round the east of (40.6, 38.05): that spot
+        # becomes C540.2's ground via (GND_ISLAND_VIAS), the only one its pad can have (HEAT_EN's B row boxes it in on
+        # B, the +5V_HEAT track is over it and +3V3_HEAT's trunk under it).  Clearances by hand (0.15 mm rule):
+        # +5V_HEAT's 1 mm F track 0.165, the ground via 0.16, +3V3_HEAT's (40.65, 39.05) via 0.165, R553.1's pad corner
+        cu += [("line", "THERM_N", 0, [r553, (41.06, 37.32), (41.06, 38.35), (40.9, 38.51), (40.3, 38.51), (40.1, 38.6),
+                                       (39.85, 38.5)], 0.15), ("via", "THERM_N", (39.85, 38.5), V)]
     # (Pod layout agent 18, 2026-12-09) HEAT_EN's escape from R553.2 (the pull-up's other pad, boxed in on F by U516.4's
     # +5V, THERM_N's R553.1 and the +5V_HEAT pour): F.Cu down x 40.1 between the +5V via (0.2 mm) and R553.1 (0.255 mm)
     # to a via at (40.1, 37.5) old frame, then B.Cu onto the planned HEAT_EN line at (40.0, 37.05): the way c12's router
@@ -504,7 +510,8 @@ def copper(pin, netof, strict=True):
 # entries whose vias land within 0.15 mm share the first one.  Laid by gen/edge_plan.gnd_islands, after the edge vias
 GND_ISLAND_VIAS = [("R202", "2", 0.25, -0.433, None),     # (F) R202.2 and C281.2 (B, stacked under it): one via
                 ("C281", "2", 0.18, -0.383, None),
-                ("C837", "2", -0.25, -0.433, None)]    # (F), with J802.2 (B; its leg joined by GND_ISLAND_TRACKS)
+                ("C837", "2", -0.25, -0.433, None),    # (F), with J802.2 (B; its leg joined by GND_ISLAND_TRACKS)
+                ("C540", "2", -0.7, 0.07, None)]       # (B; agent 19) at (40.6, 44.05), THERM_N's old via spot
 # (agent 19: J802.2's two via entries, beside the SW leg and in it, were refused on g7's plan by U810.14-16; the join
 # track was laid without its via, a dangling stub.  The legs now join by GND_ISLAND_TRACKS)
 # (named apart from agent 18's GND_PAD_VIAS / gnd_pad_vias, laid in copper(): a spot that already has a ground via

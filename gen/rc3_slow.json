@@ -12898,7 +12898,7 @@
 ]
 },
 "THERM_N": {
-"from": "trial a17_r10 (agent 17, placement 9e) (on the plan before the sense lines)",
+"from": "trial a17_r10 (agent 17, placement 9e) (on the plan before the sense lines); (agent 19) its two stubs to the old via (40.6, 44.05) taken out: the via moved to (39.9, 44.6)",
 "rows": [
 [
 "line",
@@ -13185,22 +13185,6 @@
 0.15
 ],
 [
-"line",
-"THERM_N",
-0,
-[
-[
-40.1,
-44.6
-],
-[
-40.5,
-44.2
-]
-],
-0.15
-],
-[
 "via",
 "THERM_N",
 [
@@ -13480,22 +13464,6 @@
 [
 39.9,
 44.6
-]
-],
-0.15
-],
-[
-"line",
-"THERM_N",
-3,
-[
-[
-39.9,
-44.6
-],
-[
-40.4,
-44.1
 ]
 ],
 0.15

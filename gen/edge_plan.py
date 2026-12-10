@@ -528,6 +528,12 @@ def lane_returns(R, C, out=print):
     return added, left
 
 
+def _same_pad(a, b):
+    """(agent 19) two pad wrappers for one pad (each _pad call makes a new SWIG object, so `is` never matched)."""
+    return a.GetParentFootprint().GetReference() == b.GetParentFootprint().GetReference() and \
+        a.GetNumber() == b.GetNumber() and a.GetPosition() == b.GetPosition()
+
+
 def _pad(R, ref, pin, near=None):
     fp = R.board.FindFootprintByReference(ref)
     if fp is None:
@@ -585,7 +591,7 @@ def gnd_islands(R, C, out=print):
         if p is None or p.GetNetname() != "GND":
             left.append("%s.%s: no such ground pad" % (ref, pin))
             continue
-        if any(q is p for q in done):
+        if any(_same_pad(q, p) for q in done):
             continue                              # (an earlier entry gave this pad its via)
         px, py = R.B(p.GetPosition())
         L = 0 if p.IsOnLayer(pcbnew.F_Cu) else 2
@@ -621,7 +627,7 @@ def gnd_islands(R, C, out=print):
         if p is None or p.GetNetname() != "GND":
             left.append("%s.%s: no such ground pad" % (ref, pin))
             continue
-        if any(q is p for q in done):
+        if any(_same_pad(q, p) for q in done):
             continue
         px, py = R.B(p.GetPosition())
         L = 0 if p.IsOnLayer(pcbnew.F_Cu) else 2
