@@ -945,7 +945,29 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   +0.023; Net-(L289-Pad1) F and B (38.60, 81.50) -0.088), 89 free ends. To run on pb14's board; any hit but +5V_HEAT
   goes to the coordinator before g9.1 changes again.
 - **Times in my messages of 06:17 and 06:28 were not read from date** (the coordinator's correction): the zw launch
-  read 06:16, g9.1's install 06:18, and the tidy report went at about 06:23.
+  read 06:16, g9.1's install 06:18, and the tidy report went at about 06:23. (Likewise "06:45" in my pb14 report: date
+  read 06:42.)
+- **pb14 (g9.1, 06:18-06:39): early, lanes 10/10, local 31, plan 2494 items, all 0 refused; rails in pieces none;
+  +5V_HEAT, +5V, +3V3_HEAT, +3V3_HTR whole by KiCad's count on the refilled rails board** (pb13: +5V_HEAT apart).
+  plan_gates_pb14 (PGID 3510674) from 06:39. g9.1 is pb14's plan.
+- **plan_ends.py on pb14: 6 ends** (refined first: a via the track's own other end sits on is not a joint; pads count).
+  None is a rc3_slow row: gen's own copper (fan-outs, escapes). Each fixed by a one-segment row line to its own
+  pad/via centre (the coordinator's pre-ruling for #1-#3, his yes at 06:42 for #4-#6): length; new copper outside the
+  existing track, pad and via; closer to another net: #1 +3V3 F 0.15 (78.825, 42.0) -> via (79.1, 42.0) 0.275 mm,
+  0.0011 mm2, none; #2 SNS_SCL B 0.15 (38.437, 75.456) -> via (38.549, 75.206) 0.274 mm, 0.0007 mm2, none; #3 G0_QB F
+  0.20 (37.456, 63.25) -> R716.2 (37.246, 63.52) 0.342 mm, 0.0000, none; #4 +2V8_GNSS F 0.30 (42.9, 47.6) -> R901.1
+  (42.2, 47.788) 0.725 mm, 0.0001 mm2, none (**lane1**); #5 GND B 0.25 (11.9, 58.0) -> via (12.17, 58.257) 0.373 mm,
+  0.0061 mm2, none (**legs0**; gap +0.023 before); #6 Net-(L289-Pad1) F and B 0.30 (8.6, 66.5) -> via (8.4, 66.7)
+  0.283 mm each, 0.0025 / 0.0024 mm2, none (**legs0**). All seven on pb14's refilled board: no new DRC violation but
+  via_dangling's run-to-run set, one track_dangling gone, unconnected 197 -> 197 net for net.
+  **S6's list: lane1 (#4) and legs0 (#5, #6, both layers), each "a same-net join of an end to its own pad/via centre,
+  length L" with the lengths above.**
+- **Plan g9.2 = build/rc3/rc3_slow_g9_2.json = gen/rc3_slow.json (b048e0bd014b; g9.1 kept, 63a7962f67da):** g9.1 + the
+  seven rows (+3V3's in its early rows, GND's in its local row, SNS_SCL's in its plan rows; new plan nets G0_QB,
+  +2V8_GNSS, Net-(L289-Pad1)). **Plan test pb15 (3513670, from 06:43)**, bar: pb14's plus plan_ends 0 on its rails
+  board and +2V8_GNSS, GND, Net-(L289-Pad1) no worse by KiCad's count. The closing board gets g9.1's +5V_HEAT row and
+  g9.2's seven rows before its finish (tools/rc3/restore_items.py PLAN_BOARD BOARD OUT NET BOX, new: a plan board's
+  copper of a net in a box that the board lacks, put back; a tidy-trimmed track replaced).
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

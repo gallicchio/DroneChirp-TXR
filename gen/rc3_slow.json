@@ -1788,7 +1788,7 @@
 ]
 },
 "+3V3": {
-"from": "c5_s2's router copper (placement 8e; its rails whole), frozen as rows by tools/rc3/net_rows.py, only the items with an end in (33.5, 14)-(39, 19) (U403's corner)",
+"from": "c5_s2's router copper (placement 8e; its rails whole), frozen as rows by tools/rc3/net_rows.py, only the items with an end in (33.5, 14)-(39, 19) (U403's corner); plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): F.Cu's end to its via (79.1, 42.0): overlap 0.025 of 0.075",
 "stage": "early",
 "rows": [
 [
@@ -1959,6 +1959,22 @@
 [
 35.0,
 18.1
+]
+],
+0.15
+],
+[
+"line",
+"+3V3",
+0,
+[
+[
+78.825,
+42.0
+],
+[
+79.1,
+42.0
 ]
 ],
 0.15
@@ -35695,7 +35711,7 @@
 ]
 },
 "SNS_SCL": {
-"from": "a18_n5 (agent 18's trial, folded by agent 19, 2026-12-09) (on the plan before the sense lines) (agent 21: 1 items within 1.30 mm of R395.2 cut, cut_rows.py); completed by a21_g9W (Pod layout agent 21's local-cut trial on g8b, 2026-12-10)",
+"from": "a18_n5 (agent 18's trial, folded by agent 19, 2026-12-09) (on the plan before the sense lines) (agent 21: 1 items within 1.30 mm of R395.2 cut, cut_rows.py); completed by a21_g9W (Pod layout agent 21's local-cut trial on g8b, 2026-12-10); plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): B.Cu's end to its via (38.549, 75.206): overlap 0.026 of 0.075",
 "rows": [
 [
 "line",
@@ -38261,6 +38277,22 @@
 [
 68.4,
 66.6
+]
+],
+0.15
+],
+[
+"line",
+"SNS_SCL",
+2,
+[
+[
+38.437,
+75.456
+],
+[
+38.549,
+75.206
 ]
 ],
 0.15
@@ -41865,7 +41897,7 @@
 },
 "GND": {
 "stage": "local",
-"from": "Pod layout agent 21, 2026-12-10: D404.1's ground join (its pad and F fill island had no via on every RC3 board: KiCad's last GND link); via at (21.05, 17.40) found by the router's own test (pads as bounding boxes) on a21_g9W's planned board, ISNS_GNSS's router copper set aside; via laid first",
+"from": "Pod layout agent 21, 2026-12-10: D404.1's ground join (its pad and F fill island had no via on every RC3 board: KiCad's last GND link); via at (21.05, 17.40) found by the router's own test (pads as bounding boxes) on a21_g9W's planned board, ISNS_GNSS's router copper set aside; via laid first; plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): B.Cu's end to its via (12.17, 58.257): gap +0.023 (legs0)",
 "rows": [
 [
 "via",
@@ -41894,6 +41926,101 @@
 ]
 ],
 0.2
+],
+[
+"line",
+"GND",
+2,
+[
+[
+11.9,
+58.0
+],
+[
+12.17,
+58.257
+]
+],
+0.25
+]
+]
+},
+"G0_QB": {
+"from": "plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): F.Cu's end into R716.2's centre: the end sat in the pad's rounded corner, overlap 0.09 of 0.10",
+"rows": [
+[
+"line",
+"G0_QB",
+0,
+[
+[
+37.456,
+63.25
+],
+[
+37.246,
+63.52
+]
+],
+0.2
+]
+]
+},
+"+2V8_GNSS": {
+"from": "plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): F.Cu's end into R901.1's centre: overlap 0.14 of 0.15 (lane1)",
+"rows": [
+[
+"line",
+"+2V8_GNSS",
+0,
+[
+[
+42.9,
+47.6
+],
+[
+42.2,
+47.788
+]
+],
+0.3
+]
+]
+},
+"Net-(L289-Pad1)": {
+"from": "plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): F.Cu's end to its via (8.4, 66.7) on F: overlap 0.088 of 0.15 (legs0); plan g9.2 (Pod layout agent 22, 2026-12-10; tools/rc3/plan_ends.py on pb14, the coordinator's pre-ruling): B.Cu's end to its via (8.4, 66.7) on B: overlap 0.088 of 0.15 (legs0)",
+"rows": [
+[
+"line",
+"Net-(L289-Pad1)",
+0,
+[
+[
+8.6,
+66.5
+],
+[
+8.4,
+66.7
+]
+],
+0.3
+],
+[
+"line",
+"Net-(L289-Pad1)",
+2,
+[
+[
+8.6,
+66.5
+],
+[
+8.4,
+66.7
+]
+],
+0.3
 ]
 ]
 }

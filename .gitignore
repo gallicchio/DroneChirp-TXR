@@ -39,6 +39,14 @@
 /build/rc3/frozen_hw_rc3_9m/checks/
 /build/rc3/frozen_hw_rc3_9m/lib/DroneChirp.3dshapes/
 /build/rc3/frozen_hw_rc3_9m/*.kicad_prl
+# RC3's plans in the closing boards' chains (Pod layout agent 22, 2026-12-10; the coordinator's 04:25 ruling: every plan
+# file in the release board's chain is tracked): g8 (c15h's campaign), g8b (z2, zs61), g9 (c16's campaign, zt91, zu01,
+# the zv and zw steps), g9.1 (+5V_HEAT's feed joined to its trunk via), g9.2 (plan_ends.py's seven joins)
+!/build/rc3/rc3_slow_g8.json
+!/build/rc3/rc3_slow_g8b.json
+!/build/rc3/rc3_slow_g9.json
+!/build/rc3/rc3_slow_g9_1.json
+!/build/rc3/rc3_slow_g9_2.json
 
 # ---- Tools' droppings ---------------------------------------------------------------------------
 fp-info-cache
