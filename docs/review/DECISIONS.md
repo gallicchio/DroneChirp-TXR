@@ -310,3 +310,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       broken, or the tool can't follow it. KiCad's own count on the closed board must show RX0_P whole.
     - **The stitch step added no fence vias** (dry_x3 reads 1.08 after it). The finish adds fence vias along
       RF runs where they fit, at item 17's 1.2 mm a side. RC3 must beat RC2.1 by the same measure.
+    - **What counts as coupled** (the coordinator, 20:00, from agent 20's hand check). A leg counts as coupled where it
+      runs at its pair's own designed gap, within 0.05 mm, on the same layer. The lanes are designed at 0.15 mm
+      (rc3_lanes.json), so their threshold stays 0.20. A pair whose class is designed at another gap is tested
+      against that gap.
+      - A 0.5 mm-pitch fan-out at 0.30 mm is not coupled. For 0.20 mm legs over the 0.21 mm prepreg, 0.30 mm gives
+        about 118 ohm differential, against about 102 at 0.15 and 135 uncoupled (IPC-2141 estimate, er 4.4). That is halfway to
+        uncoupled. The plan's 1.5 mm breakout budget a leg is where the pin pitch's fan-out lives: converge to the
+        designed gap within it.
+      - **The staggered via pairs are the real fault.** CLK_Q2's lane at U103 has N's via 2.25 mm before P's, then
+        In2 at 0.34-0.95 mm apart. TX0's is at J1. Both lie outside every EM-verified box, so no proof is lost by
+        changing them. Lay each via pair side by side, then the legs at the designed gap. Cost it first; if it stays
+        in the lane's own corridor, do it in the final rework. Otherwise bring the cost to the coordinator.
+      - The sampler clocks at 0.30 mm along most of their F.Cu length are tested against their own class's gap. If
+        that gap is 0.15, they are re-laid at it in the final rework.
+      - Loop lane 0's 10.7 mm at U712 is named on S6's list if it lies in P28's box. Otherwise it is fixed as above.
+    - **Fence vias:** RC3 now beats RC2.1 after the new fence step (median 1.43 against 1.18; 17 nets under against
+      21). The 17 left are sorted at the finish by the bar: EM-box nets go to S6, and any other comes to the
+      coordinator one at a time.

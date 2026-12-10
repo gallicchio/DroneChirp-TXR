@@ -354,8 +354,48 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   RX1 2.90, TX1 2.77 at J1's breakout (35-37, 3-13); RFoutA 2.48; RX0 unmeasured: no RX0_P copper U711.4 to J1.5 by
   pair_skew's walk). Asked the coordinator (19:02): the fence width floor (the audit's 0.25 mm or every width) and
   whether the loop lines join the uncoupled gate.
-- **Closure z4 (from 18:58, PGID 2982700):** c15h_s13, z1's 11 nets plus DET_CLK, VTUNE_MON, PLL_SYNC (pocket walls),
-  every plan-point/rails-stage row relaid as planned copper (rework.sh's new default), seed 21, negotiation and halo.
+- **The coordinator's rulings (19:05, DECISIONS.md "Agent 20's two follow-ups"):** fence width floor 0.25 mm (narrower RF
+  copper reported); LOOP0/1 gated with the lanes; the uncoupled fails checked by hand first (TX clock lane 1's 7.33 mm:
+  a 0.5 mm-pitch fan-out may count), a real stretch in an EM box to S6 named, outside every box to the coordinator with
+  a breakout change's cost before a planned lane is touched; GTP RX0 a failure until known; a fence step in the
+  finish (stitch added none: dry_x3 still 1.08), RC3 to beat RC2.1 by the 0.25 mm measure. Closure first.
+- **GTP RX0 (19:06):** KiCad's DRC has RX0_P and RX0_N whole on c15h_s13 and dry_x3: the tool. RX0_P's B.Cu run from
+  J1.5 ends at (34.25, 12.23) and the next segment starts at (34.30, 12.40), 0.177 mm away: the copper overlaps (0.2 mm
+  tracks), so KiCad joins it; pair_skew's walker parts it. The helper (resumed 19:06) traces the jog to its source and
+  writes the fix as build/rc3/patches/lane_ends.patch (not in gen/ while reworks launch), checks the other lanes for
+  near-miss ends, sets FENCE_MIN_W 0.25 and UNC_LANES with LOOP0/1, checks the 7.33 mm by hand, and writes
+  tools/rc3/fence_vias.py (finish step "fence", after stitch).
+- **Helper round 3 (19:06-19:25):** FENCE_MIN_W 0.25 (RC2.1 21 of 29 under, median 1.18; dry_x3 and c15h_s13 22 of 29,
+  1.12; narrower RF outer copper listed: 16 nets, 46.6 mm); UNC_LANES with LOOP0/1 (11 of 11 gated pairs fail: loop
+  lane 0 N 10.72 mm at U712 (14.5, 72.5) B.Cu, loop lane 1 P 3.72 mm at (57.0, 67.2)). **Hand check: the stretches
+  are real by the 0.20 mm definition.** TX clock lane 1's 7.33 mm = 1.77 mm of U103's 0.5 mm-pitch fan-out at 0.30 mm
+  edge to edge + 2.25 mm P alone on F (N's via at (40.75, 66.85), P's 2.25 mm on at (40.25, 64.6)) + 3.31 mm on In2 at
+  0.34-0.95 mm until they meet at (43.2, 65.95): CLK_Q2's planned lane, outside every kept box. GTP TX0's 3.35 mm: J1's
+  0.5 mm pitch at 0.30 mm, a staggered via pair, In3 at 0.45 then 0.26 mm: J1's breakout, outside every box. **New
+  finish step tools/rc3/fence_vias.py IN OUT** (finish.sh step "fence", after stitch; GND 0.45/0.25 at FENCE_OFF along
+  each side every 1.2 mm, on GND fill on the run's layer and In1/In4, DRC-undo loop; exit 1 if nets in pieces grow): on
+  dry_x3 80 vias, 0 refused by DRC, fence_density 22 -> 17 under, median 1.12 -> 1.43 (beats RC2.1's 1.18); KiCad 4
+  nets in pieces before and after. Still under: FFQ_A/FFQB_A/FFQ_B/FFQB_B 0-0.12 and ATTIN_A/B 0.95 (no F.Cu ground
+  fill beside them), G0/G1_JACK 1.06/0.63, G0_D 1.17, G1_O1 1.35, ROW_BD_IN/BB_OUT/BB_IN 1.32, ROW_BC_OUT 1.43,
+  ROW_BC_IN 1.37, ROW_AB_IN/AD_IN 1.45. Vias added inside EM boxes (for S6): bankA 1, bankB 10, lane0 35, lane1 17,
+  legs0 4, lineA 3, lineB 2, J701 2, J801 2 (build/rc3/finish/fence_test_dry_x3.log). **The near-miss ends:** RX0_P
+  (revb_plan.gtp_escapes' RC2.1 diagonal, the RC3 lane's fan-out started off its centre line, tidy took the diagonal:
+  0.175 mm) and P2C_CLK_N (fan-out inside its escape via's pad, tidy took the via: 0.150 mm); the only two on both
+  boards. **build/rc3/patches/lane_ends.patch** (gen/pairs._fanout to the piece's centre line; RC3's RX0 stubs straight
+  south), untried in a build: for the final rework.
+- **The coordinator (19:20, DECISIONS.md "What counts as coupled"):** coupled = the pair's designed gap + 0.05 mm on the
+  same layer (lanes 0.15 -> 0.20; other classes their own); a 0.30 mm fan-out is not coupled; the breakout converges
+  within the 1.5 mm budget a leg (steepen U103's 1.77 mm if cheap); the staggered via pairs (CLK_Q2 at U103, TX0 at J1,
+  outside every box) are the fault: side by side, legs at the designed gap, in the final rework if inside the lane's
+  corridor, else costed to the coordinator; sampler clocks at their class gap; loop lane 0 to S6 if in P28's box;
+  lane_ends.patch applied by me in the final rework (gen/pairs.py, gen/revb_plan.py are forked). Helper round 4
+  (19:22): the rule on each class's gap, the via pairs costed and patched as build/rc3/patches/lane_vias.patch, proved
+  in a plan test a20h_pl1 on a gen copy (build/rc3/a20h_gen).
+- **Closure z4 (from 18:52, PGID 2982700):** c15h_s13, z1's 11 nets plus DET_CLK, VTUNE_MON, PLL_SYNC (pocket walls),
+  every plan-point/rails-stage row relaid as planned (hard) copper, seed 21, negotiation and halo. First pass 14 in
+  pieces against z1's 10 (+3V3, F9PA_SDA_C, VTUNE_MON, Net-(Q501-G), Net-(D402-K) more): hard rows take the repair's
+  freedom to rip a planned net's copper as a wall. **rework.sh's default since 19:10: only the ripped planned nets'
+  rows relaid (ROWS_ALL=1 for every row).**
 - **+3V3_PLL (step 2):** pb10's line went east (U404 -> (62, 12) B -> x 73 F -> x 70-71 B/F -> x 78 F -> In2 west at
   y 74-76 to U102); g8's rails stage goes west round x 3-9. On pb12's planned board pb10's line is blocked by SNS_SCL's
   and SNS_SDA's planned rows (In2 near (48-52, 77-80), In3 near (68, 28-34), B.Cu near (68.8, 16.2)) and HEAT1_I.

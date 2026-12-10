@@ -2,10 +2,12 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): tp,islands,stitch,grow  -- the copper steps, each on the previous one's board:
+# STEPS (default all): tp,islands,stitch,fence,grow  -- the copper steps, each on the previous one's board:
 #   tp       tools/rc3/move_part.py TP424 within 9.5 mm of TP414 and TP413 (checks.py tp_ground)
 #   islands  tools/rc3/gnd_islands.py (a ground via for every GND piece apart from the main one)
 #   stitch   tools/rc3/stitch_rc3.py, every step (ep, pour, lanes, ret, shunt, edge, fast, grid, pads, tp)
+#   fence    tools/rc3/fence_vias.py (checks.py fence_density: ground fence vias along the failing RF nets' outer runs at
+#            1.2 mm a side; the coordinator, "Agent 20's two follow-ups"); it exits 1 if a net comes apart: the finish stops
 #   grow     tools/rc3/grow_vias.py (power_vias)
 # then the gates on the last board: tools/rc3/gates.sh LAST_BOARD build/rc3/finish/TAG/gates (since 2026-12-09; the
 #   block that was here moved there): kicad_pieces (refilled), checks.py, clk_clear, analog_ref, mask_dams, anchor_check
@@ -16,7 +18,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-tp,islands,stitch,grow}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-tp,islands,stitch,fence,grow}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -33,6 +35,8 @@ for st in ${STEPS//,/ }; do
           --near 43.5,33.5 > $S/log.txt 2>&1;;
     islands) stage islands; nice -n 15 python3 tools/rc3/gnd_islands.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
     stitch) stage stitch; nice -n 15 $KP tools/rc3/stitch_rc3.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
+    fence) stage fence; nice -n 15 $KP tools/rc3/fence_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
+             echo "finish.sh: fence_vias left more nets in pieces (see $S/log.txt): stopped"; exit 2; };;
     grow) stage grow; nice -n 15 $KP tools/rc3/grow_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
     *) echo "finish.sh: unknown step $st"; exit 2;;
   esac
