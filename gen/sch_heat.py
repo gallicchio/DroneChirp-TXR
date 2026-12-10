@@ -18,7 +18,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 sys.path.insert(0, HERE)
 import json
-POW = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "budget.json")))["power"]
+_BUD = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "budget.json")))
+# (the consistency audit, 2026-12-09) budget.json's "power" is RC3's since then, "power_rc21" RC2.1's; the one note that
+# reads it (the BCP56 loop) is RC2.1's drawing
+POW = _BUD.get("power_rc21", _BUD["power"])
 import sch_util as U
 from sch_util import G, part, hpart, vpart, gnd, flag, W, J, label, note, title, box, series, down, up, hier, tap
 

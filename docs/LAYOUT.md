@@ -424,6 +424,18 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   instead (no lane moved). Plan trees a20h_pl0/pl2/pl3 (pruned), gen copies build/rc3/a20h_gen, a20h_gen_e.
   **Asked the coordinator (20:22):** rule the five outside-box stretches a known limit of RC3's placement (recorded for
   the next revision), or a placement 9f + g9 fold (closure from a campaign, about a day). I recommended the former.
+- **The audit's changes (the coordinator, 20:45; none changes the netlist or a pb12 verdict):** build/budget.json and
+  sim/budget.py are RC3's ("power"; RC2.1's kept as "power_rc21": U405's input sink 126 -> 93 mA, J1.40 1.454 A at full
+  heat); sim/pi/cases_pod.py (LTC6957-1 0 mA on RC3, U410's pin-14 sink 10 uA); gen/sch_control.py, gen/sch_heat.py and
+  frozen_hw_rc3_9m/control.kicad_sch's power note text (netlist identical: 916 parts, 631 nets).
+- **+3V3_PLL fixed by copper (20:42): 1.158 % -> 0.897 % on z2's board, DRC clean.** widen_net.py on all four routing
+  layers, tracks of 0.25 mm or more, ~1 mm pieces, ladder 1.6 ... 0.4 mm, fine-pitch chips' pins (pads under 0.8 mm
+  apart) kept at their width within 1 mm: 6.9 mm at 1.6, 1.0 at 1.4, 7.8 at 1.2, 37.3 at 1.0, 108.6 stay 0.8; KiCad's
+  unconnected 13 -> 13; copper_short PASS; analog_ref 6 nets as before, clk_clear 1 FAIL as before, cp_ground,
+  decoupling, sma_legs, drain_guard PASS (build/rc3/a20/pllw_z2v2). Earlier trials read lower (0.62-0.64 %) but left
+  shorts: KiCad's DRC names one of several overlapping tracks of a net, not always the wide one, so the step-down
+  loop now also steps every widened piece near an offending position, and a last sweep returns any still near one to
+  its own width. **finish.sh step "pll"** (after islands, before stitch) runs it on the closed board.
 - **The coordinator (20:30, DECISIONS.md "The uncoupled stretches outside the EM boxes stay as laid for RC3"):** no
   placement 9f, no g9 fold, no lane_vias.patch. The gate stays 1.5 mm; items 1-5 (CLK_Q2, CLK_Q0, the sampler clocks,
   TX0/TX1, RX1) are a known limit of RC3's placement, closed by a model on S6's list (serdes_eye and clock_paths on the
@@ -431,6 +443,11 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   both lanes; each 3.75 GHz clock's swing at the flip-flop inputs within 0.5 dB of the designed-gap path; a fail
   brings (b)). LOOP0 on S6's list. The near-miss-end join step replaces lane_ends.patch. The finish report lists the
   five under "next revision" with the costs.
+- **tools/rc3/join_ends.py IN OUT [--nets ...] (new, 20:35; finish.sh's first step "ends"):** a track end of a net
+  meeting nothing of its own (no track end, via centre or pad) with another such end of the net and layer 0.03-0.30 mm
+  away gets a jog track at the narrower width; KiCad's DRC must not get worse, the unconnected count must not grow
+  (exit 1). On c15h_s13: 15 near-miss pairs, all joined (RX0_P 0.175 mm, P2C_CLK_N 0.150, LOOP1_N 0.190 at (56.78,
+  66.35), FF_NTC_A_P 0.248, S_REF_MON 0.277, and rail overlaps), unconnected 16 -> 16.
 - **+3V3_PLL on the finished board: tools/rc3/widen_net.py IN OUT NET [--widths 1.6,1.2,1.0] [--layers ...]** (new,
   20:13): the net's tracks of 0.35 mm or more cut into ~2 mm pieces, all set to the widest, KiCad's DRC steps each
   offending piece down (then back to its own width); refilled; KiCad's unconnected count must not grow. On z2's board,

@@ -1,0 +1,93 @@
+mech/modes.py: DroneChirp-TXR (the pod), the first bending modes.  A model, not a measurement: docs/BRINGUP.md phase 7 has the tap test.
+Placement build/placement.json; cover from mech/cover_top.stl and cover_bottom.stl; supports from mech/cover.scad.
+
+THE SOLVER AGAINST CLOSED FORMS
+  simply supported 80 x 144 mm plate, 2 mm grid: modes 444.4 758.7 1282.5 1463.2 1776.9 2015.9 Hz; exact 444.5 759.0 1283.1 1463.4 1777.9 2016.9 Hz; worst error 0.055 %
+  simply supported 80 x 144 mm plate, 1 mm grid: modes 444.5 758.9 1283.0 1463.3 1777.6 2016.7 Hz; exact 444.5 759.0 1283.1 1463.4 1777.9 2016.9 Hz; worst error 0.014 %
+  free square plate (Poisson 0.3), 2 mm grid: omega a2 sqrt(m/D) = 13.47, 19.60, 24.27, 34.80; Leissa's tables: 13.47, 19.60, 24.27, 34.80
+  the same held at its four corners:          7.11, 15.77, 15.77, 19.60; Leissa's tables: 7.12, 15.77, 15.77, 19.60
+  (The second and third lines test free edges and point supports, which the board model relies on. Leissa's
+  figures are quoted from memory of NASA SP-160, so treat those two as a cross-check, not a proof.)
+
+WHAT WENT IN (assumed unless it says otherwise)
+  Board: plate stiffness D 7.66 N m (E 22 GPa, Poisson 0.14, 1.6 mm). Laminate, copper, mask and solder 3.75 kg/m2,
+  45.9 g over the outline; the placement's 916 parts 60.8 g, of which the jacks with their cables' plugs 45.0 g.
+  Mounting holes (gen/outline.py): (21.1, 7.0), (58.9, 7.0), (24.0, 156.5), (56.0, 156.5).
+  Pinned: one node held at each hole. Clamped pad: every node within 2.5/1.9 mm of it held.
+  Cover: the two shells 59.7 g (their STLs, PETG at 1.27 g/cm3), foams and caps 7.9 g; 63.8 g of it along the board,
+  y 30.0 to 150.3 mm. Each side as a beam at y 80: top shell 982 mm4, bottom shell 477 mm4 (each about its own
+  centroid, the wall with 15 mm of roof or floor), so EI 2.19 N m2 a side at E 1.5 GPa; the least along it 0.63.
+  For scale, the board's own D x 80 mm is 0.61 N m2.
+  Zip ties at y 44, 100. The cover is held by nothing but the board, unless the lugs are fitted.
+  Props (cover.scad PROPS): (8.75, 81.75), (75.75, 79.00); each a spring of 20 kN/m (the silicone pad); each lug 30 kN/m to ground.
+
+THE MODES, Hz (2 mm grid).  Each: frequency, bend (the long edges move together) or twist (against each other),
+and where the board moves most (x, y).  First with every hole a pin, then with every hole a clamped pad.
+  bare board, no cover
+      pinned:    78.0 bend (80,  78)   180.2 twist( 0,  68)   264.5 bend (80, 116)   383.0 twist(80, 120)
+      clamped:  153.5 bend ( 0,  80)   217.1 twist( 0,  70)   360.4 bend ( 0,  37)   445.9 twist( 0, 112)
+  cover as dead mass on the edges (the review's assumption)
+      pinned:    53.4 bend (80,  80)    97.1 twist( 0,  80)   173.5 bend (80, 124)   208.7 twist( 0, 128)
+      clamped:  100.2 bend (80,  82)   114.2 twist( 0,  80)   233.9 bend (80, 120)   239.7 twist( 0, 122)
+  cover, no supports, gripped only at the zip ties
+      pinned:    53.7 bend ( 0,  88)    86.5 twist(80, 102)   128.1 bend ( 0,  41)   154.0 twist( 0,  41)
+      clamped:   89.6 bend ( 0, 102)    98.0 twist(80, 102)   168.8 bend (80,  43)   172.3 twist( 0,  43)
+  cover, no supports, every ledge firm (best case)
+      pinned:    91.6 bend (80,  59)   120.0 twist( 0,  68)   218.2 bend (80, 150)   248.8 twist( 0, 150)
+      clamped:  147.6 bend (80,  70)   147.7 mixed( 0,  70)   298.5 twist(80, 149)   301.0 bend ( 0, 149)
+  with the props and lugs: pads only, the ledges loose
+      pinned:   130.8 bend ( 0,  65)   182.9 twist(80,  67)   235.5 bend ( 0,  37)   269.2 twist( 0,  39)
+      clamped:  172.0 bend ( 0,  78)   193.9 twist( 0,  76)   269.6 bend ( 0,  51)   297.3 twist(80,  45)
+  with the props and lugs: pads, ledge closed beside each
+      pinned:   143.0 bend (39,  70)   184.6 twist(80,  67)   263.9 bend (80,  33)   323.9 twist(80,  33)
+      clamped:  173.5 bend ( 0,  82)   194.3 twist(80,  78)   332.0 bend ( 0,  39)   339.6 twist( 0,  39)
+  with the props and lugs, and gripped at the zip ties
+      pinned:   145.2 bend (39,  78)   186.0 twist(80,  86)   305.8 bend (80,  33)   335.0 twist(80,  33)
+      clamped:  175.1 bend (28,  82)   196.1 twist(80,  88)   338.3 bend ( 0,  39)   347.0 twist(80,  37)
+  props only, no lugs, gripped at the zip ties
+      pinned:    56.8 bend (80, 102)    89.0 twist(80, 102)   128.5 bend ( 0,  41)   154.3 twist( 0,  41)
+      clamped:   92.4 bend (80, 102)   100.5 twist( 0, 102)   169.7 bend (80,  43)   172.8 twist( 0,  43)
+  lugs only, no props, gripped at the zip ties
+      pinned:   144.0 bend (39,  78)   184.8 twist( 0,  84)   305.0 bend (80, 122)   335.0 twist(80,  33)
+      clamped:  173.3 bend ( 0,  78)   194.8 twist(80,  82)   337.5 bend ( 0,  39)   346.9 twist(80,  37)
+
+THE FIRST MODE IN BRIEF, Hz (pinned to clamped)
+  bare board, no cover                                          78 to 153
+  cover as dead mass on the edges (the review's assumption)     53 to 100
+  cover, no supports, gripped only at the zip ties              54 to  90
+  cover, no supports, every ledge firm (best case)              92 to 148
+  with the props and lugs: pads only, the ledges loose         131 to 172
+  with the props and lugs: pads, ledge closed beside each      143 to 174
+  with the props and lugs, and gripped at the zip ties         145 to 175
+  props only, no lugs, gripped at the zip ties                  57 to  92
+  lugs only, no props, gripped at the zip ties                 144 to 173
+  AS BUILT (the supports as cover.scad draws them: the props and the lugs; the 3 rows that carry them): 131 to 175 Hz,
+  the least "with the props and lugs: pads only, the ledges loose" with the holes pinned. A mid-span support is due under 100 Hz (DECISIONS B7).
+  For comparison, a strip on two line supports 149.5 mm apart, f = (pi/2) sqrt(D/m) / span2: bare 78 Hz (6.3 kg/m2,
+  the board and its parts spread evenly, less the 30 g of jacks and plugs within 10 mm of a support line),
+  with the cover as dead mass 54 Hz (12.9 kg/m2). The review's figure was 64 Hz (D 8.3 N m, 11.6 kg/m2).
+
+SENSITIVITY OF THE FIRST MODE, Hz (pinned / clamped), one assumption changed at a time
+                                 bare board                    cover as dead mass            cover, gripped at the ties    with the supports, pads only  
+  as above                          78 / 153                      53 / 100                      54 /  90                     131 / 172                   
+  board and parts 20 % heavier      71 / 140                      51 /  96                      52 /  88                     122 / 164                   
+  board and parts 20 % lighter      87 / 172                      56 / 105                      56 /  92                     142 / 180                   
+  no cable plugs on the jacks       83 / 160                      55 / 102                      55 /  90                     138 / 175                   
+  FR-4 at 17 GPa                    69 / 135                      47 /  88                      48 /  79                     125 / 164                   
+  FR-4 at 27 GPa                    86 / 170                      59 / 111                      59 /  98                     135 / 179                   
+  PETG at 0.8 GPa                   -                             -                             54 /  89                     121 / 159                   
+  PETG at 2.1 GPa                   -                             -                             54 /  90                     135 / 177                   
+  flange 5 mm, not 15               -                             -                             54 /  89                     126 / 166                   
+  lugs half as stiff                -                             -                             -                            114 / 145                   
+  lugs twice as stiff               -                             -                             -                            141 / 191                   
+  pads half as stiff                -                             -                             -                            120 / 171                   
+  pads twice as stiff               -                             -                             -                            137 / 173                   
+
+THE GRID: the first mode on a 1 mm grid against the 2 mm grid above, Hz (pinned / clamped)
+  bare board                     2 mm:  78.0 / 153.5    1 mm:  77.9 / 154.6
+  cover, gripped at the ties     2 mm:  53.7 /  89.6    1 mm:  52.7 /  86.9
+  with the supports, pads only   2 mm: 130.8 / 172.0    1 mm: 130.6 / 171.8
+  (A finer grid puts more nodes under each clamped pad and resolves the stress round each pin, so the two move
+  a little in opposite directions. Neither shift matters beside the spread between pinned and clamped.)
+
+(148 s on one core.)

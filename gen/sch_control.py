@@ -25,7 +25,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 sys.path.insert(0, HERE)
 import json
-POW = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "budget.json")))["power"]
+_BUD = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "budget.json")))
+POW = _BUD["power"]                     # (rails_ma: the same on both boards)
+
+
+def _pow():
+    """This drawing's power block (the consistency audit, 2026-12-09): budget.json's "power" is RC3's, "power_rc21"
+    RC2.1's (a budget.json older than 2026-12-09 has only "power", RC2.1's).  Read at draw time: U.RC3 is set after
+    this module is imported (gen/schematic.py)."""
+    return _BUD["power"] if U.RC3 else _BUD.get("power_rc21", _BUD["power"])
 import sch_util as U
 from sch_util import G, part, hpart, vpart, gnd, flag, W, J, note, title, series, down, up, hier, tap
 
@@ -831,11 +839,19 @@ def power():
     # the I2C rails under the two INA3221s, and their trunk down to the sensors' rails
     W((60.96 - 26.67, YI_SDA), (XT_SDA, YI_SDA), (XT_SDA, Y_SDA))
     W((60.96 - 24.13, YI_SCL), (XT_SCL, YI_SCL), (XT_SCL, Y_SCL))
-    note(144, 94, "The Brain-1 gives Port B 5 V at up to 2.5 A (shared with its USB) and 3.3 V at 2 A.  The pod draws "
-         "about %.2f A from 5 V with the heaters at their %g W cap (%d groups; %.2f A without them) and %.2f A from 3.3 V "
-         "(sim/budget.py, typical).  The 2 A PTC (holds 2 A, trips at 3.5 A) keeps a fault on the pod from browning out the Brain-1."
-         % (POW["from_5v_a"], POW["heater_max_w"], POW["heater_groups"], POW["from_5v_without_heaters_a"],
-            POW["from_3v3_a"]), cols=60, size=1.27)
+    pw = _pow()
+    if U.RC3 >= 4:       # (RC3 revision 4 on: group 1 on 3.3 V; the consistency audit, 2026-12-09, text only)
+        note(144, 94, "The Brain-1 gives Port B 5 V at up to 2.5 A (shared with its USB) and 3.3 V at 2 A.  At full heat "
+             "the pod draws about %.2f A from 5 V (%.2f A without groups 2-4) and %.2f A from 3.3 V (%.2f A without group 1) "
+             "(sim/budget.py, typical).  The 2 A PTC (holds 2 A, trips at 3.5 A) keeps a fault on the pod from browning out "
+             "the Brain-1." % (pw["from_5v_a"], pw["from_5v_without_heaters_a"], pw["from_3v3_a"],
+                               pw["from_3v3_without_heaters_a"]), cols=60, size=1.27)
+    else:
+        note(144, 94, "The Brain-1 gives Port B 5 V at up to 2.5 A (shared with its USB) and 3.3 V at 2 A.  The pod draws "
+             "about %.2f A from 5 V with the heaters at their %g W cap (%d groups; %.2f A without them) and %.2f A from 3.3 V "
+             "(sim/budget.py, typical).  The 2 A PTC (holds 2 A, trips at 3.5 A) keeps a fault on the pod from browning out the Brain-1."
+             % (pw["from_5v_a"], pw["heater_max_w"], pw["heater_groups"], pw["from_5v_without_heaters_a"],
+                pw["from_3v3_a"]), cols=60, size=1.27)
     lt = "TPS7A9401 low-noise LDO.  "
     note(445, 112, lt + "+3V3_PLL for the LMX2572 only: 22 k on NR/SS sets 3.30 V; 4.7 uF gives the data sheet's lowest "
          "noise and a ~100 ms soft start.", cols=44, size=1.27)

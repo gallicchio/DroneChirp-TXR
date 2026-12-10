@@ -12,7 +12,9 @@ Noise, from the data sheet (section 6.5) and the GPSDO's figures (DroneSDR/GPSDO
   PLL        flat -232 + 20 log N + 10 log fPD; flicker -123.5 at 10 kHz, 20 log(fOUT / 1 GHz), falling 10 dB/decade
   VCO        open loop at 3.75 GHz: -87.5 / -111 / -131 / -150 dBc/Hz at 10 k / 100 k / 1 M / 10 MHz
 Integrated from 1 kHz to 20 MHz (the band a 1.6 us window and its 5 ms average care about is far narrower:
-lower offsets are the GPSDO's and common to every line).
+lower offsets are the GPSDO's and common to every line).  The flight reference is 125 MHz (docs/review/DECISIONS.md,
+2026-12-01); its noise is the LBE-1421's measured 10 MHz figures scaled to the carrier, as for every case, since its
+own 125 MHz noise is not measured (firmware/README.md).
 
     python3 sim/pll_loop.py [--json build/pll_loop.json]
 """
@@ -127,9 +129,18 @@ def main():
     print("  as fitted:   bandwidth %.1f kHz, phase margin %.1f deg; C3 %s 1.5 nF" % (fc1 / 1e3, pm1, ">=" if fitted["C3"] >= C3_MIN else "<"))
     f = np.logspace(0, 7.5, 3000)
     out = {}
-    for name, fpd in (("10 MHz reference", 10e6), ("100 MHz reference (fPD 125 MHz via the doubler is not used; fPD 50 MHz)", 50e6)):
+    # The first two cases are the design's, with the charge pump scaled exactly with N (gen/levels.py prints the first
+    # on the schematic).  The rest are the plans the firmware programs (firmware/tools/lmx2572_regs.py PLANS: SYNC mode
+    # needs N = N'/2 an integer, and Table 2's charge-pump steps are coarse), the 125 MHz flight reference first (the
+    # owner, 2026-12-01; docs/review/DECISIONS.md).  N' = fVCO / fPD, as the loop sees it.
+    for name, fpd, icp_fixed in (
+            ("10 MHz reference", 10e6, None),
+            ("100 MHz reference (fPD 125 MHz via the doubler is not used; fPD 50 MHz)", 50e6, None),
+            ("firmware: 125 MHz flight reference, fPD 62.5 MHz (R 2), N' 60, PLL_N 30, CPG 2 = 1.25 mA", 62.5e6, 1.25e-3),
+            ("firmware: 10 MHz lab reference, fPD 5 MHz (R 2), N' 750, PLL_N 375, CPG 15 = 6.875 mA", 5e6, 6.875e-3),
+            ("firmware: 25, 50 or 100 MHz reference, fPD 25 MHz, N' 150, PLL_N 75, CPG 4 = 2.5 mA", 25e6, 2.5e-3)):
         n = F_VCO / fpd
-        icp = ICP * n / N
+        icp = ICP * n / N if icp_fixed is None else icp_fixed
         fc, pm = margins(fitted, icp, n)
         tot = phase_noise(fitted, f, icp, n, fpd)
         j = jitter(tot, f)
