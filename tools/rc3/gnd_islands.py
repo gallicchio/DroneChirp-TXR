@@ -35,15 +35,19 @@ def pieces(b, code):
     its += [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetCode() == code]
     its += [z for z in b.Zones() if z.GetNetCode() == code and not z.GetIsRuleArea()]
     cid, out = {}, []
+    # (Pod layout agent 21, 2026-12-09) never through a zone: GetConnectedItems(zone) returns every item touching any
+    # of its islands, so one expansion from 'GND top' merged D404.1's own F.Cu island (no via; KiCad's last GND link on
+    # a19_z2 and every board after it) into the main piece.  A pad's or track's call returns its whole KiCad cluster
+    # (zone islands included), which is all a piece needs; zones are left out of the pieces.
     for i in its:
-        if uid(i) in cid:
+        if uid(i) in cid or i.GetClass() == "ZONE":
             continue
         grp, todo = [i], [i]
         cid[uid(i)] = len(out)
         while todo:
             it = todo.pop()
             for q in c.GetConnectedItems(it):
-                if uid(q) not in cid and q.GetNetCode() == code:
+                if uid(q) not in cid and q.GetNetCode() == code and q.GetClass() != "ZONE":
                     cid[uid(q)] = len(out)
                     grp.append(q)
                     todo.append(q)
@@ -84,8 +88,7 @@ def main(a):
     base = tidy.pad_pieces(b)                     # every other net's pieces with a pad: no via may raise one
     KEEP = []
     ps = pieces(b, code)
-    main_i = max(range(len(ps)), key=lambda i: (any(z.GetClass() == "ZONE" and z.IsOnLayer(pcbnew.In1_Cu) for z in ps[i]),
-                                                len(ps[i])))
+    main_i = max(range(len(ps)), key=lambda i: len(ps[i]))   # (agent 21: pieces hold no zones now; the largest)
     added, none = 0, []
     for i, grp in enumerate(ps):
         if i == main_i or not any(q.GetClass() == "PAD" for q in grp):

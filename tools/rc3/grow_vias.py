@@ -47,10 +47,13 @@ def checks_rows(board):
 
 
 def drc(board):
-    """The uuids of every item in a DRC clearance, hole or short violation (the board's own rules beside it)."""
+    """The uuids of every item in a DRC clearance, hole or short violation (the board's own rules beside it).  Every
+    severity is read (helper a21h, 2026-12-09): the board's rules make hole_to_hole a warning, and with
+    --severity-error this loop never saw it, so dry_z2's 7_grow kept 4 same-net vias 0.18-0.23 mm hole to hole
+    (against 0.25) that its growing and pairing had made."""
     with tempfile.TemporaryDirectory(dir=os.path.dirname(board)) as t:
         j = os.path.join(t, "drc.json")
-        subprocess.run(kienv.cli() + ["pcb", "drc", "--refill-zones", "--format", "json", "--severity-error", "--units", "mm", "-o", j,
+        subprocess.run(kienv.cli() + ["pcb", "drc", "--refill-zones", "--format", "json", "--severity-all", "--units", "mm", "-o", j,
                                       board], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         d = json.load(open(j))
     hit = set()

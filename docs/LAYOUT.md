@@ -487,8 +487,8 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 - **Running (build/rc3/a20_pgids.txt; stop with kill -- -PGID):** a20_zs61 (3251724) and a20_zs62 (3252285), the
   soft-row closure on z2's board (first pass 9 each, in their repair); a20_z9s51 (3112896) and a20_z9s52 (3113449),
-  step 2 on z7s22's board (router 11 in the further repair: behind; stop them if zs61/62 need the cores). Nothing
-  else of mine runs; the helper has finished.
+  step 2 on z7s22's board (router 11 in the further repair: behind) ended at 23:11 with no result (stopped after the
+  hand-back, not by agent 20; their runs can be deleted). Only zs61/zs62 run; the helper has finished.
 - **Best boards (KiCad nets / links):** a19_z2 8 / 13 (the base: GND, SNS_SCL 4, PLL_SYSREFREQ 2, HEAT3_I, REF_OUT2N,
   Net-(C501-Pad1), CML_SNS_B 2, FF_NTC_A_P); a20_z7s22 9 / 12; a19_z3 9 / 12. Closure stalled on the plan's own walls.
 - **gen/ now:** g8b rows (rc3_slow.json 1de5ec192f5d) + the silk name block (silk._ident_block) + the audit's text
@@ -590,6 +590,71 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   check_cover PASS: nothing touches the shells, foams or caps; smallest clearance 0.17 mm to the shells, 0.60 to the
   foams, 0.55 to the caps; mating 0.53; 67.6 g. Renders and plans in docs/images/rc3/mech/ (with check_cover_rc3.txt);
   the STLs and foam DXFs in build/rc3/cover_rc3/mech/, for the install.
+
+### Pod layout agent 21's state (2026-12-09/10, kept current)
+
+- **Task:** RC3 from agent 20's hand-back (above) to "ready to install": closure to 0 nets in pieces (router and
+  tools/rc3/kicad_pieces.py, GND included), the final rework on today's gen/, then the finish to the coordinator's bar.
+  Not to install into hardware/. PGIDs: build/rc3/a21_pgids.txt.
+- **Adopted (23:15):** a20_zs61 (PGID 3251724), a20_zs62 (3252285), the soft-row closure on z2's board, in their repair.
+- **Option 3's plan trials (from 23:14, beside zs61/62; fold only if both fail):** on g8b, the four plan-walled pads'
+  nets (HEAT3_I, CML_SNS_B, PLL_SYSREFREQ, Net-(D402-K)) first at the plan point, then the walling n5 rows re-planned
+  round them (DRONECHIRP_SLOW_SKIP + TRIAL_PLAN, negotiated, dumped, stop after the rails):
+  a21_g9a (3265742) re-plans SNS_SDA, FF_NTC_B_N, MON_2V5_CML, Net-(U501B--); a21_g9b (3266239) also SNS_SCL and
+  PPS_3V3 (R395.2's In3 walls); a21_g9c (3266727) as g9a with SNS_SDA's run kept to In3 (TRIAL_INNER).
+  - **First passes (23:27):** HEAT3_I, CML_SNS_B, PLL_SYSREFREQ whole at the plan point in all three (the walls were
+    the four n5 rows); **Net-(D402-K) still walled, now at its other pad R439.2** (F.Cu pocket (32.3-34.8,
+    114.4-116.0), every via spot banned: HEAT_ARM's planned n5 track x5, C421's pads, R439.1; via-class copper
+    BAND_A_V2 B, REFBUF_SEL In2, FF_EN_A B, all planned). Net-(U501B--) walled at R528.1 by HEAT3_I's new In3 run and
+    MON_5V's planned row. **After the negotiation (23:32, g9a and g9c): 7 of 8 whole, D402-K alone in pieces** (its
+    wall is a planned row, which the trial's negotiation does not move).
+  - **a21_g9d (3276822, 23:29)** re-plans HEAT_ARM and MON_5V too (six rows); **a21_g9e (3277316, 23:30)** all 11 soft
+    n5 rows (HEAT_ARM, MON_5V, MON_2V5_CML, Net-(U501B--), FF_NTC_B_N, DET_A, REF_MON_AC, REF_MON_BIAS, SPI_MOSI,
+    SNS_SCL, SNS_SDA) round the four pads' nets.
+  - **Whole-row re-plans move the rails (23:38-23:45): g9a and g9c not folded; g9b, g9d, g9e stopped (23:48).** g9a: plan
+    point 0 refused, but after the rails 149 rails-stage items refused (pb12 28) and HEAT1_I, HEAT2_I, HEAT4_I,
+    Net-(R520-Pad2), Net-(R543-Pad2) in pieces; g9c (SNS_SDA on In3): 101 refused, HEAT2_I and Net-(R520-Pad2) in
+    pieces. Re-routing SNS_SDA's 150 items changes where the rails (sense lines, heater links) go, and the rails-stage
+    rows planned against the old rails are refused.
+- **The local cut (tools/rc3/cut_rows.py SLOW_IN SLOW_OUT BOARD --pads ... --nets ... --r R, new 23:38):** only the soft
+  rows' items within R mm of the walled pads are taken out of the plan; a trial routes the walled pads' nets first, then
+  rejoins the cut nets' gaps (fold: fold_stages.py --plan for the pad nets, --append for the cut nets). At 1.3 mm round
+  R528.2, R462.1, R395.2, R148.1, D402.1, R439.2: 27 items (SNS_SDA 9 of 150, FF_NTC_B_N 5, Net-(U501B--) 4, HEAT_ARM 5,
+  MON_2V5_CML 1, SNS_SCL 1, PPS_3V3 2); at 2.0 mm 44 (MON_5V 4 too). Gen copies build/rc3/a21/gen_c13, gen_c20.
+  **a21_g9L13 (3285019) and a21_g9L20 (3285538), from 23:40:** the four pads' nets, then the cut nets, negotiated.
+  - **g9L13 / g9L20 (00:00-00:12):** all four pads' nets whole at the plan point (D402-K too, now that SNS_SDA's and
+    HEAT_ARM's items at D402.1/R439.2 are cut); after the negotiation g9L13 11 of 11 but D402-K (HEAT_ARM whole), g9L20
+    11 of 12 but HEAT_ARM (D402-K whole): the two contend at R439/R440. **The rails still move:** g9L13 82 rails-stage
+    items refused (pb12 28: 60 new, 6 gone; refused by +3V3_RF 35, +5V 14, +2V5_CML 9, HEAT4_I 10, +3V3 4) and HEAT2_I
+    in pieces: **HEAT3_I's new route walls R517.2** (HEAT2_I's pad 2.3 mm from R528.2; both to U407's pins 20/21);
+    g9L20 123 refused, HEAT2_I and Net-(R543-Pad2) in pieces. Any copper added at the plan point moves the router's
+    rails, and the nine rails-stage rows (n5's after-the-rails negotiation: TX_EN_3V3, S_TRIG, S_REF_MON, S_RX_SEL, VIO,
+    F9PB_3V3, SNS_CML, SZG_SCL, SZG_SDA) were planned against the old rails.
+  - **n5's recipe on the local cut (from 00:05):** gen copy build/rc3/a21/gen_c13b (1.3 mm cut at the six pads and
+    R440.1, DET_A and BAND_A_V2 added: 32 items); TRIAL_PLAN HEAT3_I, HEAT2_I, CML_SNS_B, PLL_SYSREFREQ, Net-(D402-K),
+    then the nine cut nets; the rails-stage rows skipped and re-trialled after the rails, negotiated. **a21_g9M
+    (3306551)** re-trials all nine; **a21_g9N (3307054)** keeps VIO's and F9PB_3V3's (power) rows and re-trials the seven
+    signal ones.
+  - **g9M / g9N (00:05-00:27):** plan point 13 of 14 whole after the negotiation (HEAT2_I with HEAT3_I now; D402-K left,
+    HEAT_ARM whole); after the rails: g9M's nine re-trialled all whole (0 rails-stage items refused), g9N's seven whole
+    and 4 of VIO's/F9PB_3V3's kept items refused (pb12 28); **rails in pieces: HEAT1_I** in both (R506.2, beside the new
+    heater routes; U407's sense pins 16, 19, 20, 21 sit side by side). A TRIAL_AFTER_RAILS run saves
+    trial_after_rails.kicad_pcb and exits (no rails.kicad_pcb). Note: an unfilled planned board shows pour-fed nets
+    (VIO) in pieces by KiCad's connectivity; compare plan tests by the router's own counts.
+  - **a21_g9P (3324223) and a21_g9Q (3324718), from 00:36:** all four heater sense lines (HEAT3_I, HEAT2_I, HEAT1_I,
+    HEAT4_I) at the plan point with the rest; g9P as g9N (VIO/F9PB_3V3 rows kept), g9Q as g9M (all nine re-trialled).
+- **KiCad's GND link on z2 (and c15h_s13, z7s22, pb12's filled plan): D404.1** (page (51.71, 34.30), F.Cu), its pad and
+  an F fill island with no via. tools/rc3/gnd_islands.py missed it: its flood expanded from a zone object, and
+  GetConnectedItems(zone) returns every island's items, so the island merged into the main piece. **Fixed (23:44):**
+  pieces never expand from a zone (a pad's or track's call already returns its whole KiCad cluster), the main piece is
+  the largest. It now reports D404.1 apart, but finds no spot on z2: B.Cu +3V3/ISNS_3V3/+3V3 fan-outs run under the pad
+  (0.65 mm pitch), ISNS_GNSS's 0.4 mm F run is 0.225 mm north, D403.2 west (a via there would sit 0.12-0.145 mm from
+  copper; the rule is 0.15), SNS_CML's planned row between D403's pads. On pb12's planned board, with ISNS_GNSS (rails
+  router copper) set aside, a GND via fits at page (50.40, 33.55) with a straight 0.2 mm F join from the pad (1.5 mm):
+  to go into g9 as a "local"-stage GND row (laid in full builds and reworks alike; a rework leaves out SRC's ISNS_GNSS
+  items that meet it, and the router takes ISNS_GNSS round it).
+- **Helper a21h (from 23:20):** the finish's power_vias (95) and fast_return (42) on dry_z2's board: each item by EM
+  box and blocker, the cheapest way to 0 outside the boxes, prototyped on copies (build/rc3/a21h/), RC2.1's numbers.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
