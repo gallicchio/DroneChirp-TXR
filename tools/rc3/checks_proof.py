@@ -38,6 +38,10 @@ The cases (one line a rule; "fix" makes the clean copy, "fault" is the one fault
   lane_match    clean: a pair_skew JSON at 3 ps                    fault: the same at 6 ps (RC2.1's own: 45.2 ps)
   drain_guard   fix: the +5V pieces by Q504's pour deleted          fault: a +5V via 0.2 mm off Q501's collector copper
   copper_short  (RC2.1 passes as it is)                            fault: a GND track across RX0_P/RX0_N on F.Cu (e1's)
+  fence_density fix: ground vias 0.6 mm off each outer RF run, 0.5  fault: every ground via within 1.2 mm of FFQB_B's
+                mm apart, both sides                               run deleted
+  uncoupled     clean: a pair_skew JSON, every gated leg 1.0 mm    fault: the same with TX0's P leg at 2.0 mm
+                (and a reported pair at 13.6 mm)
 """
 import json, math, os, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -637,6 +641,54 @@ def case_copper_short(base, R):
         "F.Cu piece at %s, on over RX0_N (e1's short)" % (L, C.at(mx_, my_)), []
 
 
+def case_fence_density(base, R):
+    C.run(base, NETLIST, ["fence_density"], quiet=True)
+    ed = Ed(base)
+    outer = (C.BRD.stack[0], C.BRD.stack[-1])
+    nets = set(r["net"] for r in R["fence_density"]["items"])
+    added, near_ffqb = 0, []
+    ffqb = [(a, e) for a, e, w, L, n in C.BRD.segs if L in outer and C.short(n) == "FFQB_B"]
+    for a, e, w, L, n in C.BRD.segs:
+        if L not in outer or n not in C.RF or C.short(n) not in nets:
+            continue
+        ln = math.hypot(e[0] - a[0], e[1] - a[1])
+        if ln < 1e-6:
+            continue
+        tx, ty = (e[0] - a[0]) / ln, (e[1] - a[1]) / ln
+        for k in range(int(ln / 0.5) + 1):
+            s = min(ln, k * 0.5)
+            for sg in (1, -1):
+                x, y = a[0] + tx * s - ty * 0.6 * sg, a[1] + ty * s + tx * 0.6 * sg
+                ed.via(x, y, "GND")
+                added += 1
+    clean = ed.save(path("fence_density_clean"))
+    gone = 0
+    for t, q in ed.vias():
+        if t.GetNetname() == "GND" and any(C.pt_seg(q[0], q[1], a[0], a[1], e[0], e[1]) <= C.FENCE_REACH + 0.01 for a, e in ffqb):
+            ed.b.Delete(t)
+            gone += 1
+    return clean, ed.save(path("fence_density_fault")), "fix: %d ground vias 0.6 mm off each side of the %d measured nets' " \
+        "outer runs, 0.5 mm apart; fault: the %d ground vias within %.1f mm of FFQB_B's run deleted" % (
+            added, len(nets), gone, C.FENCE_REACH), []
+
+
+def unc_json(name, board, worst):
+    """A pair_skew JSON with the uncoupled column: every gated pair's legs at 1.0 mm (TX0's P leg at `worst`), and a
+    reported pair at 13.6 mm (the OSCin links' reading on c15h_s13)."""
+    lanes = dict((l["name"], l["pair"]) for l in json.load(open(os.path.join(ROOT, "gen", "rc3_lanes.json")))["lanes"])
+
+    def row(name_, kind, f, pnet, p, n):
+        st = lambda mm: [dict(mm=mm, layers=["F.Cu"], at=[10.0, 10.0])]
+        return dict(pair=name_, kind=kind, f_hz=f, p_nets=[pnet], p_stretch_mm=p, n_stretch_mm=n, p_uncoupled_mm=p,
+                    n_uncoupled_mm=n, uncoupled_stretches=dict(p=st(p), n=st(n)), skew_ps=0.0, **{"pass": True})
+    rows = [row("GTP %s" % n, "data", 3.75e9, lanes[n][0], worst if n == "TX0" else 1.0, 1.0) for n in C.UNC_LANES]
+    rows.append(row("TX clock, lane 0", "clock", 3.75e9, "CLK_Q0P", 1.0, 1.0))
+    rows.append(row("bypass links to OSCin", "clock", 200e6, "SQ_P", 13.6, 1.0))
+    p = path(name, ".json")
+    json.dump(dict(board=board, pairs=rows, lanes=[]), open(p, "w"), indent=1)
+    return p
+
+
 def case_cp_ground(base, R):
     C.run(base, NETLIST, ["cp_ground"], quiet=True)
     cp = [n for n in set(s[4] for s in C.BRD.segs) if C.short(n) == "Net-(U102-CPout)"][0]
@@ -751,6 +803,14 @@ def main():
             fault = check(base, rule, ["--netlist", nl])
             what = "clean: RC3 revision 2's netlist (R145-R148); fault: a copy of it with R146.2 taken off GND"
             os.remove(nl)
+        elif rule == "uncoupled":
+            base_r = check(base, rule, ["--pair-skew", unc_json("unc_base", base, 1.0)])
+            clean = base_r
+            fault = check(base, rule, ["--pair-skew", unc_json("unc_fault", base, 2.0)])
+            what = "clean: a pair_skew JSON for the copy with every gated pair's legs' longest stretch 1.0 mm and the " \
+                   "OSCin links (reported) at 13.6 mm; fault: the same with GTP TX0's P leg at 2.0 mm"
+            for n in ("unc_base", "unc_fault"):
+                os.remove(path(n, ".json"))
         elif rule == "lane_match":
             base_r = check(base, rule, ["--pair-skew", lane_json("lane_rc21", base, 45.21, [35.9, 52.9])])
             other = check(base, rule, ["--pair-skew", lane_json("lane_other", SRC, 3.0, [2.5, 3.5])])

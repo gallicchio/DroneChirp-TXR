@@ -59,9 +59,10 @@ gl_rc() {     # gl_rc NAME RC COUNT NOTE: a tool whose exit code is its verdict 
 }
 
 gl_pi() {     # gl_pi PIDIR TAG [PREFIX]: tools/podfix/pi_post.sh's models, read from their logs and JSON (pi_post.sh
-              # exits 0 whatever they do).  dc.py: its "(limit ...) -> PASS/FAIL" rows, "FAIL IPC" and "via over 1.0 A"
-              # are its verdicts, "NOT SOLVED" and "MODEL GAP" errors; pdn.py's "-> FAIL" ports; jitter.py gives no
-              # verdict (info); cavity.py's "N flagged" (a mode within 5 % of a clock harmonic a fast via drives over 30 %)
+              # exits 0 whatever they do).  dc.py: its rails' "(limit ...) -> PASS/FAIL" rows, "FAIL IPC" and "via over
+              # 1.0 A" are its verdicts, "NOT SOLVED" and "MODEL GAP" errors; its pin rows (dc_pin) a verdict of their
+              # own; pdn.py's "-> FAIL" ports; jitter.py gives no verdict (info); cavity.py's "N flagged" (a mode within
+              # 5 % of a clock harmonic a fast via drives over 30 %)
   local P=$1 T=$2 x=${3:-} L n why
   if why=$(gl_err ${x}pi_extract - "-" "$P/extract_pod_$T.log" "-> build/pi/pod_$T.json" "$P/pod_$T.json"); then
     gl_rec ${x}pi_extract - ERROR "$why"
@@ -71,8 +72,16 @@ gl_pi() {     # gl_pi PIDIR TAG [PREFIX]: tools/podfix/pi_post.sh's models, read
   elif grep -qE "NOT SOLVED|MODEL GAP" "$L"; then
     gl_rec ${x}dc - ERROR "$(grep -E "NOT SOLVED|MODEL GAP" "$L" | cut -c1-90 | paste -sd';' - | cut -c1-190)"
   else
-    n=$(grep -cE "\(limit .*-> (FAIL|WAIVED)|FAIL IPC|via over 1.0 A" "$L")
-    gl_rec ${x}dc - "$(gl_pf "$n")" "$(grep -cE '\(limit ' "$L") limit rows, $n over: $(grep -E '\(limit .*-> (FAIL|WAIVED)' "$L" | sed -E 's/ \(limit.*//' | paste -sd, -)$(grep -qE 'FAIL IPC|via over 1.0 A' "$L" && echo "; $(grep -cE 'FAIL IPC|via over 1.0 A' "$L") IPC or via rows")"
+    n=$(grep -cE "^[^ ]+ \(limit .*-> (FAIL|WAIVED)|FAIL IPC|via over 1.0 A" "$L")
+    gl_rec ${x}dc - "$(gl_pf "$n")" "$(grep -cE '^[^ ]+ \(limit ' "$L") rail rows, $n over: $(grep -E '^[^ ]+ \(limit .*-> (FAIL|WAIVED)' "$L" | sed -E 's/ \(limit.*//' | paste -sd, -)$(grep -qE 'FAIL IPC|via over 1.0 A' "$L" && echo "; $(grep -cE 'FAIL IPC|via over 1.0 A' "$L") IPC or via rows")"
+  fi
+  # (2026-12-09) dc.py's pin rows (sim/pi/cases_pod.py's pin_total: J1's 3.3 V pin at full heat against 1.6 A), their
+  # own verdict: "RAIL pin PIN (limit X A ...): total Y A -> PASS/FAIL".  RC3's cases always have one: none is an error
+  if [ -s "$L" ] && grep -q "^-> " "$L"; then
+    n=$(grep -cE '^[^ ]+ pin .*\(limit [0-9.]+ A' "$L")
+    if [ "$n" = 0 ]; then gl_rec ${x}dc_pin - ERROR "no pin row in $L (sim/pi/cases_pod.py's +3V3 pin_total, DRONECHIRP_REV=rc3)"
+    else gl_rec ${x}dc_pin - "$(gl_pf "$(grep -E '^[^ ]+ pin .*\(limit [0-9.]+ A' "$L" | grep -c -- '-> FAIL')")" \
+        "$(grep -E '^[^ ]+ pin .*\(limit [0-9.]+ A' "$L" | sed -E 's/; .*//' | paste -sd';' - | cut -c1-170)"; fi
   fi
   L=$P/pdn_pod_$T.log
   if why=$(gl_err ${x}pdn - "-" "$L" "^-> .*pdn_pod_$T.json" "$P/pdn_pod_$T.json"); then gl_rec ${x}pdn - ERROR "$why"

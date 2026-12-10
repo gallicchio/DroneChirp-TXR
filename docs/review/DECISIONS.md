@@ -294,3 +294,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       box, it goes to S6.
     - Every other pair is reported with its total and longest stretch, not gated. The 125 MHz references, like
       OSCin's 13.6 mm through R143/R144 on c15h_s13, carry no fast edge for the mismatch to convert.
+  - **Agent 20's two follow-ups** (the coordinator, the same evening).
+    - **Fence width floor: 0.25 mm,** as the audit's script measured. That keeps the RC2.1 comparison like for like.
+      Narrower RF-class copper (pair legs, bias feeds) is reported, not gated.
+    - **The loop lines (LOOP0/1) are gated with the transceiver lanes.** They carry the same 3.75 Gb/s stream.
+    - **All nine gated pairs fail the uncoupled column on the planned copper**, 2.5-7.3 mm, at U103's pins and J1's
+      breakout. The plan's own target says 1.5 mm.
+      - First, check the tool by hand on the worst stretch (TX clock lane 1, 7.33 mm). PAIR_GAP_MAX is 0.20 mm edge to
+        edge, so a 0.5 mm-pitch fan-out may count as uncoupled. Confirm the stretch is real before acting on it.
+      - A real stretch inside an EM-verified box is named on S6's list. The re-run on the closed board's copper
+        decides it.
+      - A real stretch outside any box comes to the coordinator with what changing the breakout would cost, before
+        any planned lane is changed.
+    - **GTP RX0 could not be followed** from U711.4 to J1.5. That is a failure until shown otherwise: either the net is
+      broken, or the tool can't follow it. KiCad's own count on the closed board must show RX0_P whole.
+    - **The stitch step added no fence vias** (dry_x3 reads 1.08 after it). The finish adds fence vias along
+      RF runs where they fit, at item 17's 1.2 mm a side. RC3 must beat RC2.1 by the same measure.

@@ -72,12 +72,21 @@ build/rc3/checks_proof/proof.txt).
                   hardware/'s): two nets' copper shorted, crossing or
                   under clearance (shorting_items, tracks_crossing,
                   clearance, hole_clearance); every one listed
+ 26 fence_density ground vias (and plated ground holes) within 1.2 mm of   median 1.07 a mm (29 nets;   0 nets under 1.5 a mm
+                  each RF-class net's F.Cu/B.Cu run, per mm of run, nets   FFQB_B 0 in 8.0 mm; the       (longest gap a side:
+                  with 4 mm or more; each side's longest gap between       audit's 0.25 mm and wider)    1.2 mm, reported)
+                  fence vias reported
+ 27 uncoupled     sim/pair_skew.py's uncoupled column, read from its      -                            0 gated pairs with a
+                  JSON: each gated pair's (the transceiver lanes and the                                leg's longest stretch
+                  3.75 GHz clocks) legs' longest uncoupled stretch; every                               over 1.5 mm
+                  other pair reported
 
 Each limit is a constant below with its reason (CLAUDE_PCB.md's section or gate, the audit row, RC3_PLAN, the
 coordinator's ruling).  Rule 5's via sizes and rule 24 were asked by Pod layout agent 10 (T2, the coordinator and
 SIMULATION_PLAN 5's shared via rule, 2026-12-01).  Rules 1-13 are the audit's own measures (its scratch scripts build/pod8/audit/B/m1.py ... m11.py
 and C/geo2.py), rewritten here on pcbnew with spatial buckets; 14-23 were added for RC3_PLAN sections 3 and 7 and the
-coordinator's rulings of 2026-12-01.  Nothing is imported from build/.
+coordinator's rulings of 2026-12-01; 26 and 27 for the coordinator's ruling of 2026-12-09 ("Two gates Pod layout agent 20
+found unwritten").  Nothing is imported from build/.
 """
 import collections, fnmatch, json, math, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -242,10 +251,26 @@ PULLDOWN_OHMS = 100e3     # coordinator, 2026-12-01: 100 k to ground on PLL_SYNC
 VOID_PKG = "0402"         # rule 22 (info): fast-line pads of this package, and every MMCX jack's signal pad (item 17, rows
                           # "13 wide pads", "14 SMA launch", "46 RF": S5/S6 size the voids from the EM launch model)
 LANE_LIMIT = 5.0          # ps, the lane match (RC3_PLAN D6; sim/pair_skew.py LANES), read from pair_skew's --out JSON
+# --- rules 26-27 (helper to Pod layout agent 20, 2026-12-09; the coordinator's ruling "Two gates Pod layout agent 20 found
+# unwritten", docs/review/DECISIONS.md)
+FENCE_MIN = 1.5           # ground vias a mm of outer RF run within FENCE_REACH of it: CLAUDE_PCB.md gate 32 ("1.5 per mm at
+                          # 5.8 GHz"), not loosened; RC2.1 read a median of 1.07, FFQB_B 0 in 8.0 mm (the audit's B/m3.py)
+FENCE_REACH = 1.2         # mm, a ground via's (or plated ground hole's) centre to the run's centre line: the audit's measure
+FENCE_RUN = 4.0           # mm of RF-class track on F.Cu or B.Cu: a net with less is not measured (the audit's floor)
+FENCE_MIN_W = 0.0         # mm: track of every width counts.  The audit's script (B/m3.py) took 0.25 mm and up; the ruling
+                          # names no width, so the outer pairs at 0.20 mm (CLK_Q2) and the detector lines count too
+FENCE_GAP = 1.2           # mm, the longest stretch of run between fence vias on one side, reported against RC3_PLAN item 17's
+                          # "fences at 1.2 mm on outer RF runs" (a target: the gate is FENCE_MIN)
+UNC_LIMIT = 1.5           # mm, a gated pair's leg's longest uncoupled stretch (sim/pair_skew.py's uncoupled column, read from
+                          # its --out JSON): RC3_PLAN item 7's "breakouts under 1.5 mm a leg"
+UNC_LANES = ("TX0", "TX1", "RX0", "RX1")   # gated: the transceiver's lanes, by their names in gen/rc3_lanes.json's lane
+                          # table (each pair's nets read from there; pair_skew names their rows "GTP ..."); the table's
+                          # loop, injection and reference lanes are reported
+UNC_CLOCK_HZ = 3.75e9     # gated: pair_skew's "clock" pairs at this frequency (its own list: the TX, sampler and PLL clocks)
 RULES = ("decoupling", "ep_vias", "via_in_pad", "fast_return", "power_vias", "gnd_pad_via", "sma_legs", "jack_spacing",
          "pad_to_slot", "fiducials", "layer_marks", "shunt_gnd", "rail_width",
          "kelvin", "heat33_path", "drain_pour", "edge_stitch", "tp_ground", "spare_caps", "cp_ground", "pulldowns",
-         "void_size", "lane_match", "drain_guard", "copper_short")
+         "void_size", "lane_match", "drain_guard", "copper_short", "fence_density", "uncoupled")
 # --compare: a rule whose number is better high (the rest: better low)
 HIGH_BETTER = ("jack_spacing", "pad_to_slot", "fiducials", "layer_marks", "drain_pour")
 
@@ -2278,6 +2303,210 @@ def lane_match():
         rel, ("; FAILS: the JSON measured %s, not this board" % d["board"]) if other else
         ("; note: the JSON is older than the board" if os.path.getmtime(src) < os.path.getmtime(BRD.path) else "")),
              number=mm_, limit=LANE_LIMIT, items=rows, source=rel)
+
+
+def _chains(segs):
+    """Segments [(a, e)] joined end to end into polylines (a joint of three or more ends one): [[point, ...], ...]."""
+    key = lambda p: (round(p[0], 2), round(p[1], 2))
+    adj = collections.defaultdict(list)
+    for i, (a, e) in enumerate(segs):
+        adj[key(a)].append(i)
+        adj[key(e)].append(i)
+    used, out = set(), []
+
+    def walk(node, i):
+        pts = [segs[i][0] if key(segs[i][0]) == node else segs[i][1]]
+        while True:
+            used.add(i)
+            a, e = segs[i]
+            nxt = e if key(a) == node else a
+            pts.append(nxt)
+            node = key(nxt)
+            more = [k for k in adj[node] if k not in used]
+            if len(adj[node]) != 2 or not more:
+                return pts
+            i = more[0]
+    for node in [n for n, l in adj.items() if len(l) != 2]:
+        for i in adj[node]:
+            if i not in used:
+                out.append(walk(node, i))
+    for i in range(len(segs)):                  # closed loops
+        if i not in used:
+            out.append(walk(key(segs[i][0]), i))
+    return out
+
+
+def fence_density():
+    """Rule 26 (the coordinator's ruling of 2026-12-09; CLAUDE_PCB.md gate 32; RC3_PLAN item 17, section 9 rows 61 and 64).
+    Each RF-class net with FENCE_RUN mm or more of track on F.Cu and B.Cu (every width): the ground vias and plated
+    ground holes whose centre lies within FENCE_REACH of that run's centre line, per mm of run (the audit's measure,
+    build/pod8/audit/B/m3.py), against FENCE_MIN.  Each net also reports, for each side of its run, the longest stretch
+    between neighbouring fence vias (each placed at its nearest point on the run, on the side it stands; a piece of run
+    with fewer than two on a side counts its whole length), against FENCE_GAP (reported).  A failing net is listed with its run's box, for the EM boxes."""
+    outer = (BRD.stack[0], BRD.stack[-1])
+    byn = collections.defaultdict(list)
+    for a, e, w, L, n in BRD.segs:
+        if n in RF and L in outer and w >= FENCE_MIN_W and (a[0] != e[0] or a[1] != e[1]):
+            byn[n].append((a, e, L))
+    marks = [(v[0], v[1], None) for v in BRD.vias if short(v[2]["net"]) == "GND"]
+    marks += [(p.x, p.y, None) for p in BRD.pads if p.kind == "pth" and short(p.net) == "GND"]
+    g = Grid(marks, 2.0)
+    rows = []
+    for n, ss in byn.items():
+        run = sum(math.hypot(e[0] - a[0], e[1] - a[1]) for a, e, _ in ss)
+        if run < FENCE_RUN - 1e-9:
+            continue
+        near = {}
+        for a, e, _ in ss:
+            L = math.hypot(e[0] - a[0], e[1] - a[1])
+            for k in range(int(L / 1.0) + 1):        # the marks within reach of the segment, found from points along it
+                t = min(1.0, k / max(L, 1e-9))
+                x, y = a[0] + t * (e[0] - a[0]), a[1] + t * (e[1] - a[1])
+                for m in g.within(x, y, FENCE_REACH + 1.0):
+                    if pt_seg(m[0], m[1], a[0], a[1], e[0], e[1]) <= FENCE_REACH + 1e-9:
+                        near[(m[0], m[1])] = m
+        gaps = {1: (0.0, None), -1: (0.0, None)}      # side: (longest, its middle)
+        layers = sorted(set(L for _, _, L in ss))
+        for lay in layers:
+            for pts in _chains([(a, e) for a, e, L in ss if L == lay]):
+                cum = [0.0]
+                for a, e in zip(pts, pts[1:]):
+                    cum.append(cum[-1] + math.hypot(e[0] - a[0], e[1] - a[1]))
+                pos = {1: [], -1: []}
+                for x, y in near:
+                    best = None
+                    for i, (a, e) in enumerate(zip(pts, pts[1:])):
+                        d = pt_seg(x, y, a[0], a[1], e[0], e[1])
+                        if best is None or d < best[0]:
+                            q = proj((x, y), a, e)
+                            best = (d, cum[i] + math.hypot(q[0] - a[0], q[1] - a[1]), 1 if _cross(a[0], a[1], e[0], e[1], x, y) > 0 else -1)
+                    if best and best[0] <= FENCE_REACH + 1e-9:
+                        pos[best[2]].append(best[1])
+
+                def point(s):
+                    for i in range(len(cum) - 1):
+                        if cum[i + 1] >= s:
+                            a, e = pts[i], pts[i + 1]
+                            t = (s - cum[i]) / max(cum[i + 1] - cum[i], 1e-9)
+                            return (round(a[0] + t * (e[0] - a[0]), 2), round(a[1] + t * (e[1] - a[1]), 2))
+                    return (round(pts[-1][0], 2), round(pts[-1][1], 2))
+                for sd in (1, -1):
+                    ps = sorted(pos[sd])
+                    # between fence vias (the ruling's words); a side with fewer than two along this piece of run is
+                    # unfenced along all of it
+                    spans = list(zip(ps, ps[1:])) if len(ps) >= 2 else [(0.0, cum[-1])]
+                    for s0, s1 in spans:
+                        if s1 - s0 > gaps[sd][0]:
+                            gaps[sd] = (s1 - s0, point((s0 + s1) / 2))
+        xs = [p[0] for a, e, _ in ss for p in (a, e)]
+        ys = [p[1] for a, e, _ in ss for p in (a, e)]
+        dens = len(near) / run
+        rows.append(dict(net=short(n), run_mm=round(run, 2), vias=len(near), per_mm=round(dens, 3), layers=layers,
+                         box=(round(min(xs), 1), round(min(ys), 1), round(max(xs), 1), round(max(ys), 1)),
+                         gap_left=round(gaps[1][0], 2), gap_left_at=gaps[1][1], gap_right=round(gaps[-1][0], 2),
+                         gap_right_at=gaps[-1][1], fail=dens < FENCE_MIN - 1e-9))
+    if not rows:
+        return R(None, "no RF-class net with %.0f mm or more on the outer layers (RF class: %s)" % (FENCE_RUN, RF_SRC),
+                 number=None, limit=0, items=[])
+    rows.sort(key=lambda r: r["per_mm"])
+    bad = [r for r in rows if r["fail"]]
+    gap = lambda r: max(r["gap_left"], r["gap_right"])
+    wide = [r for r in rows if gap(r) > FENCE_GAP + 1e-9]
+    box = lambda b: "x %.1f-%.1f, y %.1f-%.1f" % (b[0], b[2], b[1], b[3])
+    fmt = lambda r: "%s %.2f a mm (%d in %.1f mm, %s, %s; longest gap a side %.1f / %.1f mm)" % (
+        r["net"], r["per_mm"], r["vias"], r["run_mm"], "/".join(r["layers"]), box(r["box"]), r["gap_left"], r["gap_right"])
+    return R(not bad, "%d of %d RF-class nets' outer runs (%.0f mm or more on F.Cu/B.Cu) under %.1f ground vias a mm within "
+             "%.1f mm against 0; median %.2f a mm; %d nets with a gap over %.1f mm between fence vias on a side (target, "
+             "reported; longest %.1f mm, %s); worst: %s" % (
+                 len(bad), len(rows), FENCE_RUN, FENCE_MIN, FENCE_REACH, median([r["per_mm"] for r in rows]), len(wide),
+                 FENCE_GAP, max(gap(r) for r in rows), max(rows, key=gap)["net"], "; ".join(fmt(r) for r in rows[:3])),
+             number=len(bad), limit=0, items=rows, median=round(median([r["per_mm"] for r in rows]), 3),
+             lines=["under %.1f: %s; longest gaps at %s / %s" % (FENCE_MIN, fmt(r), r["gap_left_at"], r["gap_right_at"])
+                    for r in bad[3:]])
+
+
+def uncoupled():
+    """Rule 27 (the coordinator's ruling of 2026-12-09: "pair_skew's uncoupled column (row 30) is gated for the fast pairs
+    only"; RC3_PLAN item 7).  sim/pair_skew.py's uncoupled column, read from its --out JSON as rule 23 reads it: each leg's
+    longest stretch of copper not beside its partner.  Gated at UNC_LIMIT: the transceiver's lanes (UNC_LANES, their
+    nets from gen/rc3_lanes.json) and pair_skew's clock pairs at UNC_CLOCK_HZ; a gated pair pair_skew could not follow
+    fails (not measured).  Every other pair is reported with its total and longest stretch.  Each failing pair is listed
+    with its longest stretch's position and layers, for the EM boxes (a stretch inside one goes to S6)."""
+    src = OPT.get("pair_skew")
+    auto = os.path.join(ROOT, "build", "pair_skew.json")
+    if not src and os.path.exists(auto):
+        try:
+            b = json.load(open(auto)).get("board")
+        except ValueError:
+            b = None
+        if b and os.path.abspath(b) == BRD.path and os.path.getmtime(auto) >= os.path.getmtime(BRD.path):
+            src = auto
+    if not src:
+        return R(None, "no pair_skew JSON for this board (python3 sim/pair_skew.py --board B --out J; then --pair-skew J)",
+                 number=None, limit=UNC_LIMIT, items=[])
+    d = json.load(open(src))
+    rel_ = os.path.relpath(src, ROOT) if os.path.abspath(src).startswith(ROOT + os.sep) else src
+    pairs = d.get("pairs") or []
+    if not any("p_stretch_mm" in r for r in pairs):
+        return R(None, "%s has no uncoupled column (sim/pair_skew.py from before 2026-12-09)" % rel_, number=None,
+                 limit=UNC_LIMIT, items=[])
+    lj = os.path.join(ROOT, "gen", "rc3_lanes.json")
+    try:
+        lanes = dict((l["name"], l["pair"]) for l in json.load(open(lj))["lanes"])
+    except (OSError, ValueError, KeyError):
+        return R(None, "no lane table (%s): the transceiver's lanes cannot be named" % os.path.relpath(lj, ROOT),
+                 number=None, limit=UNC_LIMIT, items=[])
+    missing = [n for n in UNC_LANES if n not in lanes]
+    if missing:
+        return R(None, "gen/rc3_lanes.json has no lane %s" % ", ".join(missing), number=None, limit=UNC_LIMIT, items=[])
+    lane_p = dict((lanes[n][0], n) for n in UNC_LANES)
+    rows, seen = [], set()
+    for r in pairs:
+        if "through" in r or " + " in r["pair"]:
+            continue                                  # a sum through a mux (pair_skew's THROUGH, named "A + B"): its parts
+                                                      # are rows of their own
+        lane = next((lane_p[n] for n in r.get("p_nets", []) if n in lane_p), None)
+        if lane is None and "error" in r:             # a row not followed has no nets: its lane by the name's word
+            lane = next((n for n in UNC_LANES if re.search(r"\b%s\b" % n, r["pair"])), None)
+        clock = r.get("kind") == "clock" and abs((r.get("f_hz") or 0) - UNC_CLOCK_HZ) < 1.0
+        gated = bool(lane) or clock
+        why = ("transceiver lane %s" % lane) if lane else ("%.2f GHz clock" % (UNC_CLOCK_HZ / 1e9)) if clock else "reported"
+        if lane:
+            seen.add(lane)
+        if "error" in r:
+            rows.append(dict(pair=r["pair"], gated=gated, why=why, error=r["error"][:120], worst=None, fail=gated))
+            continue
+        legs = []
+        for leg in ("p", "n"):
+            st = (r.get("uncoupled_stretches") or {}).get(leg) or []
+            top = max(st, key=lambda x: x["mm"]) if st else None
+            legs.append((leg.upper(), r.get("%s_stretch_mm" % leg, 0.0), r.get("%s_uncoupled_mm" % leg, 0.0), top))
+        w = max(legs, key=lambda t: t[1])
+        rows.append(dict(pair=r["pair"], gated=gated, why=why, worst=w[1], leg=w[0], total=round(legs[0][2] + legs[1][2], 2),
+                         at=tuple(w[3]["at"]) if w[3] else None, layers=w[3]["layers"] if w[3] else [],
+                         legs=dict((l, dict(longest=x, total=t)) for l, x, t, _ in legs),
+                         fail=gated and w[1] > UNC_LIMIT + 1e-9))
+    for n in UNC_LANES:                               # a lane pair_skew does not list at all
+        if n not in seen:
+            rows.append(dict(pair="%s (not in the JSON)" % n, gated=True, why="transceiver lane %s" % n,
+                             error="no row in %s" % rel_, worst=None, fail=True))
+    other = d.get("board") and os.path.abspath(d["board"]) != BRD.path
+    g = [r for r in rows if r["gated"]]
+    bad = [r for r in g if r["fail"]]
+    rep = [r for r in rows if not r["gated"] and r["worst"] is not None]
+    rep.sort(key=lambda r: -r["worst"])
+    bad.sort(key=lambda r: -(r["worst"] or 99))
+    fmt = lambda r: ("%s %s leg %.2f mm at %s (%s)" % (r["pair"], r["leg"], r["worst"], at(*r["at"]) if r["at"] else "-",
+                                                     "/".join(r["layers"])) if r["worst"] is not None
+                     else "%s not measured (%s)" % (r["pair"], r["error"]))
+    return R(not bad and not other, "%d of %d gated pairs (the transceiver lanes %s, the %.2f GHz clocks) with a leg's longest "
+             "uncoupled stretch over %.1f mm or not measured, against 0%s; worst: %s; reported, not gated: %d other pairs, "
+             "longest %s; from %s%s" % (
+                 len(bad), len(g), "/".join(UNC_LANES), UNC_CLOCK_HZ / 1e9, UNC_LIMIT,
+                 "" if bad else " (largest %.2f mm, %s)" % max(((r["worst"] or 0.0), r["pair"]) for r in g) if g else "",
+                 "; ".join(fmt(r) for r in bad[:3]) or "none", len(rep), fmt(rep[0]) if rep else "-", rel_,
+                 ("; FAILS: the JSON measured %s, not this board" % d["board"]) if other else ""),
+             number=len(bad), limit=0, items=rows, source=rel_, lines=["over: " + fmt(r) for r in bad[3:]])
 
 
 # ---------------------------------------------------------------------------------------------------------------------

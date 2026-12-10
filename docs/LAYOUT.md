@@ -331,10 +331,31 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   - docs/RC3_PLAN.md (items 6, 7, 11, 12, the second T row, section 7/9 notes) and docs/review/RC3_GATE_MAP.md now cite
     only gates that exist. Not done: fence density (rows 61, 64: "in no tool", by hand), bank_diff per kept box and the
     RC2.1 table are not in gates.sh.
-- **Closure y4 (from 18:32; a20_y4s7 PGID 2969097, a20_y4s8 2969608):** on y1's board, rip its 8 in pieces plus the walls
-  TX_EN_3V3, PPS_3V3, S_F9PB_SDA, Net-(C501-Pad1), ISNS_RF (13), with DRONECHIRP_REWORK_ROWS=SNS_CML, SNS_SCL,
-  REF_MON_AC, REF_MON_BIAS, TX_EN_3V3, PPS_3V3, S_F9PB_SDA (the ripped planned nets' g8b rows relaid); seeds 7 and 8;
-  negotiation and halo; gen/ with PLL_FAT_OUTER and the silk name.
+- **Closure y4 (18:32-18:53, stopped):** on y1's board, rip its 8 in pieces plus the walls TX_EN_3V3, PPS_3V3,
+  S_F9PB_SDA, Net-(C501-Pad1), ISNS_RF (13), with DRONECHIRP_REWORK_ROWS for the 7 ripped planned nets, seeds 7 and 8.
+  First pass 21 and 20 in pieces (VIO, S_TRIG, S_RX_SEL, S_REF_MON, SNS_SDA, S_TX_EN, F9PB_3V3, HEAT4_I, ...): g8b's
+  rows laid on x3's g7 copper displace it. **The y line is dropped:** x3's board carries g7's routes for the planned
+  nets, and moving it onto g8b's rows costs more than it closes. Closure goes on the c15 line (built by the full flow
+  on g8, its rows in place).
+- **tools/rc3/rework.sh (18:45):** a ripped net with a plan-point or rails-stage row in rc3_slow.json is named in
+  DRONECHIRP_REWORK_ROWS automatically (the coordinator, 18:50: keep it on for every closure step), unless the call
+  gives DRONECHIRP_REWORK_ROWS itself.
+- **The coordinator's rulings (18:50, DECISIONS.md "Two gates Pod layout agent 20 found unwritten"):** fence density a
+  checks.py rule (ground vias within 1.2 mm per mm of outer RF run, nets with 4 mm or more outer; gate 1.5 per mm;
+  longest gap per side reported against 1.2 mm); the uncoupled column gated at 1.5 mm a leg's longest stretch for the
+  transceiver lanes and the 3.75 GHz clock pairs only (others reported); gates.sh to fail on dc.py's pin row. The
+  helper is writing all three (resumed 18:51).
+- **The two rules (helper, done 19:02):** checks.py rule 26 fence_density (line 2339; FENCE_MIN_W at 260) and rule 27
+  uncoupled (line 2428; UNC_LANES at 266; gated: TX0, TX1, RX0, RX1 from gen/rc3_lanes.json and pair_skew's 3.75 GHz
+  clock pairs); checks_proof cases; gate_lib.sh's dc_pin gate (a pin-row FAIL exits 1). Readings, dry_x3 and c15h_s13
+  alike: fence_density 27 of 34 under 1.5/mm, median 1.08 (RC2.1 by the same rule 1.13, 27 under; FFQ_B/FFQB_B 0.11,
+  G0/G1_JACK 0.20-0.39, G0/G1_O1, G0_D, U103-Q2_N, CLK_Q2P, the bank rows 0.94-1.45); uncoupled 9 of 9 gated pairs fail
+  (TX clock lane 1 7.33 mm, sampler clocks 5.50/5.20, TX clock lane 0 4.15 at U103's pins (38-46, 68-71); GTP TX0 3.35,
+  RX1 2.90, TX1 2.77 at J1's breakout (35-37, 3-13); RFoutA 2.48; RX0 unmeasured: no RX0_P copper U711.4 to J1.5 by
+  pair_skew's walk). Asked the coordinator (19:02): the fence width floor (the audit's 0.25 mm or every width) and
+  whether the loop lines join the uncoupled gate.
+- **Closure z4 (from 18:58, PGID 2982700):** c15h_s13, z1's 11 nets plus DET_CLK, VTUNE_MON, PLL_SYNC (pocket walls),
+  every plan-point/rails-stage row relaid as planned copper (rework.sh's new default), seed 21, negotiation and halo.
 - **+3V3_PLL (step 2):** pb10's line went east (U404 -> (62, 12) B -> x 73 F -> x 70-71 B/F -> x 78 F -> In2 west at
   y 74-76 to U102); g8's rails stage goes west round x 3-9. On pb12's planned board pb10's line is blocked by SNS_SCL's
   and SNS_SDA's planned rows (In2 near (48-52, 77-80), In3 near (68, 28-34), B.Cu near (68.8, 16.2)) and HEAT1_I.
