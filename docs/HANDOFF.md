@@ -81,7 +81,7 @@ Read these, in this order:
      build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt, and its S6 list is build/rc3/a22/s6_list_dry_zv93.txt.
      - **Ahead of RC2.1 on most gates:** clk_clear 0 (RC2.1 3), mask_dams 0 (20), decoupling (36 over 3 mm),
        power_vias 63 (283), edge_stitch 20 mm (718), lane_match 0.9 ps (45.2), pair_planes 4 (6).
-     - **The release bar for the rest** (DECISIONS, 08:36):
+     - **The release bar for the rest** (DECISIONS, 08:35):
        - These must pass: launch_check --in2 (2 failures), JLC in5_split (23 plane-split crossings on 8 nets), DRC
          at 0 (19 violations and 9 parity items on the rehearsal), no dc IPC row (g8b's 0.20 mm In2 row on +2V5_CML
          at 0.615 A: widen it, or re-lay it from g9.2), and the sheet hug.

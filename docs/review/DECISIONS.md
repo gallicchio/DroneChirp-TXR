@@ -514,7 +514,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     of CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1 alike. Any campaign case over 4.6 brings a
     change to the campaign rule.
 - **The release bar for the items RC3's rehearsal finish leaves level with or behind RC2.1** (the coordinator,
-  2026-12-10, 08:36, from Pod layout agent 22's finish rehearsal on zv93, KiCad 3/9:
+  2026-12-10, 08:35, from Pod layout agent 22's finish rehearsal on zv93, KiCad 3/9:
   build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt).
   - The rehearsal is ahead of RC2.1 on most gates:
     - clk_clear 0 [3], mask_dams 0 [20], decoupling PASS [36 over 3 mm], power_vias 63 [283];
