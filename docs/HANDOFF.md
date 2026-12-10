@@ -77,11 +77,21 @@ Read these, in this order:
        docs/CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1. Any case over 4.6 brings a campaign-rule
        change.
      - The helper's work is in build/rc3/a22h/ and docs/THERMAL.md.
-   - **+3V3_PLL:** 1.471 % on the plan against its 1 % gate. The finish's pll step (tools/rc3/widen_net.py) brought it
-     from 1.16 % to 0.897 % on an earlier board. If it can't do the same here, the number comes to the coordinator
-     before the approved remote-sense fallback is used.
-   - **power_vias and fast_return:** both must reach 0 outside the EM boxes, or come item by item. fast_return must
-     end clearly ahead of RC2.1's 40 (the dry_z2 rehearsal reached 39). RC2.1's power_vias is 283.
+   - **The rehearsal finish on zv93** (KiCad 3/9; 07:40-08:33) was run before the reboot. Its gate table is
+     build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt, and its S6 list is build/rc3/a22/s6_list_dry_zv93.txt.
+     - **Ahead of RC2.1 on most gates:** clk_clear 0 (RC2.1 3), mask_dams 0 (20), decoupling (36 over 3 mm),
+       power_vias 63 (283), edge_stitch 20 mm (718), lane_match 0.9 ps (45.2), pair_planes 4 (6).
+     - **The release bar for the rest** (DECISIONS, 08:36):
+       - These must pass: launch_check --in2 (2 failures), JLC in5_split (23 plane-split crossings on 8 nets), DRC
+         at 0 (19 violations and 9 parity items on the rehearsal), no dc IPC row (g8b's 0.20 mm In2 row on +2V5_CML
+         at 0.615 A: widen it, or re-lay it from g9.2), and the sheet hug.
+       - fast_return at most 30 (RC2.1 40; the rehearsal is level at 40). Its 19 items outside the boxes reach 0, or
+         come item by item.
+       - These come item by item: analog_ref's 10 nets (RC2.1 3), each with its bandwidth or filter and the rail it
+         faces; cp_ground's 13.2 of 73.0 mm (RC2.1 5.8 of 35.4).
+   - **+3V3_PLL:** 1.471 % on the plan against its 1 % gate. The finish's pll step (tools/rc3/widen_net.py) brings it to
+     0.777 % on the rehearsal, so this is settled unless the closed board differs.
+   - **power_vias:** must reach 0 outside the EM boxes, or come item by item (the rehearsal has 44 outside).
    - **clk_clear:** a switching net (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL, any PWM line) within 0.5 mm of a
      clock, near parallel, for 1.0 mm or more, fails. Slow nets are only listed. SPI_MOSI's U102 escape was re-routed
      on the zt line, so clk_clear decides it.
