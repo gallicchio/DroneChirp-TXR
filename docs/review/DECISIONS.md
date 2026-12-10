@@ -513,3 +513,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Open:** the 0 C campaign at a 55 C set point reads 4.82 ps in prop wash, over 4.6. The gate's model runs at each
     of CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1 alike. Any campaign case over 4.6 brings a
     change to the campaign rule.
+- **The release bar for the items RC3's rehearsal finish leaves level with or behind RC2.1** (the coordinator,
+  2026-12-10, 08:36, from Pod layout agent 22's finish rehearsal on zv93, KiCad 3/9:
+  build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt).
+  - The rehearsal is ahead of RC2.1 on most gates:
+    - clk_clear 0 [3], mask_dams 0 [20], decoupling PASS [36 over 3 mm], power_vias 63 [283];
+    - edge_stitch 20 mm [718], lane_match 0.9 ps [45.2], pair_planes 4 [6];
+    - every DC rail; +3V3_PLL 0.777 % after the finish's pll step.
+  - **Must pass on the release board:**
+    - launch_check --in2 (2 failures) and JLC in5_split (23 crossings on 8 nets);
+    - DRC at 0, including its 9 parity items;
+    - no dc IPC row: g8b's 0.20 mm In2 row on +2V5_CML at 0.615 A is widened, or re-laid from g9.2;
+    - the sheet hug.
+  - **fast_return:** at most 30 in all (RC2.1 40; the rehearsal is level at 40). The 19 outside the EM boxes reach 0,
+    or come to the coordinator item by item.
+  - **To the coordinator item by item:** analog_ref's 10 nets (RC2.1 3), each with its bandwidth or filter and the
+    rail it faces; cp_ground's 13.2 of 73.0 mm (RC2.1 5.8 of 35.4).
+  - Thermal P2f 4.17 ps is the recorded hot-day exception. The uncoupled stretches are the known limit.

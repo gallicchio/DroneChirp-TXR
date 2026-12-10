@@ -1,0 +1,93 @@
+07:42:57: Debug: Adding duplicate image handler for 'PNG file'
+07:42:57: Debug: Adding duplicate image handler for 'JPEG file'
+07:42:57: Debug: Adding duplicate image handler for 'TIFF file'
+07:42:57: Debug: Adding duplicate image handler for 'GIF file'
+07:42:57: Debug: Adding duplicate image handler for 'PNM file'
+07:42:57: Debug: Adding duplicate image handler for 'PCX file'
+07:42:57: Debug: Adding duplicate image handler for 'IFF file'
+07:42:57: Debug: Adding duplicate image handler for 'Windows icon file'
+07:42:57: Debug: Adding duplicate image handler for 'Windows cursor file'
+07:42:57: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+07:42:57: Debug: Adding duplicate image handler for 'TGA file'
+07:42:57: Debug: Adding duplicate image handler for 'XPM file'
+07:42:57: Debug: Adding duplicate image handler for 'WebP file'
+moved_rows: 17 nets' rows differ; checked: Net-(U201-R_N), +5V_HEAT, Net-(Q504-G), Net-(U501A--), DET_A, MON_2V5_CML, Net-(U501B--), MON_5V, REF_MON_AC, SPI_MOSI, SNS_SCL, SNS_SDA, REF_MON_BIAS, FF_NTC_B_N, HEAT_ARM, TX_EN_3V3, S_RX_SEL
+   box bankA  DET_A              removed   7 added  19
+   box bankA  Net-(Q504-G)       removed   3 added   7
+   box bankA  Net-(U201-R_N)     removed   2 added   1
+   box bankA  REF_MON_AC         removed   4 added   3
+   box bankA  REF_MON_BIAS       removed   6 added   7
+   box bankA  SNS_SCL            removed  13 added   5
+   box bankA  SNS_SDA            removed  10 added  19
+   box bankA  S_RX_SEL           removed   2 added  12
+   box bankB  +5V_HEAT           removed  12 added  23
+   box bankB  FF_NTC_B_N         removed  19 added  23
+   box bankB  SNS_SCL            removed  44 added  62
+   box bankB  SNS_SDA            removed  37 added  48
+   box bankB  SPI_MOSI           removed   3 added   7
+   box bankB  S_RX_SEL           removed   3 added   4
+   box bankB  TX_EN_3V3          removed  23 added  24
+   box lineA  DET_A              removed   0 added   4
+   box lineA  SNS_SCL            removed  14 added  11
+   box lineA  SNS_SDA            removed   4 added  14
+   box lineA  SPI_MOSI           removed   1 added   5
+   box lineB  SNS_SCL            removed   0 added  15
+   box lineB  SNS_SDA            removed   2 added  20
+   box lineB  SPI_MOSI           removed   2 added   6
+   box lineB  TX_EN_3V3          removed   0 added   2
+   box legs0  Net-(Q504-G)       removed   3 added   4
+   box legs0  Net-(U201-R_N)     removed  11 added  15
+   box legs0  S_RX_SEL           removed  31 added  24
+   box legs0  TX_EN_3V3          removed  29 added  35
+   box legs1  +5V_HEAT           removed  10 added  10
+   box legs1  FF_NTC_B_N         removed   6 added   5
+   box legs1  SNS_SCL            removed   3 added   0
+   box legs1  S_RX_SEL           removed  20 added  20
+   box legs1  TX_EN_3V3          removed   7 added  15
+   box lane0  +5V_HEAT           removed   3 added   6
+   box lane0  SNS_SDA            removed   0 added   5
+   box lane0  S_RX_SEL           removed  24 added  34
+   box lane0  TX_EN_3V3          removed  14 added  19
+   box lane1  +5V_HEAT           removed  19 added  19
+   box lane1  S_RX_SEL           removed  11 added  25
+   box lane1  TX_EN_3V3          removed   4 added  18
+moved_rows: removed lines near structures on OLD_BOARD (for reference):
+   old +5V_HEAT       by INJ1_P           B.Cu/B.Cu     run 4.57 mm cross 0.20 mm min gap 0.26
+   old +5V_HEAT       by P2C_CLK_N        In3.Cu/In3.Cu run 0.00 mm cross 0.10 mm min gap 0.44
+   old FF_NTC_B_N     by LOOP1_N          B.Cu/B.Cu     run 0.00 mm cross 0.10 mm min gap 0.41
+   old FF_NTC_B_N     by LOOP1_P          B.Cu/B.Cu     run 0.00 mm cross 0.11 mm min gap 0.41
+   old Net-(U201-R_N) by INJ0_P           F.Cu/F.Cu     run 0.00 mm cross 0.11 mm min gap 0.46
+   old REF_MON_AC     by REF_OUT2P        B.Cu/B.Cu     run 0.88 mm cross 0.14 mm min gap 0.45
+   old SNS_SCL        by LOOP1_P          B.Cu/B.Cu     run 0.00 mm cross 0.20 mm min gap 0.39
+   old SNS_SCL        by TX0_N            In3.Cu/In3.Cu run 4.16 mm cross 0.00 mm min gap 0.41
+   old SNS_SDA        by Net-(U102-RFoutAM) F.Cu/F.Cu     run 1.10 mm cross 0.27 mm min gap 0.33
+   old SNS_SDA        by Net-(U103-CLK_N) F.Cu/F.Cu     run 0.00 mm cross 0.90 mm min gap 0.33
+   old S_RX_SEL       by CLK_Q0P          In2.Cu/In2.Cu run 6.78 mm cross 0.10 mm min gap 0.40
+   old S_RX_SEL       by P2C_CLK_N        In3.Cu/In3.Cu run 0.00 mm cross 0.10 mm min gap 0.44
+   old S_RX_SEL       by REFCLK_P         In3.Cu/In3.Cu run 2.66 mm cross 1.10 mm min gap 0.20
+   old S_RX_SEL       by TX1_N            F.Cu/F.Cu     run 0.00 mm cross 0.20 mm min gap 0.39
+   old TX_EN_3V3      by CLK_Q0P          F.Cu/F.Cu     run 0.00 mm cross 0.63 mm min gap 0.23
+   old TX_EN_3V3      by Net-(U103-Q0_N)  F.Cu/F.Cu     run 0.00 mm cross 0.74 mm min gap 0.23
+moved_rows: added lines near structures on NEW_BOARD:
+   NEW       DET_A          by REF_OUT2N        In2.Cu/In2.Cu run 1.20 mm cross 0.90 mm min gap 0.25
+   NEW       DET_A          by REF_OUT2N        In2.Cu/In3.Cu run 0.00 mm cross 1.31 mm min gap -0.11
+   NEW       DET_A          by REF_OUT2P        In2.Cu/In3.Cu run 0.00 mm cross 1.31 mm min gap -0.12
+   NEW       FF_NTC_B_N     by INJ1_P           B.Cu/B.Cu     run 0.00 mm cross 0.20 mm min gap 0.38
+   NEW       Net-(Q504-G)   by REF_OUT2N        In3.Cu/In2.Cu run 0.00 mm cross 1.30 mm min gap -0.13
+   NEW       SNS_SCL        by TX0_N            In3.Cu/In2.Cu run 0.00 mm cross 2.23 mm min gap -0.13
+   as before SNS_SCL        by TX0_N            In3.Cu/In3.Cu run 4.25 mm cross 0.00 mm min gap 0.27
+   NEW       SNS_SCL        by TX0_P            In3.Cu/In2.Cu run 0.00 mm cross 2.23 mm min gap -0.15
+   NEW       SNS_SCL        by TX1_N            In3.Cu/In3.Cu run 0.00 mm cross 0.20 mm min gap 0.37
+   NEW       SNS_SDA        by G0_JACK          F.Cu/F.Cu     run 0.00 mm cross 0.21 mm min gap 0.42
+   NEW       SPI_MOSI       by Net-(U102-RFoutBM) F.Cu/F.Cu     run 0.44 mm cross 0.50 mm min gap 0.33
+   NEW       S_RX_SEL       by CLK_Q2P          In2.Cu/In2.Cu run 1.90 mm cross 0.22 mm min gap 0.40
+   NEW       S_RX_SEL       by INJ0_N           B.Cu/B.Cu     run 0.00 mm cross 1.02 mm min gap 0.42
+   NEW       S_RX_SEL       by LOOP0_P          In3.Cu/In3.Cu run 2.98 mm cross 0.61 mm min gap 0.20
+   NEW       S_RX_SEL       by TX0_N            In2.Cu/In3.Cu run 0.00 mm cross 1.20 mm min gap -0.11
+   NEW       S_RX_SEL       by TX0_P            In2.Cu/In3.Cu run 0.00 mm cross 1.10 mm min gap -0.15
+   as before TX_EN_3V3      by CLK_Q0P          F.Cu/F.Cu     run 0.00 mm cross 0.70 mm min gap 0.23
+   NEW       TX_EN_3V3      by G0_JACK          F.Cu/F.Cu     run 1.30 mm cross 0.00 mm min gap 0.48
+   NEW       TX_EN_3V3      by INJ0_N           In2.Cu/In3.Cu run 0.00 mm cross 0.71 mm min gap 0.35
+   as before TX_EN_3V3      by Net-(U103-Q0_N)  F.Cu/F.Cu     run 0.00 mm cross 0.80 mm min gap 0.23
+   NEW       TX_EN_3V3      by REFCLK_P         In3.Cu/In3.Cu run 7.46 mm cross 0.91 mm min gap 0.20
+moved_rows: 18 new run(s) or crossing(s) beside an RF, lane or clock structure

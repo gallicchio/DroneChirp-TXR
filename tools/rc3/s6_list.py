@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""s6_list.py GATES_DIR [--moved MOVED.json] [--out OUT.txt] -- (Pod layout agent 21, 2026-12-10; DECISIONS.md RC3, "The
+"""s6_list.py GATES_DIR [--moved MOVED.json[=LABEL][,...]] [--out OUT.txt] -- (Pod layout agent 21, 2026-12-10; DECISIONS.md RC3, "The
 bar RC3's finish must reach" and its follow-ups) S6's list for a closed board: every failing gate item inside an
 EM-verified box, by box, with the gate's own number, from tools/rc3/gates.sh's outputs in GATES_DIR (checks.json,
 rv.txt, pp.json), so that each box's EM re-run on the closed copper knows what it must clear.
@@ -30,6 +30,11 @@ FIXED = [
     ("bankB", "g9's new plan net PLL_SYSREFREQ beside REFCLK2_P 2.40 mm at 0.33 mm (In3), and across U104-OUT1_P "
      "(0.21 mm of row at 0.36 mm)"),
     ("legs1/bankB", "g9's new plan net HEAT1_I beside P2C_CLK_P 7.08 mm at 0.29 mm (In3; a slow net clk_clear lists)"),
+    # (Pod layout agent 22, 2026-12-10; the coordinator's 06:42 ruling) plan g9.2's same-net joins inside EM boxes
+    ("lane1", "g9.2: a same-net join of an end to its own pad centre: +2V8_GNSS F.Cu 0.30 mm, (42.9, 47.6) to R901.1, "
+     "length 0.725 mm (0.0001 mm2 of new copper)"),
+    ("legs0", "g9.2: same-net joins of ends to their own via centres: GND B.Cu 0.25 mm (11.9, 58.0) to (12.17, 58.257), "
+     "length 0.373 mm; Net-(L289-Pad1) F.Cu and B.Cu 0.30 mm (8.6, 66.5) to (8.4, 66.7), length 0.283 mm each"),
 ]
 
 
@@ -92,11 +97,13 @@ def main(a):
             a_ = s.get("from") or s.get("a")
             if a_ and s.get("state") == "none" and (s.get("mm") or s.get("len") or 0) >= 1.0:   # (pair_planes --gate's fail)
                 add("pair_planes", a_[0], a_[1], "%s %s %s %.1f mm" % (s.get("pair"), s.get("leg"), s.get("layer"), s.get("mm") or s.get("len")))
-    if "--moved" in opt:
-        mv = json.load(open(opt["--moved"]))
-        for b, nets in mv.get("boxes", {}).items():
-            for n, (rm, ad) in nets.items():
-                rows[b].append(("moved rows (g9)", "%s: %d removed, %d added" % (n, rm, ad)))
+    if "--moved" in opt:                          # (agent 22) several: FILE[=LABEL],FILE[=LABEL]
+        for spec in opt["--moved"].split(","):
+            f, _, lab = spec.partition("=")
+            mv = json.load(open(f))
+            for b, nets in mv.get("boxes", {}).items():
+                for n, (rm, ad) in nets.items():
+                    rows[b].append(("moved rows (%s)" % (lab or "g9"), "%s: %d removed, %d added" % (n, rm, ad)))
     out = []
     for b in list(BOXES) + list(LAUNCH) + ["outside"]:
         if b not in rows:

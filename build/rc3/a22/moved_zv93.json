@@ -1,0 +1,341 @@
+{
+ "boxes": {
+  "bankB": {
+   "+5V_HEAT": [
+    12,
+    23
+   ],
+   "FF_NTC_B_N": [
+    19,
+    23
+   ],
+   "SNS_SCL": [
+    44,
+    62
+   ],
+   "SNS_SDA": [
+    37,
+    48
+   ],
+   "SPI_MOSI": [
+    3,
+    7
+   ],
+   "S_RX_SEL": [
+    3,
+    4
+   ],
+   "TX_EN_3V3": [
+    23,
+    24
+   ]
+  },
+  "legs1": {
+   "+5V_HEAT": [
+    10,
+    10
+   ],
+   "FF_NTC_B_N": [
+    6,
+    5
+   ],
+   "SNS_SCL": [
+    3,
+    0
+   ],
+   "S_RX_SEL": [
+    20,
+    20
+   ],
+   "TX_EN_3V3": [
+    7,
+    15
+   ]
+  },
+  "lane1": {
+   "+5V_HEAT": [
+    19,
+    19
+   ],
+   "S_RX_SEL": [
+    11,
+    25
+   ],
+   "TX_EN_3V3": [
+    4,
+    18
+   ]
+  },
+  "lane0": {
+   "+5V_HEAT": [
+    3,
+    6
+   ],
+   "SNS_SDA": [
+    0,
+    5
+   ],
+   "S_RX_SEL": [
+    24,
+    34
+   ],
+   "TX_EN_3V3": [
+    14,
+    19
+   ]
+  },
+  "bankA": {
+   "DET_A": [
+    7,
+    19
+   ],
+   "Net-(Q504-G)": [
+    3,
+    7
+   ],
+   "Net-(U201-R_N)": [
+    2,
+    1
+   ],
+   "REF_MON_AC": [
+    4,
+    3
+   ],
+   "REF_MON_BIAS": [
+    6,
+    7
+   ],
+   "SNS_SCL": [
+    13,
+    5
+   ],
+   "SNS_SDA": [
+    10,
+    19
+   ],
+   "S_RX_SEL": [
+    2,
+    12
+   ]
+  },
+  "lineA": {
+   "DET_A": [
+    0,
+    4
+   ],
+   "SNS_SCL": [
+    14,
+    11
+   ],
+   "SNS_SDA": [
+    4,
+    14
+   ],
+   "SPI_MOSI": [
+    1,
+    5
+   ]
+  },
+  "legs0": {
+   "Net-(Q504-G)": [
+    3,
+    4
+   ],
+   "Net-(U201-R_N)": [
+    11,
+    15
+   ],
+   "S_RX_SEL": [
+    31,
+    24
+   ],
+   "TX_EN_3V3": [
+    29,
+    35
+   ]
+  },
+  "lineB": {
+   "SNS_SCL": [
+    0,
+    15
+   ],
+   "SNS_SDA": [
+    2,
+    20
+   ],
+   "SPI_MOSI": [
+    2,
+    6
+   ],
+   "TX_EN_3V3": [
+    0,
+    2
+   ]
+  }
+ },
+ "new": [
+  {
+   "row": "DET_A",
+   "structure": "REF_OUT2N",
+   "layers": "In2.Cu/In2.Cu",
+   "run": 1.2,
+   "cross": 0.9,
+   "gap": 0.25
+  },
+  {
+   "row": "DET_A",
+   "structure": "REF_OUT2N",
+   "layers": "In2.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 1.31,
+   "gap": -0.11
+  },
+  {
+   "row": "DET_A",
+   "structure": "REF_OUT2P",
+   "layers": "In2.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 1.31,
+   "gap": -0.124
+  },
+  {
+   "row": "FF_NTC_B_N",
+   "structure": "INJ1_P",
+   "layers": "B.Cu/B.Cu",
+   "run": 0.0,
+   "cross": 0.2,
+   "gap": 0.38
+  },
+  {
+   "row": "Net-(Q504-G)",
+   "structure": "REF_OUT2N",
+   "layers": "In3.Cu/In2.Cu",
+   "run": 0.0,
+   "cross": 1.3,
+   "gap": -0.134
+  },
+  {
+   "row": "SNS_SCL",
+   "structure": "TX0_N",
+   "layers": "In3.Cu/In2.Cu",
+   "run": 0.0,
+   "cross": 2.23,
+   "gap": -0.131
+  },
+  {
+   "row": "SNS_SCL",
+   "structure": "TX0_P",
+   "layers": "In3.Cu/In2.Cu",
+   "run": 0.0,
+   "cross": 2.23,
+   "gap": -0.145
+  },
+  {
+   "row": "SNS_SCL",
+   "structure": "TX1_N",
+   "layers": "In3.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 0.2,
+   "gap": 0.371
+  },
+  {
+   "row": "SNS_SDA",
+   "structure": "G0_JACK",
+   "layers": "F.Cu/F.Cu",
+   "run": 0.0,
+   "cross": 0.21,
+   "gap": 0.417
+  },
+  {
+   "row": "SPI_MOSI",
+   "structure": "Net-(U102-RFoutBM)",
+   "layers": "F.Cu/F.Cu",
+   "run": 0.44,
+   "cross": 0.5,
+   "gap": 0.325
+  },
+  {
+   "row": "S_RX_SEL",
+   "structure": "CLK_Q2P",
+   "layers": "In2.Cu/In2.Cu",
+   "run": 1.9,
+   "cross": 0.22,
+   "gap": 0.399
+  },
+  {
+   "row": "S_RX_SEL",
+   "structure": "INJ0_N",
+   "layers": "B.Cu/B.Cu",
+   "run": 0.0,
+   "cross": 1.02,
+   "gap": 0.416
+  },
+  {
+   "row": "S_RX_SEL",
+   "structure": "LOOP0_P",
+   "layers": "In3.Cu/In3.Cu",
+   "run": 2.98,
+   "cross": 0.61,
+   "gap": 0.199
+  },
+  {
+   "row": "S_RX_SEL",
+   "structure": "TX0_N",
+   "layers": "In2.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 1.2,
+   "gap": -0.115
+  },
+  {
+   "row": "S_RX_SEL",
+   "structure": "TX0_P",
+   "layers": "In2.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 1.1,
+   "gap": -0.146
+  },
+  {
+   "row": "TX_EN_3V3",
+   "structure": "G0_JACK",
+   "layers": "F.Cu/F.Cu",
+   "run": 1.3,
+   "cross": 0.0,
+   "gap": 0.48
+  },
+  {
+   "row": "TX_EN_3V3",
+   "structure": "INJ0_N",
+   "layers": "In2.Cu/In3.Cu",
+   "run": 0.0,
+   "cross": 0.71,
+   "gap": 0.352
+  },
+  {
+   "row": "TX_EN_3V3",
+   "structure": "REFCLK_P",
+   "layers": "In3.Cu/In3.Cu",
+   "run": 7.46,
+   "cross": 0.91,
+   "gap": 0.199
+  }
+ ],
+ "nets": [
+  "Net-(U201-R_N)",
+  "+5V_HEAT",
+  "Net-(Q504-G)",
+  "Net-(U501A--)",
+  "DET_A",
+  "MON_2V5_CML",
+  "Net-(U501B--)",
+  "MON_5V",
+  "REF_MON_AC",
+  "SPI_MOSI",
+  "SNS_SCL",
+  "SNS_SDA",
+  "REF_MON_BIAS",
+  "FF_NTC_B_N",
+  "HEAT_ARM",
+  "TX_EN_3V3",
+  "S_RX_SEL"
+ ]
+}

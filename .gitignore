@@ -47,6 +47,17 @@
 !/build/rc3/rc3_slow_g9.json
 !/build/rc3/rc3_slow_g9_1.json
 !/build/rc3/rc3_slow_g9_2.json
+# Pod layout agent 22's finish rehearsal on zv93 (the coordinator, 07:54: its gate table against RC2.1 and its S6 list
+# tracked, labelled a rehearsal), and the zt line's moved rows against g8b
+!/build/rc3/a22/
+/build/rc3/a22/*
+!/build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt
+!/build/rc3/a22/s6_list_dry_zv93.txt
+!/build/rc3/a22/moved_zv93.txt
+!/build/rc3/a22/moved_zv93.json
+!/build/rc3/a22/gate_pair.py
+!/build/rc3/a22/moved_board.sh
+!/build/rc3/a22/hard_nets.txt
 
 # ---- Tools' droppings ---------------------------------------------------------------------------
 fp-info-cache

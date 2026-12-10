@@ -1050,6 +1050,45 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   RC2.1's board): RC3 3.64 against RC2.1 4.58 (RC2.1's groups 2-3 hit their caps in prop wash at flight h +10 %; 2.67
   without that variant): **RC3 ahead on P2f by the laid map, its hot-day SAW swing still the larger.** Not settled: the
   map's coarseness, the bridges' rules and cold-end window, the cold campaign's set point. For the coordinator.
+  **The coordinator's ruling (08:03):** no RC3 hardware change (strings, bridges, Q501 stay); P2f's floor rule is judged
+  on the closed board by the gate's own model (the coverage map only as context); behind RC2.1 but under 4.6 is a
+  recorded RC3 exception (hot day only); Q501 at least 25 mm from U505 for the next placement (-1.23 ps). Written up in
+  docs/THERMAL.md section 16, with the open 0 C campaign item.
+
+### State at hand-back (Pod layout agent 22, 2026-12-10, before the 10:00 reboot)
+
+(Kept current from 08:10; the final lines are written last.)
+
+- **Release line: the zt line** (the coordinator, 07:32). Its chain is listed above (c15h_s13 -> z2 -> zs61 -> zt91 ->
+  zv93 -> zy95/96). **Best board by KiCad's count: a22_zv93, 3 nets / 9 links** (SNS_SCL 3, SNS_SDA 5,
+  Net-(C501-Pad1) 1), build/rc3/runs/a22_zv93/hardware/DroneChirp-TXR.kicad_pcb, unless zy95/zy96 beat it (below).
+- **The zu line (pure g9) stalled;** its record is build/rc3/runs/a22_zu01 (KiCad 7/9).
+- **Plans:** gen/rc3_slow.json = g9.2 (b048e0bd014b; plan test pb15, plan_gates as pb14/pb13); g9.1 (63a7962f67da,
+  pb14), g9 (342749375aa7, pb13), g8b, g8 all kept and un-ignored in .gitignore.
+- **New tools (all tools/rc3/):** plan_rows.py (which plan a board's copper comes from), plan_ends.py (edge-to-edge or
+  near-miss joints), plan_ends_fix.py (one-segment fixes from plan_ends.py's JSON, with the new-copper area and a
+  0.05 mm2 HOLD), restore_items.py (a plan board's copper of a net in a box put back onto a board), link_walls.py (the
+  router walls at KiCad's link ends: a closure step's rip list); plan_in.py gained --box all and --nets; s6_list.py
+  several --moved files and g9.2's in-box joins.
+- **Finish rehearsal dry_zv93 (07:40-08:33; a REHEARSAL: zv93 is 3/9 and its +5V_HEAT fails the width condition).**
+  Steps: ends 19 joined; tune 0 over; tp; islands 0; pll (+3V3_PLL 12.6 mm at 1.60 ... 100.1 mm at 0.80); stitch 57
+  vias; fence; grow; fix; gates.sh exit 1 (FAILs, no tool error). **Gate table against RC2.1:
+  build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt; S6 list: build/rc3/a22/s6_list_dry_zv93.txt (both tracked).**
+  - **Ahead of RC2.1:** clk_clear 0 FAIL (3); mask_dams 0 (20); decoupling PASS, 0 over 3 mm (36); ep_vias 1 (19);
+    power_vias 63 (283); gnd_pad_via 3 (17); sma_legs, jack_spacing, fiducials, layer_marks, tp_ground, spare_caps,
+    pulldowns, drain_pour, drain_guard, lane_match 0.9 ps (45.2) PASS (RC2.1 FAIL); shunt_gnd 8 (18); edge_stitch 20 mm
+    (718); fence_density 18 of 29, median 1.45 (21, 1.18); pair_planes 4 (6); return_vias 38 (40); heater Tj PASS; DC:
+    every rail PASS, **+3V3_PLL 0.777 %** after the pll step (pb15's plan 1.471 %), +2V5_CML 0.093, +3V3_RF 0.298, +3V3
+    1.320, VIO 0.254; pdn 12 of 50 ports (12 of 46).
+  - **Level or behind RC2.1 (to the coordinator on the closed board):** **fast_return 40 of 119 (RC2.1 40 of 142):
+    level, not clearly ahead**; analog_ref 10 nets with 0.5 mm or more under a rail on the facing layer (RC2.1 3);
+    cp_ground 13.2 of 73.0 mm (5.8 of 35.4); launch_check --in2 2 failures (PASS); JLC in5_split 23 crossings on 8 nets
+    (PASS); **dc's IPC row: +2V5_CML In2.Cu 0.20 mm, 0.615 A, 4.0 mm, dT 12.7 C at (92.1, 54.3)** (pb12's g8b row;
+    pb13/pb15 have none); **+5V 2.708 %** (pb15 2.081 %; the router's 0.60 mm +5V_HEAT); thermal P2f 4.17 ps (3.42;
+    the recorded hot-day exception if under 4.6); uncoupled 11 of 11 (the known limit, S6's model). sheet FAIL: the
+    hug (translate_board.py --hug) is not run in finish.sh.
+  - **S6 list (outside every box, to the coordinator item by item on the closed board):** fast_return 19, power_vias 44,
+    return_vias 17, pair_planes 14, shunt_gnd 4, ep_vias 1, uncoupled 9 (the model).
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

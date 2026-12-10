@@ -1,0 +1,248 @@
+# S6 list of the FINISH REHEARSAL dry_zv93 (Pod layout agent 22, 2026-12-10): zv93 (KiCad 3/9, not closed; +5V_HEAT fails the coordinator's width condition), tools/rc3/s6_list.py build/rc3/finish/dry_zv93/gates --moved build/rc3/a22/moved_zv93.json=zt-line. Not the release list.
+== bankA: fast_return 1, gnd_pad_via 2, moved rows (zt-line) 8, power_vias 2, return_vias 1, shunt_gnd 2, uncoupled 1
+   fast_return      LOOP0_N via at (19.40, 72.50): 1.61 mm to a ground via
+   gnd_pad_via      FL2101.3 (LFCG-360+) 3.02 mm
+   gnd_pad_via      FL2304.3 (LFCG-1800+) 3.03 mm
+   moved rows (zt-line) DET_A: 7 removed, 19 added
+   moved rows (zt-line) Net-(Q504-G): 3 removed, 7 added
+   moved rows (zt-line) Net-(U201-R_N): 2 removed, 1 added
+   moved rows (zt-line) REF_MON_AC: 4 removed, 3 added
+   moved rows (zt-line) REF_MON_BIAS: 6 removed, 7 added
+   moved rows (zt-line) SNS_SCL: 13 removed, 5 added
+   moved rows (zt-line) SNS_SDA: 10 removed, 19 added
+   moved rows (zt-line) S_RX_SEL: 2 removed, 12 added
+   power_vias       +3V3_RF 0.45/0.25 at (31.60, 78.10): trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (29.40, 74.40): trunk with no second via within 1.5 mm
+   return_vias      LOOP0_N at (19.40, 72.50): 1.61 mm
+   shunt_gnd        L2101 (560nH) Net-(C2101-Pad2) 0.58 mm
+   shunt_gnd        L2102 (650nH) Net-(C2102-Pad2) 0.58 mm
+   uncoupled        loop line, lane 0 (U712 B0 to mux U711 B0) leg N 10.72 mm at (14.5, 72.5) ['B.Cu']
+== bankB: fast_return 8, gnd_pad_via 1, moved rows (zt-line) 7, power_vias 5, return_vias 8, shunt_gnd 2
+   fast_return      INJ1_N via at (55.53, 68.77): 1.18 mm to a ground via
+   fast_return      Net-(U104-IN1_N) via at (47.80, 74.40): 1.95 mm to a ground via
+   fast_return      Net-(U104-OUT0_N) via at (52.50, 72.10): 2.06 mm to a ground via
+   fast_return      Net-(U104-OUT0_N) via at (52.50, 73.30): 1.63 mm to a ground via
+   fast_return      Net-(U104-OUT1_P) via at (52.30, 71.50): 1.87 mm to a ground via
+   fast_return      P2C_CLK_P via at (58.60, 69.80): 1.63 mm to a ground via
+   fast_return      REFCLK2_N via at (50.20, 68.90): 1.61 mm to a ground via
+   fast_return      REFCLK2_P via at (51.40, 70.50): 1.29 mm to a ground via
+   gnd_pad_via      FL3101.3 (LFCG-360+) 3.02 mm
+   moved rows (zt-line) +5V_HEAT: 12 removed, 23 added
+   moved rows (zt-line) FF_NTC_B_N: 19 removed, 23 added
+   moved rows (zt-line) SNS_SCL: 44 removed, 62 added
+   moved rows (zt-line) SNS_SDA: 37 removed, 48 added
+   moved rows (zt-line) SPI_MOSI: 3 removed, 7 added
+   moved rows (zt-line) S_RX_SEL: 3 removed, 4 added
+   moved rows (zt-line) TX_EN_3V3: 23 removed, 24 added
+   power_vias       +2V5_CML 0.45/0.25 at (61.80, 72.30): trunk under 0.60/0.30
+   power_vias       +3V3_RF 0.60/0.30 at (47.70, 89.40): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (49.69, 78.92): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (56.04, 86.14): trunk with no second via within 1.5 mm
+   power_vias       HEAT1_I 0.45/0.25 at (60.40, 68.20): lone on a gated rail
+   return_vias      G1_INJN at (54.30, 68.10): 1.00 mm
+   return_vias      INJ1_N at (55.53, 68.77): 1.18 mm
+   return_vias      Net-(U104-OUT0_N) at (52.50, 72.10): 2.06 mm
+   return_vias      Net-(U104-OUT0_N) at (52.50, 73.30): 1.63 mm
+   return_vias      Net-(U104-OUT1_P) at (52.30, 71.50): 1.87 mm
+   return_vias      P2C_CLK_P at (58.60, 69.80): 1.63 mm
+   return_vias      REFCLK2_N at (50.20, 68.90): 1.61 mm
+   return_vias      REFCLK2_P at (51.40, 70.50): 1.29 mm
+   shunt_gnd        L3101 (560nH) Net-(C3101-Pad2) 0.58 mm
+   shunt_gnd        L3102 (650nH) Net-(C3102-Pad2) 0.58 mm
+== lineA: moved rows (zt-line) 4, shunt_gnd 3
+   moved rows (zt-line) DET_A: 0 removed, 4 added
+   moved rows (zt-line) SNS_SCL: 14 removed, 11 added
+   moved rows (zt-line) SNS_SDA: 4 removed, 14 added
+   moved rows (zt-line) SPI_MOSI: 1 removed, 5 added
+   shunt_gnd        D201 (ESD 0.05pF) Net-(D201-A1) 0.08 mm
+   shunt_gnd        R210 (95.3) Net-(R209-Pad2) 0.10 mm
+   shunt_gnd        R212 (95.3) Net-(D201-A1) 0.10 mm
+== lineB: moved rows (zt-line) 4, shunt_gnd 3
+   moved rows (zt-line) SNS_SCL: 0 removed, 15 added
+   moved rows (zt-line) SNS_SDA: 2 removed, 20 added
+   moved rows (zt-line) SPI_MOSI: 2 removed, 6 added
+   moved rows (zt-line) TX_EN_3V3: 0 removed, 2 added
+   shunt_gnd        D301 (ESD 0.05pF) Net-(D301-A1) 0.08 mm
+   shunt_gnd        R310 (95.3) Net-(R309-Pad2) 0.09 mm
+   shunt_gnd        R312 (95.3) Net-(D301-A1) 0.09 mm
+== legs0: fast_return 2, moved rows (zt-line) 4, power_vias 3, return_vias 2, shunt_gnd 2
+   fast_return      G0_INJN via at (22.60, 62.80): 2.31 mm to a ground via
+   fast_return      G0_INJP via at (23.90, 62.90): 2.24 mm to a ground via
+   moved rows (zt-line) Net-(Q504-G): 3 removed, 4 added
+   moved rows (zt-line) Net-(U201-R_N): 11 removed, 15 added
+   moved rows (zt-line) S_RX_SEL: 31 removed, 24 added
+   moved rows (zt-line) TX_EN_3V3: 29 removed, 35 added
+   power_vias       +2V5_CML 0.45/0.25 at (21.00, 62.70): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +2V5_CML 0.60/0.30 at (7.40, 66.60): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       +5V 0.45/0.25 at (18.80, 63.60): lone on a gated rail
+   return_vias      G0_INJN at (22.60, 62.80): 2.31 mm
+   return_vias      G0_INJP at (23.90, 62.90): 2.24 mm
+   shunt_gnd        R701 (95.3) G0_O1 0.00 mm
+   shunt_gnd        R703 (95.3) G0_P 0.41 mm
+== legs1: fast_return 5, moved rows (zt-line) 5, power_vias 5, return_vias 5, shunt_gnd 2, uncoupled 1
+   fast_return      G1_INJP via at (55.95, 61.46): 2.27 mm to a ground via
+   fast_return      LOOP1_P via at (57.20, 67.00): 1.51 mm to a ground via
+   fast_return      REFCLK_P via at (55.90, 60.10): 1.72 mm to a ground via
+   fast_return      RX1_N via at (54.80, 61.70): 2.44 mm to a ground via
+   fast_return      RX1_P via at (54.80, 62.50): 1.92 mm to a ground via
+   moved rows (zt-line) +5V_HEAT: 10 removed, 10 added
+   moved rows (zt-line) FF_NTC_B_N: 6 removed, 5 added
+   moved rows (zt-line) SNS_SCL: 3 removed, 0 added
+   moved rows (zt-line) S_RX_SEL: 20 removed, 20 added
+   moved rows (zt-line) TX_EN_3V3: 7 removed, 15 added
+   power_vias       +2V5_CML 0.45/0.25 at (64.70, 60.40): trunk under 0.60/0.30
+   power_vias       +2V5_CML 0.45/0.25 at (65.30, 60.40): trunk under 0.60/0.30
+   power_vias       +2V5_CML 0.45/0.25 at (65.30, 65.10): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.45/0.25 at (70.50, 61.10): trunk under 0.60/0.30
+   power_vias       Net-(R510-Pad2) 0.60/0.30 at (58.23, 59.17): lone on a gated rail; trunk with no second via within 1.5 mm
+   return_vias      G1_INJP at (55.95, 61.46): 2.27 mm
+   return_vias      LOOP1_P at (57.20, 67.00): 1.51 mm
+   return_vias      REFCLK_P at (55.90, 60.10): 1.72 mm
+   return_vias      RX1_N at (54.80, 61.70): 2.44 mm
+   return_vias      RX1_P at (54.80, 62.50): 1.92 mm
+   shunt_gnd        R801 (95.3) G1_O1 0.08 mm
+   shunt_gnd        R803 (95.3) G1_P 0.41 mm
+   uncoupled        loop line, lane 1 (U812 B0 to mux U811 B0) leg P 3.73 mm at (57.0, 67.2) ['F.Cu']
+== lane0: fast_return 1, moved rows (zt-line) 4, power_vias 2, shunt_gnd 2
+   fast_return      G0_D via at (34.60, 57.60): 1.03 mm to a ground via
+   moved rows (zt-line) +5V_HEAT: 3 removed, 6 added
+   moved rows (zt-line) SNS_SDA: 0 removed, 5 added
+   moved rows (zt-line) S_RX_SEL: 24 removed, 34 added
+   moved rows (zt-line) TX_EN_3V3: 14 removed, 19 added
+   power_vias       Net-(R521-Pad2) 0.45/0.25 at (36.40, 55.50): trunk under 0.60/0.30
+   power_vias       Net-(R521-Pad2) 0.45/0.25 at (37.00, 46.20): trunk under 0.60/0.30
+   shunt_gnd        R701 (95.3) G0_O1 0.00 mm
+   shunt_gnd        R703 (95.3) G0_P 0.41 mm
+== lane1: fast_return 4, moved rows (zt-line) 3, power_vias 3, return_vias 3, shunt_gnd 2
+   fast_return      G1_D via at (45.40, 57.60): 1.03 mm to a ground via
+   fast_return      G1_INJP via at (43.80, 55.60): 1.72 mm to a ground via
+   fast_return      RX1_N via at (43.30, 48.50): 1.55 mm to a ground via
+   fast_return      RX1_P via at (43.30, 49.30): 1.24 mm to a ground via
+   moved rows (zt-line) +5V_HEAT: 19 removed, 19 added
+   moved rows (zt-line) S_RX_SEL: 11 removed, 25 added
+   moved rows (zt-line) TX_EN_3V3: 4 removed, 18 added
+   power_vias       ISNS_RF 0.60/0.30 at (45.90, 27.30): trunk with no second via within 1.5 mm
+   power_vias       Net-(R510-Pad2) 0.60/0.30 at (43.75, 51.80): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       Net-(R510-Pad2) 0.60/0.30 at (58.23, 59.17): lone on a gated rail; trunk with no second via within 1.5 mm
+   return_vias      G1_INJP at (43.80, 55.60): 1.72 mm
+   return_vias      RX1_N at (43.30, 48.50): 1.55 mm
+   return_vias      RX1_P at (43.30, 49.30): 1.24 mm
+   shunt_gnd        R801 (95.3) G1_O1 0.08 mm
+   shunt_gnd        R803 (95.3) G1_P 0.41 mm
+== outside: ep_vias 1, fast_return 19, pair_planes 14, power_vias 44, return_vias 17, shunt_gnd 4, uncoupled 9
+   ep_vias          U416 ADS112C04 0 of 1
+   fast_return      G0_D via at (32.09, 62.75): 1.10 mm to a ground via
+   fast_return      G0_MQ via at (38.30, 62.05): 1.82 mm to a ground via
+   fast_return      G0_MQB via at (39.90, 63.15): 1.03 mm to a ground via
+   fast_return      G1_D via at (44.49, 64.35): 1.10 mm to a ground via
+   fast_return      G1_INJN via at (44.50, 67.30): 1.13 mm to a ground via
+   fast_return      G1_INJP via at (42.58, 63.80): 1.13 mm to a ground via
+   fast_return      G1_MQ via at (52.20, 65.85): 1.24 mm to a ground via
+   fast_return      G1_MQB via at (53.80, 66.95): 1.39 mm to a ground via
+   fast_return      G1_MQB via at (53.80, 67.65): 1.40 mm to a ground via
+   fast_return      LOOP0_N via at (41.70, 63.55): 1.03 mm to a ground via
+   fast_return      LOOP0_P via at (42.35, 63.15): 1.42 mm to a ground via
+   fast_return      Net-(U102-OSCinM) via at (41.90, 85.70): 1.50 mm to a ground via
+   fast_return      REF_OUT2N via at (34.40, 86.70): 1.22 mm to a ground via
+   fast_return      REF_OUT2N via at (41.83, 88.75): 1.40 mm to a ground via
+   fast_return      REF_OUT2P via at (46.80, 89.40): 1.60 mm to a ground via
+   fast_return      SQ_N via at (35.80, 89.00): 1.70 mm to a ground via
+   fast_return      SQ_N via at (41.20, 88.30): 1.32 mm to a ground via
+   fast_return      TX0_P via at (14.90, 31.20): 1.62 mm to a ground via
+   fast_return      TX1_P via at (35.60, 5.35): 1.25 mm to a ground via
+   pair_planes      GTP TX0 (J1 to U201 D) N In3.Cu 1.5 mm
+   pair_planes      GTP TX0 (J1 to U201 D) P In3.Cu 1.3 mm
+   pair_planes      GTP TX1 (J1 to U301 D) N In3.Cu 1.2 mm
+   pair_planes      GTP TX1 (J1 to U301 D) N In3.Cu 3.3 mm
+   pair_planes      GTP TX1 (J1 to U301 D) P In3.Cu 1.5 mm
+   pair_planes      GTP TX1 (J1 to U301 D) P In3.Cu 2.5 mm
+   pair_planes      P2C_CLK (OUT1 to J1) N B.Cu 17.5 mm
+   pair_planes      P2C_CLK (OUT1 to J1) N In3.Cu 1.2 mm
+   pair_planes      P2C_CLK (OUT1 to J1) N In3.Cu 5.5 mm
+   pair_planes      P2C_CLK (OUT1 to J1) P B.Cu 17.2 mm
+   pair_planes      P2C_CLK (OUT1 to J1) P In3.Cu 2.5 mm
+   pair_planes      P2C_CLK (OUT1 to J1) P In3.Cu 8.1 mm
+   pair_planes      REFCLK (LMK1D1204 OUT0 to J1) N B.Cu 11.4 mm
+   pair_planes      REFCLK (LMK1D1204 OUT0 to J1) P B.Cu 14.9 mm
+   power_vias       +2V5_CML 0.45/0.25 at (36.10, 65.40): trunk under 0.60/0.30
+   power_vias       +2V5_CML 0.45/0.25 at (41.50, 69.20): lone on a gated rail
+   power_vias       +2V5_CML 0.45/0.25 at (43.80, 72.30): lone on a gated rail
+   power_vias       +2V5_CML 0.60/0.30 at (43.16, 62.14): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       +3V3 0.45/0.25 at (44.80, 8.90): trunk under 0.60/0.30
+   power_vias       +3V3 0.45/0.25 at (47.60, 120.40): trunk under 0.60/0.30; trunk with no second via within 1.5 mm; trunk at 1.44 A against 0.83
+   power_vias       +3V3 0.60/0.30 at (28.30, 14.80): trunk with no second via within 1.5 mm; trunk at 1.44 A against 1.00
+   power_vias       +3V3 0.60/0.30 at (61.03, 13.17): trunk with no second via within 1.5 mm; trunk at 1.44 A against 1.00
+   power_vias       +3V3 0.60/0.30 at (66.96, 38.14): trunk with no second via within 1.5 mm; trunk at 1.44 A against 1.00
+   power_vias       +3V3_PLL 0.45/0.25 at (44.30, 74.10): trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +3V3_PLL 0.60/0.30 at (39.70, 7.10): trunk with no second via within 1.5 mm
+   power_vias       +3V3_PLL 0.60/0.30 at (40.70, 84.75): trunk with no second via within 1.5 mm
+   power_vias       +3V3_PLL 0.60/0.30 at (49.65, 2.50): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.45/0.25 at (39.20, 67.10): trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.45/0.25 at (42.30, 71.40): trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (29.80, 114.50): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (40.60, 93.20): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (42.74, 68.76): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (44.06, 98.54): trunk with no second via within 1.5 mm
+   power_vias       +3V3_RF 0.60/0.30 at (46.16, 103.44): trunk with no second via within 1.5 mm
+   power_vias       +5V 0.45/0.25 at (39.60, 42.80): lone on a gated rail
+   power_vias       +5V 0.60/0.30 at (44.10, 13.40): lone on a gated rail; trunk with no second via within 1.5 mm; trunk at 1.83 A against 1.00
+   power_vias       HEAT1_I 0.45/0.25 at (40.30, 122.70): lone on a gated rail
+   power_vias       HEAT1_I 0.45/0.25 at (44.30, 127.10): lone on a gated rail
+   power_vias       HEAT2_I 0.45/0.25 at (40.80, 122.20): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       HEAT2_I 0.60/0.30 at (30.70, 127.90): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       HEAT2_I 0.60/0.30 at (35.70, 122.50): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       HEAT2_I 0.60/0.30 at (36.90, 129.40): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       HEAT3_I 0.45/0.25 at (41.30, 122.70): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       HEAT3_I 0.60/0.30 at (46.05, 129.30): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       HEAT4_I 0.45/0.25 at (38.80, 122.20): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       HEAT4_I 0.60/0.30 at (21.25, 124.70): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       HEAT4_I 0.60/0.30 at (30.35, 128.80): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       ISNS_5V 0.45/0.25 at (25.20, 18.00): trunk under 0.60/0.30; trunk with no second via within 1.5 mm; trunk at 1.83 A against 0.83
+   power_vias       ISNS_5V 0.45/0.25 at (29.80, 5.60): trunk under 0.60/0.30; trunk at 0.91 A against 0.83
+   power_vias       ISNS_CML 0.60/0.30 at (62.16, 26.96): trunk with no second via within 1.5 mm
+   power_vias       ISNS_PLL 0.60/0.30 at (44.10, 15.20): trunk with no second via within 1.5 mm
+   power_vias       ISNS_PLL 0.60/0.30 at (48.40, 15.20): trunk with no second via within 1.5 mm
+   power_vias       ISNS_RF 0.60/0.30 at (58.00, 14.60): trunk with no second via within 1.5 mm
+   power_vias       Net-(R509-Pad2) 0.60/0.30 at (68.35, 44.00): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       Net-(R530-Pad2) 0.60/0.30 at (56.90, 118.70): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       Net-(R531-Pad2) 0.60/0.30 at (42.40, 102.20): lone on a gated rail; trunk with no second via within 1.5 mm
+   power_vias       Net-(R532-Pad2) 0.45/0.25 at (38.50, 92.20): lone on a gated rail; trunk under 0.60/0.30; trunk with no second via within 1.5 mm
+   power_vias       Net-(R532-Pad2) 0.60/0.30 at (34.95, 92.50): lone on a gated rail; trunk with no second via within 1.5 mm
+   return_vias      G0_MQ at (38.30, 62.05): 1.82 mm
+   return_vias      G0_MQB at (39.90, 63.15): 1.03 mm
+   return_vias      G1_INJN at (44.50, 67.30): 1.13 mm
+   return_vias      G1_INJP at (42.58, 63.80): 1.13 mm
+   return_vias      G1_MQ at (52.20, 65.85): 1.24 mm
+   return_vias      G1_MQB at (53.80, 66.95): 1.39 mm
+   return_vias      G1_MQB at (53.80, 67.65): 1.40 mm
+   return_vias      LOOP0_N at (41.70, 63.55): 1.03 mm
+   return_vias      LOOP0_P at (42.35, 63.15): 1.42 mm
+   return_vias      Net-(U102-OSCinM) at (41.90, 85.70): 1.50 mm
+   return_vias      REF_OUT2N at (34.40, 86.70): 1.22 mm
+   return_vias      REF_OUT2N at (41.83, 88.75): 1.40 mm
+   return_vias      REF_OUT2P at (46.80, 89.40): 1.60 mm
+   return_vias      SQ_N at (35.80, 89.00): 1.70 mm
+   return_vias      SQ_N at (41.20, 88.30): 1.32 mm
+   return_vias      TX0_P at (14.90, 31.20): 1.62 mm
+   return_vias      TX1_P at (35.60, 5.35): 1.25 mm
+   shunt_gnd        D701 (ESD 0.05pF) G0_JACK 0.43 mm
+   shunt_gnd        D801 (ESD 0.05pF) G1_JACK 0.08 mm
+   shunt_gnd        R113 (100) Net-(U103-Q2_N) 0.29 mm
+   shunt_gnd        R114 (100) CLK_Q2P 0.43 mm
+   uncoupled        GTP RX0 (mux U711 to J1) leg N 3.87 mm at (34.4, 13.8) ['B.Cu', 'In2.Cu']
+   uncoupled        GTP RX1 (mux U811 to J1) leg N 2.90 mm at (37.1, 13.3) ['B.Cu']
+   uncoupled        GTP TX0 (J1 to U201 D) leg N 3.35 mm at (34.8, 3.2) ['B.Cu', 'In3.Cu']
+   uncoupled        GTP TX1 (J1 to U301 D) leg P 2.77 mm at (35.7, 4.7) ['B.Cu', 'In3.Cu']
+   uncoupled        PLL RFoutA to ADCLK944 CLK leg N 2.48 mm at (41.5, 74.2) ['F.Cu']
+   uncoupled        TX clock, lane 0 (ADCLK944 Q0 to U201 CLK) leg P 4.15 mm at (38.3, 70.8) ['B.Cu', 'F.Cu']
+   uncoupled        TX clock, lane 1 (Q2 to U301 CLK) leg P 7.33 mm at (40.2, 68.7) ['F.Cu', 'In2.Cu']
+   uncoupled        sampler clock, lane 0 (Q1 to U710 CLK) leg N 5.20 mm at (39.8, 68.6) ['F.Cu']
+   uncoupled        sampler clock, lane 1 (Q3 to U810 CLK) leg P 5.50 mm at (45.8, 69.6) ['F.Cu']
+== named by the rulings
+   legs0                    LOOP0's leg-tie escape (P28's EM-verified escape at U712): its uncoupled stretch, as measured
+   lane0/lane1/legs0/legs1  the uncoupled stretches' model: sim/serdes_eye.py and sim/clock_paths.py on the closed copper at each stretch's measured gap and layer (TX eye >= RC2.1's 63 ps window on both lanes; each 3.75 GHz clock's swing at the flip-flop clock inputs within 0.5 dB of the designed-gap path)
+   J701/J801                the ruled ground vias at (5.4, 33.8) and (74.6, 33.8) inside the GNSS launches
+   bankB                    g9's new plan net PLL_SYSREFREQ beside REFCLK2_P 2.40 mm at 0.33 mm (In3), and across U104-OUT1_P (0.21 mm of row at 0.36 mm)
+   legs1/bankB              g9's new plan net HEAT1_I beside P2C_CLK_P 7.08 mm at 0.29 mm (In3; a slow net clk_clear lists)
+   lane1                    g9.2: a same-net join of an end to its own pad centre: +2V8_GNSS F.Cu 0.30 mm, (42.9, 47.6) to R901.1, length 0.725 mm (0.0001 mm2 of new copper)
+   legs0                    g9.2: same-net joins of ends to their own via centres: GND B.Cu 0.25 mm (11.9, 58.0) to (12.17, 58.257), length 0.373 mm; Net-(L289-Pad1) F.Cu and B.Cu 0.30 mm (8.6, 66.5) to (8.4, 66.7), length 0.283 mm each

@@ -940,3 +940,55 @@ layout keeps supply copper off the drain pours' edges.
 
 **The supply's low corner** (S6, the pod's build/s6/heater/): with this set every 5 V group still reaches 0.500 A
 (2.15 W at 4.50 V at J1) and group 1 0.750 A (2.34 W); the cold-end window then narrows (section 14).
+
+## 16. RC3's hot-day SAW swing: the cause, and the 0 C campaign (helper a22h to Pod layout agent 22; the coordinator, 2026-12-10)
+
+**The question.** By the same thermal gate (tools/podfix/thermal_gate.sh), RC3's plan reads P2f 3.36 / 4.15 ps nominal
+/ worst against RC2.1's 2.46 / 3.42. Its largest term is the SAWs' swing: +2.27 C (3.18 ps) at RC3's worst case (lab
+zone h +25 %, hot day) against -1.68 C (2.35 ps) at RC2.1's (zone h -25 %, prop wash).
+
+**All of RC3's excess is the hot day.** The worst P2f in each flight case: RC3 prop wash 3.45 ps, hot day 4.15; RC2.1
+prop wash 3.42, hot day 1.98. RC3's prop wash matches RC2.1's worst.
+
+**The cause is the heaters, not the cans' spot.**
+- With no heater on, the field from lab to hot day rises the same at the SAWs as at the loop sensors: +16.75 C on RC3.
+- At 65 C on a 40 C day the loops back off to 1.01 W in all. Group 1 is at 0.099 W; the difference D is 25 C, under
+  RC3's own D_min of 26.5 C (section 14). At that power 97 % of a group's heat is in its pass device, because the 1.5 ohm
+  string takes 0.3 P squared.
+- Layout A put Q501 at (70.0, 53.5): 13.7 mm from its own sensor U505 and 18 mm from lane 1's cans. RC2.1's spot was
+  27.5 mm from the sensor and 11 mm from the cans.
+- So the heat the loops withdraw comes from beside the sensors. The SAWs lose only 88-90 % of what the sensors lose,
+  against 95-103 % on RC2.1.
+
+**What-ifs** (the gate's own model, both baselines reproduced exactly; P2f worst against RC3's 4.15 ps; full list in
+build/rc3/a22h/exp/summary.txt, each run's output in build/rc3/a22h/exp/):
+
+| Change | P2f worst (ps) |
+|---|---|
+| Q501 back at RC2.1's spot (55.5, 64.0) | 2.92 |
+| A 2 ohm-equivalent split on all four strings (the 1.5 ohm strings cost 0.75 ps) | 3.40 |
+| RC2.1's caps (2.0 W a group, 7.5 W in all) | 4.15 (no cap binds) |
+| Group 1 on 3.3 V, its true split (the gate models every group as a 5 V string) | 4.23 |
+| Set point 67.5 / 69 / 70 C | 3.87 / 3.69 / 3.58 (PLL 84.2 C at 69, over its rating at 70) |
+| Cold-slot edge bridges widened to 3.0 mm (an outline change, +0.22 W in prop wash) | 3.78 |
+| Outer fill over the GNSS strip raised by 0.3 | 3.86 |
+
+**The coverage-map caveat.** A 10 mm copper coverage map of each board, read from the laid copper, gives RC3 3.64 and
+RC2.1 4.58 ps. The gate's own model gives RC2.1 3.42. The map is too coarse to rank boards. Its numbers are context
+only: the floor rule is judged by the gate's own model, as RC2.1's 3.42 was.
+
+**The ruling (the coordinator, 2026-12-10):**
+- **No hardware change for RC3.** RC3 passes the 4.6 ps gate. Fixing the swing properly means a placement change, which
+  would re-open the routing. Changing the strings would trade away the prop-wash headroom RC3's 9.98 W was designed
+  for, to win 0.75 ps on hot days.
+- If the closed board stays behind RC2.1 but under 4.6 ps, it is a recorded exception for RC3: hot day only, cause
+  identified, fix listed for the next revision.
+- **For the next placement:** Q501 at least 25 mm from its sensor U505, as on RC2.1. The model measures -1.23 ps for it.
+- **The hot day in flight is a campaign setting, not hardware.** Section 14's rule already flies a 40 C day at 69 C
+  (3.69 ps).
+
+**Open: the 0 C campaign.** Section 14's 0 C campaign flies at a 55 C set point, which reads 4.82 ps in prop wash in
+this model, over the 4.6 gate.
+- On the closed board, run the gate's model at each of CAMPAIGN.md's set points, for RC3 and RC2.1 alike.
+- If any campaign case is over 4.6, propose a change to the campaign rule: a minimum set point, or a check per
+  campaign. Give the PLL temperature and the heater headroom it costs.
