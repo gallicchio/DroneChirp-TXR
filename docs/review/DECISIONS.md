@@ -413,3 +413,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The finish's via gates on z2's rehearsal:** the new fix step brings power_vias to 63 (RC2.1 283 by the same
     checks.py) and fast_return to 39 (RC2.1 40). Outside the boxes both still reach 0, or come to the coordinator item
     by item. fast_return must end clearly ahead of RC2.1, not level with it.
+  - **Follow-up (02:55): g9 is the g9W variant, and none of the six signal rows moves.** g9U/V broke one heater link
+    (R544.1, boxed by +5V's moved copper), so g9W plans Net-(R543-Pad2) as well. Two existing rows move inside boxes:
+    FF_NTC_B_N in bankB (3 items out, 8 in) and SNS_SCL in legs1 (1 out, 4 in, at R395.2). SNS_SCL's move is allowed
+    for the same reason as FF_NTC_B_N's, because R395.2 is CML_SNS_B's other walled pad. Both boxes go on S6's list.
+    The new plan nets add three runs beside clock structures:
+    - HEAT1_I beside P2C_CLK_P, 7.08 mm at 0.29 mm on In3 (the best board's router copper ran 9.7 mm there);
+    - PLL_SYSREFREQ beside REFCLK2_P, 2.40 mm at 0.33 mm;
+    - PLL_SYSREFREQ crossing U104-OUT1_P.
+    They are accepted as listed. Under the 12-09 clk_clear ruling, current-sense lines are slow nets and are listed,
+    not gated, and PLL_SYSREFREQ is a static control line. S6 gets the three runs with their lengths and gaps.

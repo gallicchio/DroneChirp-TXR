@@ -49,12 +49,12 @@ Every number is a simulation or an estimate. No board has been built, so the mea
 | Bands, two channels | 10 MHz to 1.875 GHz | A 10-350, B 200-1100, C 650-1875, D 200-1500 MHz (`sim/integrated_filters/`) | TBD |
 | Output at the jack | none set | -16.7 dBm typical; attenuator 0-31.75 dB in 0.25 dB steps (`sim/budget.py`) | TBD |
 | Emission above the band, 3.7-12 GHz | 40 dB below the in-band level | at least 66.7 dB below, worst of 300 boards, on bank A's EM-solved copper of 2026-11-26, which RC3 keeps unchanged (RC3_PLAN D8; [PATH_MODEL](sim/PATH_MODEL.md) 11.12) | TBD |
-| Chirp time against the GNSS samples, lab to flight | 4.6 ps, a gate that ranks layouts | 3.4 ps nominal, 4.1 ps worst on RC3's planned board (RC2.1 as laid: 2.5 and 3.4 ps); rerun on the closed board (`tools/podfix/thermal_gate.sh`, build/rc3/gates/therm_pb12.txt, 2026-12-09; [THERMAL](docs/THERMAL.md) 12) | TBD |
+| Chirp time against the GNSS samples, lab to flight | 4.6 ps, a gate that ranks layouts | 3.36 ps nominal, 4.15 ps worst on RC3's planned board, the g9 plan (RC2.1 as laid: 2.46 and 3.42 ps); rerun on the closed board (`tools/podfix/thermal_gate.sh`, build/rc3/gates/therm_pb13.txt, 2026-12-10; [THERMAL](docs/THERMAL.md) 12) | TBD |
 | Level at the jack, lab to flight | 0.013 dB | 0.015-0.017 dB on published coefficients; up to 0.08 dB if the flip-flop's swing drifts at its data-sheet bound, 0.02 dB once the thermometer under each flip-flop corrects it (the same run; RC2.1: 0.03 and 0.14 dB) | TBD |
 | Transmit eye at the retiming flip-flops | an open window | a 63 ps window, 32 ps each side of the flip-flop's setup + hold, worst case on both lanes as laid (`sim/serdes_eye.py` on RC2.1) | TBD |
 | Transceiver reference at the GTP | 350 mV p-p (DS187) | 1.8-2.3 dB over the GTP's 350 mV at the buffer's minimum output, 4.7-5.2 dB typical (`sim/refclk_zdiff.py` on RC2.1) | TBD |
 | GNSS chain | none set | 62.4 dB of gain as built, with its 10 dB pad; noise figure 2.28 dB (`sim/gnss_chain.py` on RC2.1's input copper, which RC3 keeps; rerun 2026-12-09) | TBD |
-| Heater power | 9.98 W available: 7.5 W from 5 V (groups 2-4), 2.48 W from 3.3 V (group 1) | 6.82 W in prop wash with the zone at 65 C, 7.28 W at flight h +10 % (RC3's planned board, placement 9e: build/rc3/gates/therm_pb12/p2f.json; [THERMAL](docs/THERMAL.md) 12) | TBD |
+| Heater power | 9.98 W available: 7.5 W from 5 V (groups 2-4), 2.48 W from 3.3 V (group 1) | 6.83 W in prop wash with the zone at 65 C, 7.29 W at flight h +10 % (RC3's planned board, placement 9e: build/rc3/gates/therm_pb13/p2f.json, 2026-12-10; [THERMAL](docs/THERMAL.md) 12) | TBD |
 | Set point, per campaign | the rule in [CAMPAIGN](docs/CAMPAIGN.md) | RC2.1: flight air + 48 C until bring-up step 3.6 measures +5V under heater load (then CAMPAIGN's table); RC3: flight air + 55 C; both held between 25 and 65 C; above 36 C air, flight air + 29 C, up to 70 C; calibrate at the set point you will fly | n/a |
 | Power | within SYZYGY's 2 A a pin; the 3.3 V pin 1.6 A or less at full heat | at most 13.9 W: 5 V 1.81 A with 7.5 W of heater, 3.3 V 1.45 A with 2.48 W of heater (RC3; build/budget.json, 2026-12-09) | TBD |
 | First bending mode, cover on | 100 Hz or more (DECISIONS B7) | 131-175 Hz as built on RC3's 161.5 mm board and cover (`mech/modes.py`, docs/images/rc3/mech/modes_rc3.txt, 2026-12-09), **if the far-end lugs are fixed to the airframe with a stiffness of at least 100 kN/m per hole** (metal standoffs on a 3 mm aluminium bracket, for example: [HARNESS](docs/HARNESS.md), "Mounting"); without the lugs tied down, 54-92 Hz | TBD (the tap test, bring-up phase 7) |
@@ -76,13 +76,15 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Status
 
-**RC3 is the board to be ordered, and it is being routed (2026-12-09).** It is a pass through the generator with a
+**RC3 is the board to be ordered, and it is being routed (2026-12-10).** It is a pass through the generator with a
 full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
-- Its plan (supply rails, transceiver lanes and hand-planned rows) passes its heater-temperature and thermal-timing
-  gates. Its voltage-drop gate failed only on +3V3_PLL (1.21 % against 1 %); the finish's widening step now brings that
-  rail to 0.897 % in copper (2026-12-09).
-- The routing is being closed by rip-and-rework. The best board on the current plan has 8 nets left in pieces by
-  KiCad's count (2026-12-09, evening); [docs/LAYOUT.md](docs/LAYOUT.md) has the latest.
+- Its plan (supply rails, transceiver lanes and hand-planned rows) is g9, installed 2026-12-10. Its plan test lays
+  every planned item with none refused and every supply rail whole, and passes the heater-temperature and
+  thermal-timing gates. Its voltage-drop gate fails only on +3V3_PLL (1.47 % against 1 % on the planned board); the
+  finish's widening step brought that rail from 1.16 % to 0.897 % on an earlier board, and must do so again on the
+  closed one.
+- The routing is being closed by rip-and-rework. The best board so far has 6 nets left in pieces by KiCad's count
+  (2026-12-10); three reworks on the g9 plan are running. [docs/LAYOUT.md](docs/LAYOUT.md) has the latest.
 - Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
   RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
 

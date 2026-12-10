@@ -673,6 +673,74 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     the plan point (no re-trial: g9U all nine, g9V the seven signal ones with VIO/F9PB_3V3 left at the rails stage).
     If the rails stay whole, the only existing row moved in a box is FF_NTC_B_N's 3 items at R462.1 (bankB), CML_SNS_B's
     walled pad (R462.1 and R395.2 themselves lie in bankB and legs1).
+  - **The coordinator (01:40, DECISIONS.md):** FF_NTC_B_N's 3 items at R462.1 in bankB may move (bankB to S6 with them
+    named); g9T's six signal rows may move in the boxes only if g9U/V break the rails, provided (a) own class and
+    clearances, (b) no new run beside or across an RF, lane or clock structure (same or facing layer) against g8b, each
+    listed with length and gap, (c) each touched box on S6's list with the moved items counted. Install g9, pb13 with
+    plan_gates, g9 reworks on zs61 and z2 approved; keep g8b's file. fast_return must end clearly ahead of RC2.1 (40).
+  - **tools/rc3/moved_rows.py OLD_SLOW NEW_SLOW OLD_BOARD NEW_BOARD [--json] (new, 01:45):** per box, each net's row
+    items removed/added (item (c)); every added line's runs (30 degrees, 1.0 mm or more) and crossings within 0.5 mm of
+    RF/DIFF-class, lane or clock copper on its layer or the facing inner layer, against the removed lines' on the old
+    board; NEW ones listed (item (b)), exit 1. **On g9T: 14 NEW**, among them SZG_SCL beside TX0_P 5.34 mm at 0.20 mm on
+    In3 (a switching net by a lane), PLL_SYSREFREQ by REFCLK2_P 2.40 mm at 0.33 mm, S_RX_SEL by INJ1_P 1.93 mm at 0.35
+    (B), HEAT1_I by P2C_CLK_P 7.08 mm at 0.29 (In3; on zs61 the router's HEAT1_I runs 9.7 mm there at 0.29, a slow
+    net clk_clear lists). g9T fails (b) as it stands.
+  - **g9U / g9V plan point (01:45): 2162 / 1930 planned items laid, 0 refused** (the after-the-rails rows unchanged).
+  - **g9U / g9V rails (01:53):** g9U rails in pieces Net-(R543-Pad2) only (R544.1 boxed by +5V's moved B copper), no
+    rails-stage rows left to refuse; g9V +5V and Net-(R543-Pad2) in pieces, 17 refused. **a21_g9W (3365081, 01:54-02:15):
+    g9U with Net-(R543-Pad2) (heater 4's string link, legs0) at the plan point too: plan point 0 refused (2162 items:
+    every n5 after-the-rails row unchanged, laid before the rails), 17 of 18 trial nets whole after the negotiation
+    (D402-K left to the router), rails in pieces none, no rails-stage row.**
+- **Plan g9 (02:15) = build/rc3/rc3_slow_g9.json (fae6ad25a948), installed as gen/rc3_slow.json; g8b kept at
+  build/rc3/rc3_slow_g8b.json** (g9T's fold kept as build/rc3/a21/rc3_slow_g9T_candidate.json, not used). From g8b:
+  - cut_rows.py at 1.3 mm round R528.2, R462.1, R395.2, R148.1, D402.1, R439.2, R440.1 (32 items of SNS_SDA,
+    FF_NTC_B_N, MON_2V5_CML, Net-(U501B--), HEAT_ARM, SNS_SCL, PPS_3V3, DET_A, BAND_A_V2), each rejoined by g9W
+    (fold_stages --append);
+  - new plan nets in g9W's order: HEAT3_I, HEAT2_I, HEAT1_I, HEAT4_I, Net-(R543-Pad2), CML_SNS_B, PLL_SYSREFREQ,
+    Net-(C501-Pad1) (fold_stages --plan; D402-K left to the router);
+  - the nine n5 after-the-rails rows (TX_EN_3V3, S_TRIG, S_REF_MON, S_RX_SEL, VIO, F9PB_3V3, SNS_CML, SZG_SCL,
+    SZG_SDA) unchanged, now laid at the plan point (no "stage");
+  - a "local" GND row: D404.1's 0.2 mm F join to a via at (20.40, 18.55).
+  93 nets, 2666 items. Recipe: build/rc3/a21/fold_g9.sh a21_g9W build/rc3/a21/gen_c13U/rc3_slow.json OUT
+  'HEAT3_I,...,Net-(D402-K)' ''.
+  - **In the EM boxes (moved_rows.py, build/rc3/a21/moved_g9.json): existing rows moved only FF_NTC_B_N in bankB
+    (3 removed, 8 added; ruled 01:40) and SNS_SCL in legs1 (1 removed, 4 added: its In3 item at R395.2, CML_SNS_B's
+    other pad, the same case);** new plan nets added: CML_SNS_B bankB 33 + legs1 3, PLL_SYSREFREQ bankB 25, HEAT1_I
+    bankB 16 + legs1 23 + lineB 3, HEAT4_I bankA 20 + lineA 9, SNS_SDA's rejoin bankA 16, C501 bankB 3, R543-Pad2 legs0
+    5. Runs beside structures, all from new plan nets: HEAT1_I by P2C_CLK_P 7.08 mm at 0.29 (In3; zs61's router copper
+    9.7 mm), PLL_SYSREFREQ by REFCLK2_P 2.40 mm at 0.33 (In3) and a crossing of U104-OUT1_P (0.21 mm of row at 0.36).
+- **D404.1's via moved (02:23): pb13's first try refused the GND via at (20.40, 18.55)** (D403.2: the router sees pads
+  as their bounding boxes, and needs 0.225 + 0.16 mm to them), while its join was laid: a dangling stub. pb13 and the
+  first r81-r83 (02:15-02:22) stopped and removed. A search by the router's own test on a21_g9W's planned board
+  (ISNS_GNSS's router copper aside) gives **a via at (21.05, 17.40)**, 2.0 mm north of the pad with a straight 0.2 mm F
+  join, no rule area; the GND row now lays the via first. **g9 = 342749375aa7** (build/rc3/rc3_slow_g9.json =
+  gen/rc3_slow.json). Relaunched 02:23: the local stage lays 31 items, 0 refused, in pb13 and all three reworks.
+- **Plan test pb13 (PGID 3380186, 02:23-02:41): PASS on refusals.** early 142, lanes 10 of 10, local 31 (D404.1's via
+  and join), plan 2493, all 0 refused; no rails-stage rows left; **rails in pieces: none** (pb12: 28 refused after the
+  rails, HEAT3_I in pieces). The four pads' nets: HEAT3_I and CML_SNS_B whole by KiCad on the unfilled planned board,
+  PLL_SYSREFREQ 2 pieces (its In3 row ends 0.224 mm from U102.28's fan-out via centre: the router's grid join; KiCad's
+  count on an unfilled planned board shows such ends on pb12 too, SNS_SDA 10, SNS_SCL 11: the full flow's clean-up
+  joins them, so the finished board's count is the test), D402-K left to the router. **plan_gates.sh pb13 (02:41-02:46,
+  build/rc3/gates/planned_pb13.txt), against pb12:** DC VIO 0.281 % PASS, +3V3 1.533 % (1.540), +5V 2.085 % (2.065),
+  +3V3_RF 0.638 % (0.439), +2V5_CML 0.117 % (same), no IPC row (pb12: +2V5_CML's 0.2 mm In2 row), **+3V3_PLL 1.471 %
+  (pb12 1.209 %: its rails-stage feed moved; the finish's pll widening must bring it under 1 %)**; checks.py as pb12
+  (decoupling PASS, power_vias 204/205, fast_return 56/56, ep_vias 2, gnd_pad_via 9, edge_stitch 8 mm); PDN U407
+  1.04 ohm (-1.6 dB) against 10.2 (-21.5 dB); heater Tj PASS; thermal PASS (P2f 4.15 ps). Reported 02:47.
+- **The coordinator (02:55): g9W approved as g9, pb13 accepted as its plan test.** SNS_SCL's legs1 move (1 out, 4 in,
+  R395.2) allowed as FF_NTC_B_N's; bankB and legs1 on S6's list with their counts. The three new-net runs accepted
+  and listed for S6 (HEAT1_I by P2C_CLK_P 7.08 mm at 0.29, PLL_SYSREFREQ by REFCLK2_P 2.40 mm at 0.33, PLL_SYSREFREQ
+  across U104-OUT1_P); a SWITCHING net within 0.5 mm of a clock on a rework's copper is still a clk_clear FAIL.
+  +3V3_PLL: the finish's pll step must bring it under 1 %, else to the coordinator with the number before remote sense.
+  The coordinator moved README, DETAILS, THERMAL and BRINGUP's thermal and Tj lines from pb12 to pb13 (P2f 3.36 /
+  4.15 ps, 6.83 / 7.29 W): **update the same lines from the closed board's measurement.**
+- **RC2.1 by the same gates (from 02:48):** tools/rc3/gates.sh gained GATES_REV (default rc3; GATES_REV= gives RC2.1's
+  models); a copy of hardware/'s RC2.1 set (53232b995404) in build/rc3/rc21_gates/hw, run with build/placement.json
+  into build/rc3/rc21_gates/gates (PGID 3393543): the right-hand column of the finish's gate table.
+- **g9 closure reworks (from 02:16; rework.sh relays g9's rows of every ripped planned net; negotiation, halo, analog
+  outer; relaunched 02:23):** a21_r81 (3380699) and a21_r82 (3381212) on zs61 (6/9), seeds 81/82, rip HEAT3_I, HEAT2_I, HEAT1_I,
+  HEAT4_I, Net-(R543-Pad2), CML_SNS_B, PLL_SYSREFREQ, Net-(C501-Pad1), SNS_SCL, SNS_SDA, FF_NTC_B_N, MON_2V5_CML,
+  Net-(U501B--), HEAT_ARM, PPS_3V3 (15); a21_r83 (3381706) on z2 (8/13), seed 83, the same less HEAT_ARM, PPS_3V3 plus
+  REF_OUT2N, FF_NTC_A_P.
 - **KiCad's GND link on z2 (and c15h_s13, z7s22, pb12's filled plan): D404.1** (page (51.71, 34.30), F.Cu), its pad and
   an F fill island with no via. tools/rc3/gnd_islands.py missed it: its flood expanded from a zone object, and
   GetConnectedItems(zone) returns every island's items, so the island merged into the main piece. **Fixed (23:44):**

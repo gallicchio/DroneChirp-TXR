@@ -45,7 +45,7 @@ NAME=$(basename "$G"); [ "$NAME" = gates ] && NAME=$(basename "$(dirname "$G")")
 TAG=${GATES_TAG:-rc3_fin_$NAME}
 ALLOW=${ANCHOR_ALLOW-TP424:moved by the finish (tp_ground)}
 EM=${PI_PYTHON:-$HOME/.local/micromamba/envs/em/bin/python}          # shapely, for pair_planes
-export DRONECHIRP_REV=rc3
+export DRONECHIRP_REV=${GATES_REV-rc3}   # (agent 21, 2026-12-10: GATES_REV= measures RC2.1 by the same gates; default rc3)
 . tools/rc3/gate_lib.sh
 gl_init "$G/gate"
 PI=$M/build/pi

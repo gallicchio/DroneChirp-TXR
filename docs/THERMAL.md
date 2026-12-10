@@ -19,7 +19,7 @@ the ECP5 board, read its own copy. The earlier layout study is each repo's sim/T
 
 **Now (2026-12-09, the consistency audit):** RC3 is the board to order. Its heater set (1.5 ohm strings, group 1 on
 3.3 V, BUK98150-55A, 9.98 W), layout A and its gates are sections 12-15. On RC3's planned board (placement 9e,
-build/rc3/gates/therm_pb12.txt and tj_pb12.txt): P2f 3.35 / 4.14 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
+the g9 plan, build/rc3/gates/therm_pb13.txt and tj_pb13.txt, 2026-12-10; pb12 gave 3.35 / 4.14 ps): P2f 3.36 / 4.15 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
 against 0.030; the pass devices at most 114.1 C steady and 140.6 C in the fault bound. The closed board reruns both
 gates. The firmware's RC3 gains are derived on the same placement and 161.5 mm outline (2026-12-09:
 firmware/tools/heater_design.py --make-layout, then the derivation; build/thermal_layout_rc3_9e.json): Kp 271.2,

@@ -27,7 +27,7 @@ The pMCU firmware's default build (`make`) is RC3's since 2026-12-09; RC2.1's is
 - **Phase 7, the tap test:** RC3's model gives 131-175 Hz as built and 54-92 Hz without the far-end lugs
   (docs/images/rc3/mech/modes_rc3.txt).
 - **8.5, Q501's tab:** RC2.1's step. RC3 moves Q501 out of lane 1's GNSS window to a 120 mm2 drain pour; on RC3's planned
-  board the four pass devices read at most 114.1 C steady and 140.6 C in the fault bound (build/rc3/gates/tj_pb12.txt).
+  board the four pass devices read at most 114.1 C steady and 140.6 C in the fault bound (build/rc3/gates/tj_pb13.txt).
 - **The set point:** RC3 flies at flight air + 55 C with no +5V-dependent offset ([CAMPAIGN][CAMPAIGN] 1).
 
 ## How to read this file
