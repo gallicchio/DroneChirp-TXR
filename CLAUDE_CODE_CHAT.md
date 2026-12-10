@@ -12508,3 +12508,9 @@ The coordinator asked how to proceed with RC3's stalled routing. The options:
   - HANDOFF.md section 5 now says to list the session's own background shells, as well as the PGID files, before
     saying nothing is running.
   - No routing or simulation is running, and nothing long is being started before the reboot.
+- **11:44 (12-10), old reports released by stopping the wait loops** (the coordinator).
+  - Seven agents of 25 Nov-1 Dec reported finished. Two re-sent full reports: the ECP5 routing helper's (the 6-layer
+    board, since replaced by 8 layers) and the 6-layer router-experiments helper's (build/la7/exp/). Neither needs action.
+  - The experiments' NEG_SAVE hang was fixed later. Their per-net, span-scaled soft budget for negotiate.py was never
+    built, so it is now listed in HANDOFF.md section 4 as an untried option for the ECP5's resume.
+  - Doc checks: the pod 40 claims, the ECP5 67 claims, 0 stale; parity_check PASS.

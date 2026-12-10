@@ -176,6 +176,13 @@ build/rc3/a22_pgids.txt was checked.*
   10 MHz starves the reference counter at 125 MHz.
 - **Decided at the resume:** the 1.2 ohm heater strings, against its power budget, and the heater gains on its frozen
   placement.
+- **An untried router option** from the 6-layer experiments (build/la7/exp/, 2026-11-27):
+  - gen/negotiate.py gives each long net one soft search at NEG_POP and then, with NEG_SKIP_BUDGET's default, never
+    tries it again. A per-net soft budget scaled by span was proposed and never built.
+  - Most long-net failures there were pins walled in at the FPGA escape end, not budget. Those need escape or
+    placement fixes.
+  - (NEG_SAVE's hang in the same report was fixed later: the copper goes out as JSON and is rebuilt in a fresh
+    process.)
 - **ECP5 voltage-drop images:** a run on 2026-12-09 at 23:00 overwrote seven docs/images/ecp5/sim/pi_dc_ecp5_*.png
   images with plots of a six-layer board. They were restored from git. Before trusting a fresh ECP5 DC plot, check
   that it shows eight copper layers.
