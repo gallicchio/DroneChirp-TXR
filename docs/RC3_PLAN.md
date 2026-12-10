@@ -116,13 +116,13 @@ are in tools/rc3/checks.py until the shared tools/rules_check.py exists.
 | 3 | Flip-flop row | N2: SNS_CML, C480, R481, a second output capacitor, R418; N3: the six capacitors | Section 2.3; Q501 re-sited (open: T1) | The plane, the stem, the corner, the sense line, Q501's pour | dc.py 1 % on the planned board; heater_tj.sh 125 C; decoupling distance |
 | 4 | Converter, Kelvin taps, NTCs, tap switches, LTC6957-1 links, LDOs ahead of F401 | N4-N8 | Converter in the zone on +3V3_RF near the detectors; an NTC under each transmit flip-flop on the bottom, 1.16 mm east or west of its centre (T1: within 1.2 mm, and on the east-west axis for U201; both pads clear of the chip's ground via); links beside U101 | Kelvin taps as 0.15 mm lines from each flip-flop's pin 12 pad, not from the plane; the LDOs' feed ahead of the fuse as a pour | net_check; a Kelvin check (the tap leaves the pin's own pad) |
 | 5 | In4 patch under the connector-end pairs | none | none | In4 GND, x 30-50, y 0-24; RX1 crosses the centre bridge on In2 as a coupled pair, not on B | pair_planes --gate: no stretch of 1 mm or more with no plane |
-| 6 | Fiducials, layer numbers, stack-up, J901 | none | Three bottom fiducials; three local ones at each 0.4 mm part and at J1; J901 stays (B13 accepted at 0.38 mm) | A layer-number ladder in a spot free on all six layers; the stack-up block in the file | pcb_check: fiducial count per face, the ladder, `m_HasStackup`; pad-to-slot 1.0 mm |
-| 7 | Uncoupled stretches; pair-to-pour | DIFF class patterns (gen/project.py, mine) | none | Lanes coupled pad to pad; breakouts under 1.5 mm a leg | pair_skew's uncoupled column; DRC "Pair to pour" binding at least one net a pair |
+| 6 | Fiducials, layer numbers, stack-up, J901 | none | Three bottom fiducials; three local ones at each 0.4 mm part and at J1; J901 stays (B13 accepted at 0.38 mm) | A layer-number ladder in a spot free on all six layers; the stack-up block in the file | checks.py fiducials (count per face), layer_marks (the ladder and the stack-up block), pad_to_slot 1.0 mm (corrected 2026-12-09: pcb_check has none of these) |
+| 7 | Uncoupled stretches; pair-to-pour | DIFF class patterns (gen/project.py, mine) | none | Lanes coupled pad to pad; breakouts under 1.5 mm a leg | pair_skew's uncoupled column (reported: each leg's total and longest stretch, counted against the 1.5 mm; no gate limit is ruled); DRC "Pair to pour" binding at least one net a pair |
 | 8 | Decoupling at its pins | N9: a capacitor drawn at each VIO chip and at U106, U203, U303, U204, U304 where one is missing | Each supply pin's capacitors anchored within 1 mm (CML, LVPECL, PLL, RF) or 2 mm (logic); none bunched on the tongue | A via pair at each capacitor | decoupling distance: 0 of the IC supply pins over 3 mm |
 | 9 | Exposed-pad ground vias | none | none | Via arrays to each data sheet's land (TPS7A94 x3, HD3SS3212 x2, ADCLK944, LMK1D1204, NB7V52M x4, ADL5904 x4) | exposed-pad via count against a table |
 | 10 | No via in a component pad | none | none | Vias beside pads; exposed pads and the two planned via-in-pad kinds listed in the table | via-in-pad: only listed kinds |
-| 11 | A ground via within 1 mm of each fast via | none | none | Via pairs laid as units with their ground via (the ECP5's fastvia rule, ported when ready) | launch_check --return-vias: 0 failures without the accept list |
-| 12 | Ground under CLK_Q2; J801's launch | none | Heater group 1's link leaves J801's legs | CLK_Q2's lane over unbroken In3 ground; no other net inside any SMA's legs | launch_check legs check (new); pair_planes |
+| 11 | A ground via within 1 mm of each fast via | none | none | Via pairs laid as units with their ground via (the ECP5's fastvia rule, ported when ready) | launch_check --return-vias: 0 failures (it has no accept list) |
+| 12 | Ground under CLK_Q2; J801's launch | none | Heater group 1's link leaves J801's legs | CLK_Q2's lane over unbroken In3 ground; no other net inside any SMA's legs | checks.py sma_legs (corrected 2026-12-09: launch_check has no legs check); pair_planes |
 | 13 | Series capacitor on J702, J802 | N10 | Beside each 1 k | none | net_check |
 | 14 | Parts at their power | N11: R456, R101-R103, the 1 ohm sense resistors in larger packages | New packages; the sense resistors' Kelvin pads | Kelvin sense to each | a power table check (schematic side) |
 | 15 | Bypass at each output feed string's rail end | N12: one capacitor at the rail end of each Q-bar feed string, two parts (the Q feeds have C286 and C386 there already). **Not on the first chokes' far pads:** L286, L289, L386 and L389 are the first stages of three-stage feeds, and a capacitor there would put 100 nH to AC ground at the flip-flop's output, about 6 ohm at 10 MHz, and short the low band (the coordinator's correction) | At the rail end of each string, with its ground via, clear of the flip-flops' output lines | none | decoupling distance at the strings' rail ends; P27 rerun (S6) only if bank_diff shows copper changed in its box |
@@ -130,7 +130,7 @@ are in tools/rc3/checks.py until the shared tools/rules_check.py exists.
 | 17 | Vias, grounds, fences, classes | TP_* in the RF class, VIO in Power (gen/project.py); N13: ground pads for the test points | none | Power and GND vias 0.6 / 0.3 where room, else two of 0.45 / 0.25; two a layer change on every trunk; a ground via at each far ground pad; fences at 1.2 mm on outer RF runs; a via within 0.3 mm of each RF shunt part's ground pad | via class sizes; ground pad to via 1.5 mm; fence density; shunt-pad via |
 | 18 | Basic-parts pass | N14 (values only; a package change is told to me first) | none | none | BOM count (schematic side) |
 | T | Heater and sensor re-rank for RC3's strings | N15 | open: T1's run for the 1.5 ohm strings gives a box a part (resistors +-2 mm, loop sensors +-1 mm). Q501: (69.5, 48.0) is acceptable to T1 and halves L; the site is settled by scoring my pour candidates. Every pass device gets about 120 mm2 of compact collector copper | Heater trunks last, on B; no trunk and no +2V5_CML feed under the 3 mm square below either transmit flip-flop (the NTCs) | thermal_gate.sh: P2f 4.6 ps, Ls 0.030 dB, P3 10.6 ps; heater_tj.sh 125 C |
-| T | The cold-end envelope: 1.5 ohm strings (2.5 W a group), one string fed from 3.3 V (the coordinator, on T1's recommendation: +6.7 C of cold-end window at today's 5 V current) | N15: the string values, the pass devices, the 3.3 V string's net | **Group 1** (my choice by copper: its resistors stand by lane 1's cans, the nearest to J1 pin 40; T1: thermally any group serves, and group 1's pass device moves anyway) | **The 3.3 V string has its own path from J1's 3.3 V pins:** no copper shared with any rail that feeds the clock, PLL or RF regulators. The arm line and THERM_N cut it like the others | heater_tj.sh at the higher peak; the 3.3 V pin's total at full heat 1.6 A or less of its 2 A (dc.py, a new row); a check that the string's net meets +3V3 only at J1's pins |
+| T | The cold-end envelope: 1.5 ohm strings (2.5 W a group), one string fed from 3.3 V (the coordinator, on T1's recommendation: +6.7 C of cold-end window at today's 5 V current) | N15: the string values, the pass devices, the 3.3 V string's net | **Group 1** (my choice by copper: its resistors stand by lane 1's cans, the nearest to J1 pin 40; T1: thermally any group serves, and group 1's pass device moves anyway) | **The 3.3 V string has its own path from J1's 3.3 V pins:** no copper shared with any rail that feeds the clock, PLL or RF regulators. The arm line and THERM_N cut it like the others | heater_tj.sh at the higher peak; the 3.3 V pin's total at full heat 1.6 A or less of its 2 A (dc.py's pin row, from sim/pi/cases_pod.py's +3V3 case); a check that the string's net meets +3V3 only at J1's pins |
 
 ## 4. What RC2.1 copper is kept, and what is re-laid
 
@@ -228,6 +228,10 @@ pin's capacitors. The coordinator agreed: no ferrites.
 - bank_diff 0 in every kept box, or S6's rerun for the box.
 - The comparison that decides: RC3 against RC2.1 on each gate, in one table. If RC3 does not beat RC2.1, RC2.1 ships.
 
+tools/rc3/gates.sh (2026-12-09) runs every item above but two: bank_diff (each kept box against RC2.1, a ruling per
+box) and the comparison table (tools/rc3/checks.py --compare for its rules). docs/review/RC3_GATE_MAP.md lists what it
+runs and how each tool's verdict is read.
+
 ## 8. Open, and who answers
 
 | Question | Who |
@@ -249,8 +253,8 @@ names are the audit's (rule book section, then the rule).
 
 **Kinds:** **checks.py**, a gated rule there; **checks.py info**, reported there but not gated; **tool**, an existing
 tool (sim/pair_skew.py, tools/pair_planes.py, tools/launch_check.py, tools/label_check.py, tools/pcb_check.py, sim/pi,
-tools/podfix/heater_tj.sh and thermal_gate.sh, and tools/rules_check.py, the shared rules check, which is not yet in
-tools/rc3/gates.sh); **netlist**, a check on the frozen netlist (tools/net_check.py's RC3 paths, rules_check's
+tools/podfix/heater_tj.sh and thermal_gate.sh, and tools/rules_check.py, the shared rules check; tools/rc3/gates.sh
+runs the rows of it that these tables cite, since 2026-12-09); **netlist**, a check on the frozen netlist (tools/net_check.py's RC3 paths, rules_check's
 netlist rules); **by hand**, no tool measures it, with the reason.
 
 | # | Item | Audit row | Gate | Kind | Why, and what is left |

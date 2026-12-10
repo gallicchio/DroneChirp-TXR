@@ -286,6 +286,87 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   5. Plan test e18_p3: launch.sh as for pb8, with GEN=build/rc3/gen_edge.
   6. `tools/rc3/plan_gates.sh e18_p3 tools/rc3/placement_rc3_9e.json`.
 
+### Pod layout agent 20's state (2026-12-09, from 18:06; kept current)
+
+- **Task:** RC3 from agent 19's hand-back (below) to "ready to install": closure to 0 nets in pieces by the router and by
+  tools/rc3/kicad_pieces.py (GND included), +3V3_PLL to 1 % (copper first), the final rework on today's gen/, then the
+  finish to the coordinator's bar. Not to install into hardware/. PGIDs: build/rc3/a20_pgids.txt.
+- **Adopted (18:06):** a19_z1 (2905119), a19_z2 (2905607) on c15h_s13, router 8 in pieces in their further repair;
+  a19_y2 (2939345) on y1's board, router 8; a19_z3 (2940048) on c15h_s8, in its repair.
+- **Pruned (18:08):** a19_n6b, a19_n7, a19_n9, pb11 (agent 19's safe list; pb11's gates stay in build/rc3/gates).
+- **tools/rc3/pocket_walls.py BOARD PLAN_BOARD RUN_LOG (new):** each "POCKET" box a rework's first pass logs, with every
+  track and via within 0.6 mm of it by net and layer, marked P (the same item is on a plan test's rails.kicad_pcb) or R
+  (router copper, rippable); ends with the R nets to add to the next step's rip list. On z1's first pass: REF_OUT2N's
+  pocket at R125.1 is Net-(C122-Pad1)'s F.Cu hook on three sides, its via spot under DET_CLK's In2 run (R) and
+  VTUNE_MON's In3 run (R). On y2's: TX_EN_3V3 at U401.4 walled by VIO, PPS_3V3, S_F9PB_SDA, ISNS_RF (R); REF_MON_BIAS
+  by REF_OUT2P, VIO, PPS_3V3, DET_CLK (R).
+- **Closure y3 (18:11-18:31, stopped):** on y1's board, y2's 8 nets plus the pocket walls TX_EN_3V3, PPS_3V3,
+  S_F9PB_SDA, Net-(C501-Pad1), ISNS_RF (13), seed 7. Stopped: see the next item.
+- **A rework does not lay the plan's slow rows (found 18:30).** gen/routes.plan_and_route lays rc3_slow.json's "early"
+  and "local" stages before the rework branch, but the plan-point rows (`lay_slow(R, pads)`, 65 nets: n5's 17, SPI_MOSI,
+  PPS_3V3, S_F9PB_SDA, +5V_HEAT ...) and the "rails" stage (9 nets: TX_EN_3V3, SNS_CML, VIO ...) only in the full flow.
+  In a rework those nets' copper comes back from SRC as router copper; **a ripped planned net loses its row** and is
+  routed from scratch, unless DRONECHIRP_REWORK_ROWS names it (its rows laid as new copper before SRC's copper, what
+  meets them left out). y2 and y3 ripped REF_MON_AC, REF_MON_BIAS, SNS_SCL, SNS_CML (y3 also TX_EN_3V3, PPS_3V3,
+  S_F9PB_SDA) without it: y3's first pass had REF_MON_AC with 2 of its row's 19 items, walled at C153.2, where g8b's row
+  runs whole. z1-z3 ripped +5V_HEAT (a plan row) the same way. Also: y1's board (x3 on g7) never received g8's 17 rows
+  or the rails-stage rows: those nets are x3's router copper.
+- **Gate tooling (helper, 17:57-18:37; its jobs a20h_* in build/rc3/a20_pgids.txt, all ended):**
+  - **tools/rc3/gates.sh BOARD OUTDIR [PLACEMENT]** (new): finish.sh's gate block plus the section 7/9 gates no script ran
+    (rules_check's float_ctl, r_power, jack_dc, choke_bypass, fiducials, netclass, bom; launch_check --return-vias,
+    --in2, --gnss-keepout; pair_planes --gate; label_check; translate_board --check; DRC with parity through
+    parity.sh against the frozen_hw_rc3_* set whose netlist matches). gates.txt: the old summary lines, then a table
+    `gate NAME exit RC VERDICT note`, then `ERROR gate: reason`. Exit 0 all pass, 1 a FAIL, 2 a tool error.
+    tools/rc3/gate_lib.sh tells a tool error (traceback, stale/missing output, an exit the tool never gives, a count
+    that disagrees with the exit) from a verdict. finish.sh calls it (exit = gates.sh's; 2 if a step writes no board);
+    gates_planned.sh and plan_gates.sh read exit codes the same way.
+  - On dry_x3's board: exit 2, one tool error: dc.py "MODEL GAP: heater 4 Net-(R545-Pad2)" (R546 -> R545 not joined in
+    the solve though KiCad's DRC has the net whole; dry_x3's own dc log had it unflagged). lane_match now PASS 1.4 ps
+    (dry_x3's checks.json was older than its pair_skew.json, so it had read "info"). netclass: 1 pattern matches no net.
+  - **Patches for the coordinator (shared files):** build/rc3/patches/pair_skew_uncoupled.patch (sim/pair_skew.py: each
+    pair's uncoupled total and longest stretch, reported, never gated: the plan names no limit; 18 of 20 pairs over
+    1.5 mm, longest 13.59 mm at R143/R144's OSCin links) and build/rc3/patches/pi_vio_pin33.patch (sim/pi cases_pod,
+    dc, pdn, RC3 only: a VIO rail at 3 % (0.222 % on dry_x3, 0.254 % on c15h_s13) and J1.40's 3.3 V pin total against
+    1.6 A (1.456 A PASS); pdn skips VIO). Tested copies in build/rc3/patches/test_*.
+  - docs/RC3_PLAN.md (items 6, 7, 11, 12, the second T row, section 7/9 notes) and docs/review/RC3_GATE_MAP.md now cite
+    only gates that exist. Not done: fence density (rows 61, 64: "in no tool", by hand), bank_diff per kept box and the
+    RC2.1 table are not in gates.sh.
+- **Closure y4 (from 18:32; a20_y4s7 PGID 2969097, a20_y4s8 2969608):** on y1's board, rip its 8 in pieces plus the walls
+  TX_EN_3V3, PPS_3V3, S_F9PB_SDA, Net-(C501-Pad1), ISNS_RF (13), with DRONECHIRP_REWORK_ROWS=SNS_CML, SNS_SCL,
+  REF_MON_AC, REF_MON_BIAS, TX_EN_3V3, PPS_3V3, S_F9PB_SDA (the ripped planned nets' g8b rows relaid); seeds 7 and 8;
+  negotiation and halo; gen/ with PLL_FAT_OUTER and the silk name.
+- **+3V3_PLL (step 2):** pb10's line went east (U404 -> (62, 12) B -> x 73 F -> x 70-71 B/F -> x 78 F -> In2 west at
+  y 74-76 to U102); g8's rails stage goes west round x 3-9. On pb12's planned board pb10's line is blocked by SNS_SCL's
+  and SNS_SDA's planned rows (In2 near (48-52, 77-80), In3 near (68, 28-34), B.Cu near (68.8, 16.2)) and HEAT1_I.
+  dc.py's what-if on c15h_s13's finished board (`--only +3V3_PLL --widen`): 1.162 % as routed, 0.956 % with the trunk at
+  1.0 mm, 0.804 % at 1.2, 0.556 % at 1.6. **gen/routes.PLL_FAT_OUTER (RC3, DRONECHIRP_PLL_FAT, default on):** the
+  widening stage first widens +3V3_PLL to 1.6 or 1.2 mm on F.Cu and B.Cu where there is room (routing.fatten's new
+  `layers`), then the precision ladder as before. It runs after the signals are routed (no closure cost); every
+  rework launched from 18:16 carries it.
+- **Silk, the board's name the largest (gen/silk._ident_block, 18:20):** each identity block is now two KiCad texts: the
+  board's name at 1.5 times the lines' size, the rest (Jason Gallicchio, date, URL, licence as room allows, IDENT_RC3's
+  order) under it, or beside it for a block turned 90 degrees; _drop_names knows both, so a re-run is idempotent. On
+  c15h_s13's board: top DroneChirp-TXR 1.5 mm / Jason Gallicchio / 2026-12-09 (URL dropped for room) at (44.5, 137.5);
+  back the full block at (17.9, 112.7). Every rework from 18:20 carries it.
+- **mech/parts.py:** NetTie-2_SMD_Pad0.5mm (RC3's NT401) given a 0 mm height. RC3's cover builds in
+  build/rc3/cover_rc3 (gen and the frozen netlist linked, placement 9e, a copy of mech/; model boxes remade for RC3's
+  R_0603), so the main tree's mech/ outputs (RC2.1's) stay as they are until the install.
+- **CostasLink's two lessons of 2026-12-09 on the pod (18:25):** (1) a switching regulator's small input capacitor: the
+  pod has none (U404-U406 TPS7A9401 and U901 LP5907 are LDOs; the heaters' pass devices run linear): not applicable,
+  listed with that reason. (2) **tools/rc3/hole_keepout.py BOARD [--r 3.2]** (new; exit 1 on a fail): other nets' copper
+  within 3.2 mm of a mounting hole's centre on F.Cu/B.Cu (tracks, vias, pads, fills). c15h_s13 and y1: H1-H4 clear
+  (nearest S_FC_CTS on B 3.40 mm from H1, ISNS_PLL on F 3.50 from H2, Net-(D101-A1)'s R101.1 4.15 from H3).
+- **The sheet:** a routed RC3 board sits on RC2.1's 140 x 225 page at (30, 15); the hug rule (translate_board --fit)
+  asks 140 x 235 with the corner at (25, 15) (the drawing 101.5 x 172.5 mm: 6.2 mm left for the SMAs, 15.3 right for
+  the stack-up block). Not changed in gen/board_info (a rework imports SRC's copper at the old origin): the finish runs
+  `translate_board.py IN OUT --hug` on the closed board, then `--check`.
+- **RC3's cover (18:27, finish item "the cover"):** built for the 161.5 mm board in build/rc3/cover_rc3 (mech/board.scad
+  L = 161.5; DRONECHIRP_REV=rc3, placement 9e; mech/parts.py gained heights for RC3's NetTie-2_SMD_Pad0.5mm, TI
+  DSG0008A (TPS22975) and RTE0016D (ADS112C04), each 0.8 mm max from its data sheet; model boxes remade for R_0603).
+  check_cover PASS: nothing touches the shells, foams or caps; smallest clearance 0.17 mm to the shells, 0.60 to the
+  foams, 0.55 to the caps; mating 0.53; 67.6 g. Renders and plans in docs/images/rc3/mech/ (with check_cover_rc3.txt);
+  the STLs and foam DXFs in build/rc3/cover_rc3/mech/, for the install.
+
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
 - **Task:** RC3 from agent 18's hand-back (below) to "ready to install": g8 (n5 folded), its plan test and gates,

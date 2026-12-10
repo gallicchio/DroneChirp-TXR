@@ -5,14 +5,37 @@
 # fault check, PDN, jitter, the ground cavities, checks.py, JLC's rules, DRC), the pass devices' junction gate
 # (tools/podfix/heater_tj.sh) and the thermal gate (tools/podfix/thermal_gate.sh), each into build/rc3/gates/*_TAG*.
 # Niced; as agent 15's pb1_gates.sh / pb2_gates.sh did by hand.
+# (helper to Pod layout agent 20, 2026-12-09) Each step's exit code and outputs are read (tools/rc3/gate_lib.sh): a fill
+# that writes no board stops here; gates_planned.sh's own tool errors (its exit 2) and heater_tj.sh's and
+# thermal_gate.sh's (no verdict line, no output, an exit that disagrees with the verdict) are "ERROR gate: reason" lines.
+# Prints the table (build/rc3/gates/plan_TAG_table.txt) and exits 0 (all pass), 1 (a gate FAIL) or 2 (a tool error).
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
 T=$1; P=$2
 R=build/rc3/runs/$T; D=build/rc3/planned/$T; G=build/rc3/gates
-[ -f $R/rails.kicad_pcb ] || { echo "plan_gates: no $R/rails.kicad_pcb"; exit 1; }
-nice -n 15 bash tools/rc3/fill_planned.sh $R $R/rails.kicad_pcb $D
+[ -f $R/rails.kicad_pcb ] || { echo "plan_gates: no $R/rails.kicad_pcb"; exit 2; }
+[ -f "$P" ] || { echo "plan_gates: no placement $P"; exit 2; }
+. tools/rc3/gate_lib.sh
+gl_init "$G/plan_$T"
 B=$D/DroneChirp-TXR.kicad_pcb
-nice -n 15 bash tools/rc3/gates_planned.sh $B $T > $G/planned_$T.txt 2>&1
-DRONECHIRP_REV=rc3 nice -n 15 bash tools/podfix/heater_tj.sh $B $G/tj_$T "" $P > $G/tj_$T.txt 2>&1
-DRONECHIRP_REV=rc3 nice -n 15 bash tools/podfix/thermal_gate.sh $B $G/therm_$T "" $P > $G/therm_$T.txt 2>&1
-echo "plan_gates $T done"
+rm -f $B
+nice -n 15 bash tools/rc3/fill_planned.sh $R $R/rails.kicad_pcb $D > $G/fill_$T.txt 2>&1; rc=$?
+tail -1 $G/fill_$T.txt
+if why=$(gl_err fill $rc "0" $G/fill_$T.txt "^fill_planned: [0-9]+ zones filled" $B); then
+  gl_rec fill $rc ERROR "$why"; gl_end "plan_gates.sh $T"; echo "plan_gates $T stopped: no filled board"; exit 2
+fi
+gl_rec fill $rc info "$(grep -E '^fill_planned: [0-9]+ zones' $G/fill_$T.txt | sed 's/ ->.*//')"
+nice -n 15 bash tools/rc3/gates_planned.sh $B $T > $G/planned_$T.txt 2>&1; rc=$?
+case $rc in
+  0|1) gl_rec gates_planned $rc "$(gl_pf $rc)" "$(grep -E '^== gates_planned.sh ' $G/planned_$T.txt | cut -c1-150)";;
+  *) gl_rec gates_planned $rc ERROR "$(grep -E '^ERROR ' $G/planned_$T.txt | paste -sd';' - | cut -c1-190)";;
+esac
+rm -rf $G/tj_$T
+DRONECHIRP_REV=rc3 nice -n 15 bash tools/podfix/heater_tj.sh $B $G/tj_$T "" $P > $G/tj_$T.txt 2>&1; rc=$?
+gl_heater heater_tj $rc $G/tj_$T.txt $G/tj_$T
+rm -rf $G/therm_$T
+DRONECHIRP_REV=rc3 nice -n 15 bash tools/podfix/thermal_gate.sh $B $G/therm_$T "" $P > $G/therm_$T.txt 2>&1; rc=$?
+gl_thermal thermal $rc $G/therm_$T
+gl_end "plan_gates.sh $T"; rc=$?
+echo "plan_gates $T done (exit $rc: 0 all pass, 1 a gate FAIL, 2 a tool error; build/rc3/gates/planned_$T.txt for its table)"
+exit $rc

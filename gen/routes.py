@@ -73,6 +73,10 @@ PRECISION = ("+3V3_PLL", "+3V3_RF", "+2V5_CML")
 PREC_W = (0.8, 0.6, 0.4, 0.2)
 ISNS_W = (0.6, 0.4, 0.2)
 PREC_FAT = (1.0, 0.8, 0.6, 0.4)
+# (RC3, Pod layout agent 20, 2026-12-09; DECISIONS.md RC3 "+3V3_PLL's 1 % drop: copper first") +3V3_PLL's feed widened
+# further on the 35 um outer layers where the copper round it leaves room, before the ladder above: dc.py's what-if on
+# c15h_s13 read 1.162 % as routed, 0.956 % at 1.0 mm, 0.804 % at 1.2 mm, 0.556 % at 1.6 mm.  DRONECHIRP_PLL_FAT=0: off.
+PLL_FAT_OUTER = (1.6, 1.2) if os.environ.get("DRONECHIRP_PLL_FAT", "1") != "0" else ()
 OUTER_PWR = {0: 1.0, 2: 1.0, 1: 2.5, 3: 3.0}
 
 
@@ -4805,6 +4809,8 @@ def autoroute(R, pads, rework=False):
         elif k == "pwr":
             wide += R.fatten(net, RAILS_3V3, keep_narrow=pins)[0]
         elif k in ("prec", "isns"):
+            if REV.RC3 and PLL_FAT_OUTER and net.split("/")[-1] == "+3V3_PLL":    # (agent 20) F.Cu and B.Cu first
+                wide += R.fatten(net, PLL_FAT_OUTER, keep_narrow=pins, layers=(0, 2))[0]
             wide += R.fatten(net, PREC_FAT_, keep_narrow=pins)[0]
         elif net == "+5V":                       # (2026-11-26: the 5 V feed at 1.94 A, S3)
             wide += R.fatten(net, RAILS_5V, keep_narrow=pins)[0]

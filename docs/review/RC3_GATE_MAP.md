@@ -9,6 +9,14 @@ measures a row on copper, it says so and why.
 
 Line numbers are what `grep -n` shows on 2026-12-09. They move when the files are edited.
 
+**Updated 2026-12-09 (helper to Pod layout agent 20):** tools/rc3/gates.sh now exists and runs RC3_PLAN section 7 on
+a routed board; finish.sh calls it; every runner reads its tools' exit codes and fails on a tool error. Two patches
+to shared files wait for the coordinator (parity_check --push): build/rc3/patches/pair_skew_uncoupled.patch (sim/
+pair_skew.py's uncoupled column) and build/rc3/patches/pi_vio_pin33.patch (sim/pi/cases_pod.py's VIO rail and the
+3.3 V pin's total, sim/pi/dc.py's pin row, sim/pi/pdn.py skipping a DC-only rail). Lines cited "(patched)" are the
+patched files' lines; until the patches are applied those gates do not exist in sim/. The pi patch moves dc.py's
+verdict line from :408 to :425 and cases_pod.py's _rc3() from :119 to :141. Section 4 lists every cited gate's status.
+
 Paths used below:
 
 | Short name | File |
@@ -26,19 +34,61 @@ Paths used below:
 | dc.py, cases_pod.py | sim/pi/dc.py, sim/pi/cases_pod.py (the pod's rails; the RC3 changes in _rc3() at 119) |
 | heater_tj.py | tools/podfix/heater_tj.py (run by tools/podfix/heater_tj.sh:32 with DRONECHIRP_REV=rc3) |
 | thermal_timing.py | sim/thermal_timing.py (run by tools/podfix/thermal_gate.sh:19) |
+| gates.sh | tools/rc3/gates.sh (the routed-board runner; 2026-12-09) |
+| gate_lib.sh | tools/rc3/gate_lib.sh (the verdict-or-error tests gates.sh, gates_planned.sh and plan_gates.sh share) |
 
 ## How the gates run today
 
-- tools/rc3/gates.sh, which RC3_PLAN section 7 names as the routed-board runner, does not exist. No script runs the
-  section 7 set on the routed board and stops on a failure. Each tool below is run by hand or by an agent.
-- tools/rc3/gates_planned.sh runs on a planned board: checks.py with --report (line 24: never exits 1) and
-  rules_check.py for spacing_3w, acid_trap, stitch, in5_split and drill_ar only, without --gate (line 28; rules_check.py
-  exits 1 only with --gate, line 1881). tools/rc3/plan_gates.sh adds heater_tj.sh and thermal_gate.sh (lines 16-17).
+- **tools/rc3/gates.sh BOARD OUTDIR [PLACEMENT]** (2026-12-09) runs RC3_PLAN section 7 on a routed board, each tool into
+  its own log in OUTDIR, and writes OUTDIR/gates.txt: first the lines finish.sh wrote until today, unchanged, then the
+  added gates' lines, then a table with one line a gate ("gate NAME exit RC VERDICT note") and one "ERROR gate:
+  reason" line for each tool error. Exit 0 when every gate passes, 1 when a gate FAILs, 2 on any tool error.
+  - The finish's gates, in finish.sh's old order: kicad_pieces --refill (gates.sh:62), pair_skew --gate (:67),
+    checks.py with pair_skew's JSON (:75), clk_clear, analog_ref, mask_dams (:90), anchor_check with TP424 allowed
+    (:106), rules_check's JLC rows (:121), pi_post.sh's DC, PDN, jitter and cavities (:124, read by gate_lib.sh:61),
+    heater_tj.sh (:129), thermal_gate.sh (:133).
+  - Added (section 7's gates no script ran, and section 9's rules_check rows): rules_check's float_ctl, r_power,
+    jack_dc, choke_bypass, fiducials, netclass and bom (:137); launch_check --return-vias and --in2 (:139),
+    --gnss-keepout (:148); pair_planes --gate (:155); label_check (:160); translate_board --check (:165); KiCad's DRC
+    with schematic parity through tools/podfix/parity.sh (:183), against the frozen sheets whose netlist.net is the
+    board's (build/rc3/frozen_hw_rc3_*; or $GATES_SHEETS); cavity.py's flags and jitter.py's report.
+  - Not run: bank_diff per kept box (each changed box goes to S6, a ruling per box) and section 7's RC3-against-RC2.1
+    table (checks.py --compare covers checks.py's rules only).
+  - **A verdict and a tool error** (gate_lib.sh:37 gl_err, :55 gl_rc): a tool error is a Python traceback, an exit
+    code the tool gives no verdict with, a missing, empty or stale output (each output is removed first and must be
+    written after the run starts), no summary line, or a verdict line that disagrees with the exit code. How each tool
+    gives its verdict decides the test:
+    - kicad_pieces.py exits 0 whatever it finds: its count of nets in pieces is the verdict (0 to pass).
+    - pair_skew --gate, clk_clear, analog_ref, mask_dams, anchor_check, heater_tj.sh, thermal_gate.sh, launch_check,
+      pair_planes --gate, label_check and translate_board --check exit 1 on a FAIL, and on a crash too: the summary
+      line must be there and its count must agree with the exit code.
+    - checks.py (without --report) exits 1 when a gated rule fails, and on a usage error: its "N rules, F FAIL" line
+      decides. A rule that should gate and comes back "info" measured nothing (no pair_skew JSON, a part it looks for
+      not on the board): an ERROR named checks.RULE (gates.sh:80-84). via_in_pad, rail_width and void_size are info by
+      design.
+    - rules_check runs without --gate, so it exits 0 whatever it finds (any other exit is an error); a rule asked for
+      that prints no PASS/FAIL/note row (skipped: no netlist) is an ERROR.
+    - pi_post.sh exits 0 whatever its models do, so each model's log and JSON are read (gate_lib.sh:61-87): dc.py's
+      "(limit ...) -> PASS/FAIL" rows, "FAIL IPC" and "via over 1.0 A" lines are verdicts, "NOT SOLVED" and "MODEL
+      GAP" are errors; pdn.py's "-> FAIL" ports; cavity.py's "N flagged"; jitter.py prints no verdict (info).
+    - parity.sh exits 0 whatever DRC finds: pcb_check's "DRC: N items" line is the verdict (0 to pass).
+- tools/rc3/finish.sh's gate block moved to gates.sh: finish.sh calls gates.sh LAST_BOARD build/rc3/finish/TAG/gates
+  (finish.sh:44), writes build/rc3/finish/TAG/gates.txt as gates.sh's under its own first line, and exits with
+  gates.sh's code (2 also when a step writes no board). The sim/pi tag stays rc3_fin_TAG.
+- tools/rc3/gates_planned.sh (planned board) reads the same way: pi_post's models (gates_planned.sh:33), checks.py
+  --report (exits 0 always: any other exit is an error), rules_check's JLC rows without --gate, and DRC's clearance and
+  short items from parity.sh's drc.json; it prints its table and exits 0, 1 or 2. tools/rc3/plan_gates.sh stops if
+  fill_planned.sh writes no board, records gates_planned.sh's exit 2 as an ERROR, and judges heater_tj.sh (:35) and
+  thermal_gate.sh (:38) as gates.sh does; it exits 0, 1 or 2.
 - mfg/make_release.py runs pcb_check, label_check and net_check among its gates (lines 350-354) and pair_skew --gate
   (line 467). It does not run checks.py, rules_check.py, clk_clear.py, heater_tj.sh or thermal_gate.sh.
-- rules_check.py's float_ctl, r_power, jack_dc, choke_bypass, fiducials, netclass and bom are run by no script today.
 - gen/board.py:601-613 calls anchor_check.check() for RC3 (the call at 607) and stops before routing if a part has left
   its frozen row.
+- **The test (dry_x3's finished board, build/rc3/finish/gates_test/gates.txt):** the lines finish.sh wrote are the same
+  as build/rc3/finish/dry_x3/gates.txt but one: lane_match now reads pair_skew's JSON (PASS, 1.4 ps; dry_x3's checks.json is 20 s
+  older than its pair_skew.json, so its lane_match found no JSON and said "info", which nothing caught). gates.sh exits 2 on one tool
+  error, dc.py's "MODEL GAP: heater 4 Net-(R545-Pad2)" (the R546 to R545 link not joined in the solve, while KiCad's
+  DRC does not list the net in pieces; dry_x3's own dc log has it too). Its verdicts are in section 4's last list.
 
 ## 1. RC3_PLAN section 3
 
@@ -49,24 +99,25 @@ Paths used below:
 | 3 | Flip-flop row | dc.py:408 (worst copper drop against limit_pct); +2V5_CML 1 % at cases_pod.py:45, waivers removed at :121-122, remote sense at R481.2 at :124. heater_tj.py:161 (two-line gate, limits at :136). checks.py:647 (decoupling). checks.py:1901 (drain_pour). | Drop 1 % at the sense point; pass-device Tj 125 C steady and under 150 C in the fault bound; each supply pin's capacitor within 3.0 mm (:96); 120 mm2 drain copper a device (:217). | Q501's site is placement; anchor_check.py:21 holds it to its row, and heater_tj.sh:18-25 stops if the Q50x are not where the placement puts them. |
 | 4 | Converter, Kelvin taps, NTCs, tap switches, LTC6957-1 links, LDOs ahead of F401 | Kelvin taps: checks.py:1770 (kelvin; KELVIN_R 16.9k at :204, KELVIN_PINS at :208). The rest is netlist: net_check_config.py:169-182 (RC3-2), :194-202 (RC3-3), :175-176 (U404, U405 ahead of F401). | Kelvin: each tap's copper reaches +2V5_CML only through its pin-12 pad; 0 bad taps. Netlist: each path present. | The NTCs' 1.16 mm offset and the converter's zone are placement only (anchor_check.py:21). The LDOs' feed pour has no own row; dc.py's +5V row (cases_pod.py:84) solves +5V_SZG. Revision 9m's R295 and R395 are 16.9k, so the Kelvin rule finds them. |
 | 5 | In4 patch under the connector-end pairs | launch_check.py:1404 (main_pair_planes at :1363; Scan at :1089). | A pair fails with a stretch of MIN_MM 1.0 mm (:1067) or more with no plane next to it; 0 pairs. | RX1 on In2 as a coupled pair has no gate of its own. |
-| 6 | Fiducials, layer numbers, stack-up, J901 | checks.py:1324 (fiducials), :1356 (layer_marks; the (stackup) block at :1369), :1288 (pad_to_slot). Local fiducials: rules_check.py:864 (r_fiducials). | 3 fiducials a face with parts (:195); text on every copper layer and a stackup block; mounting tabs 1.0 mm from a slot or the outline (:188), edge-mounted tabs J406, J901, J902 0.35 mm (:193); two local fiducials within 6 mm of each fine-pitch part. | The plan names pcb_check for these. pcb_check.py has no fiducial, ladder or stackup test; checks.py does them. r_fiducials gates BGAs and 0.4 mm pitch, and only reports 0.5 mm pitch. No script runs it. J901 accepted at 0.38 mm (DECISIONS). |
-| 7 | Uncoupled stretches; pair-to-pour | DRC rule "Pair to pour": hardware/DroneChirp-TXR.kicad_dru:10 (written by gen/project.py:84), run by pcb_check.py:119; a clearance error is also counted by checks.py:1059 (copper_short; types at :1056). | DIFF-class copper 0.35 mm from any zone. | Not found: "pair_skew's uncoupled column". pair_skew.py:192 (couple) finds each piece's coupled length and :217 uses it in the delay, but no uncoupled column is printed and no limit is held. No check found for "breakouts under 1.5 mm a leg". The DRC rule binds only if DIFF has nets (rules_check.py:997, see section 9 row 28). |
+| 6 | Fiducials, layer numbers, stack-up, J901 | checks.py:1324 (fiducials), :1356 (layer_marks; the (stackup) block at :1369), :1288 (pad_to_slot). Local fiducials: rules_check.py:864 (r_fiducials), run by gates.sh:137. | 3 fiducials a face with parts (:195); text on every copper layer and a stackup block; mounting tabs 1.0 mm from a slot or the outline (:188), edge-mounted tabs J406, J901, J902 0.35 mm (:193); two local fiducials within 6 mm of each fine-pitch part. | RC3_PLAN's gate column now cites checks.py (it named pcb_check, which has no fiducial, ladder or stackup test). r_fiducials gates BGAs and 0.4 mm pitch, and only reports 0.5 mm pitch. J901 accepted at 0.38 mm (DECISIONS). |
+| 7 | Uncoupled stretches; pair-to-pour | Uncoupled column (patched): pair_skew.py:246 (uncoupled), :586 (each pair's row), :618 (uncoupled_summary), target :216. DRC rule "Pair to pour": hardware/DroneChirp-TXR.kicad_dru:10 (written by gen/project.py:84), run by pcb_check.py:119 (gates.sh:183); a clearance error is also counted by checks.py:1059 (copper_short; types at :1056). | Each leg's copper not beside its partner by the delay's own coupling test (same layer, 5 deg, 0.20 mm edge to edge): its total and longest stretch, reported; pairs with a stretch over the plan's 1.5 mm counted, not gated (the gate column names no limit; the 1.5 mm is the planned copper's figure, as item 8's 1 and 2 mm are targets beside its 3 mm gate). DIFF-class copper 0.35 mm from any zone. | dry_x3 and c15h_s13: 18 of 20 pairs have a stretch over 1.5 mm; longest 13.6 mm (the R143/R144 links to OSCin). dry_x3's TX0/TX1 lanes: longest 3.4 and 2.8 mm. The DRC rule binds only if DIFF has nets (rules_check.py:997, see section 9 row 28). |
 | 8 | Decoupling at its pins | checks.py:647 (decoupling), verdict at :690. | Each IC supply pin's nearest capacitor to GND on its rail, centre to centre; 0 pins over 3.0 mm (:96). | The 1 mm (CML, LVPECL, PLL, RF) and 2 mm (logic) anchors are reported, not gated (:100). "None bunched on the tongue" is not measured apart from the distance. |
 | 9 | Exposed-pad ground vias | checks.py:774 (ep_vias); EP_MIN at :114-141, EP_EITHER :144, EP_POUR :148 (tested by ep_pour :729), paddles under the body :153. | Ground vias inside each exposed pad against its row; 0 short. | Today's rulings are in the code: ADCLK944 4, NB7V52M 4, ADL5904 2 (data sheets); TPS22975 (U516, U517) 0 in the pad plus a solid pour join and 2 vias within 1.5 mm; ADS112C04 1 in the pad or the pour condition. Still guesses: LMX2572, STM32G071, PE42540 (:129-131) and the defaults for parts with no row (:106-107). |
 | 10 | No via in a component pad | checks.py:818 (via_in_pad). Measured, not gated. | Via holes inside ordinary SMD pads, listed. | Since the owner's ruling of 2026-12-01 (Epoxy Filled & Capped is the 6-layer default), the rule returns info (:856): vias in pads are listed for the order, not failed. |
-| 11 | A ground via within 1 mm of each fast via | launch_check.py:421 (return_vias): distance at :446 (RETURN_REACH 1.0, :368), joining at :406 (_unjoined_layers) and :470 (UNJOINED). checks.py:862 (fast_return, :160). | Each fast-net via has a GND via within 1.0 mm, joined to every ground fill it passes; 0 failures. | launch_check.py has no accept list today. Fast vias inside EM-verified boxes close only by S6's EM run on the closed board (DECISIONS, the finish bar). |
-| 12 | Ground under CLK_Q2; J801's launch | launch_check.py:1404 (pair_planes; CLK_Q2 is in pair_skew.py:53). checks.py:1205 (sma_legs). | No 1 mm stretch with no plane next to the pair; no third net's track or via inside any SMA's leg circle, any layer. | The plan's "launch_check legs check (new)" was not written in launch_check.py; checks.py's sma_legs does it. pair_planes accepts any fill (ground or a supply pour) as the reference; it does not ask for In3 ground. |
+| 11 | A ground via within 1 mm of each fast via | launch_check.py:421 (return_vias; gates.sh:139): distance at :446 (RETURN_REACH 1.0, :368), joining at :406 (_unjoined_layers) and :470 (UNJOINED). checks.py:862 (fast_return, :160). | Each fast-net via has a GND via within 1.0 mm, joined to every ground fill it passes; 0 failures. | launch_check.py has no accept list; RC3_PLAN's item now says "0 failures (it has no accept list)". Fast vias inside EM-verified boxes close only by S6's EM run on the closed board (DECISIONS, the finish bar). |
+| 12 | Ground under CLK_Q2; J801's launch | launch_check.py:1404 (pair_planes, gates.sh:155; CLK_Q2 is in pair_skew.py:53). checks.py:1205 (sma_legs). | No 1 mm stretch with no plane next to the pair; no third net's track or via inside any SMA's leg circle, any layer. | RC3_PLAN's gate column now cites checks.py sma_legs (it named a "launch_check legs check (new)", never written; sma_legs does it). pair_planes accepts any fill (ground or a supply pour) as the reference; it does not ask for In3 ground. |
 | 13 | Series capacitor on J702, J802 | No copper gate. Netlist: net_check_config.py:184-185 (C740, C840 100pF); rules_check.py:660 (r_jack_dc). | The capacitor on the path. | A part on a net; placement "beside each 1 k" has no check. |
 | 14 | Parts at their power | No copper gate. rules_check.py:691 (r_r_power). | Each resistor's dissipation against its package rating. | Netlist and power, not layout. The Kelvin sense to the sense resistors has no check (section 9 row 9). |
-| 15 | Bypass at each feed string's rail end | checks.py:2084 (spare_caps; strings found by feed_strings :2058). Also rules_check.py:600 (r_choke_bypass). | A capacitor within 1.0 mm edge to edge of each string's rail-end pad (:229), its ground pad within 1.5 mm of a via (:186); r_choke_bypass: 5 mm (:60). | r_choke_bypass is run by no script. The P27 rerun follows tools/podfix/bank_diff.py, which is not a pass/fail on this item. |
-| 16 | SMA spacing | checks.py:1259 (jack_spacing). | Edge SMA pitch 14.0 mm or more (:187). | rules_check.py:827 (r_jack_spacing) also exists; no script runs it. |
+| 15 | Bypass at each feed string's rail end | checks.py:2084 (spare_caps; strings found by feed_strings :2058). Also rules_check.py:600 (r_choke_bypass). | A capacitor within 1.0 mm edge to edge of each string's rail-end pad (:229), its ground pad within 1.5 mm of a via (:186); r_choke_bypass: 5 mm (:60). | r_choke_bypass is run by gates.sh:137. The P27 rerun follows tools/podfix/bank_diff.py, which is not a pass/fail on this item. |
+| 16 | SMA spacing | checks.py:1259 (jack_spacing). | Edge SMA pitch 14.0 mm or more (:187). | rules_check.py:827 (r_jack_spacing) also exists; no script runs it (checks.py's jack_spacing is the gate). |
 | 17 | Vias, grounds, fences, classes | checks.py:942 (power_vias); :1171 (gnd_pad_via); :1378 (shunt_gnd); :2007 (tp_ground). | Trunk vias 0.60/0.30 (:172, :175), others 0.45/0.25 (:178), a second via within 1.5 mm (:183), 1.0 A a 0.30 mm drill (:176); ground pad to via under 3.0 mm gated, 1.5 mm counted (:185-186); RF shunt ground pad edge to via centre 0.3 mm (:196); test points' grounds. | No gate for fence density (1.2 mm on outer RF runs) or for TP_ nets in the RF class. Shunt and ground-pad items inside EM-verified boxes close by S6's EM run (the finish bar). |
 | 18 | Basic-parts pass | No copper gate. rules_check.py:777 (r_bom). | Counts Basic and Extended codes. | A BOM choice. |
 | T | Heater and sensor re-rank | thermal_timing.py:690 (gate verdict; Ls limit LEVEL_GATE :151); heater_tj.py:161; checks.py:1901 (drain_pour); checks.py:1101 (drain_guard). | P2f 4.6 ps or less and Ls 0.030 dB or less, worst over the cover's variants; Tj as item 3; 120 mm2 a device; no supply copper within 0.5 mm of a drain pour (:182). | P3 10.6 ps is a target (thermal_timing.py:105), not in the gate line. No check found for "no trunk and no +2V5_CML feed under the 3 mm square below either transmit flip-flop". The parts' boxes (+-2 mm, +-1 mm) are placement only (anchor_check.py:21). |
-| T | The 3.3 V string | checks.py:1811 (heat33_path; FEED_CONN J1 :213, SERIES :214); heater_tj.py:161 (group 1 at 3.465 V, :132-137). Netlist: net_check_config.py:209. | The 3.3 V string's copper meets its feed's other copper only at J1's pads, through U517 and NT401; 0 strings sharing copper. | Not found: the dc.py row for "the 3.3 V pin's total at full heat 1.6 A or less". dc.py has no pin-total row. cases_pod.py:134 adds R511's 0.75 A to the +3V3 drop row, which gates the 3 % drop, not the pin's current. |
+| T | The 3.3 V string | checks.py:1811 (heat33_path; FEED_CONN J1 :213, SERIES :214); heater_tj.py:161 (group 1 at 3.465 V, :132-137). Netlist: net_check_config.py:209. | The 3.3 V string's copper meets its feed's other copper only at J1's pads, through U517 and NT401; 0 strings sharing copper. | The pin's total (patched): dc.py:406 (pin_total), printed at :458 as "+3V3 pin J1.40 (+3V3_SZG) (limit 1.6 A ...) -> PASS/FAIL"; the case at cases_pod.py:167 (limit :129): every +3V3 sink (U406's and U901's inputs, the pMCU, R511 at 0.75 A) and budget.json's undrawn +3V3 loads. dry_x3 and c15h_s13: 1.456 A against 1.6 A (of SYZYGY's 2 A), PASS. |
 
-Section 3: 20 rows. 15 name a gate on the routed board at a file:line; 3 of those are partial (7, 17, and the
-second T row). 5 have no copper gate: 1, 13, 14 and 18 are netlist or BOM checks, and 10 is measured but not gated.
+Section 3: 20 rows. 15 name a gate on the routed board at a file:line; 2 of those are partial (7: the uncoupled
+column is reported, not gated; 17: no fence density). 5 have no copper gate: 1, 13, 14 and 18 are netlist or BOM
+checks (rules_check's rows among them now run by gates.sh:137), and 10 is measured but not gated.
 
 ## 2. RC3_PLAN section 9 (the 74 audit rows)
 
@@ -74,7 +125,7 @@ Kind is what the code does today, which differs from section 9 in rows 3 and 40.
 
 | # | Audit row (short) | Gate: file:line | Kind | Notes |
 |---|---|---|---|---|
-| 1 | 4 schematics: no floating inputs (HEAT1_SET-HEAT4_SET) | net_check_config.py:162-163 (RC3-1 set line pull-downs), walked at net_check.py:291; rules_check.py:742 (r_float_ctl) | netlist | Parts on nets; no copper to measure. |
+| 1 | 4 schematics: no floating inputs (HEAT1_SET-HEAT4_SET) | net_check_config.py:162-163 (RC3-1 set line pull-downs), walked at net_check.py:291; rules_check.py:742 (r_float_ctl, gates.sh:137) | netlist | Parts on nets; no copper to measure. |
 | 2 | 31 host absent: every host line safe with its driver absent | net_check_config.py:159-164 | netlist | As row 1. |
 | 3 | 31 host absent: PLL_SYNC, PLL_SYSREFREQ, SPI_SCK, SPI_MOSI | checks.py:2182 (pulldowns; nets :240, 100 k :241); net_check_config.py:187-189 (RC3-2 R145-R148 pull-down) | netlist (inside checks.py) | pulldowns reads the netlist, not copper. Section 9 says net_check has no row for these four; it now has. |
 | 4 | 46 lanes: lanes matched in delay | pair_skew.py:356, :411, :529, :538; checks.py:2249 (relay) | tool | Measured on the routed copper. |
@@ -90,20 +141,20 @@ Kind is what the code does today, which differs from section 9 in rows 3 and 40.
 | 14 | 45 copper: low-noise LDOs at their loads | dc.py:408 with cases_pod.py:124 | tool | SNS_CML in the netlist: net_check_config.py:169. |
 | 15 | 4 schematics: PTC hold current against the draw, warm | net_check_config.py:175-176 (U404, U405 ahead of F401) | netlist | The warm derating is arithmetic on F401's curve, not copper. |
 | 16 | 14a ground: ground under ADC inputs and detector outputs | none | by hand | checks.py:2115 (cp_ground) could take DET_A and DET_B; no limit is ruled. |
-| 17 | 45 power: the carrier's limits as a budget | none | by hand | A budget, not a layout measure. The dc.py row for the 3.3 V pin's 1.6 A, which section 9 says feeds it, was not found. |
+| 17 | 45 power: the carrier's limits as a budget | dc.py:406 (patched; the 3.3 V pin's total, 1.6 A, cases_pod.py:167) | by hand | A budget, not a layout measure. The 3.3 V pin's 1.6 A that feeds it is dc.py's pin row (1.456 A on dry_x3). The 5 V and VIO pins' totals have no row. |
 | 18 | 45 states: every rule in every power state (F401 open) | net_check_config.py:175-176 | netlist | |
 | 19 | 13 return path: no plane under the pairs at the connector end | launch_check.py:1404 (MIN_MM :1067) | tool | |
 | 20 | 5 routing: three fiducials | checks.py:1324 (3 a face, :195) | checks.py | |
-| 21 | 5 routing: three local fiducials round each fine-pitch part | rules_check.py:864 (r_fiducials) | tool | Gates BGAs and 0.4 mm pitch; 0.5 mm pitch reported. No script runs it. |
+| 21 | 5 routing: three local fiducials round each fine-pitch part | rules_check.py:864 (r_fiducials) | tool | Gates BGAs and 0.4 mm pitch; 0.5 mm pitch reported. Run by gates.sh:137. |
 | 22 | 5 routing: layer number on every layer | checks.py:1356 (layer_marks) | checks.py | |
 | 23 | 8 order form: stack-up in the board file | checks.py:1369 | checks.py | Its numbers against gen/board.py STACKUP by hand. |
 | 24 | 10 gate 15: fiducials and layer markers | checks.py:1324, :1356 | checks.py | |
 | 25 | 20 fiducials: exist and stand clear of parts | checks.py:1324 | checks.py | Count only; the clearance to parts by hand. |
 | 26 | 46 edges: pads against edges and slots (J901) | checks.py:1288 (pad_to_slot; :188, :193) | checks.py | J901 accepted at 0.38 mm. |
 | 27 | 45 stack: stack-up in the file and on the order page | checks.py:1369 | checks.py | The order page by the owner. |
-| 28 | 10 gate 20: every net class binds its nets | rules_check.py:997 (r_netclass) | tool (board file) | Reads the board's classes and .kicad_dru, not geometry. No script runs it. |
+| 28 | 10 gate 20: every net class binds its nets | rules_check.py:997 (r_netclass) | tool (board file) | Reads the board's classes and .kicad_dru, not geometry. Run by gates.sh:137 (dry_x3: FAIL, 1 pattern matches no net). |
 | 29 | 11 zone fills: every class the .kicad_dru names has nets | rules_check.py:997 | tool (board file) | As row 28. |
-| 30 | 13 pairs: coupled impedance; pair-to-pour gap | hardware/DroneChirp-TXR.kicad_dru:10 via pcb_check.py:119; checks.py:1059 (copper_short) | tool | pair_skew's "uncoupled column" not found (see section 3 item 7). |
+| 30 | 13 pairs: coupled impedance; pair-to-pour gap | hardware/DroneChirp-TXR.kicad_dru:10 via pcb_check.py:119 (gates.sh:183); checks.py:1059 (copper_short); pair_skew.py:246 (patched; the uncoupled column) | tool | The uncoupled column is reported, not gated (section 3 item 7). |
 | 31 | 45 classes: class membership net by net | rules_check.py:997 | tool (board file) | As row 28. |
 | 32 | 5 routing: decoupling at the pins | checks.py:647 (3.0 mm :96; verdict :690) | checks.py | |
 | 33 | 10 gate 26-28: bypass distance to its pad | checks.py:647 | checks.py | |
@@ -125,12 +176,12 @@ Kind is what the code does today, which differs from section 9 in rows 3 and 40.
 | 49 | 6 silkscreen: a limit on the board checks the circuit | none | by hand | The arithmetic is docs/HARNESS.md's; label_check.py:87 only finds the label. |
 | 50 | 12 resistors: dissipation against rating at temperature | rules_check.py:691 (r_r_power) | netlist | |
 | 51 | 29 terminations: rated 0.2 W or more | rules_check.py:691 | netlist | |
-| 52 | 14 chokes: a bias choke's cold end gets its bypass | checks.py:2084 (spare_caps, :229); rules_check.py:600 (r_choke_bypass, 5 mm :60) | checks.py | r_choke_bypass is run by no script. |
+| 52 | 14 chokes: a bias choke's cold end gets its bypass | checks.py:2084 (spare_caps, :229); rules_check.py:600 (r_choke_bypass, 5 mm :60) | checks.py | r_choke_bypass is run by gates.sh:137 (dry_x3: FAIL, 1 of 81). |
 | 53 | 14 rework room: DNP shunt pads; pads at choke cold ends | checks.py:2084 | checks.py | DNP shunt pads by hand. |
 | 54 | 45 jacks: SMA jacks 14 mm apart | checks.py:1259 (jack_spacing, :187) | checks.py | |
 | 55 | 5 routing: vias as large as the room allows | checks.py:942 (power_vias; :172-179, :183) | checks.py | |
 | 56 | 5 routing: each ground pad its own via | checks.py:1171 (gnd_pad_via; :185, :186) | checks.py | LFCG/LFCV ground lands in EM boxes close by S6's EM run. |
-| 57 | 5 routing: each rail's width against its class (VIO) | dc.py:408 for +3V3 (cases_pod.py:73); checks.py:1411 (rail_width, info; VIO 0.3 mm :200) | tool | No VIO row found in cases_pod.py: dc.py does not solve VIO. Only rail_width reports VIO, not gated. |
+| 57 | 5 routing: each rail's width against its class (VIO) | dc.py:408 for +3V3 (cases_pod.py:73) and VIO (patched: cases_pod.py:171, loads :132-137; dc.py's verdict :425); checks.py:1411 (rail_width, info; VIO 0.3 mm :200) | tool | VIO's drop against 3 % (SIMULATION_PLAN 3.2, "3 % on the rest") at its chips' data-sheet maxima and its pull-ups at VIO / R: dry_x3 0.222 %, c15h_s13 0.254 %, PASS; its tracks' IPC rise by dc.py's hot_spots. No PDN target is ruled for VIO (pdn.py skips it). |
 | 58 | 5 routing: RF taps and monitor lines in the RF class | none | by hand | gen/project.py's patterns set it; rules_check.py:997 catches rails in Default, not taps. |
 | 59 | 9 plug in: labelled test points with ground beside them | checks.py:2007 (tp_ground; 10 mm :224); label_check.py:87 | checks.py | The 10 mm is the agent's figure, not ruled. |
 | 60 | 9 test points: every test point an MMCX jack, DNP, labelled | checks.py:2007; label_check.py:87 | checks.py | |
@@ -144,14 +195,14 @@ Kind is what the code does today, which differs from section 9 in rows 3 and 40.
 | 68 | 14 stitching: lambda/20 near RF, lambda/6 elsewhere | checks.py:1944 (the edge band) | checks.py | The pour interior is not in checks.py. rules_check.py:1620 (r_stitch) measures 3 mm near fast and RF tracks, looser than gate 30's 1.25 mm. |
 | 69 | 15 vias: two at every layer change on a trunk | checks.py:942 (:183) | checks.py | |
 | 70 | 46 RF: MMCX test-point jacks have launch voids | checks.py:2204 | checks.py info | |
-| 71 | 46 PI: rails routed as power; trunks sized by current | dc.py:408 (+3V3, cases_pod.py:73); dc.py:203 (hot_spots: IPC rise per track, 1.0 A a via); checks.py:1411 (info) | tool | No VIO row (row 57). |
-| 72 | 8 JLCPCB options: merge BOM lines | rules_check.py:777 (r_bom counts the codes) | by hand | A BOM choice, not on the board. |
+| 71 | 46 PI: rails routed as power; trunks sized by current | dc.py:408 (+3V3, cases_pod.py:73; VIO patched, row 57); dc.py:203 (hot_spots: IPC rise per track, 1.0 A a via); checks.py:1411 (info) | tool | VIO's row: row 57. |
+| 72 | 8 JLCPCB options: merge BOM lines | rules_check.py:777 (r_bom counts the codes; gates.sh:137) | by hand | A BOM choice, not on the board. |
 | 73 | 8 Basic parts: Basic where the circuit allows | rules_check.py:777 | by hand | As row 72; the owner's yes line by line. |
 | 74 | 46 thermal: the cover's h, heat sources, hot-day bound | thermal_timing.py:690; heater_tj.py:161 | tool | |
 
-Section 9: 74 rows. 66 name a file:line. 52 of those gate on the routed board (49 on copper, 3 on the board file's
-net classes: 28, 29, 31). 8 are netlist checks, 4 are measured and not gated, and 2 (72, 73) are BOM counts. 8 rows
-have no file:line (9, 16, 17, 49, 58, 61, 64, 65).
+Section 9: 74 rows. 67 name a file:line (row 17's is the patched dc.py pin row). 52 of those gate on the routed board
+(49 on copper, 3 on the board file's net classes: 28, 29, 31). 8 are netlist checks, 4 are measured and not gated, 2
+(72, 73) are BOM counts, and 1 (17) is a budget row. 7 rows have no file:line (9, 16, 49, 58, 61, 64, 65).
 
 ## 3. Rows with no gate on the routed copper
 
@@ -166,7 +217,7 @@ Measured on copper, not gated:
 No tool, with the reason:
 - Row 9, Kelvin at the current shunts: measurable; kelvin() could be pointed at the INA3221 sense pins. Not written.
 - Row 16, ground under DET_A and DET_B: measurable with cp_ground(); no limit is ruled.
-- Row 17, the carrier's power limits: a budget, not a layout measure.
+- Row 17, the carrier's power limits: a budget, not a layout measure. The 3.3 V pin's 1.6 A is dc.py's pin row (patched).
 - Row 49, a silk limit checked against the circuit: arithmetic in docs/HARNESS.md; label_check only finds the label.
 - Row 58, TP_ nets in the RF class: readable from the netlist and the board's classes; nothing asserts it.
 - Rows 61 and 64, fences on outer RF runs (section 3 item 17's 1.2 mm): measurable; in no tool.
@@ -179,30 +230,59 @@ Parts of rows that are not measured:
 - Row 68: the pour interior's stitching at gate 30's 1.25 mm.
 - Rows 23, 25, 27, 34, 53: the hand parts named in each row.
 
-## 4. Cited gates I could not find at a file:line
+## 4. Cited gates: where each one is now (2026-12-09)
 
-- "pair_skew's uncoupled column" (section 3 item 7; section 9 row 30). pair_skew.py computes coupled length for the
-  delay (192, 217) but prints no uncoupled column and holds no limit.
-- "Breakouts under 1.5 mm a leg" (section 3 item 7). No check found.
-- "dc.py, a new row" for the 3.3 V pin's 1.6 A total (section 3 second T row; cited in section 9 row 17). Not in dc.py
-  or cases_pod.py.
-- dc.py's VIO row (section 9 rows 57, 71, "VIO and +3V3 rows"). cases_pod.py has no VIO rail; the +3V3 row is at 73.
-- "launch_check legs check (new)" (section 3 item 12). Not in launch_check.py; checks.py:1205 (sma_legs) does it.
-- "pcb_check: fiducial count per face, the ladder, m_HasStackup" (section 3 item 6). Not in pcb_check.py; checks.py
-  does it (1324, 1356, 1369).
-- tools/rc3/gates.sh (section 7 and section 5 step 8). The file does not exist.
-- "launch_check --return-vias: 0 failures without the accept list" (section 3 item 11). launch_check.py has no accept
-  list; the gate is 0 failures as written.
+Written today:
+- tools/rc3/gates.sh (section 7 and section 5 step 8): gates.sh:1-214, the verdict-or-error tests in
+  tools/rc3/gate_lib.sh. finish.sh:44 calls it.
+- "pair_skew's uncoupled column" (section 3 item 7; section 9 row 30): pair_skew.py:246 (uncoupled), :586 (the row's
+  fields), :618 (the summary line), in build/rc3/patches/pair_skew_uncoupled.patch. Reported, never gated: the gate
+  column names no limit. Its summary counts the pairs whose longest stretch is over the plan's 1.5 mm. On dry_x3 and
+  c15h_s13: 20 pairs followed, 18 over 1.5 mm, longest 13.59 mm (bypass links R143/R144 to OSCin), then the loop line
+  lane 0 N leg 10.7 mm, REFCLK 8.9 mm, RFoutB 8.8 mm, the TX flip-flops' legs to the baluns 7.7 mm; on dry_x3 GTP TX0
+  3.35 mm, TX1 2.77 mm; 381.5 mm (dry_x3) and 376.1 mm (c15h_s13) of leg copper uncoupled in all. pair_skew's pass/fail list and
+  its other columns are unchanged (checked against the unpatched run on c15h_s13; the ECP5 board runs too).
+- "Breakouts under 1.5 mm a leg" (section 3 item 7): counted by the uncoupled column against 1.5 mm, as a target. A
+  gate at 1.5 mm would be a ruling (section 9 note 3's precedent for item 8's 1 and 2 mm).
+- "dc.py, a new row" for the 3.3 V pin's 1.6 A (section 3 second T row; section 9 row 17): dc.py:406 (pin_total), the
+  case at cases_pod.py:167, in build/rc3/patches/pi_vio_pin33.patch. 1.456 A on dry_x3 (R511 0.750, U406's input
+  0.645, U901's 0.040, pMCU 0.008, undrawn +3V3 loads 0.013), PASS; the same figure on any board (it is the budget).
+- dc.py's VIO row (section 9 rows 57, 71): cases_pod.py:171 in the same patch; its limit 3 % (SIMULATION_PLAN 3.2).
+  dry_x3 7.31 mV (0.222 %), c15h_s13 8.37 mV (0.254 %), worst at U105, PASS; 22.3 mA in all at the bound.
+
+Corrected citations (RC3_PLAN is TXR-only: tools/parity_manifest.json "home"):
+- "launch_check legs check (new)" (section 3 item 12): now "checks.py sma_legs" (checks.py:1205).
+- "pcb_check: fiducial count per face, the ladder, m_HasStackup" (section 3 item 6): now "checks.py fiducials,
+  layer_marks (the ladder and the stack-up block), pad_to_slot" (checks.py:1324, :1356, :1369, :1288).
+- "launch_check --return-vias: 0 failures without the accept list" (section 3 item 11): launch_check.py has no accept
+  list; now "0 failures (it has no accept list)".
+- Section 9's "rules_check ... not yet in tools/rc3/gates.sh": gates.sh:121 and :137 run the rows the tables cite.
+
+Cited and still not a gate:
+- "Fence density" (section 3 item 17's gate column; rows 61, 64): in no tool. It can be written (a checks.py rule on
+  the outer RF runs' ground vias; 1.2 mm is item 17's figure); not written here.
+- "bank_diff 0 in every kept box" (section 7): tools/podfix/bank_diff.py exists, but gates.sh does not run it: it
+  needs RC2.1's board and section 4's boxes, and a changed box is S6's to rerun, a ruling per box.
+- "The comparison that decides: RC3 against RC2.1 on each gate, in one table" (section 7): no tool builds it;
+  checks.py --compare does checks.py's rules only.
+
+gates.sh's readings on dry_x3's board (build/rc3/finish/gates_test/gates.txt; exit 2): ERROR dc (heater 4's MODEL
+GAP). FAIL: pieces (4 nets in pieces), pair_skew (4 over or not followed), checks (6 rules), clk_clear (3), analog_ref
+(6 nets), mask_dams (20 dams), jlc (spacing_3w, acid_trap, stitch, in5_split), pdn (13 of 50 ports), rules
+(choke_bypass 1 of 81; netclass, 1 pattern matches no net), return_vias (37), pair_planes (4 of 23 pairs), sheet (on
+User 140 x 225 mm, the hugging sheet is 140 x 235), drc (37 items: 22 violations, 6 unconnected, 9 parity). PASS:
+anchor, cavity (0 flagged), heater_tj, thermal (P2f 4.14 ps, Ls 0.0166 dB), in2, gnss_keepout, labels (0 failures).
+jitter: info.
 
 ## 5. Gates added since section 9, not tied to one row
 
 | Gate | file:line | What it measures | Run by |
 |---|---|---|---|
-| Clocks against switching nets (the coordinator, 2026-12-09) | clk_clear.py:66 (main); test at :90, fail at :97; limits at :37-39 | A clock net's copper within 0.5 mm, edge to edge, of SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL or a PWM line, same layer or In2/In3 facing, within 30 degrees of parallel, for 1.0 mm or more, fails. Slow nets are listed, not gated. | No script. |
-| Parts on their frozen rows | anchor_check.py:21 (check) | Each part's position (0.01 mm), rotation and side against the placement. | gen/board.py:607 before routing; by hand on a finished board (main at :58). |
-| Nets in pieces | kicad_pieces.py:16 (pieces) | KiCad's DRC unconnected items after the refill, by net. | No script. |
+| Clocks against switching nets (the coordinator, 2026-12-09) | clk_clear.py:66 (main); test at :90, fail at :97; limits at :37-39 | A clock net's copper within 0.5 mm, edge to edge, of SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL or a PWM line, same layer or In2/In3 facing, within 30 degrees of parallel, for 1.0 mm or more, fails. Slow nets are listed, not gated. | gates.sh:90. |
+| Parts on their frozen rows | anchor_check.py:21 (check) | Each part's position (0.01 mm), rotation and side against the placement. | gen/board.py:607 before routing; gates.sh:106 on a routed board (main at :58). |
+| Nets in pieces | kicad_pieces.py:16 (pieces) | KiCad's DRC unconnected items after the refill, by net. | gates.sh:62. |
 | Drain guard | checks.py:1101 (drain_guard) | Supply copper within 0.5 mm of a heater drain pour (T2 and the coordinator). | checks.py. |
 | Copper shorts | checks.py:1059 (copper_short) | KiCad's DRC shorts, crossings and clearance errors; 0. | checks.py. |
-| JLC multilayer rows | rules_check.py:1686 (in5_split; the pod's In3 over In2 at :133), :1535 (spacing_3w), :1582 (acid_trap), :1620 (stitch), :1734 (drill_ar) | In5_split stays a gate on the pod (the coordinator, 2026-12-09): fast tracks on In3 crossing an In2 zone edge. | gates_planned.sh:28, reported only. |
+| JLC multilayer rows | rules_check.py:1686 (in5_split; the pod's In3 over In2 at :133), :1535 (spacing_3w), :1582 (acid_trap), :1620 (stitch), :1734 (drill_ar) | In5_split stays a gate on the pod (the coordinator, 2026-12-09): fast tracks on In3 crossing an In2 zone edge. | gates.sh:121 and gates_planned.sh, each with its verdict in the table. |
 
 tools/rc3/checks_proof.py plants a fault for each copper rule of checks.py (its case_* functions, lines 152-665).

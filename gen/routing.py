@@ -1021,12 +1021,13 @@ class Router:
                 continue
             n += 1
 
-    def fatten(self, net, widths, split=1.5, keep_narrow=()):
+    def fatten(self, net, widths, split=1.5, keep_narrow=(), layers=None):
         """Widen the net's tracks toward `widths` (the widest first) wherever the copper
         round them leaves room: the router laid them at a width every pin they reach can
         take, and a power line is wide only where it can be.  Long tracks are first cut
         `split` from each end, so the part beside a fine pin stays narrow and the rest
-        widens.  Returns (tracks widened, tracks in all)."""
+        widens.  layers (router layer indices; Pod layout agent 20): only tracks on those
+        are widened.  Returns (tracks widened, tracks in all)."""
         ids = [i for i in self.by_net.get(net, []) if self.items[i].what == "track" and self.items[i].seg]
         for i in ids:
             L, a, b, w = self.items[i].seg
@@ -1050,6 +1051,8 @@ class Router:
                     continue                      # a planned line (a fan-out stub at a pin) stays as drawn
                 total += 1
                 L, a, b, w = it.seg
+                if layers is not None and L not in layers:
+                    continue
                 if any(math.hypot(a[0] - x, a[1] - y) < 1.0 or math.hypot(b[0] - x, b[1] - y) < 1.0 for x, y in keep_narrow):
                     continue                      # at a fine-pitch pin: the pad's width is the rule
                 for wn in widths:

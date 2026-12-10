@@ -14,6 +14,16 @@ shift 4; [ $# -gt 0 ] && shift
 n=$(echo "$NETS" | tr ',' '\n' | grep -c .)
 [ "$n" -le 15 ] || { echo "rework.sh: $n nets: at most 15 a step (RC3_PLAN D9)"; exit 2; }
 for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "rework.sh: no ${SRC%.kicad_pcb}.$ext beside SRC"; exit 2; }; done
+# (Pod layout agent 20, 2026-12-09) a rework lays rc3_slow.json's "early" and "local" rows but not the plan-point or
+# "rails" ones: a ripped net with such a row would lose it and be routed from scratch.  Each one is named in
+# DRONECHIRP_REWORK_ROWS (its rows relaid as new copper before SRC's), unless the caller gives DRONECHIRP_REWORK_ROWS.
+case " $* " in *" DRONECHIRP_REWORK_ROWS="*) ;; *)
+  ROWS=$(python3 -c "
+import json, sys
+d = json.load(open('$M/gen/rc3_slow.json'))['nets']
+print(','.join(n for n in sys.argv[1].split(',') if n in d and (d[n].get('stage') or 'plan') not in ('early', 'local')))" "$NETS")
+  [ -n "$ROWS" ] && { echo "rework.sh: ripped planned nets, their rows relaid: DRONECHIRP_REWORK_ROWS=$ROWS"; set -- "$@" DRONECHIRP_REWORK_ROWS=$ROWS; };;
+esac
 bash $M/tools/rc3/launch.sh $N HW=$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m} PLACEMENT=$M/tools/rc3/placement_rc3_$PT.json SEED=$SEED \
     DRONECHIRP_REV=rc3 DRONECHIRP_REWORK_ONLY=1 DRONECHIRP_SIG_POP=4 DRONECHIRP_REPAIR_S=2400 DRONECHIRP_REPAIR_MORE=1 \
     DRONECHIRP_REWORK_SNAPSHOT=$M/build/rc3/runs/$N/imported.kicad_pcb "$@" \

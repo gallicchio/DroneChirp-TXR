@@ -308,6 +308,33 @@ def _text(board, text, layer, size, ang):
     return t
 
 
+NAME_SCALE = 1.5                 # (RC3, Jason's order: the board's name the largest line of its identity block)
+NAME_GAP_K = 0.25                # the gap between the name and the lines under it, in the lines' text height
+
+
+def _ident_block(board, lines, layer, size, ang):
+    """(Pod layout agent 20, 2026-12-09) an identity block of IDENT_RC3's lines as KiCad texts: the board's name (its
+    first line) NAME_SCALE times the others' size, as its own text, the rest one text under it (for a block turned 90
+    degrees, beside it on the side a second line would take).  Returns the block's box relative to its own origin and
+    [(text, size, the text's own box at the origin, its box in the block)]."""
+    if len(lines) < 2 or lines[0] != BI.TITLE:
+        t = _text(board, "\n".join(lines), layer, size, ang)
+        r = _box(t.GetBoundingBox())
+        return r, [("\n".join(lines), size, r, r)]
+    s1 = round(size * NAME_SCALE, 2)
+    t1 = _text(board, lines[0], layer, s1, ang)
+    t2 = _text(board, "\n".join(lines[1:]), layer, size, ang)
+    r1, r2 = _box(t1.GetBoundingBox()), _box(t2.GetBoundingBox())
+    gap = _mm(size * NAME_GAP_K)
+    if ang == 0:     # the next line lies below (+y): the rest's box top under the name's box bottom
+        d = (0, r1[3] + gap - r2[1])
+    else:            # turned 90 degrees counter-clockwise: the next line lies at +x
+        d = (r1[2] + gap - r2[0], 0)
+    r2s = (r2[0] + d[0], r2[1] + d[1], r2[2] + d[0], r2[3] + d[1])
+    u = (min(r1[0], r2s[0]), min(r1[1], r2s[1]), max(r1[2], r2s[2]), max(r1[3], r2s[3]))
+    return u, [(lines[0], s1, r1, r1), ("\n".join(lines[1:]), size, r2, r2s)]
+
+
 class LabelError(RuntimeError):
     """A connector's label found no spot by any of LABEL_WAYS on either face."""
 
@@ -601,6 +628,11 @@ def _names(path=None):
 NAMES = _names()                                    # {reference: the short name printed beside it}
 
 
+def _rev_rc3():
+    import rev as _rev
+    return _rev.RC3
+
+
 def _drop_names(board):
     """The board's block and the names an earlier run laid: removed, as _drop_labels() removes the labels (the refill
     step can run on a board more than once; the labels are then laid as on a board that never had the names).  The
@@ -614,7 +646,9 @@ def _drop_names(board):
             ls = t.GetText().split("\n")
             import re as _re                        # (RC3: the owner's blocks start with the date)
             if (len(ls) > 1 and ls[0] == IDENT[0]) or (len(ls) == 1 and ls[0] in words) or \
-                    _re.match(r"^\d{4}-\d{2}(-\d{2})?$", ls[0]):
+                    _re.match(r"^\d{4}-\d{2}(-\d{2})?$", ls[0]) or \
+                    (_rev_rc3() and (t.GetText() == IDENT[0] or (len(ls) > 1 and ls[0] == OWNER))):
+                # (agent 20: RC3's block is two texts, the board's name alone and the lines under it from OWNER's)
                 board.Remove(d)
                 _KEEP.append(d)
                 n += 1
@@ -795,8 +829,7 @@ def place_names(board, fields, outline, out=print, texts=None):
                 cands = []
                 for zi, size in enumerate(SIZES):
                     for ai, ang in enumerate((0, 90)):
-                        t = _text(board, text, layer, size, ang)
-                        rel = _box(t.GetBoundingBox())
+                        rel, parts = _ident_block(board, lines, layer, size, ang)
                         w, h = rel[2] - rel[0], rel[3] - rel[1]
                         cw, ch = int(-(-w // g)), int(-(-h // g))
                         for j in range(max(a0, jtop), ny - ch - a0 + 1):
@@ -811,15 +844,20 @@ def place_names(board, fields, outline, out=print, texts=None):
                                 # top: nearest the SMA slot (the bottom); back: the larger text, more room, centred
                                 key = (zi, a1 - air, not mr.clear(i, j, i + cw, j + ch),
                                        (ny - j - ch) if layer == F else abs(2 * i + cw - nx), ai if layer == F else 0, j)
-                                cands.append((key, size, ang, bb, rel))
-                for key, size, ang, bb, rel in sorted(cands, key=lambda c: c[0])[:400]:
+                                cands.append((key, size, ang, bb, rel, parts))
+                for key, size, ang, bb, rel, parts in sorted(cands, key=lambda c: c[0])[:400]:
                     if stands(layer, bb, ang) is None:
-                        got = (text, size, ang, bb, rel)
+                        got = (text, size, ang, bb, rel, parts)
                         break
                 if got:
                     break
             if got:
-                lay(what, got[0], layer, got[1], got[2], got[3], got[4])
+                # (Pod layout agent 20) the block's texts: the board's name the larger one, the rest below it (the
+                # first line's side for a turned block); each laid where its own box lies in the block's box
+                text, size, ang, bb, rel, parts = got
+                for k, (ptext, psize, prel, pr) in enumerate(parts):
+                    pb = (bb[0] + pr[0] - rel[0], bb[1] + pr[1] - rel[1], bb[0] + pr[2] - rel[0], bb[1] + pr[3] - rel[1])
+                    lay(what if k == len(parts) - 1 else what + " name", ptext, layer, psize, ang, pb, prel)
             else:
                 rows.append("   %-6s %-38s did not fit on the %s face" % (what, RELEASE_DATE, "F" if layer == F else "B"))
     best = []
@@ -964,7 +1002,9 @@ def place_names(board, fields, outline, out=print, texts=None):
     if _rev.RC3:
         out("silk: the identity blocks: %s; %d of %d names laid (%d where the cover leaves the board in view)" % (
             "; ".join("%s %s" % (w, ("on %s, %.1f mm, %d deg: %s" % (done[w][0], done[w][1], done[w][2],
-                                                                     " / ".join(done[w][5].split("\n"))))
+                                                                     " / ".join(([done[w + " name"][5] + " (%.1f mm)" % done[w + " name"][1]]
+                                                                                 if done.get(w + " name") else []) +
+                                                                                done[w][5].split("\n"))))
                                  if done.get(w) else "NOT LAID") for w in ("board", "board B")),
             len(got), len(NAMES), sum(1 for r in got if done[r][4])))
         missed = [r for r in NAMES if not done[r]]

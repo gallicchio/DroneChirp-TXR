@@ -180,6 +180,9 @@ HEIGHTS = {
     "Stub_4.4GHz": (0.0, "copper"), "Stub_5.1GHz": (0.0, "copper"), "Stub_5.9GHz": (0.0, "copper"),
     "Stub_7.2GHz": (0.0, "copper"), "TestPoint_Pad_D1.0mm": (0.0, "a pad"), "MountingHole_2.2mm_M2_Pad_Via": (0.0, "a hole"),
     "WQFN-16-1EP_3x3mm_P0.5mm_EP1.75x1.75mm": (0.8, "WQFN-16, 0.8 max"),
+    "NetTie-2_SMD_Pad0.5mm": (0.0, "copper (RC3's net tie)"),
+    "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm": (0.8, "TI DSG0008A (TPS22975), 0.8 max"),
+    "Texas_RTE0016D_WQFN-16-1EP_3x3mm_P0.5mm_EP0.8x0.8mm": (0.8, "TI RTE0016D (ADS112C04), 0.8 max"),
 }
 
 

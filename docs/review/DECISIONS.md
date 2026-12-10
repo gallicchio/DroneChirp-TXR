@@ -279,3 +279,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     the heated zone redraws the zone's heat. It is recorded for the ECP5's resume and any later pod revision.
   - Why the limit matters little in the circuit but stays: the LMX2572 runs from 3.15 V. 3.29 V, less the regulator's
     1 % and a 1.28 % drop, leaves 3.21 V. The 1 % is the plan's own bar, and pb10 shows the board can meet it.
+- **Two gates Pod layout agent 20 found unwritten** (the coordinator, 2026-12-09).
+  - **Fence density (RC3_PLAN section 9 rows 61 and 64) becomes a checks.py rule.**
+    - The measure is the audit's: ground vias within 1.2 mm of the run, per mm of outer RF run, for each RF-class net
+      with 4 mm or more on an outer layer. Each net also reports its longest gap between fence vias on each side,
+      against item 17's 1.2 mm target.
+    - The gate is CLAUDE_PCB gate 32's 1.5 per mm. It is not loosened.
+    - The stitch tools add fence vias where they fit. A net still under the gate inside an EM-verified box is closed
+      by S6's re-run, as the finish bar says. Any other net comes to the coordinator, one at a time, with its number.
+    - RC2.1 read a median of 1.07, with FFQB_B at 0 in 8.0 mm; RC3 must beat it.
+  - **pair_skew's uncoupled column (row 30) is gated for the fast pairs only.**
+    - Gated: the transceiver lanes (planned "coupled pad to pad; breakouts under 1.5 mm a leg") and the 3.75 GHz
+      clock pairs. A leg's longest uncoupled stretch over 1.5 mm, outside an EM-verified box, is fixed. Inside a
+      box, it goes to S6.
+    - Every other pair is reported with its total and longest stretch, not gated. The 125 MHz references, like
+      OSCin's 13.6 mm through R143/R144 on c15h_s13, carry no fast edge for the mismatch to convert.
