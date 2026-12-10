@@ -97,10 +97,18 @@ ROOT_NAMED = ("sig", "gn"), ("ctl", "gn")       # the bundles whose nets the ROO
 #   the name it had: docs/SCHEMATIC_STYLE.md section 1.
 
 
+RC3_CAPTIONS = {"reference: the squarer's filter, the buffer's select, the clocks back to the FPGA":
+                "reference: the (unfitted) squarer's filter, the buffer's select, the FPGA's clocks",
+                "telemetry: the reference squared, Vtune, the four level monitors":
+                "telemetry: the reference, Vtune, the four level monitors"}
+
+
 def rows(pair, common):
     """A bundle as rows, top to bottom: ("caption", text) then ("net", name) for each net of each group."""
     out, seen = [], set()
     for cap, names in BUNDLES.get(pair, []):
+        if U.RC3 >= 6:       # (the consistency audit, 2026-12-09, text only: no squarer from RC3 revision 6)
+            cap = RC3_CAPTIONS.get(cap, cap)
         names = [n for n in names if n in common]
         if names:
             out.append(("caption", cap))
@@ -216,7 +224,8 @@ def draw():
     T(xc, top - 12.7, ["The SYZYGY connector to the Brain-1, the 5 V and 3.3 V entry,",
                        "three low-noise regulators, the pMCU, the rail and",
                        "environment sensors, PPS IN, TRIG OUT, the TELEM port"])
-    T(xs, top - 12.7, ["REF IN, the squarer and the PLL, the clock fanout, and the two",
+    T(xs, top - 12.7, ["REF IN and the PLL, the clock fanout, and the two" if U.RC3 >= 6 else
+                       "REF IN, the squarer and the PLL, the clock fanout, and the two",
                        "channels: flip-flop, balun, (the bank), stubs, detector,",
                        "attenuator, pad, OUT A and OUT B"])
     T(xg, top - 12.7, ["Two GNSS L1 front ends, their samplers on the",

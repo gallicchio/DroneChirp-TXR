@@ -6,15 +6,16 @@
 HOSTCC   ?= gcc
 HOSTCXX  ?= g++
 PYTHON   ?= python3
-# POD_RC=3: the unit tests built for RC3 (../src/config.h POD_RC3; unset or 2: RC2.1), in their own directory
-ifeq ($(POD_RC),3)
-B        := build_rc3
-RCDEF    := -DPOD_RC3=1
-else ifneq ($(filter-out 2,$(POD_RC)),)
+# The board the tests are built for (../src/config.h POD_RC3): unset or 3, RC3 (the default since 2026-12-09), in
+# build/; POD_RC=2, RC2.1, in build_rc21/
+ifeq ($(POD_RC),2)
+B        := build_rc21
+RCDEF    := -DPOD_RC3=0
+else ifneq ($(filter-out 3,$(POD_RC)),)
 $(error POD_RC=$(POD_RC): expected 2 or 3)
 else
 B        := build
-RCDEF    :=
+RCDEF    := -DPOD_RC3=1
 endif
 FWSRC    := ../src/app.c ../src/dna.c ../src/heater.c ../src/lmx2572.c ../src/pe43711.c ../src/regs.c ../src/rga.c \
             ../src/szg_i2c_isr.c ../src/szg_slave.c ../src/telemetry.c ../src/tmp117.c \
@@ -25,7 +26,7 @@ TESTSRC  := test_main.c test_dna.c test_regs.c test_lmx2572.c test_pe43711.c tes
 CFLAGS   := -std=c11 -O2 -g -Wall -Wextra -Wshadow -Werror -Wno-unused-function -I. -I../src -DHOST_TEST \
             -fsanitize=address,undefined -fno-omit-frame-pointer $(RCDEF)
 BT       := vendor/brain-tools
-SVFLAGS  := -O0 -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -I$(BT)/include -I. -I../src -DHOST_TEST
+SVFLAGS  := -O0 -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -I$(BT)/include -I. -I../src -DHOST_TEST $(RCDEF)
 WRAP     := -Wl,--wrap=open,--wrap=ioctl,--wrap=read,--wrap=write,--wrap=close
 
 .PHONY: all run bands unit words smartvio clean
@@ -45,7 +46,7 @@ words:
 	$(PYTHON) test_lmx2572_words.py
 
 smartvio: $(B)/smartvio_sim
-	$(PYTHON) run_smartvio.py $(B)/smartvio_sim
+	$(PYTHON) run_smartvio.py $(B)/smartvio_sim $(if $(filter 2,$(POD_RC)),0,1)
 
 $(B)/unit_tests: $(FWSRC) $(SIMSRC) $(TESTSRC) $(wildcard *.h ../src/*.h ../src/gen/*.h gen/*.h)
 	@mkdir -p $(B)
@@ -70,4 +71,4 @@ $(B)/smartvio_sim: $(B)/sv/smartvio-brain.o $(B)/sv/syzygy.o $(SVOBJ)
 	$(HOSTCXX) $^ $(WRAP) -o $@ -lm
 
 clean:
-	rm -rf build build_rc3 *.o
+	rm -rf build build_rc21 build_rc3 *.o

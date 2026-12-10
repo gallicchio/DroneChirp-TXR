@@ -1,8 +1,9 @@
 # DroneChirp-TXR pMCU firmware (STM32G071CBU6).
 #
-#   make            firmware.elf / .bin / .hex in build/, and the size
-#   make test       the host tests (gcc on this PC), for RC2.1 and then RC3's unit tests
-#   make POD_RC=3   the firmware for RC3 (config.h POD_RC3), in build_rc3/; unset or 2: RC2.1, in build/
+#   make            RC3's firmware.elf / .bin / .hex in build/, and the size (RC3, the board to order, is the default
+#                   since 2026-12-09: config.h POD_RC3)
+#   make test       the host tests (gcc on this PC), for RC3 and then RC2.1's unit tests
+#   make POD_RC=2   the firmware for RC2.1 (POD_RC3 0), in build_rc21/; unset or 3: RC3, in build/
 #   make gen        regenerate src/gen/ and test/gen/ from the data-sheet transcriptions, the thermal model and
 #                   the filter bank's table (gen/bank.py)
 #   make check-gen  fail if the committed generated files are stale
@@ -19,12 +20,13 @@ PYTHON   ?= python3
 HOSTCC   ?= gcc
 HOSTCXX  ?= g++
 
-ifeq ($(POD_RC),3)
-EXTRA_CFLAGS += -DPOD_RC3=1
-BUILD    := build_rc3
-else ifneq ($(filter-out 2,$(POD_RC)),)
+ifeq ($(POD_RC),2)
+EXTRA_CFLAGS += -DPOD_RC3=0
+BUILD    := build_rc21
+else ifneq ($(filter-out 3,$(POD_RC)),)
 $(error POD_RC=$(POD_RC): expected 2 or 3)
 else
+EXTRA_CFLAGS += -DPOD_RC3=1
 BUILD    := build
 endif
 TARGET   := $(BUILD)/firmware
@@ -76,7 +78,7 @@ check-gen:
 
 test:
 	$(MAKE) -C test HOSTCC=$(HOSTCC) HOSTCXX=$(HOSTCXX) PYTHON=$(PYTHON)
-	$(MAKE) -C test HOSTCC=$(HOSTCC) POD_RC=3 unit
+	$(MAKE) -C test HOSTCC=$(HOSTCC) HOSTCXX=$(HOSTCXX) PYTHON=$(PYTHON) POD_RC=2 unit smartvio
 	$(PYTHON) test/test_swd_regs.py
 	$(PYTHON) test/test_pin_modes.py
 
@@ -84,5 +86,5 @@ flash: $(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32g0x.cfg -c "program $(TARGET).elf verify reset exit"
 
 clean:
-	rm -rf build build_rc3
+	rm -rf build build_rc21 build_rc3
 	$(MAKE) -C test clean

@@ -1,0 +1,18 @@
+{
+	"max_5v_load":   1850,
+	"max_3v3_load":  1600,
+	"max_vio_load":  25,
+	"is_lvds":       false,
+	"is_doublewide": false,
+	"is_txr4":       false,
+	"vio": [
+		{ "min": 330, "max": 330 },
+		{ "min": 0,   "max": 0 },
+		{ "min": 0,   "max": 0 },
+		{ "min": 0,   "max": 0 }
+		],
+	"manufacturer_name": "Gallicchio Lab",
+	"product_name":      "DroneChirp-TXR",
+	"product_model":     "DroneChirp-TXR",
+	"product_version":   "B"
+}

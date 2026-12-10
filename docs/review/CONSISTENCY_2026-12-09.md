@@ -4,7 +4,8 @@ The DroneChirp consistency audit agent, for the coordinator, from the owner's re
 everything is up to date and all information is consistent with the latest schematic and PCB and simulations"). It
 checks every document, figure and simulation result in this repository against RC3: the board to order, with its frozen
 netlist build/rc3/frozen_hw_rc3_9m (916 parts, 17 DNP, 631 nets), an outline of 80 x 161.5 mm, and the decisions in
-[DECISIONS.md](DECISIONS.md). DroneChirp-ECP5 has its own report in its own docs/review/.
+[DECISIONS.md](DECISIONS.md). DroneChirp-ECP5's report is [CONSISTENCY_2026-12-09_ECP5.md](CONSISTENCY_2026-12-09_ECP5.md), here too: docs/review/
+is the home of the reviews for both boards (tools/parity_manifest.json).
 
 **Classes:**
 - **(b) stale:** an input changed (parts, values, rails, the 125 MHz reference, the squarer, the heaters, the set point,
@@ -43,6 +44,11 @@ netlist build/rc3/frozen_hw_rc3_9m (916 parts, 17 DNP, 631 nets), an outline of 
 | mech README | mech/README.md | round eight on RC2.1 only | RC3's cover facts at the top; the modes lines carry both boards | as above | b |
 | FRONTEND, GPSDO_LESSONS, REVB | docs/gnss_timing/, docs/REVB.md | the squarer as common to both paths; the squarer's input analysed as current | labelled RC2.1's, RC3's change cited | DECISIONS | b |
 | TO_FETCH | docs/TO_FETCH.md | the BCP56 and BSP295 SPICE models as wanted | marked moot (BUK98150-55A on both boards, its model held); a new stock item S1d, the MMCX test jack | cost_estimate's stock read | b |
+| SYZYGY DNA | firmware/tools/pod_dna_rc3.json (new), make_dna.py, src/gen/dna_image.h, test_dna.c, run_smartvio.py | one image, 3.3 V 750 mA | RC3's image 3.3 V 1600 mA (5 V 1850), RC2.1's kept (750); make_dna.py refuses loads under sim/budget.py's draw for the board and writes those draws (RC3 1806/1455 mA, RC2.1 1837/723 mA) into the header; test_dna.c checks each build's loads against them | the ruling; budget.json | d |
+| Firmware default build | firmware/Makefile, test/Makefile, config.h, test_pin_modes.py, swd_regs.py, README, CHANGES-revB, BRINGUP | `make` built RC2.1 (build/), `make POD_RC=3` RC3 (build_rc3/) | `make` builds RC3 (build/), `make POD_RC=2` RC2.1 (build_rc21/); `make test` runs both boards' unit tests and SmartVIO: 21,156 (RC3) and 18,806 (RC2.1) checks, 0 failures | the ruling | d |
+| The thermal gate's heater cap | tools/podfix/thermal_gate.sh | `--cap-total 7.5` typed | the board's own total from build/budget.json (RC3 9.98 W, RC2.1 7.5 W); pb12's verdict and every number but P1's unchanged | build/audit/therm_pb12_rc3/ | d |
+| Precision rails, RC3 | sim/power_paths.py, build/power_paths.json; DETAILS | RC2.1 only (and its RC2.1 path no longer parsed gen/sch_control.py's ldo() calls: run, it stopped on an empty rail table) | RC3's path: the set resistors and sense from rc3_9m, no squarer, +2V5_CML remote-sensed at 2.5050 V, U404/U405 ahead of F401, group 1's own 3.3 V branch, the BUK98150s' loads. RC2.1's path fixed and reproducing its 12-01 numbers exactly (build/power_paths_rc21.json); its detector row corrected from rev A's LTC5582 to the ADL5904 | `sim/power_paths.py` | b |
+| MMCX alternates | docs/TO_FETCH.md S1d | none | C20374233 (MMCX-J-P-H-ST-SM1-TR, 20) and C5674247 (-SM1-K-TR, 17): the same Samtec jack, the same land | JLCPCB's parts API, 2026-12-09 21:18 | b |
 | doc_check | tools/doc_check_config.py | checked README and PLAN against RC2.1's power, cover and length | checks RC3's: heater power by supply, RC3's cover file, RC3's length from gen/outline under RC3's switch. 40 claims, 68 matches, 0 stale; the S-line table passes against rc3_9m as well | `python3 tools/doc_check.py` | b |
 
 ## 2. Simulations rerun
@@ -54,25 +60,31 @@ netlist build/rc3/frozen_hw_rc3_9m (916 parts, 17 DNP, 631 nets), an outline of 
 | `mech/modes.py` (RC3 tree) | 137-182 Hz (RC2.1) | 131-175 Hz; 54-92 Hz without the lugs | docs/images/rc3/mech/modes_rc3.txt |
 | `mfg/cost_estimate.py` (RC3) | $1,851-1,995 | $1,884-2,029 | build/COST_ESTIMATE.md |
 | `tools/podfix/thermal_gate.sh` on pb12 (RC3, no squarer term) | P1 4.79 / 7.73 ps | P1 4.67 / 7.46 ps; P2f 3.35 / 4.14 ps and Ls 0.0145 / 0.0167 dB unchanged | build/audit/therm_pb12_rc3/ |
+| `sim/power_paths.py`, RC3 | (none: RC2.1's +2V5_CML 2.5493 V, NB7V52M high margin +36.6 mV) | +2V5_CML 2.5050 V at the sense point (2.4733-2.5368 V at the flight corners); NB7V52M high +88.2 mV, ADCLK944 low +98.3 mV, ADL5904 +104.2/+111.8 mV; U406 headroom 0.457 V; phase bound at 1.5 GHz up to +0.40 deg (RC2.1 +0.55) | build/power_paths.json, .log |
 | `sim/gnss_chain.py` | 62.5 dB, NF 2.35 dB in the documents | 62.4 dB, NF 2.28 dB on RC2.1's copper (as on RC2's in PATH_MODEL 11.14) | build/gnss_chain.json |
 | `sim/pi/dc.py`, the cases patch tested | pb12: every verdict as before | the same; +3V3_RF worst 14.44 -> 14.42 mV; U405's input 126.1 -> 93.4 mA | build/audit/pi_patch_test/ |
 
 Not rerun:
-- `sim/power_paths.py` is RC2.1's: it models the LTC6957-2 squarer and +2V5_CML at a local-sense 2.580 V. RC3 needs
-  a code change: no squarer, and remote sense at 2.505 V (R418 16.7 k). DETAILS' precision-rails row is labelled
-  RC2.1's.
 - `sim/integrated_filters/` and the filter rows: no input changed.
 - `sim/thermal.py`: the planned board's thermal gate above runs it on RC3's outline and placement.
 
-## 3. Patches waiting for the coordinator (shared files)
+## 3. Patches for the coordinator (shared files and files I may not edit)
 
-- build/audit/patches/design_review_prompt_rc3.patch: docs/DESIGN_REVIEW_PROMPT.md rewritten for RC3 and the paused ECP5.
-- build/audit/patches/shared_docs_rc3.patch: docs/HARNESS.md (J102/J1402 without the squarer, RC3's modes),
-  docs/TELEMETRY.md (the squarer's DNP), docs/SIMULATION_PLAN.md (the squarer's DNP; RC2's waivers labelled, with
-  RC3's state).
-- docs/BOARD_COMPARISON.md: in phase 2, with the ECP5's column.
-- Applied already (commit 66c2b29): cases_pod_power_rc21.patch, gen_power_note_rc3.patch,
-  frozen_rc3_9m_control_note.patch.
+Waiting:
+- build/audit/patches/gen_squarer_text_rc3.patch: gen/sch_signal.py, sch_control.py, schematic.py, board_info.py, text
+  only, from RC3 revision 6: the REF IN, REF_MON, REF SQ and +3V3_RF notes, the clock section's title, the root
+  sheet's captions; OUTLINE_DESC and the board sheet's comment at 80 x 161.5 mm under RC3's switch.
+- build/audit/patches/frozen_rc3_9m_squarer_text.patch: the same text in rc3_9m's signal, control and root sheets.
+  Every changed text box keeps its size. kicad-cli's netlists before and after (build/audit/netlist_proof2/) differ
+  only in their source path and time: 916 parts, 631 nets, identical.
+- build/audit/patches/shared_phase2.patch: DESIGN_REVIEW_PROMPT (`make` builds RC3; the ECP5's 11-26 board is 1,322
+  footprints with 101 nets in pieces; each board's stack), SIMULATION_PLAN (the two stacks), TELEMETRY (the ECP5's
+  MMCX test points), HARNESS (the ECP5's REF IN label goes to +6 at its next revision), sim/pi/cases_ecp5.py (U101's
+  41 mA sink dropped: DNP in rp17).
+- docs/BOARD_COMPARISON.md: build/audit/patches/board_comparison_2026-12-09.patch (both columns).
+
+Applied by the coordinator: cases_pod_power_rc21.patch, gen_power_note_rc3.patch, frozen_rc3_9m_control_note.patch
+(commit 66c2b29); design_review_prompt_rc3.patch and shared_docs_rc3.patch (parity PASS).
 
 ## 4. Left for RC3's closed board (rerun by Pod layout agent 20's finish and Simulation agent S6)
 
@@ -85,7 +97,25 @@ Each is RC2.1's number today, labelled so in the documents:
 - the GNSS chain's input loss, if bank_diff shows its copper changed;
 - the renders (README, DETAILS).
 
-## 5. For the coordinator's ruling
+## 5. Rulings (DECISIONS, "Six questions from the consistency audit", 21:40) and what was done
+
+1. **The DNA:** RC3's image at 1600 mA on 3.3 V, RC2.1's kept; test_dna.c checks both builds against sim/budget.py.
+   max_5v_load, 1850 mA on both, covers RC3's 1806 mA and RC2.1's 1837 mA. Done (section 1).
+2. **make:** RC3 is the default; `make POD_RC=2` builds RC2.1. Done; firmware/README, CHANGES-revB and BRINGUP say so.
+3. **The MMCX:** two footprint-compatible codes recorded in TO_FETCH S1d; nothing reserved.
+4. **Stale sheet text:** the two patches in section 3, with the netlist proof.
+5. **thermal_gate.sh** reads the heater total from build/budget.json; pb12's verdict unchanged.
+6. **power_paths.py** has RC3's path; DETAILS' precision-rails row gives RC3's numbers.
+
+Found while doing them:
+- **`make check-gen` fails** on `DRONECHIRP_REV=rc3 tools/heater_design.py --check`: "the model does not reproduce
+  thermal_layout_rc3_cover.json's powers". That file's layout A was solved on RC2.1's 155.5 mm outline; gen/outline.py
+  under RC3's switch is now 161.5 mm. So RC3's heater gains (firmware/src/gen/heater_params_rc3.h) are to be
+  re-derived on RC3's outline and placement 9e. Not caused by this audit's edits (heater_design.py imports none of the
+  files changed); `make test` passes.
+
+## 6. The first round's questions, for the record
+
 
 1. **The SYZYGY DNA's 3.3 V load.** firmware/tools/pod_dna.json declares `max_3v3_load` 750 mA (test_dna.c checks it),
    one image for both builds. RC3 draws 1.45 A from 3.3 V at full heat (1.6 A is the ruled limit). Proposed: an RC3 DNA,

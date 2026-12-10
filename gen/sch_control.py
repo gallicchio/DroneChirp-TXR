@@ -855,7 +855,9 @@ def power():
     lt = "TPS7A9401 low-noise LDO.  "
     note(445, 112, lt + "+3V3_PLL for the LMX2572 only: 22 k on NR/SS sets 3.30 V; 4.7 uF gives the data sheet's lowest "
          "noise and a ~100 ms soft start.", cols=44, size=1.27)
-    note(577, 112, lt + "+3V3_RF: the squarer, the reference buffer, the detectors, the attenuators.  3.30 V.", cols=44, size=1.27)
+    note(577, 112, lt + ("+3V3_RF: the reference buffer, detectors, attenuators, converters and tap switches.  3.30 V."
+                         if U.RC3 >= 6 else "+3V3_RF: the squarer, the reference buffer, the detectors, the attenuators.  3.30 V."),
+         cols=44, size=1.27)      # (the consistency audit, 2026-12-09, text only: no squarer from RC3 revision 6)
     if U.RC3 >= 2:
         note(709, 112, lt + "+2V5_CML: the four flip-flops, the fanout, their gates, chokes and VT bias (~%.2f A, sim/budget.py).  "
              "Remote sense (RC3_PLAN 2.3): SNS_CML runs on its own to R481 (100 ohm) at the sense point, the middle of "

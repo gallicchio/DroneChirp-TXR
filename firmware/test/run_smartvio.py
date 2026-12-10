@@ -17,6 +17,9 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FW = os.path.dirname(HERE)
 SIM = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "build", "smartvio_sim")
+# the board the sim was built for (test/Makefile passes it): 1 RC3 (the default), 0 RC2.1; src/gen/dna_image.h holds
+# both boards' images, RC3's under "#if POD_RC3" and RC2.1's under "#else" (the consistency audit, 2026-12-09)
+POD_RC3 = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 SERIAL = "4C4F543189ABCDEF00123456"
 fails = 0
 
@@ -44,7 +47,9 @@ def run(args, rga_mv=None):
 
 def expected_dna():
     text = open(os.path.join(FW, "src", "gen", "dna_image.h")).read()
-    blob = bytes(int(x, 16) for x in re.findall(r"0x([0-9A-F]{2})", text.split("dna_image[DNA_IMAGE_LEN] = {")[1]))
+    rc3, rc21 = text.split("#if POD_RC3", 1)[1].split("#else", 1)
+    text = rc3 if POD_RC3 else rc21.split("#endif", 1)[0]
+    blob = bytes(int(x, 16) for x in re.findall(r"0x([0-9A-F]{2})", text.split("dna_image[DNA_IMAGE_LEN] = {")[1].split("};")[0]))
     off = int(re.search(r"#define DNA_SERIAL_OFFSET (\d+)", text).group(1))
     return blob[:off] + SERIAL.encode() + blob[off + len(SERIAL):]
 

@@ -16,7 +16,7 @@ FW = os.path.dirname(HERE)
 CC = os.environ.get("CROSS_CC", "/usr/bin/arm-none-eabi-gcc")
 SRC = os.environ.get("PIN_MODES_SRC", os.path.join(FW, "src", "target", "hw_stm32.c"))   # (a planted copy: the test of this test)
 INC = ["-I" + os.path.join(FW, d) for d in ("src", "vendor/cmsis-device-g0/Include", "vendor/cmsis-core/Include")]
-VARIANTS = {"RC2.1": [], "RC3": ["-DPOD_RC3=1"]}
+VARIANTS = {"RC2.1": ["-DPOD_RC3=0"], "RC3": ["-DPOD_RC3=1"]}
 
 fails = 0
 

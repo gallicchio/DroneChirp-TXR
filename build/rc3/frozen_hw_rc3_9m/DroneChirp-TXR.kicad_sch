@@ -37,7 +37,7 @@
 		)
 		(uuid "1f52fc7f-b64d-20eb-607d-cf779a7ac1c8")
 	)
-	(text "REF IN, the squarer and the PLL, the clock fanout, and the two"
+	(text "REF IN and the PLL, the clock fanout, and the two"
 		(exclude_from_sim no)
 		(at 248.92 45.72 0)
 		(effects
@@ -280,7 +280,7 @@
 		)
 		(uuid "c84ace9d-2335-7c4f-8916-0760d7d986c9")
 	)
-	(text "reference: the squarer's filter, the buffer's select, the clocks back to the FPGA"
+	(text "reference: the (unfitted) squarer's filter, the buffer's select, the FPGA's clocks"
 		(exclude_from_sim no)
 		(at 137.16 109.22 0)
 		(effects
@@ -313,7 +313,7 @@
 		)
 		(uuid "d714c417-ef62-e77a-a030-b391ecef7c1b")
 	)
-	(text "telemetry: the reference squared, Vtune, the four level monitors"
+	(text "telemetry: the reference, Vtune, the four level monitors"
 		(exclude_from_sim no)
 		(at 137.16 127 0)
 		(effects

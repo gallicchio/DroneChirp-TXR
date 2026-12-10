@@ -611,11 +611,18 @@ def ref_input(S, ys):
     name(b[0] + 1.0, yT, "DET_REF_IN", size=1.0)
     detector(d, ("DET_REF_DECL", "DET_REF_DECLR", "DET_REF_CRMS", "DET_REF_VINM"),
              ("R130", "C142", "C143", "R131", "C144", "C145"), "DET_REF")
-    note(xs, ys - 62, "REF IN takes the GPSDO's reference (10 MHz design case; 10-200 MHz, sine or square), -4 to +16 dBm "
-         "into 50 ohm: the 6 dB pad keeps the LTC6957's input within 0.2-2 Vpp.  LTC6957-1, low-phase-noise squarer "
-         "(sine in, two LVPECL outputs).  FILTA / FILTB set its input bandwidth (both high, the default through 10 k: "
-         "50 MHz, the lowest noise for a 10 MHz sine; FILTA low, from the pMCU, for 100 MHz and up; FILTB stays high).  "
-         "OUT1 drives the PLL; OUT2 (round seven, SD2 low) feeds REF_MON.", cols=56, size=1.27)
+    if U.RC3 >= 6:           # (the consistency audit, 2026-12-09, text only: no squarer from RC3 revision 6)
+        note(xs, ys - 62, "REF IN takes the GPSDO's reference: 125 MHz in flight from the LBE-1421, 10 MHz or anything else "
+             "from 10 to 200 MHz in the lab, a square, or a sine of +6 to +16 dBm, into 50 ohm.  No squarer "
+             "(docs/review/DECISIONS.md, Prompt 62): the LTC6957-1 (U101) stays on the board unfitted, with its FILTA / "
+             "FILTB pulls, and the 0 ohm links R143 and R144 take the 6 dB pad's output straight to the PLL's OSCin.  "
+             "REF_MON takes the same node through C153 and R149.", cols=56, size=1.27)
+    else:
+        note(xs, ys - 62, "REF IN takes the GPSDO's reference (10 MHz design case; 10-200 MHz, sine or square), -4 to +16 dBm "
+             "into 50 ohm: the 6 dB pad keeps the LTC6957's input within 0.2-2 Vpp.  LTC6957-1, low-phase-noise squarer "
+             "(sine in, two LVPECL outputs).  FILTA / FILTB set its input bandwidth (both high, the default through 10 k: "
+             "50 MHz, the lowest noise for a 10 MHz sine; FILTA low, from the pMCU, for 100 MHz and up; FILTB stays high).  "
+             "OUT1 drives the PLL; OUT2 (round seven, SD2 low) feeds REF_MON.", cols=56, size=1.27)
     note(xs, yT + 16, "Level monitors (TELEMETRY.md item 4): ADL5904 RMS detectors as on the output channels, to the "
          "slow ADC.  DET_REF: the reference at the pad's output through 330 ohm into 49.9 ohm.  DET_CLK (at the "
          "fanout): the bit clock at Q2+ through 470 ohm, about -18 dBm from LVPECL's 0.8 Vpp.", cols=40, size=1.27)
@@ -704,10 +711,16 @@ def pll(S, sq, y):
     ox_, oy_ = rx.pin("5")
     W((ox_, oy_), (ox_ + 10.16, oy_))
     hier(ox_ + 10.16, oy_, "S_REF_MON", "output", 0)
-    note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
-         "(TELEMETRY.md item 1).  The LTC6957-1's OUT2, on since round seven (SD2 low), LVPECL with its 150 ohm "
-         "pull-downs: the reference, squared, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
-         "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
+    if U.RC3 >= 6:           # (the consistency audit, 2026-12-09, text only)
+        note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
+             "(TELEMETRY.md item 1).  With U101 unfitted (RC3 revision 6) it takes the reference from the links' node, "
+             "AC-coupled and biased by R149-R153, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
+             "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
+    else:
+        note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
+             "(TELEMETRY.md item 1).  The LTC6957-1's OUT2, on since round seven (SD2 low), LVPECL with its 150 ohm "
+             "pull-downs: the reference, squared, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
+             "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
     # --- control (CE's pull-down and CSB's pull-up are drawn at the pMCU)
     for pin, net, shape in (("1", "PLL_CE", "input"), ("24", "PLL_CSB", "input"), ("16", "SPI_SCK", "input"), ("17", "SPI_MOSI", "input"),
                             ("20", "PLL_MUXOUT", "output"), ("5", "PLL_SYNC", "input"), ("28", "PLL_SYSREFREQ", "input")):
@@ -975,7 +988,9 @@ def build(S):
     ends_a = channel(S, "A", Y_A, 200)
     ends_b = channel(S, "B", Y_B, 300)
     U.block(100)
-    title(20, Y_P - 96.52, "Clock: REF IN, squarer, PLL (3.75 GHz bit clock, 117.1875 MHz reference), fanout, LVDS buffer", size=2.5)
+    title(20, Y_P - 96.52, ("Clock: REF IN, PLL (3.75 GHz bit clock, 117.1875 MHz reference), fanout, LVDS buffer" if U.RC3 >= 6
+                            else "Clock: REF IN, squarer, PLL (3.75 GHz bit clock, 117.1875 MHz reference), fanout, LVDS buffer"),
+          size=2.5)
     sq = ref_input(S, Y_P - 22.86)
     p = pll(S, sq, Y_P)
     fanout(S, p, ends_a, ends_b)
@@ -985,7 +1000,7 @@ def build(S):
     if U.RC3 >= 6:
         refmon_feed(X_P - 120.0, Y_P + 121.92)
     note(X_FF + 230, Y_P - 40, "Test points (TELEMETRY.md item 9): MMCX jacks, each behind 1 k (into a 50 ohm probe: "
-         "-26.4 dB; 0.21 dB on the line it watches).  REF SQ: the squarer's OUT1+.  CLK 3G75: the fanout's Q0+.  FF A, "
+         "-26.4 dB; 0.21 dB on the line it watches).  REF SQ: %s  CLK 3G75: the fanout's Q0+.  FF A, "
          "FF B: each balun's output, before the filter bank.  POST A, POST B: after the bank and the stubs, at the "
          "attenuator's input.  REFCLK: the LMK1D1204's OUT2.  Samtec's SMT MMCX in the clock section, where a "
-         "through-hole one has no room.", cols=60, size=1.27)
+         "through-hole one has no room." % ("the OSCin reference." if U.RC3 >= 6 else "the squarer's OUT1+."), cols=60, size=1.27)

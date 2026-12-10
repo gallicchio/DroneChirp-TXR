@@ -13,7 +13,7 @@ come from src/regs.h itself, so the tool cannot drift from the firmware.
   tools/swd_regs.py --watch 1            # again every second
   tools/swd_regs.py --raw                # a hex dump of the image
   tools/swd_regs.py --save regs.bin      # keep the image;  --load regs.bin decodes one later, with no probe
-  tools/swd_regs.py --elf build_rc3/firmware.elf --openocd-args "-f interface/stlink.cfg -f target/stm32g0x.cfg"
+  tools/swd_regs.py --elf build_rc21/firmware.elf --openocd-args "-f interface/stlink.cfg -f target/stm32g0x.cfg"
 
 The ELF must be the one that is flashed (the address moves from build to build).  The read attaches the debugger and
 does nothing else: no halt, no reset, so the firmware, its watchdog and the heater loops run on.  After an ST-LINK has

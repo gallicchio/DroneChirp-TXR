@@ -209,7 +209,8 @@ section 3.
 
 ## 2026-12-01: the safety items, and RC3 (FG2)
 
-- **Two boards from one tree:** `make` builds RC2.1 (build/); `make POD_RC=3` builds RC3 (build_rc3/). `make test`
+- **Two boards from one tree:** `make` built RC2.1 (build/) and `make POD_RC=3` RC3 (build_rc3/); since 2026-12-09
+  `make` builds RC3 (build/) and `make POD_RC=2` RC2.1 (build_rc21/), each with its own DNA image. `make test`
   runs both unit suites, the LMX words, smartvio, tools/swd_regs.py's test and test/test_pin_modes.py.
 - **RC2.1 and RC3:**
   - **Heaters:** off at power-up unless CAL_HEAT_AUTO (CAL+0x22) is set.

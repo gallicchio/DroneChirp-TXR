@@ -107,7 +107,7 @@ CLAIMS = [
      REFCLK_DB),
     ("the README's set-point rule (docs/CAMPAIGN.md)", r"RC2.1: flight air \+ (\d+) C until[^;]*; RC3: flight air \+ (\d+) C; "
      r"both held between (\d+) and (\d+) C; above (\d+) C air, flight air \+ (\d+) C, up to (\d+) C", ["README.md"], RULE),
-    ("the README's cover mass (mech/check_cover.txt)", r"the cover and foam ([\d.]+) g", ["README.md"], [COVER_G]),
+    ("the README's cover mass (RC3's check_cover)", r"cover and foam ([\d.]+) g", ["README.md"], [COVER_G]),
     ("the README's cost (build/COST_ESTIMATE.md)", r"\$(\d),(\d\d\d)-(\d),(\d\d\d) at JLCPCB for five boards", ["README.md"],
      [COST_TOTAL[0][:-3], COST_TOTAL[0][-3:], COST_TOTAL[1][:-3], COST_TOTAL[1][-3:]]),
     ("the README's cost for five and twenty assembled (build/COST_ESTIMATE.md, by order size)",

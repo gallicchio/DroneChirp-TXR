@@ -31,7 +31,17 @@ phase follows the clock path REF IN -> LTC6957-2 -> LMX2572 -> ADCLK944 -> NB7V5
 as a loss of eye-centring margin.  Where a data sheet gives no sensitivity, the bound implied by its min/max (or
 max - typ) limits, linearised over the specified range, is used and labelled "bound".
 
-    python3 sim/power_paths.py [--n 20000] [--json build/power_paths.json]
+    python3 sim/power_paths.py [--board rc3|rc21] [--n 20000] [--json OUT]
+
+Two boards (the consistency audit, 2026-12-09; docs/review/DECISIONS.md "Six questions from the consistency audit").
+--board rc3, the default (RC3, the board to order; writes build/power_paths.json): the set resistors and shunts from the
+frozen netlist build/rc3/frozen_hw_rc3_9m; the loads from build/budget.json "power" (no squarer: U101 DNP; the
+BUK98150-55A pass devices, so no base current on +3V3; the TLV9064 on +5V); U404 and U405 fed from +5V_SZG, ahead of
+F401 and R497; U406 fed from +3V3 through FB401 and R498, which carry the non-heater 3.3 V current only, since heater
+group 1 takes its own net from J1 pin 40 (NT401, U517); +2V5_CML sensed remotely at R481 (SNS_CML), so R496 and the
+trunk sit inside the loop and the loads see the set point less only the copper from the sense point (the DC solve's).
+With no squarer nothing on +3V3_RF reaches the jack's phase.  --board rc21: RC2.1 as before (gen/sch_control.py's
+ldo() calls, budget.json "power_rc21", local sense; writes build/power_paths_rc21.json).
 """
 import argparse
 import json
@@ -64,11 +74,13 @@ def read_ldos():
     """The ldo() calls in gen/sch_control.py: reference, input, rail, R_NR/SS, shunt reference; the shunt's value."""
     path = "gen/sch_control.py"
     t = open(rel(path)).read()
-    rx = re.compile(r'ldo\("(U\d+)",\s*[-\d.]+,\s*[-\d.]+,\s*"([^"]+)",\s*"([^"]+)",\s*"R ([\d.]+)k( TF)?"'
-                    r'(?:,\s*shunt=\("(R\d+)")?')
+    # (2026-12-09) ldo(ref, x, rin, rout, r_ns, sref, ...) since RC3's revision 2 (gen/sch_control.py ldo()); rin is the
+    # variable `feed` for U404 and U405 ("+5V" on RC2.1).  RC3's "R 16.7k TF 0603" does not match: RC2.1's call is read.
+    rx = re.compile(r'ldo\("(U\d+)",\s*[-\d.]+,\s*(feed|"[^"]+"),\s*"([^"]+)",\s*"R ([\d.]+)k( TF)?",\s*"(R\d+)"')
     out = {}
     for m in rx.finditer(t):
         ref, vin, rail, rk, tf, sref = m.groups()
+        vin = "+5V" if vin == "feed" else vin.strip('"')
         out[rail] = dict(ldo=ref, vin_rail=vin, r_set=float(rk) * 1e3, shunt_ref=sref, res=RES_THIN if tf else RES,
                          where="%s:%d" % (path, line_of(t, m.start())))
     m = re.search(r'series\("R ([\d.]+) SNS",\s*xo', t)
@@ -80,19 +92,62 @@ def read_ldos():
     return out, claim
 
 
+BOARD = "rc3"                    # main() sets it from --board
+
+
+def _power():
+    """The board's block of build/budget.json: RC3's "power", RC2.1's "power_rc21"."""
+    b = json.load(open(rel("build/budget.json")))
+    return b["power"] if BOARD == "rc3" else b.get("power_rc21", b["power"])
+
+
 def read_loads():
     """sim/budget.py section 7's loads (name, rail, mA), as it writes them to build/budget.json (rev B: the
     flip-flops' VT bias dividers are among them)."""
     loads = []
-    for d in json.load(open(rel("build/budget.json")))["power"]["loads"]:
+    for d in _power()["loads"]:
         loads.append(dict(name=d["name"], rail=d["rail"], ma=d["ma"], where="build/budget.json (sim/budget.py section 7)"))
     return loads
 
 
 def read_supply_a():
-    """The pod's draw from the carrier's 5 V and 3.3 V (build/budget.json)."""
-    w = json.load(open(rel("build/budget.json")))["power"]
-    return {"+5V": w["from_5v_a"], "+3V3": w["from_3v3_a"]}
+    """The pod's draw from the carrier's 5 V and 3.3 V (build/budget.json), and the 3.3 V draw without the heaters
+    (RC3's group 1 takes its own net from J1 pin 40, so it does not pass FB401 and R498)."""
+    w = _power()
+    return {"+5V": w["from_5v_a"], "+3V3": w["from_3v3_a"],
+            "+3V3_no_heat": w.get("from_3v3_without_heaters_a", w["from_3v3_a"])}
+
+
+FROZEN_RC3 = "build/rc3/frozen_hw_rc3_9m/checks/netlist.net"
+
+
+def read_ldos_rc3():
+    """RC3's three TPS7A9401s from the frozen netlist: each NR/SS resistor's value and part (thin film when its MPN is
+    Yageo's RT0402BRD/RT0603BRD), its output shunt, and where SNS (pin 8) goes."""
+    t = open(rel(FROZEN_RC3)).read()
+    comp = {}
+    for m in re.finditer(r'\(comp\s+\(ref "([^"]+)"\)\s+\(value "([^"]+)"\).*?\(name "MPN"\) "([^"]*)"', t, re.S):
+        comp[m.group(1)] = (m.group(2), m.group(3))
+    nets = {}
+    for m in re.finditer(r'\(net\s+\(code "\d+"\)\s+\(name "([^"]+)"\)(.*?)\n\t\t\)', t, re.S):
+        nets[m.group(1).split("/")[-1]] = re.findall(r'\(ref "([^"]+)"\)\s+\(pin "([^"]+)"\)', m.group(2))
+
+    def val(v):
+        v = v.replace("Ω", "")
+        return float(v[:-1]) * 1e3 if v.endswith("k") else float(v)
+    out = {}
+    for ref, rail, vin, shunt in (("U404", "+3V3_PLL", "+5V", "R494"), ("U405", "+3V3_RF", "+5V", "R495"),
+                                  ("U406", "+2V5_CML", "+3V3", "R496")):
+        rs = [r for r, pin in nets["%s-NR{slash}SS)" % ("Net-(" + ref)] if r.startswith("R")]
+        assert len(rs) == 1, (ref, rs)
+        rv, mpn = comp[rs[0]]
+        sns = [n for n, nodes in nets.items() if (ref, "8") in nodes][0]
+        remote = not sns.startswith("ISNS")                  # local sense: SNS on OUT's net, ahead of the shunt
+        thin = mpn.startswith(("RT0402BRD", "RT0603BRD"))
+        out[rail] = dict(ldo=ref, vin_rail=vin, r_set=val(rv), shunt_ref=shunt, res=RES_THIN if thin else RES,
+                         r_shunt=0.0 if remote else val(comp[shunt][0]), sense=("remote, SNS on %s" % sns) if remote else "local",
+                         nrss=rs[0], where="%s: %s %s (%s), SNS on %s" % (FROZEN_RC3, rs[0], rv, mpn, sns))
+    return out, None
 
 
 def read_nrss_refs():
@@ -158,11 +213,23 @@ RES_THIN = dict(tol=0.001, tcr=25e-6,
 
 # what feeds each regulator (SYZYGY v1.1.1 table: 5 V +-10 %, 3.3 V +-5 %); the PTC's and ferrite's resistances are
 # not in the project's data: 0.15 ohm each assumed
-_I = read_supply_a()
-SRC = {"+5V": dict(v_min=4.5, v_max=5.5, i=_I["+5V"], r_series=0.02 + 0.15,
-                   src="SYZYGY spec 5 V +-10 %%; R497 20 mohm + PTC (ASMD1206-200: 15-80 mohm; 0.15 ohm assumed); %.2f A (budget.json)" % _I["+5V"]),
-       "+3V3": dict(v_min=3.135, v_max=3.465, i=_I["+3V3"], r_series=0.05 + 0.15,
-                    src="SYZYGY spec 3.3 V +-5 %%; R498 50 mohm + ferrite (BLM18KG601SN1D, 0.15 ohm assumed); %.2f A (budget.json)" % _I["+3V3"])}
+def make_src():
+    i = read_supply_a()
+    if BOARD == "rc3":       # U404/U405 on +5V_SZG ahead of F401 and R497; +3V3's FB401 and R498 carry no heater current
+        return {"+5V": dict(v_min=4.5, v_max=5.5, i=i["+5V"], r_series=0.0,
+                            src="SYZYGY spec 5 V +-10 %%; RC3's U404 and U405 on +5V_SZG, ahead of F401 and R497 (DECISIONS A11): "
+                                "J1's copper only; %.2f A at the pin (budget.json)" % i["+5V"]),
+                "+3V3": dict(v_min=3.135, v_max=3.465, i=i["+3V3_no_heat"], r_series=0.05 + 0.15,
+                             src="SYZYGY spec 3.3 V +-5 %%; R498 50 mohm + ferrite (BLM18KG601SN1D, 0.15 ohm assumed) carrying "
+                                 "%.2f A, the 3.3 V draw less heater group 1's own branch (%.2f A at the pin; budget.json)"
+                                 % (i["+3V3_no_heat"], i["+3V3"]))}
+    return {"+5V": dict(v_min=4.5, v_max=5.5, i=i["+5V"], r_series=0.02 + 0.15,
+                        src="SYZYGY spec 5 V +-10 %%; R497 20 mohm + PTC (ASMD1206-200: 15-80 mohm; 0.15 ohm assumed); %.2f A (budget.json)" % i["+5V"]),
+            "+3V3": dict(v_min=3.135, v_max=3.465, i=i["+3V3"], r_series=0.05 + 0.15,
+                         src="SYZYGY spec 3.3 V +-5 %%; R498 50 mohm + ferrite (BLM18KG601SN1D, 0.15 ohm assumed); %.2f A (budget.json)" % i["+3V3"])}
+
+
+SRC = {}                         # main() fills it for the board
 
 # the CML rail's flip-flop termination bias: 49.9 ohm up from +2V5_CML, 150 ohm down (gen/sch_signal.py channel()),
 # one per flip-flop; not in budget.py's list
@@ -184,10 +251,19 @@ LOAD_LIMITS = {
     "+3V3_RF": [
         ("LTC6957-2 U101", 3.15, 3.45, "ltc6957 (6957fb) Electrical Characteristics LTC6957-2 p.6: V+ 3.15-3.45 V"),
         ("LMK1D1204 U104", 3.135, 3.465, "lmk1d1204.pdf 6.3 Recommended Operating Conditions p.8: 3.3 V supply 3.135-3.465 V"),
-        ("LTC5582 U203/U303", 3.1, 3.5, "ltc5582.pdf Electrical Characteristics, Power Supply: 3.1 / 3.3 / 3.5 V"),
+        # (2026-12-09) rev B's detectors are ADL5904s; this row named rev A's LTC5582 (3.1-3.5 V) until then
+        ("ADL5904 U106/U107/U203/U303", 3.15, 3.45, "adl5904 Specifications, Power Supply Interface: VPOS 3.15 / 3.3 / 3.45 V"),
         ("PE43711 U204/U304", 2.3, 5.5, "pe43711.pdf Table 2 p.3: VDD 2.3-5.5 V"),
     ],
 }
+# RC3: no squarer on +3V3_RF; the converters and the tap switches added (the frozen netlist rc3_9m)
+LOAD_LIMITS_RC3 = dict(LOAD_LIMITS, **{"+3V3_RF": [
+    ("LMK1D1204 U104", 3.135, 3.465, "lmk1d1204.pdf 6.3 Recommended Operating Conditions p.8: 3.3 V supply 3.135-3.465 V"),
+    ("ADL5904 U106/U107/U203/U303", 3.15, 3.45, "adl5904 Specifications, Power Supply Interface: VPOS 3.15 / 3.3 / 3.45 V"),
+    ("PE43711 U204/U304", 2.3, 5.5, "pe43711.pdf Table 2 p.3: VDD 2.3-5.5 V"),
+    ("ADS112C04 U416/U417", 2.3, 5.5, "ads112c04 Recommended Operating Conditions: AVDD to AVSS and DVDD to DGND 2.3-5.5 V"),
+    ("HD3SS3212 U712/U812", 2.7, 3.6, "hd3ss3212 Recommended Operating Conditions: VCC 2.7-3.6 V"),
+]})
 
 # ---------------------------------------------------------------------------------------------------------------
 # 3. sensitivities at the jack (data sheets).  ps_per_v: propagation delay per volt of the part's supply;
@@ -256,14 +332,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--json", default=rel("build/power_paths.json"))
+    ap.add_argument("--board", choices=("rc3", "rc21"), default="rc3")
+    ap.add_argument("--json", default=None, help="default build/power_paths.json (rc3), build/power_paths_rc21.json (rc21)")
     a = ap.parse_args()
+    global BOARD, SRC, LOAD_LIMITS
+    BOARD = a.board
+    SRC = make_src()
+    if BOARD == "rc3":
+        LOAD_LIMITS = LOAD_LIMITS_RC3
+    a.json = a.json or rel("build/power_paths.json" if BOARD == "rc3" else "build/power_paths_rc21.json")
     rng = np.random.default_rng(a.seed)
     N = a.n
 
-    ldos, shunt_claim = read_ldos()
+    ldos, shunt_claim = read_ldos_rc3() if BOARD == "rc3" else read_ldos()
     loads = read_loads()
-    nrss_refs = read_nrss_refs()
+    nrss_refs = ({d["ldo"]: d["nrss"] for d in ldos.values()} if BOARD == "rc3" else read_nrss_refs())
     eye_margin = read_eye_margin()
     assert set(ldos) == {"+3V3_PLL", "+3V3_RF", "+2V5_CML"}, ldos
     mu_i, sd_i, n_hist = fig645_stats()
@@ -477,20 +560,23 @@ def main():
         dict(part="PE43711 U204/U304", rail="+3V3_RF", quantity="insertion loss, attenuation and phase vs VDD", kind="not given, no bound",
              value="RF specifications only at VDD = 3.3 V, 25 C (Table 3 p.4); no VDD dependence published",
              reaches_jack=True, source="pe43711.pdf Table 3 p.4"),
-        dict(part="LTC5582 U203/U303", rail="+3V3_RF", quantity="detector output vs VCC", kind="not given",
-             value="specified at VCC 3.3 V only; a monitor on a tap, not in the jack's path (matters only if firmware levels on it)",
-             reaches_jack=False, source="ltc5582.pdf Electrical Characteristics (VCC = 3.3 V)"),
+        dict(part="ADL5904 U106/U107/U203/U303", rail="+3V3_RF", quantity="detector output vs VPOS", kind="not given",
+             value="specified at VPOS 3.3 V only; a monitor on a tap, not in the jack's path (matters only if firmware levels on it)",
+             reaches_jack=False, source="adl5904 Specifications (VPOS = 3.3 V)"),
         dict(part="PGA-103+ U205/U305 (DNP)", rail="+3V3_RF", quantity="gain vs VD (if fitted)", kind="derived (typ)",
              value="%.2f dB/V at 1 GHz (15.8 dB at 3 V, 16.2 dB at 5 V)" % PGA["db_per_v"], reaches_jack=True,
              jack_db_per_pct_rail=round(PGA["db_per_v"] * pct_r, 5),
              source="pga-103+.pdf Electrical Specifications at 25 C, the VD = 5 V and VD = 3 V typ columns (chord)"),
     ]
 
+    if BOARD == "rc3":       # no squarer: U101 DNP, its rows do not apply
+        sens = [s for s in sens if not s["part"].startswith("LTC6957")]
+
     # ---- the rails' MC through the sensitivities -------------------------------------------------------------------
     K_CML_TYP = ADCLK["psr_ps_per_v"]                                     # NB7V52M excluded: not given
-    K_RF_TYP = LTC6957["ps_per_v_typ"]
+    K_RF_TYP = LTC6957["ps_per_v_typ"] if BOARD != "rc3" else 0.0         # RC3: nothing on +3V3_RF in the phase path
     K_CML_BOUND = NB_TPD_BOUND_PS_PER_V + abs(ADCLK["fig5_ps_per_v"])      # signs unknown: added
-    K_RF_BOUND = LTC6957["ps_per_v_max"]
+    K_RF_BOUND = LTC6957["ps_per_v_max"] if BOARD != "rc3" else 0.0
 
     def jack(dv_c, dv_r, v_c):
         db = 20 * np.log10(nb_swing(v_c) / nb_swing(vc))
@@ -505,8 +591,10 @@ def main():
     rf = dict(model=dict(
         level="NB7V52M swing against +2V5_CML (table 4 chord); +3V3_RF/+3V3_PLL loads add nothing known to the level "
               "(PE43711: not given; PGA-103+ is DNP)",
-        phase_typ="ADCLK944 %.0f ps/V on +2V5_CML + LTC6957-2 %+.0f ps/V on +3V3_RF (data-sheet typicals); NB7V52M and LMX2572 not given, left out" % (K_CML_TYP, K_RF_TYP),
-        phase_bound="NB7V52M (max-typ)/VCC-span %.0f ps/V + ADCLK944 figure-5 %.1f ps/V on +2V5_CML, LTC6957-2 %.0f ps/V (max) on +3V3_RF; signs unknown, added" % (NB_TPD_BOUND_PS_PER_V, abs(ADCLK["fig5_ps_per_v"]), K_RF_BOUND),
+        phase_typ=("ADCLK944 %.0f ps/V on +2V5_CML + LTC6957-2 %+.0f ps/V on +3V3_RF (data-sheet typicals); NB7V52M and LMX2572 not given, left out" % (K_CML_TYP, K_RF_TYP)
+                   if BOARD != "rc3" else "ADCLK944 %.0f ps/V on +2V5_CML (data-sheet typical); RC3 has no squarer, so nothing on +3V3_RF; NB7V52M and LMX2572 not given, left out" % K_CML_TYP),
+        phase_bound=("NB7V52M (max-typ)/VCC-span %.0f ps/V + ADCLK944 figure-5 %.1f ps/V on +2V5_CML, LTC6957-2 %.0f ps/V (max) on +3V3_RF; signs unknown, added" % (NB_TPD_BOUND_PS_PER_V, abs(ADCLK["fig5_ps_per_v"]), K_RF_BOUND)
+                     if BOARD != "rc3" else "NB7V52M (max-typ)/VCC-span %.0f ps/V + ADCLK944 figure-5 %.1f ps/V on +2V5_CML; signs unknown, added" % (NB_TPD_BOUND_PS_PER_V, abs(ADCLK["fig5_ps_per_v"]))),
         reference="phase relative to REF IN (the GPSDO); A against B on one board is common mode except the two flip-flops' own tPD"))
     for case in ("spec", "typ"):
         mcc, mcr = mc["+2V5_CML"][case], mc["+3V3_RF"][case]
@@ -524,9 +612,9 @@ def main():
         NB7V52M_level_db_bound=round(NB_SWING_T_BOUND_DB_PER_C * ZONE_HOLD_C, 4),
         NB7V52M_tpd_ps_bound=round(NB_TPD_BOUND_PS_PER_C * ZONE_HOLD_C, 3),
         ADCLK944_tpd_ps=round(ADCLK["tc_ps_per_c"] * ZONE_HOLD_C, 4),
-        LTC6957_2_tpd_ps_FILT_HH=round(LTC6957["tc_hh"] * ZONE_HOLD_C, 3),
-        deg_typ=phase_row((ADCLK["tc_ps_per_c"] + LTC6957["tc_hh"]) * ZONE_HOLD_C),
-        deg_bound=phase_row((ADCLK["tc_ps_per_c"] + LTC6957["tc_hh"] + NB_TPD_BOUND_PS_PER_C) * ZONE_HOLD_C),
+        LTC6957_2_tpd_ps_FILT_HH=round(LTC6957["tc_hh"] * ZONE_HOLD_C, 3) if BOARD != "rc3" else 0.0,
+        deg_typ=phase_row((ADCLK["tc_ps_per_c"] + (LTC6957["tc_hh"] if BOARD != "rc3" else 0.0)) * ZONE_HOLD_C),
+        deg_bound=phase_row((ADCLK["tc_ps_per_c"] + (LTC6957["tc_hh"] if BOARD != "rc3" else 0.0) + NB_TPD_BOUND_PS_PER_C) * ZONE_HOLD_C),
         note="+-0.65 C of zone at the chips themselves; the regulators are outside the zone, so the rails do not see it")
     rf["zone_hold_at_chips"] = zone
 
@@ -577,8 +665,9 @@ def main():
                     "%.3f V nominal sits %.0f mV under its 2.625 V maximum" % (rails["+2V5_CML"]["v_load_nom"], 1e3 * (2.625 - rails["+2V5_CML"]["v_load_nom"])))
     missing = [s["part"] + ": " + s["quantity"] + " (" + s["kind"] + ")" for s in sens
                if s["kind"].startswith("not given") or s["kind"] == "bound" or "not closed" in s["kind"]]
-    missing.append("LTC6957-2 U101: propagation delay vs V+ at FILTA = FILTB = H (the 10 MHz default): only FILTA = FILTB = L "
-                   "is specified (5 typ / 60 max ps/V), used here")
+    if BOARD != "rc3":
+        missing.append("LTC6957-2 U101: propagation delay vs V+ at FILTA = FILTB = H (the 10 MHz default): only FILTA = FILTB = L "
+                       "is specified (5 typ / 60 max ps/V), used here")
 
     # ---- per rail: what 1 % of the rail, and 1 C of the regulator's ambient, does at the jack ---------------------
     per_rail = {}
@@ -604,6 +693,7 @@ def main():
     # ---- JSON ---------------------------------------------------------------------------------------------------------
     def rail_json(name, r):
         out = {k: r[k] for k in ("ldo", "nrss_ref", "vin_rail", "shunt_ref", "where")}
+        out["sense"] = r.get("sense", "local")
         out.update(
             r_set_ohm=r["r_set"], r_tol=r["res"]["tol"], r_tcr_ppm_bound=1e6 * r["res"]["tcr"],
             r_set_part=r["res"]["src"], r_shunt_ohm=r["r_shunt"],
@@ -621,7 +711,7 @@ def main():
         return out
 
     J = dict(
-        script="sim/power_paths.py", boards=N, seed=a.seed,
+        script="sim/power_paths.py", board=("RC3 (build/rc3/frozen_hw_rc3_9m)" if BOARD == "rc3" else "RC2.1"), boards=N, seed=a.seed,
         assumptions=[
             "resistor tolerance 1 %, I_NR/SS 1 %, VOS 2 mV: normal, 3 sigma = limit, truncated at the limit (spec case)",
             "typ case: I_NR/SS from figure 6-45 (mean %.0f nA, sd %.0f nA, n = %d), VOS from figure 6-46 (%.2f +- %.3f mV)" % (mu_i * 1e9, sd_i * 1e9, n_hist, 1e3 * FIG646_VOS["mean"], 1e3 * FIG646_VOS["sd"]),
@@ -629,7 +719,10 @@ def main():
             "regulators see ambient (outside the 65 C zone): lab 25 C, flight -10..+40 C; TJ = ambient + P x 46.1 C/W",
             "load currents from sim/budget.py section 7 (+ the flip-flops' VT dividers on +2V5_CML), drawn 0.8-1.2 x",
             "PTC and ferrite series resistances 0.15 ohm each (not in the project's data), for the headroom check only",
-            "copper drop from the shunt to the loads not included"],
+            ("copper drop from the shunt (local sense) or from the sense point (RC3's +2V5_CML, remote sense at R481) to the "
+             "loads not included: the DC solve (sim/pi/dc.py) carries it")] +
+            (["RC3: U404 and U405 on +5V_SZG ahead of F401 and R497 (no series resistance); FB401 and R498 carry the 3.3 V "
+              "draw less heater group 1's own branch"] if BOARD == "rc3" else []),
         regulator=dict(part="TPS7A9401DSCR", sources=dict(equation=TPS["eq_src"], inrss=TPS["i_src"], vos=TPS["vos_src"],
                                                           table_8_3=TPS["table83"], thin_film=TPS["thin_film_note"],
                                                           dropout=TPS["vdo_src"], ignd=TPS["ignd_src"], theta=TPS["theta_src"],

@@ -39,8 +39,17 @@ S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
 S1d. **The MMCX test jack's stock at JLCPCB, for RC3** (the consistency audit, 2026-12-09). C3174373
 (Samtec MMCX-J-P-H-ST-SM1; J102, J103, J104, J702, J802: five a board) read 11 in stock in JLCPCB's parts API on
 2026-12-09 20:55, against 10 for two assembled boards and 25 for five (it read 56 on 2026-12-01). `mfg/cost_estimate.py`
-on RC3's netlist (build/COST_ESTIMATE.md) flags it. **Check it in a cart before the order;** if it is short, the
-choices are consigning them, a JLCPCB pre-order, or fitting some DNP (they are test points).
+on RC3's netlist (build/COST_ESTIMATE.md) flags it. **Check it in a cart before the order.** Nothing is reserved:
+parts are reserved near ordering (the coordinator's ruling, DECISIONS "Six questions from the consistency audit").
+- **Footprint-compatible alternates** (JLCPCB's parts API, 2026-12-09 21:18): the same Samtec jack in other packaging,
+  so the same land pattern (MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical):
+  - **C20374233, MMCX-J-P-H-ST-SM1-TR** (tape and reel): 20 in stock, $3.64 / $3.56;
+  - **C5674247, MMCX-J-P-H-ST-SM1-K-TR** (tape and reel with Samtec's "-K" pick-and-place pad): 17 in stock,
+    $3.14 / $3.06.
+  With the first choice's 11, the three codes hold 48, against 10 for two assembled boards and 25 for five. Confirm in
+  the cart that each listing is the SM1 (surface-mount) jack, and that a "-K" pad is acceptable to JLCPCB's placement.
+- Not footprint-compatible (other makers' SMD MMCX, a different land pattern), so not alternates without a footprint
+  change: BWMMCX-KEF (C5250057, 3,134), DL-MMCX-KEF-180 (C2999837, 1,173), KH-MMCX-PBS (C910124, 755).
 
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock

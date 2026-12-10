@@ -12592,7 +12592,7 @@
 	(text_box "TPS7A9401 low-noise LDO.  +3V3_PLL for the\nLMX2572 only: 22 k on NR/SS sets 3.30 V; 4.7\nuF gives the data sheet's lowest noise and a\n~100 ms soft start." (exclude_from_sim no) (at 444.5000 111.7600 0) (size 53.3400 11.4300)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "812e7685-e92e-f811-fcb5-611363b44116"))
-	(text_box "TPS7A9401 low-noise LDO.  +3V3_RF: the\nsquarer, the reference buffer, the\ndetectors, the attenuators.  3.30 V." (exclude_from_sim no) (at 576.5800 111.7600 0) (size 48.2600 8.8900)
+	(text_box "TPS7A9401 low-noise LDO.  +3V3_RF: the\nreference buffer, detectors, attenuators,\nconverters and tap switches.  3.30 V." (exclude_from_sim no) (at 576.5800 111.7600 0) (size 48.2600 8.8900)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "aa8067fa-f727-cab2-efd8-e43a6f4f0644"))
 	(text_box "TPS7A9401 low-noise LDO.  +2V5_CML: the four\nflip-flops, the fanout, their gates, chokes\nand VT bias (~0.61 A, sim/budget.py).\nRemote sense (RC3_PLAN 2.3): SNS_CML runs on\nits own to R481 (100 ohm) at the sense\npoint, the middle of the In2 plane beside\nU103; C480 (1 uF, SNS to OUT) keeps the\nloop's fast path here.  16.7 k sets 2.505 V\nat the sense point: the ADCLK944 93 mV above\nits minimum, the NB7V52M 83 mV below its\nmaximum.  The shunt R496 is inside the loop.\nTwo 10 uF on OUT (C418, C482)." (exclude_from_sim no) (at 708.6600 111.7600 0) (size 54.6100 29.2100)

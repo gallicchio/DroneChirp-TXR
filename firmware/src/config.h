@@ -7,9 +7,10 @@
 #define FW_VERSION_MINOR 2              /* 0.2: rev B (firmware/CHANGES-revB.md); 0.1 was rev A */
 #define POD_ID 0x44434852u              /* "DCHR" (INTERFACES 3.2) */
 
-/* ---- the board this build is for.  POD_RC3 0, the default: rev B RC2.1 (the board being released).  POD_RC3 1: RC3
- * (`make POD_RC=3`, built in build_rc3/; `make test` runs its unit tests as well), netlist revision 1 frozen
- * 2026-12-01 (build/rc3/frozen_hw_rc3_1; docs/review/DECISIONS.md "The pod's RC3"):
+/* ---- the board this build is for.  POD_RC3 1, the default since 2026-12-09: RC3, the board to order (`make`, built in
+ * build/; docs/review/DECISIONS.md "Six questions from the consistency audit").  POD_RC3 0: rev B RC2.1, which will not
+ * be ordered (`make POD_RC=2`, built in build_rc21/; `make test` runs its unit tests as well).  RC3's netlist revision 1
+ * was frozen 2026-12-01 (build/rc3/frozen_hw_rc3_1; docs/review/DECISIONS.md "The pod's RC3"):
  *   - the heater arm line HEAT_ARM on PB9 (pin 48): THERM_N's pull-up is R536 2.2 k from HEAT_ARM, with R552 1 k from
  *     HEAT_ARM to GND and R548-R551 100 k from each HEATn_SET to GND, so every heater's gate is shut until the
  *     firmware drives PB9 high: with the pMCU blank, in reset or in its ROM bootloader (which drives PA9, HEAT2_SET,
@@ -25,7 +26,7 @@
  * RC2.1 has no arm line (THERM_N's 10 k pull-up is on +3V3) and both LEDs sourced by their pins; it runs the same code
  * with the arm line taken as always high. ---------------------------------------------------------------------------- */
 #ifndef POD_RC3
-#define POD_RC3 0
+#define POD_RC3 1
 #endif
 #if POD_RC3
 #define HEAT_ARM_PIN 1                  /* PB9 */

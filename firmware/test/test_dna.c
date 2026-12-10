@@ -67,8 +67,19 @@ static void t_header_and_crc(void)
     CHECK_EQ(crc16_ccitt(h, 40), 0);                /* szgParsePortDNA()'s check */
     CHECK_EQ(h[0] | (h[1] << 8), DNA_IMAGE_LEN);
     CHECK_EQ(h[2] | (h[3] << 8), 40);
-    CHECK_EQ(h[8] | (h[9] << 8), 1850);              /* 5 V: rev B draws 1.84 A with the heaters at 7.5 W (sim/budget.py) */
-    CHECK_EQ(h[10] | (h[11] << 8), 750);             /* 3.3 V: rev B, about 0.65 A with headroom */
+    /* the loads: each board's own image (tools/make_dna.py), covering sim/budget.py's draw for that board (the header's
+     * DNA_BUDGET_*, from build/budget.json; the consistency audit, 2026-12-09) */
+    CHECK_EQ(h[8] | (h[9] << 8), DNA_MAX_5V_MA);
+    CHECK_EQ(h[10] | (h[11] << 8), DNA_MAX_3V3_MA);
+    CHECK(DNA_MAX_5V_MA >= DNA_BUDGET_5V_MA);
+    CHECK(DNA_MAX_3V3_MA >= DNA_BUDGET_3V3_MA);
+#if POD_RC3
+    CHECK_EQ(h[8] | (h[9] << 8), 1850);              /* 5 V: RC3 draws 1.81 A with groups 2-4 at 7.5 W */
+    CHECK_EQ(h[10] | (h[11] << 8), 1600);            /* 3.3 V: RC3 draws 1.45 A with group 1 at 2.48 W; 1.6 A the bound */
+#else
+    CHECK_EQ(h[8] | (h[9] << 8), 1850);              /* 5 V: RC2.1 draws 1.84 A with the heaters at 7.5 W (sim/budget.py) */
+    CHECK_EQ(h[10] | (h[11] << 8), 750);             /* 3.3 V: RC2.1, about 0.72 A */
+#endif
     CHECK_EQ(h[12] | (h[13] << 8), 25);              /* VIO: round seven's SN65LVDS2, two TCA4307s and pull-ups, 24 mA worst case */
     CHECK_EQ(h[14] | (h[15] << 8), 0);               /* not LVDS, not double-wide, not TXR4 */
     CHECK_EQ(h[16] | (h[17] << 8), 330);            /* 3.30 V only */

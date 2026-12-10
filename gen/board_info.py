@@ -43,7 +43,8 @@ SHEET = dict(paper="User", size=(140.0, 225.0), rule="hug", origin=(30.0, 15.0),
              title=TITLE, rev=REV + " RC2.1", date="2026-11-27", company=AUTHORS,
              comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 155.5 mm, 6 layers", LICENCE, "https://" + URL])
 if os.environ.get("DRONECHIRP_REV", "") == "rc3":     # (gen/rev.py: an RC3 build names itself on its sheet and its back)
-    SHEET = dict(SHEET, rev=REV + " RC3", date="2026-12-01")
+    SHEET = dict(SHEET, rev=REV + " RC3", date="2026-12-01",       # (2026-12-09, the consistency audit: RC3's length)
+                 comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers"] + SHEET["comments"][1:])
 ORIGIN = SHEET["origin"]                # the board's top-left corner on KiCad's page
 BUDGET = os.path.join(ROOT, "build", "budget.json")
 FILTER = os.path.join(ROOT, "build", "filter_hb_switched.json")   # the high band as refitted round the band switches
@@ -55,7 +56,8 @@ FILTER = os.path.join(ROOT, "build", "filter_hb_switched.json")   # the high ban
 # first 100 cm2 at JLCPCB's 6-layer base, rising to about $0.06 a cm2 a board on large panels; ENIG), no via-in-pad, the T
 PCB_LAYERS = 6                          # JLC06161H-7628 since round seven (2026-11-25), DroneChirp-ECP5's stack
 VIA_IN_PAD = False
-OUTLINE_DESC = "an 80 x 155.5 mm T (a 50 mm tongue over the Brain-1)"
+OUTLINE_DESC = ("an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1)" if os.environ.get("DRONECHIRP_REV", "") == "rc3"
+                else "an 80 x 155.5 mm T (a 50 mm tongue over the Brain-1)")      # (2026-12-09: RC3's length)
 PCB_MODEL = dict(ref_price=60.0, ref_area_cm2=100.0, per_m2_low=300.0, per_m2_high=900.0, enig_extra=(0.0, 25.0),
                  via_in_pad=(0.0, 40.0))
 

@@ -370,3 +370,30 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - heater group 1 on 3.3 V;
     - the BUK98150 pass devices.
     RC2.1's path is kept. It is rerun, and DETAILS' precision-rails row gives RC3's numbers.
+- **The audit's phase 2: RC3's heater gains, and four ECP5 questions** (the coordinator, 2026-12-09, 22:30;
+  docs/review/CONSISTENCY_2026-12-09_ECP5.md).
+  - **RC3's heater PI gains are re-derived** on placement 9e and the 161.5 mm outline. `make check-gen` fails today
+    because the gains came from a layout solved on the 155.5 mm outline.
+    - The derivation uses RC3's groups: 1.5 ohm strings, group 1 on 3.3 V, the BUK98150-55A, and the 9.98 W total.
+    - The gains are firmware values (config for POD_RC3), not netlist values.
+    - test_heater.c and check-gen must pass.
+  - **ADL5904 current:** both boards use the data sheet's supply current at their operating condition, cited by page.
+    The ECP5's uncited 22/26 mA goes, and so does the pod's "p.?" citation.
+  - **LMK1D1204 at 312.5 MHz:** use the data sheet's IDD at that frequency if it gives one. Otherwise keep 72 mA (its
+    100 MHz maximum) plus 20 %, labelled as a bound.
+  - **The ECP5's power budget is written,** under the pod's guard:
+    - no value the rp17 netlist carries may change;
+    - the old block is kept beside the new one;
+    - its readers (build.py, cases_ecp5, rules_check, doc_check) are rerun.
+  - **The ECP5's 1.2 ohm strings:** the Tj gate no longer bars them with the BUK98150-55A (115.8 C steady, 135.3 C in
+    the fault bound). They stay out of release until the ECP5's resume. That resume decides them against its power
+    budget and the cold-end window they buy, with heater gains on its frozen placement.
+  - **The ECP5's generator sources are fixed now; its netlist changes at its resume (rp18).** No one is routing it,
+    so the sources are corrected now:
+    - REF IN reads +6 dBm in gen/sch_signal.py and gen/silk.py;
+    - LOOP_NOTE prints the ECP5's own loop;
+    - gen/lpf.py tunes REF_MON to 125 MHz, the flight reference, with the comment naming R182;
+    - sim/power_paths.py is ported from the pod's RC3 path.
+    hardware/ (rp17) is not regenerated now. A REF_MON filter tuned for 10 MHz would starve the reference counter at
+    125 MHz, so rp18 must carry the change before the ECP5 is built. That is recorded in HANDOFF_ROUTING 19.c and in
+    its README's status.

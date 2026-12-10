@@ -10,7 +10,8 @@ The contract it implements is [`docs/INTERFACES.md`](../docs/INTERFACES.md) (pin
 ## Building
 
 ```
-make              # build/firmware.elf, .bin, .hex, and the size
+make              # RC3's build/firmware.elf, .bin, .hex, and the size (RC3, the board to order, is the default)
+make POD_RC=2     # RC2.1's, in build_rc21/
 make test         # every host test (about 15 s)
 make gen          # regenerate src/gen/ and test/gen/ (needs python3, numpy, scipy; see below)
 make check-gen    # fail if a committed generated file is stale
@@ -26,7 +27,7 @@ The build needs no Python: the generated headers are committed. `make gen` remak
 | Script | Makes | From |
 |---|---|---|
 | `tools/lmx2572_regs.py` | `src/gen/lmx2572_regs.h`, `test/gen/lmx2572_vectors.json`, `test/gen/lmx2572_delay_table.h` | the LMX2572 register map, field by field, with a table and page for each register (SNAS740B Tables 8-133). It checks itself against the summary map's POR column for all 126 registers, and checks the loop against `sim/pll_loop.py` |
-| `tools/make_dna.py` | `src/gen/dna_image.h` | `tools/pod_dna.json` run through Opal Kelly's own `syzygy-tools.py` (unmodified; a stub stands in for its unused `intelhex` import), then checked against an independent model of DNA spec Table 4 |
+| `tools/make_dna.py` | `src/gen/dna_image.h` | `tools/pod_dna_rc3.json` (RC3) and `tools/pod_dna.json` (RC2.1), each run through Opal Kelly's own `syzygy-tools.py` (unmodified; a stub stands in for its unused `intelhex` import), then checked against an independent model of DNA spec Table 4 |
 | `tools/heater_design.py` | `src/gen/heater_params.h`, `test/gen/thermal_model.h` | `sim/thermal_layout.py`'s model (`sim/thermal.py`'s plate) of the chosen four-group layout, `build/thermal_layout_4g.json`, checked against that file's per-case group powers |
 | `tools/band_table.py` | `test/gen/band_table.h` (the simulator's band-switch model) | `gen/bank.py`, the schematic's filter-bank table (CHANNELS, CODE, PULL, BAND_CODE), checked against the PE42540's pin table (Table 7) and truth table (Table 5), the second switch's wiring (V1 inverted, V2 direct) and the pulls' rows (A: C, B: D). `make test` fails if the header is stale |
 
@@ -254,11 +255,15 @@ BAD_WRITES. The DNA spec (2.3) would allow a NAK. ACKing keeps the STM32 out of 
 
 ### The DNA
 
-`tools/pod_dna.json` specifies:
+`tools/pod_dna_rc3.json` (RC3) and `tools/pod_dna.json` (RC2.1) specify, and `src/gen/dna_image.h` holds both images,
+picked by config.h's POD_RC3:
 
 - manufacturer "Gallicchio Lab", product and model "DroneChirp-TXR", version "B" (rev B hardware);
-- loads: 5 V 1600 mA (the heaters' 6.5 W, 1.3 A, plus the rest of the pod's 0.32 A: sim/THERMAL_LAYOUT.md), 3.3 V
-  750 mA (rev B draws about 0.62-0.65 A: `CHANGES-revB.md`; SYZYGY allows 2 A a rail), VIO 10 mA;
+- loads: 5 V 1850 mA on both; 3.3 V 1600 mA on RC3 (it draws 1.45 A at full heat, group 1's heater on 3.3 V; 1.6 A is
+  the design bound the firmware's cap on group 1 holds: docs/review/DECISIONS.md, "Six questions from the consistency
+  audit") and 750 mA on RC2.1 (0.72 A); VIO 25 mA. make_dna.py refuses a load under sim/budget.py's draw for its board
+  (build/budget.json: "power" RC3, "power_rc21" RC2.1) and writes those draws into the header as DNA_BUDGET_5V_MA and
+  DNA_BUDGET_3V3_MA, which test_dna.c checks against the image (the consistency audit, 2026-12-09);
 - one VIO range, 3.30 V only (min 330, max 330): the gateware uses LVCMOS33 on the S lines. SmartVIO therefore
   sets VIO2 to 3.30 V;
 - IS_LVDS = IS_DOUBLEWIDE = IS_TXR4 = 0, required DNA version 0.0.
@@ -594,8 +599,9 @@ proven) it is 0x0B06, the heaters on. The CAL block (0x80-0xFF) is laid out in `
   default, 125 MHz. Store a 100 MHz lab reference here (autodetect does not try it), and clear it before flight;
 - a CRC-16 at 0xFE.
 
-The two boards. `make` builds RC2.1's firmware (build/); `make POD_RC=3` builds RC3's (build_rc3/: config.h
-POD_RC3), and `make test` runs both boards' unit tests. RC3 differs in its pins (HEAT_ARM on PB9, armed once the
+The two boards. `make` builds RC3's firmware (build/; config.h POD_RC3 1, the default since 2026-12-09); `make POD_RC=2`
+builds RC2.1's (build_rc21/), and `make test` runs both boards' unit tests and SmartVIO runs (21,156 and 18,806 checks,
+0 failures, 2026-12-09). RC3 differs in its pins (HEAT_ARM on PB9, armed once the
 TMP117s' limits are checked; REFBUF_SEL on PC14, so the LSE is never enabled; the LOCK LED sinking into PC13; the
 HEAT LED on HEAT_ARM itself) and its heaters (group 1 on 3.3 V; 0.5 ohm senses; full scales 831/553 mA capped at the
 design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (DRONECHIRP_REV=rc3 tools/heater_design.py, from T2's build/thermal_layout_rc3_cover.json).
