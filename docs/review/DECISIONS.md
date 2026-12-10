@@ -262,3 +262,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       ground pour, with 2 or more ground vias in that pour within 1.5 mm.
     - The via in the pad is preferred, since the pad is the converter's analog ground.
     - Like the CostasLink paddle lesson, ep_vias must count every ground pad under a chip, named in EP_MIN or not.
+- **+3V3_PLL's 1 % drop: copper first, remote sense only as the fallback** (the coordinator, 2026-12-09, from Pod
+  layout agent 19's hand-back). Plan g7's test (pb10) held 0.899 %, with an F.Cu feed of 43 mm and 34 mm on In2. g8's
+  rails stage goes round the 17 newly planned rows: 83 mm on F.Cu and 51 on In2, 1.21 %. x3's finished board reads
+  1.28 %. The limit stays at 1 % with no waiver, as RC3_PLAN D4 says.
+  - **First:** put the feed back on pb10's line on the closed board, or as a plan row, moving whichever of the 17 rows
+    stands in its way. Or add a parallel run on another layer, over the same bridge.
+  - **Fallback, approved here if copper cannot reach 1 %:** remote sense, as +2V5_CML has it.
+    - A new net SNS_PLL from U404 pin 8 to the centre of U102's VCC pins.
+    - 1 uF from SNS to OUT at U404; 100 ohm at the sense point.
+    - The sense line is 0.15 mm on an inner layer between ground fills, 0.35 mm or more from any fast net.
+    - A new frozen netlist set, and sim/pi/cases_pod.py's sense point moved.
+    - The sense line must pass clk_clear and analog_ref, since it feeds the PLL's regulator loop.
+  - **Not now: moving U404 beside U102.** CostasLink's 12-09 lesson asks first why a part that fails a rail gate is
+    where it is. Here the answer is the regulator corner, where all the LDOs sit by the cold end, and moving one into
+    the heated zone redraws the zone's heat. It is recorded for the ECP5's resume and any later pod revision.
+  - Why the limit matters little in the circuit but stays: the LMX2572 runs from 3.15 V. 3.29 V, less the regulator's
+    1 % and a 1.28 % drop, leaves 3.21 V. The 1 % is the plan's own bar, and pb10 shows the board can meet it.

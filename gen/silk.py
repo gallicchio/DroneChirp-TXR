@@ -112,11 +112,14 @@ import os as _os, time as _time
 RELEASE_DATE = _os.environ.get("DRONECHIRP_RELEASE_DATE") or _time.strftime("%Y-%m-%d")
 OWNER = BI.AUTHORS.split(" and ")[0]                 # "Jason Gallicchio"
 # (agent 13: the coordinator's order, all four where they fit; the name stands two lines from the URL, not beside it)
-IDENT_RC3 = [(RELEASE_DATE, BI.TITLE, OWNER, BI.URL, BI.LICENCE.split(",")[0].split()[-1]),
-             (RELEASE_DATE, BI.TITLE, OWNER, BI.URL),
-             (RELEASE_DATE, OWNER, BI.URL),
-             (RELEASE_DATE, BI.TITLE, OWNER),
-             (RELEASE_DATE, BI.TITLE),
+# (Pod layout agent 19, 2026-12-09; Jason's order via the coordinator, CostasLink Prompt 55) with room, top to bottom:
+# the board's name, "Jason Gallicchio", the date, the URL (the licence after them where it fits); short of room the
+# lines go from the bottom of the priority list (date, name, Jason, URL): the URL first, then Jason, then the board's
+# name; the date goes last.  (The name's larger size is not done here: one block is one KiCad text, one size.)
+IDENT_RC3 = [(BI.TITLE, OWNER, RELEASE_DATE, BI.URL, BI.LICENCE.split(",")[0].split()[-1]),
+             (BI.TITLE, OWNER, RELEASE_DATE, BI.URL),
+             (BI.TITLE, OWNER, RELEASE_DATE),
+             (BI.TITLE, RELEASE_DATE),
              (RELEASE_DATE,)]
 IDENT_TOP_Y = _O_vis.gy(118.0)                                  # board mm: the top block below this (the SMA slot's side of the zone)
 IDENT_STEP = 0.25                                   # mm, the cells the block's place is looked for on

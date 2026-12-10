@@ -430,6 +430,59 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   build/rc3/runs/c15h_s13/hardware/DroneChirp-TXR.kicad_pcb 13 "INJ0_N,SPI_SCK,PLL_SYSREFREQ,HEAT3_I,REF_OUT2N,
   Net-(Q501-G),Net-(C501-Pad1),Net-(D402-K),+5V_HEAT,CML_SNS_B,FF_NTC_A_P" 9e DRONECHIRP_NEGOTIATE=1 DRONECHIRP_HALO=1`;
   z2 the same with DRONECHIRP_ANALOG_OUTER=1 (finish item b). Both on gen g8b (THERM_N/C540, J1's mask).
+- **tools/rc3/finish.sh TAG BOARD [STEPS] (new, 16:45):** the finish's copper steps in order (tp: move_part TP424;
+  islands: gnd_islands; stitch: stitch_rc3 all steps; grow: grow_vias), each board kept in build/rc3/finish/TAG/N_step/,
+  then every gate into build/rc3/finish/TAG/gates/ (kicad_pieces refilled, checks.py, clk_clear, analog_ref, mask_dams,
+  anchor_check with TP424 allowed, rules_check's JLC rows, pair_skew, sim/pi, heater_tj, thermal_gate) and the verdict
+  lines in gates.txt. Rehearsal on a18_x3's board (finish/dry_x3, PGID 2906458): tp moved TP424 to (43.70, 33.40) B;
+  islands joined J802.2 (2 vias), no spot for C132.1, C440.2, C540.2 (g6a's plan: g8b plans all three); stitch 229 vias.
+- **c15 complete (17:45; KiCad nets / links):** s1 14/19, s2 15/19, s3 13/17, s4 14/19, s5 13/17, s6 14/19, s7 14/20, h8
+  13/17, h9 13/18, h10 14/18, h11 13/18, h12 16/20, **h13 12/16**, h14 14/18. In nearly every seed: INJ0_N, SPI_SCK,
+  PLL_SYSREFREQ, HEAT3_I, REF_OUT2N, Net-(C501-Pad1), Net-(D402-K), +5V_HEAT, CML_SNS_B (and FF_NTC_A_P/N, FF_EN_B,
+  Net-(Q501-G), PLL_SYNC, PLL_CE, VTUNE_MON in some). Kept: s3, h8, h9, h13 (the rest pruned).
+- **y1 done (17:43):** x3 rebased onto g8b: KiCad 9 nets / 17 links (GND 4, +3V3, SNS_CML 2, SNS_SCL 4, F9PA_SDA_C,
+  Net-(Q501-G), REF_MON_AC, REF_MON_BIAS 2, DET_CLK); router 9 after the repair and after the negotiation.
+- **Closure steps running (17:47):** z1, z2 on c15h_s13 (router 12 -> 8 after the first repair, in the 2400 s wider
+  repair); **y2** (PGID 2939345) on y1's board: rip SNS_CML, SNS_SCL, F9PA_SDA_C, Net-(Q501-G), REF_MON_AC,
+  REF_MON_BIAS, DET_CLK, +3V3, negotiation and halo on; **z3** on c15h_s8 (its 12 signal nets).
+- **Silk order (17:50, gen/silk.IDENT_RC3):** Jason's order via the coordinator: name, "Jason Gallicchio", date, URL
+  (licence after, where room), dropping URL, then Jason, then the name; the date last. Not done: the name in a larger
+  size (one block is one KiCad text). Runs launched before 17:50 (z1, z2, z3, y2) carry the old order: the closed
+  board needs one more rework (or a silk pass) on today's gen.
+- **Rehearsal dry_x3 done (17:12; build/rc3/finish/dry_x3/gates.txt):** the script runs end to end (pair_skew now runs
+  before checks.py and feeds its lane row). On x3's board after the finish: KiCad 4 nets / 6 links; checks.py FAILs
+  fast_return 42 of 113, power_vias 92, gnd_pad_via 7, sma_legs 1 (J402: g6a's plan, g7 clears it), shunt_gnd 10 of 18,
+  edge_stitch 288 mm in 17 gaps (g6a: no edge plan); tp_ground, ep_vias, copper_short, layer_marks PASS; clk_clear 3,
+  analog_ref 6 nets, mask_dams 20 (J1: fixed in gen/board.py since), anchor 0 drifted; DC **+3V3_PLL 1.280 % FAIL** on a
+  finished board too (so not a plan-test artefact: the LMX2572's feed is about 120-160 mm long), +2V5_CML 0.111 % and no
+  IPC row (the widening fixed it), the others pass; PDN U407/U901 not failing (pb11's 10 ohm was the planned board);
+  Tj and thermal PASS.
+- **n9 ended (17:30):** 24 whole at the plan point, +5V in pieces after the rails, the nine 2 in pieces after their
+  negotiation (SNS_CML, SZG_SDA): not folded. A g9 that plans all the heater links and c15's walled set together needs
+  the rails trialled in the same negotiation (the trial negotiates only its own set; rails are routed after, hard).
+- **State at hand-back (18:00):** running z1 (PGID 2905119) and z2 (2905607) on c15h_s13, router 8 in pieces in their
+  further repair; y2 (2939345) on y1's board; z3 (2940048) on c15h_s8. Nothing else of mine runs. gen/ = g8b + the silk
+  order + the analog-outer and halo code (both off by default); gen/*.py and rc3_slow.json (1de5ec192f5d) are what the
+  next rework uses.
+- **Safe to delete:** build/rc3/runs/a19_n6b (n6's rows, superseded), a19_n9 (not folded), pb11 (pb12 supersedes; its
+  gates are in build/rc3/gates), a18_n5 once g8's provenance is no longer needed (its rows file is the fold's source:
+  keep a18_n5_rows.json), c15_s3/c15h_s9 once a closure line closes; build/rc3/finish/dry_x3 (the rehearsal).
+- **Next, in order (16:55):**
+  1. Judge z1/z2 (closure on c15h_s13) and y1 (x3 rebased onto g8b) by tools/rc3/kicad_pieces.py on each finished board.
+     Take the lowest; next step: rework.sh on it with its nets in pieces and the walls its log names (15 or fewer),
+     DRONECHIRP_NEGOTIATE=1 DRONECHIRP_HALO=1 (and DRONECHIRP_ANALOG_OUTER=1 if z2 did not cost nets). A net walled by a
+     planned row: skip that row (DRONECHIRP_SLOW_SKIP) and name both. Repeat to 0 by both counts, GND included.
+  2. On the closed board, DC: +3V3_PLL (1.21 % on the plan) and the +2V5_CML 0.2 mm In2 run (IPC row) as the finished
+     board reads them (the full flow widens rails); if over, rip +3V3_PLL alone with its walls, or widen the neck.
+  3. tools/rc3/finish.sh on the closed board, then the items the script does not do: power_vias local fixes to 0;
+     fast_return outside the EM boxes (TX1's vias by J1: no spot on the plan) and the S6 list with box names (J701/J801
+     launches for the ruled vias; shunt_gnd's 18; gnd_pad_via's filter lands; the lane and pick-off vias); clk_clear 0
+     FAIL; analog_ref listed or fixed; mask_dams 0 (J1's 0.04 mm margin is in gen/board.py); rules_check rows listed
+     (spacing_3w fast/RF pairs, acid_trap, in5_split crossings by net); lane re-tune (pair_skew's lane row, 5 ps) and
+     the pairs pair_skew flags; silk (board name largest, "Jason Gallicchio", date, URL; RF jack labels first); the
+     sheet hug; the mech cover for the 6 mm longer board; final Tj/thermal/PDN (U407, U501, U901 at 1 kHz); checks.py,
+     DRC, JLC; RC3_PLAN 7's table against RC2.1 (checks.py --compare); docs/review/RC3_GATE_MAP.md for item 2 of the
+     CostasLink list. Report "ready to install"; do not install.
 - **CostasLink item 6 (CPL rotation against JLCPCB's land patterns):** mfg/make_release.py (shared) imports
   footprint_check and jlc_rotation and fits every code on top and bottom (lines 46-48, 132-199): met at release, after
   the install.
