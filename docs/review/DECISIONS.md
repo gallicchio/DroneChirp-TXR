@@ -423,3 +423,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - PLL_SYSREFREQ crossing U104-OUT1_P.
     They are accepted as listed. Under the 12-09 clk_clear ruling, current-sense lines are slow nets and are listed,
     not gated, and PLL_SYSREFREQ is a static control line. S6 gets the three runs with their lengths and gaps.
+- **The closing board's plan, and no g9b write-back** (the coordinator, 2026-12-10, 04:25, from Pod layout agent 21's
+  hand-back).
+  - The zt boards carry zs61's free routes for its five soft nets, not g9's rows. They are not written back into the
+    plan as a g9b: re-planning whole rows moved the rails in every trial.
+  - The release board's provenance is recorded instead, in LAYOUT.md: the base campaign and seed, the plan at each
+    step, and each closure step's seed and rip list. Every plan file in that chain is tracked in git.
+  - The finish's fix step reads the closing board's own plan test (FIX_PLAN). A board whose planned copper fits
+    neither g8b's (pb12) nor g9's (pb13) comes to the coordinator before its finish.
+  - A closure step also runs on c16_s22 (9/10), a line built purely on g9, so a closed board can match the installed
+    plan.
+  - **Follow-up (04:30), from Pod layout agent 22's provenance count.** c16_s22 carries all 326 of g9's own items, so
+    its closure line (zu) is pure g9 and finishes with FIX_PLAN=pb13. zs61, and so any zt board, fits neither plan:
+    its repair and its free soft nets re-routed about 700 planned items, though the electrical rows checked are whole
+    (SNS_CML 84/84, VIO 206/209, REF_FILTA 20/21).
+    - The zu line is preferred for release.
+    - A zt board that closes first is finished at once as a candidate, with FIX_PLAN=pb12. Before its finish:
+      plan_in.py checks every electrical row, and moved_rows.py against pb12 puts every EM box with re-routed planned
+      items on S6's list with counts.
+    - The release board is a zu board if it closes within two steps of the zt board and its gate table is as good or
+      better. Otherwise it is the zt board, with its chain and moved-rows list recorded. The coordinator decides on
+      both tables.

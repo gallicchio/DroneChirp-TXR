@@ -855,6 +855,41 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   c16_s13/s8/s21/s23/s24 once their numbers are recorded (boards kept, 16 MB each); a20_zs62 (zs61 is the base);
   build/rc3/a21/rc3_slow_g9T_candidate.json, moved_g9T.json; run a21_r82 when it ends behind zs61.
 
+### Pod layout agent 22's state (2026-12-10, from 04:21; kept current)
+
+- **Task:** RC3 from agent 21's hand-back to "ready to install": closure to 0 nets / 0 links by KiCad's count
+  (tools/rc3/kicad_pieces.py), the closing board's provenance (no g9b write-back), the finish with its own plan test
+  as FIX_PLAN, the gates against RC2.1, the docs. Not to install into hardware/. PGIDs: build/rc3/a22_pgids.txt.
+- **Adopted (04:21):** a21_zt91 (3426940), a21_zt92 (3427442): router 5 in pieces after the first pass, in the wider
+  repair. The c16 campaign shell (3403878) had already exited. **a21_r82 stopped (04:26):** router 11 in pieces after
+  its negotiation (8 -> 12, undone), behind zs61's 6/9; pruned to run.log, run.sh, INPUTS.txt (it wrote no board).
+- **The pure-g9 line: a22_zu01 (3449068, 04:23, seed 101) and a22_zu02 (3450699, 04:26, seed 102), a closure step on
+  c16_s22 (KiCad 9/10).** Rip its 8 stuck nets INJ0_N, PLL_SYNC, SPI_SCK, Net-(C515-Pad1), REF_OUT2N, Net-(Q501-G),
+  Net-(D402-K), +5V_HEAT and 7 router signal walls within 1.2 mm of their KiCad link ends (DET_CLK at 3 of REF_OUT2N's
+  ends, PLL_CE at both of PLL_SYNC's, Net-(U201-R) at R285.2 on F/B/In3, FF_NTC_A_N at U105.4, Net-(C509-Pad2) at
+  R504.2, VTUNE_MON at R125.1, ATTA_LE at SPI_SCK's via end); +5V_HEAT's g9 rows relaid hard (rework.sh's default:
+  c16_s22 is on g9, so its planned copper stays g9's); NEGOTIATE, HALO, ANALOG_OUTER. c16_s22's GND link is a
+  'GND top' F.Cu island (agent 21: C827.2), left to the finish's islands step. Its other link ends are walled only by
+  planned rows, rails or fast nets.
+- **Provenance (tools/rc3/plan_rows.py BOARD OLD_SLOW NEW_SLOW, new): each plan row's segments and vias looked for on
+  the board, per net.** g8b -> g9: 25 g8b-only items, 326 g9-only, 2340 common. Found (g8b-only / g9-only / common):
+  pb12 25 / 74 / 2312 (28 rails-stage items refused); pb13 2 / 326 / 2340; **c16_s22 2 / 326 / 2278: purely g9** (tidy
+  and tune trim 1-2 items a net; SNS_SDA 18); c15h_s13 25 / 50 / 2269 (g8b); a19_z2 24 / 29 / 1878; **zs61 2 / 23 /
+  1635: neither plan.** z2's repair and zs61's 19 soft nets (routed free) re-routed about 700 planned items: S_RX_SEL
+  6/118, TX_EN_3V3 19/116, +5V_HEAT 0/44, SPI_MOSI 14/37 (its U102 escape, planned for clk_clear), Net-(U201-R_N)
+  0/13, MON_5V 0/8, SNS_SDA 7/141, SNS_SCL 29/159, FF_NTC_B_N 3/24; none of g9's new rows (HEAT1-4_I, CML_SNS_B,
+  PLL_SYSREFREQ, C501 are router copper there). SNS_CML 84/84, VIO 206/209, REF_FILTA 20/21. So a zu board's
+  FIX_PLAN is pb13; a zt board is mixed (g8b's surviving rows plus re-routed ones).
+- **tools/rc3/plan_in.py gained --box all (the whole board) and --nets A,B.** Whole-board noise of the full flow (tidy,
+  fan-out trims): c16_s22 against pb13 343 non-rail items, zs61 against pb12 968.
+- **The coordinator's ruling (04:30, DECISIONS.md): the zu line (pure g9, FIX_PLAN=pb13) is the preferred release
+  line,** one more step from its better board after each pass until 0 or a stall. If a zt board closes first it is
+  finished at once as a candidate (FIX_PLAN=pb12, gates.sh, the gate table, every output under its own directory),
+  with plan_in.py on every electrically planned row (the 22:45 list: lanes, rails, the REF IN network, OSCin,
+  REF_FILTA, REF_SQIN, SQ_P, FFQ_B, INJ1_P, the clocks, the ground joins; SNS_CML) and moved_rows.py against pb12 on its
+  re-routed planned items, each EM box with moved items on S6's list with counts; SPI_MOSI's escape by clk_clear. A zu
+  board ships if it closes within two more steps after the zt board closes, with a gate table as good or better.
+
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
 - **Task:** RC3 from agent 18's hand-back (below) to "ready to install": g8 (n5 folded), its plan test and gates,

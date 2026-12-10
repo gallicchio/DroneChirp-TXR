@@ -1,4 +1,4 @@
-"""plan_in.py PLANNED.kicad_pcb ROUTED.kicad_pcb [--box NAME] [--tol MM] -- (Pod layout agent 10, 2026-12-01; RC3 step 0,
+"""plan_in.py PLANNED.kicad_pcb ROUTED.kicad_pcb [--box NAME|all] [--nets A,B] [--tol MM] -- (Pod layout agent 10, 2026-12-01; RC3 step 0,
 docs/RC3_PLAN.md D8 and section 4) whether a planned board's copper is all in a routed board, box by box.
 
 A planned board (gen/board.py --planned) holds only the generator's planned copper and the fan-outs; the routed board
@@ -9,8 +9,9 @@ ROUTED is printed with what ROUTED has nearest on its net.  Rails (gen/routes.IN
 are counted apart: RC3 re-lays them as planned copper (D4), so they are not "kept".
 
 The boxes are RC3_PLAN section 4's kept regions, as bank_diff ran them for RC2.1 (build/podfix/rc2_1/bank_diff_rc2.txt)
-plus the flip-flops' legs and the channel lines.  Board mm from the outline's top-left corner.  KiCad's python;
-exit 1 if any non-rail item is missing."""
+plus the flip-flops' legs and the channel lines.  Board mm from the outline's top-left corner.  (Pod layout agent 22,
+2026-12-10: --box all is the whole board, for the closing board's electrically planned rows outside the boxes too;
+--nets keeps only the named nets' planned items.)  KiCad's python; exit 1 if any non-rail item is missing."""
 import math, os, sys
 import pcbnew
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -34,6 +35,11 @@ if "--tol" in args:
 only = None
 if "--box" in args:
     k = args.index("--box"); only = args[k + 1].split(","); del args[k:k + 2]
+if only == ["all"]:
+    BOXES = {"all": (-5.0, -5.0, 200.0, 300.0)}
+nets_only = None
+if "--nets" in args:
+    k = args.index("--nets"); nets_only = set(args[k + 1].split(",")); del args[k:k + 2]
 pa, pb = args[:2]
 RAILS = {"+2V5_CML", "+3V3", "+3V3_RF", "+3V3_PLL", "+5V", "+5V_HEAT", "+2V8_GNSS", "VIO", "+3V3_SZG"}
 is_rail = lambda n: n in RAILS or n.startswith("ISNS_") or n.startswith("HEAT") or n.startswith("Net-(Q50") \
@@ -53,6 +59,8 @@ def items(path):
 
 
 A, B = items(pa), items(pb)
+if nets_only:
+    A = [it for it in A if it[0] in nets_only]
 byB = {}
 for it in B:
     byB.setdefault((it[0], it[1]), []).append(it)
