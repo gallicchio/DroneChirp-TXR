@@ -78,13 +78,14 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 **RC3 is the board to be ordered, and it is being routed (2026-12-10).** It is a pass through the generator with a
 full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
-- Its plan (supply rails, transceiver lanes and hand-planned rows) is g9, installed 2026-12-10. Its plan test lays
+- Its plan (supply rails, transceiver lanes and hand-planned rows) is g9.2, installed 2026-12-10. Its plan test lays
   every planned item with none refused and every supply rail whole, and passes the heater-temperature and
   thermal-timing gates. Its voltage-drop gate fails only on +3V3_PLL (1.47 % against 1 % on the planned board); the
   finish's widening step brought that rail from 1.16 % to 0.897 % on an earlier board, and must do so again on the
   closed one.
-- The routing is being closed by rip-and-rework. The best board so far has 4 nets left in pieces by KiCad's count
-  (2026-12-10, 05:50); two closure lines are running, one of them built entirely on the g9 plan. [docs/LAYOUT.md](docs/LAYOUT.md) has the latest.
+- The routing is being closed by rip-and-rework. The best board so far has 3 nets left in pieces by KiCad's count
+  (2026-12-10, 07:25); two closure lines are running, one of them built entirely on the plan.
+  [docs/LAYOUT.md](docs/LAYOUT.md) has the latest.
 - Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
   RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
 

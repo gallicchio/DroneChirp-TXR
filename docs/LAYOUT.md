@@ -968,6 +968,14 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   board and +2V8_GNSS, GND, Net-(L289-Pad1) no worse by KiCad's count. The closing board gets g9.1's +5V_HEAT row and
   g9.2's seven rows before its finish (tools/rc3/restore_items.py PLAN_BOARD BOARD OUT NET BOX, new: a plan board's
   copper of a net in a box that the board lacks, put back; a tidy-trimmed track replaced).
+- **plan_gates_pb14 (06:39-06:45): every verdict as pb13's;** DC +5V's worst heater string R533 2.080 % (pb13 2.085 %),
+  +3V3_PLL 1.471 % (the finish's pll step), the rest unchanged, no MODEL GAP; heater strings' PDN R522 1.862 -> 1.837,
+  R533 11.95 -> 11.31, R547 8.71 -> 8.69 ohm; DRC 816 -> 815 violations, 198 -> 197 unconnected; thermal P2f 3.36 /
+  4.15 ps, Tj PASS.
+- **pb15 (g9.2, 06:43-07:03): early 143, lanes 10, local 32, plan 2499 items, all 0 refused; rails in pieces none;
+  plan_ends.py 0 (88 free ends); KiCad's count on the refilled rails board (the run's rules): GND 7 and SNS_SCL 14
+  links as pb14 (the plan board's open rows), +2V8_GNSS, Net-(L289-Pad1), +5V_HEAT, +3V3, G0_QB whole.**
+  plan_gates_pb15 (PGID 3522211) from 07:03.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
