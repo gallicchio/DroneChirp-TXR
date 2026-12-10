@@ -1033,6 +1033,23 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   several --moved files (FILE=LABEL,...) and lists g9.2's in-box joins (lane1, legs0) as fixed entries.
 - **Helper a22h (from 07:41, report by 09:15):** why the SAWs swing more on RC3 than RC2.1 (P2f 4.15 against 3.42 ps
   worst), and what recovers it short of moving parts; report only, scratch build/rc3/a22h/.
+- **a22h's report (08:01; files build/rc3/a22h/, exp/summary.txt one line a what-if; the gate's own model, both baselines
+  reproduced exactly, RC3 4.15 / RC2.1 3.42 ps): all of RC3's excess is the hot day** (worst P2f by flight case: RC3
+  prop wash 3.45, hot day 4.15; RC2.1 3.42, 1.98). **Not the cans' spot** (with no heater on, the field rises +16.75 C
+  at the SAWs and at the loop sensors alike). **The heaters:** at 65 C on a 40 C day the loops back off to 1.01 W
+  (group 1 0.099 W, group 4 0.078 W; D 25 C, under RC3's own D_min 26.5 C), 97 % of a group's heat is then in its
+  pass device (the string takes 0.3 P^2), and layout A put **Q501 at (70.0, 53.5), 13.7 mm from its sensor U505 and 18
+  mm from lane 1's cans** (RC2.1: 27.5 and 11 mm): the heat withdrawn comes from beside the sensors, so the SAWs lose
+  only 88-90 % of what the sensors lose (RC2.1 95-103 %). Alone: Q501 back at RC2.1's spot 2.92 ps (-1.23); the 1.5 ohm
+  strings cost 0.75 (2-ohm-equivalent split 3.40); caps and the 9.98 W total no effect; group 1 on 3.3 V +0.08 (the
+  gate does not model it). **Recovery without moving parts:** set point 67.5 C 3.87 (group 2 at 99 % of its cap in prop
+  wash, flight h +10 %), 69 C 3.69 (PLL 84.2 C), 70 C 3.58 (PLL over its rating); THERMAL.md 14's campaign rule already
+  flies a 40 C day at 69 C, but its 0 C campaign at 55 C gives prop wash 4.82 (over 4.6); cold-slot edge bridges widened
+  to 3.0 mm (an Edge.Cuts / gen/outline COLD_BRIDGES change, +0.22 W in prop wash) 3.78; GNSS-strip outer fill +0.3
+  3.86; 67.5 C + 3 mm bridges 3.48 (laid copper 2.98). **With the copper as laid** (a 10 mm coverage map of pb15 and
+  RC2.1's board): RC3 3.64 against RC2.1 4.58 (RC2.1's groups 2-3 hit their caps in prop wash at flight h +10 %; 2.67
+  without that variant): **RC3 ahead on P2f by the laid map, its hot-day SAW swing still the larger.** Not settled: the
+  map's coarseness, the bridges' rules and cold-end window, the cold campaign's set point. For the coordinator.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

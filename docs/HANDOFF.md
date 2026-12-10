@@ -66,10 +66,17 @@ Read these, in this order:
 4. **The gate table against RC2.1**, by the same gates (`GATES_REV= tools/rc3/gates.sh`; RC2.1's results are in
    build/rc3/rc21_gates/gates). The floor rule: RC3 must beat RC2.1 on every gate. Any gate it does not beat goes to
    the coordinator item by item. These are open:
-   - **Thermal timing:** P2f is 4.15 ps worst on the plan, against RC2.1's 3.42. Both are inside the 4.6 ps gate. Most
-     of the gap is the GNSS SAW filters' temperature swing (3.18 against 2.35 ps). RC3 is ahead of RC2.1 on every other
-     thermal row. Rule on it with the closed board's number. Something short of moving parts may recover it: the
-     copper near the SAWs, or the firmware's split of power between the heater groups.
+   - **Thermal timing** (the 08:03 ruling): P2f is 4.15 ps worst on the plan, against RC2.1's 3.42. Both are inside
+     the 4.6 ps gate.
+     - The excess is all on the hot day. Q501 sits 13.7 mm from its sensor U505 (RC2.1: 27.5 mm), and the 1.5 ohm
+       strings put the backed-off heat in the pass devices.
+     - No hardware change for RC3: Q501's spot is listed for the next placement.
+     - Judge the closed board by the gate's own model, with its bridge copper taken from the board. A remaining
+       hot-day-only deficit under 4.6 is accepted and stated plainly in the README.
+     - **Open:** the 0 C campaign at a 55 C set point reads 4.82 ps in prop wash. Run the gate's model at each of
+       docs/CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1. Any case over 4.6 brings a campaign-rule
+       change.
+     - The helper's work is in build/rc3/a22h/ and docs/THERMAL.md.
    - **+3V3_PLL:** 1.471 % on the plan against its 1 % gate. The finish's pll step (tools/rc3/widen_net.py) brought it
      from 1.16 % to 0.897 % on an earlier board. If it can't do the same here, the number comes to the coordinator
      before the approved remote-sense fallback is used.

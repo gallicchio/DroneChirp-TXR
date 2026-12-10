@@ -493,3 +493,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     g9.2 rows hard (1.0 mm, with g9.1's jog to the trunk via). On the closed board, +5V_HEAT's narrowest segment
     between the entry pour and the strings must be at least 0.80 mm. The finish rehearsal on zv93 (FIX_PLAN pb12)
     stands as a rehearsal only.
+- **RC3's thermal timing against RC2.1: no hardware change for RC3** (the coordinator, 2026-12-10, 08:03, from Pod
+  layout agent 22's helper; build/rc3/a22h/).
+  - The finding:
+    - RC3's P2f excess over RC2.1 (4.15 against 3.42 ps worst) is all on the hot day: in prop wash RC3 reads 3.45
+      against RC2.1's 3.42.
+    - At 65 C on a 40 C day the loops back off to about 1 W, and 97 % of a group's heat is then in its pass device.
+    - Layout A put Q501 13.7 mm from its sensor U505 (RC2.1: 27.5 mm), so the withdrawn heat comes from beside the
+      sensors. The SAWs lose 88-90 % of what the sensors lose (RC2.1: 95-103 %).
+    - With Q501 at RC2.1's spot, P2f is 2.92 ps. With 2 ohm-equivalent strings, 3.40.
+  - The ruling:
+    - RC3 keeps its placement, strings and outline. It passes the 4.6 ps gate, and the real fix is a placement change
+      that would re-open the routing. Q501 at least 25 mm from its sensor is listed for the next placement.
+    - The floor rule on P2f is judged on the closed board by the gate's own model, with its bridge copper taken from
+      the board, as RC2.1's 3.42 was. The 10 mm coverage map is context only: it puts RC2.1 at 4.58.
+    - If RC3 is still behind RC2.1 there but under 4.6, the exception is accepted for RC3: hot day only, cause known,
+      fix listed. The README says so.
+    - Hot-day flights already use the campaign rule's higher set point (69 C on a 40 C day: 3.69 ps).
+  - **Open:** the 0 C campaign at a 55 C set point reads 4.82 ps in prop wash, over 4.6. The gate's model runs at each
+    of CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1 alike. Any campaign case over 4.6 brings a
+    change to the campaign rule.
