@@ -5479,7 +5479,7 @@
 ]
 },
 "+5V_HEAT": {
-"from": "trial b6b (agent 15, 2026-12-08: placement 9b, the cold end grown 6 mm; +5V_HEAT planned before Q504-G) (on the plan before the sense lines)",
+"from": "trial b6b (agent 15, 2026-12-08: placement 9b, the cold end grown 6 mm; +5V_HEAT planned before Q504-G) (on the plan before the sense lines); plan g9.1 (Pod layout agent 22, 2026-12-10, the coordinator's ruling): the F.Cu feed's end (38.2, 38.3) joined to the trunk via at (38.45, 39.2) by a 1.0 mm jog (it met the 'entry' pour only edge to edge: KiCad counted +5V_HEAT in pieces on every g9 board, and tidy trimmed the feed as a stub)",
 "rows": [
 [
 "line",
@@ -6101,6 +6101,22 @@
 [
 38.2,
 38.3
+]
+],
+1.0
+],
+[
+"line",
+"+5V_HEAT",
+0,
+[
+[
+38.2,
+38.3
+],
+[
+38.45,
+39.2
 ]
 ],
 1.0

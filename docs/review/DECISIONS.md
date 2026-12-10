@@ -444,3 +444,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The release board is a zu board if it closes within two steps of the zt board and its gate table is as good or
       better. Otherwise it is the zt board, with its chain and moved-rows list recorded. The coordinator decides on
       both tables.
+  - **Follow-up (06:20): the zu line lays every g9 row hard, and +5V_HEAT's planned feed is fixed as g9.1.**
+    - zu01 (KiCad 7/9) had drifted off g9: the rework took the rows of nets it did not rip as router copper, and it
+      re-routed 14 nets' g9 rows (178 of g9's 326 own items kept). From zu01 on, the zu line runs with ROWS_ALL=1. If
+      that stalls, the zt line becomes the release line.
+    - +5V_HEAT's F.Cu feed, the same row in g8b and g9, ends with its edge exactly on the entry pour's edge, the only
+      joint to its two trunk vias. KiCad counts that edge-to-edge touch as unconnected, even on pb13's refilled plan
+      board. gen/tidy.py's _touches tests only filled zone area, so it trimmed the feed as a stub. g8b boards closed it
+      only where the router added a join.
+    - The fix is at the source, g9.1:
+      - the feed joins the trunk via at (68.45, 54.2) directly by an F.Cu jog at the row's width;
+      - the plan test pb14 must be clean, with +5V_HEAT whole by KiCad's count;
+      - tidy's _touches counts an unfilled same-net zone's outline, checked by listing every item it now keeps on
+        pb13's board.
+      The closing board gets g9.1's +5V_HEAT row before its finish, recorded in its chain.
+  - **Follow-up (06:32): g9.1 installed, and tidy's zone test is left as it was.** g9.1 changes one line of
+    +5V_HEAT's row (an F.Cu jog to the trunk via). Checked on pb13's refilled board: +5V_HEAT whole, no new DRC
+    violation. Plan test pb14 runs on it. The tidy change is dropped:
+    - the flow fills every zone before tidy, so its new branch never fires;
+    - tested on an unfilled board, it kept one stub that joins nothing (451 of its 452 kept items were real joints).
+    The patch is kept unapplied. The class is caught in the plan instead: tools/rc3/plan_ends.py lists every planned
+    end that only touches, or nearly touches, its own net's pour or via.

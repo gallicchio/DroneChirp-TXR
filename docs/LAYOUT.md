@@ -889,6 +889,26 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   REF_FILTA, REF_SQIN, SQ_P, FFQ_B, INJ1_P, the clocks, the ground joins; SNS_CML) and moved_rows.py against pb12 on its
   re-routed planned items, each EM box with moved items on S6's list with counts; SPI_MOSI's escape by clk_clear. A zu
   board ships if it closes within two more steps after the zt board closes, with a gate table as good or better.
+- **zt91 / zt92 ended (05:39 / about 05:48): KiCad 4 nets / 8 links each** (zs61 6/9): SNS_SCL, SNS_SDA (5+1 and 2+4
+  links), Net-(C501-Pad1) (C501.1 to its B.Cu track, 6.0 mm), Net-(R520-Pad2) (R521.1 to R520.2, 5.5 mm); D404.1's GND
+  link gone (g9's local row). Router 5 after the repair; negotiation 4 -> 10 (zt91) and 4 -> 8 (zt92), undone. A tie:
+  zt91 is the base, zt92 pruned. **a22_zv93 (3486019) and a22_zv94 (3486024), from 05:49:** the next step on zt91: rip
+  the 4 plus IMU_SA0, Net-(U102-VbiasVCO2), DET_CLK, Net-(U102-VrefVCO2), SPI_SCK, Net-(U103-VREF), Net-(C515-Pad1),
+  Net-(U501C--), BAND_A_V1, FF_EN_B, NRST (router walls within 1.2 mm of the link ends; REF_SQIN_N, a hard row, left);
+  ROWS_SOFT SNS_SCL, SNS_SDA, C501; NEGOTIATE, HALO, ANALOG_OUTER.
+- **zt91's hard rows (plan_in.py pb12 BOARD --box all --nets the 70 hard nets): 72 items missing against c15h_s13's 71
+  (a full build on g8b: the flow's own trims)**; the extra ones are tune's meanders (CLK_Q0P's 16.8 mm In2 run now 5
+  segments, 17.26 mm; TX1_P's 12.0 mm F run 10 segments, 13.4 mm), not re-routing. REF_FILTA, SQ_N, REF_SQIN_N as
+  c15h_s13.
+- **zt91's re-routed planned nets (plan_rows.py against c15h_s13): 17**, SNS_SCL 11/160 kept, SNS_SDA 12/150, S_RX_SEL
+  6/118, TX_EN_3V3 19/116, +5V_HEAT 0/44, SPI_MOSI 14/37, Net-(U201-R_N) 0/13, Net-(U501A--) 3/14, HEAT_ARM 1/14,
+  MON_2V5_CML 2/12, Net-(U501B--) 2/10, MON_5V 0/8, REF_MON_AC 12/19, Net-(Q504-G) 4/9, REF_MON_BIAS 4/9, FF_NTC_B_N
+  3/27, DET_A 2/25. **moved_rows.py g8b against g8b-with-zt91's-copper for those nets (pb12 / zt91's boards;
+  scratch input): every box touched** (bankA 8 nets, bankB 7, lineA 3, lineB 3, legs0 4, legs1 5, lane0 4, lane1 3)
+  **and 18 NEW runs or crossings**, the longest TX_EN_3V3 by REFCLK_P 7.36 mm at 0.20 mm (In3), S_RX_SEL by LOOP0_P
+  2.67 mm at 0.20 (In3), DET_A by REF_OUT2N 1.60 mm at 0.25 (In2), SNS_SCL by G0_JACK 1.90 mm at 0.38 (F), SPI_MOSI by
+  U102-RFoutBM 0.44 mm at 0.33 (F). The added counts include each net's router connections (a whole net's copper
+  against its rows). A zt board carries this; a zu board keeps g9's rows.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
