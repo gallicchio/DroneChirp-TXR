@@ -397,3 +397,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     hardware/ (rp17) is not regenerated now. A REF_MON filter tuned for 10 MHz would starve the reference counter at
     125 MHz, so rp18 must carry the change before the ECP5 is built. That is recorded in HANDOFF_ROUTING 19.c and in
     its README's status.
+- **Moving slow control rows inside EM-verified boxes for g9** (the coordinator, 2026-12-10, 01:30, from Pod layout
+  agent 21's trials).
+  - **FF_NTC_B_N's 3 planned items at R462.1 in bankB may move.** CML_SNS_B's walled pad lies in bankB and has no other
+    exit.
+  - **The six re-trialled signal rows may move inside the boxes** (TX_EN_3V3, S_TRIG, S_REF_MON, S_RX_SEL, SZG_SCL,
+    SZG_SDA), but only if the no-move variants g9U/V break the rails. The variant that moves less is preferred.
+  - **Why it's allowed:** a box's EM proof closes only by S6's re-run on the closed board's copper. Router copper inside
+    every box already differs from seed to seed, and slow control rows moving there are the same kind of change.
+  - **The conditions:**
+    - The moved rows stay in their class and clearances.
+    - A moved row adds no new run beside or crossing an RF, lane or clock structure, on its layer or the facing one,
+      compared with g8b. Any new one is listed with its length and gap, for S6 and the coordinator.
+    - Every box a moved row touches goes on S6's list with the moved items counted.
+  - **The finish's via gates on z2's rehearsal:** the new fix step brings power_vias to 63 (RC2.1 283 by the same
+    checks.py) and fast_return to 39 (RC2.1 40). Outside the boxes both still reach 0, or come to the coordinator item
+    by item. fast_return must end clearly ahead of RC2.1, not level with it.

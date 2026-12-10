@@ -643,6 +643,36 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     (VIO) in pieces by KiCad's connectivity; compare plan tests by the router's own counts.
   - **a21_g9P (3324223) and a21_g9Q (3324718), from 00:36:** all four heater sense lines (HEAT3_I, HEAT2_I, HEAT1_I,
     HEAT4_I) at the plan point with the rest; g9P as g9N (VIO/F9PB_3V3 rows kept), g9Q as g9M (all nine re-trialled).
+  - **zs61 / zs62 ended (00:55): KiCad 6 nets / 9 links each** (z2 8/13): GND (D404.1), HEAT4_I, SNS_SCL 2/4, SNS_SDA
+    3/1, Net-(C501-Pad1), FF_NTC_B_N; the four plan-walled nets whole; their negotiation 5 -> 9, undone. **zs61 is the
+    best board** (build/rc3/runs/a20_zs61). C501.1 (38.42, 95.07, F) is boxed there by REF_FILTA and SQ_P (F/In3/vias,
+    hard) and Net-(C515-Pad1) (planned local net); g9t routed C501 at the plan point, so g9 plans it too.
+  - **The coordinator (00:58):** g9Q (VIO and F9PB_3V3 re-trialled) may fold instead of g9P only if their rows keep
+    layer, width class and feeds, dc.py on pb13 passes VIO (3 %) and F9PB_3V3's limit with no new IPC row, and
+    decoupling and power_vias are no worse than pb12. **SNS_CML is planned for an electrical reason** (+2V5_CML's remote
+    sense, RC3_PLAN: 0.15 mm on In3 between ground fills, 0.35 mm or more from any fast net, one track on the lane-1
+    bridge, its pin-8 via and R481 at the sense point unchanged): a re-trialled route must keep those terms before
+    folding, else SNS_CML's old row stays hard. g9N's re-trialled SNS_CML (196 mm: F 41.9, In2 21.1, B 8.5, In3 124.5,
+    15 vias, against g8b's 162 mm with 10 vias) does not show it: **SNS_CML's row is kept hard; g9P/g9Q/g9R not to
+    fold** (g9R stopped 00:57).
+  - **a21_g9S (3337307) and a21_g9T (3337811), from 00:57:** plan point the four heater lines, CML_SNS_B,
+    PLL_SYSREFREQ, Net-(C501-Pad1), Net-(D402-K), then the nine cut nets; after the rails only the six signal rows
+    re-trialled (TX_EN_3V3, S_TRIG, S_REF_MON, S_RX_SEL, SZG_SCL, SZG_SDA); VIO, F9PB_3V3, SNS_CML rows hard. g9S lays
+    SNS_CML's row at its rails stage; g9T lays the same row at the plan point (gen copy build/rc3/a21/gen_c13s), so
+    the moved rails go round it.
+  - **g9P / g9Q (all four heater lines planned, SNS_CML re-trialled; ended 01:10): rails in pieces none** (g9P 6
+    rails-stage refused, g9Q 0); not to fold (SNS_CML). **g9S (SNS_CML's row at its rails stage): rails whole, 18
+    refused, 5 of them SNS_CML's: not to fold. g9T (SNS_CML's unchanged row at the plan point): plan point 0 refused
+    (1456 items), 16 of 17 whole after the negotiation (C501 and all four heater lines; D402-K left to the router),
+    rails whole, rails stage 6 refused (VIO 4, F9PB_3V3 2; pb12 28), the six signal rows re-trialled after the rails
+    all whole (negotiated 2 -> 0).** Folded (build/rc3/a21/fold_g9.sh) to build/rc3/rc3_slow_g9.json (112b6d2368fa;
+    92 nets, 2746 items; VIO, F9PB_3V3, SNS_CML rows identical to g8b's), **not installed**: g9T moves existing n5 rows
+    inside EM boxes (the six re-trialled signal rows in bankA/B, legs0/1, lane0/1, lineB; FF_NTC_B_N's cut in bankB),
+    which the coordinator's bounds ask about first (asked 01:33).
+  - **a21_g9U (3354078) and a21_g9V (3354575), from 01:31:** as g9T, but the n5 after-the-rails rows laid unchanged at
+    the plan point (no re-trial: g9U all nine, g9V the seven signal ones with VIO/F9PB_3V3 left at the rails stage).
+    If the rails stay whole, the only existing row moved in a box is FF_NTC_B_N's 3 items at R462.1 (bankB), CML_SNS_B's
+    walled pad (R462.1 and R395.2 themselves lie in bankB and legs1).
 - **KiCad's GND link on z2 (and c15h_s13, z7s22, pb12's filled plan): D404.1** (page (51.71, 34.30), F.Cu), its pad and
   an F fill island with no via. tools/rc3/gnd_islands.py missed it: its flood expanded from a zone object, and
   GetConnectedItems(zone) returns every island's items, so the island merged into the main piece. **Fixed (23:44):**
@@ -653,8 +683,27 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   router copper) set aside, a GND via fits at page (50.40, 33.55) with a straight 0.2 mm F join from the pad (1.5 mm):
   to go into g9 as a "local"-stage GND row (laid in full builds and reworks alike; a rework leaves out SRC's ISNS_GNSS
   items that meet it, and the router takes ISNS_GNSS round it).
-- **Helper a21h (from 23:20):** the finish's power_vias (95) and fast_return (42) on dry_z2's board: each item by EM
-  box and blocker, the cheapest way to 0 outside the boxes, prototyped on copies (build/rc3/a21h/), RC2.1's numbers.
+- **Helper a21h (23:20-01:03): the finish's power_vias and fast_return on dry_z2's board.**
+  - **tools/rc3/fix_vias.py IN OUT --plan PLAN_BOARD (new; a finish step "fix" after "grow"):** on checks.py's own list:
+    pair (a second via: 0.55-1.45 mm ring, along the via's tracks, in the net's own pads, filled and capped), grow (in
+    place, or nudged 0.05-0.15 mm with its track ends; router vias with --plan up to 0.5 mm), ret (a ground via
+    0.66-1.0 mm off the fast via, 0.66 mm or more off every fast via, on ground fill on two or more layers), nudge (a
+    router ground via moved), shove (one or two router tracks of slow Default-class non-rail nets round the new via by a
+    45-degree detour: it moved DET_DECLR_A, ATTA_LE, ATTB_LE, REF_SQIN_N, VTUNE_MON); each change pre-tested, then
+    KiCad's DRC (refilled, every severity) round by round, refused changes undone exactly; exit 1 if unconnected grows.
+    --narrow and --nudge-planned are off (each needs a ruling).
+  - **grow_vias.py bug fixed:** its drc() read errors only, and these rules make hole_to_hole a warning: 7_grow kept 4
+    same-net hole pairs at 0.18-0.23 mm against 0.25. Now every severity (fence_vias.py imports the same drc()).
+  - **On dry_z2 (6_fence -> grow, fixed -> fix_vias --plan pb12): power_vias 95 -> 63 (outside the boxes 65 -> 44),
+    fast_return 42 -> 39 (outside 21 -> 18; by the ruling's reading, lane and pick-off vias in-box and U104's outputs
+    outside, 15 -> 12); DRC 21 -> 17 items (the 4 hole_to_hole gone, none new); unconnected 13 -> 13;** every other
+    checks.py rule unchanged (via_in_pad info 59 -> 63). --narrow: power_vias 60; --nudge-planned: fast_return 37.
+  - **What is left is mostly planned copper:** power_vias outside the boxes 44: planned 21, planned+pad 6,
+    planned+router 10, pad 3, router only 4; fast_return outside 18: planned 10, planned+pad/router 4, pad 2, router 1,
+    no ground fill 1 (TX0_P). No row dominates (REFCLK_N/P on B 7, S_ALERT_N In3 3, HEAT2_I In2 3, SQ_P F 3 ...).
+    TX1_P (2.73 mm) is walled by planned +5V_SZG (In2) and S_FC_TX (B). G1_D and G0_MQB close with a 0.1 mm move of a
+    planned GND via. Per item: build/rc3/a21h/f3/classify.tsv and f3/log.txt.
+  - **RC2.1 by the same checks.py (hardware/ 53232b995404): power_vias 283, fast_return 40 of 142.** RC3 beats both.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

@@ -2,7 +2,7 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,tune,tp,islands,pll,stitch,fence,grow  -- the copper steps, each on the previous one's board:
+# STEPS (default all): ends,tune,tp,islands,pll,stitch,fence,grow,fix  -- the copper steps, each on the previous one's board:
 #   tune     tools/rc3/retune.py (agent 20): gen/tune's pair and lane matching again, now that RX0 can be followed
 #            (dry_z2: RX0 -6.0 -> -0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5])
 #   pll      tools/rc3/widen_net.py +3V3_PLL (agent 20; DECISIONS.md "+3V3_PLL's 1 % drop: copper first"): the feed's
@@ -16,6 +16,10 @@
 #   fence    tools/rc3/fence_vias.py (checks.py fence_density: ground fence vias along the failing RF nets' outer runs at
 #            1.2 mm a side; the coordinator, "Agent 20's two follow-ups"); it exits 1 if a net comes apart: the finish stops
 #   grow     tools/rc3/grow_vias.py (power_vias)
+#   fix      tools/rc3/fix_vias.py (helper a21h, 2026-12-10): power_vias and fast_return items checks.py still lists, a
+#            second via / grown or nudged via / ground return via each, router-only shoves, KiCad's DRC the judge; its
+#            --plan board is the closed board's own plan test (FIX_PLAN, default build/rc3/runs/pb12/rails.kicad_pcb,
+#            g8b's; g9's plan test when the board is on g9). On dry_z2: power_vias 95 -> 63, fast_return 42 -> 39
 # then the gates on the last board: tools/rc3/gates.sh LAST_BOARD build/rc3/finish/TAG/gates (since 2026-12-09; the
 #   block that was here moved there): kicad_pieces (refilled), checks.py, clk_clear, analog_ref, mask_dams, anchor_check
 #   (TP424 allowed), rules_check's JLC rows, sim/pair_skew.py, sim/pi (pi_post.sh: DC, PDN, jitter, cavities),
@@ -25,7 +29,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,stitch,fence,grow}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,stitch,fence,grow,fix}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -52,6 +56,8 @@ for st in ${STEPS//,/ }; do
     fence) stage fence; nice -n 15 $KP tools/rc3/fence_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
              echo "finish.sh: fence_vias left more nets in pieces (see $S/log.txt): stopped"; exit 2; };;
     grow) stage grow; nice -n 15 $KP tools/rc3/grow_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
+    fix) stage fix; nice -n 15 $KP tools/rc3/fix_vias.py $prev $S/$N.kicad_pcb --plan ${FIX_PLAN:-$M/build/rc3/runs/pb12/rails.kicad_pcb} \
+          > $S/log.txt 2>&1 || { echo "finish.sh: fix_vias grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     *) echo "finish.sh: unknown step $st"; exit 2;;
   esac
   [ -f $S/$N.kicad_pcb ] || { echo "finish.sh: step $st wrote no board (see $S/log.txt)"; exit 2; }
