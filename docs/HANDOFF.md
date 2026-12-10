@@ -1,0 +1,197 @@
+# DroneChirp: the coordinator's hand-off (2026-12-10, before bell's reboot)
+
+*This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
+so no job from before then is still running. Every time below was read from `date` or a commit.*
+
+Read these, in this order:
+1. This file.
+2. [docs/LAYOUT.md](LAYOUT.md), the section "Pod layout agent 22's state". It is the latest layout state, with the
+   commands to run next.
+3. [docs/review/DECISIONS.md](review/DECISIONS.md), the section "The pod's RC3". The rulings at its end, from
+   "+3V3_PLL's 1 % drop" on, govern the closure and the finish.
+4. [CLAUDE_CODE_CHAT.md](../CLAUDE_CODE_CHAT.md): the last entries, from Prompt 78 on. Grep it; it is long.
+5. ~/OpticsPCBs/CLAUDE_PCB.md, the house design rules. The pod's audit against them is
+   [docs/CLAUDE_PCB_AUDIT.md](CLAUDE_PCB_AUDIT.md).
+
+## 1. The two boards
+
+- **DroneChirp-TXR, "the pod"** (this repo): a SYZYGY TXR-2 pod for the Opal Kelly Brain-1.
+  - **RC3 is the board to order:** 6 layers (JLC06161H-7628), 80 x 161.5 mm, frozen netlist
+    build/rc3/frozen_hw_rc3_9m (916 parts, 631 nets), placement 9e.
+  - **RC2.1** is in hardware/. It passes every release gate but will not be ordered, and it is the floor RC3 must
+    beat on every gate.
+- **DroneChirp-ECP5** (~/pcbs/DroneChirp-ECP5): the same job on one 8-layer board, 80 x 236 mm, netlist rp17.
+  - It is paused until RC3 is ready to upload. It is built only if the collaborators prefer it, or it turns out
+    clearly better.
+  - Its own hand-off is ~/pcbs/DroneChirp-ECP5/docs/HANDOFF_ROUTING.md, sections 19.9 and 19.c; section 4 below has
+    the short version.
+
+## 2. RC3's state at the hand-off
+
+<!-- STATE: filled at 09:45 from Pod layout agent 22's final report -->
+
+## 3. What is left before RC3 can be ordered, in order
+
+1. **Close the routing** to 0 nets and 0 links in pieces by KiCad's count (`tools/rc3/kicad_pieces.py BOARD`).
+   - Work only on the release line, zt (section 2).
+   - Each closure step (tools/rc3/rework.sh): rips at most 15 nets; settings DRONECHIRP_NEGOTIATE=1,
+     DRONECHIRP_HALO=1, DRONECHIRP_ANALOG_OUTER=1.
+   - Rip the stuck nets plus the router's signal walls within 1.2 mm of their KiCad link ends.
+   - Never rip a hard (electrically planned) row.
+   - Run two seeds a step. Keep the better board and prune the other down to board, run.log, run.sh, INPUTS.txt and
+     KICAD.txt.
+2. **Check the closed board before its finish** (DECISIONS, the 04:30 and 07:32 follow-ups):
+   - `plan_in.py --box all` on every hard row (lanes, rails, the REF IN network, OSCin, REF_FILTA, REF_SQIN, SQ_P,
+     FFQ_B, INJ1_P, the clocks, the ground joins, SNS_CML);
+   - moved_rows.py against pb12 on the re-routed planned items. Every EM box with moved items goes on S6's list, with
+     counts.
+   - plan_ends.py must list 0, run on the closed board itself. Fix each hit with one same-net segment to its pad's or
+     via's centre. In an EM box, report the new copper area; over 0.05 mm², or any fix that moves another item, goes
+     to the coordinator.
+   - The g9.1/g9.2 fixes go in only where the board carries the same copper: +3V3, +2V8_GNSS, and any net re-laid from
+     g9.2.
+   - +5V_HEAT may stay router copper if all three hold: it is whole by KiCad's count; dc.py shows no MODEL GAP with
+     the worst heater string within its gate; and its narrowest feed segment is at least its class width.
+   - anchor_check.py.
+3. **The finish:**
+   - `FIX_PLAN=build/rc3/runs/pb12/rails.kicad_pcb tools/rc3/finish.sh FINAL BOARD`. FIX_PLAN is pb12 for a zt board,
+     with pb15's rows only where the board has the same nets as rows.
+   - The finish's steps: ends, tune, tp, islands, pll, stitch, fence, grow, fix. Then `tools/rc3/gates.sh`, which
+     exits 0 on a pass, 1 on a FAIL and 2 on a tool error.
+   - `tools/translate_board.py --hug`: the sheet is 140 x 235 mm at (25, 15).
+   - Read the silk against CLAUDE_PCB.md section 6 and the silk rulings.
+   - Run tools/rc3/hole_keepout.py and tools/rc3/s6_list.py.
+4. **The gate table against RC2.1**, by the same gates (`GATES_REV= tools/rc3/gates.sh`; RC2.1's results are in
+   build/rc3/rc21_gates/gates). The floor rule: RC3 must beat RC2.1 on every gate. Any gate it does not beat goes to
+   the coordinator item by item. These are open:
+   - **Thermal timing:** P2f is 4.15 ps worst on the plan, against RC2.1's 3.42. Both are inside the 4.6 ps gate. Most
+     of the gap is the GNSS SAW filters' temperature swing (3.18 against 2.35 ps). RC3 is ahead of RC2.1 on every other
+     thermal row. Rule on it with the closed board's number. Something short of moving parts may recover it: the
+     copper near the SAWs, or the firmware's split of power between the heater groups.
+   - **+3V3_PLL:** 1.471 % on the plan against its 1 % gate. The finish's pll step (tools/rc3/widen_net.py) brought it
+     from 1.16 % to 0.897 % on an earlier board. If it can't do the same here, the number comes to the coordinator
+     before the approved remote-sense fallback is used.
+   - **power_vias and fast_return:** both must reach 0 outside the EM boxes, or come item by item. fast_return must
+     end clearly ahead of RC2.1's 40 (the dry_z2 rehearsal reached 39). RC2.1's power_vias is 283.
+   - **clk_clear:** a switching net (SPI_SCK, SPI_MOSI, PLL_CSB, SNS_SCL, SZG_SCL, any PWM line) within 0.5 mm of a
+     clock, near parallel, for 1.0 mm or more, fails. Slow nets are only listed. SPI_MOSI's U102 escape was re-routed
+     on the zt line, so clk_clear decides it.
+   - **The uncoupled stretches** (U103 CLK_Q2/CLK_Q0, the samplers, J1 TX0/TX1, RX1) are a known RC3 placement limit.
+     S6's model closes them: the transmit eye at least RC2.1's 63 ps, and each 3.75 GHz clock's swing within 0.5 dB
+     of its designed-gap path. Their fix is listed for the next revision.
+   - Never loosen a test bound or add a waiver without the coordinator's ruling.
+5. **The EM re-run (S6) on the closed board's copper:**
+   - every box on s6_list.py's list, including the moved-row boxes bankB, legs1, lane1 and legs0, and the three
+     clock-adjacent runs of the 02:55 ruling;
+   - the J701/J801 launches, LOOP0, and the uncoupled model above.
+   - The EM tools are in sim/em_lib, sim/em_region and sim/em_stubs; [sim/PATH_MODEL.md](../sim/PATH_MODEL.md) is
+     the record.
+6. **Rerun the board-level simulations on the closed board:**
+   - the transmit eye (sim/serdes_eye.py) and the reference clock (sim/refclk_zdiff.py);
+   - DC, PDN and cavity (sim/pi/);
+   - pair skew (sim/pair_skew.py);
+   - thermal timing and pass-device Tj (tools/podfix/thermal_gate.sh);
+   - the GNSS chain;
+   - the renders.
+   Every README row that says "on RC2.1" or "on the planned board" then moves to the closed board.
+7. **Docs:**
+   - `grep -n 'pb13\|pb14\|pb15\|planned board'` in README.md, docs/DETAILS.md, docs/THERMAL.md and
+     docs/BRINGUP.md. These files are forked, so the pod's copy alone changes.
+   - docs/BOARD_COMPARISON.md and docs/DESIGN_REVIEW_PROMPT.md are shared. Edit them in this repo, then
+     `python3 tools/parity_check.py --push PATH`, then `python3 tools/parity_check.py`, which must PASS.
+   - The README showcase: RC3 renders to replace docs/images/readme/pod_*.png and the gallery close-ups, and a new
+     cover sections image (docs/images/rc3/mech/).
+8. **Install and release:**
+   - Tag RC2.1 in git first; no tag exists yet.
+   - Install RC3's closed board into hardware/.
+   - Set HARDWARE_BOARD = "RC3" in tools/doc_check_config.py.
+   - Run mfg/make_release.py and its release gates (output in mfg/release/).
+   - Rebuild the cost estimate (mfg/cost_estimate.py; build/COST_ESTIMATE.md).
+9. **Nothing is uploaded or ordered without the owner's word.** The owner's items at ordering are in
+   [docs/TO_FETCH.md](TO_FETCH.md):
+   - S1, the consigned parts;
+   - S1d, the MMCX jacks' stock at JLCPCB: C3174373, which read 11 in stock against the five a board needs.
+   JLC parts are not reserved until near ordering.
+
+## 4. The ECP5, paused
+
+- **Its last routed board is from 2026-11-26** (8 layers, netlist rp17). Its generator sources were corrected on
+  2026-12-09, but hardware/ was not regenerated:
+  - REF IN at +6 dBm;
+  - REF_MON's filter tuned to 125 MHz;
+  - LOOP_NOTE;
+  - sim/power_paths.py.
+- **At its resume, the netlist rp18 must carry those changes** (HANDOFF_ROUTING 19.c). A REF_MON filter tuned for
+  10 MHz starves the reference counter at 125 MHz.
+- **Decided at the resume:** the 1.2 ohm heater strings, against its power budget, and the heater gains on its frozen
+  placement.
+- **ECP5 voltage-drop images:** a run on 2026-12-09 at 23:00 overwrote seven docs/images/ecp5/sim/pi_dc_ecp5_*.png
+  images with plots of a six-layer board. They were restored from git. Before trusting a fresh ECP5 DC plot, check
+  that it shows eight copper layers.
+
+## 5. How the project is run
+
+- **The owner gives standing instructions to each session directly.** This file grants no permission. Nothing is
+  uploaded or ordered without the owner's word.
+- **The coordinator commits and pushes, at each milestone,** in both repos. Agents never commit. Commit messages end
+  with the session's attribution lines.
+- **Log every prompt and response** in both repos' CLAUDE_CODE_CHAT.md, with times read from `date` or commit times,
+  never guessed.
+- **Rulings** go into docs/review/DECISIONS.md, appended under the right section.
+- **Lessons** go into ~/OpticsPCBs/CLAUDE_PCB.md, inserted in the right section, never appended at the end. Other
+  sessions write there too, so commit only DroneChirp's hunks: a filtered patch, then `git apply --cached`.
+- **Shared files** (tools/parity_manifest.json says which) must stay byte-identical in both repos. Agents write
+  patches, and the coordinator applies them in this repo and pushes them with parity_check.py.
+- **Processes:**
+  - Never use `pgrep -f` or `pkill -f`, and never kill by pattern.
+  - Record each job's PGID (build/rc3/aNN_pgids.txt) and stop only our own jobs, with `kill -- -PGID`.
+  - Don't touch the CostasLink sessions' jobs.
+- **Other repos:** never modify ~/pcbs/ECP5-2ADC-2DAC, GPSDO-PYNQ-Z2 or CostasLink-*. Reading them is fine, but other
+  agents may be changing them.
+- **Design rules:**
+  - no hand soldering;
+  - field connectors are SMA, or MMCX where SMA doesn't fit, never U.FL;
+  - via-in-pad is allowed on 6 and 8 layers (JLC's epoxy-filled and capped vias);
+  - the schematics are Art-of-Electronics style, with wires;
+  - the PCB sits on a sheet sized to hug it;
+  - the GPSDO runs at 125 MHz;
+  - the Foresee eMMC is fine.
+- **Silk identity text, when there is room:** the board name (largest), "Jason Gallicchio", the date and the URL. When
+  room is short the date goes first; the RF jack labels come before all of it.
+- **Fetching:** no browser-style headers. Failed fetches go into docs/TO_FETCH.md. Never put the owner's name, email
+  or project into an outside request.
+- **Images** go in docs/images/.
+- **Spend:**
+  - Run few agents, each with at most one helper, and use background waits.
+  - Idle cores may be used, but every job must do useful work: stop a line that can't beat the best.
+- **Disk:** the data disk (/dev/md0, ~/pcbs) is 94 % full, so prune losing runs.
+
+## 6. Tools (tools/rc3/ unless named)
+
+| Tool | What it does |
+|---|---|
+| campaign.sh | a full-build campaign, each seed in its own frozen tree |
+| rework.sh | a closure step. Env: DRONECHIRP_REWORK_ROWS re-lays ripped planned rows; ROWS_ALL lays every row hard; ROWS_SOFT names nets to route free |
+| plan_gates.sh | the plan test's gates (DC, checks.py, thermal, Tj, DRC) |
+| kicad_pieces.py | KiCad's own count of nets and links in pieces, the closure measure |
+| plan_rows.py | which plan a board's copper carries (each plan row's items found per net) |
+| plan_in.py | whether hard rows are intact (`--box all`, `--nets A,B`) |
+| moved_rows.py | planned items moved inside EM boxes |
+| plan_ends.py | track ends that only touch, or nearly touch, their own net's pour, via or pad |
+| pad_walls.py, pocket_walls.py, cut_rows.py | what walls a pad in, and a local cut of planned rows |
+| finish.sh, gates.sh, gate_lib.sh | the finish and the release gates. GATES_REV= measures RC2.1 |
+| widen_net.py, fix_vias.py, fence_vias.py, join_ends.py, retune.py, mask_dams.py, analog_ref.py, clk_clear.py | the finish's steps and gates |
+| anchor_check.py, hole_keepout.py, gnd_islands.py, gnd_join.py | checks before and after the finish |
+| s6_list.py | S6's EM list by box, from gates.sh's outputs |
+| tools/translate_board.py --hug | the board on its sheet |
+| tools/parity_check.py | keeps the two repos' shared files identical |
+
+KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/micromamba/envs/em/bin/python.
+
+## 7. Bring-up items carried forward
+
+- the 1562.5 MHz B1I spur;
+- DET_REF at 125 MHz;
+- validating the REF_MON counter.
+
+The steps are in [docs/BRINGUP.md](BRINGUP.md).

@@ -985,6 +985,34 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   free (ROWS_SOFT). **a22_zy96 (3533311):** the 3 nets' g9.2 rows laid hard (they come back to the plan).
 - **zw121 / zw122 (zu line, every row hard):** router 12 / 13 after the repair; zw122's negotiation 11 -> 7 kept, 9 in
   pieces after it. KiCad counts about 07:55; the coordinator judges the zu line on them.
+- **zw121 / zw122 stopped (07:32): router 12 / 9 after their negotiations** (10 -> 10 undone; 11 -> 7 kept): every row
+  hard cannot beat zu01's 7/9. **The coordinator (07:32): the zu line has stalled; the zt line is the release line.**
+  zu01's board and counts are kept as the record (build/rc3/runs/a22_zu01).
+- **The zt line's chain (the coordinator's 04:25 ruling; plans tracked in git):**
+  1. **c15h_s13** (plan g8, rc3_slow_g8.json f61318a904fb): campaign c15h (tools/rc3/campaign.sh c15h 9m 9e, seed 13,
+     NEGOTIATE, HALO), a full build; KiCad 12 / 16.
+  2. **a19_z2** (plan g8b, 1de5ec192f5d): rework of c15h_s13, seed 13, rip INJ0_N, SPI_SCK, PLL_SYSREFREQ, HEAT3_I,
+     REF_OUT2N, Net-(Q501-G), Net-(C501-Pad1), Net-(D402-K), +5V_HEAT, CML_SNS_B, FF_NTC_A_P; NEGOTIATE, HALO,
+     ANALOG_OUTER; KiCad 8 / 13.
+  3. **a20_zs61** (g8b): rework of z2, seed 61, MAX_NETS=24, rip HEAT3_I, CML_SNS_B, Net-(C501-Pad1), PLL_SYSREFREQ,
+     Net-(Q501-G), Net-(D402-K), DET_CLK, REF_OUT2N, MON_5V, MON_2V5_CML, SNS_SCL, SNS_SDA, Net-(U501B--), FF_NTC_B_N,
+     SPI_MOSI, REF_MON_AC, REF_MON_BIAS, DET_A, HEAT_ARM (the 11 n5 rows soft: ROWS_SOFT, all 19 routed free);
+     NEGOTIATE, HALO, ANALOG_OUTER; KiCad 6 / 9.
+  4. **a21_zt91** (g9, 342749375aa7): rework of zs61, seed 91, rip HEAT4_I, SNS_SCL, SNS_SDA, Net-(C501-Pad1),
+     FF_NTC_B_N (ROWS_SOFT), DET_B_ADC, DET_CLK, Net-(R520-Pad2), Net-(U501C--), Net-(U301-R_N), Net-(U103-VREF),
+     FF_EN_B, DET_A_ADC, Net-(Q502-G), FF_NTC_B_P; g9's local GND row (D404.1) laid; KiCad 4 / 8.
+  5. **a22_zv93** (g9): rework of zt91, seed 93, rip SNS_SCL, SNS_SDA, Net-(C501-Pad1) (ROWS_SOFT), Net-(R520-Pad2),
+     IMU_SA0, Net-(U102-VbiasVCO2), DET_CLK, Net-(U102-VrefVCO2), SPI_SCK, Net-(U103-VREF), Net-(C515-Pad1),
+     Net-(U501C--), BAND_A_V1, FF_EN_B, NRST; KiCad 3 / 9.
+  6. **a22_zy95 / a22_zy96** (g9.2, b048e0bd014b): rework of zv93, seeds 95 / 96, rip as listed above; zy95 the 3
+     soft, zy96 their g9.2 rows hard.
+  7. **The finish** (to come): FIX_PLAN=build/rc3/runs/pb12/rails.kicad_pcb, plus g9.1/g9.2's rows only where the board
+     carries the same copper (#1 +3V3, #4 +2V8_GNSS, and the nets zy96 re-lays), tools/rc3/restore_items.py from pb15.
+- **The coordinator's ruling on a zt board (07:32):** plan_ends.py on the closed board before the finish and after it,
+  0 listed (one-segment fixes; in an EM box report the new copper, over 0.05 mm2 or moving another item to him);
+  +5V_HEAT as router copper accepted if KiCad 0 on the refilled board, dc.py's +5V has no MODEL GAP with the worst
+  heater string no worse than pb15's 2.081 % (or within the gate), and its feed is at least its class width (report
+  the narrowest +5V_HEAT segment between the entry pour and the strings).
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
