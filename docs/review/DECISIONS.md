@@ -530,3 +530,9 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **To the coordinator item by item:** analog_ref's 10 nets (RC2.1 3), each with its bandwidth or filter and the
     rail it faces; cp_ground's 13.2 of 73.0 mm (RC2.1 5.8 of 35.4).
   - Thermal P2f 4.17 ps is the recorded hot-day exception. The uncoupled stretches are the known limit.
+  - **Follow-up (09:02): Q501 moves in the next round.** The owner said moving the part, and the re-route it brings, is
+    fine in the next round, with no rush. So the next round starts from placement 9f:
+    - Q501 at least 25 mm from its sensor U505, checked first with the gate's thermal model;
+    - then plan g10 from g9.2, re-laying only the rows the move touches, a plan test, and a full-build campaign.
+    The zt line's +5V_HEAT step runs only as a fallback, on idle cores. Other next-revision items the same re-placement
+    can take (the uncoupled stretches' fix list) are named in LAYOUT.md's next steps.

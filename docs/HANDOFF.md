@@ -70,9 +70,12 @@ Read these, in this order:
      the 4.6 ps gate.
      - The excess is all on the hot day. Q501 sits 13.7 mm from its sensor U505 (RC2.1: 27.5 mm), and the 1.5 ohm
        strings put the backed-off heat in the pass devices.
-     - No hardware change for RC3: Q501's spot is listed for the next placement.
-     - Judge the closed board by the gate's own model, with its bridge copper taken from the board. A remaining
-       hot-day-only deficit under 4.6 is accepted and stated plainly in the README.
+     - **Q501 moves in the next round** (the owner, 09:00; DECISIONS, the 09:02 follow-up). Start from placement 9f,
+       with Q501 at least 25 mm from U505. Check it with the gate's thermal model before routing: with Q501 at RC2.1's
+       spot the model gives 2.92 ps. Then plan g10 from g9.2, re-laying only the rows the move touches, a plan test,
+       and a full-build campaign. The zt line's +5V_HEAT step is a fallback, on idle cores only.
+     - Judge the closed board by the gate's own model, with its bridge copper taken from the board, as RC2.1's 3.42
+       was.
      - **Open:** the 0 C campaign at a 55 C set point reads 4.82 ps in prop wash. Run the gate's model at each of
        docs/CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1. Any case over 4.6 brings a campaign-rule
        change.
