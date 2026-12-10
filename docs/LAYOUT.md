@@ -474,7 +474,10 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     c15h_s13 figures identical, test_pi PASS. Not for folding: pi_reach_circle.patch (a second square-window effect,
     about 0.37 mV on heater 4, moves others up to 0.9 % unexplained). **pi_via_tap applied and pushed by the
     coordinator (23:15, parity PASS; the ECP5's dc.py output identical).** c15h_s13 has a +5V MODEL GAP with or
-    without; z2's board (raw, pll, stitch, fence) has none: to check again on the closed board.
+    without; z2's board (raw, pll, stitch, fence) has none: to check again on the closed board. **Closed (agent 22,
+    2026-12-10 06:23): it was +5V_HEAT's broken feed** (the plan's F.Cu feed meeting the 'entry' pour edge to edge, see
+    agent 22's state). dc.py --only +5V: c15h_s13 1 MODEL GAP (+5V, a sink cut off), c16_s22 (the same break) 1, zt91
+    (+5V_HEAT whole) 0; c15h_s13's KiCad list has +5V_HEAT at (68.70, 54.50) and its log tidy's two trims of the feed.
 - **Option 3 prepared (23:10; the coordinator: start it, fold only if zs61/62 fail):** on pb12's planned board the
   four pads' walls are the same as on g9t (tools/rc3/pad_walls.py BOARD R REF.PAD ..., new): every soft wall is an n5
   negotiation row (rc3_slow "from" a18_n5): SNS_SDA (R528.2 B, R148.1 F, D402.1 B), FF_NTC_B_N (R462.1 B, R395.2 B),
@@ -909,6 +912,40 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   2.67 mm at 0.20 (In3), DET_A by REF_OUT2N 1.60 mm at 0.25 (In2), SNS_SCL by G0_JACK 1.90 mm at 0.38 (F), SPI_MOSI by
   U102-RFoutBM 0.44 mm at 0.33 (F). The added counts include each net's router connections (a whole net's copper
   against its rows). A zt board carries this; a zu board keeps g9's rows.
+- **zu01 ended (06:12): KiCad 7 / 9** (GND, SNS_SCL, SNS_SDA 3, INJ0_N, Net-(U201-R_N), +5V_HEAT, DET_CLK_CRMS); router 10
+  after the repair, negotiation 8 -> 4 kept. **zu02 stopped (06:12):** router 8 after its negotiation, behind; pruned.
+  **But zu01 drifted off g9** (plan_rows.py: g9-only 178/326, common 1771/2340, against c16_s22's 326 / 2278): the
+  rework imports the rows of nets it does not rip as router copper, and the repair and negotiation re-routed 14 nets'
+  g9 rows (HEAT1_I 0/57, PLL_SYSREFREQ 0/65, SNS_SCL 17/161, SNS_SDA 18/146, TX_EN_3V3 6/115, Net-(C401-Pad1) 12/22,
+  Net-(U102-CPout) 8/14, CML_SNS_A, F9PB_PPS_IN, PLL_MUXOUT, REFBUF_SEL, S_ALERT_N, DET_CLK_DECL, Net-(U201-R_N)).
+- **The zu line's step 2 with every row hard (the coordinator, ROWS_ALL=1: yes): a22_zw121 (3498767) and a22_zw122
+  (3498763), from 06:16,** on zu01: every g9 plan-point and rails-stage row laid hard (82 nets), rip SNS_SCL, SNS_SDA,
+  INJ0_N, Net-(U201-R_N), DET_CLK_CRMS + ATTA_LE, Net-(C509-Pad2), Net-(U501C--), Net-(U501D--), Net-(U103-VREF), DET_CLK,
+  FF_NTC_A_N, Net-(U201-R), Net-(Q501-G). If it is no better than zu01's 7/9, the zt line becomes the release line.
+- **+5V_HEAT: a plan defect (in g8b and g9 alike), fixed in plan g9.1.** Its 1.0 mm F.Cu feed (board (42.7, 40.0) ->
+  (41.0, 38.3) -> (38.2, 38.3)) ended with its edge on the top edge of the '+5V_HEAT entry' pour (y 38.8), the only
+  joint to the two trunk vias (37.75 / 38.45, 39.2). KiCad counts it apart even on pb13's own refilled rails board
+  (kicad_pieces --refill: +5V_HEAT 1 link at page (67.40, 53.80)), and the flow's tidy (after the fill: _touches with
+  the half width less 0.05 mm) trimmed it as a stub, then removed the trunk via as unused: +5V_HEAT in every c16 seed's
+  stuck set; g8b boards closed only where the router added a join. **g9.1 (build/rc3/rc3_slow_g9_1.json = gen/
+  rc3_slow.json, 63a7962f67da; g9 kept, 342749375aa7):** one row line more, F.Cu 1.0 mm (38.2, 38.3) -> (38.45, 39.2),
+  the feed's end to the trunk via's centre; on pb13's board with the jog, refilled DRC (every severity) 815 -> 814
+  violations, none within 2 mm, +5V_HEAT unconnected 1 -> 0. **Plan test pb14 (3500944, from 06:18)** on g9.1.
+  Whichever board closes gets g9.1's +5V_HEAT row laid before its finish ("g9.1's +5V_HEAT row" in its chain).
+- **gen/tidy.py's _touches change: tested and dropped (the coordinator, 06:32).** Judging an unfilled zone by its
+  outline kept 452 items on pb13's unfilled board that the old code trimmed or joined; 451 reach their own net's fill
+  after a refill, one does not (a GND stub on B.Cu at page (41.90, 73.00)). gen/board.py fills the zones before both
+  tidy passes, so the branch never fires in the flow, and where it fires it can keep a stub that is not a joint. Kept
+  unapplied as the record: build/rc3/patches/tidy_unfilled_zone.patch. The ECP5's tidy.py has the same filled-area
+  test (without agent 18's half-width radius); it stays as it is.
+- **tools/rc3/plan_ends.py BOARD [--rules DIR] [--near 0.1] (new):** every track end on a plan board (filled with the
+  run's rules) that is not inside other copper of its net but lies within 0.1 mm of its net's via or fill: an
+  edge-to-edge or near-miss joint. On pb13's rails board: 7 (+5V_HEAT's feed, gap 0.000; +2V8_GNSS F (72.90, 62.60)
+  page to a via, gap +0.025; +3V3 F (108.83, 57.00) -0.025; SNS_SCL B (68.44, 90.46) -0.026; GND B (41.90, 73.00)
+  +0.023; Net-(L289-Pad1) F and B (38.60, 81.50) -0.088), 89 free ends. To run on pb14's board; any hit but +5V_HEAT
+  goes to the coordinator before g9.1 changes again.
+- **Times in my messages of 06:17 and 06:28 were not read from date** (the coordinator's correction): the zw launch
+  read 06:16, g9.1's install 06:18, and the tidy report went at about 06:23.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

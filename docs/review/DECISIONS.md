@@ -444,7 +444,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The release board is a zu board if it closes within two steps of the zt board and its gate table is as good or
       better. Otherwise it is the zt board, with its chain and moved-rows list recorded. The coordinator decides on
       both tables.
-  - **Follow-up (06:20): the zu line lays every g9 row hard, and +5V_HEAT's planned feed is fixed as g9.1.**
+  - **Follow-up (06:17): the zu line lays every g9 row hard, and +5V_HEAT's planned feed is fixed as g9.1.**
     - zu01 (KiCad 7/9) had drifted off g9: the rework took the rows of nets it did not rip as router copper, and it
       re-routed 14 nets' g9 rows (178 of g9's 326 own items kept). From zu01 on, the zu line runs with ROWS_ALL=1. If
       that stalls, the zt line becomes the release line.
@@ -458,10 +458,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       - tidy's _touches counts an unfilled same-net zone's outline, checked by listing every item it now keeps on
         pb13's board.
       The closing board gets g9.1's +5V_HEAT row before its finish, recorded in its chain.
-  - **Follow-up (06:32): g9.1 installed, and tidy's zone test is left as it was.** g9.1 changes one line of
+  - **Follow-up (06:22): g9.1 installed, and tidy's zone test is left as it was.** g9.1 changes one line of
     +5V_HEAT's row (an F.Cu jog to the trunk via). Checked on pb13's refilled board: +5V_HEAT whole, no new DRC
     violation. Plan test pb14 runs on it. The tidy change is dropped:
     - the flow fills every zone before tidy, so its new branch never fires;
     - tested on an unfilled board, it kept one stub that joins nothing (451 of its 452 kept items were real joints).
     The patch is kept unapplied. The class is caught in the plan instead: tools/rc3/plan_ends.py lists every planned
     end that only touches, or nearly touches, its own net's pour or via.
+  - **Follow-up (06:42): pb14 passes; the six near-miss ends go into g9.2.** pb14 (g9.1): nothing refused, rails
+    whole, +5V_HEAT whole by KiCad's count on the refilled board. plan_ends.py lists six other ends that only just
+    touch or miss their own net's pad or via. All are gen's own fan-outs and escapes: +3V3, SNS_SCL, G0_QB outside
+    the boxes; +2V8_GNSS at R901.1 in lane1; GND at (12.17, 58.257) and Net-(L289-Pad1) in legs0.
+    - All six go into g9.2, each as one segment to its own pad's or via's centre. Inside the boxes this is allowed:
+      a same-net join inside the net's own copper moves nothing and adds no run beside a structure (the 01:30
+      conditions).
+    - Each in-box item reports its new copper outside the existing outline (about 0; more than 0.05 mm² comes back),
+      and both boxes go on S6's list.
+    - Plan test pb15 must also show plan_ends at 0.
