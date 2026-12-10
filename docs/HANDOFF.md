@@ -196,6 +196,10 @@ build/rc3/a22_pgids.txt was checked.*
 - **Processes:**
   - Never use `pgrep -f` or `pkill -f`, and never kill by pattern.
   - Record each job's PGID (build/rc3/aNN_pgids.txt) and stop only our own jobs, with `kill -- -PGID`.
+  - Before saying nothing is running, also list the session's own background shells: the children of the
+    coordinator's claude process (`ps -u $USER -o pid,ppid,pgid,etime,args`, filtered on that PID). The PGID files
+    don't hold the wait loops. On 12-10 at 11:39, 11 loops from 25 Nov to 1 Dec were still waiting there, on logs
+    that would never appear. They were stopped with TaskStop.
   - Don't touch the CostasLink sessions' jobs.
 - **Other repos:** never modify ~/pcbs/ECP5-2ADC-2DAC, GPSDO-PYNQ-Z2 or CostasLink-*. Reading them is fine, but other
   agents may be changing them.
