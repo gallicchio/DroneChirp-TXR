@@ -475,3 +475,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Each in-box item reports its new copper outside the existing outline (about 0; more than 0.05 mm² comes back),
       and both boxes go on S6's list.
     - Plan test pb15 must also show plan_ends at 0.
+  - **Follow-up (07:32): the zt line is the release line, and plan_ends.py is run on the closing board itself.**
+    The zu line's every-row-hard step (zw121/zw122) could not beat zu01's 7/9, so it stopped. pb15 passed, so g9.2
+    stands. On a zt board:
+    - g9.1's and g9.2's fixes go in only where the board carries the same gen or planned copper (+3V3, +2V8_GNSS, and
+      the nets a step re-lays from g9.2);
+    - plan_ends.py runs on the closed board before and after its finish and must list 0, each hit fixed by the same
+      one-segment rule;
+    - +5V_HEAT may stay router copper (zs61 re-routed it) if it is whole by KiCad's count, dc.py shows no MODEL GAP
+      with the worst heater string within its gate, and its narrowest feed segment is at least its class width.
+    The release chain: c15h_s13 (g8) -> z2 (g8b) -> zs61 (g8b) -> zt91 (g9) -> zv93 (g9) -> step 3 (g9.2) -> finish
+    (FIX_PLAN pb12).

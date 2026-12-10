@@ -975,7 +975,16 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 - **pb15 (g9.2, 06:43-07:03): early 143, lanes 10, local 32, plan 2499 items, all 0 refused; rails in pieces none;
   plan_ends.py 0 (88 free ends); KiCad's count on the refilled rails board (the run's rules): GND 7 and SNS_SCL 14
   links as pb14 (the plan board's open rows), +2V8_GNSS, Net-(L289-Pad1), +5V_HEAT, +3V3, G0_QB whole.**
-  plan_gates_pb15 (PGID 3522211) from 07:03.
+  plan_gates_pb15 (PGID 3522211, 07:03-07:12): every verdict as pb14's, DRC 815 -> 814, DC within 0.001 %. **g9.2
+  stands (pb15 its record).**
+- **zv93 / zv94 ended (about 07:25): KiCad 3 / 9 each** (SNS_SCL 3, SNS_SDA 5, Net-(C501-Pad1) 1; R520-Pad2 closed);
+  router 4 after the repair, negotiation 3 -> 4 undone. zv94 pruned to its board.
+- **zt step 3 on zv93 (07:25), gen/ on g9.2:** rip SNS_SCL, SNS_SDA, Net-(C501-Pad1) + Net-(U102-VbiasVCO2), IMU_SA0,
+  SPI_SCK, Net-(U103-VREF), IMU_SDX, BAND_B_V2, FF_EN_B, Net-(C515-Pad1), Net-(U501C--), Net-(C3401-Pad2),
+  Net-(C3403-Pad2) (walls at the link ends; REF_SQIN_N and Net-(C122-Pad1) left). **a22_zy95 (3533307):** the 3 routed
+  free (ROWS_SOFT). **a22_zy96 (3533311):** the 3 nets' g9.2 rows laid hard (they come back to the plan).
+- **zw121 / zw122 (zu line, every row hard):** router 12 / 13 after the repair; zw122's negotiation 11 -> 7 kept, 9 in
+  pieces after it. KiCad counts about 07:55; the coordinator judges the zu line on them.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

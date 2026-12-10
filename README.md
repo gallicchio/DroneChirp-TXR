@@ -84,8 +84,8 @@ full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
   finish's widening step brought that rail from 1.16 % to 0.897 % on an earlier board, and must do so again on the
   closed one.
 - The routing is being closed by rip-and-rework. The best board so far has 3 nets left in pieces by KiCad's count
-  (2026-12-10, 07:25); two closure lines are running, one of them built entirely on the plan.
-  [docs/LAYOUT.md](docs/LAYOUT.md) has the latest.
+  (2026-12-10, 07:25), and its next closure step is running. The board's chain from plan to copper is recorded in
+  [docs/LAYOUT.md](docs/LAYOUT.md), which has the latest.
 - Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
   RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
 
