@@ -1,0 +1,921 @@
+{
+ "model": {
+  "name": "cover",
+  "cases": {
+   "lab, fan, cover": {
+    "h_zone": 3.84,
+    "h_rest": 35.0,
+    "t_air": 22.0,
+    "dt_brain": 18.0,
+    "g_standoff": 0.04
+   },
+   "flight, prop wash, cover": {
+    "h_zone": 3.84,
+    "h_rest": 35.0,
+    "t_air": 0.0,
+    "dt_brain": 10.0,
+    "g_standoff": 0.04
+   },
+   "flight, hot day, cover": {
+    "h_zone": 3.84,
+    "h_rest": 35.0,
+    "t_air": 40.0,
+    "dt_brain": 10.0,
+    "g_standoff": 0.04
+   }
+  },
+  "h_sens": 0.25,
+  "parts_moved": {}
+ },
+ "placement": {
+  "frozen": "tools/rc3/placement_rc3_9e.json"
+ },
+ "tset": 65.0,
+ "groups": 4,
+ "split": "current",
+ "hot": true,
+ "string_max": 160.0,
+ "t_part_max": 85.0,
+ "exit_keep": [
+  [
+   30.0,
+   33.0,
+   50.0,
+   39.0
+  ]
+ ],
+ "p_min": 0.05,
+ "p_max": 2.5,
+ "p_total": 9.98,
+ "layouts": [
+  {
+   "heaters": [
+    {
+     "ref": "R507",
+     "group": 1,
+     "kind": "R",
+     "x": 62.5,
+     "y": 54.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R508",
+     "group": 1,
+     "kind": "R",
+     "x": 67.0,
+     "y": 45.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R509",
+     "group": 1,
+     "kind": "R",
+     "x": 66.0,
+     "y": 36.0,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R510",
+     "group": 1,
+     "kind": "R",
+     "x": 62.5,
+     "y": 45.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R511",
+     "group": 1,
+     "kind": "R",
+     "x": 38.5,
+     "y": 51.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "Q501",
+     "group": 1,
+     "kind": "Q",
+     "x": 70.0,
+     "y": 53.5,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R518",
+     "group": 2,
+     "kind": "R",
+     "x": 17.5,
+     "y": 132.5,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R519",
+     "group": 2,
+     "kind": "R",
+     "x": 19.5,
+     "y": 144.0,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R520",
+     "group": 2,
+     "kind": "R",
+     "x": 41.5,
+     "y": 122.5,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R521",
+     "group": 2,
+     "kind": "R",
+     "x": 36.0,
+     "y": 117.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R522",
+     "group": 2,
+     "kind": "R",
+     "x": 38.5,
+     "y": 43.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "Q502",
+     "group": 2,
+     "kind": "Q",
+     "x": 29.0,
+     "y": 140.0,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R529",
+     "group": 3,
+     "kind": "R",
+     "x": 71.0,
+     "y": 138.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R530",
+     "group": 3,
+     "kind": "R",
+     "x": 72.0,
+     "y": 130.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R531",
+     "group": 3,
+     "kind": "R",
+     "x": 52.0,
+     "y": 120.0,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R532",
+     "group": 3,
+     "kind": "R",
+     "x": 45.0,
+     "y": 99.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R533",
+     "group": 3,
+     "kind": "R",
+     "x": 36.5,
+     "y": 94.5,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "Q503",
+     "group": 3,
+     "kind": "Q",
+     "x": 60.5,
+     "y": 137.5,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R543",
+     "group": 4,
+     "kind": "R",
+     "x": 11.0,
+     "y": 53.0,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R544",
+     "group": 4,
+     "kind": "R",
+     "x": 17.5,
+     "y": 55.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R545",
+     "group": 4,
+     "kind": "R",
+     "x": 15.0,
+     "y": 48.5,
+     "rot": 0,
+     "side": "B"
+    },
+    {
+     "ref": "R546",
+     "group": 4,
+     "kind": "R",
+     "x": 17.5,
+     "y": 42.0,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "R547",
+     "group": 4,
+     "kind": "R",
+     "x": 13.0,
+     "y": 39.5,
+     "rot": 90,
+     "side": "B"
+    },
+    {
+     "ref": "Q504",
+     "group": 4,
+     "kind": "Q",
+     "x": 5.5,
+     "y": 62.0,
+     "rot": 90,
+     "side": "B"
+    }
+   ],
+   "sensors": [
+    {
+     "ref": "U505",
+     "loop": 1,
+     "x": 77.5,
+     "y": 42.0
+    },
+    {
+     "ref": "U506",
+     "loop": 2,
+     "x": 28.0,
+     "y": 122.0
+    },
+    {
+     "ref": "U507",
+     "loop": 3,
+     "x": 56.0,
+     "y": 124.0
+    },
+    {
+     "ref": "U508",
+     "loop": 4,
+     "x": 4.0,
+     "y": 47.0
+    }
+   ],
+   "string_mm": [
+    89.5,
+    160.0,
+    156.0,
+    81.5
+   ],
+   "label": "placed (build/placement.json)",
+   "worst_c": 2.01,
+   "hottest_part_c": 80.11,
+   "powers_w": {
+    "lab, fan, cover": [
+     0.759,
+     1.201,
+     0.84,
+     0.678
+    ],
+    "flight, prop wash, cover": [
+     1.741,
+     2.166,
+     1.484,
+     1.415
+    ],
+    "flight, hot day, cover": [
+     0.099,
+     0.476,
+     0.355,
+     0.076
+    ]
+   },
+   "table": [
+    {
+     "part": "LMX2572 PLL",
+     "lab_c": 79.03,
+     "wash_minus_lab": -0.67,
+     "hot_minus_lab": 1.08
+    },
+    {
+     "part": "clock fanout",
+     "lab_c": 77.65,
+     "wash_minus_lab": -0.71,
+     "hot_minus_lab": 1.11
+    },
+    {
+     "part": "flip-flop A",
+     "lab_c": 73.26,
+     "wash_minus_lab": 1.17,
+     "hot_minus_lab": -1.41
+    },
+    {
+     "part": "GNSS sampler A",
+     "lab_c": 74.28,
+     "wash_minus_lab": -0.58,
+     "hot_minus_lab": 1.12
+    },
+    {
+     "part": "flip-flop B",
+     "lab_c": 74.19,
+     "wash_minus_lab": 1.35,
+     "hot_minus_lab": -1.27
+    },
+    {
+     "part": "GNSS sampler B",
+     "lab_c": 75.59,
+     "wash_minus_lab": -0.54,
+     "hot_minus_lab": 1.04
+    },
+    {
+     "part": "balun A",
+     "lab_c": 71.56,
+     "wash_minus_lab": 0.44,
+     "hot_minus_lab": -0.89
+    },
+    {
+     "part": "balun B",
+     "lab_c": 71.66,
+     "wash_minus_lab": 0.18,
+     "hot_minus_lab": -0.08
+    },
+    {
+     "part": "switch A1",
+     "lab_c": 70.1,
+     "wash_minus_lab": -0.16,
+     "hot_minus_lab": -0.26
+    },
+    {
+     "part": "switch A2",
+     "lab_c": 63.67,
+     "wash_minus_lab": -1.18,
+     "hot_minus_lab": 1.04
+    },
+    {
+     "part": "switch B1",
+     "lab_c": 70.34,
+     "wash_minus_lab": -0.48,
+     "hot_minus_lab": 0.61
+    },
+    {
+     "part": "switch B2",
+     "lab_c": 64.65,
+     "wash_minus_lab": -0.73,
+     "hot_minus_lab": 0.85
+    },
+    {
+     "part": "row A.A",
+     "lab_c": 66.61,
+     "wash_minus_lab": -1.0,
+     "hot_minus_lab": 0.64
+    },
+    {
+     "part": "row A.A ICs",
+     "lab_c": 64.63,
+     "wash_minus_lab": -1.41,
+     "hot_minus_lab": 1.17
+    },
+    {
+     "part": "row A.B",
+     "lab_c": 66.5,
+     "wash_minus_lab": -1.06,
+     "hot_minus_lab": 0.86
+    },
+    {
+     "part": "row A.B ICs",
+     "lab_c": 64.84,
+     "wash_minus_lab": -1.29,
+     "hot_minus_lab": 1.13
+    },
+    {
+     "part": "row A.C",
+     "lab_c": 67.34,
+     "wash_minus_lab": -0.86,
+     "hot_minus_lab": 0.9
+    },
+    {
+     "part": "row A.C ICs",
+     "lab_c": 66.07,
+     "wash_minus_lab": -0.96,
+     "hot_minus_lab": 1.0
+    },
+    {
+     "part": "row A.D",
+     "lab_c": 69.86,
+     "wash_minus_lab": -0.6,
+     "hot_minus_lab": 0.86
+    },
+    {
+     "part": "row A.D ICs",
+     "lab_c": 67.36,
+     "wash_minus_lab": -0.56,
+     "hot_minus_lab": 0.89
+    },
+    {
+     "part": "row B.A",
+     "lab_c": 67.02,
+     "wash_minus_lab": -1.08,
+     "hot_minus_lab": 1.16
+    },
+    {
+     "part": "row B.A ICs",
+     "lab_c": 65.35,
+     "wash_minus_lab": -1.21,
+     "hot_minus_lab": 1.29
+    },
+    {
+     "part": "row B.B",
+     "lab_c": 67.02,
+     "wash_minus_lab": -1.04,
+     "hot_minus_lab": 1.21
+    },
+    {
+     "part": "row B.B ICs",
+     "lab_c": 65.57,
+     "wash_minus_lab": -1.07,
+     "hot_minus_lab": 1.22
+    },
+    {
+     "part": "row B.C",
+     "lab_c": 67.86,
+     "wash_minus_lab": -0.83,
+     "hot_minus_lab": 1.15
+    },
+    {
+     "part": "row B.C ICs",
+     "lab_c": 66.71,
+     "wash_minus_lab": -0.8,
+     "hot_minus_lab": 1.13
+    },
+    {
+     "part": "row B.D",
+     "lab_c": 70.38,
+     "wash_minus_lab": -0.63,
+     "hot_minus_lab": 1.08
+    },
+    {
+     "part": "row B.D ICs",
+     "lab_c": 67.84,
+     "wash_minus_lab": -0.46,
+     "hot_minus_lab": 1.0
+    },
+    {
+     "part": "attenuator A",
+     "lab_c": 62.23,
+     "wash_minus_lab": -0.66,
+     "hot_minus_lab": 0.43
+    },
+    {
+     "part": "attenuator B",
+     "lab_c": 64.16,
+     "wash_minus_lab": -0.5,
+     "hot_minus_lab": -0.18
+    },
+    {
+     "part": "detector A",
+     "lab_c": 64.32,
+     "wash_minus_lab": -0.3,
+     "hot_minus_lab": -0.21
+    },
+    {
+     "part": "detector B",
+     "lab_c": 63.43,
+     "wash_minus_lab": -0.26,
+     "hot_minus_lab": 0.38
+    },
+    {
+     "part": "reference input",
+     "lab_c": 71.94,
+     "wash_minus_lab": 0.02,
+     "hot_minus_lab": 0.83
+    },
+    {
+     "part": "GNSS SAWs 0",
+     "lab_c": 64.84,
+     "wash_minus_lab": -1.52,
+     "hot_minus_lab": 2.01
+    },
+    {
+     "part": "GNSS SAWs 1",
+     "lab_c": 65.79,
+     "wash_minus_lab": -1.28,
+     "hot_minus_lab": 1.73
+    }
+   ],
+   "check": {
+    "cases": {
+     "lab, fan, cover": {
+      "P": [
+       0.759,
+       1.201,
+       0.84,
+       0.678
+      ],
+      "max_part_c": 79.03,
+      "bridges_w": {
+       "cold bridges": 1.611,
+       "SMA bridges": 1.293
+      },
+      "held": [],
+      "sensors_c": [
+       65.0,
+       65.0,
+       65.0,
+       65.0
+      ],
+      "loop_gain_k_per_w": [
+       14.9,
+       10.96,
+       12.66,
+       15.54
+      ],
+      "rga_diag": [
+       1.16,
+       2.06,
+       1.97,
+       1.19
+      ]
+     },
+     "flight, prop wash, cover": {
+      "P": [
+       1.741,
+       2.166,
+       1.484,
+       1.415
+      ],
+      "max_part_c": 78.36,
+      "bridges_w": {
+       "cold bridges": 2.789,
+       "SMA bridges": 1.941
+      },
+      "held": [],
+      "sensors_c": [
+       65.0,
+       65.0,
+       65.0,
+       65.0
+      ],
+      "loop_gain_k_per_w": [
+       13.6,
+       10.28,
+       12.03,
+       15.82
+      ],
+      "rga_diag": [
+       1.2,
+       2.27,
+       2.15,
+       1.21
+      ]
+     },
+     "flight, hot day, cover": {
+      "P": [
+       0.099,
+       0.476,
+       0.355,
+       0.076
+      ],
+      "max_part_c": 80.11,
+      "bridges_w": {
+       "cold bridges": 0.93,
+       "SMA bridges": 0.728
+      },
+      "held": [],
+      "sensors_c": [
+       65.0,
+       65.0,
+       65.0,
+       65.0
+      ],
+      "loop_gain_k_per_w": [
+       15.78,
+       11.47,
+       13.13,
+       15.31
+      ],
+      "rga_diag": [
+       1.15,
+       1.93,
+       1.87,
+       1.18
+      ]
+     }
+    },
+    "table": [
+     {
+      "part": "LMX2572 PLL",
+      "lab_c": 79.03,
+      "wash_minus_lab": -0.67,
+      "hot_minus_lab": 1.08
+     },
+     {
+      "part": "clock fanout",
+      "lab_c": 77.65,
+      "wash_minus_lab": -0.71,
+      "hot_minus_lab": 1.11
+     },
+     {
+      "part": "flip-flop A",
+      "lab_c": 73.26,
+      "wash_minus_lab": 1.17,
+      "hot_minus_lab": -1.41
+     },
+     {
+      "part": "GNSS sampler A",
+      "lab_c": 74.28,
+      "wash_minus_lab": -0.58,
+      "hot_minus_lab": 1.12
+     },
+     {
+      "part": "flip-flop B",
+      "lab_c": 74.19,
+      "wash_minus_lab": 1.35,
+      "hot_minus_lab": -1.27
+     },
+     {
+      "part": "GNSS sampler B",
+      "lab_c": 75.59,
+      "wash_minus_lab": -0.54,
+      "hot_minus_lab": 1.04
+     },
+     {
+      "part": "balun A",
+      "lab_c": 71.56,
+      "wash_minus_lab": 0.44,
+      "hot_minus_lab": -0.89
+     },
+     {
+      "part": "balun B",
+      "lab_c": 71.66,
+      "wash_minus_lab": 0.18,
+      "hot_minus_lab": -0.08
+     },
+     {
+      "part": "switch A1",
+      "lab_c": 70.1,
+      "wash_minus_lab": -0.16,
+      "hot_minus_lab": -0.26
+     },
+     {
+      "part": "switch A2",
+      "lab_c": 63.67,
+      "wash_minus_lab": -1.18,
+      "hot_minus_lab": 1.04
+     },
+     {
+      "part": "switch B1",
+      "lab_c": 70.34,
+      "wash_minus_lab": -0.48,
+      "hot_minus_lab": 0.61
+     },
+     {
+      "part": "switch B2",
+      "lab_c": 64.65,
+      "wash_minus_lab": -0.73,
+      "hot_minus_lab": 0.85
+     },
+     {
+      "part": "row A.A",
+      "lab_c": 66.61,
+      "wash_minus_lab": -1.0,
+      "hot_minus_lab": 0.64
+     },
+     {
+      "part": "row A.A ICs",
+      "lab_c": 64.63,
+      "wash_minus_lab": -1.41,
+      "hot_minus_lab": 1.17
+     },
+     {
+      "part": "row A.B",
+      "lab_c": 66.5,
+      "wash_minus_lab": -1.06,
+      "hot_minus_lab": 0.86
+     },
+     {
+      "part": "row A.B ICs",
+      "lab_c": 64.84,
+      "wash_minus_lab": -1.29,
+      "hot_minus_lab": 1.13
+     },
+     {
+      "part": "row A.C",
+      "lab_c": 67.34,
+      "wash_minus_lab": -0.86,
+      "hot_minus_lab": 0.9
+     },
+     {
+      "part": "row A.C ICs",
+      "lab_c": 66.07,
+      "wash_minus_lab": -0.96,
+      "hot_minus_lab": 1.0
+     },
+     {
+      "part": "row A.D",
+      "lab_c": 69.86,
+      "wash_minus_lab": -0.6,
+      "hot_minus_lab": 0.86
+     },
+     {
+      "part": "row A.D ICs",
+      "lab_c": 67.36,
+      "wash_minus_lab": -0.56,
+      "hot_minus_lab": 0.89
+     },
+     {
+      "part": "row B.A",
+      "lab_c": 67.02,
+      "wash_minus_lab": -1.08,
+      "hot_minus_lab": 1.16
+     },
+     {
+      "part": "row B.A ICs",
+      "lab_c": 65.35,
+      "wash_minus_lab": -1.21,
+      "hot_minus_lab": 1.29
+     },
+     {
+      "part": "row B.B",
+      "lab_c": 67.02,
+      "wash_minus_lab": -1.04,
+      "hot_minus_lab": 1.21
+     },
+     {
+      "part": "row B.B ICs",
+      "lab_c": 65.57,
+      "wash_minus_lab": -1.07,
+      "hot_minus_lab": 1.22
+     },
+     {
+      "part": "row B.C",
+      "lab_c": 67.86,
+      "wash_minus_lab": -0.83,
+      "hot_minus_lab": 1.15
+     },
+     {
+      "part": "row B.C ICs",
+      "lab_c": 66.71,
+      "wash_minus_lab": -0.8,
+      "hot_minus_lab": 1.13
+     },
+     {
+      "part": "row B.D",
+      "lab_c": 70.38,
+      "wash_minus_lab": -0.63,
+      "hot_minus_lab": 1.08
+     },
+     {
+      "part": "row B.D ICs",
+      "lab_c": 67.84,
+      "wash_minus_lab": -0.46,
+      "hot_minus_lab": 1.0
+     },
+     {
+      "part": "attenuator A",
+      "lab_c": 62.23,
+      "wash_minus_lab": -0.66,
+      "hot_minus_lab": 0.43
+     },
+     {
+      "part": "attenuator B",
+      "lab_c": 64.16,
+      "wash_minus_lab": -0.5,
+      "hot_minus_lab": -0.18
+     },
+     {
+      "part": "detector A",
+      "lab_c": 64.32,
+      "wash_minus_lab": -0.3,
+      "hot_minus_lab": -0.21
+     },
+     {
+      "part": "detector B",
+      "lab_c": 63.43,
+      "wash_minus_lab": -0.26,
+      "hot_minus_lab": 0.38
+     },
+     {
+      "part": "reference input",
+      "lab_c": 71.94,
+      "wash_minus_lab": 0.02,
+      "hot_minus_lab": 0.83
+     },
+     {
+      "part": "GNSS SAWs 0",
+      "lab_c": 64.84,
+      "wash_minus_lab": -1.52,
+      "hot_minus_lab": 2.01
+     },
+     {
+      "part": "GNSS SAWs 1",
+      "lab_c": 65.79,
+      "wash_minus_lab": -1.28,
+      "hot_minus_lab": 1.73
+     }
+    ],
+    "worst_c": 2.01,
+    "worst_wash_c": 1.52,
+    "worst_hot_c": 2.01,
+    "thermal_py": {
+     "equal": {
+      "worst_c": 1.83,
+      "groups_w": {
+       "lab, fan, cover": [
+        0.87,
+        1.42,
+        1.07,
+        0.6
+       ],
+       "flight, prop wash, cover": [
+        1.94,
+        2.43,
+        1.79,
+        1.35
+       ],
+       "flight, hot day, cover": [
+        0.13,
+        0.58,
+        0.48,
+        0.07
+       ]
+      }
+     },
+     "current": {
+      "worst_c": 1.86,
+      "groups_w": {
+       "lab, fan, cover": [
+        0.86,
+        1.36,
+        0.92,
+        0.76
+       ],
+       "flight, prop wash, cover": [
+        1.91,
+        2.42,
+        1.62,
+        1.5
+       ],
+       "flight, hot day, cover": [
+        0.16,
+        0.56,
+        0.4,
+        0.14
+       ]
+      }
+     }
+    },
+    "envelope": {
+     "coldest_air_c": -7.1,
+     "warmest_air_c": 42.0,
+     "coldest_air_no_total_limit_c": -7.1,
+     "budget_w": 9.98
+    }
+   }
+  }
+ ],
+ "bridges": "build/rc3/gates/therm_pb12/bridges.json",
+ "env": {
+  "DRONECHIRP_REV": "rc3",
+  "THERMAL_PLACEMENT": "tools/rc3/placement_rc3_9e.json",
+  "THERMAL_BRIDGES": "build/rc3/gates/therm_pb12/bridges.json"
+ },
+ "kr_per_w": [
+  0.25712,
+  0.3,
+  0.3,
+  0.3
+ ],
+ "source": "firmware/tools/heater_design.py --make-layout (the consistency audit, 2026-12-09): RC3 as placed, placement 9e on the 161.5 mm outline, pb12's measured bridges"
+}

@@ -114,10 +114,17 @@ static void tick(void)
         pl.peak_total_mw = tot;
     /* the plate's steady state for the lagged powers, then each node relaxes towards it */
     double ss[TM_NG], dT[TM_NG];
+#ifdef TM_KR_PER_W_K                       /* RC3: each group's own split (group 1 on 3.3 V; tools/heater_design.py) */
+    static const double kr[TM_NG] = TM_KR_PER_W_K;
+#endif
     for (int i = 0; i < TM_NG; i++) {
         ss[i] = pl.T0[i];
         for (int j = 0; j < TM_NG; j++) {
+#ifdef TM_KR_PER_W_K
+            double pr = kr[j] * pl.q[j] * pl.q[j];
+#else
             double pr = TM_KR_PER_W * pl.q[j] * pl.q[j];
+#endif
             ss[i] += tm_cases[pl.c].GR[i][j] * pr + tm_cases[pl.c].GQ[i][j] * (pl.q[j] - pr);
         }
     }

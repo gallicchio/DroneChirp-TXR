@@ -36,9 +36,19 @@ out: in it this layout's loop 3 sits at 0 W and loop 1 near 2 W.
 
     python3 tools/heater_design.py           # writes src/gen/heater_params.h and test/gen/thermal_model.h
     python3 tools/heater_design.py --check   # fails if they are stale
-    DRONECHIRP_REV=rc3 python3 tools/heater_design.py    # RC3: build/thermal_layout_rc3_cover.json (Thermal agent
-                                             # T2: layout A, 1.5 ohm strings) -> src/gen/heater_params_rc3.h and
+    DRONECHIRP_REV=rc3 python3 tools/heater_design.py    # RC3 -> src/gen/heater_params_rc3.h and
                                              # test/gen/thermal_model_rc3.h, which the POD_RC3 build includes
+    DRONECHIRP_REV=rc3 python3 tools/heater_design.py --make-layout   # first: solve RC3's placed layout (below)
+
+RC3 (re-derived 2026-12-09 by the consistency audit; docs/review/DECISIONS.md "The audit's phase 2"): the layout is
+RC3's as placed, placement 9e (tools/rc3/placement_rc3_9e.json) on the 161.5 mm outline (gen/outline.py under
+DRONECHIRP_REV=rc3), with the planned board pb12's measured bridges (build/rc3/gates/therm_pb12/bridges.json), the
+cover's h 3.84, the 9.98 W total and 2.5 W a group: build/thermal_layout_rc3_9e.json, written by --make-layout, which
+runs sim/thermal_layout.py --show placed --json with this script's power split.  Until then the gains came from layout
+A on RC2.1's 155.5 mm outline (build/thermal_layout_rc3_cover.json), which the 161.5 mm model no longer reproduces.
+The power split is per group: KR_k = R_string,k / V_k^2 (the BUK98150-55A and its 0.5 ohm sense take the rest), five
+1.5 ohm on 5 V for groups 2-4 (7.5 ohm / 25 V^2 = 0.300 /W) and five 0.56 ohm on 3.3 V for group 1 (2.8 ohm /
+10.89 V^2 = 0.257 /W); RC2.1 keeps KR = 10 ohm / (5 V)^2.
 """
 import argparse
 import json
@@ -63,10 +73,14 @@ REV = os.environ.get("DRONECHIRP_REV", "rc21").lower()  # sim/thermal.py reads t
 if REV not in ("rc21", "rc3"):
     raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
 if REV == "rc3":
-    # Thermal agent T2, 2026-12-01: layout A (build/thermal_t1/g_rc3.json, layout 24) saved by sim/thermal_layout.py
-    # --show placed --json with DRONECHIRP_REV=rc3, h 3.84, the 9.98 W total and 2.5 W a group (the model has no
-    # sub-cap for the three 5 V groups, nor group 1's 3.3 V heat split; neither binds at 65 C)
-    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_cover.json")
+    # (2026-12-09) RC3 as placed (placement 9e, 161.5 mm), written by --make-layout; until then Thermal agent T2's
+    # layout A on RC2.1's outline, build/thermal_layout_rc3_cover.json
+    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_9e.json")
+    RC3_PLACEMENT = "tools/rc3/placement_rc3_9e.json"
+    RC3_BRIDGES = "build/rc3/gates/therm_pb12/bridges.json"
+    if "--make-layout" in sys.argv:
+        os.environ.setdefault("THERMAL_PLACEMENT", os.path.join(ROOT, RC3_PLACEMENT))
+        os.environ.setdefault("THERMAL_BRIDGES", os.path.join(ROOT, RC3_BRIDGES))
 
 
 def frozen_placement(root, layout):
@@ -89,6 +103,11 @@ sys.path.insert(0, os.path.join(ROOT, "sim"))
 import thermal  # noqa: E402
 import thermal_layout as TL  # noqa: E402
 import outline  # noqa: E402  (thermal.py puts gen/ on the path)
+if REV == "rc3":
+    # each group's resistors take KR_k P^2 (P = V_k I, the firmware's mW): group 1 five 0.56 ohm on 3.3 V, groups 2-4
+    # five 1.5 ohm on 5 V (sim/thermal_layout.py's own KR is one 5 V figure for every group; set here, in this process
+    # only, so the gate's sim/thermal_timing.py is untouched)
+    TL.KR = np.array([5 * 0.56 / 3.3 ** 2, 7.5 / 5.0 ** 2, 7.5 / 5.0 ** 2, 7.5 / 5.0 ** 2])
 
 SUFFIX = "_rc3" if REV == "rc3" else ""
 OUT_PARAMS = os.path.join(FW, "src", "gen", "heater_params%s.h" % SUFFIX)
@@ -246,7 +265,12 @@ def simulate(T0, GR, GQ, C, lags, kp, ki, t_end, step_at=None, dt=0.05):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--make-layout", action="store_true",
+                    help="RC3: solve the placed layout (placement 9e, 161.5 mm, pb12's bridges) into %s" % os.path.relpath(LAYOUT, ROOT))
     a = ap.parse_args()
+    if a.make_layout:
+        make_layout()
+        return
     d, lay, el, nodes = load_layout()
     assert d["groups"] == NG and d["split"] == "current", "expected the four-group, current-split layout"
     assert abs(d["tset"] - T_SET) < 1e-9 and abs(d["p_total"] - P_TOTAL_MAX) < 1e-9
@@ -325,13 +349,36 @@ def main():
     print("wrote %s, %s" % (os.path.relpath(OUT_PARAMS, FW), os.path.relpath(OUT_MODEL, FW)))
 
 
+def make_layout():
+    """RC3's layout as placed, in sim/thermal_layout.py's file format, solved with this process's per-group KR."""
+    if REV != "rc3":
+        raise SystemExit("--make-layout is RC3's (DRONECHIRP_REV=rc3)")
+    argv = sys.argv
+    sys.argv = ["thermal_layout.py", "--show", "placed", "--tset", "%g" % T_SET, "--zone-h", "3.84,3.84",
+                "--p-max", "%g" % P_GROUP_MAX, "--p-total", "%g" % P_TOTAL_MAX, "--no-robust", "--json", LAYOUT]
+    try:
+        TL.main()
+    finally:
+        sys.argv = argv
+    d = json.load(open(LAYOUT))
+    d["placement"] = dict(frozen=RC3_PLACEMENT)
+    d["bridges"] = RC3_BRIDGES
+    d["env"] = dict(DRONECHIRP_REV="rc3", THERMAL_PLACEMENT=RC3_PLACEMENT, THERMAL_BRIDGES=RC3_BRIDGES)
+    d["kr_per_w"] = [round(float(k), 5) for k in TL.KR]
+    d["source"] = ("firmware/tools/heater_design.py --make-layout (the consistency audit, 2026-12-09): RC3 as placed, "
+                   "placement 9e on the 161.5 mm outline, pb12's measured bridges")
+    json.dump(d, open(LAYOUT, "w"), indent=1)
+    print("wrote %s (placement %s, bridges %s)" % (os.path.relpath(LAYOUT, ROOT), RC3_PLACEMENT, RC3_BRIDGES))
+
+
 def fmt4(fmt, v):
     return ", ".join(fmt % x for x in v)
 
 
 def render_params(kp, ki, ti, tau, theta, lags, G, C):
     L = ["/* heater_params.h - GENERATED by tools/heater_design.py from sim/thermal_layout.py's model of the layout in",
-         " * build/thermal_layout_4g.json (see the script's docstring).  Do not edit: change the script and run `make gen`.",
+         " * %s (see the script's docstring).  Do not edit: change the script and run `make gen`." % (
+             os.path.relpath(LAYOUT, ROOT) if REV == "rc3" else "build/thermal_layout_4g.json"),
          " *",
          " * Design case \"%s\": loop gains G_kk %s K/W; C_k %.2f J/K;" % (DESIGN_CASE, fmt4("%.2f", np.diag(G)), C[0]),
          " * tau_k = C_k Meq_kk %s s;" % fmt4("%.1f", tau),
@@ -350,7 +397,8 @@ def render_params(kp, ki, ti, tau, theta, lags, G, C):
 
 def render_model(res, C, lags):
     L = ["/* thermal_model.h - GENERATED by tools/heater_design.py: the lumped 4-node model of the regulated zone for",
-         " * test/test_heater.c, from sim/thermal_layout.py's model of build/thermal_layout_4g.json.  Each node relaxes",
+         " * test/test_heater.c, from sim/thermal_layout.py's model of %s.  Each node relaxes" % (
+             os.path.relpath(LAYOUT, ROOT) if REV == "rc3" else "build/thermal_layout_4g.json"),
          " * towards the plate's steady state for the lagged group powers q: C dT/dt = L (T_ss(q) - T), L = Meq^-1,",
          " * Meq = GR 5/6 + GQ/6, T_ss(q) = T0 + GR (KR q^2) + GQ (q - KR q^2) (the resistors take KR q^2, the BCP56",
          " * the rest).  Per case: T0, GR, GQ (sensor rows, group columns, K/W), the steady-state powers and which",
@@ -358,7 +406,8 @@ def render_model(res, C, lags):
          "#ifndef THERMAL_MODEL_H", "#define THERMAL_MODEL_H", "",
          "#define TM_NG %d" % NG,
          "#define TM_NCASES %d" % len(CASES),
-         "#define TM_KR_PER_W %.4f" % KR,
+         ("#define TM_KR_PER_W %.4f" % KR) if np.ndim(KR) == 0 else
+         ("#define TM_KR_PER_W_K { %s }  /* each group's resistors' share: R_string / V^2 */" % fmt4("%.4f", KR)),
          "#define TM_P_TOTAL_MAX_MW %.0f" % (P_TOTAL_MAX * 1e3),
          "static const double tm_C[TM_NG] = { %s };" % fmt4("%.4f", C),
          "static const double tm_lag_s[TM_NG] = { %s };" % fmt4("%.3f", lags),

@@ -18,7 +18,7 @@ is the home of the reviews for both boards (tools/parity_manifest.json).
 
 | Item | Where | Was | Now | Source | Class |
 |---|---|---|---|---|---|
-| Power budget | sim/budget.py, build/budget.json | RC2.1's loads: the LTC6957-1 at 41 mA, two ADL5904s, the TLV9064 and the BCP56 base current on +3V3, all heaters on 5 V. 5 V 1.84 A, 3.3 V 0.72 A, 11.6 W | RC3's loads in "power": 5 V 1.81 A (0.31 A without heaters), 3.3 V 1.45 A with group 1's 0.75 A, 13.8 W, heaters 9.98 W, zone parts 2.59 W. RC2.1's block is kept as "power_rc21", unchanged | `sim/budget.py`, 2026-12-09 | b |
+| Power budget | sim/budget.py, build/budget.json | RC2.1's loads: the LTC6957-1 at 41 mA, two ADL5904s, the TLV9064 and the BCP56 base current on +3V3, all heaters on 5 V. 5 V 1.84 A, 3.3 V 0.72 A, 11.6 W | RC3's loads in "power": 5 V 1.81 A (0.31 A without heaters), 3.3 V 1.45 A with group 1's 0.75 A, 13.9 W, heaters 9.98 W, zone parts 2.62 W; the ADL5904s at their operating inputs (adl5904 Rev. B p.7 and p.16 Figure 40: 21.0 mA for the four, DECISIONS "The audit's phase 2"). RC2.1's block is kept as "power_rc21", unchanged | `sim/budget.py`, 2026-12-09 | b |
 | The clock plan in the budget | build/budget.json "clocks" | reference list 10-100 MHz | 125 MHz added as the flight reference (fPD 62.5 MHz, PLL_N 30) | DECISIONS, 2026-12-01 | b |
 | PLL loop, each plan | sim/pll_loop.py, build/pll_loop.json | only two idealised cases (10 MHz at N 375; 100 MHz at fPD 50 MHz) | plus the firmware's plans: 125 MHz flight, 115 kHz, 58 deg, 161 fs; 10 MHz lab (fPD 5 MHz), 56 kHz, 66 deg, 180 fs; 25-100 MHz (fPD 25 MHz), 95 kHz, 61 deg, 162 fs. The design keys are unchanged, so gen/levels.py's schematic note is byte-identical | `sim/pll_loop.py`; build/audit/pll_loop_2026-12-09.txt | b |
 | PI cases | sim/pi/cases_pod.py (shared) | RC2.1's path read RC3's loads after the budget change; U410 (INA3221) drew 0.35 mA at pin 14 on +3V3_RF; the comment said U410 moved to +3V3_RF | each revision reads its own block; U410's pin 14 is IN-2, a sense input (10 uA); U712, U812, U416 and U417 are what moved. Applied by the coordinator; tested in build/audit/pi_patch_test/ | the netlist; ina3221 7.5 | d |
@@ -55,7 +55,7 @@ is the home of the reviews for both boards (tools/parity_manifest.json).
 
 | Simulation | Old headline | New headline | Output |
 |---|---|---|---|
-| `sim/budget.py` | 5 V 1.84 A, 3.3 V 0.72 A, 11.6 W (RC2.1) | RC3: 5 V 1.81 A, 3.3 V 1.45 A, 13.8 W; all checks pass, the 3.3 V pin's 1.6 A among them | build/budget.json |
+| `sim/budget.py` | 5 V 1.84 A, 3.3 V 0.72 A, 11.6 W (RC2.1) | RC3: 5 V 1.81 A, 3.3 V 1.45 A, 13.9 W (13.8 W before the ADL5904s' operating currents); all checks pass, the 3.3 V pin's 1.6 A among them | build/budget.json |
 | `sim/pll_loop.py` | 10 MHz 104 kHz, 175 fs; 100 MHz 159 fs | adds 125 MHz 115 kHz, 58 deg, 161 fs; 10 MHz (firmware) 56 kHz, 180 fs | build/pll_loop.json |
 | `mech/modes.py` (RC3 tree) | 137-182 Hz (RC2.1) | 131-175 Hz; 54-92 Hz without the lugs | docs/images/rc3/mech/modes_rc3.txt |
 | `mfg/cost_estimate.py` (RC3) | $1,851-1,995 | $1,884-2,029 | build/COST_ESTIMATE.md |
@@ -149,3 +149,40 @@ Found while doing them:
    today; a cap of 9.98 W would match the firmware.
 7. **The +3V3_RF PDN target** in cases_pod.py still takes dI from "the squarer and buffer (101 mA)". Without the
    squarer it would be looser, so it is left as it is.
+
+## 7. After "The audit's phase 2" (DECISIONS, 22:30)
+
+- **RC3's heater gains, re-derived.**
+  - `DRONECHIRP_REV=rc3 firmware/tools/heater_design.py --make-layout` solves RC3 as placed into
+    build/thermal_layout_rc3_9e.json: placement 9e, the 161.5 mm outline, pb12's bridges, h 3.84, 9.98 W. Prop wash
+    needs 6.81 W, as the planned board's thermal gate says.
+  - Each group has its own power split: KR 0.257 /W for group 1 (2.8 ohm on 3.3 V), 0.300 /W for groups 2-4 (7.5 ohm
+    on 5 V). It is set in the tool's own process, so the gate's sim/thermal_timing.py is untouched.
+  - test_heater.c's model takes the per-group split from the generated header.
+  - The new gains:
+    - Kp 271.2, 312.7, 375.6, 301.1 mW/C;
+    - Ki 2.137, 3.132, 3.795, 2.458 mW/(C s);
+    - tau_c 20 s.
+  - Layout A's gains were 276.4, 296.4, 375.3, 301.3 and 2.163, 3.007, 3.792, 2.460.
+  - The check: `make check-gen` passes again, and `make test` passes 21,156 (RC3) and 18,806 (RC2.1) checks with 0
+    failures. RC2.1's generated files are byte-identical.
+  - The gains are quoted in DETAILS' heater row, THERMAL 0, the firmware README and CHANGES-revB.
+- **ADL5904 supply current.**
+  - Each detector now takes its current at its operating input, from the data sheet (Rev. B): p.7 quiescent, and p.16
+    Figure 40.
+    - U203 and U303: 4.5 mA each.
+    - U106: 5.5 mA.
+    - U107: 6.5 mA.
+    - Total: 21.0 mA, against 14.0 mA before.
+  - Effect on RC3's budget: +3V3_RF 83.4 mA, 5 V 1.813 A, zone parts 2.62 W, total 13.9 W (it was 13.8 W). README,
+    DETAILS and this report carry 13.9 W.
+  - The firmware's DNA budget macro is now 1813 mA; `make gen` and `make test` were rerun.
+- **Patch for you:** build/audit/patches/shared_phase3.patch.
+  - **sim/pi/cases_pod.py:** each ADL5904 at its operating current, cited by page, in place of "p.?".
+  - **sim/pi/cases_ecp5.py:** the same, at the ECP5 budget's maxima, in place of an uncited 22 mA.
+  - **BOARD_COMPARISON:** the pod 13.9 W, the ECP5 14.0 / 26.3 W, and RC3's gains derived.
+  - **DESIGN_REVIEW_PROMPT:** only the ECP5's gains are still to be re-derived.
+- **The patch's test, dc.py on copies** (build/audit/pi_patch_test3/):
+  - RC3 pb12: +3V3_RF goes 0.438 % -> 0.472 %, PASS.
+  - RC2.1: 1.126 % -> 1.182 %, still WAIVED under its 1.5 % ceiling.
+  - The ECP5's 11-26 board: identical, since that board's +3V3_RF is a model gap either way.

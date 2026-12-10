@@ -604,7 +604,12 @@ builds RC2.1's (build_rc21/), and `make test` runs both boards' unit tests and S
 0 failures, 2026-12-09). RC3 differs in its pins (HEAT_ARM on PB9, armed once the
 TMP117s' limits are checked; REFBUF_SEL on PC14, so the LSE is never enabled; the LOCK LED sinking into PC13; the
 HEAT LED on HEAT_ARM itself) and its heaters (group 1 on 3.3 V; 0.5 ohm senses; full scales 831/553 mA capped at the
-design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (DRONECHIRP_REV=rc3 tools/heater_design.py, from T2's build/thermal_layout_rc3_cover.json).
+design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (`DRONECHIRP_REV=rc3 tools/heater_design.py`). Since 2026-12-09 they are
+derived on RC3 as placed: placement 9e on the 161.5 mm outline with the planned board pb12's bridges
+(build/thermal_layout_rc3_9e.json, written by `--make-layout`), each group's own power split (five 1.5 ohm on 5 V,
+five 0.56 ohm on 3.3 V for group 1), 9.98 W in all. Kp 271.2, 312.7, 375.6, 301.1 mW/C and Ki 2.137, 3.132, 3.795,
+2.458 mW/(C s), tau_c 20 s; T2's layout A on RC2.1's outline had given 276.4, 296.4, 375.3, 301.3 and 2.163, 3.007,
+3.792, 2.460.
 
 `tools/swd_regs.py` reads this register image over SWD (J403) with no Brain-1: it finds regs.c's `img` by its ELF
 symbol and reads it with openocd without halting the chip (docs/BRINGUP.md 2.5).

@@ -136,3 +136,51 @@ Not written, waiting for a ruling:
 3. **Adopt the power-budget proposal,** with the follow-ups in section 2.
 4. **The 1.2 ohm string option** now passes the two-line Tj gate with the BUK98150-55A (115.8 C steady, 135.3 C in the
    fault bound). Its "not for release" ruling rested on the older single-line result. Does it stand?
+
+## 7. After "The audit's phase 2" (DECISIONS, 22:30): ECP5 gen/ is the audit's
+
+- **The power budget is written** (sim/power_budget.py; build/power_budget.json; docs/POWER_BUDGET.md, generated):
+  - rp17's loads;
+  - the ADL5904s at their operating inputs (Rev. B p.7 and p.16 Figure 40):
+    - U203 and U303: 4.5 / 5.0 mA each;
+    - U1404: 6.0 / 6.5 mA;
+    - U1405: 6.5 / 7.0 mA;
+    - each had been 22 / 26 mA, uncited;
+  - the LMK1D1204 at 72 mA + 20 %, labelled a bound: the data sheet gives IDD only at 100 MHz (SNAS815C p.9), and
+    p.12's Figure 6-1 is its sibling's.
+  - Totals: drone 14.7 / 27.0 W -> 14.0 / 26.3 W; USB without heaters 1.94 / 2.86 A -> 1.82 / 2.73 A.
+  - The guard:
+    - no generator reads the file, so no rp17 value changes;
+    - the old budget is kept as "before_2026_12_09" in the JSON (and in build/audit/);
+    - its readers were rerun:
+      - doc_check: 0 stale;
+      - rules_check via_size on the 11-26 board: output identical old and new;
+      - dc.py on copies: identical;
+      - build.py was not run, because it regenerates hardware/; its power-budget step is this script.
+  - README and PLAN carry the new figures.
+  - firmware/src/config.h's USB fallback (2860 mA) stays. Its comment now explains: any value above 2.7 A gives no
+    heat, as before.
+- **Generator sources, corrected for rp18** (hardware/ is not regenerated):
+  - gen/sch_signal.py: J101's value and the REF IN note at +6 dBm;
+  - gen/silk.py: `SQR/SINE+6..16dBm`;
+  - gen/levels.py LOOP_NOTE: this board's loop (125 MHz: 102 kHz, 60 deg, 151 fs; 10 MHz: 108 kHz, 59 deg, 168 fs).
+    It reads build/pll_loop.json's "ECP5 firmware" cases, and LOOP_PART's assertion still passes;
+  - gen/lpf.py: REF_MON_P at 125 MHz, the comment naming R182.
+  - The netlist value rp18 changes: only J101's value. The rest is note text, silk and the gateware constraint.
+  - These are listed in HANDOFF_ROUTING 19.c and the README's status.
+- **sim/power_paths.py, ported** from the pod's RC3 path. `--board ecp5` is the default here; the pod's paths are
+  kept. The model:
+  - U404/U405/U406 from rp17, sensed locally;
+  - loads from build/power_budget.json;
+  - +5V from the LM76005 through the TPS2121, +3V3 from the LM61460;
+  - no squarer.
+  - Results:
+    - +2V5_CML 2.5165 V at the loads (R416 16.9 k); NB7V52M high-side margin +72.5 mV, ADCLK944 low-side +105.5 mV;
+    - ADL5904 +103.8 / +112.1 mV;
+    - headroom 1.414 V (+5V rails) and 0.667 V (+2V5_CML).
+  - The 11-26 version modelled the pod's rev A, and is kept in build/audit/.
+  - **For you:** docs/LAYOUT.md:271, a file I may not edit, still calls power_paths.py "the pod's study". The fix:
+    "an ECP5 path since 2026-12-09".
+- **The 1.2 ohm strings** are recorded as eligible on Tj grounds, decided at the resume, in THERMAL 11, the firmware
+  README and HANDOFF_ROUTING 19.c.
+- **Shared:** the cases_ecp5.py citation change is in the pod repo's build/audit/patches/shared_phase3.patch.

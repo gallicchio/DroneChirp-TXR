@@ -261,8 +261,14 @@ BOARD = {
             ("LTC6957-1 reference squarer, DNP", "+3V3_RF", 0.0, True,
              "U101 DNP on RC3 (docs/review/DECISIONS.md, Prompt 62: no squarer; REF IN reaches OSCin through the "
              "bypass links)"),
-            ("ADL5904 detectors x4", "+3V3_RF", 4 * 3.5, True,
-             "quiescent current 3.5 mA (adl5904): U106 (reference), U107 (bit clock), U203, U303 (the two outputs)"),
+            # (2026-12-09, DECISIONS "The audit's phase 2") each at its operating input, from the data sheet (Rev. B):
+            # 3.5 mA quiescent with no signal (p.7, Power Supply Interface), rising with input level (p.16, Figure 40,
+            # read on its +85 C curve, the zone being at 65 C): U203/U303 at about -18 dBm (section 4) 4.5 mA; U106,
+            # REF IN at its +16 dBm top through the 6 dB pad and 330 / 49.9 ohm (-7.6 dBm), 5.5 mA; U107, the bit
+            # clock at its -1.6 dBm top (docs/INTERFACES.md 3.6), 6.5 mA
+            ("ADL5904 detectors x4", "+3V3_RF", 4.5 + 4.5 + 5.5 + 6.5, True,
+             "adl5904 Rev. B p.7 (3.5 mA quiescent) and p.16 Figure 40 at each input: U203, U303 4.5 mA (-18 dBm), "
+             "U106 5.5 mA (REF IN +16 dBm: -7.6 dBm), U107 6.5 mA (the bit clock, -1.6 dBm)"),
             ("ADS112C04 converters x2", "+3V3_RF", 2 * (0.360 + 0.065 + 3.3 / 310.0), True,
              "IAVDD 360 uA (normal mode, gain 1-16) and IDVDD 65 uA, typical (ads112c04 7.5); each NTC chain 3.3 V "
              "over 310 k"),

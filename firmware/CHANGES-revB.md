@@ -229,5 +229,5 @@ section 3.
     - 7.5 W for the 5 V groups, with F401's cap applied to them alone; 9.98 W in all.
   - **POWER_IN** follows RC3's supply paths.
   - **ADS112C04s:** U416 at 0x47 and U417 at 0x46, through the shared adc16.c, with the block at 0x4300.
-  - **Heater gains and tests:** RC3's own, from Thermal agent T2's layout A (`DRONECHIRP_REV=rc3 tools/heater_design.py`: src/gen/heater_params_rc3.h, test/gen/thermal_model_rc3.h; `make gen` and `check-gen` run both boards). SIMC at tau_c 20 s (RC2.1: 10 s; RC3's 9.98 W overshot the robustness bound at 10 s): Kp 276.4, 296.4, 375.3, 301.3 mW/C; Ki 2.16, 3.01, 3.79, 2.46 mW/(C s).
+  - **Heater gains and tests:** RC3's own, from Thermal agent T2's layout A until 2026-12-09, then from RC3 as placed (placement 9e, 161.5 mm, each group's own power split: `DRONECHIRP_REV=rc3 tools/heater_design.py --make-layout`, README "The two boards") (`DRONECHIRP_REV=rc3 tools/heater_design.py`: src/gen/heater_params_rc3.h, test/gen/thermal_model_rc3.h; `make gen` and `check-gen` run both boards). SIMC at tau_c 20 s (RC2.1: 10 s; RC3's 9.98 W overshot the robustness bound at 10 s): Kp 276.4, 296.4, 375.3, 301.3 mW/C; Ki 2.16, 3.01, 3.79, 2.46 mW/(C s).
 - **tools/swd_regs.py:** reads the register image over SWD (J403) with no Brain-1.

@@ -11,7 +11,7 @@
 
 #if POD_RC3
 /* tools/pod_dna_rc3.json, RC3: "Gallicchio Lab" / "DroneChirp-TXR" / "DroneChirp-TXR" rev B; VIO 330-330 (10 mV); loads 5 V 1850 mA, 3.3 V 1600 mA, VIO 25 mA;
- * attributes 0x0.  sim/budget.py's draw for this board: 5 V 1806 mA, 3.3 V 1455 mA (build/budget.json power). */
+ * attributes 0x0.  sim/budget.py's draw for this board: 5 V 1813 mA, 3.3 V 1455 mA (build/budget.json power). */
 #define DNA_IMAGE_LEN 107
 #define DNA_HEADER_LEN 40
 #define DNA_SERIAL_OFFSET 83
@@ -24,7 +24,7 @@
 #define DNA_MAX_5V_MA 1850
 #define DNA_MAX_3V3_MA 1600
 #define DNA_MAX_VIO_MA 25
-#define DNA_BUDGET_5V_MA 1806
+#define DNA_BUDGET_5V_MA 1813
 #define DNA_BUDGET_3V3_MA 1455
 
 static const uint8_t dna_image[DNA_IMAGE_LEN] = {

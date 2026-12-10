@@ -424,10 +424,21 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   instead (no lane moved). Plan trees a20h_pl0/pl2/pl3 (pruned), gen copies build/rc3/a20h_gen, a20h_gen_e.
   **Asked the coordinator (20:22):** rule the five outside-box stretches a known limit of RC3's placement (recorded for
   the next revision), or a placement 9f + g9 fold (closure from a campaign, about a day). I recommended the former.
+- **z7 results (closure step 1 on z2's 8/13; no net gained):** z7s13 KiCad 10 / 13 (SNS_SCL and REF_OUT2N whole now,
+  but S_RX_SEL, Net-(Q501-G), Net-(D402-K), VTUNE_MON broke); z7s22 9 / 12 (GND, S_RX_SEL, PLL_SYSREFREQ 2, HEAT3_I 2,
+  Net-(Q501-G), Net-(C501-Pad1), Net-(D402-K), CML_SNS_B 2, DET_CLK); z7c router 10 after the widening; z8 (on z3's
+  9/12) router 11 in its further repair. **Step 2 (from 22:03): a20_z9s51 (PGID 3112896), a20_z9s52 (3113449)** on
+  z7s22's board: its 8 signal nets + VTUNE_MON, PLL_SYNC, SPI_SCK (11), S_RX_SEL's row relaid. If step 2 gains no
+  net on any line, closure has stalled by the coordinator's rule: report with the numbers before any fold.
 - **The audit's changes (the coordinator, 20:45; none changes the netlist or a pb12 verdict):** build/budget.json and
   sim/budget.py are RC3's ("power"; RC2.1's kept as "power_rc21": U405's input sink 126 -> 93 mA, J1.40 1.454 A at full
   heat); sim/pi/cases_pod.py (LTC6957-1 0 mA on RC3, U410's pin-14 sink 10 uA); gen/sch_control.py, gen/sch_heat.py and
   frozen_hw_rc3_9m/control.kicad_sch's power note text (netlist identical: 916 parts, 631 nets).
+- **The audit, second change (20:50):** notes no longer describe the squarer; gen/board_info OUTLINE_DESC and the sheet
+  comment say 80 x 161.5 mm under RC3 (the title block changes at the final rework: check it in the finish).
+  thermal_gate.sh reads the heater total from build/budget.json (9.98 W, RC3). **The audit's thermal timing on pb12:
+  3.4 ps nominal, 4.1 worst, against RC2.1's 2.5 and 3.4:** under the 4.6 gate but behind RC2.1; to judge on the
+  closed board against the floor rule and bring to the coordinator.
 - **+3V3_PLL fixed by copper (20:42): 1.158 % -> 0.897 % on z2's board, DRC clean.** widen_net.py on all four routing
   layers, tracks of 0.25 mm or more, ~1 mm pieces, ladder 1.6 ... 0.4 mm, fine-pitch chips' pins (pads under 0.8 mm
   apart) kept at their width within 1 mm: 6.9 mm at 1.6, 1.0 at 1.4, 7.8 at 1.2, 37.3 at 1.0, 108.6 stay 0.8; KiCad's

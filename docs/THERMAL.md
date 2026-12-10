@@ -21,7 +21,9 @@ the ECP5 board, read its own copy. The earlier layout study is each repo's sim/T
 3.3 V, BUK98150-55A, 9.98 W), layout A and its gates are sections 12-15. On RC3's planned board (placement 9e,
 build/rc3/gates/therm_pb12.txt and tj_pb12.txt): P2f 3.35 / 4.14 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
 against 0.030; the pass devices at most 114.1 C steady and 140.6 C in the fault bound. The closed board reruns both
-gates. The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
+gates. The firmware's RC3 gains are derived on the same placement and 161.5 mm outline (2026-12-09:
+firmware/tools/heater_design.py --make-layout, then the derivation; build/thermal_layout_rc3_9e.json): Kp 271.2,
+312.7, 375.6, 301.1 mW/C, Ki 2.137, 3.132, 3.795, 2.458 mW/(C s), tau_c 20 s. The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
 
 - **Both boards meet the gate as laid out today:** ECP5 (t2 #1 as placed in pl_tap4, cover as built) P2f 3.49 ps;
   pod (f953, 9 mm roof foam as drawn, h 3.84, 7.5 W) 4.00 ps, against 4.6 ps worst over the variants. **The ECP5 now
