@@ -2,7 +2,9 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,tp,islands,pll,stitch,fence,grow  -- the copper steps, each on the previous one's board:
+# STEPS (default all): ends,tune,tp,islands,pll,stitch,fence,grow  -- the copper steps, each on the previous one's board:
+#   tune     tools/rc3/retune.py (agent 20): gen/tune's pair and lane matching again, now that RX0 can be followed
+#            (dry_z2: RX0 -6.0 -> -0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5])
 #   pll      tools/rc3/widen_net.py +3V3_PLL (agent 20; DECISIONS.md "+3V3_PLL's 1 % drop: copper first"): the feed's
 #            tracks of 0.25 mm or more on the four routing layers widened to 1.6 ... 0.4 mm where KiCad's DRC allows,
 #            fine-pitch pins kept narrow (on z2's board 1.158 % -> 0.897 %, DRC clean)
@@ -23,7 +25,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tp,islands,pll,stitch,fence,grow}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,stitch,fence,grow}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -38,6 +40,8 @@ for st in ${STEPS//,/ }; do
   case $st in
     ends) stage ends; nice -n 15 $KP tools/rc3/join_ends.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
           echo "finish.sh: join_ends grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+    tune) stage tune; nice -n 15 $KP tools/rc3/retune.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
+          echo "finish.sh: retune grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     tp) stage tp; nice -n 15 python3 tools/rc3/move_part.py $prev $S/$N.kicad_pcb TP424 --within TP414:9.5,TP413:9.5 \
           --near 43.5,33.5 > $S/log.txt 2>&1;;
     islands) stage islands; nice -n 15 python3 tools/rc3/gnd_islands.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;

@@ -430,6 +430,20 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   9/12) router 11 in its further repair. **Step 2 (from 22:03): a20_z9s51 (PGID 3112896), a20_z9s52 (3113449)** on
   z7s22's board: its 8 signal nets + VTUNE_MON, PLL_SYNC, SPI_SCK (11), S_RX_SEL's row relaid. If step 2 gains no
   net on any line, closure has stalled by the coordinator's rule: report with the numbers before any fold.
+- **Finish rehearsal dry_z2 (22:05-22:41, build/rc3/finish/dry_z2):** finish.sh ends, tp, islands, pll, stitch,
+  fence, grow + gates.sh end to end on z2's board. gates.sh exit 2 (24 gates, 13 FAIL, 1 ERROR: dc's heater-4 MODEL
+  GAP). checks.py: edge_stitch 21 mm in 4 gaps (RC2.1 718), fence_density 15 of 29 under (median 1.49), mask_dams 0,
+  anchor 0, heater Tj and thermal PASS (P2f 4.16 ps); FAIL power_vias 95, fast_return 42, shunt_gnd 8, gnd_pad_via 3,
+  ep_vias U416 (pour 1 via of 2), lane_match (corner 5.4), uncoupled 11/11, return_vias 39, pair_planes 4/23, pdn
+  13/50, cavity 2 modes, sheet (not hugged yet), drc 43 items. **dc's heater-4 gap:** none on z2 raw, pll, stitch,
+  fence; grow_vias enlarged Net-(R545-Pad2)'s two vias 0.45/0.25 -> 0.6/0.3 (KiCad has the net whole): dc_gap2 tests
+  them put back. **tools/rc3/retune.py (new; finish step "tune" after "ends"):** gen/tune.report/match again once
+  RX0 is joined: RX0 -6.0 -> 0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5]; unconnected 13 -> 13.
+- **Closure stalling (22:50, reported to the coordinator with a g9 proposal):** z9s51/z9s52 router 11 in the wider
+  repair (from z7s22's 9), z8 router 10. The same pads walled by planned copper in every step: HEAT3_I (R528.2),
+  CML_SNS_B (R462.1, R395.2), Net-(C501-Pad1) (C501.1), PLL_SYSREFREQ (R148.1), with Net-(Q501-G), Net-(D402-K),
+  S_RX_SEL, DET_CLK changing places. Proposed: a plan-point trial of those 8 negotiated on g8b (n5's recipe), fold as
+  g9 if all whole with the rails whole, plan test pb13, campaign c16, closure from its best. Awaiting the ruling.
 - **The audit's changes (the coordinator, 20:45; none changes the netlist or a pb12 verdict):** build/budget.json and
   sim/budget.py are RC3's ("power"; RC2.1's kept as "power_rc21": U405's input sink 126 -> 93 mA, J1.40 1.454 A at full
   heat); sim/pi/cases_pod.py (LTC6957-1 0 mA on RC3, U410's pin-14 sink 10 uA); gen/sch_control.py, gen/sch_heat.py and
