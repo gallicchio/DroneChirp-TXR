@@ -735,7 +735,45 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   4.15 ps, 6.83 / 7.29 W): **update the same lines from the closed board's measurement.**
 - **RC2.1 by the same gates (from 02:48):** tools/rc3/gates.sh gained GATES_REV (default rc3; GATES_REV= gives RC2.1's
   models); a copy of hardware/'s RC2.1 set (53232b995404) in build/rc3/rc21_gates/hw, run with build/placement.json
-  into build/rc3/rc21_gates/gates (PGID 3393543): the right-hand column of the finish's gate table.
+  into build/rc3/rc21_gates/gates (PGID 3393543, 02:48-03:02): the right-hand column of the finish's gate table.
+  **RC2.1:** pieces 0; pair_skew PASS (lane_match 45.2 ps by checks.py's corner rule); DRC 0; checks.py 20 FAIL
+  (decoupling 36 over 3 mm, ep_vias 19, fast_return 40 of 142, power_vias 283, gnd_pad_via 17, sma_legs 4,
+  jack_spacing 12.0 mm, shunt_gnd 18, edge_stitch 718 mm, tp_ground 23, fence_density 21 of 29, uncoupled 11 of 11,
+  drain_pour 49.6 mm2, cp_ground 5.8 mm ...); clk_clear 3 FAIL; analog_ref 3 nets; mask_dams 20; return_vias 40;
+  pair_planes 6 of 23; dc 3 rails over (+2V5_CML, +3V3_PLL, +3V3_RF); pdn 12 of 46 ports over; cavity 0 flagged;
+  **thermal P2f 3.42 ps (RC3 pb13 4.15: behind RC2.1, to the coordinator on the closed board's number)**; heater Tj
+  FAIL (RC2.1's BCP56 pass devices; gates.sh reads it as an ERROR: exit 0 with a FAIL line); JLC spacing_3w,
+  acid_trap, stitch; rules choke_bypass, float_ctl, fiducials, netclass.
+- **For the next pod revision (the uncoupled stretches outside the EM boxes, ruled a limit of RC3's placement, 20:20;
+  the closed board's numbers go in the finish report):**
+  1. CLK_Q2 (TX clock, lane 1) at U103, 7.33 mm on c15h_s13: U103's 0.5 mm-pitch fan-out at 0.30 mm (1.77 mm), N's via
+     2.25 mm before P's, then In2 at 0.34-0.95 mm. Cost: placement (R114 and its via, R132, R133, C146; R137 sits on N's
+     side-by-side spot), a 9f and a campaign (about a day).
+  2. CLK_Q0 (TX clock, lane 0) at U103, 4.15 mm: the same parts.
+  3. The sampler clocks, 5.50 / 5.20 mm at 0.30 mm on F.Cu: placement of R115-R118, C723/C724/C823/C824.
+  4. TX0 / TX1 at J1, 3.35 / 2.77 mm (J1's 0.5 mm pitch, a staggered via pair): copper inside the lanes' corridors
+     (lane_vias.patch) but its plan test refused 99 planned items (against 28) and left TX0 at 2.27/2.64 mm, TX1 P 1.93.
+  5. RX1 at J1, 2.90 mm: J1's anti-walling stubs (in the model, no change).
+  For RC4: lay every lane's via pair side by side; keep U103's, the samplers' and J1's fan-outs inside the 1.5 mm
+  breakout budget; place the taps and terminations (R114, R137, R115-R118) off the lanes' side-by-side spots. LOOP0's
+  10.7 mm is P28's EM-verified escape (S6, no change).
+- **Thermal timing, RC3 (pb13) against RC2.1 by the same thermal_gate.sh (nominal / worst):** P2f 3.36 / 4.15 ps
+  against 2.46 / 3.42 (behind); its largest term is the SAWs' temperature swing, +2.27 C (3.18 ps) at RC3's worst case
+  (lab zone h +25 %, hot day) against -1.68 C (2.35 ps) at RC2.1's (zone h -25 %, prop wash); passive path 0.49 vs
+  0.75 ps. Every other row RC3 is ahead: P1 4.67 / 7.47 vs 5.60 / 10.48, P2 6.37 / 7.73 vs 7.06 / 9.82, P3 1.94 / 4.07
+  vs 4.73 / 6.74, L 0.078 vs 0.137 dB, Ls 0.0167 vs 0.0292, LM 0.0020 vs 0.0081. For the gate table's note: the
+  SAWs (lane0/lane1 cans) see a larger swing on RC3 (the heater sizes and groups, group 1 on 3.3 V, and the cans'
+  spot in placement 9e change their zone coupling); which of these dominates needs a thermal run, not spent here.
+- **Campaign c16 on g9 (the coordinator's yes, 03:08):** tools/rc3/campaign.sh c16 9m 9e "13 8 21 22 23 24" with
+  NEGOTIATE, HALO, ANALOG_OUTER (campaign PGID 3403878; each seed's PGID in build/rc3/a21_pgids.txt). The rule: stop
+  any rework or seed that cannot beat zs61's 6/9 once its pass ends; r83 stops if its wider repair gains nothing;
+  r81/r82 kept through their negotiation; losing seeds pruned to board, run.log and kicad_pieces count.
+- **tools/rc3/s6_list.py GATES_DIR [--moved MOVED.json] [--out F] (new, 03:10):** S6's list from gates.sh's outputs:
+  every failing item of fast_return, power_vias, gnd_pad_via (3 mm), shunt_gnd, ep_vias, fence_density, uncoupled,
+  return_vias and pair_planes (stretches with no plane) by EM box (plan_in BOXES) and launch (J201, J301, J701, J801,
+  4 mm), the rest under "outside" (to the coordinator), with g9's moved rows per box and the items the rulings name
+  (LOOP0's escape, the uncoupled model, J701/J801's vias, g9's three new-net runs). On dry_z2: outside fast_return 21,
+  power_vias 65, return_vias 19, pair_planes 13 stretches (P2C_CLK's B.Cu 17.2/17.5 mm and In3 runs, TX0/TX1 at J1).
 - **g9 closure reworks (from 02:16; rework.sh relays g9's rows of every ripped planned net; negotiation, halo, analog
   outer; relaunched 02:23):** a21_r81 (3380699) and a21_r82 (3381212) on zs61 (6/9), seeds 81/82, rip HEAT3_I, HEAT2_I, HEAT1_I,
   HEAT4_I, Net-(R543-Pad2), CML_SNS_B, PLL_SYSREFREQ, Net-(C501-Pad1), SNS_SCL, SNS_SDA, FF_NTC_B_N, MON_2V5_CML,
@@ -772,6 +810,50 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
     TX1_P (2.73 mm) is walled by planned +5V_SZG (In2) and S_FC_TX (B). G1_D and G0_MQB close with a 0.1 mm move of a
     planned GND via. Per item: build/rc3/a21h/f3/classify.tsv and f3/log.txt.
   - **RC2.1 by the same checks.py (hardware/ 53232b995404): power_vias 283, fast_return 40 of 142.** RC3 beats both.
+
+### State at hand-back (Pod layout agent 21, 2026-12-10 04:22)
+
+- **Running (build/rc3/a21_pgids.txt; stop only with kill -- -PGID):**
+  - **a21_zt91 (PGID 3426940) and a21_zt92 (3427442), from 03:46: the best line.** A closure step on zs61 under g9:
+    rip HEAT4_I, SNS_SCL, SNS_SDA, Net-(C501-Pad1), FF_NTC_B_N (zs61's five stuck signal nets, ROWS_SOFT: routed free
+    as in zs61) plus the router walls within 1.2 mm of their link ends (DET_B_ADC, DET_CLK, Net-(R520-Pad2),
+    Net-(U501C--), Net-(U301-R_N), Net-(U103-VREF), FF_EN_B, DET_A_ADC, Net-(Q502-G), FF_NTC_B_P); D404.1's GND row
+    comes with g9's local stage. **Router 5 in pieces after the first pass** (zt91 5 after its first repair, in the
+    wider repair at 04:18). Results about 05:30.
+  - a21_r82 (3381212): g9 rework on zs61 (15 nets), router 11 after its repair, in its negotiation (kept through it by
+    the coordinator's rule; r81, the same step, ended at KiCad 7/14). Stop it if it cannot beat 6/9.
+  - The c16 campaign shell (3403878) is writing build/rc3/c16.txt and exits by itself.
+- **The table (KiCad nets / links in pieces, kicad_pieces / the run's own count):** zs61 6 / 9 (the reference);
+  a21_r81 7 / 14 (pruned); a21_r82 router 11, negotiating; a21_r83 stopped 03:48 (router 16 after both repairs);
+  c16 on g9: s13 11 / 12, s8 11 / 13, s21 12 / 13, **s22 9 / 10**, s23 10 / 11, s24 10 / 11 (all pruned to board,
+  run.log, KICAD.txt). c16's common stuck set: GND, +3V3_RF, INJ0_N, SPI_SCK, Net-(C515-Pad1), REF_OUT2N,
+  Net-(Q501-G), Net-(D402-K), +5V_HEAT, FF_NTC_A_N. **On the c16 boards D404.1 is joined (g9's row works); their GND
+  link is now C827.2** (F.Cu island, board (54.99, 60.91), legs1; unjoined on pb12's filled plan too; zs61's router
+  joined it): the fixed tools/rc3/gnd_islands.py, or a plan row as D404.1's, for whichever board closes.
+- **Best board:** zs61 (6 / 9); the zt line should beat it. If a zt board reaches 0 by the router and by
+  tools/rc3/kicad_pieces.py (GND included), it is the closed board; else one more step from the better zt board on its
+  stuck nets and their walls (pad_walls.py / box_nets.py; ROWS_SOFT for planned nets whose g9 rows would displace
+  router copper; NEGOTIATE HALO ANALOG_OUTER; 15 nets at most).
+- **Watch on any board from a g9 rework of an old board:** r81's negotiation listed REF_FILTA (an electrically planned
+  row) in pieces: the rework had left its old copper out where it met g9's new rows. Check REF_FILTA, SQ_P and the
+  other hard rows against their planned rows on the closed board (plan_in.py PLANNED ROUTED per box).
+- **gen/:** g9 (gen/rc3_slow.json = build/rc3/rc3_slow_g9.json, 342749375aa7), approved with pb13 (02:55); g8b kept at
+  build/rc3/rc3_slow_g8b.json. The zt boards are on zs61's routes for the five soft nets: they differ from g9's rows
+  for those nets (the coordinator's earlier note: a board closed by soft rows has its re-negotiated nets written back
+  as rows; ask whether a g9b write-back is wanted, given that whole-row re-plans moved the rails, see above).
+- **Then, in order:** anchor_check.py on the closed board; `FIX_PLAN=build/rc3/runs/pb13/rails.kicad_pcb
+  tools/rc3/finish.sh FINAL BOARD` (ends, tune, tp, islands, pll, stitch, fence, grow, fix, then gates.sh; +3V3_PLL
+  must come under 1 %, pb13's plan read 1.471 %); translate_board.py --hug then --check (140 x 235 at (25, 15));
+  hole_keepout.py; the silk read (zs61's board already has the 1.5 mm name block, J1's 0.04 mm mask, 80 x 161.5 in the
+  title block); `tools/rc3/s6_list.py build/rc3/finish/FINAL/gates --moved build/rc3/a21/moved_g9.json` plus bankB and
+  legs1's moved rows and the three new-net runs (02:55 ruling); the gate table against build/rc3/rc21_gates/gates
+  (RC2.1 by the same gates.sh) with the thermal note above; dc's +5V MODEL GAP on the closed board; power_vias and
+  fast_return outside the boxes to 0 or to the coordinator item by item (fast_return clearly ahead of RC2.1's 40;
+  build/rc3/a21h/f3/classify.tsv); the next-revision items above; README / DETAILS / THERMAL / BRINGUP's thermal and
+  Tj lines from pb13 to the closed board.
+- **Safe to delete:** build/rc3/a21h (the helper's scratch, 42 MB; keep f3/classify.tsv if wanted); runs a21_r81,
+  c16_s13/s8/s21/s23/s24 once their numbers are recorded (boards kept, 16 MB each); a20_zs62 (zs61 is the base);
+  build/rc3/a21/rc3_slow_g9T_candidate.json, moved_g9T.json; run a21_r82 when it ends behind zs61.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 
