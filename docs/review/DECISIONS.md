@@ -328,3 +328,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **Fence vias:** RC3 now beats RC2.1 after the new fence step (median 1.43 against 1.18; 17 nets under against
       21). The 17 left are sorted at the finish by the bar: EM-box nets go to S6, and any other comes to the
       coordinator one at a time.
+    - **The uncoupled stretches outside the EM boxes stay as laid for RC3, and a model bounds their effect**
+      (the coordinator, 20:30, from agent 20's costs). Each fix needs placement 9e changed (CLK_Q2 and CLK_Q0 at
+      U103: R114, R132, R133, C146, R137; the sampler clocks: R115-R118, C723/C724/C823/C824) or planned rows
+      refused. J1's copper-only trial refused 71 more planned items and still left TX0 at 2.3-2.6 mm. Either way
+      closure would restart from a campaign, about a day.
+      - **For RC3:** the stretches are a known limit of its placement, listed with their numbers. The uncoupled gate
+        stays at 1.5 mm, and these items are closed by a model, not waived.
+      - **The model, on S6's list:** the TX lanes and the 3.75 GHz clock paths (sim/serdes_eye.py, sim/clock_paths.py)
+        on the closed board's copper, with each stretch modelled at its measured gap and layer. It passes if:
+        - the transmit eye at the flip-flops stays at or above RC2.1's 63 ps window, worst case on both lanes;
+        - each 3.75 GHz clock's swing at the flip-flop clock inputs stays within 0.5 dB of the same path at the
+          designed gap.
+        If it fails, option (b) follows: placement 9f around U103 and the samplers, and a g9 fold at J1.
+      - **Recorded for the next pod revision either way:**
+        - Lay every lane's via pair side by side.
+        - Keep the fan-outs at U103, the samplers and J1 within the 1.5 mm breakout budget.
+        - Place the taps and terminations (R114, R137, R115-R118) off the lanes' side-by-side spots.
+      - LOOP0's 10.7 mm is P28's EM-verified leg-tie escape: on S6's list, no change. RX1's 2.8-2.9 mm is J1's
+        anti-walling stub design: in the model, no change.
+      - **RX0:** the finish's join of the two near-miss ends (RX0_P 0.175 mm, P2C_CLK_N 0.150 mm) is accepted in
+        place of lane_ends.patch. It moves no lane.

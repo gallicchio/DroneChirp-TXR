@@ -391,7 +391,54 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   lane_ends.patch applied by me in the final rework (gen/pairs.py, gen/revb_plan.py are forked). Helper round 4
   (19:22): the rule on each class's gap, the via pairs costed and patched as build/rc3/patches/lane_vias.patch, proved
   in a plan test a20h_pl1 on a gen copy (build/rc3/a20h_gen).
-- **Closure z4 (from 18:52, PGID 2982700):** c15h_s13, z1's 11 nets plus DET_CLK, VTUNE_MON, PLL_SYNC (pocket walls),
+- **z1, z2 done (19:19, 19:21): KiCad 8 nets / 13 links each** (from c15h_s13's 12/16): GND 1, SNS_SCL 4,
+  PLL_SYSREFREQ 2, HEAT3_I 1, REF_OUT2N 1, Net-(C501-Pad1) 1, CML_SNS_B 2, FF_NTC_A_P 1; router 8 after the negotiation
+  (24 nets, 6 -> 7, undone). SNS_SCL is in pieces because the return-via step ripped its planned copper for a ground
+  via (z1 line 895) and the router could not route it again. z2 (analog outer) reads analog_ref 6 nets against z1's 7,
+  clk_clear 1 FAIL each: **z2 is the base.**
+- **Closure z5 (from 19:21) on z2's board, negotiation, halo, analog outer; SNS_SCL's row relaid (rework.sh):**
+  a20_z5s13 (PGID 3000917) and a20_z5s22 (3001420) rip its 7 signal nets + DET_CLK, VTUNE_MON, PLL_SYNC, Net-(Q501-G),
+  SPI_SCK (12); a20_z5c (seed 31) rips its 7 + every router net box_nets.py finds in the REF_OUT2N, C501, PLL_SYSREFREQ
+  and CML_SNS_B pockets: DET_CLK, VTUNE_MON, PLL_SYNC, Net-(Q501-G), Net-(C122-Pad1), Net-(C515-Pad1), Net-(R532-Pad2),
+  Net-(U301-R_N) (15).
+- **z5 first passes (19:37):** s13 11, s22 10, z5c 10 in pieces before the repair; the same set in each: CML_SNS_B,
+  HEAT3_I, Net-(C501-Pad1), PLL_SYSREFREQ, REF_OUT2N, Net-(Q501-G), Net-(D402-K), S_RX_SEL (+ DET_CLK or VTUNE_MON).
+  Ripping a plan-stage local net (Net-(C122-Pad1), C515, R532) relays it as planned: no change (z5c). Lesson for the
+  rip list: name a planned wall only to move it with ROWS off; otherwise leave it imported, where the repair may rip it.
+- **z3 done (19:50): KiCad 9 nets / 12 links** (from c15h_s8's 13/17): GND, INJ0_N, TX_EN_3V3, PLL_SYNC, PLL_SYSREFREQ 2,
+  HEAT3_I 2, Net-(C501-Pad1) 2, FF_NTC_A_N, CML_SNS_B; REF_OUT2N whole (its repair ripped Net-(C122-Pad1): 1 -> 0).
+  **Closure z6 (from 19:51, PGID 3030071)** on z3's board: its 8 signal nets + DET_CLK, VTUNE_MON, Net-(Q501-G) (11),
+  seed 41, negotiation, halo, analog outer.
+- **Relaunched (20:10-20:11, gen without PLL_FAT_OUTER):** a20_z7s13 (PGID 3040034), a20_z7s22 (3040544) on z2's board
+  with z5's 12; a20_z7c (3041041) on z2's board: its 7 + DET_CLK, VTUNE_MON, PLL_SYNC, Net-(Q501-G), Net-(C122-Pad1),
+  Net-(U301-R_N), Net-(D402-K) (14); a20_z8 (3041536) on z3's board with z6's 11. All negotiation, halo, analog outer,
+  ripped planned nets' rows relaid.
+- **Helper round 4 (19:22-20:20): rule 27 on each class's designed gap** (lanes gen/pairs.GAP 0.15 -> 0.20; others the
+  .kicad_pro class gap: DIFF/Default 0.15, RF 0.25; checks.py UNC_MARGIN line 273, uncoupled 2502): 11 of 11 still fail
+  on c15h_s13. **Costs:** CLK_Q2 and CLK_Q0 at U103 need placement (R114 + its via, R132, R133, C146; R137 on N's
+  spot); the sampler clocks need placement (R115-R118, C723/C724/C823/C824); TX0/TX1 at J1 are copper inside their
+  corridors (build/rc3/patches/lane_vias.patch) but the plan test refuses 99 planned items against 28 (S_FC_TX,
+  S_GNSS_EN, F9P_PPS_IN, S_TRIG, three rows at y 0.8) and TX0 only reaches 2.27/2.64, TX1 P 1.93; RX1's is J1's stubs
+  (untried); LOOP0's 10.7 mm is P28's EM-verified leg-tie escape (gen/routes.py:2081): S6. lane_ends.patch alone
+  refuses 54 (S_PPS_F9PB at RX0's moved vias): not used; RX0 and P2C_CLK_N's near-miss ends get a finish-step jog
+  instead (no lane moved). Plan trees a20h_pl0/pl2/pl3 (pruned), gen copies build/rc3/a20h_gen, a20h_gen_e.
+  **Asked the coordinator (20:22):** rule the five outside-box stretches a known limit of RC3's placement (recorded for
+  the next revision), or a placement 9f + g9 fold (closure from a campaign, about a day). I recommended the former.
+- **The coordinator (20:30, DECISIONS.md "The uncoupled stretches outside the EM boxes stay as laid for RC3"):** no
+  placement 9f, no g9 fold, no lane_vias.patch. The gate stays 1.5 mm; items 1-5 (CLK_Q2, CLK_Q0, the sampler clocks,
+  TX0/TX1, RX1) are a known limit of RC3's placement, closed by a model on S6's list (serdes_eye and clock_paths on the
+  closed copper at each stretch's measured gap and layer: the TX eye at the flip-flops keeps RC2.1's 63 ps window on
+  both lanes; each 3.75 GHz clock's swing at the flip-flop inputs within 0.5 dB of the designed-gap path; a fail
+  brings (b)). LOOP0 on S6's list. The near-miss-end join step replaces lane_ends.patch. The finish report lists the
+  five under "next revision" with the costs.
+- **+3V3_PLL on the finished board: tools/rc3/widen_net.py IN OUT NET [--widths 1.6,1.2,1.0] [--layers ...]** (new,
+  20:13): the net's tracks of 0.35 mm or more cut into ~2 mm pieces, all set to the widest, KiCad's DRC steps each
+  offending piece down (then back to its own width); refilled; KiCad's unconnected count must not grow. On z2's board,
+  F.Cu/B.Cu only: 15.0 mm at 1.6, 7.9 at 1.2, 31.4 at 1.0, 65.9 stay 0.8; unconnected 13 -> 13; dc.py 1.158 % ->
+  1.100 %: not enough. dc.py's map: the drop spreads along the whole west detour (U404 east to (62, 12) and back, In2
+  down x 30, B.Cu, F.Cu round x 7 to y 75, In2 to U102: about -12, -20, -27, -35, then 7 mV in U102's pin fan-out);
+  the In2 legs are thin copper. Trial with In2/In3 too (pllw_z2all, from 20:17).
+- **Closure z4 (18:52-20:10, crashed at the widening: PLL_FAT_OUTER):** c15h_s13, z1's 11 nets plus DET_CLK, VTUNE_MON, PLL_SYNC (pocket walls),
   every plan-point/rails-stage row relaid as planned (hard) copper, seed 21, negotiation and halo. First pass 14 in
   pieces against z1's 10 (+3V3, F9PA_SDA_C, VTUNE_MON, Net-(Q501-G), Net-(D402-K) more): hard rows take the repair's
   freedom to rip a planned net's copper as a wall. **rework.sh's default since 19:10: only the ripped planned nets'
@@ -400,10 +447,11 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   y 74-76 to U102); g8's rails stage goes west round x 3-9. On pb12's planned board pb10's line is blocked by SNS_SCL's
   and SNS_SDA's planned rows (In2 near (48-52, 77-80), In3 near (68, 28-34), B.Cu near (68.8, 16.2)) and HEAT1_I.
   dc.py's what-if on c15h_s13's finished board (`--only +3V3_PLL --widen`): 1.162 % as routed, 0.956 % with the trunk at
-  1.0 mm, 0.804 % at 1.2, 0.556 % at 1.6. **gen/routes.PLL_FAT_OUTER (RC3, DRONECHIRP_PLL_FAT, default on):** the
-  widening stage first widens +3V3_PLL to 1.6 or 1.2 mm on F.Cu and B.Cu where there is room (routing.fatten's new
-  `layers`), then the precision ladder as before. It runs after the signals are routed (no closure cost); every
-  rework launched from 18:16 carries it.
+  1.0 mm, 0.804 % at 1.2, 0.556 % at 1.6. ~~gen/routes.PLL_FAT_OUTER~~ (18:16-20:10,
+  **withdrawn**): the router's widest width class is 1.0 mm (router.CLASSES "huge"), so a 1.6 mm fatten raised
+  ValueError at the widening stage: a20_z4 crashed there at 20:10, and z5s13, z5s22, z5c and z6 (launched with it)
+  were stopped and relaunched as z7s13, z7s22, z7c and z8 on the fixed gen. routing.fatten keeps its `layers` argument.
+  The PLL feed's extra copper goes onto the finished board instead (step 2).
 - **Silk, the board's name the largest (gen/silk._ident_block, 18:20):** each identity block is now two KiCad texts: the
   board's name at 1.5 times the lines' size, the rest (Jason Gallicchio, date, URL, licence as room allows, IDENT_RC3's
   order) under it, or beside it for a block turned 90 degrees; _drop_names knows both, so a re-run is idempotent. On

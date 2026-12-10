@@ -77,9 +77,10 @@ build/rc3/checks_proof/proof.txt).
                   with 4 mm or more; each side's longest gap between       audit's 0.25 mm and wider)    1.2 mm, reported)
                   fence vias reported
  27 uncoupled     sim/pair_skew.py's uncoupled column, read from its      -                            0 gated pairs with a
-                  JSON: each gated pair's (the transceiver lanes and the                                leg's longest stretch
-                  3.75 GHz clocks) legs' longest uncoupled stretch; every                               over 1.5 mm
-                  other pair reported
+                  JSON: each gated pair's (the lanes TX0/TX1/RX0/RX1/                                   leg's longest stretch
+                  LOOP0/LOOP1 and the 3.75 GHz clocks) legs' longest                                    over 1.5 mm
+                  uncoupled stretch, coupled meaning the pair's own
+                  designed gap + 0.05 mm; every other pair reported
 
 Each limit is a constant below with its reason (CLAUDE_PCB.md's section or gate, the audit row, RC3_PLAN, the
 coordinator's ruling).  Rule 5's via sizes and rule 24 were asked by Pod layout agent 10 (T2, the coordinator and
@@ -269,6 +270,10 @@ UNC_LANES = ("TX0", "TX1", "RX0", "RX1", "LOOP0", "LOOP1")   # gated: the transc
                           # gen/rc3_lanes.json's lane table (each pair's nets read from there); its injection and reference
                           # lanes are reported
 UNC_CLOCK_HZ = 3.75e9     # gated: pair_skew's "clock" pairs at this frequency (its own list: the TX, sampler and PLL clocks)
+UNC_MARGIN = 0.05         # mm: a leg is coupled where it runs at its pair's own designed gap within this, on the same layer
+                          # (the coordinator, "What counts as coupled"): a lane's gap is gen/pairs.py's GAP (gen/rc3_lanes.json
+                          # lays every lane at it); any other pair's, its net class's diff-pair gap in the board's .kicad_pro
+                          # (gen/project.py CLASSES; a net in no class takes Default's)
 RULES = ("decoupling", "ep_vias", "via_in_pad", "fast_return", "power_vias", "gnd_pad_via", "sma_legs", "jack_spacing",
          "pad_to_slot", "fiducials", "layer_marks", "shunt_gnd", "rail_width",
          "kelvin", "heat33_path", "drain_pour", "edge_stitch", "tp_ground", "spare_caps", "cp_ground", "pulldowns",
@@ -2437,12 +2442,72 @@ def fence_density():
                        FENCE_MIN_W, len(thin), sum(v for _, v in thin), ", ".join("%s %.1f" % t for t in thin))] if thin else []))
 
 
+def _const(path, name):
+    """A module-level number NAME = value in a source file (read, not imported: sim/ and gen/ need modules KiCad's Python
+    lacks)."""
+    try:
+        m = re.search(r"^%s\s*=\s*([0-9.]+)" % name, open(path).read(), re.M)
+        return float(m.group(1)) if m else None
+    except OSError:
+        return None
+
+
+def _class_gaps():
+    """({class: diff-pair gap}, net short name -> class) from the board's .kicad_pro beside it (else hardware/'s), with
+    the netlist's classes first."""
+    pro = os.path.splitext(BRD.path)[0] + ".kicad_pro"
+    if not os.path.exists(pro):
+        pro = os.path.join(ROOT, "hardware", "DroneChirp-TXR.kicad_pro")
+    ns = json.load(open(pro))["net_settings"]
+    gaps = dict((c["name"], c.get("diff_pair_gap")) for c in ns.get("classes", []))
+    pats = [(p["pattern"], p["netclass"]) for p in ns.get("netclass_patterns") or []]
+    by_short = dict((short(n), c) for n, c in CLS.items() if c)
+
+    def cls(n):
+        if n in by_short:
+            return by_short[n]
+        for pat, c in pats:
+            if fnmatch.fnmatchcase(n, pat) or fnmatch.fnmatchcase(n, short(pat)):
+                return c
+        return "Default"
+    return gaps, cls
+
+
+_RECOMPUTE = r"""
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import pair_skew as PS
+bd = PS.Board(sys.argv[2])
+want = json.loads(sys.argv[3])
+org = bd.B.get("origin") or (0.0, 0.0)
+orig = PS._coupled_spans
+out = {}
+for name, kind, f, P, N in PS.pairs_for("DroneChirp-TXR", bd):
+    if name not in want:
+        continue
+    T = want[name]
+    PS._coupled_spans = lambda a, b, w, o, gap_max=None, T=T: orig(a, b, w, o, T)
+    try:
+        hp, hn = bd.pair(P, N)
+    except Exception as e:
+        out[name] = dict(error=str(e)[:120]); continue
+    up, sp = PS.uncoupled(hp, hn, org)
+    un, sn = PS.uncoupled(hn, hp, org)
+    out[name] = dict(p_uncoupled_mm=up, n_uncoupled_mm=un, p_stretch_mm=max([x["mm"] for x in sp] or [0.0]),
+                     n_stretch_mm=max([x["mm"] for x in sn] or [0.0]), uncoupled_stretches=dict(p=sp, n=sn))
+print(json.dumps(out))
+"""
+
+
 def uncoupled():
     """Rule 27 (the coordinator's ruling of 2026-12-09: "pair_skew's uncoupled column (row 30) is gated for the fast pairs
-    only"; RC3_PLAN item 7).  sim/pair_skew.py's uncoupled column, read from its --out JSON as rule 23 reads it: each leg's
-    longest stretch of copper not beside its partner.  Gated at UNC_LIMIT: the transceiver's lanes (UNC_LANES, their
-    nets from gen/rc3_lanes.json) and pair_skew's clock pairs at UNC_CLOCK_HZ; a gated pair pair_skew could not follow
-    fails (not measured).  Every other pair is reported with its total and longest stretch.  Each failing pair is listed
+    only"; RC3_PLAN item 7; "What counts as coupled", the same evening).  sim/pair_skew.py's uncoupled column, read from
+    its --out JSON as rule 23 reads it: each leg's longest stretch of copper not beside its partner.  Gated at UNC_LIMIT:
+    the transceiver's lanes (UNC_LANES, their nets from gen/rc3_lanes.json) and pair_skew's clock pairs at UNC_CLOCK_HZ;
+    a gated pair pair_skew could not follow fails (not measured).  Coupled is each pair's own designed gap + UNC_MARGIN
+    (the lane table's pairs.GAP for a lane, else its class's diff-pair gap): pair_skew measures at its PAIR_GAP_MAX, so a
+    gated pair whose own threshold differs is measured again by pair_skew's own code at that threshold (a python3
+    subprocess: sim/ needs numpy).  Every other pair is reported at pair_skew's threshold.  Each failing pair is listed
     with its longest stretch's position and layers, for the EM boxes (a stretch inside one goes to S6)."""
     src = OPT.get("pair_skew")
     auto = os.path.join(ROOT, "build", "pair_skew.json")
@@ -2472,6 +2537,13 @@ def uncoupled():
     if missing:
         return R(None, "gen/rc3_lanes.json has no lane %s" % ", ".join(missing), number=None, limit=UNC_LIMIT, items=[])
     lane_p = dict((lanes[n][0], n) for n in UNC_LANES)
+    lane_any = set(p[0] for p in lanes.values())             # every lane of the table is laid at pairs.GAP
+    json_gap = _const(os.path.join(ROOT, "sim", "pair_skew.py"), "PAIR_GAP_MAX")
+    lane_gap = _const(os.path.join(ROOT, "gen", "pairs.py"), "GAP")
+    if json_gap is None or lane_gap is None:
+        return R(None, "cannot read pair_skew.py's PAIR_GAP_MAX or gen/pairs.py's GAP", number=None, limit=UNC_LIMIT,
+                 items=[])
+    cgaps, ncls = _class_gaps()
     rows, seen = [], set()
     for r in pairs:
         if "through" in r or " + " in r["pair"]:
@@ -2488,6 +2560,54 @@ def uncoupled():
         if "error" in r:
             rows.append(dict(pair=r["pair"], gated=gated, why=why, error=r["error"][:120], worst=None, fail=gated))
             continue
+        pn = (r.get("p_nets") or [""])[0]
+        if any(n in lane_any for n in r.get("p_nets", [])):
+            gap, gsrc = lane_gap, "lane"
+        else:
+            c = ncls(pn)
+            gap, gsrc = cgaps.get(c) if cgaps.get(c) is not None else cgaps.get("Default", 0.15), "class " + c
+        gap = round(gap, 2)                           # (pairs.GAP is 0.151: "0.15, and 1 um so nm rounding never makes 0.1499")
+        thr = round(gap + UNC_MARGIN, 4)
+        r = dict(r, _gap=gap, _gsrc=gsrc, _thr=thr)
+        rows.append(r)
+    # the gated pairs whose own threshold is not pair_skew's: measured again at theirs
+    out = list(rows)
+    rows = []
+    again = {}
+    want = {}
+    for r in out:
+        if "_thr" not in r:
+            rows.append(r)
+            continue
+        lane = next((lane_p[n] for n in r.get("p_nets", []) if n in lane_p), None)
+        clock = r.get("kind") == "clock" and abs((r.get("f_hz") or 0) - UNC_CLOCK_HZ) < 1.0
+        if (lane or clock) and abs(r["_thr"] - json_gap) > 1e-6:
+            want[r["pair"]] = r["_thr"]
+    if want:
+        import subprocess
+        env = dict((k, v) for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH", "LD_LIBRARY_PATH"))
+        pr = subprocess.run(["python3", "-c", _RECOMPUTE, os.path.join(ROOT, "sim"), BRD.path, json.dumps(want)],
+                            capture_output=True, text=True, env=env, cwd=ROOT)
+        try:
+            again = json.loads(pr.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return R(None, "the re-measure at the pairs' own gaps failed: %s" % (pr.stderr.strip().splitlines() or ["?"])[-1][:150],
+                     number=None, limit=UNC_LIMIT, items=[])
+    for r in out:
+        if "_thr" not in r:
+            continue
+        lane = next((lane_p[n] for n in r.get("p_nets", []) if n in lane_p), None)
+        clock = r.get("kind") == "clock" and abs((r.get("f_hz") or 0) - UNC_CLOCK_HZ) < 1.0
+        gated = bool(lane) or clock
+        why = ("lane %s" % lane) if lane else ("%.2f GHz clock" % (UNC_CLOCK_HZ / 1e9)) if clock else "reported"
+        meas = "pair_skew's JSON at %.2f mm" % json_gap
+        if r["pair"] in again:
+            if "error" in again[r["pair"]]:
+                rows.append(dict(pair=r["pair"], gated=gated, why=why, error=again[r["pair"]]["error"], worst=None,
+                                 fail=gated, gap=r["_gap"], gap_from=r["_gsrc"]))
+                continue
+            r = dict(r, **again[r["pair"]])
+            meas = "measured again at %.3f mm" % r["_thr"]
         legs = []
         for leg in ("p", "n"):
             st = (r.get("uncoupled_stretches") or {}).get(leg) or []
@@ -2496,7 +2616,8 @@ def uncoupled():
         w = max(legs, key=lambda t: t[1])
         rows.append(dict(pair=r["pair"], gated=gated, why=why, worst=w[1], leg=w[0], total=round(legs[0][2] + legs[1][2], 2),
                          at=tuple(w[3]["at"]) if w[3] else None, layers=w[3]["layers"] if w[3] else [],
-                         legs=dict((l, dict(longest=x, total=t)) for l, x, t, _ in legs),
+                         legs=dict((l, dict(longest=x, total=t)) for l, x, t, _ in legs), gap=r["_gap"], gap_from=r["_gsrc"],
+                         coupled_within=(r["_thr"] if gated else json_gap), measured=meas,
                          fail=gated and w[1] > UNC_LIMIT + 1e-9))
     for n in UNC_LANES:                               # a lane pair_skew does not list at all
         if n not in seen:
