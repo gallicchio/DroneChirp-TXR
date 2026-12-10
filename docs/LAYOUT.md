@@ -1013,6 +1013,26 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   +5V_HEAT as router copper accepted if KiCad 0 on the refilled board, dc.py's +5V has no MODEL GAP with the worst
   heater string no worse than pb15's 2.081 % (or within the gate), and its feed is at least its class width (report
   the narrowest +5V_HEAT segment between the entry pour and the strings).
+- **+5V_HEAT on the zt line (zv93, measured 07:33):** all router copper at 0.60 mm (B 38.9 mm, F 15.6, In2 20.5, In3
+  44.4) and a 0.15 mm stub; its class is Power_5V (pattern '+5V*', 0.80 mm), the plan lays 1.0 mm (pb15: B 52.6,
+  F 13.8, In3 45.8 mm). zt91's dc.py +5V: no MODEL GAP, worst heater string R533 2.707 % (pb15 2.081 %; gate 3 %),
+  its path +5V_HEAT In3 0.60 mm 43.6 mm. **So the zt line fails the coordinator's +5V_HEAT condition 3 as routed.**
+  Trial a22_w5h (PGID 3537397, from 07:34, scratch): widen_net.py +5V_HEAT --widths 1.0,0.8 --min 0.5 on zv93's
+  board, DRC the judge: how much reaches 0.8 mm. A board that keeps any 0.6 mm stretch needs either this widening as
+  a finish step or a closure step that rips +5V_HEAT with its g9.2 rows laid hard (to the coordinator).
+- **The coordinator (07:36): the machine reboots at about 10:00; finish by 09:40.** dry_z2's rehearsal ran 22:03-22:41
+  (ends, tp, islands, pll, stitch, fence, grow and gates.sh: 38 min), the fix step about 17 min more (a21h f1), tune a
+  few: **a full finish is about 60 min**, so a board that closes at about 09:00 cannot be finished before 09:40.
+- **Finish rehearsal dry_zv93 (PGID 3541804, from 07:40; log build/rc3/finish_dry_zv93.log): FIX_PLAN=pb12
+  tools/rc3/finish.sh dry_zv93 build/rc3/finish_in/zv93/s2/DroneChirp-TXR.kicad_pcb,** zv93's board (KiCad 3/9) with
+  g9.2's #1 (+3V3) and #4 (+2V8_GNSS) joins laid by tools/rc3/restore_items.py from pb15 (the only g9.2 fixes whose
+  copper zv93 carries): the zt line's gate table against RC2.1 and S6's list before the reboot. (Load 48 on 32 cores
+  from 07:35: another session's GPSDO-PYNQ-Z2 analysis, baseline.py, PGID 3537999, not ours; our jobs run slower.)
+- **moved_rows on zv93 (build/rc3/a22/moved_zv93.json, .txt; input build/rc3/a22/slow_zv93_copper.json = g8b with the
+  17 re-routed nets' zv93 copper): the same 17 nets as zt91, 18 NEW runs or crossings.** tools/rc3/s6_list.py now takes
+  several --moved files (FILE=LABEL,...) and lists g9.2's in-box joins (lane1, legs0) as fixed entries.
+- **Helper a22h (from 07:41, report by 09:15):** why the SAWs swing more on RC3 than RC2.1 (P2f 4.15 against 3.42 ps
+  worst), and what recovers it short of moving parts; report only, scratch build/rc3/a22h/.
 
 ### Pod layout agent 19's state (2026-12-09, from 14:06; kept current)
 

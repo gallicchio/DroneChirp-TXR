@@ -50,8 +50,10 @@ Read these, in this order:
      to the coordinator.
    - The g9.1/g9.2 fixes go in only where the board carries the same copper: +3V3, +2V8_GNSS, and any net re-laid from
      g9.2.
-   - +5V_HEAT may stay router copper if all three hold: it is whole by KiCad's count; dc.py shows no MODEL GAP with
-     the worst heater string within its gate; and its narrowest feed segment is at least its class width.
+   - **+5V_HEAT is re-laid from g9.2** (the 07:54 ruling). On the zt boards it is router copper at 0.60 mm, with a
+     0.15 mm neck into its trunk via, on a 1.5 A feed, and widening can't fix it. So the next zt step rips it and lays
+     its g9.2 rows hard. On the closed board its narrowest segment from the entry pour to the strings must be at
+     least 0.80 mm, it must be whole by KiCad's count, and dc.py on +5V must show no MODEL GAP.
    - anchor_check.py.
 3. **The finish:**
    - `FIX_PLAN=build/rc3/runs/pb12/rails.kicad_pcb tools/rc3/finish.sh FINAL BOARD`. FIX_PLAN is pb12 for a zt board,

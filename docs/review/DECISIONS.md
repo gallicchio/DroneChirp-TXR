@@ -486,3 +486,10 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       with the worst heater string within its gate, and its narrowest feed segment is at least its class width.
     The release chain: c15h_s13 (g8) -> z2 (g8b) -> zs61 (g8b) -> zt91 (g9) -> zv93 (g9) -> step 3 (g9.2) -> finish
     (FIX_PLAN pb12).
+  - **Follow-up (07:54): the zt line's +5V_HEAT is re-laid from g9.2.** On zv93 (and zt91), +5V_HEAT is router copper:
+    119.5 mm at 0.60 mm (the Power_5V class is 0.80; the plan lays 1.0), with a 0.15 mm B.Cu neck into the trunk via,
+    on a feed carrying about 1.5 A. dc.py shows no MODEL GAP, and the worst string reads 2.707 % against the 3 % gate.
+    Widening leaves 13.4 mm at 0.60 mm, so the 07:32 width condition fails. The next zt step rips +5V_HEAT and lays its
+    g9.2 rows hard (1.0 mm, with g9.1's jog to the trunk via). On the closed board, +5V_HEAT's narrowest segment
+    between the entry pour and the strings must be at least 0.80 mm. The finish rehearsal on zv93 (FIX_PLAN pb12)
+    stands as a rehearsal only.
