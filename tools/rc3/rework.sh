@@ -12,7 +12,8 @@ M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 N=$1; SRC=$(readlink -f "$2"); SEED=$3; NETS=$4; PT=${5:-9e}
 shift 4; [ $# -gt 0 ] && shift
 n=$(echo "$NETS" | tr ',' '\n' | grep -c .)
-[ "$n" -le 15 ] || { echo "rework.sh: $n nets: at most 15 a step (RC3_PLAN D9)"; exit 2; }
+# (agent 20) MAX_NETS=N: a step the coordinator allowed more nets (22:55: the soft-row step, 24 at most)
+[ "$n" -le "${MAX_NETS:-15}" ] || { echo "rework.sh: $n nets: at most ${MAX_NETS:-15} a step (RC3_PLAN D9)"; exit 2; }
 for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "rework.sh: no ${SRC%.kicad_pcb}.$ext beside SRC"; exit 2; }; done
 # (Pod layout agent 20, 2026-12-09) a rework lays rc3_slow.json's "early" and "local" rows but not the plan-point or
 # "rails" ones: their nets' copper came back from SRC as router copper, so a ripped one lost its row and was routed from
@@ -21,14 +22,17 @@ for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "re
 # planned (hard) copper and SRC's identical items matched to them (the coordinator, 18:50: on for every closure step).
 # Default ROWS_ALL=0: only the ripped ones are relaid; the other planned nets stay SRC's copper, which the repair may
 # rip as a wall (z1's repair freed INJ0_N by ripping S_RX_SEL's; a20_z4 with every row hard had 14 in pieces after
-# its first pass against z1's 10).  ROWS_ALL=1: every plan-point and rails-stage net's rows.  A call that gives
-# DRONECHIRP_REWORK_ROWS itself keeps its own.
+# its first pass against z1's 10).  ROWS_ALL=1: every plan-point and rails-stage net's rows.  ROWS_SOFT=NET,...: those
+# ripped planned nets' rows left out, the nets routed afresh with the rest (the coordinator, 22:45: the rows a
+# negotiation put there, not the electrical ones).  A call that gives DRONECHIRP_REWORK_ROWS itself keeps its own.
 case " $* " in *" DRONECHIRP_REWORK_ROWS="*) ;; *)
   ROWS=$(python3 -c "
 import json, sys
 d = json.load(open('$M/gen/rc3_slow.json'))['nets']
 ripped = set(sys.argv[1].split(','))
-print(','.join(n for n in d if (d[n].get('stage') or 'plan') not in ('early', 'local') and (sys.argv[2] == '1' or n in ripped)))" "$NETS" "${ROWS_ALL:-0}")
+soft = set(sys.argv[3].split(','))
+print(','.join(n for n in d if (d[n].get('stage') or 'plan') not in ('early', 'local') and (sys.argv[2] == '1' or n in ripped)
+               and n not in soft))" "$NETS" "${ROWS_ALL:-0}" "${ROWS_SOFT:-}")
   [ -n "$ROWS" ] && { echo "rework.sh: planned nets' rows relaid as planned copper: DRONECHIRP_REWORK_ROWS=$ROWS"; set -- "$@" DRONECHIRP_REWORK_ROWS=$ROWS; };;
 esac
 bash $M/tools/rc3/launch.sh $N HW=$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m} PLACEMENT=$M/tools/rc3/placement_rc3_$PT.json SEED=$SEED \

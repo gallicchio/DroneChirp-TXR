@@ -444,6 +444,79 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
   CML_SNS_B (R462.1, R395.2), Net-(C501-Pad1) (C501.1), PLL_SYSREFREQ (R148.1), with Net-(Q501-G), Net-(D402-K),
   S_RX_SEL, DET_CLK changing places. Proposed: a plan-point trial of those 8 negotiated on g8b (n5's recipe), fold as
   g9 if all whole with the rails whole, plan test pb13, campaign c16, closure from its best. Awaiting the ruling.
+- **The coordinator (22:45): run the g9 trial and, beside it, a soft-row rework; whichever closes first wins.** Rows
+  planned for an electrical reason stay hard (lanes, rails, the REF IN network, OSCin, REF_FILTA, REF_SQIN, SQ_P,
+  FFQ_B, INJ1_P, the clocks, the planned ground joins); a board closed this way passes every gate and its
+  re-negotiated nets are written back as g9. Moving walling rows pad by pad only if both fail.
+  - **a20_g9t (PGID 3250717, from 22:47):** the 8 (HEAT3_I, CML_SNS_B, Net-(C501-Pad1), PLL_SYSREFREQ, Net-(Q501-G),
+    Net-(D402-K), DET_CLK, REF_OUT2N) at the plan point on g8b, negotiated, kept and dumped
+    (build/rc3/runs/a20_g9t/a20_g9t_rows.json), stop after the rails.
+  - **a20_zs61 (3251724), a20_zs62 (3252285), from 22:48:** z2's board, rip the 8 + MON_5V, MON_2V5_CML, SNS_SCL,
+    SNS_SDA, Net-(U501B--), FF_NTC_B_N, SPI_MOSI, REF_MON_AC, REF_MON_BIAS, DET_A, HEAT_ARM (19), those 11's rows left
+    out (rework.sh's new ROWS_SOFT; MAX_NETS=24 for this step), negotiation, halo, analog outer.
+  - **g9 trial result (23:08): not folded.** At the plan point (no router copper) 4 of 8 stay in pieces after the
+    negotiation: HEAT3_I, CML_SNS_B, PLL_SYSREFREQ, Net-(D402-K), walled by the plan's own copper; the 4 that route
+    (C501, Q501-G, DET_CLK, REF_OUT2N) make the rails stage refuse 58 items (pb12: 0).
+  - **What walls the four on the plan (a20_g9t/rails.kicad_pcb, other nets within 1.2 mm of the pad):** R528.2 (HEAT3_I,
+    F): MON_2V5_CML F, Net-(U501B--) F/In3/via, SNS_SDA B, HEAT1_I In2. R462.1 (CML_SNS_B, B): FF_NTC_B_N B,
+    +5V_HEAT In3, ROW_BD_IN F. R395.2 (CML_SNS_B, B): FF_NTC_B_N B, SNS_SCL In3, PPS_3V3 In3, INJ1_P F, Net-(U301-R)
+    B/F/via, +2V5_CML. R148.1 (PLL_SYSREFREQ, F): SNS_SDA F, +3V3_PLL F/via, RFoutAM F, PLL_CSB B, REFBUF_SEL In3,
+    +3V3_RF B. D402.1 (Net-(D402-K), F): SNS_SDA B, VIO B/F/In3/via, +3V3 F/via, FC_RX B, R_GA In3. **SNS_SDA's n5 row
+    walls three of the four, FF_NTC_B_N's both CML_SNS_B pads:** option (3) starts with re-planning those two rows.
+  - **zs61/zs62 first passes:** 9 in pieces each; HEAT3_I, CML_SNS_B, PLL_SYSREFREQ, D402-K, Q501-G, DET_CLK route now;
+    the soft nets SNS_SCL, SNS_SDA, MON_5V, DET_A, FF_NTC_B_N fail instead, with C501, REF_OUT2N, HEAT4_I.
+  - **z8 done: KiCad 10 / 10** (z3 9/12: no gain).
+  - **dc's heater-4 gap:** confirmed from the grown vias (7_grow: 1 gap; the same with Net-(R545-Pad2)'s two vias back
+    to 0.45/0.25: 0). **A model bug** (helper, 23:10): the B.Cu end at (19.1, 45.5) on R546.1's rounded corner has a
+    bare cell; network.cell_node's square window put its node on the 0.6 mm via land, and the cap-tap loop skipped
+    R546.1 (dd == 0). **build/rc3/patches/pi_via_tap.patch** (sent to the coordinator 23:12): an end on a pad or land
+    whose node is over a cell off it gets an h/2 cap link; 7_grow 1 -> 0 gaps (link 2.80 mV), grow_back identical,
+    c15h_s13 figures identical, test_pi PASS. Not for folding: pi_reach_circle.patch (a second square-window effect,
+    about 0.37 mV on heater 4, moves others up to 0.9 % unexplained). **pi_via_tap applied and pushed by the
+    coordinator (23:15, parity PASS; the ECP5's dc.py output identical).** c15h_s13 has a +5V MODEL GAP with or
+    without; z2's board (raw, pll, stitch, fence) has none: to check again on the closed board.
+- **Option 3 prepared (23:10; the coordinator: start it, fold only if zs61/62 fail):** on pb12's planned board the
+  four pads' walls are the same as on g9t (tools/rc3/pad_walls.py BOARD R REF.PAD ..., new): every soft wall is an n5
+  negotiation row (rc3_slow "from" a18_n5): SNS_SDA (R528.2 B, R148.1 F, D402.1 B), FF_NTC_B_N (R462.1 B, R395.2 B),
+  MON_2V5_CML and Net-(U501B--) (R528.2 F, U501B-- also In3 and a via), SNS_SCL and PPS_3V3 (R395.2 In3), VIO (D402.1,
+  a rails-stage n5 row); REFBUF_SEL (a17 trial, R148.1 In3). The hard ones beside them (ROW_BD_IN, INJ1_P,
+  Net-(U301-R), RFoutAM, PLL_CSB, +3V3_PLL, +2V5_CML, +3V3, +3V3_RF) need not move: each pad has a soft row on the
+  side its exit would take.
+
+### State at hand-back (2026-12-09 23:12)
+
+- **Running (build/rc3/a20_pgids.txt; stop with kill -- -PGID):** a20_zs61 (3251724) and a20_zs62 (3252285), the
+  soft-row closure on z2's board (first pass 9 each, in their repair); a20_z9s51 (3112896) and a20_z9s52 (3113449),
+  step 2 on z7s22's board (router 11 in the further repair: behind; stop them if zs61/62 need the cores). Nothing
+  else of mine runs; the helper has finished.
+- **Best boards (KiCad nets / links):** a19_z2 8 / 13 (the base: GND, SNS_SCL 4, PLL_SYSREFREQ 2, HEAT3_I, REF_OUT2N,
+  Net-(C501-Pad1), CML_SNS_B 2, FF_NTC_A_P); a20_z7s22 9 / 12; a19_z3 9 / 12. Closure stalled on the plan's own walls.
+- **gen/ now:** g8b rows (rc3_slow.json 1de5ec192f5d) + the silk name block (silk._ident_block) + the audit's text
+  changes; PLL_FAT_OUTER withdrawn. Patches not in gen/: lane_ends.patch (replaced by finish step "ends"),
+  lane_vias.patch (not to fold: the coordinator's ruling).
+- **Tools new today:** pocket_walls.py, pad_walls.py, hole_keepout.py, widen_net.py, join_ends.py, retune.py; the
+  helper's gates.sh, gate_lib.sh, fence_vias.py and checks.py rules 26 (fence_density) and 27 (uncoupled).
+  rework.sh: ripped planned nets' rows relaid (ROWS_ALL, ROWS_SOFT, MAX_NETS). finish.sh steps: ends, tune, tp,
+  islands, pll, stitch, fence, grow, then gates.sh (exit 0/1/2).
+- **Next, in order:**
+  1. zs61/zs62 end: tools/rc3/kicad_pieces.py on each. If one closes (0 by the router and KiCad, GND included, rails
+     whole): its routes for the 11 soft nets and the 8 become g9 (tools/rc3/net_rows.py on those nets, fold into
+     gen/rc3_slow.json replacing their rows; plan test pb13: 0 refused, rails whole); check the four pads there.
+  2. If not: option 3. Re-plan SNS_SDA's row clear of R528.2, R148.1 and D402.1's exits, FF_NTC_B_N's clear of
+     R462.1/R395.2, MON_2V5_CML/U501B-- clear of R528.2 (use zs61/62's routes for them where whole, else a trial of
+     those rows with DRONECHIRP_SLOW_SKIP on them and the four pads' nets in DRONECHIRP_TRIAL_PLAN); plan test (0
+     refused, rails whole); fold as g9; rework z2's board on g9 with the four pads' nets and the moved rows ripped
+     (rework.sh relays the moved rows).
+  3. The closed board: the final rework on today's gen (silk name, J1's mask, the audit's sheet text, 80 x 161.5);
+     anchor_check; then `tools/rc3/finish.sh FINAL BOARD` (rehearsed on z2: build/rc3/finish/dry_z2), then
+     `translate_board.py IN OUT --hug` and `--check` (140 x 235 at (25, 15)), the silk read (top: name 1.5 mm, Jason,
+     date; back: full block), hole_keepout.py, the S6 list (EM boxes: plan_in.py BOXES + the four launches; fence
+     vias added per box are in fence_vias' log), the RC2.1 table (checks.py RC2.1 BOARD --compare, plus each failing
+     gate's RC2.1 number by the same tool, the coordinator's list: power_vias, fast_return, return_vias, shunt_gnd,
+     gnd_pad_via, pair_planes, pdn, cavity; thermal timing against RC2.1's 2.5/3.4 ps), the +5V MODEL GAP question,
+     and the uncoupled items 1-5 under "next revision" with the helper's costs.
+- **Safe to delete:** build/rc3/runs/a20_z9s51, a20_z9s52 once stopped; a20_z7s22 once a line closes from z2;
+  build/rc3/a20h_gen, a20h_gen_e and runs a20h_pl0/pl2/pl3 (the lane-via trials, ruled out); build/rc3/finish/dry_x3.
 - **The audit's changes (the coordinator, 20:45; none changes the netlist or a pb12 verdict):** build/budget.json and
   sim/budget.py are RC3's ("power"; RC2.1's kept as "power_rc21": U405's input sink 126 -> 93 mA, J1.40 1.454 A at full
   heat); sim/pi/cases_pod.py (LTC6957-1 0 mA on RC3, U410's pin-14 sink 10 uA); gen/sch_control.py, gen/sch_heat.py and

@@ -312,7 +312,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       broken, or the tool can't follow it. KiCad's own count on the closed board must show RX0_P whole.
     - **The stitch step added no fence vias** (dry_x3 reads 1.08 after it). The finish adds fence vias along
       RF runs where they fit, at item 17's 1.2 mm a side. RC3 must beat RC2.1 by the same measure.
-    - **What counts as coupled** (the coordinator, 20:00, from agent 20's hand check). A leg counts as coupled where it
+    - **What counts as coupled** (the coordinator, 19:15, from agent 20's hand check). A leg counts as coupled where it
       runs at its pair's own designed gap, within 0.05 mm, on the same layer. The lanes are designed at 0.15 mm
       (rc3_lanes.json), so their threshold stays 0.20. A pair whose class is designed at another gap is tested
       against that gap.
@@ -331,7 +331,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       21). The 17 left are sorted at the finish by the bar: EM-box nets go to S6, and any other comes to the
       coordinator one at a time.
     - **The uncoupled stretches outside the EM boxes stay as laid for RC3, and a model bounds their effect**
-      (the coordinator, 20:30, from agent 20's costs). Each fix needs placement 9e changed (CLK_Q2 and CLK_Q0 at
+      (the coordinator, 20:20, from agent 20's costs). Each fix needs placement 9e changed (CLK_Q2 and CLK_Q0 at
       U103: R114, R132, R133, C146, R137; the sampler clocks: R115-R118, C723/C724/C823/C824) or planned rows
       refused. J1's copper-only trial refused 71 more planned items and still left TX0 at 2.3-2.6 mm. Either way
       closure would restart from a campaign, about a day.
@@ -370,7 +370,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - heater group 1 on 3.3 V;
     - the BUK98150 pass devices.
     RC2.1's path is kept. It is rerun, and DETAILS' precision-rails row gives RC3's numbers.
-- **The audit's phase 2: RC3's heater gains, and four ECP5 questions** (the coordinator, 2026-12-09, 22:30;
+- **The audit's phase 2: RC3's heater gains, and four ECP5 questions** (the coordinator, 2026-12-09, 22:00;
   docs/review/CONSISTENCY_2026-12-09_ECP5.md).
   - **RC3's heater PI gains are re-derived** on placement 9e and the 161.5 mm outline. `make check-gen` fails today
     because the gains came from a layout solved on the 155.5 mm outline.
