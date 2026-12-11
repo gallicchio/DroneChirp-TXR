@@ -788,3 +788,11 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - Pre-approved: a lay_slow key alias ("NET#stage"), only in the 9f gen copy and only additive.
   - t112's new In1-In3 3.872 GHz flag by INJ0_N goes to the finish's cav step. If it survives, it comes to the
     coordinator.
+- **The owner (Prompt 86, 2026-12-11 07:28 by `date`): no deadline. Both lines (zt on 9e, and 9f) go on in parallel as long as
+  each makes forward progress on a 3-day time scale.**
+  - The coordinator's reading: forward progress means closure (KiCad nets in pieces) or release gates measurably
+    better than they were 3 days before, on that line's best board.
+  - A line that is flat over 3 days is reported to the owner, not stopped by the coordinator.
+  - **The coordinator's own call on zt:** the plan is frozen. No more gen or plan changes on the zt line; what is
+    left goes into the finish, which doesn't disturb closure. After a24_zt4s1 / zt4s2, each link left is closed by a
+    targeted single-net route, not another 15-net rip-up.

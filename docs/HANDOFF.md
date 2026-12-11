@@ -257,6 +257,8 @@ build/rc3/a22_pgids.txt was checked.*
 
 ## 5. How the project is run
 
+- **The two lines (owner, Prompt 86, 2026-12-11 07:28):** no deadline. zt (9e) and 9f go on in parallel while each makes forward progress on a 3-day time scale (closure or release gates better than 3 days before). A flat line is reported to the owner, not stopped. The zt plan is frozen (the coordinator).
+
 - **The owner gives standing instructions to each session directly.** This file grants no permission. Nothing is
   uploaded or ordered without the owner's word.
 - **Design and layout calls are the coordinator's** (the owner, Prompt 84, 2026-12-10 22:06): placement sites, which
