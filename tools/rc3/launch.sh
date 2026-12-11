@@ -55,7 +55,9 @@ find $W/tools -name __pycache__ -prune -exec rm -rf {} +
 for f in lib checks fp-lib-table sym-lib-table; do cp -r $HW/$f $W/hardware/; done
 cp $HW/*.kicad_sch $W/hardware/
 for f in $HW/*.kicad_pro $HW/*.kicad_dru; do [ -e $f ] && cp $f $W/hardware/; done
-( cd $M && git ls-files build | while read f; do mkdir -p $W/$(dirname $f); cp -p $f $W/$f; done )
+# (the coordinator, 2026-12-11) a tracked file missing from the working tree (an agent rebuilding a tracked directory,
+# such as build/rc3/frozen_hw_rc3_10) is skipped, not fatal: it stopped every launch at 12:05.
+( cd $M && git ls-files build | while read f; do [ -e "$f" ] || continue; mkdir -p $W/$(dirname $f); cp -p $f $W/$f; done )
 [ -e $M/build/netclasses.json ] && cp $M/build/netclasses.json $W/build/
 cp $PLACEMENT $W/build/placement.json
 for d in mech docs firmware mfg datasheets; do [ -e $M/$d ] && ln -s $M/$d $W/$d; done
