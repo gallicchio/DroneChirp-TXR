@@ -95,3 +95,60 @@ two boards are to stay alike.
 
 **In the meantime (RC3 as built).** Use an external splitter, the design case. To run without a ZED-F9P, use a small
 inline SMA bias tee: the pod's jack takes up to 5 V DC behind its ESD part, and C701 blocks it.
+
+## 2. Two ZED-F9P modules on the pod
+
+*Recorded 2026-12-11, from the owner's Prompt 95. This is a potential extension for a later revision (RC4), not a
+requirement, and not for RC3.*
+
+**The idea.** Put both ZED-F9P modules on the pod. Each lane then has only its antenna SMA (ANT A / ANT B, with the
+section 1 splitter and bias) and one JST-GH to the Cube Orange. Everything else is on the board:
+- each F9P's I2C to the FPGA;
+- its TIMEPULSE;
+- UART2 between the two (the moving-base RTCM for RTK heading);
+- the antenna bias, with the F9P's antenna-detect pins on the bias limiter's FAULT.
+
+**For it:**
+- No SparkFun boards, no SMA cables to them, no Qwiic or PPS wires, and less weight.
+- The system is probably cheaper: two modules (assumed about $200-230 each, consigned) against two GPS-RTK-SMA boards
+  (about $275 each) plus their cables. The board itself costs more.
+- The pod can configure and read both F9Ps over I2C.
+
+**Against, and what it would take:**
+1. **Space: about 1,500 mm².** That is two 17 x 22 mm LGA modules with their support parts: decoupling, the V_BCKP
+   supercap, reset and safeboot access, ESD, the JST-GH. It needs a new placement and a full re-route, which is a
+   revision-sized change on this pipeline (weeks), not a change to a closed board.
+2. **Power.** Two modules (roughly 70-90 mA each at 3.3 V, assumed from u-blox's data sheet; to be confirmed) plus
+   their antennas come to about 0.25 A.
+   - At full heat both SYZYGY supply pins are already near their limits: +3V3 1.45-1.55 / 1.6 A, +5V 1.81 / 1.85 A.
+   - Option (a): cap heater group 1 (on +3V3) by the F9Ps' current. If the modules sit in the heated zone, their
+     about 0.6-0.8 W replaces heater heat almost one for one, so the prop-wash budget is roughly unchanged.
+   - Option (b): diode-OR the F9Ps' supply from the Cube's GPS-port 5 V and the pod. It runs from the Brain-1 alone on
+     the bench, with option (a)'s cap.
+3. **Thermal.** The pod's hot-day heater need is 1.17 W nominal and 0.68 W at h -25 % (THERMAL.md section 3).
+   - 0.6 W more inside the zone leaves about 0.1-0.5 W, a thin margin before the zone stops regulating on a hot day.
+   - Outside the zone the modules don't touch the zone, but their power comes out of the heater budget with no heat
+     returned.
+   - The ZED-F9P is an 85 C part, so 65 C is within its rating.
+4. **The pod's transmitter into the modules.** The RF input path is the section 1 UBLOX branch, already modelled.
+   - Coupling through the module's supply, ground and body can't be modelled from outside. That is the main unknown.
+   - A cheap experiment on RC3 de-risks it: a SparkFun F9P lying on the pod with the transmitter running, its C/N0
+     and jamming indicators (UBX-MON-RF) compared with the same board a metre away.
+5. **The modules into the pod's receiver: low risk.** The modules are canned, they are receivers, the splitter gives
+   about 28 dB of isolation, and they get their own filtered regulator.
+6. **The pod's chain echoing into the module:** the same check as section 1's item 11 (at least 89 dB at L1).
+7. **RTK: little measurable gain.**
+   - RTK's double differences cancel the receivers' clocks.
+   - The centimetre is set by the antennas, the baseline and multipath.
+   - A thermally steady F9P keeps its TCXO and hardware biases steadier. That helps GLONASS ambiguity fixing and
+     TIMEPULSE stability a little, but gives no centimetre-level improvement.
+   - Being "together" on one board does nothing for RTK.
+8. **Lock-in.**
+   - u-blox's all-band ZED-X20P is in the same 17 x 22 mm size. Whether one footprint takes either module needs
+     u-blox's migration guide.
+   - Keep an assembly variant: the module unfitted, and a 0 ohm link sending the splitter's second output to a fitted
+     UBLOX SMA, as on RC3.
+
+**Recommendation (the coordinator):** RC4, not RC3. RC3's splitter and bias already remove the external splitters and
+two cables. RC3 can then host the near-field experiment (item 4), which decides whether the modules can live beside the
+transmitter.
