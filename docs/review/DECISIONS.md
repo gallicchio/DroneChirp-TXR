@@ -766,3 +766,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - A dangling track with a same-net via or pad on its middle is cut back to that item rather than deleted.
     - A round whose deletions grow KiCad's unconnected count is undone, those items are kept, and the rounds go on.
     - On dry6's board: F9PA_3V3's stub cut back 8.56 mm, U505's silk clipped, 0 items left, unconnected 6 -> 6.
+- **9f's +3V3_PLL feed: the bar stays at 1 %, and the trunk is tried once more with +2V5_CML's R496 rows pinned (the
+  coordinator, 2026-12-11, 06:42 by `date`, from agent 23's geometry).**
+  - Q501's 9f site puts its gate about 30 mm from its driver. Net-(Q501-G), the PLL feed and +3V3_RF's feed then
+    compete for the centre and east corridors.
+  - g10.1c's feed reaches 2.354 % after the pll step: its In2 0.2 run alone is 40.8 mV over 32.6 mm. g10.1h breaks
+    +3V3_RF (1.331 %). zt meets the bar at 0.78-0.82 %.
+  - **The arithmetic:** with the F stretch at 0.5 mm, a 0.6-0.8 mm In2 run would do (0.81-0.91 %), not a 2 mm pour.
+    But +3V3 and ISNS_GNSS run 0.20 mm beside it on In2, so there is no room without a rails re-plan.
+  - **Chosen:** a single trial of t109's 0.8 trunk, with +2V5_CML's R496 rows pinned at the plan point.
+    - It passes on: 0 refused; rails whole; the trial nets whole; +3V3_PLL at or under 0.95 % after the pll step;
+      +3V3_RF PASS; no new cavity flags.
+    - The fallback is pb17's east feed with its B stretch planned at 0.5 mm.
+    - g10.1h is rejected.
