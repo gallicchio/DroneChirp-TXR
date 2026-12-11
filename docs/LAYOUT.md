@@ -1096,6 +1096,25 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 #### Next commands, in order (for the next session; copy them)
 
+**The coordinator's update (2026-12-11, 02:29 by `date`): the zt line's TX1 port is done; its closure step runs.**
+- **a24_zt1x1 and a24_zt1x2 (TX1 v2 ported onto zz97) both come to KiCad 10 nets / 11 links.**
+  - in5_split: 15 crossings on 4 nets, LOOP0 and TX0 only. TX1 is clear, and the finish's split_fix clears the rest
+    (dry3).
+  - detour_check: 0. TP_FF_A is no longer detoured.
+  - In pieces: P2C_CLK_P (2), P2C_CLK_N and +2V5_CML. These are round the moved stem: SRC's router copper met the new
+    plan.
+  - Also in pieces: REF_PAD, R_GA, REF_FILTA, Net-(U201-R_N), Net-(C501-Pad1), DET_CLK_CRMS, Net-(U417-AIN3).
+  - zt1x2 is pruned.
+- **Running: a24_zt2s1 / a24_zt2s2** (seeds 111 and 112), on zt1x1 with gen_zt_tx1, DRONECHIRP_TROM_HMAX=6.3,
+  NEGOTIATE, HALO and ANALOG_OUTER, and ROWS_SOFT REF_FILTA.
+  - They rip those 10, plus Net-(C122-Pad1) and Net-(Q501-G) (cp_ground), plus REF_SQIN, FF_EN_B and FF_NTC_A_P
+    (link_walls).
+  - **Every later zt step keeps GEN=build/rc3/a23/gen_zt_tx1 and DRONECHIRP_TROM_HMAX=6.3.**
+- **The finish:**
+  - The pll step widens +3V3_PLL from 0.20 mm. pb17's 0.2 mm route went 2.369 -> 1.282 %; the limit after the finish
+    is 1 %.
+  - dry5_zv93 (in2_guard) passes in2, with DRC 0 violations and 0 parity.
+
 **The coordinator's update (2026-12-10, 23:37 by `date`): zz97 is the zt line's base; TX1's port is running.**
 - **a23_zz97 is the zt line's base: KiCad 5 nets / 6 links,** and +5V_HEAT's g9.2 rows are laid hard, which was the
   step's aim. In pieces: PLL_CSB, REF_FILTA (2), DET_CLK_CRMS, Net-(U417-AIN3), VTUNE_MON. a23_zz98 came to 5 / 8 and
