@@ -898,3 +898,6 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Firmware:** the heater cap does not count the measured +3V3 current. Group 1 (on +3V3) is capped at its design
     0.75 A (HEATER_GROUP_MAX_MA_K); the measured +3V3 only feeds POWER_IN_MW. The 1.55 A sum is a design figure
     (sim/budget.py), so nothing changes; both antennas shorted is 1.75 A, a fault state.
+- **On-board ZED-F9Ps: kept for RC4 or a later revision, not RC3 (the owner, Prompt 96, 2026-12-11 11:51 by `date`).**
+  It stays in docs/EXTENSIONS.md section 2. RC3 can host the near-field experiment: a SparkFun F9P lying on the pod with
+  the transmitter running.

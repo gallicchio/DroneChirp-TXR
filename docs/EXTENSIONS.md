@@ -112,6 +112,8 @@ inline SMA bias tee: the pod's jack takes up to 5 V DC behind its ESD part, and 
 *Recorded 2026-12-11, from the owner's Prompt 95. This is a potential extension for a later revision (RC4), not a
 requirement, and not for RC3.*
 
+**Status, 2026-12-11 11:51 (the owner, Prompt 96):** kept for RC4, or for a later revision of the board. Not RC3.
+
 **The idea.** Put both ZED-F9P modules on the pod. Each lane then has only its antenna SMA (ANT A / ANT B, with the
 section 1 splitter and bias) and one JST-GH to the Cube Orange. Everything else is on the board:
 - each F9P's I2C to the FPGA;
