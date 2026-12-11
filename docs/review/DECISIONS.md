@@ -582,8 +582,8 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       the zt line carries TX1 that way, and later closure steps pass DRONECHIRP_SPLIT_COST=1.
     - The 9f line (agent 23) is to port the cost and gate in5_split on its plan.
     - If the trial fails, TX1's crossings come back to the coordinator with the facts. No waiver is given here.
-- **analog_ref's 10 nets: the facts, and a pre-ruling for the closed board** (the coordinator, 2026-12-10, 21:50 by
-  `date`; dry_zv93's rows, build/rc3/finish/dry_zv93/gates/analog.txt; parts from the frozen netlist 9m).
+- **analog_ref's 10 nets: the facts, and a pre-ruling for the closed board** (the coordinator, 2026-12-10, between
+  21:41 and 21:43 by `date`; dry_zv93's rows, build/rc3/finish/dry_zv93/gates/analog.txt; parts from the frozen netlist 9m).
   - HEAT1_I, HEAT3_I, HEAT4_I (34.6 mm of HEAT1_I under +2V5_CML at most): the pass device's source node on a 0.5 ohm
     shunt to ground, read by the pMCU's ADC (U407) and through 1 kohm / 1 nF by the heater loop's op-amp (U501, a
     slow linear loop). A 0.5 ohm node takes no measurable charge from a quiet rail 0.1 mm away.
@@ -600,3 +600,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Pre-ruling:** on the closed board these ten pass with these facts, provided each net's length under a rail is
     within 1.5x of dry_zv93's, no rail over them switches, and no new net is added to the list. Anything else comes to
     the coordinator.
+- **The campaign set points through the gate's timing model; a calibration rule for 9e** (the coordinator,
+  2026-12-10, 21:50 by `date`; docs/THERMAL.md section 16, "The campaigns").
+  - At every campaign row, calibrated at the warm end of its band: RC2.1 at most 1.73 ps, 9f at most 2.85, and 9e
+    4.73 at the -20 C and -10 C rows. The gate is 4.6 ps.
+  - **If 9e ships**, RC3 calibrates at least 32 C below the set point, which gives at most 4.44 ps on every row. This
+    is a campaign rule, not a test bound. The loops' 30.6-60.0 C band, which doc_check checks, is unchanged.
+    CAMPAIGN.md's RC3 column changes at the docs step, after a rerun on the closed board's copper.
+  - A higher cold set point is not the fix: it reads 5.0-5.1 ps, and the low-supply window has no room for it.
+  - This is one more point for 9f in the choice between the two lines.

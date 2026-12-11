@@ -25,7 +25,7 @@
 #   tools/podfix/parity.sh  exit 0 always: pcb_check's "DRC: N items" line is the verdict (0 to pass)
 # The added gates (section 7 and the documents' rows that no script ran): rules_check's float_ctl, r_power, jack_dc,
 # choke_bypass, fiducials, netclass and bom; launch_check's return vias, --in2 and GNSS keep-out; pair_planes --gate;
-# label_check; translate_board --check; KiCad's DRC with schematic parity against the frozen sheets whose netlist is
+# label_check; detour_check (make_release's); translate_board --check; KiCad's DRC with schematic parity against the frozen sheets whose netlist is
 # the board's (or $GATES_SHEETS); the cavities' flags; jitter's report.
 # Not run here: tools/podfix/bank_diff.py per kept box (RC3_PLAN section 4: a changed box goes to S6, a ruling per box)
 # and checks.py --compare against RC2.1 (section 7's last table).
@@ -160,6 +160,14 @@ rm -f "$G"/labels.{txt,json}
 run "$G/labels.txt" python3 tools/label_check.py --board "$B" --json "$G/labels.json"
 if why=$(gl_err labels $RC "0 1" "$G/labels.txt" "^label_check: .* ([0-9]+) failure" "$G/labels.json"); then gl_rec labels $RC ERROR "$why"
 else n=$(gl_first 's/^label_check: .*, ([0-9]+) failure.*/\1/p' "$G/labels.txt"); judge_rc labels "$G/labels.txt" "$n" "$(grep -E '^label_check: [0-9]+ line' "$G/labels.txt")"; fi
+
+# detour_check (the coordinator, 2026-12-10): make_release.py's gate, run here so a closed board meets it before the
+# release does (zy95's TP_FF_A, an MMCX test jack's net, 58.5 mm on a 7.8 mm tree, failed it); exit 1 on an RF net
+rm -f "$G/detour.txt"
+run "$G/detour.txt" python3 tools/detour_check.py "$B"
+if why=$(gl_err detour $RC "0 1" "$G/detour.txt" "^[0-9]+ RF net\(s\) detoured"); then gl_rec detour $RC ERROR "$why"
+else n=$(gl_first 's/^([0-9]+) RF net\(s\) detoured.*/\1/p' "$G/detour.txt")
+  judge_rc detour "$G/detour.txt" "$n" "$(grep -E '^[0-9]+ RF net\(s\) detoured' "$G/detour.txt" | head -1) $(grep -E '<- RF: FAIL' "$G/detour.txt" | awk '{print $(NF-3)}' | sed 's#.*/##' | tr '\n' ' ')"; fi
 
 rm -f "$G/sheet.txt"
 run "$G/sheet.txt" python3 tools/translate_board.py --check "$B"

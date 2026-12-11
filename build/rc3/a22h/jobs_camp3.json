@@ -1,0 +1,92 @@
+[
+{
+"tag": "camp3_9e_a-20_t35_l3",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": -20,
+"A22H_LAB_AIR": 3.0
+},
+"extra": "--tset 35"
+},
+{
+"tag": "camp3_9e_a-20_t35_l3.5",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": -20,
+"A22H_LAB_AIR": 3.5
+},
+"extra": "--tset 35"
+},
+{
+"tag": "camp3_9e_a0_t55_l23",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": 0,
+"A22H_LAB_AIR": 23.0
+},
+"extra": "--tset 55"
+},
+{
+"tag": "camp3_9e_a10_t65_l33",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": 10,
+"A22H_LAB_AIR": 33.0
+},
+"extra": "--tset 65"
+},
+{
+"tag": "camp3_9e_a40_t69_l37",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": 40,
+"A22H_LAB_AIR": 37.0
+},
+"extra": "--tset 69"
+},
+{
+"tag": "camp3_9e_a30_t65_l33",
+"rev": "rc3",
+"patch": [
+"copper",
+"air"
+],
+"place": "placement_rc3_9e",
+"env": {
+"A22H_COPPER_FILE": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a22h/in/cu_grid_pb15.json",
+"A22H_AIR": 30,
+"A22H_LAB_AIR": 33.0
+},
+"extra": "--tset 65"
+}
+]

@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 21:45)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 21:50 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -28,7 +28,7 @@ Read these, in this order:
 
 ## 2. RC3's state at the hand-off
 
-### 2a. The evening session (Prompt 83, from 16:23; `date` read 21:45 at this update)
+### 2a. The evening session (Prompt 83, from 16:23; `date` read 21:40 at this update)
 
 - **Two lines run in parallel** (the owner's ruling; DECISIONS, "Q501's site for 9f, and running both lines"):
   - **zt on 9e is the release candidate** (Q501 unmoved; P2f about 4.15 ps, the recorded hot-day exception).
@@ -125,9 +125,10 @@ build/rc3/a22_pgids.txt was checked.*
        and a full-build campaign. The zt line's +5V_HEAT step is a fallback, on idle cores only.
      - Judge the closed board by the gate's own model, with its bridge copper taken from the board, as RC2.1's 3.42
        was.
-     - **Open:** the 0 C campaign at a 55 C set point reads 4.82 ps in prop wash. Run the gate's model at each of
-       docs/CAMPAIGN.md's set points on the closed board, for RC3 and RC2.1. Any case over 4.6 brings a campaign-rule
-       change.
+     - **The campaigns (2026-12-10, 21:50 by `date`; THERMAL section 16):** at every CAMPAIGN.md row, 9f and RC2.1 pass.
+       9e reads 4.73 ps at -20/-10 C unless the calibration is done at least 32 C below the set point (at most
+       4.44). If 9e ships, the docs step makes that change in CAMPAIGN.md (shared), after a rerun on the closed board
+       (build/rc3/a22h/patch/air.py, jobs_camp*.json).
      - The helper's work is in build/rc3/a22h/ and docs/THERMAL.md.
    - **The rehearsal finish on zv93** (KiCad 3/9; 07:40-08:33) was run before the reboot. Its gate table is
      build/rc3/a22/gate_table_dry_zv93_vs_rc21.txt, and its S6 list is build/rc3/a22/s6_list_dry_zv93.txt.
@@ -137,7 +138,7 @@ build/rc3/a22_pgids.txt was checked.*
        - These must pass: launch_check --in2 (2 failures), JLC in5_split (23 plane-split crossings on 8 nets), DRC
          at 0 (19 violations and 9 parity items on the rehearsal), no dc IPC row (g8b's 0.20 mm In2 row on +2V5_CML
          at 0.615 A: widen it, or re-lay it from g9.2), and the sheet hug.
-         **Status (21:45):** each has a finish step or a tool fix (section 2a), being checked in dry2_zv93, except
+         **Status (21:40):** each has a finish step or a tool fix (section 2a), being checked in dry2_zv93, except
          in5_split's TX1 (a23_tx1) and the sheet hug, which comes after the finish.
        - fast_return at most 30 (RC2.1 40; the rehearsal is level at 40). Its 19 items outside the boxes reach 0, or
          come item by item.

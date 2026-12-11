@@ -991,8 +991,30 @@ only: the floor rule is judged by the gate's own model, as RC2.1's 3.42 was.
 - **The hot day in flight is a campaign setting, not hardware.** Section 14's rule already flies a 40 C day at 69 C
   (3.69 ps).
 
-**Open: the 0 C campaign.** Section 14's 0 C campaign flies at a 55 C set point, which reads 4.82 ps in prop wash in
-this model, over the 4.6 gate.
-- On the closed board, run the gate's model at each of CAMPAIGN.md's set points, for RC3 and RC2.1 alike.
-- If any campaign case is over 4.6, propose a change to the campaign rule: a minimum set point, or a check per
-  campaign. Give the PLL temperature and the heater headroom it costs.
+**The campaigns (the coordinator, 2026-12-10, 21:44-21:50 by `date`; closes the open 0 C item).** Method:
+- The gate's model (build/rc3/a22h/gate.sh) run at each of CAMPAIGN.md's rows, with the laid copper: pb15's measured
+  map for RC3, RC2.1's own for RC2.1.
+- Both flight cases at the campaign's air. The calibration at the warm end of the board's band, which is the worst
+  case: set point less 30.6 C for RC3, less 31.4 C for RC2.1, and never above 22 C.
+- The patch is build/rc3/a22h/patch/air.py; the results are build/rc3/a22h/exp/camp*_*.{json,log} and summary.txt.
+
+The earlier 4.82 ps was a run without the copper map (a22h's "tset55"). With it, the 0 C campaign at 55 C reads 4.24.
+
+| Flight air: set point (RC3; RC2.1) | -20: 35; 28 | -10: 45; 38 | 0: 55; 48 | 10: 65; 58 | 20: 65 | 30: 65 | 40: 69 |
+|---|---|---|---|---|---|---|---|
+| RC3, 9e (Q501 unmoved), P2f ps | **4.73** | **4.73** | 4.24 | 2.45 | 1.48 | 1.55 | 3.18 |
+| RC3, 9f (Q501 on the plateau) | 2.85 | 2.85 | 2.68 | 1.88 | 1.06 | 0.94 | 1.81 |
+| RC2.1 | 1.66 | 1.66 | 1.66 | 1.73 | 1.25 | 0.87 | 1.36 |
+
+- The model is linear, so rows whose air, set point and calibration all shift by the same amount read the same.
+- **P2f is set by how far below the set point the calibration is done.** 9e at -20 C / 35 C reads 4.73 ps at 30.6 C
+  below, 4.54 at 31.5, 4.44 at 32, 2.94 at 40, 1.47 at 50 and 0.80 at 60. At 32 C below, every row is at most
+  4.44, the hot rows 0.96-1.91.
+- **A higher set point is worse:** at 40 C it reads 5.01, and at 45 C 5.13. The window's low-supply limit (+56.6 C)
+  leaves no room for it anyway.
+- **The rule, if 9e ships:** RC3 calibrates at least 32 C below the set point. The loops' band of 30.6 to 60.0 C
+  stays as it is; the timing narrows it to 32 to 60. CAMPAIGN.md's RC3 column then reads -25 to +3, -15 to +13, -5 to
+  +23 (a 22 C lab is fine), +5 to +33, and +9 to +37. CAMPAIGN.md is shared, so the edit is made at the docs step,
+  once the placement that ships is known, with the closed board's copper rerun (patch air.py, the jobs in
+  build/rc3/a22h/jobs_camp*.json).
+- **9f needs no rule change:** 2.85 ps at the band's top. RC2.1 needs none either.

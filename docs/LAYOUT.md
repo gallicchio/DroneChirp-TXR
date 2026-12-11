@@ -1096,7 +1096,7 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 #### Next commands, in order (for the next session; copy them)
 
-**The coordinator's update (2026-12-10, 21:55 by `date`): both lines run.** The owner's ruling: the zt line on 9e is
+**The coordinator's update (2026-12-10, between 21:41 and 21:43 by `date`): both lines run.** The owner's ruling: the zt line on 9e is
 the release candidate, and 9f / g10 runs beside it (Pod layout agent 23; build/rc3/a23/AGENT23_STATE.md). Item 0 below
 is agent 23's. For the zt line:
 - Steps a23_zz97 / a23_zz98 on zy95 (from 20:49). Keep the better one, as below.
@@ -1107,8 +1107,11 @@ is agent 23's. For the zt line:
   - Net-(C122-Pad1) and Net-(Q501-G). This is cp_ground: the LMX2572 loop filter's R110 -> C122 leg is 2.4 mm apart
     and runs 40.4 mm round the board on In2 (RC2.1: 2.4 mm), because a Q501 gate via sits between the two pads at
     (46.9, 86.9).
-  - Router detours on zy95 that can go in too if there is room (build/rc3/a23/detours.py BOARD 3 8): FF_NTC_A_N
-    +84 mm, TP_FF_A +51, SWCLK and SWDIO +27 each.
+  - **TP_FF_A, a release blocker:** J202's MMCX test jack net runs 58.5 mm on a 7.8 mm tree, so make_release's
+    detour_check fails it (an RF net over 1.5x and 10 mm; RC2.1 passes). gates.sh now runs detour_check, as of
+    2026-12-10.
+  - Router detours on zy95 that can go in too if there is room (`python3 tools/detour_check.py BOARD` lists every
+    net over 2x its tree): FF_NTC_A_N +84 mm, SWCLK and SWDIO +27 each.
 - Pass `DRONECHIRP_SPLIT_COST=1` on every zt step from now on. It only changes fast nets' In3 cost.
 - **The finish** now has the steps cml, split, clean and fields after fix (tools/rc3/finish.sh's header). The
   rehearsal dry2_zv93 checks them. Then `translate_board.py IN OUT --hug` (tried on the cleaned rehearsal: 140 x 235
