@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 23:38 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 03:56 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -45,6 +45,25 @@ Read these, in this order:
   +2V5_CML stem. The router can't move it, and since In2 is TX1's nearer reference there is no waiver. Agent 23
   re-plans the lane and the In2 pours in g10 (DECISIONS, 22:04), and the zt line takes that gen change by a rework.
 - PGIDs of the coordinator's own jobs: build/rc3/a23_pgids.txt.
+- **Night of 12-11 (to 03:56 by `date`; LAYOUT's two updates above line ~1099 have the details):**
+  - **zt:**
+    - TX1 v2 is ported (a24_zt1x1): in5_split clear for TX1, detour 0, but closure fell to 10 nets / 11 links.
+    - Its closure step a24_zt2s1 / zt2s2 (PGIDs 240062, 240066) rips 15 nets.
+    - **Every zt step from here on keeps GEN=build/rc3/a23/gen_zt_tx1 and DRONECHIRP_TROM_HMAX=6.3.**
+  - **9f (agent 23, aeea8b3ca359ae7bf):**
+    - The pinned +3V3_PLL trunk line is closed (pb18 and pb19 broke +2V5_CML; pb20 refused rows).
+    - c17's g10.1 seeds came to 16-21 nets in pieces, all with G1_INJP, so t103 trials G1_INJP and three others at
+      the plan point (plan g10.1n: the In4-B pocket via dropped).
+    - Pre-ruled: TX1 v2 stays; G1_INJP gets a short planned row if the router can't place it.
+  - **The finish (finish.sh), now:**
+    - pll widens +3V3_PLL from 0.20 mm (pb17 2.37 -> 1.28 %).
+    - grow and fix keep rail vias 1.5 mm off In2's 50 ohm lines (in2_guard; dry5 in2 PASS).
+    - On 9e, stitch's "cavity" box under Q501 clears the In1-In2 11.3 GHz flag (11 vias).
+    - TROM 6.3 on both lines.
+    - The power_vias_dc gate judges heater vias by dc.py's heater solve: dry5 has 5 left, string 1's lone 0.75 A vias
+      and R532.2's 0.25 mm drill.
+  - **The zt release list after closure:** those 5 heater vias, fast_return's GHz items, the analog_ref pre-ruling's
+    1.5x check, then hug, S6 EM on the touched boxes, install and release.
 - **Late evening (to 23:38 by `date`; LAYOUT's update at line ~1099 has the details and commands):**
   - **zt:**
     - a23_zz97 is the base: 5 nets / 6 links, with +5V_HEAT's rows hard. zz98 came to 5 / 8 and is pruned.
