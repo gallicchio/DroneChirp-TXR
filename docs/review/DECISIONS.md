@@ -932,3 +932,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Splitter with the 39 nH 0603 chokes:** UBLOX loss 3.69 dB at most, pod 3.66 dB in L1, isolation 26.9 dB, return
     loss UBLOX 19.7, pod port 31.0, ANT 21.4 dB in L1; 200 draws, worst margin 0.21 dB; at VSWR 1.8 -0.02 dB (as
     before). E6: 3.43 dB, isolation 36.9 dB. Shunt loss 0.043 dB at most.
+- **ESD103 stays the single source; an emergency alternate recorded, not fitted (the coordinator's ruling, 2026-12-11;
+  pod agent 24's check at 12:13 by `date`).**
+  - **BOM note (gen/parts.py, "ESD GNSS"):** reserve or buy ahead at JLCPCB; Digi-Key or Mouser consignment of the
+    same part (ESD103-B1-02EL E6327, the same land) as the fallback.
+  - **The alternate:** Infineon ESD105-B1-02EL E6327 (C535148, 371 in stock): the same TSLP-2-20 land, 5.5 V working,
+    0.3 pF by JLC's attributes. Modelled at 0.30 pF + 0.3 nH, with Cc at 1.3 pF (GJM1555C1H1R3WB01D, C88880): margin
+    0.19 dB, 120 tolerance draws worst 0.11 dB, at the SAW's VSWR 1.8 -0.05 dB (the ESD103's -0.02). UBLOX loss 3.81
+    dB, isolation 25.0 dB, return loss UBLOX 18.0, pod port 27.3, ANT 22.9 dB in L1. At 0.34 pF with 1.3 pF it still
+    holds (worst draw 0.14 dB). With Cc kept at 1.6 pF it fails at VSWR 1.8 (-0.83 dB at 0.25 pF): Cc must change
+    with it.
+  - **Not chosen as the alternate:** Leiditech's ESD101-B1-02EL (C5139332, 8,916 in stock, 0.22 pF) passes with Cc
+    1.5 pF (worst draw 0.22 dB, VSWR 1.8 -0.03 dB). But it works at only 5 V (6 V breakdown), needs a DFN1006-2
+    (0402) land, and its data sheet is unchecked. Nexperia PESD5V0F1BL (0.4 pF) and the 0.3 pF Prisemi and TECH
+    PUBLIC parts were not modelled.
+
+- **9f plan g10.1m accepted: a 0.5 mm In2 +2V5_CML row through the R496 trunk vias' neck (agent 23; the coordinator,
+  2026-12-11 12:14 by `date`).**
+  - **The failure:** on all 12 9f boards (c18, c19, z1, d1), a signal via (F9PA_SDA_C's at board (64.9, 26.9) on c19
+    and d1) closes the 0.75 mm In2 column between VIO's via and P2C_CLK's vias. That cuts the feed's 8 mm² north piece
+    off the pour, and join_pieces finds no join.
+  - **The fix:** g10.1m = g10.1d + 4 rows: (64.95, 22.8)-(64.69, 26.56)-(64.76, 26.86)-(64.96, 27.06)-(66.19, 28.26),
+    0.22 mm to other nets and 0.1 mm more from fast nets. File build/rc3/rc3_slow_g101m.json 7210704b8582, gen copy
+    gen_g101m.
+  - **Conditions:**
+    - pb24 holds pb23's plan gates;
+    - +2V5_CML's dc drop and the row's current are measured with the pour filled and with the column blocked (the row
+      alone through the neck), widened if the blocked case fails;
+    - every later 9f step carries GEN=gen_g101m.
+  - **Progress:** d1 took c19 s4 from 11/12 to 7/10 (a23f_d1s191). d2 (a23f_d2s193 / 194) runs under g10.1m.
