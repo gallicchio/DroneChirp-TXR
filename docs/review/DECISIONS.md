@@ -961,3 +961,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       alone through the neck), widened if the blocked case fails;
     - every later 9f step carries GEN=gen_g101m.
   - **Progress:** d1 took c19 s4 from 11/12 to 7/10 (a23f_d1s191). d2 (a23f_d2s193 / 194) runs under g10.1m.
+- **Revision 10 takes 9f's Q501 site on both lines (agent 24's call, accepted by the coordinator, 2026-12-11 12:22 by
+  `date`).**
+  - **On 9e,** UBLOX B's jack J803, just below J801 at board (74.65, 49.85), lands on Q501's tab and inside its B.Cu
+    drain pour (x 71.3-79.3, y 45-61.8).
+  - **No other site:** the right edge south of the pour is transmit channel B (J302, U301, T301, U306 and the filter
+    rows, y about 58-100), the worst place for a GNSS jack.
+  - **So:** revision 10 uses 9f's Q501 site (56.5, 59.1), with its pour and the R803 ground-via change. Applying
+    revision 10 to a 9e board includes that move, which makes it costlier on 9e than on 9f.
+  - **Lane 0** is the same on both lines: U508/C513 move, R543 shifts within its ±2 mm thermal tolerance, and Q504's
+    drain pour is reshaped to at least 120 mm² (D3), checked with heater_tj and the thermal gate.
