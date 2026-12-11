@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 03:56 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 12:08 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -112,6 +112,32 @@ build/rc3/a22_pgids.txt was checked.*
   - fix_vias.py --nudge-planned (37 items on dry_z2): the coordinator's pre-ruling is to allow it outside the EM boxes,
     with every nudged item listed; a nudge inside a box comes to the coordinator.
   - build/rc3/patches/*.patch are now tracked as the record. The tidy patch stays unapplied.
+
+- **Day of 12-11 (to 12:08 by `date`):**
+  - **The owner's rulings (Prompts 86-96):**
+    - No deadline. Both lines continue while each makes progress on a 3-day scale. The baselines are zt 5/5 and
+      9f 11/12; compare on 12-14.
+    - **New for RC3: netlist revision 10,** the on-board GNSS splitter with a passive diode-OR antenna bias.
+      - Per lane: ANT and UBLOX edge SMAs.
+      - The UBLOX path carries the whole GNSS band, 1160-1615 MHz.
+      - The pod's bias goes through a TPS2553 limiter, with no control line.
+      - Labels by side: ANT A / UBLOX A on the left (lane 0), B on the right.
+      - It is in docs/EXTENSIONS.md section 1 and DECISIONS.
+    - On-board ZED-F9Ps are for RC4 or later (EXTENSIONS section 2).
+  - **Pod agent 24 (abcd41a4736b996cb) owns revision 10.**
+    - Phase 1 is committed (91e7960): the circuit and its sims (sim/gnss_splitter.py, gnss_bias.py, gnss_ripple.py),
+      gen/ behind RC3 netlist 10, and build/rc3/frozen_hw_rc3_10.
+    - Phase 2 is in progress: placement on a zt copy (new jacks below J701/J801, the TMP117s U508/U505 moved for a
+      12.7 mm pitch), the RF copper, strip_iso across 1160-1615 MHz, the pod chain's echo into UBLOX (at least 89 dB),
+      DC, thermal, and an apply script that adds revision 10 to whichever line's board closes.
+    - Open items: an ideal diode on the receiver side, so the antenna isn't starved with the pod unpowered, and a
+      second ESD source.
+  - **zt:**
+    - zt5 (4 variants on zt4s2) all ended 5/5. Persistent: REF_FILTA, D402-K, DET_CLK.
+    - zt6 runs three focused runs on zt5s3, one per stubborn net, with that net's trial-placed walls in ROWS_SOFT:
+      a24_zt6a 400385, zt6b 401435, zt6c 402517.
+  - **9f:** c19 on g10.1d reached 11/12 (c19 s4). d1 (a23f_d1s191 / 192) is closing on it.
+  - **launch.sh** now skips a git-tracked build file that is missing (1f64365).
 
 ## 3. What is left before RC3 can be ordered, in order
 
