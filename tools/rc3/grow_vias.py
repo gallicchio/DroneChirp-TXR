@@ -110,11 +110,33 @@ def main():
             lone.append(v)
     print("grow_vias: %d trunk vias to grow, %d lone vias to pair (checks.py power_vias)" % (len(grow), len(lone)), flush=True)
     # growing, undone where DRC objects
+    bynet = {}                                 # net -> its vias (positions and sizes read live)
+    for t in b.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            bynet.setdefault(t.GetNetname(), []).append(t)
+
+    def touches(v):
+        """(2026-12-10) v's pad within PAD_GAP of another via's pad of its own net, at their sizes now: KiCad would join
+        the two on every layer and flash both (dry2's +3V3_RF diamonds at a 0.57 mm pitch, grown to 0.60, did)"""
+        p, w, u = v.GetPosition(), v.GetWidth(pcbnew.F_Cu), v.m_Uuid.AsString()
+        for o in bynet.get(v.GetNetname(), []):
+            q = o.GetPosition()
+            if abs(q.x - p.x) > FM(1.0) or abs(q.y - p.y) > FM(1.0) or o.m_Uuid.AsString() == u:
+                continue
+            if (q - p).EuclideanNorm() < (w + o.GetWidth(pcbnew.F_Cu)) / 2 + FM(PAD_GAP) - 10:
+                return True
+        return False
     old = {}                                   # (uuid: (via, width, drill); a PCB_VIA is not hashable)
     for v in grow:
         old[v.m_Uuid.AsString()] = (v, v.GetWidth(pcbnew.F_Cu), v.GetDrillValue())
         v.SetWidth(FM(TRUNK_VIA[0])); v.SetDrill(FM(TRUNK_VIA[1]))
     kept = set(old)
+    tb = 0
+    for u in sorted(kept):                     # one at a time: of two grown vias that touch, one goes back
+        v, w, d = old[u]
+        if touches(v):
+            v.SetWidth(w); v.SetDrill(d); kept.discard(u); tb += 1
+    print("grow_vias: %d not grown: at 0.60 their pad would touch one of their own net's vias" % tb, flush=True)
     for _ in range(rounds):
         b.Save(dst)
         hit = drc(dst)
@@ -150,20 +172,25 @@ def main():
                     ends.append((t, "e"))
         cand[u] = (p, ends, [(r_, k) for r_ in NUDGE for k in range(8)])
     for _ in range(len(NUDGE) * 8):
-        trying = []
+        trying, popped = [], False
         for u, (p0, ends, spots) in cand.items():
             if u in kept or not spots:
                 continue
-            r_, k = spots.pop(0)
+            r_, k = spots.pop(0); popped = True
             a_ = math.pi * k / 4
             q = pcbnew.VECTOR2I(int(p0.x + FM(r_ * math.cos(a_))), int(p0.y + FM(r_ * math.sin(a_))))
-            v = old[u][0]
+            v, w0, d0 = old[u]
             v.SetPosition(q); v.SetWidth(FM(TRUNK_VIA[0])); v.SetDrill(FM(TRUNK_VIA[1]))
+            if touches(v):                     # (its own net's via pad in the way: the next spot)
+                v.SetPosition(p0); v.SetWidth(w0); v.SetDrill(d0)
+                continue
             for t, se in ends:
                 (t.SetStart if se == "s" else t.SetEnd)(q)
             trying.append(u)
-        if not trying:
+        if not popped:
             break
+        if not trying:                         # (every spot tried this round touched its own net's via)
+            continue
         b.Save(dst)
         hit = drc(dst)
         for u in trying:
