@@ -37,7 +37,9 @@ def rc3_arg():
 
 
 def rc3_dir(n):
-    return os.path.join(ROOT, "build", "rc3", "frozen_hw_rc3_%d" % n)
+    """The frozen set's directory; DRONECHIRP_RC3_OUT builds it elsewhere (a scratch copy swapped in whole by
+    tools/rc3/swap_dirs.py, so a tracked tree never sits half-built while launch.sh copies it)."""
+    return os.environ.get("DRONECHIRP_RC3_OUT") or os.path.join(ROOT, "build", "rc3", "frozen_hw_rc3_%d" % n)
 
 
 def company():

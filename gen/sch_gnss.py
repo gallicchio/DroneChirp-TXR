@@ -238,42 +238,42 @@ def splitter(L, xe, y):
     gnd(*jk.pin(pn("JACK", "GND")))
     U.S.text(xu + 5.08, y2 + 20.32, "UBLOX %s: GNSS 1160-1615 MHz to a\nreceiver (F9P %s, J9%02d).  Its antenna\n"
              "bias comes in here, up to 5 V." % (side, side, L + 1), size=1.0)
-    # the diode-OR: the cathodes' row; the pod's diode stands below it (its anode from the limiter's row), the
-    # receiver's above it (its anode from the UBLOX choke), each cathode up or down to the row
-    y3 = y + 53.34                                     # the cathodes' row
-    t, b = vpart("L 47nH CHOKE", "L%d54" % h, xc, y3 - 3.81, fsize=1.27, text="left")
+    # the OR of two LM66100 ideal diodes (sim/gnss_bias.py, IDEAL): their outputs' row (4.7 uF, 100 nF, 100 pF) to the
+    # antenna node through 39 nH; the receiver's diode on the UBLOX choke's row above it (drawn mirrored, its input on
+    # the right), the pod's on the limiter's row below it; each one's CE tied to its VOUT (always-on reverse blocking)
+    y3 = y + 68.58                                     # the outputs' row
+    t, b = vpart("L 39nH CHOKE", "L%d54" % h, xc, y3 - 3.81, fsize=1.27, text="left")
     W((xc, y), t)
     W(b, (xc, y3))
-    xk2, xk1 = xc + 55.88, xc + 66.04                  # the pod's diode, the receiver's
-    W((xc, y3), (xc + 10.16, y3), (xc + 20.32, y3), (xk2, y3), (xk1, y3))
-    J(xc + 10.16, y3)
-    J(xc + 20.32, y3)
-    J(xk2, y3)
+    W((xc, y3), (xc + 30.48, y3))
     nm(xc + 1.27, y3, n("BK"))
-    down("C 100nF", xc + 10.16, y3, ref="C%d56" % h, fsize=1.27, text="right")
-    down("C 100pF", xc + 20.32, y3, ref="C%d57" % h, fsize=1.27, text="right")
-    dp = U.part_at_pin("D POD", "D%d03" % h, "1", xk2, y3 + G, rot=270, ref_at=(xk2 - 1.9, y3 + 6.35),
-                       val_at=(xk2 - 1.9, y3 + 7.62), justify="right")
-    W((xk2, y3), dp.pin("1"))
-    a_pod = dp.pin("2")
-    du = U.part_at_pin("D UBLOX", "D%d04" % h, "3", xk1, y3 - G, rot=90, ref_at=(xk1 + 1.9, y3 - 7.62),
-                       val_at=(xk1 + 1.9, y3 - 6.35))
-    W(du.pin("3"), (xk1, y3))
-    xa, ya = du.pin("1")[0], y + 40.64
-    W(du.pin("1"), (xa, ya))
-    # the receiver's anode row: right to the UBLOX choke, which hangs from the UBLOX node; 100 pF and the bleed
-    t, b = vpart("L 47nH CHOKE", "L%d55" % h, xu, y2 + 5.08, fsize=1.27, text="right")
+    for k, (pk, r) in enumerate((("C 4.7uF", 62), ("C 100nF", 56), ("C 100pF", 57))):
+        J(xc + 10.16 * (k + 1), y3)
+        down(pk, xc + 10.16 * (k + 1), y3, ref="C%d%d" % (h, r), fsize=1.27, text="right")
+    # the receiver's side: the UBLOX choke hangs from the UBLOX node to the row ya; 100 nF, 100 pF, the 10 k bleed, then
+    # the LM66100's VIN
+    ya = y + 50.8
+    t, b = vpart("L 39nH CHOKE", "L%d55" % h, xu, y2 + 5.08, fsize=1.27, text="right")
     W((xu, y2), t)
     W(b, (xu, ya))
-    W((xa, ya), (xa + 10.16, ya), (xa + 20.32, ya), (xu, ya))
-    J(xa + 10.16, ya)
-    J(xa + 20.32, ya)
-    nm(xa + 1.27, ya, n("BU"))
-    down("C 100pF", xa + 10.16, ya, ref="C%d58" % h, fsize=1.27, text="right")
-    down("R 10k", xa + 20.32, ya, ref="R%d52" % h, fsize=1.27, text="right")
+    xin = xu - 40.64
+    ur = U.part_at_pin("LM66100", "U%d51" % h, "1", xin, ya, mirror="y", ref_at=(xin - 41.91, ya + 3.81),
+                       val_at=(xin - 41.91, ya + 6.35), justify="left")
+    W(ur.pin("1"), (xu, ya))
+    for k, (pk, rf) in enumerate((("C 100nF", "C%d63"), ("C 100pF", "C%d58"), ("R 10k", "R%d52"))):
+        xx = xu - 10.16 * (k + 1)
+        J(xx, ya)
+        down(pk, xx, ya, ref=rf % h, fsize=1.27, text="right")
+    nm(xin + 0.5, ya, n("BU"))
+    vo, ce = ur.pin("6"), ur.pin("3")
+    xk1 = vo[0] - 2.54
+    W(vo, (xk1, vo[1]), (xk1, y3))
+    W(ce, (ce[0] - 1.27, ce[1]))
+    nm(ce[0] - 1.27, ce[1], n("CE"), size=0.8, right=True)
+    U.gnd_row([ur.pin("2"), ur.pin("5"), ur.pin("4")])
     # the limiter's row from the left: +3V3 and its 1 uF, the TPS2553 (EN tied to IN), 1 ohm, the ferrite, 10 uF and
-    # 100 nF, up to the pod's diode
-    y5 = y + 78.74
+    # 100 nF, 1.5 ohm, 100 nF, the pod's LM66100, its VOUT up to the outputs' row
+    y5 = y + 93.98
     xt = X_JACK + 7.62                                 # the TPS2553's IN pin
     ui = U.part_at_pin("TPS2553", "U%d50" % h, "1", xt, y5, ref_at=(xt + 12.7, y5 - 6.35), val_at=(xt + 12.7, y5 - 5.08),
                        justify="center")
@@ -295,13 +295,58 @@ def splitter(L, xe, y):
                      justify="center")
     W(rb, fa)
     nm(rb[0] + 0.5, y5, n("BR"), size=0.8)
-    xbk, xbk2 = fb[0] + 7.62, fb[0] + 17.78
-    W(fb, (xbk, y5), (xbk2, y5), (a_pod[0], y5), a_pod)
-    J(xbk, y5)
-    J(xbk2, y5)
+    xbk, xbk2, xbl = fb[0] + 7.62, fb[0] + 17.78, fb[0] + 27.94
+    up_ = U.part_at_pin("LM66100", "U%d52" % h, "1", xbl + 10.16, y5, ref_at=(xbl + 22.86, y5 - 10.16),
+                        val_at=(xbl + 22.86, y5 - 7.62), justify="center")
+    W(fb, (xbk, y5), (xbk2, y5), (xbl, y5), up_.pin("1"))
+    for xx in (xbk, xbk2, xbl):
+        J(xx, y5)
     nm(fb[0] + 1.27, y5, n("BP"))
     down("C 10uF", xbk, y5, ref="C%d60" % h, fsize=1.27, text="right")
     down("C 100nF", xbk2, y5, ref="C%d61" % h, fsize=1.27, text="right")
+    # BP's bleed: the LM66100's OUT-to-IN leakage (2.7 uA at 85 C) cannot hold BP up when the pod is off
+    down("R 100k", xbl, y5, ref="R%d59" % h, fsize=1.27, text="right")
+    vo2, ce2 = up_.pin("6"), up_.pin("3")
+    sa, sb = ser("R 1.5", "R%d56" % h, vo2[0] + 7.62, vo2[1], above=False)
+    xk2 = sb[0] + 2.54
+    W(vo2, sa)
+    nm(vo2[0] + 0.5, vo2[1], n("BO"), size=0.8)
+    W(sb, (xk2, vo2[1]))
+    W((xk2, vo2[1]), (xk2, ce2[1]), (xk2, y3))          # CE on the node's side of the 1.5 ohm: reverse blocking
+    W(ce2, (xk2, ce2[1]))
+    J(xk2, ce2[1])
+    U.gnd_row([up_.pin("2"), up_.pin("5"), up_.pin("4")])
+    # the priority gate (a 2N7002DW): BP up -> Q a on -> Q b off -> CE (U%d51) at +5V through 10 k: the receiver's
+    # ideal diode off; BP down (the pod off, its limiter tripped or +3V3 lost) -> Q b on -> CE low: on
+    xq = xk2 + 17.78
+    yq = y5 + 2.54
+    qa = U.part_at_pin("Q 2N7002DW", "Q%d50" % h, "2", xq, yq, unit=1, ref_at=(xq + 2.54, yq - 6.35),
+                       val_at=(xq + 2.54, yq - 3.81), justify="right")
+    qb = U.part_at_pin("Q 2N7002DW", "Q%d50" % h, "5", xq + 17.78, yq, unit=2, ref_at=(xq + 27.94, yq - 1.27),
+                       val_at=(xq + 27.94, yq + 1.27), justify="left")
+    W((xq - 5.08, yq), qa.pin("2"))
+    nm(xq - 5.08, yq, n("BP"))
+    gnd(*qa.pin("1"))
+    gnd(*qb.pin("4"))
+    da, db = qa.pin("6"), qb.pin("3")
+    yt = da[1] - 5.08
+    t, b2 = vpart("R 10k", "R%d57" % h, da[0], yt - 5.08, fsize=1.27, text="left")
+    W(b2, da)
+    W(t, (t[0], t[1] - 2.54))
+    flag("+5V", t[0], t[1] - 2.54)
+    J(da[0], yt)
+    W((da[0], yt), (xq + 12.7, yt), (xq + 12.7, yq), qb.pin("5"))
+    nm(da[0] + 0.5, yt, n("QG"), size=0.8)
+    t, b2 = vpart("R 10k", "R%d58" % h, db[0], yt - 5.08, fsize=1.27, text="right")
+    W(b2, db)
+    W(t, (t[0], t[1] - 2.54))
+    flag("+5V", t[0], t[1] - 2.54)
+    J(db[0], yt)
+    W((db[0], yt), (db[0] + 7.62, yt))
+    nm(db[0] + 7.62, yt, n("CE"), right=True)
+    xr = max(xk1, xk2)
+    W((xc + 30.48, y3), (xr, y3))
+    J(min(xk1, xk2), y3)
     # FAULT (open drain, low on a fault): down to a test pad, 100 k up to +3V3 at the row's end; ILIM: 210 k down
     xtp = pin_flt[0] + 5.08
     ytp = pin_flt[1] + 10.16
@@ -317,11 +362,12 @@ def splitter(L, xe, y):
     nm(pin_ilim[0] + 0.3, pin_ilim[1], n("ILIM"), size=0.8)
     down("R 210k", pin_ilim[0] + 2.54, pin_ilim[1], ref="R%d53" % h, fsize=1.27, text="left", drop=G)
     U.S.text(xl - 7.62, y5 + 33.02, "ANT %s's DC (sim/gnss_bias.py): the pod's +3V3 through the TPS2553 (fixed on, 110-150 "
-             "mA) and D%d03, or the receiver's bias\nfrom UBLOX %s through D%d04: the higher wins, and neither "
-             "reaches the other or +3V3.  An external bias tee of up to 5 V on\nANT %s back-feeds nothing.  No DC flows in "
-             "the splitter: C%d01 and C%d55 block it.  FAULT is open drain (low on a fault)." % (side, h, side, h, side, h, h),
-             size=1.0)
-    U.S.text(X_JACK - 10.16, y - 40.64, "ANT %s: the antenna, GNSS 1160-1615 MHz.  The pod powers it at about 2.9 V;\n"
+             "mA) and U%d52, or, only while the pod's BP is down,\nthe receiver's bias from UBLOX %s through U%d51 (LM66100 ideal "
+             "diodes; Q%d50 holds U%d51 off while BP is up, so no pod current reaches the receiver).\nU%d52's CE sits on the "
+             "node's side of R%d56, so it blocks an external bias tee of up to 5 V on ANT %s.  No DC flows in the splitter: "
+             "C%d01 and C%d55 block it.\nFAULT is open drain (low on a fault)."
+             % (side, h, side, h, h, h, h, h, side, h, h), size=1.0)
+    U.S.text(X_JACK - 10.16, y - 40.64, "ANT %s: the antenna, GNSS 1160-1615 MHz.  The pod powers it at about 3.2 V (3.0 V worst);\n"
              "the on-board splitter feeds the pod's L1 chain and UBLOX %s.\nFit a 50 ohm cap on UBLOX %s when nothing is on it."
              % (side, side, side), size=1.0)
     return xs + 45.72

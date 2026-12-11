@@ -2436,6 +2436,27 @@ PINS['TPS2553'] = dict(
     notes=['IOS 110/130/150 mA min/typ/max at RILIM 210 k (lines 318-333); tIOS 2 us; IREV 1 uA max at VOUT 6.5 V, VIN 0 V.'],
 )
 
+PINS['LM66100'] = dict(
+    part='LM66100DCKR',
+    lcsc='C2869734',
+    package='SC-70-6 (TI DCK)',
+    source=("datasheets/gnss_bias/TI_LM66100/lm66100.pdf, TI SLVSEZ8A (txt lm66100.txt): Pin Functions (lines 115-127), "
+            "Absolute Maximum Ratings (140-152), Electrical Characteristics (200-252), 8.3.2 RCB (512-515)"),
+    pins=[
+        dict(num='1', name='VIN', kind='passive', function='Device input (passive: a diode-OR input, no driver)', vmin=1.5, vmax=5.5),
+        dict(num='2', name='GND', kind='ground', function='Device ground'),
+        dict(num='3', name='CE', kind='input',
+             function='Active-low chip enable; tied to VOUT for always-on reverse current blocking (8.3.2)',
+             quote='"Can be connected to VOUT for reverse current protection. Do not leave floating."'),
+        dict(num='4', name='N/C', kind='passive', function='Not internally connected: tied to GND'),
+        dict(num='5', name='ST', kind='passive', function='Active-low open-drain status: tied to GND (not required)',
+             quote='"Connect to GND if not required."'),
+        dict(num='6', name='VOUT', kind='passive', function='Device output (passive: two outputs share the OR node)'),
+    ],
+    notes=['VIN -6..6 V, VOUT/CE/ST -0.3..6 V abs max; RON 91 mohm typ at 3.6 V; IOUT,OFF 2.7 uA max at 85 C; '
+           'body diode 0.1-1.1 V at 10 mA; 2.5 A pulsed (120 ms, 2 %); TJ 125 C.'],
+)
+
 PINS['HD3SS3212'] = dict(
     part='HD3SS3212IRKSR',
     lcsc='C544517',

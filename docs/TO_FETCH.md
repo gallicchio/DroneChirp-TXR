@@ -224,5 +224,10 @@ committed). `sim/spice/heater_loop_spice.py` looks for it in either repo's `data
    sheet's VSWR and a worst-phase sweep (sim/gnss_splitter.py); the measured file would replace that.
 4. **The Brain-1's 3.3 V regulator and switching frequency** (as the supplies entry above): sim/gnss_bias.py's feed
    filter is judged at 0.1-2.2 MHz and 1-100 MHz for want of it.
-5. **ESD103-B1-02EL-TP** (C54561860, 1,957 in stock, DFN1006-2L, a second maker's part under Infineon's number): its
-   data sheet, to check it as a second source for C535146 (267 in stock).
+5. **ESD103-B1-02EL-TP** (C54561860, 1,957 in stock, DFN1006-2L): JLC's attributes give TECH PUBLIC as its maker and
+   0.5 pF (2026-12-11), so it fails the 0.1 pF bar; its data sheet would confirm.  **Infineon ESD101-B1-02EL E6327**
+   (C535143, TSLP-2-20, the ESD103's own land; 0 at JLC): its data sheet, for a working voltage of 5.5 V or more and
+   0.1 pF or less, as the second source the coordinator asked for.
+6. **Maxim (ADI) MAX40203** (C5668579, 3,274 in stock, an ideal diode down to 1.2 V): analog.com timed out twice
+   (2026-12-11). With its data sheet the receiver's ideal diode could cover the 48-50 mA corner, where the SparkFun's own
+   feed falls under the LM66100's 1.5 V minimum.

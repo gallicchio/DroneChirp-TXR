@@ -528,9 +528,12 @@ RC3_PARTS["NETTIE"] = (4, P("NetTie_2", "NetTie-2_SMD_Pad0.5mm", STOCK + "NetTie
 # ---- revision 10 (pod agent 24, 2026-12-11): the on-board GNSS splitter and the passive antenna bias -----------------
 # (docs/EXTENSIONS.md 1; DECISIONS 2026-12-11.)  Each lane: the ANT jack -> ESD -> a two-section lumped Wilkinson
 # (sim/gnss_splitter.py: 1160-1615 MHz, the SAW's reflection out of L1) -> the pod's chain and, through a 33 pF DC block,
-# a new UBLOX jack.  The antenna's DC: +3V3 -> TPS2553 (110-150 mA, fixed on) -> ferrite -> one anode of a dual
-# common-cathode Schottky; the UBLOX jack's centre -> choke -> the other anode; the cathode -> choke -> the antenna node
-# (sim/gnss_bias.py).  Stock: tools/jlc_api.py, 2026-12-11.
+# a new UBLOX jack.  The antenna's DC, two LM66100 ideal diodes into one node, the pod's first (sim/gnss_bias.py,
+# IDEAL; the coordinator on deviation 2): the pod's +3V3 -> TPS2553 (110-150 mA, fixed on) -> 1 ohm -> ferrite ->
+# BP (10 uF) -> LM66100 -> 1.5 ohm -> the node, its CE on the node (reverse blocking); the UBLOX jack's centre -> 39 nH
+# -> LM66100 -> the node, its CE held at +5V by a 2N7002DW pair while BP is up (so it is off, and no current reaches
+# the receiver, whenever the pod feeds), pulled low when BP falls; the node (4.7 uF, 100 nF, 100 pF) -> 39 nH -> the
+# antenna node.  Stock: tools/jlc_api.py, 2026-12-11.
 def _r10(sym, fp, lib, code, mpn, value, match, note):
     return (10, P(sym, fp, lib, code, mpn, value, match, note))
 
@@ -543,10 +546,10 @@ RC3_PARTS.update({
                     "GNSS splitter, each arm's first L (L1): Murata wirewound +-2 %, Q 30+ at 1.5 GHz (15,574 in stock)"),
     "L 7.5nH": _r10("L", "L_0402_1005Metric", _IND, "C82918", "LQW15AN7N5G00D", "7.5nH", ["7.5nH", "0402"],
                     "GNSS splitter, each arm's second L (L2): Murata wirewound +-2 % (16,656 in stock)"),
-    "L 47nH CHOKE": _r10("L", "L_0402_1005Metric", _IND, "C237556", "LQW15AN47NG80D", "47nH", ["47nH", "0402"],
-                         "GNSS antenna-bias chokes (antenna node, UBLOX node): 440 mA, 0.648 ohm, SRF 3.2 GHz or more; "
-                         "356-532 ohm over 1160-1615 MHz, 0.041 dB shunt loss (Murata's LQW15AN47NG8Z model; 13,842 in "
-                         "stock; the 8ZD listing C6652891 has none)"),
+    "L 39nH CHOKE": _r10("L", "L_0603_1608Metric", _IND, "C2042966", "LQW18AN39NG80D", "39nH", ["39nH", "0603"],
+                         "GNSS antenna-bias chokes (antenna node, UBLOX node): Murata 0603 wirewound, 1 A, 0.16 ohm max "
+                         "(the receiver-alone feed crosses both); the splitter as good as with 47 nH 0402 (Murata's "
+                         "LQW18AN39NG8Z model, an 0603's pads; sim/gnss_splitter.py); 6,769 in stock"),
     "C 1.0pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C72134", "GJM1555C1H1R0WB01D", "1.0pF", ["1pF", "0402"],
                         "GNSS splitter, each output's shunt (Co): C0G +-0.05 pF (56,194 in stock)"),
     "C 1.6pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C88881", "GJM1555C1H1R6WB01D", "1.6pF", ["1.6pF", "0402"],
@@ -565,14 +568,18 @@ RC3_PARTS.update({
                     "GNSS antenna-bias limiter, one a lane: a current-limited switch held on (EN to IN, no control "
                     "line), 110-150 mA, 2 us to limit, 85 mohm; reverse blocking (the coordinator's ruling 2, "
                     "2026-12-11); 17,430 in stock"),
-    "D POD": _r10("D_Schottky", "D_SOD-323", STOCK + "Diode_SMD", "C426867", "PMEG4005AEA,115", "PMEG4005AEA",
-                  ["PMEG4005AEA"], "GNSS antenna bias, the pod's diode of the OR (Nexperia, 40 V 0.5 A, low VF: about "
-                  "0.25 V at 30 mA; its leakage only reaches +3V3, and the TPS2553 blocks it when the pod is off; "
-                  "sim/gnss_bias.py); 3,003 in stock"),
-    "D UBLOX": _r10("D_Schottky_SOT23", "SOT-23", SOT, "C85084", "BAT54,215", "BAT54", ["BAT54,215"],
-                    "GNSS antenna bias, the receiver's diode of the OR (Nexperia BAT54, SOT-23: 1 A, 2 NC, 3 K; 30 V, "
-                    "Tj 150 C, Rth(j-a) 500 K/W): low leakage, so the 10 k bleed holds an open UBLOX jack near 0 V; "
-                    "survives a receiver's 150 mA into a shorted antenna (sim/gnss_bias.py); 20,749 in stock"),
+    "LM66100": _r10("LM66100", "SOT-363_SC-70-6", SOT, "C2869734", "LM66100DCKR", "LM66100", ["LM66100DCKR"],
+                    "GNSS antenna bias, each side of the OR (the pod's and the receiver's): TI ideal diode, CE to VOUT "
+                    "(always-on reverse blocking), ST and N/C to ground; 91 mohm at 3.6 V, 2.7 uA OUT-to-IN at 85 C, "
+                    "6 V abs max (sim/gnss_bias.py IDEAL); 40,780 in stock"),
+    "Q 2N7002DW": _r10("Q_Dual_NMOS_S1G1D2S2G2D1", "SOT-363_SC-70-6", SOT, "C83571", "2N7002DW-7-F", "2N7002DW",
+                       ["2N7002DW-7-F"],
+                       "GNSS bias priority gate: holds the receiver's LM66100 off (CE at +5V) while the pod's BP is up; "
+                       "VGS(th) 1.0-2.0 V (Diodes DS30120); 291,816 in stock"),
+    "R 1.5": _r10("R", "R_0402_1005Metric", _RES, "C270642", "0402WGF150KTCE", "1.5", ["1.5Ω", "0402"],
+                  "GNSS bias, the pod's LM66100 to the node: holds the 10 uF's discharge into a shorted antenna at 1.9 A "
+                  "(the part's pulse rating 2.5 A), and with its CE on the node's side the part turns off at 50 mA "
+                  "of reverse current or less (VOFF 80 mV max); 7,746 in stock"),
     "ESD GNSS": _r10("D_TVS", "Infineon_TSLP-2-20", "gen", "C535146", "ESD103-B1-02EL E6327", "ESD103", ["ESD103-B1-02EL"],
                      "the four GNSS jacks' ESD (ANT and UBLOX, both lanes): Infineon, bidirectional TVS, 15 V working, "
                      "trigger 21 V, 0.09 pF typical, +-10 kV contact; for 5 V of antenna bias (the coordinator's ruling "

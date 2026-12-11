@@ -901,3 +901,34 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
 - **On-board ZED-F9Ps: kept for RC4 or a later revision, not RC3 (the owner, Prompt 96, 2026-12-11 11:51 by `date`).**
   It stays in docs/EXTENSIONS.md section 2. RC3 can host the near-field experiment: a SparkFun F9P lying on the pod with
   the transmitter running.
+- **Deviation 2 fixed: two LM66100 ideal diodes with a priority gate, not the Schottkys (pod agent 24, on the
+  coordinator's 11:40 note, 2026-12-11 12:09 by `date`; sim/gnss_bias.py IDEAL, build/gnss_bias.json).**
+  - **Per lane:** the pod's BP (10 uF) -> LM66100 (U752 / U852, SC-70-6, C2869734, 40,780 in stock) -> 1.5 ohm ->
+    the joint node; its CE on the node's side of the 1.5 ohm. The UBLOX choke's cold end -> a second LM66100 (U751 /
+    U851) -> the node; its CE driven by a 2N7002DW pair (Q750 / Q850, C83571): at +5V through 10 k while BP is up,
+    low when BP falls under 1-2 V. The node: 4.7 uF + 100 nF + 100 pF, then 39 nH to the antenna node. BP has a
+    100 k bleed. The chokes are 39 nH 0603 (LQW18AN39NG80D, C2042966, 0.16 ohm), not 47 nH 0402 (0.648 ohm).
+  - **Why the gate:** an LM66100 with CE on its VOUT blocks reverse current only once I x RON passes VOFF (0-80 mV; the
+    data sheet's IRCB, 0.5-1 A). Against the receiver's 35 ohm that never happens, so the pod would feed a powered
+    receiver (to about 13 mA) or back-power an unpowered one (about 90 mA). Comparing the two inputs instead (TI's
+    ORing circuit) oscillates, because the receiver's soft feed sags 1 V under load. So the pod has priority: while
+    its feed is up the receiver's diode is off and only its leakage (2.7 uA at 85 C) reaches the receiver.
+  - **Numbers:** the pod alone 3.21 V typical, 3.04 V worst at 30 mA (2.98 V at 50 mA), was 2.81 V. The receiver
+    alone (a SparkFun, 3.2 V behind 35 ohm) 5 / 10 / 15 / 21 / 25 mV below today's at 10 / 20 / 30 / 40 / 48 mA. At
+    50 mA the SparkFun's own feed is 1.45 V, under the LM66100's 1.5 V minimum, and the body diode takes it (0.33 V
+    worst): the one point of the coordinator's 10-50 mA criterion not met. No antenna runs at 1.45 V, today's
+    included. The open UBLOX jack 15 mV at 65 C (27 mV at 85 C). A short: the body diode at 150 mA, 165 mW, Tj 97 C;
+    the 10 uF's discharge 1.93 A peak (2.5 A rating). An 8 kV contact discharge moves the node by 0.36 V (0.46 V on a
+    5 V tee, peak 5.46 V against 6 V). The gate: CE 4.62 V or more against a receiver's 3.465 V (1.08 V over VOFF);
+    Q b's gate 4.63 V or more with the pod off. The pod's diode turns off by 49 mA of reverse current (a 5 V tee).
+  - **What it does not cover:** with the pod off and a receiver powered on UBLOX, an external 5 V tee on ANT feeds
+    that receiver about 51 mA through its 33 ohm, as through today's external splitter. With +5V lost and +3V3 up,
+    the gate enables the receiver's diode with the pod still feeding: both share, and up to about 13 mA can flow into
+    a powered receiver. The 48-50 mA corner could go to a 1.2 V ideal diode (MAX40203, C5668579, WLP; its data sheet
+    did not load: docs/TO_FETCH.md).
+  - **ESD second source:** none in JLC's stock meets 0.1 pF. C54561860 ("ESD103-B1-02EL-TP") is TECH PUBLIC's part
+    at 0.5 pF by JLC's attributes. Infineon's ESD101-B1-02EL E6327 (C535143, the same TSLP-2-20 land) has none in
+    stock, and its data sheet is to be checked (TO_FETCH). C535146's 267 cover about 66 boards: buy ahead.
+  - **Splitter with the 39 nH 0603 chokes:** UBLOX loss 3.69 dB at most, pod 3.66 dB in L1, isolation 26.9 dB, return
+    loss UBLOX 19.7, pod port 31.0, ANT 21.4 dB in L1; 200 draws, worst margin 0.21 dB; at VSWR 1.8 -0.02 dB (as
+    before). E6: 3.43 dB, isolation 36.9 dB. Shunt loss 0.043 dB at most.

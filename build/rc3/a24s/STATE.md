@@ -1,14 +1,10 @@
-# Pod agent 24: GNSS splitter and bias (state, 2026-12-11 11:13)
-
-Phase 1 done, not committed (the coordinator commits):
-- sim: sim/gnss_splitter.py (w2, Cc 1.6 pF), sim/gnss_ripple.py, sim/gnss_bias.py -> build/gnss_*.json, docs/images/sim/
-- gen/: parts.py (r10 block), symbols.py (TPS2553, D_Schottky, D_Schottky_SOT23), pintables.py (TPS2553),
-  footprints.py (TSLP-2-20, RC3-only via use_rc3), schematic.py (footprints.use_rc3; rc3_changed), sch_gnss.py
-  (splitter(), the bias), silk.py (R10_LABELS), rf_launch.py (J703, J803)
-- build/rc3/frozen_hw_rc3_10 (README.txt, rc3_10_vs_rc3_9m.txt); RC2.1 hardware/ unchanged (sch_gates IDENTICAL)
-- sim/budget.py: antennas 2 x 50 mA on +3V3 -> 1.55 A
-- docs: HARNESS (shared with ECP5: copy needed), INTERFACES, DETAILS, BRINGUP (6.7, 6.10, new 6.16, kit list),
-  EXTENSIONS 1 status, review/DECISIONS (agent 24's calls), TO_FETCH
-Phase 2 next: placement on a copy of a24_zt4s2 (jack pitch >= 12.7 mm, TMP117s moved), RF copper, strip_iso EM
-(1160-1615 continuous, E6 separately, 125 MHz aggressors, item 11 paths >= 89 dB), gates, thermal, rework.sh script.
-PGIDs: build/rc3/a24s_pgids.txt (none running).
+# Pod agent 24 state (2026-12-11 12:10 by date)
+- Phase 1 committed by the coordinator (91e7960).  Deviation 2 fixed (uncommitted): two LM66100s per lane, the
+  receiver's held off by a 2N7002DW gate while BP is up; 39 nH 0603 chokes; 4.7 uF on the node; R?56 1.5 ohm after
+  the pod's LM66100 with its CE on the node.  DECISIONS entry "Deviation 2 fixed".
+- frozen_hw_rc3_10 rebuilt only through build/rc3/a24s/rebuild_rc3_10.sh (scratch + tools/rc3/swap_dirs.py);
+  README source build/rc3/a24s/README_rc3_10.txt.  netlist md5 c6f05e76; net_check 170/170; ERC 0.
+- sims rerun: gnss_splitter (39nH 0603), gnss_ripple, gnss_bias (IDEAL + gate).
+- Next: Phase 2 placement on a copy of a24_zt4s2 (J703 / J803 at y 49.85, TMP117s move), revb_plan rev-10 copper,
+  keep-outs, rework (RC3_NL=10), strip_iso, gates, DC, thermal, apply script.
+- No jobs running (build/rc3/a24s_pgids.txt).

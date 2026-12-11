@@ -234,11 +234,25 @@ def rc3_paths():
             out["RC3-10 GNSS %d isolation resistors" % lane] = [("L%s50" % g, "2"), ("R%s50" % g, "1"), ("R%s50" % g, "2"),
                                                                ("L%s52" % g, "2")]
             out["RC3-10 GNSS %d pod bias" % lane] = [("=NET", "+3V3"), ("U%s50" % g, "1"), ("U%s50" % g, "6"),
-                                                     ("D%s03" % g, "2", r"^FB%s50 " % g), ("D%s03" % g, "1"),
-                                                     ("J%s01" % g, "1", r"^L%s54 47nH$" % g)]
-            out["RC3-10 GNSS %d receiver bias" % lane] = [("J%s03" % g, "1"), ("D%s04" % g, "1", r"^L%s55 47nH$" % g),
-                                                          ("D%s04" % g, "3"), ("J%s01" % g, "1", r"^L%s54 47nH$" % g)]
-            out["RC3-10 GNSS %d bleed" % lane] = [("D%s04" % g, "1"), ("R%s52" % g, "1"), ("R%s52" % g, "2"),
+                                                     ("U%s52" % g, "1", r"^FB%s50 " % g), ("U%s52" % g, "6"),
+                                                     ("U%s51" % g, "6", r"^R%s56 1\.5$" % g),
+                                                     ("J%s01" % g, "1", r"^L%s54 39nH$" % g)]
+            out["RC3-10 GNSS %d receiver bias" % lane] = [("J%s03" % g, "1"), ("U%s51" % g, "1", r"^L%s55 39nH$" % g),
+                                                          ("U%s51" % g, "6"), ("J%s01" % g, "1", r"^L%s54 39nH$" % g)]
+            # the pod's ideal diode: CE on the node's side of R?56 (reverse blocking with a 1.6 ohm sense)
+            out["RC3-10 GNSS %d U%s52 CE on the node" % (lane, g)] = [("U%s52" % g, "3"), ("U%s51" % g, "6")]
+            # the priority gate: BP -> Q a's gate; Q a's drain -> Q b's gate (10 k up to +5V); Q b's drain -> U?51 CE
+            # (10 k up to +5V); both sources to ground; BP's bleed
+            out["RC3-10 GNSS %d gate input" % lane] = [("U%s52" % g, "1"), ("Q%s50" % g, "2")]
+            out["RC3-10 GNSS %d gate inverter" % lane] = [("Q%s50" % g, "6"), ("Q%s50" % g, "5")]
+            out["RC3-10 GNSS %d gate pull-up a" % lane] = [("Q%s50" % g, "6"), ("=NET", "+5V", r"^R%s57 10k$" % g)]
+            out["RC3-10 GNSS %d gate to CE" % lane] = [("Q%s50" % g, "3"), ("U%s51" % g, "3")]
+            out["RC3-10 GNSS %d gate pull-up b" % lane] = [("U%s51" % g, "3"), ("=NET", "+5V", r"^R%s58 10k$" % g)]
+            out["RC3-10 GNSS %d gate sources" % lane] = [("Q%s50" % g, "1"), ("=NET", "GND")]
+            out["RC3-10 GNSS %d gate source b" % lane] = [("Q%s50" % g, "4"), ("=NET", "GND")]
+            out["RC3-10 GNSS %d BP bleed" % lane] = [("U%s52" % g, "1"), ("R%s59" % g, "1"), ("R%s59" % g, "2"),
+                                                     ("=NET", "GND")]
+            out["RC3-10 GNSS %d bleed" % lane] = [("U%s51" % g, "1"), ("R%s52" % g, "1"), ("R%s52" % g, "2"),
                                                   ("=NET", "GND")]
             out["RC3-10 GNSS %d limit" % lane] = [("U%s50" % g, "5"), ("=NET", "GND", r"^R%s53 210k$" % g)]
             out["RC3-10 GNSS %d enable" % lane] = [("U%s50" % g, "3"), ("=NET", "+3V3")]

@@ -21,6 +21,19 @@ DCR 0.15 ohm max taken); the SparkFun GPS-16481's bias (its V12 schematic, via a
 general bound 150 mA.  The +3V3 PDN: build/pi/pdn_pod_rc3_fin_pllt_pb23.json (sim/pi/pdn.py), U901's input port as
 the tap near the GNSS lanes.
 
+(2026-12-11 11:40, the coordinator on deviation 2: the receiver alone gave its antenna 0.3-0.4 V less than today's
+external splitter) IDEAL: both diodes become TI LM66100 ideal diodes (SC-70-6, C2869734), ST and N/C to ground.  The
+pod's: BIAS (BP) -> LM66100 -> R_SURGE (1.5 ohm, which holds BIAS's 10 uF discharge into a shorted antenna under the
+part's 2.5 A pulse rating) -> the node, CE on the node's side of R_SURGE (its reverse blocking then trips by 50 mA).
+The receiver's: from the UBLOX choke's cold end, CE driven by a 2N7002DW pair: at +5V through 10 k while BP is up
+(off: no pod current reaches the receiver, powered or not), low when BP falls below 1-2 V (the pod off, its limiter
+tripped or +3V3 lost: on).  (CE on VOUT, as first drawn, does not do it: the LM66100 blocks reverse current only past
+VOFF / RON, 0.5-1 A, and the receiver's 35 ohm never lets it get there.)  the chokes 39 nH 0603 (LQW18AN39NG80D, 0.16 ohm max, 1 A) for 47 nH 0402's 0.648; the
+cathodes' node 4.7 uF so an IEC 61000-4-2 8 kV contact discharge's charge (1.2 uC, all of it taken to reach the node)
+keeps it inside the LM66100's -0.3 / +6 V.  Source: datasheets/gnss_bias/TI_LM66100 (SLVSEZ8A): RON 91 / 110 / 125 /
+140 mohm (3.6 V; typ, max 25 C, 85 C, 125 C), 141 / 180 / 210 / 230 (1.8 V); VOFF 0-80 mV, VON -80..-250 mV; IOUT,OFF
+0.5 / 2.7 / 8 uA (25 / 85 / 105 C); body diode 0.1-1.1 V at 10 mA; 2.5 A pulsed; TJ 125 C; RthJA 192 C/W; VIN 1.5-5.5 V.
+
     nice -n 15 ~/.local/micromamba/envs/em/bin/python sim/gnss_bias.py          -> build/gnss_bias.json
 """
 import json
@@ -316,9 +329,141 @@ def main():
     res["filter"] = {d: filter_response(d) for d in ("BAT54C", "split")}
     print("\n5. +3V3 to the antenna feed (split), attenuation dB:", res["filter"]["split"])
     print("   (BAT54C):", res["filter"]["BAT54C"])
+    main_ideal(res)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT, "w"), indent=1, default=str)
     print("wrote", os.path.relpath(OUT, ROOT))
+
+
+# ---- the ideal-diode bias (deviation 2) ----------------------------------------------------------------------------
+R_CHOKE39 = (0.12, 0.16)                # LQW18AN39NG80D: typ (taken, as 47 nH's typ/max), max
+R_SURGE = 1.5                           # ohm, BIAS to the pod's LM66100
+C_CATH_EFF = dict(v0=4.7e-6, v33=3.3e-6, v5=2.6e-6)   # 4.7 uF 16 V X5R 0603 (C19666) under DC bias (about 70 / 55 %)
+Q_IEC8KV = 8e3 * 150e-12                # IEC 61000-4-2 contact, 8 kV on 150 pF
+LM_RTH, LM_TJ = 192.0, 125.0
+I_RX_IDEAL = (0.010, 0.020, 0.030, 0.040, 0.045, 0.048, 0.050)
+R_GATE = 10e3                           # R?57, R?58: the gate's pull-ups to +5V
+R_BP_BLEED = 100e3                      # R?59
+IDSS_65 = 1e-6 * 500 ** (40 / 100)      # 2N7002DW IDSS: 1 uA at 25 C, 500 uA at 125 C (both at 60 V), log-interpolated
+
+
+def lm_ron(vin, t, worst):
+    """LM66100 RON (ohm): the table's 1.8 V and 3.6 V columns, linear in VIN between them; worst over temperature."""
+    def at(col):
+        typ, m25, m85, m125 = col
+        if not worst:
+            return typ * (1 + 0.0035 * (t - 25))
+        return m25 + (m85 - m25) * max(t - 25, 0) / 60 if t <= 85 else m85 + (m125 - m85) * (t - 85) / 40
+    lo, hi = at((0.141, 0.180, 0.210, 0.230)), at((0.091, 0.110, 0.125, 0.140))
+    k = min(max((vin - 1.8) / 1.8, 0.0), 1.0)
+    return lo + (hi - lo) * k
+
+
+def lm_ioff(t):
+    """OUT to IN leakage bound (A), the table's maxima log-interpolated in temperature."""
+    pts = [(25.0, 0.5e-6), (85.0, 2.7e-6), (105.0, 8e-6)]
+    for (t0, a), (t1, b) in zip(pts, pts[1:]):
+        if t <= t1:
+            return a * (b / a) ** ((max(t, t0) - t0) / (t1 - t0))
+    return pts[-1][1]
+
+
+def v_ublox_ideal(i, t, worst, src=UBLOX):
+    """Receiver alone: its V behind R, the UBLOX choke, the LM66100 (switch above VIN 1.5 V, else its body diode at
+    0.5 / 1.1 V), the antenna choke."""
+    rc = R_CHOKE39[worst]
+    vin = src["v"] - i * (src["r"] + rc)
+    drop = i * lm_ron(vin, t, worst) if vin >= 1.5 else (1.1 if worst else 0.5)
+    return vin - drop - i * rc, vin
+
+
+def v_pod_ideal(v_rail, i, t, worst):
+    rs = r_on(t, worst) + R_FB[worst] + R_DAMP * (1.01 if worst else 1) + R_SURGE * (1.01 if worst else 1)
+    vin = v_rail - i * rs
+    return vin - i * lm_ron(vin, t, worst) - i * R_CHOKE39[worst]
+
+
+def ideal_case():
+    out = {}
+    pod = {}
+    for t in TEMPS:
+        for i in I_ANT:
+            pod["%+.0fC %2.0fmA" % (t, i * 1e3)] = dict(typ=round(v_pod_ideal(3.3, i, t, False), 3),
+                                                         worst=round(v_pod_ideal(3.135, i, t, True), 3))
+    out["pod_alone_v"] = pod
+    rx = {}
+    for t in TEMPS:
+        for i in I_RX_IDEAL:
+            today = UBLOX["v"] - i * UBLOX["r"]
+            vt, vin = v_ublox_ideal(i, t, False)
+            vw, vinw = v_ublox_ideal(i, t, True)
+            rx["%+.0fC %2.0fmA" % (t, i * 1e3)] = dict(typ=round(vt, 3), worst=round(vw, 3), today=round(today, 3),
+                                                        below_today_mv_worst=round((today - vw) * 1e3, 1),
+                                                        lm_vin_worst=round(vinw, 3), lm_on=vinw >= 1.5)
+    out["receiver_alone_v"] = rx
+    # the receiver's load at which its own feed reaches the LM66100's 1.5 V VIN minimum (above it, the body diode)
+    out["receiver_lm_on_up_to_ma"] = round((UBLOX["v"] - 1.5) / (UBLOX["r"] + R_CHOKE39[1]) * 1e3, 1)
+    # a stiff receiver (a bias of 3.3 V behind 10 ohm, as a receiver with no series resistor): the same drop
+    stiff = dict(v=3.3, r=10.0)
+    out["stiff_receiver_v"] = {"%2.0fmA" % (i * 1e3): dict(
+        worst_65c=round(v_ublox_ideal(i, 65.0, True, stiff)[0], 3),
+        feed=round(stiff["v"] - i * stiff["r"], 3),
+        below_feed_mv=round((stiff["v"] - i * stiff["r"] - v_ublox_ideal(i, 65.0, True, stiff)[0]) * 1e3, 1))
+        for i in (0.010, 0.030, 0.050, 0.100)}
+    # the open UBLOX jack: the receiver's LM66100 off, its OUT-to-IN leakage into the 10 k bleed
+    out["open_jack_mv_bound"] = {"%+.0fC" % t: round(lm_ioff(t) * 10e3 * 1e3, 1) for t in (25.0, 65.0, 85.0)}
+    # (16:00, the gate) An LM66100 with CE on VOUT blocks reverse current only once I x RON passes VOFF (0-80 mV: the
+    # data sheet's IRCB, 0.5-1 A), so against the receiver's 35 ohm it would let the pod feed a powered receiver
+    # (BK above its open voltage) or an unpowered one (about 90 mA): the receiver's LM66100 is instead held off by
+    # its CE, at +5V through R?58 whenever BP is up (Q?50).  Its leakage then is IOUT,OFF; the gate's margins:
+    vce_min = 4.75 - IDSS_65 * R_GATE - 610e-9 * R_GATE          # +5V at -5 %, Q b's and CE's leakage in R?58
+    out["gate"] = dict(
+        ce_min_v=round(vce_min, 2), receiver_vin_max_v=3.465,
+        off_margin_mv=round((vce_min - 3.465 - 0.080) * 1e3),     # over VOFF max, a receiver at 3.3 V + 5 %
+        qb_gate_min_when_pod_off_v=round(4.75 - IDSS_65 * R_GATE, 2), qb_vth_max_v=2.0,
+        bp_when_pod_off_max_v=round(lm_ioff(85.0) * R_BP_BLEED, 2), qa_vth_min_v=1.0,
+        receiver_takes_over_bp_v="1.0-2.0 (Q a's VGS(th))",
+        leakage_into_receiver_ua_max={"%+.0fC" % t: round(lm_ioff(t) * 1e6, 1) for t in (25.0, 65.0, 85.0)})
+    # the pod's LM66100: CE on the node's side of R_SURGE, so its comparator sees I x (RON + R_SURGE)
+    out["pod_rcb_turns_off_by_ma"] = round(0.080 / (R_SURGE + lm_ron(3.3, 65, True)) * 1e3)
+    out["tee_5v_with_pod_off_receiver_on_ma"] = round((5.0 - UBLOX["v"]) / (UBLOX["r"] + 2 * R_CHOKE39[1]) * 1e3)
+    # shorted antenna: each LM66100 below its 1.5 V VIN, so its body diode carries the current
+    sc = {}
+    for name, i in (("receiver 90 mA", 0.090), ("receiver bound 150 mA", 0.150), ("pod limit 150 mA", I_LIM[2])):
+        p = i * 1.1
+        sc[name] = dict(p_mw=round(p * 1e3, 1), tj_c=round(65 + p * LM_RTH, 1), tj_max_c=LM_TJ)
+    # BIAS's 10 uF (6 uF at bias) through R_SURGE, the LM66100 and the antenna choke; the cathodes' 4.7 uF through the
+    # antenna choke alone
+    pk = 3.3 / (R_SURGE + 0.09 + R_CHOKE39[0])
+    pk_c = 3.3 / R_CHOKE39[0]
+    sc["transient"] = dict(lm_peak_a=round(pk, 2), lm_pulse_rating_a=2.5,
+                           cath_cap_into_choke_peak_a=round(pk_c, 1),
+                           cath_cap_i2t_a2s=float("%.2g" % (pk_c ** 2 * R_CHOKE39[0] * C_CATH_EFF["v33"] / 2)))
+    out["short"] = sc
+    # IEC 61000-4-2 8 kV contact on ANT: the charge taken entirely into the cathodes' node
+    out["esd_cathode_excursion_v"] = dict(
+        from_3v3_up=round(Q_IEC8KV / C_CATH_EFF["v33"], 2), from_5v_external_up=round(Q_IEC8KV / C_CATH_EFF["v5"], 2),
+        from_0v_down=round(Q_IEC8KV / C_CATH_EFF["v0"], 2), lm_vout_range=[-0.3, 6.0],
+        with_5v_external_peak=round(5.0 + Q_IEC8KV / C_CATH_EFF["v5"], 2))
+    return out
+
+
+def main_ideal(res):
+    res["ideal"] = ideal_case()
+    d = res["ideal"]
+    print("\nIDEAL (LM66100 both sides, 39 nH 0603, R_SURGE %.1f ohm):" % R_SURGE)
+    print("  pod alone typ/worst:", "  ".join("%s %.2f/%.2f" % (k, v["typ"], v["worst"])
+                                              for k, v in d["pod_alone_v"].items() if k.split()[1] in ("30mA", "50mA")))
+    print("  receiver alone (worst, today, below today mV):", "  ".join(
+        "%s %.3f %.3f %.0f%s" % (k, v["worst"], v["today"], v["below_today_mv_worst"], "" if v["lm_on"] else " (body diode)")
+        for k, v in d["receiver_alone_v"].items()))
+    print("  receiver's LM66100 on up to %.1f mA; stiff receiver (3.3 V, 10 ohm) at 65 C:" % d["receiver_lm_on_up_to_ma"],
+          d["stiff_receiver_v"])
+    print("  open jack bound (mV):", d["open_jack_mv_bound"])
+    print("  gate:", d["gate"], " pod RCB off by %d mA;" % d["pod_rcb_turns_off_by_ma"],
+          "a 5 V tee with the pod off and a receiver on back-feeds it %d mA" % d["tee_5v_with_pod_off_receiver_on_ma"])
+    print("  short:", d["short"])
+    print("  ESD excursion:", d["esd_cathode_excursion_v"])
 
 
 if __name__ == "__main__":

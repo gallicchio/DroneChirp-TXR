@@ -67,8 +67,10 @@ MODELS = {
     "3.3pF": "Murata_GJM1555C1H3R3WB01D/GJM1555C1H3R3WB01_DC0V_25degC.s2p",
     "33pF": "Murata_GRM1555C1H330JA01D/GRM1555C1H330JA01.s2p",      # the 0402 C0G 33 pF (C1562's stand-in)
     "100pF": "Murata_GRM1555C1H101JA01D/GRM1555C1H101JA01.s2p",    # the 0402 C0G 100 pF (C1546's stand-in)
-    "47nH": "Murata_LQW15AN47NG8ZD/LQW15AN47NG8Z.s2p",              # the bias chokes
-    "33nH": "Murata_LQW15AN33NG00D/LQW15AN33NG00.s2p",
+    "47nH": "Murata_LQW15AN47NG8ZD/LQW15AN47NG8Z.s2p",
+    "33nH": "Murata_LQW15AN33NG8ZD/LQW15AN33NG8Z.s2p",              # LQW15AN33NG80D, 0.336 ohm max
+    "47nH 0603": "Murata_LQW18AN47NG8ZD/LQW18AN47NG8Z.s2p",         # LQW18AN47NG80D, 0.23 ohm max: the bias chokes
+    "39nH 0603": "Murata_LQW18AN39NG8ZD/LQW18AN39NG8Z.s2p",         # LQW18AN39NG80D, 0.16 ohm max
     "39nH": "Murata_LQW15AN39NG00D/LQW15AN39NG00.s2p",
     "43nH": "Murata_LQW15AN43NG8ZD/LQW15AN43NG8Z.s2p",
     "56nH": "Murata_LQW15AN56NG00D/LQW15AN56NG00.s2p",
@@ -103,8 +105,9 @@ for _k, _v in _scan_models().items():
 # 29 mm on F.Cu and 5 mm on In2, here all as F.Cu line); the UBLOX branch is the new jack's run below the old one.
 LAYOUT = dict(jack_to_node=2.0, node_to_split=1.5, split_gap=0.5, pod_to_c701=27.0, c701_to_saw=2.0,
               ub_to_block=4.0, block_to_jack=3.0)
+CHOKE_PAD_K = lambda name: 2.4 if "0603" in name else 1.0   # an 0603's pad (0.8 x 0.9 mm) against an 0402's (0.5 x 0.6)
 PAD_C = 0.03e-12                       # each 0402 pad's excess capacitance on the line, beyond the vendor's de-embedding
-CHOKE = "47nH"
+CHOKE = "39nH 0603"  # (2026-12-11, the ideal-diode bias: LQW18AN39NG80D, 0.16 ohm max; 47 nH 0402 was 0.648)
 TOPO = "w2"
 VALUES = dict(L1="9.5nH", L2="7.5nH", Cc="1.6pF", Cm="1.9pF", Co="1.0pF", R1=120.0, R2=270.0)
 TOL_C = {}                             # pF, where a stocked grade is wider than W (+-0.05 pF): none now
@@ -260,7 +263,7 @@ def lane(values=VALUES, layout=LAYOUT, choke=CHOKE, f=F, ideal_parts=False, spli
     if choke:
         N.z("node", "cath", part_z(choke, f))
         N.z("cath", "gnd", part_z("100pF", f))
-        padc("node")
+        padc("node", CHOKE_PAD_K(choke))
 
     def val(k, arm=0):
         v = values[k]
@@ -328,7 +331,7 @@ def lane(values=VALUES, layout=LAYOUT, choke=CHOKE, f=F, ideal_parts=False, spli
     if choke:
         N.z("u", "an1", part_z(choke, f))
         N.z("an1", "gnd", part_z("100pF", f))
-        padc("u")
+        padc("u", CHOKE_PAD_K(choke))
     N.z("u", "gnd", 1 / esd_y(f))
     N.abcd("u", "ubc", rp.cascade(TP.line(f, TP.LAUNCH_PAD_MM), TP.launch_abcd(f, GC.LAUNCH["void"], from_board=True)))
     return N, ["antc", "saw", "ubc"]
@@ -399,7 +402,7 @@ def margin(fig):
 
 
 # ---- choke check: the shunt loss of each candidate on a matched line -------------------------------------------------
-def choke_loading(names=("33nH", "39nH", "43nH", "47nH", "56nH", "68nH")):
+def choke_loading(names=("33nH", "39nH", "43nH", "47nH", "56nH", "68nH", "47nH 0603", "39nH 0603")):
     out = {}
     for nm in names:
         z = part_z(nm)

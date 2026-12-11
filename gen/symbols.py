@@ -479,13 +479,23 @@ def tps2553():
                         "TI TPS2553 current-limited power-distribution switch, adjustable limit, SOT-23-6")
 
 
-RC3_CUSTOM = {"ADS112C04": (3, ads112c04), "TPS22975": (4, tps22975), "TPS2553": (10, tps2553)}
+def lm66100():
+    # (RC3 revision 10, the ideal-diode bias) VIN on the left; CE above VOUT on the right; N/C, ST and GND
+    # below (all three to ground; N/C at the end away from CE's name)
+    return table_symbol("LM66100", "LM66100", [None, "1", None], ["3", "6", None], [], ["4", "5", "2"], 17.78,
+                        "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+
+
+RC3_CUSTOM = {"ADS112C04": (3, ads112c04), "TPS22975": (4, tps22975), "TPS2553": (10, tps2553),
+              "LM66100": (10, lm66100)}
 RC3_RAILS = {"+5V_HEAT": (4, False), "+3V3_HEAT": (4, False), "+3V3_HTR": (4, False)}
 RC3_STOCK = {"Thermistor_NTC": (3, "Device:Thermistor_NTC"),
              "BUK98150": (4, "Transistor_FET:Q_NMOS_GDS"),          # SC-73 (SOT-223): 1 G, 2 D, 3 S: the BCP56's places
              "NetTie_2": (4, "Device:NetTie_2"),
-             "D_Schottky": (10, "Device:D_Schottky"),           # 1 K, 2 A: SOD-323's pads (the GNSS bias diode-OR)
-             "D_Schottky_SOT23": (10, "Diode:PMEG2010AET")}     # SOT-23 single: 1 A, 2 NC, 3 K (the BAT54's pins)
+             # (revision 10, the GNSS bias's priority gate) the 2N7002DW's pins: unit 1 S1 1, G1 2, D1 6; unit 2 D2 3,
+             # S2 4, G2 5 (Diodes DS30120 Rev. 22, its pin diagram)
+             "Q_Dual_NMOS_S1G1D2S2G2D1": (10, "Transistor_FET:Q_Dual_NMOS_S1G1D2S2G2D1"),
+             }
 
 
 def use_rc3(n):

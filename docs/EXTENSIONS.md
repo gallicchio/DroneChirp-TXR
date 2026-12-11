@@ -21,11 +21,12 @@ README.txt; the coordinator's rulings 1-3 in DECISIONS).** Per lane: ANT (J701 /
 two-section lumped Wilkinson (Murata LQW15AN 9.5 / 7.5 nH, GJM 1.6 / 1.9 / 1.0 pF, 120 / 270 ohm) -> the lane's SAW
 through C701 / C801, and -> 33 pF -> ESD103 -> UBLOX (J703 / J803). The splitter: 3.7 dB at most to UBLOX across
 1160-1615 MHz, 3.6 dB to the pod in L1, isolation 27.4 dB or more, every port's return loss 19.8 dB or more in its
-band; the antenna port's 6 dB outside L1 is the SAW's reflection, inherent (ruling 1). The bias: the pod's +3V3 through
-a TPS2553 (110-150 mA), 1 ohm, a ferrite and 10 uF, and a PMEG4005AEA; the receiver's bias through 47 nH and a BAT54;
-the two cathodes through 47 nH to the antenna node. About 3.0 V at 30 mA (2.8 V worst) from the pod alone. Two single
-diodes, not the brief's dual: a dual's shared package overheats when both sources feed a short, and the PMEG's leakage
-would lift an open UBLOX jack (sim/gnss_bias.py). Placement, copper and EM are RC3's phase 2.
+band; the antenna port's 6 dB outside L1 is the SAW's reflection, inherent (ruling 1). The bias (12:09, the
+coordinator on deviation 2): the pod's +3V3 through a TPS2553 (110-150 mA), 1 ohm, a ferrite and 10 uF, an LM66100
+ideal diode and 1.5 ohm; the receiver's bias through 39 nH and a second LM66100, held off by a 2N7002DW pair while the
+pod's feed is up; their joint node (4.7 uF) through 39 nH to the antenna node. The pod alone: 3.2 V at 30 mA (3.0 V
+worst). The receiver alone: within 25 mV of today's external splitter up to 48 mA (sim/gnss_bias.py). Placement,
+copper and EM are RC3's phase 2.
 
 **The isolation finding (Prompt 91).** The splitter's antenna-side node is the GNSS jack node (J701 / J801) that the
 strip's openEMS models already evaluate. Today's models cover the transmit flip-flops, the GTP lanes and the 3.75 GHz
