@@ -740,6 +740,8 @@ def run(a):
     pending = []                                      # [name, row, [candidate generator state], ...]
     report = collections.OrderedDict()
     # ---- power_vias
+    from in2_guard import In2Guard                    # (2026-12-10: no grown or paired rail via by an In2 50 ohm line)
+    guard = In2Guard(B.b)
     for r in pv.get("items", []):
         x, y = r["at"]
         v = via_at(B, x, y, r["net"])
@@ -839,6 +841,8 @@ def run(a):
         v = p["v"]
         net, ni = v.GetNetname(), v.GetNet()
         p0 = v.GetPosition()
+        if c[0] in ("pair", "grow") and guard.near(B.P(c[1], c[2])):
+            return None, [("within %.1f mm of an In2 50 ohm line (in2_guard.py)" % (guard.reach / 1e6), "In2")]
         if c[0] == "pair":
             _k, x, y, d, drill, stubs, inpad = c
             pt = B.P(x, y)
@@ -968,6 +972,8 @@ def run(a):
         v = p["v"]
         net, ni = v.GetNetname(), v.GetNet()
         for c in p["all"][:600]:
+            if c[0] in ("pair", "grow") and guard.near(B.P(c[1], c[2])):
+                continue                             # (in2_guard.py)
             sp = via_spec(p, c)
             if sp is None:
                 continue

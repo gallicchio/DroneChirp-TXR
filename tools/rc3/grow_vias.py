@@ -109,6 +109,12 @@ def main():
         if any(w.startswith("trunk with no second via") or w == "lone on a gated rail" for w in r["why"]):
             lone.append(v)
     print("grow_vias: %d trunk vias to grow, %d lone vias to pair (checks.py power_vias)" % (len(grow), len(lone)), flush=True)
+    from in2_guard import In2Guard            # (2026-12-10: dry4's G1_N1 line lost its In3 reference to a second via
+    guard = In2Guard(b)                        # added 0.3 mm from it): no via grown, moved or added by an In2 50 ohm line
+    g0 = len(grow)
+    grow = [v for v in grow if not guard.near(v.GetPosition())]
+    print("grow_vias: %d to grow left alone: within %.1f mm of an In2 50 ohm line (in2_guard.py)" % (
+        g0 - len(grow), guard.reach / 1e6), flush=True)
     # growing, undone where DRC objects
     bynet = {}                                 # net -> its vias (positions and sizes read live)
     for t in b.GetTracks():
@@ -181,7 +187,7 @@ def main():
             q = pcbnew.VECTOR2I(int(p0.x + FM(r_ * math.cos(a_))), int(p0.y + FM(r_ * math.sin(a_))))
             v, w0, d0 = old[u]
             v.SetPosition(q); v.SetWidth(FM(TRUNK_VIA[0])); v.SetDrill(FM(TRUNK_VIA[1]))
-            if touches(v):                     # (its own net's via pad in the way: the next spot)
+            if touches(v) or guard.near(q):    # (its own net's via pad in the way, or an In2 line: the next spot)
                 v.SetPosition(p0); v.SetWidth(w0); v.SetDrill(d0)
                 continue
             for t, se in ends:
@@ -306,7 +312,8 @@ def main():
             break
         for q in todo:
             v, js, spots = q[0], q[1], q[2]
-            while spots and not clear_of_own(v.GetNetname(), spots[0][1], spots[0][2]):
+            while spots and (not clear_of_own(v.GetNetname(), spots[0][1], spots[0][2]) or
+                             guard.near(pcbnew.VECTOR2I(int(spots[0][1]), int(spots[0][2])))):
                 spots.pop(0)
             if not spots:
                 continue
