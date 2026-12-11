@@ -53,8 +53,12 @@ KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' 
 export DRONECHIRP_REV=rc3
 LINE=${FINISH_LINE:-9e}; PLF=tools/rc3/placement_rc3_$LINE.json
 [ -f $PLF ] || { echo "finish.sh: FINISH_LINE=$LINE: no $PLF"; exit 2; }
-[ "$LINE" = 9f ] && export DRONECHIRP_TROM_HMAX=${DRONECHIRP_TROM_HMAX:-6.3}
-echo "finish.sh: line $LINE, placement $PLF, trombone depth ${DRONECHIRP_TROM_HMAX:-10 by tune.py}"
+# (the coordinator, 2026-12-11) both lines carry TX1 v2 now (the zt line since a24_zt1x1), so 6.3 on both; and on 9e
+# the stitch step's cavity box under Q501's drain pour (stitch_rc3.py "cavity": dry5's In1-In2 11.3 GHz flag cleared by
+# 11 ground vias, every other gate unchanged).  An explicit DRONECHIRP_CAVITY_BOXES (or an empty one) wins.
+export DRONECHIRP_TROM_HMAX=${DRONECHIRP_TROM_HMAX:-6.3}
+[ "$LINE" = 9e ] && export DRONECHIRP_CAVITY_BOXES=${DRONECHIRP_CAVITY_BOXES-63,36,81,66}
+echo "finish.sh: line $LINE, placement $PLF, trombone depth $DRONECHIRP_TROM_HMAX, cavity boxes ${DRONECHIRP_CAVITY_BOXES:-none}"
 N=DroneChirp-TXR
 prev=$B0; i=0
 stage() {   # stage NAME: a fresh directory with the previous board's rules beside it

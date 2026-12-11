@@ -734,3 +734,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Net-(R532-Pad2) at (38.50, 92.20), 0.50 A on 0.25 mm.
   - fix_vias found no spot for any of them: shield cans, a pad, and fast tracks on In3. They are 9e positions; 9f
     places string 1 elsewhere, and its finish gates now apply the same test.
+- **The zt line's cavity flag is cleared by a finer stitch under 9e's Q501 (the coordinator, 2026-12-11, 03:55 by
+  `date`).**
+  - The flag was In1-In2 at 11.3 GHz, near 11.25 GHz, in a 25.8 mm2 patch of ground fill on both layers. The patch
+    sits under Q501's B drain pour (board x 65-79, y 38-65), where through-vias can't land.
+  - The finish's grid step (a ground via within 6 mm of every point) is half a wavelength at 11.25 GHz, so the patch
+    can ring between its vias.
+  - stitch_rc3.py's new "cavity" step, used only when DRONECHIRP_CAVITY_BOXES is set, puts a ground via within 2.5 mm
+    of every point in the box. Its vias stay 0.5 mm off every other net's F/B zone, so the drain pour keeps its
+    copper.
+  - On dry5's board it added 11 vias. Cavity went to 0 flagged on all 11 pairs, and every other gate held: DRC 0
+    violations, in2 PASS, thermal 4.17 ps, dc PASS.
+  - finish.sh sets the box on 9e (63,36,81,66).
+  - finish.sh's DRONECHIRP_TROM_HMAX is now 6.3 on both lines, because the zt line carries TX1 v2 too.

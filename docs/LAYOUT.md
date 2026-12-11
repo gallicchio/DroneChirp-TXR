@@ -1096,6 +1096,16 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 #### Next commands, in order (for the next session; copy them)
 
+**The coordinator's update (2026-12-11, 03:55 by `date`): two zt release items closed in the finish.**
+- **Cavity:** stitch_rc3's "cavity" step, on the box under 9e's Q501 (finish.sh, line 9e), clears dry5's In1-In2
+  11.3 GHz flag with 11 ground vias; every other gate is unchanged.
+- **Heater vias:** dc.py's heater solve now gives each heater via a current, and power_vias_dc reads it. On dry5 that
+  leaves 5 items (string 1's lone vias at 0.75 A, and R532.2's 0.25 mm drill at 0.5 A) where there were 16. The
+  Kelvin-line vias carry 0 A.
+- **Trombone depth:** the finish uses 6.3 mm on both lines.
+- **Still open on the zt line:** closure (a24_zt2s1/2 running), those 5 heater vias, fast_return, pair_planes, pdn,
+  analog_ref, the jlc and rules items, and the hug.
+
 **The coordinator's update (2026-12-11, 02:29 by `date`): the zt line's TX1 port is done; its closure step runs.**
 - **a24_zt1x1 and a24_zt1x2 (TX1 v2 ported onto zz97) both come to KiCad 10 nets / 11 links.**
   - in5_split: 15 crossings on 4 nets, LOOP0 and TX0 only. TX1 is clear, and the finish's split_fix clears the rest

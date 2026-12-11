@@ -1,0 +1,7 @@
+{
+ "note": "Pod layout agent 23 (2026-12-10), the owner's 9f/g10 line (DECISIONS.md, Q501's site): Q501 to the thermal plateau on B, turned 90 (tab north, pins south), at (56.5, 59.1): first drawn at (55.5, 58.0), moved 1.0 mm east and 1.1 mm south on the lane trials (build/rc3/a23/AGENT23_STATE.md) so that U811.9's pin via keeps its g9.2 spot (52.75, 62.45) west of the source pin (at 55.5, 58.0 it was refused there and moved to (52.05, 62.70), which shut CLK_Q2's In2 band and so REFCLK's crossing), and the tab clears FL803's two ground vias at y 54.35; C836 0.3 mm west so REFCLK's B.Cu legs pass between it and the source pin.  27.0 mm from U505 (9e: 13.7)",
+ "moves": [
+  ["Q501", "at", 56.5, 59.1, 90.0, "B"],
+  ["C836", "at", 50.95, 60.78, 90.0, "B"]
+ ]
+}

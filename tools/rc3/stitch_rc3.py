@@ -1,4 +1,4 @@
-"""stitch_rc3.py IN OUT [--only ep,lanes,ret,shunt,edge,fast,grid,pads,pour,tp] -- (Pod layout agent 12, 2026-12-02; RC3_PLAN section 5 step 8,
+"""stitch_rc3.py IN OUT [--only ep,lanes,ret,shunt,edge,fast,grid,cavity,pads,pour,tp] -- (Pod layout agent 12, 2026-12-02; RC3_PLAN section 5 step 8,
 the coordinator's stitch step) ground stitching vias ADDED to a routed, filled RC3 board, then every zone refilled with the
 board's own rules (its .kicad_pro/.kicad_dru beside IN are copied beside OUT).  KiCad's Python, DRONECHIRP_REV=rc3.
 
@@ -354,6 +354,46 @@ def main():
         report["grid"] = (add, miss)
         print("stitch_rc3: the board: %d ground vias added (every point within %.0f mm); %d grid points with no room%s" % (
             add, GRID_MM, len(miss), (": " + ", ".join("(%.1f, %.1f)" % m for m in miss[:15])) if miss else ""), flush=True)
+
+    # ---- cavity boxes (the coordinator, 2026-12-11): sim/pi/cavity.py flags a plane pair's patch that resonates near a
+    # clock harmonic.  The grid step's 6 mm is half a wavelength at 11.25 GHz in the stack's FR-4, so a patch can ring
+    # between its vias (dry3/dry5: In1-In2 at 11.3 GHz under 9e's Q501, board x 65-79, y 38-65).  In each box
+    # DRONECHIRP_CAVITY_BOXES names ("x0,y0,x1,y1;..." in board mm), every point within CAVITY_MM (env
+    # DRONECHIRP_CAVITY_MM, default 2.5) of a ground via.  A via here stays 0.5 mm off every other net's zone on F.Cu
+    # and B.Cu (a drain pour keeps its copper for the heat; a supply pour inside keeps its area).  Only with the env set.
+    boxes = [tuple(float(v) for v in t.split(",")) for t in os.environ.get("DRONECHIRP_CAVITY_BOXES", "").split(";")
+             if t.strip()]
+    if boxes and (only is None or "cavity" in only):
+        cav_mm = float(os.environ.get("DRONECHIRP_CAVITY_MM", "2.5"))
+        outer = [z.Outline() for z in b.Zones() if z.GetNetCode() != F.code and not z.GetIsRuleArea()
+                 and (z.IsOnLayer(pcbnew.F_Cu) or z.IsOnLayer(pcbnew.B_Cu))]
+
+        def off_pours(px, py):
+            q = pcbnew.VECTOR2I(FM(px), FM(py))
+            return away(px, py, 0.85) and not any(o.Collide(q, FM(0.5)) for o in outer)
+        add, miss = 0, []
+        for bx0, by0, bx1, by1 in boxes:
+            y = by0 + OY
+            while y <= by1 + OY + 1e-6:
+                x = bx0 + OX
+                while x <= bx1 + OX + 1e-6:
+                    if not near_gnd(x, y, cav_mm):
+                        spot = None
+                        for r in (0.0, 0.5, 1.0):
+                            spot = try_ring(x, y, (r,), n=16 if r else 1, cond=off_pours)
+                            if spot:
+                                break
+                        if spot:
+                            F.place(*spot)
+                            add += 1
+                        else:
+                            miss.append((round(x - OX, 1), round(y - OY, 1)))
+                    x += 1.0
+                y += 1.0
+        report["cavity"] = (add, miss)
+        print("stitch_rc3: cavity boxes %s: %d ground vias added (every point within %.1f mm); %d points with no room%s" % (
+            os.environ["DRONECHIRP_CAVITY_BOXES"], add, cav_mm, len(miss),
+            (": " + ", ".join("(%.1f, %.1f)" % m for m in miss[:15])) if miss else ""), flush=True)
 
     # ---- pads (Pod layout agent 17, 2026-12-09): every SMD ground pad with a ground via under GND_PAD_MAX mm, centre to
     # centre (tools/rc3/checks.py gnd_pad_via, audit rows 56; pb5: 11 pads 3.0 mm or more away)
