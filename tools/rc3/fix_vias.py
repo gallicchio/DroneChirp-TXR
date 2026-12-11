@@ -28,7 +28,9 @@ gate agree; no bound is changed):
          1.0-1.5 mm away with no track on it moved up to 0.5 mm, keeping every fast via it served within 1.0 mm and
          0.66 mm off every fast via (a spot that also serves another listed fast via first).  --nudge-planned: a
          planned ground via may be moved too (a ruling for the coordinator: on dry_z2 it closes G1_D and G0_MQB,
-         0.10-0.11 mm moves of lane ground vias; off by default).
+         0.10-0.11 mm moves of lane ground vias; off by default).  Since 2026-12-10 the pre-ruling (finish.sh passes
+         it): never a planned via inside an EM box (s6_list's BOXES); and shove may then take a planned slow row's
+         track or a rail's (Power, Power_5V; not Heater) round a ground via too, both its ends outside every box.
   shove  (with --plan only) an item still left whose spot is walled only by one or two router tracks (not in
          PLAN_BOARD) of slow nets (Default class, not fast by checks.py's names, not a rail): each such track taken
          round the new via by a 45-degree detour within its own segment (the track's ends stay put), the via then
@@ -925,8 +927,17 @@ def run(a):
 
     def shoveable(t):
         n = t.GetNetname()
-        return t.GetClass() == "PCB_TRACK" and n and n.split("/")[-1] != "GND" and not C.like(n, C.RAILS) and \
-            not C.is_fast(n) and n not in rf and netclass(n) == "Default" and B.tag(t) == "R"
+        if t.GetClass() != "PCB_TRACK" or not n or n.split("/")[-1] == "GND" or C.is_fast(n) or n in rf:
+            return False
+        cls = netclass(n)
+        if B.tag(t) == "R" and cls == "Default" and not C.like(n, C.RAILS):
+            return True
+        # (the coordinator, 2026-12-10: --nudge-planned's pre-ruling) a planned slow row's track, or a rail's (Power,
+        # Power_5V: the detour keeps its width; not Heater), may be taken round a ground via too, if both its ends lie
+        # outside every EM box
+        if not NUDGE_PLANNED[0] or cls not in ("Default", "Power", "Power_5V"):
+            return False
+        return not in_em_box(*B.xy(t.GetStart())) and not in_em_box(*B.xy(t.GetEnd()))
 
     def via_spec(p, c):
         """(x, y, pad, drill, flash, ignore, stubs) of a candidate's via"""

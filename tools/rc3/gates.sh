@@ -125,6 +125,14 @@ run "$G/pi.txt" bash tools/podfix/pi_post.sh "$B" "$TAG"
 if [ $RC != 0 ] || ! grep -q "^pi_post: .* done" "$G/pi.txt"; then gl_rec pi_post $RC ERROR "$(tail -1 "$G/pi.txt" | cut -c1-150)"; fi
 gl_pi "$PI" "$TAG"
 
+# (the coordinator, 2026-12-10; DECISIONS "power_vias by dc.py's solved current") checks.py's power_vias items judged
+# by dc.py's solved via currents: an item carrying at most half its drill's limit passes; the rest are listed
+rm -f "$G/pvdc.txt"
+run "$G/pvdc.txt" python3 tools/rc3/power_vias_dc.py "$G/checks.json" "$PI/dc_pod_$TAG.json" "$PI/pod_$TAG.json"
+if why=$(gl_err power_vias_dc $RC "0 1" "$G/pvdc.txt" "^power_vias by dc.py: [0-9]+ of"); then gl_rec power_vias_dc $RC ERROR "$why"
+else n=$(gl_first 's/^power_vias by dc.py: ([0-9]+) of.*/\1/p' "$G/pvdc.txt")
+  judge_rc power_vias_dc "$G/pvdc.txt" "$n" "$(grep -E '^power_vias by dc.py' "$G/pvdc.txt")"; fi
+
 rm -rf "$G/tj" "$G/tj.txt"
 run "$G/tj.txt" bash tools/podfix/heater_tj.sh "$B" "$G/tj" "" "$PL"
 gl_heater heater_tj $RC "$G/tj.txt" "$G/tj"

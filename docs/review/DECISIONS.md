@@ -630,3 +630,58 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Checks: dc.py on +3V3 and +2V5_CML, lane_match, the bridges' copper (thermal), and in5_split 0 on the plan's
       own board.
   - DRONECHIRP_SPLIT_COST stays in the router, off by default. On 9f it costs P2C_CLK 3 more via pairs and 17.5 mm.
+- **fast_return's items outside the EM boxes: the 125 MHz reference nets pass at up to 2.0 mm (the coordinator,
+  2026-12-10, 22:50 by `date`, from the rehearsal dry3_zv93: 38 items, 17 outside the boxes).**
+  - The rule's 1.0 mm is set for the GHz nets. A via's return through the stack (about 1.6 mm of dielectric) adds
+    about (mu0 h / pi) ln(s / r): 1.21 nH at 1.0 mm, 1.66 nH at 2.0 mm (r 0.15 mm). The 0.45 nH difference is 0.35 ohm at
+    125 MHz and 1.8 ohm at its 5th harmonic (625 MHz), under 2 % reflection on 50 ohm.
+  - **So these pass at up to 2.0 mm:** SQ_P/N, REF_OUT2P/N, Net-(U102-OSCinM) (125 MHz: the reference at OSCin and
+    REF_MON's input to U105). The rehearsal has 6 such items, at 1.22-1.93 mm.
+  - **Everything at 1 GHz and above keeps 1.0 mm:** the lanes (TX, RX, LOOP), the 3.75 GHz clocks, GNSS L1 and the
+    injection nets (G0_*, G1_*, INJ*). Those items are fixed on the release board, or come to the coordinator one by
+    one with a field-solver figure. On dry3 there are 11: G0_D, G0_MQ, G1_INJN/P, G1_MQ, G1_MQB x2, LOOP0_N/P, TX0_P,
+    TX1_P.
+  - The bar's "at most 30 in all" counts the items that fail after this ruling. The rehearsal stands at 32.
+  - Checked on dry3: fix_vias' --nudge-planned moved nothing there. The planned ground vias near these items are
+    pads' vias (with a GND track), which the nudge leaves alone, and the router's vias are walled by copper (the LEFT
+    lines name it).
+- **TX1's in5_split re-plan: the +41.4 ps is accepted (the coordinator, 2026-12-10, 22:53 by `date`, from agent 23's
+  helper's v2, build/rc3/a23/gen_tx1/rc3_lanes.json).**
+  - The shape: In3 under the centre column's GND, then east along the GND channel (y ~28.2), via pair In3->In2 at
+    (62.10, 28.10). In2 across lane 1's bridge at x 63.2-63.6, then via pair to F at (63.60, 38.30). The CML stem moves
+    to x 65.5-67.9.
+  - On lane board s2: in5_split 7 on TX0/LOOP0 (the finish's split_fix clears those), TX1 0, P2C 0. The g1 baseline
+    has 15. On g9.2 with 9e it lays the same.
+  - The cost: TX1's centreline 74.4 mm; GTP TX1 +41.4 ps; TX0 takes about 7 mm of F trombone in its reserve.
+  - **Conditions, on the lane board with the trombone laid:**
+    - lane_match at every eps_eff corner at most 5.0 ps. F microstrip and In3/In2 stripline drift differently, so the
+      corner spread is the figure, not the nominal.
+    - The trombone stays in TX0's reserve, fenced, with no new in5_split crossing; pair_skew unchanged.
+    - dc.py on the reworked +3V3 and +2V5_CML pours, with no IPC row; the CML feed re-landed. Bridge copper is no more
+      than the old stem's worth (thermal gate P2f 2.81 ps, Ls 0.0165 dB on 9f).
+    - detour_check 0.
+  - **Order:** pb16 without TX1 first (it proves Q501's move), then g10.1 with TX1. The campaign runs on g10.1 if that
+    is ready within about 2 h of pb16; otherwise on pb16, with TX1 ported by a rework. zt takes it the same way.
+- **power_vias by dc.py's solved current (the coordinator, 2026-12-10, 22:58 by `date`, from dry3_zv93's 66 items).**
+  - checks.py's current clause is a proxy: the rail's whole current shared among the via's neighbours within 1.5 mm.
+    Its other clauses are current clauses too: a lone via "carries the current alone", LONE_GATED names "the highest
+    currents", and TRUNK_VIA's size is for current.
+  - dc.py solves the copper network and now writes every via's barrel current into its JSON (rails[].via_currents).
+    tools/rc3/power_vias_dc.py judges each power_vias item by that figure, and gates.sh runs it as the gate
+    power_vias_dc.
+  - **An item passes whole when dc.py's current through its via is at most half its drill's limit and the via is
+    OTHER_VIA (0.45/0.25) or larger.** The limit is 1.0 A a 0.30 mm drill, as checks.py. The 2x margin covers the
+    case's assumptions (sink pads, the PTC's assumed resistance).
+  - Items dc.py does not model keep their reasons. So do vias over half their limit, and any via under OTHER_VIA.
+  - On dry3: 46 of 66 pass. The 7 "over 1.0 A" proxies all carry 0.000-0.048 A in dc.py's solution: the rail's current
+    takes the paired vias beside them (+5V: 0.78 and 0.74 A through the via pair at board (33.85, 5.45) and (34.55, 5.45)).
+  - **The 20 left are all heater nets** (HEAT1-4_I, the strings' link nets). dc.py's heater case is solved apart and
+    gives no via figure, and each carries its string's whole current (0.50 A, string 1 0.75 A). They get second vias
+    on the release board.
+- **cavity on dry3: a marginal flag under Q501 (9e) (the coordinator, same time).**
+  - In1-In2 has a mode at 11.298 GHz, near 3 x 3.75 GHz, centred at board (70.8, 50.7) and 29.8 mm2 in extent. INJ1_P's
+    via at (70.5, 63.2) drives it at 0.33 against the 0.30 flag. dry_zv93's copper gives no flag.
+  - The area is Q501's 9e site: its B drain pour keeps ground vias out. Re-stitching dry3 added 6 vias elsewhere and
+    left the mode as it was (cav_test).
+  - **On the zt release board:** ground vias in In1-In2 beside the pour's edge, between the mode and INJ1_P's via,
+    then cavity again. On 9f Q501 has left the area.
