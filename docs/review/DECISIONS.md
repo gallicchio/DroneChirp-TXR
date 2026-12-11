@@ -796,3 +796,9 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The coordinator's own call on zt:** the plan is frozen. No more gen or plan changes on the zt line; what is
     left goes into the finish, which doesn't disturb closure. After a24_zt4s1 / zt4s2, each link left is closed by a
     targeted single-net route, not another 15-net rip-up.
+- **On-board GNSS splitter and switchable antenna bias: recorded as a potential extension, not a requirement (the
+  owner, Prompt 90, 2026-12-11 09:26 by `date`).**
+  - It is in docs/EXTENSIONS.md section 1: one more SMA per lane (antenna and ZED-F9P), a passive F9P path with DC
+    pass for the F9P's antenna bias, and an optional switchable pod bias, default off.
+  - Its open check is L2/L5 isolation from the transmitter's 300-1500 MHz band.
+  - RC3 is unchanged.

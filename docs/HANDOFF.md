@@ -324,6 +324,9 @@ build/rc3/a22_pgids.txt was checked.*
 
 KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/micromamba/envs/em/bin/python.
 
+- **Potential extensions** (not requirements; none scheduled): docs/EXTENSIONS.md. So far: an on-board GNSS splitter
+  with an optional switchable antenna bias (owner, 2026-12-11).
+
 ## 7. Bring-up items carried forward
 
 - the 1562.5 MHz B1I spur;
