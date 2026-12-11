@@ -1,0 +1,106 @@
+   component C750: new
+   component C751: new
+   component C752: new
+   component C753: new
+   component C754: new
+   component C755: new
+   component C756: new
+   component C757: new
+   component C758: new
+   component C759: new
+   component C760: new
+   component C761: new
+   component C850: new
+   component C851: new
+   component C852: new
+   component C853: new
+   component C854: new
+   component C855: new
+   component C856: new
+   component C857: new
+   component C858: new
+   component C859: new
+   component C860: new
+   component C861: new
+   component D701: value 'ESD 0.05pF' -> 'ESD103'
+   component D701: footprint 'DroneChirp:D_0402_1005Metric' -> 'DroneChirp:Infineon_TSLP-2-20'
+   component D701: fields (('Datasheet', ''), ('Description', ''), ('Footprint', 'DroneChirp:D_0402_1005Metric'), ('LCSC', 'C19626254'), ('MPN', 'PESD0402V05')) -> (('Datasheet', ''), ('Description', ''), ('Footprint', 'DroneChirp:Infineon_TSLP-2-20'), ('LCSC', 'C535146'), ('MPN', 'ESD103-B1-02EL E6327'))
+   component D701: props (('LCSC', 'C19626254'), ('MPN', 'PESD0402V05'), ('Sheetfile', 'gnss.kicad_sch'), ('Sheetname', 'GNSS: front ends, samplers, RX muxes'), ('ki_fp_filters', 'TO-???* *_Diode_* *SingleDiode* D_*'), ('ki_keywords', 'diode TVS thyrector')) -> (('LCSC', 'C535146'), ('MPN', 'ESD103-B1-02EL E6327'), ('Sheetfile', 'gnss.kicad_sch'), ('Sheetname', 'GNSS: front ends, samplers, RX muxes'), ('ki_fp_filters', 'TO-???* *_Diode_* *SingleDiode* D_*'), ('ki_keywords', 'diode TVS thyrector'))
+   component D702: new
+   component D703: new
+   component D704: new
+   component D801: value 'ESD 0.05pF' -> 'ESD103'
+   component D801: footprint 'DroneChirp:D_0402_1005Metric' -> 'DroneChirp:Infineon_TSLP-2-20'
+   component D801: fields (('Datasheet', ''), ('Description', ''), ('Footprint', 'DroneChirp:D_0402_1005Metric'), ('LCSC', 'C19626254'), ('MPN', 'PESD0402V05')) -> (('Datasheet', ''), ('Description', ''), ('Footprint', 'DroneChirp:Infineon_TSLP-2-20'), ('LCSC', 'C535146'), ('MPN', 'ESD103-B1-02EL E6327'))
+   component D801: props (('LCSC', 'C19626254'), ('MPN', 'PESD0402V05'), ('Sheetfile', 'gnss.kicad_sch'), ('Sheetname', 'GNSS: front ends, samplers, RX muxes'), ('ki_fp_filters', 'TO-???* *_Diode_* *SingleDiode* D_*'), ('ki_keywords', 'diode TVS thyrector')) -> (('LCSC', 'C535146'), ('MPN', 'ESD103-B1-02EL E6327'), ('Sheetfile', 'gnss.kicad_sch'), ('Sheetname', 'GNSS: front ends, samplers, RX muxes'), ('ki_fp_filters', 'TO-???* *_Diode_* *SingleDiode* D_*'), ('ki_keywords', 'diode TVS thyrector'))
+   component D802: new
+   component D803: new
+   component D804: new
+   component FB750: new
+   component FB850: new
+   component J701: value 'GNSS IN 0' -> 'ANT A'
+   component J703: new
+   component J801: value 'GNSS IN 1' -> 'ANT B'
+   component J803: new
+   component L750: new
+   component L751: new
+   component L752: new
+   component L753: new
+   component L754: new
+   component L755: new
+   component L850: new
+   component L851: new
+   component L852: new
+   component L853: new
+   component L854: new
+   component L855: new
+   component R750: new
+   component R751: new
+   component R752: new
+   component R753: new
+   component R754: new
+   component R755: new
+   component R850: new
+   component R851: new
+   component R852: new
+   component R853: new
+   component R854: new
+   component R855: new
+   component TP750: new
+   component TP850: new
+   component U750: new
+   component U850: new
+   net +3V3: lost [], gained ['C759.1', 'C859.1', 'R754.2', 'R854.2', 'U750.1', 'U750.3', 'U850.1', 'U850.3']
+   net /GNSS: front ends, samplers, RX muxes/G0_BK: new (its 5 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_BL: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_BP: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_BR: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_BU: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_FLT: new (its 3 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_ILIM: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_JACK: lost ['C701.1'], gained ['C750.1', 'L750.1', 'L752.1', 'L754.1']
+   net /GNSS: front ends, samplers, RX muxes/G0_SM1: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_SM2: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_SP: new (its 4 pins were on: ['(nothing)', '/GNSS: front ends, samplers, RX muxes/G0_JACK'])
+   net /GNSS: front ends, samplers, RX muxes/G0_SU: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G0_UB: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_BK: new (its 5 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_BL: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_BP: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_BR: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_BU: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_FLT: new (its 3 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_ILIM: new (its 2 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_JACK: lost ['C801.1'], gained ['C850.1', 'L850.1', 'L852.1', 'L854.1']
+   net /GNSS: front ends, samplers, RX muxes/G1_SM1: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_SM2: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_SP: new (its 4 pins were on: ['(nothing)', '/GNSS: front ends, samplers, RX muxes/G1_JACK'])
+   net /GNSS: front ends, samplers, RX muxes/G1_SU: new (its 4 pins were on: ['(nothing)'])
+   net /GNSS: front ends, samplers, RX muxes/G1_UB: new (its 4 pins were on: ['(nothing)'])
+   net GND: lost [], gained ['C750.2', 'C751.2', 'C752.2', 'C753.2', 'C754.2', 'C756.2', 'C757.2', 'C758.2']
+   net unconnected-(D704-NC-Pad2): new (its 1 pins were on: ['(nothing)'])
+   net unconnected-(D804-NC-Pad2): new (its 1 pins were on: ['(nothing)'])
+   libpart DroneChirp:D_Schottky: pins differ ([('1', 'K', 'passive'), ('2', 'A', 'passive')])
+   libpart DroneChirp:D_Schottky_SOT23: pins differ ([('1', 'A', 'passive'), ('2', 'NC', 'no_connect'), ('3', 'K', 'passive')])
+   libpart DroneChirp:TPS2553: pins differ ([('1', 'IN', 'power_in'), ('2', 'GND', 'power_in'), ('3', 'EN', 'input'), ('4', 'FAULT', 'output'), ('5', 'ILIM', 'passive'), ('6', 'OUT', 'power_out')])
+netlist_same: 978 components, 657 nets, 2815 pins on nets, 58 library parts against build/rc3/frozen_hw_rc3_9m/checks/netlist.net: 105 DIFFERENCES

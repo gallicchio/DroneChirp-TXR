@@ -73,6 +73,18 @@ LABELS = {
     "J702": ("SAMP 0 TP", "1k -26dB R/O"),
     "J802": ("SAMP 1 TP", "1k -26dB R/O"),
 }
+# (RC3 netlist revision 10, pod agent 24; the owner's names, 2026-12-11) the on-board GNSS splitter: side A is lane 0
+# (J701, the left edge, beside OUT A and SAMP A), side B lane 1.  ANT: the antenna, powered from the pod at about 2.9 V
+# (sim/gnss_bias.py); UBLOX: GNSS 1160-1615 MHz to a receiver, whose antenna bias comes in (5 V at most: the ESD
+# part's working voltage).  Applied by place_labels() to a board that carries J703 (revision 10 on).
+R10_LABELS = {
+    "J701": ("ANT A", "<-45dBm 3V OUT"),
+    "J801": ("ANT B", "<-45dBm 3V OUT"),
+    "J703": ("UBLOX A", "DC IN 5V MAX"),
+    "J803": ("UBLOX B", "DC IN 5V MAX"),
+    "J702": ("SAMP A TP", "1k -26dB R/O"),
+    "J802": ("SAMP B TP", "1k -26dB R/O"),
+}
 import rev as _rev_labels
 if _rev_labels.RC3:      # (RC3: no squarer, so REF IN is the LMX2572's OSCin through the bypass links; docs/HARNESS.md)
     LABELS["J101"] = ("REF IN 10-200MHz", "SQR, SINE +6..+16dBm")
@@ -185,9 +197,10 @@ def _drop_labels(board):
     """The labels an earlier run of this step laid (the refill step can run on a board more than once): removed.  A
     label is known by its whole text, by a two-line text whose first line is a label's (a label whose limit has since
     changed: J404's), or by one line of a label laid split."""
-    texts = {"%s\n%s" % v for v in LABELS.values()}
-    firsts = {v[0] for v in LABELS.values()}
-    pieces = firsts | {v[1] for v in LABELS.values()}
+    _all = list(LABELS.values()) + list(R10_LABELS.values())
+    texts = {"%s\n%s" % v for v in _all}
+    firsts = {v[0] for v in _all}
+    pieces = firsts | {v[1] for v in _all}
     n = 0
     for d in list(board.GetDrawings()):
         if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
@@ -359,6 +372,8 @@ def place_labels(board, fields, outline, out=print):
     import board_info as BI
     ox, oy = BI.ORIGIN
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    if "J703" in fps:                               # (RC3 netlist revision 10) the splitter's jacks and names
+        LABELS.update(R10_LABELS)
     crt, own = _courtyards(board)
     hard, soft = _label_obstacles(board)
     jack = {}                                       # each labelled connector's footprint: its pads and its courtyard

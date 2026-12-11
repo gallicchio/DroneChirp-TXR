@@ -473,11 +473,19 @@ def tps22975():
                         "TI TPS22975 5.7 V 6 A 16 mohm load switch, adjustable rise time, WSON-8")
 
 
-RC3_CUSTOM = {"ADS112C04": (3, ads112c04), "TPS22975": (4, tps22975)}
+def tps2553():
+    # (RC3 revision 10) IN and EN on the left, OUT, FAULT and ILIM on the right, ground below
+    return table_symbol("TPS2553", "TPS2553", ["1", None, "3"], ["6", None, "4", "5"], [], ["2"], 15.24,
+                        "TI TPS2553 current-limited power-distribution switch, adjustable limit, SOT-23-6")
+
+
+RC3_CUSTOM = {"ADS112C04": (3, ads112c04), "TPS22975": (4, tps22975), "TPS2553": (10, tps2553)}
 RC3_RAILS = {"+5V_HEAT": (4, False), "+3V3_HEAT": (4, False), "+3V3_HTR": (4, False)}
 RC3_STOCK = {"Thermistor_NTC": (3, "Device:Thermistor_NTC"),
              "BUK98150": (4, "Transistor_FET:Q_NMOS_GDS"),          # SC-73 (SOT-223): 1 G, 2 D, 3 S: the BCP56's places
-             "NetTie_2": (4, "Device:NetTie_2")}
+             "NetTie_2": (4, "Device:NetTie_2"),
+             "D_Schottky": (10, "Device:D_Schottky"),           # 1 K, 2 A: SOD-323's pads (the GNSS bias diode-OR)
+             "D_Schottky_SOT23": (10, "Diode:PMEG2010AET")}     # SOT-23 single: 1 A, 2 NC, 3 K (the BAT54's pins)
 
 
 def use_rc3(n):

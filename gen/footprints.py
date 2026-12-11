@@ -608,6 +608,41 @@ def shield_clip():
     return name, "\n".join(L)
 
 
+def tslp_2_20():
+    """(RC3 revision 10, pod agent 24) Infineon TSLP-2-20 (the ESD103-B1-02EL at the four GNSS jacks), Infineon's
+    footprint (data sheet Rev. 1.2, Figure 14): two 0.35 x 0.6 mm copper pads 0.3 mm apart (centres 0.65, the
+    terminals' pitch), each stencil aperture 0.28 x 0.38 mm; the body 1.0 x 0.6 x 0.31 mm.  Bidirectional: pad 1 the
+    line, pad 2 ground, by the schematic's D_TVS (either way round)."""
+    name = "Infineon_TSLP-2-20"
+    L = [HEAD % dict(name=name, descr="Infineon TSLP-2-20 (1.0 x 0.6 mm), Infineon's footprint: pads 0.35 x 0.6 at 0.65 "
+                     "pitch, stencil 0.28 x 0.38 (ESD103-B1-02EL data sheet Figure 14)",
+                     tags="TSLP-2-20 ESD Infineon", attr="smd", refy=-1.0, valy=1.0)]
+    for num, x in (("1", -0.325), ("2", 0.325)):
+        L.append(_smd_l(num, x, 0, 0.35, 0.6, '"F.Cu" "F.Mask"'))
+        L.append(_paste(x, 0, 0.28, 0.38))
+    L += _fab_box(0.5, 0.3)
+    L.append(_rect(-0.75, -0.55, 0.75, 0.55, "F.CrtYd", 0.05))
+    L.append(")\n")
+    return name, "\n".join(L)
+
+
+# footprints only RC3's netlist uses, from the revision named (gen/schematic.py --rc3 N calls use_rc3(N)), so RC2.1's
+# hardware/lib cannot change by their being here
+RC3_FOOTPRINTS = {"Infineon_TSLP-2-20": (10, tslp_2_20)}
+_RC3_FP = {}
+
+
+RC3_MODELS = {"Infineon_TSLP-2-20": ("TSLP-2-20_box.wrl", ("box", (1.0, 0.6, 0.31), (0.25, 0.25, 0.25), (0.0, 0.0)))}
+
+
+def use_rc3(n):
+    for k, (first, fn) in RC3_FOOTPRINTS.items():
+        if n >= first:
+            _RC3_FP[k] = fn
+            if k in RC3_MODELS:
+                MODELS[k] = RC3_MODELS[k]
+
+
 def generated(share=None):
     out = {"SMA_BWSMA-KWE-Z001": sma(), "MMCX_BWMMCX-KE_Vertical": mmcx(),
            "Samtec_QTH-020-01-F-D-DP-A": qth020(), "Balun_MACOM_ETC1-1-13": balun_etc1()}
@@ -618,6 +653,9 @@ def generated(share=None):
         name, text = fn()
         out[name] = text
     out.update(stubs())
+    for fn in _RC3_FP.values():
+        name, text = fn()
+        out[name] = text
     return out
 
 

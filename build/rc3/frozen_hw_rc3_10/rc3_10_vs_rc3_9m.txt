@@ -1,0 +1,141 @@
+rc3_10 against rc3_9m: RC3 netlist revision 10: the on-board GNSS splitter and the antenna bias (pod agent 24).  The full comparison is netlist_same_full.txt beside this file.
+
+parts removed (0): none
+parts added (62): C750 C751 C752 C753 C754 C755 C756 C757 C758 C759 C760 C761 C850 C851 C852 C853 C854 C855 C856 C857 C858 C859 C860 C861 D702 D703 D704 D802 D803 D804 FB750 FB850 J703 J803 L750 L751 L752 L753 L754 L755 L850 L851 L852 L853 L854 L855 R750 R751 R752 R753 R754 R755 R850 R851 R852 R853 R854 R855 TP750 TP850 U750 U850
+
+new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
+  C750   1.6pF      C_0402_1005Metric                                    C88881    fitted
+         1=G0_JACK  2=GND
+  C751   1.9pF      C_0402_1005Metric                                    C524559   fitted
+         1=G0_SM1  2=GND
+  C752   1.9pF      C_0402_1005Metric                                    C524559   fitted
+         1=G0_SM2  2=GND
+  C753   1.0pF      C_0402_1005Metric                                    C72134    fitted
+         1=G0_SP  2=GND
+  C754   1.0pF      C_0402_1005Metric                                    C72134    fitted
+         1=G0_SU  2=GND
+  C755   33pF       C_0402_1005Metric                                    C1562     fitted
+         1=G0_SU  2=G0_UB
+  C756   100nF      C_0402_1005Metric                                    C1525     fitted
+         1=G0_BK  2=GND
+  C757   100pF      C_0402_1005Metric                                    C1546     fitted
+         1=G0_BK  2=GND
+  C758   100pF      C_0402_1005Metric                                    C1546     fitted
+         1=G0_BU  2=GND
+  C759   1uF        C_0402_1005Metric                                    C52923    fitted
+         1=+3V3  2=GND
+  C760   10uF       C_0603_1608Metric                                    C96446    fitted
+         1=G0_BP  2=GND
+  C761   100nF      C_0402_1005Metric                                    C1525     fitted
+         1=G0_BP  2=GND
+  C850   1.6pF      C_0402_1005Metric                                    C88881    fitted
+         1=G1_JACK  2=GND
+  C851   1.9pF      C_0402_1005Metric                                    C524559   fitted
+         1=G1_SM1  2=GND
+  C852   1.9pF      C_0402_1005Metric                                    C524559   fitted
+         1=G1_SM2  2=GND
+  C853   1.0pF      C_0402_1005Metric                                    C72134    fitted
+         1=G1_SP  2=GND
+  C854   1.0pF      C_0402_1005Metric                                    C72134    fitted
+         1=G1_SU  2=GND
+  C855   33pF       C_0402_1005Metric                                    C1562     fitted
+         1=G1_SU  2=G1_UB
+  C856   100nF      C_0402_1005Metric                                    C1525     fitted
+         1=G1_BK  2=GND
+  C857   100pF      C_0402_1005Metric                                    C1546     fitted
+         1=G1_BK  2=GND
+  C858   100pF      C_0402_1005Metric                                    C1546     fitted
+         1=G1_BU  2=GND
+  C859   1uF        C_0402_1005Metric                                    C52923    fitted
+         1=+3V3  2=GND
+  C860   10uF       C_0603_1608Metric                                    C96446    fitted
+         1=G1_BP  2=GND
+  C861   100nF      C_0402_1005Metric                                    C1525     fitted
+         1=G1_BP  2=GND
+  D702   ESD103     Infineon_TSLP-2-20                                   C535146   fitted
+         1=G0_UB  2=GND
+  D703   PMEG4005AEA D_SOD-323                                            C426867   fitted
+         1=G0_BK  2=G0_BP
+  D704   BAT54      SOT-23                                               C85084    fitted
+         1=G0_BU  2=unconnected-(D704-NC-Pad2)  3=G0_BK
+  D802   ESD103     Infineon_TSLP-2-20                                   C535146   fitted
+         1=G1_UB  2=GND
+  D803   PMEG4005AEA D_SOD-323                                            C426867   fitted
+         1=G1_BK  2=G1_BP
+  D804   BAT54      SOT-23                                               C85084    fitted
+         1=G1_BU  2=unconnected-(D804-NC-Pad2)  3=G1_BK
+  FB750  600R@100MHz L_0603_1608Metric                                    C85833    fitted
+         1=G0_BR  2=G0_BP
+  FB850  600R@100MHz L_0603_1608Metric                                    C85833    fitted
+         1=G1_BR  2=G1_BP
+  J703   UBLOX A    SMA_BWSMA-KWE-Z001                                   C496551   fitted
+         1=G0_UB  2=GND
+  J803   UBLOX B    SMA_BWSMA-KWE-Z001                                   C496551   fitted
+         1=G1_UB  2=GND
+  L750   9.5nH      L_0402_1005Metric                                    C167489   fitted
+         1=G0_JACK  2=G0_SM1
+  L751   7.5nH      L_0402_1005Metric                                    C82918    fitted
+         1=G0_SM1  2=G0_SP
+  L752   9.5nH      L_0402_1005Metric                                    C167489   fitted
+         1=G0_JACK  2=G0_SM2
+  L753   7.5nH      L_0402_1005Metric                                    C82918    fitted
+         1=G0_SM2  2=G0_SU
+  L754   47nH       L_0402_1005Metric                                    C237556   fitted
+         1=G0_JACK  2=G0_BK
+  L755   47nH       L_0402_1005Metric                                    C237556   fitted
+         1=G0_UB  2=G0_BU
+  L850   9.5nH      L_0402_1005Metric                                    C167489   fitted
+         1=G1_JACK  2=G1_SM1
+  L851   7.5nH      L_0402_1005Metric                                    C82918    fitted
+         1=G1_SM1  2=G1_SP
+  L852   9.5nH      L_0402_1005Metric                                    C167489   fitted
+         1=G1_JACK  2=G1_SM2
+  L853   7.5nH      L_0402_1005Metric                                    C82918    fitted
+         1=G1_SM2  2=G1_SU
+  L854   47nH       L_0402_1005Metric                                    C237556   fitted
+         1=G1_JACK  2=G1_BK
+  L855   47nH       L_0402_1005Metric                                    C237556   fitted
+         1=G1_UB  2=G1_BU
+  R750   120        R_0402_1005Metric                                    C25079    fitted
+         1=G0_SM1  2=G0_SM2
+  R751   270        R_0402_1005Metric                                    C25099    fitted
+         1=G0_SP  2=G0_SU
+  R752   10k        R_0402_1005Metric                                    C25744    fitted
+         1=G0_BU  2=GND
+  R753   210k       R_0402_1005Metric                                    C58827    fitted
+         1=G0_ILIM  2=GND
+  R754   100k       R_0402_1005Metric                                    C25741    fitted
+         1=G0_FLT  2=+3V3
+  R755   1          R_0402_1005Metric                                    C25086    fitted
+         1=G0_BL  2=G0_BR
+  R850   120        R_0402_1005Metric                                    C25079    fitted
+         1=G1_SM1  2=G1_SM2
+  R851   270        R_0402_1005Metric                                    C25099    fitted
+         1=G1_SP  2=G1_SU
+  R852   10k        R_0402_1005Metric                                    C25744    fitted
+         1=G1_BU  2=GND
+  R853   210k       R_0402_1005Metric                                    C58827    fitted
+         1=G1_ILIM  2=GND
+  R854   100k       R_0402_1005Metric                                    C25741    fitted
+         1=G1_FLT  2=+3V3
+  R855   1          R_0402_1005Metric                                    C25086    fitted
+         1=G1_BL  2=G1_BR
+  TP750  FAULT      TestPoint_Pad_D1.0mm                                           fitted
+         1=G0_FLT
+  TP850  FAULT      TestPoint_Pad_D1.0mm                                           fitted
+         1=G1_FLT
+  U750   TPS2553    SOT-23-6                                             C55266    fitted
+         1=+3V3  2=GND  3=+3V3  4=G0_FLT  5=G0_ILIM  6=G0_BL
+  U850   TPS2553    SOT-23-6                                             C55266    fitted
+         1=+3V3  2=GND  3=+3V3  4=G1_FLT  5=G1_ILIM  6=G1_BL
+
+pins of kept parts whose net changed:
+  C701.1: G0_JACK -> G0_SP
+  C801.1: G1_JACK -> G1_SP
+2 pin changes on kept parts; 2683 -> 2815 pins on nets; 916 -> 978 parts
+
+kept parts whose value, footprint, DNP flag or fields changed:
+  D701 (ESD103): value/footprint/DNP ('ESD 0.05pF', 'D_0402_1005Metric', False) -> ('ESD103', 'Infineon_TSLP-2-20', False); field Footprint: 'DroneChirp:D_0402_1005Metric' -> 'DroneChirp:Infineon_TSLP-2-20'; field LCSC: 'C19626254' -> 'C535146'; field MPN: 'PESD0402V05' -> 'ESD103-B1-02EL E6327'
+  D801 (ESD103): value/footprint/DNP ('ESD 0.05pF', 'D_0402_1005Metric', False) -> ('ESD103', 'Infineon_TSLP-2-20', False); field Footprint: 'DroneChirp:D_0402_1005Metric' -> 'DroneChirp:Infineon_TSLP-2-20'; field LCSC: 'C19626254' -> 'C535146'; field MPN: 'PESD0402V05' -> 'ESD103-B1-02EL E6327'
+  J701 (ANT A): value/footprint/DNP ('GNSS IN 0', 'SMA_BWSMA-KWE-Z001', False) -> ('ANT A', 'SMA_BWSMA-KWE-Z001', False)
+  J801 (ANT B): value/footprint/DNP ('GNSS IN 1', 'SMA_BWSMA-KWE-Z001', False) -> ('ANT B', 'SMA_BWSMA-KWE-Z001', False)

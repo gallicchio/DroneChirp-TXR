@@ -16,6 +16,17 @@ other. Whichever is higher feeds the antenna, about 3.0 V from the pod alone, wi
 the left lane (lane 0) is side A, the right side B: `ANT A` / `UBLOX A`, `ANT B` / `UBLOX B`, `SAMP A TP` /
 `SAMP B TP`.
 
+**Status, 2026-12-11 11:10: drawn in RC3 netlist revision 10 (pod agent 24; build/rc3/frozen_hw_rc3_10, its
+README.txt; the coordinator's rulings 1-3 in DECISIONS).** Per lane: ANT (J701 / J801) -> ESD103-B1-02EL -> a
+two-section lumped Wilkinson (Murata LQW15AN 9.5 / 7.5 nH, GJM 1.6 / 1.9 / 1.0 pF, 120 / 270 ohm) -> the lane's SAW
+through C701 / C801, and -> 33 pF -> ESD103 -> UBLOX (J703 / J803). The splitter: 3.7 dB at most to UBLOX across
+1160-1615 MHz, 3.6 dB to the pod in L1, isolation 27.4 dB or more, every port's return loss 19.8 dB or more in its
+band; the antenna port's 6 dB outside L1 is the SAW's reflection, inherent (ruling 1). The bias: the pod's +3V3 through
+a TPS2553 (110-150 mA), 1 ohm, a ferrite and 10 uF, and a PMEG4005AEA; the receiver's bias through 47 nH and a BAT54;
+the two cathodes through 47 nH to the antenna node. About 3.0 V at 30 mA (2.8 V worst) from the pod alone. Two single
+diodes, not the brief's dual: a dual's shared package overheats when both sources feed a short, and the PMEG's leakage
+would lift an open UBLOX jack (sim/gnss_bias.py). Placement, copper and EM are RC3's phase 2.
+
 **The isolation finding (Prompt 91).** The splitter's antenna-side node is the GNSS jack node (J701 / J801) that the
 strip's openEMS models already evaluate. Today's models cover the transmit flip-flops, the GTP lanes and the 3.75 GHz
 clock, at L1 and L5.

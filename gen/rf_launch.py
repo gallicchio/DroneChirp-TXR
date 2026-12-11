@@ -1,6 +1,6 @@
 """The 5.8 GHz launches' geometry, shared by gen/routes.rf_voids (which draws the rule areas) and
 tools/launch_check.py (which measures them in the gerbers); no KiCad import here so the check runs anywhere."""
-LAUNCH_SMAS = ("J201", "J301", "J701", "J801")   # the two outputs and (2026-11-26, S1) the GNSS inputs at L1/L2, whose
+LAUNCH_SMAS = ("J201", "J301", "J701", "J801", "J703", "J803")   # (RC3 netlist revision 10: the UBLOX jacks) the two outputs and (2026-11-26, S1) the GNSS inputs at L1/L2, whose
 #                   inner planes had come 0.2 mm from the 1.3 mm hole (about 2 pF, -6 dB return loss at L1); REF IN and
 #                   PPS IN are not RF launches
 LAUNCH_R = 2.2            # radius of the no-copper circle round each centre pin on every inner layer and B.Cu, mm

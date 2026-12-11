@@ -869,3 +869,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Ruling 3:** a higher-working-voltage ESD part at all four GNSS jacks (today's is exactly 5.0 V), chosen by clamp
     voltage against the SAW's, the LNA's and the bias parts' ratings, leakage at 65 C, and an IEC 61000-4-2 level at
     least today's.
+- **GNSS splitter and bias: agent 24's calls in netlist revision 10 (2026-12-11 11:09 by `date`; drafts, for the
+  coordinator to confirm).** build/rc3/frozen_hw_rc3_10 (0 ERC items, 62 parts added, C701 / C801 moved to the
+  splitter's pod port; RC2.1's netlist unchanged, tools/sch_gates.sh IDENTICAL).
+  - **Splitter values:** R2 270 ohm, not 300: both hold, 270 has more margin. Cc 1.6 pF, not 1.7, after the ESD part
+    changed to the ESD103 (0.13 pF): UBLOX loss 3.68 dB at most, pod 3.66 dB in L1, isolation 27.4 dB, return loss
+    UBLOX 19.8, pod port 31.4, ANT 21.4 dB in L1 (26.1 dB over the band with a 50 ohm pod port); 200 tolerance draws,
+    worst margin 0.23 dB. At the SAW's data-sheet VSWR 1.8 the UBLOX loss is 4.03 dB (0.03 dB over).
+  - **Two single diodes instead of the dual** (ruling 2's lower-Vf search): the pod's side a PMEG4005AEA (SOD-323,
+    C426867), the receiver's a BAT54 (SOT-23, C85084). A dual's shared package reaches 169-208 C when both sources
+    feed a shorted antenna; a PMEG on the receiver's side would leak enough at 65 C to lift an open UBLOX jack through
+    the 10 k bleed. The antenna gets 3.05 V typical, 2.81 V worst at 30 mA and 65 C (2.73 V worst at -20 C), against
+    the BAT54C's 2.89 / 2.62 V. The receiver alone (pod unpowered) now gives its antenna 0.3-0.4 V less than today's
+    external splitter (1.76 V at 30 mA from a SparkFun board's 3.2 V behind 35 ohm, 2.15 V today): flagged, not fixed.
+  - **Bias feed:** 1 ohm in series with the ferrite (the 10 uF and the bead peak 9.8 dB at 62 kHz without it); 10 uF +
+    100 nF at the diode; FAULT pulled up by 100 k to a test pad. 51 dB or more from 1 to 100 MHz.
+  - **ESD:** ESD103-B1-02EL E6327 (C535146) at all four GNSS jacks: 15 V working, 21 V trigger, 0.09 pF, under 0.1 nA,
+    +-10 kV contact (PESD0402V05: 5.0 V, a 450 V polymer trigger, +-8 kV). A custom TSLP-2-20 footprint (Infineon's
+    land), RC3 only (gen/footprints.py use_rc3). 267 in stock, about 66 boards: buy ahead if more are wanted
+    (ESD103-B1-02EL-TP, C54561860, 1,957 in stock, is a second source whose data sheet is not yet checked).
+  - **Ripple (ruling 1's addition):** the UBLOX path with a 50 ohm receiver and an LNA of 10 dB return loss has 1.1-1.6
+    dB and 0.8-1.2 ns p-p in L5/L2/E6 at 0.5 m of cable (1.7-2.0 dB, 2.1-2.5 ns at 1.0 m), carrier bias up to 5.5 mm,
+    0.3-0.9 mm over 30 C: over the 0.5 dB / 0.3 ns bars, and the same as today's external splitter (1.2-1.6 dB,
+    1.1-1.5 ns). An absorptive pad ahead of the SAW meets the bars at 1.4 dB of L1 loss (system NF +0.007 dB) but needs
+    9 tolerance-sensitive parts a lane: not added (build/gnss_ripple.json).
+  - **An unused UBLOX jack takes a 50 ohm cap.** Open, it puts 2.0 dB and 1.4 ns p-p of ripple across L1 on the pod's
+    lane (0.3 dB, 0.2 ns with it). HARNESS and BRINGUP say so.
+  - **Firmware:** the heater cap does not count the measured +3V3 current. Group 1 (on +3V3) is capped at its design
+    0.75 A (HEATER_GROUP_MAX_MA_K); the measured +3V3 only feeds POWER_IN_MW. The 1.55 A sum is a design figure
+    (sim/budget.py), so nothing changes; both antennas shorted is 1.75 A, a fault state.

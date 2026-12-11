@@ -212,3 +212,17 @@ committed). `sim/spice/heater_loop_spice.py` looks for it in either repo's `data
 2. **The LBE-1421's phase noise at 125 MHz.** The vendor's plot (leobodnar.com/files/LBE-1420 phase noise.png) does not
    state its carrier, and sim/pll_loop.py scales the measured 10 MHz figures. A measurement on the bench, or the maker's
    answer (support@leobodnar.com), would replace the assumption in firmware/README.md's 125 MHz row.
+
+## Pod agent 24 (2026-12-11): the GNSS splitter and antenna bias, RC3 netlist revision 10 (not blocking)
+
+1. **Nexperia data sheets** (BAT54 series, PMEG4005AEA, PMEG4005CT): assets.nexperia.com answers automated PDF
+   downloads with HTTP 403 (2026-12-11). The copies in datasheets/gnss_bias/ came from other mirrors (LCSC); a person
+   with a browser can confirm they are the current revisions.
+2. **The Murata SAFFB1G56AC0F0A's ESD rating** (HBM / IEC): its data sheet gives none; Murata applications. Ruling 3
+   compared the ESD103's clamp (20 V at 1 A TLP) with the BGA524N6's 2 kV HBM only.
+3. **The SAW's S-parameters** (already above, simulation models): the splitter's pod port is modelled from the data
+   sheet's VSWR and a worst-phase sweep (sim/gnss_splitter.py); the measured file would replace that.
+4. **The Brain-1's 3.3 V regulator and switching frequency** (as the supplies entry above): sim/gnss_bias.py's feed
+   filter is judged at 0.1-2.2 MHz and 1-100 MHz for want of it.
+5. **ESD103-B1-02EL-TP** (C54561860, 1,957 in stock, DFN1006-2L, a second maker's part under Infineon's number): its
+   data sheet, to check it as a second source for C535146 (267 in stock).

@@ -1,0 +1,153 @@
+(footprint "Infineon_TSLP-2-20"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Infineon TSLP-2-20 (1.0 x 0.6 mm), Infineon's footprint: pads 0.35 x 0.6 at 0.65 pitch, stencil 0.28 x 0.38 (ESD103-B1-02EL data sheet Figure 14)")
+	(tags "TSLP-2-20 ESD Infineon")
+	(property "Reference" "REF**"
+		(at 0 -1 0)
+		(layer "F.SilkS")
+		(uuid "ae0ab031-e1dc-5c4e-8760-440b0ee8f6bc")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Infineon_TSLP-2-20"
+		(at 0 1 0)
+		(layer "F.Fab")
+		(uuid "fbf7a2bf-84cf-5c2d-b5db-a5b99d9f86be")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1c6c5419-15ac-5aac-9719-34d07dbbde7f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7e0b4b24-a4a8-5699-a5b5-578b558068c3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.75 -0.55)
+		(end 0.75 0.55)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "7b0a01c9-6c4d-53d2-bbb0-e85a99c772a0")
+	)
+	(fp_line
+		(start -0.5 -0.3)
+		(end -0.5 -0.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8dacbd4e-b118-5f51-9a0b-3b748670c627")
+	)
+	(fp_line
+		(start -0.5 -0.3)
+		(end 0.5 -0.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "35cc144c-e3de-54f5-8436-1cb82fe33085")
+	)
+	(fp_line
+		(start -0.5 0.3)
+		(end -0.5 -0.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "78e93d32-c783-5e16-b579-72cffe43bbc7")
+	)
+	(fp_line
+		(start 0.5 -0.3)
+		(end 0.5 0.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "f51abd30-81df-53a6-96ff-a4df283a8b7e")
+	)
+	(fp_line
+		(start 0.5 0.3)
+		(end -0.5 0.3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "798ec8e9-b680-5169-b655-60c57b6a9119")
+	)
+	(pad "" smd roundrect
+		(at -0.325 0)
+		(size 0.28 0.38)
+		(layers "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "031ba096-5143-5cdf-8fea-7de8629502c4")
+	)
+	(pad "" smd roundrect
+		(at 0.325 0)
+		(size 0.28 0.38)
+		(layers "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "70001e41-abe6-5d99-9658-650993f01d18")
+	)
+	(pad "1" smd rect
+		(at -0.325 0)
+		(size 0.35 0.6)
+		(layers "F.Cu" "F.Mask")
+		(uuid "2385f7eb-b17f-579f-bdcd-40f4a563c323")
+	)
+	(pad "2" smd rect
+		(at 0.325 0)
+		(size 0.35 0.6)
+		(layers "F.Cu" "F.Mask")
+		(uuid "e2a84d96-e845-5fde-8685-648c0d54b694")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/DroneChirp.3dshapes/TSLP-2-20_box.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -276,6 +276,12 @@ BOARD = {
             ("HD3SS3212 RX muxes x2 (U711, U811)", "+3V3", 2 * 0.6, True, "ICC 0.6 mA (hd3ss3212)"),
             ("TLV9064, the heaters' op-amp", "+5V", 4 * 0.538, True,
              "IQ 538 uA an amplifier (tlv9064); the BUK98150-55A gates draw no DC current"),
+            # (RC3 netlist revision 10, pod agent 24, 2026-12-11; the coordinator's ruling 2) the antenna bias: each lane's
+            # TPS2553 (U750, U850) feeds its active antenna from +3V3, 50 mA the design's maximum (a 15-35 mA antenna
+            # is usual); the power leaves the board, but for the diode's 0.25 V and the switch's
+            ("GNSS antenna bias x2 (revision 10: U750, U850, two antennas at 50 mA)", "+3V3", 2 * (50.0 + 0.12), False,
+             "two active antennas at the 50 mA design maximum (sim/gnss_bias.py); the TPS2553's IIN_on 120 uA "
+             "(RILIM 210 k, tps2553 SLVS841G)"),
         ]),
     "RC2.1": dict(
         heat=_heat_file("thermal_layout_revb_cover.json", "thermal_layout_revb.json"),

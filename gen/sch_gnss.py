@@ -48,6 +48,8 @@ Y_LANE = (165.1, 546.1)                        # each lane's RF line
 X_JACK = 35.56
 X_TRUNK = 0.0                                  # S_RX_SEL's rail down the right of both lanes (set by lane())
 X_SHARED = 736.6                               # the shared column: the LNAs' supply, the two ZED-F9Ps
+DX10 = 106.68                                  # (RC3 revision 10) each lane's row and the shared column move right by
+                                               # this, for the splitter, the UBLOX jack and the antenna bias
 
 
 # MIRROR: tools/kisch.py swaps a field's vertical justification as well as its horizontal one when a symbol is
@@ -176,6 +178,155 @@ def shields(L, x0, y):
     U.gnd_row(pins)
 
 
+def splitter(L, xe, y):
+    """(RC3 revision 10, pod agent 24) lane L's input network from the ESD's node (xe, y) on the lane's row: the antenna
+    bias choke's tap; a two-section lumped Wilkinson (sim/gnss_splitter.py: Cc at the common port, L1 - Cm - L2 - Co in
+    each arm, R1 across the middle nodes, R2 across the outputs), its pod output on the row and its UBLOX output on a
+    row below, through the 33 pF DC block to the UBLOX jack; and below that the diode-OR that powers the antenna
+    (sim/gnss_bias.py): +3V3 -> TPS2553 (fixed on, 110-150 mA) -> ferrite -> one anode; the UBLOX jack's centre ->
+    choke -> the other; the common cathode -> choke -> the antenna node.  No DC crosses the splitter: the pod's
+    branch has C701, the UBLOX branch its DC block.  Returns the x where the pod's output leaves for C701."""
+    h = 7 + L
+    n = lambda s_: "G%d_%s" % (L, s_)
+    side = "AB"[L]
+    y2 = y + 30.48                                     # the UBLOX row
+    xc, xcc, xs = xe + 7.62, xe + 15.24, xe + 22.86    # the bias tap, the common port's C, the split
+    W((xe, y), (xs, y))
+    J(xc, y)
+    J(xcc, y)
+    J(xs, y)
+    down("C 1.6pF GJM", xcc, y, ref="C%d50" % h, fsize=1.27, text="right")
+    # the two arms: arm 1 on the row (the pod), arm 2 on the UBLOX row
+    W((xs, y), (xs, y2))
+    xo = 0.0
+    for arm, yy in ((1, y), (2, y2)):
+        k = arm - 1
+        a, b = ser("L 9.5nH", "L%d%02d" % (h, 50 + 2 * k), xs + 10.16, yy)
+        W((xs, yy), a)
+        xm = xs + 20.32
+        a2, b2 = ser("L 7.5nH", "L%d%02d" % (h, 51 + 2 * k), xs + 33.02, yy)
+        W(b, (xm, yy), (xm + 5.08, yy), a2)
+        J(xm, yy)
+        J(xm + 5.08, yy)
+        nm(b[0] + 1.27, yy, n("SM%d" % arm))
+        down("C 1.9pF GJM", xm, yy, ref="C%d%02d" % (h, 51 + k), fsize=1.27, text="left")
+        xo = xs + 40.64
+        W(b2, (xo, yy), (xo + 5.08, yy))
+        J(xo, yy)
+        J(xo + 5.08, yy)
+        down("C 1.0pF GJM", xo, yy, ref="C%d%02d" % (h, 53 + k), fsize=1.27, text="left")
+    # R1 and R2 standing between the rows, each beside its node's shunt C
+    for ref, key_, xr in (("R%d50" % h, "R 120", xs + 25.4), ("R%d51" % h, "R 270", xs + 45.72)):
+        t, b = vpart(key_, ref, xr, (y + y2) / 2.0, fsize=1.27, text="right")
+        W((xr, y), t)
+        W(b, (xr, y2))
+    nm(xs + 46.99, y, n("SP"))                          # the pod's output, on to C701
+    # the UBLOX row: the DC block, the node with the choke down to the diode, the ESD, the jack
+    xb = xs + 66.04
+    a, b = ser("C 33pF", "C%d55" % h, xb, y2)
+    W((xs + 45.72, y2), a)
+    nm(xs + 46.99, y2, n("SU"))
+    xu, xd2 = xb + 10.16, xb + 20.32
+    xjk = xd2 + 15.24
+    W(b, (xu, y2), (xd2, y2), (xjk, y2))
+    J(xu, y2)
+    J(xd2, y2)
+    nm(b[0] + 1.27, y2, n("UB"))
+    down("ESD GNSS", xd2, y2, ref="D%d02" % h, fsize=1.27)
+    jk = U.part_at_pin(key("JACK"), "J%d03" % h, pn("JACK", "SIG"), xjk, y2, value="UBLOX %s" % side,
+                       ref_at=(xjk + 7.62, y2 - 6.35), val_at=(xjk + 7.62, y2 - 5.08))
+    gnd(*jk.pin(pn("JACK", "GND")))
+    U.S.text(xu + 5.08, y2 + 20.32, "UBLOX %s: GNSS 1160-1615 MHz to a\nreceiver (F9P %s, J9%02d).  Its antenna\n"
+             "bias comes in here, up to 5 V." % (side, side, L + 1), size=1.0)
+    # the diode-OR: the cathodes' row; the pod's diode stands below it (its anode from the limiter's row), the
+    # receiver's above it (its anode from the UBLOX choke), each cathode up or down to the row
+    y3 = y + 53.34                                     # the cathodes' row
+    t, b = vpart("L 47nH CHOKE", "L%d54" % h, xc, y3 - 3.81, fsize=1.27, text="left")
+    W((xc, y), t)
+    W(b, (xc, y3))
+    xk2, xk1 = xc + 55.88, xc + 66.04                  # the pod's diode, the receiver's
+    W((xc, y3), (xc + 10.16, y3), (xc + 20.32, y3), (xk2, y3), (xk1, y3))
+    J(xc + 10.16, y3)
+    J(xc + 20.32, y3)
+    J(xk2, y3)
+    nm(xc + 1.27, y3, n("BK"))
+    down("C 100nF", xc + 10.16, y3, ref="C%d56" % h, fsize=1.27, text="right")
+    down("C 100pF", xc + 20.32, y3, ref="C%d57" % h, fsize=1.27, text="right")
+    dp = U.part_at_pin("D POD", "D%d03" % h, "1", xk2, y3 + G, rot=270, ref_at=(xk2 - 1.9, y3 + 6.35),
+                       val_at=(xk2 - 1.9, y3 + 7.62), justify="right")
+    W((xk2, y3), dp.pin("1"))
+    a_pod = dp.pin("2")
+    du = U.part_at_pin("D UBLOX", "D%d04" % h, "3", xk1, y3 - G, rot=90, ref_at=(xk1 + 1.9, y3 - 7.62),
+                       val_at=(xk1 + 1.9, y3 - 6.35))
+    W(du.pin("3"), (xk1, y3))
+    xa, ya = du.pin("1")[0], y + 40.64
+    W(du.pin("1"), (xa, ya))
+    # the receiver's anode row: right to the UBLOX choke, which hangs from the UBLOX node; 100 pF and the bleed
+    t, b = vpart("L 47nH CHOKE", "L%d55" % h, xu, y2 + 5.08, fsize=1.27, text="right")
+    W((xu, y2), t)
+    W(b, (xu, ya))
+    W((xa, ya), (xa + 10.16, ya), (xa + 20.32, ya), (xu, ya))
+    J(xa + 10.16, ya)
+    J(xa + 20.32, ya)
+    nm(xa + 1.27, ya, n("BU"))
+    down("C 100pF", xa + 10.16, ya, ref="C%d58" % h, fsize=1.27, text="right")
+    down("R 10k", xa + 20.32, ya, ref="R%d52" % h, fsize=1.27, text="right")
+    # the limiter's row from the left: +3V3 and its 1 uF, the TPS2553 (EN tied to IN), 1 ohm, the ferrite, 10 uF and
+    # 100 nF, up to the pod's diode
+    y5 = y + 78.74
+    xt = X_JACK + 7.62                                 # the TPS2553's IN pin
+    ui = U.part_at_pin("TPS2553", "U%d50" % h, "1", xt, y5, ref_at=(xt + 12.7, y5 - 6.35), val_at=(xt + 12.7, y5 - 5.08),
+                       justify="center")
+    pin_in, pin_en, pin_out = ui.pin("1"), ui.pin("3"), ui.pin("6")
+    pin_flt, pin_ilim, pin_gnd = ui.pin("4"), ui.pin("5"), ui.pin("2")
+    xl = xt - 5.08
+    W(pin_in, (xl, y5), (xl - 5.08, y5), (xl - 5.08, y5 - G))
+    W(pin_en, (xl, pin_en[1]), (xl, y5))
+    J(xl, y5)
+    J(xl - 5.08, y5)
+    flag("+3V3", xl - 5.08, y5 - G)
+    down("C 1uF", xl - 5.08, y5, ref="C%d59" % h, fsize=1.27, text="left", drop=G + 5.08)
+    gnd(*pin_gnd)
+    ra, rb = ser("R 1", "R%d55" % h, pin_out[0] + 8.89, y5)
+    W(pin_out, ra)
+    nm(pin_out[0] + 0.5, y5, n("BL"), size=0.8)
+    xf = rb[0] + 10.16
+    fa, fb = U.hpart("FB BIAS", "FB%d50" % h, xf, y5, ref_at=(xf, y5 - 6.35), val_at=(xf, y5 - 5.08), fsize=1.27,
+                     justify="center")
+    W(rb, fa)
+    nm(rb[0] + 0.5, y5, n("BR"), size=0.8)
+    xbk, xbk2 = fb[0] + 7.62, fb[0] + 17.78
+    W(fb, (xbk, y5), (xbk2, y5), (a_pod[0], y5), a_pod)
+    J(xbk, y5)
+    J(xbk2, y5)
+    nm(fb[0] + 1.27, y5, n("BP"))
+    down("C 10uF", xbk, y5, ref="C%d60" % h, fsize=1.27, text="right")
+    down("C 100nF", xbk2, y5, ref="C%d61" % h, fsize=1.27, text="right")
+    # FAULT (open drain, low on a fault): down to a test pad, 100 k up to +3V3 at the row's end; ILIM: 210 k down
+    xtp = pin_flt[0] + 5.08
+    ytp = pin_flt[1] + 10.16
+    W(pin_flt, (xtp, pin_flt[1]), (xtp, ytp), (xtp + 5.08, ytp))
+    J(xtp + 5.08, ytp)
+    nm(pin_flt[0] + 0.5, pin_flt[1], n("FLT"), size=0.8)
+    U.tp(xtp + 5.08, ytp, "FAULT", ref="TP%d50" % h, key="TP1")
+    pa, pb = ser("R 100k", "R%d54" % h, xtp + 17.78, ytp, above=False)
+    W((xtp + 5.08, ytp), pa)
+    W(pb, (pb[0] + 2.54, ytp), (pb[0] + 2.54, ytp - G))
+    flag("+3V3", pb[0] + 2.54, ytp - G)
+    W(pin_ilim, (pin_ilim[0] + 2.54, pin_ilim[1]))
+    nm(pin_ilim[0] + 0.3, pin_ilim[1], n("ILIM"), size=0.8)
+    down("R 210k", pin_ilim[0] + 2.54, pin_ilim[1], ref="R%d53" % h, fsize=1.27, text="left", drop=G)
+    U.S.text(xl - 7.62, y5 + 33.02, "ANT %s's DC (sim/gnss_bias.py): the pod's +3V3 through the TPS2553 (fixed on, 110-150 "
+             "mA) and D%d03, or the receiver's bias\nfrom UBLOX %s through D%d04: the higher wins, and neither "
+             "reaches the other or +3V3.  An external bias tee of up to 5 V on\nANT %s back-feeds nothing.  No DC flows in "
+             "the splitter: C%d01 and C%d55 block it.  FAULT is open drain (low on a fault)." % (side, h, side, h, side, h, h),
+             size=1.0)
+    U.S.text(X_JACK - 10.16, y - 40.64, "ANT %s: the antenna, GNSS 1160-1615 MHz.  The pod powers it at about 2.9 V;\n"
+             "the on-board splitter feeds the pod's L1 chain and UBLOX %s.\nFit a 50 ohm cap on UBLOX %s when nothing is on it."
+             % (side, side, side), size=1.0)
+    return xs + 45.72
+
+
 def lane(L, y):
     """Lane L (0 or 1) on the line y: references h01... with h = 7 (lane 0) or 8 (lane 1); nets G<L>_... ."""
     global X_TRUNK
@@ -185,20 +336,27 @@ def lane(L, y):
     title(20.32, y - 104.0, "GNSS lane %d (antenna %d, beside channel %s's flip-flop): L1 front end, sampler, RX mux"
           % (L, L + 1, ch), size=2.2)
     # --- the input: the jack, its ESD, the DC block -------------------------------------------------------------------
-    j = part(key("JACK"), "J%d01" % h, X_JACK, y, mirror="y", value=("GNSS IN %d" % L) if U.RC3 >= 2 else "GNSS %d" % (L + 1),
+    j = part(key("JACK"), "J%d01" % h, X_JACK, y, mirror="y", value=("ANT %s" % "AB"[L]) if U.RC3 >= 10 else
+             ("GNSS IN %d" % L) if U.RC3 >= 2 else "GNSS %d" % (L + 1),
              ref_at=(X_JACK - 5.08, y - 8.89), val_at=(X_JACK - 5.08, y - 3.81))       # (mirrored: see MIRROR)
     gnd(*j.pin(pn("JACK", "GND")))
     xj = j.pin(pn("JACK", "SIG"))[0]
-    U.S.text(X_JACK - 10.16, y - 13.97, "GNSS %d IN" % (L + 1), size=1.8, bold=True)
-    U.S.text(X_JACK - 10.16, y + 24.13, "L1 from the antenna's splitter port.\nThe ZED-F9P powers the antenna\nthrough its "
-             "own port; DC stops\nat the 33 pF.", size=1.0)
+    U.S.text(X_JACK - 10.16, y - 13.97, ("ANT %s" % "AB"[L]) if U.RC3 >= 10 else "GNSS %d IN" % (L + 1), size=1.8, bold=True)
+    if U.RC3 < 10:
+        U.S.text(X_JACK - 10.16, y + 24.13, "L1 from the antenna's splitter port.\nThe ZED-F9P powers the antenna\nthrough its "
+                 "own port; DC stops\nat the 33 pF.", size=1.0)
     xe = xj + 12.7
     W((xj, y), (xe, y))
     nm(xj + 1.27, y, n("JACK"))
     J(xe, y)
-    down("ESD", xe, y, ref="D%d01" % h, fsize=1.27)
-    a, b = ser("C 33pF", "C%d01" % h, xe + 12.7, y)
-    W((xe, y), a)
+    down("ESD GNSS" if U.RC3 >= 10 else "ESD", xe, y, ref="D%d01" % h, fsize=1.27, text="left" if U.RC3 >= 10 else "right")
+    if U.RC3 >= 10:
+        xin = splitter(L, xe, y)                       # the splitter, the UBLOX jack, the antenna's bias
+        a, b = ser("C 33pF", "C%d01" % h, xin + 10.16, y)
+        W((xin, y), a)
+    else:
+        a, b = ser("C 33pF", "C%d01" % h, xe + 12.7, y)
+        W((xe, y), a)
     # --- four stages: SAW, matching L, LNA; the 10 dB pi-pad (thin film) after the second ----------------------------
     ao = stage(L, 0, b[0], y, n("N1"))
     ao = stage(L, 1, ao[0], y, n("O0"))
@@ -418,7 +576,7 @@ def lane(L, y):
     # --- the cans, the notes ------------------------------------------------------------------------------------------
     note(xd2 - 92.0, y - 62.0, "Test access (TELEMETRY.md item 9): the sampler's D input, behind 1 k, to an SMT MMCX above "
          "the line (a bench test point; Prompt 45: no U.FL).", cols=60, size=1.27)
-    shields(L, 43.18, y + 50.8)
+    shields(L, 43.18 + (DX10 + 76.2 if U.RC3 >= 10 else 0.0), y + 50.8)
     note(150.0, y - 92.0, "Front end (FRONTEND.md 2.3).  SAFFB1G56AC0F0A: Murata SAW filter, 1559-1606 MHz, four a lane.  "
          "BGA524N6: Infineon GNSS low-noise amplifier, 19.6 dB, 0.55 dB NF, four a lane.  73 dB in all, with the 10 dB "
          "pad between the second and third LNA (set for a 28 dB antenna; 17 dB for 35 dB).  At the sampler: -9.8 dBm of "
@@ -645,6 +803,9 @@ def build(S):
     hier(xh, ys[-1], "S_RX_SEL", "input", 0)
     U.S.text(xr + 8.89, ys[-1] + 10.16, "S_RX_SEL (%s): 10 k to ground,\nloopback by default" % sname("S_RX_SEL"), size=1.0)
     # the shared column
+    global X_SHARED
+    if U.RC3 >= 10:
+        X_SHARED = 736.6 + DX10
     supply(X_SHARED, 78.74)
     f9p(X_SHARED, 259.08, "A")
     f9p(X_SHARED, 472.44, "B")

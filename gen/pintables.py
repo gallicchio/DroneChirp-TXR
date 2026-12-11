@@ -2415,6 +2415,27 @@ PINS['TPS22975'] = dict(
     notes=['ON: VIH 1.1-1.2 V minimum, VIL 0.5 V maximum (lines 245-248), leakage 0.1 uA (line 304).'],
 )
 
+# (RC3 revision 10, pod agent 24) TPS2553DBVR, each GNSS lane's antenna-bias limiter: a fixed-on current-limited
+# switch (EN tied to IN, no control line), 110-150 mA with RILIM 210 k, FAULT to a test pad
+PINS['TPS2553'] = dict(
+    part='TPS2553DBVR',
+    lcsc='C55266',
+    package='SOT-23-6 (TI DBV)',
+    source=("datasheets/gnss_bias/TI_TPS2553/tps2553.pdf, TI SLVS841G (txt tps2553.txt): Table 5-1 Pin Functions "
+            "(lines 153-170), the current limit (lines 318-333: RILIM 210 k, 110-150 mA), reverse leakage (line 350)"),
+    pins=[
+        dict(num='1', name='IN', kind='power_in', function='Input voltage; 0.1 uF or more to GND close to the IC', vmin=2.5, vmax=6.5,
+             quote='Table 5-1: "IN 1 ... Input voltage; connect a 0.1uF or greater ceramic capacitor"'),
+        dict(num='2', name='GND', kind='ground', function='Ground'),
+        dict(num='3', name='EN', kind='input', function='Enable, logic high turns on the switch: tied to IN (fixed on)'),
+        dict(num='4', name='FAULT', kind='output',
+             function='Active-low open-drain output: overcurrent, overtemperature or reverse voltage; to a test pad'),
+        dict(num='5', name='ILIM', kind='passive', function='Current-limit resistor to GND, 15-232 k: 210 k, 110-150 mA'),
+        dict(num='6', name='OUT', kind='power_out', function='Power-switch output'),
+    ],
+    notes=['IOS 110/130/150 mA min/typ/max at RILIM 210 k (lines 318-333); tIOS 2 us; IREV 1 uA max at VOUT 6.5 V, VIN 0 V.'],
+)
+
 PINS['HD3SS3212'] = dict(
     part='HD3SS3212IRKSR',
     lcsc='C544517',

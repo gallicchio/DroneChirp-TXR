@@ -277,6 +277,12 @@ def rc3_lib(out):
             if not os.path.exists(os.path.join(lib, os.path.relpath(os.path.join(d, f), hw)))]
     print("RC3 library: %d files added to hardware/lib's (%s); %d changed, %d missing"
           % (len(added), ", ".join(sorted(added)) or "none", len(changed), len(gone)))
+    # (pod agent 24, revision 10) RC3's own library changes, each adopted for a frozen set: the B8666's mask and paste
+    # margins (frozen_hw_rc3_9m/FROZEN_FROM.txt, gen/footprints.b8666), carried into every revision from 10 on
+    rc3_changed = {"DroneChirp.pretty/RF360_SMD1713-10P_1.7x1.3mm.kicad_mod": 10}
+    for f in [c for c in changed if U.RC3 >= rc3_changed.get(c, 10 ** 6)]:
+        print("RC3 library: %s changed, as adopted for RC3 (revision %d on)" % (f, rc3_changed[f]))
+        changed.remove(f)
     if changed or gone:
         raise SystemExit("RC3 library differs from hardware/lib beyond additions: changed %s, missing %s" % (changed, gone))
     return lib
@@ -312,9 +318,10 @@ def main():
     U.RC3 = rc3_arg()
     lib_hw = HW                                          # the library is hardware/'s, or (RC3 revision 2 on) the set's own
     if U.RC3 >= 2:
-        import parts, symbols
+        import parts, symbols, footprints
         parts.use_rc3(U.RC3)
         symbols.use_rc3(U.RC3)
+        footprints.use_rc3(U.RC3)
         out = rc3_dir(U.RC3)
         os.makedirs(out, exist_ok=True)
         LIBSRC = rc3_lib(out)

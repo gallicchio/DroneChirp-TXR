@@ -227,6 +227,23 @@ def rc3_paths():
                                          ("=NET", "VIO")]
         out["RC3-6 REF_MON's N bias"] = [("U105", "4"), ("R153", "1"), ("R153", "2"), ("R152", "1"), ("R152", "2"),
                                          ("=NET", "GND")]
+    if has("U750"):                      # item 10 (pod agent 24, 2026-12-11): the GNSS splitter and the antenna bias
+        for lane, g in enumerate("78"):
+            out["RC3-10 GNSS %d UBLOX branch" % lane] = [("J%s01" % g, "1", r"^L%s5[02] " % g),
+                                                         ("J%s03" % g, "1", r"^C%s55 33pF$" % g)]
+            out["RC3-10 GNSS %d isolation resistors" % lane] = [("L%s50" % g, "2"), ("R%s50" % g, "1"), ("R%s50" % g, "2"),
+                                                               ("L%s52" % g, "2")]
+            out["RC3-10 GNSS %d pod bias" % lane] = [("=NET", "+3V3"), ("U%s50" % g, "1"), ("U%s50" % g, "6"),
+                                                     ("D%s03" % g, "2", r"^FB%s50 " % g), ("D%s03" % g, "1"),
+                                                     ("J%s01" % g, "1", r"^L%s54 47nH$" % g)]
+            out["RC3-10 GNSS %d receiver bias" % lane] = [("J%s03" % g, "1"), ("D%s04" % g, "1", r"^L%s55 47nH$" % g),
+                                                          ("D%s04" % g, "3"), ("J%s01" % g, "1", r"^L%s54 47nH$" % g)]
+            out["RC3-10 GNSS %d bleed" % lane] = [("D%s04" % g, "1"), ("R%s52" % g, "1"), ("R%s52" % g, "2"),
+                                                  ("=NET", "GND")]
+            out["RC3-10 GNSS %d limit" % lane] = [("U%s50" % g, "5"), ("=NET", "GND", r"^R%s53 210k$" % g)]
+            out["RC3-10 GNSS %d enable" % lane] = [("U%s50" % g, "3"), ("=NET", "+3V3")]
+            out["RC3-10 GNSS %d fault" % lane] = [("U%s50" % g, "4"), ("TP%s50" % g, "1")]
+            out["RC3-10 GNSS %d fault pull-up" % lane] = [("U%s50" % g, "4"), ("=NET", "+3V3", r"^R%s54 100k$" % g)]
     return out
 
 

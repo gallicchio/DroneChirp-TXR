@@ -525,6 +525,66 @@ RC3_PARTS["NETTIE"] = (4, P("NetTie_2", "NetTie-2_SMD_Pad0.5mm", STOCK + "NetTie
                             "shares no copper with FB401's branch (Pod layout agent 10's ruling)"))
 
 
+# ---- revision 10 (pod agent 24, 2026-12-11): the on-board GNSS splitter and the passive antenna bias -----------------
+# (docs/EXTENSIONS.md 1; DECISIONS 2026-12-11.)  Each lane: the ANT jack -> ESD -> a two-section lumped Wilkinson
+# (sim/gnss_splitter.py: 1160-1615 MHz, the SAW's reflection out of L1) -> the pod's chain and, through a 33 pF DC block,
+# a new UBLOX jack.  The antenna's DC: +3V3 -> TPS2553 (110-150 mA, fixed on) -> ferrite -> one anode of a dual
+# common-cathode Schottky; the UBLOX jack's centre -> choke -> the other anode; the cathode -> choke -> the antenna node
+# (sim/gnss_bias.py).  Stock: tools/jlc_api.py, 2026-12-11.
+def _r10(sym, fp, lib, code, mpn, value, match, note):
+    return (10, P(sym, fp, lib, code, mpn, value, match, note))
+
+
+_IND = STOCK + "Inductor_SMD"
+_CAP = STOCK + "Capacitor_SMD"
+_RES = STOCK + "Resistor_SMD"
+RC3_PARTS.update({
+    "L 9.5nH": _r10("L", "L_0402_1005Metric", _IND, "C167489", "LQW15AN9N5G00D", "9.5nH", ["9.5nH", "0402"],
+                    "GNSS splitter, each arm's first L (L1): Murata wirewound +-2 %, Q 30+ at 1.5 GHz (15,574 in stock)"),
+    "L 7.5nH": _r10("L", "L_0402_1005Metric", _IND, "C82918", "LQW15AN7N5G00D", "7.5nH", ["7.5nH", "0402"],
+                    "GNSS splitter, each arm's second L (L2): Murata wirewound +-2 % (16,656 in stock)"),
+    "L 47nH CHOKE": _r10("L", "L_0402_1005Metric", _IND, "C237556", "LQW15AN47NG80D", "47nH", ["47nH", "0402"],
+                         "GNSS antenna-bias chokes (antenna node, UBLOX node): 440 mA, 0.648 ohm, SRF 3.2 GHz or more; "
+                         "356-532 ohm over 1160-1615 MHz, 0.041 dB shunt loss (Murata's LQW15AN47NG8Z model; 13,842 in "
+                         "stock; the 8ZD listing C6652891 has none)"),
+    "C 1.0pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C72134", "GJM1555C1H1R0WB01D", "1.0pF", ["1pF", "0402"],
+                        "GNSS splitter, each output's shunt (Co): C0G +-0.05 pF (56,194 in stock)"),
+    "C 1.6pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C88881", "GJM1555C1H1R6WB01D", "1.6pF", ["1.6pF", "0402"],
+                        "GNSS splitter, the common port's shunt (Cc): C0G +-0.05 pF (5,529 in stock; the filter rows' "
+                        "part); 1.6 pF with the ESD103's 0.13 pF at the jack (sim/gnss_splitter.py)"),
+    "C 1.9pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C524559", "GJM1555C1H1R9WB01D", "1.9pF", ["1.9pF", "0402"],
+                        "GNSS splitter, each arm's middle shunt (Cm): C0G +-0.05 pF (6,138 in stock)"),
+    "R 120": _r10("R", "R_0402_1005Metric", _RES, "C25079", "0402WGF1200TCE", "120", ["120Ω", "0402"],
+                  "GNSS splitter, R1 across the middle nodes (Basic)"),
+    "R 270": _r10("R", "R_0402_1005Metric", _RES, "C25099", "0402WGF2700TCE", "270", ["270Ω", "0402"],
+                  "GNSS splitter, R2 across the outputs (300 ohm, Preferred C25102, holds too, with 0.1 dB less margin "
+                  "over tolerance)"),
+    "R 210k": _r10("R", "R_0402_1005Metric", _RES, "C58827", "0402WGF2103TCE", "210k", ["210kΩ", "0402"],
+                   "TPS2553 RILIM: 110-150 mA (TI SLVS841G, the current-limit table)"),
+    "TPS2553": _r10("TPS2553", "SOT-23-6", SOT, "C55266", "TPS2553DBVR", "TPS2553", ["TPS2553DBVR"],
+                    "GNSS antenna-bias limiter, one a lane: a current-limited switch held on (EN to IN, no control "
+                    "line), 110-150 mA, 2 us to limit, 85 mohm; reverse blocking (the coordinator's ruling 2, "
+                    "2026-12-11); 17,430 in stock"),
+    "D POD": _r10("D_Schottky", "D_SOD-323", STOCK + "Diode_SMD", "C426867", "PMEG4005AEA,115", "PMEG4005AEA",
+                  ["PMEG4005AEA"], "GNSS antenna bias, the pod's diode of the OR (Nexperia, 40 V 0.5 A, low VF: about "
+                  "0.25 V at 30 mA; its leakage only reaches +3V3, and the TPS2553 blocks it when the pod is off; "
+                  "sim/gnss_bias.py); 3,003 in stock"),
+    "D UBLOX": _r10("D_Schottky_SOT23", "SOT-23", SOT, "C85084", "BAT54,215", "BAT54", ["BAT54,215"],
+                    "GNSS antenna bias, the receiver's diode of the OR (Nexperia BAT54, SOT-23: 1 A, 2 NC, 3 K; 30 V, "
+                    "Tj 150 C, Rth(j-a) 500 K/W): low leakage, so the 10 k bleed holds an open UBLOX jack near 0 V; "
+                    "survives a receiver's 150 mA into a shorted antenna (sim/gnss_bias.py); 20,749 in stock"),
+    "ESD GNSS": _r10("D_TVS", "Infineon_TSLP-2-20", "gen", "C535146", "ESD103-B1-02EL E6327", "ESD103", ["ESD103-B1-02EL"],
+                     "the four GNSS jacks' ESD (ANT and UBLOX, both lanes): Infineon, bidirectional TVS, 15 V working, "
+                     "trigger 21 V, 0.09 pF typical, +-10 kV contact; for 5 V of antenna bias (the coordinator's ruling "
+                     "3; PESD0402V05: 5.0 V continuous, a 450 V polymer trigger).  267 in stock (2026-12-11): about 66 "
+                     "boards"),
+    "R 1": _r10("R", "R_0402_1005Metric", _RES, "C25086", "0402WGF100KTCE", "1", ["1Ω", "0402"],
+                "GNSS bias feed: damps the ferrite against the 10 uF (a 9.8 dB peak at 62 kHz without it) (Preferred)"),
+    "FB BIAS": _r10("Ferrite_Bead", "L_0603_1608Metric", _IND, "C85833", "BLM18KG601SN1D", "600R@100MHz",
+                    ["BLM18KG601SN1D"], "GNSS antenna-bias feed's ferrite (the pod's FB600 part): with 1 ohm and "
+                    "10 uF + 100 nF, 51 dB or more from 1 to 100 MHz (sim/gnss_bias.py)"),
+})
+
 def use_rc3(n):
     """Add RC3's parts for netlist revision n to PARTS (gen/schematic.py --rc3 n; the library built for that set)."""
     for k, (first, p) in RC3_PARTS.items():
