@@ -709,3 +709,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The campaign's counts judge the 104 free ends.
   - **The In4-B flag must be cleared at pb17 or in the finish.**
   - **Next:** t101 (TX1's 12 nets on g10.1), the fold, pb17, then a 3-4 seed campaign on g10.1.
+- **9f: the +3V3_PLL trunk line is closed, and G1_INJP is pre-ruled (the coordinator, 2026-12-11, 02:39 by `date`, from
+  agent 23's reports).**
+  - Pinning pb16's +3V3_PLL trunk breaks +2V5_CML (pb18, pb19), and pinning +2V5_CML too refuses 4 rows (pb20). The
+    line is g10.1, and the finish's pll step widens +3V3_PLL from 0.20 mm.
+  - c17's g10.1 seeds came to 21/24, 17/20 and 16/18 (KiCad nets / links), all with G1_INJP in pieces. TX1 v2's In3
+    run takes G1_INJP's old corridor, and the In4-B pocket via sat on its only escape. The pocket via is dropped:
+    on c16 s1's full board In4-B has 0 flags.
+  - **Pre-ruling:** TX1 v2 stays. If the trial (t103) can't route G1_INJP whole, it gets a short planned row that
+    lives with TX1 v2, checked by detour_check and the GNSS keep-out. Only if none exists does it come back with the
+    two costs side by side.
+  - The In3-In4 mode at 3.67 GHz by INJ1_P's via sits on the 3.75 GHz fundamental, so it must clear in the finish (a
+    stitch or a pinned GND via beside the via).
