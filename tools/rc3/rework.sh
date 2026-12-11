@@ -25,15 +25,19 @@ for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "re
 # its first pass against z1's 10).  ROWS_ALL=1: every plan-point and rails-stage net's rows.  ROWS_SOFT=NET,...: those
 # ripped planned nets' rows left out, the nets routed afresh with the rest (the coordinator, 22:45: the rows a
 # negotiation put there, not the electrical ones).  A call that gives DRONECHIRP_REWORK_ROWS itself keeps its own.
+# (the coordinator, 2026-12-11, from agent 23) the planned nets are read from the run's own plan: GEN=DIR's rc3_slow.json
+# when a GEN= is given (a line's gen copy: 9f's g10.1c/d differ from gen/), else gen/'s.  Before, gen/'s always.
+PLANF=$M/gen/rc3_slow.json
+for x in "$@"; do case $x in GEN=*) [ -f "${x#GEN=}/rc3_slow.json" ] && PLANF=${x#GEN=}/rc3_slow.json;; esac; done
 case " $* " in *" DRONECHIRP_REWORK_ROWS="*) ;; *)
   ROWS=$(python3 -c "
 import json, sys
-d = json.load(open('$M/gen/rc3_slow.json'))['nets']
+d = json.load(open('$PLANF'))['nets']
 ripped = set(sys.argv[1].split(','))
 soft = set(sys.argv[3].split(','))
 print(','.join(n for n in d if (d[n].get('stage') or 'plan') not in ('early', 'local') and (sys.argv[2] == '1' or n in ripped)
                and n not in soft))" "$NETS" "${ROWS_ALL:-0}" "${ROWS_SOFT:-}")
-  [ -n "$ROWS" ] && { echo "rework.sh: planned nets' rows relaid as planned copper: DRONECHIRP_REWORK_ROWS=$ROWS"; set -- "$@" DRONECHIRP_REWORK_ROWS=$ROWS; };;
+  [ -n "$ROWS" ] && { echo "rework.sh: planned nets' rows (from $PLANF) relaid as planned copper: DRONECHIRP_REWORK_ROWS=$ROWS"; set -- "$@" DRONECHIRP_REWORK_ROWS=$ROWS; };;
 esac
 bash $M/tools/rc3/launch.sh $N HW=$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m} PLACEMENT=$M/tools/rc3/placement_rc3_$PT.json SEED=$SEED \
     DRONECHIRP_REV=rc3 DRONECHIRP_REWORK_ONLY=1 DRONECHIRP_SIG_POP=4 DRONECHIRP_REPAIR_S=2400 DRONECHIRP_REPAIR_MORE=1 \
