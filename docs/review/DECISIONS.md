@@ -779,3 +779,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       +3V3_RF PASS; no new cavity flags.
     - The fallback is pb17's east feed with its B stretch planned at 0.5 mm.
     - g10.1h is rejected.
+- **9f's +3V3_PLL feed is fixed by t112; g10.1d is the 9f plan (the coordinator, 2026-12-11, 07:18 by `date`).**
+  - t109's 0.8 trunk was tried with +2V5_CML's five B 0.4 rows by R496 pinned at the plan point.
+  - Results: 0 refused; rails whole in KiCad; G1_INJP, Q501-G, U301-R_N and INJ0_N whole.
+  - **+3V3_PLL is 0.677 % after the pll step** (1.143 % planned). +3V3_RF is 0.736 %, +2V5_CML 0.117 %.
+  - clk_clear 0 and detour 0; P2f 2.84 ps.
+  - g10.1d (build/rc3/rc3_slow_g101d.json, ed757fca844d) is in test as pb23.
+  - Pre-approved: a lay_slow key alias ("NET#stage"), only in the 9f gen copy and only additive.
+  - t112's new In1-In3 3.872 GHz flag by INJ0_N goes to the finish's cav step. If it survives, it comes to the
+    coordinator.
