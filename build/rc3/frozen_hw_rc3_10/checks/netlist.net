@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-12-11T11:06:50")
+		(date "2026-12-11T12:08:31")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -48370,7 +48370,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b999e2b3-5ed7-16aa-dac4-3c46fcd12db5")
+			(tstamps "28e39fe9-b583-420c-f44a-a79b3fc3f51e")
 			(units
 				(unit
 					(name "A")
@@ -48436,7 +48436,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1bf6ec7f-c439-31e9-4a5a-fb6d04bcd887")
+			(tstamps "90949a73-7c9b-c40e-c923-67604e149589")
 			(units
 				(unit
 					(name "A")
@@ -48502,7 +48502,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d0efeff7-260e-0161-7cc1-95544de37e27")
+			(tstamps "63364e04-2926-13c1-0a25-c1d649d3c70b")
 			(units
 				(unit
 					(name "A")
@@ -48568,7 +48568,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5408a5d6-68a1-26a0-0e67-e5fb0535e01d")
+			(tstamps "ca91c58e-923b-c49e-f084-bcf0700e6daa")
 			(units
 				(unit
 					(name "A")
@@ -48634,7 +48634,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b6cdcd77-8512-6aba-c7e3-a91c38b4fe90")
+			(tstamps "fd22046f-bc13-ac9d-cd31-34c266a32b91")
 			(units
 				(unit
 					(name "A")
@@ -48700,7 +48700,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "21cab20f-c6f9-13d8-839b-93f1722c73e4")
+			(tstamps "2a35440f-1d1b-1cd4-cdd2-15c124146121")
 			(units
 				(unit
 					(name "A")
@@ -48766,7 +48766,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "faaea8d0-78d2-703b-7ef7-d8bb4a410dc3")
+			(tstamps "537e5f2c-46dd-55f1-0d6a-eccc88b2bf06")
 			(units
 				(unit
 					(name "A")
@@ -48832,7 +48832,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7b64f8f9-be26-0354-8d03-9f5adc989cd9")
+			(tstamps "3f285291-d127-e1e3-1dfb-617e88bfcab5")
 			(units
 				(unit
 					(name "A")
@@ -48898,7 +48898,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d94ae1cc-6520-84fd-b4b4-fbc4f6068eee")
+			(tstamps "840ef96f-fafa-3293-57d2-b842ed802daf")
 			(units
 				(unit
 					(name "A")
@@ -48964,7 +48964,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a6fd88c5-8778-c358-1164-a9e0165a09d5")
+			(tstamps "86ec1146-e10f-bd8f-6629-a7f5d3a3f845")
 			(units
 				(unit
 					(name "A")
@@ -49030,7 +49030,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e312e9dc-babe-7234-b889-8330be6c2d80")
+			(tstamps "051837fc-b418-2216-3002-c72e80e0f733")
 			(units
 				(unit
 					(name "A")
@@ -49096,7 +49096,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "62d4bc8a-70ee-bde2-0f6a-b12eeee606d4")
+			(tstamps "904f68c6-79fa-facf-5a79-4d56fef7a1a6")
 			(units
 				(unit
 					(name "A")
@@ -49162,7 +49162,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dc778ef8-d110-2634-c2ad-a9c7b0e84b1a")
+			(tstamps "630e6a8e-f03d-ac00-b460-1bcabddec047")
 			(units
 				(unit
 					(name "A")
@@ -49228,7 +49228,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7387c169-ee74-d379-89e1-05b0e9feeea5")
+			(tstamps "1accc311-151a-c20b-7abf-2695530b422a")
 			(units
 				(unit
 					(name "A")
@@ -49294,7 +49294,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c89fb0b3-c5f6-d931-d8ec-0cc7fb580fcd")
+			(tstamps "a0970d8b-f6f7-bab3-f6ce-200049d55937")
 			(units
 				(unit
 					(name "A")
@@ -49360,7 +49360,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8880ae7b-c69d-941f-aa44-4c2c5cd24e16")
+			(tstamps "f8f42492-c650-78bf-a0cd-d18016366029")
 			(units
 				(unit
 					(name "A")
@@ -49426,7 +49426,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5aa8259f-4bce-344f-bba7-150f6335b467")
+			(tstamps "6fa7994c-51cc-9cf2-455a-841d3b6948a7")
 			(units
 				(unit
 					(name "A")
@@ -49492,7 +49492,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8425fc6e-58ca-eaf8-3b01-19a0cda9dea2")
+			(tstamps "2eb6d53c-21ea-cddf-44f5-2db9d2636894")
 			(units
 				(unit
 					(name "A")
@@ -49558,7 +49558,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c453ee0f-4c5d-b642-bfac-49d6a454df18")
+			(tstamps "e4fab34a-42f7-b835-45fc-5ac311026c8f")
 			(units
 				(unit
 					(name "A")
@@ -49624,7 +49624,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "efdc4921-f7a4-e8da-f52a-049f36b8cfb6")
+			(tstamps "ad315e76-2f41-64ef-1d83-ead9995c1884")
 			(units
 				(unit
 					(name "A")
@@ -49690,7 +49690,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "66f453a1-52e7-afca-415d-d059b62f3f52")
+			(tstamps "16b0de24-62fa-620d-f9fe-685d752921d2")
 			(units
 				(unit
 					(name "A")
@@ -49756,7 +49756,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "87670b8b-0ee5-d3b9-2768-2e19c0fbd106")
+			(tstamps "2792d451-a0d5-4a53-356f-b1a2d22977ce")
 			(units
 				(unit
 					(name "A")
@@ -49822,7 +49822,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2f33e29d-d31a-a9f0-9a32-050e56984354")
+			(tstamps "15f7324e-91ee-75b6-e566-4a8b98bb4c0f")
 			(units
 				(unit
 					(name "A")
@@ -49888,7 +49888,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9162a9bd-e6b1-451f-7de3-7a4578564827")
+			(tstamps "e81cfaeb-f27d-694f-d2bb-5c86800db220")
 			(units
 				(unit
 					(name "A")
@@ -49954,7 +49954,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fa38d525-2c68-27db-607f-826fc961feed")
+			(tstamps "5ec3ca1c-3f3d-e9dd-0559-8433eda1ea2f")
 			(units
 				(unit
 					(name "A")
@@ -50020,7 +50020,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e7e87174-5c9e-a3ec-4931-996fed101237")
+			(tstamps "fd19be1e-9611-f116-8567-fb3103a34ba0")
 			(units
 				(unit
 					(name "A")
@@ -50086,7 +50086,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2f06d992-1540-858d-91d0-673855c05e44")
+			(tstamps "658000e0-eeb7-00eb-52f2-e5c9b4a1561d")
 			(units
 				(unit
 					(name "A")
@@ -50152,7 +50152,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c1b64bf0-cbc5-8015-4e0a-fdeecda2cd33")
+			(tstamps "915f0308-212d-3d36-7f99-bea05fd8da19")
 			(units
 				(unit
 					(name "A")
@@ -50218,7 +50218,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "badce07a-aa7e-b2d4-487f-77e9262634c2")
+			(tstamps "ea8d444c-2a16-4a47-44fe-9e2486c0a64e")
 			(units
 				(unit
 					(name "A")
@@ -50284,7 +50284,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9a5a26d4-d2e4-c936-3cb8-7a489c8e203a")
+			(tstamps "93f690ad-9279-28ed-58bd-15a434961879")
 			(units
 				(unit
 					(name "A")
@@ -50746,7 +50746,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8984e560-13ed-f6ee-1b4a-70a109f85f16")
+			(tstamps "4728027e-b6a8-3839-e75d-aa7c5a9b24ff")
 			(units
 				(unit
 					(name "A")
@@ -50812,7 +50812,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "01f62efa-160c-4af8-2b72-a0c891d5ecbf")
+			(tstamps "4fff0ba5-32d0-c70b-80fd-d7acfd576218")
 			(units
 				(unit
 					(name "A")
@@ -50878,7 +50878,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "362c09b9-d260-f0b5-fd5a-108cf376d4b6")
+			(tstamps "6a504e1d-c667-fede-e44f-0696642e3831")
 			(units
 				(unit
 					(name "A")
@@ -50944,7 +50944,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "01c9b27c-6439-f1ec-2d33-b3e09a776a78")
+			(tstamps "f2525684-554f-365b-35b4-105c361a0512")
 			(units
 				(unit
 					(name "A")
@@ -51010,7 +51010,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "13f30dea-3802-1d1b-6f83-1b45e829b96e")
+			(tstamps "3aabc01b-72eb-541b-af69-407ab6021d7d")
 			(units
 				(unit
 					(name "A")
@@ -51076,7 +51076,139 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8e3f66d5-fcf8-7be4-5726-4fe3bcf092c9")
+			(tstamps "a83e3e95-8524-bd66-d0f6-2a9fd5511714")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C762")
+			(value "4.7uF")
+			(footprint "DroneChirp:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C19666")
+				(field
+					(name "MPN") "CL10A475KO8NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C19666")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A475KO8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "cbfd0f9d-da3a-0cbc-c217-7d958a0cd7dd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C763")
+			(value "100nF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1525")
+				(field
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1525")
+			)
+			(property
+				(name "MPN")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "315fcf3e-c63a-0ae6-e951-b69f1da06051")
 			(units
 				(unit
 					(name "A")
@@ -51142,7 +51274,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b555f3fc-2d84-b72c-0cba-2726e8f11702")
+			(tstamps "1dca2c2c-7042-b5e5-1355-461993a81203")
 			(units
 				(unit
 					(name "A")
@@ -51208,7 +51340,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8421f399-4dbf-8791-5730-55c6be728229")
+			(tstamps "731afa98-0757-ed60-f24e-4815143d1d03")
 			(units
 				(unit
 					(name "A")
@@ -51274,7 +51406,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a4417ea4-bad5-e639-d6f5-b92c4e1ad769")
+			(tstamps "9d64e4aa-fa99-0fd7-4d86-36a0af86bafa")
 			(units
 				(unit
 					(name "A")
@@ -51340,7 +51472,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1951b6b6-bd63-12a5-0d57-a42b34de0cf2")
+			(tstamps "2261203a-e790-3e5a-feae-3c1fadd86b28")
 			(units
 				(unit
 					(name "A")
@@ -51406,7 +51538,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e4c96685-7190-6639-8175-ce1dd999bde2")
+			(tstamps "a109f16c-4472-2cbc-6f83-c4df65484044")
 			(units
 				(unit
 					(name "A")
@@ -51472,7 +51604,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5f53899f-0d87-fdbc-024f-0b81dda5c5a4")
+			(tstamps "d04cd3e3-cfba-b0ff-01fe-09188d0e0e69")
 			(units
 				(unit
 					(name "A")
@@ -51538,7 +51670,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "db21d272-af77-fbd6-56f5-645aa9f16be9")
+			(tstamps "f33ee8ec-90c6-c898-ff6a-f6a3bd98cab5")
 			(units
 				(unit
 					(name "A")
@@ -51604,7 +51736,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2ec1cab8-7997-be87-273d-eec6a8cfd209")
+			(tstamps "024e5458-5a88-d7b1-a3ee-b5ea6a746972")
 			(units
 				(unit
 					(name "A")
@@ -51670,7 +51802,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6f26cdb7-c9e7-e29a-e252-261756ad295d")
+			(tstamps "3744d09c-bf91-0220-d146-f0f2143b81bb")
 			(units
 				(unit
 					(name "A")
@@ -51736,7 +51868,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f5062412-b607-e9a6-c158-31b22dfc2ade")
+			(tstamps "e1732dcf-3726-a8ab-0ad5-79ade1963d2a")
 			(units
 				(unit
 					(name "A")
@@ -51802,7 +51934,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "782f5401-8efb-3c02-0b22-af249719b0bb")
+			(tstamps "ec6607e3-54aa-ca4d-2f8f-7729e0f003d4")
 			(units
 				(unit
 					(name "A")
@@ -51868,7 +52000,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7f18f17c-cc0e-cfb6-3975-58429e0b4f8a")
+			(tstamps "17af7530-12a9-27ea-2685-4fcd5f69e7bc")
 			(units
 				(unit
 					(name "A")
@@ -51934,7 +52066,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fff7265e-ca87-a276-8a78-3bf7f0cd47b9")
+			(tstamps "0213feaf-75bd-d76a-954a-52e7c18369fc")
 			(units
 				(unit
 					(name "A")
@@ -52000,7 +52132,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8143f6e0-96dc-8624-4e68-55f4f885914e")
+			(tstamps "f034d663-eff8-efef-ed0b-cfae114a0bc9")
 			(units
 				(unit
 					(name "A")
@@ -52066,7 +52198,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3d1a1b03-1a30-e725-a5d9-aaed7af176e6")
+			(tstamps "6264f65e-eb4e-bfff-d4b5-ce71e78e6cbe")
 			(units
 				(unit
 					(name "A")
@@ -52132,7 +52264,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d3fc9cc8-110a-3ad3-817e-0d190153200a")
+			(tstamps "621cf3a8-a871-2be7-7fba-d15275e9085f")
 			(units
 				(unit
 					(name "A")
@@ -52198,7 +52330,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2015a96a-8da1-00a2-e961-cfefa594d3ba")
+			(tstamps "f4178a43-b492-d466-2846-86f5024aca17")
 			(units
 				(unit
 					(name "A")
@@ -52264,7 +52396,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "975bfc20-3b7b-e60d-bbc3-ff96e37327e1")
+			(tstamps "68919d04-260d-e560-f26f-7c816c1f7868")
 			(units
 				(unit
 					(name "A")
@@ -52330,7 +52462,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ee96bc58-687d-5804-b0d1-63b8132fa560")
+			(tstamps "3548ea19-2c84-6f23-3dd8-238cd6f14c4f")
 			(units
 				(unit
 					(name "A")
@@ -52396,7 +52528,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "873c398f-0997-e172-f39b-0d4a0661cf8b")
+			(tstamps "fa5ed9e5-2f5a-b74d-b939-eda71fe310f8")
 			(units
 				(unit
 					(name "A")
@@ -52462,7 +52594,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3c420ee1-1ac9-ada4-8e47-8db54724a4e7")
+			(tstamps "025ac162-2c55-292d-724c-1168166442f8")
 			(units
 				(unit
 					(name "A")
@@ -52528,7 +52660,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ddd1e326-e41e-cf61-86eb-4bef4873ec8a")
+			(tstamps "8e837926-ea91-3fc6-70b9-6390c1beae1f")
 			(units
 				(unit
 					(name "A")
@@ -52594,7 +52726,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d462824e-994f-3d86-87b0-4359b3347158")
+			(tstamps "4adbb426-7b87-d310-5c21-6ec9bbe9fb73")
 			(units
 				(unit
 					(name "A")
@@ -52660,7 +52792,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cb776e1d-fd39-5218-f3a0-2f0f266f0474")
+			(tstamps "88d88c10-ea8b-9062-e566-32ac7a4908b7")
 			(units
 				(unit
 					(name "A")
@@ -52726,7 +52858,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2af4c563-e3aa-0f65-1e8e-616e6ed09cb7")
+			(tstamps "c327deb5-88eb-4c69-dd20-27508907451d")
 			(units
 				(unit
 					(name "A")
@@ -52792,7 +52924,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "112fac4f-4d81-7dbf-d9d6-b8836ec3fdb2")
+			(tstamps "ce783dd1-9079-472d-bd72-5ead63a0b445")
 			(units
 				(unit
 					(name "A")
@@ -52858,7 +52990,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5a91bb39-0fb8-6ba8-7bf9-4b24fc052758")
+			(tstamps "6e9fa9a5-cce2-86a2-5929-9e43b81f5248")
 			(units
 				(unit
 					(name "A")
@@ -52924,7 +53056,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c451f72e-8089-eede-9572-914ccb1b37e6")
+			(tstamps "256470f5-fe68-0f23-b3bf-2571051a203d")
 			(units
 				(unit
 					(name "A")
@@ -52990,7 +53122,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2736d1f5-8e26-e1dc-6688-4cd90625c5d8")
+			(tstamps "70bf100f-3017-b41a-387f-69ea427ed633")
 			(units
 				(unit
 					(name "A")
@@ -53056,7 +53188,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e5c61941-f054-71ae-a4f4-33482ec61b2d")
+			(tstamps "6e3052ec-5e49-2c17-91c2-be5bc8000c78")
 			(units
 				(unit
 					(name "A")
@@ -53122,7 +53254,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "05f1d235-daec-cb88-bc1b-4cb89b9ccb36")
+			(tstamps "2e98f48f-93e7-25bb-a891-dcf37ed9a105")
 			(units
 				(unit
 					(name "A")
@@ -53188,7 +53320,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a9e1d321-86de-dd52-cadc-c1422d713021")
+			(tstamps "ed9e5ff7-a956-c090-2656-79097c406d6c")
 			(units
 				(unit
 					(name "A")
@@ -53254,7 +53386,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e3890a8-cc29-cb71-bb77-2974d93ac9df")
+			(tstamps "a9dc9132-9546-7104-322a-398452b79130")
 			(units
 				(unit
 					(name "A")
@@ -53320,7 +53452,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ab539c93-337d-3f62-317e-831838a54c7a")
+			(tstamps "2f445db7-ba6b-0f3a-1ad4-8538ed1a9192")
 			(units
 				(unit
 					(name "A")
@@ -53386,7 +53518,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "91203292-8f05-6c11-d69d-0516bfce964e")
+			(tstamps "7abd5bf1-48bc-7008-817e-a809ee484b38")
 			(units
 				(unit
 					(name "A")
@@ -53452,7 +53584,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1cf72eb0-5a8d-48f5-ef8e-2284a21db5be")
+			(tstamps "9e61f7aa-e47f-da83-7761-ce7dc5e4cf43")
 			(units
 				(unit
 					(name "A")
@@ -53518,7 +53650,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c5a71643-885d-84e1-fc45-ff3191e817fc")
+			(tstamps "a74501e8-99cc-5ffa-35c8-d2e201196c20")
 			(units
 				(unit
 					(name "A")
@@ -53584,7 +53716,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "443b29f3-79e7-0f2f-f2c1-de38420c3c1a")
+			(tstamps "e42331f3-0a84-c7a9-02b9-755d667413ab")
 			(units
 				(unit
 					(name "A")
@@ -53650,7 +53782,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c389ab22-f123-c40c-5728-4c7eb7be827f")
+			(tstamps "18b941e3-1c45-397e-fe52-99d36ad0c1de")
 			(units
 				(unit
 					(name "A")
@@ -53716,7 +53848,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "652c9bf2-c867-5748-00ff-8e69e3121442")
+			(tstamps "000fca63-d2f8-a118-e53e-e8841fd1e727")
 			(units
 				(unit
 					(name "A")
@@ -53782,7 +53914,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1d6b9411-2974-a757-5a32-712826dd66fb")
+			(tstamps "e3af0030-277f-de91-592a-c1af827e9038")
 			(units
 				(unit
 					(name "A")
@@ -53848,7 +53980,139 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f8cdca9f-340d-e72d-dbe4-1ee80750e2d9")
+			(tstamps "ada70d97-50f6-51ef-7fe2-62a7546a9eba")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C862")
+			(value "4.7uF")
+			(footprint "DroneChirp:C_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "C19666")
+				(field
+					(name "MPN") "CL10A475KO8NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C19666")
+			)
+			(property
+				(name "MPN")
+				(value "CL10A475KO8NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "6d5820b5-5e32-8bb1-3847-87b06a008d98")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C863")
+			(value "100nF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C1525")
+				(field
+					(name "MPN") "CL05B104KO5NNNC")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1525")
+			)
+			(property
+				(name "MPN")
+				(value "CL05B104KO5NNNC")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "e892397e-5a60-a332-e0cf-3f10c6bf38aa")
 			(units
 				(unit
 					(name "A")
@@ -53914,7 +54178,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cf3f0d3b-7a32-27ff-c02f-09f5d61c3b89")
+			(tstamps "670b14c3-64d8-0bdd-19e9-ef9b90f70d2e")
 			(units
 				(unit
 					(name "A")
@@ -53980,7 +54244,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b2368ea4-3b5d-ccc9-ad42-efed2627edbc")
+			(tstamps "79b0ce48-e99a-2396-8882-16af210981f4")
 			(units
 				(unit
 					(name "A")
@@ -54046,7 +54310,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e8cbbc11-6860-d51e-ef62-aa515bb2cb4f")
+			(tstamps "7b2d0d2e-f3f2-3893-75a0-9b72f71ebb0b")
 			(units
 				(unit
 					(name "A")
@@ -54112,7 +54376,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b53a3930-8328-9d72-1187-6c405bc0001a")
+			(tstamps "8035b9cc-9e8a-8c44-f8ca-67e008a48d73")
 			(units
 				(unit
 					(name "A")
@@ -54178,7 +54442,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4763ccbc-1ec5-4122-cd48-c651ff9fa5b4")
+			(tstamps "fd9f3fe7-d8e8-29d1-a5f4-767150668150")
 			(units
 				(unit
 					(name "A")
@@ -54244,7 +54508,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b8eaf9b8-f6b3-f133-9916-b8a5b8a79dc6")
+			(tstamps "5a023b6e-0559-7ee8-68f7-061612ddd31a")
 			(units
 				(unit
 					(name "A")
@@ -54310,7 +54574,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dedc961a-fe51-f348-e558-b262d4e2d549")
+			(tstamps "4b65477f-94d6-c19a-1ea8-65a7514831e7")
 			(units
 				(unit
 					(name "A")
@@ -54458,141 +54722,6 @@
 			)
 		)
 		(comp
-			(ref "D703")
-			(value "PMEG4005AEA")
-			(footprint "DroneChirp:D_SOD-323")
-			(fields
-				(field
-					(name "LCSC") "C426867")
-				(field
-					(name "MPN") "PMEG4005AEA,115")
-				(field
-					(name "Footprint") "DroneChirp:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "D_Schottky")
-				(description "Schottky diode")
-			)
-			(property
-				(name "LCSC")
-				(value "C426867")
-			)
-			(property
-				(name "MPN")
-				(value "PMEG4005AEA,115")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode Schottky")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
-			(tstamps "eb282d1e-e224-bc43-64ff-5ae951efd14e")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D704")
-			(value "BAT54")
-			(footprint "DroneChirp:SOT-23")
-			(fields
-				(field
-					(name "LCSC") "C85084")
-				(field
-					(name "MPN") "BAT54,215")
-				(field
-					(name "Footprint") "DroneChirp:SOT-23")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "D_Schottky_SOT23")
-				(description "20V, 1A very low Vf MEGA Schottky barrier rectifier, SOT-23")
-			)
-			(property
-				(name "LCSC")
-				(value "C85084")
-			)
-			(property
-				(name "MPN")
-				(value "BAT54,215")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "forward voltage diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?23*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
-			(tstamps "f977988a-472c-8926-f073-4fbd796980c1")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "D801")
 			(value "ESD103")
 			(footprint "DroneChirp:Infineon_TSLP-2-20")
@@ -54643,7 +54772,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d3b98af2-a5e7-61e0-5ef8-c9a80beb52e5")
+			(tstamps "831f886e-4dfd-f4a3-17c8-b280d304516f")
 			(units
 				(unit
 					(name "A")
@@ -54709,7 +54838,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0e243e2d-519c-9737-2813-53aaaf7798ca")
+			(tstamps "86472910-6343-713f-c62e-65ede9d8be29")
 			(units
 				(unit
 					(name "A")
@@ -54719,141 +54848,6 @@
 						)
 						(pin
 							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D803")
-			(value "PMEG4005AEA")
-			(footprint "DroneChirp:D_SOD-323")
-			(fields
-				(field
-					(name "LCSC") "C426867")
-				(field
-					(name "MPN") "PMEG4005AEA,115")
-				(field
-					(name "Footprint") "DroneChirp:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "D_Schottky")
-				(description "Schottky diode")
-			)
-			(property
-				(name "LCSC")
-				(value "C426867")
-			)
-			(property
-				(name "MPN")
-				(value "PMEG4005AEA,115")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode Schottky")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
-			(tstamps "8c35df93-75be-fe89-1e43-23defe91424c")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D804")
-			(value "BAT54")
-			(footprint "DroneChirp:SOT-23")
-			(fields
-				(field
-					(name "LCSC") "C85084")
-				(field
-					(name "MPN") "BAT54,215")
-				(field
-					(name "Footprint") "DroneChirp:SOT-23")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "D_Schottky_SOT23")
-				(description "20V, 1A very low Vf MEGA Schottky barrier rectifier, SOT-23")
-			)
-			(property
-				(name "LCSC")
-				(value "C85084")
-			)
-			(property
-				(name "MPN")
-				(value "BAT54,215")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "forward voltage diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?23*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
-			(tstamps "e776d494-289f-f542-b368-402b92afb3f5")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
 						)
 					)
 				)
@@ -54910,7 +54904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "817b9e12-d4c4-ddf3-54d4-e7680af781f4")
+			(tstamps "ea5d7134-bda8-0284-64c4-805fc9c88970")
 			(units
 				(unit
 					(name "A")
@@ -54976,7 +54970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8ec8d2dc-396f-da50-0f8f-716ed9f44b5f")
+			(tstamps "7aa1adb9-c103-33f1-8f10-db202d28a494")
 			(units
 				(unit
 					(name "A")
@@ -55042,7 +55036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6faedd7f-7df0-a372-40c1-9b4a56b8d106")
+			(tstamps "5ac28e0d-199e-80ad-20d2-551d1fc3a8e0")
 			(units
 				(unit
 					(name "A")
@@ -55108,7 +55102,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "16b18aa1-495e-339f-b280-f42bdc7dbcee")
+			(tstamps "2de7aad9-4f8b-1b47-48d0-b964151c005e")
 			(units
 				(unit
 					(name "A")
@@ -55174,7 +55168,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e376046-f718-32dc-df98-b02e043e748a")
+			(tstamps "cbd0dd27-6d85-0681-43f5-29157188f871")
 			(units
 				(unit
 					(name "A")
@@ -55240,7 +55234,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "959d0967-5880-9d77-f905-eeb2234e9287")
+			(tstamps "45e70a3f-8801-d075-74e7-f7396a01822e")
 			(units
 				(unit
 					(name "A")
@@ -55306,7 +55300,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "125d59ed-3a83-10e4-dc8c-adaeaa0e8c96")
+			(tstamps "84aa9514-f442-ff63-5dd8-087b764506a5")
 			(units
 				(unit
 					(name "A")
@@ -55372,7 +55366,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "898dc51b-26cb-c78a-6fc6-379e02cf024b")
+			(tstamps "7660ba42-bdad-f3dd-b02d-8577cecf9952")
 			(units
 				(unit
 					(name "A")
@@ -55438,7 +55432,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1d9b7790-7be5-1d1a-3333-3d45569e31ab")
+			(tstamps "49211da0-3de9-1d44-f5b8-8abbb3bca355")
 			(units
 				(unit
 					(name "A")
@@ -55504,7 +55498,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "73213b21-6c60-0712-698c-a0df823616f9")
+			(tstamps "21c85e8e-f990-02db-2f3a-9c6328a400cf")
 			(units
 				(unit
 					(name "A")
@@ -55570,7 +55564,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0628fe37-24f7-e2b3-ef96-ce8a20143310")
+			(tstamps "b66b5c03-2265-a246-11d0-0c9dfb03160e")
 			(units
 				(unit
 					(name "A")
@@ -55636,7 +55630,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "88462111-a70d-e5ef-0526-824c89c7f089")
+			(tstamps "2b6512a7-cb30-2314-6091-530029eadc14")
 			(units
 				(unit
 					(name "A")
@@ -55702,7 +55696,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7debd8ba-531e-d872-e27c-809935bb0066")
+			(tstamps "ed1387bc-9df3-a33c-9f2a-93bd06e50506")
 			(units
 				(unit
 					(name "A")
@@ -55768,7 +55762,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7846c586-c242-0bd9-ac0c-fe6adfaa7619")
+			(tstamps "eb9ff156-b755-5b05-08e0-2ad5e4c702a6")
 			(units
 				(unit
 					(name "A")
@@ -55834,7 +55828,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f358fdc5-6883-36c4-09d5-ccde5c2ce934")
+			(tstamps "48d67a34-8210-af80-e781-c3b47529616b")
 			(units
 				(unit
 					(name "A")
@@ -55900,7 +55894,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "eb82b259-c659-a07c-3489-31fd237adc81")
+			(tstamps "4c18f746-723a-a192-de94-230c081fa023")
 			(units
 				(unit
 					(name "A")
@@ -55966,7 +55960,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "792761fe-ea8a-c2f5-d1a6-a703b6699922")
+			(tstamps "2fa94026-7bc6-f877-9450-efdf6cbba0b6")
 			(units
 				(unit
 					(name "A")
@@ -56032,7 +56026,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9c2a1af4-8e9c-e524-b6af-5b86e7c1638e")
+			(tstamps "7eb36b61-dd2a-3a31-a0e8-6ceeaaaee9f6")
 			(units
 				(unit
 					(name "A")
@@ -56090,7 +56084,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "59525656-7d85-b4f6-c997-7170f52fc6a8")
+			(tstamps "2dcf3ad2-e6b0-afc3-4459-19b290d95cb5")
 			(units
 				(unit
 					(name "A")
@@ -56157,7 +56151,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0830facf-9100-7175-35d7-3e7d8237e1cb")
+			(tstamps "728c62ce-0d5e-40e1-f149-771e01238f6b")
 			(units
 				(unit
 					(name "A")
@@ -56224,7 +56218,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5193ac1e-e7c6-99a3-d2b5-408ba727304a")
+			(tstamps "db373a05-2724-2640-7491-621c74a82b1e")
 			(units
 				(unit
 					(name "A")
@@ -56291,7 +56285,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8c868100-ca65-f78a-4994-f3b9a2c06e3b")
+			(tstamps "8a973fde-9059-54e0-7f62-497fb0d22b24")
 			(units
 				(unit
 					(name "A")
@@ -56358,7 +56352,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "560bdbb3-c4b8-56fb-3eb8-2c73a7a1169b")
+			(tstamps "8eb713fd-af49-0cd9-b84e-2edf8bfd6b9d")
 			(units
 				(unit
 					(name "A")
@@ -56425,7 +56419,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3726c8de-1088-e192-376b-963530b31d12")
+			(tstamps "a3b87b20-f5e7-a111-e041-4e73ee656e69")
 			(units
 				(unit
 					(name "A")
@@ -56492,7 +56486,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c94c0b15-993e-942f-256a-41822254b7e2")
+			(tstamps "03da62dc-3d8f-47cd-fa1e-7683eb0e97b2")
 			(units
 				(unit
 					(name "A")
@@ -56559,7 +56553,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6f4ef6da-78a5-c1b5-589e-581bcda7926d")
+			(tstamps "d2f94d3b-2c73-e7f5-58a6-6cfceefa7afe")
 			(units
 				(unit
 					(name "A")
@@ -56706,7 +56700,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6f90834e-dcec-44cf-3d0a-c99878d05444")
+			(tstamps "59a59212-8076-6193-d6fd-eddf1597e375")
 			(units
 				(unit
 					(name "A")
@@ -56838,7 +56832,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "619db90d-a051-44fa-01cd-68b67cb7c3cf")
+			(tstamps "78dc37d1-d832-1565-880b-e69c7dbbe70e")
 			(units
 				(unit
 					(name "A")
@@ -56910,7 +56904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0533be5d-49f3-51cb-5727-1b7766ef9445")
+			(tstamps "f57018e1-86bc-90b5-7409-0dafb8664f89")
 			(units
 				(unit
 					(name "A")
@@ -56976,7 +56970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7fecdcc9-6c9b-ed1a-d1c5-76dd03e8d0dc")
+			(tstamps "dbc4b86f-b146-e610-250f-1033c85de71b")
 			(units
 				(unit
 					(name "A")
@@ -57034,7 +57028,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2d56d51b-a99f-7afd-fac6-157608dd1dd4")
+			(tstamps "12a6d5f7-59d8-489d-2423-a1b413516342")
 			(units
 				(unit
 					(name "A")
@@ -57107,7 +57101,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9924e90a-e77f-1bcd-cf8a-4a6e59a5b3af")
+			(tstamps "79107ee4-5616-c7ad-8511-8d15c27e60a7")
 			(units
 				(unit
 					(name "A")
@@ -57188,7 +57182,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4255bf68-f5a7-f58e-fcad-b834420fa248")
+			(tstamps "4c81d088-8f86-53c8-c71f-63dd55fee48a")
 			(units
 				(unit
 					(name "A")
@@ -57254,7 +57248,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b996a1f6-89cf-99ec-eb4e-9f7c3604f001")
+			(tstamps "be5a4fef-0905-d6af-5edd-21f3bb439213")
 			(units
 				(unit
 					(name "A")
@@ -57320,7 +57314,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3c08a47e-1791-1988-6d54-55680526e886")
+			(tstamps "1abb081e-5c31-d4ef-b021-a381594a6ce5")
 			(units
 				(unit
 					(name "A")
@@ -57386,7 +57380,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3c66d574-826c-303d-90e4-0542d29c04a4")
+			(tstamps "042bcadb-eea0-b067-def3-b715704b7faa")
 			(units
 				(unit
 					(name "A")
@@ -57667,15 +57661,15 @@
 		)
 		(comp
 			(ref "L754")
-			(value "47nH")
-			(footprint "DroneChirp:L_0402_1005Metric")
+			(value "39nH")
+			(footprint "DroneChirp:L_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C237556")
+					(name "LCSC") "C2042966")
 				(field
-					(name "MPN") "LQW15AN47NG80D")
+					(name "MPN") "LQW18AN39NG80D")
 				(field
-					(name "Footprint") "DroneChirp:L_0402_1005Metric")
+					(name "Footprint") "DroneChirp:L_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -57690,11 +57684,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237556")
+				(value "C2042966")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN47NG80D")
+				(value "LQW18AN39NG80D")
 			)
 			(property
 				(name "Sheetname")
@@ -57716,7 +57710,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5853f639-598b-9b66-7c92-f834a2cc2a78")
+			(tstamps "08562eb7-f8a3-65bd-0498-566585f640c2")
 			(units
 				(unit
 					(name "A")
@@ -57733,15 +57727,15 @@
 		)
 		(comp
 			(ref "L755")
-			(value "47nH")
-			(footprint "DroneChirp:L_0402_1005Metric")
+			(value "39nH")
+			(footprint "DroneChirp:L_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C237556")
+					(name "LCSC") "C2042966")
 				(field
-					(name "MPN") "LQW15AN47NG80D")
+					(name "MPN") "LQW18AN39NG80D")
 				(field
-					(name "Footprint") "DroneChirp:L_0402_1005Metric")
+					(name "Footprint") "DroneChirp:L_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -57756,11 +57750,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237556")
+				(value "C2042966")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN47NG80D")
+				(value "LQW18AN39NG80D")
 			)
 			(property
 				(name "Sheetname")
@@ -57782,7 +57776,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8fa6d876-8b86-e508-c5c9-0a04c9863214")
+			(tstamps "d6a336a3-69d5-709c-73f1-f335844e64f4")
 			(units
 				(unit
 					(name "A")
@@ -57848,7 +57842,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b5b87017-5803-d30f-d1eb-caab094c35ed")
+			(tstamps "47a42164-2611-fde5-9e2d-cf20258ecbb3")
 			(units
 				(unit
 					(name "A")
@@ -57914,7 +57908,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "46e635bd-0b31-8575-6475-cfaf2b3cede3")
+			(tstamps "928434db-052d-5252-0a43-bcdb30225fee")
 			(units
 				(unit
 					(name "A")
@@ -57980,7 +57974,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5b4a56cc-d871-33a5-edaa-9edc75681bd0")
+			(tstamps "ef088f15-2077-f29d-70be-720a8430adc3")
 			(units
 				(unit
 					(name "A")
@@ -58046,7 +58040,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "abf9ef20-5635-0e09-3fc4-84710016ae7d")
+			(tstamps "69852af6-3ed8-ffd1-ed78-5b94cb52989a")
 			(units
 				(unit
 					(name "A")
@@ -58112,7 +58106,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9033ce14-af3b-30c1-ecf3-9e33fe71b64a")
+			(tstamps "4fe8cee6-56e8-14f7-dc99-35a8803802af")
 			(units
 				(unit
 					(name "A")
@@ -58178,7 +58172,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e77597cb-d163-d421-bc36-bd4a37b309bb")
+			(tstamps "da384f4c-9db9-de74-8fb4-514c3a64e626")
 			(units
 				(unit
 					(name "A")
@@ -58244,7 +58238,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cf8f01a0-a088-0e89-0864-d4395a9e2ee8")
+			(tstamps "30fd1799-2f3c-a9d6-40a5-dd0757ddabd6")
 			(units
 				(unit
 					(name "A")
@@ -58310,7 +58304,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1961281b-621f-7dd3-6408-b8afbd7bba62")
+			(tstamps "067b9d37-474f-a2b7-1f7f-2379857ad947")
 			(units
 				(unit
 					(name "A")
@@ -58327,15 +58321,15 @@
 		)
 		(comp
 			(ref "L854")
-			(value "47nH")
-			(footprint "DroneChirp:L_0402_1005Metric")
+			(value "39nH")
+			(footprint "DroneChirp:L_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C237556")
+					(name "LCSC") "C2042966")
 				(field
-					(name "MPN") "LQW15AN47NG80D")
+					(name "MPN") "LQW18AN39NG80D")
 				(field
-					(name "Footprint") "DroneChirp:L_0402_1005Metric")
+					(name "Footprint") "DroneChirp:L_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -58350,11 +58344,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237556")
+				(value "C2042966")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN47NG80D")
+				(value "LQW18AN39NG80D")
 			)
 			(property
 				(name "Sheetname")
@@ -58376,7 +58370,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "060412ee-35e0-340d-a2b2-1551cbaf7c3d")
+			(tstamps "37037870-cc04-448c-0a54-ef6f5e9bf41a")
 			(units
 				(unit
 					(name "A")
@@ -58393,15 +58387,15 @@
 		)
 		(comp
 			(ref "L855")
-			(value "47nH")
-			(footprint "DroneChirp:L_0402_1005Metric")
+			(value "39nH")
+			(footprint "DroneChirp:L_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C237556")
+					(name "LCSC") "C2042966")
 				(field
-					(name "MPN") "LQW15AN47NG80D")
+					(name "MPN") "LQW18AN39NG80D")
 				(field
-					(name "Footprint") "DroneChirp:L_0402_1005Metric")
+					(name "Footprint") "DroneChirp:L_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -58416,11 +58410,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237556")
+				(value "C2042966")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN47NG80D")
+				(value "LQW18AN39NG80D")
 			)
 			(property
 				(name "Sheetname")
@@ -58442,7 +58436,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4cae29d0-4817-613d-5366-38ba94b844b9")
+			(tstamps "1b11c2d9-219c-91b9-d9d7-95d502a92f6a")
 			(units
 				(unit
 					(name "A")
@@ -58452,6 +58446,164 @@
 						)
 						(pin
 							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q750")
+			(value "2N7002DW")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C83571")
+				(field
+					(name "MPN") "2N7002DW-7-F")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "Q_Dual_NMOS_S1G1D2S2G2D1")
+				(description "Dual NMOS transistor, 6 pin package")
+			)
+			(property
+				(name "LCSC")
+				(value "C83571")
+			)
+			(property
+				(name "MPN")
+				(value "2N7002DW-7-F")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "fb3403d3-858d-ed60-34d0-0700040a78e9" "e67640e9-35f4-8b61-3a99-22dc613cfe19")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q850")
+			(value "2N7002DW")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C83571")
+				(field
+					(name "MPN") "2N7002DW-7-F")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "Q_Dual_NMOS_S1G1D2S2G2D1")
+				(description "Dual NMOS transistor, 6 pin package")
+			)
+			(property
+				(name "LCSC")
+				(value "C83571")
+			)
+			(property
+				(name "MPN")
+				(value "2N7002DW-7-F")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "dd082165-42e4-e1a9-2f64-d8c9141d4d85" "625ff008-0b4b-0c7f-2beb-93ca51c8b127")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
 						)
 					)
 				)
@@ -58508,7 +58660,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e6fa256b-2991-4c42-0c90-127af6fa2cc3")
+			(tstamps "ee43f41d-89f4-799f-b4b4-bf1e1b56daf2")
 			(units
 				(unit
 					(name "A")
@@ -58574,7 +58726,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0027f703-553c-8eaf-e3ad-f8fc004cc889")
+			(tstamps "b9d7fe3b-c6d0-74d2-42a6-25aeccf61cfa")
 			(units
 				(unit
 					(name "A")
@@ -58640,7 +58792,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "282a2769-a3fb-bd1a-0613-603fb820b304")
+			(tstamps "7e05c0ce-6b51-4b21-f048-cd17aae4361d")
 			(units
 				(unit
 					(name "A")
@@ -58706,7 +58858,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "212bcad8-c6da-d0d2-a064-f58349bcb79f")
+			(tstamps "27f63514-5d76-1509-0da7-c1374cc05e9e")
 			(units
 				(unit
 					(name "A")
@@ -58772,7 +58924,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "00f126ab-6058-c799-e101-66ac8155716e")
+			(tstamps "a30dda17-4625-fb00-f072-eb73c7d453fd")
 			(units
 				(unit
 					(name "A")
@@ -58838,7 +58990,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cb41f9b4-b2d3-052a-d582-3647ff455ee8")
+			(tstamps "699458b4-7577-a125-f986-083bf419876b")
 			(units
 				(unit
 					(name "A")
@@ -58904,7 +59056,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3f1f85cd-1819-ee0b-e12b-05be64fccf20")
+			(tstamps "12542935-8854-7b1e-4644-e3ac2799e1b1")
 			(units
 				(unit
 					(name "A")
@@ -58970,7 +59122,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f0e3e6c8-954a-394c-f922-33ba289e928f")
+			(tstamps "4f7d5429-5eb4-6abe-365d-7a0770604c3a")
 			(units
 				(unit
 					(name "A")
@@ -59036,7 +59188,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d2e74b7a-fedf-b2ef-dadd-ec6994d92836")
+			(tstamps "9d72ae1e-9eb6-ab0f-4edf-0a24ba647af9")
 			(units
 				(unit
 					(name "A")
@@ -59102,7 +59254,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e1047f3-6079-a7a1-22e4-cc4d5c06ff77")
+			(tstamps "9ff29dab-94d8-a106-2702-9e3d90ba52d2")
 			(units
 				(unit
 					(name "A")
@@ -59168,7 +59320,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a2b7dfdb-8f4b-ca32-a806-564a1f535f9a")
+			(tstamps "8fa90884-5863-989e-553a-8e64a908a3f5")
 			(units
 				(unit
 					(name "A")
@@ -59234,7 +59386,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "62317d05-3179-f6ea-8046-f99c5ced11db")
+			(tstamps "0989eb3b-287f-86bc-9038-468c4f8b9ab3")
 			(units
 				(unit
 					(name "A")
@@ -59432,7 +59584,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3cf53464-754d-f654-3442-2f5913020905")
+			(tstamps "f20158bc-b368-ce40-4e02-fb7f7a603728")
 			(units
 				(unit
 					(name "A")
@@ -59498,7 +59650,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3ec0f57b-0550-612a-297f-609f0f75e696")
+			(tstamps "12a7f435-fc3c-7d8c-fafb-f304b14adbbd")
 			(units
 				(unit
 					(name "A")
@@ -59564,7 +59716,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "08743add-3b28-f829-3fbf-58ab9bde542e")
+			(tstamps "4c5b364f-ee33-a417-1c63-5caa80f5e129")
 			(units
 				(unit
 					(name "A")
@@ -59630,7 +59782,271 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9122b5c0-b780-3586-0cca-ecd4d97ce444")
+			(tstamps "1cdfe54c-6cf0-d6b3-d799-a531b127f7ef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R756")
+			(value "1.5")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C270642")
+				(field
+					(name "MPN") "0402WGF150KTCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C270642")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF150KTCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "58c8a477-9670-3be3-92b9-44b049d9e710")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R757")
+			(value "10k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "MPN") "0402WGF1002TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1002TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "5e4e854a-ca60-a12e-2c68-63c866c96ed8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R758")
+			(value "10k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "MPN") "0402WGF1002TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1002TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "bf308b60-b6b7-193a-1d01-f4b780d31d56")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R759")
+			(value "100k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25741")
+				(field
+					(name "MPN") "0402WGF1003TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25741")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1003TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "a79625f6-987e-1d4a-ff4a-f5e346305313")
 			(units
 				(unit
 					(name "A")
@@ -59696,7 +60112,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b3fae202-58b3-7f90-766d-85066bf77c87")
+			(tstamps "45ad56f1-4c3b-9490-49cb-6de950d95d88")
 			(units
 				(unit
 					(name "A")
@@ -59762,7 +60178,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ea8173c8-1713-f611-4cf8-5861ecffdfaf")
+			(tstamps "f9754af3-598b-f35d-6b45-b37637e6a9ed")
 			(units
 				(unit
 					(name "A")
@@ -59828,7 +60244,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "173c9467-fd98-0685-93ce-28651c994d31")
+			(tstamps "94217c0c-c670-9dfc-60ab-3a16e6c237fe")
 			(units
 				(unit
 					(name "A")
@@ -59894,7 +60310,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3307fd57-c448-3509-07eb-ffc68a379c02")
+			(tstamps "4ddb2e05-4c3b-a995-2594-2f7f8a53875e")
 			(units
 				(unit
 					(name "A")
@@ -59960,7 +60376,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c361d7e8-a6b8-5f2a-7325-4e5fe48251fb")
+			(tstamps "a9af7d10-e67a-bd65-7bd9-03c90d828f0d")
 			(units
 				(unit
 					(name "A")
@@ -60026,7 +60442,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "74fc2a9b-ce3c-7b1f-e930-34da89f6ec83")
+			(tstamps "93505960-dacf-cec0-e5ab-2edd6b8e524d")
 			(units
 				(unit
 					(name "A")
@@ -60092,7 +60508,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "622f5727-b261-cfdb-adbd-6ad58e9d18bb")
+			(tstamps "a7d99896-6394-95a8-3dd4-f080d59e9fbf")
 			(units
 				(unit
 					(name "A")
@@ -60158,7 +60574,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f09df0e0-94bd-6c50-4ebe-30d0243efae9")
+			(tstamps "d0a806b1-5748-eb4c-2952-706034590b4b")
 			(units
 				(unit
 					(name "A")
@@ -60224,7 +60640,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "43664cf7-e7b4-8c38-b609-0ed51042e651")
+			(tstamps "1f19d368-c40a-c2d4-a0ef-d9a42888ccbe")
 			(units
 				(unit
 					(name "A")
@@ -60290,7 +60706,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8e631eaf-ddce-ef34-699d-d9fd075cdffa")
+			(tstamps "dbd1cb04-d68a-ddbf-0ff9-edc223934b27")
 			(units
 				(unit
 					(name "A")
@@ -60356,7 +60772,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9728963e-4115-c380-f450-c9f00bdc3ef8")
+			(tstamps "0025aa36-2319-8e72-7055-61663dcf51d8")
 			(units
 				(unit
 					(name "A")
@@ -60422,7 +60838,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d28e4118-2616-cdcb-ffb4-b77105d4f2fe")
+			(tstamps "7ad49e3f-ef5f-0ab7-1691-de8156d76475")
 			(units
 				(unit
 					(name "A")
@@ -60488,7 +60904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3c2e9985-808f-8252-3a6d-3c9b527d957a")
+			(tstamps "2750dbd4-29e2-eeb5-9eb0-399e3b121e2e")
 			(units
 				(unit
 					(name "A")
@@ -60554,7 +60970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cff8544a-e8c6-e309-99e2-9e391e664d96")
+			(tstamps "56d067e8-a81e-17f4-362b-3e257aeef4c0")
 			(units
 				(unit
 					(name "A")
@@ -60620,7 +61036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fde87912-5c64-29e6-32e0-2f0bb4e5f66c")
+			(tstamps "ce4818e7-a3ea-ee67-4e1b-08735380ee3e")
 			(units
 				(unit
 					(name "A")
@@ -60686,7 +61102,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5cccd79b-d3ae-05b1-05bf-74e7e0dbc354")
+			(tstamps "169e4403-00d6-b3b2-9339-8278b7d529cc")
 			(units
 				(unit
 					(name "A")
@@ -60752,7 +61168,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c0f70071-980d-72ec-3c77-e78aa95963bc")
+			(tstamps "23fad8e6-0892-ac33-01a9-ca9e15af61bf")
 			(units
 				(unit
 					(name "A")
@@ -60818,7 +61234,271 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "04c1afd8-245c-f845-d6a4-bd081ad5fd30")
+			(tstamps "66c3d313-251a-0171-4b66-47b5887dfaba")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R856")
+			(value "1.5")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C270642")
+				(field
+					(name "MPN") "0402WGF150KTCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C270642")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF150KTCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "1b8a2d0d-2bfa-05df-4f6c-fd001c806dea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R857")
+			(value "10k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "MPN") "0402WGF1002TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1002TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "69a35f95-7a3d-652b-ab26-78483bf395f0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R858")
+			(value "10k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "MPN") "0402WGF1002TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1002TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "3301af1a-fca3-b367-b674-7c27fe5f57b9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R859")
+			(value "100k")
+			(footprint "DroneChirp:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25741")
+				(field
+					(name "MPN") "0402WGF1003TCE")
+				(field
+					(name "Footprint") "DroneChirp:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25741")
+			)
+			(property
+				(name "MPN")
+				(value "0402WGF1003TCE")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "eb1e8ca6-2110-4cc7-cfbb-7d843b49776c")
 			(units
 				(unit
 					(name "A")
@@ -60884,7 +61564,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9f70b3d3-0823-589d-62dc-79a43d75c512")
+			(tstamps "b475f5c9-516c-0a1b-46a3-91effb9c79c3")
 			(units
 				(unit
 					(name "A")
@@ -60950,7 +61630,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "623def8a-999a-b963-b6e2-5114bde35b56")
+			(tstamps "0d8f9214-a412-1b2e-bb50-2711da555784")
 			(units
 				(unit
 					(name "A")
@@ -61016,7 +61696,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "086dee72-48b9-43ec-3a2d-f3286969707f")
+			(tstamps "7585f04c-b4e0-4b8a-e96c-d3e3e98fd230")
 			(units
 				(unit
 					(name "A")
@@ -61082,7 +61762,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d7021f51-da26-0890-602f-1e7dd9a9bc61")
+			(tstamps "96d99ceb-cbbd-22ec-b2d6-bf1bf6fbc6be")
 			(units
 				(unit
 					(name "A")
@@ -61148,7 +61828,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6001bae2-5592-e692-4460-6669cb0b4434")
+			(tstamps "649e6eb1-291a-1412-5a1d-bca06b929143")
 			(units
 				(unit
 					(name "A")
@@ -61214,7 +61894,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "830c74d5-1412-f0bc-dcab-1b745fa78561")
+			(tstamps "99ab65b2-838e-312e-e10e-1d278138fb77")
 			(units
 				(unit
 					(name "A")
@@ -61280,7 +61960,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "65b2c898-a7f5-4034-fe9e-77e36c7230c3")
+			(tstamps "5b7dd964-ee58-db59-368a-68ea4aac2a30")
 			(units
 				(unit
 					(name "A")
@@ -61346,7 +62026,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0316cd88-606e-e258-8ceb-55528a764e90")
+			(tstamps "b4806be8-cd1f-b1e0-929f-ef992e1078e6")
 			(units
 				(unit
 					(name "A")
@@ -61412,7 +62092,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c5b1a06d-16da-f9b7-c093-5bf496e5a0da")
+			(tstamps "415124f5-fd10-fdc9-d5d1-430ffea923fd")
 			(units
 				(unit
 					(name "A")
@@ -61478,7 +62158,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "33177fd5-a279-02eb-aabe-591c99098e50")
+			(tstamps "cfce011b-ea24-c149-4c01-84a501ecac88")
 			(units
 				(unit
 					(name "A")
@@ -61544,7 +62224,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6841bc33-8f4d-2e10-f259-6251cf79b32a")
+			(tstamps "7585e200-0fd4-bba4-f9f4-97f7c5aaa837")
 			(units
 				(unit
 					(name "A")
@@ -61613,7 +62293,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c2e760d1-a0e3-1a63-7393-8b1cf8af8cd8")
+			(tstamps "5123dbef-5495-eba5-1601-4ca80adb113f")
 			(units
 				(unit
 					(name "A")
@@ -61682,7 +62362,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5bffdcb3-654f-fdf6-e9a8-688966866ec1")
+			(tstamps "f3899646-2e26-e9d7-0a0c-f69f21130767")
 			(units
 				(unit
 					(name "A")
@@ -61748,7 +62428,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4a35178e-142d-b2cd-a79c-71d21babd2a4")
+			(tstamps "c7142f80-e66e-4d28-592f-e54d08d48d45")
 			(units
 				(unit
 					(name "A")
@@ -61814,7 +62494,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e1e97240-8008-e271-d1b7-de63307d1797")
+			(tstamps "1a1a1a58-1609-ec75-3d92-bccd5f768d1f")
 			(units
 				(unit
 					(name "A")
@@ -61880,7 +62560,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b82d0709-fc36-0561-18f6-c242de539a6f")
+			(tstamps "5a28e97f-4dd5-3887-4629-7b4140bc9e2e")
 			(units
 				(unit
 					(name "A")
@@ -61946,7 +62626,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f8a9e373-67df-34c2-3793-a8c3ab59245d")
+			(tstamps "51c69f95-65a9-88cd-bdc9-3b5c2a7c24e2")
 			(units
 				(unit
 					(name "A")
@@ -62012,7 +62692,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1985eacc-cd71-f572-0c25-8eac0ef254e9")
+			(tstamps "524b6b83-5a91-dba8-a495-6fc0264b7e15")
 			(units
 				(unit
 					(name "A")
@@ -62081,7 +62761,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "57eb768b-0118-bf33-f689-85685ecc7c7b")
+			(tstamps "913cf07f-c3a3-1b19-c006-5318180b5a91")
 			(units
 				(unit
 					(name "A")
@@ -62150,7 +62830,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4f22105c-37fb-9d54-2de5-b17ff989f04b")
+			(tstamps "7a32e648-ecd0-2152-6043-f9d8a9c4c91a")
 			(units
 				(unit
 					(name "A")
@@ -62216,7 +62896,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2f567f8a-1bcf-73dc-27fb-b9c46d1f81c6")
+			(tstamps "65616133-92a8-cb40-8a4e-6e172d52ec11")
 			(units
 				(unit
 					(name "A")
@@ -62282,7 +62962,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2158fb6f-e172-1a1b-d53c-bb38ae6723e0")
+			(tstamps "8ad50c2d-0508-b78d-cc05-8e5566edef1d")
 			(units
 				(unit
 					(name "A")
@@ -62348,7 +63028,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "99df9b55-2b95-85e7-15b4-1b9916aab200")
+			(tstamps "780497e3-3751-4812-9db5-65d962eda800")
 			(units
 				(unit
 					(name "A")
@@ -62414,7 +63094,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "04249c01-23dc-fe3a-7eed-c41cc4e5459b")
+			(tstamps "74e457bf-07b6-ffc7-5f22-8a94a4b2741a")
 			(units
 				(unit
 					(name "A")
@@ -62480,7 +63160,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6a3fefe5-6e47-98fc-7a7e-fdb30f2f0520")
+			(tstamps "3cf4c786-9f89-7540-69e3-6883adb6ac34")
 			(units
 				(unit
 					(name "A")
@@ -62546,7 +63226,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2d1722b1-2471-c667-8b40-00ffa3019361")
+			(tstamps "60884316-8be2-e0e2-68dd-e8abaa30bb33")
 			(units
 				(unit
 					(name "A")
@@ -62598,7 +63278,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2d377250-0a64-5f9f-c792-6ea433125930")
+			(tstamps "9e0479d3-513c-abb6-b2cb-2df744aa23a0")
 			(units
 				(unit
 					(name "A")
@@ -62647,7 +63327,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "99af688f-7e3b-d7eb-24df-4d9d4022f8f6")
+			(tstamps "7549d8b9-41f8-5c7e-ffcb-3d2af6f8cd9d")
 			(units
 				(unit
 					(name "A")
@@ -62702,7 +63382,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fe1b23a6-38ee-be4c-3411-2de5800dac59")
+			(tstamps "57d0655b-7234-0e9a-2064-57caf47baa01")
 			(units
 				(unit
 					(name "A")
@@ -62757,7 +63437,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a356597b-e1a5-a773-1e71-ab16eddfd628")
+			(tstamps "1225d0b9-a023-b9dc-85bb-d9acce62fe47")
 			(units
 				(unit
 					(name "A")
@@ -62812,7 +63492,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d3998d18-6862-d172-85ae-b054bba997ab")
+			(tstamps "23d53f83-3170-9826-2bbd-7c1725d099a2")
 			(units
 				(unit
 					(name "A")
@@ -62867,7 +63547,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c64eb99c-5f67-e279-1fd9-37060e496636")
+			(tstamps "a304be7f-e89a-b018-5267-b98cfb9b5349")
 			(units
 				(unit
 					(name "A")
@@ -62922,7 +63602,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "adabfa98-0b08-7984-7546-410a50bd6323")
+			(tstamps "8723b352-c3f9-362a-95ef-9ba203e95c9a")
 			(units
 				(unit
 					(name "A")
@@ -62977,7 +63657,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8f9594c8-8ea3-e307-474a-721e2a92576c")
+			(tstamps "dfa7e2bc-e444-5d2b-b75b-6e9dd27398c4")
 			(units
 				(unit
 					(name "A")
@@ -63032,7 +63712,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fe51d798-fd6f-0693-8522-0732cdb56275")
+			(tstamps "2e789da0-1d28-689f-99b2-ead6399dbb4b")
 			(units
 				(unit
 					(name "A")
@@ -63087,7 +63767,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "68087122-af36-31e4-25e5-29a31775c32c")
+			(tstamps "a2f1acc9-6099-9e5b-239a-7f29e5489006")
 			(units
 				(unit
 					(name "A")
@@ -63142,7 +63822,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ecec70d0-d0fb-976b-7948-e50868c3eae1")
+			(tstamps "fc748b39-7415-38df-7d7b-b7701dad8817")
 			(units
 				(unit
 					(name "A")
@@ -63197,7 +63877,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9372963b-12f7-64bc-374b-2dd332029eb6")
+			(tstamps "29327961-01fb-b4c0-2491-4d94bc4396a9")
 			(units
 				(unit
 					(name "A")
@@ -63252,7 +63932,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "63e306fb-d3f1-064f-3bca-28b3af88b785")
+			(tstamps "5124b42e-2efb-a60a-8559-f9500da70e33")
 			(units
 				(unit
 					(name "A")
@@ -63307,7 +63987,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "79a0ab70-167b-d73b-0633-595c403839bd")
+			(tstamps "56837b8d-3290-30bf-b912-0b07591b0308")
 			(units
 				(unit
 					(name "A")
@@ -63356,7 +64036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "61ef5b1e-c4fc-ec12-4654-2268d189cc73")
+			(tstamps "b1951931-5623-ee2a-3e6d-0b210d222e8e")
 			(units
 				(unit
 					(name "A")
@@ -63405,7 +64085,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e29a1160-187e-5d8c-9ca4-fc582259246a")
+			(tstamps "c6ac1582-166a-5bf5-4aff-b698f728eea4")
 			(units
 				(unit
 					(name "A")
@@ -63460,7 +64140,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "96626654-a2e2-3248-7212-ec9302dad073")
+			(tstamps "58b5df6c-74bf-185e-3084-57ee6405c72e")
 			(units
 				(unit
 					(name "A")
@@ -63515,7 +64195,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "73b7accd-e6d2-ca41-0f10-eea40ed51033")
+			(tstamps "12c261f5-bc67-5f70-9053-c3dca97c3089")
 			(units
 				(unit
 					(name "A")
@@ -63570,7 +64250,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "93ff2618-3015-3c3d-ddd2-23a8d09ca34d")
+			(tstamps "7f575ec9-1777-b423-8562-89a4692a3702")
 			(units
 				(unit
 					(name "A")
@@ -63625,7 +64305,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "af8a3a25-3943-37e0-b390-b836ad41829b")
+			(tstamps "87f39173-76a5-6fe9-90c0-72fe977f8192")
 			(units
 				(unit
 					(name "A")
@@ -63680,7 +64360,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "44eeefe7-d6d9-a3d7-b392-27790535ea22")
+			(tstamps "cfbca6e9-9dd7-547d-669e-e1a39fa99ca3")
 			(units
 				(unit
 					(name "A")
@@ -63735,7 +64415,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "24258ede-6e27-9fb2-8d6f-bde8a433a027")
+			(tstamps "661e97b2-e63d-ce91-f2b6-d7e8ffbcbb80")
 			(units
 				(unit
 					(name "A")
@@ -63790,7 +64470,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "95ad22a8-5e5d-a4fb-877e-74d1a0ca573c")
+			(tstamps "b72a3cad-bc37-ccb3-3080-89703aaed0f0")
 			(units
 				(unit
 					(name "A")
@@ -63845,7 +64525,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "96946a06-53da-176b-b308-208ec7397e75")
+			(tstamps "d2f9afe0-5477-9ee4-df5e-99f61579cdb2")
 			(units
 				(unit
 					(name "A")
@@ -63900,7 +64580,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d1ba8222-2ec3-6030-ebaf-128e3ef3be6d")
+			(tstamps "11f08eb2-3c2e-ca52-6942-8c9b5b478b2b")
 			(units
 				(unit
 					(name "A")
@@ -63955,7 +64635,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d914bb4e-f8d0-1137-79f0-fbe137fe5085")
+			(tstamps "387b3d3a-9a3c-2ce2-29f2-fa62b3f8fbbc")
 			(units
 				(unit
 					(name "A")
@@ -64010,7 +64690,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8bbb51d5-a761-35ce-a57c-c39784356526")
+			(tstamps "cd2ccadc-f754-bc2e-f6a5-0d28ca3c5de9")
 			(units
 				(unit
 					(name "A")
@@ -64065,7 +64745,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ef38d473-8928-4b85-e2c9-1ea359b62801")
+			(tstamps "c6a860c2-2405-0f0a-8a43-dec8259d59cf")
 			(units
 				(unit
 					(name "A")
@@ -64116,7 +64796,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3278da3e-3123-441a-3f02-9524002beaf5")
+			(tstamps "3934a1a0-b8ca-cc24-629d-a1cb671bb6b8")
 			(units
 				(unit
 					(name "A")
@@ -64167,7 +64847,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c22940e0-afa4-23d1-0841-b26b7f11b3ca")
+			(tstamps "2a1e329e-6af1-9f14-7c75-50cbb2de88b0")
 			(units
 				(unit
 					(name "A")
@@ -64222,7 +64902,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "78f3b6b7-bbd7-4e5b-8da3-6a98214a9952")
+			(tstamps "69a09850-d254-bfd6-55f8-675dcc9b8bce")
 			(units
 				(unit
 					(name "A")
@@ -64292,7 +64972,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1bb08301-c343-eee8-e51b-dce59d3de43c")
+			(tstamps "84f43b76-7035-9ae0-6ab8-179dca70e884")
 			(units
 				(unit
 					(name "A")
@@ -64362,7 +65042,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7db4cd27-5be9-d0e7-5571-dbe310b6b237")
+			(tstamps "87e19b14-9f75-e793-c053-e6b040cbb5d2")
 			(units
 				(unit
 					(name "A")
@@ -64432,7 +65112,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "eab031dd-797f-1183-3da3-393cb73ad43e")
+			(tstamps "efbbce36-0f43-8b15-1a84-f4964f744cb3")
 			(units
 				(unit
 					(name "A")
@@ -64496,7 +65176,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0d3ca713-48e2-cd17-374e-aa2118106d42")
+			(tstamps "39f9f8cf-a30b-8b1b-d63d-b8c6d9597d15")
 			(units
 				(unit
 					(name "A")
@@ -64599,7 +65279,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "22adef22-5d72-7b10-3a00-f00fd5fadd7e")
+			(tstamps "f7e03574-3571-bdbc-2327-7001967dda47")
 			(units
 				(unit
 					(name "A")
@@ -64714,7 +65394,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "34268151-e8c0-ecb4-10db-942dd3d43a88")
+			(tstamps "dad25c1d-cead-c9e8-6eb5-7ebb202fcb0d")
 			(units
 				(unit
 					(name "A")
@@ -64829,7 +65509,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f5b9a203-ee7a-30cc-405e-ed7803897c2a")
+			(tstamps "5c815313-0d67-12a2-227c-33a818414ee3")
 			(units
 				(unit
 					(name "A")
@@ -64851,6 +65531,146 @@
 						)
 						(pin
 							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U751")
+			(value "LM66100")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C2869734")
+				(field
+					(name "MPN") "LM66100DCKR")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "LM66100")
+				(description "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			)
+			(property
+				(name "LCSC")
+				(value "C2869734")
+			)
+			(property
+				(name "MPN")
+				(value "LM66100DCKR")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "a57648bf-af90-7bdb-77e5-56bee52e72f7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U752")
+			(value "LM66100")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C2869734")
+				(field
+					(name "MPN") "LM66100DCKR")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "LM66100")
+				(description "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			)
+			(property
+				(name "LCSC")
+				(value "C2869734")
+			)
+			(property
+				(name "MPN")
+				(value "LM66100DCKR")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "ee0c4267-f50e-6ba8-8b80-52799708d62a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "6")
 						)
 					)
 				)
@@ -64899,7 +65719,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fb40801b-2141-3e2d-2ef6-282b77fbfb07")
+			(tstamps "a7b57ec5-e030-1574-eb39-5926ad1ad133")
 			(units
 				(unit
 					(name "A")
@@ -64969,7 +65789,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ff6dd799-fd60-00cb-2f5f-77aa2b89dc5c")
+			(tstamps "661ebaf6-5b6b-127b-1e74-39412c310b0b")
 			(units
 				(unit
 					(name "A")
@@ -65039,7 +65859,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7f210bc1-2df4-2065-cab6-267d80484ace")
+			(tstamps "3b62da6a-43f8-5551-ec0a-356096820872")
 			(units
 				(unit
 					(name "A")
@@ -65109,7 +65929,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8f3dc8a4-ac07-3c6d-3128-b05d5dc52033")
+			(tstamps "f509683c-d262-0f7e-984a-307c3e98c34d")
 			(units
 				(unit
 					(name "A")
@@ -65173,7 +65993,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ce350ce0-0afd-dac8-6c0d-63b4f32b4be3")
+			(tstamps "836f76e8-e41a-5a16-0f67-2955c7e1be88")
 			(units
 				(unit
 					(name "A")
@@ -65276,7 +66096,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1a624220-ab05-0d23-88e3-e7c67c5fdc57")
+			(tstamps "af4a0c13-d8d9-07d2-df3c-2bdfcbc5ace5")
 			(units
 				(unit
 					(name "A")
@@ -65391,7 +66211,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8e0e8041-3d65-3c25-5ed4-6f65e6cc2336")
+			(tstamps "cc095334-d8a8-4317-0813-1e2ca0692305")
 			(units
 				(unit
 					(name "A")
@@ -65506,7 +66326,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4981e1cb-c933-b659-3d6e-cc54f8661f1c")
+			(tstamps "4ab60384-fbed-3dfb-b32d-13df25498e19")
 			(units
 				(unit
 					(name "A")
@@ -65528,6 +66348,146 @@
 						)
 						(pin
 							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U851")
+			(value "LM66100")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C2869734")
+				(field
+					(name "MPN") "LM66100DCKR")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "LM66100")
+				(description "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			)
+			(property
+				(name "LCSC")
+				(value "C2869734")
+			)
+			(property
+				(name "MPN")
+				(value "LM66100DCKR")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "cf8d5f36-adf1-9ea4-c5db-eac586bf5d9d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U852")
+			(value "LM66100")
+			(footprint "DroneChirp:SOT-363_SC-70-6")
+			(fields
+				(field
+					(name "LCSC") "C2869734")
+				(field
+					(name "MPN") "LM66100DCKR")
+				(field
+					(name "Footprint") "DroneChirp:SOT-363_SC-70-6")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "LM66100")
+				(description "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			)
+			(property
+				(name "LCSC")
+				(value "C2869734")
+			)
+			(property
+				(name "MPN")
+				(value "LM66100DCKR")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "1be06b2d-b8c4-37d7-6d82-e833aeb3c0e1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "6")
 						)
 					)
 				)
@@ -65584,7 +66544,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f74feb97-230d-c11d-82d1-866382b814e9")
+			(tstamps "dd89553d-7437-9aa7-79b2-967386e3624d")
 			(units
 				(unit
 					(name "A")
@@ -65659,7 +66619,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4e1d09e2-071c-200d-fdfa-9d7aca658cd5")
+			(tstamps "1b619969-fca3-840f-f33d-180780526e72")
 			(units
 				(unit
 					(name "A")
@@ -65726,7 +66686,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0bab5944-cd00-810a-c4a6-4a0ca816c6ce")
+			(tstamps "76f1e0f3-084c-d5a2-20ec-4dd3e39d1176")
 			(units
 				(unit
 					(name "A")
@@ -65802,7 +66762,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d4a86189-76bb-9f11-4a47-55e13e50436b")
+			(tstamps "72aab901-3068-6ec1-e65d-6e82535f42bd")
 			(units
 				(unit
 					(name "A")
@@ -65886,7 +66846,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c7aa204d-7f79-b17a-568d-5d9e8a926645")
+			(tstamps "1c4d2148-8776-d8ed-9264-f0b185bf2a8a")
 			(units
 				(unit
 					(name "A")
@@ -66959,82 +67919,6 @@
 		)
 		(libpart
 			(lib "DroneChirp")
-			(part "D_Schottky")
-			(description "Schottky diode")
-			(footprints
-				(fp "TO-???*")
-				(fp "*_Diode_*")
-				(fp "*SingleDiode*")
-				(fp "D_*")
-			)
-			(fields
-				(field
-					(name "Reference") "D")
-				(field
-					(name "Value") "D_Schottky")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Schottky diode")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "K")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "A")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "DroneChirp")
-			(part "D_Schottky_SOT23")
-			(description "20V, 1A very low Vf MEGA Schottky barrier rectifier, SOT-23")
-			(docs "https://assets.nexperia.com/documents/data-sheet/PMEG2010AEH_PMEG2010AET.pdf")
-			(footprints
-				(fp "SOT?23*")
-			)
-			(fields
-				(field
-					(name "Reference") "D")
-				(field
-					(name "Value") "PMEG2010AET")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet") "https://assets.nexperia.com/documents/data-sheet/PMEG2010AEH_PMEG2010AET.pdf")
-				(field
-					(name "Description") "20V, 1A very low Vf MEGA Schottky barrier rectifier, SOT-23")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "A")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "NC")
-					(type "no_connect")
-				)
-				(pin
-					(num "3")
-					(name "K")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "DroneChirp")
 			(part "D_TVS")
 			(description "Bidirectional transient-voltage-suppression diode")
 			(footprints
@@ -67603,6 +68487,57 @@
 				(pin
 					(num "2")
 					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "DroneChirp")
+			(part "LM66100")
+			(description "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "LM66100")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "TI LM66100 ideal diode, 5.5 V 1.5 A, reverse current blocking, SC-70-6")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VIN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "CE")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "N/C")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "ST")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "VOUT")
 					(type "passive")
 				)
 			)
@@ -68695,6 +69630,57 @@
 				(pin
 					(num "2")
 					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "DroneChirp")
+			(part "Q_Dual_NMOS_S1G1D2S2G2D1")
+			(description "Dual NMOS transistor, 6 pin package")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "Q_Dual_NMOS_S1G1D2S2G2D1")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Dual NMOS transistor, 6 pin package")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "D")
 					(type "passive")
 				)
 			)
@@ -71724,6 +72710,26 @@
 			(node
 				(ref "R497")
 				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R757")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R758")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R857")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R858")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -75049,15 +76055,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D703")
+				(ref "C762")
 				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D704")
-				(pin "3")
-				(pinfunction "K_3")
 				(pintype "passive")
 			)
 			(node
@@ -75065,6 +76064,23 @@
 				(pin "2")
 				(pinfunction "2_2")
 				(pintype "passive")
+			)
+			(node
+				(ref "R756")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U751")
+				(pin "6")
+				(pinfunction "VOUT_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U752")
+				(pin "3")
+				(pinfunction "CE_3")
+				(pintype "input")
 			)
 		)
 		(net
@@ -75085,6 +76101,22 @@
 		)
 		(net
 			(code "151")
+			(name "/GNSS: front ends, samplers, RX muxes/G0_BO")
+			(class "Default")
+			(node
+				(ref "R756")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U752")
+				(pin "6")
+				(pinfunction "VOUT_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "152")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_BP")
 			(class "Default")
 			(node
@@ -75098,19 +76130,30 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D703")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
 				(ref "FB750")
 				(pin "2")
 				(pintype "passive")
 			)
+			(node
+				(ref "Q750")
+				(pin "2")
+				(pinfunction "G_2")
+				(pintype "input")
+			)
+			(node
+				(ref "R759")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U752")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "152")
+			(code "153")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_BR")
 			(class "Default")
 			(node
@@ -75125,7 +76168,7 @@
 			)
 		)
 		(net
-			(code "153")
+			(code "154")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_BU")
 			(class "Default")
 			(node
@@ -75134,9 +76177,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D704")
+				(ref "C763")
 				(pin "1")
-				(pinfunction "A_1")
 				(pintype "passive")
 			)
 			(node
@@ -75150,9 +76192,37 @@
 				(pin "1")
 				(pintype "passive")
 			)
+			(node
+				(ref "U751")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "154")
+			(code "155")
+			(name "/GNSS: front ends, samplers, RX muxes/G0_CE")
+			(class "Default")
+			(node
+				(ref "Q750")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R758")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U751")
+				(pin "3")
+				(pinfunction "CE_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "156")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_CK")
 			(class "Default")
 			(node
@@ -75168,7 +76238,7 @@
 			)
 		)
 		(net
-			(code "155")
+			(code "157")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_CKB")
 			(class "Default")
 			(node
@@ -75184,7 +76254,7 @@
 			)
 		)
 		(net
-			(code "156")
+			(code "158")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_D")
 			(class "RF")
 			(node
@@ -75210,7 +76280,7 @@
 			)
 		)
 		(net
-			(code "157")
+			(code "159")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_DB")
 			(class "Default")
 			(node
@@ -75226,7 +76296,7 @@
 			)
 		)
 		(net
-			(code "158")
+			(code "160")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_FLT")
 			(class "Default")
 			(node
@@ -75248,7 +76318,7 @@
 			)
 		)
 		(net
-			(code "159")
+			(code "161")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_ILIM")
 			(class "Default")
 			(node
@@ -75264,7 +76334,7 @@
 			)
 		)
 		(net
-			(code "160")
+			(code "162")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_INJN")
 			(class "Default")
 			(node
@@ -75284,7 +76354,7 @@
 			)
 		)
 		(net
-			(code "161")
+			(code "163")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_INJP")
 			(class "Default")
 			(node
@@ -75304,7 +76374,7 @@
 			)
 		)
 		(net
-			(code "162")
+			(code "164")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_JACK")
 			(class "RF")
 			(node
@@ -75344,7 +76414,7 @@
 			)
 		)
 		(net
-			(code "163")
+			(code "165")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_LDUM_N")
 			(class "Default")
 			(node
@@ -75360,7 +76430,7 @@
 			)
 		)
 		(net
-			(code "164")
+			(code "166")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_LDUM_P")
 			(class "Default")
 			(node
@@ -75376,7 +76446,7 @@
 			)
 		)
 		(net
-			(code "165")
+			(code "167")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_MQ")
 			(class "Default")
 			(node
@@ -75392,7 +76462,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "168")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_MQB")
 			(class "Default")
 			(node
@@ -75408,7 +76478,7 @@
 			)
 		)
 		(net
-			(code "167")
+			(code "169")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_N1")
 			(class "RF")
 			(node
@@ -75424,7 +76494,7 @@
 			)
 		)
 		(net
-			(code "168")
+			(code "170")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O0")
 			(class "Default")
 			(node
@@ -75441,7 +76511,7 @@
 			)
 		)
 		(net
-			(code "169")
+			(code "171")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O1")
 			(class "RF")
 			(node
@@ -75462,7 +76532,7 @@
 			)
 		)
 		(net
-			(code "170")
+			(code "172")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O2")
 			(class "Default")
 			(node
@@ -75479,7 +76549,7 @@
 			)
 		)
 		(net
-			(code "171")
+			(code "173")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_O3")
 			(class "RF")
 			(node
@@ -75495,7 +76565,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "174")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_P")
 			(class "RF")
 			(node
@@ -75516,7 +76586,7 @@
 			)
 		)
 		(net
-			(code "173")
+			(code "175")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_Q")
 			(class "Default")
 			(node
@@ -75537,7 +76607,7 @@
 			)
 		)
 		(net
-			(code "174")
+			(code "176")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_QB")
 			(class "Default")
 			(node
@@ -75558,7 +76628,29 @@
 			)
 		)
 		(net
-			(code "175")
+			(code "177")
+			(name "/GNSS: front ends, samplers, RX muxes/G0_QG")
+			(class "Default")
+			(node
+				(ref "Q750")
+				(pin "5")
+				(pinfunction "G_5")
+				(pintype "input")
+			)
+			(node
+				(ref "Q750")
+				(pin "6")
+				(pinfunction "D_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "R757")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "178")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_RB")
 			(class "Default")
 			(node
@@ -75574,7 +76666,7 @@
 			)
 		)
 		(net
-			(code "176")
+			(code "179")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_S0")
 			(class "Default")
 			(node
@@ -75591,7 +76683,7 @@
 			)
 		)
 		(net
-			(code "177")
+			(code "180")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_S1")
 			(class "Default")
 			(node
@@ -75608,7 +76700,7 @@
 			)
 		)
 		(net
-			(code "178")
+			(code "181")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_S2")
 			(class "Default")
 			(node
@@ -75625,7 +76717,7 @@
 			)
 		)
 		(net
-			(code "179")
+			(code "182")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_S3")
 			(class "Default")
 			(node
@@ -75642,7 +76734,7 @@
 			)
 		)
 		(net
-			(code "180")
+			(code "183")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SM1")
 			(class "Default")
 			(node
@@ -75669,7 +76761,7 @@
 			)
 		)
 		(net
-			(code "181")
+			(code "184")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SM2")
 			(class "Default")
 			(node
@@ -75696,7 +76788,7 @@
 			)
 		)
 		(net
-			(code "182")
+			(code "185")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SP")
 			(class "Default")
 			(node
@@ -75722,7 +76814,7 @@
 			)
 		)
 		(net
-			(code "183")
+			(code "186")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SU")
 			(class "Default")
 			(node
@@ -75748,7 +76840,7 @@
 			)
 		)
 		(net
-			(code "184")
+			(code "187")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_TPD")
 			(class "Default")
 			(node
@@ -75763,7 +76855,7 @@
 			)
 		)
 		(net
-			(code "185")
+			(code "188")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_UB")
 			(class "Default")
 			(node
@@ -75791,7 +76883,7 @@
 			)
 		)
 		(net
-			(code "186")
+			(code "189")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_V0")
 			(class "Default")
 			(node
@@ -75823,7 +76915,7 @@
 			)
 		)
 		(net
-			(code "187")
+			(code "190")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_V1")
 			(class "Default")
 			(node
@@ -75855,7 +76947,7 @@
 			)
 		)
 		(net
-			(code "188")
+			(code "191")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_V2")
 			(class "Default")
 			(node
@@ -75887,7 +76979,7 @@
 			)
 		)
 		(net
-			(code "189")
+			(code "192")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_V3")
 			(class "Default")
 			(node
@@ -75919,7 +77011,7 @@
 			)
 		)
 		(net
-			(code "190")
+			(code "193")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_VT")
 			(class "Default")
 			(node
@@ -75975,7 +77067,7 @@
 			)
 		)
 		(net
-			(code "191")
+			(code "194")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_A0")
 			(class "Default")
 			(node
@@ -75992,7 +77084,7 @@
 			)
 		)
 		(net
-			(code "192")
+			(code "195")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_A1")
 			(class "Default")
 			(node
@@ -76009,7 +77101,7 @@
 			)
 		)
 		(net
-			(code "193")
+			(code "196")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_A2")
 			(class "Default")
 			(node
@@ -76026,7 +77118,7 @@
 			)
 		)
 		(net
-			(code "194")
+			(code "197")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_A3")
 			(class "Default")
 			(node
@@ -76043,7 +77135,7 @@
 			)
 		)
 		(net
-			(code "195")
+			(code "198")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_BK")
 			(class "Default")
 			(node
@@ -76057,15 +77149,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D803")
+				(ref "C862")
 				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D804")
-				(pin "3")
-				(pinfunction "K_3")
 				(pintype "passive")
 			)
 			(node
@@ -76074,9 +77159,26 @@
 				(pinfunction "2_2")
 				(pintype "passive")
 			)
+			(node
+				(ref "R856")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U851")
+				(pin "6")
+				(pinfunction "VOUT_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U852")
+				(pin "3")
+				(pinfunction "CE_3")
+				(pintype "input")
+			)
 		)
 		(net
-			(code "196")
+			(code "199")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_BL")
 			(class "Default")
 			(node
@@ -76092,7 +77194,23 @@
 			)
 		)
 		(net
-			(code "197")
+			(code "200")
+			(name "/GNSS: front ends, samplers, RX muxes/G1_BO")
+			(class "Default")
+			(node
+				(ref "R856")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U852")
+				(pin "6")
+				(pinfunction "VOUT_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "201")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_BP")
 			(class "Default")
 			(node
@@ -76106,19 +77224,30 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D803")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
 				(ref "FB850")
 				(pin "2")
 				(pintype "passive")
 			)
+			(node
+				(ref "Q850")
+				(pin "2")
+				(pinfunction "G_2")
+				(pintype "input")
+			)
+			(node
+				(ref "R859")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U852")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "198")
+			(code "202")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_BR")
 			(class "Default")
 			(node
@@ -76133,7 +77262,7 @@
 			)
 		)
 		(net
-			(code "199")
+			(code "203")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_BU")
 			(class "Default")
 			(node
@@ -76142,9 +77271,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D804")
+				(ref "C863")
 				(pin "1")
-				(pinfunction "A_1")
 				(pintype "passive")
 			)
 			(node
@@ -76158,9 +77286,37 @@
 				(pin "1")
 				(pintype "passive")
 			)
+			(node
+				(ref "U851")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "200")
+			(code "204")
+			(name "/GNSS: front ends, samplers, RX muxes/G1_CE")
+			(class "Default")
+			(node
+				(ref "Q850")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R858")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U851")
+				(pin "3")
+				(pinfunction "CE_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "205")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_CK")
 			(class "Default")
 			(node
@@ -76176,7 +77332,7 @@
 			)
 		)
 		(net
-			(code "201")
+			(code "206")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_CKB")
 			(class "Default")
 			(node
@@ -76192,7 +77348,7 @@
 			)
 		)
 		(net
-			(code "202")
+			(code "207")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_D")
 			(class "RF")
 			(node
@@ -76218,7 +77374,7 @@
 			)
 		)
 		(net
-			(code "203")
+			(code "208")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_DB")
 			(class "Default")
 			(node
@@ -76234,7 +77390,7 @@
 			)
 		)
 		(net
-			(code "204")
+			(code "209")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_FLT")
 			(class "Default")
 			(node
@@ -76256,7 +77412,7 @@
 			)
 		)
 		(net
-			(code "205")
+			(code "210")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_ILIM")
 			(class "Default")
 			(node
@@ -76272,7 +77428,7 @@
 			)
 		)
 		(net
-			(code "206")
+			(code "211")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_INJN")
 			(class "Default")
 			(node
@@ -76292,7 +77448,7 @@
 			)
 		)
 		(net
-			(code "207")
+			(code "212")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_INJP")
 			(class "Default")
 			(node
@@ -76312,7 +77468,7 @@
 			)
 		)
 		(net
-			(code "208")
+			(code "213")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_JACK")
 			(class "RF")
 			(node
@@ -76352,7 +77508,7 @@
 			)
 		)
 		(net
-			(code "209")
+			(code "214")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_LDUM_N")
 			(class "Default")
 			(node
@@ -76368,7 +77524,7 @@
 			)
 		)
 		(net
-			(code "210")
+			(code "215")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_LDUM_P")
 			(class "Default")
 			(node
@@ -76384,7 +77540,7 @@
 			)
 		)
 		(net
-			(code "211")
+			(code "216")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_MQ")
 			(class "Default")
 			(node
@@ -76400,7 +77556,7 @@
 			)
 		)
 		(net
-			(code "212")
+			(code "217")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_MQB")
 			(class "Default")
 			(node
@@ -76416,7 +77572,7 @@
 			)
 		)
 		(net
-			(code "213")
+			(code "218")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_N1")
 			(class "RF")
 			(node
@@ -76432,7 +77588,7 @@
 			)
 		)
 		(net
-			(code "214")
+			(code "219")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O0")
 			(class "Default")
 			(node
@@ -76449,7 +77605,7 @@
 			)
 		)
 		(net
-			(code "215")
+			(code "220")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O1")
 			(class "RF")
 			(node
@@ -76470,7 +77626,7 @@
 			)
 		)
 		(net
-			(code "216")
+			(code "221")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O2")
 			(class "Default")
 			(node
@@ -76487,7 +77643,7 @@
 			)
 		)
 		(net
-			(code "217")
+			(code "222")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_O3")
 			(class "RF")
 			(node
@@ -76503,7 +77659,7 @@
 			)
 		)
 		(net
-			(code "218")
+			(code "223")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_P")
 			(class "RF")
 			(node
@@ -76524,7 +77680,7 @@
 			)
 		)
 		(net
-			(code "219")
+			(code "224")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_Q")
 			(class "Default")
 			(node
@@ -76545,7 +77701,7 @@
 			)
 		)
 		(net
-			(code "220")
+			(code "225")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_QB")
 			(class "Default")
 			(node
@@ -76566,7 +77722,29 @@
 			)
 		)
 		(net
-			(code "221")
+			(code "226")
+			(name "/GNSS: front ends, samplers, RX muxes/G1_QG")
+			(class "Default")
+			(node
+				(ref "Q850")
+				(pin "5")
+				(pinfunction "G_5")
+				(pintype "input")
+			)
+			(node
+				(ref "Q850")
+				(pin "6")
+				(pinfunction "D_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "R857")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "227")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_RB")
 			(class "Default")
 			(node
@@ -76582,7 +77760,7 @@
 			)
 		)
 		(net
-			(code "222")
+			(code "228")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_S0")
 			(class "Default")
 			(node
@@ -76599,7 +77777,7 @@
 			)
 		)
 		(net
-			(code "223")
+			(code "229")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_S1")
 			(class "Default")
 			(node
@@ -76616,7 +77794,7 @@
 			)
 		)
 		(net
-			(code "224")
+			(code "230")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_S2")
 			(class "Default")
 			(node
@@ -76633,7 +77811,7 @@
 			)
 		)
 		(net
-			(code "225")
+			(code "231")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_S3")
 			(class "Default")
 			(node
@@ -76650,7 +77828,7 @@
 			)
 		)
 		(net
-			(code "226")
+			(code "232")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SM1")
 			(class "Default")
 			(node
@@ -76677,7 +77855,7 @@
 			)
 		)
 		(net
-			(code "227")
+			(code "233")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SM2")
 			(class "Default")
 			(node
@@ -76704,7 +77882,7 @@
 			)
 		)
 		(net
-			(code "228")
+			(code "234")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SP")
 			(class "Default")
 			(node
@@ -76730,7 +77908,7 @@
 			)
 		)
 		(net
-			(code "229")
+			(code "235")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SU")
 			(class "Default")
 			(node
@@ -76756,7 +77934,7 @@
 			)
 		)
 		(net
-			(code "230")
+			(code "236")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_TPD")
 			(class "Default")
 			(node
@@ -76771,7 +77949,7 @@
 			)
 		)
 		(net
-			(code "231")
+			(code "237")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_UB")
 			(class "Default")
 			(node
@@ -76799,7 +77977,7 @@
 			)
 		)
 		(net
-			(code "232")
+			(code "238")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_V0")
 			(class "Default")
 			(node
@@ -76831,7 +78009,7 @@
 			)
 		)
 		(net
-			(code "233")
+			(code "239")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_V1")
 			(class "Default")
 			(node
@@ -76863,7 +78041,7 @@
 			)
 		)
 		(net
-			(code "234")
+			(code "240")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_V2")
 			(class "Default")
 			(node
@@ -76895,7 +78073,7 @@
 			)
 		)
 		(net
-			(code "235")
+			(code "241")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_V3")
 			(class "Default")
 			(node
@@ -76927,7 +78105,7 @@
 			)
 		)
 		(net
-			(code "236")
+			(code "242")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_VT")
 			(class "Default")
 			(node
@@ -76983,7 +78161,7 @@
 			)
 		)
 		(net
-			(code "237")
+			(code "243")
 			(name "/GNSS: front ends, samplers, RX muxes/GNSS_LDO_EN")
 			(class "Default")
 			(node
@@ -77004,7 +78182,7 @@
 			)
 		)
 		(net
-			(code "238")
+			(code "244")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP0_N")
 			(class "Default")
 			(node
@@ -77021,7 +78199,7 @@
 			)
 		)
 		(net
-			(code "239")
+			(code "245")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP0_P")
 			(class "Default")
 			(node
@@ -77038,7 +78216,7 @@
 			)
 		)
 		(net
-			(code "240")
+			(code "246")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP1_N")
 			(class "Default")
 			(node
@@ -77055,7 +78233,7 @@
 			)
 		)
 		(net
-			(code "241")
+			(code "247")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP1_P")
 			(class "Default")
 			(node
@@ -77072,7 +78250,7 @@
 			)
 		)
 		(net
-			(code "242")
+			(code "248")
 			(name "/GNSS: front ends, samplers, RX muxes/TP_G0_D")
 			(class "Default")
 			(node
@@ -77088,7 +78266,7 @@
 			)
 		)
 		(net
-			(code "243")
+			(code "249")
 			(name "/GNSS: front ends, samplers, RX muxes/TP_G1_D")
 			(class "Default")
 			(node
@@ -77104,7 +78282,7 @@
 			)
 		)
 		(net
-			(code "244")
+			(code "250")
 			(name "/Heaters and sensors/HEAT_EN")
 			(class "Default")
 			(node
@@ -77131,7 +78309,7 @@
 			)
 		)
 		(net
-			(code "245")
+			(code "251")
 			(name "/Heaters and sensors/THERM_N")
 			(class "Default")
 			(node
@@ -77196,7 +78374,7 @@
 			)
 		)
 		(net
-			(code "246")
+			(code "252")
 			(name "/INJ0_N")
 			(class "Default")
 			(node
@@ -77211,7 +78389,7 @@
 			)
 		)
 		(net
-			(code "247")
+			(code "253")
 			(name "/INJ0_P")
 			(class "Default")
 			(node
@@ -77226,7 +78404,7 @@
 			)
 		)
 		(net
-			(code "248")
+			(code "254")
 			(name "/INJ1_N")
 			(class "Default")
 			(node
@@ -77241,7 +78419,7 @@
 			)
 		)
 		(net
-			(code "249")
+			(code "255")
 			(name "/INJ1_P")
 			(class "Default")
 			(node
@@ -77256,7 +78434,7 @@
 			)
 		)
 		(net
-			(code "250")
+			(code "256")
 			(name "/ISNS_GNSS")
 			(class "Default")
 			(node
@@ -77283,7 +78461,7 @@
 			)
 		)
 		(net
-			(code "251")
+			(code "257")
 			(name "/LOOP0_T_N")
 			(class "Default")
 			(node
@@ -77299,7 +78477,7 @@
 			)
 		)
 		(net
-			(code "252")
+			(code "258")
 			(name "/LOOP0_T_P")
 			(class "Default")
 			(node
@@ -77315,7 +78493,7 @@
 			)
 		)
 		(net
-			(code "253")
+			(code "259")
 			(name "/LOOP1_T_N")
 			(class "Default")
 			(node
@@ -77331,7 +78509,7 @@
 			)
 		)
 		(net
-			(code "254")
+			(code "260")
 			(name "/LOOP1_T_P")
 			(class "Default")
 			(node
@@ -77347,7 +78525,7 @@
 			)
 		)
 		(net
-			(code "255")
+			(code "261")
 			(name "/RX0_N")
 			(class "Default")
 			(node
@@ -77364,7 +78542,7 @@
 			)
 		)
 		(net
-			(code "256")
+			(code "262")
 			(name "/RX0_P")
 			(class "Default")
 			(node
@@ -77381,7 +78559,7 @@
 			)
 		)
 		(net
-			(code "257")
+			(code "263")
 			(name "/RX1_N")
 			(class "Default")
 			(node
@@ -77398,7 +78576,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "264")
 			(name "/RX1_P")
 			(class "Default")
 			(node
@@ -77415,7 +78593,7 @@
 			)
 		)
 		(net
-			(code "259")
+			(code "265")
 			(name "/S_F9PA_SCL")
 			(class "Default")
 			(node
@@ -77437,7 +78615,7 @@
 			)
 		)
 		(net
-			(code "260")
+			(code "266")
 			(name "/S_F9PA_SDA")
 			(class "Default")
 			(node
@@ -77459,7 +78637,7 @@
 			)
 		)
 		(net
-			(code "261")
+			(code "267")
 			(name "/S_F9PB_SCL")
 			(class "Default")
 			(node
@@ -77481,7 +78659,7 @@
 			)
 		)
 		(net
-			(code "262")
+			(code "268")
 			(name "/S_F9PB_SDA")
 			(class "Default")
 			(node
@@ -77503,7 +78681,7 @@
 			)
 		)
 		(net
-			(code "263")
+			(code "269")
 			(name "/S_GNSS_EN")
 			(class "Default")
 			(node
@@ -77519,7 +78697,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "270")
 			(name "/S_PPS_F9P")
 			(class "Default")
 			(node
@@ -77535,7 +78713,7 @@
 			)
 		)
 		(net
-			(code "265")
+			(code "271")
 			(name "/S_PPS_F9PB")
 			(class "Default")
 			(node
@@ -77551,7 +78729,7 @@
 			)
 		)
 		(net
-			(code "266")
+			(code "272")
 			(name "/S_RX_SEL")
 			(class "Default")
 			(node
@@ -77591,7 +78769,7 @@
 			)
 		)
 		(net
-			(code "267")
+			(code "273")
 			(name "/Signal: clock, retiming, output chains/ATTIN_A")
 			(class "RF")
 			(node
@@ -77618,7 +78796,7 @@
 			)
 		)
 		(net
-			(code "268")
+			(code "274")
 			(name "/Signal: clock, retiming, output chains/ATTIN_B")
 			(class "RF")
 			(node
@@ -77645,7 +78823,7 @@
 			)
 		)
 		(net
-			(code "269")
+			(code "275")
 			(name "/Signal: clock, retiming, output chains/BANK_A_IN")
 			(class "RF")
 			(node
@@ -77667,7 +78845,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "276")
 			(name "/Signal: clock, retiming, output chains/BANK_B_IN")
 			(class "RF")
 			(node
@@ -77689,7 +78867,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "277")
 			(name "/Signal: clock, retiming, output chains/CLK_Q0P")
 			(class "Default")
 			(node
@@ -77715,7 +78893,7 @@
 			)
 		)
 		(net
-			(code "272")
+			(code "278")
 			(name "/Signal: clock, retiming, output chains/CLK_Q2P")
 			(class "RF")
 			(node
@@ -77741,7 +78919,7 @@
 			)
 		)
 		(net
-			(code "273")
+			(code "279")
 			(name "/Signal: clock, retiming, output chains/DETIN_A")
 			(class "Default")
 			(node
@@ -77757,7 +78935,7 @@
 			)
 		)
 		(net
-			(code "274")
+			(code "280")
 			(name "/Signal: clock, retiming, output chains/DETIN_B")
 			(class "Default")
 			(node
@@ -77773,7 +78951,7 @@
 			)
 		)
 		(net
-			(code "275")
+			(code "281")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_CRMS")
 			(class "Default")
 			(node
@@ -77789,7 +78967,7 @@
 			)
 		)
 		(net
-			(code "276")
+			(code "282")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_DECL")
 			(class "Default")
 			(node
@@ -77810,7 +78988,7 @@
 			)
 		)
 		(net
-			(code "277")
+			(code "283")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_DECLR")
 			(class "Default")
 			(node
@@ -77825,7 +79003,7 @@
 			)
 		)
 		(net
-			(code "278")
+			(code "284")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_IN")
 			(class "Default")
 			(node
@@ -77841,7 +79019,7 @@
 			)
 		)
 		(net
-			(code "279")
+			(code "285")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_T")
 			(class "Default")
 			(node
@@ -77861,7 +79039,7 @@
 			)
 		)
 		(net
-			(code "280")
+			(code "286")
 			(name "/Signal: clock, retiming, output chains/DET_CLK_VINM")
 			(class "Default")
 			(node
@@ -77877,7 +79055,7 @@
 			)
 		)
 		(net
-			(code "281")
+			(code "287")
 			(name "/Signal: clock, retiming, output chains/DET_CRMS_A")
 			(class "Default")
 			(node
@@ -77893,7 +79071,7 @@
 			)
 		)
 		(net
-			(code "282")
+			(code "288")
 			(name "/Signal: clock, retiming, output chains/DET_CRMS_B")
 			(class "Default")
 			(node
@@ -77909,7 +79087,7 @@
 			)
 		)
 		(net
-			(code "283")
+			(code "289")
 			(name "/Signal: clock, retiming, output chains/DET_DECLR_A")
 			(class "Default")
 			(node
@@ -77924,7 +79102,7 @@
 			)
 		)
 		(net
-			(code "284")
+			(code "290")
 			(name "/Signal: clock, retiming, output chains/DET_DECLR_B")
 			(class "Default")
 			(node
@@ -77939,7 +79117,7 @@
 			)
 		)
 		(net
-			(code "285")
+			(code "291")
 			(name "/Signal: clock, retiming, output chains/DET_DECL_A")
 			(class "Default")
 			(node
@@ -77960,7 +79138,7 @@
 			)
 		)
 		(net
-			(code "286")
+			(code "292")
 			(name "/Signal: clock, retiming, output chains/DET_DECL_B")
 			(class "Default")
 			(node
@@ -77981,7 +79159,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "293")
 			(name "/Signal: clock, retiming, output chains/DET_REF_CRMS")
 			(class "Default")
 			(node
@@ -77997,7 +79175,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "294")
 			(name "/Signal: clock, retiming, output chains/DET_REF_DECL")
 			(class "Default")
 			(node
@@ -78018,7 +79196,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "295")
 			(name "/Signal: clock, retiming, output chains/DET_REF_DECLR")
 			(class "Default")
 			(node
@@ -78033,7 +79211,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "296")
 			(name "/Signal: clock, retiming, output chains/DET_REF_IN")
 			(class "Default")
 			(node
@@ -78049,7 +79227,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "297")
 			(name "/Signal: clock, retiming, output chains/DET_REF_T")
 			(class "Default")
 			(node
@@ -78069,7 +79247,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "298")
 			(name "/Signal: clock, retiming, output chains/DET_REF_VINM")
 			(class "Default")
 			(node
@@ -78085,7 +79263,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "299")
 			(name "/Signal: clock, retiming, output chains/DET_VINM_A")
 			(class "Default")
 			(node
@@ -78101,7 +79279,7 @@
 			)
 		)
 		(net
-			(code "294")
+			(code "300")
 			(name "/Signal: clock, retiming, output chains/DET_VINM_B")
 			(class "Default")
 			(node
@@ -78117,7 +79295,7 @@
 			)
 		)
 		(net
-			(code "295")
+			(code "301")
 			(name "/Signal: clock, retiming, output chains/FFQB_A")
 			(class "RF")
 			(node
@@ -78149,7 +79327,7 @@
 			)
 		)
 		(net
-			(code "296")
+			(code "302")
 			(name "/Signal: clock, retiming, output chains/FFQB_B")
 			(class "RF")
 			(node
@@ -78181,7 +79359,7 @@
 			)
 		)
 		(net
-			(code "297")
+			(code "303")
 			(name "/Signal: clock, retiming, output chains/FFQ_A")
 			(class "RF")
 			(node
@@ -78213,7 +79391,7 @@
 			)
 		)
 		(net
-			(code "298")
+			(code "304")
 			(name "/Signal: clock, retiming, output chains/FFQ_B")
 			(class "RF")
 			(node
@@ -78245,7 +79423,7 @@
 			)
 		)
 		(net
-			(code "299")
+			(code "305")
 			(name "/Signal: clock, retiming, output chains/REFCLK2_N")
 			(class "Default")
 			(node
@@ -78261,7 +79439,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "306")
 			(name "/Signal: clock, retiming, output chains/REFCLK2_NT")
 			(class "Default")
 			(node
@@ -78276,7 +79454,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "307")
 			(name "/Signal: clock, retiming, output chains/REFCLK2_P")
 			(class "Default")
 			(node
@@ -78292,7 +79470,7 @@
 			)
 		)
 		(net
-			(code "302")
+			(code "308")
 			(name "/Signal: clock, retiming, output chains/REF_MON_AC")
 			(class "Default")
 			(node
@@ -78312,7 +79490,7 @@
 			)
 		)
 		(net
-			(code "303")
+			(code "309")
 			(name "/Signal: clock, retiming, output chains/REF_MON_BIAS")
 			(class "Default")
 			(node
@@ -78342,7 +79520,7 @@
 			)
 		)
 		(net
-			(code "304")
+			(code "310")
 			(name "/Signal: clock, retiming, output chains/REF_OUT2N")
 			(class "Default")
 			(node
@@ -78374,7 +79552,7 @@
 			)
 		)
 		(net
-			(code "305")
+			(code "311")
 			(name "/Signal: clock, retiming, output chains/REF_OUT2P")
 			(class "Default")
 			(node
@@ -78416,7 +79594,7 @@
 			)
 		)
 		(net
-			(code "306")
+			(code "312")
 			(name "/Signal: clock, retiming, output chains/REF_PAD")
 			(class "Default")
 			(node
@@ -78441,7 +79619,7 @@
 			)
 		)
 		(net
-			(code "307")
+			(code "313")
 			(name "/Signal: clock, retiming, output chains/REF_SQIN")
 			(class "Default")
 			(node
@@ -78462,7 +79640,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "314")
 			(name "/Signal: clock, retiming, output chains/REF_SQIN_N")
 			(class "Default")
 			(node
@@ -78483,7 +79661,7 @@
 			)
 		)
 		(net
-			(code "309")
+			(code "315")
 			(name "/Signal: clock, retiming, output chains/SQ_N")
 			(class "Default")
 			(node
@@ -78509,7 +79687,7 @@
 			)
 		)
 		(net
-			(code "310")
+			(code "316")
 			(name "/Signal: clock, retiming, output chains/SQ_P")
 			(class "Default")
 			(node
@@ -78545,7 +79723,7 @@
 			)
 		)
 		(net
-			(code "311")
+			(code "317")
 			(name "/Signal: clock, retiming, output chains/TP_CLK_3G75")
 			(class "Default")
 			(node
@@ -78561,7 +79739,7 @@
 			)
 		)
 		(net
-			(code "312")
+			(code "318")
 			(name "/Signal: clock, retiming, output chains/TP_FF_A")
 			(class "Default")
 			(node
@@ -78577,7 +79755,7 @@
 			)
 		)
 		(net
-			(code "313")
+			(code "319")
 			(name "/Signal: clock, retiming, output chains/TP_FF_B")
 			(class "Default")
 			(node
@@ -78593,7 +79771,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "320")
 			(name "/Signal: clock, retiming, output chains/TP_POST_A")
 			(class "Default")
 			(node
@@ -78609,7 +79787,7 @@
 			)
 		)
 		(net
-			(code "315")
+			(code "321")
 			(name "/Signal: clock, retiming, output chains/TP_POST_B")
 			(class "Default")
 			(node
@@ -78625,7 +79803,7 @@
 			)
 		)
 		(net
-			(code "316")
+			(code "322")
 			(name "/Signal: clock, retiming, output chains/TP_REFCLK")
 			(class "Default")
 			(node
@@ -78641,7 +79819,7 @@
 			)
 		)
 		(net
-			(code "317")
+			(code "323")
 			(name "/Signal: clock, retiming, output chains/TP_REF_SQ")
 			(class "Default")
 			(node
@@ -78657,7 +79835,7 @@
 			)
 		)
 		(net
-			(code "318")
+			(code "324")
 			(name "/Signal: clock, retiming, output chains/VTUNE")
 			(class "Default")
 			(node
@@ -78683,7 +79861,7 @@
 			)
 		)
 		(net
-			(code "319")
+			(code "325")
 			(name "/Signal: clock, retiming, output chains/VTUNE_BUF_IN")
 			(class "Default")
 			(node
@@ -78699,7 +79877,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "326")
 			(name "/Signal: clock, retiming, output chains/VTUNE_MON")
 			(class "Default")
 			(node
@@ -78721,7 +79899,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "327")
 			(name "GND")
 			(class "GND")
 			(node
@@ -79845,6 +81023,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C762")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C763")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C810")
 				(pin "2")
 				(pintype "passive")
@@ -80001,6 +81189,16 @@
 			)
 			(node
 				(ref "C861")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C862")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C863")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -80640,6 +81838,30 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q750")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q750")
+				(pin "4")
+				(pinfunction "S_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q850")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q850")
+				(pin "4")
+				(pinfunction "S_4")
+				(pintype "passive")
+			)
+			(node
 				(ref "R101")
 				(pin "2")
 				(pintype "passive")
@@ -81080,6 +82302,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R759")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R801")
 				(pin "2")
 				(pintype "passive")
@@ -81111,6 +82338,11 @@
 			)
 			(node
 				(ref "R853")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R859")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -82975,6 +84207,42 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U751")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U751")
+				(pin "4")
+				(pinfunction "N/C_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U751")
+				(pin "5")
+				(pinfunction "ST_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U752")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U752")
+				(pin "4")
+				(pinfunction "N/C_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U752")
+				(pin "5")
+				(pinfunction "ST_5")
+				(pintype "passive")
+			)
+			(node
 				(ref "U802")
 				(pin "1")
 				(pinfunction "GND_1")
@@ -83101,6 +84369,42 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U851")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U851")
+				(pin "4")
+				(pinfunction "N/C_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U851")
+				(pin "5")
+				(pinfunction "ST_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U852")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U852")
+				(pin "4")
+				(pinfunction "N/C_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U852")
+				(pin "5")
+				(pinfunction "ST_5")
+				(pintype "passive")
+			)
+			(node
 				(ref "U901")
 				(pin "2")
 				(pinfunction "GND_2")
@@ -83144,7 +84448,7 @@
 			)
 		)
 		(net
-			(code "322")
+			(code "328")
 			(name "Net-(C122-Pad1)")
 			(class "Default")
 			(node
@@ -83159,7 +84463,7 @@
 			)
 		)
 		(net
-			(code "323")
+			(code "329")
 			(name "Net-(C208-Pad2)")
 			(class "Default")
 			(node
@@ -83174,7 +84478,7 @@
 			)
 		)
 		(net
-			(code "324")
+			(code "330")
 			(name "Net-(C210-Pad2)")
 			(class "Default")
 			(node
@@ -83189,7 +84493,7 @@
 			)
 		)
 		(net
-			(code "325")
+			(code "331")
 			(name "Net-(C212-Pad1)")
 			(class "Default")
 			(node
@@ -83209,7 +84513,7 @@
 			)
 		)
 		(net
-			(code "326")
+			(code "332")
 			(name "Net-(C308-Pad2)")
 			(class "Default")
 			(node
@@ -83224,7 +84528,7 @@
 			)
 		)
 		(net
-			(code "327")
+			(code "333")
 			(name "Net-(C310-Pad2)")
 			(class "Default")
 			(node
@@ -83239,7 +84543,7 @@
 			)
 		)
 		(net
-			(code "328")
+			(code "334")
 			(name "Net-(C312-Pad1)")
 			(class "Default")
 			(node
@@ -83259,7 +84563,7 @@
 			)
 		)
 		(net
-			(code "329")
+			(code "335")
 			(name "Net-(C401-Pad1)")
 			(class "Default")
 			(node
@@ -83289,7 +84593,7 @@
 			)
 		)
 		(net
-			(code "330")
+			(code "336")
 			(name "Net-(C501-Pad1)")
 			(class "Default")
 			(node
@@ -83309,7 +84613,7 @@
 			)
 		)
 		(net
-			(code "331")
+			(code "337")
 			(name "Net-(C503-Pad2)")
 			(class "Default")
 			(node
@@ -83329,7 +84633,7 @@
 			)
 		)
 		(net
-			(code "332")
+			(code "338")
 			(name "Net-(C504-Pad1)")
 			(class "Default")
 			(node
@@ -83349,7 +84653,7 @@
 			)
 		)
 		(net
-			(code "333")
+			(code "339")
 			(name "Net-(C506-Pad2)")
 			(class "Default")
 			(node
@@ -83369,7 +84673,7 @@
 			)
 		)
 		(net
-			(code "334")
+			(code "340")
 			(name "Net-(C507-Pad1)")
 			(class "Default")
 			(node
@@ -83389,7 +84693,7 @@
 			)
 		)
 		(net
-			(code "335")
+			(code "341")
 			(name "Net-(C509-Pad2)")
 			(class "Default")
 			(node
@@ -83409,7 +84713,7 @@
 			)
 		)
 		(net
-			(code "336")
+			(code "342")
 			(name "Net-(C515-Pad1)")
 			(class "Default")
 			(node
@@ -83429,7 +84733,7 @@
 			)
 		)
 		(net
-			(code "337")
+			(code "343")
 			(name "Net-(C517-Pad2)")
 			(class "Default")
 			(node
@@ -83449,7 +84753,7 @@
 			)
 		)
 		(net
-			(code "338")
+			(code "344")
 			(name "Net-(C2101-Pad2)")
 			(class "RF")
 			(node
@@ -83470,7 +84774,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "345")
 			(name "Net-(C2102-Pad2)")
 			(class "RF")
 			(node
@@ -83491,7 +84795,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "346")
 			(name "Net-(C2103-Pad2)")
 			(class "RF")
 			(node
@@ -83507,7 +84811,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "347")
 			(name "Net-(C2104-Pad1)")
 			(class "Default")
 			(node
@@ -83523,7 +84827,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "348")
 			(name "Net-(C2105-Pad1)")
 			(class "Default")
 			(node
@@ -83539,7 +84843,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "349")
 			(name "Net-(C2106-Pad1)")
 			(class "Default")
 			(node
@@ -83555,7 +84859,7 @@
 			)
 		)
 		(net
-			(code "344")
+			(code "350")
 			(name "Net-(C2201-Pad2)")
 			(class "RF")
 			(node
@@ -83576,7 +84880,7 @@
 			)
 		)
 		(net
-			(code "345")
+			(code "351")
 			(name "Net-(C2202-Pad1)")
 			(class "Default")
 			(node
@@ -83592,7 +84896,7 @@
 			)
 		)
 		(net
-			(code "346")
+			(code "352")
 			(name "Net-(C2203-Pad2)")
 			(class "RF")
 			(node
@@ -83613,7 +84917,7 @@
 			)
 		)
 		(net
-			(code "347")
+			(code "353")
 			(name "Net-(C2204-Pad1)")
 			(class "Default")
 			(node
@@ -83629,7 +84933,7 @@
 			)
 		)
 		(net
-			(code "348")
+			(code "354")
 			(name "Net-(C2205-Pad2)")
 			(class "RF")
 			(node
@@ -83650,7 +84954,7 @@
 			)
 		)
 		(net
-			(code "349")
+			(code "355")
 			(name "Net-(C2206-Pad1)")
 			(class "Default")
 			(node
@@ -83666,7 +84970,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "356")
 			(name "Net-(C2207-Pad2)")
 			(class "RF")
 			(node
@@ -83682,7 +84986,7 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "357")
 			(name "Net-(C2208-Pad1)")
 			(class "Default")
 			(node
@@ -83698,7 +85002,7 @@
 			)
 		)
 		(net
-			(code "352")
+			(code "358")
 			(name "Net-(C2209-Pad1)")
 			(class "Default")
 			(node
@@ -83714,7 +85018,7 @@
 			)
 		)
 		(net
-			(code "353")
+			(code "359")
 			(name "Net-(C2301-Pad2)")
 			(class "RF")
 			(node
@@ -83735,7 +85039,7 @@
 			)
 		)
 		(net
-			(code "354")
+			(code "360")
 			(name "Net-(C2302-Pad1)")
 			(class "Default")
 			(node
@@ -83751,7 +85055,7 @@
 			)
 		)
 		(net
-			(code "355")
+			(code "361")
 			(name "Net-(C2303-Pad2)")
 			(class "RF")
 			(node
@@ -83772,7 +85076,7 @@
 			)
 		)
 		(net
-			(code "356")
+			(code "362")
 			(name "Net-(C2304-Pad1)")
 			(class "Default")
 			(node
@@ -83788,7 +85092,7 @@
 			)
 		)
 		(net
-			(code "357")
+			(code "363")
 			(name "Net-(C2305-Pad2)")
 			(class "RF")
 			(node
@@ -83809,7 +85113,7 @@
 			)
 		)
 		(net
-			(code "358")
+			(code "364")
 			(name "Net-(C2306-Pad1)")
 			(class "Default")
 			(node
@@ -83825,7 +85129,7 @@
 			)
 		)
 		(net
-			(code "359")
+			(code "365")
 			(name "Net-(C2401-Pad2)")
 			(class "RF")
 			(node
@@ -83846,7 +85150,7 @@
 			)
 		)
 		(net
-			(code "360")
+			(code "366")
 			(name "Net-(C2402-Pad1)")
 			(class "Default")
 			(node
@@ -83862,7 +85166,7 @@
 			)
 		)
 		(net
-			(code "361")
+			(code "367")
 			(name "Net-(C2403-Pad2)")
 			(class "RF")
 			(node
@@ -83883,7 +85187,7 @@
 			)
 		)
 		(net
-			(code "362")
+			(code "368")
 			(name "Net-(C2404-Pad1)")
 			(class "Default")
 			(node
@@ -83899,7 +85203,7 @@
 			)
 		)
 		(net
-			(code "363")
+			(code "369")
 			(name "Net-(C2405-Pad2)")
 			(class "RF")
 			(node
@@ -83920,7 +85224,7 @@
 			)
 		)
 		(net
-			(code "364")
+			(code "370")
 			(name "Net-(C2406-Pad1)")
 			(class "Default")
 			(node
@@ -83936,7 +85240,7 @@
 			)
 		)
 		(net
-			(code "365")
+			(code "371")
 			(name "Net-(C3101-Pad2)")
 			(class "RF")
 			(node
@@ -83957,7 +85261,7 @@
 			)
 		)
 		(net
-			(code "366")
+			(code "372")
 			(name "Net-(C3102-Pad2)")
 			(class "RF")
 			(node
@@ -83978,7 +85282,7 @@
 			)
 		)
 		(net
-			(code "367")
+			(code "373")
 			(name "Net-(C3103-Pad2)")
 			(class "RF")
 			(node
@@ -83994,7 +85298,7 @@
 			)
 		)
 		(net
-			(code "368")
+			(code "374")
 			(name "Net-(C3104-Pad1)")
 			(class "Default")
 			(node
@@ -84010,7 +85314,7 @@
 			)
 		)
 		(net
-			(code "369")
+			(code "375")
 			(name "Net-(C3105-Pad1)")
 			(class "Default")
 			(node
@@ -84026,7 +85330,7 @@
 			)
 		)
 		(net
-			(code "370")
+			(code "376")
 			(name "Net-(C3106-Pad1)")
 			(class "Default")
 			(node
@@ -84042,7 +85346,7 @@
 			)
 		)
 		(net
-			(code "371")
+			(code "377")
 			(name "Net-(C3201-Pad2)")
 			(class "RF")
 			(node
@@ -84063,7 +85367,7 @@
 			)
 		)
 		(net
-			(code "372")
+			(code "378")
 			(name "Net-(C3202-Pad1)")
 			(class "Default")
 			(node
@@ -84079,7 +85383,7 @@
 			)
 		)
 		(net
-			(code "373")
+			(code "379")
 			(name "Net-(C3203-Pad2)")
 			(class "RF")
 			(node
@@ -84100,7 +85404,7 @@
 			)
 		)
 		(net
-			(code "374")
+			(code "380")
 			(name "Net-(C3204-Pad1)")
 			(class "Default")
 			(node
@@ -84116,7 +85420,7 @@
 			)
 		)
 		(net
-			(code "375")
+			(code "381")
 			(name "Net-(C3205-Pad2)")
 			(class "RF")
 			(node
@@ -84137,7 +85441,7 @@
 			)
 		)
 		(net
-			(code "376")
+			(code "382")
 			(name "Net-(C3206-Pad1)")
 			(class "Default")
 			(node
@@ -84153,7 +85457,7 @@
 			)
 		)
 		(net
-			(code "377")
+			(code "383")
 			(name "Net-(C3207-Pad2)")
 			(class "RF")
 			(node
@@ -84169,7 +85473,7 @@
 			)
 		)
 		(net
-			(code "378")
+			(code "384")
 			(name "Net-(C3208-Pad1)")
 			(class "Default")
 			(node
@@ -84185,7 +85489,7 @@
 			)
 		)
 		(net
-			(code "379")
+			(code "385")
 			(name "Net-(C3209-Pad1)")
 			(class "Default")
 			(node
@@ -84201,7 +85505,7 @@
 			)
 		)
 		(net
-			(code "380")
+			(code "386")
 			(name "Net-(C3301-Pad2)")
 			(class "RF")
 			(node
@@ -84222,7 +85526,7 @@
 			)
 		)
 		(net
-			(code "381")
+			(code "387")
 			(name "Net-(C3302-Pad1)")
 			(class "Default")
 			(node
@@ -84238,7 +85542,7 @@
 			)
 		)
 		(net
-			(code "382")
+			(code "388")
 			(name "Net-(C3303-Pad2)")
 			(class "RF")
 			(node
@@ -84259,7 +85563,7 @@
 			)
 		)
 		(net
-			(code "383")
+			(code "389")
 			(name "Net-(C3304-Pad1)")
 			(class "Default")
 			(node
@@ -84275,7 +85579,7 @@
 			)
 		)
 		(net
-			(code "384")
+			(code "390")
 			(name "Net-(C3305-Pad2)")
 			(class "RF")
 			(node
@@ -84296,7 +85600,7 @@
 			)
 		)
 		(net
-			(code "385")
+			(code "391")
 			(name "Net-(C3306-Pad1)")
 			(class "Default")
 			(node
@@ -84312,7 +85616,7 @@
 			)
 		)
 		(net
-			(code "386")
+			(code "392")
 			(name "Net-(C3401-Pad2)")
 			(class "RF")
 			(node
@@ -84333,7 +85637,7 @@
 			)
 		)
 		(net
-			(code "387")
+			(code "393")
 			(name "Net-(C3402-Pad1)")
 			(class "Default")
 			(node
@@ -84349,7 +85653,7 @@
 			)
 		)
 		(net
-			(code "388")
+			(code "394")
 			(name "Net-(C3403-Pad2)")
 			(class "RF")
 			(node
@@ -84370,7 +85674,7 @@
 			)
 		)
 		(net
-			(code "389")
+			(code "395")
 			(name "Net-(C3404-Pad1)")
 			(class "Default")
 			(node
@@ -84386,7 +85690,7 @@
 			)
 		)
 		(net
-			(code "390")
+			(code "396")
 			(name "Net-(C3405-Pad2)")
 			(class "RF")
 			(node
@@ -84407,7 +85711,7 @@
 			)
 		)
 		(net
-			(code "391")
+			(code "397")
 			(name "Net-(C3406-Pad1)")
 			(class "Default")
 			(node
@@ -84423,7 +85727,7 @@
 			)
 		)
 		(net
-			(code "392")
+			(code "398")
 			(name "Net-(D101-A1)")
 			(class "Default")
 			(node
@@ -84450,7 +85754,7 @@
 			)
 		)
 		(net
-			(code "393")
+			(code "399")
 			(name "Net-(D201-A1)")
 			(class "RF")
 			(node
@@ -84477,7 +85781,7 @@
 			)
 		)
 		(net
-			(code "394")
+			(code "400")
 			(name "Net-(D301-A1)")
 			(class "RF")
 			(node
@@ -84504,7 +85808,7 @@
 			)
 		)
 		(net
-			(code "395")
+			(code "401")
 			(name "Net-(D401-A1)")
 			(class "Default")
 			(node
@@ -84536,7 +85840,7 @@
 			)
 		)
 		(net
-			(code "396")
+			(code "402")
 			(name "Net-(D402-K)")
 			(class "Default")
 			(node
@@ -84552,7 +85856,7 @@
 			)
 		)
 		(net
-			(code "397")
+			(code "403")
 			(name "Net-(D403-A)")
 			(class "Default")
 			(node
@@ -84568,7 +85872,7 @@
 			)
 		)
 		(net
-			(code "398")
+			(code "404")
 			(name "Net-(D404-A)")
 			(class "Default")
 			(node
@@ -84584,7 +85888,7 @@
 			)
 		)
 		(net
-			(code "399")
+			(code "405")
 			(name "Net-(FL2101-IN)")
 			(class "RF")
 			(node
@@ -84601,7 +85905,7 @@
 			)
 		)
 		(net
-			(code "400")
+			(code "406")
 			(name "Net-(FL2201-IN)")
 			(class "RF")
 			(node
@@ -84618,7 +85922,7 @@
 			)
 		)
 		(net
-			(code "401")
+			(code "407")
 			(name "Net-(FL2301-ANT)")
 			(class "RF")
 			(node
@@ -84634,7 +85938,7 @@
 			)
 		)
 		(net
-			(code "402")
+			(code "408")
 			(name "Net-(FL2301-CELL)")
 			(class "RF")
 			(node
@@ -84651,7 +85955,7 @@
 			)
 		)
 		(net
-			(code "403")
+			(code "409")
 			(name "Net-(FL2301-GNSS)")
 			(class "Default")
 			(node
@@ -84667,7 +85971,7 @@
 			)
 		)
 		(net
-			(code "404")
+			(code "410")
 			(name "Net-(FL2302-CELL)")
 			(class "RF")
 			(node
@@ -84684,7 +85988,7 @@
 			)
 		)
 		(net
-			(code "405")
+			(code "411")
 			(name "Net-(FL2302-GNSS)")
 			(class "Default")
 			(node
@@ -84700,7 +86004,7 @@
 			)
 		)
 		(net
-			(code "406")
+			(code "412")
 			(name "Net-(FL2303-CELL)")
 			(class "RF")
 			(node
@@ -84717,7 +86021,7 @@
 			)
 		)
 		(net
-			(code "407")
+			(code "413")
 			(name "Net-(FL2303-GNSS)")
 			(class "Default")
 			(node
@@ -84733,7 +86037,7 @@
 			)
 		)
 		(net
-			(code "408")
+			(code "414")
 			(name "Net-(FL2401-IN)")
 			(class "RF")
 			(node
@@ -84749,7 +86053,7 @@
 			)
 		)
 		(net
-			(code "409")
+			(code "415")
 			(name "Net-(FL2401-OUT)")
 			(class "RF")
 			(node
@@ -84766,7 +86070,7 @@
 			)
 		)
 		(net
-			(code "410")
+			(code "416")
 			(name "Net-(FL2402-OUT)")
 			(class "RF")
 			(node
@@ -84783,7 +86087,7 @@
 			)
 		)
 		(net
-			(code "411")
+			(code "417")
 			(name "Net-(FL3101-IN)")
 			(class "RF")
 			(node
@@ -84800,7 +86104,7 @@
 			)
 		)
 		(net
-			(code "412")
+			(code "418")
 			(name "Net-(FL3201-IN)")
 			(class "RF")
 			(node
@@ -84817,7 +86121,7 @@
 			)
 		)
 		(net
-			(code "413")
+			(code "419")
 			(name "Net-(FL3301-ANT)")
 			(class "RF")
 			(node
@@ -84833,7 +86137,7 @@
 			)
 		)
 		(net
-			(code "414")
+			(code "420")
 			(name "Net-(FL3301-CELL)")
 			(class "RF")
 			(node
@@ -84850,7 +86154,7 @@
 			)
 		)
 		(net
-			(code "415")
+			(code "421")
 			(name "Net-(FL3301-GNSS)")
 			(class "Default")
 			(node
@@ -84866,7 +86170,7 @@
 			)
 		)
 		(net
-			(code "416")
+			(code "422")
 			(name "Net-(FL3302-CELL)")
 			(class "RF")
 			(node
@@ -84883,7 +86187,7 @@
 			)
 		)
 		(net
-			(code "417")
+			(code "423")
 			(name "Net-(FL3302-GNSS)")
 			(class "Default")
 			(node
@@ -84899,7 +86203,7 @@
 			)
 		)
 		(net
-			(code "418")
+			(code "424")
 			(name "Net-(FL3303-CELL)")
 			(class "RF")
 			(node
@@ -84916,7 +86220,7 @@
 			)
 		)
 		(net
-			(code "419")
+			(code "425")
 			(name "Net-(FL3303-GNSS)")
 			(class "Default")
 			(node
@@ -84932,7 +86236,7 @@
 			)
 		)
 		(net
-			(code "420")
+			(code "426")
 			(name "Net-(FL3401-IN)")
 			(class "RF")
 			(node
@@ -84948,7 +86252,7 @@
 			)
 		)
 		(net
-			(code "421")
+			(code "427")
 			(name "Net-(FL3401-OUT)")
 			(class "RF")
 			(node
@@ -84965,7 +86269,7 @@
 			)
 		)
 		(net
-			(code "422")
+			(code "428")
 			(name "Net-(FL3402-OUT)")
 			(class "RF")
 			(node
@@ -84982,7 +86286,7 @@
 			)
 		)
 		(net
-			(code "423")
+			(code "429")
 			(name "Net-(L286-Pad1)")
 			(class "Default")
 			(node
@@ -85004,7 +86308,7 @@
 			)
 		)
 		(net
-			(code "424")
+			(code "430")
 			(name "Net-(L287-Pad1)")
 			(class "Default")
 			(node
@@ -85031,7 +86335,7 @@
 			)
 		)
 		(net
-			(code "425")
+			(code "431")
 			(name "Net-(L289-Pad1)")
 			(class "Default")
 			(node
@@ -85053,7 +86357,7 @@
 			)
 		)
 		(net
-			(code "426")
+			(code "432")
 			(name "Net-(L290-Pad1)")
 			(class "Default")
 			(node
@@ -85080,7 +86384,7 @@
 			)
 		)
 		(net
-			(code "427")
+			(code "433")
 			(name "Net-(L292-Pad2)")
 			(class "RF")
 			(node
@@ -85103,7 +86407,7 @@
 			)
 		)
 		(net
-			(code "428")
+			(code "434")
 			(name "Net-(L293-Pad2)")
 			(class "RF")
 			(node
@@ -85126,7 +86430,7 @@
 			)
 		)
 		(net
-			(code "429")
+			(code "435")
 			(name "Net-(L294-Pad2)")
 			(class "RF")
 			(node
@@ -85149,7 +86453,7 @@
 			)
 		)
 		(net
-			(code "430")
+			(code "436")
 			(name "Net-(L295-Pad2)")
 			(class "RF")
 			(node
@@ -85172,7 +86476,7 @@
 			)
 		)
 		(net
-			(code "431")
+			(code "437")
 			(name "Net-(L386-Pad1)")
 			(class "Default")
 			(node
@@ -85194,7 +86498,7 @@
 			)
 		)
 		(net
-			(code "432")
+			(code "438")
 			(name "Net-(L387-Pad1)")
 			(class "Default")
 			(node
@@ -85221,7 +86525,7 @@
 			)
 		)
 		(net
-			(code "433")
+			(code "439")
 			(name "Net-(L389-Pad1)")
 			(class "Default")
 			(node
@@ -85243,7 +86547,7 @@
 			)
 		)
 		(net
-			(code "434")
+			(code "440")
 			(name "Net-(L390-Pad1)")
 			(class "Default")
 			(node
@@ -85270,7 +86574,7 @@
 			)
 		)
 		(net
-			(code "435")
+			(code "441")
 			(name "Net-(L392-Pad2)")
 			(class "RF")
 			(node
@@ -85293,7 +86597,7 @@
 			)
 		)
 		(net
-			(code "436")
+			(code "442")
 			(name "Net-(L393-Pad2)")
 			(class "RF")
 			(node
@@ -85316,7 +86620,7 @@
 			)
 		)
 		(net
-			(code "437")
+			(code "443")
 			(name "Net-(L394-Pad2)")
 			(class "RF")
 			(node
@@ -85339,7 +86643,7 @@
 			)
 		)
 		(net
-			(code "438")
+			(code "444")
 			(name "Net-(L395-Pad2)")
 			(class "RF")
 			(node
@@ -85362,7 +86666,7 @@
 			)
 		)
 		(net
-			(code "439")
+			(code "445")
 			(name "Net-(L2103-Pad2)")
 			(class "RF")
 			(node
@@ -85385,7 +86689,7 @@
 			)
 		)
 		(net
-			(code "440")
+			(code "446")
 			(name "Net-(L2105-Pad2)")
 			(class "RF")
 			(node
@@ -85408,7 +86712,7 @@
 			)
 		)
 		(net
-			(code "441")
+			(code "447")
 			(name "Net-(L2107-Pad2)")
 			(class "RF")
 			(node
@@ -85431,7 +86735,7 @@
 			)
 		)
 		(net
-			(code "442")
+			(code "448")
 			(name "Net-(L2204-Pad2)")
 			(class "RF")
 			(node
@@ -85454,7 +86758,7 @@
 			)
 		)
 		(net
-			(code "443")
+			(code "449")
 			(name "Net-(L2206-Pad2)")
 			(class "RF")
 			(node
@@ -85477,7 +86781,7 @@
 			)
 		)
 		(net
-			(code "444")
+			(code "450")
 			(name "Net-(L3103-Pad2)")
 			(class "RF")
 			(node
@@ -85500,7 +86804,7 @@
 			)
 		)
 		(net
-			(code "445")
+			(code "451")
 			(name "Net-(L3105-Pad2)")
 			(class "RF")
 			(node
@@ -85523,7 +86827,7 @@
 			)
 		)
 		(net
-			(code "446")
+			(code "452")
 			(name "Net-(L3107-Pad2)")
 			(class "RF")
 			(node
@@ -85546,7 +86850,7 @@
 			)
 		)
 		(net
-			(code "447")
+			(code "453")
 			(name "Net-(L3204-Pad2)")
 			(class "RF")
 			(node
@@ -85569,7 +86873,7 @@
 			)
 		)
 		(net
-			(code "448")
+			(code "454")
 			(name "Net-(L3206-Pad2)")
 			(class "RF")
 			(node
@@ -85592,7 +86896,7 @@
 			)
 		)
 		(net
-			(code "449")
+			(code "455")
 			(name "Net-(Q501-D)")
 			(class "Default")
 			(node
@@ -85608,7 +86912,7 @@
 			)
 		)
 		(net
-			(code "450")
+			(code "456")
 			(name "Net-(Q501-G)")
 			(class "Default")
 			(node
@@ -85624,7 +86928,7 @@
 			)
 		)
 		(net
-			(code "451")
+			(code "457")
 			(name "Net-(Q502-D)")
 			(class "Default")
 			(node
@@ -85640,7 +86944,7 @@
 			)
 		)
 		(net
-			(code "452")
+			(code "458")
 			(name "Net-(Q502-G)")
 			(class "Default")
 			(node
@@ -85656,7 +86960,7 @@
 			)
 		)
 		(net
-			(code "453")
+			(code "459")
 			(name "Net-(Q503-D)")
 			(class "Default")
 			(node
@@ -85672,7 +86976,7 @@
 			)
 		)
 		(net
-			(code "454")
+			(code "460")
 			(name "Net-(Q503-G)")
 			(class "Default")
 			(node
@@ -85688,7 +86992,7 @@
 			)
 		)
 		(net
-			(code "455")
+			(code "461")
 			(name "Net-(Q504-D)")
 			(class "Default")
 			(node
@@ -85704,7 +87008,7 @@
 			)
 		)
 		(net
-			(code "456")
+			(code "462")
 			(name "Net-(Q504-G)")
 			(class "Default")
 			(node
@@ -85720,7 +87024,7 @@
 			)
 		)
 		(net
-			(code "457")
+			(code "463")
 			(name "Net-(R204-Pad2)")
 			(class "Default")
 			(node
@@ -85735,7 +87039,7 @@
 			)
 		)
 		(net
-			(code "458")
+			(code "464")
 			(name "Net-(R209-Pad2)")
 			(class "RF")
 			(node
@@ -85755,7 +87059,7 @@
 			)
 		)
 		(net
-			(code "459")
+			(code "465")
 			(name "Net-(R304-Pad2)")
 			(class "Default")
 			(node
@@ -85770,7 +87074,7 @@
 			)
 		)
 		(net
-			(code "460")
+			(code "466")
 			(name "Net-(R309-Pad2)")
 			(class "RF")
 			(node
@@ -85790,7 +87094,7 @@
 			)
 		)
 		(net
-			(code "461")
+			(code "467")
 			(name "Net-(R409-Pad2)")
 			(class "Default")
 			(node
@@ -85805,7 +87109,7 @@
 			)
 		)
 		(net
-			(code "462")
+			(code "468")
 			(name "Net-(R501-Pad1)")
 			(class "Default")
 			(node
@@ -85820,7 +87124,7 @@
 			)
 		)
 		(net
-			(code "463")
+			(code "469")
 			(name "Net-(R507-Pad2)")
 			(class "Heater")
 			(node
@@ -85835,7 +87139,7 @@
 			)
 		)
 		(net
-			(code "464")
+			(code "470")
 			(name "Net-(R508-Pad2)")
 			(class "Heater")
 			(node
@@ -85850,7 +87154,7 @@
 			)
 		)
 		(net
-			(code "465")
+			(code "471")
 			(name "Net-(R509-Pad2)")
 			(class "Heater")
 			(node
@@ -85865,7 +87169,7 @@
 			)
 		)
 		(net
-			(code "466")
+			(code "472")
 			(name "Net-(R510-Pad2)")
 			(class "Heater")
 			(node
@@ -85880,7 +87184,7 @@
 			)
 		)
 		(net
-			(code "467")
+			(code "473")
 			(name "Net-(R512-Pad1)")
 			(class "Default")
 			(node
@@ -85895,7 +87199,7 @@
 			)
 		)
 		(net
-			(code "468")
+			(code "474")
 			(name "Net-(R518-Pad2)")
 			(class "Heater")
 			(node
@@ -85910,7 +87214,7 @@
 			)
 		)
 		(net
-			(code "469")
+			(code "475")
 			(name "Net-(R519-Pad2)")
 			(class "Heater")
 			(node
@@ -85925,7 +87229,7 @@
 			)
 		)
 		(net
-			(code "470")
+			(code "476")
 			(name "Net-(R520-Pad2)")
 			(class "Heater")
 			(node
@@ -85940,7 +87244,7 @@
 			)
 		)
 		(net
-			(code "471")
+			(code "477")
 			(name "Net-(R521-Pad2)")
 			(class "Heater")
 			(node
@@ -85955,7 +87259,7 @@
 			)
 		)
 		(net
-			(code "472")
+			(code "478")
 			(name "Net-(R523-Pad1)")
 			(class "Default")
 			(node
@@ -85970,7 +87274,7 @@
 			)
 		)
 		(net
-			(code "473")
+			(code "479")
 			(name "Net-(R529-Pad2)")
 			(class "Heater")
 			(node
@@ -85985,7 +87289,7 @@
 			)
 		)
 		(net
-			(code "474")
+			(code "480")
 			(name "Net-(R530-Pad2)")
 			(class "Heater")
 			(node
@@ -86000,7 +87304,7 @@
 			)
 		)
 		(net
-			(code "475")
+			(code "481")
 			(name "Net-(R531-Pad2)")
 			(class "Heater")
 			(node
@@ -86015,7 +87319,7 @@
 			)
 		)
 		(net
-			(code "476")
+			(code "482")
 			(name "Net-(R532-Pad2)")
 			(class "Heater")
 			(node
@@ -86030,7 +87334,7 @@
 			)
 		)
 		(net
-			(code "477")
+			(code "483")
 			(name "Net-(R537-Pad1)")
 			(class "Default")
 			(node
@@ -86045,7 +87349,7 @@
 			)
 		)
 		(net
-			(code "478")
+			(code "484")
 			(name "Net-(R543-Pad2)")
 			(class "Heater")
 			(node
@@ -86060,7 +87364,7 @@
 			)
 		)
 		(net
-			(code "479")
+			(code "485")
 			(name "Net-(R544-Pad2)")
 			(class "Heater")
 			(node
@@ -86075,7 +87379,7 @@
 			)
 		)
 		(net
-			(code "480")
+			(code "486")
 			(name "Net-(R545-Pad2)")
 			(class "Heater")
 			(node
@@ -86090,7 +87394,7 @@
 			)
 		)
 		(net
-			(code "481")
+			(code "487")
 			(name "Net-(R546-Pad2)")
 			(class "Heater")
 			(node
@@ -86105,7 +87409,7 @@
 			)
 		)
 		(net
-			(code "482")
+			(code "488")
 			(name "Net-(T201-Secondary)")
 			(class "RF")
 			(node
@@ -86121,7 +87425,7 @@
 			)
 		)
 		(net
-			(code "483")
+			(code "489")
 			(name "Net-(T201-Secondary_Dot)")
 			(class "RF")
 			(node
@@ -86137,7 +87441,7 @@
 			)
 		)
 		(net
-			(code "484")
+			(code "490")
 			(name "Net-(T301-Secondary)")
 			(class "RF")
 			(node
@@ -86153,7 +87457,7 @@
 			)
 		)
 		(net
-			(code "485")
+			(code "491")
 			(name "Net-(T301-Secondary_Dot)")
 			(class "RF")
 			(node
@@ -86169,7 +87473,7 @@
 			)
 		)
 		(net
-			(code "486")
+			(code "492")
 			(name "Net-(U101-FILTB)")
 			(class "Default")
 			(node
@@ -86185,7 +87489,7 @@
 			)
 		)
 		(net
-			(code "487")
+			(code "493")
 			(name "Net-(U102-CPout)")
 			(class "Default")
 			(node
@@ -86211,7 +87515,7 @@
 			)
 		)
 		(net
-			(code "488")
+			(code "494")
 			(name "Net-(U102-OSCinM)")
 			(class "Default")
 			(node
@@ -86232,7 +87536,7 @@
 			)
 		)
 		(net
-			(code "489")
+			(code "495")
 			(name "Net-(U102-OSCinP)")
 			(class "Default")
 			(node
@@ -86253,7 +87557,7 @@
 			)
 		)
 		(net
-			(code "490")
+			(code "496")
 			(name "Net-(U102-RFoutAM)")
 			(class "RF")
 			(node
@@ -86269,7 +87573,7 @@
 			)
 		)
 		(net
-			(code "491")
+			(code "497")
 			(name "Net-(U102-RFoutAP)")
 			(class "RF")
 			(node
@@ -86285,7 +87589,7 @@
 			)
 		)
 		(net
-			(code "492")
+			(code "498")
 			(name "Net-(U102-RFoutBM)")
 			(class "Default")
 			(node
@@ -86301,7 +87605,7 @@
 			)
 		)
 		(net
-			(code "493")
+			(code "499")
 			(name "Net-(U102-RFoutBP)")
 			(class "Default")
 			(node
@@ -86317,7 +87621,7 @@
 			)
 		)
 		(net
-			(code "494")
+			(code "500")
 			(name "Net-(U102-VbiasVARAC)")
 			(class "Default")
 			(node
@@ -86333,7 +87637,7 @@
 			)
 		)
 		(net
-			(code "495")
+			(code "501")
 			(name "Net-(U102-VbiasVCO)")
 			(class "Default")
 			(node
@@ -86349,7 +87653,7 @@
 			)
 		)
 		(net
-			(code "496")
+			(code "502")
 			(name "Net-(U102-VbiasVCO2)")
 			(class "Default")
 			(node
@@ -86365,7 +87669,7 @@
 			)
 		)
 		(net
-			(code "497")
+			(code "503")
 			(name "Net-(U102-VrefVCO)")
 			(class "Default")
 			(node
@@ -86381,7 +87685,7 @@
 			)
 		)
 		(net
-			(code "498")
+			(code "504")
 			(name "Net-(U102-VrefVCO2)")
 			(class "Default")
 			(node
@@ -86397,7 +87701,7 @@
 			)
 		)
 		(net
-			(code "499")
+			(code "505")
 			(name "Net-(U102-VregIN)")
 			(class "Default")
 			(node
@@ -86413,7 +87717,7 @@
 			)
 		)
 		(net
-			(code "500")
+			(code "506")
 			(name "Net-(U102-VregVCO)")
 			(class "Default")
 			(node
@@ -86429,7 +87733,7 @@
 			)
 		)
 		(net
-			(code "501")
+			(code "507")
 			(name "Net-(U103-CLK)")
 			(class "RF")
 			(node
@@ -86445,7 +87749,7 @@
 			)
 		)
 		(net
-			(code "502")
+			(code "508")
 			(name "Net-(U103-CLK_N)")
 			(class "RF")
 			(node
@@ -86461,7 +87765,7 @@
 			)
 		)
 		(net
-			(code "503")
+			(code "509")
 			(name "Net-(U103-Q0_N)")
 			(class "Default")
 			(node
@@ -86482,7 +87786,7 @@
 			)
 		)
 		(net
-			(code "504")
+			(code "510")
 			(name "Net-(U103-Q2_N)")
 			(class "RF")
 			(node
@@ -86503,7 +87807,7 @@
 			)
 		)
 		(net
-			(code "505")
+			(code "511")
 			(name "Net-(U103-VREF)")
 			(class "Default")
 			(node
@@ -86525,7 +87829,7 @@
 			)
 		)
 		(net
-			(code "506")
+			(code "512")
 			(name "Net-(U104-IN0_N)")
 			(class "Default")
 			(node
@@ -86546,7 +87850,7 @@
 			)
 		)
 		(net
-			(code "507")
+			(code "513")
 			(name "Net-(U104-IN0_P)")
 			(class "Default")
 			(node
@@ -86567,7 +87871,7 @@
 			)
 		)
 		(net
-			(code "508")
+			(code "514")
 			(name "Net-(U104-IN1_N)")
 			(class "Default")
 			(node
@@ -86583,7 +87887,7 @@
 			)
 		)
 		(net
-			(code "509")
+			(code "515")
 			(name "Net-(U104-IN1_P)")
 			(class "Default")
 			(node
@@ -86599,7 +87903,7 @@
 			)
 		)
 		(net
-			(code "510")
+			(code "516")
 			(name "Net-(U104-OUT0_N)")
 			(class "Default")
 			(node
@@ -86615,7 +87919,7 @@
 			)
 		)
 		(net
-			(code "511")
+			(code "517")
 			(name "Net-(U104-OUT0_P)")
 			(class "Default")
 			(node
@@ -86631,7 +87935,7 @@
 			)
 		)
 		(net
-			(code "512")
+			(code "518")
 			(name "Net-(U104-OUT1_N)")
 			(class "Default")
 			(node
@@ -86647,7 +87951,7 @@
 			)
 		)
 		(net
-			(code "513")
+			(code "519")
 			(name "Net-(U104-OUT1_P)")
 			(class "Default")
 			(node
@@ -86663,7 +87967,7 @@
 			)
 		)
 		(net
-			(code "514")
+			(code "520")
 			(name "Net-(U104-OUT3_N)")
 			(class "Default")
 			(node
@@ -86679,7 +87983,7 @@
 			)
 		)
 		(net
-			(code "515")
+			(code "521")
 			(name "Net-(U104-OUT3_P)")
 			(class "Default")
 			(node
@@ -86695,7 +87999,7 @@
 			)
 		)
 		(net
-			(code "516")
+			(code "522")
 			(name "Net-(U104-VAC_REF0)")
 			(class "Default")
 			(node
@@ -86721,7 +88025,7 @@
 			)
 		)
 		(net
-			(code "517")
+			(code "523")
 			(name "Net-(U201-CLK)")
 			(class "Default")
 			(node
@@ -86737,7 +88041,7 @@
 			)
 		)
 		(net
-			(code "518")
+			(code "524")
 			(name "Net-(U201-CLK_N)")
 			(class "Default")
 			(node
@@ -86753,7 +88057,7 @@
 			)
 		)
 		(net
-			(code "519")
+			(code "525")
 			(name "Net-(U201-D)")
 			(class "Default")
 			(node
@@ -86769,7 +88073,7 @@
 			)
 		)
 		(net
-			(code "520")
+			(code "526")
 			(name "Net-(U201-D_N)")
 			(class "Default")
 			(node
@@ -86785,7 +88089,7 @@
 			)
 		)
 		(net
-			(code "521")
+			(code "527")
 			(name "Net-(U201-R)")
 			(class "Default")
 			(node
@@ -86841,7 +88145,7 @@
 			)
 		)
 		(net
-			(code "522")
+			(code "528")
 			(name "Net-(U201-R_N)")
 			(class "Default")
 			(node
@@ -86862,7 +88166,7 @@
 			)
 		)
 		(net
-			(code "523")
+			(code "529")
 			(name "Net-(U204-RF2)")
 			(class "RF")
 			(node
@@ -86878,7 +88182,7 @@
 			)
 		)
 		(net
-			(code "524")
+			(code "530")
 			(name "Net-(U205-RFOUT)")
 			(class "Default")
 			(node
@@ -86895,7 +88199,7 @@
 			)
 		)
 		(net
-			(code "525")
+			(code "531")
 			(name "Net-(U301-CLK)")
 			(class "RF")
 			(node
@@ -86911,7 +88215,7 @@
 			)
 		)
 		(net
-			(code "526")
+			(code "532")
 			(name "Net-(U301-CLK_N)")
 			(class "RF")
 			(node
@@ -86927,7 +88231,7 @@
 			)
 		)
 		(net
-			(code "527")
+			(code "533")
 			(name "Net-(U301-D)")
 			(class "Default")
 			(node
@@ -86943,7 +88247,7 @@
 			)
 		)
 		(net
-			(code "528")
+			(code "534")
 			(name "Net-(U301-D_N)")
 			(class "Default")
 			(node
@@ -86959,7 +88263,7 @@
 			)
 		)
 		(net
-			(code "529")
+			(code "535")
 			(name "Net-(U301-R)")
 			(class "Default")
 			(node
@@ -87015,7 +88319,7 @@
 			)
 		)
 		(net
-			(code "530")
+			(code "536")
 			(name "Net-(U301-R_N)")
 			(class "Default")
 			(node
@@ -87036,7 +88340,7 @@
 			)
 		)
 		(net
-			(code "531")
+			(code "537")
 			(name "Net-(U304-RF2)")
 			(class "RF")
 			(node
@@ -87052,7 +88356,7 @@
 			)
 		)
 		(net
-			(code "532")
+			(code "538")
 			(name "Net-(U305-RFOUT)")
 			(class "Default")
 			(node
@@ -87069,7 +88373,7 @@
 			)
 		)
 		(net
-			(code "533")
+			(code "539")
 			(name "Net-(U404-FB_PG)")
 			(class "Default")
 			(node
@@ -87090,7 +88394,7 @@
 			)
 		)
 		(net
-			(code "534")
+			(code "540")
 			(name "Net-(U404-NR{slash}SS)")
 			(class "Default")
 			(node
@@ -87111,7 +88415,7 @@
 			)
 		)
 		(net
-			(code "535")
+			(code "541")
 			(name "Net-(U405-FB_PG)")
 			(class "Default")
 			(node
@@ -87132,7 +88436,7 @@
 			)
 		)
 		(net
-			(code "536")
+			(code "542")
 			(name "Net-(U405-NR{slash}SS)")
 			(class "Default")
 			(node
@@ -87153,7 +88457,7 @@
 			)
 		)
 		(net
-			(code "537")
+			(code "543")
 			(name "Net-(U406-FB_PG)")
 			(class "Default")
 			(node
@@ -87174,7 +88478,7 @@
 			)
 		)
 		(net
-			(code "538")
+			(code "544")
 			(name "Net-(U406-NR{slash}SS)")
 			(class "Default")
 			(node
@@ -87195,7 +88499,7 @@
 			)
 		)
 		(net
-			(code "539")
+			(code "545")
 			(name "Net-(U416-AIN3)")
 			(class "Default")
 			(node
@@ -87216,7 +88520,7 @@
 			)
 		)
 		(net
-			(code "540")
+			(code "546")
 			(name "Net-(U417-AIN3)")
 			(class "Default")
 			(node
@@ -87237,7 +88541,7 @@
 			)
 		)
 		(net
-			(code "541")
+			(code "547")
 			(name "Net-(U501A-+)")
 			(class "Default")
 			(node
@@ -87263,7 +88567,7 @@
 			)
 		)
 		(net
-			(code "542")
+			(code "548")
 			(name "Net-(U501A--)")
 			(class "Default")
 			(node
@@ -87284,7 +88588,7 @@
 			)
 		)
 		(net
-			(code "543")
+			(code "549")
 			(name "Net-(U501B-+)")
 			(class "Default")
 			(node
@@ -87310,7 +88614,7 @@
 			)
 		)
 		(net
-			(code "544")
+			(code "550")
 			(name "Net-(U501B--)")
 			(class "Default")
 			(node
@@ -87331,7 +88635,7 @@
 			)
 		)
 		(net
-			(code "545")
+			(code "551")
 			(name "Net-(U501C-+)")
 			(class "Default")
 			(node
@@ -87357,7 +88661,7 @@
 			)
 		)
 		(net
-			(code "546")
+			(code "552")
 			(name "Net-(U501C--)")
 			(class "Default")
 			(node
@@ -87378,7 +88682,7 @@
 			)
 		)
 		(net
-			(code "547")
+			(code "553")
 			(name "Net-(U501D-+)")
 			(class "Default")
 			(node
@@ -87404,7 +88708,7 @@
 			)
 		)
 		(net
-			(code "548")
+			(code "554")
 			(name "Net-(U501D--)")
 			(class "Default")
 			(node
@@ -87425,7 +88729,7 @@
 			)
 		)
 		(net
-			(code "549")
+			(code "555")
 			(name "VIO")
 			(class "Power")
 			(node
@@ -87627,29 +88931,7 @@
 			)
 		)
 		(net
-			(code "550")
-			(name "unconnected-(D704-NC-Pad2)")
-			(class "Default")
-			(node
-				(ref "D704")
-				(pin "2")
-				(pinfunction "NC_2")
-				(pintype "no_connect")
-			)
-		)
-		(net
-			(code "551")
-			(name "unconnected-(D804-NC-Pad2)")
-			(class "Default")
-			(node
-				(ref "D804")
-				(pin "2")
-				(pinfunction "NC_2")
-				(pintype "no_connect")
-			)
-		)
-		(net
-			(code "552")
+			(code "556")
 			(name "unconnected-(J1-C2P_CLKN-Pad36)")
 			(class "Default")
 			(node
@@ -87660,7 +88942,7 @@
 			)
 		)
 		(net
-			(code "553")
+			(code "557")
 			(name "unconnected-(J1-C2P_CLKP-Pad34)")
 			(class "Default")
 			(node
@@ -87671,7 +88953,7 @@
 			)
 		)
 		(net
-			(code "554")
+			(code "558")
 			(name "unconnected-(J1-RSVD-Pad37)")
 			(class "Default")
 			(node
@@ -87682,7 +88964,7 @@
 			)
 		)
 		(net
-			(code "555")
+			(code "559")
 			(name "unconnected-(J1-RSVD-Pad38)")
 			(class "Default")
 			(node
@@ -87693,7 +88975,7 @@
 			)
 		)
 		(net
-			(code "556")
+			(code "560")
 			(name "unconnected-(J1-S17-Pad32)")
 			(class "Default")
 			(node
@@ -87704,7 +88986,7 @@
 			)
 		)
 		(net
-			(code "557")
+			(code "561")
 			(name "unconnected-(J403-Pin_6-Pad6)")
 			(class "Default")
 			(node
@@ -87715,7 +88997,7 @@
 			)
 		)
 		(net
-			(code "558")
+			(code "562")
 			(name "unconnected-(J406-VCC-Pad1)")
 			(class "Default")
 			(node
@@ -87726,7 +89008,7 @@
 			)
 		)
 		(net
-			(code "559")
+			(code "563")
 			(name "unconnected-(U106-DNC-Pad2)")
 			(class "Default")
 			(node
@@ -87737,7 +89019,7 @@
 			)
 		)
 		(net
-			(code "560")
+			(code "564")
 			(name "unconnected-(U106-DNC-Pad6)")
 			(class "Default")
 			(node
@@ -87748,7 +89030,7 @@
 			)
 		)
 		(net
-			(code "561")
+			(code "565")
 			(name "unconnected-(U106-DNC-Pad8)")
 			(class "Default")
 			(node
@@ -87759,7 +89041,7 @@
 			)
 		)
 		(net
-			(code "562")
+			(code "566")
 			(name "unconnected-(U106-Q-Pad12)")
 			(class "Default")
 			(node
@@ -87770,7 +89052,7 @@
 			)
 		)
 		(net
-			(code "563")
+			(code "567")
 			(name "unconnected-(U106-Q_N-Pad13)")
 			(class "Default")
 			(node
@@ -87781,7 +89063,7 @@
 			)
 		)
 		(net
-			(code "564")
+			(code "568")
 			(name "unconnected-(U106-VCAL-Pad3)")
 			(class "Default")
 			(node
@@ -87792,7 +89074,7 @@
 			)
 		)
 		(net
-			(code "565")
+			(code "569")
 			(name "unconnected-(U107-DNC-Pad2)")
 			(class "Default")
 			(node
@@ -87803,7 +89085,7 @@
 			)
 		)
 		(net
-			(code "566")
+			(code "570")
 			(name "unconnected-(U107-DNC-Pad6)")
 			(class "Default")
 			(node
@@ -87814,7 +89096,7 @@
 			)
 		)
 		(net
-			(code "567")
+			(code "571")
 			(name "unconnected-(U107-DNC-Pad8)")
 			(class "Default")
 			(node
@@ -87825,7 +89107,7 @@
 			)
 		)
 		(net
-			(code "568")
+			(code "572")
 			(name "unconnected-(U107-Q-Pad12)")
 			(class "Default")
 			(node
@@ -87836,7 +89118,7 @@
 			)
 		)
 		(net
-			(code "569")
+			(code "573")
 			(name "unconnected-(U107-Q_N-Pad13)")
 			(class "Default")
 			(node
@@ -87847,7 +89129,7 @@
 			)
 		)
 		(net
-			(code "570")
+			(code "574")
 			(name "unconnected-(U107-VCAL-Pad3)")
 			(class "Default")
 			(node
@@ -87858,7 +89140,7 @@
 			)
 		)
 		(net
-			(code "571")
+			(code "575")
 			(name "unconnected-(U201-VTR_N-Pad16)")
 			(class "Default")
 			(node
@@ -87869,7 +89151,7 @@
 			)
 		)
 		(net
-			(code "572")
+			(code "576")
 			(name "unconnected-(U203-DNC-Pad2)")
 			(class "Default")
 			(node
@@ -87880,7 +89162,7 @@
 			)
 		)
 		(net
-			(code "573")
+			(code "577")
 			(name "unconnected-(U203-DNC-Pad6)")
 			(class "Default")
 			(node
@@ -87891,7 +89173,7 @@
 			)
 		)
 		(net
-			(code "574")
+			(code "578")
 			(name "unconnected-(U203-DNC-Pad8)")
 			(class "Default")
 			(node
@@ -87902,7 +89184,7 @@
 			)
 		)
 		(net
-			(code "575")
+			(code "579")
 			(name "unconnected-(U203-Q-Pad12)")
 			(class "Default")
 			(node
@@ -87913,7 +89195,7 @@
 			)
 		)
 		(net
-			(code "576")
+			(code "580")
 			(name "unconnected-(U203-Q_N-Pad13)")
 			(class "Default")
 			(node
@@ -87924,7 +89206,7 @@
 			)
 		)
 		(net
-			(code "577")
+			(code "581")
 			(name "unconnected-(U203-VCAL-Pad3)")
 			(class "Default")
 			(node
@@ -87935,7 +89217,7 @@
 			)
 		)
 		(net
-			(code "578")
+			(code "582")
 			(name "unconnected-(U205-RFIN-Pad1)")
 			(class "Default")
 			(node
@@ -87946,7 +89228,7 @@
 			)
 		)
 		(net
-			(code "579")
+			(code "583")
 			(name "unconnected-(U208-2Y-Pad4)")
 			(class "Default")
 			(node
@@ -87957,7 +89239,7 @@
 			)
 		)
 		(net
-			(code "580")
+			(code "584")
 			(name "unconnected-(U301-VTR_N-Pad16)")
 			(class "Default")
 			(node
@@ -87968,7 +89250,7 @@
 			)
 		)
 		(net
-			(code "581")
+			(code "585")
 			(name "unconnected-(U303-DNC-Pad2)")
 			(class "Default")
 			(node
@@ -87979,7 +89261,7 @@
 			)
 		)
 		(net
-			(code "582")
+			(code "586")
 			(name "unconnected-(U303-DNC-Pad6)")
 			(class "Default")
 			(node
@@ -87990,7 +89272,7 @@
 			)
 		)
 		(net
-			(code "583")
+			(code "587")
 			(name "unconnected-(U303-DNC-Pad8)")
 			(class "Default")
 			(node
@@ -88001,7 +89283,7 @@
 			)
 		)
 		(net
-			(code "584")
+			(code "588")
 			(name "unconnected-(U303-Q-Pad12)")
 			(class "Default")
 			(node
@@ -88012,7 +89294,7 @@
 			)
 		)
 		(net
-			(code "585")
+			(code "589")
 			(name "unconnected-(U303-Q_N-Pad13)")
 			(class "Default")
 			(node
@@ -88023,7 +89305,7 @@
 			)
 		)
 		(net
-			(code "586")
+			(code "590")
 			(name "unconnected-(U303-VCAL-Pad3)")
 			(class "Default")
 			(node
@@ -88034,7 +89316,7 @@
 			)
 		)
 		(net
-			(code "587")
+			(code "591")
 			(name "unconnected-(U305-RFIN-Pad1)")
 			(class "Default")
 			(node
@@ -88045,7 +89327,7 @@
 			)
 		)
 		(net
-			(code "588")
+			(code "592")
 			(name "unconnected-(U308-2Y-Pad4)")
 			(class "Default")
 			(node
@@ -88056,7 +89338,7 @@
 			)
 		)
 		(net
-			(code "589")
+			(code "593")
 			(name "unconnected-(U402-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88067,7 +89349,7 @@
 			)
 		)
 		(net
-			(code "590")
+			(code "594")
 			(name "unconnected-(U404-PG-Pad4)")
 			(class "Default")
 			(node
@@ -88078,7 +89360,7 @@
 			)
 		)
 		(net
-			(code "591")
+			(code "595")
 			(name "unconnected-(U405-PG-Pad4)")
 			(class "Default")
 			(node
@@ -88089,7 +89371,7 @@
 			)
 		)
 		(net
-			(code "592")
+			(code "596")
 			(name "unconnected-(U406-PG-Pad4)")
 			(class "Default")
 			(node
@@ -88100,7 +89382,7 @@
 			)
 		)
 		(net
-			(code "593")
+			(code "597")
 			(name "unconnected-(U410-Critical-Pad9)")
 			(class "Default")
 			(node
@@ -88111,7 +89393,7 @@
 			)
 		)
 		(net
-			(code "594")
+			(code "598")
 			(name "unconnected-(U410-PV-Pad10)")
 			(class "Default")
 			(node
@@ -88122,7 +89404,7 @@
 			)
 		)
 		(net
-			(code "595")
+			(code "599")
 			(name "unconnected-(U410-TC-Pad13)")
 			(class "Default")
 			(node
@@ -88133,7 +89415,7 @@
 			)
 		)
 		(net
-			(code "596")
+			(code "600")
 			(name "unconnected-(U410-Warning-Pad8)")
 			(class "Default")
 			(node
@@ -88144,7 +89426,7 @@
 			)
 		)
 		(net
-			(code "597")
+			(code "601")
 			(name "unconnected-(U411-Critical-Pad9)")
 			(class "Default")
 			(node
@@ -88155,7 +89437,7 @@
 			)
 		)
 		(net
-			(code "598")
+			(code "602")
 			(name "unconnected-(U411-PV-Pad10)")
 			(class "Default")
 			(node
@@ -88166,7 +89448,7 @@
 			)
 		)
 		(net
-			(code "599")
+			(code "603")
 			(name "unconnected-(U411-TC-Pad13)")
 			(class "Default")
 			(node
@@ -88177,7 +89459,7 @@
 			)
 		)
 		(net
-			(code "600")
+			(code "604")
 			(name "unconnected-(U411-Warning-Pad8)")
 			(class "Default")
 			(node
@@ -88188,7 +89470,7 @@
 			)
 		)
 		(net
-			(code "601")
+			(code "605")
 			(name "unconnected-(U412-ADDR-Pad11)")
 			(class "Default")
 			(node
@@ -88199,7 +89481,7 @@
 			)
 		)
 		(net
-			(code "602")
+			(code "606")
 			(name "unconnected-(U412-AIN5-Pad4)")
 			(class "Default")
 			(node
@@ -88210,7 +89492,7 @@
 			)
 		)
 		(net
-			(code "603")
+			(code "607")
 			(name "unconnected-(U412-AIN6-Pad5)")
 			(class "Default")
 			(node
@@ -88221,7 +89503,7 @@
 			)
 		)
 		(net
-			(code "604")
+			(code "608")
 			(name "unconnected-(U412-AIN7-Pad6)")
 			(class "Default")
 			(node
@@ -88232,7 +89514,7 @@
 			)
 		)
 		(net
-			(code "605")
+			(code "609")
 			(name "unconnected-(U412-ALERT-Pad12)")
 			(class "Default")
 			(node
@@ -88243,7 +89525,7 @@
 			)
 		)
 		(net
-			(code "606")
+			(code "610")
 			(name "unconnected-(U414-INT1-Pad4)")
 			(class "Default")
 			(node
@@ -88254,7 +89536,7 @@
 			)
 		)
 		(net
-			(code "607")
+			(code "611")
 			(name "unconnected-(U414-INT2-Pad9)")
 			(class "Default")
 			(node
@@ -88265,7 +89547,7 @@
 			)
 		)
 		(net
-			(code "608")
+			(code "612")
 			(name "unconnected-(U414-NC-Pad10)")
 			(class "Default")
 			(node
@@ -88276,7 +89558,7 @@
 			)
 		)
 		(net
-			(code "609")
+			(code "613")
 			(name "unconnected-(U414-NC-Pad11)")
 			(class "Default")
 			(node
@@ -88287,7 +89569,7 @@
 			)
 		)
 		(net
-			(code "610")
+			(code "614")
 			(name "unconnected-(U415-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88298,7 +89580,7 @@
 			)
 		)
 		(net
-			(code "611")
+			(code "615")
 			(name "unconnected-(U416-DRDY-Pad12)")
 			(class "Default")
 			(node
@@ -88309,7 +89591,7 @@
 			)
 		)
 		(net
-			(code "612")
+			(code "616")
 			(name "unconnected-(U417-DRDY-Pad12)")
 			(class "Default")
 			(node
@@ -88320,7 +89602,7 @@
 			)
 		)
 		(net
-			(code "613")
+			(code "617")
 			(name "unconnected-(U510-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88331,7 +89613,7 @@
 			)
 		)
 		(net
-			(code "614")
+			(code "618")
 			(name "unconnected-(U511-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88342,7 +89624,7 @@
 			)
 		)
 		(net
-			(code "615")
+			(code "619")
 			(name "unconnected-(U512-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88353,7 +89635,7 @@
 			)
 		)
 		(net
-			(code "616")
+			(code "620")
 			(name "unconnected-(U513-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88364,7 +89646,7 @@
 			)
 		)
 		(net
-			(code "617")
+			(code "621")
 			(name "unconnected-(U514-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88375,7 +89657,7 @@
 			)
 		)
 		(net
-			(code "618")
+			(code "622")
 			(name "unconnected-(U515-ALERT-Pad3)")
 			(class "Default")
 			(node
@@ -88386,7 +89668,7 @@
 			)
 		)
 		(net
-			(code "619")
+			(code "623")
 			(name "unconnected-(U516-CT-Pad6)")
 			(class "Default")
 			(node
@@ -88397,7 +89679,7 @@
 			)
 		)
 		(net
-			(code "620")
+			(code "624")
 			(name "unconnected-(U517-CT-Pad6)")
 			(class "Default")
 			(node
@@ -88408,7 +89690,7 @@
 			)
 		)
 		(net
-			(code "621")
+			(code "625")
 			(name "unconnected-(U710-VTR_N-Pad16)")
 			(class "Default")
 			(node
@@ -88419,7 +89701,7 @@
 			)
 		)
 		(net
-			(code "622")
+			(code "626")
 			(name "unconnected-(U711-A1n-Pad8)")
 			(class "Default")
 			(node
@@ -88430,7 +89712,7 @@
 			)
 		)
 		(net
-			(code "623")
+			(code "627")
 			(name "unconnected-(U711-A1p-Pad7)")
 			(class "Default")
 			(node
@@ -88441,7 +89723,7 @@
 			)
 		)
 		(net
-			(code "624")
+			(code "628")
 			(name "unconnected-(U711-B1n-Pad16)")
 			(class "Default")
 			(node
@@ -88452,7 +89734,7 @@
 			)
 		)
 		(net
-			(code "625")
+			(code "629")
 			(name "unconnected-(U711-B1p-Pad17)")
 			(class "Default")
 			(node
@@ -88463,7 +89745,7 @@
 			)
 		)
 		(net
-			(code "626")
+			(code "630")
 			(name "unconnected-(U711-C1n-Pad12)")
 			(class "Default")
 			(node
@@ -88474,7 +89756,7 @@
 			)
 		)
 		(net
-			(code "627")
+			(code "631")
 			(name "unconnected-(U711-C1p-Pad13)")
 			(class "Default")
 			(node
@@ -88485,7 +89767,7 @@
 			)
 		)
 		(net
-			(code "628")
+			(code "632")
 			(name "unconnected-(U711-RSVD1-Pad1)")
 			(class "Default")
 			(node
@@ -88496,7 +89778,7 @@
 			)
 		)
 		(net
-			(code "629")
+			(code "633")
 			(name "unconnected-(U711-RSVD2-Pad10)")
 			(class "Default")
 			(node
@@ -88507,7 +89789,7 @@
 			)
 		)
 		(net
-			(code "630")
+			(code "634")
 			(name "unconnected-(U712-A1n-Pad8)")
 			(class "Default")
 			(node
@@ -88518,7 +89800,7 @@
 			)
 		)
 		(net
-			(code "631")
+			(code "635")
 			(name "unconnected-(U712-A1p-Pad7)")
 			(class "Default")
 			(node
@@ -88529,7 +89811,7 @@
 			)
 		)
 		(net
-			(code "632")
+			(code "636")
 			(name "unconnected-(U712-B1n-Pad16)")
 			(class "Default")
 			(node
@@ -88540,7 +89822,7 @@
 			)
 		)
 		(net
-			(code "633")
+			(code "637")
 			(name "unconnected-(U712-B1p-Pad17)")
 			(class "Default")
 			(node
@@ -88551,7 +89833,7 @@
 			)
 		)
 		(net
-			(code "634")
+			(code "638")
 			(name "unconnected-(U712-C1n-Pad12)")
 			(class "Default")
 			(node
@@ -88562,7 +89844,7 @@
 			)
 		)
 		(net
-			(code "635")
+			(code "639")
 			(name "unconnected-(U712-C1p-Pad13)")
 			(class "Default")
 			(node
@@ -88573,7 +89855,7 @@
 			)
 		)
 		(net
-			(code "636")
+			(code "640")
 			(name "unconnected-(U712-RSVD1-Pad1)")
 			(class "Default")
 			(node
@@ -88584,7 +89866,7 @@
 			)
 		)
 		(net
-			(code "637")
+			(code "641")
 			(name "unconnected-(U712-RSVD2-Pad10)")
 			(class "Default")
 			(node
@@ -88595,7 +89877,7 @@
 			)
 		)
 		(net
-			(code "638")
+			(code "642")
 			(name "unconnected-(U810-VTR_N-Pad16)")
 			(class "Default")
 			(node
@@ -88606,7 +89888,7 @@
 			)
 		)
 		(net
-			(code "639")
+			(code "643")
 			(name "unconnected-(U811-A1n-Pad8)")
 			(class "Default")
 			(node
@@ -88617,7 +89899,7 @@
 			)
 		)
 		(net
-			(code "640")
+			(code "644")
 			(name "unconnected-(U811-A1p-Pad7)")
 			(class "Default")
 			(node
@@ -88628,7 +89910,7 @@
 			)
 		)
 		(net
-			(code "641")
+			(code "645")
 			(name "unconnected-(U811-B1n-Pad16)")
 			(class "Default")
 			(node
@@ -88639,7 +89921,7 @@
 			)
 		)
 		(net
-			(code "642")
+			(code "646")
 			(name "unconnected-(U811-B1p-Pad17)")
 			(class "Default")
 			(node
@@ -88650,7 +89932,7 @@
 			)
 		)
 		(net
-			(code "643")
+			(code "647")
 			(name "unconnected-(U811-C1n-Pad12)")
 			(class "Default")
 			(node
@@ -88661,7 +89943,7 @@
 			)
 		)
 		(net
-			(code "644")
+			(code "648")
 			(name "unconnected-(U811-C1p-Pad13)")
 			(class "Default")
 			(node
@@ -88672,7 +89954,7 @@
 			)
 		)
 		(net
-			(code "645")
+			(code "649")
 			(name "unconnected-(U811-RSVD1-Pad1)")
 			(class "Default")
 			(node
@@ -88683,7 +89965,7 @@
 			)
 		)
 		(net
-			(code "646")
+			(code "650")
 			(name "unconnected-(U811-RSVD2-Pad10)")
 			(class "Default")
 			(node
@@ -88694,7 +89976,7 @@
 			)
 		)
 		(net
-			(code "647")
+			(code "651")
 			(name "unconnected-(U812-A1n-Pad8)")
 			(class "Default")
 			(node
@@ -88705,7 +89987,7 @@
 			)
 		)
 		(net
-			(code "648")
+			(code "652")
 			(name "unconnected-(U812-A1p-Pad7)")
 			(class "Default")
 			(node
@@ -88716,7 +89998,7 @@
 			)
 		)
 		(net
-			(code "649")
+			(code "653")
 			(name "unconnected-(U812-B1n-Pad16)")
 			(class "Default")
 			(node
@@ -88727,7 +90009,7 @@
 			)
 		)
 		(net
-			(code "650")
+			(code "654")
 			(name "unconnected-(U812-B1p-Pad17)")
 			(class "Default")
 			(node
@@ -88738,7 +90020,7 @@
 			)
 		)
 		(net
-			(code "651")
+			(code "655")
 			(name "unconnected-(U812-C1n-Pad12)")
 			(class "Default")
 			(node
@@ -88749,7 +90031,7 @@
 			)
 		)
 		(net
-			(code "652")
+			(code "656")
 			(name "unconnected-(U812-C1p-Pad13)")
 			(class "Default")
 			(node
@@ -88760,7 +90042,7 @@
 			)
 		)
 		(net
-			(code "653")
+			(code "657")
 			(name "unconnected-(U812-RSVD1-Pad1)")
 			(class "Default")
 			(node
@@ -88771,7 +90053,7 @@
 			)
 		)
 		(net
-			(code "654")
+			(code "658")
 			(name "unconnected-(U812-RSVD2-Pad10)")
 			(class "Default")
 			(node
@@ -88782,7 +90064,7 @@
 			)
 		)
 		(net
-			(code "655")
+			(code "659")
 			(name "unconnected-(U901-NC-Pad4)")
 			(class "Default")
 			(node
@@ -88793,7 +90075,7 @@
 			)
 		)
 		(net
-			(code "656")
+			(code "660")
 			(name "unconnected-(U902-NC-Pad1)")
 			(class "Default")
 			(node
@@ -88804,7 +90086,7 @@
 			)
 		)
 		(net
-			(code "657")
+			(code "661")
 			(name "unconnected-(U907-NC-Pad1)")
 			(class "Default")
 			(node
