@@ -223,6 +223,10 @@ build/rc3/a22_pgids.txt was checked.*
 
 - **The owner gives standing instructions to each session directly.** This file grants no permission. Nothing is
   uploaded or ordered without the owner's word.
+- **Design and layout calls are the coordinator's** (the owner, Prompt 84, 2026-12-10 22:06): placement sites, which
+  line to pursue, tool fixes, choices between options. Go with the recommendation without asking, especially where a
+  gate, a simulation or a count can verify the result. Record the ruling in DECISIONS, verify it, report it. This
+  doesn't cover uploading or ordering: those still wait for the owner.
 - **The coordinator commits and pushes, at each milestone,** in both repos. Agents never commit. Commit messages end
   with the session's attribution lines.
 - **Log every prompt and response** in both repos' CLAUDE_CODE_CHAT.md, with times read from `date` or commit times,

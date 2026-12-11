@@ -550,6 +550,15 @@ def is_trunk_contacts(kinds):
 
 
 NUDGE_PLANNED = [False]             # --nudge-planned: nudge may move a planned ground via too (a ruling; off by default)
+# (the coordinator, 2026-12-10: the pre-ruling allows a planned via's nudge outside the EM boxes only; one inside a box
+# comes to the coordinator) the boxes, board mm, as tools/rc3/s6_list.py's BOXES and plan_in.py's
+EM_BOXES = {"bankA": (0.5, 68.0, 33.0, 109.5), "bankB": (47.0, 68.0, 79.5, 109.5), "lineA": (9.0, 109.5, 19.0, 155.5),
+            "lineB": (61.0, 109.5, 71.0, 155.5), "legs0": (5.0, 50.0, 26.0, 68.0), "legs1": (54.0, 50.0, 75.0, 68.0),
+            "lane0": (18.0, 26.0, 38.0, 60.0), "lane1": (42.0, 26.0, 62.0, 60.0)}
+
+
+def in_em_box(x, y):
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in EM_BOXES.values())
 NARROW = [False]                    # --narrow: a trunk via's second via may be 0.45/0.25 on stubs under TRUNK_W (not itself trunk)
 
 
@@ -794,6 +803,8 @@ def run(a):
                             (B.tag(g) != "R" and not NUDGE_PLANNED[0]):
                         continue                   # (router ground vias only: a planned one is the plan's)
                     gx, gy = B.xy(g.GetPosition())
+                    if B.tag(g) != "R" and in_em_box(gx, gy):
+                        continue                   # (a planned via in an EM box is not nudged: the coordinator's)
                     dg = math.hypot(gx - x0, gy - y0)
                     if not (RETURN_REACH < dg <= 1.5):
                         continue

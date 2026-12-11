@@ -29,7 +29,9 @@
 #   fix      tools/rc3/fix_vias.py (helper a21h, 2026-12-10): power_vias and fast_return items checks.py still lists, a
 #            second via / grown or nudged via / ground return via each, router-only shoves, KiCad's DRC the judge; its
 #            --plan board is the closed board's own plan test (FIX_PLAN, default build/rc3/runs/pb12/rails.kicad_pcb,
-#            g8b's; g9's plan test when the board is on g9). On dry_z2: power_vias 95 -> 63, fast_return 42 -> 39
+#            g8b's; g9's plan test when the board is on g9). On dry_z2: power_vias 95 -> 63, fast_return 42 -> 39.
+#            With --nudge-planned (the coordinator's pre-ruling, on by default since 2026-12-10; FIX_NUDGE_PLANNED=0
+#            turns it off): a planned ground via outside the EM boxes may be nudged too; each one is in the log
 # then the gates on the last board: tools/rc3/gates.sh LAST_BOARD build/rc3/finish/TAG/gates (since 2026-12-09; the
 #   block that was here moved there): kicad_pieces (refilled), checks.py, clk_clear, analog_ref, mask_dams, anchor_check
 #   (TP424 allowed), rules_check's JLC rows, sim/pair_skew.py, sim/pi (pi_post.sh: DC, PDN, jitter, cavities),
@@ -66,7 +68,8 @@ for st in ${STEPS//,/ }; do
     fence) stage fence; nice -n 15 $KP tools/rc3/fence_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
              echo "finish.sh: fence_vias left more nets in pieces (see $S/log.txt): stopped"; exit 2; };;
     grow) stage grow; nice -n 15 $KP tools/rc3/grow_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
-    fix) stage fix; nice -n 15 $KP tools/rc3/fix_vias.py $prev $S/$N.kicad_pcb --plan ${FIX_PLAN:-$M/build/rc3/runs/pb12/rails.kicad_pcb} \
+    fix) stage fix; NP=; [ "${FIX_NUDGE_PLANNED:-1}" = 1 ] && NP=--nudge-planned   # (pre-ruled; never inside an EM box)
+         nice -n 15 $KP tools/rc3/fix_vias.py $prev $S/$N.kicad_pcb --plan ${FIX_PLAN:-$M/build/rc3/runs/pb12/rails.kicad_pcb} $NP \
           > $S/log.txt 2>&1 || { echo "finish.sh: fix_vias grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     cml) stage cml; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/$N.kicad_pcb +2V5_CML --layers In2.Cu,In3.Cu,F.Cu,B.Cu \
           --min 0.2 --widths 1.0,0.8,0.6,0.5,0.4,0.3 --chunk 1.0 --rounds 8 > $S/log.txt 2>&1 || {
