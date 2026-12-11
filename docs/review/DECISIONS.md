@@ -685,3 +685,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     left the mode as it was (cav_test).
   - **On the zt release board:** ground vias in In1-In2 beside the pour's edge, between the mode and INJ1_P's via,
     then cavity again. On 9f Q501 has left the area.
+- **TX1 v2 meets the four conditions (agent 23's helper, p1 on 9f; the coordinator's follow-up, 23:11 by `date`).**
+  - lane_match after the retune: 0.2 ps, 0.2-4.4 ps over the corners. TX0's trombones are 6.30 and 5.79 mm deep,
+    inside the reserve, and pair_skew is unchanged.
+  - in5_split: TX1 0 and P2C 0. +2V5_CML 0.216 % and +3V3 1.376 %, both PASS, with no IPC rows. The CML feed lands in
+    a pour finger. detour_check 0. Thermal: P2f 2.84 ps, Ls 0.0164 dB.
+  - **Trombone depth is 6.3 mm** (DRONECHIRP_TROM_HMAX), made the line's default in its gen copy, and the finish's
+    tune step uses the same value. At the 10 mm default TX0's trombone leaves the reserve.
+  - **The bridge condition is met.** Its purpose was heat across the slot, and the thermal gate measures that.
+    In2's stem copper fell; B rose by the router's 0.6 mm sense lines.
+  - **9e:** zt_tx1_p9e is a planned build on gen_zt_tx1 with 9e, the zt line's check before a rework ports TX1.

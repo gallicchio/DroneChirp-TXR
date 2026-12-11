@@ -37,6 +37,10 @@
 #   (TP424 allowed), rules_check's JLC rows, sim/pair_skew.py, sim/pi (pi_post.sh: DC, PDN, jitter, cavities),
 #   heater_tj.sh, thermal_gate.sh, and the RC3_PLAN section 7 gates it adds; each tool's exit code read, a tool error an
 #   "ERROR gate: reason" line.  build/rc3/finish/TAG/gates.txt is gates.sh's gates.txt under this run's first line.
+# FINISH_LINE (the coordinator, 2026-12-10): 9e (default, the zt line) or 9f (the g10 line): the placement the gates
+#   check against (tools/rc3/placement_rc3_LINE.json), and on 9f DRONECHIRP_TROM_HMAX 6.3 for the tune step (TX1 v2's
+#   ruling: TX0's trombone inside its reserve; retune.py imports the MAIN gen/tune.py, whose default is 10).  An
+#   explicit DRONECHIRP_TROM_HMAX in the environment wins.
 # Exit: gates.sh's (0 every gate passed, 1 a gate FAILed, 2 a tool error); 2 also when a step wrote no board.
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
@@ -45,6 +49,10 @@ T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,cml,stitch,fen
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
+LINE=${FINISH_LINE:-9e}; PLF=tools/rc3/placement_rc3_$LINE.json
+[ -f $PLF ] || { echo "finish.sh: FINISH_LINE=$LINE: no $PLF"; exit 2; }
+[ "$LINE" = 9f ] && export DRONECHIRP_TROM_HMAX=${DRONECHIRP_TROM_HMAX:-6.3}
+echo "finish.sh: line $LINE, placement $PLF, trombone depth ${DRONECHIRP_TROM_HMAX:-10 by tune.py}"
 N=DroneChirp-TXR
 prev=$B0; i=0
 stage() {   # stage NAME: a fresh directory with the previous board's rules beside it
@@ -88,7 +96,7 @@ for st in ${STEPS//,/ }; do
   prev=$S/$N.kicad_pcb
 done
 B=$prev; G=$D/gates
-bash tools/rc3/gates.sh $B $G tools/rc3/placement_rc3_9e.json; grc=$?
+bash tools/rc3/gates.sh $B $G $PLF; grc=$?
 { echo "finish $T on $(md5sum < $B | cut -c1-12) $B"; tail -n +2 $G/gates.txt 2>/dev/null || echo "ERROR gates.sh: wrote no gates.txt (exit $grc)"; } > $D/gates.txt
 echo "finish $T done: $D/gates.txt (gates.sh exit $grc)"
 exit $grc
