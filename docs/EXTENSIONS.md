@@ -8,6 +8,30 @@ none changes RC3. Each entry says what it would take and what would have to be c
 *Recorded 2026-12-11, from the owner's Prompts 88-90 (CLAUDE_CODE_CHAT.md). This is a potential extension for a
 later revision, not a requirement.*
 
+**Status, 2026-12-11 09:43: adopted for RC3, splitter and DC pass only** (the owner's rule in Prompt 91: build it in
+unless there is a strong isolation argument; the coordinator found none). It goes in as a change to the closing board,
+not a restart; the plan is in DECISIONS. The switchable pod bias stays a potential extension.
+
+**The isolation finding (Prompt 91).** The splitter's antenna-side node is the GNSS jack node (J701 / J801) that the
+strip's openEMS models already evaluate. Today's models cover the transmit flip-flops, the GTP lanes and the 3.75 GHz
+clock, at L1 and L5.
+- **The need for the ZED-F9P's L2 group** (I/N -10 dB, 28 dB antenna, today's band C and D patterns): 65-67 dB
+  (FRONTEND.md 3.3, the tri-band row). With the L2-group pattern notch (FRONTEND 3.5 fix 1): about 48 dB.
+- **What the models give at L5:**
+  - lane 0 (RC2): 70.9 dB (two-leg bound), so I/N -14 dB and about 0.16 dB of C/N0;
+  - lane 1 (RC2.1): 77.6 dB, so about 0.03 dB.
+- **At L1:** 69-76 dB against the pod's own 59 dB need, which is also the F9P's.
+- **The airborne path, unchanged by where the splitter sits:** today's C and D patterns cost the F9P's L2 10-14 dB at
+  typical antenna isolation. The on-board leak is 1-2 orders of magnitude smaller. Fix 1 lowers both, since the lanes
+  and the flip-flops carry the same pattern.
+- **Open checks:**
+  - RC3's re-placed lanes, in the pending S6 EM pass, with the F9P branch added and the L2 group (1197-1257 MHz)
+    evaluated;
+  - the 125 MHz reference's 10th harmonic, 1250 MHz, next to GLONASS G2. It is not in today's model, because the pod's
+    own chain is L1 only.
+- **Fallback with no new board:** an external splitter into the antenna jack, the F9P jack capped with a DC-blocked
+  50 ohm load, and the F9P on the external splitter. The pod then costs about 3.5 dB more at its input.
+
 **The idea.** Today each GNSS lane needs an external splitter: the antenna goes to the splitter, one port goes to the
 ZED-F9P (which powers the antenna through the splitter's DC-pass port), and the other port goes to the pod's GNSS IN
 jack (J701 / J801), which is DC-blocked. On a small drone the splitter and its cables are bulky and heavy. The

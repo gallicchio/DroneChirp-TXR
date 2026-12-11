@@ -802,3 +802,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     pass for the F9P's antenna bias, and an optional switchable pod bias, default off.
   - Its open check is L2/L5 isolation from the transmitter's 300-1500 MHz band.
   - RC3 is unchanged.
+- **On-board GNSS splitter adopted for RC3, splitter and DC pass only, as a change to the closing board (2026-12-11 09:43
+  by `date`).**
+  - **The owner's rule (Prompt 91):** build in a splitter per lane, with two new SMAs, unless a strong isolation
+    argument protects the ZED-F9P's RTK or the pod's timing. Otherwise accept the external splitters.
+  - **The coordinator's finding:** no strong argument. The splitter's antenna node is the jack node the strip's EM
+    models already cover. The F9P's L2-group need is 65-67 dB with today's band C and D patterns. The models give
+    70.9 dB (lane 0, RC2) and 77.6 dB (lane 1, RC2.1) at L5, about 0.16 and 0.03 dB of C/N0. At L1 they give 69-76 dB
+    against 59. The airborne path, unchanged by the splitter's place, costs 10-14 dB at typical isolation. Details are
+    in docs/EXTENSIONS.md section 1.
+  - **The pod's timing:** unaffected by isolation (its chain reads the same node). It is slightly better for one cable
+    and splitter fewer outside the heated zone.
+  - **How:**
+    - netlist revision 10, with a splitter, DC blocks and a DC pass per lane;
+    - a new edge SMA per lane beside J701 / J801, where U508 / U505 (TMP117) move about 4-5 mm, with the thermal gate
+      re-run;
+    - the strip's EM extended with the F9P branch, the L2 group and the 1250 MHz reference harmonic.
+  - **When:** applied as a change to whichever line's board closes. The closure runs now in flight continue.
+  - **Not included:** the switchable pod bias stays a potential extension, because it needs S17, the last S line.
+  - **The ECP5:** it shares this front end and takes the change at its next netlist revision.
