@@ -847,3 +847,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     band-limiting in that branch.
   - The F9P branch's EM isolation is swept continuously across it: at least 67 dB outside L1, at least 59 dB at L1.
     E6/B3 is reported separately, because it sits in the transmitter's band C and D pass band.
+- **GNSS splitter and bias: rulings on agent 24's interim (2026-12-11 10:38 by `date`).**
+  - **Splitter:** a two-section lumped Wilkinson in 0402 per lane, checked over 1160-1615 MHz with Murata's models and
+    the SAW as the pod port (sim/gnss_splitter.py). Results:
+    - UBLOX loss at most 3.66 dB, pod loss 3.66 dB at L1;
+    - isolation at least 27.7 dB;
+    - return loss: UBLOX at least 20.7 dB, the pod port at least 31.8 dB, ANT 21.1 dB in L1;
+    - 200 tolerance draws, worst margin 0.25 dB;
+    - system NF 2.517 to 2.513 dB, and the sampler level +0.8 dB.
+    The catalogue parts (GP2S+, GP2S1+, NP2G+) and a one-section Wilkinson fail the 4 dB bar.
+  - **Ruling 1:** ANT's 6 dB return loss outside L1 is inherent, because the SAW reflects, the same as with today's
+    external splitter. It is judged in L1 and with a 50 ohm pod port. No pad. The ripple it puts on the UBLOX path in
+    L2/L5/E6 is to be quantified, with an absorptive termination ahead of the SAW evaluated if it exceeds 0.5 dB or
+    0.3 ns peak to peak.
+  - **Ruling 2:** a resettable fuse alone fails. A short draws 0.4-1.5 A for up to about 1 s, beyond the BAT54's surge
+    rating and the choke's 440 mA, and on top of the +3V3 pin's 1.45 A. A TPS2553 replaces it: EN tied to IN, a
+    110-150 mA limit, no control line.
+    - The antenna gets 2.93 V typical at 20 mA, and 2.53 V worst case (rail -5 %, maximum Vf, 65 C); a lower-Vf dual
+      Schottky is being tried.
+    - The +3V3 pin is at 1.55 / 1.6 A with two 50 mA antennas at full heat. That is accepted.
+  - **Ruling 3:** a higher-working-voltage ESD part at all four GNSS jacks (today's is exactly 5.0 V), chosen by clamp
+    voltage against the SAW's, the LNA's and the bias parts' ratings, leakage at 65 C, and an IEC 61000-4-2 level at
+    least today's.
