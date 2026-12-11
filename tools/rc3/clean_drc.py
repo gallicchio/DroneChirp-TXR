@@ -46,6 +46,34 @@ def opt(a, k, d):
     return d
 
 
+def trim_spot(b, t, at):
+    """(the coordinator, 2026-12-11) a dangling track with a via or pad of its own net on its middle (dry6_zt2s1:
+    F9PA_3V3's 9.6 mm B track, a via 0.07 mm off its centre line 1.1 mm from its joined end): the point to cut the
+    dangling end back to, the item nearest that end along the track; None when nothing sits on it.  at: the dangling
+    end as DRC gives it, mm (the end nearest it)."""
+    import math
+    s, e = t.GetStart(), t.GetEnd()
+    sx, sy, ex, ey = mm(s.x), mm(s.y), mm(e.x), mm(e.y)
+    L = math.hypot(ex - sx, ey - sy)
+    if L < 0.05:
+        return None
+    if at is not None and math.hypot(at[0] - ex, at[1] - ey) < math.hypot(at[0] - sx, at[1] - sy):
+        sx, sy, ex, ey = ex, ey, sx, sy                  # (sx, sy) is the dangling end
+    ux, uy = (ex - sx) / L, (ey - sy) / L
+    w2 = mm(t.GetWidth()) / 2
+    best = None
+    pts = [(mm(v.GetPosition().x), mm(v.GetPosition().y)) for v in b.GetTracks()
+           if v.GetClass() == "PCB_VIA" and v.GetNetCode() == t.GetNetCode() and v.IsOnLayer(t.GetLayer())]
+    pts += [(mm(p.GetPosition().x), mm(p.GetPosition().y)) for fp in b.GetFootprints() for p in fp.Pads()
+            if p.GetNetCode() == t.GetNetCode() and p.IsOnLayer(t.GetLayer())]
+    for px, py in pts:
+        along = (px - sx) * ux + (py - sy) * uy
+        across = abs(-(px - sx) * uy + (py - sy) * ux)
+        if 0.05 < along < L - 0.05 and across <= w2 + 0.05 and (best is None or along < best[0]):
+            best = (along, px, py, (sx, sy) == (mm(s.x), mm(s.y)))
+    return best
+
+
 def drc(path):
     """(violations of KINDS, KiCad's unconnected count)"""
     with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as t:
@@ -89,6 +117,7 @@ def main(a):
     silk_done = False
     base = None
     left = []
+    keep, last_gone = set(), set()             # dangling items whose deletion broke a net; the last round's deletions
     for rnd in range(1, rounds + 1):
         b.Save(cur)
         viols, unc = drc(cur)
@@ -96,30 +125,55 @@ def main(a):
             base = unc
             print("clean_drc: KiCad's unconnected items at the start: %d" % base)
         elif unc > base:
-            print("clean_drc: round %d grew KiCad's unconnected items %d -> %d: stopping, the round before kept" %
-                  (rnd - 1, base, unc))
+            # (the coordinator, 2026-12-11) a deletion of the round before broke a net (dry6_zt2s1: an F9PA_3V3 stub KiCad
+            # calls dangling).  That round is undone, its deleted items are kept from now on, and the rounds go on: the
+            # other kinds' edits (silk, zones) are made again.  Before, the round was undone and the step stopped, which
+            # lost them and exited 2 on a good board.
+            print("clean_drc: round %d grew KiCad's unconnected items %d -> %d: its %d deletions undone and kept from now "
+                  "on" % (rnd - 1, base, unc, len(last_gone)))
+            keep |= last_gone
             b = pcbnew.LoadBoard(prev)
-            b.Save(out)
-            return 2
+            b.Save(cur)
+            viols, unc = drc(cur)
+            if unc > base:                     # cannot happen: prev is the board the round before measured
+                b.Save(out)
+                print("clean_drc: the undone board has %d unconnected (was %d) -> %s" % (unc, base, out))
+                return 2
         left = viols
         print("clean_drc: round %d: %s" % (rnd, dict(collections.Counter(v["type"] for v in viols)) or "none"))
-        if not viols:
+        if not viols or all(v["type"] in ("track_dangling", "via_dangling") and
+                            all(i.get("uuid") in keep for i in v.get("items", [])) for v in viols):
             break
         prev = cur[:-len(".kicad_pcb")] + ".prev.kicad_pcb"
         b.Save(prev)
         items = by_uuid(b)
         edits = 0
         gone = set()
+        last_gone = set()
         for v in viols:
             k = v["type"]
             its = [items.get(i.get("uuid")) for i in v.get("items", [])]
             if k in ("track_dangling", "via_dangling"):
-                for it in its:
-                    if it is not None and it.m_Uuid.AsString() not in gone:
+                ats = [(i.get("pos") or {}) for i in v.get("items", [])]
+                for it, at in zip(its, ats):
+                    if it is not None and it.m_Uuid.AsString() not in gone and it.m_Uuid.AsString() not in keep:
                         p = it.GetPosition()
+                        cut = trim_spot(b, it, (at["x"], at["y"]) if "x" in at else None) \
+                            if it.GetClass() == "PCB_TRACK" else None
+                        if cut is not None:                 # cut back to the via or pad on its middle, not deleted
+                            q = pcbnew.VECTOR2I(FM(cut[1]), FM(cut[2]))
+                            it.SetStart(q) if cut[3] else it.SetEnd(q)
+                            print("  %s: PCB_TRACK %s at (%.2f, %.2f): cut back %.2f mm to its own net's item at "
+                                  "(%.2f, %.2f)" % (k, it.GetNetname().split("/")[-1], mm(p.x), mm(p.y), cut[0],
+                                                     cut[1], cut[2]))
+                            gone.add(it.m_Uuid.AsString())
+                            last_gone.add(it.m_Uuid.AsString())
+                            edits += 1
+                            continue
                         print("  %s: %s %s at (%.2f, %.2f) deleted" % (k, it.GetClass(), it.GetNetname().split("/")[-1],
                                                                      mm(p.x), mm(p.y)))
                         gone.add(it.m_Uuid.AsString())
+                        last_gone.add(it.m_Uuid.AsString())
                         b.Remove(it)
                         edits += 1
             elif k == "zones_intersect":

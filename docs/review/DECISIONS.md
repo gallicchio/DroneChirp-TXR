@@ -747,3 +747,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     violations, in2 PASS, thermal 4.17 ps, dc PASS.
   - finish.sh sets the box on 9e (63,36,81,66).
   - finish.sh's DRONECHIRP_TROM_HMAX is now 6.3 on both lines, because the zt line carries TX1 v2 too.
+- **The finish checks its own cavities; a pre-ruling on modes only a 125 MHz via drives (the coordinator, 2026-12-11,
+  05:52 by `date`; dry6b_zt2s1, the zt board with TX1 v2).**
+  - **cav step** (tools/rc3/cavity_fix.sh, between split and clean): it runs cavity.py on the board, boxes each
+    flagged mode in board mm, stitches the boxes, and measures again, for up to 2 rounds. On dry6b it took 2 flags to
+    1: INJ0_N's In3-In4 mode at 11.305 GHz (11.9 mm2) was cleared by 2 vias.
+  - **Left on dry6b:** an In2-In4 mode at 11.33 GHz, 2.2 mm2. It sits over a 0.8-1.0 mm +3V3_RF In3 track about 5 mm
+    long by board (43.3, 93.3-98.3). Only SQ_P's via drives it (0.68), and that via already has a ground via 0.7 mm
+    away. The GHz vias near it drive 0.0, and the box has no free via spot.
+  - **Pre-ruling:** a flag on the closed board passes when all of these hold:
+    - every via driving it over 0.1 is a 125 MHz net (SQ, REF_OUT2, OSCinM; fast_return's 2.0 mm list);
+    - it has a ground via within 1.0 mm;
+    - the patch is 5 mm2 or less.
+
+    The reason: 11.25 GHz is the 90th harmonic of 125 MHz, about 57 dB under the fundamental at a 150 ps edge, while
+    the mode is near 3 x 3.75 GHz. Any other flag comes to the coordinator.
+  - **clean_drc:**
+    - A dangling track with a same-net via or pad on its middle is cut back to that item rather than deleted.
+    - A round whose deletions grow KiCad's unconnected count is undone, those items are kept, and the rounds go on.
+    - On dry6's board: F9PA_3V3's stub cut back 8.56 mm, U505's silk clipped, 0 items left, unconnected 6 -> 6.
