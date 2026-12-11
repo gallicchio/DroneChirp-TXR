@@ -10,7 +10,11 @@ later revision, not a requirement.*
 
 **Status, 2026-12-11 09:43: adopted for RC3, splitter and DC pass only** (the owner's rule in Prompt 91: build it in
 unless there is a strong isolation argument; the coordinator found none). It goes in as a change to the closing board,
-not a restart; the plan is in DECISIONS. The switchable pod bias stays a potential extension.
+not a restart; the plan is in DECISIONS. Update 10:00: the owner's passive diode-OR bias replaces the switched one and is adopted too (Prompt 92). Per
+lane, one dual common-cathode Schottky: the u-blox's bias on one anode, the pod's +3V3 through a resettable fuse on the
+other. Whichever is higher feeds the antenna, about 3.0 V from the pod alone, with no switch and no FPGA line. Labels:
+the left lane (lane 0) is side A, the right side B: `ANT A` / `UBLOX A`, `ANT B` / `UBLOX B`, `SAMP A TP` /
+`SAMP B TP`.
 
 **The isolation finding (Prompt 91).** The splitter's antenna-side node is the GNSS jack node (J701 / J801) that the
 strip's openEMS models already evaluate. Today's models cover the transmit flip-flops, the GTP lanes and the 3.75 GHz

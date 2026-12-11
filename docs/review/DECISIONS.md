@@ -821,3 +821,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **When:** applied as a change to whichever line's board closes. The closure runs now in flight continue.
   - **Not included:** the switchable pod bias stays a potential extension, because it needs S17, the last S line.
   - **The ECP5:** it shares this front end and takes the change at its next netlist revision.
+- **Passive diode-OR antenna bias adopted with the GNSS splitter; jack labels by side (the owner, Prompt 92, 2026-12-11
+  10:00 by `date`).**
+  - **Per lane:** a dual common-cathode Schottky. One anode takes the u-blox's bias from the UBLOX jack through an RF
+    choke; the other takes the pod's +3V3 through a resettable PTC fuse. The cathode goes through an RF choke to the
+    antenna node. There is no switch and no FPGA line.
+  - **What the diodes do:**
+    - a u-blox at 3.3 V shares with the pod, and one at 5 V wins;
+    - the pod alone gives about 3.0 V;
+    - no DC from the pod reaches the UBLOX jack;
+    - nothing back-feeds the pod, including an external bias tee up to 5 V on ANT.
+  - **Why +3V3 and not +5V** (the coordinator's call): an antenna never sees more than 3.3 V, and the u-blox keeps
+    priority as the owner described. An antenna that needs more than about 3 V still needs the u-blox or an external
+    bias tee.
+  - **Labels:** the left lane (lane 0, with OUT A) is side A, the right side B. The jacks are  /  and
+     / , and J702 / J802 become  / . The Qwiic J901 "F9P A" pairs with UBLOX A.
+  - **Who:** pod agent 24 designs and verifies it. That covers the circuit simulation, netlist revision 10, the
+    placement dry run, and the EM with the F9P branch at L1, the L2 group and L5, plus the 1250 MHz reference harmonic.
+  - **Runs in flight:** none stopped. The closure runs touch nets away from the GNSS strip, so they carry over to the
+    change. The machine's heavy CPU user is the GPSDO session's roof.py, which isn't ours.
