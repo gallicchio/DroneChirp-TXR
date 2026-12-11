@@ -28,7 +28,10 @@ for ext in kicad_pro kicad_dru; do [ -f "${SRC%.kicad_pcb}.$ext" ] || { echo "re
 # (the coordinator, 2026-12-11, from agent 23) the planned nets are read from the run's own plan: GEN=DIR's rc3_slow.json
 # when a GEN= is given (a line's gen copy: 9f's g10.1c/d differ from gen/), else gen/'s.  Before, gen/'s always.
 PLANF=$M/gen/rc3_slow.json
-for x in "$@"; do case $x in GEN=*) [ -f "${x#GEN=}/rc3_slow.json" ] && PLANF=${x#GEN=}/rc3_slow.json;; esac; done
+for x in "$@"; do case $x in GEN=*)          # a relative GEN is tried as given, then from the repo root; none is an error
+  g=${x#GEN=}; if [ -f "$g/rc3_slow.json" ]; then PLANF=$(readlink -f "$g/rc3_slow.json")
+  elif [ -f "$M/$g/rc3_slow.json" ]; then PLANF=$M/$g/rc3_slow.json
+  else echo "rework.sh: $x has no rc3_slow.json (as given or under $M): not falling back to gen/'s plan"; exit 2; fi;; esac; done
 case " $* " in *" DRONECHIRP_REWORK_ROWS="*) ;; *)
   ROWS=$(python3 -c "
 import json, sys
