@@ -536,3 +536,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - then plan g10 from g9.2, re-laying only the rows the move touches, a plan test, and a full-build campaign.
     The zt line's +5V_HEAT step runs only as a fallback, on idle cores. Other next-revision items the same re-placement
     can take (the uncoupled stretches' fix list) are named in LAYOUT.md's next steps.
+- **Q501's site for 9f, and running both lines (the owner, 2026-12-10, evening; the coordinator's session from 16:23,
+  `date` read 20:49 when this was written).** The gate's thermal model (build/rc3/a22h/, jobs10-14: 104 + 88 + 10 + 168
+  placements, each Q501 alone moved on 9e) gives:
+  - Bottom-side sites near the strings (x 25-55, y 35-55) all fail, 4.2-6.3 ps: they heat the SAWs.
+  - **The plateau, (55.5-56.5, 57-62) on B, turned 90:** P2f 2.78-2.87 ps, Ls 0.0164-0.0169 dB. It is 25.1-27 mm from
+    U505, and y 56 already gives 3.38.
+  - The in-zone sites whose pour box touches no lane, clock or RF row all have Ls 0.030-0.036 dB, worse than RC2.1's
+    0.0292, so they fail the floor rule. The only real cold-end site, about (30, 20), gives about 3.3 ps.
+  - **A correction on the record:** the "empty cold-end corner" first offered (x 65-80, y 0-12) is the cutaway beside the
+    SYZYGY tongue, off the board. The thermal model gave numbers for those off-board points without complaint. The
+    owner's first answer ("A, a weak preference") was given on that error and is withdrawn.
+  - **Measured cost of the plateau:** Q501 and a 120 mm2 drain pour there displace about 16 nets' planned B copper:
+    RX1_P/N, REFCLK_P/N, INJ1_P, the GNSS vias G1_INJP and G1_O1, and about ten supply and slow rows (+3V3, +2V8_GNSS,
+    +5V_HEAT, F9PB_3V3, PPS_3V3, S_RX_SEL, THERM_N, Net-(C401-Pad1), Net-(R510-Pad2)). Best site: (55.5, 57.5), turned 90,
+    with a pour of about 10 x 12 mm north of the tab (build/rc3/a23/opt_site*.txt).
+  - **The ruling (the owner): both lines in parallel.**
+    - The zt line on 9e stays the release candidate: closure, the finish and the gates, with Q501 where it is.
+      P2f 4.15-4.17 ps stays the recorded hot-day exception.
+    - Placement 9f (Q501 on the plateau) and its plan g10, which re-lays the displaced rows locally, run on idle
+      cores beside it, with its own plan test, campaign and closure.
+    - Whichever is ready and better goes to the owner for the order. 9f re-opens lane match, the lane1 and bankB EM
+      boxes, and every displaced hard row's checks.

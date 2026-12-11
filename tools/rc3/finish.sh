@@ -2,12 +2,19 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,tune,tp,islands,pll,stitch,fence,grow,fix  -- the copper steps, each on the previous one's board:
+# STEPS (default all): ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,fields  -- each on the previous one's board:
 #   tune     tools/rc3/retune.py (agent 20): gen/tune's pair and lane matching again, now that RX0 can be followed
 #            (dry_z2: RX0 -6.0 -> -0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5])
 #   pll      tools/rc3/widen_net.py +3V3_PLL (agent 20; DECISIONS.md "+3V3_PLL's 1 % drop: copper first"): the feed's
 #            tracks of 0.25 mm or more on the four routing layers widened to 1.6 ... 0.4 mm where KiCad's DRC allows,
 #            fine-pitch pins kept narrow (on z2's board 1.158 % -> 0.897 %, DRC clean)
+#   cml      (the coordinator, 2026-12-10) widen_net.py +2V5_CML from 0.20 mm up, as pll: the release bar's dc IPC row
+#            (g8b's 0.20 mm In2 row at 0.615 A); on dry_zv93 the row is "ok" (2.5 mm, short) and every rail passes
+#   split    (the coordinator, 2026-12-10) tools/rc3/split_fix.py: JLC in5_split, the In2 zone outlines edited along
+#            each crossing In3 fast chain, an edit kept only if KiCad's unconnected count does not grow; on dry_zv93
+#            23 -> 6 (TX1's six: the In2 supply plan itself, listed for the coordinator).  Its exit 1 is reported only.
+#   fields   (the coordinator, 2026-12-10) tools/rc3/production_fields.py: the netlist's Production field on the
+#            footprints (the DRC parity items: 9 -> 0 on dry_zv93)
 #   ends     tools/rc3/join_ends.py (agent 20): near-miss track ends of one net joined by a jog (RX0_P, P2C_CLK_N:
 #            pair_skew's walker parts them; the coordinator's ruling in place of lane_ends.patch)
 #   tp       tools/rc3/move_part.py TP424 within 9.5 mm of TP414 and TP413 (checks.py tp_ground)
@@ -29,7 +36,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,stitch,fence,grow,fix}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,fields}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -58,6 +65,13 @@ for st in ${STEPS//,/ }; do
     grow) stage grow; nice -n 15 $KP tools/rc3/grow_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
     fix) stage fix; nice -n 15 $KP tools/rc3/fix_vias.py $prev $S/$N.kicad_pcb --plan ${FIX_PLAN:-$M/build/rc3/runs/pb12/rails.kicad_pcb} \
           > $S/log.txt 2>&1 || { echo "finish.sh: fix_vias grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+    cml) stage cml; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/$N.kicad_pcb +2V5_CML --layers In2.Cu,In3.Cu,F.Cu,B.Cu \
+          --min 0.2 --widths 1.0,0.8,0.6,0.5,0.4,0.3 --chunk 1.0 --rounds 8 > $S/log.txt 2>&1 || {
+          echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+    split) stage split; nice -n 15 python3 tools/rc3/split_fix.py $prev $S/$N.kicad_pcb \
+          --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1 || true;;
+    fields) stage fields; nice -n 15 python3 tools/rc3/production_fields.py $prev $S/$N.kicad_pcb \
+          ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1;;
     *) echo "finish.sh: unknown step $st"; exit 2;;
   esac
   [ -f $S/$N.kicad_pcb ] || { echo "finish.sh: step $st wrote no board (see $S/log.txt)"; exit 2; }

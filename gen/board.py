@@ -346,7 +346,7 @@ def place_parts(board, comps, nets, plan):
         fp.SetReference(ref)
         fp.SetValue(c["value"])
         for k, v in c["fields"].items():
-            if k in ("LCSC", "MPN"):
+            if k in ("LCSC", "MPN", "Production"):   # (2026-12-10: Production too, the DRC parity check)
                 fp.SetField(k, v)
                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
                 f.SetVisible(False)
@@ -524,7 +524,7 @@ def sync_values():
         changed = fp.GetValue() != c["value"]
         fp.SetValue(c["value"])
         for k, v in c["fields"].items():
-            if k in ("LCSC", "MPN"):
+            if k in ("LCSC", "MPN", "Production"):   # (2026-12-10: Production too, the DRC parity check)
                 f = fp.GetField(k) if hasattr(fp, "GetField") else fp.GetFieldByName(k)
                 if f is not None and f.GetText() == v:
                     continue                    # untouched (it once moved every B-side part's fields to F.Fab)
