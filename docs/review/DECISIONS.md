@@ -695,3 +695,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The bridge condition is met.** Its purpose was heat across the slot, and the thermal gate measures that.
     In2's stem copper fell; B rose by the router's 0.6 mm sense lines.
   - **9e:** zt_tx1_p9e is a planned build on gen_zt_tx1 with 9e, the zt line's check before a rework ports TX1.
+- **pb16, g10's plan test on 9f (no TX1) (the coordinator, 2026-12-11, 00:45 by `date`, from agent 23's report).**
+  - pb16 refuses nothing at any stage, and lays all 10 lanes with the rails whole. plan_ends has 0 near-miss joints,
+    clk_clear 0 FAIL, detour 0, and in5_split 15, the same as pb15.
+  - plan_gates against pb15: dc +3V3_PLL 1.466 % and no IPC row; thermal P2f 2.80 ps, Ls 0.0165 dB; heater_tj PASS;
+    drain_pour 134.5 mm2. fast_return 56 -> 50, power_vias 204 -> 202. Cavity 3 -> 4 flags: the new one is In4-B at
+    7.42 GHz by INJ1_N's via.
+  - **Accepted:**
+    - CLK_Q2's lane change, with its missing ground via put back in the plan. It is a 3.75 GHz clock, so 1.0 mm with
+      no waiver (fast_return, 22:49). Only if the plan has no room does fix_vias add it in the finish.
+    - REFCLK's middle pair moving 0.1 mm, as a lane-table fact.
+    - HEAT1_I's Kelvin topology, under analog_ref's pre-ruling.
+    - The campaign's counts judge the 104 free ends.
+  - **The In4-B flag must be cleared at pb17 or in the finish.**
+  - **Next:** t101 (TX1's 12 nets on g10.1), the fold, pb17, then a 3-4 seed campaign on g10.1.
