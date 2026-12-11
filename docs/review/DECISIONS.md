@@ -840,3 +840,10 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     placement dry run, and the EM with the F9P branch at L1, the L2 group and L5, plus the 1250 MHz reference harmonic.
   - **Runs in flight:** none stopped. The closure runs touch nets away from the GNSS strip, so they carry over to the
     change. The machine's heavy CPU user is the GPSDO session's roof.py, which isn't ours.
+- **The UBLOX path carries the whole GNSS band, 1160-1615 MHz (the owner, Prompt 93, 2026-12-11).**
+  - It covers L5/E5a/B2a, E5b/B2I/G3, L2/G2, E6/B3, the L-band correction services and L1/E1/B1/G1, so a future
+    tri-band or all-band receiver works, not just the ZED-F9P's bands.
+  - The splitter, chokes, DC blocks and ESD are specified and verified over the whole range, with nothing
+    band-limiting in that branch.
+  - The F9P branch's EM isolation is swept continuously across it: at least 67 dB outside L1, at least 59 dB at L1.
+    E6/B3 is reported separately, because it sits in the transmitter's band C and D pass band.
