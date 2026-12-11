@@ -1096,6 +1096,36 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 #### Next commands, in order (for the next session; copy them)
 
+**The coordinator's update (2026-12-10, 23:37 by `date`): zz97 is the zt line's base; TX1's port is running.**
+- **a23_zz97 is the zt line's base: KiCad 5 nets / 6 links,** and +5V_HEAT's g9.2 rows are laid hard, which was the
+  step's aim. In pieces: PLL_CSB, REF_FILTA (2), DET_CLK_CRMS, Net-(U417-AIN3), VTUNE_MON. a23_zz98 came to 5 / 8 and
+  is pruned. zy95 was 3 / 7 without the +5V_HEAT rows.
+- **TX1 v2 meets its four conditions on 9f, and lays on 9e** (DECISIONS: TX1 v2). On 9e, zt_tx1_p9e (a planned build
+  on build/rc3/a23/gen_zt_tx1) lays all 10 lanes with none refused, rails whole. It refuses 22 slow rows on 11 nets
+  (pb15: R540.2's via only).
+- **Running: the TX1 port, a24_zt1x1 / a24_zt1x2** (seeds 101 and 102, PGIDs in build/rc3/a23_pgids.txt). Each is a
+  rework of zz97 on gen_zt_tx1 with DRONECHIRP_TROM_HMAX=6.3, NEGOTIATE, HALO and ANALOG_OUTER. They rip TX1_P/N and the
+  11 nets whose rows TX1 refuses (S_F9PB_SDA, VIO, TX_EN_3V3, F9PB_SCL_C, S_TRIG, S_ALERT_N, S_F9PA_SDA, F9PB_PPS_IN,
+  F9PB_3V3, F9PA_SCL_C, F9PA_3V3); their rows are relaid hard where they still fit. To judge each:
+  - KiCad pieces;
+  - `python3 tools/rules_check.py` in5_split (TX1 0);
+  - +2V5_CML whole, and dc.py on it and +3V3;
+  - lane_match after the finish's tune (FINISH_LINE stays 9e, with DRONECHIRP_TROM_HMAX=6.3 exported by hand).
+- **The closure step after it rips** the port's best board's nets in pieces and their walls (link_walls.py), plus
+  Net-(C122-Pad1), Net-(Q501-G) and TP_FF_A. On zz97 the walls were DET_CLK, Net-(C507-Pad1), FF_NTC_B_P, ADC_AIN4
+  and DET_REF; PLL_CSB and REF_FILTA have plan rows (ROWS_SOFT them if they stay walled). At most 15 nets.
+- **The finish:**
+  - The dry4 rehearsal: grow_vias keeps grown vias off their own net's via pads. fix_vias' shove may take planned slow
+    and rail tracks round a new via outside the EM boxes. Fix: power_vias 111 -> 63 and fast_return 43 -> 37 (dry3:
+    101 -> 66, 38). Five heater-string vias got their second via.
+  - FINISH_LINE=9e|9f picks the gates' placement, and on 9f the 6.3 mm trombone depth.
+  - New gate power_vias_dc (DECISIONS: power_vias by dc.py's solved current).
+- **Rulings since 22:00 (DECISIONS):**
+  - fast_return's 125 MHz reference nets pass at up to 2.0 mm.
+  - power_vias is judged by dc.py's solved current.
+  - dry3's cavity flag (zt: ground vias beside Q501's pour on the release board).
+  - TX1 v2 and its 6.3 mm trombone; the bridge condition is met.
+
 **The coordinator's update (2026-12-10, between 21:41 and 21:43 by `date`): both lines run.** The owner's ruling: the zt line on 9e is
 the release candidate, and 9f / g10 runs beside it (Pod layout agent 23; build/rc3/a23/AGENT23_STATE.md). Item 0 below
 is agent 23's. For the zt line:

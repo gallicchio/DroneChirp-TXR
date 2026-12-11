@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 21:50 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 23:38 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -45,6 +45,23 @@ Read these, in this order:
   +2V5_CML stem. The router can't move it, and since In2 is TX1's nearer reference there is no waiver. Agent 23
   re-plans the lane and the In2 pours in g10 (DECISIONS, 22:04), and the zt line takes that gen change by a rework.
 - PGIDs of the coordinator's own jobs: build/rc3/a23_pgids.txt.
+- **Late evening (to 23:38 by `date`; LAYOUT's update at line ~1099 has the details and commands):**
+  - **zt:**
+    - a23_zz97 is the base: 5 nets / 6 links, with +5V_HEAT's rows hard. zz98 came to 5 / 8 and is pruned.
+    - TX1's port runs as a24_zt1x1 and a24_zt1x2: reworks of zz97 on gen_zt_tx1. The next closure step adds
+      Net-(C122-Pad1), Net-(Q501-G) and TP_FF_A.
+  - **9f:**
+    - Agent 23's helper made TX1 v2: in5_split TX1 0, lane match 0.2 ps (corners up to 4.4), thermal 2.84 ps. It meets
+      the four conditions.
+    - g10's trials (t3, t4) are on the way to pb16, then g10.1 with TX1.
+    - 9f is the line pulling ahead: P2f 2.84 against zt's 4.17 ps, and TX1 is in its plan.
+  - **The finish rehearsals:**
+    - dry3_zv93 is level with or better than RC2.1 on most gates (build/rc3/a23/gate_table_dry3_zv93_vs_rc21.txt).
+    - dry4_zv93 adds the touch rule and the planned-track shove (fix: power_vias 63, fast_return 37).
+    - `FINISH_LINE=9f` finishes a 9f board.
+  - **Rulings (DECISIONS):** fast_return's 125 MHz nets at 2.0 mm; power_vias by dc.py's solved current (gate
+    power_vias_dc; dc.py, a shared file, writes via_currents); dry3's cavity flag (zt only, under Q501's pour); TX1
+    v2's +41 ps and its 6.3 mm trombone.
 
 *From Pod layout agent 22's final report at 09:12. Nothing of this session's was running at 09:13: every PGID in
 build/rc3/a22_pgids.txt was checked.*
