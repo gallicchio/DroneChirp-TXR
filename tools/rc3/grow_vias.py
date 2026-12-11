@@ -26,6 +26,9 @@ LONE_REACH = 1.5
 RINGS = (0.6, 0.7, 0.85, 1.0, 1.15, 1.3, 1.45)
 NUDGE = (0.05, 0.1, 0.15)      # mm: how far a via that cannot grow where it stands may move with its tracks' ends
 DIRS = 32
+PAD_GAP = 0.05                 # (2026-12-10) a new via's pad keeps this far off every via of its own net: touching same-net
+                               # pads count as connected on every layer, so KiCad flashes both on every plane (0.5 mm
+                               # antipads; dry2_zv93's 74 pairs from RINGS' 0.6 mm, launch_check --in2's G1_N1 failures)
 CLR = 0.17                     # mm: a pairing spot's quick pre-test, other nets' copper to the new via's pad (DRC decides)
 DRC_KINDS = ("clearance", "hole_clearance", "hole_to_hole", "shorting_items", "tracks_crossing", "copper_edge_clearance",
              "drill_out_of_range", "via_diameter", "annular_width", "holes_co_located")
@@ -260,18 +263,33 @@ def main():
     print("grow_vias: %d lone vias with %d spots that pass the quick test" % (len(pending), sum(len(q[2]) for q in pending)),
           flush=True)
     added = 0
+    own = {}                                           # net -> [(x, y, pad width)] of its vias, as they stand now
+    for o in b.GetTracks():
+        if o.GetClass() == "PCB_VIA":
+            p = o.GetPosition()
+            own.setdefault(o.GetNetname(), []).append([o, p.x, p.y, o.GetWidth(pcbnew.F_Cu)])
+
+    def clear_of_own(net, x, y):
+        """the new via's pad PAD_GAP or more off every via of its own net (those added this run too)"""
+        return all(math.hypot(x - ox, y - oy) >= (ow + FM(TRUNK_VIA[0])) / 2 + FM(PAD_GAP) - 10
+                   for o, ox, oy, ow in own.get(net, []))
     for _ in range(rounds * 8):
         todo = [q for q in pending if q[3] is None and q[2]]
         if not todo:
             break
         for q in todo:
             v, js, spots = q[0], q[1], q[2]
+            while spots and not clear_of_own(v.GetNetname(), spots[0][1], spots[0][2]):
+                spots.pop(0)
+            if not spots:
+                continue
             rr, x, y = spots.pop(0)
             nv = pcbnew.PCB_VIA(b)
             nv.SetPosition(pcbnew.VECTOR2I(x, y)); nv.SetWidth(FM(TRUNK_VIA[0])); nv.SetDrill(FM(TRUNK_VIA[1]))
             nv.SetViaType(pcbnew.VIATYPE_THROUGH); nv.SetNet(v.GetNet())
             nv.Padstack().SetUnconnectedLayerMode(pcbnew.UNCONNECTED_LAYER_MODE_REMOVE_EXCEPT_START_AND_END)
             b.Add(nv)
+            own.setdefault(v.GetNetname(), []).append([nv, x, y, FM(TRUNK_VIA[0])])
             stubs = []
             for L, w in js.items():
                 if not copper_at(v.GetNetname(), L, x, y):
@@ -284,11 +302,14 @@ def main():
         hit = drc(dst)
         for q in todo:
             nv, stubs = q[3], q[4]
+            if nv is None:                             # no spot clear of its own net's vias was left: nothing placed
+                continue
             items = [nv] + stubs
             bad = any(it.m_Uuid.AsString() in hit for it in items)
             if bad:
                 for it in items:
                     b.Remove(it)
+                own[nv.GetNetname()] = [e for e in own.get(nv.GetNetname(), []) if e[0] is not nv]
                 q[3], q[4] = None, []
             else:
                 added += 1

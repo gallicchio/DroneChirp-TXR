@@ -259,7 +259,7 @@ class Board:
         (item or a word, layer name); empty when the spot passes.  first: stop at the first."""
         out = []
         r = d / 2
-        for it in self.near(pt, FM(max(r + CLR, drill / 2 + H2H) + 0.05)):
+        for it in self.near(pt, FM(max(r + CLR, drill / 2 + H2H, r + 0.35 + PAD_GAP) + 0.05)):
             if id(it) in ignore:
                 continue
             h = self.hole_of(it)
@@ -271,6 +271,13 @@ class Board:
                     return out
                 continue
             if it.GetNetname() == net:
+                # (2026-12-10) nor a pad on one of its own net's vias: touching same-net via pads count as connected on
+                # every layer, so KiCad flashes both on every plane (dry2_zv93: 6 grown or moved vias 0.56-0.59 mm
+                # from a 0.60 mm neighbour)
+                if it.GetClass() == "PCB_VIA" and dist < r + mm(it.GetWidth(pcbnew.F_Cu)) / 2 + PAD_GAP - 1e-6:
+                    out.append((it, "own via's pad"))
+                    if first:
+                        return out
                 continue
             for L in self.CU:
                 if self.on(it, L):

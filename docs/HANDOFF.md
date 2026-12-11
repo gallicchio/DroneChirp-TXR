@@ -41,10 +41,9 @@ Read these, in this order:
   a second via's pad off the first (launch_check --in2). A finish rehearsal with all of them, dry2_zv93 (PGID 93152,
   from 21:09; log build/rc3/finish_dry2_zv93.log), is the check. It started before the clean step was added: run
   `tools/rc3/finish.sh dry2_zv93 <its last board> clean,fields` after it.
-- **in5_split's floor is 0** (RC2.1 has 0). TX1's 6 crossings need a re-route. The opt-in router cost
-  DRONECHIRP_SPLIT_COST=1 is being tried in a23_tx1 (PGID 106391, from 21:36): TX1_P/N re-routed on zy95. If it
-  works, every later zt closure step passes DRONECHIRP_SPLIT_COST=1 and rips TX1 too, unless the zt board already
-  carries a23_tx1's TX1.
+- **in5_split's floor is 0** (RC2.1 has 0). TX1's 6 crossings come from its planned lane under +3V3 and the
+  +2V5_CML stem. The router can't move it, and since In2 is TX1's nearer reference there is no waiver. Agent 23
+  re-plans the lane and the In2 pours in g10 (DECISIONS, 22:04), and the zt line takes that gen change by a rework.
 - PGIDs of the coordinator's own jobs: build/rc3/a23_pgids.txt.
 
 *From Pod layout agent 22's final report at 09:12. Nothing of this session's was running at 09:13: every PGID in
@@ -178,6 +177,16 @@ build/rc3/a22_pgids.txt was checked.*
 8. **Install and release:**
    - Tag RC2.1 in git first; no tag exists yet.
    - Install RC3's closed board into hardware/.
+   - **The RC3 switch must flip everywhere at once** (the coordinator, 2026-12-10). gen/rev.py says the default flips
+     there and nowhere else, but these read DRONECHIRP_REV themselves and must be made to follow gen/rev.py first:
+     gen/board_info.py (lines 45 and 59: RC3's sheet and outline text), gen/board.py:601, sim/thermal.py:391,
+     sim/thermal_timing.py:243 (SQUARER_FITTED), sim/pi/cases_pod.py:127, and the shell tools that export it
+     (tools/rc3/*.sh, tools/podfix/heater_tj.sh, thermal_gate.sh). Also tools/doc_check_config.py's HARDWARE_BOARD.
+     After the flip, RC2.1 is measured with DRONECHIRP_REV set to a non-rc3 value, and gates.sh's GATES_REV= changes
+     to match.
+   - **RC3's sheet in gen/board_info.py goes to the hug's numbers at the install, not before:** 140 x 235 mm with the
+     corner at (25, 15), where translate_board --hug puts the board. pcb_check, a release gate, holds hardware/'s board
+     to BI.ORIGIN. Until then every RC3 rework builds at (30, 15).
    - Set HARDWARE_BOARD = "RC3" in tools/doc_check_config.py.
    - Run mfg/make_release.py and its release gates (output in mfg/release/).
    - Rebuild the cost estimate (mfg/cost_estimate.py; build/COST_ESTIMATE.md).

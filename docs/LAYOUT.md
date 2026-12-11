@@ -1101,9 +1101,9 @@ the release candidate, and 9f / g10 runs beside it (Pod layout agent 23; build/r
 is agent 23's. For the zt line:
 - Steps a23_zz97 / a23_zz98 on zy95 (from 20:49). Keep the better one, as below.
 - **The next zt step's rip list adds three things** besides the nets still in pieces, at most 15 nets in all:
-  - TX1_P and TX1_N, with `DRONECHIRP_SPLIT_COST=1`. This is JLC in5_split: TX1 runs on In3 under +3V3 and across
-    lane 1's bridge, and RC2.1 scores 0. Unless the trial a23_tx1 (TX1 alone on zy95, from 21:36) already gives a TX1
-    to carry.
+  - **Not TX1 yet.** JLC in5_split: TX1 is a planned lane laid under +3V3 and the +2V5_CML stem, and the router's
+    cost can't move it (a23_tx1, stopped). Its fix is a lane and In2-pour re-plan in g10 (DECISIONS, 22:04). The zt
+    line takes that gen change by a rework once it exists: TX1_P, TX1_N, and the nets its new pours and lane displace.
   - Net-(C122-Pad1) and Net-(Q501-G). This is cp_ground: the LMX2572 loop filter's R110 -> C122 leg is 2.4 mm apart
     and runs 40.4 mm round the board on In2 (RC2.1: 2.4 mm), because a Q501 gate via sits between the two pads at
     (46.9, 86.9).
@@ -1112,7 +1112,7 @@ is agent 23's. For the zt line:
     2026-12-10.
   - Router detours on zy95 that can go in too if there is room (`python3 tools/detour_check.py BOARD` lists every
     net over 2x its tree): FF_NTC_A_N +84 mm, SWCLK and SWDIO +27 each.
-- Pass `DRONECHIRP_SPLIT_COST=1` on every zt step from now on. It only changes fast nets' In3 cost.
+- DRONECHIRP_SPLIT_COST stays off. It can't move the planned lanes, and on 9f it costs P2C_CLK via pairs.
 - **The finish** now has the steps cml, split, clean and fields after fix (tools/rc3/finish.sh's header). The
   rehearsal dry2_zv93 checks them. Then `translate_board.py IN OUT --hug` (tried on the cleaned rehearsal: 140 x 235
   at (25, 15), "B is A moved"), with the title block's date set to the release date.

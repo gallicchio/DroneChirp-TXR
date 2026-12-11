@@ -76,8 +76,8 @@ for st in ${STEPS//,/ }; do
     clean) stage clean; nice -n 15 $KP tools/rc3/clean_drc.py $prev $S/$N.kicad_pcb \
           --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1
           [ $? -eq 2 ] && { echo "finish.sh: clean_drc grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
-    fields) stage fields; nice -n 15 python3 tools/rc3/production_fields.py $prev $S/$N.kicad_pcb \
-          ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1;;
+    fields) stage fields; nice -n 15 python3 tools/rc3/production_fields.py $prev \
+          ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} $S/$N.kicad_pcb > $S/log.txt 2>&1;;
     *) echo "finish.sh: unknown step $st"; exit 2;;
   esac
   [ -f $S/$N.kicad_pcb ] || { echo "finish.sh: step $st wrote no board (see $S/log.txt)"; exit 2; }

@@ -609,3 +609,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     CAMPAIGN.md's RC3 column changes at the docs step, after a rerun on the closed board's copper.
   - A higher cold set point is not the fix: it reads 5.0-5.1 ps, and the low-supply window has no room for it.
   - This is one more point for 9f in the choice between the two lines.
+- **TX1's in5_split crossings: a lane and In2-pour re-plan in g10, with no waiver** (the coordinator, 2026-12-10,
+  22:04 by `date`; this replaces the trial a23_tx1, stopped at 21:58).
+  - **The trial couldn't work.** TX1 is laid by gen/rc3_lanes.json, as fixed lane copper, so the router's split cost
+    can't move it. Agent 23 found the same on 9f: the lane tables pin TX0, TX1, LOOP0 and P2C_CLK to In3 corridors
+    under supply pours, 15 crossings on 8 nets on pb15's planned board. The finish's split step clears all of them
+    except TX1's (dry2_zv93).
+  - **Why no waiver:** In3 is 0.2028 mm under In2 and 0.40 mm over In4, so In2 is TX1's nearer reference, carrying
+    about 2/3 of its return current. TX1 runs about 35 mm under +3V3 (x 51-79.5, y 13.25-29.5) and crosses onto the
+    +2V5_CML stem (x 63-66, from the slot down), and RC2.1 has 0.
+  - **The constraints:**
+    - G1_JACK on F.Cu (x 50-74.6, y 34.8-37.1) and G1_N1 (x 45.4-49) make TX1 cross G1's band on an inner layer,
+      inside its P29 window at x 62.95-64.85.
+    - The bridges carry no In2 copper but that stem.
+  - **The plan (Pod layout agent 23, in g10, portable to the zt line by a rework):**
+    - TX1's In3 under GND only.
+    - A GND channel through +3V3 on In2, with B.Cu jumpers joining its east part.
+    - An In3 -> In2 via pair before the slot; In2 across lane 1's bridge and G1's window; then F.Cu.
+    - The CML stem moved east, with its feed re-landed.
+    - Checks: dc.py on +3V3 and +2V5_CML, lane_match, the bridges' copper (thermal), and in5_split 0 on the plan's
+      own board.
+  - DRONECHIRP_SPLIT_COST stays in the router, off by default. On 9f it costs P2C_CLK 3 more via pairs and 17.5 mm.
