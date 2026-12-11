@@ -834,8 +834,8 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Why +3V3 and not +5V** (the coordinator's call): an antenna never sees more than 3.3 V, and the u-blox keeps
     priority as the owner described. An antenna that needs more than about 3 V still needs the u-blox or an external
     bias tee.
-  - **Labels:** the left lane (lane 0, with OUT A) is side A, the right side B. The jacks are  /  and
-     / , and J702 / J802 become  / . The Qwiic J901 "F9P A" pairs with UBLOX A.
+  - **Labels:** the left lane (lane 0, with OUT A) is side A, the right side B. The jacks are `ANT A` / `UBLOX A` and
+    `ANT B` / `UBLOX B`, and J702 / J802 become `SAMP A TP` / `SAMP B TP`. The Qwiic J901 "F9P A" pairs with UBLOX A.
   - **Who:** pod agent 24 designs and verifies it. That covers the circuit simulation, netlist revision 10, the
     placement dry run, and the EM with the F9P branch at L1, the L2 group and L5, plus the 1250 MHz reference harmonic.
   - **Runs in flight:** none stopped. The closure runs touch nets away from the GNSS strip, so they carry over to the
