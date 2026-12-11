@@ -580,6 +580,9 @@ RC3_PARTS.update({
                   "GNSS bias, the pod's LM66100 to the node: holds the 10 uF's discharge into a shorted antenna at 1.9 A "
                   "(the part's pulse rating 2.5 A), and with its CE on the node's side the part turns off at 50 mA "
                   "of reverse current or less (VOFF 80 mV max); 7,746 in stock"),
+    # (the coordinator, 2026-12-11) a single source: reserve or buy ahead at JLCPCB; Digi-Key or Mouser consignment of
+    # the same part as the fallback (same land).  Emergency alternate only (not fitted): ESD105-B1-02EL E6327 (C535148,
+    # the same TSLP-2-20 land, 5.5 V, 0.3 pF) with Cc C?50 at 1.3 pF (GJM1555C1H1R3WB01D, C88880): DECISIONS.
     "ESD GNSS": _r10("D_TVS", "Infineon_TSLP-2-20", "gen", "C535146", "ESD103-B1-02EL E6327", "ESD103", ["ESD103-B1-02EL"],
                      "the four GNSS jacks' ESD (ANT and UBLOX, both lanes): Infineon, bidirectional TVS, 15 V working, "
                      "trigger 21 V, 0.09 pF typical, +-10 kV contact; for 5 V of antenna bias (the coordinator's ruling "
