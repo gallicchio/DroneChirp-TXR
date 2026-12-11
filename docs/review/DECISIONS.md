@@ -721,3 +721,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     two costs side by side.
   - The In3-In4 mode at 3.67 GHz by INJ1_P's via sits on the 3.75 GHz fundamental, so it must clear in the finish (a
     stitch or a pinned GND via beside the via).
+- **power_vias_dc judges heater vias by the heater solve too (the coordinator, 2026-12-11, 03:43 by `date`).**
+  - dc.py's run_heaters solves each heater link pad to pad at its string's design current (cases_pod: string 1 at
+    0.75 A, strings 2-4 at 0.50 A). It now records that solve's via currents, and power_vias_dc reads them.
+  - The bound is unchanged: an item passes whole at no more than half its drill's limit.
+  - On dry5, the heater items go from 16 to 5. The vias at 0 A are on the HEATn_I Kelvin lines to the ADC, which carry
+    no current.
+  - Left, each needing a second via or a 0.50 mm drill:
+    - HEAT1_I at (60.40, 68.20), 0.75 A on 0.25 mm;
+    - Net-(R509-Pad2) at (68.35, 44.00), 0.75 A;
+    - Net-(R510-Pad2) at (58.23, 59.17) and (43.75, 51.80), 0.75 A;
+    - Net-(R532-Pad2) at (38.50, 92.20), 0.50 A on 0.25 mm.
+  - fix_vias found no spot for any of them: shield cans, a pad, and fast tracks on In3. They are 9e positions; 9f
+    places string 1 elsewhere, and its finish gates now apply the same test.

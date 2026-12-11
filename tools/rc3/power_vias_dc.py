@@ -4,7 +4,8 @@ via current (the coordinator, 2026-12-10; DECISIONS: "power_vias' current clause
 
 checks.py's current clause, "trunk at X A against Y", is a proxy: the rail's whole current (sim/pi/cases_pod.py)
 shared among the net's vias within 1.5 mm.  dc.py solves the copper network and gives each via's barrel current
-(its JSON's rails[].via_currents, since 2026-12-10).  This tool replaces the proxy by that figure:
+(its JSON's rails[].via_currents, since 2026-12-10; heaters[].via_currents since 2026-12-11, each heater link solved
+pad to pad at its string's design current, sim/pi/cases_pod.py).  This tool replaces the proxy by that figure:
   - a "trunk at" reason is cleared when dc.py's current for the via is at most VIA_AMPS x drill / 0.30 (checks.py's own
     limit, 1.0 A a 0.30 mm drill), and kept with dc.py's figure when it is over;
   - a via dc.py does not model (its rail has no case, or the via is off the case's copper) keeps its reason ("no dc
@@ -37,7 +38,7 @@ def main():
     pts = [p for ring in json.load(open(pij))["outline"] for poly in ring for p in poly]
     ox, oy = min(p[0] for p in pts), min(p[1] for p in pts)
     vias = {}
-    for r in dcj["rails"]:
+    for r in dcj["rails"] + dcj.get("heaters", []):     # (2026-12-11) heater links too: each at its string's current
         for v in r.get("via_currents", []):
             vias.setdefault(v["net"], []).append((v["at"][0] - ox, v["at"][1] - oy, v["drill_mm"], v["amps"]))
     tol = dcj.get("h_mm", 0.1) * 0.75            # (dc.py snaps a via to its grid's cell: half a diagonal and a margin)
