@@ -558,3 +558,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       cores beside it, with its own plan test, campaign and closure.
     - Whichever is ready and better goes to the owner for the order. 9f re-opens lane match, the lane1 and bankB EM
       boxes, and every displaced hard row's checks.
+- **The release bar's must-pass items, as tools in the finish; in5_split's floor is RC2.1's 0** (the coordinator,
+  2026-12-10, 20:49-21:40 by `date`, on the rehearsal board dry_zv93).
+  - **New finish steps** (tools/rc3/finish.sh; the default order is ends, tune, tp, islands, pll, cml, stitch, fence,
+    grow, fix, split, clean, fields):
+    - cml: widen_net on +2V5_CML. The dc IPC row goes from FAIL to "ok"; every rail still passes.
+    - split: tools/rc3/split_fix.py. JLC in5_split 23 -> 6. An In2 outline edit is kept only if KiCad's unconnected
+      count does not grow.
+    - clean: tools/rc3/clean_drc.py. The 19 DRC items -> 0: dangling stubs and the bridges' one-layer ground vias
+      deleted, the two '+5V entry' pours joined, the silk placed again, U505's pin-1 mark clipped off J801.2.
+    - fields: tools/rc3/production_fields.py. The 9 Production parity items -> 0. gen/board.py now copies the field
+      in builds too.
+    - fix_vias' second vias: their pads are kept apart. Touching same-net pads made KiCad flash both vias on every
+      plane: 84 pairs, and the cause of launch_check --in2's two failures under G1_N1.
+  - **in5_split must reach 0, as RC2.1 does** (rules_check on hardware/: PASS, 0 crossings).
+    - dry_zv93's last 6 crossings are TX1's. The router ran TX1 on In3 under the +3V3 pour and across lane 1's bridge
+      on In3. On the bridges In2 holds only +2V5_CML, and "(no copper)" counts as a plane.
+    - A plane edit can't clear them: a GND corridor over TX1 cuts off the part of +3V3's pour that holds J1's +3V3
+      cluster's only In2 link, and no straight F.Cu/B.Cu jumper fits.
+    - So TX1 is re-routed. The opt-in router cost DRONECHIRP_SPLIT_COST=1 (gen/routes.split_dear) makes a fast net's
+      In3 step under a supply pour or on a slot bridge cost 5x.
+    - Trial a23_tx1 re-routes TX1_P/N on zy95 with it. If TX1 comes out with 0 crossings and nothing else gets worse,
+      the zt line carries TX1 that way, and later closure steps pass DRONECHIRP_SPLIT_COST=1.
+    - The 9f line (agent 23) is to port the cost and gate in5_split on its plan.
+    - If the trial fails, TX1's crossings come back to the coordinator with the facts. No waiver is given here.

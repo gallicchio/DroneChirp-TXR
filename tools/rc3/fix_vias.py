@@ -69,6 +69,7 @@ VIA_AMPS = 1.0                      # checks.py VIA_AMPS (a 0.30 mm drill)
 CLR, HCLR, H2H, EDGE = 0.15, 0.20, 0.25, 0.30         # the board's rules: clearance, hole clearance, hole to hole, edge
 MARGIN = 0.005                      # mm added to every pre-test distance
 RING = [0.55 + 0.05 * i for i in range(19)]           # 0.55 ... 1.45
+PAD_GAP = 0.05                                        # (2026-12-10) a second via's pad keeps this far off the first's
 DIRS = 48
 NUDGE = (0.05, 0.1, 0.15)
 NUDGE_R = (0.2, 0.25, 0.3, 0.4, 0.5)                  # router vias only (--plan)
@@ -601,6 +602,11 @@ def pair_cands(B, v, row, amps):
                 continue
             need.append((L, k, w))
         for d, drill in sizes:
+            # (the coordinator, 2026-12-10) the two pads apart: same-net vias whose pads touch are joined on every
+            # layer in KiCad's connectivity, so both keep their pads on every plane and the planes clear 0.5 mm round
+            # them (dry_zv93: 84 such pairs; G1_N1's In2 line lost its In3 reference beside one +5V pair)
+            if dd < (d + max(mm(v.GetWidth(pcbnew.F_Cu)), TRUNK_VIA[0])) / 2 + PAD_GAP - 1e-6:
+                continue
             if d >= TRUNK_VIA[0]:
                 widths = (0.5, 0.4, 0.3)
             elif trunk:

@@ -649,8 +649,18 @@ class Router:
                     out.update((L, k) for k in R.fit(self.g, L, cells, it.shape, cls, tiny))
         return out
 
-    def route_net(self, net, width, layers=tuple(range(R.NL)), layer_cost=None, via_cost=R.VIA_COST,
-                  max_pop=1500000, allow_via=True, bbox_margin=None, hug=None, mask=None, hug_factor=None):
+    def route_net(self, net, width, *a, **kw):
+        """_route_net with Grid.dear_on set for a fast net (Grid.dear_fast; gen/routes.split_dear, 2026-12-10)"""
+        g = self.g
+        old = getattr(g, "dear_on", False)
+        g.dear_on = bool(getattr(g, "dear", None)) and bool(getattr(g, "dear_fast", lambda n: False)(net))
+        try:
+            return self._route_net(net, width, *a, **kw)
+        finally:
+            g.dear_on = old
+
+    def _route_net(self, net, width, layers=tuple(range(R.NL)), layer_cost=None, via_cost=R.VIA_COST,
+                   max_pop=1500000, allow_via=True, bbox_margin=None, hug=None, mask=None, hug_factor=None):
         """Join the net's pieces, the smallest to the rest each time.  A piece that cannot
         be joined is set aside (the others may still reach it) and the rest go on: one
         blocked pad does not leave the whole net unrouted.  True if it ends in one piece."""

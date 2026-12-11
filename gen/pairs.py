@@ -74,6 +74,7 @@ TURN_COST = 2.0
 VIA_COST = 60.0                # a pair of vias: half as dear again as one (router.VIA_COST 40)
 END_GROW = (0.0, 2.0, 4.5)     # mm added to an end's radius for its centre cells, a try at a time (walled-in ends)
 SOFT_COST = 4.0                # a cell through copper that may be ripped up (route_coupled's rip_ok), on top of its 1
+DEAR_SOFT = 2                  # (2026-12-10) a Grid.dear cell: twice a soft cell (router.DEAR_MULT's like)
 SOFT_VIA = 40.0                # ... a pair via's site there
 TRIES = 5                      # route_coupled's tries, each keeping the centre further from an end whose fan-outs failed
 HEUR_W = float(os.environ.get("DRONECHIRP_COUPLED_HEUR", "1.35"))   # the heuristic's weight (1: optimal A*; more is
@@ -501,6 +502,21 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
                 r1 = r0 + NXB
                 sb[r0:r1] = bytes(1 if (x and not y) else 0 for x, y in zip(fl[r0:r1], gl[r0:r1]))
         soft[L] = sb
+    # (2026-12-10) the split cost: Grid.dear's cells (gen/routes.split_dear) cost DEAR_SOFT soft cells each while
+    # Grid.dear_on (route_coupled sets it for a fast pair)
+    dear = g.dear if getattr(g, "dear_on", False) and getattr(g, "dear", None) else None
+    if dear:
+        for L in use:
+            dl = dear.get(L)
+            if dl is None:
+                continue
+            sb = soft[L]
+            for j in range(j0, j1 + 1):
+                r0 = j * nx + i0
+                r1 = r0 + NXB
+                seg = dl[r0:r1]
+                if any(seg):
+                    sb[r0:r1] = bytes(max(a, DEAR_SOFT) if b else a for a, b in zip(sb[r0:r1], seg))
     inbox = bytearray(g.n)
     for j in range(j0, j1 + 1):
         inbox[j * nx + i0: j * nx + i1 + 1] = b"\x01" * NXB
@@ -981,7 +997,7 @@ def default_rip_ok(R):
     return lambda n: n != "GND" and not n.split("/")[-1].startswith("+") and n not in zk
 
 
-def route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0), rip_ok=None,
+def _route_coupled(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=3000000, margins=(8.0, 20.0), rip_ok=None,
                   tries=None, w_layers=None, corridor=None, fan_via=True, end_grow=None):
     """route_coupled_once, and again with the centre kept 1 mm further from an end whose fan-outs could not be laid
     (up to `tries` times).  The nets ripped up on the way are all listed.
@@ -1195,3 +1211,14 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
                                            for a, b in zip(pts, pts[1:])),
                 vias_xy=[(v[0 if sideP > 0 else 1], v[1 if sideP > 0 else 0], v[2]) for v in vias],
                 fan_mm=fan_len[0], legs=(lp, ln), fan=fan, secs=time.time() - t0)
+
+
+def route_coupled(R, P, N, *a, **kw):
+    """_route_coupled with Grid.dear_on set for a fast pair (Grid.dear_fast(P); gen/routes.split_dear): the split cost"""
+    g = R.g
+    old = getattr(g, "dear_on", False)
+    g.dear_on = bool(getattr(g, "dear", None)) and bool(getattr(g, "dear_fast", lambda n: False)(P))
+    try:
+        return _route_coupled(R, P, N, *a, **kw)
+    finally:
+        g.dear_on = old

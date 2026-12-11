@@ -2,7 +2,7 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,fields  -- each on the previous one's board:
+# STEPS (default all): ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,clean,fields  -- each on the previous one's board:
 #   tune     tools/rc3/retune.py (agent 20): gen/tune's pair and lane matching again, now that RX0 can be followed
 #            (dry_z2: RX0 -6.0 -> -0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5])
 #   pll      tools/rc3/widen_net.py +3V3_PLL (agent 20; DECISIONS.md "+3V3_PLL's 1 % drop: copper first"): the feed's
@@ -13,6 +13,9 @@
 #   split    (the coordinator, 2026-12-10) tools/rc3/split_fix.py: JLC in5_split, the In2 zone outlines edited along
 #            each crossing In3 fast chain, an edit kept only if KiCad's unconnected count does not grow; on dry_zv93
 #            23 -> 6 (TX1's six: the In2 supply plan itself, listed for the coordinator).  Its exit 1 is reported only.
+#   clean    (the coordinator, 2026-12-10) tools/rc3/clean_drc.py: KiCad's dangling tracks and vias deleted, one net's
+#            intersecting zones joined, the silk placed again (gen/silk.tidy_silk, the frozen netlist's names) and a
+#            footprint's silk polygon clipped off another's pad: dry_zv93's 19 DRC items -> 0, unconnected 9 -> 9
 #   fields   (the coordinator, 2026-12-10) tools/rc3/production_fields.py: the netlist's Production field on the
 #            footprints (the DRC parity items: 9 -> 0 on dry_zv93)
 #   ends     tools/rc3/join_ends.py (agent 20): near-miss track ends of one net joined by a jog (RX0_P, P2C_CLK_N:
@@ -36,7 +39,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,fields}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,clean,fields}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -70,6 +73,9 @@ for st in ${STEPS//,/ }; do
           echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     split) stage split; nice -n 15 python3 tools/rc3/split_fix.py $prev $S/$N.kicad_pcb \
           --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1 || true;;
+    clean) stage clean; nice -n 15 $KP tools/rc3/clean_drc.py $prev $S/$N.kicad_pcb \
+          --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1
+          [ $? -eq 2 ] && { echo "finish.sh: clean_drc grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     fields) stage fields; nice -n 15 python3 tools/rc3/production_fields.py $prev $S/$N.kicad_pcb \
           ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1;;
     *) echo "finish.sh: unknown step $st"; exit 2;;

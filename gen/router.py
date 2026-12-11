@@ -33,6 +33,8 @@ REGION = 40000                                 # a walled-in search smaller than
 VIA_COST = 40.0                                # about 4 mm of track
 TURN_COST = 2.0
 HUG = 0.3                                      # a step along a pair's first leg, at the pair's pitch (route(hug=...))
+DEAR_MULT = 5.0                                # (2026-12-10) a step on a Grid.dear cell while Grid.dear_on: the split cost
+                                               # (gen/routes.split_dear: a fast net's In3 under a supply pour or on a bridge)
 # per layer, the cost multiplier of (horizontal, vertical) steps: F.Cu free,
 # In2 and B.Cu nudged toward one direction each so they cross cleanly
 DIR_PENALTY = {0: (1.0, 1.0), 1: (1.0, 1.3), 2: (1.3, 1.0), 3: (1.3, 1.0)}   # In3 across In2, as B.Cu
@@ -237,6 +239,7 @@ class Grid:
         hf = HUG if hug_factor is None else hug_factor
         if soft is not None:
             socc, shist, spf, svocc, svban = soft
+        dear = self.dear if getattr(self, "dear_on", False) and getattr(self, "dear", None) else None
         seen = self.last_region = []          # where a search that walls in went (rip-up)
         self.last_why = "?"
         while pq:
@@ -257,6 +260,7 @@ class Grid:
             i, j = k % nx, k // nx
             ph, pv, pd = cost[L]
             gl, kl = grid[L], keep[L]
+            dl = dear.get(L) if dear is not None else None
             base = L * n
             for di, dj, c, nd, dk in NB:
                 ii, jj = i + di, j + dj
@@ -274,6 +278,8 @@ class Grid:
                     cc = c * pd
                 else:
                     cc = ph if di else pv
+                if dl is not None and dl[kk]:
+                    cc *= DEAR_MULT
                 if hug is not None and s2 in hug:
                     cc *= hf
                 if soft is not None:

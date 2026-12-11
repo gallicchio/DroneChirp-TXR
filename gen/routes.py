@@ -4974,11 +4974,58 @@ def repair(R, spec, order, rounds=2, most=6, depth=1):
 
 
 # ---------------------------------------------------------------------------------------------
+# (the coordinator, 2026-12-10; DECISIONS.md, "in5_split stays a gate on the pod": a transceiver lane or a reference
+# clock over a split is fixed) DRONECHIRP_SPLIT_COST=1: a fast net's (FAST_NAMES) step on In3 costs router.DEAR_MULT
+# times its usual (gen/pairs.DEAR_SOFT soft cells in a coupled pair's centreline) where In2 above it is not ground: under
+# a supply pour (IN2_POURS, IN2_EXTRA, grown SPLIT_GROW) and on the slots' bridges (the ground zones are cut there; only
+# In1's ground crosses).  dry_zv93's TX1 ran 15 mm of In3 under +3V3 and crossed lane 1's bridge on In3 under
+# +2V5_CML: six crossings no plane edit could clear without a jumper (tools/rc3/split_fix.py); RC2.1's TX1 kept to the
+# centre column's ground and left In3 before the slot (0 crossings).  Off by default: what a run routed stays as it was.
+SPLIT_COST = os.environ.get("DRONECHIRP_SPLIT_COST", "0") == "1"
+SPLIT_GROW = 0.4
+
+
+def split_dear(R):
+    """R.g.dear = {router In3: the cells}; R.g.dear_fast(net): a fast net (FAST_NAMES).  Prints the cell count."""
+    import pcbnew as _pn
+    g = R.g
+    d = bytearray(g.n)
+    polys = list(IN2_POURS.values()) + [q for qs in IN2_EXTRA.values() for q in qs]
+    for poly in polys:
+        sp = _pn.SHAPE_POLY_SET()
+        sp.NewOutline()
+        for x, y in poly:
+            sp.Append(int(x * 1e6), int(y * 1e6))
+        sp.Inflate(int(SPLIT_GROW * 1e6), _pn.CORNER_STRATEGY_CHAMFER_ALL_CORNERS, int(0.05 * 1e6)) \
+            if hasattr(_pn, "CORNER_STRATEGY_CHAMFER_ALL_CORNERS") else sp.Inflate(int(SPLIT_GROW * 1e6), 8)
+        bb = sp.BBox()
+        i0, j0 = g.cell(bb.GetX() / 1e6, bb.GetY() / 1e6)
+        i1, j1 = g.cell(bb.GetRight() / 1e6, bb.GetBottom() / 1e6)
+        for j in range(max(0, j0), min(g.ny - 1, j1) + 1):
+            for i in range(max(0, i0), min(g.nx - 1, i1) + 1):
+                k = j * g.nx + i
+                if not d[k] and sp.Contains(_pn.VECTOR2I(int(i * RR.PITCH * 1e6), int(j * RR.PITCH * 1e6))):
+                    d[k] = 1
+    for y0, brs in ((_O.COLD_SLOT_Y, _O.COLD_BRIDGES), (_O.SMA_SLOT_Y, getattr(_O, "SMA_BRIDGES", []))):
+        for x0, x1 in brs:
+            i0, j0 = g.cell(x0, y0 - 0.5)
+            i1, j1 = g.cell(x1, y0 + _O.SLOT_W + 0.5)
+            for j in range(max(0, j0), min(g.ny - 1, j1) + 1):
+                for i in range(max(0, i0), min(g.nx - 1, i1) + 1):
+                    d[j * g.nx + i] = 1
+    g.dear = {3: d}
+    g.dear_fast = lambda net: net.split("/")[-1].startswith(FAST_NAMES)
+    print("split cost: %d In3 cells (%.0f mm2) dear for the fast nets, x%.1f a step" % (
+        sum(d), sum(d) * RR.PITCH ** 2, RR.DEAR_MULT), flush=True)
+
+
 def build(board, fps, netinfo, P, B, planned_only=False, rework=None):
     """gen/board.py's copper stage: the router over the placed board, the planned copper, the router's nets,
     the fills and the launch voids.  Returns the Router."""
     R = RT.Router(board, P, B, PL.BOARD["w"], PL.BOARD["h"])
     R.load_pads()
+    if SPLIT_COST:
+        split_dear(R)
     pads = Pads(board, B)
     R.pads = pads
     out = plan_and_route(R, pads, planned_only=planned_only, rework=rework)
