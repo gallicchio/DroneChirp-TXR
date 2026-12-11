@@ -582,3 +582,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       the zt line carries TX1 that way, and later closure steps pass DRONECHIRP_SPLIT_COST=1.
     - The 9f line (agent 23) is to port the cost and gate in5_split on its plan.
     - If the trial fails, TX1's crossings come back to the coordinator with the facts. No waiver is given here.
+- **analog_ref's 10 nets: the facts, and a pre-ruling for the closed board** (the coordinator, 2026-12-10, 21:50 by
+  `date`; dry_zv93's rows, build/rc3/finish/dry_zv93/gates/analog.txt; parts from the frozen netlist 9m).
+  - HEAT1_I, HEAT3_I, HEAT4_I (34.6 mm of HEAT1_I under +2V5_CML at most): the pass device's source node on a 0.5 ohm
+    shunt to ground, read by the pMCU's ADC (U407) and through 1 kohm / 1 nF by the heater loop's op-amp (U501, a
+    slow linear loop). A 0.5 ohm node takes no measurable charge from a quiet rail 0.1 mm away.
+  - FF_NTC_A_P/N, FF_NTC_B_P/N (21.4 mm at most): NTC dividers (100 k / 200 k) filtered by 10 nF differential and
+    10 nF to ground, read ratiometrically by ADS112C04s (U416, U417) at 20 samples/s, whose sinc filter rejects
+    anything a supply rail carries.
+  - CML_SNS_A (5.6 mm): the +2V5_CML telemetry divider (16.9 k / 16.9 k, 100 nF, tau 0.85 ms) into U416 AIN2. It is
+    monitoring only, not the regulator's sense line.
+  - Net-(C122-Pad1) (1.4 mm under +5V_HEAT): the LMX2572 loop filter's series leg, R110 150 ohm into C122 100 nF to
+    ground. At the loop's frequencies the node is C122's impedance (tens of ohms), and +5V_HEAT is a DC rail: the
+    heaters run linear, with no PWM. This is the one item of the ten to keep watching. If the closed board puts more
+    than 2 mm of any rail over this node, or puts a switching net over it, it comes back.
+  - REF_MON_AC (0.6 mm under +3V3): the reference monitor's AC-coupled sum node (100 nF, 12 pF, 4.7 k).
+  - **Pre-ruling:** on the closed board these ten pass with these facts, provided each net's length under a rail is
+    within 1.5x of dry_zv93's, no rail over them switches, and no new net is added to the list. Anything else comes to
+    the coordinator.

@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10, before bell's reboot)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the evening session, last at 21:45)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -27,6 +27,25 @@ Read these, in this order:
     the short version.
 
 ## 2. RC3's state at the hand-off
+
+### 2a. The evening session (Prompt 83, from 16:23; `date` read 21:45 at this update)
+
+- **Two lines run in parallel** (the owner's ruling; DECISIONS, "Q501's site for 9f, and running both lines"):
+  - **zt on 9e is the release candidate** (Q501 unmoved; P2f about 4.15 ps, the recorded hot-day exception).
+    Closure steps a23_zz97 and a23_zz98 on zy95 (3 nets / 7 links) ran from 20:49 (PGIDs 79255, 79797).
+  - **9f / g10** (Q501 on the plateau at (55.5, 57.5), turned 90): Pod layout agent 23, a background agent. Its state
+    is in build/rc3/a23/AGENT23_STATE.md and its PGIDs in build/rc3/a23f_pgids.txt. Never offer the cold-end "corner":
+    it is off the board.
+- **The release bar's must-pass items now have finish steps** (DECISIONS, "The release bar's must-pass items"):
+  cml (+2V5_CML's IPC row), split (in5_split 23 -> 6), clean (DRC 19 -> 0), fields (parity 9 -> 0). fix_vias.py keeps
+  a second via's pad off the first (launch_check --in2). A finish rehearsal with all of them, dry2_zv93 (PGID 93152,
+  from 21:09; log build/rc3/finish_dry2_zv93.log), is the check. It started before the clean step was added: run
+  `tools/rc3/finish.sh dry2_zv93 <its last board> clean,fields` after it.
+- **in5_split's floor is 0** (RC2.1 has 0). TX1's 6 crossings need a re-route. The opt-in router cost
+  DRONECHIRP_SPLIT_COST=1 is being tried in a23_tx1 (PGID 106391, from 21:36): TX1_P/N re-routed on zy95. If it
+  works, every later zt closure step passes DRONECHIRP_SPLIT_COST=1 and rips TX1 too, unless the zt board already
+  carries a23_tx1's TX1.
+- PGIDs of the coordinator's own jobs: build/rc3/a23_pgids.txt.
 
 *From Pod layout agent 22's final report at 09:12. Nothing of this session's was running at 09:13: every PGID in
 build/rc3/a22_pgids.txt was checked.*
@@ -87,8 +106,9 @@ build/rc3/a22_pgids.txt was checked.*
 3. **The finish:**
    - `FIX_PLAN=build/rc3/runs/pb12/rails.kicad_pcb tools/rc3/finish.sh FINAL BOARD`. FIX_PLAN is pb12 for a zt board,
      with pb15's rows only where the board has the same nets as rows.
-   - The finish's steps: ends, tune, tp, islands, pll, stitch, fence, grow, fix. Then `tools/rc3/gates.sh`, which
-     exits 0 on a pass, 1 on a FAIL and 2 on a tool error.
+   - The finish's steps: ends, tune, tp, islands, pll, cml, stitch, fence, grow, fix, split, clean, fields (the last
+     four new on 2026-12-10, section 2a). Then `tools/rc3/gates.sh`, which exits 0 on a pass, 1 on a FAIL and 2 on a
+     tool error.
    - `tools/translate_board.py --hug`: the sheet is 140 x 235 mm at (25, 15).
    - Read the silk against CLAUDE_PCB.md section 6 and the silk rulings.
    - Run tools/rc3/hole_keepout.py and tools/rc3/s6_list.py.
@@ -117,6 +137,8 @@ build/rc3/a22_pgids.txt was checked.*
        - These must pass: launch_check --in2 (2 failures), JLC in5_split (23 plane-split crossings on 8 nets), DRC
          at 0 (19 violations and 9 parity items on the rehearsal), no dc IPC row (g8b's 0.20 mm In2 row on +2V5_CML
          at 0.615 A: widen it, or re-lay it from g9.2), and the sheet hug.
+         **Status (21:45):** each has a finish step or a tool fix (section 2a), being checked in dry2_zv93, except
+         in5_split's TX1 (a23_tx1) and the sheet hug, which comes after the finish.
        - fast_return at most 30 (RC2.1 40; the rehearsal is level at 40). Its 19 items outside the boxes reach 0, or
          come item by item.
        - These come item by item: analog_ref's 10 nets (RC2.1 3), each with its bandwidth or filter and the rail it

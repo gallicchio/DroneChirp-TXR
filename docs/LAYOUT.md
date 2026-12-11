@@ -1096,6 +1096,26 @@ ground-cavity modes at the clock harmonics driven by fast vias with no ground vi
 
 #### Next commands, in order (for the next session; copy them)
 
+**The coordinator's update (2026-12-10, 21:55 by `date`): both lines run.** The owner's ruling: the zt line on 9e is
+the release candidate, and 9f / g10 runs beside it (Pod layout agent 23; build/rc3/a23/AGENT23_STATE.md). Item 0 below
+is agent 23's. For the zt line:
+- Steps a23_zz97 / a23_zz98 on zy95 (from 20:49). Keep the better one, as below.
+- **The next zt step's rip list adds three things** besides the nets still in pieces, at most 15 nets in all:
+  - TX1_P and TX1_N, with `DRONECHIRP_SPLIT_COST=1`. This is JLC in5_split: TX1 runs on In3 under +3V3 and across
+    lane 1's bridge, and RC2.1 scores 0. Unless the trial a23_tx1 (TX1 alone on zy95, from 21:36) already gives a TX1
+    to carry.
+  - Net-(C122-Pad1) and Net-(Q501-G). This is cp_ground: the LMX2572 loop filter's R110 -> C122 leg is 2.4 mm apart
+    and runs 40.4 mm round the board on In2 (RC2.1: 2.4 mm), because a Q501 gate via sits between the two pads at
+    (46.9, 86.9).
+  - Router detours on zy95 that can go in too if there is room (build/rc3/a23/detours.py BOARD 3 8): FF_NTC_A_N
+    +84 mm, TP_FF_A +51, SWCLK and SWDIO +27 each.
+- Pass `DRONECHIRP_SPLIT_COST=1` on every zt step from now on. It only changes fast nets' In3 cost.
+- **The finish** now has the steps cml, split, clean and fields after fix (tools/rc3/finish.sh's header). The
+  rehearsal dry2_zv93 checks them. Then `translate_board.py IN OUT --hug` (tried on the cleaned rehearsal: 140 x 235
+  at (25, 15), "B is A moved"), with the title block's date set to the release date.
+- analog_ref has a pre-ruling (DECISIONS, 21:50). fast_return comes item by item on the closed board: ret, nudge and
+  shove already run in the fix step.
+
 0. **First: the 9f / g10 round (the coordinator, 09:02: the owner allows moving Q501 and re-routing for it; no rush).**
    The zt line's step below becomes a fallback, run only on idle cores.
    - **Placement 9f from 9e with Q501 at least 25 mm from its sensor U505** (layout A has 13.7 mm; RC2.1's spot was
