@@ -1596,7 +1596,7 @@
    "B"
   ],
   "C836": [
-   50.95,
+   51.1,
    60.78,
    90.0,
    "B"
@@ -6079,5 +6079,5 @@
   "U812"
  ],
  "_grow": "moved by tools/rc3/grow.py: the cold end grown 6.0 mm (y from 23.5 down + 6.0) from tools/rc3/placement_rc3_8f.json",
- "_moves": "tools/rc3/place_moves.py: tools/rc3/moves_9f.json on tools/rc3/placement_rc3_9e.json (Pod layout agent 23 (2026-12-10), the owner's 9f/g10 line (DECISIONS.md, Q501's site): Q501 to the thermal plateau on B, turned 90 (tab north, pins south), at (56.5, 59.1): first drawn at (55.5, 58.0), moved 1.0 mm east and 1.1 mm south on the lane trials (build/rc3/a23/AGENT23_STATE.md) so that U811.9's pin via keeps its g9.2 spot (52.75, 62.45) west of the source pin (at 55.5, 58.0 it was refused there and moved to (52.05, 62.70), which shut CLK_Q2's In2 band and so REFCLK's crossing), and the tab clears FL803's two ground vias at y 54.35; C836 0.3 mm west so REFCLK's B.Cu legs pass between it and the source pin.  27.0 mm from U505 (9e: 13.7)  |  (agent 23, 2026-12-12; the coordinator's ruling, option B for g10.2b) R395 0.10 mm east, (68.53, 64.056) -> (68.63, 64.056) B: the NTC pair's N leaves TH301.2 south-west between U301's EP via (66.83, 63.24) and R395.1 (plan trials a23f_pt14..pt21: d 0 walls the second net in at TH301 on B; d 0.10 closes both, loop 12.8 mm2); U301.12's Kelvin via (68.1, 64.3) stays on the pin (rc3_supply.kelvin), 0.02 mm west of R395.1's centre in x)"
+ "_moves": "tools/rc3/place_moves.py: tools/rc3/moves_9f.json on tools/rc3/placement_rc3_9e.json (Pod layout agent 23 (2026-12-10), the owner's 9f/g10 line (DECISIONS.md, Q501's site): Q501 to the thermal plateau on B, turned 90 (tab north, pins south), at (56.5, 59.1): first drawn at (55.5, 58.0), moved 1.0 mm east and 1.1 mm south on the lane trials (build/rc3/a23/AGENT23_STATE.md) so that U811.9's pin via keeps its g9.2 spot (52.75, 62.45) west of the source pin (at 55.5, 58.0 it was refused there and moved to (52.05, 62.70), which shut CLK_Q2's In2 band and so REFCLK's crossing), and the tab clears FL803's two ground vias at y 54.35; C836 0.3 mm west so REFCLK's B.Cu legs pass between it and the source pin.  27.0 mm from U505 (9e: 13.7)  |  (agent 23, 2026-12-12; the coordinator's ruling, option B for g10.2b) R395 0.10 mm east, (68.53, 64.056) -> (68.63, 64.056) B: the NTC pair's N leaves TH301.2 south-west between U301's EP via (66.83, 63.24) and R395.1 (plan trials a23f_pt14..pt21: d 0 walls the second net in at TH301 on B; d 0.10 closes both, loop 12.8 mm2); U301.12's Kelvin via (68.1, 64.3) stays on the pin (rc3_supply.kelvin), 0.02 mm west of R395.1's centre in x  |  (agent 23, 2026-12-12; the coordinator's ruling) C836 0.15 mm east, (50.95, 60.78) -> (51.10, 60.78) B: its B courtyard overlapped J802's by 0.10 mm in x (DRC courtyards_overlap on pb24, f1, pb26, f3); no B copper of another net within 0.40 mm of its pads on pb26 or d3s195, and no plan rows on them.  gen/rc3_split.Q501_9F and tools/rc3/place_r10.py carry C836's 9f spot (agent 24's, told by the coordinator))"
 }

@@ -1076,6 +1076,10 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
         0.690 %, +2V5_CML 0.116 %.
       - Gates against pb24: pdn 16/50 (same); cavity 4 (5); checks 10 FAIL (same rules); tp_ground 1 (2); power_vias
         200 (194; the new pair and feed vias, before grow); DRC unconnected 198 (same).
+    - **C836 0.15 mm east on 9f (03:13 by `date`):** its B courtyard overlapped J802's by 0.10 mm, one DRC item on pb24 and f3.
+      Now at (51.10, 60.78, 90, B). placement_rc3_9f.json ea4096470fe3, moves_9f.json e7489f088cd1. Checks: place_holes 0
+      failures; KiCad courtyards 0 overlaps on a plan-only build (0.050 mm to J802); C836.1 to R815.1 2.31 mm centre to
+      centre (2.22 at the old spot, 2.41 on 9e). gen/rc3_split.Q501_9F follows when revision 10's placements are rebuilt.
     - Reading rule: a net in pieces on a plan test's rails board doesn't count against the plan if
       build/rc3/a23/row_ends.py puts the piece on a RING or NEAR row end.
     - kelvin_fix now skips a plan item that would land within 0.15 mm of another net's copper, and prints it. In f2 on
