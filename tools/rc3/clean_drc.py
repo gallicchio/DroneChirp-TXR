@@ -138,6 +138,14 @@ def drc(path, clear=False):
     return r + (sum(v.get("type") in CLEAR for v in d.get("violations", [])),) if clear else r
 
 
+# (the coordinator, 2026-12-12) every round's item map is held for the whole run.  On a24s_e8's 14_cav board round 4
+# crashed: a +3V3 track's proxy came back with a bare SWIG m_Uuid.  Round 3 had removed its neighbour on the same stub;
+# when round 3's map was dropped, Python freed that removed item (b.Remove hands it to Python), and the free corrupted
+# the track still on the board.  Held, nothing removed is ever freed during the run (same board: 8 rounds, unconnected
+# 48 -> 48).
+HELD = []
+
+
 def by_uuid(b):
     m = {}
     for t in b.GetTracks():
@@ -172,6 +180,7 @@ def main(a):
     base = None
     left = []
     keep, last_gone = set(), set()             # dangling items whose deletion broke a net; the last round's deletions
+    undo = []
     for rnd in range(1, rounds + 1):
         b.Save(cur)
         viols, unc, ncl = drc(cur, True)
@@ -204,8 +213,10 @@ def main(a):
         if not viols or all(v["type"] in ("track_dangling", "via_dangling", "hole_to_hole", "holes_co_located") and
                             any(i.get("uuid") in keep for i in v.get("items", [])) for v in viols):
             break
+        HELD.append(undo)
         undo = []
         items = by_uuid(b)
+        HELD.append(items)
         edits = 0
         gone = set()
         last_gone = set()
