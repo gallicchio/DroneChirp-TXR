@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 12:08 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 18:40 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -138,6 +138,45 @@ build/rc3/a22_pgids.txt was checked.*
       a24_zt6a 400385, zt6b 401435, zt6c 402517.
   - **9f:** c19 on g10.1d reached 11/12 (c19 s4). d1 (a23f_d1s191 / 192) is closing on it.
   - **launch.sh** now skips a git-tracked build file that is missing (1f64365).
+
+- **Afternoon of 12-11 (12:08 to 18:40 by `date`):**
+  - **Progress over the day, KiCad's nets / links in pieces:**
+    - zt: 5/5 (zt5s3) -> 4/4 (zt7s1, 15:31) -> **3/3 (a24_zt8a, 17:00: S_RX_SEL, REF_FILTA, DET_CLK)**.
+      zt6 was worse (9/10, 7/7, 6/6), because relaying S_RX_SEL's hard rows displaced INJ0_N and CLK_Q0P. The fix is
+      ROWS_SOFT for nets whose rows came from router trials (CLAUDE_PCB section 11).
+    - 9f: 11/12 -> 7/10 -> 7/9 -> **4/6 (a23f_d3s195: GND x3, REF_OUT2N, FF_NTC_B_P, DET_CLK)**. d4 (3 seeds) and
+      d5/e2/e3 got no better: each still has FF_NTC_B_P plus two or three others. +2V5_CML is whole from d2 on.
+  - **zt now:**
+    - zt8a's lane match is 3.0 ps against the 5 ps limit, and the finish's retune is expected to fix it.
+    - Two closure steps on zt8a, one for each stuck end's walls (from link_walls.py), both with soft rows: a24_zt9a
+      (PGID 518845) and a24_zt9b (519931). They were still repairing at 18:40, at 6 and 5 nets in pieces.
+    - Finish rehearsal dry7_zt8a (PGID 517505) started at 17:01, before the kelvin step and the stitch guard went in.
+      Expect its stitch to have cut +2V5_CML: fence reports +2V5_CML in pieces. The next rehearsal (dry8) uses the
+      current finish.sh on the best zt board.
+  - **9f now (agent 23):**
+    - FF_NTC_B_P has one exit, N's planned corridor. Ruling g10.2: P and N are planned as a pair (from e1s202 if it
+      closes both, otherwise from a P+N trial). g10.2 also carries U301.12's two B feed segments and via as hard
+      rows, a C280.2-C281.2 B row (a cut-off decoupling ground pad blocks release), and the D404.1 GND via moved to
+      (49.62, 61.40). pb25 must hold pb24's gates.
+    - The f1 finish rehearsal on d3s195 found three defects, all fixed or in test:
+      - the stitch cut +2V5_CML: fixed by stitch_rc3.py's nets-in-pieces guard (9a78678);
+      - the R395 Kelvin tap joined the In2 fill: fixed by the kelvin step (kelvin_fix.py, 391b3fd);
+      - grow_vias grew a via into the fiducial keep-out: fixed by adding items_not_allowed to grow_vias' DRC kinds
+        (tools/rc3/grow_vias.py.new, being tested on f1).
+    - f1's PDN with +2V5_CML whole is 12 of 50 ports over target against RC2.1's 12 of 46. Nine are shared with RC2.1.
+      Three new ones (U407, U501, U712) also fail on the plan test, so they come from the plan's +3V3/+5V design and
+      not from routing. DC: +2V5_CML 0.100 %, +3V3_PLL 0.552 %, +3V3_RF 0.628 %, +3V3 1.417 %, +5V 1.829 %.
+  - **The finish (finish.sh) now runs** ends, kelvin, tune, tp, islands, pll, cml, stitch (stops if the guard leaves a
+    net in more pieces), fence, grow, fix, split, cav, clean, fields, then gates.sh.
+  - **Revision 10 (agent 24):**
+    - It takes 9f's Q501 site on both lines, because J803 lands on 9e's Q501 pour (DECISIONS 0a83751).
+    - The splitter is retuned for its placed copper: Cc 1.5 pF, Cm 1.6 pF, Co 0.7 pF, L2 7.6 nH. The margin is
+      0.18 dB, UBLOX loss is at most 3.82 dB, and isolation is at least 26.2 dB.
+    - TX0's reserve must stay (about 25 mm of F.Cu meander), so revision 10's own reserve moves.
+    - Dry runs a24s_f5 (9f) and a24s_e5 (9e) from 16:55 check that revision 10 applies to each line's board.
+    - Phase 2's files are uncommitted until it closes. Then commit them and push the shared sim/tools files to the
+      ECP5 with `tools/parity_check.py --push`.
+    - Anything under tools/rc3/ must be a file. A directory there breaks launch.sh's md5sum (tools/r10_bias moved).
 
 ## 3. What is left before RC3 can be ordered, in order
 
