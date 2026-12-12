@@ -971,3 +971,51 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     revision 10 to a 9e board includes that move, which makes it costlier on 9e than on 9f.
   - **Lane 0** is the same on both lines: U508/C513 move, R543 shifts within its ±2 mm thermal tolerance, and Q504's
     drain pour is reshaped to at least 120 mm² (D3), checked with heater_tj and the thermal gate.
+
+- **Revision 10, Phase 2: placement, planned copper, a value retune and the apply script (pod agent 24, 2026-12-11
+  14:10 by `date`; the coordinator's Phase 2 rulings applied).**
+  - **Placement (gen/rc3_split.py; tools/rc3/place_r10.py -> placement_rc3_10e.json and 10f.json, the same rows):**
+    each UBLOX jack 12.7 mm below its ANT jack (J703 (5.4, 49.8), J803 (74.6, 49.8) board mm), the splitter between
+    them. Moved within the rulings: U508 + C513 between J703's north legs (inside THERMAL 12's box); U505 + C510 its
+    mirror (no stated tolerance: the thermal gate judges); R543 2.0 mm east, R544 1.5 mm east (both within +-2 mm);
+    Q504's drain pour redrawn south of J703, 129.8 mm2 (D3's 120); Q501 and C836 at 9f's site on both lines.
+  - **The pod's output line (SP) runs north at x 10.2 (lane 1: 69.8), not 11.035.** On lane 1 that keeps P2C_CLK's
+    In3 column at x 66 outside P29's inner band (3.0 + 0.145 + 0.15 + 0.35 mm). The east-west run then starts at
+    x 10.7 / 69.3, on the router's 0.1 mm grid: P29's In2/In3 crossing channels (routes.gnss_keepouts, one cell every
+    0.5 mm from a segment's start) exist only when the start lies on the grid. From x 69.25 there were none, and the
+    In2/In3 band at y 31.5-38.1 was solid, so P2C_CLK was refused.
+  - **Lane plans (gen/rc3_lanes.json; gen/lanes.py):** variant rows replace same-name lanes when their condition
+    holds: "q501_9f" (agent 23's RX1, LOOP1 and REFCLK, planned round 9f's Q501) when Q501 stands at 9f's site; "r10"
+    (P2C_CLK, its In3 close box beside TX1 ending at y 38.4, not 44.5) when J703 is in the netlist. The r10 row needs
+    TX1 v2 (In2 to F.Cu at the via pair (63.6, 38.3)). Both lines' gen copies have it (gen_zt_tx1, gen_g101m). gen/
+    itself still has TX1 v1, so a revision-10 build from gen/ refuses P2C_CLK. Lane trial: 10 lanes laid, P2C_CLK
+    76.4 mm (d1s191 76.7, zt4s2 76.6).
+  - **Splitter values retuned for the placed walk:** Cc 1.6 -> 1.5 pF (C76901), Cm 1.9 -> 1.6 pF (C88881, already
+    on the BOM), Co 1.0 -> 0.7 pF (C397301), L2 7.5 -> 7.6 nH (LQW15AN7N6G80D, C2048575, 6,014 in stock); L1, R1 and
+    R2 unchanged. The placed walk puts the ESD part and the bias choke 4.2 and 5.55 mm down the jack's line, not at
+    the pin. With the first values that cost 0.26 dB: margin 0.05 dB, worst of 200 tolerance draws -0.12 dB, -0.88 dB
+    at the SAW's VSWR 1.8. Retuned (a search over the stocked Murata steps): margin 0.18 dB, worst draw 0.04 dB, -0.02
+    dB at VSWR 1.8 (as Phase 1). UBLOX loss 3.82 dB at most, pod 3.66 dB in L1, isolation 26.2 dB or more (30.4 in
+    L1), return loss UBLOX 17.5, pod 25.3, antenna 20.8 dB in L1. The footprints are unchanged (all 0402), so the
+    placement and the dry runs stand. frozen_hw_rc3_10 rebuilt (rebuild_rc3_10.sh): 0 ERC, net_check 170/170.
+    Not taken: R2 300 ohm (worst draw -0.03 dB); 1.7 pF parts (the W grade has 111 in stock).
+  - **The emergency ESD alternate, re-checked on the placed walk:** ESD105-B1-02EL at 0.30 pF still wants Cc at
+    1.3 pF: margin 0.12 dB, worst of 120 draws 0.00 dB, VSWR 1.8 -0.03 dB. That is thinner than the 12:13 figures,
+    but it is recorded only, not fitted.
+  - **DC loads:** U750/U850 (TPS2553, the antenna bias) are +3V3 sinks of 50 mA each in sim/pi/cases_pod.py, listed
+    "optional": dc.py, pdn.py, checks.py's rail_amps and pin_total skip them on a board without them (revision 9).
+  - **Applying revision 10 to a closed board: tools/rc3/apply_r10.sh LINE NAME SRC SEED GEN=DIR [NETS].** LINE is 9e or
+    9f. The script copies the line's gen to build/rc3/gen_r10/NAME and patches it (tools/rc3/r10_gen.py; on 9e that
+    includes the Q501 move's code and the q501_9f lanes), then runs one rework step with RC3_NL=10. Default NETS:
+    TX0_P,TX0_N,P2C_CLK_P,P2C_CLK_N, and on 9e also RX1, LOOP1 and REFCLK (10 nets). A lane whose plan changed must be
+    named: rework runs with DRONECHIRP_REWORK_ONLY=1, so an unnamed pair keeps SRC's copper beside the new lane, and
+    the pair router joins SRC's leftover pieces. The first dry runs (13:40, TX0 named alone) showed exactly that and
+    were stopped.
+- **9f: FF_NTC_B_P and FF_NTC_B_N planned as a pair (g10.2), coordinator, 2026-12-11 16:26 by `date`.**
+  - FF_NTC_B_P has been in pieces on every 9f board since d1.
+  - Agent 23's four-layer A* search on pb24's planned copper found no path out of TH301's pocket. It tried TH301 as placed, with its pads swapped, and turned 90° either way, each at 0.20 and 0.17 mm clearance.
+  - The only way out is N's own one-track corridor south of TH301. With N's copper removed, P routes in 27.3 mm with 2 vias.
+  - So P and N are planned as a pair through that corridor. This also shrinks the NTC sense loop.
+  - Conditions: both nets whole; N soft when ripped (its rows come from a router trial); sense-class clearance to U301's lines and the +2V5_CML vias, which stay; pb25 holds pb24's gates; the diff goes to the coordinator before pb25.
+  - The source is e1s202 if it closes both nets, otherwise a P+N trial.
+- **A cut-off decoupling ground pad is a release blocker (2026-12-11 16:26).** C280 pad 2's GND piece is still apart after the finish rehearsal's islands step. If no spot beside the pad is found, a GND via goes in the pad (via-in-pad is allowed on this board).
