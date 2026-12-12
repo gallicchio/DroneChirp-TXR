@@ -2,7 +2,11 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields  -- each on the previous one's board:
+# STEPS (default all): ends,kelvin,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields  -- each on the previous one's board:
+#   kelvin   (the coordinator, 2026-12-11) tools/rc3/kelvin_fix.py, only for a Kelvin tap checks.py's kelvin fails (R295 on
+#            U201.12, R395 on U301.12): the plan's (FIX_PLAN) feed copper near that pin put back and the router's inner
+#            stub into the plane deleted, kept only if KiCad's nets in pieces and clearance items do not grow
+#            (a24_zt8a: R395 FAIL -> PASS, +2V5_CML whole, 3 -> 3 nets in pieces, clearance 1 -> 1)
 #   tune     tools/rc3/retune.py (agent 20): gen/tune's pair and lane matching again, now that RX0 can be followed
 #            (dry_z2: RX0 -6.0 -> -0.0 ps, loopback 0 + RX0 -5.6 -> +0.3, lane match 0.1 ps [0.0, 3.5])
 #   pll      tools/rc3/widen_net.py +3V3_PLL (agent 20; DECISIONS.md "+3V3_PLL's 1 % drop: copper first"): the feed's
@@ -50,7 +54,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,kelvin,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -73,6 +77,13 @@ for st in ${STEPS//,/ }; do
   case $st in
     ends) stage ends; nice -n 15 $KP tools/rc3/join_ends.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
           echo "finish.sh: join_ends grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+    kelvin) stage kelvin
+          K=$($KP tools/rc3/checks.py $prev --netlist $S/checks/netlist.net --only kelvin 2>/dev/null | grep -E "^(PASS|FAIL)  kelvin")
+          PINS=; echo "$K" | grep -q "R295 ([^)]*) FAILS" && PINS=U201.12
+          echo "$K" | grep -q "R395 ([^)]*) FAILS" && PINS=${PINS:+$PINS,}U301.12
+          if [ -z "$PINS" ]; then cp $prev $S/$N.kicad_pcb; echo "kelvin: no failing tap (${K:0:60})" > $S/log.txt
+          else nice -n 15 $KP tools/rc3/kelvin_fix.py $prev ${FIX_PLAN:-$M/build/rc3/runs/pb12/rails.kicad_pcb} $S/$N.kicad_pcb \
+                 --pins $PINS > $S/log.txt 2>&1; fi;;
     tune) stage tune; nice -n 15 $KP tools/rc3/retune.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
           echo "finish.sh: retune grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     tp) stage tp; nice -n 15 python3 tools/rc3/move_part.py $prev $S/$N.kicad_pcb TP424 --within TP414:9.5,TP413:9.5 \
