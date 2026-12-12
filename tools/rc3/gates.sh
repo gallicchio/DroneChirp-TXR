@@ -177,6 +177,14 @@ if why=$(gl_err detour $RC "0 1" "$G/detour.txt" "^[0-9]+ RF net\(s\) detoured")
 else n=$(gl_first 's/^([0-9]+) RF net\(s\) detoured.*/\1/p' "$G/detour.txt")
   judge_rc detour "$G/detour.txt" "$n" "$(grep -E '^[0-9]+ RF net\(s\) detoured' "$G/detour.txt" | head -1) $(grep -E '<- RF: FAIL' "$G/detour.txt" | awk '{print $(NF-3)}' | sed 's#.*/##' | tr '\n' ' ')"; fi
 
+# fast_neighbours (the coordinator, 2026-12-12): no other net's track runs beside a fast net's track on its layer nearer
+# than 0.30 mm edge to edge for more than 4 mm (RC2.1's longest such run is 3.3 mm); finish.sh's spread step moves them
+rm -f "$G/fastnb.txt"
+run "$G/fastnb.txt" python3 tools/rc3/fast_neighbours.py "$B" --gap 0.30 --run 2.0 --gate 4.0
+if why=$(gl_err fast_nb $RC "0 1" "$G/fastnb.txt" "^fast_neighbours: [0-9]+ run"); then gl_rec fast_nb $RC ERROR "$why"
+else n=$(gl_first 's/^fast_neighbours: ([0-9]+) run.*/\1/p' "$G/fastnb.txt")
+  judge_rc fast_nb "$G/fastnb.txt" "$n" "$(grep -E '^fast_neighbours: [0-9]+ run' "$G/fastnb.txt")"; fi
+
 rm -f "$G/sheet.txt"
 run "$G/sheet.txt" python3 tools/translate_board.py --check "$B"
 if why=$(gl_err sheet $RC "0 1" "$G/sheet.txt" "^translate_board --check: "); then gl_rec sheet $RC ERROR "$why"

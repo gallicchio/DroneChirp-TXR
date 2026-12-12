@@ -2,7 +2,7 @@
 # finish.sh TAG BOARD [STEPS] -- (Pod layout agent 19, 2026-12-09) RC3's finish on a closed board, in the coordinator's
 # order (DECISIONS.md RC3, "The bar RC3's finish must reach"; LAYOUT.md agent 18's "Next" item 5), each step's board
 # kept in build/rc3/finish/TAG/ as N_step/DroneChirp-TXR.kicad_pcb with its .kicad_pro/.kicad_dru, and its log beside.
-# STEPS (default all): ends,kelvin,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields  -- each on the previous one's board:
+# STEPS (default all): ends,kelvin,tune,tp,islands,pll,cml,spread,stitch,fence,grow,fix,split,cav,clean,fields  -- each on the previous one's board:
 #   kelvin   (the coordinator, 2026-12-11) tools/rc3/kelvin_fix.py, only for a Kelvin tap checks.py's kelvin fails (R295 on
 #            U201.12, R395 on U301.12): the plan's (FIX_PLAN) feed copper near that pin put back and the router's inner
 #            stub into the plane deleted, kept only if KiCad's nets in pieces and clearance items do not grow
@@ -17,6 +17,10 @@
 #            (the coordinator, 2026-12-12; DECISIONS "g10.3b accepted") then +3V3_RF's east trunk, --box 55,29,79,76 board mm,
 #            In2/B/F, from 0.35 up: on pb28 +3V3_RF 0.826 % -> 0.700 %, pb27 -> 0.703 %, unconnected and clearance unchanged
 #   cml      (the coordinator, 2026-12-10) widen_net.py +2V5_CML from 0.20 mm up, as pll: the release bar's dc IPC row
+#   spread   (the coordinator, 2026-12-12) tools/rc3/spread_fast.py: other nets' tracks beside a fast net's track on its
+#            layer (under 0.30 mm edge to edge, over 2 mm) jogged off to 0.36 mm, each kept only if KiCad's unconnected
+#            and clearance counts don't grow; gates.sh's fast_nb gate (no run over 4 mm; RC2.1's longest 3.3).  On
+#            dry8 12 of 13 moved, on f3 13 of 16; each board kept one run (REFCLK_N/F9PB_3V3, CLK_Q0P/+3V3_RF)
 #            (g8b's 0.20 mm In2 row at 0.615 A); on dry_zv93 the row is "ok" (2.5 mm, short) and every rail passes
 #   split    (the coordinator, 2026-12-10) tools/rc3/split_fix.py: JLC in5_split, the In2 zone outlines edited along
 #            each crossing In3 fast chain, an edit kept only if KiCad's unconnected count does not grow; on dry_zv93
@@ -56,7 +60,7 @@
 # Niced; run it in its own process group (setsid) and record the PGID.  Nothing is installed into hardware/.
 set -u
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
-T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,kelvin,tune,tp,islands,pll,cml,stitch,fence,grow,fix,split,cav,clean,fields}
+T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,kelvin,tune,tp,islands,pll,cml,spread,stitch,fence,grow,fix,split,cav,clean,fields}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
 export DRONECHIRP_REV=rc3
@@ -113,6 +117,8 @@ for st in ${STEPS//,/ }; do
     cml) stage cml; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/$N.kicad_pcb +2V5_CML --layers In2.Cu,In3.Cu,F.Cu,B.Cu \
           --min 0.2 --widths 1.0,0.8,0.6,0.5,0.4,0.3 --chunk 1.0 --rounds 8 > $S/log.txt 2>&1 || {
           echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+    spread) stage spread; nice -n 15 $KP tools/rc3/spread_fast.py $prev $S/$N.kicad_pcb --layers F.Cu,In2.Cu,In3.Cu,B.Cu \
+          > $S/log.txt 2>&1 || { echo "finish.sh: spread_fast failed (see $S/log.txt)"; exit 2; };;
     split) stage split; nice -n 15 python3 tools/rc3/split_fix.py $prev $S/$N.kicad_pcb \
           --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1 || true;;
     cav) stage cav; bash tools/rc3/cavity_fix.sh $prev $S/$N.kicad_pcb $T > $S/log.txt 2>&1   # (the coordinator, 2026-12-11)

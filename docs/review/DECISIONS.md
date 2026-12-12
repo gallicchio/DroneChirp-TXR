@@ -1232,3 +1232,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     (1610 MHz) and 67.6 outside (1205 MHz); C302.1 62.2 at L1 (1610 MHz) and 62.1 outside (1615 MHz). Stock gave 77.4 / 66.7 and
     59.3 / 59.2. So SRC passes 59; there is no pre-existing FRONTEND 3.3 failure on RC3. Revision 10's lane-1 bar under P29: at least
     59 dB and within 1 dB of these legs.
+- **The import's return-via step may keep planned nets (coordinator, 2026-12-12 03:32 by `date`).** In a rework, the step that lays
+  ground return vias beside the imported fast nets' vias rips any slow net in the way (routes.py soft0), including nets
+  with planned rows in rc3_slow.json. The first pass then routes them from scratch without their rows:
+  Net-(U201-R_N) stayed open on zt12b, and Net-(U102-CPout) on 9f's g1. REFBUF_SEL was ripped the same way.
+  - New flag DRONECHIRP_RV_KEEP_PLANNED=1 leaves those nets out. It is off by default, so earlier runs are reproducible.
+    The patch is in gen/routes.py, in zt's gen_zt_tx5, and in build/rc3/a23/patch_rv.py for 9f's copies.
+  - Closure steps on both lines use it from now on. The cost is fewer return vias where planned copper stands, so
+    fast_return on the next finish is read against f3's 32/110 and dry8's figure.
+- **Revision 10: the per-net TX/pod-line rule and its exceptions (coordinator, 2026-12-12 04:51 by `date`).** A net the rework
+  re-routes that comes within 1.0 mm of TX1's copper keeps 1.0 mm or more from lane 1's pod line (G1_SP, G1_N1, C801,
+  FL801.1) everywhere, and the reverse. A crossing of TX1 is perpendicular on B.Cu, no longer than 2 mm plus the width
+  of TX1's copper it spans, with no via within 1.5 mm.
+  - Pad exceptions, placement and not routing:
+    - R857's +5V pad.
+    - The heater string's R508.2 (over TX1's In2 leg), R509 (0.76 mm from G1_SP) and R510.1 (under TX1's F pair).
+      r10f5bh, with all nine of the string's pads ended in 50 ohm, moved FL801.1 by 0.1 dB, so the chain is not the
+      bridge. Re-placing the string would reopen heater_tj.
+    - New heater copper still keeps the rule (HTR1's In2 run at x 65.7 or more).
+  - Out of scope: revision 10's planned bias skeleton (G1_BP and its kin). It feeds the pod line by design, is
+    decoupled at C855/C860, and is judged in the P29 EM.
+- **fast_nb is added to the release gates (coordinator, 2026-12-12 04:51 by `date`).** No other net's track may run beside a
+  fast net's track (gen/routes.FAST_NAMES) on its layer nearer than 0.30 mm edge to edge for more than 4 mm
+  (tools/rc3/fast_neighbours.py --gap 0.30 --run 2.0 --gate 4.0, in gates.sh).
+  - RC2.1's longest such run is 3.3 mm. dry8_zt8a had four over 4 mm, f3 three. The longest was RX1_P beside
+    ISNS_GNSS (9.2 mm on In2). REFCLK_N beside F9PB_3V3 (4.9 mm on B.Cu) was on both lines.
+  - The finish's new spread step (tools/rc3/spread_fast.py) jogs such tracks off to 0.36 mm, keeping a move only if
+    KiCad's unconnected and clearance counts don't grow. On f3 it left one run, CLK_Q0P beside +3V3_RF, which 9f
+    narrows before its finish (build/rc3/a23/narrow_track.py). The router's opt-in DRONECHIRP_HALO_TX keeps re-routed
+    nets 0.55 mm off TX0/TX1.
