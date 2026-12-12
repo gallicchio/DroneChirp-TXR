@@ -1,0 +1,297 @@
++2V8_GNSS                  -      rows    1  matched    0  (  0.0 %)  STALE
+      missing: ["line", "+2V8_GNSS", 0, [[42.9, 47.6], [42.2, 47.788]], 0.3]
++3V3                       early  rows   12  matched   11  ( 91.7 %)  STALE
+      missing: ["line", "+3V3", 0, [[78.825, 42.0], [79.1, 42.0]], 0.15]
++3V3_PLL                   local  rows    8  matched    8  (100.0 %)
++5V_HEAT                   -      rows   45  matched   45  (100.0 %)
+BAND_A_V2                  -      rows   18  matched   18  (100.0 %)
+BAND_B_V1N                 -      rows   10  matched   10  (100.0 %)
+CML_SNS_A                  -      rows   23  matched    3  ( 13.0 %)  STALE
+      missing: ["line", "CML_SNS_A", 2, [[31.6, 76.6], [32.1, 76.6]], 0.15]
+      missing: ["line", "CML_SNS_A", 3, [[32.1, 76.6], [32.3, 76.8]], 0.15]
+      missing: ["line", "CML_SNS_A", 3, [[32.3, 76.8], [32.3, 77.3]], 0.15]
+      missing: ["line", "CML_SNS_A", 3, [[32.3, 77.3], [33.2, 78.2]], 0.15]
+CML_SNS_B                  -      rows   35  matched    3  (  8.6 %)  STALE
+      missing: ["line", "CML_SNS_B", 2, [[54.5, 79.1], [54.5, 79.2]], 0.15]
+      missing: ["line", "CML_SNS_B", 2, [[54.5, 79.2], [53.8, 79.9]], 0.15]
+      missing: ["line", "CML_SNS_B", 2, [[69.2, 64.3], [69.4, 64.3]], 0.15]
+      missing: ["line", "CML_SNS_B", 2, [[69.4, 64.3], [70.7, 65.6]], 0.15]
+DET_A                      -      rows   27  matched    3  ( 11.1 %)  STALE
+      missing: ["line", "DET_A", 0, [[39.3, 127.0], [38.7, 127.0]], 0.15]
+      missing: ["line", "DET_A", 3, [[38.7, 127.0], [37.3, 127.0]], 0.15]
+      missing: ["line", "DET_A", 3, [[37.3, 127.0], [34.3, 130.0]], 0.15]
+      missing: ["line", "DET_A", 3, [[34.3, 130.0], [24.3, 130.0]], 0.15]
+DET_B                      -      rows   30  matched    6  ( 20.0 %)  STALE
+      missing: ["line", "DET_B", 2, [[46.0, 79.2], [46.0, 79.8]], 0.15]
+      missing: ["line", "DET_B", 2, [[46.0, 79.8], [47.3, 81.1]], 0.15]
+      missing: ["line", "DET_B", 3, [[47.3, 81.1], [48.3, 81.1]], 0.15]
+      missing: ["line", "DET_B", 3, [[48.3, 81.1], [49.6, 82.4]], 0.15]
+DET_CLK                    -      rows   34  matched   33  ( 97.1 %)  STALE
+      missing: ["line", "DET_CLK", 3, [[34.7, 77.8], [34.7, 82.9]], 0.15]
+DET_CLK_DECL               -      rows   22  matched    3  ( 13.6 %)  STALE
+      missing: ["line", "DET_CLK_DECL", 2, [[48.2, 66.8], [48.5, 67.1]], 0.15]
+      missing: ["line", "DET_CLK_DECL", 3, [[48.5, 67.1], [48.9, 67.1]], 0.15]
+      missing: ["line", "DET_CLK_DECL", 3, [[48.9, 67.1], [49.2, 66.8]], 0.15]
+      missing: ["line", "DET_CLK_DECL", 3, [[49.2, 66.8], [49.2, 66.5]], 0.15]
+F9PA_3V3                   -      rows    5  matched    3  ( 60.0 %)  STALE
+      missing: ["line", "F9PA_3V3", 2, [[52.9, 28.1], [69.7, 28.1]], 0.15]
+      missing: ["line", "F9PA_3V3", 2, [[69.7, 28.1], [76.5, 21.3]], 0.15]
+F9PA_SCL_C                 local  rows   12  matched   10  ( 83.3 %)  STALE
+      missing: ["line", "F9PA_SCL_C", 2, [[67.8, 27.5], [57.8, 27.5]], 0.15]
+      missing: ["line", "F9PA_SCL_C", 2, [[57.8, 27.5], [56.0, 25.7]], 0.15]
+F9PB_3V3                   -      rows   23  matched   18  ( 78.3 %)  STALE
+      missing: ["line", "F9PB_3V3", 0, [[63.6, 33.9], [64.0, 33.5]], 0.15]
+      missing: ["line", "F9PB_3V3", 0, [[64.0, 33.5], [67.0, 33.5]], 0.15]
+      missing: ["line", "F9PB_3V3", 3, [[67.0, 33.5], [67.0, 29.4]], 0.15]
+      missing: ["via", "F9PB_3V3", [63.6, 33.9], [0.45, 0.25]]
+F9PB_PPS_IN                -      rows   28  matched    1  (  3.6 %)  STALE
+      missing: ["line", "F9PB_PPS_IN", 2, [[34.5, 25.7], [36.8, 28.0]], 0.15]
+      missing: ["line", "F9PB_PPS_IN", 2, [[36.8, 28.0], [40.6, 28.0]], 0.15]
+      missing: ["line", "F9PB_PPS_IN", 0, [[40.6, 28.0], [48.2, 28.0]], 0.15]
+      missing: ["line", "F9PB_PPS_IN", 3, [[48.2, 28.0], [48.4, 27.8]], 0.15]
+F9PB_SCL_C                 -      rows   17  matched    2  ( 11.8 %)  STALE
+      missing: ["line", "F9PB_SCL_C", 3, [[66.6, 24.4], [66.6, 22.1]], 0.15]
+      missing: ["line", "F9PB_SCL_C", 3, [[66.6, 22.1], [65.9, 21.4]], 0.15]
+      missing: ["line", "F9PB_SCL_C", 2, [[45.6, 25.9], [47.0, 25.9]], 0.15]
+      missing: ["line", "F9PB_SCL_C", 2, [[47.0, 25.9], [49.7, 28.6]], 0.15]
+F9PB_SDA_C                 -      rows   11  matched    2  ( 18.2 %)  STALE
+      missing: ["line", "F9PB_SDA_C", 0, [[68.7, 20.4], [68.2, 20.9]], 0.15]
+      missing: ["line", "F9PB_SDA_C", 3, [[68.2, 20.9], [67.8, 21.3]], 0.15]
+      missing: ["line", "F9PB_SDA_C", 3, [[67.8, 21.3], [67.8, 23.1]], 0.15]
+      missing: ["line", "F9PB_SDA_C", 3, [[67.8, 23.1], [67.1, 23.8]], 0.15]
+F9P_PPS_IN                 local  rows    9  matched    9  (100.0 %)
+FC_RX                      -      rows    7  matched    7  (100.0 %)
+FF_EN_A                    -      rows   19  matched   18  ( 94.7 %)  STALE
+      missing: ["line", "FF_EN_A", 1, [[34.6, 117.4], [33.6, 117.4]], 0.15]
+FF_NTC_B_N                 -      rows   32  matched    2  (  6.2 %)  STALE
+      missing: ["line", "FF_NTC_B_N", 2, [[52.5, 80.1], [52.5, 79.1]], 0.15]
+      missing: ["line", "FF_NTC_B_N", 2, [[67.4, 63.5], [66.3, 64.6]], 0.15]
+      missing: ["line", "FF_NTC_B_N", 2, [[66.3, 64.6], [65.0, 64.6]], 0.15]
+      missing: ["line", "FF_NTC_B_N", 2, [[65.0, 64.6], [64.3, 65.3]], 0.15]
+G0_INJN                    -      rows    8  matched    8  (100.0 %)
+G0_INJP                    -      rows   20  matched   20  (100.0 %)
+G0_QB                      -      rows    1  matched    0  (  0.0 %)  STALE
+      missing: ["line", "G0_QB", 0, [[37.456, 63.25], [37.246, 63.52]], 0.2]
+G0_VT                      -      rows   29  matched   28  ( 96.6 %)  STALE
+      missing: ["line", "G0_VT", 0, [[34.9, 60.9], [35.3, 60.9]], 0.15]
+G1_INJN                    -      rows   20  matched   20  (100.0 %)
+G1_VT                      -      rows   33  matched   31  ( 93.9 %)  STALE
+      missing: ["line", "G1_VT", 0, [[47.7, 62.5], [47.3, 62.5]], 0.15]
+      missing: ["line", "G1_VT", 2, [[47.7, 58.9], [43.7, 58.9]], 0.15]
+GND                        local  rows    3  matched    3  (100.0 %)
+HEAT1_I                    -      rows   57  matched   11  ( 19.3 %)  STALE
+      missing: ["line", "HEAT1_I", 0, [[45.4, 128.4], [46.0, 128.4]], 0.6]
+      missing: ["line", "HEAT1_I", 2, [[46.0, 128.4], [47.1, 127.3]], 0.6]
+      missing: ["line", "HEAT1_I", 2, [[47.1, 127.3], [47.2, 127.3]], 0.6]
+      missing: ["line", "HEAT1_I", 2, [[47.2, 127.3], [49.8, 124.7]], 0.6]
+HEAT2_I                    -      rows   25  matched    2  (  8.0 %)  STALE
+      missing: ["line", "HEAT2_I", 0, [[41.3, 128.0], [40.7, 128.0]], 0.6]
+      missing: ["line", "HEAT2_I", 3, [[40.7, 128.0], [39.8, 128.0]], 0.6]
+      missing: ["line", "HEAT2_I", 3, [[39.8, 128.0], [39.6, 127.8]], 0.6]
+      missing: ["line", "HEAT2_I", 3, [[39.6, 127.8], [37.5, 127.8]], 0.6]
+HEAT3_I                    -      rows   16  matched    3  ( 18.8 %)  STALE
+      missing: ["line", "HEAT3_I", 0, [[42.0, 125.6], [42.0, 124.3]], 0.6]
+      missing: ["line", "HEAT3_I", 0, [[42.0, 124.3], [41.3, 123.6]], 0.6]
+      missing: ["line", "HEAT3_I", 0, [[41.3, 123.6], [41.3, 122.9]], 0.6]
+      missing: ["line", "HEAT3_I", 3, [[42.1, 124.4], [42.2, 124.3]], 0.6]
+HEAT4_I                    -      rows   49  matched    2  (  4.1 %)  STALE
+      missing: ["line", "HEAT4_I", 0, [[33.6, 128.6], [30.5, 128.6]], 0.6]
+      missing: ["line", "HEAT4_I", 2, [[30.5, 128.6], [24.1, 128.6]], 0.6]
+      missing: ["line", "HEAT4_I", 2, [[24.1, 128.6], [22.6, 130.1]], 0.6]
+      missing: ["line", "HEAT4_I", 2, [[22.6, 130.1], [22.6, 130.6]], 0.6]
+HEAT_ARM                   -      rows   14  matched    2  ( 14.3 %)  STALE
+      missing: ["line", "HEAT_ARM", 0, [[46.8, 129.2], [46.2, 129.2]], 0.15]
+      missing: ["line", "HEAT_ARM", 3, [[46.2, 129.2], [44.6, 129.2]], 0.15]
+      missing: ["line", "HEAT_ARM", 3, [[44.6, 129.2], [42.5, 127.1]], 0.15]
+      missing: ["line", "HEAT_ARM", 3, [[40.6, 127.1], [36.8, 123.3]], 0.15]
+INJ0_P                     -      rows    5  matched    5  (100.0 %)
+INJ1_N                     -      rows    8  matched    8  (100.0 %)
+INJ1_P                     -      rows   15  matched   15  (100.0 %)
+ISNS_PLL                   early  rows   40  matched   40  (100.0 %)
+ISNS_RF                    early  rows   45  matched   44  ( 97.8 %)  STALE
+      missing: ["line", "ISNS_RF", 0, [[68.6, 23.2], [67.8, 30.0]], 0.8]
+MON_2V5_CML                -      rows   14  matched    3  ( 21.4 %)  STALE
+      missing: ["line", "MON_2V5_CML", 0, [[43.8, 127.7], [43.8, 126.5]], 0.15]
+      missing: ["line", "MON_2V5_CML", 0, [[40.5, 123.2], [40.0, 123.2]], 0.15]
+      missing: ["line", "MON_2V5_CML", 0, [[40.0, 123.2], [39.8, 123.0]], 0.15]
+      missing: ["line", "MON_2V5_CML", 0, [[39.8, 123.0], [39.8, 122.4]], 0.15]
+MON_5V                     -      rows    8  matched    0  (  0.0 %)  STALE
+      missing: ["line", "MON_5V", 0, [[42.6, 127.9], [42.0, 127.3]], 0.15]
+      missing: ["line", "MON_5V", 0, [[42.0, 127.3], [40.1, 127.3]], 0.15]
+      missing: ["line", "MON_5V", 0, [[40.1, 127.3], [39.9, 127.5]], 0.15]
+      missing: ["line", "MON_5V", 0, [[39.9, 127.5], [38.8, 127.5]], 0.15]
+Net-(C401-Pad1)            -      rows   22  matched   22  (100.0 %)
+Net-(C501-Pad1)            -      rows   16  matched    1  (  6.2 %)  STALE
+      missing: ["line", "Net-(C501-Pad1)", 0, [[47.4, 99.8], [47.4, 100.4]], 0.15]
+      missing: ["line", "Net-(C501-Pad1)", 2, [[47.4, 100.4], [46.0, 100.4]], 0.15]
+      missing: ["line", "Net-(C501-Pad1)", 2, [[46.0, 100.4], [45.5, 99.9]], 0.15]
+      missing: ["line", "Net-(C501-Pad1)", 2, [[45.5, 99.9], [42.1, 99.9]], 0.15]
+Net-(L289-Pad1)            -      rows    2  matched    0  (  0.0 %)  STALE
+      missing: ["line", "Net-(L289-Pad1)", 0, [[8.6, 66.5], [8.4, 66.7]], 0.3]
+      missing: ["line", "Net-(L289-Pad1)", 2, [[8.6, 66.5], [8.4, 66.7]], 0.3]
+Net-(Q504-G)               -      rows    9  matched    0  (  0.0 %)  STALE
+      missing: ["line", "Net-(Q504-G)", 3, [[36.4, 97.3], [33.0, 93.9]], 0.15]
+      missing: ["line", "Net-(Q504-G)", 3, [[33.0, 93.9], [33.0, 91.1]], 0.15]
+      missing: ["line", "Net-(Q504-G)", 3, [[33.0, 91.1], [19.0, 77.1]], 0.15]
+      missing: ["line", "Net-(Q504-G)", 3, [[19.0, 77.1], [19.0, 75.7]], 0.15]
+Net-(R519-Pad2)            -      rows    7  matched    7  (100.0 %)
+Net-(R521-Pad2)            early  rows   29  matched   29  (100.0 %)
+Net-(R543-Pad2)            -      rows    5  matched    5  (100.0 %)
+Net-(U102-CPout)           -      rows   14  matched    4  ( 28.6 %)  STALE
+      missing: ["line", "Net-(U102-CPout)", 0, [[47.4, 84.8], [45.5, 82.9]], 0.15]
+      missing: ["line", "Net-(U102-CPout)", 0, [[33.3, 80.9], [33.1, 80.9]], 0.15]
+      missing: ["line", "Net-(U102-CPout)", 0, [[33.1, 80.9], [32.4, 81.6]], 0.15]
+      missing: ["line", "Net-(U102-CPout)", 0, [[32.4, 81.6], [32.4, 82.7]], 0.15]
+Net-(U102-OSCinM)          -      rows    6  matched    5  ( 83.3 %)  STALE
+      missing: ["line", "Net-(U102-OSCinM)", 0, [[37.2, 91.7], [38.9, 91.7]], 0.2]
+Net-(U102-OSCinP)          -      rows    8  matched    8  (100.0 %)
+Net-(U104-OUT1_N)          -      rows    8  matched    7  ( 87.5 %)  STALE
+      missing: ["line", "Net-(U104-OUT1_N)", 0, [[51.3, 69.6], [52.6, 70.9]], 0.2]
+Net-(U104-OUT1_P)          -      rows    8  matched    8  (100.0 %)
+Net-(U201-R_N)             -      rows   13  matched   12  ( 92.3 %)  STALE
+      missing: ["line", "Net-(U201-R_N)", 0, [[17.4, 62.5], [17.5, 62.5]], 0.15]
+Net-(U301-D)               early  rows    3  matched    3  (100.0 %)
+Net-(U301-D_N)             early  rows    3  matched    3  (100.0 %)
+Net-(U301-R)               -      rows   14  matched   14  (100.0 %)
+Net-(U501A--)              -      rows   14  matched    6  ( 42.9 %)  STALE
+      missing: ["line", "Net-(U501A--)", 0, [[41.6, 129.2], [42.0, 129.6]], 0.15]
+      missing: ["line", "Net-(U501A--)", 2, [[42.0, 129.6], [42.0, 128.4]], 0.15]
+      missing: ["line", "Net-(U501A--)", 2, [[45.7, 114.4], [44.7, 113.4]], 0.15]
+      missing: ["line", "Net-(U501A--)", 0, [[44.7, 113.4], [40.7, 109.4]], 0.15]
+Net-(U501B--)              -      rows   15  matched    2  ( 13.3 %)  STALE
+      missing: ["line", "Net-(U501B--)", 2, [[46.1, 121.0], [46.1, 113.2]], 0.15]
+      missing: ["line", "Net-(U501B--)", 2, [[46.1, 113.2], [44.7, 111.8]], 0.15]
+      missing: ["line", "Net-(U501B--)", 0, [[44.7, 111.8], [41.5, 108.6]], 0.15]
+      missing: ["via", "Net-(U501B--)", [46.1, 121.0], [0.45, 0.25]]
+PLL_CSB                    -      rows   17  matched    0  (  0.0 %)  STALE
+      missing: ["line", "PLL_CSB", 1, [[42.3, 112.6], [42.3, 111.1]], 0.15]
+      missing: ["line", "PLL_CSB", 0, [[45.5, 75.1], [45.5, 75.6]], 0.15]
+      missing: ["line", "PLL_CSB", 0, [[45.5, 75.6], [46.0, 76.1]], 0.15]
+      missing: ["line", "PLL_CSB", 0, [[46.0, 76.1], [46.0, 76.6]], 0.15]
+PLL_MUXOUT                 -      rows   14  matched    1  (  7.1 %)  STALE
+      missing: ["line", "PLL_MUXOUT", 1, [[40.7, 112.1], [40.7, 111.1]], 0.15]
+      missing: ["line", "PLL_MUXOUT", 0, [[43.5, 78.1], [43.6, 78.0]], 0.15]
+      missing: ["line", "PLL_MUXOUT", 3, [[43.6, 78.0], [44.3, 78.0]], 0.15]
+      missing: ["line", "PLL_MUXOUT", 3, [[44.3, 78.0], [45.5, 79.2]], 0.15]
+PLL_SYSREFREQ              -      rows   65  matched    0  (  0.0 %)  STALE
+      missing: ["line", "PLL_SYSREFREQ", 0, [[43.1, 75.8], [43.6, 76.3]], 0.15]
+      missing: ["line", "PLL_SYSREFREQ", 0, [[43.6, 76.3], [43.6, 77.2]], 0.15]
+      missing: ["line", "PLL_SYSREFREQ", 3, [[43.6, 77.2], [43.8, 77.0]], 0.15]
+      missing: ["line", "PLL_SYSREFREQ", 3, [[43.8, 77.0], [43.8, 76.7]], 0.15]
+PPS_3V3                    -      rows   39  matched    8  ( 20.5 %)  STALE
+      missing: ["line", "PPS_3V3", 0, [[50.2, 118.0], [46.5, 114.3]], 0.15]
+      missing: ["line", "PPS_3V3", 2, [[40.0, 21.0], [40.0, 24.4]], 0.15]
+      missing: ["line", "PPS_3V3", 2, [[40.0, 24.4], [40.6, 25.0]], 0.15]
+      missing: ["line", "PPS_3V3", 0, [[40.6, 25.0], [43.1, 27.5]], 0.15]
+REFBUF_SEL                 -      rows   13  matched    0  (  0.0 %)  STALE
+      missing: ["line", "REFBUF_SEL", 1, [[35.1, 115.2], [33.6, 115.2]], 0.15]
+      missing: ["line", "REFBUF_SEL", 3, [[46.8, 71.5], [45.5, 72.8]], 0.15]
+      missing: ["line", "REFBUF_SEL", 3, [[45.5, 72.8], [43.8, 72.8]], 0.15]
+      missing: ["line", "REFBUF_SEL", 3, [[43.8, 72.8], [42.9, 73.7]], 0.15]
+REF_FILTA                  -      rows   21  matched   20  ( 95.2 %)  STALE
+      missing: ["line", "REF_FILTA", 1, [[44.9, 117.8], [46.4, 117.8]], 0.15]
+REF_MON_AC                 -      rows   19  matched   19  (100.0 %)
+REF_MON_BIAS               -      rows    9  matched    6  ( 66.7 %)  STALE
+      missing: ["line", "REF_MON_BIAS", 2, [[20.7, 96.7], [20.7, 95.9]], 0.15]
+      missing: ["line", "REF_MON_BIAS", 2, [[17.5, 90.5], [17.5, 96.3]], 0.15]
+      missing: ["line", "REF_MON_BIAS", 2, [[20.0, 96.3], [20.4, 95.9]], 0.15]
+REF_PAD                    -      rows   15  matched    2  ( 13.3 %)  STALE
+      missing: ["line", "REF_PAD", 0, [[45.8, 104.1], [45.0, 103.3]], 0.15]
+      missing: ["line", "REF_PAD", 0, [[45.0, 103.3], [45.0, 101.4]], 0.15]
+      missing: ["line", "REF_PAD", 0, [[45.0, 101.4], [45.3, 101.1]], 0.15]
+      missing: ["line", "REF_PAD", 0, [[45.3, 101.1], [45.7, 101.1]], 0.15]
+R_GA                       -      rows   23  matched   22  ( 95.7 %)  STALE
+      missing: ["line", "R_GA", 1, [[33.7, 119.5], [33.6, 119.5]], 0.15]
+SNS_CML                    -      rows   84  matched   84  (100.0 %)
+SNS_SCL                    -      rows  164  matched   12  (  7.3 %)  STALE
+      missing: ["line", "SNS_SCL", 0, [[48.4, 120.4], [51.3, 123.3]], 0.15]
+      missing: ["line", "SNS_SCL", 0, [[51.3, 123.3], [53.9, 123.3]], 0.15]
+      missing: ["line", "SNS_SCL", 0, [[30.7, 114.4], [30.7, 114.9]], 0.15]
+      missing: ["line", "SNS_SCL", 0, [[30.7, 114.9], [27.2, 118.4]], 0.15]
+SNS_SDA                    -      rows  164  matched   16  (  9.8 %)  STALE
+      missing: ["line", "SNS_SDA", 0, [[56.8, 124.6], [56.1, 124.6]], 0.15]
+      missing: ["line", "SNS_SDA", 0, [[56.1, 124.6], [55.8, 124.3]], 0.15]
+      missing: ["line", "SNS_SDA", 0, [[55.8, 124.3], [55.8, 123.7]], 0.15]
+      missing: ["line", "SNS_SDA", 0, [[55.8, 123.7], [56.1, 123.4]], 0.15]
+SPI_MOSI                   -      rows   37  matched    3  (  8.1 %)  STALE
+      missing: ["line", "SPI_MOSI", 2, [[44.5, 80.4], [44.7, 80.4]], 0.15]
+      missing: ["line", "SPI_MOSI", 2, [[44.7, 80.4], [45.5, 81.2]], 0.15]
+      missing: ["line", "SPI_MOSI", 2, [[45.5, 81.2], [45.5, 84.8]], 0.15]
+      missing: ["line", "SPI_MOSI", 2, [[45.5, 84.8], [45.0, 85.3]], 0.15]
+SQ_N                       early  rows   11  matched    9  ( 81.8 %)  STALE
+      missing: ["line", "SQ_N", 0, [[41.175, 90.05], [41.175, 88.204]], 0.2]
+      missing: ["line", "SQ_N", 2, [[36.6, 87.6], [41.0, 87.6]], 0.2]
+SQ_P                       -      rows   19  matched   19  (100.0 %)
+SZG_SCL                    -      rows   41  matched   39  ( 95.1 %)  STALE
+      missing: ["line", "SZG_SCL", 3, [[34.6, 18.7], [34.1, 18.2]], 0.15]
+      missing: ["line", "SZG_SCL", 3, [[34.1, 18.2], [32.5, 18.2]], 0.15]
+SZG_SDA                    -      rows   55  matched   55  (100.0 %)
+S_ALERT_N                  -      rows   38  matched   18  ( 47.4 %)  STALE
+      missing: ["line", "S_ALERT_N", 1, [[39.2, 122.9], [39.2, 123.9]], 0.15]
+      missing: ["line", "S_ALERT_N", 3, [[39.3, 121.4], [44.2, 116.5]], 0.15]
+      missing: ["line", "S_ALERT_N", 3, [[44.2, 116.5], [44.2, 102.6]], 0.15]
+      missing: ["line", "S_ALERT_N", 3, [[44.2, 102.6], [50.2, 96.6]], 0.15]
+S_F9PA_SCL                 -      rows   25  matched    1  (  4.0 %)  STALE
+      missing: ["line", "S_F9PA_SCL", 2, [[51.5, 21.1], [51.5, 23.6]], 0.15]
+      missing: ["line", "S_F9PA_SCL", 2, [[51.5, 23.6], [51.8, 23.9]], 0.15]
+      missing: ["line", "S_F9PA_SCL", 2, [[51.8, 23.9], [52.4, 23.9]], 0.15]
+      missing: ["line", "S_F9PA_SCL", 2, [[52.4, 23.9], [52.8, 24.3]], 0.15]
+S_F9PA_SDA                 -      rows    9  matched    6  ( 66.7 %)  STALE
+      missing: ["line", "S_F9PA_SDA", 3, [[55.6, 19.3], [55.6, 20.1]], 0.15]
+      missing: ["line", "S_F9PA_SDA", 3, [[55.6, 20.1], [60.5, 25.0]], 0.15]
+      missing: ["via", "S_F9PA_SDA", [55.6, 19.3], [0.45, 0.25]]
+S_F9PB_SCL                 -      rows   15  matched   15  (100.0 %)
+S_F9PB_SDA                 -      rows   18  matched    6  ( 33.3 %)  STALE
+      missing: ["line", "S_F9PB_SDA", 2, [[50.0, 23.1], [49.1, 24.0]], 0.15]
+      missing: ["line", "S_F9PB_SDA", 2, [[49.1, 24.0], [48.1, 24.0]], 0.15]
+      missing: ["line", "S_F9PB_SDA", 2, [[44.5, 8.4], [46.4, 8.4]], 0.15]
+      missing: ["line", "S_F9PB_SDA", 2, [[47.9, 9.9], [47.9, 12.5]], 0.15]
+S_FC_CTS                   -      rows   14  matched   13  ( 92.9 %)  STALE
+      missing: ["line", "S_FC_CTS", 2, [[9.9, 17.6], [14.6, 17.6]], 0.15]
+S_FC_RTS                   -      rows   14  matched   14  (100.0 %)
+S_FC_RX                    -      rows   10  matched   10  (100.0 %)
+S_FC_TX                    -      rows    9  matched    9  (100.0 %)
+S_GNSS_EN                  -      rows   20  matched    0  (  0.0 %)  STALE
+      missing: ["line", "S_GNSS_EN", 0, [[37.1, 56.5], [36.7, 56.9]], 0.15]
+      missing: ["line", "S_GNSS_EN", 3, [[36.7, 56.9], [36.4, 56.6]], 0.15]
+      missing: ["line", "S_GNSS_EN", 3, [[36.4, 56.6], [36.1, 56.6]], 0.15]
+      missing: ["line", "S_GNSS_EN", 3, [[36.1, 56.6], [35.1, 55.6]], 0.15]
+S_PPS                      -      rows    9  matched    9  (100.0 %)
+S_PPS_F9P                  -      rows    9  matched    5  ( 55.6 %)  STALE
+      missing: ["line", "S_PPS_F9P", 0, [[46.4, 8.4], [43.0, 5.0]], 0.15]
+      missing: ["line", "S_PPS_F9P", 0, [[43.0, 5.0], [42.6, 5.0]], 0.15]
+      missing: ["line", "S_PPS_F9P", 2, [[42.6, 5.0], [42.0, 5.0]], 0.15]
+      missing: ["via", "S_PPS_F9P", [42.6, 5.0], [0.45, 0.25]]
+S_PPS_F9PB                 -      rows    8  matched    8  (100.0 %)
+S_REF_MON                  -      rows   59  matched    0  (  0.0 %)  STALE
+      missing: ["line", "S_REF_MON", 2, [[40.7, 9.5], [40.7, 8.8]], 0.15]
+      missing: ["line", "S_REF_MON", 2, [[40.7, 8.8], [40.4, 8.5]], 0.15]
+      missing: ["line", "S_REF_MON", 2, [[40.4, 8.5], [40.4, 5.6]], 0.15]
+      missing: ["line", "S_REF_MON", 2, [[40.4, 5.6], [41.3, 4.7]], 0.15]
+S_RX_SEL                   -      rows  118  matched    6  (  5.1 %)  STALE
+      missing: ["line", "S_RX_SEL", 0, [[28.5, 67.0], [28.5, 67.1]], 0.15]
+      missing: ["line", "S_RX_SEL", 3, [[28.5, 67.1], [27.0, 65.6]], 0.15]
+      missing: ["line", "S_RX_SEL", 3, [[27.0, 65.6], [27.0, 65.1]], 0.15]
+      missing: ["line", "S_RX_SEL", 1, [[27.0, 65.1], [26.5, 64.6]], 0.15]
+S_TRIG                     -      rows   85  matched   20  ( 23.5 %)  STALE
+      missing: ["line", "S_TRIG", 0, [[70.9, 153.8], [72.1, 153.8]], 0.15]
+      missing: ["via", "S_TRIG", [72.1, 153.8], [0.45, 0.25]]
+      missing: ["line", "S_TRIG", 2, [[42.2, 9.5], [42.2, 9.2]], 0.15]
+      missing: ["line", "S_TRIG", 2, [[42.2, 9.2], [41.3, 8.3]], 0.15]
+S_TX_EN                    -      rows   13  matched   12  ( 92.3 %)  STALE
+      missing: ["line", "S_TX_EN", 0, [[37.4, 22.8], [37.8, 22.8]], 0.15]
+THERM_N                    -      rows   66  matched   15  ( 22.7 %)  STALE
+      missing: ["line", "THERM_N", 1, [[42.2, 122.9], [42.2, 123.9]], 0.15]
+      missing: ["line", "THERM_N", 0, [[47.9, 96.8], [48.4, 96.8]], 0.15]
+      missing: ["line", "THERM_N", 2, [[48.4, 96.8], [48.4, 102.2]], 0.15]
+      missing: ["line", "THERM_N", 2, [[48.4, 102.2], [46.8, 103.8]], 0.15]
+TX_EN_3V3                  -      rows  116  matched   31  ( 26.7 %)  STALE
+      missing: ["line", "TX_EN_3V3", 0, [[35.7, 23.4], [36.0, 23.7]], 0.15]
+      missing: ["line", "TX_EN_3V3", 0, [[36.0, 23.7], [39.3, 23.7]], 0.15]
+      missing: ["line", "TX_EN_3V3", 0, [[39.3, 23.7], [39.6, 24.0]], 0.15]
+      missing: ["line", "TX_EN_3V3", 0, [[39.6, 24.0], [40.8, 24.0]], 0.15]
+VIO                        -      rows  209  matched   42  ( 20.1 %)  STALE
+      missing: ["line", "VIO", 2, [[52.2, 22.9], [52.2, 22.3]], 0.15]
+      missing: ["line", "VIO", 3, [[52.2, 22.3], [52.2, 25.4]], 0.15]
+      missing: ["line", "VIO", 3, [[52.2, 25.4], [52.5, 25.7]], 0.15]
+      missing: ["via", "VIO", [52.2, 22.3], [0.45, 0.25]]

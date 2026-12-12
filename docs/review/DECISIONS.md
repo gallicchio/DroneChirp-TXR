@@ -1261,3 +1261,37 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     KiCad's unconnected and clearance counts don't grow. On f3 it left one run, CLK_Q0P beside +3V3_RF, which 9f
     narrows before its finish (build/rc3/a23/narrow_track.py). The router's opt-in DRONECHIRP_HALO_TX keeps re-routed
     nets 0.55 mm off TX0/TX1.
+- **Revision 10's per-net rule: the pod-line crossing, S_TRIG, and U505's pocket (coordinator, 2026-12-12 05:23 by `date`).**
+  - A re-routed net under the per-net TX/pod-line rule may cross lane 1's pod line (G1_SP, G1_N1):
+    - perpendicular (within 15 degrees), on In2 or In3, so In1's ground lies between it and G1_SP's F.Cu;
+    - no longer than 2 mm plus the pod copper's width, with no via within 1.5 mm xy of pod copper;
+    - not under C801, FL801 or the splitter's parts.
+  - The rule as written sealed S_TRIG north of the pod line: J1.27 is north and U415 south, so every route crosses it.
+  - S_TRIG may not pass between J801's edge fence and its launch. That path (e's In2 at x 78.7-79.0) is refused.
+  - If the planner finds no route with the crossing, the router lays S_TRIG with the opt-in DRONECHIRP_HALO_POD, which
+    keeps the listed nets 1.0 mm xy off the pod line and retries without the halo if walled. The finished board is
+    then judged against this rule.
+  - SNS_SCL's link out of U505.1 may keep 0.5 mm (not 1.0) from J801's launch box for its first piece only, leaving the
+    pad on the side away from J801. U505.1's pad sits 0.95 mm from the box by placement.
+  - New copper keeps out of x 77.7-80.0, y 27-41 on every layer, the strip between J801 and the edge stitch row.
+- **Stale planned rows go soft in a closure step (coordinator, 2026-12-12 06:19 by `date`, from agent 23's rows_match).**
+  - A rework keeps the source's copper for the planned nets it doesn't rip, so a board's copper drifts from rc3_slow.json.
+    On zt13b, 64 of 97 planned nets no longer match their rows; on g2s208, 49 of 104.
+  - Relaying a drifted net's rows hard rips whatever now stands there. zt14a/b relaid SNS_SDA's 164 rows (9.8 % matched)
+    and PLL_CSB's 17 (0 %), and about 40 nets met them, REF_SQIN_N among them. They were stopped.
+  - So before a closure step, run build/rc3/a23/rows_match.py on the source for the nets to be ripped. A ripped planned
+    net below 100 % goes in ROWS_SOFT if its rows are trial-derived. Rows that are the step's plan change, and
+    electrical rows, stay hard.
+  - Refined 07:06 by `date` (agent 23's g3): rows_match only finds the question; build/rc3/a23/rows_meet.py decides it.
+    Rows go soft only when the net's copper on the source runs elsewhere AND relaying them would displace a fast net
+    or many nets. A net that is low only because it is missing (ripped and never re-laid, its rows' spot still clear)
+    stays hard if rows_meet shows no fast net displaced. Example: CPout 14 % and CML_SNS_B 23 % on g1s205; g2 relaid
+    both hard, and both closed.
+- **g10.4 is accepted (coordinator, 2026-12-12 07:40 by `date`).** It is g10.2b1 plus DET_CLK's rows 0-27 and three vias
+  west of FF_NTC_A_N's filter caps, and FF_NTC_A_N's cap cluster (from agent 23's plan-point trial a23f_dc3).
+  - g10.3b's DET_CLK B jog had walled in FF_NTC_A_N's caps on both lines.
+  - pb29: rails whole (R544's heater rail included), gates level with pb28, +3V3_RF 0.764 % after the pll step (under
+    the 0.80 guard).
+  - zt takes the same two nets whole as gen_zt_tx6 (build/rc3/rc3_slow_zt_tx6.json). Its plan test is ztp6.
+  - A closure step that relays DET_CLK's rows sets DRONECHIRP_EARLY=SPI_SCK,DET_CLK. Otherwise join_near rejoins a
+    displaced +3V3 round the row end before DET_CLK routes, which sealed it in g2.
