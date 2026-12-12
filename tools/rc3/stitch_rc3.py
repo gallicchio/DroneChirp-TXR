@@ -15,15 +15,24 @@ bans vias; a supply pour fills round it.  No other net's copper is touched.  In 
   fast   every point of every RF and DIFF class track within FAST_MM (3.0 mm, lambda/10 at 5 GHz) of a ground via
          (tools/rules_check.py stitch: JLCPCB's multilayer guide);
   grid   every point 1.5 mm or more inside the outline within GRID_MM (6.0 mm) of a ground via (the same rule, at large).
-Prints what each step added and what found no room (listed, with the spot)."""
+Prints what each step added and what found no room (listed, with the spot).
+
+(agent 23, 2026-12-11, the coordinator's ruling on finish rehearsal f1) The guard: KiCad's nets in pieces are counted
+before and after (tools/rc3/kicad_pieces.py, refilled, as tools/rc3/fence_vias.py does).  If a net has more links after,
+the new vias that lie in that net's copper on the input board (its fill on any layer, or its track or pad, within the
+via's pad radius + REACH) are taken out and the board refilled, round by round with REACH growing, until no net has more
+links than before; then they go back in halves (a half is kept when the count stays no worse), so only the vias that
+split a net stay out, and those are printed.  (f1: a P2C_CLK_N return via at (61.04, 22.63) cut +2V5_CML's F.Cu
+fill by R496.2.)  Exit 1 if a net still has more links (do not use the board), else 0."""
 import fnmatch, json, math, os, shutil, sys
 
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [M + "/gen", M + "/tools"]
+sys.path[:0] = [M + "/gen", M + "/tools", M + "/tools/rc3"]
 import pcbnew                       # noqa: E402
 import board_frame                  # noqa: E402
 import board_info as BI             # noqa: E402
 import stitch as ST                 # noqa: E402
+import kicad_pieces as KP           # noqa: E402
 
 LANE_NETS = ("G0_MQ", "G0_MQB", "G1_MQ", "G1_MQB", "RX0_P", "RX0_N", "RX1_P", "RX1_N")
 LANE_REACH, LANE_AWAY = 0.85, 0.66
@@ -34,6 +43,7 @@ TP_LEG = 1.5               # (agent 17) checks.py tp_ground: an MMCX leg's groun
 SHUNT_TO = 0.3
 EDGE_BAND, EDGE_PITCH = 1.5, 4.0
 FAST_MM, GRID_MM = 3.0, 6.0
+GUARD_REACH = (0.0, 0.3, 0.8, 1.5)   # mm past a new via's pad to a split net's copper, round by round (the guard)
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 OX, OY = BI.ORIGIN
 
@@ -66,8 +76,10 @@ def main():
         if os.path.exists(p):
             shutil.copy(p, os.path.splitext(dst)[0] + ext)
     of = classes(os.path.splitext(src)[0] + ".kicad_pro")
+    pieces0 = KP.pieces(src, refill=True)
     b = pcbnew.LoadBoard(src)
     pcbnew.KIID.SeedGenerator(5041)
+    old_vias = set(v.m_Uuid.AsString() for v in b.GetTracks() if v.GetClass() == "PCB_VIA")
     F = ST.Free(b)
     gxy = lambda: [(mm(v.GetPosition().x), mm(v.GetPosition().y)) for v in F.vias if v.GetNetCode() == F.code]
     fast_v = [(mm(v.GetPosition().x), mm(v.GetPosition().y), v.GetNetname()) for v in F.vias
@@ -476,7 +488,107 @@ def main():
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     b.Save(dst)
     tot = sum(v[0] for v in report.values())
-    print("stitch_rc3: %d ground vias added in all -> %s" % (tot, dst), flush=True)
+    rc, dropped = guard(src, dst, b, old_vias, pieces0)
+    print("stitch_rc3: %d ground vias added in all%s -> %s" % (
+        tot - len(dropped), (" (%d added, %d taken out by the guard)" % (tot, len(dropped))) if dropped else "", dst),
+        flush=True)
+    return rc
+
+
+def guard(src, dst, b, old_vias, pieces0):
+    """The nets-in-pieces guard: (exit code, the vias taken out).  Each round takes out every new via within REACH of a
+    split net's copper; once no net has more links than before, those vias go back in halves (each half kept if the
+    count stays no worse), so only the vias that split a net stay out."""
+    links = lambda by: dict((n, len(v)) for n, v in by.items())
+    l0 = links(pieces0)
+    worse = lambda by: sorted(n for n, k in links(by).items() if k > l0.get(n, 0))
+    count = lambda: (b.Save(dst), KP.pieces(dst, refill=True))[1]      # kicad-cli refills the saved copy
+    pieces1 = KP.pieces(dst, refill=True)
+    new = [v for v in b.GetTracks() if v.GetClass() == "PCB_VIA" and v.m_Uuid.AsString() not in old_vias]
+    out, why_of, sb = [], {}, None                  # out: (x, y, width, drill, net) of the vias taken out
+    for reach in GUARD_REACH:
+        bad = worse(pieces1)
+        if not bad:
+            break
+        if sb is None:
+            sb = pcbnew.LoadBoard(src)           # the split nets' copper as it stood before this step's vias
+        cu = [L for L in sb.GetEnabledLayers().CuStack()]
+        mine = {}
+        for n in bad:
+            code = sb.GetNetcodeFromNetname(n)
+            mine[n] = ([z for z in sb.Zones() if z.GetNetCode() == code and not z.GetIsRuleArea()],
+                       [t for t in sb.GetTracks() if t.GetNetCode() == code],
+                       [(f.GetReference(), pd) for f in sb.GetFootprints() for pd in f.Pads() if pd.GetNetCode() == code])
+        hit = []
+        for v in new:
+            if v.m_Uuid.AsString() in why_of:
+                continue
+            p, r = v.GetPosition(), v.GetWidth(pcbnew.F_Cu) // 2 + FM(reach)
+            why = None
+            for n in bad:
+                zs, ts, ps = mine[n]
+                short = n.split("/")[-1]
+                for z in zs:
+                    for L in cu:
+                        if z.IsOnLayer(L) and z.GetFilledPolysList(L).Collide(p, r):
+                            why = "%s fill on %s" % (short, sb.GetLayerName(L)); break
+                    if why:
+                        break
+                for t in ([] if why else ts):
+                    if any(t.IsOnLayer(L) and t.GetEffectiveShape(L).Collide(p, r) for L in cu):
+                        why = "%s %s" % (short, "via" if t.GetClass() == "PCB_VIA" else "track"); break
+                for ref, pd in ([] if why else ps):
+                    if any(pd.IsOnLayer(L) and pd.GetEffectiveShape(L).Collide(p, r) for L in cu):
+                        why = "%s pad %s.%s" % (short, ref, pd.GetNumber()); break
+                if why:
+                    break
+            if why:
+                hit.append((v, "%s (reach %.1f mm)" % (why, reach)))
+        for v, why in hit:
+            why_of[v.m_Uuid.AsString()] = why
+            out.append((v.GetPosition(), v.GetWidth(pcbnew.F_Cu), v.GetDrillValue(), v.GetNet(), why))
+            b.Remove(v)
+        if hit:
+            pieces1 = count()
+    if out and not worse(pieces1):
+        # put back the innocent ones, in halves
+        def put(group):
+            vs = []
+            for pos, w, d, net, _why in group:
+                v = pcbnew.PCB_VIA(b)
+                v.SetPosition(pos); v.SetWidth(w); v.SetDrill(d); v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                v.Padstack().SetUnconnectedLayerMode(pcbnew.UNCONNECTED_LAYER_MODE_REMOVE_EXCEPT_START_AND_END)
+                v.SetNet(net); b.Add(v); vs.append(v)
+            return vs
+        def culprits(group):
+            vs = put(group)
+            p = count()
+            if not worse(p):
+                return []
+            for v in vs:
+                b.Remove(v)
+            if len(group) == 1:
+                return group
+            h = len(group) // 2
+            return culprits(group[:h]) + culprits(group[h:])
+        h = len(out) // 2
+        guilty = culprits(out[:h]) + culprits(out[h:]) if len(out) > 1 else out
+        back = len(out) - len(guilty)
+        out = guilty
+        if back:
+            print("stitch_rc3: guard: %d vias put back (they split nothing)" % back, flush=True)
+    for pos, _w, _d, _net, why in out:
+        print("stitch_rc3: guard: took out the via at (%.2f, %.2f): %s" % (mm(pos.x) - OX, mm(pos.y) - OY, why), flush=True)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    b.Save(dst)
+    if out:
+        pieces1 = KP.pieces(dst, refill=True)
+    bad = worse(pieces1)
+    name = lambda by: ", ".join(k.split("/")[-1] for k in by) or "none"
+    print("stitch_rc3: KiCad's nets in pieces before %d (%s), after %d (%s)%s" % (
+        len(pieces0), name(pieces0), len(pieces1), name(pieces1),
+        ("  <- MORE: %s; do not use this board" % ", ".join(n.split("/")[-1] for n in bad)) if bad else ""), flush=True)
+    return (1 if bad else 0), out
 
 
 def near_gnd_edge(g, x, y, a, e):
@@ -494,4 +606,4 @@ def near_gnd_edge(g, x, y, a, e):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

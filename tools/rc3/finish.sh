@@ -92,7 +92,8 @@ for st in ${STEPS//,/ }; do
     pll) stage pll; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/$N.kicad_pcb +3V3_PLL --layers F.Cu,B.Cu,In2.Cu,In3.Cu \
           --min 0.2 --widths 1.6,1.4,1.2,1.0,0.8,0.6,0.5,0.4 --chunk 1.0 --rounds 8 > $S/log.txt 2>&1 || {
           echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
-    stitch) stage stitch; nice -n 15 $KP tools/rc3/stitch_rc3.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
+    stitch) stage stitch; nice -n 15 $KP tools/rc3/stitch_rc3.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {   # (the coordinator,
+          echo "finish.sh: stitch_rc3's guard left a net in more pieces (see $S/log.txt)"; exit 2; };;   # 2026-12-11: its guard)
     fence) stage fence; nice -n 15 $KP tools/rc3/fence_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
              echo "finish.sh: fence_vias left more nets in pieces (see $S/log.txt): stopped"; exit 2; };;
     grow) stage grow; nice -n 15 $KP tools/rc3/grow_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
