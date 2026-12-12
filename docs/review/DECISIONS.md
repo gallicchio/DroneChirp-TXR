@@ -1295,3 +1295,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - zt takes the same two nets whole as gen_zt_tx6 (build/rc3/rc3_slow_zt_tx6.json). Its plan test is ztp6.
   - A closure step that relays DET_CLK's rows sets DRONECHIRP_EARLY=SPI_SCK,DET_CLK. Otherwise join_near rejoins a
     displaced +3V3 round the row end before DET_CLK routes, which sealed it in g2.
+- **The pocket's joint trial and its pass rule (coordinator, 2026-12-12, by `date`: pk1's go at 10:05, pk2a's before
+  12:32).**
+  - pk1 trialled the 20 nets of the x 26-48, y 62-100 pocket together at the plan point. It closed 19 of 20, but
+    PLL_CSB at R420.2 was walled by DET_CLK and SNS_CML's In3 rows, and +3V3, +3V3_RF and R544's heater rail ended in
+    pieces.
+  - pk2a pins pb29's in-pocket +3V3 and +3V3_RF copper as rows, routes PLL_CSB first and uses 24 negotiation rounds.
+  - **Pass:** all 20 nets whole and no in-pocket rail in pieces. A rail broken outside the box by trial copper that
+    won't be frozen doesn't count. g10.5's plan test must then show every rail whole. Net-(C509-Pad2) is not frozen.
+  - **Fallbacks:** if SNS_CML's rows are the only wall left, SNS_CML joins the trial list before any part moves.
+    After that, parts move 1-2 mm west.
+- **Revision 10's closure tables are planned after the lanes and gated at the pairs (coordinator, 2026-12-12 12:37 by
+  `date`; awaiting the table-off trial a24s_tf8x that confirms the cause).**
+  - On f8, a table item laid before the lane planner did three things:
+    - It changed TX1's fan-outs at J1.
+    - It let the plan place a lane return via (37.08, 5.06), which cut SRC's TX1_N fan-out at the import.
+    - It refused CLK_Q0's lane.
+  - The result was 20 nets in pieces with 34 links, fast nets among them.
+  - **The fix:**
+    - The tables are planned against the plan-stage board after the lanes, with keep-outs (the lane planner's own
+      clearances) around lane fan-outs, via pairs and return-via spots.
+    - SZG_*, VIO and R_GA in lane 0's west pocket go to the router.
+    - Every full launch is gated by a stop-after-pairs run whose lane lines, return-via counts, LANE REFUSED lines and
+      fast-net meets equal f7's/e7's.
+  - The recipe is one script, so it can be re-run on the post-pocket 9f board, which will be the release SRC.
+    f comes before e.
