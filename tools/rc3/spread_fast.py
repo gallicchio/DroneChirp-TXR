@@ -1,4 +1,4 @@
-"""spread_fast.py IN OUT [--gap 0.30] [--target 0.36] [--run 2.0] [--layers F.Cu,B.Cu] -- (the coordinator, 2026-12-12)
+"""spread_fast.py IN OUT [--mode fast|clock] [--gap] [--target] [--run] [--angle] [--layers F.Cu,B.Cu] -- (the coordinator, 2026-12-12)
 move other nets' tracks off a fast net's track where they run beside it on the same layer (fast_neighbours.py's case):
 a track of a non-ground, non-fast net, roughly parallel (within 20 deg) to a fast net's track, nearer than --gap mm edge
 to edge over more than --run mm summed, is cut into three: a 45-degree jog out at each end and its middle moved away by
@@ -8,6 +8,7 @@ on OUT: if OUT has more unconnected items or more clearance-type items than IN, 
 only those that add nothing are kept; a move refused at --target is tried again at the least move that clears --gap.  Prompted by dry8_zt8a's +3V3 beside TX1_P (F.Cu, 11.3 mm at 0.20 mm) and
 both lines' F9PB_3V3 beside REFCLK_N (B.Cu, 13.1 mm at 0.25 mm), which RC2.1 doesn't have.  KiCad's Python."""
 import argparse
+import fnmatch
 import math
 import os
 import shutil
@@ -25,19 +26,41 @@ FAST_NAMES = ("INJ", "LOOP", "REFCLK", "P2C_CLK", "TX0_", "TX1_", "RX0_", "RX1_"
               "U104-IN", "U104-OUT", "U201-D", "U301-D", "REF_OUT", "SQ_")       # gen/routes.FAST_NAMES
 
 
+# --mode clock (the coordinator, 2026-12-12, after a23f_g2f_s208's REF_OUT2N beside SNS_SCL, In3 3.3 mm within 0.50):
+# clk_clear.py's rule instead -- a switching net's track off a clock's, gap 0.50, run 1.0, 30 deg (lists copied from it)
+CLOCKS = ("*REFCLK_P", "*REFCLK_N", "*P2C_CLK_P", "*P2C_CLK_N", "*CLK_Q0P", "*U103-Q0_N*", "*CLK_Q2P", "*U103-Q2_N*",
+          "*CLK_S0_P", "*CLK_S0_N", "*CLK_S1_P", "*CLK_S1_N", "*U102-RFout*", "*U103-CLK*", "*REFCLK2_P", "*REFCLK2_N",
+          "*REF_OUT2P", "*REF_OUT2N", "*REF_SQIN*", "*U104-OUT*", "*U104-IN*")
+SWITCHING = ("*SPI_SCK", "*SPI_MOSI", "*PLL_CSB", "*SNS_SCL", "*SZG_SCL", "*PWM*")
+
+
 def is_fast(n):
+    if MODE == "clock":
+        return any(fnmatch.fnmatch(n, p) for p in CLOCKS)
     return any(s in n for s in FAST_NAMES)
+
+
+def is_other(n):
+    if MODE == "clock":
+        return any(fnmatch.fnmatch(n, p) for p in SWITCHING)
+    return n not in ("GND", "") and not is_fast(n)
 
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 
 ap = argparse.ArgumentParser()
 ap.add_argument("inp")
 ap.add_argument("out")
-ap.add_argument("--gap", type=float, default=0.30)
-ap.add_argument("--target", type=float, default=0.36)
-ap.add_argument("--run", type=float, default=2.0)
+ap.add_argument("--mode", choices=("fast", "clock"), default="fast")
+ap.add_argument("--gap", type=float, default=None, help="fast 0.30, clock 0.50")
+ap.add_argument("--target", type=float, default=None, help="fast 0.36, clock 0.56")
+ap.add_argument("--run", type=float, default=None, help="fast 2.0, clock 1.0")
+ap.add_argument("--angle", type=float, default=None, help="degrees from parallel: fast 20, clock 30")
 ap.add_argument("--layers", default="F.Cu,B.Cu")
 a = ap.parse_args()
+MODE = a.mode
+for k, f, c in (("gap", 0.30, 0.50), ("target", 0.36, 0.56), ("run", 2.0, 1.0), ("angle", 20.0, 30.0)):
+    if getattr(a, k) is None:
+        setattr(a, k, f if MODE == "fast" else c)
 
 
 def save(b, path):
@@ -61,7 +84,7 @@ def candidates(b):
     obj = {}
     for L, ts in by_layer.items():
         fast = [t for t in ts if is_fast(t.GetNetname())]
-        other = [t for t in ts if t.GetNetname() not in ("GND", "") and not is_fast(t.GetNetname())]
+        other = [t for t in ts if is_other(t.GetNetname())]
         for f in fast:
             x1, y1, x2, y2 = mm(f.GetStart().x), mm(f.GetStart().y), mm(f.GetEnd().x), mm(f.GetEnd().y)
             L1 = math.hypot(x2 - x1, y2 - y1)
@@ -71,7 +94,7 @@ def candidates(b):
             for o in other:
                 a1, b1, a2, b2 = mm(o.GetStart().x), mm(o.GetStart().y), mm(o.GetEnd().x), mm(o.GetEnd().y)
                 L2 = math.hypot(a2 - a1, b2 - b1)
-                if L2 < 1e-6 or abs(ux * (a2 - a1) / L2 + uy * (b2 - b1) / L2) < math.cos(math.radians(20)):
+                if L2 < 1e-6 or abs(ux * (a2 - a1) / L2 + uy * (b2 - b1) / L2) < math.cos(math.radians(a.angle)):
                     continue
                 t1, t2 = (a1 - x1) * ux + (b1 - y1) * uy, (a2 - x1) * ux + (b2 - y1) * uy
                 lo, hi = max(0.0, min(t1, t2)), min(L1, max(t1, t2))
@@ -135,8 +158,8 @@ def main():
     base = drc(a.inp, clear=True)
     base_u, base_c = base[1], base[2]
     cand = candidates(b)
-    print("spread_fast: %d tracks to move (gap under %.2f mm, run over %.1f mm, %s); IN unconnected %d, clearance %d" % (
-        len(cand), a.gap, a.run, a.layers, base_u, base_c), flush=True)
+    print("spread_fast %s: %d tracks to move (gap under %.2f mm, run over %.1f mm, %s); IN unconnected %d, clearance %d" % (
+        MODE, len(cand), a.gap, a.run, a.layers, base_u, base_c), flush=True)
     done = []
     for k, (t, nrm, d, fn) in cand.items():
         net, at = t.GetNetname(), (round(mm(t.GetStart().x) - 30, 2), round(mm(t.GetStart().y) - 15, 2))
@@ -176,7 +199,7 @@ def main():
         r = drc(a.out, clear=True)
     for _, _, net, at, d, fn, _n in kept:
         print("  moved %s at %s by %.2f mm off %s" % (net, at, d, fn.split("/")[-1]))
-    print("spread_fast: %d of %d moved; OUT unconnected %d, clearance %d -> %s" % (len(kept), len(cand), r[1], r[2], a.out))
+    print("spread_fast %s: %d of %d moved; OUT unconnected %d, clearance %d -> %s" % (MODE, len(kept), len(cand), r[1], r[2], a.out))
 
 
 main()
