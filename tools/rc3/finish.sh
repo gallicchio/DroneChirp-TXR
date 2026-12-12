@@ -14,8 +14,6 @@
 #            fine-pitch pins kept narrow (on z2's board 1.158 % -> 0.897 %, DRC clean).  (the coordinator, 2026-12-11)
 #            From 0.20 mm up, as cml: pb17's rails router laid +3V3_PLL at 0.2 mm (2.369 %), which --min 0.25 left as
 #            it was; from 0.20 the same board goes to 1.282 % (pll_test, dc.py)
-#            (the coordinator, 2026-12-12; DECISIONS "g10.3b accepted") then +3V3_RF's east trunk, --box 55,29,79,76 board mm,
-#            In2/B/F, from 0.35 up: on pb28 +3V3_RF 0.826 % -> 0.700 %, unconnected and clearance items unchanged (rfwa_pb28)
 #   cml      (the coordinator, 2026-12-10) widen_net.py +2V5_CML from 0.20 mm up, as pll: the release bar's dc IPC row
 #            (g8b's 0.20 mm In2 row at 0.615 A); on dry_zv93 the row is "ok" (2.5 mm, short) and every rail passes
 #   split    (the coordinator, 2026-12-10) tools/rc3/split_fix.py: JLC in5_split, the In2 zone outlines edited along
@@ -91,16 +89,9 @@ for st in ${STEPS//,/ }; do
     tp) stage tp; nice -n 15 python3 tools/rc3/move_part.py $prev $S/$N.kicad_pcb TP424 --within TP414:9.5,TP413:9.5 \
           --near 43.5,33.5 > $S/log.txt 2>&1;;
     islands) stage islands; nice -n 15 python3 tools/rc3/gnd_islands.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1;;
-    pll) stage pll; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/pll_only.kicad_pcb +3V3_PLL --layers F.Cu,B.Cu,In2.Cu,In3.Cu \
+    pll) stage pll; nice -n 15 $KP tools/rc3/widen_net.py $prev $S/$N.kicad_pcb +3V3_PLL --layers F.Cu,B.Cu,In2.Cu,In3.Cu \
           --min 0.2 --widths 1.6,1.4,1.2,1.0,0.8,0.6,0.5,0.4 --chunk 1.0 --rounds 8 > $S/log.txt 2>&1 || {
-          echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; }
-          # (the coordinator, 2026-12-12) then +3V3_RF's east trunk, boxed.  (agent 23) The +3V3_PLL pass writes
-          # pll_only.kicad_pcb itself, so widen_net puts pll_only.kicad_pro/.kicad_dru beside it for the second pass to
-          # copy (a mv of the board alone left them out: FileNotFoundError on pllt_pb27)
-          nice -n 15 $KP tools/rc3/widen_net.py $S/pll_only.kicad_pcb $S/$N.kicad_pcb +3V3_RF --layers In2.Cu,B.Cu,F.Cu \
-          --box 55,29,79,76 --min 0.35 --widths 1.2,1.0,0.8,0.6,0.5 --chunk 1.0 --rounds 8 >> $S/log.txt 2>&1 || {
-          echo "finish.sh: widen_net (+3V3_RF) grew KiCad's unconnected count (see $S/log.txt)"; exit 2; }
-          rm -f $S/pll_only.kicad_pcb $S/pll_only.kicad_pro $S/pll_only.kicad_dru;;
+          echo "finish.sh: widen_net grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
     stitch) stage stitch; nice -n 15 $KP tools/rc3/stitch_rc3.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {   # (the coordinator,
           echo "finish.sh: stitch_rc3's guard left a net in more pieces (see $S/log.txt)"; exit 2; };;   # 2026-12-11: its guard)
     fence) stage fence; nice -n 15 $KP tools/rc3/fence_vias.py $prev $S/$N.kicad_pcb > $S/log.txt 2>&1 || {
