@@ -6,7 +6,9 @@ pin necks) on --layers is cut into pieces about --chunk mm long, every piece set
 (the board's own rules beside IN, zones refilled) decides: a piece in any clearance, hole, short or edge violation steps
 down to the next width, and finally back to its own; DRC runs again until clean.  Nothing of another net is moved.
 Then the zones are refilled; KiCad's unconnected count before and after is printed and must not grow (exit 1 if it
-does).  KiCad's Python, DRONECHIRP_REV=rc3."""
+does).  KiCad's Python, DRONECHIRP_REV=rc3.
+(agent 23, 2026-12-12; the coordinator's ruling on pb28) --box X0,Y0,X1,Y1 (board mm, the outline's corner at (0, 0)):
+only tracks with both ends inside the box: +3V3_RF's east trunk (55, 29)-(79, 76), not the whole rail."""
 import json, math, os, shutil, subprocess, sys, tempfile
 
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,7 +58,8 @@ def unconnected(board):
 
 def main():
     a = sys.argv[1:]
-    opt = {"--widths": "1.6,1.2,1.0", "--min": "0.35", "--chunk": "2.0", "--layers": "F.Cu,B.Cu", "--rounds": "8"}
+    opt = {"--widths": "1.6,1.2,1.0", "--min": "0.35", "--chunk": "2.0", "--layers": "F.Cu,B.Cu", "--rounds": "8",
+           "--box": ""}
     for k in list(opt):
         if k in a:
             i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
@@ -75,6 +78,10 @@ def main():
     layers = {b.GetLayerID(L) for L in opt["--layers"].split(",")}
     tracks = [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname().split("/")[-1] == net
               and t.GetLayer() in layers and mm(t.GetWidth()) >= wmin - 1e-6]
+    if opt["--box"]:
+        x0, y0, x1, y1 = [float(v) for v in opt["--box"].split(",")]
+        inb = lambda p: x0 <= mm(p.x) - 30 <= x1 and y0 <= mm(p.y) - 15 <= y1      # board mm: KiCad - (30, 15)
+        tracks = [t for t in tracks if inb(t.GetStart()) and inb(t.GetEnd())]
     pieces = []                                 # (track, its own width)
     for t in tracks:
         s, e, w = t.GetStart(), t.GetEnd(), t.GetWidth()
@@ -93,8 +100,9 @@ def main():
             b.Add(u)
             pieces.append((u, w))
     total = sum(mm(p.GetLength()) for p, _ in pieces)
-    print("widen_net: %s: %d tracks of %.2f mm or more on %s, %.1f mm, cut into %d pieces" % (
-        net, len(tracks), wmin, opt["--layers"], total, len(pieces)), flush=True)
+    print("widen_net: %s: %d tracks of %.2f mm or more on %s%s, %.1f mm, cut into %d pieces" % (
+        net, len(tracks), wmin, opt["--layers"], (" in the box " + opt["--box"]) if opt["--box"] else "", total,
+        len(pieces)), flush=True)
     # (the router's keep_narrow) a piece with an end within NARROW mm of a fine-pitch chip's pad (pads under 0.8 mm
     # apart, centre to centre) keeps its own width: at a fine pin the pad's width is the rule (CLAUDE_PCB.md section 5)
     fine = []
