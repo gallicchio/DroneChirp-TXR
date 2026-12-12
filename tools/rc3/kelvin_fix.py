@@ -11,6 +11,10 @@ board written to OUT.  It prints what it did; run checks.py --only kelvin, tools
 Guard: KiCad's DRC (refilled) on the input and on the result; if the result has more nets in pieces or more clearance
 items (clearance, hole_clearance, shorting_items, tracks_crossing, copper_edge_clearance, hole_to_hole), the input is
 written to OUT unchanged and the exit is 1.  Dangling plan stubs are left for the finish's clean step.
+(agent 23, 2026-12-12) A plan item whose copper meets another net's track, via or pad on the board (--clear, 0.15 mm,
+the netclass clearance) is not added, and is printed as skipped: a23f_f2_d3s195's kelvin step took pb26's dangling
+(69.1, 64.8) via and its F stub (g10.2 left them out of the hard rows; the rails router lays them on the plan test) onto
+d3s195's +3V3_RF via (69.3, 64.9), and the guard threw the whole repair away.
 KiCad's Python (tools/kienv.py)."""
 import os, sys, json, math, shutil, argparse, tempfile, subprocess, pcbnew
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +25,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("board"); ap.add_argument("plan"); ap.add_argument("out")
 ap.add_argument("--r", type=float, default=3.2, help="plan copper within this of the pin is put back (mm)")
 ap.add_argument("--rdel", type=float, default=1.3, help="board inner-layer copper within this of the pin, not in the plan, is deleted")
+ap.add_argument("--clear", type=float, default=0.15, help="a plan item nearer another net's copper than this is skipped (mm)")
 ap.add_argument("--pins", default="U201.12,U301.12", help="the pins to repair (default checks.py KELVIN_PINS)")
 a = ap.parse_args()
 PINS = [tuple(p.split(".")) for p in a.pins.split(",")]
@@ -51,7 +56,26 @@ def near(t, x, y, r=None):
     return min(math.hypot(mm(s.x) - x, mm(s.y) - y), math.hypot(mm(e.x) - x, mm(e.y) - y)) < r
 
 
-added = deleted = 0
+CU = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)
+
+
+def meets(t, net):
+    """The board's copper of another net that plan item T (a PCB_TRACK or PCB_VIA of the plan) comes within --clear of."""
+    layers = [L for L in CU if t.IsOnLayer(L)] if t.GetClass() == "PCB_VIA" else [t.GetLayer()]
+    gap = iu(a.clear) - 1
+    for L in layers:
+        sh = t.GetEffectiveShape(L)
+        for o in B.GetTracks():
+            if o.GetNetname() != net and o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(sh, gap):
+                return "%s %s on %s" % (o.GetClass()[4:].lower(), o.GetNetname(), B.GetLayerName(L))
+        for fp in B.GetFootprints():
+            for q in fp.Pads():
+                if q.GetNetname() != net and q.IsOnLayer(L) and q.GetEffectiveShape(L).Collide(sh, gap):
+                    return "pad %s.%s %s on %s" % (fp.GetReference(), q.GetNumber(), q.GetNetname(), B.GetLayerName(L))
+    return None
+
+
+added = deleted = skipped = 0
 for ref, num in PINS:
     x, y, net = pad_xy(B, ref, num)
     px, py, pnet = pad_xy(P, ref, num)
@@ -65,6 +89,11 @@ for ref, num in PINS:
     nc = B.FindNet(net)
     for k, t in pk.items():
         if k in mk:
+            continue
+        why = meets(t, net)
+        if why:
+            skipped += 1
+            print("kelvin_fix: %s.%s skip %s (meets %s)" % (ref, num, k, why))
             continue
         if t.GetClass() == "PCB_VIA":
             n = pcbnew.PCB_VIA(B)
@@ -81,7 +110,8 @@ for ref, num in PINS:
             print("kelvin_fix: %s.%s delete %s" % (ref, num, k))
 pcbnew.ZONE_FILLER(B).Fill(B.Zones())
 B.Save(a.out)
-print("kelvin_fix: %d plan items added, %d inner-layer items deleted -> %s" % (added, deleted, a.out))
+print("kelvin_fix: %d plan items added, %d skipped (another net's copper), %d inner-layer items deleted -> %s" % (
+    added, skipped, deleted, a.out))
 
 CLR = {"clearance", "hole_clearance", "shorting_items", "tracks_crossing", "copper_edge_clearance", "hole_to_hole"}
 

@@ -1046,6 +1046,41 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       low-bandwidth. A second net routed beside the first (pn11/pn12) gave the same copper.
     - Next: pb25 (plan test; pb24's gates, the four U301-end conditions, check_pair), then the 9f finish rehearsal
       with FIX_PLAN = pb25's rails board (kelvin PASS after the kelvin step). P and N are soft in any later rip.
+  - **g10.2b replaces g10.2, with R395 0.10 mm east on 9f (coordinator, 2026-12-12 00:51 by `date`).**
+    - Why g10.2 failed: pn10's pair was routed on d3s195's copper, not on the plan's, so pb25 refused 21 rows. Rows
+      meant for the plan come from a trial on the plan.
+    - The plan trials pt1 to pt13 showed the pair's only sane route (pt2: N's north-east escape, then east and south)
+      takes both feeds of +3V3_RF's island at U812.6/C835.1. With the rails done and a 30 M budget, pt13 found the
+      island walled in by the pair itself, so it couldn't be re-fed.
+    - Both nets leaving south-west needs two tracks between U301's EP via (66.83, 63.24) and R395.1. The trials:
+      - R395 unmoved (pt20, pt21): the second net is walled in.
+      - R395 0.10 mm east, P then N (pt14): both whole.
+    - Kept: U301's EP keeps its 4 vias (ep_vias is a release gate). The Kelvin via (68.1, 64.3) stays on U301.12's
+      pin, the via's anchor. It sits inside R395.1 at every shift and is better centred at 0.10 than before.
+    - Placement: tools/rc3/placement_rc3_9f.json a1975d20ef68 to fa51c308fba9 (only R395, (68.53, 64.056) to (68.63,
+      64.056) B). tools/rc3/moves_9f.json 0f189967c618 to 842f53c8729b. Plan build/rc3/rc3_slow_g102b.json
+      df2ed9cacf6c (103 nets, 3055 items), from pt14.
+    - pt14:
+      - 0 refused at the plan point; rails whole; check_pair 0.
+      - P 34.3 mm with 5 vias, N 31.6 mm with 4 vias. N is 0.262 mm from R395.1.
+      - Sense loop to C447: 12.8 mm2 (g10.2: 70.8).
+      - Only +3V3_RF's U812 feed changes against pb24: 12 items in place of 18. The other rails' rows_vs_net are 0.
+    - Accepted when pb26 passes: 0 refused, rails whole, +3V3_RF at most 0.80 %, +3V3_PLL at most 1 %, pb24's gates no
+      worse (pdn allowing U410), the four U301-end conditions, check_pair 0. Kelvin PASS is checked in the 9f finish
+      rehearsal.
+    - **Accepted 01:40 by `date`, as g10.2b1** (bf912ff13ed7). It is g10.2b plus a 0.22 mm stub carrying P's In2 row to its
+      via's centre at (50.5, 81.2): the router stops a track 0.2236 mm from a via's centre, inside the ring, but KiCad
+      joins only to about 0.200 mm. Full builds mend such ends in tidy.snap_to_vias; the plan-test rails board is saved
+      before that step.
+      - pb26: 0 refused; rails whole; check_pair 0; loop 12.8 mm2. PLL test: +3V3_RF 0.769 % (worst U203), +3V3_PLL
+        0.690 %, +2V5_CML 0.116 %.
+      - Gates against pb24: pdn 16/50 (same); cavity 4 (5); checks 10 FAIL (same rules); tp_ground 1 (2); power_vias
+        200 (194; the new pair and feed vias, before grow); DRC unconnected 198 (same).
+    - Reading rule: a net in pieces on a plan test's rails board doesn't count against the plan if
+      build/rc3/a23/row_ends.py puts the piece on a RING or NEAR row end.
+    - kelvin_fix now skips a plan item that would land within 0.15 mm of another net's copper, and prints it. In f2 on
+      d3s195, pb26's dangling (69.1, 64.8) via met +3V3_RF's via at (69.3, 64.9), and the guard dropped the whole
+      repair. On zt's dry8 board the new version gives the old result: 8 added, 0 skipped.
 - **A cut-off decoupling ground pad is a release blocker (2026-12-11 16:26).** C280 pad 2's GND piece is still apart after the finish rehearsal's islands step. If no spot beside the pad is found, a GND via goes in the pad (via-in-pad is allowed on this board).
 - **Revision 10, Phase 2: the bias block's layout and its planned copper (pod agent 24, 2026-12-11 17:05 by `date`;
   the coordinator's rulings of 15:10, 15:41 and 16:40 applied).**
@@ -1083,3 +1118,97 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Process slip, fixed in about 2.5 minutes:** tools/rc3/r10_bias (a directory) broke launch.sh's md5 step
     (`md5sum tools/rc3/*` exits 1 on a directory) from 16:55:20 to 16:57:48. The directory moved to tools/r10_bias.
     No other agent's launch fell in that window.
+- **Revision 10, Phase 2: the f5 / e5 dry runs and the UBLOX jacks at 14.0 mm (pod agent 24, 2026-12-11 21:10 by
+  `date`; the coordinator's rulings of 17:1x and on f5 applied).**
+  - **Dry-run cost (nets in pieces at the end, KiCad's DRC):** f5 (9f, SRC a23f_d1s191) 14 against SRC's 7; e5 (9e,
+    SRC a24_zt4s2) 17 against SRC's 5. No bias net in pieces on either. f6 / e6 report the same figure (e6 on
+    a24_zt8a's board, SRC 3).
+  - **KEEP_RAILS, compared at import (the coordinator's ruling):** f3 (auto) 68 nets touched, 46 in pieces; f2 (rip)
+    72 and 50. apply_r10.sh keeps the rip as its default: a kept rail drops planned items SRC lacks beyond 1.5 mm of a
+    moved pad, and on revision 10 that is the skeleton's +5V via at lane 0 (10.3, 46.55). KEEP_RAILS=auto is a VAR=
+    option.
+  - **J703 / J803 at y 51.1, 14.0 mm below J701 / J801 (the owner's torque-wrench rule; the new jacks move, the old
+    stay).** It fits on both lanes. rc3_split.PIN_UB, J703 and D702 move 1.3 mm south; r10_gen and tools/r10_bias read
+    the jack rows from rc3_split. The limiter rows are laid again, clear of the moved legs and launch boxes:
+    - Lane 0: the row starts lower. C759 sits at U750's IN pin, west of the leg (1.54 mm, pin to pad). TP750 is
+      south, with its new ground pad TP751 beside it.
+    - Lane 1: J302's courtyard closes the south. U850 sits at y 56.4, 0.15 mm under the launch box. C859 is at
+      (77.7, 58.7), 1.49 mm from IN. R854 moves to B.Cu under U850, between FLT's via and +3V3's; those vias stand in
+      U850's pads (via-in-pad, allowed). TP850 and TP851 sit by J302.
+    - Skeletons were re-routed on a24s_plan_g's own copper: 0 failures, 0 check problems. Plan-only builds with the
+      table: 9f and 9e, 0 refused.
+    - On 9f's filled plan: jack_spacing PASS at 14.0; decoupling PASS; tp_ground PASS for both FLT pads (1.5 and
+      2.2 mm to their ground pads).
+  - **Q504's pour, redrawn for the moved legs:**
+    - The new outline follows arcs of 0.3 mm round the legs from y 53.6, runs the east part down to y 61.0 round
+      C280/C281, and goes west to x 1.3.
+    - Drawn: 126.8 mm2 plus the 8.0 mm2 tongue. Filled on 9f's planned board: 125.7 mm2 (checks.py drain_pour,
+      D3 120). The rectangles alone gave 124.1. The routed f5 lost 3.2 against its plan.
+  - **Fence vias on the UBLOX lines (fix 3), planned in rc3_split.UB_FENCE:** lane 0 has 4 and lane 1 has 5, 0.6-1.0 mm
+    off the line's centre. They sit outside the launch boxes, clear of the skeleton, R543's drain pad and the bias's
+    In2 rows. f5 had G0_UB 0.22 and G1_UB 0.00 vias a mm.
+  - **TX0's reserve, ground vias:**
+    - The top band has room for one via only, SRC's own spot at (16.5, 46.0). R546's pad on B.Cu (x 15.8-19.2,
+      y 44.35-45.6), three In3 rows (TX_EN_3V3, SNS_CML and Net-(D402-K) at x 17.1-18.4) and THERM_N on B.Cu at y 46.5
+      fill the rest.
+    - Four more are planned just outside the reserve's north-east corner, inside the counted box (x 14.5-21,
+      y 43-58.5), at spots free on the plan and on SRC: (19.75, 43.2), (19.7, 44.05), (20.5, 43.65) and (20.85, 45.2).
+    - The count for f6 is reported against SRC's 17 (f5: 10).
+    - (21:59) Ten of SRC's 17 stand inside the reserve, where TX0's meander now runs. Four more ground vias are
+      planned outside it, free on f5's board: (14.52, 45.3), (14.52, 47.4), (14.52, 48.85) beside TX0's F.Cu run, and
+      (20.5, 54.2). f7 / e7 carry them; e5's stitch had already put its own vias on the first three.
+    - TX0's layer change at y 31.2: the finished f5 and SRC boards are the same there. TX0_N's one ground via within
+      1 mm, (16.37, 30.53), misses the F.Cu and B.Cu fills on both boards. The stitch step's own free-spot test finds no
+      spot 0.6-1.0 mm from either via on f5. The extra "still" in f5's stitch log ("joined no fill") reflects the board
+      as it stood when the stitch step ran.
+  - **Heater string 4, R544-Pad2 (the coordinator: vias accepted on numbers):** dc.py on f5 gives 0.5 A on a 0.6 mm
+    B.Cu track with no vias: a 1.03 C rise and a 3.89 mV drop. SRC d1s191 gives 0.4 mm on In3: a 3.78 C rise and
+    16.49 mV. power_vias_dc is compared item by item with SRC's on f6.
+  - **The splitter on the moved copper (sim/gnss_splitter.py):**
+    - UBLOX run: block_to_jack 8.98 -> 10.28 mm; choke to ESD 2.785 -> 4.085 mm.
+    - Margin 0.18 -> 0.16 dB; worst of 200 draws 0.04 -> 0.02.
+    - Loss: UBLOX 3.82 -> 3.84 dB; pod 3.66.
+    - Isolation 26.24 -> 26.25 dB.
+    - Return loss: UBLOX 17.53 -> 17.31; pod 25.29; ANT at L1 20.79 -> 21.01.
+    - No bound fails, so no retune.
+  - **f5 against SRC item by item (21:15-21:40), with fixes carried by f7 / e7 (f6 / e6 run on for information):**
+    - Q504's tongue met heater string 4's row out of Q504.3 (HEAT4_I, SRC's and the slow table's). The router went
+      round it on three 0.45 mm vias, which power_vias_dc counted as three new items. Fix: the tongue's south-west
+      corner is cut 0.65 mm off the row, and its cut boxes stay clear of the row. The row now stays on both lines.
+    - Net-(R545-Pad2)'s two SRC vias stand in TX0's revision-10 reserve, and rework rule (b) drops them. The router's
+      pair landed 1.7 mm apart, so power_vias also called them "lone". Fix: the hop is planned in rc3_split.R545_HOP:
+      0.60/0.30 vias 1.4 mm apart at the reserve's east edge, In3 between them. It passes power_vias on the plan
+      (SRC's own pair fails it for size).
+    - label_check now reads gen/silk.py's R10_LABELS on a board with J703. f5's 8 label failures were all this.
+    - KiCad's courtyard test on the plan, and the parts re-laid:
+      - Lane 0: TP750 and TP751 sit side by side below R754 and R759; C756 moves 0.15 mm west, off L754.
+      - Lane 1: C859 is turned 90 east of U850, its pads facing U850.1 and U850.2 on F.Cu (1.61 mm), clear of
+        J302's courtyard.
+      - Lane 1: TP850 and TP851 sit on B.Cu under U850. F.Cu between U301, R303, R859 and J302 holds one 2.1 mm
+        test-pad courtyard, not two.
+      - The skeletons were re-routed (0 failures). Plans with the table: 0 refused on both lines.
+      - 9f's filled plan: drain_pour 125.1 mm2, jack_spacing PASS, decoupling PASS, tp_ground PASS for both FLT pads,
+        and no courtyard overlap in the bias areas.
+    - Explained, not fixed:
+      - (Fixed after all, at the coordinator's request, 21:47.) shunt_gnd: the 14 new RF shunts' ground vias now sit
+        0.28 mm from their pad's edge (D70x, C75x and their lane-1 kin), under SHUNT_REACH 0.3. Only the ground stubs
+        get shorter; no RF copper moves. Measured on both lines' plans; the skeletons were re-routed round the moved
+        C750 / C752 vias.
+      - fence_density adds 4 nets: the splitter cuts the old jack line in three (G?_JACK short, G?_SP the old long
+        run, G?_UB new).
+      - The tongue overlaps the main pour by 0.05 mm: one KiCad zones_intersect item on the plan. clean_drc merges
+        two same-net zones that intersect on one layer, so the finished board loses the item; drain_pour is to be read
+        after that step.
+- **FRONTEND 3.3's EM check (P29) is added to RC3's release list (coordinator, 2026-12-12 00:56 by `date`).**
+  - On RC3 the release gate held FRONTEND 3.3 only geometrically (P29's keep-out, launch_check --gnss-keepout, which
+    passes on d1s191). The EM confirmation, strip_iso p5/p6, ran only on RC2, the fix board and RC2.1 (RC2.1: l1_l1
+    75.2 dB, l1_l5 79.8). Its model hard-codes RC2.1's window and cans, and RC3 moved lane 1's strip 6 mm south.
+  - From now on the RC3 version is gnss0_r10 / gnss1_r10 run with P29's endings: --nb7 U301, and --rl on TX1's DC
+    blocks and VT decoupler, as in build/s4/runs/rc21_P29L1e5.sh.
+    - It runs on the final board, both lanes, TX into the pod line (J801/FL801) and into UBLOX.
+    - Bars: 59 dB at L1 for the pod line; 59 at L1 and 67 outside for UBLOX. Item 11 (89 dB echo) keeps its recipe.
+  - Why P29's endings: TX1's DC blocks conduct at GHz into the balun. The stock model leaves open stubs at
+    C301.2/C302.2, which isn't the hardware. The stock number is reported beside each P29 number.
+  - Prompted by revision 10's f5: lane 1's pod line read 39.8 dB under the stock model, against SRC's 53.2 under the
+    same model. r10srcp measures SRC under P29's endings. If SRC fails 59 there too, it goes to the owner as a
+    pre-existing RC3 problem.
