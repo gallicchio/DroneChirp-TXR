@@ -1212,3 +1212,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - Prompted by revision 10's f5: lane 1's pod line read 39.8 dB under the stock model, against SRC's 53.2 under the
     same model. r10srcp measures SRC under P29's endings. If SRC fails 59 there too, it goes to the owner as a
     pre-existing RC3 problem.
+  - **SRC's baseline under P29's endings (r10srcp, d1s191, lane 1, TX1 into FL801.1; 02:52 by `date`):** C301.1 73.4 dB at L1
+    (1610 MHz) and 67.6 outside (1205 MHz); C302.1 62.2 at L1 (1610 MHz) and 62.1 outside (1615 MHz). Stock gave 77.4 / 66.7 and
+    59.3 / 59.2. So SRC passes 59; there is no pre-existing FRONTEND 3.3 failure on RC3. Revision 10's lane-1 bar under P29: at least
+    59 dB and within 1 dB of these legs.
