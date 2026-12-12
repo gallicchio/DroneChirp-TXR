@@ -1032,6 +1032,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       PASSes after the finish's kelvin step.
     - Not taken: moving the feed via to (65.5, 65.3), which leaves 0.195 mm to C398.1, under the rule; and re-routing
       U301-R's B rows, which stay hard.
+  - **g10.2 approved 20:16 by `date`:** build/rc3/rc3_slow_g102.json (43daa8f01455; 103 nets, 3057 items) in
+    build/rc3/a23/gen_g102. The pair comes from trial pn10: P leaves TH301 south-west past the feed via; N leaves
+    north-east through a via at (68.92, 61.45), 0.571 mm from INJ1_P. check_pair finds nothing under 0.55 mm to a fast
+    net or under 0.15 mm to anything else; the nearest the pair comes to R395's tap is 0.328 mm.
+    - The sense loop is 70.8 mm2 from TH301 to C447, with HEAT1_I inside it in plan. It is accepted: the heaters are
+      linear pass devices whose PWM set points are RC-filtered, so their current is near DC, and the NTC reading is
+      low-bandwidth. A second net routed beside the first (pn11/pn12) gave the same copper.
+    - Next: pb25 (plan test; pb24's gates, the four U301-end conditions, check_pair), then the 9f finish rehearsal
+      with FIX_PLAN = pb25's rails board (kelvin PASS after the kelvin step). P and N are soft in any later rip.
 - **A cut-off decoupling ground pad is a release blocker (2026-12-11 16:26).** C280 pad 2's GND piece is still apart after the finish rehearsal's islands step. If no spot beside the pad is found, a GND via goes in the pad (via-in-pad is allowed on this board).
 - **Revision 10, Phase 2: the bias block's layout and its planned copper (pod agent 24, 2026-12-11 17:05 by `date`;
   the coordinator's rulings of 15:10, 15:41 and 16:40 applied).**
