@@ -979,6 +979,11 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     them. Moved within the rulings: U508 + C513 between J703's north legs (inside THERMAL 12's box); U505 + C510 its
     mirror (no stated tolerance: the thermal gate judges); R543 2.0 mm east, R544 1.5 mm east (both within +-2 mm);
     Q504's drain pour redrawn south of J703, 129.8 mm2 (D3's 120); Q501 and C836 at 9f's site on both lines.
+    - **Corrected 20:19 by `date`: the UBLOX jacks go 14.0 mm below their ANT jacks, not 12.7.** checks.py's
+      jack_spacing (14.0 mm along an edge) is the owner's own rule: CLAUDE_PCB, "SMA jacks are spaced for a torque
+      wrench" (a 5/16 in wrench head needs 14 mm along an edge). The coordinator's earlier acceptance of 12.7 mm missed
+      it. The new jacks move rather than J701/J801. The splitter is re-simulated on the moved copper and retuned only
+      if a bound fails; Q504's pour, THERMAL 12's box and the launch keep-outs are checked again.
   - **The pod's output line (SP) runs north at x 10.2 (lane 1: 69.8), not 11.035.** On lane 1 that keeps P2C_CLK's
     In3 column at x 66 outside P29's inner band (3.0 + 0.145 + 0.15 + 0.35 mm). The east-west run then starts at
     x 10.7 / 69.3, on the router's 0.1 mm grid: P29's In2/In3 crossing channels (routes.gnss_keepouts, one cell every
