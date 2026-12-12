@@ -7,15 +7,22 @@ Each round: the board saved beside OUT with its rules, kicad-cli's DRC (zones re
                   In1 alone has ground)
   zones           two zones of one net on one layer that intersect (zones_intersect) are made one: the second's
                   outline joined to the first's and the second removed (dry_zv93: the two '+5V entry' pours on F.Cu)
+  vias            two vias of one net and one layer span whose holes are too close (hole_to_hole, holes_co_located:
+                  dry7_zt8a's +2V5_CML pair 0.20 mm apart at (17.0, 59.3) board mm, from routing) are made one (the
+                  coordinator, 2026-12-11): the bigger drill (then diameter, then more track ends on it) is kept and
+                  the other deleted, when every track end on it lies inside the kept via's pad (no copper moves; a
+                  track's end moved onto the kept via grew copper toward S_REF_MON there); exact doubled tracks within
+                  1 mm are deleted.  A pair with an end outside that pad is left.
   silk            once, in the first round with a silk item: gen/silk.tidy_silk again (the labels, names and references
                   placed clear or hidden, as gen/board.py's refill step does, after the finish's test points moved),
                   with silk.NAMES from NET (the frozen netlist: BI.NETLIST is hardware/'s, RC2.1's); later rounds clip
                   a footprint's silk polygon that still lies on another part's exposed pad (silk_over_copper; a pin-1
                   mark: dry_zv93's U505 by J801.2) round that pad, MARGIN clear
 until DRC lists none of these kinds or a round changes nothing (a dead branch goes one track a round: KiCad names
-only its last track dangling).  No copper but the deleted stubs and vias and the
-joined zone outline changes.  KiCad's unconnected count is read each round: if it grows the round is undone and the
-step stops (exit 2).  Writes OUT (zones refilled); exit 0 when none of these kinds is left, else 1.
+only its last track dangling).  No copper but the deleted stubs and vias, the merged vias' moved track ends and the
+joined zone outline changes.  KiCad's unconnected count, and its count of clearance items (CLEAR), are read each round:
+if either grows the round's removals and cut-backs are undone in memory and its items kept from then on.  (A reload
+of the saved board for the undo came back as a bare SWIG pointer in the test, with every later call broken.)  Writes OUT (zones refilled); exit 0 when none of these kinds is left, else 1.
 """
 import collections
 import json
@@ -32,7 +39,9 @@ sys.path.insert(0, os.path.join(M, "tools"))
 sys.path.insert(0, os.path.join(M, "gen"))
 import kienv  # noqa: E402
 
-KINDS = ("track_dangling", "via_dangling", "zones_intersect", "silk_over_copper", "silk_overlap")
+KINDS = ("track_dangling", "via_dangling", "zones_intersect", "silk_over_copper", "silk_overlap", "hole_to_hole",
+         "holes_co_located")
+CLEAR = ("clearance", "hole_clearance", "shorting_items", "tracks_crossing", "copper_edge_clearance")
 MARGIN = 0.12                                  # gen/silk.MARGIN
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 
@@ -74,14 +83,59 @@ def trim_spot(b, t, at):
     return best
 
 
-def drc(path):
-    """(violations of KINDS, KiCad's unconnected count)"""
+def merge_vias(b, v1, v2, out=print):
+    """(the coordinator, 2026-12-11) two vias of one net and layer span with holes too close made one: the items removed
+    (for the round's undo), or None when the pair is left.  The other via is deleted only when every track end on it
+    lies inside the kept via's pad on that track's layer, so those tracks stay joined where they are; no copper moves,
+    and exact doubles of a track within 1 mm are deleted."""
+    import math
+    if v1.GetNetCode() != v2.GetNetCode() or v1.TopLayer() != v2.TopLayer() or v1.BottomLayer() != v2.BottomLayer():
+        return None
+    def ends(v):
+        p = v.GetPosition()
+        return [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == v.GetNetCode()
+                and p in (t.GetStart(), t.GetEnd())]
+    def rank(v):
+        return (v.GetDrillValue(), v.GetWidth(pcbnew.F_Cu), len(ends(v)))
+    keep, drop = (v1, v2) if rank(v1) >= rank(v2) else (v2, v1)
+    kp, dp = keep.GetPosition(), drop.GetPosition()
+    d = math.hypot(mm(kp.x - dp.x), mm(kp.y - dp.y))
+    name = keep.GetNetname().split("/")[-1]
+    for t in ends(drop):
+        if d >= mm(keep.GetWidth(t.GetLayer())) / 2 - 0.01:
+            out("  vias: %s vias at (%.2f, %.2f) and (%.2f, %.2f), %.2f mm apart: a %s track end on the one to go is "
+                "outside the kept via's pad, left" % (name, mm(kp.x), mm(kp.y), mm(dp.x), mm(dp.y), d, t.GetLayerName()))
+            return None
+    b.Remove(drop)
+    gone, seen = [drop], set()
+    for t in list(b.GetTracks()):
+        if t.GetClass() != "PCB_TRACK" or t.GetNetCode() != keep.GetNetCode():
+            continue
+        s_, e_ = t.GetStart(), t.GetEnd()
+        if min(math.hypot(mm(s_.x - kp.x), mm(s_.y - kp.y)), math.hypot(mm(e_.x - kp.x), mm(e_.y - kp.y))) > 1.0:
+            continue                                     # only the merge's own neighbourhood
+        key = (t.GetLayer(), t.GetWidth(), tuple(sorted([(s_.x, s_.y), (e_.x, e_.y)])))
+        if key in seen:
+            b.Remove(t)
+            gone.append(t)
+        else:
+            seen.add(key)
+    out("  vias: %s via at (%.2f, %.2f) deleted beside (%.2f, %.2f), %.2f mm away (%.2f/%.2f kept; its %d track ends "
+        "inside the kept pad), %d doubled tracks deleted" % (name, mm(dp.x), mm(dp.y), mm(kp.x), mm(kp.y), d,
+                                                            mm(keep.GetWidth(pcbnew.F_Cu)), mm(keep.GetDrillValue()),
+                                                            len(ends(keep)), len(gone) - 1))
+    return gone
+
+
+def drc(path, clear=False):
+    """(violations of KINDS, KiCad's unconnected count[, its count of CLEAR items])"""
     with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as t:
         j = os.path.join(t, "drc.json")
         subprocess.run(kienv.cli() + ["pcb", "drc", "--refill-zones", "--format", "json", "--severity-all", "--units",
                                       "mm", "-o", j, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         d = json.load(open(j))
-    return [v for v in d.get("violations", []) if v.get("type") in KINDS], len(d.get("unconnected_items", []))
+    r = [v for v in d.get("violations", []) if v.get("type") in KINDS], len(d.get("unconnected_items", []))
+    return r + (sum(v.get("type") in CLEAR for v in d.get("violations", [])),) if clear else r
 
 
 def by_uuid(b):
@@ -120,32 +174,37 @@ def main(a):
     keep, last_gone = set(), set()             # dangling items whose deletion broke a net; the last round's deletions
     for rnd in range(1, rounds + 1):
         b.Save(cur)
-        viols, unc = drc(cur)
+        viols, unc, ncl = drc(cur, True)
         if base is None:
-            base = unc
-            print("clean_drc: KiCad's unconnected items at the start: %d" % base)
-        elif unc > base:
+            base, base_cl = unc, ncl
+            print("clean_drc: KiCad's unconnected items at the start: %d; clearance items %d" % (base, base_cl))
+        elif unc > base or ncl > base_cl:
             # (the coordinator, 2026-12-11) a deletion of the round before broke a net (dry6_zt2s1: an F9PA_3V3 stub KiCad
             # calls dangling).  That round is undone, its deleted items are kept from now on, and the rounds go on: the
             # other kinds' edits (silk, zones) are made again.  Before, the round was undone and the step stopped, which
             # lost them and exited 2 on a good board.
-            print("clean_drc: round %d grew KiCad's unconnected items %d -> %d: its %d deletions undone and kept from now "
-                  "on" % (rnd - 1, base, unc, len(last_gone)))
+            print("clean_drc: round %d grew KiCad's unconnected items %d -> %d or clearance items %d -> %d: its %d "
+                  "deletions undone and kept from now on" % (rnd - 1, base, unc, base_cl, ncl, len(last_gone)))
             keep |= last_gone
-            b = pcbnew.LoadBoard(prev)
+            for op in reversed(undo):          # (the coordinator, 2026-12-11) in memory: no reload
+                if op[0] == "add":
+                    b.Add(op[1])
+                else:
+                    op[1].SetStart(op[3]) if op[2] else op[1].SetEnd(op[3])
+            pcbnew.ZONE_FILLER(b).Fill(b.Zones())
             b.Save(cur)
-            viols, unc = drc(cur)
-            if unc > base:                     # cannot happen: prev is the board the round before measured
+            viols, unc, ncl = drc(cur, True)
+            if unc > base or ncl > base_cl:    # the undone removals were the round's only copper edits
                 b.Save(out)
-                print("clean_drc: the undone board has %d unconnected (was %d) -> %s" % (unc, base, out))
+                print("clean_drc: the undone board has %d unconnected (was %d), %d clearance items (was %d) -> %s" % (
+                    unc, base, ncl, base_cl, out))
                 return 2
         left = viols
         print("clean_drc: round %d: %s" % (rnd, dict(collections.Counter(v["type"] for v in viols)) or "none"))
-        if not viols or all(v["type"] in ("track_dangling", "via_dangling") and
-                            all(i.get("uuid") in keep for i in v.get("items", [])) for v in viols):
+        if not viols or all(v["type"] in ("track_dangling", "via_dangling", "hole_to_hole", "holes_co_located") and
+                            any(i.get("uuid") in keep for i in v.get("items", [])) for v in viols):
             break
-        prev = cur[:-len(".kicad_pcb")] + ".prev.kicad_pcb"
-        b.Save(prev)
+        undo = []
         items = by_uuid(b)
         edits = 0
         gone = set()
@@ -162,6 +221,8 @@ def main(a):
                             if it.GetClass() == "PCB_TRACK" else None
                         if cut is not None:                 # cut back to the via or pad on its middle, not deleted
                             q = pcbnew.VECTOR2I(FM(cut[1]), FM(cut[2]))
+                            undo.append(("pt", it, cut[3], pcbnew.VECTOR2I(it.GetStart()) if cut[3]
+                                         else pcbnew.VECTOR2I(it.GetEnd())))
                             it.SetStart(q) if cut[3] else it.SetEnd(q)
                             print("  %s: PCB_TRACK %s at (%.2f, %.2f): cut back %.2f mm to its own net's item at "
                                   "(%.2f, %.2f)" % (k, it.GetNetname().split("/")[-1], mm(p.x), mm(p.y), cut[0],
@@ -175,7 +236,21 @@ def main(a):
                         gone.add(it.m_Uuid.AsString())
                         last_gone.add(it.m_Uuid.AsString())
                         b.Remove(it)
+                        undo.append(("add", it))
                         edits += 1
+            elif k in ("hole_to_hole", "holes_co_located"):
+                vs = [it for it in its if it is not None and it.GetClass() == "PCB_VIA"]
+                uu = [it.m_Uuid.AsString() for it in vs]
+                if len(vs) != 2 or any(u in gone or u in keep for u in uu):
+                    continue
+                rm = merge_vias(b, vs[0], vs[1])
+                if rm:
+                    gone |= set(uu)
+                    last_gone |= set(uu)
+                    undo += [("add", it) for it in rm]
+                    edits += 1
+                else:
+                    keep |= set(uu)
             elif k == "zones_intersect":
                 z1, z2 = (its + [None, None])[:2]
                 if z1 is None or z2 is None or z2.m_Uuid.AsString() in gone or z1.m_Uuid.AsString() in gone:
