@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-11 at 18:40 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-12 at 00:05 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -177,6 +177,37 @@ build/rc3/a22_pgids.txt was checked.*
     - Phase 2's files are uncommitted until it closes. Then commit them and push the shared sim/tools files to the
       ECP5 with `tools/parity_check.py --push`.
     - Anything under tools/rc3/ must be a file. A directory there breaks launch.sh's md5sum (tools/r10_bias moved).
+
+- **Evening of 12-11 into 12-12 (18:40 to 00:05 by `date`):**
+  - **The finish is release-ready on zt.** dry8_zt8a, on the current finish.sh, passes kelvin and has DRC at 0
+    violations. It is level with or better than RC2.1 on every gate except the 3 open links, sheet (the hug step),
+    analog_ref (8 nets against 3; the 1.5x check pre-ruled for the closed board), pdn (12/50 against 12/46) and
+    power_vias_dc (6). Gate tables: build/rc3/a23/gate_table_dry{7,8}_zt8a_vs_rc21.txt.
+    - New tonight: clean_drc merges same-net vias whose holes overlap, and undoes a round in memory (d83475d);
+      grow_vias keeps vias out of keep-outs (a166c55).
+  - **zt: two of the three stuck nets are sealed by the plan itself.**
+    - Rework trials ztt1/ztt2 on zt8a found pockets with no free via spot: REF_FILTA at U101.1 and DET_CLK at
+      U107.10.
+    - The after-rails trial a24_ztd1 sealed DET_CLK on the bare plan plus rails too: +3V3_RF from the rails stage
+      wraps U107.10.
+    - The plan-point trial a24_ztd2 routes DET_CLK whole with the rails whole after it. Drops: +3V3_PLL 0.982 %
+      against 0.962 %, +3V3_RF 0.643 % against 0.627 %.
+    - gen_zt_tx2 planned all 49 items, and zt11's import displaced REF_OUT2P (fast), so zt11 was stopped.
+    - gen_zt_tx3 (518fb5888ffa) plans only the escape: B.Cu from U107.10 west to the via at (38.6, 72.6).
+    - zt12a (REF_FILTA soft) and zt12b (REF_FILTA's rows hard) rework zt8a under it. No fast net was displaced.
+  - **9f: FF_NTC_B_P's route, g10.2 to g10.2b.**
+    - g10.2 (pn10's pair, 5732b6f) failed pb25 with 21 refused, because the pair was routed on d3s195's copper, not
+      the plan's.
+    - The plan trials pt1 to pt13 show the pair's only sane route (pt2) cuts +3V3_RF's island at U812.6/C835.1, and
+      the island can't be re-fed.
+    - Now (B): shift R395 east by 0.10-0.20 mm so both NTC nets leave TH301 south-west (pt14 to pt19). The Kelvin
+      via stays on U301.12. U301's EP keeps 4 vias.
+    - pb26's bars: 0 refused, rails whole, +3V3_RF ≤ 0.80 %, +3V3_PLL ≤ 1 %, check_pair 0, the four U301-end
+      conditions. Then DET_CLK gets the same plan-point recipe on 9f.
+  - **Revision 10:** the UBLOX jacks are at 14.0 mm (the owner's torque-wrench rule, 9178aa5). The splitter passes
+    with no retune. f7/e7 apply it to 9f and to zt8a.
+  - **Post-release cleanup:** the router re-lays planned copper exactly (pb24 has 53 same-net doubles). It is
+    harmless because the finish merges co-located vias, but R.track/R.via could skip exact repeats.
 
 ## 3. What is left before RC3 can be ordered, in order
 
