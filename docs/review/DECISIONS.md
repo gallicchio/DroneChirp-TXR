@@ -1018,16 +1018,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - So P and N are planned as a pair through that corridor. This also shrinks the NTC sense loop.
   - Conditions: both nets whole; N soft when ripped (its rows come from a router trial); sense-class clearance to U301's lines and the +2V5_CML vias, which stay; pb25 holds pb24's gates; the diff goes to the coordinator before pb25.
   - The source is e1s202 if it closes both nets, otherwise a P+N trial.
-  - **Amended 19:40 by `date`: the gap to the +2V5_CML vias by TH301 is the board's rule clearance (0.20 mm), not the
-    sense-class 0.55 mm.** With every planned row kept, TH301's pocket has one exit for two tracks: the south-west gap
+  - **Amended 19:40 by `date`: the gap to the +2V5_CML vias by TH301 is the board's rule clearance (netclass 0.15 mm,
+    DRC clean), not the sense-class 0.55 mm.** (Corrected at 19:41: the first text said 0.20 mm; agent 23 pointed out the
+    netclass is 0.15 mm and the router lays copper at 0.16 mm.) With every planned row kept, TH301's pocket has one exit for two tracks: the south-west gap
     between U301-R's via (64.59, 63.55) and U301.12's new feed via (65.6, 64.7), 1.08 mm edge to edge. At 0.55 mm from
     the feed via it takes one track (pn5/pn6: the net routed first passes, the second is walled in). The north-east via
     spot can't keep 0.55 mm from INJ1_P.
-    - Why: +2V5_CML is a decoupled DC rail, and the NTC nets are DC readings behind the ADC's filter, so a 0.2 mm gap
+    - Why: +2V5_CML is a decoupled DC rail, and the NTC nets are DC readings behind the ADC's filter, so the rule gap
       to those vias couples nothing that matters. The 0.55 mm gap stays for all fast copper (U301's lines, INJ1_P,
       LOOP1_N, P2C_CLK and the rest), where it protects the fast lines' impedance and keeps GHz off the sense nets.
-    - Accepted from pn7 or pn8 when: both NTC nets are whole; check_pair shows 0.55 mm or more to every fast net and
-      0.20 mm or more to everything else (DRC clean); the pair keeps off R395's Kelvin tap copper; and kelvin still
+    - Accepted from pn7 or pn8 when: both NTC nets are whole; check_pair shows 0.55 mm or more to every fast net and the
+      board's rule clearance to everything else (DRC clean); the pair keeps off R395's Kelvin tap copper; and kelvin still
       PASSes after the finish's kelvin step.
     - Not taken: moving the feed via to (65.5, 65.3), which leaves 0.195 mm to C398.1, under the rule; and re-routing
       U301-R's B rows, which stay hard.
