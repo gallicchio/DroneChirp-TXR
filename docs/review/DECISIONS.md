@@ -1320,3 +1320,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       fast-net meets equal f7's/e7's.
   - The recipe is one script, so it can be re-run on the post-pocket 9f board, which will be the release SRC.
     f comes before e.
+- **Revision 10's closure table is laid at the import (coordinator, 2026-12-12 13:58 by `date`; replaces 12:37's "after
+  the lanes" form).**
+  - Laid before the lanes, the table moved LOOP0's lane even with keep-out discs round every lane via. The lane's
+    weighted search changes when cells off its final path are blocked. The table also cost 10 fence vias.
+  - KEEP_RAILS then deleted most of the table at the import: on f8, 25 items came in and 274 went.
+  - DRONECHIRP_R10_CLOSE_AT=import (opt-in, agent 24) lays the table just before the rework's import, after every
+    planned item. The import keeps the table's items whole, so the lanes, return vias and fence vias are the
+    table-free run's by construction.
+  - **Gate before every full launch:** strict against the same-settings table-free run, covering the lanes, return
+    vias, plan line and fast meets. The close table must be laid whole (N items, 0 refused, none dropped). No fast net
+    may be the dropped side, except on the e line, where drops already on its table-free run are allowed. On the e
+    line, those five fast nets are compared with zt8a's finished board on e9's finished board.
+  - **Identity check:** with the flag unset, a gate-stage run must give the same copper as the code before the change.
+    It runs before the files go into the Phase 2 commit.
