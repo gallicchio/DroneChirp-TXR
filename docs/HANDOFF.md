@@ -240,6 +240,39 @@ build/rc3/a22_pgids.txt was checked.*
       via moved, at least 4 mm from J801's centre pin.
     - f8/e8 launch once the close tables pass the per-net audit.
 
+- **Midday of 12-12 (09:59 to 12:45 by `date`):**
+  - **Prompt 97** asked whether the routing is making progress and whether a larger board would help.
+    - **Closure is stalled.** Since the afternoon of 12-11, each rework closes its targets and opens two or three
+      neighbours, all in one pocket at x 26-48, y 62-100 (U416, U107, U102, the PLL strip). zt's best is zt12b with
+      3 links. 9f's best are g2/g3 at 4-5 signal nets.
+    - **A larger board would not help.** The width is fixed by the 80 mm body, its cover and the SYZYGY tongue. The
+      copper density is in x 30-50, and the cold end (y 140-161) is nearly empty.
+    - **The new method is a joint plan-point trial of every net in the pocket.** If that fails, parts in the pocket
+      move 1-2 mm west. If that also fails within about 3 days, 8 layers go to the owner.
+  - **g10.4 is accepted:** DET_CLK runs west of FF_NTC_A_N's caps. pb29 has its rails whole and +3V3_RF at 0.764 %.
+    zt takes it as gen_zt_tx6. Router setting DRONECHIRP_EARLY=SPI_SCK,DET_CLK stops +3V3 being rejoined across
+    DET_CLK's row end.
+  - **Stale rows** (DECISIONS): rows_match only raises the question and rows_meet decides it. A ripped net's rows go
+    soft only if relaying them would displace a fast net or many nets.
+  - **A rework's seed has no effect:** zt14e/f and g3's s210/s211 gave identical boards. Vary the order or the
+    settings instead.
+  - **zt15a/b** (zt12b with tx6, ripping DET_CLK, FF_NTC_A_N, C509-Pad2 and U201-R_N) closed those four and opened
+    S_RX_SEL and SNS_SDA, giving 4 links. That is no gain, so zt's single-net reworks are held.
+  - **pk1**, the joint pocket trial on 9f with 20 nets (build/rc3/a23/pk1_launch.sh):
+    - It closed 19 of 20. PLL_CSB's R420.2 is walled by DET_CLK and SNS_CML's In3 rows.
+    - +3V3, +3V3_RF and R544 ended in pieces, because the rails are routed after the trial.
+    - **pk2a** is pk1 with three changes: pb29's in-pocket +3V3 and +3V3_RF pinned, PLL_CSB first, and 24
+      negotiation rounds. Pass: all 20 whole and no in-pocket rail in pieces. Then g10.5 is frozen and gets a plan
+      test, followed by one 9f rework ripping all 20, which zt then takes.
+  - **Revision 10, problems first:**
+    - **f8 ended with 20 nets in pieces and 34 links, fast nets among them** (TX1_P/N, CLK_Q0P, INJ0_P). That fails
+      f8's bar (≤ 9). e8 had 21 in pieces after negotiation.
+    - **Lane-1 isolation is still failing.** The bracket r10f5k, keeping only GND, TX1, G1 and the 8xx nets, gives
+      72.5 dB, which recovers to the bar. Neither half of the other nets dropped alone recovers it (49.8 and 46.5 dB).
+      So there are at least two coupling paths. SRC d1s191 measures 77.4 dB and f5 47.1.
+    - **Next:** f8's own EM on its finished board, since f8 carries the per-net TX/pod-line rule. If that still
+      fails, quarter splits of the dropped nets.
+
 ## 3. What is left before RC3 can be ordered, in order
 
 1. **Close the routing** to 0 nets and 0 links in pieces by KiCad's count (`tools/rc3/kicad_pieces.py BOARD`).
