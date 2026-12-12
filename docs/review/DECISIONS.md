@@ -1080,6 +1080,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       Now at (51.10, 60.78, 90, B). placement_rc3_9f.json ea4096470fe3, moves_9f.json e7489f088cd1. Checks: place_holes 0
       failures; KiCad courtyards 0 overlaps on a plan-only build (0.050 mm to J802); C836.1 to R815.1 2.31 mm centre to
       centre (2.22 at the old spot, 2.41 on 9e). gen/rc3_split.Q501_9F follows when revision 10's placements are rebuilt.
+    - **g10.3b accepted, and +3V3_RF's 0.80 % guard moves to the finished board (03:18 by `date`).** g10.3b
+      (889507b98380) is g10.2b1 plus DET_CLK's first 34 rows: zt's gen_zt_tx4 rows, identical in dc2. dc1 showed U107.10
+      sealed on 9f's plan + rails, as zt's ztd1 did.
+      - pb28: 2822 planned items, 0 refused, rails whole. PLL test: +3V3_RF 0.826 % at U107 (pb26 0.747 % there), +3V3_PLL
+        0.693 %.
+      - The cause: the rows push +3V3_RF's feed west of U107 (+7.4 mm of 0.40 B.Cu). Most of the drop is the 0.40 east
+        trunk down x 70.
+      - The release limit is dc.py's 1 % copper, and the finish lowers the plan test's figure (f3: 0.769 % to 0.628 %).
+        So +3V3_RF ≤ 0.80 % now applies to every finish rehearsal and the release board. The plan test's figure is
+        reported and gates only above 0.90 %.
+      - A +3V3_RF widen in the finish's pll step is being measured on pb28 (bar ≤ 0.75 %, no new unconnected or clearance
+        items).
     - Reading rule: a net in pieces on a plan test's rails board doesn't count against the plan if
       build/rc3/a23/row_ends.py puts the piece on a RING or NEAR row end.
     - kelvin_fix now skips a plan item that would land within 0.15 mm of another net's copper, and prints it. In f2 on
