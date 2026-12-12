@@ -31,7 +31,9 @@ PAD_GAP = 0.05                 # (2026-12-10) a new via's pad keeps this far off
                                # antipads; dry2_zv93's 74 pairs from RINGS' 0.6 mm, launch_check --in2's G1_N1 failures)
 CLR = 0.17                     # mm: a pairing spot's quick pre-test, other nets' copper to the new via's pad (DRC decides)
 DRC_KINDS = ("clearance", "hole_clearance", "hole_to_hole", "shorting_items", "tracks_crossing", "copper_edge_clearance",
-             "drill_out_of_range", "via_diameter", "annular_width", "holes_co_located")
+             "drill_out_of_range", "via_diameter", "annular_width", "holes_co_located",
+             "items_not_allowed")    # (agent 23, 2026-12-11: f1's grow put ISNS_5V's via at (18.3, 4.1) into the fiducial
+                                     # keep-out at (17.5, 2.5) -- 0.45 -> 0.60 mm and nudged; fix_vias.py has it already)
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 
 
