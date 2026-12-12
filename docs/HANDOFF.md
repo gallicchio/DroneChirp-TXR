@@ -166,7 +166,7 @@ build/rc3/a22_pgids.txt was checked.*
     - f1's PDN with +2V5_CML whole is 12 of 50 ports over target against RC2.1's 12 of 46. Nine are shared with RC2.1.
       Three new ones (U407, U501, U712) also fail on the plan test, so they come from the plan's +3V3/+5V design and
       not from routing. DC: +2V5_CML 0.100 %, +3V3_PLL 0.552 %, +3V3_RF 0.628 %, +3V3 1.417 %, +5V 1.829 %.
-  - **The finish (finish.sh) now runs** ends, kelvin, tune, tp, islands, pll, cml, stitch (stops if the guard leaves a
+  - **The finish (finish.sh) now runs** ends, kelvin, tune, tp, islands, pll, cml, spread (from 12-12), stitch (stops if the guard leaves a
     net in more pieces), fence, grow, fix, split, cav, clean, fields, then gates.sh.
   - **Revision 10 (agent 24):**
     - It takes 9f's Q501 site on both lines, because J803 lands on 9e's Q501 pour (DECISIONS 0a83751).
@@ -208,6 +208,37 @@ build/rc3/a22_pgids.txt was checked.*
     with no retune. f7/e7 apply it to 9f and to zt8a.
   - **Post-release cleanup:** the router re-lays planned copper exactly (pb24 has 53 same-net doubles). It is
     harmless because the finish merges co-located vias, but R.track/R.via could skip exact repeats.
+
+- **Morning of 12-12 (00:05 to 05:15 by `date`):**
+  - **New release gate fast_nb, and the finish's spread step** (8fe58b6; DECISIONS, "fast_nb is added").
+    - The gate: no other net's track beside a fast net's track on its layer nearer than 0.30 mm for over 4 mm.
+      RC2.1's longest such run is 3.3 mm. dry8 had four over the limit, f3 three, and REFCLK_N beside F9PB_3V3 was on
+      both lines.
+    - spread (tools/rc3/spread_fast.py, after cml) jogs such tracks off to 0.36 mm and keeps a move only if KiCad's
+      unconnected and clearance counts don't grow. End to end on dry8's 7_cml board: 12 of 12 moved, and fast_nb
+      passed. Step directories after cml shift by one; the final board is in 16_fields.
+    - On f3, CLK_Q0P beside +3V3_RF (In2, walled by planned GND vias) is left. 9f narrows that +3V3_RF piece to
+      0.25 mm before its finish (build/rc3/a23/narrow_track.py, variant (b); dc unchanged, 0.628 %).
+  - **finish.sh's pll step also widens +3V3_RF's east trunk** (9eb79af, tested end to end): pb28 0.826 -> 0.700 %.
+    The +3V3_RF guard of 0.80 % applies to the finished board; a plan test fails only above 0.90 %.
+  - **Router: DRONECHIRP_RV_KEEP_PLANNED=1** keeps the import's return-via step from ripping nets that have planned
+    rows (in gen/routes.py and the gen copies gen_zt_tx5 and gen_g103c). Agent 24's opt-in DRONECHIRP_HALO_TX=1
+    keeps re-routed nets 0.55 mm off TX0/TX1.
+  - **zt:** zt12b (3 open: Net-(C509-Pad2), Net-(U201-R_N), DET_CLK) is the base. DET_CLK's rows 0-30 are planned
+    (gen_zt_tx4, build/rc3/rc3_slow_zt_tx4.json). zt13a/b (U201-R_N soft or hard; PGIDs 755829, 755826) rip the three.
+    The next step uses gen_zt_tx5 with RV_KEEP_PLANNED=1.
+  - **9f (agent 23):** g10.3b (pb28, 34 rows) is accepted; R395 is 0.10 mm east and C836 0.15 mm east. g2s207/208 on
+    g1s205 are routing. The best seed gets the narrowing and then a finish rehearsal (build/rc3/a23/g2_finish.sh).
+  - **Revision 10 (agent 24):**
+    - The EM search for lane 1's coupling is not settled. Dropping +5V alone (r10f5bd1) gives 47.1 dB against a bar
+      of 71.3, and the heater chain is cleared (r10f5bh).
+    - Next is a bracket run: drop every net but GND, TX1 and lane 1's chain. If FL801.1 recovers, split the dropped
+      nets by halves.
+    - The per-net TX/pod-line rule now has pad exceptions: R857, and the heater string's R508.2, R509 and R510.1
+      (DECISIONS).
+    - S_TRIG (J1.27, 0.00 from TX1) gets its east-edge inner route past J801, with conditions: no fence or stitch
+      via moved, at least 4 mm from J801's centre pin.
+    - f8/e8 launch once the close tables pass the per-net audit.
 
 ## 3. What is left before RC3 can be ordered, in order
 
