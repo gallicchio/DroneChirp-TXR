@@ -1334,3 +1334,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     line, those five fast nets are compared with zt8a's finished board on e9's finished board.
   - **Identity check:** with the flag unset, a gate-stage run must give the same copper as the code before the change.
     It runs before the files go into the Phase 2 commit.
+- **pk3b passes the pocket's joint trial; g10.5 is frozen from it (coordinator, 2026-12-12 15:51 by `date`).**
+  - All 21 trial nets came out whole: the 20 of pk1, plus REF_OUT2N, U416-AIN3 first and PLL_CSB second, with 24
+    negotiation rounds. No in-pocket or band rail is in pieces, and clk_clear is level with pb29.
+  - The rails are pinned from pb29 ("+3V3 pocket" and "+3V3_RF pocket", copper with an end inside 24,60,50,102).
+    The trial rows are frozen only inside 26,62,48,100; U201-R_N's are frozen inside its own box 16,61,27,69.
+    Net-(C509-Pad2) gets no rows.
+  - Three pinned vias sit exactly 0.15 mm edge to edge from a neighbour, which is legal by DRC and by the router.
+    lay_slow refuses them because its via test has no tolerance, so they are dropped from the pins and the rails
+    router lays them. This is not a waiver: the pins are a copy of pb29, not a rule. lay_slow's test is to be ruled on
+    after pb30.
+  - **REF_OUT2N is no longer a clock.** Since revision 6 it is U105's threshold input, held at REF_MON_BIAS through
+    R153. Its "clock" class in the halo list and in clk_clear is stale. It stays on both lists until pk3/pb30 are
+    through, for comparability.
+  - **pb30 (g10.5's plan test) bars:** rails and ISNS_GNSS whole, 0 refused, +3V3_RF ≤ 0.90 % at the plan stage,
+    +3V3_PLL ≤ 1 %, clk_clear and plan_gates level with pb29. If U712's +3V3_RF piece is open, pb29's U712 link is
+    pinned as "+3V3_RF u712" (pre-approved).
