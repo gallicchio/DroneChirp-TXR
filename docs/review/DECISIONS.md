@@ -1018,4 +1018,53 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - So P and N are planned as a pair through that corridor. This also shrinks the NTC sense loop.
   - Conditions: both nets whole; N soft when ripped (its rows come from a router trial); sense-class clearance to U301's lines and the +2V5_CML vias, which stay; pb25 holds pb24's gates; the diff goes to the coordinator before pb25.
   - The source is e1s202 if it closes both nets, otherwise a P+N trial.
+  - **Amended 19:40 by `date`: the gap to the +2V5_CML vias by TH301 is the board's rule clearance (0.20 mm), not the
+    sense-class 0.55 mm.** With every planned row kept, TH301's pocket has one exit for two tracks: the south-west gap
+    between U301-R's via (64.59, 63.55) and U301.12's new feed via (65.6, 64.7), 1.08 mm edge to edge. At 0.55 mm from
+    the feed via it takes one track (pn5/pn6: the net routed first passes, the second is walled in). The north-east via
+    spot can't keep 0.55 mm from INJ1_P.
+    - Why: +2V5_CML is a decoupled DC rail, and the NTC nets are DC readings behind the ADC's filter, so a 0.2 mm gap
+      to those vias couples nothing that matters. The 0.55 mm gap stays for all fast copper (U301's lines, INJ1_P,
+      LOOP1_N, P2C_CLK and the rest), where it protects the fast lines' impedance and keeps GHz off the sense nets.
+    - Accepted from pn7 or pn8 when: both NTC nets are whole; check_pair shows 0.55 mm or more to every fast net and
+      0.20 mm or more to everything else (DRC clean); the pair keeps off R395's Kelvin tap copper; and kelvin still
+      PASSes after the finish's kelvin step.
+    - Not taken: moving the feed via to (65.5, 65.3), which leaves 0.195 mm to C398.1, under the rule; and re-routing
+      U301-R's B rows, which stay hard.
 - **A cut-off decoupling ground pad is a release blocker (2026-12-11 16:26).** C280 pad 2's GND piece is still apart after the finish rehearsal's islands step. If no spot beside the pad is found, a GND via goes in the pad (via-in-pad is allowed on this board).
+- **Revision 10, Phase 2: the bias block's layout and its planned copper (pod agent 24, 2026-12-11 17:05 by `date`;
+  the coordinator's rulings of 15:10, 15:41 and 16:40 applied).**
+  - **The DC parts are laid out by a trial, not by hand.** The first dry runs (e2, f2) walled the bias nets in on the
+    first pass (BK, BP, BU, FLT of both lanes). The parts were rearranged with a small grid maze router
+    (tools/r10_bias/route.py, spec.py, check.py) on the planned board's own copper. Lane 0: U751, Q750, R757, R758
+    and C762 on B.Cu between the jacks; C756 on F.Cu by C757; U508 (4.8, 45.0) and C513 (6.6, 45.1) inside THERMAL
+    12's box; the limiter, U752 and R756 on F.Cu over Q504's pour. Lane 1 has its own rows (gen/rc3_split.LANE1_ROWS):
+    a mirrored SC-70-6 loses its pin order, so lane 0's rows do not mirror. U505 (78.25, 42.0) and C510 (77.9, 43.75)
+    stay inside THERMAL 12's box (the +-1.0 mm allowance is unused). Nothing touches J703's or J803's launch keep-out.
+  - **The DC nets go in as planned copper (gen/rc3_split_bias.json, laid by rc3_split.copper).** Each lane's skeleton
+    for BK, BU, BP, FLT, CE, QG, +5V and the parts' ground vias was routed on a plan-only build (STOP_AFTER_PLAN,
+    no skeleton). That build's pads count as bounding boxes, and its ground vias and rails count as hard, just as in
+    the plan's own clash check. A skeleton is laid only when every key pad is where it was when the skeleton was
+    routed; otherwise the log says "NOT LAID" and the router routes the nets. The 9e and 9f plans are the same in
+    both lanes' regions, so one table serves both lines. The plan-only check gave 0 refused; the first try (routed
+    on a trial board, with round pads and soft ground vias) had 21 refused.
+  - **Q504's drain pour (D3, judged on the FILLED area):** 123.9 mm2 drawn, without the strip at x 13-14.7 that
+    reached R545. A tongue round drain pin 2 (8.0 mm2, rc3_supply.POURS_R10_EXTRA) sits outside POURS, so the drain
+    guard's box stays clear of SRC's +5V column. Filled on the planned board, with the skeleton and the C280 row:
+    126.1 mm2 (checks.py drain_pour). The routed boards' figures are in the dry runs' entry.
+  - **C280/C281 (agreed with agent 23, 16:50):** a 0.25 mm GND row on B.Cu from C280.2 to C281.2, sharing the
+    existing ground via at (12.17, 58.26). That via is GND_ISLAND_VIAS' via for R202.2 and C281.2. No new via and no
+    new pour hole. The via is 0.9 mm from R201.1 (the CML pull-ups' +2V5_CML end) and 5.5 mm from U201's pad.
+    rc3_split lays the row only when the line copy's GND_ISLAND_TRACKS lacks it; g10.2 carries it. decap_plan's
+    dangling C280 stub is dropped in revision 10's copies (r10_gen), as the coordinator ruled for both lines.
+  - **TX0's reserve moves east in revision 10 only:** [15.9, 44.0, 19.6, 57.2], the "r10" TX0 row in rc3_lanes.json,
+    and only when the netlist has J703. The lane lays at 61.6 mm. gen/rework.py's revision-10 rules (when the netlist
+    has J703) apply: (a) SRC copper inside a new or moved jack's launch boxes is left out; (b) SRC copper inside a
+    re-routed lane's reserve is left out (the reserve layer's tracks and every via). The router and the stitch step
+    then join and refill.
+  - **The line copies' slow rows are cut where revision 10 needs the room:** the launch boxes, Q504's pour (B.Cu)
+    and the bias room (the skeleton's items and the new or moved parts' courtyards). This uses tools/rc3/r10_gen.py
+    with cut_box.py --keep GND, and applies only to revision-10 builds.
+  - **Process slip, fixed in about 2.5 minutes:** tools/rc3/r10_bias (a directory) broke launch.sh's md5 step
+    (`md5sum tools/rc3/*` exits 1 on a directory) from 16:55:20 to 16:57:48. The directory moved to tools/r10_bias.
+    No other agent's launch fell in that window.
