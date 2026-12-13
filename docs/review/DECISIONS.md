@@ -1612,3 +1612,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The pk8 family is relaunched with them. If the trial walls without that room, that is reported as a finding
       for the release board.
     - All of the trial's +3V3_RF rows are folded, not only the pocket's, if they pass the boxes and pll_test.
+- **The bulge is shelved; revision 10's release line stays at 80 mm (coordinator, 2026-12-13 00:27 by `date`).**
+  - **The 21:23 rule:** the bulge is held if wp1b passes the west corridor without it. wp1b had 15 of 16 west nets
+    whole. Its one failure, THERM_N, is walled at U505 in the east block, not in the west corridor. Its broken rails
+    came from routing the trial before the rails, which the after-rails trial fixes.
+  - **The bulge's cost, measured:**
+    - nr1w refuses 85 rows against nr1's 30, so 2-3 times the replanning.
+    - The far-field noise comes from two places. The grid-only control wc1 shows that the widened grid's cell indices
+      act like a seed change (30 interior rows). edge_plan.edge_vias walks the outline by arc length, so the lobe
+      shifts the stitch vias after it by 0.2-0.4 mm, and C490's GND fan-out via moves with them.
+    - The cover, bending mode and heater gains would all need redoing.
+  - **Ruling:**
+    - The release line is placement 10f6 on g10.7b, then g10.8, unbulged.
+    - The bulge stays built behind DRONECHIRP_BULGE_W as the fallback. It returns only if the after-rails west-corridor
+      trial on the replanned nr1 plan fails on west nets.
+  - **Step (b):** nr1 (revision 10 on g10.7b) refuses 30 rows, the same 30 as g101m. They are around P2C_CLK's run,
+    R509/R508's heater copper, PPS_3V3, INJ1_P, G0_SP, SZG_SCL, TX0_N/R543-Pad2, R540.2's row via and L289's leg via.
+    They are replanned on nr1's rails board, with the GND vias they depend on planned explicitly.
