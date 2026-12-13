@@ -3,7 +3,8 @@
 # build/rc3/runs/TAG (a build stopped by DRONECHIRP_STOP_AFTER_RAILS=.../rails.kicad_pcb): the board filled with the
 # run's own rules (tools/rc3/fill_planned.sh -> build/rc3/planned/TAG), then tools/rc3/gates_planned.sh (DC with the
 # fault check, PDN, jitter, the ground cavities, checks.py, JLC's rules, DRC), the pass devices' junction gate
-# (tools/podfix/heater_tj.sh) and the thermal gate (tools/podfix/thermal_gate.sh), each into build/rc3/gates/*_TAG*.
+# (tools/podfix/heater_tj.sh), the thermal gate (tools/podfix/thermal_gate.sh) and the sealed-pad gate
+# (tools/rc3/sealed_gate.sh), each into build/rc3/gates/*_TAG*.
 # Niced; as agent 15's pb1_gates.sh / pb2_gates.sh did by hand.
 # (helper to Pod layout agent 20, 2026-12-09) Each step's exit code and outputs are read (tools/rc3/gate_lib.sh): a fill
 # that writes no board stops here; gates_planned.sh's own tool errors (its exit 2) and heater_tj.sh's and
@@ -36,6 +37,14 @@ gl_heater heater_tj $rc $G/tj_$T.txt $G/tj_$T
 rm -rf $G/therm_$T
 DRONECHIRP_REV=rc3 nice -n 15 bash tools/podfix/thermal_gate.sh $B $G/therm_$T "" $P > $G/therm_$T.txt 2>&1; rc=$?
 gl_thermal thermal $rc $G/therm_$T
+# (agent 23, 2026-12-12; the coordinator) the sealed-pad gate: tools/rc3/sealed_gate.sh (strict model) on the run's own
+# rails.kicad_pcb and plan; FAIL on any pad the plan walls in (sealed_pads.py: no way out to the net's other copper nor
+# 3 mm clear of the pad), ERROR on a tool error.  From g10.7 on every plan passes it with 0 sealed pads.
+nice -n 15 bash ${SEALED_GATE:-tools/rc3/sealed_gate.sh} $T > $G/sealed_gate_$T.txt 2>&1; rc=$?
+case $rc in
+  0|1) gl_rec sealed $rc "$(gl_pf $rc)" "$(grep -E '^sealed_gate ' $G/sealed_gate_$T.txt | sed 's/ -> .*//' | cut -c1-150)";;
+  *) gl_rec sealed $rc ERROR "$(tail -1 $G/sealed_gate_$T.txt | cut -c1-150)";;
+esac
 gl_end "plan_gates.sh $T"; rc=$?
 echo "plan_gates $T done (exit $rc: 0 all pass, 1 a gate FAIL, 2 a tool error; build/rc3/gates/planned_$T.txt for its table)"
 exit $rc
