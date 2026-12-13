@@ -1519,3 +1519,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - It goes into g10.8 if pb31f passes pb31's bars, and only after pb31u shows it is identical with the flag unset.
   - **rw106c** (31 nets) was at 4 in pieces in round 8 of negotiation. If it ends at 4 or fewer with no fast net open,
     it gets the finish rehearsal with FIX_PLAN pb31.
+- **The bulge is built behind DRONECHIRP_BULGE_W; corridor trials pass on 16 nets (coordinator, 2026-12-12 22:25 by
+  `date`).**
+  - **Plumbing for negative x:** tools/rc3/patch_negx.py starts router.Grid at outline.X_MIN. The identity test with the
+    bulge off (gate-stage runs on d1s191) gave byte-identical imported (12668 items) and pairs (12814 items) boards. It
+    is applied to gen/, with pre-edit copies in build/rc3/a24s/pre_negx/.
+  - **The bulge** (W = 4, placement 10g, tools/rc3/bulge_r10.py), all behind the flag, and off byte-identical:
+    - gen/outline.py's lobe, rc3_split's lane 0 through bp, Q504's pour moved whole (126.8 mm² as drawn);
+    - strip_iso's lane 0 window, and the lanes trimmed at the cut.
+  - **The corridor trials** wp1, wp1b and wq1 (the bulge) pass when 16 nets are whole. Net-(D402-K) is left out: it
+    is 9f's plan-sealed R439.2, which g10.7 fixes.
+  - **The bulge's placement checks** add the thermal gate, because U508 (x 0.8) and Q504 (x 1.5) leave T2's tested
+    boxes.
+  - **The release line:** revision 10 on g10.7 or g10.8, plus the bulge if wq1 beats wp1b, plus the corridor rows,
+    ep1's east rows, and S_TRIG's halo box clear of lane 1's bias room. r10_gen is to take the bulge and gen_g107.
