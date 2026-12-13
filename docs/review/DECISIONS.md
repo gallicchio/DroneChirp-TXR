@@ -1411,3 +1411,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     built from the current 9f (C836 and R395 moved). 10f is kept for f9's finish.
   - **Cores:** the coordinator lends agent 24 2 cores, so its cap is 16. The two EM queues launch under one flock, so
     they hold 8 EM threads at most.
+- **The outline and placement are open to de-congest (owner, Prompt 99, 2026-12-12 21:04 by `date`; coordinator's
+  ruling at 21:09 by `date`).**
+  - **The owner:** "If you need to grow the board and move things around to de-congest the congested area, do that."
+  - **9f's central pocket:** not short of area.
+    - On g3s210, signal copper is about 25 % of track capacity in the densest 5 mm cells.
+    - The worst horizontal cut has 69 nets crossing it (y 67.5), against several hundred tracks of capacity.
+    - rw106's walled nets are stuck within 48-4000 search steps of their pads.
+    - So the outline stays as it is there, and agent 23 prepares moves of 1 mm or less per walled pad (as R395 and
+      C836 before). They become placement 9g if the best g10.6 seed (g6s221-226) isn't at 4 open nets or fewer with
+      the pocket whole.
+  - **Revision 10's splitter blocks:** short of area.
+    - 35 new parts sit in x 0-20, y 40-60 and 39 in x 60-80, y 40-60, in the edge corridors that the slow nets used.
+    - f9 ended at 13 nets / 21 links in pieces: 7 in the west block, plus S_TRIG and S_ALERT_N losing copper in the
+      east block.
+    - Agent 24 compares (a) each block moved within 80 mm with a corridor of 3 mm or more beside it, against (b) the
+      outline grown 3-4 mm per side, the jacks and blocks moved out. Both are judged by a joint trial of the corridor
+      nets: every net whole, 0 refused rows, rails whole.
+    - (a) is preferred if it passes, because it keeps every other coordinate.
+    - wp1, the trial on today's placement, runs too; if it passes, nothing moves.
+  - **Growing the outline touches:** the cover (mech/check_cover.py), the mounting's bending mode, the heater gains
+    (derived on the outline), and every coordinate east of an x cut. These are checked before (b) is taken.
