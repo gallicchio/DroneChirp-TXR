@@ -1689,3 +1689,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - C440/C441 stay at the pins;
     - the loop area is reported, with a sanity bound of 400 mm².
   - Planned on the revision-10 pre-sense board.
+- **nr2 (revision 10 on g10.8) rulings (coordinator, 2026-12-13 02:39 by `date`).**
+  - **The lobe's conditions (a)-(b) pass on nr2:** zone_pieces 0 FAIL (the +2V5_CML stem is whole again), and the
+    +2V5_CML dc is 0.123 % with kelvin passing, the same as pb32b. EM P29 is still owed.
+  - **ISNS_3V3** broke when the rails changed order. It is now planned at the main stage from nr1's own router route.
+    A rail that flips with routing order gets planned.
+  - **U505** (revision 10 puts it in the east box): its three links (THERM_N, SNS_SCL, SNS_SDA) are planned inside the
+    box by close_plan.py's terms, laid at the rails stage. ep3 runs the east nets after the rails with the whole box
+    kept out.
+  - **INJ1's P/N skew is not matched:**
+    - Measured: about 31 ps on 9f and 33 ps on nr2, over the whole path U301 Q to U810 D.
+    - The injection is a filtered dither: 330 Ω, then 1 nF and 0.3 pF, then 1.8 k into the sampler. It sits at about
+      -20 dB of the GNSS noise, with tau about 130 ps. A fixed offset only slightly reshapes it. The 2 %-of-UI bound
+      is for the data lanes.
+    - Regression bound instead: whole-path skew ≤ 45 ps on every revision-10 plan test.
+  - **The cavity gate's new 7.65 GHz In3-In4 mode** at INJ0_N's via (19.2, 60.3): a GND return via within 1 mm, if one
+    fits.
+  - **+3V3_PLL** is judged by pll_test on the rails board (≤ 1 %), not the plan-stage dc (nr2 1.301 %, pb32b 1.138 %).
