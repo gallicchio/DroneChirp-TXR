@@ -1381,3 +1381,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     has failed in the pocket at x 26-48, y 62-100. The next step is then physical: parts moved 1-2 mm out of the
     pocket, and if that fails, 8 layers go to the owner. The same rule holds for revision 10's west pocket (x 0-11.5,
     y 31.5-50.5) if every seed fails there.
+- **rw106 stalls at 11 nets in pieces; MAX_NETS=31 for one rework, rw106c (coordinator, 2026-12-12 20:46 by `date`).**
+  - rw106 (24 nets on g3s210, g10.6's rows hard) had 11 nets in pieces after the first pass. The repair, the wider
+    repair and the further repair undid every attempt. The walled nets are mostly slow neighbours whose router items
+    met the new rows: HEAT1_I, Net-(C122-Pad1), TP_REF_SQ, Net-(C515-Pad1), Net-(U102-VregIN), PLL_SYNC, REFBUF_SEL,
+    FF_EN_A, S_RX_SEL. FF_NTC_A_P, a ripped net, is walled too.
+  - rw106's finish rehearsal is skipped (an 11-open board). The after-tidy hole check moves to the first good g10.6
+    board.
+  - **Running beside it** (agent 23):
+    - g6s221-226, full routes on g10.6's plan (gen_rw106, plan 4533453c1943).
+    - rw106b, the same 24 nets plus rework.py's regional rip in boxes 24,60,50,102 and 50,58,66,76, with the stuck nets
+      first in DRONECHIRP_EARLY.
+  - **Ruling:** rw106c rips the 24 plus the 7 walled slow neighbours (HEAT1_I, Net-(C122-Pad1), Net-(C515-Pad1),
+    Net-(U102-VregIN), PLL_SYNC, REFBUF_SEL, FF_EN_A) with MAX_NETS=31, for this launch only. D9's cap of 15 stays the
+    rule. It is stopped if its import shows any fast net as the dropped side.
