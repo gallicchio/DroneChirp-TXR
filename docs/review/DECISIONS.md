@@ -1652,3 +1652,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     trial keep-out and podx on the fold. ep2's nets: THERM_N, SNS_SCL, SNS_SDA, Q501-G, S_ALERT_N, S_RX_SEL,
     PPS_3V3, TX_EN_3V3, S_TRIG.
   - **wq2** (the bulge) ended at 14 of 16 west nets whole, against wp1b's 15, so the bulge stays shelved.
+- **g10.8 (pb33) passes everything but sealed (D403.2); the sense pair is walled at TH201.2; zone_pieces in
+  plan_gates (coordinator, 2026-12-13 01:58 by `date`).**
+  - **pb33** (plan_g108 7b04c876cab0 = g10.7b + PLL_SYNC/PLL_CE/PLL_CSB from pk7 + ESC C117.1 replanned + REF_FILTA's
+    row start):
+    - 0 refused, rails whole, gates_planned as pb32b, heater_tj and thermal PASS, zone_pieces 0 FAIL.
+    - pll_test: +3V3_PLL 0.713 %, +3V3_RF 0.650 %, +2V5_CML 0.123 %.
+    - sealed FAILS on D403.2 (Net-(D403-A), F, (19.79, 19.30)). It is walled by SNS_CML's row and via plus rails-stage
+      copper (ISNS_GNSS, ISNS_5V, a +3V3_RF via). No seeds run on it.
+    - Next: ESC D403.2 replanned on a board saved just before the sense lines and rails (DRONECHIRP_STOP_BEFORE_SENSE),
+      then pb33b.
+  - **The pk8 family** (the sense pair and the two rails trialled jointly, with revision 10's block boxes kept out of
+    the trial):
+    - All three runs fail the same way. The +3V3_PLL pour notch changes nothing.
+    - FF_NTC_A_N is walled at TH201.2 in a B pocket under U201 with no via spot. The walls are +2V5_CML's planned
+      decoupling (R295, C298, C205), planned GND vias, and FF_NTC_A_P's own trial track.
+    - The block boxes close the west corridor that pk5's route took, so both lines must leave TH201 through one gap.
+    - Next: plan TH201.1/TH201.2's escapes as a pair. If the gap takes only one track, nudge C298 or C205 (+2V5_CML
+      decoupling) by 0.2-0.5 mm, checked with move_check and kelvin.
+  - **The g7 seeds on g10.7b** ended at 8, 9, 9 and 7 nets in pieces (against g6's 10-11). They leave GND, TP_FF_B,
+    PLL_SYNC, VbiasVARAC, D402-K and the FF_NTC pair open.
+  - **plan_gates.sh a63f397016c7** runs zone_pieces after the sealed gate. Shown end to end on a pb32b alias: PASS,
+    and every other line identical.
