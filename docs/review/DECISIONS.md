@@ -1395,3 +1395,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Ruling:** rw106c rips the 24 plus the 7 walled slow neighbours (HEAT1_I, Net-(C122-Pad1), Net-(C515-Pad1),
     Net-(U102-VregIN), PLL_SYNC, REFBUF_SEL, FF_EN_A) with MAX_NETS=31, for this launch only. D9's cap of 15 stays the
     rule. It is stopped if its import shows any fast net as the dropped side.
+- **Revision 10's runs over their bar get no finish; the e-line waits; a west-pocket joint trial (coordinator,
+  2026-12-12 20:53 by `date`).**
+  - At 20:50, f9 was past its negotiation with 13 nets in pieces (bar 9). e9 had 23 after its repair (bar 5). Both
+    fail in the west pocket. f9 fails exactly as f8 did: SNS_SCL, THERM_N, S_RX_SEL, TX_EN_3V3, VIO, SZG_*, R_GA,
+    Net-(C501-Pad1).
+  - **Finishing:** a run that ends above its bar gets no finish, fincheck or comparison chain. Its record row goes into
+    build/rc3/convergence.tsv and it is pruned to the keep-list.
+  - **The e-line:** it launches nothing new until zt's base closes. Revision 10 goes on 9f (0a83751).
+  - **The west pocket:** a joint plan-point trial of every slow net with copper in it, run on f9's line with the
+    in-pocket rails pinned (the pk3b method). Its rows become the plan if f9's seeds s211-s213 all fail there. The
+    trial's net list must hold every slow net with copper in the pocket, because rw106 failed on neighbours the 9f
+    trial never saw.
+  - **The rebase:** a24s_g6 runs revision 10 on gen_g106 with g3s210 as SRC. Its placement is placement_rc3_10f6.json,
+    built from the current 9f (C836 and R395 moved). 10f is kept for f9's finish.
+  - **Cores:** the coordinator lends agent 24 2 cores, so its cap is 16. The two EM queues launch under one flock, so
+    they hold 8 EM threads at most.
