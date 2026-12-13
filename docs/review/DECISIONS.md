@@ -1706,3 +1706,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The cavity gate's new 7.65 GHz In3-In4 mode** at INJ0_N's via (19.2, 60.3): a GND return via within 1 mm, if one
     fits.
   - **+3V3_PLL** is judged by pll_test on the rails board (≤ 1 %), not the plan-stage dc (nr2 1.301 %, pb32b 1.138 %).
+- **g10.9a is 9f's plan of record; the g9 seeds start; TH201's split legs are planned on revision 10 (coordinator,
+  2026-12-13 03:11 by `date`).**
+  - **pb33b** (g10.9a = g10.8 + ESC D403.2, a 0.95 mm F track to a via at (20.1, 20.2); plan 4d3eed062495,
+    build/rc3/rc3_slow_g109a.json):
+    - 0 refused, rails whole.
+    - sealed PASS (0 sealed, 0 of 11 escapes fail).
+    - zone_pieces, heater_tj and thermal PASS; gates_planned the same set as pb33.
+    - dc at the plan stage: +3V3_PLL 1.138, +3V3_RF 0.785.
+  - **The g9 seeds 241-244** run on it, one ledger row each.
+  - **TH201's legs on revision 10** (prenr2's board, the revised bar):
+    - N goes SW, 19.4 mm with 4 vias.
+    - P goes NE, 42.5 mm with 2 vias, round the copper band at y 62-65 by an In3 strip at x 8.55 and In2 at
+      y 74-75.
+    - pair_bar PASS (loop 210 mm²); laycheck --bans 0 of 45.
+    - Plan test a23f_nt1 is running on gen_nr3.
+    - Watch item: P's x 8.55 strip runs beside lane 0's block, so agent 24's west re-trial after the fold shows
+      whether it costs west nets.
