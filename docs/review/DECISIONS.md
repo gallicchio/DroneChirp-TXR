@@ -1533,3 +1533,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     boxes.
   - **The release line:** revision 10 on g10.7 or g10.8, plus the bulge if wq1 beats wp1b, plus the corridor rows,
     ep1's east rows, and S_TRIG's halo box clear of lane 1's bias room. r10_gen is to take the bulge and gen_g107.
+- **g10.7b; laycheck before every plan launch; one via model (coordinator, 2026-12-12 22:54 by `date`).**
+  - pb32 (g10.7) refused 2 of 3316 planned items: REF_MON_AC's via at (37.6, 96.8) by R537.2, and ESC R440.2's via by
+    C420.2. lay_slow measures a via to a non-round pad's bounding box. The replan tool and the sealed model measured to
+    the pad's rounded outline.
+  - **g10.7b** (plan 6532d2660b0d, build/rc3/rc3_slow_g107b.json):
+    - both vias nudged by 0.03 mm;
+    - the pocket rail entries are last again.
+    - On its geometry: build/rc3/a23/laycheck.py (lay_slow's test, under 1 s) refuses 0 of 3589 rows, the strict
+      gate finds 0 sealed pads, and all 10 escapes are ok.
+    - pb32b and the trial pk5b run on it. pb32 and pk5 were stopped.
+  - **Rulings:**
+    - laycheck (0 refused), the strict sealed gate (0) and the escapes all pass on a plan's edited geometry before
+      its plan test launches.
+    - sealed_pads.py also applies lay_slow's via-to-box rule.
+    - PLL_SYNC may take geometry-derived rows (as C515 did), if they pass laycheck, the strict gate and the router's
+      bans. Plan-row edits to PLL_CE / PLL_CSB near R147 are preferred where they open a shorter path.
+  - **pk5 on g10.7, before its stop:** FF_NTC_A_P and FF_NTC_A_N were whole. PLL_SYNC was in 2 pieces, walled by
+    planned copper (GND vias, PLL_CE, PLL_CSB, +3V3_PLL, U102-CPout). Only 52 of 2258 via cells in the pocket are
+    free on every layer.
+  - **rw106c** ended at 7 nets / 10 links: VIO, PLL_SYNC, REF_FILTA, C515-Pad1, C122-Pad1, REF_MON_AC and GND
+    islands. No fast net is open, and it has no finish.
