@@ -1,0 +1,241 @@
+# agent 24 (pod agent 24, GNSS splitter): PGIDs of long jobs I started; stop only these with kill -- -PGID
+# (366598, 366601, 368350: the circuit searches, finished by 2026-12-11 10:40; removed 11:12)
+# (423052 a24s_r10p, 426443 a24s_r10q: planned builds on a stale placement, stopped by 13:25, trees removed)
+# (428338 a24s_r10r: planned build on gen/ with TX1 v1, stopped by 13:31, tree removed)
+# (434857 a24s_r10s, 436312 a24s_r10L: planned builds with the SP run at x 69.75 (no P29 channels), stopped 13:38, trees removed)
+# (438022 a24s_r10L: the lane server build; P2C_CLK laid by the r10 row; stopped 13:40, tree removed)
+439392 a24s_d9e revision-10 dry run, 9e line (SRC copy of a24_zt4s2, GEN gen_zt_tx1) 13:40
+# (440301 a24s_d9f on d1s191's own gen (g10.1d): stopped 13:43, restarted on gen_g101m, the 9f line's GEN since 12:14)
+441596 a24s_d9f revision-10 dry run, 9f line (SRC copy of a23f_d1s191, GEN gen_g101m) 13:43
+14:00 rebuild_rc3_10 (splitter retune) PGID 445615
+14:02 stopped 439392 (a24s_d9e) and 441596 (a24s_d9f): relaunch with the lanes' nets named (P2C_CLK; on 9e also RX1 LOOP1 REFCLK)
+14:03 a24s_e2 revision-10 dry run, 9e line (SRC copy of a24_zt4s2, GEN gen_zt_tx1, seed 132, 10 lane nets named) PGID 446273
+14:03 a24s_e2's run itself: process group 447146 (launch.sh's; the line above is apply_r10.sh's shell)
+14:04 a24s_f2 revision-10 dry run, 9f line (SRC copy of a23f_d1s191, GEN gen_g101m, seed 191, 4 lane nets named) process group 448147
+14:23 a24s_f3 revision-10 dry run, 9f line, rail-preserving (DRONECHIRP_REWORK_KEEP_RAILS=auto; SRC copy of a23f_d1s191, GEN gen_g101m, seed 191) process group 457624
+14:29 a24s_trial planned build, DRONECHIRP_TRIAL of the bias nets (9f, f2's gen copy) process group 462592
+14:46 a24s_trial2 planned build, DRONECHIRP_TRIAL_WHY of the walled bias nets, process group 465996
+14:46 a24s_trial planned build with DRONECHIRP_TRIAL of the bias nets (9f, f2's gen copy) process group 
+14:46 stopped 462592 (a24s_trial; its tree removed, superseded by a24s_trial2)
+15:11 stopped 465996 (a24s_trial2; its board kept for the bias-pocket study)
+16:44 a24s_f4 apply_r10 9f (Phase 2 layout: skeletons, POURS_R10 redraw, TX0 r10 reserve, rework rules a/b, slow cuts) SRC d1s191 seed 191, process group 499811
+16:45 stopped 499811 (a24s_f4: 21 skeleton items refused at the plan; pads are boxes in the plan's check and planned GND vias are hard: re-routing the skeleton on the plan's own copper)
+16:46 a24s_plan_f / a24s_plan_e: plan-only builds (DRONECHIRP_STOP_AFTER_PLAN, no skeleton) for the skeleton's obstacles, process groups 502449 / 502446
+16:55 a24s_f5 apply_r10 9f (skeleton re-routed on the plan's own copper; plan-only check a24s_plan_f2: 0 refused) SRC d1s191 seed 191, process group 508715
+16:55 a24s_e5 apply_r10 9e, same code, SRC zt4s2 seed 132, process group 509812
+16:55 a24s_plan_f / a24s_plan_e / a24s_plan_f2 done (plan-only; trees kept for the obstacles)
+16:58 a24s_kA byte-identical import check (rework.py HEAD, no KEEP_RAILS, 9m tree, zt4s2 copy), process group 515394; to stop after its imported.kicad_pcb
+16:58 a24s_kB byte-identical import check (rework.py working, no KEEP_RAILS, 9m tree, zt4s2 copy), process group 516268; to stop after its imported.kicad_pcb
+17:11 a24s_e2 447146, a24s_f2 448147, a24s_f3 457624 stopped (the coordinator, 17:1x: walled by the old cluster; KEEP_RAILS compared at import)
+17:13 a24s_kA / a24s_kB stopped after their snapshots (17:13), trees pruned
+17:15 post chains (scratch post_r10.sh f5 / e5: gates.sh + meas_r10 after each run; em_all.sh: strip_iso gnss_r10/gnss1_r10 f5 then e5, nice 15, one at a time): process groups 526295 (f5 post), 526293 (e5 post), 526294 (EM)
+20:18 src_gates.sh (gates.sh on the SRC copies d1s191 then zt4s2, after e5's gates), process group 593527
+21:03 a24s_f6 apply_r10 9f (J703/J803 at 14.0 mm, new limiter rows, UB fence and TX0 ground vias, arc pour), SRC d1s191 seed 191, GEN gen_g101m: process group 615454
+21:03 a24s_e6 apply_r10 9e, same code, SRC a24_zt8a's board (copy build/rc3/a24s/src/zt8a) seed 181, GEN gen_zt_tx1: process group 616495
+21:03 a24s_plan_g / a24s_plan_h plan-only (9f / 9e, the new rows): done, 0 refused
+21:08 post2.sh (f6 / e6 post: gates + meas at each end; SRC zt8a gates after zt4s2's; EM strip_iso gnss_r10 / gnss1_r10 on f6 then e6 after the f5 / e5 EM chain): process group 617678
+21:31 stopped (own): post2.sh's EM subshell (pid 617682: EM on f6/e6 dropped, f7 carries the fixes) and em_all.sh's parent (pid 526294: e5's EM dropped, its RF copper is f5's); em_r10.sh a24s_f5 (pid 526298) runs on to gnss1_r10 and strip_r10
+21:41 a24s_f7 (9f, SRC d1s191, seed 191, GEN gen_g101m): process group 634294
+21:41 a24s_e7 (9e, SRC zt8a copy, seed 181, GEN gen_zt_tx1): process group 635242
+21:41 post3.sh (f7 / e7 post: gates + meas at each end; EM on f7 then e7 after em_r10.sh a24s_f5 ends): process group 635308
+21:55 stopped (own) f7 634294, e7 635242, post3 635308: restarted with the RF shunts' vias at 0.28 mm
+21:55 a24s_f7 (9f, SRC d1s191, seed 191, GEN gen_g101m): process group 646547
+21:55 a24s_e7 (9e, SRC zt8a copy, seed 181, GEN gen_zt_tx1): process group 647468
+21:55 post4.sh (f7 / e7 post: gates + meas; EM on f7 then e7 after em_r10.sh a24s_f5 ends): process group 647505
+22:03 stopped (own) f7 646547, e7 647468, post4 647505: restarted with four more planned ground vias in TX0's box
+22:03 a24s_f7 (9f, SRC d1s191, seed 191, GEN gen_g101m): process group 651806
+22:03 a24s_e7 (9e, SRC zt8a copy, seed 181, GEN gen_zt_tx1): process group 652741
+22:03 post5.sh (f7 / e7 post: gates + meas; EM on f7 then e7 after em_r10.sh a24s_f5 ends): process group 652771
+23:44 stopped (own) post5.sh 652771; post6.sh (f7/e7 post; EM: SRC lane-1 baseline r10srcb, then f7, then e7): process group 682298
+00:44 stopped (own) post6.sh 682298 (its SRC baseline r10srcb done at 00:40); post7.sh (f7/e7 post; EM: f5 heater diagnostic r10f5bh, then f7, then e7): process group 701158
+00:49 stopped (own) post7.sh's shells 701158 701161 701159 701160 (its EM r10f5bh, pid 701165, left running); post8.sh (f7/e7 post; EM: after 701165, SRC P29-endings run r10srcp, then f7, then e7): process group 703680
+00:57 stopped (own) post8.sh 703680 (no EM in it yet); post9.sh (f7/e7 post; EM: after r10f5bh pid 701165, r10srcp excite 2 then 1, then em_r10p on f7 then e7: P29 endings for the TX rows, stock for item 11): process group 706516
+02:03 stopped post9's EM shell 706519 only (r10srcp python 736981 left running, now reparented; post9's f7 gates shell 706517 still in PGID 706516); post10 PGID 742225 (r10srcp wait -> r10f5bd drop diagnostic + splits -> em_r10p f7 -> e7)
+02:08 stopped post10 (PGID 742225, still in its wait loop); post11 PGID 745908 (r10srcp wait -> r10f5bd1 drop +5V alone -> if not recovered r10f5bd drop the three -> em_r10p f7 -> e7). (post11.sh's header says 02:20; it was written at 02:08 by date.)
+02:34 f8/e8 plan checks gplan6/plans.sh (a24s_plan_m f, a24s_plan_n e): process group 760262
+02:39 plan checks rerun (chain PGID 762942, ended 02:39; plans.sh inside it)
+02:40 gplan6/redo.sh (placements 10f/10e, fresh plan gen copies, plan checks a24s_plan_m/n): process group 765567
+02:44 gplan6/redo2.sh plan checks: process group 768383 (768376 was a wrong read)
+02:56 a24s_tf8 (rework trial, 9f, SRC d1s191, f8's plan; DRONECHIRP_TRIAL 11 class-(a) nets, TRIAL_REWORK, TRIAL_WHY): process group 772042 (launched by background shell task bb88uhd21, which then launches a24s_te8)
+03:07 a24s_te8 (rework trial, 9e, SRC zt8a, e8's plan; 7 class-(a) nets; launched separately, the chained launch in task bb88uhd21 waits on a pipe and will find the name taken): process group 781628
+03:41 close_plan f8s planner (scratch, nice 10): process group 799230
+04:01 a24s_tf8b (rework trial, 9f, SRC d1s191; KEEP_RAILS=THERM_N,SNS_SCL,SNS_SDA (their SRC copper kept: the slow rows are stale against SRC), REWORK_BOX for S_TRIG's orphan): process group 806437
+04:04 a24s_te8b (rework trial, 9e, SRC zt8a; KEEP_RAILS=THERM_N,SNS_SCL,SNS_SDA, REWORK_BOX for S_TRIG's In3 stub (72.7, 44.1)): process group 807983
+04:26 close_plan f8c (scratch planner on tf8b's import): process group 815220
+04:26 close_plan e8c (scratch planner on te8b's import): process group 815856
+04:39 close_plan f8d (scratch; SNS_SDA west, S_TRIG, R_GA): process group 819980
+04:40 close_plan f8d rerun (scratch): process group 820189
+04:43 close_plan f8e (scratch; SNS_SDA U505.6, pod_hard): process group 822297
+04:47 note: timeout runs in its own process group: close_plan f8e's python was 822298 (stopped 04:47); the f8d rerun's was its own too (finished)
+04:47 close_plan f8s2 (scratch; S_TRIG, pod_hard; no timeout): process group 825012
+04:47 close_plan e8s2 (scratch; S_TRIG, pod_hard; no timeout): process group 825013
+04:50 close_plan f8w (scratch; west corridor re-plan round R_GA's SRC run): process group 825640
+05:00 close_plan f8t (scratch; THERM_N east / S_TRIG round the moved heater run): process group 829153
+05:00 close_plan e8t (scratch; THERM_N east / S_TRIG round the moved heater run): process group 829154
+05:01 close_plan f8u (scratch; THERM_N then SNS_SCL east, S_TRIG on f): process group 829535
+05:01 close_plan e8u (scratch; THERM_N then SNS_SCL east, S_TRIG on f): process group 829536
+05:09 close_plan f8v (scratch; f S_TRIG on the heater design Z board, RX1 +0.15): process group 831283
+05:10 close_plan f8x (scratch; f west re-plan, VIO first, R_GA's whole row): process group 831639
+05:13 close_plan f8y (scratch; SNS_SCL east clear of J801's launch and the stitch row): process group 832329
+05:13 close_plan e8y (scratch; SNS_SCL east clear of J801's launch and the stitch row): process group 832330
+05:18 stopped post11's shell 745908 only (r10f5bd python 830013 left running, reparented); post12 PGID 833610 (r10f5bd wait -> if it recovers ISNS_RF / +3V3_RF alone, else the bracket r10f5k with field maps -> halves by bis.py; f7 / e7's em_r10p not queued)
+05:23 close_plan f8z (scratch; SNS_SCL from U505.1, 0.5 mm launch margin, J801 east strip kept out): process group 834278
+05:23 close_plan e8z (scratch; SNS_SCL from U505.1, 0.5 mm launch margin, J801 east strip kept out): process group 834279
+05:23 close_plan f8q (scratch; f west: VIO fixed from f8x, then SZG_SDA, D403-A, SNS_SCL): process group 834506
+05:26 close_plan f8k (scratch; S_TRIG then SNS_SCL with the coordinator's perpendicular pod crossing, J801 strip kept out): process group 834883
+05:26 close_plan e8k (scratch; S_TRIG then SNS_SCL with the coordinator's perpendicular pod crossing, J801 strip kept out): process group 834882
+05:26 close_plan f8vio (scratch; f VIO alone, clocks kept 0.32 off, f8w's other west links as rows): process group 834996
+05:32 close_plan f8all (scratch; U505's SCL / SDA links and the buses' joins under the crossing rule, launch 1.0 / 0.5 at U505.1, J801 strip kept out): process group 836820
+05:32 close_plan e8all (scratch; U505's SCL / SDA links and the buses' joins under the crossing rule, launch 1.0 / 0.5 at U505.1, J801 strip kept out): process group 836819
+05:33 close_plan f8st (scratch; S_TRIG with the pod crossing, every fast net 0.32 mm off on its own layer): process group 837165
+05:33 close_plan e8st (scratch; S_TRIG with the pod crossing, every fast net 0.32 mm off on its own layer): process group 837164
+05:35 close_plan f8s2 (scratch; SNS_SCL / SNS_SDA round the planned S_TRIG, fast nets 0.32 off same layer): process group 838276
+05:35 close_plan e8s2 (scratch; SNS_SCL / SNS_SDA round the planned S_TRIG, fast nets 0.32 off same layer): process group 838277
+05:39 close_plan f8s3 (scratch; U505's SCL / SDA first, then the buses, then S_TRIG): process group 839316
+05:39 close_plan e8s3 (scratch; U505's SCL / SDA first, then the buses, then S_TRIG): process group 839317
+05:44 close_plan e8s4 (scratch; e S_TRIG round the new SCL / SDA links): process group 840646
+05:44 stopped f8s3 (PGID 839316, mine); close_plan f8s4 (scratch; f: U505.6 SDA, U505.1 SCL, buses, then S_TRIG): process group 840859
+05:46 close_plan e8s5 (scratch; e S_TRIG, fast nets 0.32 mm edge to edge on their layer): process group 842491
+05:52 close_plan e8s6 (scratch; e S_TRIG first, kept out of U505's pocket exit, then U505's links and the buses): process group 846528
+05:58 a24s_f8 (run_f8e8.sh f: apply_r10.sh, HALO_TX + HALO_POD, KEEP THERM_N/SNS_SCL/SNS_SDA, BOX_KINDS=none, close table gen/rc3_split_close.json): process group 848637
+05:58 a24s_e8 (run_f8e8.sh e: apply_r10.sh, HALO_TX + HALO_POD, KEEP THERM_N/SNS_SCL/SNS_SDA, BOX_KINDS=none, close table gen/rc3_split_close.json): process group 848639
+05:59 a24s_f8 rework.sh's own job: process group 850625 (run.log build/rc3/runs/a24s_f8); a24s_e8: process group 849708 (the 848637 / 848639 launchers exited)
+06:03 close_plan f9scl (scratch; the f9 swap: SCL's U410.6 link re-planned after S_TRIG): process group 852095
+06:05 close_plan f9st (scratch; the f9 swap: S_TRIG with SCL's U410.6 link kept, U505's links out): process group 852549
+06:10 post13.sh (f8 / e8: finish.sh 10f / 10e, fincheck, then EM on the finished boards after post12): process group 855069
+12:36 a24s_tf8x (run_tf8x.sh: f8 with the closure table off, stopped after the pairs; a test of the table's effect on TX1 / CLK_Q0's lanes): process group 956660
+12:37 post14.sh (the f5 bracket's quarter splits, bis2.py; after f8's EM and q_go; flock em.lock): process group 957147
+12:51 r10_recipe.sh 9f a24s_f9 (trial, plan, table, pairs gate; LAUNCH=0): process group 962036
+12:52 recipe a24s_f9: a24s_f9_t process group 963529
+13:14 t505 U505.1 SCL planner tests A-D: process groups 976785 976787 976789 976791 13:14 t505 E (SCL link then SDA link): process group 977188
+13:14 t505 F (SDA link alone): process group 977702
+13:15 t505 G (SDA kept off U505.1's via zone, then SCL): process group 978457
+13:16 t505 H-K: process groups 978851 978853 978855 978857 
+13:16 t505 L (no obstacles, SDA then SCL links): process group 979482
+13:16 t505 M (no obstacles, SDA kept off U505.1, then SCL): process group 979657
+13:17 stopped recipe a24s_f9 PGID 962036 (own; its planner had SRC's stale rails as obstacles, U505.1's SCL link walled in)
+13:17 r10_recipe.sh (build copy) 9f a24s_f9 REUSE_T=1 LAUNCH=0: process group 980063
+13:21 stopped post13's EM subshell (PIDs 855073 984465 984467 984468, own, verified): r10f8bp restarted with excitation 2 (FL801.1) first
+13:21 post15 (EM f8 then e8, excitation 2 first): process group 985401
+13:28 recipe a24s_f9: a24s_f9_g process group 990834
+13:38 t2 planner (GND via discs): process group 993850
+13:52 recipe a24s_f9: a24s_f9_g process group 1002534
+13:52 r10_recipe.sh 9f a24s_f9 try 2 (GND via discs table t2, REUSE_T, LAUNCH=0): process group 1001344
+13:57 recipe a24s_f9i: a24s_f9i_g process group 1004719
+13:57 r10_recipe.sh 9f a24s_f9i try 3 (table t2 laid at the import, CLOSE_AT=import; trial a24s_f9_t reused; LAUNCH=0): process group 1003467
+14:19 recipe a24s_f9: a24s_f9_g process group 1010817
+14:19 r10_recipe.sh 9f a24s_f9 try 4 (table t2 laid just after the import; trial a24s_f9_t reused; LAUNCH=1 on the full gate): process group 1009615
+14:20 stopped post15 PGID 985401 (own): f8 EM moot (no TX1 copper); q_go written for post14 (PGID 957147)
+14:21 fincheck a24s_e8 on 14_cav (the clean step wrote no board): process group 1011504
+14:40 recipe a24s_f9: the full run process group 1017538
+14:41 post16 (f9: log, meas, finish after clean_ok, fincheck, EM after the quarter splits): process group 1018513
+14:42 r10_recipe.sh 9e a24s_e9 (nice 19; trial, plan, table at the import, gate with --allow-baseline-fast-drops, LAUNCH=1): process group 1018760
+14:42 recipe a24s_e9: a24s_e9_t process group 1019938
+14:43 id_check.sh (flag-unset identity, A patched / B original, nice 19): process group 1020568
+14:43 clean_ok written: the coordinator's clean_drc.py fix (153f57c, md5 86b6c82aab03) has the go for f9's finish (post16)
+14:44 id_check A: process group 1021623
+14:44 id_check B: process group 1022627
+15:18 recipe a24s_e9: a24s_e9_g process group 1035764
+15:19 stopped (own) e9 recipe 1018760 and a24s_e9_g 1035764: the table's PPS_3V3 rows fail the per-net pod rule (planner treated the U403.4 piece as lane 0)
+15:20 r10_recipe.sh 9e a24s_e9 try 2 (REUSE_T=1, pod_all planner, podx stop; nice 19, LAUNCH=1): process group 1036528
+15:21 post17.sh (e9 chain: launch wait, log/meas, finish 10e nice 19, fincheck, cmp5 vs zt8a): process group 1037039
+15:28 recipe a24s_e9: a24s_e9_g process group 1039567
+15:56 r10_recipe.sh 9e a24s_e9 try 3 (pad boxes in the planner and closechk; closechk / podx stops; REUSE_T=1, nice 19, LAUNCH=1): process group 1063949
+15:56 post17b.sh (e9 chain for try 3): process group 1064111
+16:08 recipe a24s_e9: a24s_e9_g process group 1067227
+16:31 recipe a24s_e9: the full run process group 1072753
+16:59 pruned to records (run.log, run.sh, INPUTS.txt, code_md5.txt): a24s_idA idB f9_g1 f9_g2 f9i_g tf8x e9_g0 e9_g1
+20:39 owner's 20:35 core budget: reniced my jobs to 19; post14's bash loop (PID 957147) stopped (own); its running EM r10f5qa4 (PID 1117243) left to finish
+20:40 seeds.sh a24s_f9s211 (f9's recipe, route seed 211, nice 19): process group 1126628
+20:41 seeds.sh a24s_f9s212 (f9's recipe, route seed 212, nice 19): process group 1129858
+20:42 seeds.sh a24s_f9s213 (f9's recipe, route seed 213, nice 19): process group 1132149
+20:43 emq.sh (EM singles: 14 jobs, 2 threads each, at most 8 EM threads; nice 19): process group 1133668
+20:47 r10_recipe.sh 9f a24s_g6 (rebase: SRC g3s210 2edae6c015b6, GEN gen_g106, seed 210, R10_PT=10f6, XENV EARLY=SPI_SCK,DET_CLK RV_KEEP_PLANNED=1; no REF; LAUNCH=1, nice 19; cores_ok: ok: busy 23 + 1 <= 29 of 32 cores; mem avail 83G >= 19G): process group 1138893
+20:48 emq2.sh (the pair job r10f5sApair2 again, 2 threads, same EM cap; nice 19): process group 1140273
+20:48 recipe a24s_g6: a24s_g6_t process group 1141334
+20:49 stopped (own) emq.sh 1133668 and emq2.sh 1140273 main loops (their running sims and scorers go on); remaining queue -> emq3.sh
+20:50 emq3.sh (12 EM singles left incl. r10f5sApair2; check and start under flock build/rc3/a24s/em.lock via emlaunch.sh; 2 threads, <= 8 EM threads, nice 19): process group 1142508
+20:50 a24s_f9 ended 13 nets / 21 links (bar 9): post16 1018513 (its finish.sh) stopped per the coordinator's ruling (no finish chain above the bar)
+21:03 a24s_wp1 (west-pocket joint plan-point trial on f9's line, 17 nets, rails pinned; gen build/rc3/a24s/gen_wp1, launch build/rc3/a24s/wp1_launch.sh; nice 19): process group 1147444
+21:04 a24s_f9 pruned to the keep-list (hardware/, run.log, run.sh, run.pid, INPUTS.txt, code_md5.txt)
+21:05 post17b 1064111 (e9's chain) stopped: replaced by endchain.sh (bar 5 check before any finish, coordinator's ruling 2)
+21:05 endchain.sh a24s_e9 5 10e e r10-e : process group 1149015
+21:05 endchain.sh a24s_f9s211 9 10f f r10-f : process group 1149073
+21:05 endchain.sh a24s_f9s212 9 10f f r10-f : process group 1149089
+21:05 endchain.sh a24s_f9s213 9 10f f r10-f : process group 1149107
+21:05 endchain.sh a24s_g6 6 10f6 f r10-f6 1138893 : process group 1149130
+21:21 qlaunch.sh (a24s_wp1b queued until cores_ok.sh 1 says ok; machine at load ~33 with others' jobs): process group 1158245
+21:23 a24s_e9 (1072753) and its endchain (1149015) stopped per the coordinator (load; the e-line paused): at negotiation round 9 of 12; router 23 in pieces after the repair
+21:35 recipe a24s_g6: a24s_g6_g process group 1168507
+21:42 qlaunch2.sh (a24s_wp1b again: the first qlaunch saw ok, the launch script's own check then said no and it exited; retried every 60 s): process group 1170998
+21:44 seeds a24s_f9s211/212/213 (1126628/1129858/1132149) and their endchains stopped per the coordinator (structural: 20 in pieces at the first pass on every seed); rows written; prune to the keep-list next
+21:44 seeds 211-213 pruned to the keep-list
+21:45 g6: placeholder build/rc3/runs/a24s_g6 (launch.sh refuses the name) so the recipe (1138893) stops at its gate report without the full launch (coordinator)
+21:55 id_negx A (a24s_nxA): process group 1181629
+21:55 id_negx B (a24s_nxB): process group 1182596
+22:01 a24s_ep1 (east corridor joint plan-point trial on f9's line, 16 nets, +5V_HEAT/+2V5_CML out of the pins, S_TRIG pod box; gen build/rc3/a24s/gen_ep1, launch build/rc3/a24s/ep1_launch.sh; nice 19): process group 1188796
+22:01 g6: recipe stopped itself at the pairs gate (FAIL: rework dropped REF_OUT2N's SRC copper, it meets +3V3 at (49.2, 95.5) In2; close table PASS 157/157); no full launch; endchain 1149130 stopped; placeholder removed
+22:12 qlaunch2 a24s_wq1 (the west bulge's corridor trial, build/rc3/a24s/wq1_launch.sh, gen build/rc3/a24s/gen_wq1, placement 10g): process group 1195253 (cores_ok no at busy 54: sim/run_txmodel.py ~1800 % un-niced, not ours)
+22:22 id_negx PASS; patch_negx applied to gen/ (pre_negx/ kept); nxA/nxB pruned
+22:22 a24s_wq1 launched (the west bulge's corridor trial, BULGE_W=4, placement 10g): process group 1197952
+22:23 a24s_wq1 (1197952) stopped by me: f9's closure table (16 SNS_SDA items in the band) laid at the unbulged positions; relaunch after the table is moved
+22:24 a24s_wq1 relaunched (closure table less its 16 band items): process group 1205149
+22:36 thermal identity run (thermal_gate.sh on pb29sg's planned board, read only, edited sim/thermal*.py, bulge off) -> /tmp/claude-1000/s/203780882573/scratchpad/r10/thid/new: process group 1213743
+22:55 id_negx2 wrapper (patch_negx v2 identity test, bulge off; A patched v2 vs B as is) -> build/rc3/a24s/idcheck_negx2: process group 1222981
+22:55 id_negx2 A (a24s_nx2A): process group 1224023
+22:55 id_negx2 B (a24s_nx2B): process group 1224994
+22:58 a24s_wp1 (west-pocket joint plan-point trial on f9's line, 17 nets, rails pinned; gen build/rc3/a24s/gen_wp1, launch build/rc3/a24s/wp1_launch.sh; nice 19): process group 1147444
+23:05 a24s_np2 (plan baseline, R10_LINE=none, no closure table, no trial; build/rc3/a24s/np2_launch.sh; nice 19): NOT STARTED at 23:05 (its launch script did not exist yet; no process group; started 23:07, line below)
+23:05 a24s_np2 (plan baseline, R10_LINE=none, no closure table, no trial; build/rc3/a24s/np2_launch.sh; nice 19): process group 1232369
+23:06 a24s_np1 (plan baseline: f9's line copy fresh, R10_LINE=9f with f9's closure table, no trial; build/rc3/a24s/np1_launch.sh; nice 19): process group 1229858  [launched 23:01 by a loop whose launcher waits on the build; that loop may add a duplicate np1 line and try np2 (exists: refused) when np1 ends]
+23:30 a24s_wq2 (wq1 on patch_negx v2: west bulge W 4, placement 10g, gen build/rc3/a24s/gen_wq2, launch build/rc3/a24s/wq2_launch.sh; nice 19): process group 1247349
+23:36 a24s_wq2 STOPPED (kill -- -1247349; restarting with the 7 sheared trial-net rows cut)
+23:37 a24s_wq2 (restart: v2 + the 7 sheared trial-net rows cut; build/rc3/a24s/wq2_launch.sh; nice 19): process group 1253434
+23:40 a24s_np1 (plan baseline for the 62 refused rows: f9's line copy fresh, R10_LINE=9f, no trial; build/rc3/a24s/np1_launch.sh; nice 19): process group 1229858
+23:40 a24s_np2 (plan baseline for the 62 refused rows: f9's line copy fresh, R10_LINE=none, no trial; build/rc3/a24s/np2_launch.sh; nice 19): process group 1232369
+23:49 a24s_nr1 (release-line plan test, step (b): build/rc3/a24s/nr1_launch.sh; nice 19): process group 1259513
+23:49 a24s_nr1w (release-line plan test, step (b): build/rc3/a24s/nr1w_launch.sh; nice 19): process group 1260479
+23:56 a24s_wc1 (grid-only control: wp1b + patch_negx v2 + DRONECHIRP_GRID_XMIN=-4; build/rc3/a24s/wc1_launch.sh; nice 19): process group 1267409
+a24s_sealed_nr1 1288387 00:39 sealed gate (strict) on nr1's plan board
+a24s_nr2 1311598 01:42 plan test nr2 (gen_nr2: g10.8 + r10_gen lobe + nr2 patch; 10f6; STOP_AFTER_RAILS, BANDUMP)
+a24s_idL_new 1313495 01:43 lobe flag-off identity (9f, STOP_AFTER_PLAN, gen/ routes.py new)
+a24s_idL_old 1313498 01:43 lobe flag-off identity (9f, STOP_AFTER_PLAN, gen/ routes.py old)
+a24s_ep2 1318452 01:52 east after-rails trial (gen_nr2, 10f6; THERM_N,SNS_SDA,SNS_SCL,Net-(Q501-G),HEAT1_I,S_TRIG,PPS_3V3,S_RX_SEL,S_ALERT_N,TX_EN_3V3; keep-out 60,37,76.5,62;76.5,44.4,80,62)
+a24s_wn2 1319537 01:53 west after-rails trial (gen_nr2, 10f6; wp1b's 17 nets; no keep-out)
+a24s_wn2 1319537 stopped 02:09: the coordinator's 02:0x split (FF_NTC pair + LED legs are agent 23's); relaunched as wn2b
+a24s_wn2b 1326648 02:09 west after-rails trial (gen_nr2, 10f6; wp1b's 17 less FF_NTC_A_N/P, D402-K, D403-A (agent 23's): 13 nets; no keep-out)
+a24s_ep2 1318452 stopped 02:33: U505 sits inside the east box (its corner carve let U505's nets reach J801's strip); replaced by ep3 on gen_nr3 (U505's links planned)
+a24s_nr3 1336715 02:33 plan test nr3 (gen_nr3: nr2 + ISNS_3V3 planned + U505 links (rails stage) + SDA #45 trim; 10f6; STOP_AFTER_RAILS, BANDUMP)
+a24s_ep3 1337754 02:33 east after-rails trial (gen_nr3, 10f6; THERM_N,SNS_SDA,SNS_SCL,Net-(Q501-G),HEAT1_I,S_TRIG,PPS_3V3,S_RX_SEL,S_ALERT_N,TX_EN_3V3; keep-out 60,37,80,62;77.7,27,80,41)
+pllt_a24s_nr2 1340539 02:40 pll_test on nr2's filled board (build/rc3/a24s/pll_test.sh)
+cavA_inj0 1341889 02:43 cavity.py on nr2's extract + GND via (17.0, 60.15) (scratch nr3/inj0)
+a24s_nr4a 1360815 03:25 plan test gen_nr4a (nr3 + ESC D403.2 + R510-Pad2 nr1)
+a24s_nr4b 1360821 03:25 plan test gen_nr4b (nr4a + ISNS_GNSS + 3V3_RF/2V5_CML links)
+a24s_pp4b 1364437 03:30 gen_nr4b stopped after the pairs (rails-of-record base)
+chain_a24s_nr4a 1367014 03:37 nr4_chain.sh (post, kicad_pieces, pll_test)
+chain_a24s_nr4b 1367016 03:37 nr4_chain.sh (post, kicad_pieces, pll_test)
+a24s_rr1 1382409 04:16 plan test gen_rr1 (nr4b + rails of record)
+a24s_rr2 1402415 04:50 plan test gen_rr2 (nr4a + ESC R444.1 + U505 main + nr4a rails of record, +3V3 widened)
+chain_a24s_rr1 1403226 04:50 nr4_chain.sh (post, kicad_rails, pll_test)
+chain_a24s_rr2 1403228 04:50 nr4_chain.sh (post, kicad_rails, pll_test)
+a24s_rr3 1406020 04:52 plan test gen_rr3 (rr2 + agent 23 TH201 entries)
+chain_a24s_rr3 1406035 04:53 nr4_chain.sh (post, kicad_rails, pll_test)
+a24s_ep4 1412935 05:08 east after-rails trial (gen_rr3, 10f6; THERM_N,SNS_SDA,SNS_SCL,Net-(Q501-G),HEAT1_I,S_TRIG,PPS_3V3,S_RX_SEL,S_ALERT_N,TX_EN_3V3; keep-out 77.7,27,80,41)
+rr3d_when_cores 1422603 05:24 waits for cores, launches rr3d, then its nr4_chain
+a24s_rr3d 1427800 05:37 plan test gen_rr3d (rr3 + D403-A leg r10)
+rr4_when_cores 1428296 05:38 waits for cores, launches rr4, then its nr4_chain
+a24s_rr4 1429271 05:38 plan test gen_rr4 (rr3 + D403-A leg + U750 feed)
+dcprobe_nr4a_rr1 1433406 05:46 dc_probe.py on nr4a/rr1 pllt boards (2 procs, ~2 min, nice 19; launched without waiting on cores_ok: busy 49)
+dcprobe_plan_rr2_rr3 1437607 05:57 dc_probe.py on rr2/rr3 plan-gate boards (2 procs, nice 19)
+a24s_hx1 1460806 06:45 plan test gen_hx1 (rr4 + HEAT1_I crossing r10, stage local)
+hx1_when_cores 1459872 06:45 waits for cores, launches hx1 (HEAT1_I crossing), then its nr4_chain
+a24s_hx1 1460806 + chain 1459872 STOPPED 06:54 (entry lacked "net": lay_slow refused it as 'no net'; superseded)
+a24s_ls1 1471455 07:01 lane server on gen_hx2 (RX1 variants); stop: touch build/rc3/a24s/lsrv/stop
+a24s_hx2 1476432 07:07 plan test gen_hx2 (rr4b + Q501-G link r10 + +3V3_RF east link r10)
+hx2_when_cores/nr4_chain a24s_hx2 1475491 07:08 (chain: gates, kicad_rails, pll_test)
+emq3.sh main loop 1142508 + pending launcher r10f5sBNetR509Pad2 (1375764/1375766) STOPPED 07:11: the owner's pause (coordinator 07:1x): drain without starting the next job; 4 running sims (BP2CCLKN, BP2CCLKP, BSALERTN, BTXEN3V3) and their bdchk run on; not started: BNetR509Pad2, BNetR510Pad2, BNetC401Pad1, BVIO
+a24s_ls1 1471455 STOPPED 07:11 (lsrv/stop; the owner's pause: no RX1 trial run)
+07:12 pruned to the keep-list (hardware/, run.log, run.sh, run.pid, INPUTS.txt, code_md5.txt; plan tests also rails.kicad_pcb + bans.npz; ep4 also trial.json + trial_after_rails.kicad_pcb): a24s_rr1 rr2 rr3 rr3d rr4 ep4 hx1 ls1 nr4a nr4b
+emq3 sims all ended 07:54 (BP2CCLKN 07:34, BP2CCLKP 07:50, BSALERTN 07:51, BTXEN3V3 07:54); EM queue empty
+08:10 a24s_hx2 + chain ended (chain 08:08); pruned to the keep-list (+ rails.kicad_pcb, bans.npz)
+08:10 PAUSE: all my jobs ended or stopped; no waiter or monitor running; nothing of pod agent 24 on bell (checked by PGID and by args)

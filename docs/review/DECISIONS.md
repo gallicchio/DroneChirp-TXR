@@ -1884,3 +1884,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - run the lane-1 EM box on the release base once its rails are frozen;
     - if it is short, plan ISNS_CML (and S_TRIG) clear of lane 1 as part of the frozen rails.
     - The four unrun singles (R509 and R510 pads, C401 pad, VIO) run only if that still falls short.
+- **hx2's result, and agent 24 paused (coordinator, 2026-12-13 08:11 by `date`).**
+  - **hx2** (rr4b + Q501-G's link + the frozen RF east link): 0 refused.
+    - Q501-G is whole. +3V3_RF passes pll_test at 0.881 % (rr4 had 1.501 %), so the RF link works.
+    - +3V3 is in pieces (the RF link displaces +5V's bias feed into U750's +3V3 corridor).
+    - +3V3_PLL fails pll_test at 1.166 %.
+    - Not a seed base. Tuesday's direction (freeze every in-box rail, then the PLL link v6, U750 feed v3, and HEAT1_I
+      as rows) addresses all three.
+  - **Agent 24's state for the restart** is build/rc3/a24s/STATE.md. Its runs are pruned to the keep-list, and no
+    process of its own is left on bell.
