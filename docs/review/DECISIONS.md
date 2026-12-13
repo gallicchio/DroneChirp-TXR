@@ -1452,3 +1452,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       rows, EM regions, cover, bending mode, heater gains.
   - **Load:** another project's session runs an un-niced 5-core job, which we leave alone. To keep the owner's 2-core
     headroom, e9 (the paused e-line) and rw106 (superseded by rw106b/c) are stopped.
+- **A sealed-pad gate for every plan; planned escapes for router-walled pads (coordinator, 2026-12-12 21:30 by
+  `date`).**
+  - **The check:** agent 23's build/rc3/a23/sealed_gate.sh RUN runs sealed_pads.py in its strict model (0.20
+    clearance, +0.30 from fast nets) on a plan test's rails board. It takes about 40 s.
+  - **Calibration:**
+    - On pb29 (g10.4) it flags R537.2, R125.1, C102.1 and U302.2. These are exactly the four pads that c19 s4's first
+      pass walled at low step counts (71, 56, 234 and 886 steps).
+    - On pb31 (g10.6) it flags R537.2, U302.2 and R538.1 (borderline). All six g6 seeds walled the first two.
+      g10.5's rows had opened R125.1 and C102.1, and no g6 seed walled them.
+    - The router-clearance model (0.16, +0.15) misses two, so the gate uses the strict model.
+  - **Ruling:**
+    - "sealed" joins tools/rc3/plan_gates.sh as a FAIL gate (any sealed pad), once plan_gates.sh.new is shown on pb31
+      and pb29. Every plan from g10.7 on passes it with 0 sealed pads.
+    - Pads sealed by the plan are fixed by plan-row edits: Net-(C515-Pad1) at R537.2 and R538.1; FF_EN_B at U302.2,
+      by TX_EN_3V3's row or C316, while U302 and L386 stay put (fast nets).
+    - The 17 pads that only router copper walls in the g6 first passes get planned escapes: a stub to a via, or a
+      short row to free space. A gate mode checks each escape is whole. A placement move is used only where no escape
+      fits.
+    - The result is g10.7, tested by pb32 against pb31's bars, then a seed campaign.
+  - **The g6 first passes** (full routes on g10.6, before repair): 19, 16, 18, 18, 17, 16 nets in pieces. Every seed
+    carries the two plan-sealed nets.
