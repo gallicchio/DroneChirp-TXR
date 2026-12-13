@@ -9,7 +9,8 @@ refuses it (pb32: REF_MON_AC's via at (37.6, 96.8) by R537.2, ESC R440.2's via a
 --bans BANS_NPZ (the plan test's routes.ban_dump): each row also against the router's own masks: a line over keep-out
 cells of its layer or within w/2 + 0.16 of another net's pour (a zone item: the In2 pours), a via on a no-via cell (as
 they stood before the plan's main stage, less the vias' own hole-to-hole marks) or a keep-out cell of any layer, or
-within 0.385 of another net's pour.  Prints each refused or banned row; exit 1 if any."""
+within 0.385 of another net's pour.  Prints each refused or banned row; exit 1 if any.  An entry whose net (its "net" key,
+else its name) is no net on the board is refused whole, as lay_slow refuses it (pod agent 24, 2026-12-13)."""
 import json, sys, math
 from shapely.geometry import Point, LineString, box, Polygon
 OFF = 25.0
@@ -136,8 +137,18 @@ if "--bans" in args:                   # the plan test's routes.ban_dump: the ro
 bad = 0
 nban = 0
 nrow = 0
+# (pod agent 24, 2026-12-13; the coordinator 07:0x) an entry whose net is neither its "net" key nor its name as a net on this
+# board is refused whole, as lay_slow refuses it ("SLOW ROW REFUSED: no net ..."): hx1's "HEAT1_I crossing r10" had no
+# "net" key and its plan test ran 30 minutes with the crossing never laid
+board_nets = {short(p["net"]) for p in bd["pads"] if p["net"]} | {short(t[0]) for t in bd["tracks"]} | {short(v[0]) for v in bd["vias"]}
 for name, rec in ents.items():
     net = short(rec.get("net", name))
+    if net not in board_nets:
+        bad += 1
+        nrow += len(rec["rows"])
+        print("REFUSED %-22s (whole entry, %d rows): no net %s on this board; lay_slow refuses it as 'no net' (give the "
+              "entry a \"net\" key)" % (name, len(rec["rows"]), net))
+        continue
     for r in rec["rows"]:
         nrow += 1
         if r[0] == "via":

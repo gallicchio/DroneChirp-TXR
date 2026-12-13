@@ -1852,3 +1852,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Rejected:** (ii), the sense line through the heater drain pour beside the tab, unless (i) fails. (iii), leaving
     HEAT1_I to the finish.
   - laycheck is to refuse plan entries without a "net" key.
+- **The pause round's results, and Tuesday's direction (coordinator, 2026-12-13 07:49 by `date`).**
+  - **rr4** (rr3 + U750's feed + D403-A): +3V3 ≤ 1.82 % at every load. pll_test fails:
+    - +3V3_RF 1.501 % at U104, because the router lost rr3d's in-box RF link;
+    - +3V3_PLL 1.028 %, because U750's In2 feed wraps the PLL trunk's end over Q504-D's via-blocking pour.
+  - **rr4b** (rr4 + U206's tie + TH201's N leg moved south): the same 7 gates. +3V3 ≤ 1.82 %. +3V3_RF 1.501 % FAIL,
+    +3V3_PLL 0.990 %.
+  - **hx2** (rr4b + Q501-G's link + the frozen RF east link): 0 refused, but +3V3 in pieces. The RF link took the
+    east-box path that rr4b's +5V used to the lane-0 bias block (R757/R758). +5V then went down the west edge, into
+    U750's +3V3 corridor. rr4c (rr4b + the RF link only) shows the same.
+  - **Designed, not built:** the +3V3_PLL west link v6 (In2 0.6 mm to a via at (2.2, 63.8), then F 0.8 mm), with
+    U750's feed reshaped round it (0.300 mm edge to edge).
+  - **laycheck's blind spot:** new rows in one --rows file are not checked against each other. The first v6 draft
+    passed at 0.100 mm edge to edge. Fixing that comes first on Tuesday.
+  - **Tuesday's direction:** the corridor boxes' slow nets are now planned (TH201, D403-A, U505, Q501-G, with
+    HEAT1_I approved). So freeze every rail inside the boxes too:
+    - from a board where they are whole (rr4b), plus rr3d's RF east link, reconciled with each other;
+    - then add PLL link v6, U750's feed v3, and the RX1 move with HEAT1_I's link, all as rows;
+    - then the router routes signals only.
+    - The seeds run on the first such board that passes every bar.
+  - **EM lane-1 singles on f5:** dropping P2C_CLK_N, ISNS_RF, Net-(R508-Pad2) or F9PB_3V3 alone leaves about 49.5 dB
+    at L1. ISNS_CML alone gives 70.5 dB (the bar is 71.3). Three singles are still running.
