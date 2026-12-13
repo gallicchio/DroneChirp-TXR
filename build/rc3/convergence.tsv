@@ -1,0 +1,22 @@
+# RC3 convergence ledger. One row per routed or finished board (best of its step). Times are PST, from date or commit times.
+# nets/links = KiCad nets/links in pieces. Release needs 0/0 on a revision-10 board, then DRC 0 and every gate PASS.
+time	line	run	stage	nets	links	drc	clk_clear	fast_nb	dc	note
+2026-12-09 13:14	9-base	c14 best	route	7	-	-	-	-	-	campaign c14
+2026-12-09 23:11	9-base	z2	route	8	13	-	-	-	-	agent 20 hand-back
+2026-12-10 05:50	9-base	zt91	route	4	-	-	-	-	-	
+2026-12-10 07:26	9-base	zv93	route	3	-	-	-	-	-	then TX1 v2 and the zt/9f split (12-10 21:04)
+2026-12-11 02:29	zt	TX1 v2 port	route	10	11	-	-	-	-	TX1 v2 ported to 9e
+2026-12-11 04:45	zt	closure step	route	6	6	-	-	-	-	
+2026-12-11 08:57	zt	zt4s2/zt5	route	5	5	-	-	-	-	plateau
+2026-12-11 15:31	zt	zt7	route	4	4	-	-	-	-	
+2026-12-11 17:00	zt	zt8a	route	3	3	-	-	-	-	
+2026-12-12 00:05	zt	zt12b	route	3	3	-	-	-	-	C509-Pad2, U201-R_N, DET_CLK
+2026-12-12 12:29	zt	zt15a/b	route	3	4	-	-	-	-	no gain; zt single-net reworks held
+2026-12-11 05:57	9f	c19	route	14	15	-	-	-	-	
+2026-12-11 09:21	9f	c19 s4	route	11	12	-	-	-	-	
+2026-12-11 12:14	9f	d1	route	7	10	-	-	-	-	
+2026-12-11 13:30	9f	d2	route	7	9	-	-	-	-	time approximate
+2026-12-11 14:30	9f	d3s195	route	4	6	-	-	-	-	
+2026-12-12 13:09	9f	g3f (g3s210)	finish	4	6	0	1	0	PASS	9f best finished board
+2026-12-12 12:00	r10-f	a24s_f8	route	20	34	-	-	-	-	pre-lane table moved TX1 fan-outs; time approximate
+2026-12-12 20:00	r10-f	a24s_f9	route	18	-	-	-	-	-	first pass, west pocket; repair running; time approximate

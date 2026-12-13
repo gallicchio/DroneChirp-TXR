@@ -1364,3 +1364,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       g10.6, and pb31 tests it against pb30's bars.
     - The rework then rips 24 nets with every row hard (MAX_NETS=24, lifting D9's cap of 15 for this launch, because
       the nets were trialled jointly). It launches only if an import dry run shows no fast net as the dropped side.
+- **bell's cores: variants run side by side; a stopping rule for the plateau (owner, Prompt 98, 2026-12-12 20:35 by
+  `date`; coordinator's ruling).**
+  - **The owner:** use more of bell's cores if it helps. Nice everything, and keep at least 2 cores free for other
+    tasks.
+  - **Budget:** at most 29 of bell's 32 cores busy (2 reserved, 1 for the desktop), every new job at nice 19. Before
+    each launch, build/rc3/cores_ok.sh N must print "ok". It also refuses when available memory would drop below 16 GB
+    (a router takes about 3.7 GB). Shares: agent 23 (9f) 10 cores, agent 24 (revision 10) 14 cores counting EM
+    threads, the coordinator 4.
+  - **Use:** a routing run is single-threaded, so cores buy variants per round, not faster runs. 9f runs a full-route
+    seed campaign on gen_g106 beside rw106. Revision 10 runs more seeds of the f recipe, one f-run rebased on gen_g106
+    with g3s210 as SRC (if r10_gen.py can build it), and every remaining EM isolation split at once.
+  - **Ledger:** every routed or finished board's nets and links in pieces, DRC, clk_clear, fast_nb and dc go into
+    build/rc3/convergence.tsv, one row per run.
+  - **Stopping rule for the 3-day check (2026-12-14):** if no 9f board is down to 1 net in pieces or fewer, rerouting
+    has failed in the pocket at x 26-48, y 62-100. The next step is then physical: parts moved 1-2 mm out of the
+    pocket, and if that fails, 8 layers go to the owner. The same rule holds for revision 10's west pocket (x 0-11.5,
+    y 31.5-50.5) if every seed fails there.
