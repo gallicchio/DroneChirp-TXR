@@ -1629,3 +1629,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Step (b):** nr1 (revision 10 on g10.7b) refuses 30 rows, the same 30 as g101m. They are around P2C_CLK's run,
     R509/R508's heater copper, PPS_3V3, INJ1_P, G0_SP, SZG_SCL, TX0_N/R543-Pad2, R540.2's row via and L289's leg via.
     They are replanned on nr1's rails board, with the GND vias they depend on planned explicitly.
+- **Revision 10 splits the +2V5_CML pour; a lobe fixes it, and a zone-pieces gate is added (coordinator, 2026-12-13 01:05 by
+  `date`).**
+  - **The finding (agent 24):**
+    - On every revision-10 board, the heater copper Net-(R509-Pad2) (rc3_split.HTR1_ROUTES: a 1.0 mm In2 diagonal from
+      (67.5, 38.7) to (65.7, 40.5), with vias at x 67.75) crosses the +2V5_CML In2 stem (x 65.5-67.9) across its full
+      width.
+    - The fill is in two pieces: the feed (R496.2, U410.1) north of y 39.5, and every flip-flop load south of y 41.
+    - 9f is one piece (pb32b).
+    - Every connectivity check we have missed it, because KiCad's GetConnectedItems treats a zone as one item.
+  - **Ruling:**
+    - A lobe on the +2V5_CML In2 pour at about x 63.35-65.5, y 38.85-41.0, on a revision-10 netlist only. It is
+      provisional until EM P29 reports.
+    - Conditions: one filled piece from the feed to the loads; dc.py's +2V5_CML drop no worse than 9f's (0.123 %) with
+      kelvin passing; a 9f build byte-identical with the code present.
+    - New gate tools/rc3/zone_pieces.py: every supply pour's filled pieces, each load-bearing piece reaching the feed.
+      It joins plan_gates once it is shown on pb32b (pass) and nr1 (fail).
+  - **Step (b)'s replans approved:** C280/C281's via (drain pour 124.1 mm² against the 120 floor), HEAT1_I on B
+    (0.25 mm, 19.5 mm), +5V_HEAT at 0.6 mm, INJ1_P's detour (matched delay shown after tune.py), R543-Pad2's via,
+    C490's and D701.2's GND vias planned.
+  - **The east nets:** refused stubs are cut, and the nets are routed in ep2 after the rails with the east block's
+    trial keep-out and podx on the fold. ep2's nets: THERM_N, SNS_SCL, SNS_SDA, Q501-G, S_ALERT_N, S_RX_SEL,
+    PPS_3V3, TX_EN_3V3, S_TRIG.
+  - **wq2** (the bulge) ended at 14 of 16 west nets whole, against wp1b's 15, so the bulge stays shelved.
