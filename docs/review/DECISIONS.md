@@ -1833,3 +1833,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     already sits 0.195 mm from INJ1_P.
   - **hx2** = the seed base candidate with the crossing, Q501-G's rows and the +3V3_RF east link. The bar is rr2's,
     with every rail whole. If it passes, it becomes the seed base.
+- **HEAT1_I: RX1's via pair moves 0.5-0.6 mm so HEAT1_I's B link can be planned (coordinator, 2026-12-13 06:55 by `date`).**
+  - **hx1 was void:** its entry had no "net" key, so lay_slow refused it. On lay_slow's own model (pad boxes, the
+    run's pour bans) the crossing is refused anyway: 0.177 mm to Q501.2's tab box against 0.275, and rows inside
+    Q501-D's B drain pour.
+  - **Walls report on lay_slow's model:** HEAT1_I's west piece (Q501.3, R505.1, B only) has no exit with:
+    - every wall fixed;
+    - slow rows nudged ≤ 0.5 mm or crossed;
+    - router copper movable;
+    - an In2 hop.
+  - **The cheapest opening:** a 24.2 mm B link with 0 vias, crossing P2C_CLK at y about 59.3-59.6. It crosses no
+    pour, keep-out or plan row, but needs RX1's via pair at (58.3, 60.1) moved about 0.5 mm.
+  - **Ruling: option (i), revision 10 only (in r10_gen).** Conditions:
+    - RX1's intra-pair skew within ±0.5 ps, with its fast rules met;
+    - the GND return vias within 1 mm, and no new cavity mode;
+    - the owed EM run covers the move if it is inside an EM window;
+    - HEAT1_I whole by kicad_rails, its link ending on anchors.
+  - **Rejected:** (ii), the sense line through the heater drain pour beside the tab, unless (i) fails. (iii), leaving
+    HEAT1_I to the finish.
+  - laycheck is to refuse plan entries without a "net" key.
