@@ -1432,3 +1432,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - wp1, the trial on today's placement, runs too; if it passes, nothing moves.
   - **Growing the outline touches:** the cover (mech/check_cover.py), the mounting's bending mode, the heater gains
     (derived on the outline), and every coordinate east of an x cut. These are checked before (b) is taken.
+- **Revision 10's west corridor: moving the block can't free it; growing is the candidate, after one rails-plan trial
+  (coordinator, 2026-12-12 21:23 by `date`).**
+  - **Agent 24's flow study:** the most 0.15/0.15 tracks that can cross x 0-22, y 34-68 north to south at once, on F,
+    In2, In3 and B, with the 17 corridor nets free.
+    - SRC d1s191: 51 tracks (80 with the rails freed). f9: 26 (38 with its +5V and +3V3_PLL re-planned).
+    - Moving the block's DC parts: 27. Removing the whole block: 37.
+    - Clearing x 11.2-14.7, including RF parts: 34 (45 with the rails re-planned).
+    - Growing +3 mm west (cut at x 14.7): 35 / 59. Growing +4 mm: 43 / 69.
+  - **The bottleneck:** at y 39-43, about 0.6 mm wide at x 13.5-14.1. The Wilkinson's east end is fixed by its
+    length east of J701's line. TX0's corridor lies east of it.
+  - **Ruling:**
+    - (a), moving the block within 80 mm, is dropped.
+    - wp1b (wp1 with the bias's +5V feed and +3V3_PLL left to the rails stage) runs first. If it passes, its rows
+      plus a +5V spur kept out of the corridor become the plan, and growing is shelved.
+    - If it fails, (b) is taken: +4 mm cut at x 14.7. The east side grows by its mirror only if lane 1's corridor flow
+      is down by a like margin.
+    - (b)'s inventory comes first: fast nets and matched sets crossing the cut (with their length changes), lanes, plan
+      rows, EM regions, cover, bending mode, heater gains.
+  - **Load:** another project's session runs an un-niced 5-core job, which we leave alone. To keep the owner's 2-core
+    headroom, e9 (the paused e-line) and rw106 (superseded by rw106b/c) are stopped.
