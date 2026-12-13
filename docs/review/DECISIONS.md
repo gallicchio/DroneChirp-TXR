@@ -1584,3 +1584,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
         first: the west on 15 nets, and ep2 on the east with THERM_N;
       - the west and east rows folded, with podx checked on each;
       - a plan test with the sealed gate, then seeds.
+- **g10.7b accepted (pb32b passes pb31's bars); seeds g7s231-234 on it (coordinator, 2026-12-12 23:49 by `date`).**
+  - **pll_test after the widening:** +3V3_PLL 0.696 % (pb31 0.702), +3V3_RF 0.660 % (0.693), +2V5_CML 0.123 % (the
+    same). 202 unconnected before and after.
+  - **The plan's bars:** 0 refused, rails whole, ISNS_GNSS whole. clk_clear and every plan_gates verdict are as pb31.
+    sealed passes.
+  - **Seeds:** g7s231-234, full builds with rw106's opt-ins (build/rc3/a23/g7_seeds.sh).
+  - **Known gaps, fixed in g10.8:** ESC C117.1 crosses a BANK_KEEP keep-out, and REF_FILTA has its extra link on In3.
+  - **The base for revision 10's release line:** gen_g107b (plan 6532d2660b0d, routes.py 81e89dbcbd1e) until g10.8
+    replaces it.
