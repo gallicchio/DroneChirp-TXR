@@ -1497,3 +1497,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Stopped:**
     - Seeds 211-213 all had f9's same 20 nets in pieces at their first pass, which makes the pocket structural.
     - g6 is stopped after its gate report. 9f's g10.7 replaces gen_g106 as the base.
+- **g10.7: the pocket's sealed pads fixed by plan edits, with 10 planned escapes; idle vias (coordinator, 2026-12-12
+  22:24 by `date`).**
+  - **The g6 full routes on g10.6 end at 10-11 nets in pieces** (s223 11/12, like c19 s4). Every seed leaves the same 9
+    open: C515-Pad1, C122-Pad1, U102-VbiasVARAC, TP_FF_B, FF_NTC_A_N, FF_NTC_A_P, PLL_SYNC, FF_EN_B, D402-K.
+  - **g10.7** (gen_g107, plan d82ac118edf5, build/rc3/rc3_slow_g107.json) holds plan edits only; no part moves:
+    - C515-Pad1: the edit approved at 21:5x;
+    - FF_EN_B: TX_EN_3V3's rows 42-46 replaced, and FF_EN_B planned under U302 to R424.1;
+    - D402-K: FF_EN_A's and BAND_A_V2's B rows replanned, so R439.2's via sits inside HEAT_ARM's loop;
+    - C122-Pad1: DET_CLK's 4 items there replanned, and C122.1 planned to R110.2;
+    - 10 escapes, the "ESC REF.NUM" entries: stub plus via for R515.1, R515.2, C117.1, R506.1, R440.2, U416.7,
+      R447.1 and R439.2; rows out for R512.2 and R139.2.
+    - The strict gate on its geometry: 0 sealed pads, 10 of 10 escapes ok. pb32 tests it against pb31's bars.
+  - **PLL_SYNC, FF_NTC_A_P/N and four U407 pins are regional walls.** They already reach free space at the plan stage
+    and are walled over 2300-8900 steps. A plan trial for PLL_SYNC and the FF_NTC pair (Net-(U416-AIN3) kept) runs on
+    g10.7 beside pb32. Its rows go into g10.8.
+  - **Idle vias on pb31:** 31 generated signal vias that their net doesn't need (22 fan-out, 6 pin, 2 in-pad, 1
+    row-pad), plus 18 duplicate vias at one spot. These are relevant to hole_to_hole.
+    - routes.prune_idle (DRONECHIRP_PRUNE_IDLE=1) removes them from whole plain signal nets, with FAST_NAMES nets left
+      out.
+    - It goes into g10.8 if pb31f passes pb31's bars, and only after pb31u shows it is identical with the flag unset.
+  - **rw106c** (31 nets) was at 4 in pieces in round 8 of negotiation. If it ends at 4 or fewer with no fast net open,
+    it gets the finish rehearsal with FIX_PLAN pb31.
