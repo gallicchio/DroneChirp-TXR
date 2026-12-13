@@ -1593,3 +1593,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Known gaps, fixed in g10.8:** ESC C117.1 crosses a BANK_KEEP keep-out, and REF_FILTA has its extra link on In3.
   - **The base for revision 10's release line:** gen_g107b (plan 6532d2660b0d, routes.py 81e89dbcbd1e) until g10.8
     replaces it.
+- **9f's trials keep out of revision 10's blocks; the sense pair against the rails at U416; In2 under the ADC
+  (coordinator, 2026-12-13 00:11 by `date`).**
+  - **pk6** (FF_NTC after the rails, g10.7b): the rails were whole, but FF_NTC_A_N was walled in U416's pocket. pk5
+    (before the rails) had the pair whole and +3V3_RF broken. pk5's FF_NTC_A_N ran on F along x 6.9-9.0, y 57-74,
+    and on In2 along y 74.3-74.8, in the corridor the rails router gives +3V3_RF.
+  - **In2 under U416 (owner's Prompt 100):**
+    - Around the ADC (x 24-36, y 68-82) In2 carries 22 mm of planned track, against 74-102 mm on F, In3 and B.
+    - The +3V3_PLL pour (x 34-46, y 73.5-85.5) lies under U416. The rail is fed at (44.3, 74.1), and its loads are
+      at x 36.7-45.6, y 76.4-89.
+    - pk8n notches the pour at x < 38.5, y < 77.2. pll_test decides whether it stays (+3V3_PLL ≤ 1 %; pb32b 0.696 %).
+    - In1 and In4 stay solid ground (RF and GHz returns, isolation). The +2V5_CML bar across In2 (y 59.6-67) stays.
+  - **pk8, pk8n and pk8i:** the pair, +3V3_RF and +3V3_PLL trialled jointly at the plan stage, with the rails first
+    at their widths. pk8i adds ISNS_GNSS.
+  - **Ruling:**
+    - Every 9f trial keeps the router out of revision 10's block boxes: west x 0-15, y 37-67 (lane 0's block plus the
+      bulge band), east x 60-80, y 37-62. That keeps 9f's plan rows valid on the release build.
+    - The pk8 family is relaunched with them. If the trial walls without that room, that is reported as a finding
+      for the release board.
+    - All of the trial's +3V3_RF rows are folded, not only the pocket's, if they pass the boxes and pll_test.
