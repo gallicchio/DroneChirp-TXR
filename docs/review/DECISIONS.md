@@ -1396,7 +1396,7 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     Net-(U102-VregIN), PLL_SYNC, REFBUF_SEL, FF_EN_A) with MAX_NETS=31, for this launch only. D9's cap of 15 stays the
     rule. It is stopped if its import shows any fast net as the dropped side.
 - **Revision 10's runs over their bar get no finish; the e-line waits; a west-pocket joint trial (coordinator,
-  2026-12-12 20:53 by `date`).**
+  2026-12-12 20:49 by `date`).**
   - At 20:50, f9 was past its negotiation with 13 nets in pieces (bar 9). e9 had 23 after its repair (bar 5). Both
     fail in the west pocket. f9 fails exactly as f8 did: SNS_SCL, THERM_N, S_RX_SEL, TX_EN_3V3, VIO, SZG_*, R_GA,
     Net-(C501-Pad1).
