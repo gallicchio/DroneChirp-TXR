@@ -1350,3 +1350,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **pb30 (g10.5's plan test) bars:** rails and ISNS_GNSS whole, 0 refused, +3V3_RF ≤ 0.90 % at the plan stage,
     +3V3_PLL ≤ 1 %, clk_clear and plan_gates level with pb29. If U712's +3V3_RF piece is open, pb29's U712 link is
     pinned as "+3V3_RF u712" (pre-approved).
+- **g10.5 is accepted (pb30). The 9f pocket rework goes through g10.6 first (coordinator, 2026-12-12 17:13 by `date`).**
+  - pb30, g10.5's plan test, has every rail whole by the router, ISNS_GNSS and U712 joined, and 0 refused. +3V3_RF
+    is 0.694 % after the pll step (pb29 0.764 %) and +3V3_PLL 0.708 %. clk_clear and plan_gates are level with
+    pb29. The plan is build/rc3/rc3_slow_g105.json (md5 48ef9d5b58b7).
+  - **The import dry run** on a23f_g3s210 found three fast nets displaced by g10.5's frozen rows: SQ_N by CPout's
+    B.Cu row, REF_OUT2P by REF_OUT2N's In2 rows, and Net-(U103-CLK_N) by a DET_CLK via. On the source board their
+    copper is router copper, which the joint trial never saw. Relaying pb29's pins would add LOOP0_P and break three
+    more rails.
+  - **Ruling:**
+    - g3s210's own pocket rails are kept.
+    - pk4 trials the three fast nets on g10.5 with the 21 nets' rows hard. Their rows inside 26,62,48,100 become
+      g10.6, and pb31 tests it against pb30's bars.
+    - The rework then rips 24 nets with every row hard (MAX_NETS=24, lifting D9's cap of 15 for this launch, because
+      the nets were trialled jointly). It launches only if an import dry run shows no fast net as the dropped side.
