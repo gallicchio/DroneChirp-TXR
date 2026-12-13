@@ -1,12 +1,12 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the night, last 2026-12-12 at 00:05 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-13 at 03:27 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
 Read these, in this order:
 1. This file.
-2. [docs/LAYOUT.md](LAYOUT.md), the section "Pod layout agent 22's state". It is the latest layout state, with the
-   commands to run next.
+2. Section 2-0 below, then build/rc3/a23/AGENT23_STATE.md (9f) and build/rc3/a24s/STATE.md (revision 10): the latest
+   layout state, with the commands to run next. [docs/LAYOUT.md](LAYOUT.md)'s "Pod layout agent 22's state" is older.
 3. [docs/review/DECISIONS.md](review/DECISIONS.md), the section "The pod's RC3". The rulings at its end, from
    "+3V3_PLL's 1 % drop" on, govern the closure and the finish.
 4. [CLAUDE_CODE_CHAT.md](../CLAUDE_CODE_CHAT.md): the last entries, from Prompt 78 on. Grep it; it is long.
@@ -27,6 +27,55 @@ Read these, in this order:
     the short version.
 
 ## 2. RC3's state at the hand-off
+
+### 2-0. The night of 12-12/13 (Prompts 98-100; `date` read 03:27 at this update). This supersedes 2a where they differ
+
+- **The release board is revision 10 built fresh on 9f's plan, unbulged** (DECISIONS, "the release line fresh on
+  g10.7b" and "the bulge shelved").
+  - Revision 10 is netlist rc3_10 (the GNSS splitter and passive diode-OR bias, two SMAs a channel). It is built by
+    agent 24's r10_gen on agent 23's 9f gen copy, at placement tools/rc3/placement_rc3_10f6.json.
+  - **9f's plan of record is g10.9a:** build/rc3/rc3_slow_g109a.json (4d3eed062495), with the code in gen_g109. Its
+    plan test pb33b passes every plan gate 9f has passed, plus sealed and zone_pieces.
+  - zt (placement 9e) is held. Both lines run while each progresses on a 3-day scale. The check is 12-14, under the
+    stopping rule: if no 9f board is at ≤1 net in pieces, de-congest physically, first by moves and then by taking
+    8 layers to the owner.
+- **Agents (forks; few, each with at most one helper):**
+  - **Pod layout agent 23 (aeea8b3ca359ae7bf): 9f.** State in build/rc3/a23/AGENT23_STATE.md, PGIDs in
+    build/rc3/a23f_pgids.txt.
+    - Running: the g9 seeds 241-244 on g10.9a.
+    - Running: TH201's split sense legs on revision 10, plan test a23f_nt1 on gen_nr3.
+  - **Agent 24 (abcd41a4736b996cb): revision 10.** State in build/rc3/a24s/STATE.md, PGIDs in
+    build/rc3/a24s_pgids.txt.
+    - Running: nr4a and nr4b (rails pinned from nr1's copper).
+    - Running: ep3 (the east nets after the rails) and wn2b (the west nets after the rails).
+- **New gates** (all in tools/rc3/plan_gates.sh a63f397016c7, 6 gates):
+  - **sealed_gate.sh:** strict pad escapes. It uses the run's router bans (bans.npz from DRONECHIRP_BANDUMP) when
+    present.
+  - **zone_pieces.py:** each supply pour's filled pieces must each reach the net. KiCad's GetConnectedItems treats a
+    zone as one item and hid revision 10's split +2V5_CML pour.
+  - **laycheck.py (--bans), before every launch:** 0 refused.
+- **Rules from this night** (DECISIONS has each):
+  - no planned row may depend on where an unplanned fan-out via lands;
+  - every replan and check runs on a board filled with the run's own rules, or with the pours from bans.npz;
+  - trials for nets near the edge blocks (x < 22 or > 58, y 33-68) run on a revision-10 build, never on 9f with
+    keep-out boxes;
+  - a rail that flips with routing order gets planned. From the first revision-10 board with every rail whole,
+    every rail-stage route is frozen as the "rails of record", and later folds route around them.
+- **Rulings with numbers:**
+  - the +2V5_CML lobe at x 63.35-65.5, y 38.85-41.0 is revision 10 only, provisional until EM P29;
+  - TH201's sense pair may route split (loop 210 mm² of a 400 bound; each leg 0.30 mm from fast nets; no PWM within
+    1 mm);
+  - INJ1's skew is unmatched, with a regression bound of ≤ 45 ps over U301 Q to U810 D;
+  - INJ0_N's cavity return via goes in after TH201's legs, or is left to cavity_fix;
+  - +3V3_PLL is judged by pll_test (≤ 1 %).
+- **Cores:** every job at nice 19, and build/rc3/cores_ok.sh N before each launch, with a cap of 29 of bell's 32.
+  - Agent 23 has 10 (+2), agent 24 has 14 (+2).
+  - Every run gets a row in build/rc3/convergence.tsv.
+- **Uncommitted, for the Phase 2 commit once revision 10 is accepted:**
+  - gen/ (15 files, routes.py bdd888c4556f with ban_dump, the trial keep-out and the lobe);
+  - agent 24's recipe and rc3_split_close.json;
+  - the parity push of the shared files to the ECP5.
+
 
 ### 2a. The evening session (Prompt 83, from 16:23; `date` read 21:40 at this update)
 
