@@ -273,6 +273,43 @@ build/rc3/a22_pgids.txt was checked.*
     - **Next:** f8's own EM on its finished board, since f8 carries the per-net TX/pod-line rule. If that still
       fails, quarter splits of the dropped nets.
 
+- **Afternoon of 12-12 (12:45 to 18:50 by `date`):**
+  - **9f's pocket closes at the plan point.**
+    - pk3b, the joint trial with pb29's rails pinned in the pocket, routed all 21 nets whole with the rails whole.
+    - g10.5 froze it, and pb30 passed: rails whole, 0 refused, +3V3_RF 0.694 %.
+    - pk4 then closed the three fast nets that g10.5's rows would have displaced on g3s210 (REF_OUT2P, SQ_N,
+      U103-CLK_N). g10.6 adds REF_OUT2P's rows, and pb31 passed at pb30's bars.
+    - The plans are build/rc3/rc3_slow_g105.json and rc3_slow_g106.json.
+    - The rework a23f_rw106 (PGID 1105195, started 18:46) rips the 24 nets on g3s210 with every row hard and keeps
+      g3s210's own pocket rails. Its import dry run dropped no fast net.
+    - Its finish rehearsal uses FIX_PLAN=pb31's rails board.
+  - **Router and tools:**
+    - gen/routing.py has DRONECHIRP_HALO_SPAN=1 (opt-in). The clock halo's box now covers each track's whole span,
+      and grows when a path leaves it.
+    - The no-halo fallback always prints a line. It shows U104-OUT0_N/OUT1_N laid without the halo in every build,
+      though clk_clear doesn't fail on them.
+    - gen/routes.py lay_slow takes an optional "net" field, so a rail can have rows at two stages (the pocket pins).
+    - Both changes are byte-identical with the flag unset.
+    - tools/rc3/clean_drc.py holds every round's item map (153f57c). Freeing a removed item had corrupted its
+      neighbour and crashed e8's finish.
+  - **REF_OUT2N is not a clock since revision 6.** It is U105's threshold input, held through R153. It stays on the
+    halo and clk_clear lists until rw106 is through.
+  - **Revision 10:**
+    - **f8/e8 failed** (20/21 nets in pieces). The closure table, laid before the lane planner, moved TX1's fan-outs
+      and refused CLK_Q0's lane. KEEP_RAILS then deleted most of the table at the import.
+    - **The fix is a recipe** (build/rc3/a24s/recipe/r10_recipe.sh). The table is planned on the import's own board
+      and laid just after RW.run (DRONECHIRP_R10_CLOSE_AT=import).
+    - **Each full launch is gated** by a stop-after-pairs run. It must be strict against the same-settings
+      table-free run, the table must be laid and kept whole, and no fast net may be dropped (on e, only drops already
+      on its table-free run).
+    - **The recipe also stops** on any podx failure or any row under 0.15 mm (pads as boxes).
+    - f9 (PGID 1017538) and e9 (PGID 1072753) launched on these gates. f9's first pass again walled lane 0's west
+      pocket (18 in pieces).
+    - **Lane-1 isolation:** the bracket recovers it, and so does dropping k1 plus the first half of k2 (75.0 dB).
+      The split is down to 6 nets.
+    - Phase 2's file list is build/rc3/a24s/PHASE2_FILES.txt. With every revision 10 flag unset, nothing changes the
+      default build.
+
 ## 3. What is left before RC3 can be ordered, in order
 
 1. **Close the routing** to 0 nets and 0 links in pieces by KiCad's count (`tools/rc3/kicad_pieces.py BOARD`).
