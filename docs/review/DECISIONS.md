@@ -1771,3 +1771,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - agent 23 (AGENT23_STATE.md): t3, pb17-19's +2V5_CML link, t106, t107, pb21, t112, pb23-24, pt2/pt9/pt10, pb26,
       pk3/pk3b, and "KiCad pieces 100/204 (pb31), 98/202 (pb32b)" as quoted in the g10.7b entry above.
     - Seed, campaign, rework and finish counts were all made on boards with their rules, and they stand.
+- **Long signals stay off In2; D403-A folds on In3 and B; D402-K goes to the router (coordinator, 2026-12-13 05:23 by `date`).**
+  - **nt3 shows the harm:** the LED legs planned on In2 lay on the supplies' In2 feeds. +3V3_PLL went 1.30 to 2.05 %,
+    and +3V3 to 3.80 %.
+  - **Standing rule for both lines:** no long signal run on In2 where a supply's In2 feed can go.
+  - **The band at y 60-75 has exactly one long-signal lane on F, B and In3 across the whole board:** In3 at x 8.1,
+    beside TH201 N's strip.
+    - D403-A takes it: 112.7 mm, 5 vias, no In2, laycheck 0 of 31, with TH201's pair_bar still passing. Its 12 mm
+      beside FF_NTC_A_N is a static or few-Hz LED drive, under a microvolt into 10 nF.
+    - D402-K has no In2-free path, so it is left to the router, which closed it on 2 of 3 g9 seeds.
+  - **Moving the LEDs** (they sit at y 19 for the cover and bring-up; the pMCU is at y 114) is weighed only if
+    D402-K is still open after the finish.
+  - **nt2** (TH201's three tracks with U712's +3V3_RF tie, on nr2's base) meets (a) and (c). Its +3V3_RF and +3V3
+    drops moved with the rails order; rr3, on the rails of record, judges (b).
