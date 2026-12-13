@@ -1873,3 +1873,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The seeds run on the first such board that passes every bar.
   - **EM lane-1 singles on f5:** dropping P2C_CLK_N, ISNS_RF, Net-(R508-Pad2) or F9PB_3V3 alone leaves about 49.5 dB
     at L1. ISNS_CML alone gives 70.5 dB (the bar is 71.3). Three singles are still running.
+- **EM lane-1 singles on f5 finished: ISNS_CML is the one sense net that moves isolation (coordinator, 2026-12-13 07:55 by
+  `date`).**
+  - C301.1 to FL801.1 at L1 (stock 47.1 dB, bar 71.3):
+    - with ISNS_CML dropped, 70.5 dB;
+    - with ISNS_RF, Net-(R508-Pad2), F9PB_3V3, P2C_CLK_N, P2C_CLK_P, S_ALERT_N or TX_EN_3V3 dropped, 49.5-50.3 dB.
+    - S_TRIG earlier gave 77.4 dB.
+  - **Tuesday:**
+    - map ISNS_CML and S_TRIG against lane 1's path on rr4b;
+    - run the lane-1 EM box on the release base once its rails are frozen;
+    - if it is short, plan ISNS_CML (and S_TRIG) clear of lane 1 as part of the frozen rails.
+    - The four unrun singles (R509 and R510 pads, C401 pad, VIO) run only if that still falls short.
