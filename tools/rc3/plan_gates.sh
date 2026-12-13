@@ -4,7 +4,7 @@
 # run's own rules (tools/rc3/fill_planned.sh -> build/rc3/planned/TAG), then tools/rc3/gates_planned.sh (DC with the
 # fault check, PDN, jitter, the ground cavities, checks.py, JLC's rules, DRC), the pass devices' junction gate
 # (tools/podfix/heater_tj.sh), the thermal gate (tools/podfix/thermal_gate.sh) and the sealed-pad gate
-# (tools/rc3/sealed_gate.sh), each into build/rc3/gates/*_TAG*.
+# (tools/rc3/sealed_gate.sh) and the zone-piece gate (tools/rc3/zone_pieces.py), each into build/rc3/gates/*_TAG*.
 # Niced; as agent 15's pb1_gates.sh / pb2_gates.sh did by hand.
 # (helper to Pod layout agent 20, 2026-12-09) Each step's exit code and outputs are read (tools/rc3/gate_lib.sh): a fill
 # that writes no board stops here; gates_planned.sh's own tool errors (its exit 2) and heater_tj.sh's and
@@ -44,6 +44,14 @@ nice -n 15 bash ${SEALED_GATE:-tools/rc3/sealed_gate.sh} $T > $G/sealed_gate_$T.
 case $rc in
   0|1) gl_rec sealed $rc "$(gl_pf $rc)" "$(grep -E '^sealed_gate ' $G/sealed_gate_$T.txt | sed 's/ -> .*//' | cut -c1-150)";;
   *) gl_rec sealed $rc ERROR "$(tail -1 $G/sealed_gate_$T.txt | cut -c1-150)";;
+esac
+# (pod agent 24, 2026-12-13; the coordinator) the zone-piece gate: tools/rc3/zone_pieces.py on the filled board (refilled with
+# the project rules beside it): FAIL where a supply pour's filled pieces leave a pad or via of its net no way to the rest of
+# the net but "through" another piece of the same zone (GetConnectedItems' blind spot), ERROR on a tool error
+nice -n 15 python3 tools/rc3/zone_pieces.py $B --json $G/zone_pieces_$T.json > $G/zone_pieces_$T.txt 2>&1; rc=$?
+case $rc in
+  0|1) gl_rec zone_pieces $rc "$(gl_pf $rc)" "$(tail -1 $G/zone_pieces_$T.txt | cut -c1-150)";;
+  *) gl_rec zone_pieces $rc ERROR "$(tail -1 $G/zone_pieces_$T.txt | cut -c1-150)";;
 esac
 gl_end "plan_gates.sh $T"; rc=$?
 echo "plan_gates $T done (exit $rc: 0 all pass, 1 a gate FAIL, 2 a tool error; build/rc3/gates/planned_$T.txt for its table)"
