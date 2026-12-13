@@ -1674,3 +1674,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     PLL_SYNC, VbiasVARAC, D402-K and the FF_NTC pair open.
   - **plan_gates.sh a63f397016c7** runs zone_pieces after the sealed gate. Shown end to end on a pb32b alias: PASS,
     and every other line identical.
+- **TH201's sense pair may leave and route split (coordinator, 2026-12-13 02:36 by `date`).**
+  - **The geometry:** the B pocket under U201 has two one-track exits, a SW via at (13.95, 64.45) and a NE via at
+    (16.65, 60.3), and no two-track lane from TH201 to U416 exists even on 9f.
+  - **Why the split is fine:**
+    - The circuit is a 10 k NTC in a 100 k / 200 k ratiometric divider into an ADS112C04, with 10 nF C0G across the
+      pair at U416's pins. The signal is about 106 mV, about 4.4 mV/K.
+    - The heaters are linear current loops: the PWM is filtered to the set point (poles near 10 Hz), at most 0.5 A.
+    - Magnetic pickup in a split loop is nanovolts (1 A/s at 5 mm through 100 mm² gives about 4 nV), against about
+      40 µV per 10 mK.
+  - **The bar instead:**
+    - each leg meets the fast-net rules (0.30 mm, clk_clear, halo);
+    - no unfiltered PWM net within 1 mm or inside the loop;
+    - C440/C441 stay at the pins;
+    - the loop area is reported, with a sanity bound of 400 mm².
+  - Planned on the revision-10 pre-sense board.
