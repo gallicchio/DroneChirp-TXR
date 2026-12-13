@@ -24,6 +24,11 @@ def pieces(board, rules=None, refill=False):
             src = [f for f in os.listdir(rules) if f.endswith(ext)]
             if src:
                 shutil.copy(os.path.join(rules, src[0]), os.path.join(d, name + ext))
+            elif refill:   # (coordinator, 2026-12-13) a refill under KiCad's default rules draws pours back by mm and
+                # invents links (agent 24's +2V5_CML item at (48.4, 63.3)): refuse rather than answer wrongly
+                raise SystemExit("kicad_pieces: --refill needs the run's %s in %s (a run's rails.kicad_pcb has none "
+                                 "beside it: pass --rules RUN/hardware, or use the filled board fill_planned.sh writes)"
+                                 % (ext, rules))
         out = os.path.join(d, "drc.json")
         cmd = kienv.cli() + ["pcb", "drc", "--format", "json", "--output", out] + (["--refill-zones"] if refill else []) \
             + [os.path.join(d, name + ".kicad_pcb")]

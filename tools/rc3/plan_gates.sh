@@ -4,7 +4,8 @@
 # run's own rules (tools/rc3/fill_planned.sh -> build/rc3/planned/TAG), then tools/rc3/gates_planned.sh (DC with the
 # fault check, PDN, jitter, the ground cavities, checks.py, JLC's rules, DRC), the pass devices' junction gate
 # (tools/podfix/heater_tj.sh), the thermal gate (tools/podfix/thermal_gate.sh) and the sealed-pad gate
-# (tools/rc3/sealed_gate.sh) and the zone-piece gate (tools/rc3/zone_pieces.py), each into build/rc3/gates/*_TAG*.
+# (tools/rc3/sealed_gate.sh), the zone-piece gate (tools/rc3/zone_pieces.py) and the KiCad rail gate
+# (tools/rc3/kicad_rails.py), each into build/rc3/gates/*_TAG*.
 # Niced; as agent 15's pb1_gates.sh / pb2_gates.sh did by hand.
 # (helper to Pod layout agent 20, 2026-12-09) Each step's exit code and outputs are read (tools/rc3/gate_lib.sh): a fill
 # that writes no board stops here; gates_planned.sh's own tool errors (its exit 2) and heater_tj.sh's and
@@ -52,6 +53,15 @@ nice -n 15 python3 tools/rc3/zone_pieces.py $B --json $G/zone_pieces_$T.json > $
 case $rc in
   0|1) gl_rec zone_pieces $rc "$(gl_pf $rc)" "$(tail -1 $G/zone_pieces_$T.txt | cut -c1-150)";;
   *) gl_rec zone_pieces $rc ERROR "$(tail -1 $G/zone_pieces_$T.txt | cut -c1-150)";;
+esac
+# (pod agent 24, 2026-12-13; the coordinator's ruling on the +2V5_CML item) the KiCad rail gate: tools/rc3/kicad_rails.py on
+# the filled board (the run's own rules beside it, no refill): kicad-cli's DRC unconnected items on the rail nets ("+*",
+# ISNS_*, the heater nets).  The router, zone_pieces and laycheck join copper by geometry, KiCad by anchors: a router join
+# that grazes a planned row is whole to them and open to KiCad and the finish (nr4b: C738.1's via on +2V5_CML's In2 row).
+nice -n 15 python3 tools/rc3/kicad_rails.py $B --json $G/kicad_rails_$T.json > $G/kicad_rails_$T.txt 2>&1; rc=$?
+case $rc in
+  0|1) gl_rec kicad_rails $rc "$(gl_pf $rc)" "$(tail -1 $G/kicad_rails_$T.txt | cut -c1-150)";;
+  *) gl_rec kicad_rails $rc ERROR "$(tail -1 $G/kicad_rails_$T.txt | cut -c1-150)";;
 esac
 gl_end "plan_gates.sh $T"; rc=$?
 echo "plan_gates $T done (exit $rc: 0 all pass, 1 a gate FAIL, 2 a tool error; build/rc3/gates/planned_$T.txt for its table)"

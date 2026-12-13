@@ -1756,3 +1756,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **R510's string from nr1:** 0.4 mm, 69 mm, 7 vias. It passes the 0.75 A heater case.
   - **Open:** KiCad's refilled DRC shows a +2V5_CML unconnected item at (48.4, 63.3) that zone_pieces and the router
     call whole. It is to be explained (the items, the joining piece, and whether pb32b has it too) before rr2.
+- **The router and KiCad join copper differently; a KiCad rail gate is added; suspect counts are marked
+  (coordinator, 2026-12-13 04:51 by `date`).**
+  - **The finding (agent 24):** the router, zone_pieces and laycheck join copper by geometric overlap; KiCad joins
+    only through anchors (pad centres, via centres, track ends). nr4b's router via at C738.1 grazes the planned
+    +2V5_CML In2 row by 0.0015 mm². All our tools call it whole, and KiCad's DRC (and the finish) calls it open.
+  - **Gate:** tools/rc3/kicad_rails.py, KiCad's DRC on the run-rules fill, FAIL on any rail net ("+*", ISNS_*, the
+    heater nets) with unconnected items. It is the 7th gate in plan_gates.sh. End to end on a pb32b alias: PASS (0
+    rail nets), and every other line identical. Planned rows that join existing copper end on its anchor.
+  - **kicad_pieces --refill** now refuses to run without the run's .kicad_pro and .kicad_dru beside it. A run's
+    rails.kicad_pcb has neither, and refilling it under KiCad's defaults draws pours back by mm and invents links.
+  - **Suspect counts (rails boards refilled under default rules). None is in a ledger row:**
+    - agent 24: nr3's "+2V5_CML 2", and nr4a/nr4b's kpieces files with the +2V5_CML item at (48.4, 63.3);
+    - agent 23 (AGENT23_STATE.md): t3, pb17-19's +2V5_CML link, t106, t107, pb21, t112, pb23-24, pt2/pt9/pt10, pb26,
+      pk3/pk3b, and "KiCad pieces 100/204 (pb31), 98/202 (pb32b)" as quoted in the g10.7b entry above.
+    - Seed, campaign, rework and finish counts were all made on boards with their rules, and they stand.
