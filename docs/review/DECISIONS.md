@@ -1816,3 +1816,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **HEAT1_I, if ep4 fails it:** plan its B crossing of P2C_CLK at y ≈ 59.4 at a stage before the router copper it
     displaces (a GND via, +2V5_CML's via and B rows, G1_BP's F stretch, all in the east box's unfrozen area). This
     is ordinary planning, checked by G1_BP whole and meeting its fast-net rules, cavity, zone_pieces and kicad_rails.
+- **ep4: Q501-G whole, HEAT1_I not; rr4 fixes +3V3; hx1 tests HEAT1_I's planned crossing (coordinator, 2026-12-13 06:47 by
+  `date`).**
+  - **ep4** (the east nets after the rails on rr3, without the east box's keep-out):
+    - Q501-G is whole: 26.1 mm, 4 vias, crossing P2C_CLK on B at y 60.0. It is planned as rows in hx2.
+    - THERM_N, S_TRIG, PPS_3V3, S_RX_SEL, S_ALERT_N and TX_EN_3V3 are whole.
+    - HEAT1_I stays in pieces through all 24 rounds.
+  - **rr4** (rr3 + U750's feed + D403-A): +3V3 at every load ≤ 1.82 % (U750 1.82, U206.27 1.75).
+    - +3V3_RF at U104 is 1.50 % on the plan board, because the router dropped rr3d's in-box +3V3_RF link. If
+      pll_test confirms, that link is frozen as "+3V3_RF east link r10".
+  - **hx1:** HEAT1_I's B crossing of P2C_CLK at y about 58.2, planned at the local stage (20.2 mm, 0 vias). It
+    displaces only router GND and +2V5_CML copper. G1_BP's F stretch is lane 1's planned bias skeleton and is
+    untouched.
+  - **For hx2:** the row ends on the east via's centre (not 0.206 mm off it). If INJ1_P's 0.472 mm against the strict
+    0.5 cannot be met, it is a listed exception: INJ1 is a filtered dither, HEAT1_I a 10 Hz sense line, and the via
+    already sits 0.195 mm from INJ1_P.
+  - **hx2** = the seed base candidate with the crossing, Q501-G's rows and the +3V3_RF east link. The bar is rr2's,
+    with every rail whole. If it passes, it becomes the seed base.
