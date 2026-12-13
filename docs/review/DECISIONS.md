@@ -1473,3 +1473,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The result is g10.7, tested by pb32 against pb31's bars, then a seed campaign.
   - **The g6 first passes** (full routes on g10.6, before repair): 19, 16, 18, 18, 17, 16 nets in pieces. Every seed
     carries the two plan-sealed nets.
+- **Revision 10: a west bulge of 4 mm, built now; the east fixed in the rails plan; S_TRIG a lane-1 bridge
+  (coordinator, 2026-12-12 21:43 by `date`).**
+  - **A full-height cut at x 14.7 is rejected.** It runs 0.7 mm beside RF line A for the whole length and splits 33
+    parts. It would stretch matched sets far past their limits: GTP TX0 skew +52 ps, lane match -27.5 ps against
+    5 ps, the FF A legs -54 ps, loopback 0 -53 ps. 6 of the 8 EM-verified boxes span it.
+  - **The bulge:**
+    - W = 4: x < 14.7 moves for y 33-56.6, and x < 9.0 for y 56.6-66.7. 46 parts move: the r10 block, J701, J703,
+      U508, Q504 with its pour, R543, R547, TP750/751.
+    - 0 fast nets and 0 matched rows change length. G0_SP gains 4.0 mm, so gnss_r10's EM runs again.
+    - The corridor flow is 45 tracks with f9's rails, 59 with +5V and +3V3_PLL re-planned (SRC 51 / 80; f9 26 / 38).
+    - The frame is kept: the new strip sits at x in [-4, 0), with "x may be negative" plumbing proven by an identity
+      test with the bulge off. Built behind a new line name. The outline grows by about 243 mm².
+    - The cover (stepped walls), bending mode and heater gains are redone after a closed board.
+  - **The east stays at 80 mm.**
+    - With the rails freed, its corridor flow went from 55 (SRC) to 51 (f9), a 7 % loss, against the west's 51 %.
+    - Its loss is in the rails: +5V_HEAT and +2V5_CML are re-planned out of it, and an east corridor trial (ep1)
+      tests the result.
+  - **EM:** with S_TRIG dropped, r10f5qa4 recovers to 77.4 dB at L1 (bar 71.3), so S_TRIG is a lane-1 bridge. It gets
+    a planned row clear of lane 1's bias room and podx clearance.
+  - **Control:** wp1b (no outline change, the bias's +5V feed out of the corridor) still runs. If it passes, the bulge
+    is held until a full route on wp1b's rows fails in the corridor.
+  - **Stopped:**
+    - Seeds 211-213 all had f9's same 20 nets in pieces at their first pass, which makes the pocket structural.
+    - g6 is stopped after its gate report. 9f's g10.7 replaces gen_g106 as the base.
