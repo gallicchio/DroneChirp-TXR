@@ -1795,3 +1795,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The In2 rule's exception:** a long signal may use In2 only where no F/B/In3 path exists, and only if every
     supply load whose feed it displaces passes dc. TH201's N leg (17 mm of In2 along y 74-77; no In2-free path in
     x 0-60, y 50-95) is judged on rr4 at U414, C430, U206.27 and U750.
+- **rr2 passes everything but HEAT1_I; rr3 fails +3V3 at U750 and U206.27; rr4 and rr4b are in test (coordinator,
+  2026-12-13 06:31 by `date`).**
+  - **rr2** (revision 10 on nr4a's rails of record):
+    - 0 refused; HEAT1_I the only rail in pieces (kicad_rails too).
+    - sealed 0 of 12; zone_pieces 0 FAIL; heater_tj and thermal PASS.
+    - pll_test: +3V3_PLL 0.721 %, +3V3_RF 0.864 % at U104.
+    - +3V3 worst 2.458 % (U750). INJ1 at 33.1 ps.
+  - **rr3** (rr2 + TH201's legs): the same gates, but +3V3 fails at U750 (2.974 %) and U206.27 (2.805 %). TH201's N
+    leg on In2 walls U206's +3V3 piece off its feed, so the router feeds it through U750's thin chain.
+  - **In test:**
+    - rr4 = rr3 + U750's planned feed + D403-A.
+    - rr4b (agent 23, in parallel) = rr4 + a planned 4.9 mm In2 tie for U206 + the N leg re-routed south of U206's
+      piece (56 mm, 4 vias, 12 mm of In2).
+    - If both pass, rr4b is the seed base.
+  - **Pass bar for the seed release:**
+    - the 7 gates matching rr2's;
+    - pll_test with +3V3_PLL and +3V3_RF ≤ 1 % at every load;
+    - +3V3 ≤ 2.7 % at every load (build/rc3/a24s/dc_probe.py adds U414, C430.1 and U206.27).
+  - **HEAT1_I, if ep4 fails it:** plan its B crossing of P2C_CLK at y ≈ 59.4 at a stage before the router copper it
+    displaces (a GND via, +2V5_CML's via and B rows, G1_BP's F stretch, all in the east box's unfrozen area). This
+    is ordinary planning, checked by G1_BP whole and meeting its fast-net rules, cavity, zone_pieces and kicad_rails.
