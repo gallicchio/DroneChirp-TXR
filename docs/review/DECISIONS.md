@@ -1554,3 +1554,33 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     free on every layer.
   - **rw106c** ended at 7 nets / 10 links: VIO, PLL_SYNC, REF_FILTA, C515-Pad1, C122-Pad1, REF_MON_AC and GND
     islands. No fast net is open, and it has no finish.
+- **g10.7b's plan test pb32b is level with pb31; revision 10's release line is a fresh build on it (coordinator,
+  2026-12-12 23:44 by `date`).**
+  - **pb32b (g10.7b):**
+    - 0 of 3318 main-stage rows refused, and every rail whole.
+    - KiCad pieces on the planned board: 98 / 202 (pb31 100 / 204). C515-Pad1 and C122-Pad1 are whole.
+    - +3V3_RF 0.786 % and +3V3_PLL 1.138 % at the plan stage.
+    - clk_clear is level with pb31, and every plan_gates verdict is pb31's. sealed PASSES: 0 sealed pads, 0 of 10
+      escapes fail.
+    - pll_test is pending.
+    - REF_FILTA has one new open link: an In3 row ends 0.224 mm from its via, which KiCad doesn't join on an inner
+      layer. It is fixed for g10.8. New geometric rows end at a via centre, inside a pad or on a track.
+  - **The router's bans enter the checks.** bchk1 ruled out the planned PLL_SYNC route (F keep-out cells, and an In2
+    row would cut +3V3_PLL's pour). It also found that ESC C117.1 crosses F keep-out cells.
+    - A plan test can now write the router's keep, no-via and pour grids (DRONECHIRP_BANDUMP, identity-tested).
+    - The sealed gate, laycheck and replan read them.
+    - Four g10.7 vias that sit on the router's grid "pads and drills" cells are kept: exact geometry, lay_slow and
+      DRC rule.
+  - **Revision 10's corridor trials** (wp1, wp1b, wq1, ep1): none passes.
+    - THERM_N is walled at U505.3 in the east pocket in all four.
+    - Of the 62 refused rows, 57 come from f9's own line plan laid fresh. 28 are g101m rows under revision 10's copper
+      (P2C_CLK, R509/R508, G0_SP, TX0_N). 29 are the SRC closure table laid on a fresh board.
+    - Routing 16-17 trial nets before the rails broke 4-5 rails in each trial.
+  - **Ruling:**
+    - g101m and reworks from d1s191 (CLOSE_AT, the closure table) are retired for the release path.
+    - The release line is r10_gen on g10.7b or g10.8, plus the bulge if wq2 beats wp1b. Its steps:
+      - an np-style plan test, and every row refused under revision 10's copper replanned;
+      - the corridor trials after the rails (DRONECHIRP_TRIAL_AFTER_RAILS), with the rails' corridor spurs planned out
+        first: the west on 15 nets, and ep2 on the east with THERM_N;
+      - the west and east rows folded, with podx checked on each;
+      - a plan test with the sealed gate, then seeds.
