@@ -1723,3 +1723,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Plan test a23f_nt1 is running on gen_nr3.
     - Watch item: P's x 8.55 strip runs beside lane 0's block, so agent 24's west re-trial after the fold shows
       whether it costs west nets.
+- **Revision 10's rails get frozen as "rails of record" (coordinator, 2026-12-13 03:25 by `date`).**
+  - **nr3** (gen_nr2 + ISNS_3V3 planned + U505's links): every plan row laid, ISNS_3V3 whole, but +3V3_RF and
+    +2V5_CML in pieces. The chain:
+    - the planned ISNS_3V3 sent heater string Net-(R510-Pad2) round the north and west (164 mm, 15 vias; nr1 had
+      69 mm);
+    - that took +3V3_RF's In3 link (x 58-65, y 21-22);
+    - +3V3_RF's failed attempt then broke +2V5_CML by R712.
+  - **The fix in test:**
+    - nr4a plans R510's string from nr1's route.
+    - nr4b also plans ISNS_GNSS, +3V3_RF north of y 61, and +2V5_CML's links by R712, all from nr1/nr2's copper.
+  - **Ruling:**
+    - If both pass, nr4b is the base.
+    - From the passing board, every rail-stage route outside the corridor trial areas is frozen as planned copper,
+      the rails of record.
+    - Later folds (TH201's legs, the corridors, the return via) route around them. A fold that needs a rail moved
+      comes to the coordinator.
