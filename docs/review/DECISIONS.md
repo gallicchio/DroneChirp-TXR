@@ -1784,3 +1784,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     D402-K is still open after the finish.
   - **nt2** (TH201's three tracks with U712's +3V3_RF tie, on nr2's base) meets (a) and (c). Its +3V3_RF and +3V3
     drops moved with the rails order; rr3, on the rails of record, judges (b).
+- **9f's seed campaigns end; release-line seeds run on revision 10; the In2 rule's one exception (coordinator, 2026-12-13 05:41 by
+  `date`).**
+  - **The g9 seeds on g10.9a** ended at 8/9, 12/13, 8/9 and 8/9 nets/links, no better than g7 (7-9). The FF_NTC pair
+    was open on all four, because 9f doesn't plan TH201.
+    - No g10.10 is launched. The plan file g109/plan_g1010.json is kept for the record.
+  - **The release line's measure for the 12-14 check:** a 4-seed full-route campaign on rr4 (revision 10 on the
+    rails of record, with TH201's legs, D403-A and U750's planned +3V3 feed). It runs once rr4 passes its 7 gates,
+    pll_test, and +3V3 ≤ 2.7 % at every load. Agent 23 runs it; agent 24 owns the line.
+  - **The In2 rule's exception:** a long signal may use In2 only where no F/B/In3 path exists, and only if every
+    supply load whose feed it displaces passes dc. TH201's N leg (17 mm of In2 along y 74-77; no In2-free path in
+    x 0-60, y 50-95) is judged on rr4 at U414, C430, U206.27 and U750.
