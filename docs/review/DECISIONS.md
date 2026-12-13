@@ -1739,3 +1739,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       the rails of record.
     - Later folds (TH201's legs, the corridors, the return via) route around them. A fold that needs a rail moved
       comes to the coordinator.
+- **nr4a/nr4b and the rails of record (coordinator, 2026-12-13 04:25 by `date`).**
+  - **Both** have every rail whole except HEAT1_I (left to ep4), with zone_pieces, heater_tj, thermal, +2V5_CML
+    (0.120 %, kelvin) and INJ1 (33.1 ps of 45) passing.
+  - **nr4b fails:**
+    - SNS_SCL's U505 link was refused at the rails stage; the links move to the main stage.
+    - +3V3 dc is 3.252 % at U901 (limit 3 %). The fix is widening the frozen +3V3 rows, to a target of ≤ 2.7 %, with
+      no waiver.
+    - ISNS_GNSS's nr1 row hits ESC D403.2's via; the row is dropped.
+  - **nr4a fails sealed:** R444.1, walled by the router's +3V3_RF at y 11.2.
+  - **Rails of record (gen_rr1, plan 6153e0fa4e87):**
+    - Frozen: 524 rows on 19 nets from nr4b, at the main stage after the pockets.
+    - Left to the router: the corridor areas, namely TH201 and U712's tie (x 0-28, y 57-78), the west (x 0-16,
+      y 28-58), the east box with Q501 (x 52-80, y 37-70), and J801's strip.
+    - rr1 tests whether they reproduce nr4b's rails.
+  - **R510's string from nr1:** 0.4 mm, 69 mm, 7 vias. It passes the 0.75 A heater case.
+  - **Open:** KiCad's refilled DRC shows a +2V5_CML unconnected item at (48.4, 63.3) that zone_pieces and the router
+    call whole. It is to be explained (the items, the joining piece, and whether pb32b has it too) before rr2.
