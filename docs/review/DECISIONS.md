@@ -1935,3 +1935,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - g3f 17_clock: lane 0 +0.3 / +0.9 ps, lane 1 +0.3 / -0.0 ps;
     - zt8a 15_fields: lane 0 +0.3 / +0.9 ps, lane 1 -2.2 / -1.0 ps.
   - pair_skew is judged only on finished boards (mfg's --gate).
+- **fr1 launched (every rail frozen); the GNSS clearance rule and its scope (coordinator, 2026-12-15 14:37 by `date`).**
+  - **fr1** (gen_fr1, plan 05fb1f171c26) = rr4b plus:
+    - 178 in-box rail rows cut from rr4b's rails board (+5V 82, +3V3_RF 27, +3V3 25, +2V5_CML 19, two heater nets);
+    - the +3V3_RF east link v3, re-drawn round rr4b's frozen +5V, which costs moving Q501-G's via to (79.1, 62.55);
+    - the +3V3_PLL west link v6, and U750's feed v3.
+    - hx2's Q501-G link is left out (it blocks the RF link v3), so fr2's full route shows whether Q501-G routes.
+    - laycheck (with the new rows checked against each other): only the S_RX_SEL WATCH via.
+  - **The GNSS RF nets were in no clearance list on revision 10:** the RF netclass is 0.15 mm, and HALO_POD covered
+    only four named nets.
+    - New DRONECHIRP_HALO_GNSS (gen/routing.py, off by default): GNSS RF tracks stand 1.0 mm edge off any other
+      net's routing on the same layer.
+    - It needs a byte-identical flag-off identity test before fr2 uses it.
+    - tools/rc3/gnss_clear.py checks planned rows against the same rule.
+  - **Scope:**
+    - Signals and signal vias keep ≥ 1.0 mm edge from GNSS RF tracks, except at pins. fr2 fixes S_TRIG,
+      ISNS_CML, Net-(R521-Pad2), TX_EN_3V3 and the lane-0 vias.
+    - Rails are covered too, unless that lane's EM box meets its bar with ≥ 6 dB margin. +3V3_PLL's 0.8 mm F run at
+      0.255 mm beside G0_SP for 12 mm is judged by lane 0's EM box on fr2.
