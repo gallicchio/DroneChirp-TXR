@@ -118,6 +118,12 @@ NEAR = [
     # N11: the parts given larger packages, placed again at the pad they serve (their RC2.1 spots overlapped)
     ("R101", "D101", "Net-(D101-A1)", 3.0, "FB", 0.2),
     ("R103", "C101", "REF_PAD", 3.0, "FB", 0.2),
+    # (agent 23f, 2026-12-15, the coordinator's ruling: NR/SS is each TPS7A94's reference-noise node, high impedance, and
+    # +2V5_CML feeds the CML clock path: its capacitor within 3.0 mm of the NR/SS pin, pad centre to pad centre, as
+    # tools/rc3/near_audit.py measures NEAR; on 10f6/10f7b all three stood 5.0-7.4 mm off)
+    ("C413", "U404.7", "Net-(U404-NR{slash}SS)", 3.0, "FB", 0.2),
+    ("C416", "U405.7", "Net-(U405-NR{slash}SS)", 3.0, "FB", 0.2),
+    ("C419", "U406.7", "Net-(U406-NR{slash}SS)", 3.0, "FB", 0.2),
     ("R418", "C419", "Net-(U406-NR{slash}SS)", 3.0, "FB", 0.2),
     ("R456", "J404", "TRIG_OUT", 4.0, "FB", 0.2),
     # N13: a ground test pad within 5 mm of each pad of its cluster, on the cluster's face

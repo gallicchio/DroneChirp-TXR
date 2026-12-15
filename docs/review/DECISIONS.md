@@ -2040,3 +2040,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Open: SZG_SCL's west via, TX_EN_3V3 in both lanes (lane 1's frees up with 10f7's C482 move), and C401-Pad1's
       new line against a GND via.
     - G1_INJP's In3 at 0.288 mm from G1_D's via stands: it is the lane's own injection path, and the EM box judges it.
+- **Placement 10f7c for fr2: the LDO OUT and NR/SS caps; C413 is the one open item (coordinator, 2026-12-15 15:18 by `date`).**
+  - **Why 10f7 was replaced:** 10f7's C482 F spot closed U406's NR/SS corridor.
+  - **10f7c** = 10f7 plus these moves:
+
+    | Part | New position | Result |
+    |---|---|---|
+    | C418 | F (59.58,13.80) | 2.70 mm from U406.9, same face, no via |
+    | C482 | B (59.88,15.60) | under the OUT pins |
+    | C419 | F (61.68,19.80) | 2.07 mm from U406.7 (was 7.42) |
+    | R418 | under C419 | follows its NEAR row |
+    | C416 | B (52.97,15.00) | 2.52 mm from U405.7 (was 4.97) |
+
+  - **New NEAR rows in gen/rc3_place.py:** each TPS7A94's NR/SS cap within 3.0 mm of its NR/SS pin.
+    - NR/SS is the reference-noise node, high impedance.
+    - near_audit: 116 measured, 1 over. decoupling PASS. move_check: router copper only.
+  - **NR/SS U406's planned route:** 3.3 mm, 1 via.
+  - **C413 (U404, +3V3_PLL) open at 4.97 mm:** every spot within 3.0 mm is walled by R414's pads and two frozen
+    +3V3_HEAT vias.
+    - It is open, not waived. U404 feeds the LMX2572, so it is the most important of the three.
+    - Agent 23 tries R414 about 1 mm east (move_check). If that is clean, 10f7d replaces 10f7c before fr2 launches.
+      Otherwise it goes in the moves study.

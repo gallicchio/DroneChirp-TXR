@@ -1,0 +1,10 @@
+{
+ "note": "Pod layout agent 23f (2026-12-15): 10f7c = 10f7 + (a) U406's output capacitors re-spotted so NR/SS keeps an F corridor (10f7 had C482's F spot on it): C418 back on F north of U406 (59.58,13.80, rot 180; 2.70 mm from U406.9, the OUT pin; C415's vacated 10f6 spot), C482 on B under the OUT pins (59.88,15.60, rot 180; 0.97 mm from U406.9, 1.83 mm from C418.1, its NEAR rule); (b) the coordinator's NR/SS rule (each TPS7A94's NR/SS capacitor within 3.0 mm of its NR/SS pin; gen/rc3_place.py NEAR rows): C419 to F beside U406 (61.68,19.80, rot 270; 2.07 mm from U406.7; was 7.42), R418 (C419's NEAR partner, 3.0 mm) to B under it (60.28,19.12, rot 180; 0.58 mm from C419.1), C416 to B north of U405 (52.97,15.00, rot 180; 2.52 mm from U405.7; was 4.97; no F spot within 3.0 mm). C413 (U404) does not move: its only spots within 3.0 mm (F, south of U404) are walled from U404.7 by +3V3_HEAT's frozen vias (47.10,18.70)/(47.80,19.10), R414 and U404.6's GND; the only link is 12.1 mm (net_astar pass D). Spots: tools/rc3/cap_spot.py; checks: build/rc3/a23/move_check.py (face flips) on rr4b's plan+rails board and gen_fr1's plan (no planned row, pad or courtyard conflict; router copper only), near_audit, checks.py decoupling, place_holes.",
+ "moves": [
+  ["C418", "at", 59.58, 13.80, 180.0, "F"],
+  ["C482", "at", 59.88, 15.60, 180.0, "B"],
+  ["C419", "at", 61.68, 19.80, 270.0, "F"],
+  ["R418", "at", 60.28, 19.12, 180.0, "B"],
+  ["C416", "at", 52.97, 15.00, 180.0, "B"]
+ ]
+}
