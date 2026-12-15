@@ -1893,3 +1893,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       as rows) addresses all three.
   - **Agent 24's state for the restart** is build/rc3/a24s/STATE.md. Its runs are pruned to the keep-list, and no
     process of its own is left on bell.
+- **Resumed after the owner's pause; the 3-day check (due 12-14) fails its bar (coordinator, 2026-12-15 14:01 by `date`).**
+  - **The bar:** a 9f board at ≤ 1 net in pieces.
+  - **The ledger:**
+    - zt has held at 3 nets since 12-11 17:00.
+    - 9f's best is 4 (d3s195 and g3f, 12-11/12). Fresh full routes on the newer plans ended at 7-12.
+    - Revision 10, the release, last had a full route at f9 (13). Since then its plan has gained the fixes that would
+      have killed the board: the split +2V5_CML pour, the sealed pads, the KiCad graze, the TH201 and LED legs, U505,
+      Q501-G and the frozen rails. But no full route has measured it.
+  - **What follows:**
+    1. Agent 24 builds fr1: every rail frozen, including inside the corridor boxes, from rr4b, plus the RF east link,
+       PLL link v6 and U750 feed v3.
+    2. fr2 adds the RX1 via-pair move and HEAT1_I's link (agent 23's rows).
+    3. The 4 r10 seeds run on fr2 (or fr1). They are the release line's measure.
+    4. In parallel, agent 23's moves study (analysis only): the smallest set of part moves on 10f6 that opens a second
+       long-signal lane across the y 60-75 band, with costs.
+    5. If fr2's seeds do not reach ≤ 3 nets and the moves study offers no cheap opening, 8 layers goes to the owner,
+       with costs.
+  - **rr4c's pll_test:** +3V3_RF 0.882 % PASS, +3V3_PLL 1.191 % FAIL, +3V3 in pieces, as hx2.
