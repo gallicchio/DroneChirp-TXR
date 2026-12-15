@@ -1971,3 +1971,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Ruling: move it to meet its rule on revision 10 (move_check), in fr2. Agent 23 audits every rule in
       rc3_place.py against 10f6 for other parts that drifted.
   - **Seeds 301-302 run on fr1 if it passes its bar,** without waiting for fr2. Seeds 303-304 go on fr2.
+- **HEAT1_I needs RX1 moved; S_TRIG re-planned off G1_SP; the placement-rule audit (coordinator, 2026-12-15 14:52 by `date`).**
+  - **HEAT1_I:** with RX1 at its baseline, there is no link even with the three GND items moved. The only path
+    displaces RX1's vias and return vias, and RX1_P has no GND via at the move site. So HEAT1_I goes first in the
+    moves study (Q501 or C381), and the r10_gen GND change waits for it.
+  - **S_TRIG:** entry "S_TRIG lane-1 r10" (76 rows, 63.1 mm, 7 vias) replaces 16 rows. F runs ≥ 1.48 mm from G1 and
+    ≥ 2.05 mm from TX1. laycheck against fr1: 0 refused, 0 bans, 0 crossed. gnss_clear clean. It goes in fr2.
+  - **Audit of rc3_place.py's 113 NEAR rows against 10f6:** only C482 is over its reach (7.98 mm pad to pad against
+    2.5).
+    - The cold-end grow (grow.py, +6 mm below y 23.5) moved C482 but not C418, the same drift LAYOUT.md's 9e fix
+      records for C429, and nothing caught it.
+    - Three face mismatches (C436, C442, C541) are recorded deliberate moves, so the table gets updated.
+    - Anchors: all 7 differences are recorded moves.
+  - **Ruling:**
+    - near_audit becomes a standing check on every placement change.
+    - checks.py's decoupling rule gains the ISNS_ nets (the LDO OUT before each shunt) at 3.0 mm. Today the TPS7A94
+      OUT caps C412, C415 and C418 sit 4.3-6.0 mm from their OUT pins, uncovered by any rule.
+    - Placement 10f7 = C482 plus whichever OUT caps fit within 3.0 mm, with move_check.
