@@ -1,0 +1,9 @@
+{
+ "note": "Pod layout agent 23f (2026-12-15), the coordinator's rulings on the placement audit (DECISIONS: C482 misses its NEAR rule on every board; checks.py decoupling extended to the ISNS_ regulator outputs, every capacitor on the net within 3.0 mm of the LDO's OUT pin): placement 10f7 = 10f6 with U404/U405/U406's output capacitors at their OUT pins. Spots from tools/rc3/cap_spot.py on the 10f6 lane board (a23f_rr4b's), checked with build/rc3/a23/move_check.py (face flips) on rr4b's plan+rails board (build/rc3/a24s/fr1/rr4b_rails_less.json) and gen_fr1's plan: no planned row, pad or courtyard conflict; router copper of the plan test only (re-laid). C418 to B south of U406 (2.71 mm from U406.9; no F spot within 3.0 mm); C482 to F (2.89 mm from U406.9, 2.20 mm from C418.1: its NEAR rule; the 6 mm cold-end grow had left it 7.98 mm away); C415 to B by U405 (2.16 mm from U405.9; no F spot within 3.0 mm); C412 on F by U404 (2.40 mm from U404.9). The ISNS_PLL and ISNS_RF planned rows that end on C412.1 / C415.1 are re-planned (they move with the pads).",
+ "moves": [
+  ["C418", "at", 60.28, 19.10, 0.0, "B"],
+  ["C482", "at", 61.70, 19.80, 270.0, "F"],
+  ["C415", "at", 55.57, 18.20, 0.0, "B"],
+  ["C412", "at", 45.77, 14.10, 180.0, "F"]
+ ]
+}

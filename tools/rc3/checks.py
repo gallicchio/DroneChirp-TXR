@@ -681,7 +681,12 @@ def decoupling():
     shunts' upstream side, left out) and which the netlist types power_in or power_out; a pin with no pin type in the
     netlist counts.  Pins the netlist types otherwise on those nets (INA3221 sense inputs, straps, pull-ups to a rail)
     are counted apart and not gated: a capacitor at them decouples nothing.  Capacitors: fitted C parts with one pad on
-    the pin's net and the other on GND, either face."""
+    the pin's net and the other on GND, either face.
+    (Agent 23f, 2026-12-15, the coordinator's ruling on the placement audit: C482 had drifted 8 mm from U406's output
+    unseen, the ISNS_ nets being left out.)  An ISNS_ net is a regulator's output before its shunt: its power_out pin
+    (the LDO's OUT) is gated too, against EVERY capacitor to GND on the net, not only the nearest (each is an output
+    capacitor of that regulator, and each must stand at its pin), at the same DECOUPLE_MAX.  Its other pins (the
+    INA3221's IN+, the LDO's SNS and second OUT pad, typed input or passive) are not gated."""
     rail = lambda n: (short(n).startswith("+") or short(n) == "VIO") and "ISNS_" not in n
     caps = collections.defaultdict(list)
     for fp in BRD.fps:
@@ -709,6 +714,29 @@ def decoupling():
             if opt:
                 row["why"] = "capacitor optional (data sheet)"
             (rows if pt in ("power_in", "power_out", "") and not opt else other).append(row)
+    isns = collections.defaultdict(list)          # (agent 23f) each ISNS_ net's capacitors to GND: the regulator's outputs
+    for fp in BRD.fps:
+        if re.match(r"C\d", fp["ref"]) and not fp["dnp"] and len(fp["pads"]) == 2:
+            a, b = fp["pads"]
+            for p, o in ((a, b), (b, a)):
+                if short(o.net) == "GND" and short(p.net).startswith("ISNS_"):
+                    isns[p.net].append((p, fp))
+    for fp in BRD.fps:
+        if not re.match(r"U\d", fp["ref"]):
+            continue
+        for p in fp["pads"]:
+            if not p.num or not short(p.net).startswith("ISNS_") or (fp["ref"], p.num, "isns") in seen:
+                continue
+            seen.add((fp["ref"], p.num, "isns"))
+            fn, pt = PIN.get((fp["ref"], p.num), ("", "", ""))[1:]
+            if pt != "power_out":
+                continue
+            for c, cfp in (isns.get(p.net) or [(None, None)]):
+                d = math.hypot(c.x - p.x, c.y - p.y) if c is not None else None
+                rows.append(dict(d=round(d, 2) if d is not None else 999.0, pin=p.name(), part=fp["value"], fn=fn,
+                                 net=short(p.net), at=(round(p.x, 2), round(p.y, 2)),
+                                 cap=(cfp["ref"] + ("" if cfp["side"] == fp["side"] else " (other face)")) if cfp else
+                                 "none on the net", why="regulator output before its shunt: every capacitor on it"))
     rows.sort(key=lambda r: -r["d"])
     d = [r["d"] for r in rows]
     n3, n5 = sum(1 for v in d if v > DECOUPLE_MAX), sum(1 for v in d if v > DECOUPLE_FAR)
@@ -934,7 +962,8 @@ def rail_amps():
     amps = {}
     for cs_ in cs:
         if cs_.get("sinks"):
-            tot = sum(s[2] for s in cs_["sinks"])
+            opt = set(cs_.get("optional", ())) - {p.ref for p in BRD.pads}   # (pod agent 24) revision-10 loads absent
+            tot = sum(s[2] for s in cs_["sinks"] if s[0] not in opt)
             for n in cs_["nets"]:
                 amps[short(n)] = max(amps.get(short(n), 0.0), tot)
         if cs_.get("strings"):

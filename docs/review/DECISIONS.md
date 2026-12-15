@@ -2003,3 +2003,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **What it means for fr2:** the 0.23-0.33 mm vias move; the 0.8-0.98 mm vias stand; the F approaches at 0.68-0.98 mm
     move only if longer than 1.0 mm. Lane 0's EM box runs first on a seed-301 board from fr1.
   - **G1_VT is confirmed fine:** U810's termination centre tap, 1.88 V DC, C822 at the node.
+- **Placement 10f7 is taken: the four LDO OUT caps within 3.0 mm, with near_audit and the ISNS decoupling gate
+  (coordinator, 2026-12-15 15:03 by `date`).**
+  - **The moves (only these differ from 10f6):**
+    - C418: F → B (60.28,19.10), 2.71 mm from U406.9.
+    - C482: B (63.06,30.43) → F (61.70,19.80), 2.89 mm from U406.9 and 2.20 from C418 (its NEAR rule).
+    - C415: F → B (55.57,18.20), 2.16 mm from U405.9.
+    - C412: F → F (45.77,14.10), 2.40 mm from U404.9.
+    - C418 and C415 change face, because the F side by the OUT pins is full. A via costs less inductance than the
+      4.8-5.5 mm of F they had.
+  - **Checks:** place_holes 0 failures; move_check clear apart from router copper, which gets re-laid.
+  - **checks.py's decoupling rule** now gates each ISNS_ net's power-out pin at 3.0 mm:
+    - g3f and 10f6 FAIL on the same four caps (C482 13.4 mm, C418 5.5, C415 4.8, C412 4.8);
+    - 10f7 PASS, 0 over.
+  - **tools/rc3/near_audit.py** gates NEAR reach and face, and the NTC rule, on every placement change:
+    - 10f6: C482 only. 8f_g6 also catches the grow's C429.
+    - 10f7: PASS, 0 of 113.
+  - **gen/rc3_place.py:** the C436/C442/C541 rows now read the faces their recorded moves chose. Builds read the
+    placement JSON, so only code_md5 changes.
+  - **Follow-ups:**
+    - the planned ISNS_PLL and ISNS_RF rows on the old cap pads move with the caps (agent 23 drafts them);
+    - U406's NR/SS route (U406.7 to C419) loses its F path under C482's new spot, so it gets planned as a short row.
+  - fr1 stays on 10f6 (seeds 301-302). fr2 moves to 10f7 (seeds 303-304). fr1's decoupling FAIL on those four caps
+    is known and doesn't count against its bar.

@@ -62,7 +62,9 @@ NEAR = [
     ("U417", "U104", "*", 10.0, "B", 0.3),
     ("R295", "U201.12", "+2V5_CML", 1.5, "FB", 0.2), ("R395", "U301.12", "+2V5_CML", 1.5, "FB", 0.2),
     ("C437", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C443", "U417", "+3V3_RF", 4.0, "B", 0.2),   # (the supply pins first)
-    ("C436", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C442", "U417", "+3V3_RF", 4.0, "B", 0.2),
+    # (agent 23f, 2026-12-15, the placement audit: rows to the faces placement 9e chose, tools/rc3/moves_9e.json, agent 17:
+    # each converter's +3V3_RF capacitor on F over its chip, C442 with a via in its pad; were "B")
+    ("C436", "U416", "+3V3_RF", 4.0, "F", 0.2), ("C442", "U417", "+3V3_RF", 4.0, "F", 0.2),
     ("R459", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("R463", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
     ("C441", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("C447", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
     ("R460", "U416", "FF_NTC_A_N", 5.0, "B", 0.2), ("R464", "U417", "FF_NTC_B_N", 5.0, "B", 0.2),
@@ -79,7 +81,9 @@ NEAR = [
     # bus is drawn round them, and the placer keeps every other part off its rows; see SWITCHES below)
     # (agent 11: C539 off the spot under U516's pins 3-4, where HEAT_EN leaves pin 3 southwards; rc3_supply.heater_bus)
     # (C538, C539, R553, R554 anchored in SWITCHES at their placement-6c spots: rc3_7's new capacitors moved them)
-    ("C541", "U517", "+5V", 4.0, "B", 0.2),          # (C540 is anchored with the switches: SWITCHES)
+    ("C541", "U517", "+5V", 4.0, "F", 0.2),          # (C540 is anchored with the switches: SWITCHES)
+    # (agent 23f, 2026-12-15, the placement audit: C541 found no B spot within 4 mm and the placer put it on F nearby,
+    # docs/LAYOUT.md "C539 and C541 found no NEAR spot"; the row reads its face now; was "B")
 
     # netlist rc3_6 (no squarer: U101 DNP on its land, R143/R144 fitted; REF_MON's re-bias from the bypass node).  C153
     # taps SQ_P at R143; REF_OUT2P/N still run from U101's OUT2 pads to U105 as on RC2.1.  The bias network goes at U105's
