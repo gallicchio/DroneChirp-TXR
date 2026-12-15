@@ -10,7 +10,9 @@ refuses it (pb32: REF_MON_AC's via at (37.6, 96.8) by R537.2, ESC R440.2's via a
 cells of its layer or within w/2 + 0.16 of another net's pour (a zone item: the In2 pours), a via on a no-via cell (as
 they stood before the plan's main stage, less the vias' own hole-to-hole marks) or a keep-out cell of any layer, or
 within 0.385 of another net's pour.  Prints each refused or banned row; exit 1 if any.  An entry whose net (its "net" key,
-else its name) is no net on the board is refused whole, as lay_slow refuses it (pod agent 24, 2026-12-13)."""
+else its name) is no net on the board is refused whole, as lay_slow refuses it (pod agent 24, 2026-12-13).  The checked rows
+are also tested against each other (other nets, shared layers, the same clearances): "CROSSED" lines (pod agent 24,
+2026-12-15)."""
 import json, sys, math
 from shapely.geometry import Point, LineString, box, Polygon
 OFF = 25.0
@@ -175,6 +177,41 @@ for name, rec in ents.items():
             if b_:
                 nban += 1
                 print("BANNED  %-22s %s: %s" % (name, json.dumps(r), "; ".join(b_)))
+# (pod agent 24, 2026-12-15; the coordinator's Tuesday item 1) the rows checked against EACH OTHER: each row against
+# every other checked row of another net on a shared layer, by the same test as against the board's copper (a line
+# w/2 + 0.1499 mm from its centre line, a via VIA/2 + CLEAR from its centre, to the other row's copper: a line's
+# w/2 buffer, a via's disc).  The board test alone missed two new entries drawn into each other (hx2p's v5: the PLL
+# link's In2 end 0.100 mm edge to edge from the reshaped U750 feed).  Rows already on the board (a plan checked
+# against its own plan test's board) meet themselves here again: harmless, the same test.
+_rr = []
+for name, rec in ents.items():
+    net = short(rec.get("net", name))
+    for r in rec["rows"]:
+        if r[0] == "via":
+            c = Point(r[2][0] + OFF, r[2][1] + OFF)
+            _rr.append((name, net, set(LN.values()), c, c.buffer(VIA_D / 2, 16), VIA_D / 2 + CLEAR, r))
+        else:
+            (p, q), w = r[3], r[4]
+            c = LineString([(p[0] + OFF, p[1] + OFF), (q[0] + OFF, q[1] + OFF)]) if p != q else Point(p[0] + OFF, p[1] + OFF)
+            _rr.append((name, net, {LN[r[2]]}, c, c.buffer(w / 2, 8), w / 2 + 0.1499, r))
+_rt = STRtree([x[4] for x in _rr])
+nx_ = 0
+for i, (name, net, Ls, c, sh, need, r) in enumerate(_rr):
+    why = []
+    for j in _rt.query(c.buffer(need + 0.01)):
+        name2, net2, Ls2, _, sh2, _, r2 = _rr[j]
+        if j == i or net2 == net or not (Ls & Ls2):
+            continue
+        d = c.distance(sh2)
+        if d < need - 1e-6:
+            why.append("row %s (%s) %s %.3f < %.3f (edge to edge %.3f)" % (name2, net2, json.dumps(r2[3] if r2[0] == "line" else r2[2]),
+                                                                           d, need, sh.distance(sh2)))
+    if why:
+        nx_ += 1
+        print("CROSSED %-22s %s: %s" % (name, json.dumps(r), "; ".join(sorted(set(why))[:3])))
+if nx_:
+    bad += nx_
+print("laycheck: rows against each other: %d of %d rows too near another checked row of another net" % (nx_, len(_rr)))
 print("laycheck: %d of %d rows would be refused%s" % (bad, nrow, ("; %d on the router's bans (keep-outs, no-via cells before "
       "the plan's main stage, other nets' pours)" % nban) if "--bans" in args else ""))
 sys.exit(1 if bad or nban else 0)
