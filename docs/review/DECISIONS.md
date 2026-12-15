@@ -2061,3 +2061,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - It is open, not waived. U404 feeds the LMX2572, so it is the most important of the three.
     - Agent 23 tries R414 about 1 mm east (move_check). If that is clean, 10f7d replaces 10f7c before fr2 launches.
       Otherwise it goes in the moves study.
+- **Placement 10f7d for fr2: C413 within 3.0 mm, so near_audit is clean (coordinator, 2026-12-15 15:25 by `date`).**
+  - 10f7d = 10f7c plus two moves:
+    - R414 (U405's FB_PG resistor to GND): 0.75 mm to F (49.34,18.20) rot 270, 0.95 mm from U405.5.
+    - C413: F (47.97,17.30), 1.79 mm from U404.7 (was 4.97), with a 1.0 mm GND tie to U404.6.
+  - **Checks:**
+    - place_holes 0; move_check: router copper only;
+    - near_audit PASS, 0 of 116; decoupling PASS;
+    - net_astar finds every NR/SS and FB link on F.
+    - U405's FB_PG link from R413 grows 2.4 mm to 9.1 mm, inside the LDO block with no switching neighbour.
+  - **Row:** "NR/SS U404 r10 10f7d" is F 4.0 mm, 0 vias, 0.55 mm off ISNS_PLL's via. laycheck 0 of 23, gnss_clear
+    none.
+  - fr2 is built on 10f7d.
+  - **HEAT1_I:** searches to every point of its east piece also find no link. The moves study is next, with a
+    pocket-and-walls report.

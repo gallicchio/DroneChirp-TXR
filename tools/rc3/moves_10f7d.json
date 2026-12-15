@@ -1,0 +1,7 @@
+{
+ "note": "Pod layout agent 23f (2026-12-15): 10f7d = 10f7c + the coordinator's option (a) for U404's NR/SS capacitor (U404 feeds the LMX2572): R414 (U405's FB_PG resistor to GND; no NEAR row) from (48.62,18.00, rot 180) to (49.34,18.20, rot 270), standing beside U405 with R414.1 0.95 mm from U405.5 (FB_PG; was 1.1), which frees the F corridor east of U404; C413 from (51.68,20.25, rot 0; 4.97 mm from U404.7) into it at (47.97,17.30, rot 270; C413.1 1.79 mm from U404.7, C413.2 to GND beside U404.6). NR/SS runs U404.7 -> C413.1 -> R412.1 on F (planned row 'NR/SS U404 r10 10f7d', 4.0 mm). Checks: cap_spot on the 10f7c board with R414 moved; move_check (rr4b plan+rails board, gen_fr1 plan): R414 clear of planned rows, pads and courtyards (router NR/SS only, re-laid), C413 clear but for R414's vacated spot; near_audit (gen/rc3_place.py's NR/SS rows), checks.py decoupling, place_holes; net_astar on the 10f7d model: U404.7->C413.1 1.3 mm F, C413.1->R412.1 2.1 mm F, C413.2->U404.6 1.0 mm F, R413.2->U405.5/R414.1 9.1 mm F (6.7 mm to R414's old spot).",
+ "moves": [
+  ["R414", "at", 49.34, 18.20, 270.0, "F"],
+  ["C413", "at", 47.97, 17.30, 270.0, "F"]
+ ]
+}
