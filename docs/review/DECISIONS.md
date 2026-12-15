@@ -1928,3 +1928,10 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     S_RX_SEL's In3 row to y 61.6 and steering RX1's F fan-out away. If that fails it reports. No waiver.
   - **Open:** pair_skew's "loopback 1 + RX1" sum reads +14.6 ps against 5.3 on the baseline. Whether 9f (pb32b) and f5
     show it too decides whether revision 10 caused it.
+- **pair_skew's loopback/sampler sums on plan-test boards are artifacts (coordinator, 2026-12-15 14:29 by `date`).**
+  - Lane 1's +14.6 ps (lane-server board) and lane 0's -26.6 ps (pllt_pb32b) come from boards with no main route and
+    no tune step. The follower walks unfinished fan-outs, and the loop lines are untuned.
+  - On fully routed, finished boards, all four sums pass, with 0 of 26 over the limit:
+    - g3f 17_clock: lane 0 +0.3 / +0.9 ps, lane 1 +0.3 / -0.0 ps;
+    - zt8a 15_fields: lane 0 +0.3 / +0.9 ps, lane 1 -2.2 / -1.0 ps.
+  - pair_skew is judged only on finished boards (mfg's --gate).
