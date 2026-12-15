@@ -2075,3 +2075,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - fr2 is built on 10f7d.
   - **HEAT1_I:** searches to every point of its east piece also find no link. The moves study is next, with a
     pocket-and-walls report.
+- **fr1 passes the plan-test bar: the first revision-10 base with every rail frozen (coordinator, 2026-12-15 15:32 by `date`).**
+  - **Results** (placement 10f6, plan 05fb1f171c26):
+    - 150/118/4339 laid, 0 refused; rails in pieces HEAT1_I only.
+    - Gates as rr2: gates_planned 6 of 9 FAIL, the same set; pdn 14/52 against rr2's 16; cavity 4 modes.
+    - heater_tj, thermal, sealed and zone_pieces PASS.
+    - INJ1 +33.1 ps (≤ 45).
+    - pll_test PASS: +3V3_PLL 0.745 %, +3V3_RF 0.662 % (U104 included), +2V5_CML 0.123 %.
+    - dc_probe +3V3 ≤ 1.838 % at every load.
+  - **Seeds 301-302 on fr1** run with DRONECHIRP_HALO_GNSS=1 as cores allow. Bell is held at about 30 of 32 by
+    other projects' simulations.
+  - **fr2a** (10f7d; S_TRIG lane-1, the moved ISNS rows, both NR/SS rows, GNSS fix set 1) is waiting for cores.
+    Seeds 303-304 run on it if it passes, without waiting for HEAT1_I, which needs a part move (fr3).
+  - **Lane 0's right bridge** (TX_EN_3V3 1.1 mm at 0.475) and SZG_SCL's west via (0.33) have no legal re-plan within
+    the frozen rails. The lane-0 EM box on seed 301 judges them, with drop-net variants (TX_EN_3V3, +3V3_PLL, R521,
+    R510, SZG_SCL). If +3V3_PLL must move, TX_EN is re-planned with it.
