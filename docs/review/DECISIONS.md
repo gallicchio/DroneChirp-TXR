@@ -1988,3 +1988,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - checks.py's decoupling rule gains the ISNS_ nets (the LDO OUT before each shunt) at 3.0 mm. Today the TPS7A94
       OUT caps C412, C415 and C418 sit 4.3-6.0 mm from their OUT pins, uncovered by any rule.
     - Placement 10f7 = C482 plus whichever OUT caps fit within 3.0 mm, with move_check.
+- **The GNSS clearance rule refined: runs and point approaches (coordinator, 2026-12-15 14:56 by `date`).**
+  - **Why:** "1.0 mm, no exceptions" was the wrong shape. Taken literally, lane 0's right bridge has no legal layer
+    change (agent 24's A*: no TX_EN_3V3 link). And the lane-1 leak it was written for came from long parallel runs
+    (S_TRIG 18 mm, ISNS_CML 14 mm) acting as bridging conductors, not from points.
+  - **The rule:**
+    - (a) **Runs:** another net's track within 1.0 mm edge of a GNSS RF track for more than 1.0 mm of length on the
+      same layer is out. The router halo, DRONECHIRP_HALO_GNSS, stays at 1.0 mm.
+    - (b) **Point approaches:** vias, track ends, and runs of 1.0 mm or less keep ≥ 0.5 mm edge from GNSS tracks and
+      vias.
+    - (c) **Rails and DC heater-chain nets** (R510-Pad2, R521-Pad2) are allowed only with ≥ 6 dB margin in that lane's
+      EM box.
+    - (d) The lane EM boxes on the release board are the final judge both ways.
+  - **What it means for fr2:** the 0.23-0.33 mm vias move; the 0.8-0.98 mm vias stand; the F approaches at 0.68-0.98 mm
+    move only if longer than 1.0 mm. Lane 0's EM box runs first on a seed-301 board from fr1.
+  - **G1_VT is confirmed fine:** U810's termination centre tap, 1.88 V DC, C822 at the node.
