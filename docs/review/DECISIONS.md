@@ -1911,3 +1911,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     5. If fr2's seeds do not reach ≤ 3 nets and the moves study offers no cheap opening, 8 layers goes to the owner,
        with costs.
   - **rr4c's pll_test:** +3V3_RF 0.882 % PASS, +3V3_PLL 1.191 % FAIL, +3V3 in pieces, as hx2.
+- **The likely lane-1 GNSS leak: G1_SP is hugged by S_TRIG and ISNS_CML; GNSS lines get a clearance rule
+  (coordinator, 2026-12-15 14:27 by `date`).**
+  - **Agent 23's map on rr4b:** G1_SP, the splitter-to-C801 GNSS line on F at around -130 dBm, runs 0.18 mm edge
+    from S_TRIG's planned F rows for 18.1 mm, and 0.25 mm from ISNS_CML's router copper for 13.8 mm. That matches the
+    EM singles: dropping S_TRIG gives 77.4 dB, dropping ISNS_CML 70.5 dB, against stock 47.1 and the bar 71.3.
+  - **Ruling:**
+    - re-plan S_TRIG's F stretch, and plan ISNS_CML's in-window route, ≥ 1.0 mm edge from G1_SP/G1_N1. A GND guard
+      with stitching vias where 1.0 mm won't fit.
+    - S_TRIG's In3 run moves ≥ 0.6 mm off TX1 if it fits.
+    - All of this goes in fr2, and the lane-1 EM box runs on fr2.
+    - The GNSS nets get a router clearance rule (≥ 1.0 mm edge from any other signal on the same layer; revision 10
+      only, behind a flag, byte-identical off), and every planned row near them is checked by the same rule.
+  - **RX1 via-pair move for HEAT1_I:** the only site that clears HEAT1_I's B link is the vertical pair at (57.2, 59.8).
+    Its skew is -0.3 ps (it passes), but RX1_P has no GND return via within 1 mm. Agent 23 is opening one by moving
+    S_RX_SEL's In3 row to y 61.6 and steering RX1's F fan-out away. If that fails it reports. No waiver.
+  - **Open:** pair_skew's "loopback 1 + RX1" sum reads +14.6 ps against 5.3 on the baseline. Whether 9f (pb32b) and f5
+    show it too decides whether revision 10 caused it.
