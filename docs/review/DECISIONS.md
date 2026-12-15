@@ -2026,3 +2026,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - U406's NR/SS route (U406.7 to C419) loses its F path under C482's new spot, so it gets planned as a short row.
   - fr1 stays on 10f6 (seeds 301-302). fr2 moves to 10f7 (seeds 303-304). fr1's decoupling FAIL on those four caps
     is known and doesn't count against its bar.
+- **DRONECHIRP_HALO_GNSS passes its identity test; fr1's plan test (coordinator, 2026-12-15 15:05 by `date`).**
+  - **Identity, flag unset:** idgA (gen_rr4b) and idgB (+ halo_gnss_patch) after the rails:
+    - rails.kicad_pcb byte-identical (ed412fd3a879);
+    - bans.npz's 16 arrays equal;
+    - hardware/ 0 files differ;
+    - run.log differs only in run names and one ">15 s" timing print.
+    - Seeds 301-302 on fr1 run with the flag set (gen_fr1g, plan 05fb1f171c26).
+  - **fr1's plan test:** 4339 main + 150 early + 118 local laid, 0 refused; rails in pieces HEAT1_I only. Its chain
+    is still running.
+  - **gnss_clear.py implements the refined rule** (runs, points, RAIL(EM)).
+    - Fix set 1 for fr2 clears seven point and run items.
+    - Open: SZG_SCL's west via, TX_EN_3V3 in both lanes (lane 1's frees up with 10f7's C482 move), and C401-Pad1's
+      new line against a GND via.
+    - G1_INJP's In3 at 0.288 mm from G1_D's via stands: it is the lane's own injection path, and the EM box judges it.
