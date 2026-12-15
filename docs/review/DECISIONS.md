@@ -1953,3 +1953,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       ISNS_CML, Net-(R521-Pad2), TX_EN_3V3 and the lane-0 vias.
     - Rails are covered too, unless that lane's EM box meets its bar with ≥ 6 dB margin. +3V3_PLL's 0.8 mm F run at
       0.255 mm beside G0_SP for 12 mm is judged by lane 0's EM box on fr2.
+- **HEAT1_I on fr1, the RX1 move, and C482 off its placement rule (coordinator, 2026-12-15 14:48 by `date`).**
+  - **HEAT1_I:** on fr1's frozen model (every rail and pairs item hard), net_astar finds no link on any layer set. A
+    24.5 mm B link (one via, one In2 hop) exists if three gen-laid GND items move: via (62.2,59.3), C381.2's B tie, and
+    via (70.95,58.45).
+    - Ruling: authorized, revision 10 only, through r10_gen, behind its flag, with a byte-identical identity test.
+    - Each item keeps its role: return vias stay within 1 mm of the signal via they serve, C381.2 keeps (65.5,60.3),
+      U301's EP via count is kept, and no new cavity mode.
+    - Agent 23 first tests the link with RX1 left at its baseline (58.3,60.1).
+  - **RX1:** at the only site that clears the link, (57.2,59.8), RX1_P has no GND return via within 0.85 mm (31 lane
+    tables). If the link still needs that move, there is no waiver: it goes first in the moves study (Q501 or C381).
+    The heat-line In2 hop is withdrawn: laycheck refused both of its vias.
+  - **C482 misses its placement rule on every board:**
+    - gen/rc3_place.py asks C482 (U406's second 10 µF on OUT) within 2.5 mm of C418.
+    - On f5, rr4b and g3f's finished board it sits on B at (63.06,30.42), 8.7 mm from C418 at (62.73,21.75).
+    - The router reached it by about 140 mm, and that is the ISNS_CML run beside G1_SP.
+    - Ruling: move it to meet its rule on revision 10 (move_check), in fr2. Agent 23 audits every rule in
+      rc3_place.py against 10f6 for other parts that drifted.
+  - **Seeds 301-302 run on fr1 if it passes its bar,** without waiting for fr2. Seeds 303-304 go on fr2.
