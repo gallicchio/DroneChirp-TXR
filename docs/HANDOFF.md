@@ -1,11 +1,11 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-15 19:01 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-16 03:34 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
 Read these, in this order:
 1. This file.
-2. Section 2-00 below, then 2-0, then build/rc3/a23/AGENT23_STATE.md (9f) and build/rc3/a24s/STATE.md (revision 10): the latest
+2. Section 2-000 below, then 2-00 and 2-0, then build/rc3/a23/AGENT23_STATE.md (9f) and build/rc3/a24s/STATE.md (revision 10): the latest
    layout state, with the commands to run next. [docs/LAYOUT.md](LAYOUT.md)'s "Pod layout agent 22's state" is older.
 3. [docs/review/DECISIONS.md](review/DECISIONS.md), the section "The pod's RC3". The rulings at its end, from
    "+3V3_PLL's 1 % drop" on, govern the closure and the finish.
@@ -27,6 +27,40 @@ Read these, in this order:
     the short version.
 
 ## 2. RC3's state at the hand-off
+
+### 2-000. Wednesday 2026-12-16, the band designed and netlist revision 11 (no owner prompts since 103; `date` read 2026-12-16 03:34 at this update). This supersedes 2-00 where they differ
+
+- **The release board is now revision 11:** netlist rc3_11 (995 parts) is rc3_10 plus **R154, 47.5 Ω**, in series at
+  U105.5 on S_REF_MON. Placement **10f9** = 10f8 (the LEDs D402/D403 moved south) + R481 beside C298 + R154 by U105.
+  - S_REF_MON is a 125 MHz LVCMOS clock to the carrier. It had no series resistor and rang far outside the absolute
+    maximum. 47.5 Ω is the only value that passes every corner of the sweep, and it holds on the final 135.2 mm route.
+    It is now treated as a fast net.
+  - The +2V5_CML remote sense (R481) senses beside U201, the worst load, and every IC pin is inside its margin.
+  - R_GA passed its crosstalk bar, so it gets no capacitor.
+- **The y 30-66 band** was the reason the seeds left about 20 nets open. Every north-south crossing goes through a
+  west corridor that held 6 real tracks.
+  - **Fixed by design:**
+    - the LEDs moved south;
+    - B1 dropped a dead +5V branch;
+    - the corridor's mouth cleared;
+    - 8 nets laid as one bus, with their south fan-out designed as a whole;
+    - PPS_3V3 sent east directly through one new via site (a 0.1 mm Q501-D pour trim, DRONECHIRP_Q501D_TRIM);
+    - S_REF_MON's north end routed west through J1's pad rows.
+  - S_ALERT_N's and S_RX_SEL's east gaps are left to the router.
+- **fr5c** (plan 7177bb46f6f4, rc3_11 / 10f9) **passes the full plan-test bar.**
+  - Every rail is whole; pll_test PLL 0.778 %, RF 0.663 %, CML 0.035 %; +3V3 1.833 %.
+  - fast_nb has 0 runs; lanes_same is exact; decoupling and the heater checks PASS.
+  - Seeds **a24s_r10s501/502** run on it, launched 03:31. Their finish checks rail_cover, fanout_moves and lanes_same.
+    Agent 23 then diagnoses any open nets by copper class, and the GNSS EM boxes re-run on the better seed.
+- **New flags in gen/** (each flag-off identical; uncommitted until Phase 2):
+  - DRONECHIRP_RAIL_TRIM: prune cuts a rail's tail back instead of removing it whole;
+  - DRONECHIRP_LANE_PIN: pins CLK_Q2 and REFCLK, which dead copper had been steering;
+  - DRONECHIRP_Q501D_TRIM;
+  - DRONECHIRP_HALO_GNSS.
+  - fr5 builds from build/rc3/a24s/gen_rt0, which differs from gen/ in about 23 files. **Phase 2 must make the
+    release board reproducible from gen/.**
+- **New standing checks:** rail_ends (before launch), rail_cover (after the finish), fanout_moves, lanes_same (which
+  stops a run whose lane moved), and fast_nb with S_REF_MON fast.
 
 ### 2-00. Tuesday 2026-12-15, after the owner's pause (Prompts 101-103; `date` read 2026-12-15 19:01 at this update). This supersedes 2-0 where they differ
 
