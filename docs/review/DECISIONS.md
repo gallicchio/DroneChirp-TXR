@@ -3369,3 +3369,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The +3V3_HEAT via** at (47.10, 18.70) by C413.2 is refused on fr5f, fr5g and fr5h. +3V3_HEAT is whole by
     kicad_rails, so the planned item is dead. It is dropped or re-sited in the plan after fr5h, so the 0-refused bar
     counts no standing exceptions.
+- **fr5h passes the full plan-test bar and is the main line. Its seeds s507/s508 launched 10:14. fr5d's seeds confirm
+  the tidy fix and Q501-G. The finish's grow step has a duplicate-via bug (coordinator, 2026-12-16 10:16 by `date`).**
+  - **fr5h:**
+    - Refused 0/0/0/0; laycheck 0 of 5681; rails whole; Q501-G whole.
+    - plan_drc 0 (+1 info: the strip meets the In4 patch).
+    - lanes_same 12/12 with 2 ADDED GND (the new tool, installed). near_audit 118/0.
+    - dc +3V3 1.834 %; PLL 0.808 %, RF 0.668 %, CML 0.035 %.
+    - fast_nb 0; decoupling, zone_pieces, thermal (2.53 ps), heater_tj and sealed PASS.
+    - The In4 strip on fr5h's own board is one piece with 6 GND vias. SI as built passes (min -0.35 V).
+    - The standing +3V3_HEAT refusal is being fixed by h33r (a re-sited twin via; plan test running).
+  - **fr5d's seeds s503/s504** are a check only, without fr5e's rows:
+    - Q501-G is whole on both, and rail_cover is 0 missing (s501 had 18), so TIDY_HARD works.
+    - Open: SPI_MOSI, ATTA_LE and S_ALERT_N, which fr5e+ plan, and SWDIO on s503, new. fr5h's seeds show whether
+      SWDIO recurs.
+  - **The grow bug:** plan_drc on s504 is 6 after 10_fence and 40 after 11_grow.
+    - checks.py's power_vias lists 18 +3V3_RF vias twice. grow_vias then records a twice-listed via's "old" size
+      after growing it once, so every undo restores 0.60/0.30 and the last sweep skips it.
+    - The fix is grow_dedup.patch (2a04fedbec99), gated by DRONECHIRP_GROW_DEDUP=1 and AST-identical with the flag
+      off. It is installed once its replay on s504's 10_fence board shows plan_drc back at 6.
+    - checks.py's duplicate rows may also inflate the power_vias count. Agent 24 checks that.
