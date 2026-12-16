@@ -1239,8 +1239,20 @@ def power_vias():
         if like(v[2]["net"], RAILS):
             by[v[2]["net"]].append(v)
     table, rows, tot, big = [], [], 0, 0
+    nstack = 0
     for n in sorted(by, key=lambda n: (short(n) != "GND", like(n, HEATER), short(n))):
         vs = by[n]
+        stacked = []
+        if os.environ.get("DRONECHIRP_PV_STACKED") == "1":
+            # (pod agent 24, 2026-12-16) two vias of one net at one spot (fr5h's planned board: 37 such pairs, 17 on
+            # +3V3_RF) are one via for the rule, listed once, and the second is its own fault (a second drill hit);
+            # without this each pair was two rows, each the other's "second via within 1.5 mm"
+            seen, uv = set(), []
+            for v in vs:
+                k = (round(v[0], 3), round(v[1], 3))
+                (stacked if k in seen else uv).append(v)
+                seen.add(k)
+            vs = uv
         g = Grid(vs, LONE_REACH)
         gnd = short(n) == "GND"
         cur = amps.get("heater") if like(n, HEATER) else amps.get(short(n))
@@ -1280,6 +1292,10 @@ def power_vias():
             if why or trunk:
                 rows.append(dict(net=short(n), at=(round(x, 2), round(y, 2)), size="%.2f/%.2f" % (d["size"], d["drill"]),
                                  trunk=trunk, share=share, amps=round(per, 3) if per is not None else None, why=why))
+        for x, y, d in stacked:
+            nstack += 1
+            rows.append(dict(net=short(n), at=(round(x, 2), round(y, 2)), size="%.2f/%.2f" % (d["size"], d["drill"]),
+                             trunk=False, share=None, amps=None, why=["stacked on a via of its net at the same spot"]))
         sizes = collections.Counter("%.2f/%.2f" % (v[2]["size"], v[2]["drill"]) for v in vs)
         table.append(dict(net=short(n), vias=len(vs), big=nb, trunk=t["trunk"], small=t["small"], lone=t["lone"], amps=t["amps"],
                           other=t["other"], gated_lone=sum(1 for r in rows if r["net"] == short(n) and "lone on a gated rail" in r["why"]),
@@ -1297,6 +1313,8 @@ def power_vias():
                 k("under"), OTHER_VIA[0], OTHER_VIA[1], big, tot, TRUNK_VIA[0], TRUNK_VIA[1], src,
                 ("; worst: " + "; ".join("%s at %s (%s): %s" % (r["net"], at(*r["at"]), r["size"], ", ".join(r["why"])) for r in worst))
                 if worst else ""))
+    if os.environ.get("DRONECHIRP_PV_STACKED") == "1":
+        text += "; %d stacked on a via of their net (counted once above, each a fault)" % nstack
     heat = [t_ for t_ in table if t_["heater"]]
     show = [t_ for t_ in table if not t_["heater"]]
     if heat:

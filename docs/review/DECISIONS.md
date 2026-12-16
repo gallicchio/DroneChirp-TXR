@@ -3389,3 +3389,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The fix is grow_dedup.patch (2a04fedbec99), gated by DRONECHIRP_GROW_DEDUP=1 and AST-identical with the flag
       off. It is installed once its replay on s504's 10_fence board shows plan_drc back at 6.
     - checks.py's duplicate rows may also inflate the power_vias count. Agent 24 checks that.
+- **The grow fix is installed. Stacked same-net vias are a real defect, and plan_drc now counts them. fr5i adds the
+  source fix (coordinator, 2026-12-16 10:30 by `date`).**
+  - **tools/rc3/grow_vias.py** is now 8ab84f851d35 (grow_dedup.patch, DRONECHIRP_GROW_DEDUP=1). Replayed on s504's
+    10_fence board, plan_drc is back to the same 6 conflicts as 10_fence (40 unpatched), with 0 +3V3_RF vias among
+    them. s507/s508's seedposts export the flag.
+  - **The cause:** the duplicated rows were real stacked vias, two via objects of one net and size at one spot, which
+    means two drill hits.
+    - fr5h's planned board has 37 pairs: 17 +3V3_RF and 7 +3V3 on planned pocket via rows, frozen from router copper
+      that included the plane fan-out's vias, 8 +2V8_GNSS, and others.
+    - The planned-row loop lays a via without looking for one of its own net already there.
+  - **plan_drc had hidden them:** it left out holes_co_located on the theory that tidy merges them.
+    - That held for s501, whose finished board has 0.
+    - Under DRONECHIRP_TIDY_HARD, both stacked vias are hard, so tidy no longer merges them. s504's finished board
+      keeps 26.
+    - tools/rc3/plan_drc.py (27c422ca9285) now counts co-located holes. On s504's finished board: 66 conflicts, the
+      26 stacked and the grow bug's 40.
+  - **Fixes:**
+    - **gen/routing.py** 2f7eb49eb642 (routing_stack.patch, DRONECHIRP_VIA_NOSTACK=1, held for Phase 2): Router.via
+      returns the via already standing at that spot instead of adding one.
+    - **tools/rc3/checks.py** 0c45b02a02e5 (checks_stack.patch, DRONECHIRP_PV_STACKED=1): power_vias counts a stacked
+      pair once and lists the second via as its own fault. Flag off, its JSON is byte-identical.
+    - With the flag on, fr5h's planned board shows 9 trunk spots that were really lone.
+  - **fr5i** = fr5h + the +3V3_HEAT re-site (h33r) + VIA_NOSTACK.
+    - Its bar adds 0 co-located holes on the plan board.
+    - No caller may remove a via that Router.via returned as already standing: a refused row's undo must not take
+      another item's via. Agent 24 checks this in the code, and kicad_rails and the dc checks confirm it on the
+      board.
+  - **s507/s508** (fr5h, no VIA_NOSTACK) will finish with stacked vias. They count for open nets and the finish's other
+    gates, not as release candidates.

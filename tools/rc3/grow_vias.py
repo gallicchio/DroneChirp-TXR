@@ -110,6 +110,15 @@ def main():
             grow.append(v)
         if any(w.startswith("trunk with no second via") or w == "lone on a gated rail" for w in r["why"]):
             lone.append(v)
+    if os.environ.get("DRONECHIRP_GROW_DEDUP") == "1":
+        # (pod agent 24, 2026-12-16: s503/s504's finishes) checks.py's power_vias can list one via twice (18 +3V3_RF vias
+        # on s504's 10_fence board); a via twice in grow had its "old" size read after its first growing, so every undo
+        # put it back to 0.60/0.30 and it left kept unseen by the last sweep: 34 clearance faults on the finished board
+        # (plan_drc 10_fence 6 -> 11_grow 40).  Each via once, in its first place.
+        seen = set()
+        grow = [v for v in grow if not (v.m_Uuid.AsString() in seen or seen.add(v.m_Uuid.AsString()))]
+        seen = set()
+        lone = [v for v in lone if not (v.m_Uuid.AsString() in seen or seen.add(v.m_Uuid.AsString()))]
     print("grow_vias: %d trunk vias to grow, %d lone vias to pair (checks.py power_vias)" % (len(grow), len(lone)), flush=True)
     from in2_guard import In2Guard            # (2026-12-10: dry4's G1_N1 line lost its In3 reference to a second via
     guard = In2Guard(b)                        # added 0.3 mm from it): no via grown, moved or added by an In2 50 ohm line

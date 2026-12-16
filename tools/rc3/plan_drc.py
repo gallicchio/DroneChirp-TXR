@@ -7,7 +7,9 @@ hole to hole.  A plan model that leaves out holes or the outline passes rows KiC
 S_REF_MON and S_ALERT_N rows by J1's NPTH peg, SNS_SDA's via 0.5 mm from the edge; coordinator, 2026-12-16).
 
 Left out, as the stage that follows mends them: dangling tracks and vias (a plan's rows wait for the router), silk,
-text, co-located holes, and same-net vias under 0.10 mm apart (tidy merges them).  Same-net zones that overlap are
+text, and same-net vias 0.001-0.10 mm apart (tidy merges them).  Co-located holes count: two vias of one net at one
+spot are two drill hits, and under DRONECHIRP_TIDY_HARD tidy no longer merges planned ones (s504's finished board kept
+26; coordinator, 2026-12-16).  Same-net zones that overlap are
 listed as info.  Positions are board mm (KiCad - (30, 15)).
 
 --rules DIR: where the run's .kicad_pro and .kicad_dru are (a run's rails.kicad_pcb has none beside it: pass
@@ -28,7 +30,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import kienv  # noqa: E402
 
 SKIP = {"track_dangling", "via_dangling", "silk_over_copper", "silk_overlap", "silk_edge_clearance",
-        "silk_clearance", "text_height", "text_thickness", "holes_co_located", "unconnected_items",
+        "silk_clearance", "text_height", "text_thickness", "unconnected_items",
         "isolated_copper", "starved_thermal", "lib_footprint_mismatch", "lib_footprint_issues"}
 MERGE = 0.10   # same-net vias nearer than this are merged by tidy
 
