@@ -3801,3 +3801,34 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Bars: laycheck and plan_drc on the stack over 1bb0e8c87937, the corridor bar on 6 boards, and a
       STOP_AFTER_RAILS plan test, since SPI_SCK is early-routed.
     - It comes to the coordinator before install. If it passes, it goes in fr5l.
+- **C507-Pad1 is a capacity limit: the column at x 42.9-46.5, y 100-112 has one fewer east-west crossing than the
+  nets that need it. Option A goes first (coordinator, 2026-12-16 15:35 by `date`).**
+  - **Option 1' works mechanically:**
+    - 10f12 moves R145 to (51.60, 114.50, F) with its GND via at stage local.
+    - Plan test a23f_b507c refuses 0 rows, and its rails are whole.
+    - R145's move is needed in any case.
+  - **But both forms fail the corridor bar:**
+    - C507-Pad1 alone takes C503-Pad2's only crossing, the B track at y 101.08.
+    - Planning C503-Pad2 there pushes C507-Pad1 onto In2. That removes DET_B_ADC (s507/s509/s510) or HEAT2_SET (s508).
+    - On every seed the router fits all but one of these nets, and C507-Pad1 is the one left out.
+  - **The walls are long north-south runs:**
+    - REF_PAD on F, then on B at x 44.2;
+    - THERM_N on B at x 43.8;
+    - SPI_SCK, PLL_CSB and PLL_MUXOUT on In3;
+    - TX_EN_3V3's F band;
+    - HEAT3_SET's and R531-Pad2's B diagonals.
+    They leave one B crossing and the In2 lanes. ATTA_LE and C509-Pad2 already hold In2 lanes.
+  - **Ruling, in order:**
+    - **A (first):** plan the column's crossings together in one file. R145 moves; C503-Pad2 takes B y 101; C507-Pad1,
+      DET_B_ADC's crossing and HEAT2_SET's crossing are packed by hand into the In2 lanes. It is modelled before any
+      plan test.
+      - In2 here is GND fill just south of the SQ_P pocket and its keep-out. Bars: zone_pieces, cavity at K=24 on all
+        pairs, and the usual bar with the corridor check.
+    - **D (assessed alongside A, one paragraph):** a gate swap on U501 or U504 sections. A schematic change that puts
+      heater 3's DAC and op-amp on the same side of the column would remove the crossing instead of packing it. It
+      means netlist revision 12, so it is assessed, not done.
+    - **B (fallback):** move R532, a heater on B, to open about 3 B tracks. That needs the thermal and heater_tj sims
+      re-run.
+    - **C:** several trunk re-plans, last.
+  - This is the capacity limit the stopping rule anticipated. If fr5k's finished boards show only C507-Pad1 open, the
+    rule's bar is met and C507 is the last hole. If A, D and B all fail, the owner gets the options.
