@@ -3761,3 +3761,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **Option 1** (turn C507, plan its GND at stage local, and re-plan R145.1's SPI_SCK join) is the fallback.
     - **Option 3** (leave it to the router with a waiver) is ruled out: a net that opens on every seed is a plan
       defect.
+- **fr5k passes its plan test. Its seeds 511/512 run with the In2 keep-out. The keep-out's cavity bar is judged on the
+  finished board (coordinator, 2026-12-16 14:54 by `date`).**
+  - **fr5k** (plan 1bb0e8c87937 = v8n + agent 24's fix + trim, run at K=24):
+    - 4773 items laid, 0 refused; rails whole; kicad_rails 0; zone_pieces 0 FAIL of 14.
+    - laycheck 0 of 5710; plan_drc 0; lanes_same 12/12, 0 moved; fast_nb 0; decoupling PASS; sealed 0.
+    - rail_ends 0 (fr5j 3).
+    - dc: PLL 0.775 %, RF 0.674 %, CML 0.035 %, +3V3 1.834 %.
+    - TX1 is off-plane for 0.0 mm, and its one-sided In3 stretch is 9.8 mm (20.6 mm before).
+    - Planned-board gates as fr5j. fanout_moves 5: two GND fan-outs now reach the new fence vias.
+  - **The In2 keep-out over SQ_P's pocket** (gen_fr5k lanes.py e53ea60c6a5c, rc3_lanes.json 03a90e66259a,
+    DRONECHIRP_IN2_KEEPOUT_SQP=1):
+    - **On the plan board:**
+      - zone_pieces 0 FAIL, with only GND In2's area changing (-3.2 mm²).
+      - Cavity at K=24 shows the same 5 flags with and without it, the same 5 fr5j shows at K=24. These are
+        pre-finish modes, which the finish's cav step stitches; s510's finished board passes.
+      - The SQ_P pocket is not on the plan board. The finish's via growth creates it.
+    - **On s509's finished board with the keep-out:** 0 flags in all 11 cavities at K=24, SQ_P In1-In2 at 11.25 GHz
+      69.4 Ω (bar 84), plan_drc 0.
+    - The bar set at 14:2x ("no flag at K=24 on the plan-test board") can't be met on any planned board. It is
+      replaced, here and openly, by the same tests on the finished boards: fr5k's seeds must show 0 cavity flags at
+      K=24 and SQ_P at 84 Ω or less.
+  - **Seeds 511/512** (fr5k_seeds_go.sh) run fr5j's flags + IN2_KEEPOUT. Their seedposts run with CAVITY_K=24,
+    CLEAN_END and CLEAN_ITEM_UNDO.
+    - **Stopping rule:** fr5k's finished boards must go below 2 open. The open nets expected are C507-Pad1, still
+      open by plan (its fix goes in fr5l), plus whatever the router loses on each seed.
