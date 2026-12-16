@@ -89,7 +89,7 @@ and C/geo2.py), rewritten here on pcbnew with spatial buckets; 14-23 were added 
 coordinator's rulings of 2026-12-01; 26 and 27 for the coordinator's ruling of 2026-12-09 ("Two gates Pod layout agent 20
 found unwritten").  Nothing is imported from build/.
 """
-import collections, fnmatch, json, math, os, re, sys, time
+import collections, fnmatch, heapq, json, math, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, os.path.join(ROOT, "gen"))
@@ -105,6 +105,17 @@ import sexp
 # ---------------------------------------------------------------------------------------------------------------------
 DECOUPLE_MAX = 3.0        # mm, supply pin to its capacitor's pad, centre to centre: "decoupling at the pins" (rows_B 181)
 DECOUPLE_FAR = 5.0        # mm: counted apart, the audit's "none within 5 mm" figure (rows_A 35: 21 of 111)
+# (agent 23f, 2026-12-15, the coordinator's ruling: decoupling is judged by the copper path from the pin to the capacitor's
+# pad, vias counted, not by centre distance; for the caps moved in 10f7d, <= 4 mm of copper path) each gated pin's shortest
+# copper path to a capacitor of its net (an ISNS_ OUT pin: to each), pad edge to pad edge (cu_path); a pin whose capacitor
+# is not yet joined to it by copper (a planned board) is counted apart, not gated
+DECOUPLE_PATH_MAX = 4.0
+# (the coordinator, 2026-12-15) gated by rail: every pin on the low-noise rails below, every ISNS_ OUT pin to each of its
+# capacitors and every NR/SS pin to each capacitor on its net; every other rail's pins reported (info), worst first
+DECOUPLE_PATH_RAILS = ("+3V3_PLL", "+3V3_RF", "+2V5_CML")
+DECOUPLE_PATH_NRSS = ("NR{slash}SS", "NR/SS")
+DECOUPLE_PATH_WIN = 6.0   # mm: the copper read round the pin and the capacitor, and the capacitors tried (centre within it)
+DECOUPLE_PATH_FAR = 80.0  # mm: the window when no path lies within DECOUPLE_PATH_WIN (a router's long way round: C482 on fr1)
 # (agent 11; the coordinator's ruling, 2026-12-01) reported, not gated: the targets beside the 3 mm gate, 1 mm at the RF and
 # clock chips (by value), 2 mm at the rest
 DECOUPLE_TARGET_RF, DECOUPLE_TARGET = 1.0, 2.0
@@ -676,6 +687,161 @@ def R(ok, text, **kw):
     return kw
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# (agent 23f, 2026-12-15, the coordinator's ruling) decoupling by copper path: the shortest copper from a supply pin's pad
+# to its capacitor's pad, vias counted, as build/rc3/a23/r10/cappath/cap_path.py measures it on a pi extract (C415 stood
+# 2.1 mm, centre to centre, from U405's OUT pins on 10f7d and its planned copper ran 14.3 mm; the centre rule passed it)
+# ---------------------------------------------------------------------------------------------------------------------
+def cu_path(net, pa, pb, win=None):
+    """(mm, vias) of the shortest copper path on `net` from pad pa's edge to pad pb's edge, or None with no copper between
+    them: tracks as centre lines split at every contact (an end on another track, a via, a pad, a fill), a track's run
+    inside a pad counting 0; vias joining the layers they span; zone fills joining their contacts by straight lines (a
+    plane's shortest path with nothing standing between them: a lower bound past an obstacle).  Only the copper within
+    `win` mm (DECOUPLE_PATH_WIN) of the box round the two pads is read: a path that leaves it is far over the bar."""
+    win = DECOUPLE_PATH_WIN if win is None else win
+    x0, y0 = min(pa.x, pb.x) - win, min(pa.y, pb.y) - win
+    x1, y1 = max(pa.x, pb.x) + win, max(pa.y, pb.y) + win
+    sn = short(net)
+    if getattr(BRD, "_cu_net", None) is None:
+        BRD._cu_net = collections.defaultdict(lambda: ([], [], []))
+        for (a, e, w, L, n) in BRD.segs:
+            BRD._cu_net[short(n)][0].append((a, e, w, L))
+        for (x, y, v) in BRD.vias:
+            BRD._cu_net[short(v["net"])][1].append((x, y, v["size"] / 2, v["span"]))
+        for q in BRD.pads:
+            BRD._cu_net[short(q.net)][2].append(q)
+    segs_, vias_, pads_ = BRD._cu_net[sn]
+    inwin = lambda x, y, r=0.0: x0 - r <= x <= x1 + r and y0 - r <= y <= y1 + r
+    T = [s_ for s_ in segs_ if inwin(*s_[0], s_[2]) or inwin(*s_[1], s_[2])]
+    Vs = [v_ for v_ in vias_ if inwin(v_[0], v_[1], v_[2])]
+    P = [q for q in pads_ if inwin(q.x, q.y, max(q.w, q.h))]
+    if pa not in P:
+        P.append(pa)
+    if pb not in P:
+        P.append(pb)
+    fills()
+    Z = [f for L in BRD._fill_on for f in BRD._fill_on[L] if short(f.net) == sn and
+         f.box[0] <= x1 and f.box[2] >= x0 and f.box[1] <= y1 and f.box[3] >= y0]
+    G = collections.defaultdict(list)
+    split = [dict() for _ in T]
+    zc = collections.defaultdict(list)                  # fill index -> [(node, x, y, pad or None)]
+
+    def edge(a, b, d):
+        G[a].append((b, d))
+        G[b].append((a, d))
+
+    def tn(i, s):
+        s = round(s, 4)
+        split[i][s] = True
+        return ("t", i, s)
+
+    def proj(i, x, y):
+        (ax, ay), (ex, ey) = T[i][0], T[i][1]
+        dx, dy = ex - ax, ey - ay
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+        return t * math.sqrt(L2), (ax + t * dx, ay + t * dy)
+
+    def exit_s(i, poly):
+        """The track's run inside the pad: (s_in, s_out) of the part inside, by bisection from an inside end."""
+        (ax, ay), (ex, ey) = T[i][0], T[i][1]
+        n = math.hypot(ex - ax, ey - ay)
+        ina, ine = in_poly(poly, ax, ay), in_poly(poly, ex, ey)
+        if ina and ine:
+            return 0.0, n
+        lo, hi = (0.0, 1.0) if ina else (1.0, 0.0)      # lo inside, hi outside
+        for _ in range(20):
+            m = (lo + hi) / 2
+            if in_poly(poly, ax + m * (ex - ax), ay + m * (ey - ay)):
+                lo = m
+            else:
+                hi = m
+        return (0.0, lo * n) if ina else (lo * n, n)
+
+    for i, (a, e, w, L) in enumerate(T):
+        n = math.hypot(e[0] - a[0], e[1] - a[1])
+        tn(i, 0.0)
+        tn(i, n)
+        for j, (a2, e2, w2, L2) in enumerate(T):        # this track's ends on the other tracks of its layer
+            if j == i or L2 != L:
+                continue
+            for (px, py), se in ((a, 0.0), (e, n)):
+                d = pt_seg(px, py, a2[0], a2[1], e2[0], e2[1])
+                if d <= (w + w2) / 2 + EPS:
+                    edge(tn(i, se), tn(j, proj(j, px, py)[0]), d)
+        for k, (vx, vy, r, span) in enumerate(Vs):
+            if L in span:
+                d = pt_seg(vx, vy, a[0], a[1], e[0], e[1])
+                if d <= r + w / 2 + EPS:
+                    edge(("v", k), tn(i, proj(i, vx, vy)[0]), d)
+        for m, q in enumerate(P):
+            if L not in q.cu:
+                continue
+            poly = q.poly()
+            if poly_seg(poly, a, e) > w / 2 + EPS:
+                continue
+            if in_poly(poly, a[0], a[1]) or in_poly(poly, e[0], e[1]):
+                for s in exit_s(i, poly):
+                    edge(("p", m), tn(i, s), 0.0)
+            else:                                        # a track that only touches the pad
+                s, (px, py) = proj(i, q.x, q.y)
+                edge(("p", m), tn(i, s), max(0.0, pt_poly(poly, px, py) - w / 2))
+        for k, f in enumerate(Z):
+            if f.layer == L:
+                for (px, py), se in ((a, 0.0), (e, n)):
+                    if fill_hit(f, px, py, w / 2):
+                        zc[k].append((tn(i, se), px, py, None))
+    for k, (vx, vy, r, span) in enumerate(Vs):
+        for m, q in enumerate(P):
+            if q.cu & span and pt_poly(q.poly(), vx, vy) <= r + EPS:
+                edge(("v", k), ("p", m), 0.0)
+        for z, f in enumerate(Z):
+            if f.layer in span and fill_hit(f, vx, vy, r):
+                zc[z].append((("v", k), vx, vy, None))
+    for m, q in enumerate(P):
+        for z, f in enumerate(Z):
+            if f.layer in q.cu and fill_hit(f, q.x, q.y, min(q.w, q.h) / 2):
+                zc[z].append((("p", m), q.x, q.y, q))
+    for z, cs in zc.items():                             # a fill: its contacts joined by straight lines
+        for u in range(len(cs)):
+            for v in range(u + 1, len(cs)):
+                (na, xa, ya, qa), (nb, xb, yb, qb) = cs[u], cs[v]
+                if na == nb:
+                    continue
+                if qa is not None and qb is not None:
+                    d = poly_poly(qa.poly(), qb.poly())
+                elif qa is not None:
+                    d = pt_poly(qa.poly(), xb, yb)
+                elif qb is not None:
+                    d = pt_poly(qb.poly(), xa, ya)
+                else:
+                    d = math.hypot(xa - xb, ya - yb)
+                edge(na, nb, d)
+    for i in range(len(T)):
+        ss = sorted(split[i])
+        for s0, s1 in zip(ss, ss[1:]):
+            edge(("t", i, s0), ("t", i, s1), s1 - s0)
+    src, dst = ("p", P.index(pa)), ("p", P.index(pb))
+    best, prev, h = {src: 0.0}, {}, [(0.0, 0, src)]
+    c = 1
+    while h:
+        d, _, u = heapq.heappop(h)
+        if u == dst:
+            nv, x = 0, u
+            while x in prev:
+                x = prev[x]
+                nv += x[0] == "v"
+            return round(d, 2), nv
+        if d > best.get(u, 1e9):
+            continue
+        for v, w in G[u]:
+            if d + w < best.get(v, 1e9):
+                best[v], prev[v] = d + w, u
+                c += 1
+                heapq.heappush(h, (d + w, c, v))
+    return None
+
+
 def decoupling():
     """Rule 1.  A supply pin: a numbered pad of a U part whose net's name starts with "+" or is VIO (ISNS_ nets, the
     shunts' upstream side, left out) and which the netlist types power_in or power_out; a pin with no pin type in the
@@ -694,7 +860,7 @@ def decoupling():
             a, b = fp["pads"]
             for p, o in ((a, b), (b, a)):
                 if short(o.net) == "GND" and rail(p.net):
-                    caps[p.net].append((p.x, p.y, fp))
+                    caps[p.net].append((p.x, p.y, fp, p))
     caps = {n: Grid(v, 2.0) for n, v in caps.items()}
     rows, other, seen = [], [], set()
     for fp in BRD.fps:
@@ -710,6 +876,18 @@ def decoupling():
             row = dict(d=round(d, 2) if d is not None else 999.0, pin=p.name(), part=fp["value"], fn=fn, net=short(p.net),
                        cap=(c[2]["ref"] + ("" if c[2]["side"] == fp["side"] else " (other face)")) if c else "none on the net",
                        at=(round(p.x, 2), round(p.y, 2)))
+            if g and pt in ("power_in", "power_out", ""):     # (agent 23f) the shortest copper path to a capacitor of the net
+                best_ = None
+                for c_ in g.within(p.x, p.y, DECOUPLE_PATH_WIN):
+                    r_ = cu_path(p.net, p, c_[3])
+                    if r_ is not None and (best_ is None or r_[0] < best_[0]):
+                        best_ = (r_[0], r_[1], c_[2]["ref"])
+                if best_ is None:                         # none within the window: the nearest, over the board
+                    c_ = g.nearest(p.x, p.y)[1]
+                    r_ = cu_path(p.net, p, c_[3], win=DECOUPLE_PATH_FAR) if c_ else None
+                    best_ = (r_[0], r_[1], c_[2]["ref"]) if r_ else None
+                row["path"], row["path_vias"], row["path_cap"] = best_ if best_ else (None, None, None)
+                row["path_gate"] = short(p.net) in DECOUPLE_PATH_RAILS
             opt = any(fp["value"].startswith(v) and p.num == n for v, n in DECOUPLE_OPTIONAL)
             if opt:
                 row["why"] = "capacitor optional (data sheet)"
@@ -733,10 +911,39 @@ def decoupling():
                 continue
             for c, cfp in (isns.get(p.net) or [(None, None)]):
                 d = math.hypot(c.x - p.x, c.y - p.y) if c is not None else None
+                r_ = cu_path(p.net, p, c) if c is not None else None      # (agent 23f) this capacitor's own copper path
+                if c is not None and r_ is None:
+                    r_ = cu_path(p.net, p, c, win=DECOUPLE_PATH_FAR)     # (it leaves the window: over the board)
                 rows.append(dict(d=round(d, 2) if d is not None else 999.0, pin=p.name(), part=fp["value"], fn=fn,
                                  net=short(p.net), at=(round(p.x, 2), round(p.y, 2)),
                                  cap=(cfp["ref"] + ("" if cfp["side"] == fp["side"] else " (other face)")) if cfp else
-                                 "none on the net", why="regulator output before its shunt: every capacitor on it"))
+                                 "none on the net", why="regulator output before its shunt: every capacitor on it",
+                                 path=r_[0] if r_ else None, path_vias=r_[1] if r_ else None,
+                                 path_cap=cfp["ref"] if (cfp and r_) else None, path_gate=True))
+    nrss = []                                     # (agent 23f) each NR/SS pin to each capacitor to GND on its net
+    ncap = collections.defaultdict(list)
+    for fp in BRD.fps:
+        if re.match(r"C\d", fp["ref"]) and not fp["dnp"] and len(fp["pads"]) == 2:
+            a, b = fp["pads"]
+            for p, o in ((a, b), (b, a)):
+                if short(o.net) == "GND" and any(k in p.net for k in DECOUPLE_PATH_NRSS):
+                    ncap[p.net].append((p, fp))
+    for fp in BRD.fps:
+        if not re.match(r"U\d", fp["ref"]):
+            continue
+        for p in fp["pads"]:
+            if not p.num or not any(k in p.net for k in DECOUPLE_PATH_NRSS) or (fp["ref"], p.num, "nrss") in seen:
+                continue
+            seen.add((fp["ref"], p.num, "nrss"))
+            for c, cfp in (ncap.get(p.net) or [(None, None)]):
+                r_ = cu_path(p.net, p, c) if c is not None else None
+                if c is not None and r_ is None:
+                    r_ = cu_path(p.net, p, c, win=DECOUPLE_PATH_FAR)
+                nrss.append(dict(d=round(math.hypot(c.x - p.x, c.y - p.y), 2) if c is not None else 999.0, pin=p.name(),
+                                 part=fp["value"], net=short(p.net), at=(round(p.x, 2), round(p.y, 2)),
+                                 cap=cfp["ref"] if cfp else "none on the net", why="NR/SS: every capacitor on it",
+                                 path=r_[0] if r_ else None, path_vias=r_[1] if r_ else None,
+                                 path_cap=cfp["ref"] if (cfp and r_) else None, path_gate=True))
     rows.sort(key=lambda r: -r["d"])
     d = [r["d"] for r in rows]
     n3, n5 = sum(1 for v in d if v > DECOUPLE_MAX), sum(1 for v in d if v > DECOUPLE_FAR)
@@ -746,14 +953,29 @@ def decoupling():
         r["target"] = DECOUPLE_TARGET_RF if re.search(DECOUPLE_RF, r["part"]) else DECOUPLE_TARGET
     t_rf = [r for r in rows if r["target"] == DECOUPLE_TARGET_RF]
     o_rf = sum(1 for r in t_rf if r["d"] > r["target"])
+    allp = rows + nrss                            # (agent 23f) copper path: gated (low-noise rails, ISNS_ OUT, NR/SS) and info
+    pm = sorted([r for r in allp if r.get("path") is not None and r.get("path_gate")], key=lambda r: -r["path"])
+    pi_ = sorted([r for r in allp if r.get("path") is not None and not r.get("path_gate")], key=lambda r: -r["path"])
+    np_ = sum(1 for r in pm if r["path"] > DECOUPLE_PATH_MAX)
+    ni = sum(1 for r in pi_ if r["path"] > DECOUPLE_PATH_MAX)
+    nj = sum(1 for r in allp if r.get("path_gate") and r.get("path") is None and r["cap"] != "none on the net")
+    fmt = lambda r: "%s %s %.1f mm, %d via(s), to %s" % (r["pin"], r["net"], r["path"], r["path_vias"], r["path_cap"])
+    pworst = "; ".join(fmt(r) for r in pm if r["path"] > DECOUPLE_PATH_MAX) or (
+        "worst %s" % fmt(pm[0]) if pm else "none measured")
+    iworst = "; ".join(fmt(r) for r in pi_ if r["path"] > DECOUPLE_PATH_MAX)
     o_rest = sum(1 for r in rows if r["target"] == DECOUPLE_TARGET and r["d"] > r["target"])
-    return R(n3 == 0, ("%d supply pins, median %.2f mm, %d over %.1f mm and %d over %.1f mm against 0 over %.1f; targets "
+    return R(n3 == 0 and np_ == 0, ("%d supply pins, median %.2f mm, %d over %.1f mm and %d over %.1f mm against 0 over %.1f; "
+                       "copper path, pad edge to pad edge with vias, gated (%s, ISNS_ OUT, NR/SS; %d pins): %d over %.1f mm "
+                       "against 0 (%s), %d not yet joined (not gated); other rails' pins (info): %d over %.1f mm (%s); targets "
                        "(reported): %d of %d RF and clock pins over %.0f mm, %d of %d others over %.0f mm; worst: %s") % (
-                 len(rows), median(d), n3, DECOUPLE_MAX, n5, DECOUPLE_FAR, DECOUPLE_MAX, o_rf, len(t_rf),
+                 len(rows), median(d), n3, DECOUPLE_MAX, n5, DECOUPLE_FAR, DECOUPLE_MAX, ", ".join(DECOUPLE_PATH_RAILS),
+                 len(pm), np_, DECOUPLE_PATH_MAX, pworst, nj, ni, DECOUPLE_PATH_MAX, iworst or "none", o_rf, len(t_rf),
                  DECOUPLE_TARGET_RF, o_rest, len(rows) - len(t_rf), DECOUPLE_TARGET, worst) + (
              " (%d more U pins sit on rails but are not typed as supply in the netlist, %d of them over %.1f mm: not gated)" % (
                  len(other), sum(1 for r in other if r["d"] > DECOUPLE_MAX), DECOUPLE_MAX)),
-             number=n3, limit=0, pins=len(rows), median=round(median(d), 2), over3=n3, over5=n5, over_target_rf=o_rf,
+             number=n3 + np_, limit=0, pins=len(rows), median=round(median(d), 2), over3=n3, over5=n5, over_target_rf=o_rf,
+             over_path=np_, path_unjoined=nj, path_median=round(median([r["path"] for r in pm]), 2) if pm else None,
+             path_gated=pm, path_info=pi_, over_path_info=ni, nrss=nrss,
              over_target=o_rest, items=rows,
              not_gated=sorted(other, key=lambda r: -r["d"]))
 
