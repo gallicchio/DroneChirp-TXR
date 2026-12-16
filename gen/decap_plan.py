@@ -25,6 +25,8 @@ The way each pin is served:
 Two pins needed a neighbour moved (approved by the coordinator, 2026-11-26): J802 (sampler 1's MMCX, B.Cu) 0.8 mm up,
 clear of U810's pin 12, and TP410 (+3V3_PLL's test pad, B.Cu) 0.5 mm down, clear of the LMX2572's pin 7 via.
 """
+import os
+
 W_PIN = 0.25      # a supply pin to its via, as wide as the pin
 W_SUP = 0.3       # a capacitor's supply pad to the via (B.Cu)
 W_GND = 0.25      # a ground pad to its via
@@ -238,7 +240,11 @@ def pll(pin):
 PH_SITES = [
     ("C281", ("R201", "1"), ("+2V5_CML", "GND"), (0.03, -0.05), (-0.93, -0.05), ((0.58, -0.59), "old"), ((-1.02, -0.69), "old")),
     ("C280", ("R201", "1"), ("+2V5_CML", "GND"), (0.18, 0.95), (-0.78, 0.95), ((0.58, -0.59), "old"), ((-0.72, 1.71), "old")),
-    ("C381", ("R301", "1"), ("+2V5_CML", "GND"), (0.18, 0.15), (-0.78, 0.15), ((0.38, -0.69), "old"), ((-0.32, -0.69), "old")),
+    # (pod agent 24, 2026-12-16; the coordinator's ruling, DECISIONS 143451c) DRONECHIRP_C381_NONE=1: C381's ground stub to
+    # (-0.32, -0.69) ends on no via on the rc3 boards (the "old" via is not there: a dead B stub, as C280's was); "none":
+    # the plan's "GND C381.2 tie r11" joins C381.2 instead (off: as before)
+    ("C381", ("R301", "1"), ("+2V5_CML", "GND"), (0.18, 0.15), (-0.78, 0.15), ((0.38, -0.69), "old"),
+     ((-0.32, -0.69), "none" if os.environ.get("DRONECHIRP_C381_NONE", "") == "1" else "old")),
     ("C737", ("R710", "1"), ("+2V5_CML", "GND"), (0.77, 0.05), (1.73, 0.05), ((0.37, 0.70), "old"), ((1.764, 1.0), "old")),
     # (the remote sense's parts went on 2026-11-27: U404's R483/C482 with SNS_PLL, which had no route on this placement;
     # U406's R481 (100 ohm at U301.12) and C480 (1 uF under U406) when remote sense left C418, U406's only output
@@ -283,7 +289,8 @@ def power_helper_sites(pin, placed=None):
             _t(cu, na, 2, [pa, a], W_SUP)
         if kb == "new":
             _v(cu, nb, pb)
-        _t(cu, nb, 2, [b, pb], W_GND)
+        if kb != "none":                          # (agent 23, g10.2: C280's ground pad joins by GND_ISLAND_TRACKS; C381's, 2026-12-16)
+            _t(cu, nb, 2, [b, pb], W_GND)
     # a regulator's SNS pin, now its own net, between OUT (pin 9) and NR/SS (pin 7) at 0.5 mm: a straight stub out and a
     # via of its own (the first rework walled U406's in: OUT's fan-out via sat off its end)
     for (ref, num), net, offs in PH_ESCAPES:

@@ -2932,3 +2932,29 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     It removes a dead GND stub and widens Q501-G's tightest gap. It goes into the plan after fr5d.
   - **GNSS EM verdicts wait for a finished board that passes.** s501 has open nets and DRC conflicts in the J1 field
     and at the west edge. The lane-0 pre-check on r10s301 finishes as running.
+- **Two gen patches installed for Phase 2: tidy keeps planned rows, and C381's dead ground stub goes. fr5d's seeds
+  run with the tidy flag on (coordinator, 2026-12-16 07:17 by `date`).**
+  - **gen/tidy.py** (06498b586f33): agent 24's tidy_hard.patch (00b9dba98367), gated by DRONECHIRP_TIDY_HARD=1.
+    - With the flag on, a track whose two ends lie on a planned row of its own net and layer is hard, and so is a via
+      on a planned via. Hard items are neither moved nor removed by snap_ends, the trims, dedupe or merge_close_vias.
+    - snap_ends (tolerance 0.15 mm, board.py:484) caused both of s501's tidy conflicts and the +3V3 seam drift behind
+      the fast_nb run.
+    - Identity, flag off: byte-identical on s501's routed board (4ec7421fe5d2). Flag on: 5377 items hard, and tidy
+      removes 5 items instead of 20.
+    - gen/tidy.py is forked, not shared.
+  - **gen/decap_plan.py** (9af196102034): c381_none.patch (32da413bc8cf), gated by DRONECHIRP_C381_NONE=1.
+    - It carries agent 23's `kb != "none"` guard, which gen/ lacked; until now it was only in gen_rt0's line.
+    - The plan's "GND C381.2 tie r11" joins C381.2 in place of the stub.
+    - Identity, flag off: power_helper_sites' output is unchanged.
+  - **Agent 24's fr5e fixes** (fr5e_a24_fix.json, db4a516c71f3):
+    - C858's moved tie is deleted. rc3_split's lane-1 shunt via at (66.70, 46.14) stays, which removes the
+      hole-to-hole pair.
+    - FL2301.2's ground tie runs to the fan-out's own via spot.
+    - J703's lone +5V via gets a planned twin at (4.75, 46.8), 4.35 mm from the pin. The 3.56 mm item had been
+      grow_vias' twin, added at the finish.
+    - The two dead branches go whole: the +3V3_PLL stub (5 rows) and the +3V3_RF pocket stub (2 rows).
+    - C381.2's tie is planned as it was laid on fr5c.
+  - **fr5d's seeds** use gen_fr5d with the tidy patch and DRONECHIRP_TIDY_HARD=1. They answer whether Q501-G closes
+    and serve as the tidy patch's seed check, with plan_drc in seedpost.
+  - **fr5e** = fr5d + these fixes + both flags + agent 23's open-net and J1-field rows. Its plan test must show plan_drc
+    at 0 on rails.kicad_pcb.

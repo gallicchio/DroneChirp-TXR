@@ -20,8 +20,63 @@ _PROTECT = set()    # (agent 18) uuids of items a removal put back because takin
 _KEEP_NET = []      # (agent 18) each removed item's net code, kept beside it (a removed item no longer knows its net)
 
 
+# (pod agent 24, 2026-12-16; the coordinator's ruling, DECISIONS 143451c) DRONECHIRP_TIDY_HARD=1: the planned copper is
+# hard.  A track both of whose ends lie on a row of gen/rc3_slow.json (same net and layer, within HARD_TOL: a row the
+# router split at a join counts piece by piece) and a via on a planned via are neither moved nor removed: snap_ends moved
+# planned ends up to 0.15 mm onto a neighbour's (+3V3's In2 diagonal 0.20 mm from RX1_P, +3V3_RF's corner against
+# U303.8, ISNS_3V3's In2 end against +5V_SZG's via) and the trims cut planned corners (rail_cover's corner bits).
+# Off (the default): nothing here runs and tidy is as before.
+TIDY_HARD = os.environ.get("DRONECHIRP_TIDY_HARD", "") == "1"
+HARD_TOL = 0.005                                  # mm
+_HARD = set()                                     # uuids of the hard items, refreshed by _hard_refresh
+_HARD_ROWS = None                                 # {(net, layer name): [segments]}, {net: [via points]} (board mm)
+
+
+def _hard_rows():
+    global _HARD_ROWS
+    if _HARD_ROWS is None:
+        import json
+        import board_info
+        ox, oy = board_info.ORIGIN
+        segs, vias = {}, {}
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rc3_slow.json")
+        names = {0: "F.Cu", 1: "In2.Cu", 2: "B.Cu", 3: "In3.Cu"}
+        if os.path.exists(f):
+            for name, rec in json.load(open(f)).get("nets", {}).items():
+                net = rec.get("net", name)
+                for r in rec.get("rows", []):
+                    if r[0] == "via":
+                        vias.setdefault(net, []).append((r[2][0] + ox, r[2][1] + oy))
+                    elif r[0] == "line" and r[2] in names:
+                        pts = [(x + ox, y + oy) for x, y in r[3]]
+                        for a, b in zip(pts, pts[1:]):
+                            segs.setdefault((net, names[r[2]]), []).append((a, b))
+        _HARD_ROWS = (segs, vias)
+    return _HARD_ROWS
+
+
+def _hard_refresh(board):
+    """(TIDY_HARD) _HARD as the board stands now; off: empty."""
+    _HARD.clear()
+    if not TIDY_HARD:
+        return
+    segs, vias = _hard_rows()
+    for t in board.GetTracks():
+        net = t.GetNetname().split("/")[-1]
+        if t.GetClass() == "PCB_VIA":
+            p = _mm(t.GetPosition())
+            if any(math.hypot(p[0] - q[0], p[1] - q[1]) <= HARD_TOL for q in vias.get(net, ())):
+                _HARD.add(_id(t))
+            continue
+        a, b = _mm(t.GetStart()), _mm(t.GetEnd())
+        for s0, s1 in segs.get((net, board.GetLayerName(t.GetLayer())), ()):
+            if _seg_near(a, s0, s1)[0] <= HARD_TOL and _seg_near(b, s0, s1)[0] <= HARD_TOL:
+                _HARD.add(_id(t))
+                break
+
+
 def _remove(board, item):
-    if _id(item) in _PROTECT:
+    if _id(item) in _PROTECT or _id(item) in _HARD:
         return False
     _KEEP_NET.append((len(_KEEP), item.GetNetCode()))
     _KEEP.append(item)
@@ -485,7 +540,8 @@ def dedupe(board, log=print):
         if t.GetClass() == "PCB_VIA":
             continue
         k = _seg_key(t)
-        if k not in best or t.GetWidth() > best[k].GetWidth():
+        if k not in best or (_id(t) in _HARD) > (_id(best[k]) in _HARD) or (
+                (_id(t) in _HARD) == (_id(best[k]) in _HARD) and t.GetWidth() > best[k].GetWidth()):
             best[k] = t
     gone = [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"
             and t.m_Uuid.AsString() != best[_seg_key(t)].m_Uuid.AsString()]
@@ -606,7 +662,7 @@ def drop_covered_stubs(board, log=print):
             if t.GetClass() == "PCB_VIA" or not conn.TestTrackEndpointDangling(t, False):
                 continue
             a, b = _mm(t.GetStart()), _mm(t.GetEnd())
-            if math.hypot(b[0] - a[0], b[1] - a[1]) <= pcbnew.ToMM(t.GetWidth()) + 1e-6:
+            if math.hypot(b[0] - a[0], b[1] - a[1]) <= pcbnew.ToMM(t.GetWidth()) + 1e-6 and _id(t) not in _HARD:
                 out.append(t)
         for t in out:
             log("   tidy: removed a %.2f mm stub of %s inside its neighbours' copper" % (
@@ -624,6 +680,7 @@ def snap_ends(board, tol=0.15, log=print):
     net and layer is moved onto it (Pod fix agent 4, 2026-11-26: fin8's SQ_P had an end 0.1 mm off its neighbour's;
     the copper overlapped, so KiCad saw it joined, but sim/pair_skew.py's walker, which joins ends, reported R106.1 and
     R136.1 UNJOINED and failed the squarer row).  Returns how many ends moved."""
+    _hard_refresh(board)
     tracks = [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"]
     vias = [v for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
     ends = {}
@@ -666,6 +723,10 @@ def snap_ends(board, tol=0.15, log=print):
         for d, i, j in pairs_:
             if d > T or i in used or j in used:
                 continue
+            if _id(L[i][0]) in _HARD:
+                if _id(L[j][0]) in _HARD:
+                    continue                      # (TIDY_HARD: two planned ends, both stay)
+                i, j = j, i                       # (TIDY_HARD: the unplanned end moves onto the planned one)
             t, which, _p = L[i]
             e = L[j][2]
             nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
@@ -678,7 +739,7 @@ def snap_ends(board, tol=0.15, log=print):
         # then a loose end within tol of a joined end of its net (fin8's SQ_P: 0.1 mm off a corner two tracks share),
         # unless the move would leave its track shorter than 0.05 mm
         for i, (t, which, p) in enumerate(L):
-            if i in used:
+            if i in used or _id(t) in _HARD:
                 continue
             other = t.GetEnd() if which == 0 else t.GetStart()
             c = [e for e in ends[key] if 1000 <= math.hypot(e[0] - p[0], e[1] - p[1]) <= T
@@ -703,6 +764,7 @@ def tidy(board, log=print):
     removing a thing (a via removed before the tracks that nearly reached it were joined took the
     whole path with it, Response 14's first run).  Then dead stubs, then vias touching nothing."""
     joined = removed = 0
+    _hard_refresh(board)
     snap_to_vias(board, log)
     guard = os.environ.get("DRONECHIRP_TIDY_GUARD", "1") == "1"
     if guard:
@@ -718,6 +780,7 @@ def tidy(board, log=print):
     if guard:
         removed -= _undo_splits(board, base, k0, log, "merging vias, removing duplicates and covered stubs")
     for _ in range(8):
+        _hard_refresh(board)
         k0 = len(_KEEP)
         trims = []
         board.BuildConnectivity()
@@ -789,7 +852,8 @@ def tidy(board, log=print):
                     if _touches(board, t, pt, layer, net, pads, zones, hw_):
                         cut = pt
                         break
-                if cut is not None and math.hypot(cut[0] - ae[0], cut[1] - ae[1]) > 0.01 and _id(t) not in _PROTECT:
+                if cut is not None and math.hypot(cut[0] - ae[0], cut[1] - ae[1]) > 0.01 and _id(t) not in _PROTECT \
+                        and _id(t) not in _HARD:
                     vp = pcbnew.VECTOR2I(pcbnew.FromMM(cut[0]), pcbnew.FromMM(cut[1]))
                     trims.append((t, t.GetNetCode(), pcbnew.VECTOR2I(t.GetStart()), pcbnew.VECTOR2I(t.GetEnd())))
                     if fe == _mm(t.GetStart()):
@@ -912,8 +976,13 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
     via a cell from the other's, left +5V and HEAT3_I via pairs 0.0-0.03 mm apart, hole to hole).  Run after
     snap_to_vias (track ends at via centres).  It removes vias through proxies fetched after the tracks were moved:
     removing through the first list's broke SWIG's type table (GetTracks failed after).  Returns how many it removed."""
+    _hard_refresh(board)
     vias = [(t.GetNetCode(), t.GetPosition().x, t.GetPosition().y, t.GetDrillValue(), t)
             for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+    hard_ends = set()                             # (TIDY_HARD) (net, x, y) of every hard track's end
+    for t in board.GetTracks():
+        if t.GetClass() != "PCB_VIA" and _id(t) in _HARD:
+            hard_ends |= {(t.GetNetCode(), t.GetStart().x, t.GetStart().y), (t.GetNetCode(), t.GetEnd().x, t.GetEnd().y)}
     by_net = {}
     for v in vias:
         if v[0] > 0:
@@ -933,6 +1002,8 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
                 d = math.hypot(ax - bx, ay - by)
                 if d >= (ad + bd) / 2 + gap or d > pcbnew.FromMM(max_move):
                     continue
+                if TIDY_HARD and (_id(bobj) in _HARD or (net, bx, by) in hard_ends):
+                    continue                      # (TIDY_HARD: the second via is planned, or a planned end stands on it)
                 gone.add(j)
                 drop.append((net, bx, by))
                 moves.append((net, (bx, by), (ax, ay)))
