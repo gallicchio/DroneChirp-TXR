@@ -2694,3 +2694,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     maximum; the worst undershoot is -0.28 V. It is re-checked on the shortened route.
   - **Placement 10f9** (371e4a9b178d) = 10f8 + R481 at (13.6, 68.34, B) + R154 at (22.7, 88.95, B). pp10 (pairs stop
     on rc3_11 / 10f9) is running. Its board becomes fr5's laycheck base and fanout_moves reference.
+- **pp10 (rc3_11 / 10f9) passes; the NEAR rule for R481 and R154 is installed; r11's U105-end rows move to stage early
+  (coordinator, 2026-12-16 01:27 by `date`).**
+  - **pp10:** near_audit PASS, 117 NEAR rows with 0 over reach (R481 2.66 mm from C298.1; R154 1.40 mm from U105.5);
+    gnss_clear identical to pp9.
+    - laycheck has 11 new refusals, all from the placement moves, and none on a row fr5 keeps: R481's old route, U105's
+      old end, rows bd6 re-plans, and one +3V3_PLL In2 row 0.025 mm into REF_OUT2N's fan via.
+  - **gen/rc3_place.py** (243cce6b9726; held for Phase 2's commit): R481's host is now C298; R154 gets a new row (U105,
+    reach 2.0, B).
+  - **Found on pp10:** chip fan-outs run before stage local. So U105.5's fan would lay a via under "S_REF_MON R154 end
+    r11".
+    - Agent 24's r11_fix moves both r11 rows to stage early, so REF_MON_SRC is whole before the fan.
+    - It also moves the +3V3_PLL U105 row to its own early entry, so REF_OUT2N's fan keeps clear of it instead of
+      relying on 0.025 mm.
+    - fr5's run log is checked for both.
