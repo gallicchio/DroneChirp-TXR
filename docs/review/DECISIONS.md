@@ -3692,3 +3692,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Together with the round-level undo, that is why 15_clean's round 1 was undone on s510.
     - The plan side reverses that row's points (in the trim). A gated tools fix that picks the free end by
       connectivity is asked of agent 24.
+- **Option 0' fails the corridor bar, so fr5k's plan test goes on v8n without it. C507 goes to option (b), now two
+  parts (coordinator, 2026-12-16 13:49 by `date`).**
+  - **0' (v9b):** C509-Pad2 at 106 mm with 8 vias. It passes laycheck and plan_drc, but removes Net-(C503-Pad2) on
+    s507/s508 and SWDIO on s507. Both re-plan options are out.
+  - **C507** is the 1 µF first pole of heater 3's set filter (R523/R524 16.9 kΩ, about 9 Hz). It is a slow,
+    high-impedance node, so its routed length doesn't matter electrically, only the room.
+  - **Option (b):** turning C507 alone gives no link. Turning C507 and moving TP405, SPI_SCK's test point, which
+    takes its F link out of the gap, gives C507-Pad1 15.5 mm with 4 vias and no In2.
+    - Agent 23 evaluates it as placement 10f11, with gen regenerating the fan-outs, then laycheck, plan_drc, the
+      corridor bar and C507's return check.
+    - It comes to the coordinator before anything is installed. If it passes, it goes in fr5l.
+  - **S_RX_SEL** (s508 only) is sealed by that seed's own router vias. It routes on s501, s504, s509 and s510, and
+    no fix row comes within 2.36 mm of it. It is a router loss on one seed.
+  - **With v8n, the nets without planned copper or a checked free path:** C507-Pad1 (real), S_RX_SEL (one seed), and
+    SWDIO and S_ALERT_N (inconclusive, where pass A is stricter than the router).
