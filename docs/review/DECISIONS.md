@@ -2181,3 +2181,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - Also: a check run on a raw pairs or rails board (with no checks/ beside it) falls back to the main netlist. Checks
     on run boards are done on the filled planned copy.
   - make_release.py reads the main netlist by design; that is right once revision 10 is in hardware/.
+- **HEAT1_I: neither (i) nor (iv) closes it; next a corridor via site or moving the west endpoint (coordinator,
+  2026-12-15 17:35 by `date`).**
+  - **(i) Moving C381 buys nothing.** With C381 and its via removed entirely, with or without R302.2's GND via, the
+    corridor still takes only one of HEAT1_I and S_RX_SEL's U812 leg, in either order.
+  - **(iv) S_RX_SEL the long way** (39.5 mm, 3 vias) takes the only In3 gap at x 61-67, y 43-47. That is the gap
+    PPS_3V3's via hop and SNS_SCL U505's In3 run need, and neither has a route back. The reverse order fails the same
+    way.
+  - **Next, analysis only:**
+    1. A corridor via site: move the F part that blocks a mid-corridor via, so one net drops to In3 under the corridor.
+    2. Move HEAT1_I's west endpoint out of the pocket: R505's sense pin, keeping Kelvin sensing, its loop with Q501,
+       heater_tj and thermal.
+    3. A 0 Ω SMT jumper only as the last resort, because it changes the revision-10 netlist.
+  - **Found on the way:** C381 decouples R301's +2V5_CML bias over 5.19 mm with 2 vias, against 1.2-2.1 mm for lane
+    0's equivalents. A short B tie, C381.1 to R301.1's via, goes in fr3.
