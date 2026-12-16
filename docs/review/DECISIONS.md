@@ -3485,3 +3485,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - This is the pattern the stopping rule watches. Judged on the finished boards of s507/s508: fr5c's seeds left
       5-6 open.
     - Each open net gets agent 23's copper-class diagnosis, as before.
+- **fr5j passes. Its seeds s509/s510 are the main line, launched 11:34. Three dead pocket stubs come to light, and
+  two opens on fr5h's seeds look deterministic (coordinator, 2026-12-16 11:37 by `date`).**
+  - **fr5j:** fr5i's bar plus 0 stacked and dup_tracks 5 (the accepted near-twins and one exact double that tidy
+    merges). dc: PLL 0.770 %, RF 0.674 %, CML 0.035 %, +3V3 1.834 %. s509 carries HEAT33_VIA, VIA_NOSTACK,
+    TRACK_NOSTACK and TIDY_DEDUP.
+  - **rail_ends shows 3 loose ends** that the doubled copies had hidden: B pocket stubs ending on nothing from U414.5
+    (+3V3, 0.56 mm), U417.1 and U417.16 (+3V3_RF, 0.69 mm each).
+    - They are same-net stubs on their own pads, harmless electrically, but under TIDY_HARD they stay as dangling
+      copper.
+    - Agent 24 drops them from the pocket rows in the next plan, with a rail_ends bar of 0.
+  - **fr5h's seeds, routed and before the finish:**
+    - s507: GND x2, U102-VregIN, C507-Pad1, SWCLK.
+    - s508: GND x2, U102-VregIN, S_RX_SEL, C507-Pad1.
+    - GND's 2 links (at board (49.85, 59.6)) and U102-VregIN open at the same points on both seeds, so they are
+      deterministic, likely walled by planned copper. Agent 23 diagnoses them from the finished boards with the rest.
