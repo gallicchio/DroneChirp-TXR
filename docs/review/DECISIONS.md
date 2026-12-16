@@ -2655,3 +2655,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     within ±75 mV.
   - **Placement 10f9** = 10f8 + R481 beside U201 + Rs (+ the R_GA cap if needed). near_audit and a pp run come
     before fr5, which builds on rc3_11 / 10f9.
+- **R154 = 47.5 Ω for S_REF_MON; R481 placed beside C298; rail_ends is 0 on fr5's compose (coordinator, 2026-12-16 00:34 by
+  `date`).**
+  - **Agent 24's sweep:** pod lengths 111-166 mm × carrier 20/40/60 mm × Cin 5/8 pF × In3 Z0 74/58 Ω; corners
+    fast/typ/slow plus extra-fast (14 Ω, 0.15 ns); VIO 3.465 V.
+    - 47.5 Ω (E96, C273344, Extended) is the only value that passes every corner, extra-fast included.
+    - Its worst undershoot is -0.23 V (extra-fast -0.37 V), its overshoot 3.70 V against 4.01 V, and no case is
+      non-monotonic.
+    - 45.3 Ω fails the extra-fast corner; 48.7 Ω and above go non-monotonic at the slow corner.
+    - R154 sits on B at (22.7, 88.95), with pad 1 1.40 mm from U105.5.
+    - S_REF_MON is J1.23 to U105.5 only (J1.27 is S_TRIG).
+  - **R481 sits at (13.6, 68.34, B), sensing at C298's +2V5_CML via through a 3-row stub.**
+    - dc at R481.2: U201 +0.87 mV, U301 -3.73, U710 +0.63, U810 -2.33, ADCLK944 -1.06 mV. Every IC pin is inside its
+      margin.
+    - near_audit PASS with R481's NEAR host changed from U103 to C298, plus a new R154 row (installed with 10f9).
+  - **rail_ends on fr5t2 and on y7t is 0 / 0 / 0** with the run's own pours modelled (planmodel.py: fr4's rails stop,
+    re-planned row for row). The 16/10/1 came from a model without pours.
+  - **rc3_11** (R154 + REF_MON_SRC, plus R_GA's 10 nF only if its crosstalk bar fails) is built once R_GA's result is
+    in.
