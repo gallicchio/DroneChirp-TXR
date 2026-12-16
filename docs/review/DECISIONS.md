@@ -2768,3 +2768,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       In2 or B.
     - **Fallback:** a J1 pin swap that puts S_REF_MON on a reachable S pin and gives J1.23 to a static S line. That
       changes rc3_11's netlist (not yet committed), the gateware's pin constraint and INTERFACES.
+- **The Q501-D pour trim is in gen behind DRONECHIRP_Q501D_TRIM; the +3V3 box rail's narrowed stretch is extended;
+  both pass (coordinator, 2026-12-16 01:42 by `date`).**
+  - **(b):** POUR_Q501_9F_TRIM pulls the pour's east edge back from x 62.4 to 62.2 over y 51.3-52.9.
+    - The same hunk is in gen/rc3_supply.py and gen_rt0's copy (build/rc3/a24s/rc11/q501d_trim.patch).
+    - Flag off: 116 of 116 copper rows identical. Flag on: only Q501's zone changes.
+    - The fill goes from 128.09 to 127.92 mm², still one piece. Q501-D's dc drop is 1.64 mV either way; the pour's hot
+      spot rises 0.48 to 0.49 °C.
+    - heater_tj, thermal and zone_pieces are confirmed on fr5's gen-built board, which runs with the flag on.
+  - **(a'):** the +3V3 box rail's x 63.19 / w 0.15 stretch now runs y 51.29-52.29.
+    - rail_ends 0/0/0. +3V3 is unchanged at every load except U850 (+0.11 mV); the worst is still U750 at 1.834 %.
+    - Two earlier drafts sat at zero margins that floating point hides, and were dropped.
+  - **fr5** composes on pp10's model board as soon as agent 23's v2 lands.
