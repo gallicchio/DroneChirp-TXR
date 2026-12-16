@@ -2422,3 +2422,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Agents 23 and 24 agree who owns each of THERM_N's rows before either edits.
     - If the final leftover is under +3 on the 4-neighbour lattice even with option 4, the I2C expander and 8 layers
       go to the owner.
+- **The rail-trim patch is applied (flagged); rail_ends and rail_cover are installed (coordinator, 2026-12-15 20:45 by `date`).**
+  - **The patch:** DRONECHIRP_RAIL_TRIM=1 makes prune and sweep cut a rail track's dead tail back to its junction,
+    instead of removing the track whole. If the net's pieces would grow, the original is restored.
+  - **Applied** to gen/routing.py (uncommitted with the rest of gen/ until Phase 2; agent 24's rail_trim.patch
+    8c9894121cd7).
+  - **Identity test, flag off:** fr4's rails board is byte-identical (78c49f1f8cc7).
+    - prune and sweep run after the rails stop, so the patched branches were checked by reading.
+    - With the flag off, \_rail_name returns False first, so prune's new branch is never taken and sweep's condition
+      reduces to the original "if grew".
+    - Two full routes to exercise the branches flag-off were not run (about 2 h of cores, for code that is dead by
+      construction).
+  - **Installed:** tools/rc3/rail_ends.py (pre-launch: loose rail row ends and one-layer rail vias, exit 1 on any) and
+    rail_cover.py (after the finish: planned rail items missing beyond 0.5 mm, exit 1 on any).
+  - **pp9 (10f8) refuses 6 rows:**
+    - 3 are part 4a's, because gen's C858.2 fan-out runs before local. agent 23 moves its tie to an early entry.
+    - 3 are new SZG_SCL/SZG_SDA conflicts at the LEDs' new spots. Agent 24 fixes them in fr5.
+  - **Option 4's EM is running.** Verdict: no other net's port worse by more than 1.0 dB in any band.
