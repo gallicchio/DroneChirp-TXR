@@ -3167,3 +3167,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Net-(R510-Pad2) (38.8, 57.6) carries heater string 1's 0.75 A on a 0.45/0.25 via rated 0.83 A (90 %), with no
       twin. Via-in-pad is allowed, so agent 23 checks a twin via in R510.2's own pad, joined to the route's next
       layer. If that doesn't fit, it comes back with the via's temperature rise at 0.75 A in the warm zone.
+- **The lane-match tune patch is installed. Balancing the lanes' layer mix is studied for real margin (coordinator,
+  2026-12-16 08:36 by `date`).**
+  - **gen/tune.py** is now 0ae6aac688ce: agent 23's tune_lane_mid.patch (ae4f66b23e54), gated by
+    DRONECHIRP_LANE_MID=1, held for Phase 2.
+    - With the flag on, the lane match aims lane 0 minus lane 1 at the midpoint of its eps_eff corners, read by a
+      second pair_skew run.
+    - With the flag off, nothing runs. Identity was judged by canon.py (UUIDs masked, items sorted), because KiCad
+      gives new tracks fresh UUIDs: the reference, the flag-off board and the finish's own 3_tune board are the same
+      (bf0eb00be226).
+    - On s501's kelvin board with the flag on: nominal 0.3 ps, corners [0.2, 4.7], so lane_match PASSES at 4.7 of 5.0.
+    - The finish takes the flag from its environment, so the seeds' finish chain exports it. finish.sh is unchanged.
+  - **The 0.3 ps margin is inside the corner model's own error** (its linear fit is within 0.4 ps), so it is no
+    margin.
+    - The spread comes from the lanes' layer mix: lane 0's data minus clock has 15.05 mm more outer and 10.84 mm less
+      inner copper.
+    - Agent 23's pricing:
+      - TX1's 11.1 mm In2 run moved to F gives a worst corner of about 0.6 ps. It sits 0.1-1.4 mm outside the
+        lane-1 box.
+      - TX0's 9.6 mm F run moved to In2 gives about 1.2 ps, outside every box.
+    - Next, agent 23 checks both for room (laycheck, plan_drc, fast_nb, gnss_clear, and the box edges).
+    - The one that fits, preferring TX1 (it also takes a lane off In2), becomes a lane re-plan in rc3_lanes.json for
+      a plan after fr5f's seeds. lanes_same is re-based on it.

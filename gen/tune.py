@@ -42,6 +42,28 @@ def _short(net):
 
 
 LAST = {}                    # (RC3 lane match) pair_skew's whole JSON from the last measure(): "pairs" and "lanes"
+# (agent 23f, 2026-12-16; the coordinator's DECISIONS 1bee113, item 2) DRONECHIRP_LANE_MID=1: the lane match aims the
+# lanes' nominal data-minus-clock difference at the midpoint of its eps_eff corners, not at 0.  checks.py's lane_match
+# gates the worst corner too (mismatch_range_ps), and two lanes that mix outer and inner copper differently spread
+# unevenly round the nominal: s501 read -0.18 ps nominal and -5.19 / +3.87 ps at its worst corners (a FAIL against 5.0);
+# aimed at the midpoint (+0.48 ps) the corners are +/-4.53.  measure() then also reads each lane's data-minus-clock at
+# every corner (pair_skew._measure's per-corner means, in a second run of it: LAST["lane_corners"]).  Off (the default),
+# nothing here changes: no second run, the same target and stop.
+LANE_MID = os.environ.get("DRONECHIRP_LANE_MID", "") == "1"
+LANE_MID_TOL = float(os.environ.get("DRONECHIRP_LANE_MID_TOL", "0.25"))   # ps: stop this near the midpoint
+_CORNERS_PY = r"""
+import json, os, sys
+sys.path.insert(0, os.path.join(os.getcwd(), "sim"))
+import pair_skew as P
+rows, by = P._measure(sys.argv[1], board_name=sys.argv[2], out=lambda *a, **k: None)
+cfg = P.LANES.get(sys.argv[2]) or {}
+lanes = cfg.get("lanes") or []
+out = []
+if lanes and all(d in by and c in by for _, d, c in lanes):
+    for k in sorted(by[lanes[0][1]][2]):
+        out.append([k[0], k[1], [by[d][2][k] - by[c][2][k] for _, d, c in lanes]])
+print(json.dumps(out))
+"""
 
 
 def measure(board, out=None):
@@ -57,6 +79,14 @@ def measure(board, out=None):
     LAST.clear()
     LAST.update(json.load(open(js)))
     rows = LAST["pairs"]
+    if LANE_MID and LAST.get("lanes"):
+        rc = subprocess.run([PY, "-c", _CORNERS_PY, pcb, BI.NAME], cwd=ROOT, env=env, capture_output=True, text=True)
+        try:
+            LAST["lane_corners"] = json.loads(rc.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            LAST["lane_corners"] = []
+            if out:
+                out("   lane match: no corner delays (%s)" % (rc.stderr or rc.stdout)[-300:].replace("\n", " | "))
     if out:
         for line in r.stdout.splitlines():
             if not line.startswith("wrote"):
@@ -80,7 +110,8 @@ def _mm(v):
     return pcbnew.FromMM(v)
 
 
-GNSS_VICTIMS = ("JACK", "N1", "S0", "A0")     # P29 (gen/routes.gnss_keepouts): each lane's input, jack to first LNA
+GNSS_VICTIMS = ("JACK", "N1", "S0", "A0",     # P29 (gen/routes.gnss_keepouts): each lane's input, jack to first LNA
+                "SM1", "SM2", "SP", "SU", "UB")   # (RC3 netlist revision 10) the splitter's arms and outputs
 GNSS_LINE_KEEP, GNSS_JACK_KEEP = 3.0, 5.0      # mm: no meander on F/B within 3 mm of their copper, none within 5 mm of a jack
 _GNSS = {}
 
@@ -102,7 +133,7 @@ def _gnss(board):
                 if _short(p.GetNetname()) in names:
                     c = p.GetPosition()
                     segs.append(((c.x / MM, c.y / MM), (c.x / MM, c.y / MM), max(p.GetSize().x, p.GetSize().y) / MM / 2))
-            if fp.GetReference() in ("J701", "J801"):
+            if fp.GetReference() in ("J701", "J801", "J703", "J803"):     # (J?03: revision 10's UBLOX jacks)
                 jacks.append((fp.GetPosition().x / MM, fp.GetPosition().y / MM))
         _GNSS[key] = (segs, jacks)
     return _GNSS[key]
@@ -505,10 +536,25 @@ def lane_match(board, out=print):
             return None
         if first is None:
             first = L["mismatch_ps"]
-        if L["mismatch_ps"] <= LANE_TARGET_PS:
-            break
-        lo = min(L["lanes"], key=lambda x: x["data_minus_clock_ps"])
-        need_ps = max(x["data_minus_clock_ps"] for x in L["lanes"]) - lo["data_minus_clock_ps"]
+        cor = LAST.get("lane_corners") or []
+        if LANE_MID and len(L["lanes"]) == 2 and cor:
+            # two lanes: d = lane 0 - lane 1 (data minus clock); its corner spread round the nominal is dev; the aim is
+            # the nominal at which the worst corner is smallest, -(max dev + min dev) / 2
+            d = L["lanes"][0]["data_minus_clock_ps"] - L["lanes"][1]["data_minus_clock_ps"]
+            dev = [v[0] - v[1] - d for _, _, v in cor]
+            aim = -(max(dev) + min(dev)) / 2
+            gap = aim - d
+            out("   lane match (midpoint): lane 0 - lane 1 %+.2f ps, corners %+.2f to %+.2f round it; aim %+.2f ps "
+                "(worst corner %.2f), %+.2f ps to go" % (d, min(dev), max(dev), aim, (max(dev) - min(dev)) / 2, gap))
+            if abs(gap) <= LANE_MID_TOL:
+                break
+            lo = L["lanes"][0] if gap > 0 else L["lanes"][1]
+            need_ps = abs(gap)
+        else:
+            if L["mismatch_ps"] <= LANE_TARGET_PS:
+                break
+            lo = min(L["lanes"], key=lambda x: x["data_minus_clock_ps"])
+            need_ps = max(x["data_minus_clock_ps"] for x in L["lanes"]) - lo["data_minus_clock_ps"]
         row = next((r for r in LAST["pairs"] if r["pair"] == lo["data"] and "error" not in r), None)
         if row is None:
             out("   lane match: %s was not followed" % lo["data"])
@@ -542,4 +588,6 @@ def lane_match(board, out=print):
     last = (LAST.get("lanes") or [{}])[0].get("mismatch_ps")
     out("   lane match: %s ps -> %s ps (target %.1f, the gate's limit %s)" % (
         first, last, LANE_TARGET_PS, (LAST.get("lanes") or [{}])[0].get("limit_ps")))
+    if LANE_MID:
+        out("   lane match (midpoint): corners %s ps" % ((LAST.get("lanes") or [{}])[0].get("mismatch_range_ps"),))
     return first, last
