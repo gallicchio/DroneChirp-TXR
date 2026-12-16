@@ -2754,3 +2754,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **(b) is agent 24's**, behind DRONECHIRP_Q501D_TRIM, in gen_rt0 and gen/ alike, with a flag-off identity test.
     - Checks: zone_pieces, dc on the heater chain, heater_tj and thermal.
     - If they fail, PPS_3V3 returns to the bus route.
+- **S_REF_MON's north route: a fenced pocket at J1.23; one point approach to the RX lanes is allowed
+  (coordinator, 2026-12-16 01:40 by `date`).**
+  - Under the J1-field ruling there is still no path, from either of S_REF_MON's starts.
+    - J1.23's pocket (about x 36-47, y 2-17) is fenced along y 15-19 on every layer: the RX0_P/N pair on In2, a GND
+      fence on F, VIO's plan-of-record rows on B, the +5V rail on F, and an In3 keep-out.
+    - The fence is physical, so widening the slow-gap box doesn't help.
+  - **Ruling:**
+    - A single S_REF_MON via, or a run of 1 mm or less, may approach the RX0/RX1 receive lanes at ≥ 0.20 mm. Parallel
+      runs, and every chirp and clock lane, keep 0.30 mm.
+    - The GND fence stays (it is RX0's return).
+    - Agent 23 prices moving VIO's plan-of-record rows 0.5 mm west, a via at (36.3, 19), and entry under the fence on
+      In2 or B.
+    - **Fallback:** a J1 pin swap that puts S_REF_MON on a reachable S pin and gives J1.23 to a static S line. That
+      changes rc3_11's netlist (not yet committed), the gateware's pin constraint and INTERFACES.
