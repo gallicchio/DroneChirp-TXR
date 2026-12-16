@@ -3674,3 +3674,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     fixes and checks the stack (laycheck, plan_drc, corridor).
   - **Nets in this region without planned copper or a checked free path, with v8n:** C507-Pad1, plus SWDIO and
     S_ALERT_N, where pass A is stricter than the router. SWDIO routes at about 130 mm on s507/s509/s510.
+- **fr5k's stack passes its checks. The cavity gate's mode count becomes a flag, run at K=24 from fr5k. A clean_drc
+  bug is found (coordinator, 2026-12-16 13:48 by `date`).**
+  - **The stack:** v8n + a24_fr5k_fix + a24_fr5k_trim (97daf263c7c1), giving gen_fr5k/rc3_slow.json 1bb0e8c87937.
+    - laycheck 0 of 5710 refused; plan_drc 0.
+    - corridor.py on 6 boards: no free path lost. The 4 no-path lines (SWDIO on s501/s504/s508, S_ALERT_N on s504)
+      are the same without the fix.
+  - **sim/pi/cavity.py** 8cd251812d14 -> the patched copy (cavity_k.patch, DRONECHIRP_CAVITY_K, default 8).
+    - It is shared and installed in both repos.
+    - With the flag off, the gate gives the same frequencies, drives and flags.
+    - K=24 costs +16 % (178 s against 154) and finds REFCLK2_P's 11.11 GHz In1-In2 mode, which k=8 misses.
+    - fr5k's seedposts run with DRONECHIRP_CAVITY_K=24. Making 24 the default is on the Phase 2 list.
+  - **clean_drc bug:** KiCad gives a dangling track's position as its start, and trim_spot treats that as the free
+    end.
+    - When the router lands a via mid-segment, as at ESC R512.2 (36.3, 112.3) on s507/s508/s510, it cuts the joined
+      end and splits the net (Net-(C504-Pad1)).
+    - Together with the round-level undo, that is why 15_clean's round 1 was undone on s510.
+    - The plan side reverses that row's points (in the trim). A gated tools fix that picks the free end by
+      connectivity is asked of agent 24.
