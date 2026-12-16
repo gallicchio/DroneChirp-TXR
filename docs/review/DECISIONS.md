@@ -2890,3 +2890,45 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Their finish chain adds rail_cover, fanout_moves and lanes_same.
   - The lane-0 EM box variants still running on r10s301 are a pre-check only. The GNSS EM verdicts are re-run on
     fr5c's chosen seed board.
+- **fr5c's seeds leave 5 and 6 nets open. The finish found copper conflicts that the plan checks cannot see. KiCad's
+  DRC is now a plan-test check, and the router may no longer reshape planned rows (coordinator, 2026-12-16 07:02 by `date`).**
+  - **Results.** s501 (06:33) and s502 (06:36) are on plan 7177bb46f6f4.
+    - Open nets on s501: SPI_MOSI, Net-(C509-Pad2), ATTA_LE, S_ALERT_N, Net-(Q501-G). s502 has 6 open.
+    - Every rail is whole. dc passes: +3V3_RF 0.615 %, +3V3_PLL 0.668 %, +2V5_CML 0.033 %, +3V3 1.726 %.
+    - Decoupling passes, which it did not on r10s301. lanes_same is 12 of 12.
+    - fast_nb: 1 run, fixed in fr5d (the +3V3 seam).
+    - Q501-G: agent 24's planned link is in fr5d (965e58e38763, plan test launched 06:56).
+    - The open signal nets go to agent 23, one copper class at a time.
+  - **DRC finds 8 conflicts on s501's finished board. KiCad's DRC finds 6 of them already on fr5c's planned board.**
+    - S_REF_MON's F row (30.3, 9.8) and three of S_ALERT_N's B rows are inside 0.2 mm of J1's NPTH peg hole at
+      (30.76, 9.04).
+    - SNS_SDA's band via at (0.50, 53.80) is 0.5 mm from the west edge.
+    - Two GND vias at (67.05, 46.20) and (66.70, 46.14) are 0.355 mm apart, centre to centre.
+    - Two more items appear only on the plan: ATTB_LE's same-net vias 0.3-0.4 mm apart at (67.0, 137.1-137.5) and
+      (40.3, 112.8-113.1), and a GND stub at (18.8, 97.4) touching FL2301-CELL's row.
+    - The plan model that laycheck and gnss_clear use has no NPTH holes, no outline clearance and no hole-to-hole
+      rule, so every plan check passed these.
+    - **New check: tools/rc3/plan_drc.py.** It runs KiCad's own DRC and keeps only copper, hole, edge and
+      hole-to-hole conflicts. It leaves out dangling rows and silk, and it leaves out same-net vias under 0.10 mm
+      apart, which tidy merges.
+      - It must report 0 on every plan-test board (rails.kicad_pcb with --rules RUN/hardware) and on every routed and
+        finished seed board.
+      - fr5c's plan has 9 conflicts; s501's routed board has 8.
+  - **The router's tidy reshapes planned rows without a clearance check.** It made the other 2 conflicts:
+    - +3V3_RF's corner at (73.5-74.5, 131.8-131.9) was cut into a diagonal against U303.8, a DNC pad;
+    - ISNS_3V3's In2 end (32.2-32.3, 5.2-5.8) was joined diagonally against +5V_SZG's via at (32.7, 5.5).
+    - Tidy also accounts for 11 of rail_cover's 18 missing rows, the 0.07-0.38 mm corner bits.
+    - This breaks the full freeze, under which planned copper is the plan's. Ruling: tidy leaves every planned (hard)
+      row alone. The change comes as a gated gen patch from agent 24, byte-identical with the flag off, and goes into
+      the next plan after fr5d.
+  - **rail_cover's other items:**
+    - The two dead plan branches (+3V3_RF (49.94, 79.61)-(49.9, 81.2) and +3V3_PLL (67.1, 17.0)-(67.1, 15.6)) leave
+      the plan in a separate, guarded pass: lanes_same and plan_drc before and after, because a dead stub has held a
+      lane before (fr5).
+    - After that and the tidy fix, rail_cover's bar is 0 missing, with moves under 0.5 mm allowed.
+  - **sma_legs (new on s501): +5V's band row and via at (4.1, 47.15) is 3.56 mm from J703's pin, inside the 3.61 mm
+    legs circle.** It is planned copper, so the plan moves it at least 0.1 mm further out.
+  - **C381's decap_plan kind "old" becomes "none":** agent 24's gated gen patch, the same defect agent 23 fixed for C280.
+    It removes a dead GND stub and widens Q501-G's tightest gap. It goes into the plan after fr5d.
+  - **GNSS EM verdicts wait for a finished board that passes.** s501 has open nets and DRC conflicts in the J1 field
+    and at the west edge. The lane-0 pre-check on r10s301 finishes as running.
