@@ -2793,3 +2793,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The router doesn't treat S_REF_MON as fast, so fr5's seeds wait for its planned north route.
   - **The chain:** the full bar, fast_nb with S_REF_MON fast (R_GA and VIO excepted), and fanout_moves against pp10.
     The heater checks against fr4 decide the Q501-D trim flag.
+- **S_REF_MON's north route: the west route through J1's pad rows is approved; the pin swap is dropped
+  (coordinator, 2026-12-16 01:59 by `date`).**
+  - **The RX0 point-approach option can't close.** Every via site there sits on the +5V rail of record. North of it,
+    In2 is the RX0 pair, B holds the S_PPS_F9PB and PPS_3V3 diagonals, and F is the GND fence.
+  - **The west route** enters J1's field from the west and runs In2 between J1's pad rows.
+    - It was re-routed in one PathFinder run together with the slow rows it crosses, with 0 conflicts.
+    - S_REF_MON north is 50.4 mm with 4 vias; the whole net is 145.6 mm, inside the SI sweep.
+    - **Fast nets:** one via at 0.186 mm from TX1_N, 1.8 mm from J1.23 (inside the escape). Broadside crossings of TX0
+      and TX1 are 0.6-2.1 mm. No RX approach.
+    - **It moves four plan-of-record slow rows** (S_GNSS_EN, S_TRIG, ISNS_3V3, S_PPS) and one S_ALERT_N band row. All
+      stay whole, and S_TRIG's detour beside J1.23 goes.
+    - Composed: laycheck 2 of 808 refused (the accepted class), gnss_clear the 3 known, fastbar 205, rail_ends unchanged.
+  - **Pin swap:** in 17 PathFinder trials, S_REF_MON reached only three other S pins, and none of those swaps closed.
+    Dropped; the netlist stays rc3_11.
+  - **Next:**
+    - fr5b = fr5 with the north route; its seeds wait for its full bar.
+    - S_REF_MON's coupling to +3V3_PLL and ISNS_3V3 is checked if over 2 mm.
+    - exact_route is re-run on the final route.
