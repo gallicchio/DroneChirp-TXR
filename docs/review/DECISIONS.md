@@ -3465,3 +3465,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Unit tests and flag-off identity are as for the vias.
   - **fr5j** (launched 10:42, beside fr5i) adds TRACK_NOSTACK. Its bar adds 0 doubled tracks and 0 stacked vias
     (dup_tracks.py). If both pass, fr5j's seeds are the main line.
+- **fr5i passes the full bar with 0 stacked vias and plan_drc 0, co-located holes counted. fr5j cuts doubled tracks
+  from 173 to 5. s507's routed board opens a different small set (coordinator, 2026-12-16 11:31 by `date`).**
+  - **fr5i** (11:29):
+    - Refused 0 at every stage; rails whole; plan_drc 0 (fr5h 35); 0 stacked.
+    - dc, deduped: PLL 0.783 %, RF 0.676 %, CML 0.035 %, +3V3 1.834 % (fr5h 0.807 / 0.675 / 0.035 / 1.834).
+    - Gates as fr5h. power_vias' flag-off count drops from 209 to 192 with no copper change: fr5h's twins had been
+      counted twice.
+    - Runtime 25 min, no slowdown.
+  - **fr5j's 5 doubled-track spots:**
+    - One exact double that v3's millimetre key missed at a half-micron coordinate. v4 (gen/routing.py 6bd50eb50b50,
+      track_nostack_v3_to_v4.patch 37dd14abd90d) keys on board nanometres. It is installed for Phase 2, while fr5j's
+      seeds run the tested v3, whose tidy merges that one.
+    - Four near-twins 0.2-0.5 µm apart: a plan row's end rounded to 0.001 mm in the JSON beside the pad's true
+      centre. They are one piece of copper each with no DC effect, and are accepted as they are.
+  - **s507** (fr5h, routed, before the finish) leaves GND (2 links), Net-(U102-VregIN), Net-(C507-Pad1) and SWCLK
+    open.
+    - Every net open on fr5c's seeds is now closed. The router's failures have moved to a different small set.
+    - This is the pattern the stopping rule watches. Judged on the finished boards of s507/s508: fr5c's seeds left
+      5-6 open.
+    - Each open net gets agent 23's copper-class diagnosis, as before.
