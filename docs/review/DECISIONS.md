@@ -2472,3 +2472,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     release board byte-for-byte. The release recipe names the gen it used.
   - **fr5's trial compose** (everything except the band design, 0eb114ecf387): laycheck 0 of 16 new rows refused,
     gnss_clear the 4 known, fastbar max run 1.80 mm (pre-existing).
+- **fr4's plan test: everything passes except two items, both being fixed for fr5 (coordinator, 2026-12-15 21:03 by `date`).**
+  - **Passes:**
+    - zone_pieces 0 FAIL; decoupling PASS;
+    - pll_test +3V3_PLL 0.756 %, +3V3_RF 0.661 %, +2V5_CML 0.123 %;
+    - +3V3 at U750 1.833 %;
+    - heater_tj and thermal PASS;
+    - fast_nb 0 runs over 4 mm, so the fast_nb fixes hold. The one 2.0 mm run is revB's REFCLK_N/S_PPS, which
+      predates fr4.
+    - gates_planned is the same 6 FAIL as fr3.
+  - **FAIL 1, kicad_rails +3V3:** the ring-only jog. Fixed in fr5 by p3v3_box_fix, and rail_ends' ring check
+    now catches it.
+  - **FAIL 2, R512.1 sealed:** agent 23's fr4c escape rows beside it (U501D--'s In3 escape and D402-K's B run) seal it.
+    On 10f8 the D402-K run is gone. Agent 23 checks R512.1 on fr5's band and LED files.
