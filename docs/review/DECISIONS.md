@@ -3192,3 +3192,49 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - (Note on 1aa15b8.) That commit of gen/tune.py also carried revision 10's two uncommitted hunks: GNSS_VICTIMS
     gains the splitter's arms, and the J?03 jacks join J701/J801. The release line already uses both. For Phase 2's
     three-way list, gen/tune.py counts as committed.
+- **S_REF_MON's whole north run on B lacks In4, not only the bridge. A local In4 GND strip north of the cold slot
+  fixes it. REFCLK and P2C_CLK pass as routed. +2V8_GNSS joins the Power class. fr5e passes (coordinator, 2026-12-16 08:48 by
+  `date`).**
+  - **The slot-bridge study** (agent 24, build/rc3/a24s/si/):
+    - S_REF_MON's north rows run 30.06 mm on B from (16.4, 32.8) to the J1 via (29.7, 11.1), all with no In4. Z0 is
+      98.5-128.3 Ω stretch by stretch, against 72.5 over In4.
+    - On s501's real references, 5 of 144 cases fail on undershoot: -0.48 V against -0.40, all at the xfast corner.
+      With In4 under the bridge alone it still fails (-0.45).
+    - With In4 under the whole north run, and the bridge itself left on In1, it passes: 0 non-monotonic, -0.34 V.
+    - Moving the run to F also passes, but F there is full.
+    - Higher Rs makes it worse (56 Ω: 14 non-monotonic).
+  - **Ruling: a local In4 GND strip,** 2.0 mm wide, under the north run from the slot's north edge (y 30) to the J1
+    via. It joins lanes.in4_patches' box along the x 29.1 leg and is tied by 3-4 planned GND vias (none within
+    1.5 mm along the diagonal (20.2, 28.4)-(29.0, 19.6)).
+    - It lies wholly north of the cold slot: no copper on the bridge and no new path across the slot.
+    - Thermal (sim/thermal unchanged, the strip added): +0.007 W at 1.5 mm, about +0.01 W at 2.0 mm, against the fin
+      budget's margin. The strip across the bridge too would be +0.028 W, and isn't needed.
+    - The patch: gen/lanes.py gated by DRONECHIRP_IN4_STRIP=1, laying rc3_lanes.json "in4_polys", byte-identical
+      with the flag off.
+    - Checks: laycheck and plan_drc on the board, and SI re-run on the strip as built.
+    - Agent 23 places the GND vias, since it is S_REF_MON's corridor.
+  - **REFCLK and P2C_CLK pass** with the board's real planes. REFCLK has 455.8 mV against its 350 mV need, with
+    return loss -27.4 dB at 117 MHz. P2C_CLK has 343.2 mV against 100 mV, and its peak (587.6 mV against VIDIFF 600)
+    is unchanged from the modelled planes. Both are 0 non-monotonic.
+  - **Crosstalk:**
+    - Every victim within 1.5 mm is 67 mV or less; the bar is 0.30 V. The worst is S_ALERT_N, from S_REF_MON.
+    - R_GA passes on the real bus (±150 mV at U407.11, ±9 mV at the S/H).
+    - The scan of every fast single-ended net on s501 finds 5 stretches with no plane: the 4 clock legs and
+      S_REF_MON, all on B.
+  - **+2V8_GNSS goes to the Power class:** gen/project.py is now 5b718193e53f, patch 62fcafaf55f6, gated by
+    DRONECHIRP_P2V8_POWER=1.
+    - Flag off: .kicad_pro and .kicad_dru are unchanged.
+    - Flag on: plan_drc on fr5es is unchanged (0), netclass passes, and its 21 vias take the rails' roles (0 under
+      0.45/0.25).
+    - Its one planned row (0.30 mm, about 60 mA) is under Power's 0.5 mm default. rules_check lists that as info,
+      which is accepted.
+  - **fr5e and fr5es pass the full bar.**
+    - Refused 0/0/0; plan_drc 0 (fr5d had 9); laycheck 0; lanes_same 12/12.
+    - +3V3 1.830 %; PLL 0.794 %, RF 0.670 %, CML 0.035 %.
+    - fast_nb 0; near_audit, decoupling and zone_pieces PASS.
+    - The planned gates are 5 FAIL of 9, against fr5d's 6, with copper_short going from 5 to 0.
+    - xfix_sa's drop moved nothing.
+  - **pp11 near_audit with R506's row:** PASS, 118 rows. R506 is 2.085 mm from U501.9, within its 3.0 mm.
+  - **fr5f** fails the 0-refused bar on 3 slow rows. With R506 gone, R435.1's +2V5_CML fan-out via found a new spot
+    at (44.7, 129.2). **fr5g** (a1e0b660ec46) carries R435.1's fan-out as on 10f9, plus agent 23's gate fix file. It
+    was launched 08:37 with DRONECHIRP_LANE_MID=1, and seeds follow on gen_fr5g.

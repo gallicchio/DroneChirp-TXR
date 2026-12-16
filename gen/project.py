@@ -60,6 +60,11 @@ PATTERNS = [
     ("Power", "+3V3*"), ("Power", "+2V5*"), ("Power", "VIO"),
     ("Heater", "Net-(R5??-Pad2)"), ("Heater", "Net-(Q50?-C)"), ("Heater", "*/HEAT?_I"),
 ]
+# (pod agent 24, 2026-12-16; DECISIONS 1bee113, the gate triage) DRONECHIRP_P2V8_POWER=1: +2V8_GNSS, the GNSS LNAs'
+# supply, in the Power class with the other rails (its clearance is Default's, 0.15 mm; tools/rules_check's power_vias
+# then holds its vias to the rails' roles).  Off: the project file as before.
+if os.environ.get("DRONECHIRP_P2V8_POWER") == "1":
+    PATTERNS.append(("Power", "+2V8_GNSS"))
 # The RF and DIFF classes bind their nets by name: gen/board.py lists the nets it lays as lines
 # (build/netclasses.json), and the project is written again once it exists (CLAUDE_PCB.md section 10, gate 20).
 CLASSES_JSON = os.path.join(BI.ROOT, "build", "netclasses.json")
