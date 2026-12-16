@@ -2165,3 +2165,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The gate is set by rail: at 4.0 mm for the low-noise rails (+3V3_PLL, +3V3_RF, +2V5_CML), the ISNS_ OUT pins and
       the NR/SS nets. Every other rail is reported, worst first.
     - Centre distance alone had passed C415 at 84 mm of path on fr2a.
+- **The thermal and heater gates read the RC2.1 netlist on revision-10 boards (coordinator, 2026-12-15 17:33 by `date`).**
+  - **Agent 24's audit:** these already read the run's own netlist: checks.py and rules_check (fill_planned copies it
+    beside the planned board), plus kicad_rails, zone_pieces, sealed, laycheck, near_audit, dc_probe and pll_test's dc.
+  - **These don't:**
+    - sim/thermal.py, under heater_tj and thermal_gate, reads gen/board_info.NETLIST = hardware/checks/netlist.net. That
+      is RC2.1: 824 parts, BCP56 heater passes, 2 Ω strings, 1 Ω sense. Revision 10 has 994 parts.
+    - jitter reads the main tree's NR/SS refs and 9m's values (the LDO numbers agree).
+    - So **every thermal and heater_tj PASS on a revision-10 board so far used RC2.1 part values**, fr1's included.
+  - **Fix**, in four .new files, with defaults unchanged when the variable is unset:
+    - DRONECHIRP_NETLIST is honoured by gen/board_info.py and sim/power_paths.py;
+    - plan_gates.sh and gates.sh export the board's own netlist, and record its md5.
+    - The files are tested end to end on fr1's planned board before install, and the corrected thermal and heater_tj
+      results are recorded.
+  - Also: a check run on a raw pairs or rails board (with no checks/ beside it) falls back to the main netlist. Checks
+    on run boards are done on the filled planned copy.
+  - make_release.py reads the main netlist by design; that is right once revision 10 is in hardware/.
