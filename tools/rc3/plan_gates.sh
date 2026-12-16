@@ -27,6 +27,13 @@ if why=$(gl_err fill $rc "0" $G/fill_$T.txt "^fill_planned: [0-9]+ zones filled"
   gl_rec fill $rc ERROR "$why"; gl_end "plan_gates.sh $T"; echo "plan_gates $T stopped: no filled board"; exit 2
 fi
 gl_rec fill $rc info "$(grep -E '^fill_planned: [0-9]+ zones' $G/fill_$T.txt | sed 's/ ->.*//')"
+# (pod agent 24, 2026-12-15; the coordinator) every netlist-reading gate below reads the run's own netlist (fill_planned.sh
+# copies it beside the planned board), not hardware/'s: checks.py and rules_check find it beside the board already;
+# sim/thermal.py (heater_tj, thermal: gen/placement.load_netlist -> gen/board_info.NETLIST) and sim/power_paths.py (jitter)
+# read DRONECHIRP_NETLIST
+[ -f $D/checks/netlist.net ] || { gl_rec netlist 2 ERROR "no $D/checks/netlist.net"; gl_end "plan_gates.sh $T"; exit 2; }
+export DRONECHIRP_NETLIST=$M/$D/checks/netlist.net
+gl_rec netlist 0 info "$(md5sum < $DRONECHIRP_NETLIST | cut -c1-12) ($D/checks/netlist.net)"
 nice -n 15 bash tools/rc3/gates_planned.sh $B $T > $G/planned_$T.txt 2>&1; rc=$?
 case $rc in
   0|1) gl_rec gates_planned $rc "$(gl_pf $rc)" "$(grep -E '^== gates_planned.sh ' $G/planned_$T.txt | cut -c1-150)";;

@@ -41,6 +41,7 @@ M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
 B=$(readlink -f "$1"); mkdir -p "$2"; G=$(readlink -f "$2")
 PL=$(readlink -f "${3:-tools/rc3/placement_rc3_9e.json}"); [ -f "$PL" ] || { echo "gates.sh: no placement ${3:-}"; exit 2; }
 NL=$(dirname "$B")/checks/netlist.net; [ -f "$NL" ] || { echo "gates.sh: no netlist beside the board ($NL)"; exit 2; }
+export DRONECHIRP_NETLIST="$NL"   # (pod agent 24, 2026-12-15) sim/thermal.py (heater_tj, thermal) and sim/power_paths.py read the board's own
 NAME=$(basename "$G"); [ "$NAME" = gates ] && NAME=$(basename "$(dirname "$G")")
 TAG=${GATES_TAG:-rc3_fin_$NAME}
 ALLOW=${ANCHOR_ALLOW-TP424:moved by the finish (tp_ground)}

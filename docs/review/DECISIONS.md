@@ -2195,3 +2195,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     3. A 0 Ω SMT jumper only as the last resort, because it changes the revision-10 netlist.
   - **Found on the way:** C381 decouples R301's +2V5_CML bias over 5.19 mm with 2 vias, against 1.2-2.1 mm for lane
     0's equivalents. A short B tie, C381.1 to R301.1's via, goes in fr3.
+- **The netlist fix is installed: thermal and heater_tj still PASS on fr1 with revision 10's real values (coordinator,
+  2026-12-15 17:44 by `date`).**
+  - **Test:** agent 24 ran plan_gates with the four files on fr1 under an alias (scratch tree) and compared every
+    gate.
+    - The fill, sealed, zone_pieces and kicad_rails lines are identical.
+    - heater_tj's tj.txt is identical.
+    - thermal's gated numbers are identical (P2f 2.52 of 4.6 ps, Ls 0.0173 of 0.030 dB). Only ungated reported
+      numbers moved: NTC A 74.46 °C against 74.50, and Lc 0.0263 dB against 0.0195.
+    - jitter's JSON is byte-identical.
+    - The one new checks FAIL is fr1's 10f6 placement under the copper-path decoupling gate (expected; 10f7d fixes it).
+  - **Installed:** gen/board_info.py (DRONECHIRP_NETLIST), sim/power_paths.py, plan_gates.sh (exports the board's own
+    netlist and records an md5 info row) and gates.sh.
+  - **Other netlist readers:** sim/pi reads the board or the pi json, with shunt and ferrite values in cases_pod.py.
+    The release tools read hardware/ by design.

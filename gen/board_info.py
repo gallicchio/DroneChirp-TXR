@@ -19,7 +19,9 @@ HW = os.path.join(ROOT, "hardware")
 PCB = os.path.join(HW, NAME + ".kicad_pcb")
 SCH = os.path.join(HW, NAME + ".kicad_sch")
 CHECKS = os.path.join(HW, "checks")
-NETLIST = os.path.join(CHECKS, "netlist.net")
+NETLIST = os.environ.get("DRONECHIRP_NETLIST") or os.path.join(CHECKS, "netlist.net")   # (pod agent 24, 2026-12-15;
+#   the coordinator) DRONECHIRP_NETLIST: a gate run on a board built from another netlist (a revision-10 run, a planned
+#   board) reads that board's own; tools/rc3/plan_gates.sh and gates.sh set it to the netlist beside the board.  Unset: hardware/'s.
 RELEASE = os.path.join(ROOT, "mfg", "release")
 IMAGE_PREFIX = ""
 SCRATCH = os.path.join(ROOT, "build", NAME)

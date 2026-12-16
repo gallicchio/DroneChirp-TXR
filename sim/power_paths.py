@@ -118,7 +118,8 @@ def read_supply_a():
             "+3V3_no_heat": w.get("from_3v3_without_heaters_a", w["from_3v3_a"])}
 
 
-FROZEN_RC3 = "build/rc3/frozen_hw_rc3_9m/checks/netlist.net"
+FROZEN_RC3 = os.environ.get("DRONECHIRP_NETLIST") or "build/rc3/frozen_hw_rc3_9m/checks/netlist.net"   # (pod agent 24,
+#   2026-12-15) the board's own netlist when a gate gives it (DRONECHIRP_NETLIST, tools/rc3/plan_gates.sh / gates.sh)
 
 
 def read_ldos_rc3():
@@ -152,7 +153,7 @@ def read_ldos_rc3():
 
 def read_nrss_refs():
     """The NR/SS resistors' references from the current netlist (hardware/checks/netlist.net), if it is there."""
-    p = rel("hardware/checks/netlist.net")
+    p = os.environ.get("DRONECHIRP_NETLIST") or rel("hardware/checks/netlist.net")   # (pod agent 24, 2026-12-15)
     refs = {}
     try:
         t = open(p).read()
