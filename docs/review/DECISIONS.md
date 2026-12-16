@@ -3305,3 +3305,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       rc3_lanes.json already differs from gen/'s.
   - **fr5h** = fr5g's fix files + the strip's ties, on gen_fr5h (gen_fr5g + this patch + rc3_lanes_strip.json),
     with DRONECHIRP_IN4_STRIP=1.
+- **fr5g fails the 0-refused bar on 3 slow rows. The cause is a gen ordering effect, and a gated skip list fixes it.
+  fr5h becomes the main line (coordinator, 2026-12-16 09:06 by `date`).**
+  - **Cause:** R435.1 gets both its planned early fan-out (a via on the +2V5_CML In2 rail's end) and a second via from
+    the plane fan-out.
+    - The fan-out skips a pad only if the pad's piece already reaches the pour. The rail end is laid at the rails
+      stage, after the fan-out.
+    - On 10f9 the fan-out's search happened to pick the planned via's spot. On 10f10, with R506 gone, it picks
+      (44.7, 129.2), which refuses MON_2V5_CML's F row and HEAT_ARM's two In3 rows.
+  - **Fix:** gen/routes.py is now 42eca70653da: fanout_skip.patch (62771effd920), with
+    DRONECHIRP_FANOUT_SKIP=R435.1 adding pads to that fan-out call's skip list.
+    - Unset, it does nothing (the syntax tree is unchanged). Set to R435.1, it skips only that pad.
+    - The patch is held for Phase 2. The flag's value goes into the release recipe, so the board stays reproducible
+      from the repo.
+    - The general fix, a fan-out that counts planned rail vias as reaching the pour, is a Phase 2 candidate and not
+      taken now.
+  - **fr5h** (launched 09:05) runs with FANOUT_SKIP=R435.1, IN4_STRIP, P2V8_POWER, LANE_MID, C381_NONE and TIDY_HARD.
+    Its seeds are the main line.
+  - **Two fr5g seeds may run now as a check only,** inside cores_ok, so the 10f10 routing result comes hours earlier.
+    They are not release candidates.
+  - r10_seeds_h.sh never passed C381_NONE. r10_seeds_i.sh passes it and checks each flag's patch in GEN. Seeds before
+    fr5e were not affected.
