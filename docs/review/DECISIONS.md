@@ -2811,3 +2811,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr5b = fr5 with the north route; its seeds wait for its full bar.
     - S_REF_MON's coupling to +3V3_PLL and ISNS_3V3 is checked if over 2 mm.
     - exact_route is re-run on the final route.
+- **R154 = 47.5 Ω holds on S_REF_MON's final route; the +3V3_PLL pickup needs no action; fr5b relaunched
+  (coordinator, 2026-12-16 02:05 by `date`).**
+  - **The final route:** B 8.4 | In3 76.6 | B 30.1 | F 7.2 | In2 6.4 | F 4.1 | B 2.3, which is 135.2 mm with 6 vias
+    and no stub. An 8.0 mm dead B branch was found and removed (v2n e521dfde7566).
+  - **exact_route at 47.5 Ω:** 0 of 144 cases non-monotonic; worst undershoot -0.32 V against -0.40 V; peak 3.79 V
+    against 4.01 V. 45.3 Ω reaches the -0.40 V limit, and 49.9 Ω shows shelves.
+  - **+3V3_PLL:** a 0.92 mm² broadside overlap (about 0.35 pF) injects about 0.6 mA per harmonic.
+    - At U102's rail impedance (≤ 0.19 Ω at 10-100 MHz) that is about 0.1-0.3 mV.
+    - It lands only on the reference's own 125 MHz harmonics. The estimated spurs are about -92 dBc or lower, assuming
+      pushing of 10 MHz/V or less.
+    - No action. ISNS_3V3 has nothing under 0.30 mm.
+  - **fr5b** (plan 9feb05d35584, 839 rows) is relaunched.
+    - Pre-launch: laycheck the 2 accepted refusals; gnss_clear the 3 known; fastbar 205; rail_ends 0.
+    - fr5's early, lanes and local stages laid with 0 refused, and PPS_3V3's via went in with the trim.
