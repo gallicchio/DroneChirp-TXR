@@ -3089,3 +3089,49 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
 - **R506's NEAR row is installed** (gen/rc3_place.py 35c0907e39e0, held for Phase 2 with the other rc3_place
   changes). fr5e's and fr5es's chains had passed near_audit on 10f9 first (117/117). Only tools/rc3/near_audit.py
   reads the table. Agent 24 runs near_audit on pp11 with the row (coordinator, 2026-12-16 08:08 by `date`).
+- **Finish-gate triage of s501, with rulings (coordinator, 2026-12-16 08:15 by `date`).** Agent 23's table is
+  build/rc3/a23/r10/gates501/TRIAGE.md.
+  - **(A) Already fixed by queued plan fixes, to be confirmed on fr5f's seeds:** pieces, DRC's 8, copper_short,
+    sma_legs, fast_nb.
+  - **lane_match fails on its eps_eff corners, not on its nominal.**
+    - Signed lane 0 minus lane 1: -0.27, -5.19, +3.87, -1.05 ps. Lane 0 has 15.0 mm more outer and 10.8 mm less inner
+      copper than lane 1.
+    - Authorized: a gated gen/tune.py patch (agent 23, byte-identical with the flag off) that aims at the corners'
+      midpoint, using pair_skew's per-corner means. That gives ±4.53 ps against 5.0.
+    - The 0.47 ps margin is thin. Agent 23 also prices balancing the lanes' outer and inner copper, for the record.
+  - **jlc:**
+    - spacing_3w: 133 of its 365 pairs are a pair's own legs, because jlc doesn't match CLK_Q2P to Net-(U103-Q2_N),
+      or CLK_Q0P likewise. That is a tool fix. The remaining 232 come with RC2.1's count.
+    - acid_trap: 79 against RC2.1's 46. Acute joints on planned rail rows (+3V3 11, +3V3_RF 10) are chamfered in the
+      plan. The rest come with numbers after that.
+  - **netclass:** +2V8_GNSS goes to the Power class as a gated gen patch (agent 24), checked with plan_drc and its
+    flag-off identity.
+  - **(C) Planned copper, approved as one fix file (agent 23) for the plan after fr5f:**
+    - in2: re-draw G1_INJP's In3 row between its vias (48.7, 63.8) and (42.58, 63.8), clear of G1_D's In2 line.
+      That line must have In3 GND under it, and launch_check --in2 must pass on a filled board.
+    - fast_return: return-via spots for the 15 fast vias outside the boxes (the bar is 30; it stands at 33).
+    - power_vias_dc: twins, or 0.60/0.30 vias, for ISNS_CML (60.16, 15.44) and Net-(R510-Pad2) (38.80, 57.60).
+    - cavity: 2-3 GND vias at the In3-In4 mode near (40.8, 92.9).
+    - gnd_pad_via: GND vias for FL2304.3, FL3101.3 and FL2101.3 (3.02-3.03 against 3.0). These are in EM boxes, so
+      they go on S6's list for the box EM re-run.
+    - REF_MON_AC's In3 row moves out from under +3V3_RF/+3V3 (2.3 mm). It is the one wideband analog_ref net.
+    - Checks: laycheck, plan_drc, gnss_clear and fast_nb. Items with no spot come back one by one.
+  - **(D) Rulings:**
+    - analog_ref: the other 9 nets are accepted on their filters. The NTC nets are 10 nF nodes into the ADS112C04's
+      sinc filters. CML_SNS is 16.9 k with 100 nF, a 94 Hz corner. HEAT?_I are 0.5 Ω shunt nodes.
+    - power_vias (checks): the 64 that dc.py's solved current clears are accepted on dc's numbers. The 2 left are
+      planned, above.
+    - choke_bypass, FB401: accepted, no rc3_12.
+      - FB401 feeds ISNS_3V3, R498 (the 50 mΩ +3V3 shunt), then +3V3 with C409 (10 µF) and C410 (100 nF).
+      - The bead's filter capacitors are the ones past the shunt. C410's 6.11 mm (1.1 mm over the 5.0 mm rule) adds
+        about 1 nH, nothing against the bead's impedance. RC2.1 had the same.
+    - pdn: U501 (+5V, 0.80 Ω flat), U812 (+3V3_RF, 1.0 Ω at 5 MHz) and R815 (1.35 Ω against RC2.1's 0.75) come with
+      numbers: the part's transient current and the resulting ripple against its tolerance or PSRR in that band.
+      Each is accepted if the ripple is 1 % of the rail or less there.
+    - pair_planes: P2C_CLK and REFCLK run on B north of the cold slot with no In4, the same question as S_REF_MON's
+      bridge. They join agent 24's bridge SI and crosstalk study. If any of the three fails, a local In4 strip goes
+      to sim/thermal.
+    - uncoupled: already ruled.
+  - **(E) Already beat RC2.1:** return_vias, power_vias, shunt_gnd, edge_stitch, fence_density (19/33 against
+    21/29), pdn's count, pair_planes' count, rules, jlc stitch. edge_stitch's 7 slot-edge gaps stay listed for S6.
+  - **(B) sheet:** translate_board --hug after the finish, as planned.
