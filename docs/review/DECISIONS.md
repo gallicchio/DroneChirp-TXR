@@ -2264,3 +2264,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     +5V_HEAT's trunk, has no pass-A path.
   - **fr3** = fr2d + the hop + the C380/C381 ties v2. Its bar includes every rail whole, +2V5_CML one piece, dc at
     every load, and no new cavity mode. If it passes, fr3 is the release base.
+- **Seeds 301-302 on fr1 end routing at 21 and 20 nets in pieces; seeds held until the cause is known (coordinator,
+  2026-12-15 18:44 by `date`).**
+  - **Result:** the first full routes on the fully frozen base (fr1, HALO_GNSS=1) leave nearly identical sets of
+    nets in pieces before the finish:
+    - GND 2, SNS_SDA, SNS_SCL, THERM_N, S_TRIG, S_ALERT_N, PPS_3V3, VIO, SZG_SDA, HEAT3_SET;
+    - TP_FF_A/B, CML_SNS_A, R_GA, FC_RTS_OUT, TP_REF_SQ, Net-(U501D--), D402-K, U102-VbiasVARAC;
+    - HEAT1_I (known).
+    - So the cause is systematic. Revision 10's last unfrozen full route, f9, had 13.
+  - **Next:**
+    - Agent 23 diagnoses each gap: where it is, whether it ends on a planned row's free lead or a non-anchored end,
+      and what walls it (the frozen rails, planned signal rows, router copper or the GNSS halo).
+    - Seeds 303-304 wait for that diagnosis.
+    - The seedpost finishes on 301/302 run on as the real measure.
+    - fr2d and fr3 go ahead.
