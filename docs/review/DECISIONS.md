@@ -2742,3 +2742,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **Ruling, inside the J1 field (x 28-47, y 0-16) only:** 0.16 mm from slow nets.
     - It keeps 0.30 mm from fast nets (REFCLK, TX1 and the rest), except within 2.5 mm of J1.23, and 1.0 mm from the
       edge, so it can't put 125 MHz spurs on the chirp's clocks.
+- **PPS_3V3's direct east link needs a 0.1 mm local pull-back of the Q501-D B pour, approved behind a flag
+  (coordinator, 2026-12-16 01:38 by `date`).**
+  - laycheck quantizes a via to its 0.1 mm cell, so (62.74, 52.1) counts as (62.7, 52.1). That is 0.40 mm from the pour,
+    against a ban radius of 0.435 mm. No rail position alone opens a site that keeps P2C_CLK_P at 0.30 mm.
+  - **The combination:**
+    - (a') the +3V3 box rail's existing x 63.19 / w 0.15 stretch extends 1 mm north (y 51.29-52.29);
+    - (b) gen pulls the Net-(Q501-D) B pour back to x ≤ 62.2 over y 51.3-52.9.
+  - **PPS_3V3 then runs** U403.4 → via (62.7, 52.1) → B → via (64.65, 53.4) → In3 → U402.4: about 16.4 mm, 2 vias,
+    laycheck 0 of 20 refused. Its bus slot is dropped and left as a spare.
+  - **(b) is agent 24's**, behind DRONECHIRP_Q501D_TRIM, in gen_rt0 and gen/ alike, with a flag-off identity test.
+    - Checks: zone_pieces, dc on the heater chain, heater_tj and thermal.
+    - If they fail, PPS_3V3 returns to the bus route.
