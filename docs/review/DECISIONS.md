@@ -2251,3 +2251,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     exception, as for TH201's N leg: no F/B/In3 path exists, and +2V5_CML has 8x DC margin. Verified by zone_pieces,
     dc, cavity and kicad_rails. Only if it fails, a +5V_HEAT trunk re-plan with agent 24.
   - **fr3's ties, v2** (af46f3aebb53): each tie that ends on a gen via carries its own via, after fr2c's lesson.
+- **HEAT1_I's fix: a 10.6 mm In2 hop through the +2V5_CML pour under +5V_HEAT's wall (coordinator, 2026-12-15 18:43 by `date`).**
+  - **Agent 23's route:** "HEAT1_I In2 hop r10 fr3" (92ba6fce179e), 11 rows, 2 vias. It is B from the west row, In2
+    under the x 63.5 B wall and FF_NTC_B, then F to the planned east via. Both ends sit on planned HEAT1_I rows.
+  - **Why 10.6 mm, over the 5 mm proxy:**
+    - 10.57 mm is the least In2 on pass A at any price, since no via is legal east of the wall until x 68.6.
+    - The checks the proxy stood for pass: the 757 mm² pour stays one piece at every clearance and width; it loses
+      6.8-8.8 mm²; no new necks; U301.12's feed via keeps 93 % of its ring (the 1-via variant would leave 58 %).
+  - **Other checks:** laycheck 0 refused on pp8 and on fr2b's rails board; gnss_clear 0. The hop crosses FF_NTC_B_P
+    in plan view with In3 and the In4 GND plane between them; HEAT1_I is a filtered ~10 Hz sense, not PWM.
+  - **The In2 exception holds:** exhaustive searches found no F/B/In3 path, and the only alternative, re-routing
+    +5V_HEAT's trunk, has no pass-A path.
+  - **fr3** = fr2d + the hop + the C380/C381 ties v2. Its bar includes every rail whole, +2V5_CML one piece, dc at
+    every load, and no new cavity mode. If it passes, fr3 is the release base.
