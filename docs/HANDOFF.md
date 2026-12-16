@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-16 03:34 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-16 09:08 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -61,6 +61,27 @@ Read these, in this order:
     release board reproducible from gen/.**
 - **New standing checks:** rail_ends (before launch), rail_cover (after the finish), fanout_moves, lanes_same (which
   stops a run whose lane moved), and fast_nb with S_REF_MON fast.
+
+- **Later on Wednesday (to 2026-12-16 09:08 by `date`).** fr5c's seeds left 5-6 nets open, with every rail whole. Since then:
+  - **New checks:**
+    - plan_drc (KiCad's DRC on planned boards; the plan model had no holes or outline).
+    - laycheck with holes, outline and S_REF_MON's fast rules.
+    - DRONECHIRP_TIDY_HARD, so tidy no longer reshapes planned copper.
+  - **Every open net is planned:** DET_REF_T, SPI_MOSI, C509, ATTA_LE, Q501-G, and S_ALERT_N (re-drawn slow rows).
+    U501C's input goes short by moving R506 beside U501.9, placement **10f10**.
+  - **S_REF_MON's 30 mm north run on B lacked In4** (5 of 144 SI cases failed). A 2 mm In4 GND strip north of the cold
+    slot (DRONECHIRP_IN4_STRIP) passes it, at +0.01 W.
+  - **Finish-gate triage of s501** (build/rc3/a23/r10/gates501/TRIAGE.md), with rulings in DECISIONS from "Finish-gate
+    triage" on:
+    - lane_match passes at 4.7 of 5.0 ps through the midpoint tune (DRONECHIRP_LANE_MID);
+    - fast_return's leftovers are judged by return-loop reactance;
+    - G1_D's crossing and R510's heater via are accepted;
+    - per-board lane-skew and GNSS-injection measurements are added to section 7.
+  - **fr5h is the main line**, with every flag and fix. gen/ carries each gen patch, gated, uncommitted for Phase 2.
+    - The flags: build/rc3/a24s/phase2_fr5h_flags.txt.
+    - gen/ against the run copies: phase2_threeway.txt.
+  - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
+    bring the owner 8 layers or an I2C expander, with numbers.
 
 ### 2-00. Tuesday 2026-12-15, after the owner's pause (Prompts 101-103; `date` read 2026-12-15 19:01 at this update). This supersedes 2-0 where they differ
 
