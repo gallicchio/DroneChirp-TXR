@@ -26,8 +26,9 @@ keeps edge to edge from the other net's copper (GND exempt): 0.30 mm by default;
 (BUS, x 0-20, y 28-72); 0.16 from slow nets inside the J1 field (x 28-47, y 0-16); 0.30 from fast nets (FAST_NAMES)
 everywhere but within 2.5 mm of J1.23 (0.16 there); 0.20 from RX0_*/RX1_*, with at most one approach under 0.30 (approach
 points over 1 mm apart count apart).  S_REF_MON's rows keep 1.0 mm from the board's outer edge (as net_pocket's EDGEFAST
-planned it); within 1.0 mm of an inner slot's edge (the outline's holes) they are listed "FASTSLOT", not counted, unless
---fast-slots (the coordinator to rule: fr5c's west bus passes 0.825-0.925 mm from the slot x 18-30, y 30-33).
+planned it) and 0.80 mm from an inner slot's edge (the outline's holes; the coordinator's ruling, DECISIONS a122209: with
+an adjacent plane unbroken under the run, which this model cannot see: check the filled board).  Rows between 0.80 and
+1.0 mm of a slot are listed "FASTSLOT" (not counted); under 0.80 they are "FAST" (counted).
 "FAST" lines, counted apart from the refusals and in the exit status; --fast-off leaves them out."""
 import json, sys, math
 from shapely.geometry import Point, LineString, box, Polygon
@@ -116,6 +117,7 @@ FAST_NAMES = ("INJ", "LOOP", "REFCLK", "P2C_CLK", "TX0_", "TX1_", "RX0_", "RX1_"
               "U301-CLK", "_MQ", "G0_Q", "G1_Q", "CLK_S", "FFQ", "G0_CK", "G1_CK", "C208-Pad2", "C210-Pad2",
               "C308-Pad2", "C310-Pad2", "T201-Secondary", "T301-Secondary", "U102-OSCin", "U102-RFout", "U103-CLK",
               "U104-IN", "U104-OUT", "U201-D", "U301-D", "REF_OUT", "SQ_")     # tools/rc3/fast_neighbours.py's copy
+FAST_SLOT = 0.80
 FAST_EDGE, FAST_DEF, FAST_BUS, FAST_J1, FAST_J123R, FAST_RX, FAST_RXRUN = 1.0, 0.30, 0.25, 0.16, 2.5, 0.20, 0.30
 J1F = (28.0, 0.0, 47.0, 16.0)                 # board mm: x0, y0, x1, y1
 BUS = (0.0, 28.0, 20.0, 72.0)
@@ -140,10 +142,9 @@ _polys = list(BOARD.geoms) if BOARD is not None and hasattr(BOARD, "geoms") else
 EDGE_OUT = unary_union([q.exterior for q in _polys]) if _polys else None
 _ints = [r_ for q in _polys for r_ in q.interiors]
 SLOTS = unary_union(_ints) if _ints else None
-SLOTGATE = "--fast-slots" in sys.argv
 SLOTINFO = []
 RXAPP = []                                    # (x, y, gap, entry): S_REF_MON approaches to RX0/RX1 under FAST_RXRUN
-def fast_why(name, net, g, hw, Ls):
+def fast_why(name, net, g, hw, Ls, r=None):
     out = []
     if not FASTCHK:
         return out
@@ -156,11 +157,10 @@ def fast_why(name, net, g, hw, Ls):
         d = g.distance(SLOTS) - hw
         if d < FAST_EDGE - 1e-6:
             a, _ = nearest_points(g, SLOTS)
-            m = "FAST %s slot edge %.3f < %.2f at (%.2f,%.2f)" % (net, d, FAST_EDGE, a.x - OFF, a.y - OFF)
-            if SLOTGATE:
-                out.append(m)
+            if d < FAST_SLOT - 1e-6:
+                out.append("FAST %s slot edge %.3f < %.2f at (%.2f,%.2f)" % (net, d, FAST_SLOT, a.x - OFF, a.y - OFF))
             else:
-                SLOTINFO.append((name, m))
+                SLOTINFO.append((name, "%s slot edge %.3f (>= %.2f, < %.2f) at (%.2f,%.2f)" % (json.dumps(r), d, FAST_SLOT, FAST_EDGE, a.x - OFF, a.y - OFF)))
     for L in Ls:
         for i in trees[L].query(g.buffer(hw + FAST_DEF + 0.01)):
             n_, h, what = geo[L][i]
@@ -296,7 +296,7 @@ for name, rec in ents.items():
             g = LineString([(p[0] + OFF, p[1] + OFF), (q[0] + OFF, q[1] + OFF)]) if p != q else Point(p[0] + OFF, p[1] + OFF)
             need, Ls = w / 2 + 0.1499, [LN[r[2]]]
         why = holes_edge(r, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, _rowvias)
-        fw = fast_why(name, net, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, Ls)
+        fw = fast_why(name, net, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, Ls, r)
         if fw:
             nfast += 1
             print("FAST    %-22s %s: %s" % (name, json.dumps(r), "; ".join(sorted(set(fw))[:4])))
@@ -366,7 +366,7 @@ if len(_rxc) > 1:
     print("FAST    %s approaches RX0/RX1 under %.2f at %d points (one allowed): %s" % (FASTNET, FAST_RXRUN, len(_rxc),
           ", ".join("(%.2f,%.2f) %.3f %s" % t for t in _rxc)))
 for nm, m in SLOTINFO:
-    print("FASTSLOT %-21s %s (listed, not counted; --fast-slots counts it)" % (nm, m))
+    print("FASTSLOT %-21s %s (listed, not counted: needs an adjacent plane unbroken under it)" % (nm, m))
 if FASTCHK:
     print("laycheck: %s fast rules: %d rows (or approaches) too near" % (FASTNET, nfast))
 print("laycheck: %d of %d rows would be refused%s" % (bad, nrow, ("; %d on the router's bans (keep-outs, no-via cells before "

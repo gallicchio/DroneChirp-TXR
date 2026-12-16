@@ -3028,3 +3028,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       chain, REFBUF_SEL's In3 row) around a 48.1 mm all-In3 S_ALERT_N link. It moves no gen item, no part and no net,
       and laycheck, plan_drc, gnss_clear and fast_nb verify it.
     - S_ALERT_N's open-ended planned sides (about 96 mm) drop once its link lands.
+- **S_REF_MON crosses the west bus's slot bridge for 4.06 mm on B with no adjacent plane, because In4 is held off the
+  slots. It is accepted with In1 as the reference only if SI and crosstalk at the bridge pass (coordinator, 2026-12-16 08:03 by
+  `date`).**
+  - **Agent 23's extract** (s501, and fr5c + fr5e + R506 refilled): S_REF_MON's five B rows at x 16.2-17.1,
+    y 29.4-32.8 have no In4, by gen's IN4_BELT, and no In3 or In2 under them, apart from 14 % of one row over +3V3.
+    - The only plane is In1 GND, about 1.2 mm away across three dielectrics. Its edge is 0.15-0.52 mm past the trace,
+      except for 0.33-0.38 mm at S_REF_MON's own via.
+    - The two In3 rows at 0.925 mm have In2 GND and In1 over them, but 0.60 mm of the (18.4, 34.0)-(18.4, 36.8) run
+      is off In2.
+  - **The choice:**
+    - (i) Re-drawing the rows on In3 or In2 means re-designing the bus.
+    - (ii) A local In4 strip over the bridge is a change to the thermal design (the fin budget: 7.05 W against 7.2).
+    - (iii) Accept In1 as the reference over 4 mm.
+    - (iii) is taken if it verifies.
+      - At 125 MHz with R154 at the source, a 4 mm discontinuity is about 25 ps, far under the edge's 0.5-1 ns.
+      - The risk is coupling to the bus neighbours, which have no plane between them there.
+  - **The checks, by agent 24's SI tools:**
+    - R154's 144-case SI with the bridge section at its real impedance (B over In1 at about 1.2 mm). The bars are
+      unchanged: monotonic, undershoot -0.40 V or better, peak 4.01 V or less.
+    - Crosstalk from that section, solved in 2-D on the real stack (no In4, In1 the reference), onto every net within
+      1.5 mm on any layer.
+      - Logic victims: 0.30 V peak or less.
+      - R_GA: within its ±75 mV vote window.
+      - SNS_CML and other analog nets: each against its own input, with the filter named.
+  - If either check fails, (ii) is studied with sim/thermal. The bridge's net count stays as it is.
+  - **A wider scan for the same issue:** every fast single-ended net (FAST_NAMES plus S_REF_MON), on s501, for any
+    stretch of 1 mm or more with no adjacent plane. This is pair_planes' test for single-ended nets.
+  - laycheck 74b07f1d2541 counts slots at 0.80. FASTSLOT lines flag the rows whose plane cover must be checked from a
+    fill.
