@@ -1,11 +1,11 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-13 at 03:27 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-15 19:01 by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
 Read these, in this order:
 1. This file.
-2. Section 2-0 below, then build/rc3/a23/AGENT23_STATE.md (9f) and build/rc3/a24s/STATE.md (revision 10): the latest
+2. Section 2-00 below, then 2-0, then build/rc3/a23/AGENT23_STATE.md (9f) and build/rc3/a24s/STATE.md (revision 10): the latest
    layout state, with the commands to run next. [docs/LAYOUT.md](LAYOUT.md)'s "Pod layout agent 22's state" is older.
 3. [docs/review/DECISIONS.md](review/DECISIONS.md), the section "The pod's RC3". The rulings at its end, from
    "+3V3_PLL's 1 % drop" on, govern the closure and the finish.
@@ -27,6 +27,40 @@ Read these, in this order:
     the short version.
 
 ## 2. RC3's state at the hand-off
+
+### 2-00. Tuesday 2026-12-15, after the owner's pause (Prompts 101-103; `date` read 2026-12-15 19:01 at this update). This supersedes 2-0 where they differ
+
+- **The release board** is revision 10 (netlist rc3_10, 994 parts). Its placement is now **10f7d**: 10f6 plus the
+  TPS7A94s' OUT and NR/SS caps, each within 4 mm of copper path, with near_audit at 0 of 116.
+- **Every rail is planned copper ("the full freeze").** The router's only job is signals.
+  - fr1 (10f6) passes the plan-test bar: pll_test PLL 0.745 %, RF 0.662 %; +3V3 ≤ 1.84 %.
+  - fr2b (10f7d) passes the same bar on the board's own netlist, with decoupling 0 of 40 gated pins.
+  - fr3 (plan 336d114af82f, launched 18:59) = fr2b + HEAT1_I's In2 hop through the +2V5_CML pour + the C380/C381
+    ties. If it passes, every rail is whole and fr3 is the release base.
+- **The open problem: signals.** Seeds 301-302 on fr1 left 21 and 20 nets in pieces before the finish, with nearly
+  identical lists. Agent 23's diagnosis is build/rc3/a23/r10/open301/REPORT_open301.txt.
+  - The GNSS halo and free leads are not causes.
+  - 4 links had room after the final prune.
+  - The freeze closes 8 links, among them U508's west pocket, where the box rails shut the only In2 exit.
+  - 10 links are signal congestion, and 9 of their nets have no planned rows.
+  - The plan, fr4 = fr3 plus:
+    - agent 24 plans U508's In2 escapes before the box rails;
+    - agent 23 plans escape rows for every failing slow net.
+  - Seeds wait for fr4. The 3-day check failed its bar, so if fr4's seeds don't reach about 3 nets, the moves study
+    and then 8 layers go to the owner.
+- **New gates and rules today:**
+  - laycheck checks new rows against each other;
+  - near_audit;
+  - checks.py's copper-path decoupling, gated on the low-noise rails;
+  - DRONECHIRP_NETLIST, so the thermal and heater gates read the board's own netlist (they had read RC2.1);
+  - DRONECHIRP_HALO_GNSS, with gnss_clear: GNSS runs ≥ 1.0 mm, points ≥ 0.5 mm;
+  - a placement change is checked only on a pairs board built from it.
+  - The reasons are in DECISIONS, from "Resumed after the owner's pause" on.
+- **Bell (Prompt 103):** DroneChirp has the longest horizon, so it yields. cores_ok.sh keeps 6 cores and 24 GB free;
+  everything runs at nice 19; other projects' jobs are never touched.
+- **Agents:** agent 23 (aeea8b3ca359ae7bf) plans the escape rows; agent 24 (abcd41a4736b996cb) owns revision 10's line
+  and the rails. Both have state files, and both hit their turn limits often: resume with SendMessage, restating the
+  queue.
 
 ### 2-0. The night of 12-12/13 (Prompts 98-100; `date` read 03:27 at this update). This supersedes 2a where they differ
 
