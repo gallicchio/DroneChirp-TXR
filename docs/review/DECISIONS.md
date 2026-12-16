@@ -3500,3 +3500,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - s508: GND x2, U102-VregIN, S_RX_SEL, C507-Pad1.
     - GND's 2 links (at board (49.85, 59.6)) and U102-VregIN open at the same points on both seeds, so they are
       deterministic, likely walled by planned copper. Agent 23 diagnoses them from the finished boards with the rest.
+- **fr5h's two opens that recur on every seed have a plan fix, and one of them came from an earlier fix
+  (coordinator, 2026-12-16 11:55 by `date`).**
+  - **GND x2 at board (49.85, 59.60):**
+    - The B copper beside J802.2's NE leg and C836.2 is narrower than the pour's 0.25 mm minimum width, and neither
+      pad had a track.
+    - It was open before the finish on every r10 seed, s501 to s508, and the finish mended it with vias each time.
+    - The fix plans two 0.25 mm B tracks (0.86 mm and 0.89 mm) to the GND via already at (50.70, 59.50).
+  - **Net-(U102-VregIN) at board (42.25, 83.94):**
+    - Agent 23's fr5e SPI_MOSI escape (In3 run and via at (45.0, 90.6)) took the only free corridor that s501 had
+      routed VregIN through. It is open from s505, the first seed on that escape, onward.
+    - This is a real case of one fix opening another hole. The fix plans both nets:
+      - VregIN on s501's routed link: 7.88 mm, 2 vias.
+      - SPI_MOSI re-escaped: 19.50 mm, 2 vias, replacing 20.55 mm and 4 vias.
+    - SPI_MOSI's new escape uses In2 for about 10.6 mm (5.6 before). No F/B/In3 link exists in the box, and the
+      board-wide one is 72.8 mm with 5 vias.
+    - In2 carries the supply pours, so the In2 run is accepted only if the plan test shows zone_pieces and dc
+      unchanged against fr5j.
+  - **Fix file** build/rc3/a23/r11/open507/a23_open507_fix.json (1799af32f9a2), on plan_fr5j_stubs.json:
+    - laycheck 0 of 5682 refused; plan_drc 0, co-located holes counted;
+    - VregIN whole; GND 8 links -> 6, with nothing new;
+    - fast_nb identical.
+  - The fixes for the opens that vary by seed (C507-Pad1, SWCLK, S_RX_SEL) go on top, and all of it lands in one
+    next plan.
