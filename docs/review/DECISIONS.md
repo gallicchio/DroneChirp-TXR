@@ -3447,3 +3447,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     fr5i.
   - **fr5i** (launched 10:38) = fr5h's plan on gen_fr5i, with HEAT33_VIA=resite, VIA_NOSTACK=1 and TIDY_DEDUP=1. Its
     bar adds plan_drc 0 counting co-located holes, 0 stacked (PV_STACKED), and dc equal to fr5h's.
+- **Doubled tracks, the same defect as the stacked vias, fixed the same way. fr5j (fr5i + TRACK_NOSTACK) is the
+  likely seed line (coordinator, 2026-12-16 10:43 by `date`).**
+  - **The count:** fr5h's planned board has 173 exact doubled-track spots, and 161 survive s504's finish.
+    - +3V3_RF has 96 and +3V3 42 on the planned pocket rows; +3V3_PLL 10, and a few on signal escape stubs.
+    - The plan JSON repeats only 3 segments. gen lays the rest twice.
+    - Tidy kept them for the same reason as the vias: both copies are hard.
+  - **Effect:** the DC model counts each copy, so dc read slightly low. Deduped, fr5h is PLL 0.807 %, RF 0.675 %,
+    CML 0.035 %, +3V3 1.834 %. These are the reference for "dc unchanged".
+  - **Fixes:**
+    - gen/routing.py 9fcdfab2819c (track_nostack.patch 7575ceb24344, DRONECHIRP_TRACK_NOSTACK=1, held for Phase 2):
+      Router.track returns a standing identical track, through an index and with the same inert stand-in as
+      VIA_NOSTACK.
+    - gen/tidy.py d9e920b0b999 (tidy_dedupe_tracks.patch 579ed232bc9e): DRONECHIRP_TIDY_DEDUP now also removes an
+      exact twin of a hard track. On fr5h's planned board: 151 removed, 0 left, KiCad unconnected unchanged.
+      Extending the flag rather than adding one is accepted, since nothing has run with it yet.
+    - Unit tests and flag-off identity are as for the vias.
+  - **fr5j** (launched 10:42, beside fr5i) adds TRACK_NOSTACK. Its bar adds 0 doubled tracks and 0 stacked vias
+    (dup_tracks.py). If both pass, fr5j's seeds are the main line.

@@ -31,6 +31,8 @@ TIDY_HARD = os.environ.get("DRONECHIRP_TIDY_HARD", "") == "1"
 # layer span, centres TWIN_TOL or less apart: two drill hits in one place), TIDY_HARD or not.  Under TIDY_HARD both twins
 # of a planned via are hard and neither was removed (s504's finished board kept 26 co-located holes); the twin that
 # goes is the one neither protected nor hard when its pair differs, and no copper moves (the kept twin is the same via).
+# (10:5x) dedupe likewise: an exact doubled track whose kept twin is hard goes even when it is hard itself (s504's
+# finished board kept 161 doubled-track spots).
 TIDY_DEDUP = os.environ.get("DRONECHIRP_TIDY_DEDUP", "") == "1"
 TWIN_TOL = 0.001                                  # mm
 HARD_TOL = 0.005                                  # mm
@@ -552,6 +554,13 @@ def dedupe(board, log=print):
     gone = [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"
             and t.m_Uuid.AsString() != best[_seg_key(t)].m_Uuid.AsString()]
     for t in gone:
+        if TIDY_DEDUP and _id(t) in _HARD and _id(t) not in _PROTECT and _id(best[_seg_key(t)]) in _HARD \
+                and t.GetWidth() == best[_seg_key(t)].GetWidth():
+            # (pod agent 24, 2026-12-16) an exact twin of a hard track: the copper stays (its twin), one drawn
+            _KEEP_NET.append((len(_KEEP), t.GetNetCode()))
+            _KEEP.append(t)
+            board.Remove(t)
+            continue
         _remove(board, t)
     if gone:
         log("   tidy: %d duplicate track segments removed" % len(gone))
