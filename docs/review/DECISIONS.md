@@ -3086,3 +3086,6 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     on 10f9 R506 is 30 mm from U501. It is then installed for Phase 2, and near_audit on pp11 must list R506 and pass.
   - **R506's reference text** lies over R104, C104 and C102: 5 silk items. The finish's label step or a silk ruling
     must clear them.
+- **R506's NEAR row is installed** (gen/rc3_place.py 35c0907e39e0, held for Phase 2 with the other rc3_place
+  changes). fr5e's and fr5es's chains had passed near_audit on 10f9 first (117/117). Only tools/rc3/near_audit.py
+  reads the table. Agent 24 runs near_audit on pp11 with the row (coordinator, 2026-12-16 08:08 by `date`).
