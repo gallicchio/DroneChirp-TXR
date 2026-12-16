@@ -3649,3 +3649,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - A seed-specific In2-In4 mode at 3.643 GHz (drive 0.77), near the 3.75 GHz fundamental, by REFCLK2_P. It comes
       from a fill void that s508's VTUNE_MON In3 route opened.
     - fr5k plans VTUNE_MON, and its finished boards' cavity gate must show no such mode.
+- **Agent 23's combined open fix v8n is the stacking base for fr5k. C507-Pad1 waits 30 min for option 0' (coordinator,
+  2026-12-16 13:33 by `date`).**
+  - **v8n** (build/rc3/a23/r11/open507/v8n_fix.json, 79fbd4e494da) plans:
+    - GND at J802/C836;
+    - VregIN;
+    - VTUNE_MON: 29.2 mm, 3 vias;
+    - SPI_MOSI's new escape: 24.0 mm, 3 vias, In2 through GND In2 only, which stays one piece;
+    - SWCLK direct: 13.9 mm, 1 via, Default netclass 0.15 mm.
+    It deletes the fr5e SPI_MOSI escape. SWDIO is not planned: its candidate sealed HEAT4_SET on every seed.
+  - **Results:**
+    - laycheck 0 of 5703 refused; plan_drc 0; zone_pieces 0 FAIL.
+    - Corridor bar passes on 6 boards: the worst is SWDIO +7 mm, and no net is removed or lengthened over 10 mm.
+  - **C507-Pad1 against C509-Pad2:**
+    - Option 0 (C509-Pad2 re-planned, 72 mm) fails the corridor bar: it removes C504-Pad1 and C506-Pad2 and adds
+      12-16 mm to HEAT4_SET.
+    - Option 0' (C509-Pad2 at 103 mm, holding those nets) is running. C509-Pad2 is U501.7's output, so the length
+      costs little.
+    - If 0' fails, option (b) rotates C507 so pad 1 faces R523, as a one-part placement change. The coordinator
+      approves its evaluation, with regenerated fan-outs and the full gate set. Installing it is decided on the
+      results.
+    - Growing the board doesn't help: the bottleneck is 26 mm or more from every edge.
+  - **fr5k's plan test** launches when 0' reports, with or without it. Meanwhile agent 24 stacks v8n with its own
+    fixes and checks the stack (laycheck, plan_drc, corridor).
+  - **Nets in this region without planned copper or a checked free path, with v8n:** C507-Pad1, plus SWDIO and
+    S_ALERT_N, where pass A is stricter than the router. SWDIO routes at about 130 mm on s507/s509/s510.
