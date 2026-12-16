@@ -2505,3 +2505,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The capacity is re-stated via-aware.
     - If the bus can't carry the open crossings, the I2C expander (-3) and 8 layers go to the owner with the
       shortfall.
+- **The west corridor's honest capacity is 8 crossings at best, or 6-7 as a clean bus, against 8 open
+  (coordinator, 2026-12-15 23:16 by `date`).**
+  - **The cut:** between y 45 and 61, In3 is the only layer through the west corridor. B stops at y 41 and restarts
+    at y 65; In2 stops at y 45 and restarts at y 63.
+    - Its walls are in3_clear keep-outs over the In2 fast lanes: x 1-13, y 30-55; the neck at x 21.2-23.4,
+      y 44.7-50.5; and the south pinch at x 9-25.9, y 60.5-63.8.
+  - **Real tracks at 0.31 mm pitch, no vias in the cut:** 8 (Manhattan, split around islands). One rigid 45° bus
+    carries 6, or 7 if it starts south of the neck.
+    - The via fields (61 north, 26 at the mouth, 24 south) are not the limit.
+  - **Demand:** 8 open crossings (PPS_3V3, S_ALERT_N, VIO, S_REF_MON, SZG_SDA, SZG_SCL, R_GA, SNS_CML). S_RX_SEL's
+    gap is in the east and needs no corridor channel.
+  - **Before the owner question, price these** (cheapest set reaching 8 + 2 spare):
+    - the east corridor's free tracks, for PPS_3V3 and S_ALERT_N, whose pieces meet at x 35-68;
+    - a second layer through the cut: an In2 pour channel under the In2 exception, and what walls B and F;
+    - orthogonal In3 crossings over the pinch lane, with an EM check;
+    - the fixed vias inside the cut.
+    - If no combination reaches 8 + 2 spare, the I2C expander (-3, which gives 5 needed against 6-8) and 8 layers go
+      to the owner.
