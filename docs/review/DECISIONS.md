@@ -2410,3 +2410,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
        with a flag-off identity test; fr5's seeds run with it on.
     3. rail_cover after the finish fails on any planned rail item missing beyond 0.5 mm.
     - rail_ends and rail_cover become standing checks.
+- **The band margin corrected to +2 / +6; option 4 is now needed (coordinator, 2026-12-15 20:18 by `date`).**
+  - **Agent 23's correction:** counting only what the band design will re-plan (the 14 nets, THERM_N's band part and
+    the FF_NTC_A legs), supply on 10f8 is 17 / 21 against demand 14. That is +3 / +7, or +2 / +6 once THERM_N takes
+    its own channel.
+  - THERM_N's 188 mm east-west run across the band is the main wall.
+  - All the supply is in two corridors: west x 5-21, pinched on In3 at x 13-15, y 55-57; and east x 61-72.
+  - **Ruling:**
+    - Option 4's EM runs before fr5, and its +2 reaches about +5 pessimistic.
+    - FF_NTC_A's re-plan must pass pair_bar in full.
+    - Agents 23 and 24 agree who owns each of THERM_N's rows before either edits.
+    - If the final leftover is under +3 on the 4-neighbour lattice even with option 4, the I2C expander and 8 layers
+      go to the owner.
