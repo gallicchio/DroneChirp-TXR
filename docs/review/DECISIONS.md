@@ -3551,3 +3551,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - settle C507-Pad1 against C509-Pad2.
     If C507-Pad1 and C509-Pad2 can't both have planned copper, the cut names the gen fan-out in the way, and it
     comes to the coordinator as a fan-out, placement or board-size question.
+- **s507 finished. Finished-board open nets by round, and how the stopping rule is applied (coordinator, 2026-12-16 12:24 by
+  `date`).**
+  - **s507** (fr5h): 3 open nets, U102-VregIN, C507-Pad1 and SWCLK. The finish joined GND's 2 links, as on every
+    earlier seed.
+  - **Open nets on finished boards, by plan round:**
+
+    | Round | Seeds | Open nets |
+    |---|---|---|
+    | fr5c | s501, s502 | 5, 6 |
+    | fr5d | s503, s504 | 4, 5 |
+    | fr5g | s505, s506 | 2, 2 |
+    | fr5h | s507 | 3 (s508 pending) |
+
+    - VregIN and C507-Pad1 are open on every seed from fr5g on. Both were displaced by fr5e's escapes, and both now
+      have planned fixes.
+    - SWCLK appears on one seed only.
+  - **The stopping rule:**
+    - fr5h and fr5j carried no open-net fixes. They fixed defects: the In4 strip, the fan-out via, stacked vias,
+      doubled tracks and the heater via.
+    - The rule is applied to rounds that carry open-net fixes. The next is fr5k, which carries the combined
+      corridor-checked fix.
+    - fr5k's finished boards must go below 2 open nets. If fr5k and the round after it both fail to, the work
+      stops and goes to the owner with 8 layers, an I2C expander, or local board growth, each with numbers.
+    - This reading was stated before fr5k's result, and is reported to the owner as such.
