@@ -2841,3 +2841,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Pinning lane routes in rc3_lanes.json, so no stray via can steer them, is a Phase 2 patch.
     - New standing check, lanes_same: a run stops after the lanes stage if any lane differs from the base. fr5c =
       fr5b + the lane fix + r481_fan_fix.
+- **Two lanes were held in place by dead copper; both are now pinned by a gated gen patch, and lanes_same is a standing
+  check. fr5c is launched (coordinator, 2026-12-16 02:39 by `date`).**
+  - **Trials:**
+    - Putting back fr4's dead stub whole restores all 12 lanes.
+    - Keeping only the stub's hop and via restores CLK_Q2, but REFCLK's middle via pair moves 1.2 mm. The stub's In2 run
+      had been holding REFCLK.
+  - **The pin** (gen/lanes.py + gen/rc3_lanes.json, agent 24's lane_pin.patch 570dabda530d, applied to gen/ for Phase 2;
+    lanes.py 3c89f6fe7464, rc3_lanes.json fe928eb7d40e): a "pin" variant, only with DRONECHIRP_LANE_PIN=1.
+    - CLK_Q2: In2 closed over the old via's square.
+    - REFCLK: its In3 corridor's y-max cut from 61.0 to 59.55, where its own note puts the via pair.
+    - Flag on: 12 of 12 lanes as on pp10, in the log and the copper. Flag off: nothing moves.
+  - **lanes_same** (build/rc3/a24s/post/lanes_same.py):
+    - In log mode it watches a run and kills it after the lanes stage if any lane moved.
+    - In board mode it compares each lane's tracks, vias and return vias.
+    - It finds 0 moved on fr4 and 2 on fr5.
+  - **fr5c** = fr5b + r481_fan_fix with no steering copper (plan 7177bb46f6f4), with LANE_PIN, RAIL_TRIM and Q501D_TRIM
+    on.
+    - Pre-launch: laycheck 2 of 845 refused; gnss_clear the 3 known; rail_ends 0/0/0; fastbar 206.
+    - fr5b is stopped (superseded). fr5's chain finishes for the heater checks on the trim flag.
+  - **Lesson:** dead copper can be load-bearing. Removing it can change how gen routes something else, so after any
+    copper removal, check that nothing generated downstream moved.
