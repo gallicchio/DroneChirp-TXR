@@ -2617,3 +2617,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     2. **J202** moves out of the exit, keeping TP_FF_A a short, fenced 50 Ω line.
     - **Target:** ≥ 7 + 1 crossings at every row past the bus, with S_REF_MON's fast gap. If it falls short, the
       expander and 8 layers go to the owner.
+- **The south exit is fixed without moving J202; the bus lays 8 slots with S_REF_MON at 0.16 mm beside R_GA, pending a
+  crosstalk bar (coordinator, 2026-12-16 00:15 by `date`).**
+  - **The south exit's wall was agent 23's own SNS_SDA band row,** cutting diagonally across it.
+    - SNS_SDA is re-planned under J202 and up its west side: 9 rows, 11.6 mm, 2 vias, laycheck 0 refused.
+    - The lattice ceiling at y 68 rises 7 → 10, and at y 72 7 → 9. y 76 drops to 3, but only S_ALERT_N still needs it:
+      PPS_3V3 is closed (145.9 mm, 9 vias).
+    - J202 stays: removing it never raised the ceiling.
+  - **R481 at the shunt fails:** 27.9 mV worst drop to U201, against the 10 mV bar. The sense point moves beside U201,
+    the worst load, at the south exit instead, if every load stays inside the ADCLK944 and NB7V52M margins.
+  - **With S_REF_MON at 0.30 mm from every slot,** the bus lays only 7 slots for 8 nets. The pinch is the south exit's
+    In3 row at y 60-61.
+  - **Ruling:** lay 8 slots with S_REF_MON between VIO and R_GA at 0.16 mm, if the crosstalk into R_GA passes:
+    - R_GA is J1.4 + R425 (10 k to +3V3) + U407.11 (the ADC), with no capacitor;
+    - the peak must stay inside -0.2 V to VDD+0.2 V (no clamp conduction);
+    - the error averaged over the ADC's sampling time must be under 50 mV (a quarter of a DNA step).
+    - **Fallback:** a 10 nF cap from R_GA to GND at U407.11 (one-part schematic change), not the expander or 8 layers.
