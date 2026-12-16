@@ -2090,3 +2090,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Lane 0's right bridge** (TX_EN_3V3 1.1 mm at 0.475) and SZG_SCL's west via (0.33) have no legal re-plan within
     the frozen rails. The lane-0 EM box on seed 301 judges them, with drop-net variants (TX_EN_3V3, +3V3_PLL, R521,
     R510, SZG_SCL). If +3V3_PLL must move, TX_EN is re-planned with it.
+- **HEAT1_I: a link with no part moves and RX1 untouched (route "N") (coordinator, 2026-12-15 16:04 by `date`).**
+  - **Agent 23's walls report:** HEAT1_I's west piece is shut in a pocket (B x 53-62.6, y 59.2-68.8). Its walls are
+    Q501's pads, P2C_CLK_P's In3 diagonal, C137, L390/R390, the +5V_HEAT trunk, the INJ1/G1_INJP vias, C401-Pad1's via
+    and run, and the pre-main GND vias.
+  - **Priced-wall searches:**
+    - Without RF walls, every search went on F between T301's pins (lane 1's ETC1-1-13 balun). That is out: RF parts
+      and their pin gaps are hard walls.
+    - With RF walls and a 10x cost within 1 mm of fast copper, two families appeared.
+    - **S:** through R390 (lane 1's bias-choke damping). Rejected: it means re-forming the RF bias tee.
+    - **N:** 19.7 mm, 3 vias, F/B/In3, no part move.
+      - Route: from R505.1, In3 north at x 61.7, then B east between +3V3_RF's east link and the +2V5_CML heat line,
+        then to the east piece's via (70.9,61.5).
+      - It displaces C381.2's GND tie, GND via (70.95,58.45) and one router GND via. Net-(C401-Pad1)'s tail shifts
+        0.3-0.4 mm.
+      - Earlier searches missed it because they held either the slow rows or the GND hard, never both relaxed.
+  - **Ruling:** draft N as rows on fr2a/pp7d (10f7d).
+    - The GND items keep their roles, with no new cavity mode.
+    - No grazes: real clearance in laycheck.
+    - The C401-Pad1 shift passes gnss_clear on top of fr2a's version.
+    - fr3 = fr2a + N must show every rail whole. Seeds on fr3 if it passes.
