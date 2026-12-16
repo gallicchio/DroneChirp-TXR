@@ -2825,3 +2825,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **fr5b** (plan 9feb05d35584, 839 rows) is relaunched.
     - Pre-launch: laycheck the 2 accepted refusals; gnss_clear the 3 known; fastbar 205; rail_ends 0.
     - fr5's early, lanes and local stages laid with 0 refused, and PPS_3V3's via went in with the trim.
+- **fr5's plan test fails: 29 main-stage rows refused, +3V3 in pieces. A dead stub was steering a fast lane
+  (coordinator, 2026-12-16 02:23 by `date`).**
+  - **The CLK_Q2 lane moved, giving 23 refusals.**
+    - rail_dead_fr5 dropped a dead +3V3 stub at (52.95, 60.05). Its via's in3_close square had been the only thing
+      holding the lane on its rc3_10 route.
+    - Without it, gen routed the lane about 2 mm north (vias at y 61.2/62.0, In2 at y 60.55-61.75).
+    - The rows planned around the old route collided with the new route's return vias: Q501-G, INJ1_P, +5V_HEAT, S_RX_SEL,
+      HEAT1_I, G1_INJP, the +3V3 box rails' In2 rows (hence +3V3 in pieces), +2V5_CML, and C401.
+  - **THERM_N ×3:** gen fanned R481.1 before C298.1's fan via existed in the same loop, so the R481 sense entry didn't
+    pre-empt it. r481_fan_fix puts C298.1's fan into the local entry.
+  - **Ruling:**
+    - Restore the lane's route, preferring the stub's via kept live by an In2 link, so rail_ends stays 0. Otherwise, a
+      gated gen patch.
+    - Pinning lane routes in rc3_lanes.json, so no stray via can steer them, is a Phase 2 patch.
+    - New standing check, lanes_same: a run stops after the lanes stage if any lane differs from the base. fr5c =
+      fr5b + the lane fix + r481_fan_fix.
