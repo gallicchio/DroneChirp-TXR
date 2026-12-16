@@ -357,7 +357,12 @@ def check_escapes():
     pad's net): its rows all on the board (lay_slow refused none), one piece with the pad, and from its last via (or a row-only escape's far end) the free
     space (the same model, the piece's own copper no wall) reaching ESC mm from the pad on some layer, or meeting another
     piece of the net.  Returns how many fail."""
-    esc = [(name, rec) for name, rec in P["nets"].items() if name.startswith("ESC ")]
+    # (pod agent 24, 2026-12-16) an escape entry whose rows a later fix dropped whole (fr5's ESC TH201.1/.2 r10, the band
+    # design's; ESC D403.2) has nothing to check: left out and named, not a crash on its last row
+    empty = sorted(name for name, rec in P["nets"].items() if name.startswith("ESC ") and not rec.get("rows"))
+    if empty:
+        print("sealed_pads: %d planned escape entries with no rows left out: %s" % (len(empty), ", ".join(empty)))
+    esc = [(name, rec) for name, rec in P["nets"].items() if name.startswith("ESC ") and rec.get("rows")]
     if not esc:
         return 0
     have = {}

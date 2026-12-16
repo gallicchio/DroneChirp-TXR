@@ -2874,3 +2874,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The flag stays on.
   - **The seeds** (r10_seeds_h with LANE_PIN, RAIL_TRIM and Q501D_TRIM) go after fr5c's full bar. seedpost now runs
     rail_cover, fanout_moves and lanes_same.
+- **fr5c passes the full plan-test bar: the first revision-11 base with the band fully planned. Its seeds are running
+  (coordinator, 2026-12-16 03:33 by `date`).**
+  - **Results:**
+    - kicad_rails: 0 rail nets in pieces. zone_pieces: 0 FAIL. rail_ends: 0/0/0.
+    - heater_tj PASS; thermal 2.53 ps / 0.0174 dB; near_audit and decoupling PASS.
+    - +3V3 worst at U750 1.833 %, J1.40 at 1.555 A.
+    - pll_test: +2V5_CML 0.035 %, +3V3_PLL 0.778 %, +3V3_RF 0.663 %.
+    - fast_nb: 0 runs over 4 mm, with S_REF_MON counted as fast.
+    - lanes_same: 12 of 12 lanes, exact copper against pp10.
+    - fanout_moves: 1 moved, D403.1's fan replaced by the planned tie, as intended.
+  - **sealed_pads crashed on escape entries whose rows a later fix had emptied.** Agent 24's patch (caa5c204dba4)
+    names and skips them, and is installed. Run that way: 0 sealed pads, 0 of 11 escapes failing.
+  - **Seeds** a24s_r10s501/502 run on plan 7177bb46f6f4, with LANE_PIN, RAIL_TRIM, Q501D_TRIM and HALO_GNSS on.
+    - Their finish chain adds rail_cover, fanout_moves and lanes_same.
+  - The lane-0 EM box variants still running on r10s301 are a pre-check only. The GNSS EM verdicts are re-run on
+    fr5c's chosen seed board.
