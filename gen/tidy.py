@@ -27,6 +27,12 @@ _KEEP_NET = []      # (agent 18) each removed item's net code, kept beside it (a
 # U303.8, ISNS_3V3's In2 end against +5V_SZG's via) and the trims cut planned corners (rail_cover's corner bits).
 # Off (the default): nothing here runs and tidy is as before.
 TIDY_HARD = os.environ.get("DRONECHIRP_TIDY_HARD", "") == "1"
+# (pod agent 24, 2026-12-16) DRONECHIRP_TIDY_DEDUP=1: merge_close_vias makes exact twins one (one net, size, drill and
+# layer span, centres TWIN_TOL or less apart: two drill hits in one place), TIDY_HARD or not.  Under TIDY_HARD both twins
+# of a planned via are hard and neither was removed (s504's finished board kept 26 co-located holes); the twin that
+# goes is the one neither protected nor hard when its pair differs, and no copper moves (the kept twin is the same via).
+TIDY_DEDUP = os.environ.get("DRONECHIRP_TIDY_DEDUP", "") == "1"
+TWIN_TOL = 0.001                                  # mm
 HARD_TOL = 0.005                                  # mm
 _HARD = set()                                     # uuids of the hard items, refreshed by _hard_refresh
 _HARD_ROWS = None                                 # {(net, layer name): [segments]}, {net: [via points]} (board mm)
@@ -990,15 +996,26 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
     gap = pcbnew.FromMM(min_gap)
     tol = pcbnew.FromMM(0.01)
     drop, moves = [], []                              # vias to remove; (net, from xy, to xy) for the track ends
+    if TIDY_DEDUP:
+        twins = set()                                 # uuids of the exact twins to remove
+        ttol = pcbnew.FromMM(TWIN_TOL)
     for net, vs in by_net.items():
         gone = set()
         for i, (_, ax, ay, ad, _a) in enumerate(vs):
             if i in gone:
                 continue
+            if TIDY_DEDUP:
+                grp = [_a]                            # _a and its exact twins
             for j in range(i + 1, len(vs)):
                 if j in gone:
                     continue
                 _, bx, by, bd, bobj = vs[j]
+                if TIDY_DEDUP and abs(ax - bx) <= ttol and abs(ay - by) <= ttol and ad == bd \
+                        and _a.GetWidth(_a.TopLayer()) == bobj.GetWidth(bobj.TopLayer()) \
+                        and (_a.TopLayer(), _a.BottomLayer()) == (bobj.TopLayer(), bobj.BottomLayer()):
+                    gone.add(j)
+                    grp.append(bobj)
+                    continue
                 d = math.hypot(ax - bx, ay - by)
                 if d >= (ad + bd) / 2 + gap or d > pcbnew.FromMM(max_move):
                     continue
@@ -1009,6 +1026,19 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
                 moves.append((net, (bx, by), (ax, ay)))
                 log("   tidy: merged a %s via at (%.2f, %.2f) into the one at (%.2f, %.2f)" % (
                     bobj.GetNetname(), pcbnew.ToMM(bx), pcbnew.ToMM(by), pcbnew.ToMM(ax), pcbnew.ToMM(ay)))
+            if TIDY_DEDUP and len(grp) > 1:
+                # the one kept: a protected one first, then a hard one (the same via either way, so nothing moves)
+                kept = max(grp, key=lambda o: (_id(o) in _PROTECT, _id(o) in _HARD))
+                twins |= {_id(o) for o in grp if _id(o) != _id(kept)}
+                log("   tidy: a %s via at (%.3f, %.3f) stood on %d exact twin(s): one kept" % (
+                    _a.GetNetname(), pcbnew.ToMM(ax), pcbnew.ToMM(ay), len(grp) - 1))
+    if TIDY_DEDUP and twins:
+        for v in [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and _id(t) in twins]:
+            _KEEP_NET.append((len(_KEEP), v.GetNetCode()))
+            _KEEP.append(v)
+            board.Remove(v)                           # (not _remove: a hard twin goes, its hard twin stays)
+        if not drop:
+            return len(twins)
     if not drop:
         return 0
     for t in board.GetTracks():
@@ -1035,4 +1065,6 @@ def merge_close_vias(board, min_gap=0.25, max_move=0.15, log=print):
     for t in [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"]:     # the tracks that joined the pair: no length now
         if t.GetStart().x == t.GetEnd().x and t.GetStart().y == t.GetEnd().y:
             _remove(board, t)
+    if TIDY_DEDUP:
+        return len(drop) + len(twins)
     return len(drop)

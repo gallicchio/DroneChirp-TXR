@@ -3418,3 +3418,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       board.
   - **s507/s508** (fr5h, no VIA_NOSTACK) will finish with stacked vias. They count for open nets and the finish's other
     gates, not as release candidates.
+- **h33r passes and the +3V3_HEAT re-site is installed. VIA_NOSTACK v2 and tidy's twin merge are installed. fr5i is
+  launched (coordinator, 2026-12-16 10:38 by `date`).**
+  - **h33r** (fr5h + DRONECHIRP_HEAT33_VIA=resite):
+    - revb and every stage refuse 0, so the standing +3V3_HEAT refusal is gone. kicad_pieces is 0 on +3V3_HEAT,
+      Q501-G and +3V3_RF.
+    - The twin trunk via at (46.85, 18.9) pairs the via that carried 0.75 A alone. C413.2 gets its GND via in its own
+      pad, so its NR/SS path is unchanged (0.96 mm, 0 vias).
+    - PLL 0.770 %, RF 0.664 %, +3V3 1.834 %; everything else as fr5h.
+    - plan_drc gives 35, all co-located holes. fr5h's own board gives the same 35 under the new tool, so fr5h's
+      recorded 0 becomes 35.
+    - gen/rc3_supply.py is now 0848c80d66fc (heat33_via.patch 2635ce5af1a7), held for Phase 2.
+  - **VIA_NOSTACK v2** (gen/routing.py 5677d30b65a4, held for Phase 2).
+    - v1 returned the standing via and added no item, so undo-by-position (items[-1], items[n0:]) could have hit
+      another item.
+    - v2 appends an inert stand-in item and records the borrowed index. A unit test covers the undo patterns, a
+      different size at the same spot, and flag off.
+  - **tidy's twin merge** (gen/tidy.py 6a4ff1249b7f, DRONECHIRP_TIDY_DEDUP=1).
+    - Exact twins (same net, size, drill and span, within 0.001 mm) merge even under TIDY_HARD. The kept one is
+      protected first, then hard. No copper moves.
+    - On fr5h's planned board it removes 38, leaving 0 stacked.
+  - **Why 15_clean left s504's 26:** clean_drc's first round merged 24 of them along with 59 other deletions. The
+    round raised KiCad's unconnected count from 6 to 8, so the whole round was undone and every touched item barred
+    from retrying.
+    - A round-level undo throws out good merges with the bad edit. Making that undo per item is a finish-tool
+      candidate after release closure.
+  - **Planned pocket tracks may be doubled too.** NOSTACK covers vias only, so agent 24 counts exact doubled tracks on
+    fr5i.
+  - **fr5i** (launched 10:38) = fr5h's plan on gen_fr5i, with HEAT33_VIA=resite, VIA_NOSTACK=1 and TIDY_DEDUP=1. Its
+    bar adds plan_drc 0 counting co-located holes, 0 stacked (PV_STACKED), and dc equal to fr5h's.
