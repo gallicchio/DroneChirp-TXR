@@ -3313,7 +3313,8 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       stage, after the fan-out.
     - On 10f9 the fan-out's search happened to pick the planned via's spot. On 10f10, with R506 gone, it picks
       (44.7, 129.2), which refuses MON_2V5_CML's F row and HEAT_ARM's two In3 rows.
-  - **Fix:** gen/routes.py is now 42eca70653da: fanout_skip.patch (62771effd920), with
+  - **Fix:** gen/routes.py is now 8b39fad4f2e0 (gen_fr5h's copy is 42eca70653da; the two differ by the gen_rt0 line):
+    fanout_skip.patch (62771effd920), with
     DRONECHIRP_FANOUT_SKIP=R435.1 adding pads to that fan-out call's skip list.
     - Unset, it does nothing (the syntax tree is unchanged). Set to R435.1, it skips only that pad.
     - The patch is held for Phase 2. The flag's value goes into the release recipe, so the board stays reproducible
