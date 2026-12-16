@@ -3832,3 +3832,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **C:** several trunk re-plans, last.
   - This is the capacity limit the stopping rule anticipated. If fr5k's finished boards show only C507-Pad1 open, the
     rule's bar is met and C507 is the last hole. If A, D and B all fail, the owner gets the options.
+- **fr5k's seeds route with one open net, C507-Pad1, the one left open by plan (coordinator, 2026-12-16 15:44 by `date`).**
+  - **s511/s512** (routed 15:42): 1 net in pieces each, Net-(C507-Pad1).
+    - The GND, VregIN and SWCLK opens of s509/s510 are gone.
+    - plan_drc 0; lanes_same 12/12, 0 moved.
+  - The two seeds' routes are identical (the logs differ only in timings). With this much planned, the seed no
+    longer changes the route.
+    - From fr5l on, each round runs one seed unless a change gives the router a real choice. That saves cores, as the
+      owner asked.
+  - **Stopping rule:** fr5k's finished boards are expected at 1 open, against the bar of under 2. The finishes judge
+    it.
