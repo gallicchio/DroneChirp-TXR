@@ -3523,3 +3523,31 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fast_nb identical.
   - The fixes for the opens that vary by seed (C507-Pad1, SWCLK, S_RX_SEL) go on top, and all of it lands in one
     next plan.
+- **Corridor check: two of fr5h's recurring opens came from fr5e's own escape fixes. Every new planned row is now
+  checked for the corridors it takes from other nets (coordinator, 2026-12-16 12:12 by `date`).**
+  - **The tool:** build/rc3/a23/r11/tools/corridor.py. For each row a fix adds, it lists other nets' routed copper on
+    finished boards that the row now occupies. It then compares each such net's free path with and without the fix,
+    using a box margin of 12 mm, calibrated.
+  - **open507 fix (1799af32f9a2), held, not planned:**
+    - **SPI_MOSI's In2 run** crosses only the GND In2 fill. zone_pieces is 0 FAIL, every supply pour has identical
+      area, and GND In2's main piece stays whole (3188.8 -> 3176.4 mm²). That part passes.
+    - **But its escape takes corridors:**
+      - VTUNE_MON's free path goes from 30 to 55 mm.
+      - SWDIO's goes from 84 to 122 mm, and SWCLK's from 81 to 119 mm. Both had already routed 127-131 mm detours.
+  - **Retro check on fr5e's fix:**
+    - Its C509-Pad2 escape sits on s501's C507-Pad1 corridor. C507-Pad1 is open at the same point on every seed
+      since fr5e (s505-s508).
+    - s501 had routed C507-Pad1 and left C509-Pad2 open. fr5e reversed that: one net's room, two nets.
+    - With fr5e's VregIN case, this answers part of the owner's prompt 104 plainly: some of the round-to-round
+      shuffling was fixes taking other nets' corridors.
+  - **Rule from here:**
+    - Every fix file passes corridor.py on at least 4 boards (finished and routed).
+    - Any net whose free path a fix removes, or lengthens by more than 10 mm, gets planned copper on its new path in
+      the same file, or the fix is reworked.
+  - **Agent 23's combined file will:**
+    - plan SWCLK direct: 13.3 mm, 1 via, at the 0.15 mm clearance that laycheck and plan_drc judge;
+    - plan SWDIO direct if a path exists;
+    - plan VTUNE_MON's 30 mm path before re-searching SPI_MOSI;
+    - settle C507-Pad1 against C509-Pad2.
+    If C507-Pad1 and C509-Pad2 can't both have planned copper, the cut names the gen fan-out in the way, and it
+    comes to the coordinator as a fan-out, placement or board-size question.

@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""corridor.py FIX.json MODEL_BOARD.json MODEL_PLAN.json FINISHED.json[,FINISHED.json] OUTDIR [--run]  (agent 23f, 2026-12-16;
+the coordinator's standing check after VregIN: no fix may take another net's only corridor unseen)
+
+For every row a fix adds (its "new" entries' rows and its "fix" adds): the copper of OTHER nets on each finished board
+(pi/extract JSON, board + 25) that the row now occupies -- a track on the row's layer, or a via (any layer; a via row
+against tracks on every layer), closer than the two half widths + CLR (0.16) -- and that is the router's: not on MODEL_BOARD
+(the planned board with the fix applied: pads, gen copper, plan rows), compared segment by segment (0.02 mm).
+For each such net, its router chain through the hit (the router copper joined to the hit item, end to end and through
+vias) and the chain's ends on planned copper (MODEL_BOARD's copper of that net: pads, fan-outs, rows).  With --run, a
+net_pocket pass A on MODEL (every wall hard, the fix's rows included) between the chain's first end and each other end,
+in the chain's box + BOXM (12) mm (a 3 mm box missed VTUNE_MON's real detours: calibrate on the model without the fix): "free path" when it finds a link, "NO FREE PATH" otherwise (then the net needs planned copper
+or the row must move).  Writes OUTDIR/corridor.txt; em python."""
+import json, math, os, sys, subprocess, collections
+from shapely.geometry import LineString, Point
+from shapely.strtree import STRtree
+FIX, MB, MP, FIN, OUT = sys.argv[1:6]; RUN = "--run" in sys.argv
+CLR = float(os.environ.get("CLR", "0.16")); O = 25.0
+LN = {0: "F.Cu", 1: "In2.Cu", 2: "B.Cu", 3: "In3.Cu"}; s = lambda n: (n or "").split("/")[-1]
+H = os.path.dirname(os.path.abspath(__file__)); NP = os.path.join(H, "../../r10/moves/net_pocket.py"); OUTL = os.path.join(H, "../../r10/moves/outline_board.json")
+EP = os.path.expanduser("~/.local/micromamba/envs/em/bin/python")
+os.makedirs(OUT, exist_ok=True); log = open(os.path.join(OUT, "corridor.txt"), "w")
+def say(*a):
+    t = " ".join(str(x) for x in a); print(t, flush=True); log.write(t + "\n"); log.flush()
+F = json.load(open(FIX))
+rows = []
+for e, v in F.get("new", {}).items():
+    rows += [(e, r) for r in v["rows"]]
+for e, v in F.get("fix", {}).items():
+    rows += [(e, r) for r in v.get("add", [])]
+M = json.load(open(MB))
+mt = collections.defaultdict(list); mv = collections.defaultdict(list); mp = collections.defaultdict(list)
+for t in M["tracks"]:
+    mt[(s(t[0]), t[1])].append(((t[2] - O, t[3] - O), (t[4] - O, t[5] - O)))
+for v in M["vias"]:
+    mv[s(v[0])].append((v[1] - O, v[2] - O))
+for p in M["pads"]:
+    mp[s(p["net"])].append(p)
+def seg_on(a, b, segs, tol=0.02):
+    for (c, d) in segs:
+        g = LineString([c, d]) if c != d else Point(c)
+        if g.distance(Point(a)) <= tol and g.distance(Point(b)) <= tol: return True
+    return False
+def planned_track(net, L, a, b): return seg_on(a, b, mt[(net, L)])
+def planned_via(net, x, y): return any(math.hypot(x - a, y - b) < 0.02 for a, b in mv[net])
+def on_planned(net, x, y, L=None):   # a point on MODEL's copper of the net (any track on L, a via, a pad on L)
+    if any(math.hypot(x - a, y - b) <= 0.24 for a, b in mv[net]): return True
+    for k, segs in mt.items():
+        if k[0] != net or (L and k[1] != L): continue
+        for c, d in segs:
+            if (LineString([c, d]) if c != d else Point(c)).distance(Point(x, y)) <= 0.05: return True
+    for p in mp[net]:
+        if L and L not in p["layers"]: continue
+        xs = [q[0] - O for q in p["poly"]]; ys = [q[1] - O for q in p["poly"]]
+        if min(xs) - 0.02 <= x <= max(xs) + 0.02 and min(ys) - 0.02 <= y <= max(ys) + 0.02: return True
+    return False
+jobs = []
+for fin in FIN.split(","):
+    D = json.load(open(fin)); tag = os.path.basename(fin).replace(".json", "")
+    say("== %s: %d rows of %s against the router's copper (CLR %.2f)" % (tag, len(rows), os.path.basename(FIX), CLR))
+    T = [(s(t[0]), t[1], (t[2] - O, t[3] - O), (t[4] - O, t[5] - O), t[6]) for t in D["tracks"]]
+    V = [(s(v[0]), (v[1] - O, v[2] - O), v[4]) for v in D["vias"]]
+    hits = collections.defaultdict(list)
+    for e, r in rows:
+        net = s(r[1])
+        if r[0] == "line":
+            L = LN[r[2]]; g = LineString(r[3]); w = r[4]
+            for (n, L2, a, b, w2) in T:
+                if n == net or n == "GND" and False or L2 != L: continue
+                if g.distance(LineString([a, b]) if a != b else Point(a)) < w / 2 + w2 / 2 + CLR and not planned_track(n, L2, a, b):
+                    hits[n].append(("track", L2, a, b, e))
+            for (n, c, d) in V:
+                if n != net and g.distance(Point(c)) < w / 2 + d / 2 + CLR and not planned_via(n, *c):
+                    hits[n].append(("via", None, c, c, e))
+        else:
+            g = Point(r[2]); d0 = r[3][0]
+            for (n, L2, a, b, w2) in T:
+                if n != net and g.distance(LineString([a, b]) if a != b else Point(a)) < d0 / 2 + w2 / 2 + CLR and not planned_track(n, L2, a, b):
+                    hits[n].append(("track", L2, a, b, e))
+            for (n, c, d) in V:
+                if n != net and g.distance(Point(c)) < d0 / 2 + d / 2 + CLR and not planned_via(n, *c):
+                    hits[n].append(("via", None, c, c, e))
+    if not hits:
+        say("  no router copper of another net is occupied"); continue
+    # each hit net: its router chain through the hits, and the chain's ends on MODEL's planned copper
+    for n, hs in sorted(hits.items()):
+        rt = [(L2, a, b) for (nn, L2, a, b, w2) in T if nn == n and not planned_track(n, L2, a, b)]
+        rv = [c for (nn, c, d) in V if nn == n and not planned_via(n, *c)]
+        items = [("t", L2, a, b) for L2, a, b in rt] + [("v", None, c, c) for c in rv]
+        def touch(i, j):
+            A, B = items[i], items[j]
+            if A[0] == "t" and B[0] == "t":
+                return A[1] == B[1] and min(math.dist(p, q) for p in A[2:] for q in B[2:]) < 0.02
+            if A[0] == "v" and B[0] == "v": return math.dist(A[2], B[2]) < 0.02
+            t_, v_ = (A, B) if A[0] == "t" else (B, A)
+            return min(math.dist(p, v_[2]) for p in t_[2:]) < 0.24
+        seed = [i for i, it in enumerate(items) if any((h[0] == "track" and it[0] == "t" and it[1] == h[1] and {it[2], it[3]} == {h[2], h[3]}) or (h[0] == "via" and it[0] == "v" and math.dist(it[2], h[2]) < 0.02) for h in hs)]
+        seen = set(seed); todo = list(seed)
+        while todo:
+            i = todo.pop()
+            for j in range(len(items)):
+                if j not in seen and touch(i, j): seen.add(j); todo.append(j)
+        ends = []
+        for i in seen:
+            it = items[i]
+            for p in it[2:]:
+                if on_planned(n, p[0], p[1], it[1]) and not any(math.dist(p, q) < 0.3 for q in ends): ends.append(p)
+        xs = [p[0] for i in seen for p in items[i][2:]]; ys = [p[1] for i in seen for p in items[i][2:]]
+        ln = sum(math.dist(items[i][2], items[i][3]) for i in seen)
+        say("  %-22s %d hit(s) by %s; router chain %d items %.1f mm in (%.1f,%.1f)-(%.1f,%.1f); ends on planned copper %s" % (
+            n, len(hs), sorted({h[4] for h in hs}), len(seen), ln, min(xs), min(ys), max(xs), max(ys), [(round(p[0], 2), round(p[1], 2)) for p in ends]))
+        bm = float(os.environ.get("BOXM", "12"))
+        bx = "%.1f,%.1f,%.1f,%.1f" % (min(xs) - bm, min(ys) - bm, max(xs) + bm, max(ys) + bm)
+        nm = n.replace("(", "_").replace(")", "_").replace("/", "_")
+        if len(ends) >= 2:
+            for k, g in enumerate(ends[1:]):
+                jobs.append((tag, n, ends[0], g, bx, "%s_%s_%d" % (tag, nm, k)))
+        elif ends:
+            say("    (one end on planned copper: the free-path check runs from it to every other piece of the net, GOALPT=REST)")
+            jobs.append((tag, n, ends[0], "REST", bx, "%s_%s_r" % (tag, nm)))
+        else:
+            say("    (no end on planned copper: check by hand)")
+if RUN and jobs:
+    # CALIB=board.json,plan.json: the same check on the model without the fix, so a NO FREE PATH can be told from a check too tight
+    models = [("fix", MB, MP)] + ([("nofix",) + tuple(os.environ["CALIB"].split(","))] if os.environ.get("CALIB") else [])
+    say("== pass A free-path checks (%d) on %s" % (len(jobs), ", ".join(m[0] for m in models)))
+    procs = []; MAXJ = int(os.environ.get("MAXJ", "4"))   # at most MAXJ searches at once (the caller checked cores_ok for MAXJ)
+    for tag, n, a, g, bx, pre in jobs:
+        for mt_, mb_, mp_ in models:
+            while sum(1 for q in procs if q[-1].poll() is None) >= MAXJ:
+                import time; time.sleep(5)
+            env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", GRIDH="0.05", HW="0.15", CLR="0.16", FASTX="0.14",
+                       GNSSCLR="1.0", GNSSVCLR="0.5", LAYS="F.Cu,In2.Cu,B.Cu,In3.Cu", MODES="A", SOFTHARD="1", FASTHARD="1", NET=n, BOX=bx,
+                       STARTPT="%.3f,%.3f" % a, GOALPT=("%.3f,%.3f" % g) if g != "REST" else "REST", NOVIAPAD="1", POURX="0.07", POURVIA="0.50")
+            env.pop("ADDROWS", None)
+            o = open(os.path.join(OUT, "lg_%s_%s.txt" % (pre, mt_)), "w")
+            procs.append((tag, n, a, g, pre + "_" + mt_, mt_, subprocess.Popen(["nice", "-n", "19", "timeout", "3000", EP, NP, mb_, mp_, os.environ["BANS"], os.path.join(OUT, pre + "_" + mt_), OUTL], env=env, stdout=o, stderr=subprocess.STDOUT)))
+    for tag, n, a, g, pre, mt_, p in procs:
+        p.wait()
+        res = [l for l in open(os.path.join(OUT, pre + ".txt")) if l.startswith("pass A")]
+        ok = res and "no link" not in res[0]
+        say("  %s %-22s %-5s (%.2f,%.2f) -> %s: %s  [%s]" % (tag, n, mt_, a[0], a[1], g if g == "REST" else "(%.2f,%.2f)" % g,
+            "free path" if ok else "NO FREE PATH", res[0].strip()[:90] if res else "no pass A line"))
