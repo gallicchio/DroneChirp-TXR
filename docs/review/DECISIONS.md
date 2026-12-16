@@ -2724,3 +2724,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       room for a via.
     - Being priced: shifting that row or the +3V3 box rail by 0.1-0.2 mm, so both nets go east directly. That frees 2
       bus slots, which would also give S_REF_MON its 0.30 mm gap.
+- **The east via wall: PPS_3V3 goes direct through one new via site; S_REF_MON's north route gets slow rules against
+  slow nets inside the J1 field (coordinator, 2026-12-16 01:34 by `date`).**
+  - **The east wall at (62.7-62.9, 51.9):**
+    - Neither shifting S_RX_SEL nor shifting the +3V3 box rail alone opens a via. The Net-(Q501-D) B pour's via ban
+      and P2C_CLK_P's 0.30 mm bar close it.
+    - The cheapest site, (62.74, 52.1), needs the box rail's In3 run moved +0.075 mm and narrowed to 0.15 mm for
+      1.5 mm. Agent 24 checks it with dc and rail_ends.
+    - It clears the pour's ban by 0.005 mm, which is legal by rule, so no gen pour change is made unless fr5's run
+      objects.
+  - **PPS_3V3 then closes directly:** 15.6 mm, 2 vias, instead of about 146 mm through the bus.
+    - Its bus slot is dropped and left empty as a spare.
+    - S_ALERT_N stays in the bus: the pinch has room for one via only.
+    - The bus is not re-laid for S_REF_MON's 0.30 mm gap, since R_GA passes with ≥ 200 mV margin at 0.25.
+  - **S_REF_MON north:** J1.23 sits in a pocket sealed on all four layers. Under 0.30 mm everywhere, even with a 4 mm
+    escape radius, no path exists. The old route used the north edge at y 0.7.
+    - **Ruling, inside the J1 field (x 28-47, y 0-16) only:** 0.16 mm from slow nets.
+    - It keeps 0.30 mm from fast nets (REFCLK, TX1 and the rest), except within 2.5 mm of J1.23, and 1.0 mm from the
+      edge, so it can't put 125 MHz spurs on the chirp's clocks.
