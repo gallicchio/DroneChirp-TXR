@@ -3613,3 +3613,39 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       deterministic on this plan, and agent 23's combined fix covers all three.
   - **fr5k** = fr5j + agent 24's stub drop + agent 23's combined, corridor-checked open fix + the fixes for items 3-6
     above (agent 24). One plan test, then seeds. Its finished boards must go below 2 open nets (the stopping rule).
+- **Agent 24's fr5k fixes are accepted. s508 finished with 3 open (coordinator, 2026-12-16 13:21 by `date`).**
+  - **Fix file:** build/rc3/a24s/rc11/fr5k/fix/a24_fr5k_fix.json (887d6d601653): 8 GND vias at the rails stage, on
+    plan_fr5j_stubs.
+    - laycheck 0 and plan_drc 0, alone and stacked on agent 23's draft.
+    - corridor.py on 5 boards: every net it touches keeps a free path, with pass-A cost up by at most 0.6.
+  - **Cavity at 11.15 GHz:**
+    - It is bounded by an In2 GND island (plan 36-44 x 94-99) whose three +3V3_RF vias stayed 0.45 mm, as stacked
+      pairs that grow_vias would not grow. On s501, and on s509 (no stacks), they grow to 0.6 and the mode is not
+      flagged.
+    - **Stitch via A at (40.5, 97.5) is accepted:** on s507 the mode goes to 11.53 GHz, drive 0.46 -> 0.26, |Z| 230 ->
+      140 Ω, not flagged; on s501 |Z| goes 84 -> 64 Ω.
+    - **Bar on fr5k's finished boards:** not flagged at k=8 or K=24, and |Z| at 11.25 GHz no higher than s501's.
+    - The In2 keep-out alternative is a gen change, kept in reserve.
+  - **The cavity gate has a blind spot:** at K=24 a second In1-In2 mode appears by REFCLK2_P (11.11 GHz, drive 0.31,
+    s504/s507), which the gate's k=8 misses.
+    - Its candidate via was dropped, since it would move s501's pocket mode onto 11.25 GHz.
+    - Agent 24 rechecks it on s509 at K=24, and costs the gate at K=24.
+  - **Return vias (G1_MQB, TX0_P) are accepted:** B is not a reference plane of either transition. G1_MQB goes F <->
+    In3, and its return via joins In1, In2 and In4. TX0_P goes In2 <-> In3 in the cold-slot bridge, where only In1
+    has fill.
+    - return_vias' "unjoined on B" is the wrong test for transitions that don't reference B. Making the gate judge the
+      transition's own reference planes is a finish-tool candidate.
+  - **TX1 off-plane:** a second In4 polygon at plan [49.5, 27.0]-[61.8, 30.0] (gen_fr5k's rc3_lanes.json
+    9f4796cc6c8b) takes pair_planes' TX1 stretch from 1.8 to 0.0 mm, with thermal unchanged.
+    - Phase 2: gen/rc3_lanes.json gets "in4_polys" with both polygons.
+  - **Fences:**
+    - ROW_AB_OUT goes back to s501's 14 vias (1.50/mm).
+    - ROW_BC_IN gets 19, with its 4.8 mm west gap staying in the triage (+2V5_CML's In2 rail, PPS_3V3/TX_EN_3V3).
+    - ROW_BB_IN gets 3 vias.
+  - **The 4 "dead rows"** are row overhangs, an unused escape, and the router's doubled track. Accepted. The optional
+    trim (408bc08378e5) is used only if they show on s509/s510.
+  - **s508** (fr5h, finished): 3 open, U102-VregIN, S_RX_SEL and C507-Pad1. SWCLK joined.
+    - fr5h's finished boards are 3 and 3. That round carried no open fixes.
+    - A seed-specific In2-In4 mode at 3.643 GHz (drive 0.77), near the 3.75 GHz fundamental, by REFCLK2_P. It comes
+      from a fill void that s508's VTUNE_MON In3 route opened.
+    - fr5k plans VTUNE_MON, and its finished boards' cavity gate must show no such mode.
