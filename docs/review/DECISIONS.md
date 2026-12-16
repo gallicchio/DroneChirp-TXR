@@ -2359,3 +2359,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **fr4** (10f7d: fr3 + B1 + escape parts 1-4a + the fast_nb fixes) gets a plan test only. Seeds wait for fr5
     (10f8 + the band design).
   - **Part 4a:** C858.2's GND fan-out via moves 0.35 mm as a planned GND tie, and SNS_SDA's pieces go from 5 to 4.
+- **fr3 passes the full bar; the finished seeds lose planned +3V3_RF vias (coordinator, 2026-12-15 20:05 by `date`).**
+  - **fr3:** kicad_rails 0 rail nets in pieces (HEAT1_I whole); zone_pieces 0 FAIL; decoupling PASS; pll_test
+    +3V3_PLL 0.731 %, +3V3_RF 0.660 %, +2V5_CML 0.123 %; +3V3 at U750 1.829 %; no new cavity mode. **fr3 is the
+    first revision-10 base that meets every plan-test bar.**
+  - **fr4c** (865661760abe) = fr3 + agent 23's escape parts 1/2/3/4a + B1 v3 + the fast_nb fixes + THERM_N's fix.
+    Its plan test is running.
+    - B1 v3 drops the west +5V branch entirely (it fed only R757/R758, under 1 mA). The pull-ups are fed at 0.2 mm
+      from the west-edge +5V rail.
+    - fastbar: 236 under 0.30 mm, with no run ≥ 2.0 mm.
+  - **Seeds 301/302's finishes:** 20 and 19 nets in pieces; fast_nb fails on 2 runs each (fixed in fr4).
+  - **dc +3V3_RF fails on both finished seeds** (1.466 % and 1.462 %, against 0.66 % planned). 21 planned +3V3_RF
+    vias present on fr1's planned board are missing from s301's finished board, so the current detours through thin
+    F and In2 track.
+    - The full freeze isn't holding through the route and finish. Agent 24 is finding the step that drops them
+      (first suspect: the router's prune of "unused" vias that join only through pours).
+    - The fix must cover every rail: protect planned rail items, or a gate that fails on any planned rail item
+      missing from the finished board. This comes before fr5's seeds.
