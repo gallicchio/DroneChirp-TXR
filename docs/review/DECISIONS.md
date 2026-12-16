@@ -3189,3 +3189,6 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Next, agent 23 checks both for room (laycheck, plan_drc, fast_nb, gnss_clear, and the box edges).
     - The one that fits, preferring TX1 (it also takes a lane off In2), becomes a lane re-plan in rc3_lanes.json for
       a plan after fr5f's seeds. lanes_same is re-based on it.
+  - (Note on 1aa15b8.) That commit of gen/tune.py also carried revision 10's two uncommitted hunks: GNSS_VICTIMS
+    gains the splitter's arms, and the J?03 jacks join J701/J801. The release line already uses both. For Phase 2's
+    three-way list, gen/tune.py counts as committed.
