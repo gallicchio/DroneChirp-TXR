@@ -643,6 +643,10 @@ KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/
 
 ## 7. Bring-up items carried forward
 
+- **GNSS injection, per board (2026-12-16):** G1_INJP's In3 row crosses under G1_D (0.034 pF, 3-D solve), which raises
+  G1's injection by about 1.4 dB, with a static phase shift, against the schematic's R813/C827 values. Measure G0's and G1's
+  injection amplitude and phase on each board, and calibrate from those, not from the schematic.
+
 - the 1562.5 MHz B1I spur;
 - DET_REF at 125 MHz;
 - validating the REF_MON counter.

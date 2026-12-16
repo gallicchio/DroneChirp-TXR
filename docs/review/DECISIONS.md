@@ -3238,3 +3238,35 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **fr5f** fails the 0-refused bar on 3 slow rows. With R506 gone, R435.1's +2V5_CML fan-out via found a new spot
     at (44.7, 129.2). **fr5g** (a1e0b660ec46) carries R435.1's fan-out as on 10f9, plus agent 23's gate fix file. It
     was launched 08:37 with DRONECHIRP_LANE_MID=1, and seeds follow on gen_fr5g.
+- **fast_return's 13 outside-box items are judged by return-loop reactance. The G1_D crossing and R510's heater via
+  are accepted (coordinator, 2026-12-16 08:48 by `date`).** Agent 23's files are in build/rc3/a23/r10/gates501/ret, xcap and fix.
+  - **Method:** ΔL = (μ0·h/π)·ln(s/1.0 mm) against a GND via at 1.0 mm, and X = 2πf·ΔL.
+    - h is the return planes' span: an upper bound with one via taking all the return, and a split estimate.
+    - Frequencies: GNSS 1.6 GHz; lane nets 1.875 GHz (and 3.75); PLL nets 1.94 GHz (0.35/tr, from the LTC6957's
+      LVPECL tr of 180 ps).
+  - **10 items pass at 2.5 Ω or less on the upper bound:** G0_D 0.39, G0_MQ 1.79, G1_D 0.39, G1_INJN 0.50, G1_INJP
+    0.51, LOOP0_N 0.60, LOOP0_P 1.72, OSCinM 2.08, SQ_N (41.2, 88.3) 1.40, TX1_P 0.70.
+    - G1_MQB is 2.62 Ω as routed and 2.00 Ω with the fix file's GND via at (53.8, 68.45), so it passes with the fix.
+  - **REF_OUT2N (41.83, 88.75)** is accepted on the split estimate, 1.57 Ω (upper bound 3.36). It is one leg of a
+    differential pair whose partner via sits 0.71 mm away. The differential return runs through the partner, so the
+    GND via carries only the common mode.
+  - **SQ_N (35.80, 89.00)** is accepted at 2.72 Ω. It carries only the LVPECL emitter-bias branch to R107 (150 Ω to
+    GND), where j2.7 Ω changes the branch's |Z| by 0.02 %. The one closer spot needs PLL_SYSREFREQ re-drawn, and the
+    planner finds no link.
+  - **G1_D (in2) is accepted.**
+    - (a) In1 GND is 100 % filled over G1_D across the crossing, out to w/2 + 3w, on s501's finished board and on the
+      fr5g model.
+    - (b) The crossing is 0.034 pF against the 0.03 bar, by a 3-D Laplace solve on s501's own copper (checked
+      against plate-plus-fringe, 0.029, and grid convergence).
+    - With R813's 1.8 k, the injection into G1 rises 1.37 dB, with a static phase shift. The excess over 0.03 pF is
+      0.25 dB.
+    - No geometric fix exists: the jog threads between G1_D's via, its return via and G1_VT's via.
+    - The injection is a calibration tone, and its level and phase are static per board. Bring-up must therefore
+      measure G0's and G1's injection amplitude and phase per board, not take them from the schematic. This is added
+      to HANDOFF section 7.
+  - **Net-(R510-Pad2)'s lone via (38.8, 57.6)** is accepted.
+    - It serves R511.1, not R510.2. Via-in-pad doesn't fit: the clean in-pad spots cross RX0's In2 pair, and the
+      others are under R903's pad, 0.14 mm from +3V3 on In2 and 0.20 mm from a 0.5 mm In3 trunk.
+    - IPC-2152 through dc.py's barrel model gives a 3.3 °C rise at 0.75 A, 68 °C at the zone's 65 °C hold, and a
+      1.2 mΩ, 0.7 mW drop.
+    - If the barrel fails, the heater string goes open, which is the safe direction.
