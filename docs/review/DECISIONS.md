@@ -2209,3 +2209,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     netlist and records an md5 info row) and gates.sh.
   - **Other netlist readers:** sim/pi reads the board or the pi json, with shunt and ferrite values in cases_pod.py.
     The release tools read hardware/ by design.
+- **HEAT1_I: no part-move or re-plan route re-links its neighbours, so a 0 Ω jumper site is priced; the C380/C381 ties
+  are approved for fr3 (coordinator, 2026-12-15 18:05 by `date`).**
+  - **Correction:** agent 23's HEAT1_I studies since 16:1x had also dropped Net-(C401-Pad1)'s and Net-(Q501-G)'s planned
+    rows. With them kept, HEAT1_I's corridor route h8 has 8 of 21 rows refused.
+  - **Item 1, a mid-corridor via site:** no single F part's move opens the corridor for a second net.
+  - **Item 2, the west endpoint:** HEAT1_I's west piece (Q501.3, R505.1) sits in a ~10 x 9 mm box walled by:
+    - Net-(C401-Pad1)'s descent over R505;
+    - +5V_HEAT's loop;
+    - the P2C and INJ1 copper;
+    - PLL_SYSREFREQ and G1_INJN to the south.
+  - **Every route found re-plans at least two other nets' planned copper, and none of them re-links.**
+  - **Ruling:**
+    - First rule out a part-free bridge under an existing non-RF passive's body.
+    - Otherwise one 0603/0805 0 Ω on HEAT1_I's ADC side, with the shunt's Kelvin node untouched. HEAT1_I is a ~10 Hz
+      sense line to U407.19's ADC through R506, carrying no load current.
+    - The netlist change (rc3_10 to rc3_10b: schematic, ERC, frozen_hw) goes to agent 24 once the site is priced.
+  - **fr3 ties:**
+    - C381.1 to R301.1's via: 5.19 mm/2 vias becomes 1.85 mm/1 via.
+    - C380: 6.68 mm becomes 1.10 mm.
+    - Both laycheck 0, gnss_clear 0.
