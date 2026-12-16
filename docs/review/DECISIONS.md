@@ -2229,3 +2229,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - C381.1 to R301.1's via: 5.19 mm/2 vias becomes 1.85 mm/1 via.
     - C380: 6.68 mm becomes 1.10 mm.
     - Both laycheck 0, gnss_clear 0.
+- **fr2b (10f7d) passes the bar apart from 2 refused rows, which fr2c fixes (coordinator, 2026-12-15 18:26 by `date`).**
+  - **On the revision-10 netlist:** heater_tj and thermal PASS (P2f 2.53 ps, Ls 0.0174 dB); sealed and zone_pieces
+    PASS; kicad_rails HEAT1_I only.
+  - **10f7d checks:** decoupling (copper path) 0 of 40 gated over, against fr1's 8; near_audit 0 of 116; checks shows
+    the same set as fr1 minus decoupling.
+  - **Rails:** dc_probe +3V3 1.829 %; pll_test PLL 0.729 %, RF 0.656 %, CML 0.123 %.
+  - **PI:** cavity has the same 4 modes (no new one); pdn 14 of 52.
+  - **Laycheck:** the WATCH, plus the 2 F9PB_PPS_IN rows that fr2c's C482.2 tie fixes.
+  - Seeds 303-304 go on fr2c if its main stage lays 0 refused.
