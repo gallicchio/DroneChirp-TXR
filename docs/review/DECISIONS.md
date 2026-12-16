@@ -2862,3 +2862,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr5b is stopped (superseded). fr5's chain finishes for the heater checks on the trim flag.
   - **Lesson:** dead copper can be load-bearing. Removing it can change how gen routes something else, so after any
     copper removal, check that nothing generated downstream moved.
+- **fr5c's rails board is clean; the Q501-D trim flag stays on (coordinator, 2026-12-16 03:07 by `date`).**
+  - **fr5c laid early 163, local 750 and main 4615 rows.**
+    - Only the 3 accepted SNS_SCL U505 rows were refused (fr5 had 29).
+    - Every rail is whole. lanes_same: 12 of 12 lanes as on pp10.
+    - Its post chain (the full bar, fast_nb with S_REF_MON fast, fanout_moves, lanes_same in board mode) is running.
+  - **The Q501-D trim, checked on fr5's chain against fr4:**
+    - heater_tj PASS: Q501 has 133.9 mm² in its window (134.2), Tj unchanged;
+    - thermal 2.53 ps / 0.0174 dB, unchanged;
+    - zone_pieces 0 FAIL, with Net-(Q501-D) one piece at 127.8 mm².
+    - The flag stays on.
+  - **The seeds** (r10_seeds_h with LANE_PIN, RAIL_TRIM and Q501D_TRIM) go after fr5c's full bar. seedpost now runs
+    rail_cover, fanout_moves and lanes_same.
