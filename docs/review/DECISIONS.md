@@ -2958,3 +2958,47 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     and serve as the tidy patch's seed check, with plan_drc in seedpost.
   - **fr5e** = fr5d + these fixes + both flags + agent 23's open-net and J1-field rows. Its plan test must show plan_drc
     at 0 on rails.kicad_pcb.
+- **Agent 23's fr5e rows plan 4 of the 6 open nets and clear its 7 KiCad conflicts. Net-(U501C--) and S_ALERT_N have
+  no clean planned link. fr5e goes ahead without them (coordinator, 2026-12-16 07:30 by `date`).**
+  - **The fix file** is a23_fr5e_fix.json (5e2c923df85d), applied after agent 24's db4a516c71f3.
+    - Composed on fr5c: laycheck refuses 0 of 5621 rows; fast_nb has no new runs; gnss_clear lists the same 3 entries.
+    - plan_drc leaves 1 conflict: the GND stub at FL2301 (18.8, 97.4). It is gen's fan-out, and agent 24's
+      "GND FL2301.2 tie r11" moves it. The judge is plan_drc on fr5e's own rails board.
+  - **Planned:**
+    - DET_REF_T: 6.1 mm, 1 via.
+    - SPI_MOSI: 15.8 mm, 4 vias, 5.8 mm on In2.
+    - Net-(C509-Pad2): 55.6 mm, 6 vias, 14.3 mm on In2.
+    - ATTA_LE: 58.6 mm, 4 vias, 19.5 mm on In2.
+    - All In2 use is under the In2 exception, taken only where no other layer had room.
+  - **J1's peg:** the S_ALERT_N and S_REF_MON rows go round it.
+    - S_REF_MON is 0.09 mm longer (0.07 %), with the same 6 vias. R154's SI is not re-run; its margins (undershoot
+      -0.32 V of -0.40, peak 3.79 V of 4.01) cannot move at that scale.
+    - Its run beside S_RX_SEL is 1.8 mm at 0.25 mm, closest 0.17 at an angle. That is inside the J1 field's 0.16 mm
+      rule.
+  - **Other fixes:**
+    - SNS_SDA's edge via moves to (0.57, 53.68).
+    - ATTB_LE's near-duplicate via pairs are gone.
+    - The SNS_SCL U505 rows are dropped, and the router's path stands.
+  - **laycheck** (0f4f127db656) now checks the J1 pegs and mounting holes at 0.20 mm, the outline at 0.30 mm, and
+    hole-to-hole at 0.25 mm, same net included. --holes-off gives the old behaviour.
+    - It also gets S_REF_MON in its fast list, with the ruled exceptions.
+    - gen's FAST_NAMES is not changed. fast_nb, which counts S_REF_MON as fast, is the gate on the finished board.
+  - **fr5c's S_ALERT_N plan has 29 dead rows that end loose.** Agent 23's drop-only fix (xfix_sa.json, 102c5898f9c3)
+    goes into fr5e, with lanes_same and plan_drc before and after.
+  - **Net-(U501C--)** (U501C's inverting input, with C503 at U501 and R506 30 mm away by HEAT1_I).
+    - The router's s501 route is 84 mm long with 8 vias.
+    - The shortest clean link is 29 mm with 3 vias, about 20 mm of it on In2, and only gen's R146.2 GND fan-out via at
+      (47.00, 115.60) blocks it.
+    - A summing node 29-84 mm long, partly in the supply layer, is the wrong place for the long run. Agent 23's
+      recommendation stands: R506 moves next to U501.9, so the long run is HEAT1_I, a low-impedance sense node.
+    - This holds only if HEAT1_I then has a clean planned link without moving other gen items. Agent 23 quantifies
+      that before the placement change, which is then checked on a pairs board built from it, with near_audit.
+    - Otherwise the fallback is to re-site R146.2's GND via with a planned tie and lay the 29 mm link.
+  - **S_ALERT_N.** Every layer, In2 included, is walled at y 64-66. The cheapest crossing (52.6 mm, 4 vias) crosses 6
+    gen items: GND vias at FL801.5 (46.30, 40.85), (55.5, 66.9), (54.4, 69.0) and (49.56, 71.36), a +3V3 via at
+    (53.0, 61.8), and S_RX_SEL's via (52.75, 62.45). Agent 23 compares three options with numbers:
+    - (a) another U407 pin, whose escape faces the bus's south end or uses PPS_3V3's spare bus slot (netlist rc3_12
+      and the firmware pin map);
+    - (b) re-siting the named vias, each with its gate effect (shunt_gnd, gnd_pad_via, decoupling, fanout_moves);
+    - (c) leaving it to the router, which failed on both seeds.
+    - The option that can be verified with the least disruption wins.

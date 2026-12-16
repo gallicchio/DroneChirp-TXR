@@ -12,7 +12,14 @@ they stood before the plan's main stage, less the vias' own hole-to-hole marks) 
 within 0.385 of another net's pour.  Prints each refused or banned row; exit 1 if any.  An entry whose net (its "net" key,
 else its name) is no net on the board is refused whole, as lay_slow refuses it (pod agent 24, 2026-12-13).  The checked rows
 are also tested against each other (other nets, shared layers, the same clearances): "CROSSED" lines (pod agent 24,
-2026-12-15)."""
+2026-12-15).
+(agent 23f, 2026-12-16; the coordinator's ruling after fr5c's KiCad conflicts by J1's peg and the west edge) the release's
+own hole and edge rules too, which the copper model above leaves out: each row keeps min_hole_clearance (0.20 mm) from
+every NPTH hole (J1's pegs, the mounting holes: a pad with no net and a drill, its copper ring if any still checked as
+copper), min_copper_edge_clearance (0.30 mm) from the board outline (and lies inside it), and each row via keeps
+min_hole_to_hole (0.25 mm, hole edge to hole edge) from every other hole on the board and in the checked rows, its own
+net's included (same-net vias under 0.10 mm apart are skipped: tidy merges them).  "HOLE" / "EDGE" / "HOLE2HOLE" reasons;
+--holes-off leaves these checks out.  Confirm a plan with tools/rc3/plan_drc.py (KiCad's DRC) on a board built from it."""
 import json, sys, math
 from shapely.geometry import Point, LineString, box, Polygon
 OFF = 25.0
@@ -23,9 +30,21 @@ plan = json.load(open(sys.argv[2]))
 args = sys.argv[3:]
 short = lambda n: n.split("/")[-1]
 geo = {L: [] for L in LN.values()}           # layer -> [(net, geom, what)]
+HOLE_CLR, EDGE_CLR, H2H, MERGE, VIA_DRILL = 0.20, 0.30, 0.25, 0.10, 0.25   # (23f) the release's .kicad_pro rules
+HOLESCHK = "--holes-off" not in sys.argv
+NPTH = []                                    # (x, y, r, label): unplated holes, every layer
+HOLES = []                                   # (x, y, r, net, label): every drilled hole on the board (pads, vias)
 for p in bd["pads"]:
     pts = p["poly"]
     cx, cy = p["x"], p["y"]
+    _dr = min(p.get("drill") or [0, 0])
+    if _dr > 0 and not p.get("smd"):
+        HOLES.append((cx, cy, _dr / 2, short(p["net"] or ""), "%s.%s hole" % (p["ref"], p["num"])))
+        if not p["net"]:
+            NPTH.append((cx, cy, _dr / 2, "NPTH %s" % p["ref"]))
+            _rp = max(math.hypot(x - cx, y - cy) for x, y in pts) if pts else 0
+            if _rp <= _dr / 2 + 0.01:        # a bare hole: no copper ring to check as copper
+                continue
     rr = [math.hypot(x - cx, y - cy) for x, y in pts]
     if len(pts) >= 12 and max(rr) - min(rr) < 0.01 * max(rr) + 1e-4:
         g = Point(cx, cy).buffer(max(rr), 32)
@@ -42,7 +61,43 @@ for t in bd["tracks"]:
 for v in bd["vias"]:
     for L in geo:
         geo[L].append((short(v[0]), Point(v[1], v[2]).buffer(v[4] / 2, 16), "via"))
+    HOLES.append((v[1], v[2], v[3] / 2, short(v[0]), "via"))
 from shapely.strtree import STRtree
+from shapely.ops import unary_union
+_bpoly = []
+for _pl in bd.get("outline", []):
+    try:
+        _bpoly.append(Polygon(_pl[0], _pl[1:]).buffer(0))
+    except Exception:
+        pass
+BOARD = unary_union(_bpoly) if _bpoly else None
+EDGE = BOARD.boundary if BOARD is not None else None
+_hx = STRtree([Point(h[0], h[1]) for h in HOLES]) if HOLES else None
+def holes_edge(r, g, hw, rows_vias=()):
+    """(23f) the reasons a row breaks the hole / edge / hole-to-hole rules: g its centre line or via centre (board + 25),
+    hw its half width (a via: VIA_D / 2)."""
+    out = []
+    if not HOLESCHK:
+        return out
+    for (hx, hy, hr, lab) in NPTH:
+        d = g.distance(Point(hx, hy)) - hr
+        if d < hw + HOLE_CLR - 1e-6:
+            out.append("HOLE %s at (%.2f,%.2f) %.3f < %.3f" % (lab, hx - OFF, hy - OFF, d, hw + HOLE_CLR))
+    if EDGE is not None:
+        d = g.distance(EDGE)
+        if not BOARD.contains(g) or d < hw + EDGE_CLR - 1e-6:
+            out.append("EDGE outline %.3f < %.3f" % (d if BOARD.contains(g) else -d, hw + EDGE_CLR))
+    if r[0] == "via" and _hx is not None:
+        for i in _hx.query(g.buffer(VIA_DRILL / 2 + H2H + 1.0)):
+            hx, hy, hr, hn, lab = HOLES[i]
+            cd = g.distance(Point(hx, hy))
+            if cd >= MERGE and cd - hr - VIA_DRILL / 2 < H2H - 1e-6:
+                out.append("HOLE2HOLE %s %s at (%.2f,%.2f) %.3f < %.3f" % (lab, hn, hx - OFF, hy - OFF, cd - hr - VIA_DRILL / 2, H2H))
+        for (vx, vy) in rows_vias:
+            cd = g.distance(Point(vx, vy))
+            if cd >= MERGE and cd - VIA_DRILL < H2H - 1e-6:
+                out.append("HOLE2HOLE row via at (%.2f,%.2f) %.3f < %.3f" % (vx - OFF, vy - OFF, cd - VIA_DRILL, H2H))
+    return out
 trees = {L: STRtree([g for _, g, _ in geo[L]]) for L in geo}
 
 if "--rows" in args:
@@ -139,6 +194,7 @@ if "--bans" in args:                   # the plan test's routes.ban_dump: the ro
 bad = 0
 nban = 0
 nrow = 0
+_rowvias = [(r[2][0] + OFF, r[2][1] + OFF) for _rec in ents.values() for r in _rec["rows"] if r[0] == "via"]
 # (pod agent 24, 2026-12-13; the coordinator 07:0x) an entry whose net is neither its "net" key nor its name as a net on this
 # board is refused whole, as lay_slow refuses it ("SLOW ROW REFUSED: no net ..."): hx1's "HEAT1_I crossing r10" had no
 # "net" key and its plan test ran 30 minutes with the crossing never laid
@@ -160,7 +216,7 @@ for name, rec in ents.items():
             (p, q), w = r[3], r[4]
             g = LineString([(p[0] + OFF, p[1] + OFF), (q[0] + OFF, q[1] + OFF)]) if p != q else Point(p[0] + OFF, p[1] + OFF)
             need, Ls = w / 2 + 0.1499, [LN[r[2]]]
-        why = []
+        why = holes_edge(r, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, _rowvias)
         for L in Ls:
             for i in trees[L].query(g.buffer(need + 0.01)):
                 n_, h, what = geo[L][i]

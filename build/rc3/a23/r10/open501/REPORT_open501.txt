@@ -1,0 +1,165 @@
+link                     full  -free -box  -reco -rail -sigr -rsig -rgnd -rrai  walls of the smaller side
+ATTA_LE_0                w     L     w     L     w     L     L     w     w      p-sig 39% r-sig 29% r-GND 23% pad 6%
+DET_REF_T_0              L     L     L     L     L     L     L     L     L      
+DET_REF_T_1              L     L     L     L     L     L     L     L     L      
+Net__C509_Pad2__0        w     L     w     L     w     L     L     w     w      p-sig 38% r-sig 30% r-GND 19% FRZ-rec 6% pad 4%
+Net__U501C____0          w     L     w     L     w     L     L     L     w      p-sig 32% r-sig 24% r-GND 15% FRZ-rec 12% p-rail 6% pad 6%
+SPI_MOSI_0               w     w     w     w     L     L     L     L     w      p-sig 40% r-sig 15% r-GND 14% pad 11% p-rail 10% pour 5% r-rail 4%
+S_ALERT_N_0              w     w     w     w     w     L     L     L     w      p-sig 33% r-GND 19% r-sig 17% p-rail 13% FRZ-rec 5% pad 4% r-rail 3% keep-out 3%
+
+link                     full  frz    plRail plSig  router none   boundary of the smaller side (full board)
+ATTA_LE_0                L     L      L      L      L      L      
+DET_REF_T_0              w     L      L      L      L      L      p-sigrow 32% r-sig 29% FRZ-record 28% r-GND 7% pad 4%
+DET_REF_T_1              L     L      L      L      L      L      
+Net__C509_Pad2__0        L     L      L      L      L      L      
+Net__U501C____0          L     L      L      L      L      L      
+SPI_MOSI_0               w     L      L      L      L      L      pad 47% r-sig 42% r-rail 4% p-railrow 4%
+S_ALERT_N_0              w     L      L      L      L      L      p-sigrow 37% r-GND 20% r-sig 17% p-railrow 10% pad 5% FRZ-record 4% keep-out 3%
+== cs_ATTA_LE_0.txt
+CUT: cost 51.7, ~34.7 mm, 4 vias, layers {'F': 161, 'B': 97, 'In3': 89} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (38.00,114.90)                                             0.20 mm at x 37.60-38.20 y 114.60-114.90
+    crosses B router GND B.Cu (38.40,115.30)-(38.00,114.90) w0.25                       0.50 mm at x 37.70-38.10 y 114.60-114.90
+    path (layer changes): F(41.30,113.70) B(41.30,113.10) In3(35.30,117.30) B(30.50,125.70) F(27.90,127.90) F(15.00,137.70)
+== cs_DET_REF_T_0.txt
+CUT: cost 11.9, ~6.9 mm, 1 vias, layers {'F': 43, 'B': 26} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses F router Net-(C507-Pad1) via (46.70,107.10)                                 0.40 mm at x 46.50-46.80 y 106.70-106.70
+    crosses F router Net-(R523-Pad1) F.Cu (48.30,110.40)-(48.30,106.20) w0.20           0.40 mm at x 48.00-48.60 y 106.50-106.50
+    crosses F router Net-(R523-Pad1) F.Cu (48.30,106.20)-(48.70,105.80) w0.20           0.30 mm at x 48.20-48.40 y 106.50-106.50
+    path (layer changes): F(46.10,105.80) B(49.70,106.50) B(51.00,108.70)
+== cs_DET_REF_T_1.txt
+CUT: cost 0.8, ~0.9 mm, 0 vias, layers {'B': 9} (RC 3 SC 50 PADC 100 HPC 300)
+    path (layer changes): B(51.00,109.30) B(51.80,109.30)
+== cs_Net__C509_Pad2__0.txt
+CUT: cost 61.7, ~41.3 mm, 4 vias, layers {'F': 123, 'In3': 279, 'B': 11} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses In3 router SPI_SCK via (41.80,112.30)                                       0.10 mm at x 41.40-41.40 y 112.10-112.10
+    crosses In3 router HEAT4_I via (38.80,122.20)                                       0.10 mm at x 38.80-38.80 y 122.60-122.60
+    crosses F router HEAT4_I via (38.80,122.20)                                         0.10 mm at x 38.80-38.80 y 122.60-122.60
+    crosses F router HEAT1_I via (40.30,122.70)                                         0.20 mm at x 40.70-40.70 y 122.80-122.90
+    crosses F router HEAT2_I via (40.80,122.20)                                         0.20 mm at x 40.80-40.90 y 122.50-122.60
+    crosses F router HEAT2_I F.Cu (40.75,121.62)-(40.80,122.20) w0.15                   0.10 mm at x 41.00-41.00 y 122.40-122.40
+    crosses F router HEAT3_I F.Cu (41.25,121.62)-(41.30,122.70) w0.15                   0.50 mm at x 41.10-41.50 y 122.30-122.40
+    crosses F router BAND_B_V1 F.Cu (41.75,121.62)-(41.80,122.20) w0.15                 0.40 mm at x 41.60-41.90 y 122.30-122.30
+    crosses F router THERM_N F.Cu (42.25,121.62)-(42.30,122.70) w0.15                   0.70 mm at x 42.00-42.60 y 122.30-122.50
+    crosses F router THERM_N via (42.30,122.70)                                         0.10 mm at x 42.70-42.70 y 122.50-122.50
+    crosses In3 router HEAT4_SET In3.Cu (49.80,130.80)-(47.70,132.90) w0.15             0.40 mm at x 49.00-49.30 y 131.30-131.60
+    path (layer changes): F(42.10,108.00) In3(42.10,108.50) F(38.80,122.60) In3(48.90,127.70) B(50.00,141.00) B(51.00,142.00)
+== cs_Net__U501C____0.txt
+CUT: cost 54.5, ~34.9 mm, 4 vias, layers {'F': 108, 'In3': 207, 'B': 34} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses In3 router HEAT4_I via (38.80,122.20)                                       0.10 mm at x 38.80-38.80 y 122.60-122.60
+    crosses F router HEAT4_I via (38.80,122.20)                                         0.10 mm at x 38.80-38.80 y 122.60-122.60
+    crosses F router HEAT1_I via (40.30,122.70)                                         0.20 mm at x 40.70-40.70 y 122.80-122.90
+    crosses F router HEAT2_I via (40.80,122.20)                                         0.20 mm at x 40.80-40.90 y 122.50-122.60
+    crosses F router HEAT2_I F.Cu (40.75,121.62)-(40.80,122.20) w0.15                   0.10 mm at x 41.00-41.00 y 122.40-122.40
+    crosses F router HEAT3_I F.Cu (41.25,121.62)-(41.30,122.70) w0.15                   0.50 mm at x 41.10-41.50 y 122.30-122.40
+    crosses F router BAND_B_V1 F.Cu (41.75,121.62)-(41.80,122.20) w0.15                 0.40 mm at x 41.60-41.90 y 122.30-122.30
+    crosses F router THERM_N F.Cu (42.25,121.62)-(42.30,122.70) w0.15                   0.60 mm at x 42.00-42.50 y 122.30-122.30
+    crosses F router BAND_A_V1 F.Cu (42.80,122.20)-(43.00,122.30) w0.15                 0.10 mm at x 42.60-42.60 y 122.40-122.40
+    crosses F router THERM_N via (42.30,122.70)                                         0.10 mm at x 42.70-42.70 y 122.50-122.50
+    path (layer changes): F(41.40,101.00) In3(41.40,102.30) F(38.80,122.60) B(46.00,126.50) F(46.00,129.80) F(45.50,129.80)
+== cs_S_ALERT_N_0.txt
+CUT: cost 76.0, ~53.5 mm, 2 vias, layers {'F': 42, 'B': 344, 'In3': 149} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (46.30,40.85)                                              0.60 mm at x 46.60-46.60 y 40.60-41.10
+    crosses B router G1_VT B.Cu (47.70,58.90)-(43.70,59.00) w0.15                       0.60 mm at x 45.50-45.50 y 58.70-59.20
+    crosses B router TP_G1_D B.Cu (48.25,61.20)-(44.49,60.67) w0.20                     0.60 mm at x 45.10-45.10 y 60.50-61.00
+    crosses B router GND via (49.70,67.40)                                              0.10 mm at x 49.30-49.30 y 67.40-67.40
+    crosses In3 router GND via (49.70,67.40)                                            0.10 mm at x 49.30-49.30 y 67.40-67.40
+    crosses In3 router GND via (49.56,71.36)                                            0.50 mm at x 49.20-49.60 y 71.00-71.40
+    crosses In3 router PLL_SYSREFREQ In3.Cu (48.70,73.80)-(48.80,73.70) w0.15           0.40 mm at x 48.50-48.70 y 73.80-74.10
+    crosses In3 router PLL_SYSREFREQ In3.Cu (48.70,79.00)-(48.70,73.80) w0.15           0.30 mm at x 48.80-49.00 y 74.20-74.40
+    path (layer changes): F(46.30,30.30) B(43.80,34.40) In3(49.30,67.40) In3(50.30,82.20)
+== cs_SPI_MOSI_0.txt
+CUT: cost 45.8, ~38.1 mm, 2 vias, layers {'F': 27, 'In3': 111, 'B': 243} (RC 3 SC 50 PADC 100 HPC 300)
+    path (layer changes): F(43.40,80.30) In3(46.00,80.80) B(48.50,91.80) B(47.70,116.00)
+== cf_ATTA_LE_0.txt
+CUT: cost 54.9, ~34.0 mm, 4 vias, layers {'B': 83, 'In3': 51, 'F': 206} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (38.00,114.90)                                             0.20 mm at x 37.60-38.20 y 114.60-114.90
+    crosses B router GND B.Cu (38.40,115.30)-(38.00,114.90) w0.25                       0.50 mm at x 37.70-38.10 y 114.60-114.90
+    crosses F router VIO_MON F.Cu (32.50,120.90)-(33.40,120.90) w0.20                   0.30 mm at x 33.40-33.40 y 121.00-121.20
+    path (layer changes): B(41.20,113.00) In3(35.70,116.00) F(33.40,121.00) B(30.50,125.70) F(27.90,127.90) F(15.00,137.70)
+== cf_DET_REF_T_0.txt
+CUT: cost 0.0, ~0.1 mm, 0 vias, layers {'In3': 1} (RC 3 SC 50 PADC 100 HPC 300)
+    path (layer changes): In3(52.60,109.80) In3(52.60,109.80)
+== cf_DET_REF_T_1.txt
+CUT: cost 0.0, ~0.1 mm, 0 vias, layers {'In3': 1} (RC 3 SC 50 PADC 100 HPC 300)
+    path (layer changes): In3(52.60,109.80) In3(52.60,109.80)
+== cf_Net__C509_Pad2__0.txt
+CUT: cost 61.5, ~35.3 mm, 4 vias, layers {'F': 65, 'In3': 277, 'B': 11} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses F router GND via (43.10,109.20)                                             0.40 mm at x 42.70-43.00 y 109.30-109.60
+    crosses F router SWDIO via (44.70,111.10)                                           0.10 mm at x 44.40-44.40 y 110.90-110.90
+    crosses F router SWDIO F.Cu (44.80,111.10)-(44.70,111.10) w0.15                     0.10 mm at x 44.50-44.50 y 110.90-110.90
+    crosses F router SWDIO F.Cu (47.80,108.10)-(44.80,111.10) w0.15                     0.20 mm at x 44.60-44.70 y 111.00-111.10
+    crosses In3 router SWDIO In3.Cu (44.70,111.10)-(44.90,111.30) w0.15                 0.50 mm at x 44.70-45.10 y 111.10-111.30
+    crosses In3 router SWDIO In3.Cu (45.00,111.30)-(45.20,111.50) w0.15                 0.30 mm at x 45.20-45.40 y 111.40-111.60
+    crosses In3 router SWDIO In3.Cu (45.20,111.50)-(45.20,115.10) w0.15                 0.90 mm at x 45.20-45.50 y 111.70-114.80
+    crosses F router HEAT2_SET via (45.20,118.30)                                       0.10 mm at x 45.40-45.40 y 118.00-118.00
+    crosses F router HEAT2_SET F.Cu (44.12,118.25)-(45.20,118.30) w0.15                 0.30 mm at x 45.20-45.40 y 118.10-118.30
+    crosses In3 router HEAT2_SET In3.Cu (45.30,118.50)-(47.00,120.20) w0.15             0.40 mm at x 45.20-45.50 y 118.30-118.30
+    crosses In3 router HEAT2_SET via (45.20,118.30)                                     0.10 mm at x 45.60-45.60 y 118.30-118.30
+    crosses In3 router +3V3 via (47.60,120.40)                                          0.30 mm at x 47.80-48.00 y 120.00-120.20
+    crosses In3 router NRST via (48.40,127.10)                                          0.10 mm at x 48.00-48.00 y 127.30-127.30
+    crosses In3 router HEAT4_SET In3.Cu (49.80,130.80)-(47.70,132.90) w0.15             0.40 mm at x 49.00-49.30 y 131.30-131.60
+    path (layer changes): F(42.40,108.70) In3(44.70,111.10) F(45.20,114.80) In3(45.20,118.30) B(50.00,141.00) B(51.00,142.00)
+== cf_Net__U501C____0.txt
+CUT: cost 57.4, ~33.8 mm, 3 vias, layers {'F': 100, 'In3': 205, 'B': 33} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses In3 router PLL_SYNC via (39.30,112.80)                                      0.40 mm at x 38.90-39.20 y 112.40-112.70
+    crosses In3 router MON_5V via (38.30,122.70)                                        0.40 mm at x 38.40-38.70 y 122.30-122.50
+    crosses In3 router HEAT4_I via (38.80,122.20)                                       0.10 mm at x 38.80-38.80 y 122.60-122.60
+    crosses F router HEAT4_I via (38.80,122.20)                                         0.20 mm at x 38.80-38.90 y 122.60-122.60
+    crosses F router S_ALERT_N F.Cu (39.25,121.62)-(39.30,122.70) w0.15                 0.60 mm at x 39.00-39.50 y 122.20-122.60
+    crosses F router MON_2V5_CML F.Cu (39.75,121.62)-(39.80,122.20) w0.15               0.40 mm at x 39.60-39.90 y 122.00-122.10
+    crosses F router HEAT1_I F.Cu (40.25,121.62)-(40.30,122.70) w0.15                   0.50 mm at x 40.00-40.40 y 122.00-122.00
+    crosses F router HEAT2_I F.Cu (40.75,121.62)-(40.80,122.20) w0.15                   0.60 mm at x 40.50-41.00 y 122.00-122.00
+    crosses F router HEAT3_I F.Cu (41.25,121.62)-(41.30,122.70) w0.15                   0.50 mm at x 41.10-41.50 y 122.00-122.00
+    crosses F router BAND_B_V1 F.Cu (41.75,121.62)-(41.80,122.20) w0.15                 0.40 mm at x 41.60-41.90 y 122.00-122.00
+    crosses F router THERM_N F.Cu (42.25,121.62)-(42.30,122.70) w0.15                   0.70 mm at x 42.00-42.60 y 122.00-122.50
+    crosses F router THERM_N via (42.30,122.70)                                         0.10 mm at x 42.70-42.70 y 122.60-122.60
+    path (layer changes): F(41.40,101.00) In3(41.40,102.30) F(38.80,122.60) B(46.00,126.50) B(45.90,129.70)
+== cf_S_ALERT_N_0.txt
+CUT: cost 128.0, ~56.8 mm, 4 vias, layers {'F': 36, 'B': 427, 'In3': 105} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (46.30,40.85)                                              0.60 mm at x 46.60-46.60 y 40.60-41.10
+    crosses B slow G1_VT B.Cu (47.70,58.90)-(43.70,58.90) w0.15                         0.70 mm at x 45.40-45.40 y 58.60-59.20
+    crosses B router TP_G1_D B.Cu (48.25,61.20)-(44.49,60.67) w0.20                     0.60 mm at x 45.10-45.10 y 60.50-61.00
+    crosses B router DET_CLK_IN B.Cu (45.20,66.50)-(44.50,65.80) w0.20                  0.40 mm at x 44.80-45.10 y 66.10-66.40
+    crosses B router DET_CLK_VINM B.Cu (43.90,67.40)-(42.90,67.40) w0.20                0.20 mm at x 43.70-43.70 y 67.10-67.70
+    crosses B router DET_CLK_VINM B.Cu (44.00,67.50)-(43.90,67.40) w0.20                0.50 mm at x 43.70-43.70 y 67.20-67.60
+    crosses B router GND via (43.55,67.90)                                              0.10 mm at x 43.70-43.70 y 67.80-67.80
+    crosses In3 router GND via (43.55,67.90)                                            0.30 mm at x 43.70-43.90 y 67.80-67.90
+    crosses In3 router +3V3_RF via (42.70,68.80)                                        0.60 mm at x 42.60-43.10 y 68.90-68.90
+    crosses In3 router GND via (42.10,69.00)                                            0.70 mm at x 41.90-42.50 y 68.90-68.90
+    crosses B router GND B.Cu (42.50,69.40)-(42.10,69.00) w0.25                         0.10 mm at x 41.90-41.90 y 68.90-68.90
+    crosses B router GND via (42.10,69.00)                                              0.10 mm at x 41.80-41.80 y 68.80-68.80
+    crosses B router GND via (39.95,69.95)                                              0.60 mm at x 40.10-40.10 y 69.60-70.10
+    crosses B router GND B.Cu (39.23,70.79)-(40.00,70.50) w0.25                         0.70 mm at x 40.10-40.10 y 70.20-70.80
+    crosses B router GND B.Cu (40.77,70.79)-(40.00,70.50) w0.25                         0.10 mm at x 40.10-40.10 y 70.90-70.90
+    crosses B router GND via (40.44,70.94)                                              0.10 mm at x 40.10-40.10 y 71.00-71.00
+    crosses In3 router +3V3_PLL via (44.30,74.10)                                       0.40 mm at x 43.90-43.90 y 73.90-74.20
+    crosses In3 router PLL_SYSREFREQ In3.Cu (48.70,79.00)-(48.70,73.80) w0.15           0.70 mm at x 48.40-49.00 y 77.60-77.60
+    path (layer changes): F(47.20,31.00) B(43.70,34.50) In3(43.70,67.80) B(41.90,68.90) In3(43.80,73.70) In3(51.00,78.20)
+== cf_SPI_MOSI_0.txt
+CUT: cost 9.2, ~4.0 mm, 1 vias, layers {'In3': 14, 'B': 26} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router DET_CLK B.Cu (49.40,88.00)-(48.20,86.80) w0.15                     0.40 mm at x 48.30-48.60 y 86.90-87.20
+    path (layer changes): In3(48.20,84.80) B(48.30,86.00) B(48.40,88.50)
+== sa_cut_rails.txt
+CUT: cost 83.2, ~52.6 mm, 4 vias, layers {'F': 81, 'B': 304, 'In3': 141} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (46.30,40.85)                                              0.60 mm at x 46.60-46.60 y 40.60-41.10
+    crosses F router +3V3 via (53.00,61.80)                                             0.10 mm at x 52.60-52.60 y 61.80-61.80
+    crosses F router +3V3 F.Cu (53.80,62.60)-(53.00,61.80) w0.25                        0.30 mm at x 52.70-52.90 y 61.80-61.80
+    crosses B router +3V3 via (53.00,61.80)                                             0.50 mm at x 52.90-53.10 y 61.80-62.20
+    crosses B router S_RX_SEL via (52.75,62.45)                                         0.20 mm at x 53.20-53.20 y 62.40-62.50
+    crosses B router GND via (55.50,66.90)                                              0.50 mm at x 55.20-55.60 y 66.70-67.10
+    crosses In3 router GND via (55.50,66.90)                                            0.30 mm at x 55.60-55.60 y 67.10-67.30
+    crosses In3 router GND via (54.40,69.00)                                            0.70 mm at x 54.10-54.70 y 69.30-69.30
+    crosses In3 router GND via (49.56,71.36)                                            0.50 mm at x 49.20-49.60 y 71.00-71.40
+    path (layer changes): F(47.20,31.00) B(43.70,34.50) F(48.50,59.40) B(52.90,61.80) In3(55.60,67.10) In3(51.70,77.50)
+== atta_cut.txt
+CUT: cost 49.1, ~31.2 mm, 2 vias, layers {'B': 131, 'F': 39, 'In3': 142} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses B router GND via (38.00,114.90)                                             0.20 mm at x 37.60-38.20 y 114.60-114.90
+    crosses B router GND B.Cu (38.40,115.30)-(38.00,114.90) w0.25                       0.50 mm at x 37.70-38.10 y 114.60-114.90
+    crosses B router +3V3 via (35.30,116.30)                                            0.70 mm at x 35.40-35.70 y 116.20-116.70
+    crosses B router +3V3 via (35.70,116.70)                                            0.40 mm at x 35.40-35.70 y 116.80-117.10
+    crosses B router FF_EN_B via (34.70,118.20)                                         0.70 mm at x 34.40-35.00 y 118.50-118.50
+    path (layer changes): B(41.10,112.90) F(32.20,122.40) In3(29.00,125.60) In3(15.00,137.30)
+== u5_cut.txt
+CUT: cost 39.6, ~29.3 mm, 3 vias, layers {'F': 31, 'In2': 205, 'B': 57} (RC 3 SC 50 PADC 100 HPC 300)
+    crosses In2 router GND via (47.00,115.60)                                           0.90 mm at x 46.90-46.90 y 115.20-116.00
+    path (layer changes): F(41.40,101.00) In2(41.70,104.00) B(46.90,118.50) In2(46.90,124.10) In2(46.20,129.80)
