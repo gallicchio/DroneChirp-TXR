@@ -2579,3 +2579,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     channel there.
     - If the pin-to-slot links (zb) close all 8 nets and S_RX_SEL, the band is closed and fr5 goes ahead.
     - If a link fails, the TX0_GND flag is the first fallback, then 2a.
+- **The bus's pin links fail at the south end; S_REF_MON is a 125 MHz clock that no check treats as fast
+  (coordinator, 2026-12-16 00:02 by `date`).**
+  - **zb's links:** they joined VIO, S_REF_MON and R_GA, then failed on SZG_SDA (south), SNS_CML (north) and SZG_SCL
+    (north).
+    - The 8 slot ends sit at 0.4-0.8 mm pitch above a through-hole connector at x 3.5-8, y 68.5-73, so the south
+      fan-out must be planar.
+    - zc re-runs with the slots reassigned in planar order. The bus itself is unchanged.
+  - **S_REF_MON** is J1.23/J1.27 to U105.5: an SN65LVDS2 at VIO, LVCMOS at 125 MHz in flight, with no series
+    resistor. It is not in FAST_NAMES, so neither the router nor fast_nb/fastbar has treated it as fast.
+    - On 10f8 it runs from U105 (21.75, 92.0, B) through the band bus to J1.
+  - **Ruling:**
+    - S_REF_MON is fast in the band. Its VIO neighbour may stay at 0.16 mm, since VIO is U105's decoupled supply and
+      acts as a guard. Its other neighbour (R_GA) gets ≥ 0.30 mm, and agent 23 re-lays the bus to fit that.
+    - Agent 24 checks S_REF_MON's signal integrity: an unterminated line, edges that must be monotonic through the
+      FPGA threshold at VIO 1.8/2.5/3.3 V, or a counter double-counts.
+    - Agent 24 also checks the bus's crosstalk: S_REF_MON into R_GA and the SZG I2C pair, PPS_3V3 into SNS_CML.
+    - A series resistor at U105.5 would be a schematic change, ruled on the evidence.
+  - **VIO's drop** on the laid copper is 0.82 Ω, 6.6 mV at 8 mA (0.4 % at 1.8 V). It stays a signal track.
