@@ -2376,3 +2376,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       (first suspect: the router's prune of "unused" vias that join only through pours).
     - The fix must cover every rail: protect planned rail items, or a gate that fails on any planned rail item
       missing from the finished board. This comes before fr5's seeds.
+- **Placement 10f8 (the LEDs south) gives the band +5 / +10 crossings of margin, with no fence changes
+  (coordinator, 2026-12-15 20:12 by `date`).**
+  - **The demand count is corrected** from 17 to 16, because a nameless net had been counted. It is 14 on 10f8.
+  - **Supply:** B1 v3's removal of +5V's whole west branch raised supply at the cut to 19 / 24 (4- and 8-neighbour
+    lattice). That is why 1b (TX0's fence vias) gains nothing now, so it is dropped and TX0 needs no EM. 1a is moot.
+  - **10f8 = 10f7d** with D402 at (31.75,111.25) and D403 at (28.5,111.25), beside R439/R440.
+    - move_check is clear; near_audit PASS (116 rows, 0 over).
+    - The two LED crossings (134 mm and 31 rows) give way to 5-7 mm local links.
+    - It is staged in tools/rc3 (05e7a547157a). pp9 runs on it before any build uses it.
+    - The cover has no LED window, so LED visibility is a bring-up matter with the cover off.
+  - **Option 4** (two fence-via gaps, +2) is slack: EM at low priority, and adopted only if it passes.
+  - **Next:**
+    - the band design: all 14 crossings re-planned together into max-flow channels on 10f8;
+    - the rail-protection fix for the planned vias the finished seeds lose;
+    - then fr5 and its seeds.

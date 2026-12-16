@@ -1,0 +1,21 @@
+{
+ "note": "Pod layout agent 23f (2026-12-15): 10f8 = 10f7d + the coordinator's option 2 (the band study: D402-K and D403-A were 2 of the 7 planned crossings of the y 30-66 band, demand -2): the status LEDs D402 (LED_LOCK via R439) and D403 (HEAT_ARM via R440) from y 19.3 (north) to y 111.25, side by side 3.25 mm apart under one new cover window, beside their resistors R439/R440 (which stay): D402 (15.50,19.30) -> (31.75,111.25), D403 (19.00,19.30) -> (28.50,111.25), both rot 0, F. D402.1 (cathode) 4.0 mm from R439.2, D403.2 (anode) 4.9 mm from R440.2. D402-K's 134 mm planned run and D403-A's In3 rows are dropped for short local rows. Checks: move_check (v12 plan board = fr2d rails + fr3 + escape parts 1-4a, crtyd_pp8): courtyard clear, copper clear, no fast copper within 2 mm; near_audit on this placement: PASS (NEAR 116 rows, NTC 2/2). The cover gets a window over (26.8-33.5, 110.5-112.0) (the coordinator).",
+ "moves": [
+  [
+   "D402",
+   "at",
+   31.75,
+   111.25,
+   0.0,
+   "F"
+  ],
+  [
+   "D403",
+   "at",
+   28.5,
+   111.25,
+   0.0,
+   "F"
+  ]
+ ]
+}
