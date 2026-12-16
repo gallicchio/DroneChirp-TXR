@@ -3057,3 +3057,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     stretch of 1 mm or more with no adjacent plane. This is pair_planes' test for single-ended nets.
   - laycheck 74b07f1d2541 counts slots at 0.80. FASTSLOT lines flag the rows whose plane cover must be checked from a
     fill.
+- **S_ALERT_N has a clean planned link for fr5f (coordinator, 2026-12-16 08:05 by `date`).**
+  - Agent 23's a23_fr5f_salert.json (d6bf4d546fb9) applies on fr5es + r506_fix. It changes no gen item, part or net.
+  - **S_ALERT_N:** 75.4 mm with 1 via, from the west bus's end (8.0, 66.0) to its planned copper by U407.17: In3
+    58.1, In2 17.3.
+    - The In2 is under the exception. With REFBUF_SEL's row kept, no F, B or In3 link exists, and REFBUF_SEL has no
+      re-link of its own.
+    - S_ALERT_N drops 161.4 mm of dead or open-ended planned rows plus a 10.4 mm stub.
+  - **TX_EN_3V3** is re-linked as F 1.3 + In3 14.6 mm with no via. That is 3.9 mm longer, with one via and one In2
+    run fewer.
+  - **Net-(Q504-G)** is re-linked as 17.9 mm with 1 via, 0.7 mm longer. Its nearest GNSS copper (G0_BP) is 4.90 mm
+    away.
+  - **Composed on fr5c + fr5e + R506 + xfix_sa:** laycheck 0 of 5632, FAST 0; dead.py 0 on the changed nets;
+    plan_drc shows only FL2301's stub, which agent 24's tie moves; fast_nb and gnss_clear unchanged.
+  - **fr5f** = fr5es + r506_fix + this, on placement 10f10. Every net open on s501/s502 now has planned copper or a
+    plan fix.
