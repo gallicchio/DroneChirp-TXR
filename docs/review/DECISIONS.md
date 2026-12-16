@@ -2391,3 +2391,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - the band design: all 14 crossings re-planned together into max-flow channels on 10f8;
     - the rail-protection fix for the planned vias the finished seeds lose;
     - then fr5 and its seeds.
+- **The finished seeds lose planned rail copper to the router's prune; the fix is a plan trim, a flagged gen patch and
+  two checks (coordinator, 2026-12-15 20:14 by `date`).**
+  - **The pour hypothesis is ruled out:** none of the 21 missing +3V3_RF vias is a pour-only join.
+  - **The mechanism** is routing.py's Router.prune(), run on every net after the repairs.
+    - A track with one loose end is removed whole if the net keeps its piece count. A via joining fewer than 2 layers
+      is removed.
+    - +3V3_RF's F rail of record ran 2.3 mm past the east link's T. Prune removed the whole 9.7 mm row, its via
+      became one-layer and went, and the east link was pruned in cascade.
+    - dc fell back to the no-link value, 1.466 %.
+  - **On s301's finished board,** 20 vias and 54 rows of planned rail are missing on 6 nets. Most are dead copper:
+    HEAT1_I's dead pieces, and +5V's unfed west rail. The live loss is +3V3_RF's east link. The router lost them; the
+    finish's 15_clean took only the dangling remnants.
+  - **Fix:**
+    1. The plan trims the three tails that run past a junction (+3V3_RF, +5V_HEAT, +3V3_PLL) and drops the dead stubs
+       and one-layer rail vias. rail_ends must exit 0 on the planned board before launch.
+    2. A gen patch cuts a rail track back to its last junction instead of removing it whole. It goes behind a flag,
+       with a flag-off identity test; fr5's seeds run with it on.
+    3. rail_cover after the finish fails on any planned rail item missing beyond 0.5 mm.
+    - rail_ends and rail_cover become standing checks.
