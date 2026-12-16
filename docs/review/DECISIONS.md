@@ -2562,3 +2562,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       slots, and then only behind a flag with an identity test, staying inside TX0's reserve, with each TX0 via
       keeping a return via within 1.0 mm.
     - **3 UB_FENCE vias (G0_UB) and 2 G0_O1 fence vias are held fixed:** they are GNSS fences.
+- **The corridor bus is laid: 8 slots for the 8 open crossings, with no gen change (coordinator, 2026-12-15 23:53 by `date`).**
+  - **Agent 23's recount:**
+    - With only the 3 edge-stitching vias and the +3V3_RF via moving (bus z0), the corridor takes 8 laid slots in
+      all 3 tie orders and the best of 12 random orders.
+    - Moving the 4 TX0_GND vias (a gen change) gives 7-9.
+    - 2b's B jogs add capacity only together with TX0_GND, so 2b is dropped.
+  - **Bus z0** (esc/y7bus_fix.json 5715331bf01f; stage local):
+    - 182 rows: 0.15 mm tracks, 12 vias, 422 mm in all, mostly In3; laycheck 0 refused.
+    - The +3V3_RF jog moves one via and drops an F bulge. pll_test is pending.
+  - **Slots are chosen by brute force over every assignment:**
+    - PPS_3V3 sits on the outer slot, its only neighbour S_ALERT_N.
+    - No analog line runs beside PPS_3V3.
+    - SNS_CML runs 11.3 mm beside SZG_SDA; VIO guards between the groups.
+  - **Ruling: no gen change for a spare.** Every band crossing is a planned slot, so the router needs no free
+    channel there.
+    - If the pin-to-slot links (zb) close all 8 nets and S_RX_SEL, the band is closed and fr5 goes ahead.
+    - If a link fails, the TX0_GND flag is the first fallback, then 2a.
