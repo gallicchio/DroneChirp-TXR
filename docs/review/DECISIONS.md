@@ -3327,3 +3327,31 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     They are not release candidates.
   - r10_seeds_h.sh never passed C381_NONE. r10_seeds_i.sh passes it and checks each flag's patch in GEN. Seeds before
     fr5e were not affected.
+- **spacing_3w pairs a pair's legs by pin function. acid_trap and pdn's three ports are ruled (coordinator, 2026-12-16 09:14 by
+  `date`).**
+  - **tools/rules_check.py** (shared; 0e0319ee2f85) is agent 23's rules_check_pairs.patch. _pin_partners pairs a part's
+    F_N/FN/F- signal pins with F/F_P/FP/F+, so CLK_Q2P pairs with Net-(U103-Q2_N) and the samplers' CK/CKB etc. pair
+    up.
+    - s501: 365 to 254 pairs. RC2.1: 71 to 38.
+    - On the ECP5's board, old and new give the same spacing_3w (688), and the whole report differs only in the
+      order of two tied netclass counts. Pushed to the ECP5 with parity_check --push.
+  - **spacing_3w's remaining 254 (RC2.1 38)** are lane and clock pairs beside slow nets.
+    - RC3 gates that crosstalk with measured checks RC2.1 never had: fast_nb (0 runs), clk_clear (0 FAIL),
+      gnss_clear, and the SI crosstalk cases (67 mV worst against 0.30 V).
+    - The 3W/4W heuristic is judged by those gates. It is accepted, and re-spacing would mean re-planning the lanes.
+  - **acid_trap:** s501 has 79 acute joints (RC2.1 46). The plan's 9 get doglegs (a23_acid_doglegs.json,
+    5dd7afc8a00f, to agent 24), leaving 70: 50 involving the router and 20 from gen's own fan-outs.
+    - Accepted as a DFM advisory, with the count recorded.
+    - If the fab's own DFM review of the Gerbers, at order time, holds any of them, those are fixed then.
+  - **pdn:** a failing port is judged by agent 23's zxi.py: the sum over the rail's ports of |Z|·dI, each load at its
+    own current and in its own band, with a bar of 1 % of the rail.
+    - U501 (TLV9064, +5V) passes: 13.3 mV from its own current. The heater strings' 74-235 mV through the shared
+      feed is a DC shift, already inside dc's 1.9 % against 3 %, and it reaches the set point through 80 µV/V PSRR
+      as 7-19 µV.
+    - U812 (HD3SS3212 switch, +3V3_RF) passes: 2.6 mV, or 12.5 mV with the target's ADL5904 steps, against
+      32.9 mV.
+    - R815 (G1_Q's 49.9 Ω pull-up, +2V5_CML) is accepted. Noise from the other loads is 11 mV, under 25.1 mV.
+      - Its own Q/QB term is 31.6 mV, but it is edge-synchronous: the pair's feed inductance against 100 Ω settles in
+        about 32 ps, 12 % of a bit, so it shapes the edge rather than adding noise at the sample.
+      - RC2.1's and G0's pairs sit at 27.6-28.4 mV.
+      - Moving C834 to R815.1, as G0 has it, is noted for any later placement revision. It isn't taken now.
