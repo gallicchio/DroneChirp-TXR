@@ -3270,3 +3270,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - IPC-2152 through dc.py's barrel model gives a 3.3 °C rise at 0.75 A, 68 °C at the zone's 65 °C hold, and a
       1.2 mΩ, 0.7 mW drop.
     - If the barrel fails, the heater string goes open, which is the safe direction.
+- **Lane balance: neither move fits, and the midpoint tune stands as the fix (coordinator, 2026-12-16 08:52 by `date`).**
+  - **Option 2 (TX1's In2 run to F) is blocked:** F carries G1_SP's 0.29 mm row across x 50-69.3 at y 34.8 (the
+    P29 GNSS victim), ISNS_RF's 0.6 mm trunk, R495's shunt pads and F9PB_3V3. At most 0.5 mm of F is free.
+  - **Option 1 (TX0's F run to In2)** needs In3 whole under the new In2 legs (in3_clear, launch_check --in2). In3 there
+    carries the 7-net west bus, 30.5 mm of it in reach. Moving the bus west is blocked by TX0's return vias. Moving it
+    east pushes it 0.8-1.6 mm into the lane-0 EM box. That is a bus re-plan plus a lane-0 EM re-run for a predicted
+    1.8 ps worst corner, and is not taken.
+  - **The midpoint tune stands** (DRONECHIRP_LANE_MID=1 in every finish; 4.7 of 5.0 ps on s501).
+    - The tune's aim comes from pair_skew's own corner runs, the code the gate uses, so the linear model's 0.4 ps
+      fit error does not enter the gate's result.
+    - The corner spread moves only when the lanes' layer mix moves. lanes_same guards that, and every seed's finish
+      re-reads it.
+  - **Option (c)**, lane 1's clock CLK_Q2 F run to In2 (about 5.4 mm, predicted 2.8 ps), is checked for room after
+    fr5g's seeds, at low priority. It sits in the GNSS centre's crowd beside the pinned CLK_Q2 lane.
+  - **Bring-up:** measure lane-to-lane skew on the built board through the LOOP paths. Added to HANDOFF section 7.
