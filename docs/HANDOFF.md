@@ -82,6 +82,27 @@ Read these, in this order:
     - gen/ against the run copies: phase2_threeway.txt.
   - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
     bring the owner 8 layers or an I2C expander, with numbers.
+- **Wednesday afternoon (to 2026-12-16 14:55 by `date`).** Owner prompt 104 asked whether the work was progressing or
+  flip-flopping.
+  - **Open nets on finished boards by plan round:** fr5c 5/6, fr5d 4/5, fr5g 2/2, fr5h 3/3, fr5j 3/3. fr5h and fr5j
+    carried no open-net fixes.
+  - **Part of it was flip-flopping.** fr5e's escapes took the corridors of U102-VregIN and C507-Pad1. The cause is a
+    north-south wall at x 44-45, y 101-125: TX_EN_3V3's F band, REF_PAD's B row and SPI_SCK's In3.
+  - **corridor.py** (build/rc3/a23/r11/tools) is now a bar on every fix file. It runs on at least 4 boards, and any
+    net displaced or lengthened by more than 10 mm is planned in the same file.
+  - **Defects found and fixed at the source:**
+    - 37 stacked vias and 173 doubled tracks (DRONECHIRP_VIA_NOSTACK, TRACK_NOSTACK, TIDY_DEDUP, GROW_DEDUP; plan_drc
+      now counts co-located holes);
+    - 3 dead pocket stubs;
+    - the +3V3_HEAT twin via (HEAT33_VIA=resite);
+    - clean_drc's wrong-end cut and its whole-round undo (CLEAN_END, CLEAN_ITEM_UNDO);
+    - the cavity gate's k=8 blind spot (DRONECHIRP_CAVITY_K=24);
+    - an In2-In4 pocket at 7.7 GHz by SQ_P (an In2 GND keep-out, DRONECHIRP_IN2_KEEPOUT_SQP);
+    - TX1's off-plane In3 stretch (a second In4 polygon).
+  - **fr5k is the main line:** plan 1bb0e8c87937, which passes its plan test. Its seeds 511/512 wait for cores_ok
+    (build/rc3/a24s/fr5k_seeds_wait.sh). C507-Pad1 is still open by plan, and its fix (a jog in REF_PAD's B row, or
+    turning C507) goes in fr5l.
+  - **The stopping rule is applied to rounds that carry open-net fixes.** fr5k's finished boards must go below 2.
 
 ### 2-00. Tuesday 2026-12-15, after the owner's pause (Prompts 101-103; `date` read 2026-12-15 19:01 at this update). This supersedes 2-0 where they differ
 
@@ -656,6 +677,9 @@ build/rc3/a22_pgids.txt was checked.*
 | s6_list.py | S6's EM list by box, from gates.sh's outputs |
 | tools/translate_board.py --hug | the board on its sheet |
 | tools/parity_check.py | keeps the two repos' shared files identical |
+| plan_drc.py | KiCad's DRC on a planned board: copper, holes (co-located too), edge; 0 is the bar |
+| build/rc3/a23/r11/tools/corridor.py | the corridors a fix's new rows take from other nets, and each net's free path with and without the fix |
+| build/rc3/a24s/post/lanes_same.py, rc11/pvstack/dup_tracks.py | lane copper unchanged by later stages; doubled tracks and stacked vias |
 
 KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/micromamba/envs/em/bin/python.
 
