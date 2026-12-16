@@ -897,3 +897,98 @@ pll_test.sh, wait_ev.sh, hx2_launch.sh, ls1_launch.sh.  Coming with hx3: the RX1
   Verdict: Q501-G's link and the RF link both work as designed; hx2 is not a base (+3V3 in pieces, PLL).  Tuesday: the
   freeze-every-rail direction above.  Run pruned to the keep-list (rails.kicad_pcb + bans.npz kept).
 - STOPPED AT THE PAUSE: no process of mine runs on bell; every PGID in build/rc3/a24s_pgids.txt has ended or was stopped.
+
+## 15:20 (by `date`) Tue 12-15: fr1 (the full rail freeze), the GNSS rule, fr2 prep -- CURRENT
+Resumed 14:00 (pause over).  Order of record (the coordinator 14:00 + later): laycheck intra-row check (DONE, installed
+b1d1d7680f94); fr1 = rr4b's in-box rails frozen ("<net> box rails r10") + RF east link v3 (re-drawn round rr4b's +5V)
++ PLL link v6 + U750 feed v3 + Q501-G's via moved to (79.1,62.55) (APPROVED as built 14:5x); seeds 301-302 on fr1 when it
+passes rr2's bar, with DRONECHIRP_HALO_GNSS=1 (identity passed); fr2 = fr1 + agent 23's rows + the GNSS-rule fixes, on
+the FINAL placement agent 23 hands over (10f7b/10f7c; NOT the installed 10f7); seeds 303-304 on fr2; lane-0 EM box on a
+seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, TX_EN / SZG_SCL), lane-1 EM on fr2.
+- fr1: build/rc3/a24s/gen_fr1 (cp of gen_rr4b, plan 05fb1f171c26, 176 entries), run a24s_fr1 PGID 1851698, launched 14:36,
+  ended 14:59: 150/118/4339 laid, 0 refused, rails in pieces HEAT1_I only.  Chain (nr4_chain + dc_loads, PGID 1851887):
+  7 gates 2 FAIL (gates_planned 6 of 9 = rr2's set: dc +3V3_PLL 1.317 % (rr2 1.298) pre-widening, pdn 14/52 (rr2 16),
+  cavity 4 modes (rr2 3, hx2 4), checks/jlc/drc as rr2; kicad_rails HEAT1_I 1 only); heater_tj, thermal, sealed (0, 0 of
+  14), zone_pieces (14, 0 FAIL) PASS; laycheck: only the S_RX_SEL WATCH; INJ1 whole-path +33.1 ps (<= 45).  dc_probe
+  (PGID 1889013): +3V3 U750 1.838 %, U414 1.678, C430.1 1.678, U206.27 1.683 (all <= 2.7).  pll_test: pending at 15:20.
+- HALO_GNSS: gen/routing.py a91cbff024be (tools/rc3/halo_gnss_patch.py 158bd4dd2ca6; r10_gen.py ea35f93228f1 installed).
+  Identity (build/rc3/a24s/idcheck_gnss/id.log, runs a24s_idgA/idgB): rails.kicad_pcb byte-identical ed412fd3a879, bans
+  arrays equal, hardware/ equal, logs equal up to the run name and a dt>15 s timing print: IDENTICAL.
+  gen_fr1g = gen_fr1 + the patch (routing 958f82747925, plan 05fb1f171c26) for seeds 301-302; launcher
+  build/rc3/a24s/r10_seeds_g.sh (a copy of agent 23's r10_seeds.sh: runs a24s_r10s<seed>, HALO_GNSS=1 passes the flag).
+- THE GNSS RULE (the coordinator 15:0x, DECISIONS): (a) runs: another net's track within 1.0 mm edge of a GNSS RF track
+  for > 1.0 mm on the same layer is out (router halo stays 1.0); (b) points: a via, track end or run <= 1.0 mm needs
+  >= 0.5 mm edge from a GNSS track or GNSS via; (c) rails and the heater-string nodes (R510-Pad2, R521-Pad2) only if the
+  lane's EM box meets its bar by >= 6 dB; (d) the EM boxes judge in both directions.  G1_VT accepted (U810's VT node, DC,
+  C822 100 nF).  tools/rc3/gnss_clear.py implements (a)-(c) (--old for the first rule; --detail) -> Phase 2 commit with
+  halo_gnss_patch.py.
+- fr2 GNSS fixes: build/rc3/a24s/fr2/gnss_fix_v3.json (apply_fix.py PLAN FIX OUT [BOARD BOARD_OUT] [--with-add]):
+  D403-A via (13.5,33.9); S_REF_MON via (12.8,33.9); VIO via pair (14.1,38.4)/(16.7,32.3); SZG_SCL B diagonal round
+  G0_N1's via (x 33.7 to 35.4, then y 36.3); THERM_N lane-0 B row y 46.6; S_RX_SEL B diagonal (31.9,59.1)-(36.0,55.0);
+  Net-(C401-Pad1) doglegs; TX_EN lane-1 B jog; the right-bridge trial (TX_EN F x 30.6, S_RX_SEL all-In3, S_GNSS_EN east)
+  FAILS laycheck (+5V's In3 fat diagonal blocks S_GNSS_EN's east lane; ISNS_GNSS's F row walls the F x 30.6 lane from
+  TX_EN's trunk) -> drop it from v3 before fr2.  OPEN: SZG_SCL's west via (14.1,35.5) 0.33 (no site at 0.5; A* finds no
+  link out of the lane-0 block in strict modes); TX_EN lane 0 (F 1.1 mm at 0.48, via 0.33; every re-plan hits +3V3_PLL's
+  0.8 B diagonal (32,32.9)-(29.2,35.6)).  Both tie to the +3V3_PLL question -> lane-0 EM on seed 301 first.
+- pp7 (a24s_pp7, PGID 1870022): fr1 plan on 10f7, stopped after the pairs (laycheck base; now stale: placement changes).
+- Files: build/rc3/a24s/fr1/* (cut, drafts, rows), build/rc3/a24s/fr2/* (fixes, checks), walls/net_astar.py (GNSSCLR,
+  GNSSVCLR, GNSSVIA options), idcheck_gnss/*.
+- 15:3x fr1 PASSES rr2's bar (chain ended 15:31 bar dc_loads; pll_test on the widened board: +3V3_PLL 0.745 %, +3V3_RF
+  0.662 %, +2V5_CML 0.123 %).  Ledger rows added (fr1 plan, chain; idgA/B identity; pp7 stopped).  The coordinator
+  15:3x: right bridge keeps fr1's layout, SZG_SCL's west via stays a router jump-off; both judged by lane 0's EM box on
+  seed 301 with drop-net variants side by side (base, -TX_EN_3V3, -+3V3_PLL, -R521, -R510, -SZG_SCL); if +3V3_PLL must
+  move (6 dB rule), re-plan it with TX_EN.  HEAT1_I -> fr3 (agent 23's part-move study).  Seeds 303-304 on fr2a if
+  fr2a passes rr2's bar + near_audit + decoupling on 10f7d (build/rc3/a24s/seeds_fr2a_after.sh, run by hand).
+- Placement: 10f7 -> 10f7c -> 10f7d (63c493743cb1, installed): fr2 = 10f7d.  pp7 (10f7) stopped and removed.
+- Running (PGIDs in a24s_pgids.txt): a24s_r10s301 1925149, a24s_r10s302 1928929 (fr1 plan, gen_fr1g, HALO_GNSS=1, 10f6);
+  a24s_pp7d 1925498 (gen_fr2a on 10f7d, pairs stop); a24s_fr2a 1926585 (gen_fr2a on 10f7d, rails stop) + its chain
+  (fr2a_when_cores 1917002 -> nr5_chain.sh: plan_gates on 10f7d, zone_pieces, laycheck, INJ1, near_audit, decoupling,
+  kicad_rails, dc_probe, pll_test FINISH_LINE=10f7d); emq_l0pre 1926986 (lane-0 EM PREVIEW r10fr1p, gnss_r10 on fr1's
+  plan board, excite 11 1 2, via build/rc3/a24s/emlaunch.sh).
+- fr2a: build/rc3/a24s/gen_fr2a (gen_fr1g + plan_fr2a 8568907795a7 from build/rc3/a24s/fr2/make_fr2.py: fr1 plan + agent
+  23 S_TRIG lane-1 r10 (16 dropped) + f7_rows f4eeca50c5c5 (4 entries, ISNS_PLL/ISNS_RF drop_rows) + gnss_fix_v3 less
+  the right-bridge trial).  r10_seeds_g.sh takes PT (placement name, default 10f6).
+- Next: seed 301 done -> release finish (FINISH_LINE=10f6 RC3_NL=10 FIX_PLAN=build/rc3/runs/a24s_fr1/rails.kicad_pcb) ->
+  lane-0 EM box + variants; fr2a chain -> verdict -> seeds 303-304; lane-1 EM box on fr2's release base (seed 303).
+- 15:4x OWNER RULE (Prompt 103, via the coordinator): DroneChirp yields cores to the other projects; cores_ok.sh now
+  allows a launch only while 6 cores stay free after it (cap 26 of 32) and 24 GB memory stays free.  Every job nice 19
+  (the fr1 chain's parent shells reniced 19).  No side-by-side variants while bell is busy: em_l0_box.sh now runs its
+  six lane-0 EM runs ONE AT A TIME (base, -TX_EN_3V3, -+3V3_PLL, -R521, -R510, -SZG_SCL).  Priority: seeds 301-302,
+  fr2a, pp7d (all launched 15:32-15:34), then the EM preview (r10fr1p, single run).
+- Waiters: seedpost_301 1930291 (release finish f_a24s_r10s301 + kicad_rails + em_l0_box.sh), seedpost_302 1930293
+  (finish + kicad_rails).  Scripts: build/rc3/a24s/seedpost.sh RUN BASE PT [EMQ], em_l0_box.sh BOARD TAGP.
+- +3V3_PLL off G0_SP, DRAFT (only if lane 0's EM box is short of 6 dB; a rail move needs a ruling): B 0.8 from the
+  bridge diag's end (30.0,34.8) west along y 35.0 to x 18.2 (B free there: GND fence vias y 33.8 at 1.2, SZG_SCL B y 36.2
+  at 1.2, TX_EN via (29.5,34.1) 0.275 edge), via (18.2,35.7) (0.5 to SZG_SCL's row, 0.53 to G0_SP), F x 18.2 south as
+  now; drops F (29.2,35.6)-(17.1,35.6) and via (29.2,35.6).  Same length and via count as now (pll drop ~unchanged).
+  B sits under In4/In1 ground, so G0_SP (F) sees only the via.  TX_EN's crossing still needs the bridge diag moved.
+
+## 16:5x fr2b rail re-plan on pp7d (the coordinator 16:3x), pp8
+- Rail fix: build/rc3/a24s/fr2/rails_fix_f7d.json (ab640f71ef47) -> plan_fr2b_rails.json (9e5600c6a9a7, 186 entries) via make_fr2.py.
+  pp7d has NO via spot for +3V3 in 44.5-48.5 x 9.5-14 and none for +5V by its In3 trunk (but x 35.25) or by C407 (but
+  C407.1's pad edge): the gen-laid GND fan-outs of the moved caps (C412.2 tie + via (44.2,13.4); C904.2 tie + via
+  (46.6,13.2)) wall them.  So: +5V C407 hop and +3V3 C412 hop are EARLY rows (stepped off C412's pads); C412.2/C904.2 share
+  one planned EARLY GND via (45.8,13.3) (the one spot left); +3V3_RF In3 by C415 jogs 0.35 W (main); ISNS_CML gets fr1's
+  route_power via (60.2,15.4) + F 0.6 tie from U406.10 (main; half in C482.1's pad, filled+capped, via_in_pad info).
+  laycheck: main rows 0 refused on pp7d (via on a no-via cell: router mask only); early rows 0 refused on pp7d less the
+  displaced GND ties (scratch fr2/pp7d_early.json); gnss_clear: no new row flagged.
+- Tools (scratch fr2/): vspots.py (free via spots per net, laycheck model), cut.py, pieces.py (net pieces).
+- pp8 = a24s_pp8 (PGID 2004854, launched 16:48): gen_pp8 (= gen_fr2a + that plan), 10f7d, HALO_GNSS=1, STOP_AFTER_PAIRS.
+- Coordinator 16:5x: fix APPROVED.  HOLD fr2b's plan test until agent 23's moved-cap path report (each 10f7d moved cap
+  <= 4 mm planned copper path and no longer than its 10f6 path, else back to its 10f6 spot -> 10f7e through a pp run;
+  C415 at 14.3 mm on pp7d may revert, making the C415 jog moot).  Meanwhile: pp8 laycheck, fold agent 23's rows.
+- 17:0x coordinator: 10f7d FINAL (all seven moved caps <= 4 mm path and beat 10f6); C415 stays, +3V3_RF jog stands; fr2b
+  goes once pp8's laycheck and agent 23's block rows are folded.
+- 17:14 pp8 ENDED (pairs stop): early 159/0, local 117/1 (agent 23's old F9P_PPS_IN), main 4395/25 (all fr2a rows fr2b
+  drops/replaces); ISNS_CML whole ("ahead of the sense lines" = route_power runs AFTER the main rows).  Extract:
+  fr2/pp8_pairs.json.  Ledger row pending with fr2b.
+- Folded: agent 23's a23_u405_fix.json (from lc_u405_e.json 8dfdaeb89a34: 3 LOCAL entries by U405; removes "ISNS_RF C415
+  r10 10f7" and "NR/SS U406 r10 10f7c" whole; make_fr2.py now takes "remove") and a23_block_fix.json (6d4b0d8037a3).
+  plan_fr2b.json laycheck on pp8 (fr2/laycheck_pp8.txt): 26 refused = S_RX_SEL WATCH + 25 agent 23 local rows vs copper
+  laid after the local stage (re-laid); gnss_clear: the 4 known (G1_INJP, G1_VT, SZG_SCL, TX_EN_3V3).
+- 17:1x found: agent 23's local SNS_CML via (60.0,14.7) walls C418.1's ISNS_CML tie (route_power's x 60.3 F tie; with the
+  +3V3 via (60.9,14.7) only a 0.15 line fits, 0.0001 margin).  Proposed: their via -> (59.75,14.75) (C482.2's re-laid GND
+  fan-out spot); my main-stage C418 tie F 0.25 (60.36,14.0)-(60.36,15.24)-(60.2,15.4) in "ISNS_CML link" (rails_fix
+  facf774dd387).  Trial (scratch fr2/plan_fr2b_try.json) on pp8: my tie 0 refused, theirs only vs re-laid GND, 0 crossed.
+  Waiting on agent 23 (else fold the move as my patch); then gen_fr2b + fr2b_go.sh (staged).
+- 17:19 fr2b LAUNCHED (PGID 2023634; chain 2022688): gen_fr2b, plan bcfe2539e7aa (= fr2a + rails_fix_f7d facf774dd387 + a23_u405_fix e2a1c5d1e43b + a23_block_fix 53d317710311), 10f7d, HALO_GNSS=1, rails stop + bandump.  Watch: refused rows by stage, 'ISNS_CML ahead of the sense lines', rails in pieces.
