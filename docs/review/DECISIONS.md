@@ -2708,3 +2708,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - It also moves the +3V3_PLL U105 row to its own early entry, so REF_OUT2N's fan keeps clear of it instead of
       relying on 0.025 mm.
     - fr5's run log is checked for both.
+- **The bus's south fan-out is laid out as a whole (variant m), with 0 conflicts (coordinator, 2026-12-16 01:31 by `date`).**
+  - **zone_fan** routed all 8 nets at once on a 0.1 mm grid over 4 layers, with laycheck's bans and three clearance
+    classes. The zone is via-starved, which is why sequential linking kept failing.
+    - SZG_SCL and SZG_SDA take the west channel on B. VIO goes east on In3 with no vias.
+    - S_REF_MON goes to R154.2's chain with 1 via, 5.6 mm from the nearest edge. SNS_CML goes to R481.1.
+    - R_GA hops over VIO and S_REF_MON on a 1.8 mm B jog with 2 vias.
+    - laycheck 0 of 86 rows refused. SCL, SDA, VIO, R_GA and SNS_CML are each 1 piece.
+  - **Rulings:**
+    - VIO stays at 0.25 mm beside S_REF_MON (52.4 mm), as in the bus.
+    - S_REF_MON's escape at J1.23 may use slow rules within 2.5 mm of the pad, reporting its coupling to REFCLK_N and
+      TX1. Its north path is sealed under 0.30 mm everywhere.
+  - **PPS_3V3 and S_ALERT_N** both go east, yet they ride the west bus.
+    - Their direct east links fail at one via wall near (62.8, 51.9): S_RX_SEL's In3 row is 0.06 mm short of leaving
+      room for a via.
+    - Being priced: shifting that row or the +3V3 box rail by 0.1-0.2 mm, so both nets go east directly. That frees 2
+      bus slots, which would also give S_REF_MON its 0.30 mm gap.
