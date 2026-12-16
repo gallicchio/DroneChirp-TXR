@@ -3575,3 +3575,41 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr5k's finished boards must go below 2 open nets. If fr5k and the round after it both fail to, the work
       stops and goes to the owner with 8 layers, an I2C expander, or local board growth, each with numbers.
     - This reading was stated before fr5k's result, and is reported to the owner as such.
+- **s507's gates against s501's triage. fr5j's seeds route to the same 4 opens. What goes into fr5k (coordinator,
+  2026-12-16 12:33 by `date`).**
+  - **Gate diff** (build/rc3/a24s/rc11/gdiff/s507_GATE_DIFF.md):
+    - **Same as triaged:** in2, sheet, analog_ref, pdn (the same 11 ports, R815 1.35), power_vias_dc 2, shunt_gnd 8,
+      uncoupled 11, choke_bypass.
+    - **Fewer:** pieces (s501's 5 all cleared), checks 10 -> 7, fast_return 33 -> 28, gnd_pad_via 3 -> 2, netclass,
+      fast_nb, stitch 26 -> 25.
+  - **The regressions:**
+    1. **drc's 22 dangling and 2 hole_to_hole:**
+       - 15_clean's round 1 tried to delete both twins of each stacked pair along with the dangling items. That raised
+         unconnected from 3 to 5, and the whole round was undone.
+       - fr5j's seeds carry 0 stacked vias, so round 1 should go through there.
+       - Four planned rows end on nothing: THERM_N B 3.95 mm, F9PB_3V3 F 3.0 mm, MON_2V5_CML In2 1.5 mm, and ESC R512.2
+         F 1.97 mm. If they show again on fr5j's finished boards, they are dropped in fr5k.
+    2. **edge_stitch 7 -> 5 is a false clear:** both gaps are closed by dangling GND vias. The real count is 7, as
+       triaged.
+    3. **cavity:** an In1-In2 mode at 11.15-11.21 GHz, 11.2 mm², centred at (39.7, 97.4), strongest via SQ_P. It has
+       been there since fr5d (s504 too).
+       - This is within 1 % of the 3.75 GHz clocks' third harmonic (11.25 GHz).
+       - It is fixed in fr5k, not accepted.
+    4. **return_vias:** the planned return vias of G1_MQB (53.80, 68.45) and TX0_P (14.00, 31.20) don't join B's fill.
+       Fixed in fr5k.
+    5. **pair_planes:** GTP TX1 P on In3 runs 1.8 mm with no plane below at (45.1-46.6, 38.6). It was 0.8 mm, under
+       the 1 mm bar. Fixed in fr5k with an In4 patch or by re-planning.
+    6. **fence_density 19 -> 21:** ROW_AB_OUT and ROW_BC_IN each lost fence vias, leaving 4.8 mm gaps. Planned fence
+       vias go in fr5k if the gaps can be filled without corridor hits.
+    7. **power_vias 66 -> 103:** 36 items are stacked twins that fr5j removes. The 12 new spots are all cleared by dc.
+       Accepted on dc, as before.
+    8. **spacing_3w:** 365 -> 249 overall, with new pairs at REFCLK_N/S_TX_EN, ROW_AD_OUT and ROW_BD_OUT. fast_nb is 0
+       and clk_clear 0 FAIL. Accepted under the existing ruling.
+    9. **acid_trap:** 77, 18 of them new router corners. Accepted as a DFM advisory.
+  - **s509/s510** (fr5j, routed): 4 nets in pieces each, the same as s507: GND x2, which the finish joins, U102-VregIN,
+    C507-Pad1 and SWCLK.
+    - plan_drc 0, 0 stacked, and 9 sub-micron near-twin tracks, none exact.
+    - The two boards differ (10361/2864 against 10336/2858 tracks/vias), but the opens are the same. The open set is
+      deterministic on this plan, and agent 23's combined fix covers all three.
+  - **fr5k** = fr5j + agent 24's stub drop + agent 23's combined, corridor-checked open fix + the fixes for items 3-6
+    above (agent 24). One plan test, then seeds. Its finished boards must go below 2 open nets (the stopping rule).
