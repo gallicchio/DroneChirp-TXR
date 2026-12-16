@@ -1,0 +1,30 @@
+gen_rt0 (build/rc3/a24s/gen_rt0) vs gen/ (working tree), 2026-12-16 02:1x, for merge planning:
+(a) rev-10 changes gen/ lacks (in gen_rt0 only):
+  1. decap_plan.py: C280's ground stub "none" + the `if kb != "none"` guard (agent 23 g10.2; coordinator: on both lines)
+  2. rc3_supply.py: GND_ISLAND_TRACKS row ("C280","2",None,[(12.14,59.64),(11.99,58.64)],0.25) (g10.2 rider, with 1)
+  3. routes.py: IN2_POURS["+2V5_CML"] stem moved east (x 64.3-67.9 + north finger; a23 TX1 helper, ruling 2026-12-10 22:05); gen/ keeps 63-66
+  4. rc3_lanes.json: TX1 with the In2 leg (layers [2,3,1,0], In2 corridor) -- same ruling as 3; gen/ has no q501_9f override for TX1
+  5. tune.py: TROM_HMAX default 6.3 (runs set DRONECHIRP_TROM_HMAX=6.3 anyway: inert)
+  (6. rc3_place.py's R481 host C298 + R154 row: now in gen/ too (gen/rc3_place.py = rc11/rc3_place.py.new 243cce6b9726); gen_rt0's copy lacks only (b)3's rows)
+(b) gen/ changes gen_rt0 lacks (zt line and later):
+  1. the west bulge: outline.py (BULGE_*, X_MIN), router.py (Grid x0/i0, simplify x0), routing.py (_GX0), pairs.py (i0), edge_plan.py (x0, O.bp), board.py and routes.py (planes to the lobe, x0 bounds), rc3_supply.py (_BULGE_W pours) -- all inert at BULGE_W 0
+  2. board_info.py: DRONECHIRP_NETLIST
+  3. rc3_place.py: C436/C442/C541 faces F (agent 23f placement audit 12-15) and the NR/SS rows C413/C416/C419 at 3.0 mm (coordinator)
+  4. revb_plan.py / rc3_supply.py / rc3_lanes.json "q501_9f": Q501 at 9f detected, not assumed -- a superset of gen_rt0's fixed 9f (RX1/LOOP1/REFCLK overrides reproduce gen_rt0's lanes exactly; the pour box the same)
+  5. rc3_split_close.json: the {"9f","9e"} close tables (gen_rt0: [])
+  6. schematic side (inert for layout runs, which read the frozen hw): footprints.py TSLP-2-20, pintables.py / symbols.py TPS2553 + LM66100, parts.py, schematic.py (RC3_OUT, rc3_changed), sch_gnss.py, sch_signal.py R154 (held for Phase 2)
+(c) other: rc3_slow.json (the plan itself), rf_launch.py (comment), R10GEN.log / README_g106/g107.txt / vendored/ (gen_rt0's provenance)
+Both have: RAIL_TRIM (routing.py), DRONECHIRP_Q501D_TRIM (rc3_supply.py, rc11/q501d_trim.patch), DRONECHIRP_LANE_PIN (lanes.py 3c89f6fe7464 and rc3_lanes.json's "pin" block, rc11/lanepin/lane_pin.patch; gen_fr5c carries it, gen_rt0 does not).
+
+(2026-12-16 07:3x, pod agent 24) Installed in gen/ by the coordinator (0160b75): tidy.py 06498b586f33 (DRONECHIRP_TIDY_HARD) and
+decap_plan.py 9af196102034 (DRONECHIRP_C381_NONE, with the kb != "none" guard).  THREE-WAY: decap_plan.py -- gen/ 9af196102034
+vs gen_fr5e b2727cdb7d42 (= gen_rt0 line's C280 "none" row + the C381 gate): the only difference is C280's row ("old" in gen/,
+"none" in the gen_rt0 line, agent 23 g10.2); the guard is in both now.  Phase 2: take C280's row from the gen_rt0 line.
+
+(2026-12-16 09:0x, pod agent 24; DECISIONS 6f2efd5) THREE-WAY gen/rc3_lanes.json: add the key "in4_polys" (S_REF_MON's
+north-run In4 GND strip, one polygon, plan mm) from build/rc3/a24s/rc11/in4strip/rc3_lanes_strip.json (c1b459b3a37d =
+gen_fr5g's rc3_lanes.json 4158251ce838 + "in4_polys"; the polygon is strip.json 66cdc8061d34, made by make_strip.py).
+gen/lanes.py c58524b9c7da (in gen/ now, the coordinator) lays it only under DRONECHIRP_IN4_STRIP=1; the key is inert
+otherwise (the other readers of rc3_lanes.json read only "lanes" / "in4").  gen/rc3_lanes.json (fe928eb7d40e, working
+tree) differs from gen_fr5g's in more than this key: merge the key alone, not the file.
+(This list was scratchpad/phase2/gen_rt0_vs_gen.txt until 09:0x; this copy is the durable one.)

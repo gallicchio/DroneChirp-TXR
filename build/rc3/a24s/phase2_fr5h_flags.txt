@@ -1,0 +1,55 @@
+phase2_fr5h_flags.txt (pod agent 24, 2026-12-16 09:1x; the coordinator's Phase 2 recipe item): every DRONECHIRP_ flag and
+value the fr5h line uses, so that the release board is reproducible from gen/ plus this list.  Taken from
+build/rc3/runs/a24s_fr5h/run.sh (the plan test's environment, as written by tools/rc3/launch.sh), r10_seeds_i.sh (the
+seeds) and seedpost.sh (the finish).  Keep this current as fr5h's line changes; the seeds' INPUTS.txt record each run's.
+
+== inputs (not flags) ==
+  HW          build/rc3/frozen_hw_rc3_11 (netlist rc3_11; tools/rc3/launch.sh HW=)
+  PLACEMENT   tools/rc3/placement_rc3_10f10.json (ef3e1da7358a)
+  plan        gen_fr5h/rc3_slow.json = build/rc3/a24s/fr5/plan_fr5h0.json 5660238b0bf9 (fr5g's 10 fix files +
+              a23_in4strip_vias 761acc58d6e8; the list in fr5/compose_fr5h0.out "inputs:")
+  gen tree    build/rc3/a24s/gen_fr5h (gen_fr5g + lanes.py c58524b9c7da + rc3_lanes.json c1b459b3a37d (in4_polys) +
+              project.py 5b718193e53f + routes.py 42eca70653da (gen_fr5g's routes.py + fanout_skip; gen/'s own is
+              8b39fad4f2e0, which carries the same hunk on the working tree's routes.py))
+  seeds       SEED=N (COSTASLINK_ROUTE_SEED=N), the plan test SEED=1
+
+== gen flags, plan test and seeds alike ==
+  DRONECHIRP_REV=rc3
+  DRONECHIRP_R10_LINE=none
+  DRONECHIRP_RV_KEEP_PLANNED=1
+  DRONECHIRP_TROM_HMAX=6.3
+  DRONECHIRP_EARLY=SPI_SCK,DET_CLK
+  DRONECHIRP_HALO=1
+  DRONECHIRP_HALO_SPAN=1
+  DRONECHIRP_ANALOG_OUTER=1
+  DRONECHIRP_HALO_TX=1
+  DRONECHIRP_HALO_POD=1
+  DRONECHIRP_HALO_POD_NETS=S_TRIG,SNS_SCL,SNS_SDA,THERM_N
+  DRONECHIRP_HALO_GNSS=1          (routing.py, halo_gnss_patch)
+  DRONECHIRP_RAIL_TRIM=1          (routing.py)
+  DRONECHIRP_Q501D_TRIM=1         (rc3_supply.py, rc11/q501d_trim.patch)
+  DRONECHIRP_LANE_PIN=1           (lanes.py + rc3_lanes.json "pin", rc11/lanepin)
+  DRONECHIRP_C381_NONE=1          (decap_plan.py, rc11/c381)
+  DRONECHIRP_TIDY_HARD=1          (tidy.py, rc11/tidyhard)
+  DRONECHIRP_LANE_MID=1           (tune.py, 1aa15b8; also the finish's retune, below)
+  DRONECHIRP_IN4_STRIP=1          (lanes.py + rc3_lanes.json "in4_polys", rc11/in4strip)
+  DRONECHIRP_P2V8_POWER=1         (project.py, rc11/p2v8)
+  DRONECHIRP_FANOUT_SKIP=R435.1   (routes.py, rc11/fanskip)
+
+== seeds only (full route) ==
+  DRONECHIRP_NEGOTIATE=1
+  DRONECHIRP_SNAPSHOT=<run>/first_pass.kicad_pcb   (written by launch.sh; a snapshot path, no effect on copper)
+
+== plan test only (stop and dump; not for a release build) ==
+  DRONECHIRP_STOP_AFTER_RAILS=<run>/rails.kicad_pcb
+  DRONECHIRP_BANDUMP=<run>/bans.npz
+
+== the finish (seedpost.sh -> tools/rc3/finish.sh) ==
+  FINISH_LINE=10f10  RC3_NL=11  FIX_PLAN=build/rc3/runs/a24s_fr5h/rails.kicad_pcb
+  DRONECHIRP_LANE_MID=1  (exported by seedpost.sh: finish's retune imports gen/tune.py)
+  DRONECHIRP_TROM_HMAX: finish.sh's own default (6.3) unless set
+  DRONECHIRP_CAVITY_BOXES: unset (finish.sh sets boxes only on line 9e)
+
+== left at their defaults (named here because the code reads them) ==
+  DRONECHIRP_COLD_GROW (6 on RC3), DRONECHIRP_FAN_HAS_VIA (0), DRONECHIRP_FAN_VIA_NEAR (1.0), DRONECHIRP_SZG_UNDER_J1 (1),
+  DRONECHIRP_PAD_VIA_SKIP (empty), DRONECHIRP_NETLIST (unset: the frozen hw's checks/netlist.net)
