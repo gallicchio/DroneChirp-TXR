@@ -2320,3 +2320,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **B1 (U508's west pocket):** the west +5V branch north of the pocket feeds only R757/R758's pull-ups (under 1 mA).
     Its north part is dropped and the pull-ups are re-fed by a 0.2 mm In3 feed along the west edge. That frees In2 for
     U508's four escapes. The +3V3 box rail and the +3V3_PLL diagonal are unchanged.
+- **The y 30-66 band is over capacity on six layers as placed: about 17 crossings needed against 11-18 available
+  (coordinator, 2026-12-15 19:55 by `date`).**
+  - **Agent 23's capacity scan** (band_scan.py; node-capacity max-flow N to S on a 0.3 mm lattice): F/In2/B/In3, with
+    0.16 mm slow clearance, 0.30 fast, the GNSS halo, keep-outs, pours and no-via cells.
+    - It is calibrated against the 30 rows that already cross.
+    - **Supply:** 0 as planned. With every planned slow row in the band removed, 11 (4-neighbour) to 18
+      (8-neighbour).
+    - **Each layer alone:** F 0, In2 0, B 0, In3 3-4. Every crossing needs vias.
+  - **The min cut** runs from x 17 to x 62. It is fixed copper on all four layers: GND return and stitching vias
+    (about 25 %), the rails, the fast lanes and their fences, and pads.
+    - Only two openings exist: west In3 at x 13.8-16.8 (7-8 channels) and east at x 62-67 (3-4).
+  - **Demand:** 7 planned crossings plus 10 open gaps.
+    - The planned crossings are C401-Pad1, D402-K, D403-A, SNS_CML, S_RX_SEL, S_TRIG and TX_EN_3V3.
+    - Six of the gaps are J1 to U407 lines: R_GA, S_REF_MON, PPS_3V3, S_ALERT_N, SZG_SDA and SZG_SCL.
+  - **Target: supply ≥ demand + 5 at the cut.** Being priced, analysis only:
+    1. widen the west In3 gap (+5V's In3 run off it, GND stitching re-spaced);
+    2. move the LEDs D402/D403 south of the band (-2 crossings; the cover gets a new window);
+    3. count U407's nets by side, for a relocation;
+    4. list the gaps in the GND fences, each needing an EM check;
+    5. an I2C expander (about -3; schematic and firmware), held as the schematic option.
+    - If even the full set falls short of +5, the owner gets the 8-layer question.
