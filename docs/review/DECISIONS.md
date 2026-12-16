@@ -2523,3 +2523,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - the fixed vias inside the cut.
     - If no combination reaches 8 + 2 spare, the I2C expander (-3, which gives 5 needed against 6-8) and 8 layers go
       to the owner.
+- **The corridor's capacity set Y7 is adopted: 9-10 buildable slots against 8 open crossings, with no gen change
+  (coordinator, 2026-12-15 23:35 by `date`).**
+  - **Agent 23 counted real rows,** not lattice paths: 0.15 mm tracks at ≥ 0.31 mm pitch, real 0.45 mm vias with
+    their keep-out on all four layers, laid one at a time, in 3 tie-break orders.
+    - **Base: 6 slots.** The binding cut is the north mouth (x 11.5-17.5, y 29-34), not the In3 stretch.
+  - **Ruled out:**
+    - The east corridor has 0 free slots: seven planned tracks already squeeze through it.
+    - F offers at most 1.
+    - The lanes under the In3 keep-outs gain 0: the bus passes west of the pinch's clock pair, and the neck's GNSS
+      track runs parallel to it. So no orthogonal-crossing EM is needed.
+  - **Y7 = Y1 + 2b + the corridor stitch vias:**
+    - **Y1:** +3V3_RF's box rail out of the mouth, a mouth stitch via moved, and a leftover VIO stub. Alone it gives 8.
+    - **2b:** three short B jogs (+3V3_PLL / R546-Pad2, THERM_N's U508 escape, R544-Pad2), opening B as a second
+      layer.
+    - **The stitch vias:** 11 corridor stitch vias moved, keeping density and the GNSS can-region rule.
+    - **No** fast lane, fence via or pad fan-out is moved.
+    - Checks: pll_test +3V3_RF and +3V3_PLL, dc on the R544/R546 nets, rail_ends = 0, laycheck.
+  - **Reserve, Y4 (adds 2a, an In2 channel through the +2V5_CML/+3V3 gen supply copper):** 10-11 slots, but it needs
+    an rc3_supply change. It is taken only if the laid bus comes out under 9 slots.
+  - **The bus groups its slots:**
+    - the digital edges (PPS_3V3, S_ALERT_N, SZG_SCL, SZG_SDA) on one side;
+    - the analog DC lines (S_REF_MON, SNS_CML, R_GA) on the other;
+    - VIO between them as a guard, and PPS_3V3 on the outer slot where pin order allows;
+    - each analog line's coupled length beside a digital edge is reported.
+  - **With the I2C expander,** Y1 alone (8 slots) would carry the 5 crossings left. It stays the schematic reserve.
