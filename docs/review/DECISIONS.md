@@ -2142,3 +2142,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - C381's supply via against lane 1's TX1_P.
     - Next, priced on pp7d: (iv) S_RX_SEL's leg joins its net the long way round (about 35 mm, static line,
       re-planning two slow vias) or (i) C381 moved. (iv) is expected to win because it leaves lane 1 untouched.
+- **The moved caps' copper paths: all seven ≤ 4 mm and shorter than 10f6; the path gate is by low-noise rail (coordinator,
+  2026-12-15 17:03 by `date`).**
+  - **Path, pin pad edge to cap pad edge (mm/vias), 10f7d against 10f6:**
+
+    | Cap | 10f7d | 10f6 |
+    |---|---|---|
+    | C412 | 1.77/0 | 5.75 |
+    | C413 | 1.15/0 | 6.21 |
+    | C415 | 2.59/1 | 5.57 |
+    | C416 | 2.76/1 | 7.53 |
+    | C418 | 1.78/0 | 9.55 |
+    | C482 | 0.60/1 | 119.17 |
+    | C419 | 1.76/0 | 8.57 |
+
+  - **C415's 14 mm on pp7d was build order:** U405's local NR/SS route and R417.2's GND fan-out via walled the OUT pins
+    before main.
+    - Fix: three local-stage entries (ISNS_RF to C415, NR/SS U405 to C416/R415, and R417.2's GND tie to U405.6).
+    - Cost: R415's path grows 4.4 to 5.3 mm.
+  - **+3V3_HEAT** keeps one trunk via at (47.8,19.1): dc, heater_tj (Q504 115.5 °C) and the thermal gate PASS.
+  - **checks.py's decoupling copper-path measure** finds 16 pins over 4.0 mm on fr1's finished board.
+    - The gate is set by rail: at 4.0 mm for the low-noise rails (+3V3_PLL, +3V3_RF, +2V5_CML), the ISNS_ OUT pins and
+      the NR/SS nets. Every other rail is reported, worst first.
+    - Centre distance alone had passed C415 at 84 mm of path on fr2a.
