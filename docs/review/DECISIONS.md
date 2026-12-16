@@ -3739,3 +3739,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       - cavity at K=24 shows no flag on any layer pair;
       - SQ_P's In1-In2 |Z| at 11.25 GHz is no higher than 84 Ω.
       Otherwise it goes in fr5l.
+- **C507-Pad1: option (b) doesn't close within two parts. Next is opening the three-layer wall at REF_PAD's B row. A
+  waiver is ruled out (coordinator, 2026-12-16 14:48 by `date`).**
+  - **(b) as 10f11:** turning C507 works for C507-Pad1 itself, but the regenerated GND fan-outs refuse 6 planned
+    rows (REF_PAD's B row, TX_EN_3V3's band rows, and R531-Pad2's rail of record).
+    - R145's GND, after moving R145 rather than TP405, has no legal via spot within 2 mm.
+    - Nothing is installed.
+  - **The structural cause:** a north-south wall at x 44-45, y 101-125 on three layers:
+    - TX_EN_3V3's band rows on F;
+    - REF_PAD's straight B row at x 44.2;
+    - SPI_SCK's early In3.
+    With GND pour on In2 between them, every east-west net there needs In2. That is why C507-Pad1, C509-Pad2 and
+    SWDIO keep trading the same corridor.
+  - **Ruling:**
+    - **Option 2 first:** re-plan REF_PAD's B row to leave a B gap at y about 108-111, so that C507-Pad1 crosses on B
+      with no placement change.
+      - REF_PAD is the reference input's 6 dB pad output, 10-200 MHz, RF-class. Its new path must keep its reference
+        plane (pair_planes and In4 cover) and its fence vias (fence_density, stitch and fast_return no worse), with
+        bends at 45° or gentler.
+      - Then the corridor bar on 6 boards, laycheck, plan_drc and a plan test.
+    - **Option 1** (turn C507, plan its GND at stage local, and re-plan R145.1's SPI_SCK join) is the fallback.
+    - **Option 3** (leave it to the router with a waiver) is ruled out: a net that opens on every seed is a plan
+      defect.
