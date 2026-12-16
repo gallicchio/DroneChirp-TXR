@@ -2128,3 +2128,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **HEAT1_I's N set** shares its B corridor with S_RX_SEL's U812 leg; the corridor holds one track. The candidates
     are (a) a three-net chain with S_RX_SEL on In3 and SNS_SCL re-planned north, or a local narrowing of the
     +2V5_CML heat line, which has about 8x DC margin. Whichever touches fewer nets and passes every check wins.
+- **Decoupling is judged by copper path, not centre distance; HEAT1_I's corridor holds one net (coordinator, 2026-12-15 16:39 by `date`).**
+  - **The C415 problem:** on pp7d, C415's shortest legal link from U405's OUT is 14.3 mm, and the router's own join is
+    long too. Moving C415 to 2.16 mm centre to centre made its path worse than 10f6's 4.8 mm F trace.
+    - **Ruling:** each cap moved in 10f7d needs a planned link of ≤ 4 mm of copper path (vias counted), no longer than
+      its 10f6 path. A cap that fails goes back to its 10f6 spot, through a pp run before install.
+    - checks.py's decoupling rule gains a copper-path measure on finished boards.
+  - **+3V3_HEAT's trunk** keeps one via at (47.8,19.1) if dc and the heater gates pass; otherwise gen re-routes
+    C413.2's tie.
+  - **HEAT1_I's corridor:** neither the three-net chain nor narrowing the heat line fits both HEAT1_I and S_RX_SEL's U812
+    leg. The heat line carries no load current, so its width is free, but it isn't the pinch. The pinches are:
+    - the west mouth, R507.1 to C381.2, at 0.95 mm;
+    - C381's supply via against lane 1's TX1_P.
+    - Next, priced on pp7d: (iv) S_RX_SEL's leg joins its net the long way round (about 35 mm, static line,
+      re-planning two slow vias) or (i) C381 moved. (iv) is expected to win because it leaves lane 1 untouched.
