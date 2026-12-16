@@ -2439,3 +2439,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - 3 are part 4a's, because gen's C858.2 fan-out runs before local. agent 23 moves its tie to an early entry.
     - 3 are new SZG_SCL/SZG_SDA conflicts at the LEDs' new spots. Agent 24 fixes them in fr5.
   - **Option 4's EM is running.** Verdict: no other net's port worse by more than 1.0 dB in any band.
+- **Option 4 dropped; the west corridor carries the band with room to spare (coordinator, 2026-12-15 20:52 by `date`).**
+  - **The band design's model (v15)** is 10f8 with the re-plan set's rows dropped. The existing middle crossings stay
+    (TX_EN_3V3, S_RX_SEL and C401 on In3; S_TRIG and SNS_SDA in the east).
+    - S0 is 15 / 19 (4- / 8-neighbour), with or without option 4's two fence gaps.
+    - Fixed copper walls the middle north and south of those gaps, so their +2 existed only in the
+      every-row-re-drawable view.
+    - Both sites are GND pin fan-outs (U711.11, C739.2).
+    - Option 4 is dropped, and its EM is stopped.
+  - **Demand on the west corridor's 15 channels:** about 7-9. They are R_GA, SNS_CML, SZG_SCL, SZG_SDA, S_REF_MON, VIO
+    and THERM_N's drop, plus PPS_3V3 and S_ALERT_N if they can't close in the east.
+  - **FF_NTC_A re-planned:**
+    - pair_bar PASS in full;
+    - loop 328.3 to 272.2 mm²;
+    - N leg 68.7 to 55.6 mm;
+    - TH201 unmoved.
+  - **fr5's trial compose takes two fixes** that clear pp9's refusals:
+    - part 4a's C858.2 tie moved to an early entry;
+    - D403.1's early GND tie, and the SZG_SDA via moved 0.1 mm off D402.2.
