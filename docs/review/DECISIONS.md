@@ -2238,3 +2238,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **PI:** cavity has the same 4 modes (no new one); pdn 14 of 52.
   - **Laycheck:** the WATCH, plus the 2 F9PB_PPS_IN rows that fr2c's C482.2 tie fixes.
   - Seeds 303-304 go on fr2c if its main stage lays 0 refused.
+- **HEAT1_I: no jumper site, and the root cause is +5V_HEAT's loop; next, a short In2 hop through the +2V5_CML pour
+  (coordinator, 2026-12-15 18:35 by `date`).**
+  - **Part bodies were never walls** in agent 23's searches, so a part-free bridge was already covered.
+  - **Jumper search** (every 0603/0805 placement on F and B, 8 rotations, 0.05 mm grid): no site near the wall. The
+    two sides come within 1.63 mm (F), 2.75 mm (B, across +5V_HEAT and FF_NTC_B) and 1.77 mm (In3, across the P2C
+    pair). The only board-wide sites are 18-25 mm north, and their shunt-side leg has no route.
+  - **Root cause:** HEAT1_I's west end sits inside +5V_HEAT's planned trunk loop (In3, then B at x 63.5, then In3),
+    closed off by C401-Pad1, PPS_3V3, the P2C pair and FF_NTC. Without the loop, HEAT1_I routes in 17.0 mm with 1 via;
+    but +5V_HEAT then has no route except a 59 mm cut.
+  - **Next:** a ≤ 5 mm In2 hop under the B wall, through the +2V5_CML pour, which refills around it. This is the In2
+    exception, as for TH201's N leg: no F/B/In3 path exists, and +2V5_CML has 8x DC margin. Verified by zone_pieces,
+    dc, cavity and kicad_rails. Only if it fails, a +5V_HEAT trunk re-plan with agent 24.
+  - **fr3's ties, v2** (af46f3aebb53): each tie that ends on a gen via carries its own via, after fr2c's lesson.
