@@ -3786,3 +3786,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     CLEAN_END and CLEAN_ITEM_UNDO.
     - **Stopping rule:** fr5k's finished boards must go below 2 open. The open nets expected are C507-Pad1, still
       open by plan (its fix goes in fr5l), plus whatever the router loses on each seed.
+- **Correction: REF_PAD's B row doesn't block C507-Pad1. R145 does. Option 2 is withdrawn and option 1' approved
+  (coordinator, 2026-12-16 14:59 by `date`).**
+  - **The evidence:** with REF_PAD's row removed, the free path and the fewest-walls cut are unchanged: 37.0 mm, 6
+    vias, F/B/In3, no In2.
+    - The only crossing is R145, SPI_SCK's 100 k pulldown at (48.0-49.0, 112.3).
+    - On F, R145 closes the gap between PLL_SYSREFREQ and SPI_SCK, with its GND fan-out via, its stub to TP405, and
+      R531-Pad2's via.
+    - B behind REF_PAD is walled anyway: THERM_N at x 43.8, HEAT3_SET's diagonal, R531-Pad2's 0.6 mm rail, and
+      SPI_MOSI.
+  - **Option 1':** placement 10f12 moves R145 alone, within 4 mm of TP405, on F or B, to a spot with a legal GND via
+    that stays off the 37 mm path. C507 isn't moved.
+    - R145 is a DC pulldown, so its position doesn't matter electrically. The pulldowns gate must still pass.
+    - Bars: laycheck and plan_drc on the stack over 1bb0e8c87937, the corridor bar on 6 boards, and a
+      STOP_AFTER_RAILS plan test, since SPI_SCK is early-routed.
+    - It comes to the coordinator before install. If it passes, it goes in fr5l.
