@@ -2548,3 +2548,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - VIO between them as a guard, and PPS_3V3 on the outer slot where pin order allows;
     - each analog line's coupled length beside a digital edge is reported.
   - **With the I2C expander,** Y1 alone (8 slots) would carry the 5 crossings left. It stays the schematic reserve.
+- **Y7's corridor vias: only the 3 edge-stitching vias move with a local bus; rulings on the rest (coordinator, 2026-12-15 23:44
+  by `date`).**
+  - **The bus goes in at stage local.** Edge stitching and the pairs' vias search around it, so no gen change is
+    needed for those.
+  - **fanout_moves** (pad GND fan-outs moved over 0.3 mm, or left for the router; low-noise rails flagged) is
+    wired into fr5's chain. It finds exactly the known changes on known boards; pp9 against fr4 gives 0.
+  - **R417.2** (U406 FB_PG divider, 1 kΩ low side) keeps a planned F tie to U405's paddle. Its path is joined on
+    every board, and the drop is under 1 µV.
+  - **Of the 12 corridor vias Y7 meant to move:**
+    - **3 edge-stitching vias move.**
+    - **4 rc3_split TX0_GND vias** are laid before stage early. They move only if the recount with the 3 is under 9
+      slots, and then only behind a flag with an identity test, staying inside TX0's reserve, with each TX0 via
+      keeping a return via within 1.0 mm.
+    - **3 UB_FENCE vias (G0_UB) and 2 G0_O1 fence vias are held fixed:** they are GNSS fences.
