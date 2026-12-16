@@ -3707,3 +3707,35 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     no fix row comes within 2.36 mm of it. It is a router loss on one seed.
   - **With v8n, the nets without planned copper or a checked free path:** C507-Pad1 (real), S_RX_SEL (one seed), and
     SWDIO and S_ALERT_N (inconclusive, where pass A is stricter than the router).
+- **clean_drc's dangling-end fix and per-item undo are installed. s509/s510 finished with 3 open each. A new pocket
+  mode near the clocks' second harmonic is to be fixed by an In2 GND keep-out (coordinator, 2026-12-16 14:11 by `date`).**
+  - **tools/rc3/clean_drc.py** 86b6c82aab03 -> 727ec489a753 (clean_end.patch 29c8e08bd740). TXR only, not shared.
+    - **DRONECHIRP_CLEAN_END=1:** the free end comes from KiCad's own connectivity, and an own-net T joint counts as
+      a cut-back target.
+    - **DRONECHIRP_CLEAN_ITEM_UNDO=1:** a round that grows unconnected is redone edit by edit, and only the edits that
+      raise it are undone.
+    - With the flags off, a replay of s510's 15_clean gives an identical log and board.
+    - With the flags on:
+      - s510: round 1 goes through, dangling 30 -> 1, unconnected 3, at twice the time (426 s);
+      - s507: all 29 via merges kept, 0 left.
+    - fr5k's seedposts run with both.
+  - **s509/s510** (fr5j, finished): 3 open each, U102-VregIN, C507-Pad1 and SWCLK, the same as the routed boards.
+    fr5k plans the first and third.
+    - drc 54 -> 33 against s507.
+    - power_vias 103 -> 76/77: the vias grow once there are no stacks.
+    - At K=24, SQ_P's In1-In2 |Z| at 11.25 GHz is 76.7 Ω (bar 84). The REFCLK2_P pocket is below 10.5 GHz, as on
+      s501.
+  - **A new In2-In4 pocket at 7.696 GHz,** driven 0.66 by SQ_P's via, within 3 % of the clocks' second harmonic
+    (7.5 GHz).
+    - It is on s509 (flagged at k=8) and s510 (K=24 only), and not on s501 or s507.
+    - It is U-shaped under C503 and the +3V3_RF pocket rail (plan 41.6-44.6 x 94.8-99.2), with every via spot blocked
+      on the plan.
+    - **Fix:** a GND keep-out on In2 over (41.5, 97.7)-(44.1, 99.3). On s509 it removes the flag with no new flag, and
+      SQ_P's In1-In2 |Z| is 72.2 Ω.
+      - In2 there is only the upper reference of PLL_MUXOUT's slow In3 row.
+      - The In4 alternative would leave C501-Pad1's B row unreferenced.
+    - The gen patch (flagged) is approved. It joins fr5k's seeds if, on fr5k's plan-test board refilled with it:
+      - zone_pieces is 0 FAIL, with the supply pours unchanged;
+      - cavity at K=24 shows no flag on any layer pair;
+      - SQ_P's In1-In2 |Z| at 11.25 GHz is no higher than 84 Ω.
+      Otherwise it goes in fr5l.

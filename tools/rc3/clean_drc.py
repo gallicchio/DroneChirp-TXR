@@ -43,6 +43,16 @@ KINDS = ("track_dangling", "via_dangling", "zones_intersect", "silk_over_copper"
          "holes_co_located")
 CLEAR = ("clearance", "hole_clearance", "shorting_items", "tracks_crossing", "copper_edge_clearance")
 MARGIN = 0.12                                  # gen/silk.MARGIN
+# (pod agent 24, 2026-12-16; the coordinator) DRONECHIRP_CLEAN_END=1: a dangling track's free end is the one KiCad's
+# connectivity finds unjoined (CONNECTIVITY_DATA.TestTrackEndpointDangling), not the pos DRC gives (a track's start:
+# s510's ESC R512.2 segment, joined at its start, was cut back from that start to the router's via on its middle and
+# R512.2 lost its link), and an own-net track's end on its middle (a T joint: s510's THERM_N U505 row, 0.4 mm past the
+# joint) is a point to cut back to, like a via or pad.  DRONECHIRP_CLEAN_ITEM_UNDO=1: a round that grew KiCad's
+# unconnected count is undone, then its copper edits made again one at a time and each kept unless the board's
+# connectivity (in memory) then has more unconnected items than the undone board; the board is checked with DRC after,
+# and the whole round undone as before if it still grew (s507: 24 co-located via merges lost with one stub's deletion).
+CLEAN_END = os.environ.get("DRONECHIRP_CLEAN_END") == "1"
+ITEM_UNDO = os.environ.get("DRONECHIRP_CLEAN_ITEM_UNDO") == "1"
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 
 
@@ -55,7 +65,7 @@ def opt(a, k, d):
     return d
 
 
-def trim_spot(b, t, at):
+def trim_spot(b, t, at, free=None):
     """(the coordinator, 2026-12-11) a dangling track with a via or pad of its own net on its middle (dry6_zt2s1:
     F9PA_3V3's 9.6 mm B track, a via 0.07 mm off its centre line 1.1 mm from its joined end): the point to cut the
     dangling end back to, the item nearest that end along the track; None when nothing sits on it.  at: the dangling
@@ -66,6 +76,8 @@ def trim_spot(b, t, at):
     L = math.hypot(ex - sx, ey - sy)
     if L < 0.05:
         return None
+    if free is not None:                                 # (agent 24, CLEAN_END) the end connectivity finds unjoined
+        at = free
     if at is not None and math.hypot(at[0] - ex, at[1] - ey) < math.hypot(at[0] - sx, at[1] - sy):
         sx, sy, ex, ey = ex, ey, sx, sy                  # (sx, sy) is the dangling end
     ux, uy = (ex - sx) / L, (ey - sy) / L
@@ -75,6 +87,11 @@ def trim_spot(b, t, at):
            if v.GetClass() == "PCB_VIA" and v.GetNetCode() == t.GetNetCode() and v.IsOnLayer(t.GetLayer())]
     pts += [(mm(p.GetPosition().x), mm(p.GetPosition().y)) for fp in b.GetFootprints() for p in fp.Pads()
             if p.GetNetCode() == t.GetNetCode() and p.IsOnLayer(t.GetLayer())]
+    if free is not None:                                 # (agent 24, CLEAN_END) own-net track ends on it: T joints
+        for u in b.GetTracks():
+            if u.GetClass() == "PCB_TRACK" and u.m_Uuid != t.m_Uuid and u.GetNetCode() == t.GetNetCode() and \
+                    u.GetLayer() == t.GetLayer():
+                pts += [(mm(u.GetStart().x), mm(u.GetStart().y)), (mm(u.GetEnd().x), mm(u.GetEnd().y))]
     for px, py in pts:
         along = (px - sx) * ux + (py - sy) * uy
         across = abs(-(px - sx) * uy + (py - sy) * ux)
@@ -125,6 +142,34 @@ def merge_vias(b, v1, v2, out=print):
                                                             mm(keep.GetWidth(pcbnew.F_Cu)), mm(keep.GetDrillValue()),
                                                             len(ends(keep)), len(gone) - 1))
     return gone
+
+
+def redo_items(b, groups, keep):
+    """(pod agent 24, 2026-12-16; DRONECHIRP_CLEAN_ITEM_UNDO=1) a grown round, already undone: its copper edits made
+    again one at a time, each undone again (its items kept from then on) when KiCad's connectivity, in memory, then
+    counts more unconnected items than the undone board did.  The rest are taken out of keep.  Returns the edits made
+    again, [(uuids, ops)]."""
+    b.BuildConnectivity()
+    u0 = b.GetConnectivity().GetUnconnectedCount(True)
+    redone, back = [], []
+    for uu, ops in groups:
+        for op in ops:
+            b.Remove(op[1]) if op[0] == "add" else (op[1].SetStart(op[4]) if op[2] else op[1].SetEnd(op[4]))
+        b.BuildConnectivity()
+        u = b.GetConnectivity().GetUnconnectedCount(True)
+        if u > u0:
+            for op in reversed(ops):
+                b.Add(op[1]) if op[0] == "add" else (op[1].SetStart(op[3]) if op[2] else op[1].SetEnd(op[3]))
+            back.append(uu)
+            it = ops[0][1]
+            p = it.GetPosition()
+            print("  item undo: %s %s at (%.2f, %.2f): unconnected %d -> %d, undone and kept" % (
+                it.GetClass(), it.GetNetname().split("/")[-1], mm(p.x), mm(p.y), u0, u))
+        else:
+            redone.append((uu, ops))
+            keep -= uu
+    print("clean_drc: item undo: %d of %d edits made again, %d undone and kept" % (len(redone), len(groups), len(back)))
+    return redone
 
 
 def drc(path, clear=False):
@@ -200,9 +245,21 @@ def main(a):
                     b.Add(op[1])
                 else:
                     op[1].SetStart(op[3]) if op[2] else op[1].SetEnd(op[3])
+            redone = redo_items(b, groups, keep) if ITEM_UNDO and groups else []
             pcbnew.ZONE_FILLER(b).Fill(b.Zones())
             b.Save(cur)
             viols, unc, ncl = drc(cur, True)
+            if redone and (unc > base or ncl > base_cl):   # (agent 24, ITEM_UNDO) still grown: the whole round undone
+                print("clean_drc: round %d's %d edits made again still grew KiCad's unconnected items %d -> %d or "
+                      "clearance items %d -> %d: undone, as the whole round" % (rnd - 1, len(redone), base, unc, base_cl,
+                                                                                 ncl))
+                for uu, ops in reversed(redone):
+                    for op in reversed(ops):
+                        b.Add(op[1]) if op[0] == "add" else (op[1].SetStart(op[3]) if op[2] else op[1].SetEnd(op[3]))
+                    keep |= uu
+                pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+                b.Save(cur)
+                viols, unc, ncl = drc(cur, True)
             if unc > base or ncl > base_cl:    # the undone removals were the round's only copper edits
                 b.Save(out)
                 print("clean_drc: the undone board has %d unconnected (was %d), %d clearance items (was %d) -> %s" % (
@@ -215,8 +272,20 @@ def main(a):
             break
         HELD.append(undo)
         undo = []
+        groups = []                            # (agent 24, ITEM_UNDO) each copper edit: (its uuids, its ops)
         items = by_uuid(b)
         HELD.append(items)
+        free = {}                              # (agent 24, CLEAN_END) dangling track uuid -> its unjoined end, mm
+        if CLEAN_END:
+            b.BuildConnectivity()
+            cn = b.GetConnectivity()
+            for v in viols:
+                for i in v.get("items", []) if v["type"] == "track_dangling" else []:
+                    it = items.get(i.get("uuid"))
+                    if it is not None and it.GetClass() == "PCB_TRACK":
+                        q = pcbnew.VECTOR2I(0, 0)
+                        if cn.TestTrackEndpointDangling(it, False, q):
+                            free[i.get("uuid")] = (mm(q.x), mm(q.y))
         edits = 0
         gone = set()
         last_gone = set()
@@ -228,12 +297,14 @@ def main(a):
                 for it, at in zip(its, ats):
                     if it is not None and it.m_Uuid.AsString() not in gone and it.m_Uuid.AsString() not in keep:
                         p = it.GetPosition()
-                        cut = trim_spot(b, it, (at["x"], at["y"]) if "x" in at else None) \
+                        cut = trim_spot(b, it, (at["x"], at["y"]) if "x" in at else None,
+                                        free.get(it.m_Uuid.AsString())) \
                             if it.GetClass() == "PCB_TRACK" else None
                         if cut is not None:                 # cut back to the via or pad on its middle, not deleted
                             q = pcbnew.VECTOR2I(FM(cut[1]), FM(cut[2]))
                             undo.append(("pt", it, cut[3], pcbnew.VECTOR2I(it.GetStart()) if cut[3]
                                          else pcbnew.VECTOR2I(it.GetEnd())))
+                            groups.append(({it.m_Uuid.AsString()}, [undo[-1] + (q,)]))
                             it.SetStart(q) if cut[3] else it.SetEnd(q)
                             print("  %s: PCB_TRACK %s at (%.2f, %.2f): cut back %.2f mm to its own net's item at "
                                   "(%.2f, %.2f)" % (k, it.GetNetname().split("/")[-1], mm(p.x), mm(p.y), cut[0],
@@ -248,6 +319,7 @@ def main(a):
                         last_gone.add(it.m_Uuid.AsString())
                         b.Remove(it)
                         undo.append(("add", it))
+                        groups.append(({it.m_Uuid.AsString()}, [undo[-1]]))
                         edits += 1
             elif k in ("hole_to_hole", "holes_co_located"):
                 vs = [it for it in its if it is not None and it.GetClass() == "PCB_VIA"]
@@ -259,6 +331,7 @@ def main(a):
                     gone |= set(uu)
                     last_gone |= set(uu)
                     undo += [("add", it) for it in rm]
+                    groups.append((set(uu), [("add", it) for it in rm]))
                     edits += 1
                 else:
                     keep |= set(uu)
