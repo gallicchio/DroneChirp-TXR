@@ -3002,3 +3002,29 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - (b) re-siting the named vias, each with its gate effect (shunt_gnd, gnd_pad_via, decoupling, fanout_moves);
     - (c) leaving it to the router, which failed on both seeds.
     - The option that can be verified with the least disruption wins.
+- **R506 moves beside U501.9 (placement 10f10). S_REF_MON's rule at internal slots is 0.80 mm with a plane under it.
+  S_ALERT_N stays on the same netlist (coordinator, 2026-12-16 07:59 by `date`).**
+  - **R506** goes to (43.30, 101.37, 270, F): moves_10f10.json (2c63f56f8be6), r506_fix.json (99eb7ffdce89).
+    - U501C's input node becomes 4.7 mm of F, with no In2.
+    - HEAT1_I's new branch is 29.8 mm with 2 vias (B 3.8, In2 19.4 under the exception, F 6.5), 0.15 mm wide. It
+      carries well under 1 mA, and the router already lays HEAT1_I at 0.15.
+    - Composed on fr5e: laycheck 0 of 5647; plan_drc shows only FL2301's stub, which agent 24's tie moves; fast_nb,
+      gnss_clear and analog_ref (HEAT1_I) unchanged. No other part or gen item moves.
+    - Placement 10f10 is ef3e1da7358a; near_audit PASS. pp11 is building.
+    - Agent 24 adds R506's NEAR row to gen/rc3_place.py (host U501, 3.0 mm, F) as a patch, after checking that the
+      placement built with it is unchanged.
+  - **S_REF_MON is now one of laycheck's fast nets** (7292c52a6a3b). Its rule at internal Edge.Cuts slots is new:
+    0.80 mm from the slot edge, with an adjacent plane unbroken under the run. The 1.0 mm on the outer outline stands.
+    - Inside the board, a slot has no free-space side like the outer edge. What the run needs there is its return
+      plane.
+    - In3 sits 0.2 mm under In2 and 0.4 mm over In4 GND.
+    - The west-bus slot's 8 rows pass at 0.825-0.925 mm. Agent 23 confirms their plane cover, since In4 can be held
+      back along the slots.
+  - **S_ALERT_N:**
+    - (a) A pin swap is no help. U407 uses all 48 pins, and the wall is the south edge of the y 30-66 band, 48 mm
+      north of U407. There is no rc3_12.
+    - (b) Moving gen items costs C149.2's nearest via (0.64 to 0.77 mm, on a low-noise rail) and a +3V3 via.
+    - (d) is preferred if it comes out clean: re-draw 4 planned slow items (TX_EN_3V3's via, Q504-G's via and In3
+      chain, REFBUF_SEL's In3 row) around a 48.1 mm all-In3 S_ALERT_N link. It moves no gen item, no part and no net,
+      and laycheck, plan_drc, gnss_clear and fast_nb verify it.
+    - S_ALERT_N's open-ended planned sides (about 96 mm) drop once its link lands.

@@ -1,0 +1,13 @@
+{
+ "note": "Pod agent 23f (2026-12-16; the coordinator's queue item 1, DECISIONS f8f2466): 10f10 = 10f9 (placement_rc3_10f9.json, netlist rc3_11) with R506 (loop 1's 1 k input resistor, U501C's inverting input from HEAT1_I) moved from (45.25, 129.06, 90, F) beside U501.9 to (43.30, 101.37, 270, F): pad 1 (Net-(U501C--)) at (43.30, 100.86), pad 2 (HEAT1_I) at (43.30, 101.88).  The input node is then 4.7 mm of F.Cu (U501.9, C503.1, R506.1; gen's C503.1 fan-out via (41.34, 97.73) stays, a stub) instead of the s501 router's 84 mm / 8 vias / In2 29.7 mm (fr5c's plan had no clean link at all); the long run is HEAT1_I, the shunt node (low impedance): 29.8 mm, 2 vias (B 3.8, In2 19.4 as the In2 exception: no F/B/In3 link, F 6.5) from its planned via (63.90, 108.40).  Spot from tools/rc3/cap_spot.py (courtyards, holes, 0.2 mm copper clear) on fr5c's rails board with the fr5e fixes.  Plan rows: build/rc3/a23/r10/r506/r506_fix.json (after fr5e: deletes ESC R506.1, drops HEAT1_I's F stub to the old R506.2, adds U501C-- 2.9 mm F and HEAT1_I's link).  On that board: laycheck 0 of 5647 (bans as fr5c's 70; S_REF_MON fast rules 0), plan_drc 1 = FL2301.9 GND track (not this), fast_nb and gnss_clear unchanged, analog_ref HEAT1_I unchanged, KiCad's only new items: R506's reference text over R104/C104/C102 silk (5, silk).  No other part or gen item moves.  Loops 2-4 keep their input resistors by U407 (gen/placement.py's pMCU south row); this moves loop 1's only.",
+ "moves": [
+  [
+   "R506",
+   "at",
+   43.3,
+   101.37,
+   270.0,
+   "F"
+  ]
+ ]
+}

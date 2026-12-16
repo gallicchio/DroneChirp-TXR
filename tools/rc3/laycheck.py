@@ -19,7 +19,16 @@ every NPTH hole (J1's pegs, the mounting holes: a pad with no net and a drill, i
 copper), min_copper_edge_clearance (0.30 mm) from the board outline (and lies inside it), and each row via keeps
 min_hole_to_hole (0.25 mm, hole edge to hole edge) from every other hole on the board and in the checked rows, its own
 net's included (same-net vias under 0.10 mm apart are skipped: tidy merges them).  "HOLE" / "EDGE" / "HOLE2HOLE" reasons;
---holes-off leaves these checks out.  Confirm a plan with tools/rc3/plan_drc.py (KiCad's DRC) on a board built from it."""
+--holes-off leaves these checks out.  Confirm a plan with tools/rc3/plan_drc.py (KiCad's DRC) on a board built from it.
+(agent 23f, 2026-12-16; the coordinator's ruling, DECISIONS f8f2466) S_REF_MON is a fast net here (gen's FAST_NAMES stays
+as it is; tools/rc3/fast_neighbours.py stays the gate for runs): a row of S_REF_MON, or any row near S_REF_MON's copper,
+keeps edge to edge from the other net's copper (GND exempt): 0.30 mm by default; 0.25 from VIO and R_GA in the west bus
+(BUS, x 0-20, y 28-72); 0.16 from slow nets inside the J1 field (x 28-47, y 0-16); 0.30 from fast nets (FAST_NAMES)
+everywhere but within 2.5 mm of J1.23 (0.16 there); 0.20 from RX0_*/RX1_*, with at most one approach under 0.30 (approach
+points over 1 mm apart count apart).  S_REF_MON's rows keep 1.0 mm from the board's outer edge (as net_pocket's EDGEFAST
+planned it); within 1.0 mm of an inner slot's edge (the outline's holes) they are listed "FASTSLOT", not counted, unless
+--fast-slots (the coordinator to rule: fr5c's west bus passes 0.825-0.925 mm from the slot x 18-30, y 30-33).
+"FAST" lines, counted apart from the refusals and in the exit status; --fast-off leaves them out."""
 import json, sys, math
 from shapely.geometry import Point, LineString, box, Polygon
 OFF = 25.0
@@ -99,6 +108,75 @@ def holes_edge(r, g, hw, rows_vias=()):
                 out.append("HOLE2HOLE row via at (%.2f,%.2f) %.3f < %.3f" % (vx - OFF, vy - OFF, cd - VIA_DRILL, H2H))
     return out
 trees = {L: STRtree([g for _, g, _ in geo[L]]) for L in geo}
+# (23f, 2026-12-16; DECISIONS f8f2466) S_REF_MON's fast-net rules
+from shapely.ops import nearest_points
+FASTCHK = "--fast-off" not in sys.argv
+FASTNET = "S_REF_MON"
+FAST_NAMES = ("INJ", "LOOP", "REFCLK", "P2C_CLK", "TX0_", "TX1_", "RX0_", "RX1_", "CLK_Q", "U103-Q", "U201-CLK",
+              "U301-CLK", "_MQ", "G0_Q", "G1_Q", "CLK_S", "FFQ", "G0_CK", "G1_CK", "C208-Pad2", "C210-Pad2",
+              "C308-Pad2", "C310-Pad2", "T201-Secondary", "T301-Secondary", "U102-OSCin", "U102-RFout", "U103-CLK",
+              "U104-IN", "U104-OUT", "U201-D", "U301-D", "REF_OUT", "SQ_")     # tools/rc3/fast_neighbours.py's copy
+FAST_EDGE, FAST_DEF, FAST_BUS, FAST_J1, FAST_J123R, FAST_RX, FAST_RXRUN = 1.0, 0.30, 0.25, 0.16, 2.5, 0.20, 0.30
+J1F = (28.0, 0.0, 47.0, 16.0)                 # board mm: x0, y0, x1, y1
+BUS = (0.0, 28.0, 20.0, 72.0)
+_j123 = [(q["x"], q["y"]) for q in bd["pads"] if q["ref"] == "J1" and str(q["num"]) == "23"]
+J123 = Point(*_j123[0]) if _j123 else None
+_inb = lambda bx, x, y: bx[0] <= x <= bx[2] and bx[1] <= y <= bx[3]
+def fast_need(other, pt):
+    """edge-to-edge clearance S_REF_MON keeps from net `other` at point pt (board + 25), or None (GND: no rule)."""
+    if other in ("GND", ""):
+        return None
+    x, y = pt.x - OFF, pt.y - OFF
+    if "RX0_" in other or "RX1_" in other:
+        return FAST_RX
+    if any(k in other for k in FAST_NAMES):
+        return FAST_J1 if J123 is not None and pt.distance(J123) <= FAST_J123R else FAST_DEF
+    if _inb(J1F, x, y):
+        return FAST_J1
+    if other in ("VIO", "R_GA") and _inb(BUS, x, y):
+        return FAST_BUS
+    return FAST_DEF
+_polys = list(BOARD.geoms) if BOARD is not None and hasattr(BOARD, "geoms") else ([BOARD] if BOARD is not None else [])
+EDGE_OUT = unary_union([q.exterior for q in _polys]) if _polys else None
+_ints = [r_ for q in _polys for r_ in q.interiors]
+SLOTS = unary_union(_ints) if _ints else None
+SLOTGATE = "--fast-slots" in sys.argv
+SLOTINFO = []
+RXAPP = []                                    # (x, y, gap, entry): S_REF_MON approaches to RX0/RX1 under FAST_RXRUN
+def fast_why(name, net, g, hw, Ls):
+    out = []
+    if not FASTCHK:
+        return out
+    if net == FASTNET and EDGE_OUT is not None:
+        d = g.distance(EDGE_OUT) - hw
+        if d < FAST_EDGE - 1e-6:
+            a, _ = nearest_points(g, EDGE_OUT)
+            out.append("FAST %s edge %.3f < %.2f at (%.2f,%.2f)" % (net, d, FAST_EDGE, a.x - OFF, a.y - OFF))
+    if net == FASTNET and SLOTS is not None:
+        d = g.distance(SLOTS) - hw
+        if d < FAST_EDGE - 1e-6:
+            a, _ = nearest_points(g, SLOTS)
+            m = "FAST %s slot edge %.3f < %.2f at (%.2f,%.2f)" % (net, d, FAST_EDGE, a.x - OFF, a.y - OFF)
+            if SLOTGATE:
+                out.append(m)
+            else:
+                SLOTINFO.append((name, m))
+    for L in Ls:
+        for i in trees[L].query(g.buffer(hw + FAST_DEF + 0.01)):
+            n_, h, what = geo[L][i]
+            if n_ == net or (net != FASTNET and n_ != FASTNET):
+                continue
+            o = n_ if net == FASTNET else net
+            a, _ = nearest_points(g, h)
+            need = fast_need(o, a)
+            if need is None:
+                continue
+            d = g.distance(h) - hw
+            if ("RX0_" in o or "RX1_" in o) and d < FAST_RXRUN - 1e-6:
+                RXAPP.append((a.x - OFF, a.y - OFF, d, name))
+            if d < need - 1e-6:
+                out.append("FAST %s vs %s %s %s %.3f < %.2f at (%.2f,%.2f)" % (FASTNET, L, what, o, d, need, a.x - OFF, a.y - OFF))
+    return out
 
 if "--rows" in args:
     R_ = json.load(open(args[args.index("--rows") + 1]))
@@ -194,6 +272,7 @@ if "--bans" in args:                   # the plan test's routes.ban_dump: the ro
 bad = 0
 nban = 0
 nrow = 0
+nfast = 0
 _rowvias = [(r[2][0] + OFF, r[2][1] + OFF) for _rec in ents.values() for r in _rec["rows"] if r[0] == "via"]
 # (pod agent 24, 2026-12-13; the coordinator 07:0x) an entry whose net is neither its "net" key nor its name as a net on this
 # board is refused whole, as lay_slow refuses it ("SLOW ROW REFUSED: no net ..."): hx1's "HEAT1_I crossing r10" had no
@@ -217,6 +296,10 @@ for name, rec in ents.items():
             g = LineString([(p[0] + OFF, p[1] + OFF), (q[0] + OFF, q[1] + OFF)]) if p != q else Point(p[0] + OFF, p[1] + OFF)
             need, Ls = w / 2 + 0.1499, [LN[r[2]]]
         why = holes_edge(r, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, _rowvias)
+        fw = fast_why(name, net, g, VIA_D / 2 if r[0] == "via" else r[4] / 2, Ls)
+        if fw:
+            nfast += 1
+            print("FAST    %-22s %s: %s" % (name, json.dumps(r), "; ".join(sorted(set(fw))[:4])))
         for L in Ls:
             for i in trees[L].query(g.buffer(need + 0.01)):
                 n_, h, what = geo[L][i]
@@ -254,11 +337,17 @@ _rt = STRtree([x[4] for x in _rr])
 nx_ = 0
 for i, (name, net, Ls, c, sh, need, r) in enumerate(_rr):
     why = []
-    for j in _rt.query(c.buffer(need + 0.01)):
+    for j in _rt.query(c.buffer(need + (FAST_DEF if FASTCHK else 0) + 0.01)):
         name2, net2, Ls2, _, sh2, _, r2 = _rr[j]
         if j == i or net2 == net or not (Ls & Ls2):
             continue
         d = c.distance(sh2)
+        if FASTCHK and FASTNET in (net, net2):
+            fn = fast_need(net2 if net == FASTNET else net, nearest_points(sh, sh2)[0])
+            if fn is not None and sh.distance(sh2) < fn - 1e-6:
+                why.append("FAST row %s (%s) %s edge to edge %.3f < %.2f" % (name2, net2, json.dumps(r2[3] if r2[0] == "line" else r2[2]),
+                                                                       sh.distance(sh2), fn))
+                continue
         if d < need - 1e-6:
             why.append("row %s (%s) %s %.3f < %.3f (edge to edge %.3f)" % (name2, net2, json.dumps(r2[3] if r2[0] == "line" else r2[2]),
                                                                            d, need, sh.distance(sh2)))
@@ -268,6 +357,18 @@ for i, (name, net, Ls, c, sh, need, r) in enumerate(_rr):
 if nx_:
     bad += nx_
 print("laycheck: rows against each other: %d of %d rows too near another checked row of another net" % (nx_, len(_rr)))
+_rxc = []
+for x, y, d, nm in sorted(RXAPP, key=lambda t: t[2]):
+    if all(math.hypot(x - a, y - b) > 1.0 for a, b, _, _ in _rxc):
+        _rxc.append((x, y, d, nm))
+if len(_rxc) > 1:
+    nfast += 1
+    print("FAST    %s approaches RX0/RX1 under %.2f at %d points (one allowed): %s" % (FASTNET, FAST_RXRUN, len(_rxc),
+          ", ".join("(%.2f,%.2f) %.3f %s" % t for t in _rxc)))
+for nm, m in SLOTINFO:
+    print("FASTSLOT %-21s %s (listed, not counted; --fast-slots counts it)" % (nm, m))
+if FASTCHK:
+    print("laycheck: %s fast rules: %d rows (or approaches) too near" % (FASTNET, nfast))
 print("laycheck: %d of %d rows would be refused%s" % (bad, nrow, ("; %d on the router's bans (keep-outs, no-via cells before "
       "the plan's main stage, other nets' pours)" % nban) if "--bans" in args else ""))
-sys.exit(1 if bad or nban else 0)
+sys.exit(1 if bad or nban or nfast else 0)
