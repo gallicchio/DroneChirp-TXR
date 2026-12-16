@@ -3072,3 +3072,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     plan_drc shows only FL2301's stub, which agent 24's tie moves; fast_nb and gnss_clear unchanged.
   - **fr5f** = fr5es + r506_fix + this, on placement 10f10. Every net open on s501/s502 now has planned copper or a
     plan fix.
+- **Placement 10f10 is installed. R506's NEAR row is an audit gate, not a placer input (coordinator, 2026-12-16 08:07 by `date`).**
+  - tools/rc3/placement_rc3_10f10.json (ef3e1da7358a) is 10f9 with R506 alone moved: (45.25, 129.06, 90, F) to
+    (43.30, 101.37, 270, F).
+  - **The NEAR row patch** (r506_near.patch, 77777a7271e0; gen/rc3_place.py to 35c0907e39e0) adds
+    ("R506", "U501.9", "Net-(U501C--)", 3.0, "F", 0.2).
+    - The full placer cannot run on rc3_11: it stops at revb_plan's C701/C801 check. Every placement since 9a has
+      been made with place_moves, so the row serves near_audit only.
+    - In agent 24's harness, the placer would re-site R506 at (43.91, 101.17, 0). 10f10's spot is nearer (2.08 mm
+      pad to pad) but fails the placer's courtyard bounding-box test by 0.01 mm against C104.
+    - KiCad's DRC on the real courtyard polygons passes at 10f10's spot. KiCad is the reference, so 10f10 stands.
+  - **The patch waits for fr5e's and fr5es's chains** (on 10f9, still in nr5_chain) to finish their near_audit, since
+    on 10f9 R506 is 30 mm from U501. It is then installed for Phase 2, and near_audit on pp11 must list R506 and pass.
+  - **R506's reference text** lies over R104, C104 and C102: 5 silk items. The finish's label step or a silk ruling
+    must clear them.
