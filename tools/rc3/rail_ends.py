@@ -113,7 +113,8 @@ def main():
                     if not hit:
                         vh = [(x, y, rv, dr) for x, y, rv, dr in vi.get(net, []) if math.hypot(px - x, py - y) <= rv + reach]
                         hit = bool(vh)
-                        if vh and not any(flashed(net, L, x, y, dr) for x, y, rv, dr in vh):
+                        reaches = any(math.hypot(px - x, py - y) - w / 2 < dr for x, y, rv, dr in vh)   # the row itself flashes it
+                        if vh and not reaches and not any(flashed(net, L, x, y, dr) for x, y, rv, dr in vh):
                             x, y, rv, dr = min(vh, key=lambda q: math.hypot(px - q[0], py - q[1]))
                             ring.append({"entry": e, "net": net, "layer": L, "end": [px, py], "row": pts, "w": w,
                                          "via": [x, y], "gap": round(math.hypot(px - x, py - y) - w / 2 - dr, 4)})
