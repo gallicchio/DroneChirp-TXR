@@ -3285,3 +3285,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Option (c)**, lane 1's clock CLK_Q2 F run to In2 (about 5.4 mm, predicted 2.8 ps), is checked for room after
     fr5g's seeds, at low priority. It sits in the GNSS centre's crowd beside the pinned CLK_Q2 lane.
   - **Bring-up:** measure lane-to-lane skew on the built board through the LOOP paths. Added to HANDOFF section 7.
+- **S_REF_MON's In4 strip is built and passes. The lanes.py patch is installed for Phase 2 (coordinator, 2026-12-16 08:59 by
+  `date`).**
+  - **The strip:** strip.json (66cdc8061d34), 2.0 mm wide on the planned north run, from y 30.0 to the J1 via, 56 mm².
+    It is grown into in4_patches' box along x 30 and round the GND via at (28.7, 11.7). Agent 23's 4 ties are
+    761acc58d6e8.
+  - **Built on fr5f's rails board and filled with the run's rules:**
+    - The strip is one piece with 6 GND vias.
+    - Its vertical leg joins the patch's fill along all 7 mm, so it is tied through the patch, not a loose finger.
+    - The GND links are the same with and without the strip. plan_drc is 0; the one new KiCad line is the expected
+      strip/patch zones_intersect.
+  - **SI as built:** 77.8 Ω over the strip, the same as over a full In4 plane. 144 cases: 0 non-monotonic, min
+    -0.35 V (bar -0.40), max 3.82 V (bar 4.01). PASS.
+  - **Thermal:** +0.009 to +0.012 W against the baseline.
+  - **gen/lanes.py** is now c58524b9c7da: in4strip_lanes.patch (223aa10e1c31), gated by DRONECHIRP_IN4_STRIP=1.
+    - Flag off, nothing new runs, even when rc3_lanes.json carries "in4_polys".
+    - It is held uncommitted with lanes.py's other Phase 2 hunks.
+    - gen/rc3_lanes.json does not have "in4_polys" yet. It is on Phase 2's three-way list, because gen_fr5g's
+      rc3_lanes.json already differs from gen/'s.
+  - **fr5h** = fr5g's fix files + the strip's ties, on gen_fr5h (gen_fr5g + this patch + rc3_lanes_strip.json),
+    with DRONECHIRP_IN4_STRIP=1.
