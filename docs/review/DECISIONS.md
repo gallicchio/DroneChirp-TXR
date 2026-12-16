@@ -3135,3 +3135,35 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **(E) Already beat RC2.1:** return_vias, power_vias, shunt_gnd, edge_stitch, fence_density (19/33 against
     21/29), pdn's count, pair_planes' count, rules, jlc stitch. edge_stitch's 7 slot-edge gaps stay listed for S6.
   - **(B) sheet:** translate_board --hug after the finish, as planned.
+- **Agent 23's gate fix file and the items with no cheap planned fix (coordinator, 2026-12-16 08:28 by `date`).**
+  - **The file:** a23_gates_fix.json (10b75740c1c4), for the plan after fr5f.
+    - 6 planned GND vias: TX0_P (14.0, 31.2), G1_MQB (53.8, 68.45), LOOP0_N (20.0, 72.25), INJ1_P (70.95, 63.9),
+      FL2101.3 (6.7, 104.0), and a cavity via at (42.8, 91.85).
+    - FF_EN_A's and SNS_SCL's rows are re-drawn round them.
+    - fast_return goes from 33 to 29 (bar 30), with the outside-box items from 15 to 13.
+    - Checks: laycheck 0 of 5643, FAST 0; plan_drc shows only FL2301's stub; fast_nb and gnss_clear unchanged.
+    - In-box additions for S6's list: LOOP0_N, INJ1_P and FL2101.3, and the FF_EN_A and SNS_SCL rows.
+  - **fast_return, the 13 outside-box items:** G0_D, G0_MQ, G1_D, G1_INJN, G1_INJP, G1_MQB (53.8, 66.95), LOOP0_N/P,
+    OSCinM x2, REF_OUT2N, SQ_N x2 and TX1_P.
+    - Every spot within 1.0 mm is gen fan-out, fast plan rows or a router ban, and the nearest GND vias sit at
+      1.03-1.13 mm.
+    - 1.0 mm is a proxy for the return path's inductance at a layer change. Each item is judged on what it protects.
+      Agent 23 gives per item: the nearest GND via, the layer pair, the extra return-loop inductance over a via at
+      1.0 mm, and its reactance at the net's highest frequency of interest.
+    - Each is accepted at 2.5 Ω or less (5 % of 50 Ω).
+  - **gnd_pad_via:** FL2304.3 (3.03 mm) and FL3101.3 (3.02 mm) against 3.0 are accepted. They are 1 % over, no spot
+    within 2.9 mm can take a via, and the box EM on S6 models these pads.
+  - **in2 (G1_D) is accepted on these conditions, unless a GNSS-centre gen move becomes cheap.**
+    - G1_INJP's In3 row (the 1.8 k / 0.3 pF injection node) crosses about 0.5 mm under G1_D's In2 line, and no
+      re-plan exists.
+    - (a) In1 GND is unbroken over G1_D at the crossing, so G1_D keeps a reference.
+    - (b) The crossing's capacitance is 0.03 pF or less, 10 % of C827's 0.3 pF.
+    - (c) The lane-1 GNSS box EM on the release board includes the crossing.
+    - Agent 23 reports (a) and (b).
+  - **REF_MON_AC** is accepted as it is. It is an AC monitor under LDO-quiet rails. The best re-route only shortens
+    its run under +3V3_RF from 1.7 to 0.95 mm and keeps it on analog_ref's list.
+  - **power_vias_dc:**
+    - ISNS_CML (60.2, 15.4) is accepted grown to 0.60/0.30 by the finish's grow step: 0.615 A on a 1.0 A drill.
+    - Net-(R510-Pad2) (38.8, 57.6) carries heater string 1's 0.75 A on a 0.45/0.25 via rated 0.83 A (90 %), with no
+      twin. Via-in-pad is allowed, so agent 23 checks a twin via in R510.2's own pad, joined to the route's next
+      layer. If that doesn't fit, it comes back with the via's temperature rise at 0.75 A in the warm zone.
