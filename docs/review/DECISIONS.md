@@ -2302,3 +2302,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr4 = fr3 + those rows. Seeds wait for fr4.
   - **Found on the way:** THERM_N's 0.1 mm planned B stub is missing from s301's board. Agent 24 is checking what drops
     tiny rows.
+- **fr3 lays every row with every rail whole; fr4 adds the escape rows, B1 and the fast_nb fixes (coordinator,
+  2026-12-15 19:31 by `date`).**
+  - **fr3** (plan 336d114af82f): early 159/0, local 166/0, main 4418/0 refused; "rails in pieces: none". This is
+    the first revision-10 base where HEAT1_I is whole. Its chain is running.
+  - **Agent 23's escape rows, parts 1-2** (34cae79e93b6, 821518b2902f): all 9 pin-to-pin nets the router never
+    joined are planned.
+    - laycheck 0 of 290 refused, gnss_clear 0, fast gaps ≥ 0.30 mm.
+    - Every blocker re-drawn locally keeps its piece count.
+    - D402-K goes round FF_NTC_A_N (134 mm, 8 vias, 18.2 mm of In2 under the exception). pair_bar is identical to
+      fr2d's (loop 328 mm²).
+  - **Agent 24's fast bar** (post/fastbar.py) finds 245 slow rows under 0.30 mm on fr3, mostly 0.17-0.20 mm point
+    gaps.
+    - fr2b's pllt finish fails the fast_nb release gate on 6 runs: P2C_CLK_P/+3V3 12.4 mm, G1_INJP/+3V3 11.8,
+      ISNS_GNSS/RX1_P 8.4, +3V3/RX1_P 5.6, REFCLK_N/F9PB_3V3 4.9, RX1_N/ISNS_3V3 4.1.
+    - All six are fixed in fr4, with fast_nb run on fr4's planned board before launch.
+  - **B1 (U508's west pocket):** the west +5V branch north of the pocket feeds only R757/R758's pull-ups (under 1 mA).
+    Its north part is dropped and the pull-ups are re-fed by a 0.2 mm In3 feed along the west edge. That frees In2 for
+    U508's four escapes. The +3V3 box rail and the +3V3_PLL diagonal are unchanged.
