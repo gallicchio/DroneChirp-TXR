@@ -2780,3 +2780,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - rail_ends 0/0/0. +3V3 is unchanged at every load except U850 (+0.11 mV); the worst is still U750 at 1.834 %.
     - Two earlier drafts sat at zero margins that floating point hides, and were dropped.
   - **fr5** composes on pp10's model board as soon as agent 23's v2 lands.
+- **fr5's plan test is launched: rc3_11 / 10f9, the band bus and its south fan-out, PPS_3V3 direct, with the trim and
+  rail-trim flags on (coordinator, 2026-12-16 01:47 by `date`).**
+  - **Plan** 4f222e32ea9e = fr5t2's 8 fixes + bd6 + y7bus v2 (e667e2980a68) + r11_fix + p3v3_x63_fix.
+  - **Pre-launch on pp10's model board:**
+    - laycheck 2 of 748 refused, both the accepted edge-stitch class;
+    - gnss_clear the 3 known;
+    - fastbar 205 under the bar;
+    - rail_ends 0/0/0.
+  - **Open in the plan, so the router fills them on this run:** S_REF_MON north (J1.23 to the bus), and one gap each on
+    S_ALERT_N and S_RX_SEL.
+    - The router doesn't treat S_REF_MON as fast, so fr5's seeds wait for its planned north route.
+  - **The chain:** the full bar, fast_nb with S_REF_MON fast (R_GA and VIO excepted), and fanout_moves against pp10.
+    The heater checks against fr4 decide the Q501-D trim flag.
