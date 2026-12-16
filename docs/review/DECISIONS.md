@@ -2278,3 +2278,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Seeds 303-304 wait for that diagnosis.
     - The seedpost finishes on 301/302 run on as the real measure.
     - fr2d and fr3 go ahead.
+- **Why s301 left 20 nets open, and the plan: plan escape rows for every failing slow net (coordinator, 2026-12-15 18:57 by `date`).**
+  - **Agent 23's diagnosis** (build/rc3/a23/r10/open301/REPORT_open301.txt). 22 links were tested on the final and
+    first-pass boards, leaving out one class of copper at a time.
+    - **The GNSS halo and free leads are not causes.** The halo changes no verdict, and free ends make up ≤ 5 % of any
+      failed wall.
+    - **A (4 links):** room exists on the final board. The final prune removed the walls after the router's last
+      attempt.
+    - **B (8 links):** the freeze closes the pocket.
+      - B1 is U508's west pocket: SNS_SCL, SNS_SDA, THERM_N and VIO. In2 is the only exit, and the box rails and
+        +3V3_PLL's In2 diagonal shut it.
+      - B2 is ATTB_LE, FC_RTS_OUT and U501D--, shut by rails of record.
+      - S_TRIG is marginal.
+    - **C (10 links):** the freeze is not decisive. Planned signal rows, router signal copper and GND fan-out wall them.
+      9 of these nets have no planned rows at all.
+    - f9's 13 is not a like-for-like baseline: it was a rework of d1s191 on another placement.
+  - **Ruling:**
+    - **A:** wait for the seedpost finishes. If they don't close it, a post-prune re-route pass behind a flag.
+    - **B1 (agent 24):** plan U508's four In2 escapes before the box rails and re-draw those rails round them. The rails
+      stay frozen, since un-freezing re-opens U750's +3V3 failure.
+    - **B2 and C (agent 23):** planned escape rows for every failing slow net, with rail rows re-drawn locally where
+      they close a pocket. The router then routes only fast nets.
+    - fr4 = fr3 + those rows. Seeds wait for fr4.
+  - **Found on the way:** THERM_N's 0.1 mm planned B stub is missing from s301's board. Agent 24 is checking what drops
+    tiny rows.
