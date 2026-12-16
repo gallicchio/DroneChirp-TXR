@@ -2485,3 +2485,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     now catches it.
   - **FAIL 2, R512.1 sealed:** agent 23's fr4c escape rows beside it (U501D--'s In3 escape and D402-K's B run) seal it.
     On 10f8 the D402-K run is gone. Agent 23 checks R512.1 on fr5's band and LED files.
+- **Band pass bd4: 6 nets closed, 9 crossings open, because a real crossing costs 2-4 lattice channels
+  (coordinator, 2026-12-15 23:04 by `date`).**
+  - **Closed at 0 loss:** FF_NTC_A P and N (pair_bar PASS, loop 234 mm², N leg 45 mm), TX_EN_3V3, SNS_SCL and
+    SNS_SDA. THERM_N is whole at 2 channels: every candidate cut diagonally across the corridor.
+  - **Open:** S_RX_SEL (U812.9), PPS_3V3, S_ALERT_N, VIO, S_REF_MON, SZG_SDA, SZG_SCL, R_GA and SNS_CML.
+    - Every candidate cost 2-4 channels, against the 1 allowed.
+    - The 13 max-flow paths are a 0.3 mm staircase bundle, mostly on In3. A real route cuts its corners and changes
+      layer, and each via blocks all four layers, so it takes its neighbours' paths.
+    - **The lattice figure overstates real capacity.**
+  - **A model bug is fixed:** plan_esc used pp8's pairs and fr2d's bans. It now uses pp9's and fr4's, so the model
+    board is the one laycheck checks.
+    - bd4's kept rows on plan_fr5t2: laycheck 0 of 235 refused; rail_ends unchanged; gnss_clear 3 OUT (one fewer);
+      fastbar 215 under the bar (230 before).
+  - **Next:**
+    - b6 runs on the corrected model.
+    - If more than 2 crossings stay open, the corridor is designed as a bus: one planned parallel bundle at
+      0.31 mm pitch, staggered via fields outside the pinch, and slots assigned by pin order.
+    - The capacity is re-stated via-aware.
+    - If the bus can't carry the open crossings, the I2C expander (-3) and 8 layers go to the owner with the
+      shortfall.
