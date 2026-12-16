@@ -2597,3 +2597,23 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Agent 24 also checks the bus's crosstalk: S_REF_MON into R_GA and the SZG I2C pair, PPS_3V3 into SNS_CML.
     - A series resistor at U105.5 would be a schematic change, ruled on the evidence.
   - **VIO's drop** on the laid copper is 0.82 Ω, 6.6 mV at 8 mA (0.4 % at 1.8 V). It stays a signal track.
+- **A second wall at the bus's south exit; placement 10f9 priced: J202 out of the exit, R481's sense point north
+  (coordinator, 2026-12-16 00:09 by `date`).**
+  - **The south exit is narrower than the bus.** Max flow from y 30 on the 0.4 mm lattice with real vias is 9 at
+    y 66, but only 7 at y 68 and y 72, and 5 at y 76.
+    - The min cut runs from the CLK_Q0P pinch keep-out's corner to J202 (TP_FF_A, an MMCX test port with 5
+      through-hole pads, at (5.5, 71.5)).
+    - In2 (the +2V5_CML pour and rails), B (HEAT4_I, Q504, L289/L290, a pour) and F all wall it.
+    - Seven bus nets have south pins past y 68.
+    - S_REF_MON's 0.30 gap costs a channel there, and the TX0_GND flag can't help.
+  - **zc's links:** SZG_SCL is whole. SZG_SDA has no south link, and SNS_CML's R481 piece sits in a pocket the bus
+    exit can't reach.
+  - **VIO is not a concern for U105:** the DNA asks for 3.30 V only, and audit item 45 checks U105's 2.4 V minimum.
+  - **Priced as placement 10f9:**
+    1. **R481** (the +2V5_CML remote-sense resistor) moves north, onto +2V5_CML copper just downstream of the shunt
+       R496. SNS_CML leaves the bus, so demand falls 8 → 7.
+       - The sense still follows the shunt (RC3_PLAN 2.3). The rail copper to the loads is left uncompensated, and the
+         bar for that is ≤ 10 mV against the 83/93 mV part margins.
+    2. **J202** moves out of the exit, keeping TP_FF_A a short, fenced 50 Ω line.
+    - **Target:** ≥ 7 + 1 crossings at every row past the bus, with S_REF_MON's fast gap. If it falls short, the
+      expander and 8 layers go to the owner.
