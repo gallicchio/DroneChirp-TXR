@@ -2633,3 +2633,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - the peak must stay inside -0.2 V to VDD+0.2 V (no clamp conduction);
     - the error averaged over the ADC's sampling time must be under 50 mV (a quarter of a DNA step).
     - **Fallback:** a 10 nF cap from R_GA to GND at U407.11 (one-part schematic change), not the expander or 8 layers.
+- **S_REF_MON needs a series resistor: revision 11's netlist (rc3_11) adds one; the +2V5_CML sense point moves beside
+  U201 (coordinator, 2026-12-16 00:18 by `date`).**
+  - **Agent 24's first reflection run:** with no series resistor, S_REF_MON rings far outside the absolute maximum at
+    every corner.
+    - The low-impedance U105 output (18-50 Ω) drives an unterminated line of 72-74 Ω and 110-170 mm, whose ringing
+      outlasts the 4 ns half-period.
+    - This is a latent schematic bug, and it would have hit on any routing of this placement.
+  - **Ruling: rc3_11 = rc3_10 + Rs at U105.5,** an E96 0402 sized by the sweep (about 43-47 Ω).
+    - Pass: monotonic edges and the absolute maximum held at every corner, with J1.23 and J1.27's stub modelled.
+    - Placed on B within 2 mm of U105.5. The U105.5-Rs net gets its own name; S_REF_MON keeps its name to J1.
+    - If R_GA's crosstalk bar fails, its 10 nF cap joins the same netlist change.
+    - It's frozen as frozen_hw_rc3_11, with ERC and a diff against rc3_10.
+    - The ECP5 is unaffected: its REF_MON is an AC-coupled differential input to its own FPGA.
+  - **The +2V5_CML sense point beside U201** (C298.1 or C205.1) passes dc on every IC pin:
+    - U201 is within 0.7 mV of the set point;
+    - the highest NB7V52M is 4.6 mV above, leaving 78 mV of its 83 mV margin;
+    - the ADCLK944 is 1.2-1.9 mV above.
+    - Sensing at the shunt fails, at 27.9 mV.
+  - **The firmware already filters R_GA:** 16x oversampling over 20 µs samples, then a vote over successive scans
+    within ±75 mV.
+  - **Placement 10f9** = 10f8 + R481 beside U201 + Rs (+ the R_GA cap if needed). near_audit and a pp run come
+    before fr5, which builds on rc3_11 / 10f9.
