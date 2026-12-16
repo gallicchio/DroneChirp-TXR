@@ -1,0 +1,7 @@
+{
+ "note": "Pod agent 24 (2026-12-16): 10f9 = 10f8 on netlist rc3_11 (the coordinator's ruling: S_REF_MON's series resistor and the +2V5_CML sense point beside U201).  R481 (SNS_CML 100 ohm, the TPS7A94's remote sense) from (44.366, 71.45, 180, B) to (13.60, 68.34, 90, B), agent 23's spot: pin 2 (+2V5_CML) at (13.60, 67.83) senses at C298.1 through C298's +2V5_CML via (13.5, 66.2) (pi dc at the placed spot: U201 +0.87 mV, U301 -3.73, ADCLK944 -1.06, VT bias -10.60; R481 at R496 had failed by 27.9 mV); move_check on fr4's plan board: courtyard and copper clear.  R154 (rc3_11's new 47.5 ohm, REF_MON_SRC / S_REF_MON) at (22.70, 88.95, 90, B), north of U105.5 on its column: pad 1 (REF_MON_SRC) 1.40 mm from U105.5, courtyard clear on crtyd_fr4.  NEAR rows (build/rc3/a24s/rc11/rc3_place.py.new, gen/rc3_place.py on install): R481 at C298 (+2V5_CML, 3.0 mm), R154 at U105 (REF_MON_SRC, 2.0 mm, B).",
+ "moves": [
+  ["R481", "at", 13.6, 68.34, 90.0, "B"],
+  ["R154", "at", 22.7, 88.95, 90.0, "B"]
+ ]
+}

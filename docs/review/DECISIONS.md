@@ -2673,3 +2673,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     re-planned row for row). The 16/10/1 came from a model without pours.
   - **rc3_11** (R154 + REF_MON_SRC, plus R_GA's 10 nF only if its crosstalk bar fails) is built once R_GA's result is
     in.
+- **R_GA passes its crosstalk bar with no capacitor; rc3_11 is frozen with one change, R154 (47.5 Ω); placement 10f9
+  is built (coordinator, 2026-12-16 00:52 by `date`).**
+  - **Agent 24's crosstalk:** a per-harmonic periodic-steady-state solver, validated against ngspice within 3-5 %.
+    Driver at VIO 3.465 V with Rs 47.5 Ω.
+    - **At the worst bound** (a 0.16 mm gap over 41.3 mm): ±324 mV at U407.11. That passes bar (a) by 29 mV at every
+      strap level. PA0 is FT_a with no VDD clamp, so the unstrapped 3.62 V conducts nothing.
+    - **On zd's actual route** (a 0.25 mm gap over 24.1 mm): ±139 mV, passing by ≥ 200 mV.
+    - **The averaged error is negligible:** the sample-and-hold sees at most ±14.3 mV per sample, and the 16-sample
+      mean is about 2.1 mV rms. The firmware's oversampling and scan vote add more.
+    - SZG_SCL's pickup is ±68 mV against a ≥ 0.4 V margin.
+    - **So R_GA gets no cap.**
+  - **rc3_11** (build/rc3/frozen_hw_rc3_11): rc3_10 + R154 (47.5 Ω, C273344) from U105.5 (net REF_MON_SRC) to
+    S_REF_MON.
+    - 995 parts, 662 nets, 0 ERC. The diff against rc3_10 is exactly that one part and one pin.
+    - The generator is TXR-only (gen/sch_signal.py under U.RC3 >= 11, gen/parts.py RC3_RES["47.5"]). It rebuilds
+      rc3_10 byte for byte.
+    - INTERFACES.md row 23 names R154. The generator and the frozen folders are committed with Phase 2.
+  - **R154 on zd's current route:** 175.3 mm, 8 vias, with the stub. Every corner is monotonic and inside the absolute
+    maximum; the worst undershoot is -0.28 V. It is re-checked on the shortened route.
+  - **Placement 10f9** (371e4a9b178d) = 10f8 + R481 at (13.6, 68.34, B) + R154 at (22.7, 88.95, B). pp10 (pairs stop
+    on rc3_11 / 10f9) is running. Its board becomes fr5's laycheck base and fanout_moves reference.
