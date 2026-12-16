@@ -2341,3 +2341,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     4. list the gaps in the GND fences, each needing an EM check;
     5. an I2C expander (about -3; schematic and firmware), held as the schematic option.
     - If even the full set falls short of +5, the owner gets the 8-layer question.
+- **The band's options priced; the LEDs move south (10f8); fence-via moves wait on EM (coordinator, 2026-12-15 20:05 by `date`).**
+  - **Agent 23's pricing at the y 30-66 cut**, with Δ given as 4-neighbour / 8-neighbour lattice:
+    - **1a:** +5V's In3 box rail 1.4 mm east, +1 / +3.
+    - **1b:** TX0's five west fence vias moved out of the In3 channel, +6 / +5, with an EM check.
+    - **2:** the LEDs D402/D403 south beside R439/R440, demand -2; move_check and near_audit PASS.
+    - **3:** U407 stays; 8 of its nets cross now, and 41 would if it moved north.
+    - **4:** two middle fence gaps, +2, with an EM check.
+    - **5:** an I2C expander, demand -3; a schematic and firmware change.
+    - **Totals without the schematic** (1b+2+4): +4 / +10 over demand. With 5: +7 / +13.
+  - **Ruling:**
+    - Adopt 2 as placement 10f8, through a pp run before install. The cover gets a new LED window.
+    - Adopt 1b and 4 only if their EM boxes pass (TX0's lane, LOOP0/G0_Q, CLK_Q2P/G0_MQB), with 1a as 1b's fallback.
+    - Hold 5. If the seeds on the band-designed board still leave band nets open, 5 and 8 layers go to the owner.
+    - Then re-plan the band's crossings together (the band design), so the router never meets an unplanned band
+      crossing.
+  - **fr4** (10f7d: fr3 + B1 + escape parts 1-4a + the fast_nb fixes) gets a plan test only. Seeds wait for fr5
+    (10f8 + the band design).
+  - **Part 4a:** C858.2's GND fan-out via moves 0.35 mm as a planned GND tie, and SNS_SDA's pieces go from 5 to 4.
