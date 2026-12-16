@@ -2457,3 +2457,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **fr5's trial compose takes two fixes** that clear pp9's refusals:
     - part 4a's C858.2 tie moved to an early entry;
     - D403.1's early GND tie, and the SZG_SDA via moved 0.1 mm off D402.2.
+- **rail_ends gains a ring check; fr5 builds on the release line's own gen copy, and Phase 2 must reconcile it with
+  gen/ (coordinator, 2026-12-15 20:53 by `date`).**
+  - **fr4's planned board fails kicad_rails on +3V3.** A fastnb_fix jog ends on a via's ring, 0.024 mm short of its
+    drill. KiCad flashes an inner ring only where a track reaches the drill.
+    - fr5 carries the jog to the via centre (p3v3_box_fix).
+    - rail_ends now flags rail rows that end on a ring short of the drill (1 on fr4, 0 on fr3). It is installed
+      (f2d7afaea218).
+  - **The gen copy:** fr5 runs on build/rc3/a24s/gen_rt0, which is gen_fr4 plus the same rail-trim hunks. This is
+    the release line's gen, and the identity test ran on exactly it.
+    - It differs from gen/'s working tree in 23 files, because gen/ carries the zt/9f lines' changes too.
+  - **Phase 2 condition:** before any release, the board must be reproducible from the repo's own gen/. Either the
+    release gen becomes gen/, with the other lines' changes behind flags, or a merged gen/ is shown to reproduce the
+    release board byte-for-byte. The release recipe names the gen it used.
+  - **fr5's trial compose** (everything except the band design, 0eb114ecf387): laycheck 0 of 16 new rows refused,
+    gnss_clear the 4 known, fastbar max run 1.80 mm (pre-existing).

@@ -4,7 +4,11 @@ What the router's end-of-route prune (gen/routing.py Router.prune, then sweep) w
   a line row with an end that touches no other copper of its net on its layer within max(w/2, 0.1) mm (a "loose" end:
       prune removes the WHOLE row when the net keeps its piece count, i.e. whenever another path exists, and the removal
       cascades along whatever it fed: s301 lost +3V3_RF's east link that way, from a 2.3 mm stub past a T);
-  a via row whose copper meets other copper of its net on fewer than two layers (prune's "changes no layer").
+  a via row whose copper meets other copper of its net on fewer than two layers (prune's "changes no layer");
+  (20:5x) a RING end: an inner-layer row end whose only contact is a via's annular ring, on a via KiCad does not flash
+      on that layer (remove_unused_layers: an inner ring is kept only if a track of the net there reaches the drill, or a
+      pour of the net holds the via): KiCad's connectivity then sees the row apart from the via (fr4: +3V3 box rails' In3
+      jog ended 0.224 mm from the via (62.7,53.7) at w 0.15, kicad_rails FAIL; fr3's w 0.2 reached the drill by 1 um).
 PI_JSON is the planned board's pi extract (build/pi/pod_rc3_TAG.json, rails stop: every rail laid, no signals); its
 frame is plan + 25.  Rail nets: "+...", "ISNS_...", HEAT?_I, Net-(Q50?-D).  Info for the plan author, and the list the
 rail_cover check reads against after routing.  Exit 1 if any loose rail row end or one-layer rail via, else 0."""
@@ -57,7 +61,7 @@ def main():
         tr[(t[0].split("/")[-1], t[1])].append((t[2] - O, t[3] - O, t[4] - O, t[5] - O, t[6]))
     vi = defaultdict(list)
     for v in B["vias"]:
-        vi[v[0].split("/")[-1]].append((v[1] - O, v[2] - O, v[4] / 2 if len(v) > 4 else VR))
+        vi[v[0].split("/")[-1]].append((v[1] - O, v[2] - O, v[4] / 2 if len(v) > 4 else VR, v[3] / 2 if len(v) > 3 else 0.125))
     pd = defaultdict(list)
     for p in B["pads"]:
         n = p["net"].split("/")[-1]
@@ -74,7 +78,14 @@ def main():
         for poly in z.get("polys", []):
             ring = poly[0] if poly and isinstance(poly[0][0], (list, tuple)) else poly
             zn[(n, z["layer"])].append([(q[0] - O, q[1] - O) for q in ring])
-    loose, onel = [], []
+    loose, onel, ring = [], [], []
+
+    def flashed(net, L, x, y, dr):
+        """KiCad keeps an inner via ring on L when a track of the net there reaches the drill or a pour of the net holds it"""
+        if L in ("F.Cu", "B.Cu"):
+            return True
+        return any(segd(x, y, *s[:4]) - s[4] / 2 < dr for s in tr.get((net, L), [])) or \
+            any(pip(x, y, rg) for rg in zn.get((net, L), []))
     for e, v in P.items():
         for r in v.get("rows", []):
             net = r[1].split("/")[-1]
@@ -96,11 +107,16 @@ def main():
                         if segd(px, py, *s[:4]) <= s[4] / 2 + reach:
                             hit = True; break
                     if not hit:
-                        hit = any(math.hypot(px - x, py - y) <= rv + reach for x, y, rv in vi.get(net, []))
-                    if not hit:
                         hit = any(pad_near(px, py, poly, reach) for _, poly in pd.get((net, L), []))
                     if not hit:
-                        hit = any(pip(px, py, ring) for ring in zn.get((net, L), []))
+                        hit = any(pip(px, py, rg) for rg in zn.get((net, L), []))
+                    if not hit:
+                        vh = [(x, y, rv, dr) for x, y, rv, dr in vi.get(net, []) if math.hypot(px - x, py - y) <= rv + reach]
+                        hit = bool(vh)
+                        if vh and not any(flashed(net, L, x, y, dr) for x, y, rv, dr in vh):
+                            x, y, rv, dr = min(vh, key=lambda q: math.hypot(px - q[0], py - q[1]))
+                            ring.append({"entry": e, "net": net, "layer": L, "end": [px, py], "row": pts, "w": w,
+                                         "via": [x, y], "gap": round(math.hypot(px - x, py - y) - w / 2 - dr, 4)})
                     if not hit:
                         loose.append({"entry": e, "net": net, "layer": L, "end": [px, py], "row": pts, "w": w,
                                       "mm": round(sum(math.hypot(b[0] - a_[0], b[1] - a_[1]) for a_, b in zip(pts, pts[1:])), 2)})
@@ -119,6 +135,8 @@ def main():
         byn[q["net"]][0] += 1; byn[q["net"]][2] += q["mm"]
     for q in onel:
         byn[q["net"]][1] += 1
+    for q in ring:
+        byn[q["net"]][0] += 1
     print("rail_ends: %s on %s" % (a[0], a[1]))
     for q in sorted(loose, key=lambda q: (q["net"], -q["mm"])):
         print("  LOOSE %-14s %-6s end (%.2f,%.2f)  row (%.2f,%.2f)-(%.2f,%.2f) w%.2f %.2f mm  [%s]" % (
@@ -126,11 +144,15 @@ def main():
             q["row"][-1][1], q["w"], q["mm"], q["entry"]))
     for q in sorted(onel, key=lambda q: q["net"]):
         print("  VIA1  %-14s at (%.2f,%.2f) joins %s  [%s]" % (q["net"], q["at"][0], q["at"][1], "/".join(q["layers"]) or "nothing", q["entry"]))
-    print("rail_ends: %d loose rail row ends, %d one-layer rail vias, on %d nets (%s)" % (
-        len(loose), len(onel), len(byn), ", ".join("%s %d/%d" % (n, v[0], v[1]) for n, v in sorted(byn.items()))))
+    for q in sorted(ring, key=lambda q: q["net"]):
+        print("  RING  %-14s %-6s end (%.2f,%.2f) on via (%.2f,%.2f)'s unflashed ring, %.3f mm short of its drill  row (%.2f,%.2f)-(%.2f,%.2f) w%.2f  [%s]" % (
+            q["net"], q["layer"][:-3], q["end"][0], q["end"][1], q["via"][0], q["via"][1], q["gap"], q["row"][0][0],
+            q["row"][0][1], q["row"][-1][0], q["row"][-1][1], q["w"], q["entry"]))
+    print("rail_ends: %d loose rail row ends, %d one-layer rail vias, %d ends on an unflashed via ring, on %d nets (%s)" % (
+        len(loose), len(onel), len(ring), len(byn), ", ".join("%s %d/%d" % (n, v[0], v[1]) for n, v in sorted(byn.items()))))
     if out:
-        json.dump({"loose": loose, "one_layer_vias": onel}, open(out, "w"), indent=1)
-    sys.exit(1 if (loose or onel) else 0)
+        json.dump({"loose": loose, "one_layer_vias": onel, "ring": ring}, open(out, "w"), indent=1)
+    sys.exit(1 if (loose or onel or ring) else 0)
 
 
 if __name__ == "__main__":
