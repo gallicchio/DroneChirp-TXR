@@ -3355,3 +3355,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
         about 32 ps, 12 % of a bit, so it shapes the edge rather than adding noise at the sample.
       - RC2.1's and G0's pairs sit at 27.6-28.4 mV.
       - Moving C834 to R815.1, as G0 has it, is noted for any later placement revision. It isn't taken now.
+- **fr5g's full bar fails only on the 3 rows R435.1's second via refused, which fr5h's FANOUT_SKIP fixes.
+  lanes_same's two "MOVED" lanes are intended GND vias (coordinator, 2026-12-16 09:33 by `date`).**
+  - **fr5g:**
+    - Rails whole, Q501-G whole, plan_drc 0.
+    - dc +3V3 1.835 %; PLL 0.811 %, RF 0.666 %, CML 0.035 %.
+    - fast_nb 0; decoupling, zone_pieces, near_audit (118), thermal (2.53 ps) and heater_tj PASS.
+    - Planned fast_return goes from 54 to 50.
+  - **lanes_same flags LOOP0 and REFCLK.** Each gained one GND via within its 1.05 mm via radius: agent 23's planned
+    return vias at (20.0, 72.25) and (53.8, 68.45). The lanes' own copper is unchanged, so both are accepted.
+    - A check that fires on intended changes gets ignored. After fr5h, agent 24 changes lanes_same so that an added
+      GND via near a lane is info and a removed or moved one is MOVED. --allow is not used.
+  - **The +3V3_HEAT via** at (47.10, 18.70) by C413.2 is refused on fr5f, fr5g and fr5h. +3V3_HEAT is whole by
+    kicad_rails, so the planned item is dead. It is dropped or re-sited in the plan after fr5h, so the 0-refused bar
+    counts no standing exceptions.
