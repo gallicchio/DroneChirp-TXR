@@ -2110,3 +2110,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - No grazes: real clearance in laycheck.
     - The C401-Pad1 shift passes gnss_clear on top of fr2a's version.
     - fr3 = fr2a + N must show every rail whole. Seeds on fr3 if it passes.
+- **fr2a (10f7d) refuses 36 rows in the LDO block: placement changes are checked on their own pairs board
+  (coordinator, 2026-12-15 16:32 by `date`).**
+  - **The problem:** fr2a laid 36 refusals in x 42-67, y 8-30; fr1 had none.
+    - The refused rows: rails-of-record hops (+3V3 and +5V by C412, +3V3_RF's In3 by C415), signal rows (the F9P
+      PPS/I2C rows, S_ALERT_N, SNS_CML, VIO's via, +3V3_HEAT's planned via) and agent 23's new ISNS_RF and NR/SS rows.
+    - Every one hits copper that came with 10f7d's moved caps: their pads, gen-laid GND ties and fan-out vias.
+  - **Cause:** the 10f7 model was fr1's pairs board with the caps carried over, and none of their gen-laid copper.
+    So laycheck passed rows that the real board refuses.
+  - **Ruling:**
+    - Keep 10f7d (the LDO OUT and NR/SS caps are a real fix).
+    - On pp7d, the pairs stop built from 10f7d, agent 24 re-plans the refused rails and agent 23 re-plans its rows,
+      the block's signal rows and HEAT1_I's N set. That build is fr2b.
+    - fr2a is stopped; it fails the bar either way.
+    - **New rule:** a placement change is laycheck'd only on a pairs-stage board built from that placement, never on
+      an older board with parts carried over. A placement candidate gets a pp run before it's installed for a build.
+  - **HEAT1_I's N set** shares its B corridor with S_RX_SEL's U812 leg; the corridor holds one track. The candidates
+    are (a) a three-net chain with S_RX_SEL on In3 and SNS_SCL re-planned north, or a local narrowing of the
+    +2V5_CML heat line, which has about 8x DC margin. Whichever touches fewer nets and passes every check wins.
