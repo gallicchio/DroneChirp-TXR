@@ -4497,3 +4497,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The fix tracks the low only after the excitation and 10 dB below the peak. On s511's divergence it fires at step
       84k, against the 137k blow-up.
     - Requeued as eqS.sh (PGID 3300132).
+- **Row 7 on s514 with gap_model's bend fix: only TX clock lane 1 still fails (coordinator, 2026-12-17 00:09 by `date`).**
+  s6/gap_model.py 1bcfeaa73ec2 -> d689c5777297 (GAP_CORNER 0.35 mm). GAP_CORNER=0 reproduces every earlier figure.
+  - **Laid against designed, typ/min/hi (bar 0.5 dB):**
+    - TX clock lane 0: -0.12/-0.10/-0.12;
+    - **TX clock lane 1: -0.82/-0.78/-0.83, FAIL;**
+    - sampler clock lane 0: -0.41/-0.31/-0.47;
+    - sampler clock lane 1: -0.47/-0.43/-0.49, 0.01 dB inside in the hi case.
+  - **Unchanged:** crosstalk -21.0 dB and 3.77 ps; the TX eye 233.3 ps.
+  - **Option (b) v2's test bar adds: all four clocks within 0.5 dB on v2's board.** Sampler clock lane 1 has 0.01 dB
+    to spare, so any change near U103 must be shown not to cost it.
