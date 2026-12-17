@@ -4199,3 +4199,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Row 8:** P28 Y's loopback eye is 177.5/178.8 mV over 166.7/175 ps (bar 150 mV over 80 ps): pass. The state
     difference is 0.36/0.43 dB, as frz35.
   - **Row 5:** output match is -25.9 dB nominal and -18.7 dB on the MC worst board, against -20 and -17: pass so far.
+- **fr5l's finished boards s513 and s514 are the first RC3 boards with KiCad DRC 0 and 0 nets in pieces. The stopping
+  rule is met: open nets went from 1 to 0 (coordinator, 2026-12-16 21:36 by `date`).**
+  - **The coordinator's own checks** on f_a24s_r10s51{3,4}/16_fields (c2968704c231, 1b5544b5b0e0):
+    - kicad_pieces 0 nets, 0 links;
+    - plan_drc 0 conflicts, with 0 violations from KiCad in all, under the stricter near-via rule. The +5V pair was
+      merged.
+  - **The cavity bar** (14_cav/cavfix/cavity_r0.log) passes on both: 0 flagged at K=24, and SQ_P@(67.4, 121.8)'s
+    In1-In2 |Z| at 11.25 GHz is 69.50 Ω against 84 (peak 82.19 at 11.50 GHz), as s511's 69.4. The In2-In4 entries
+    (SQ_P 424 Ω and REFCLK2_P 10.8 kΩ at 3.75 GHz, rising toward 1 GHz) are identical to s511's. Agent 24 is to explain
+    them in the release report.
+  - **dc passes on both** (s513: +3V3 1.724 %, +5V 1.913 %, PLL 0.705 %, RF 0.632 %, CML 0.033 %).
+  - **Agent 24, by the numbers:** the finish took 3 clean rounds (s511: 12); rail_cover missing 5 (14);
+    return_vias 31 (32).
+  - **The remaining FAIL gates are s511's set less pieces and drc:** checks 7, analog_ref 10, jlc's spacing_3w,
+    acid_trap and stitch, pdn 11 of 52, choke_bypass, in2 1, pair_planes 2 of 23, and the sheet frame as ruled.
+  - **Next:**
+    - the release dry run on one of s513/s514 (REPORT.md's re-run list), with every FAIL either fixed or covered by a
+      named ruling;
+    - the SILK_FIX pass and hugged gates, now running;
+    - moved_rows against s511, for S6's reruns;
+    - S6's bank boxes (rows 3-4) on the chosen board.
