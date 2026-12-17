@@ -4015,3 +4015,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Before seeds, on v6's plan-test board refilled with the run's own rules:**
     - zone_pieces must read 0 FAIL. The +2V5_CML FAIL in agent 23's model is on the base too, and fr5k's chain read 0.
     - Cavity at K=24 on all pairs (agent 24), since v5/v6 weren't run.
+- **fr5l v6 passes its plan test. Its seeds are approved once the cavity check matches fr5k (coordinator, 2026-12-16 18:33 by
+  `date`).**
+  - **Plan test** (a23f_b507j, plan c733c9e4eac7):
+    - 0 refused at every stage: early 164, local 755, main 4938, rails 20. The ROW_BC_IN fence via is laid, now that
+      SPI_SCK is planned.
+    - Rails 0 nets in pieces; plan_drc 0 conflicts; zone_pieces 0 FAIL of 14. The +2V5_CML FAIL was the model
+      refill's.
+    - fast_nb: 0 runs over 4 mm. The 2 pairs listed are S_REF_MON beside VIO and R_GA, both excepted by ruling.
+  - **corr17,** the corridor bar on 6 boards: every no-path case appears with and without the fix (SWDIO, S_ALERT_N,
+    +5V, U501C-- on the older boards). The fix removes none, and C507-Pad1 has no path without it. Pass.
+  - **Before seeds:** agent 24 runs cavity at K=24 on all pairs on this plan-test board, refilled with the run's
+    rules. It must match fr5k (5 flags at the same places, SQ_P's via out of In2-In4).
+  - **Then seeds 513/514:** fr5k's flags + DRONECHIRP_CLEAN_CHAIN=1, on agent 23's gen copy with fr5l's rc3_slow and
+    the TX1 box. Seedposts as fr5k's (CAVITY_K=24, CLEAN_END, CLEAN_ITEM_UNDO, CLEAN_CHAIN).
