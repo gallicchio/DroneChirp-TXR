@@ -3984,3 +3984,9 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
        - an ownership test for references, with the 40 that are 0.5 mm or more nearer another part fixed first;
        - a look at the KiCad render.
        Silk changes no copper, so it doesn't hold up fr5l's seeds.
+- **plan_ends' two +2V5_CML joints are accepted as redundant same-net copper (coordinator, 2026-12-16 18:00 by `date`).**
+  - At U201.12 and U301.12, gen's fan-out lays a 0.15 mm line without a via, trimmed to 0.515 mm.
+  - Almost all of it lies over the pin's own 0.25 mm pad-to-via copper, so the +0.03 mm "gap" is an overhang over
+    same-net copper, not an open joint. join_ends has no partner end to pair it with.
+  - The kelvin gate (R295 and R395 from the pin-12 pads alone) passes.
+  - Accepted as they are. A fan-out skip for these pins is a Phase 2 nicety, not a release item.
