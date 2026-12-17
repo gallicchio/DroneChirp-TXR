@@ -3842,3 +3842,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       on one. That distinction drove every open-net fix today.
   - **Stopping rule:** fr5k's finished boards are expected at 1 open, against the bar of under 2. The finishes judge
     it.
+- **Option A: a third In2 lane doesn't fit. A'' is approved. D (a gate swap) can't reduce the crossings (coordinator,
+  2026-12-16 16:01 by `date`).**
+  - **G1, the column's only In2 way in:** it runs between Net-(R531-Pad2)'s via (45.40, 107.10) and HEAT1_I's via
+    (46.70, 107.20), 1.304 mm apart.
+    - Two lanes need 1.22 mm, so they fit with 0.08 mm slack. Three need 1.52, so they don't.
+  - **A second crossing, S,** runs in the south: B and In3 at y 127-130, at least 2 lanes. DET_B_ADC fits there in
+    53.2 mm with 6 vias, shorter than its 97 mm free path on fr5k.
+  - **A'':**
+    - C507-Pad1 and HEAT2_SET packed by hand into G1's two lanes;
+    - DET_B_ADC planned on S;
+    - R145 moved (10f12);
+    - C503-Pad2 on B y 101.
+    - HEAT2_SET is a PWM line beside C507-Pad1 at 0.30 mm pitch. C507-Pad1 is a node with 1 µF to ground at the
+      capacitor, so the edges couple into a near-short. Accepted.
+    - **Bars:** laycheck and plan_drc on the stack over 1bb0e8c87937; the corridor bar on 6 boards, S's corridors
+      included; zone_pieces; cavity at K=24 on all pairs, refilled (agent 24); then a plan test.
+  - **D:**
+    - U501's four sections all sit west of the column.
+    - The heater set "DAC" is four 74LVC1G08 PWM gates with their own RCs: heaters 1 and 3 east, 2 and 4 west.
+    - Every HEATn_SET pin is on U407's east edge.
+    - A gate swap only changes which chain crosses, so the count stays 3. Netlist revision 12 is not opened for it.
