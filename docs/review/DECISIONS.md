@@ -3990,3 +3990,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     same-net copper, not an open joint. join_ends has no partner end to pair it with.
   - The kelvin gate (R295 and R395 from the pin-12 pads alone) passes.
   - Accepted as they are. A fan-out skip for these pins is a Phase 2 nicety, not a release item.
+- **fr5l v6: agent 23's four design calls are accepted. G1 passes at laycheck's own rules with 0.001 mm to spare
+  (coordinator, 2026-12-16 18:03 by `date`).**
+  - **The stack:** fr5l_fixm.json (cdb512deca9d) on fr5k, plan c733c9e4eac7.
+    - C507-Pad1: 31.4 mm, 6 vias, in G1's lane A, nearer C507.
+    - HEAT2_SET: in G1's lane B.
+    - DET_B_ADC: on S's west half, 29.9 mm, 2 vias.
+    - NRST: planned, 24.7 mm.
+    - SPI_SCK: planned on fr5k's route.
+    - HEAT1_I's via moved 0.16 mm.
+    - R145.2's GND.
+    - The staircase drop and the TX1 In4 box at x 62.4.
+  - **Checks:** laycheck 0 of 5877 refused; plan_drc 0; corridor bar on v5 0 fails in 95 checks (worst +6.6 mm).
+  - **The four calls:**
+    1. **C503-Pad2** is left to the router, as on fr5k. The 1.2 mm SQ_P rule can't be met by a planned entry on any
+       layer, and under A'' C507 no longer uses the y 101 crossing. Free path 16.6 mm, 3 vias.
+    2. **NRST** is planned: DET_B_ADC on S had lengthened NRST's path from 24.9 to 36.3 mm.
+    3. **NRST's tail** clears FF_EN_B's via. v3's tail cost FF_EN_B 12.7 mm, and the corridor bar caught it.
+    4. **SPI_SCK** is planned on fr5k's route. On v2 and v4 the early router re-routed SPI_SCK (185 mm) and DET_CLK (91
+       mm), and DET_CLK's detour refused the ROW_BC_IN fence via. That was v4's one refusal.
+  - **G1's pinch:** 1.081 mm used of 1.082 available, at laycheck's own rules with no rounding. The board's rules
+    (0.15 mm) sit well above the fab's 6-layer minimum, so this exact fit is accepted. plan_drc on the plan-test board
+    must confirm 0.
+  - **Before seeds, on v6's plan-test board refilled with the run's own rules:**
+    - zone_pieces must read 0 FAIL. The +2V5_CML FAIL in agent 23's model is on the base too, and fr5k's chain read 0.
+    - Cavity at K=24 on all pairs (agent 24), since v5/v6 weren't run.
