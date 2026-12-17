@@ -4895,3 +4895,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Agent 23 reports the board-wide count of such bans by lane and stage on b507k.
     - Planned-row reservation is deferred, because it changes the release's fan-out.
   - **fr5m B is unaffected:** it uses the main LOOP0 row, which has the same bans as b507k.
+- **ghost_vias passes every test, Q2_SIDE with ghosts passes the standing lines, and package A2 becomes fr5n
+  (coordinator, 2026-12-17 06:26 by `date`).**
+  - **The ghost_vias tests:**
+    - dbgB0: the patch without the field leaves b507k's grid unchanged at every stage.
+    - dbgQ: pin v8 with ghosts gives the same grid as dbgB0 through the passives' fan-out (276 GND vias).
+    - lpb10 (base, pin v8, box, ghosts) reproduces b507k: REFUSED 659, no line differing; the rails board differs
+      in 0 items.
+    - **q2v2c10** (v2c, Q2_SIDE, pin v8, box, ghosts):
+      - REFUSED 659, no line differing; 0 SLOW, LANE and PLANNED refused;
+      - lane diff only CLK_Q2 (23.0 mm) and the ghost line; kicad_rails 2/499;
+      - TX clock lane 1 -0.21 dB (b507k -0.73), the others as b507k.
+  - **The board-wide ghost map on b507k:** only 12 vias are ripped before the freeze, 10 from LOOP0's search and 2
+    from LOOP1's. No other stage leaves any.
+    - 36 of 4922 main-stage rows lie within a via's reach of a ghost, an upper bound; 6 were actually lost without
+      LOOP0's.
+    - LOOP1's 2 points get ghost_vias too, guarding INJ1_N and U104-OUT1_P against a future change to its search.
+  - **Package A2** = A (Q2_SIDE v2c, pin v8, CLK_Q2 box) plus the lanes.py ghost_vias hunk plus placement 10f14_q2
+    (078ebf17fab0), with LOOP1's ghosts added.
+    - After its combined test a23f_fr5mA2 is clean, agent 24 builds **fr5n** and routes 2 seeds alongside fr5m's,
+      finishing through finish_gen.
+    - fr5n closes row 7's TX clock lane 1 item.
