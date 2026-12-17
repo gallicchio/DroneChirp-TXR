@@ -59,7 +59,7 @@ import collections, json, math, os, shutil, subprocess, sys, tempfile
 
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(M, "tools", "rc3")
-sys.path[:0] = [M + "/gen", M + "/tools", HERE]
+sys.path[:0] = [(os.environ.get("DRONECHIRP_FINISH_GEN") or M + "/gen"), M + "/tools", HERE]
 import pcbnew                       # noqa: E402
 import board_frame                  # noqa: E402
 import kienv                        # noqa: E402

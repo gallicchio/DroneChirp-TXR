@@ -17,7 +17,7 @@ of another net is moved.  Prints what it grew and added and what found no room."
 import json, math, os, shutil, subprocess, sys, tempfile
 
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [M + "/gen", M + "/tools"]
+sys.path[:0] = [(os.environ.get("DRONECHIRP_FINISH_GEN") or M + "/gen"), M + "/tools"]
 import pcbnew                       # noqa: E402
 import kienv                        # noqa: E402
 

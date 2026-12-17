@@ -11,7 +11,7 @@ only another island).  KiCad's Python (re-execs itself); the .kicad_pro/.kicad_d
 import math, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(os.path.dirname(HERE)), "gen")]
+sys.path[:0] = [os.path.dirname(HERE), (os.environ.get("DRONECHIRP_FINISH_GEN") or os.path.join(os.path.dirname(os.path.dirname(HERE)), "gen"))]
 if "--inside" not in sys.argv:
     import kienv
     sys.exit(subprocess.call(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:]))

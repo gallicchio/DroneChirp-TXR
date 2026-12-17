@@ -27,7 +27,7 @@ fill by R496.2.)  Exit 1 if a net still has more links (do not use the board), e
 import fnmatch, json, math, os, shutil, sys
 
 M = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [M + "/gen", M + "/tools", M + "/tools/rc3"]
+sys.path[:0] = [(os.environ.get("DRONECHIRP_FINISH_GEN") or M + "/gen"), M + "/tools", M + "/tools/rc3"]
 import pcbnew                       # noqa: E402
 import board_frame                  # noqa: E402
 import board_info as BI             # noqa: E402

@@ -92,7 +92,7 @@ found unwritten").  Nothing is imported from build/.
 import collections, fnmatch, heapq, json, math, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, os.path.join(ROOT, "gen"))
+sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, (os.environ.get("DRONECHIRP_FINISH_GEN") or os.path.join(ROOT, "gen")))
 if "--inside" not in sys.argv:
     import subprocess, kienv
     sys.exit(subprocess.call(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=os.getcwd()))
@@ -2796,7 +2796,7 @@ def uncoupled():
     if not any("p_stretch_mm" in r for r in pairs):
         return R(None, "%s has no uncoupled column (sim/pair_skew.py from before 2026-12-09)" % rel_, number=None,
                  limit=UNC_LIMIT, items=[])
-    lj = os.path.join(ROOT, "gen", "rc3_lanes.json")
+    lj = (os.path.join(os.environ["DRONECHIRP_FINISH_GEN"], "rc3_lanes.json") if os.environ.get("DRONECHIRP_FINISH_GEN") else os.path.join(ROOT, "gen", "rc3_lanes.json"))
     try:
         lanes = dict((l["name"], l["pair"]) for l in json.load(open(lj))["lanes"])
     except (OSError, ValueError, KeyError):
@@ -2808,7 +2808,7 @@ def uncoupled():
     lane_p = dict((lanes[n][0], n) for n in UNC_LANES)
     lane_any = set(p[0] for p in lanes.values())             # every lane of the table is laid at pairs.GAP
     json_gap = _const(os.path.join(ROOT, "sim", "pair_skew.py"), "PAIR_GAP_MAX")
-    lane_gap = _const(os.path.join(ROOT, "gen", "pairs.py"), "GAP")
+    lane_gap = _const((os.path.join(os.environ["DRONECHIRP_FINISH_GEN"], "pairs.py") if os.environ.get("DRONECHIRP_FINISH_GEN") else os.path.join(ROOT, "gen", "pairs.py")), "GAP")
     if json_gap is None or lane_gap is None:
         return R(None, "cannot read pair_skew.py's PAIR_GAP_MAX or gen/pairs.py's GAP", number=None, limit=UNC_LIMIT,
                  items=[])

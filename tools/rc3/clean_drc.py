@@ -36,7 +36,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(M, "tools"))
-sys.path.insert(0, os.path.join(M, "gen"))
+sys.path.insert(0, (os.environ.get("DRONECHIRP_FINISH_GEN") or os.path.join(M, "gen")))
 import kienv  # noqa: E402
 
 KINDS = ("track_dangling", "via_dangling", "zones_intersect", "silk_over_copper", "silk_overlap", "hole_to_hole",

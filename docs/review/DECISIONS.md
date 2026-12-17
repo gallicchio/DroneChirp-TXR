@@ -4978,3 +4978,24 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **tools/rc3/placement_rc3_10f14_q2.json** (078ebf17fab0) is installed for fr5n's finishes.
   - **fr5m 515/516 routed:** lanes_same 12/12 against the plan test, REFUSED 659, plan_drc 0.
   - **A/B/C:** byte-identical through 14_cav.
+- **The finish-gen patches are installed: a finish can now read its run's own gen. The seeded A/B/C test passed every
+  step (coordinator, 2026-12-17 07:43 by `date`).**
+  - **fgab:** s514's finish run three ways, seeded (KIID, PYTHONHASHSEED=0):
+    - A: unpatched tools;
+    - B: patched, FINISH_GEN = runs/a24s_r10s514/gen;
+    - C: patched, flag off.
+    - All 16 steps are byte-identical across A, B and C, with clean (the step clean_drc's patch changes) and fields
+      at 6d05c7.
+    - B's finish steps read gen only from FINISH_GEN. 0 writes outside each tree.
+  - **Installed:** finish_gen.patch (3097ec7942ea, 13 tools/rc3 scripts) and finish_gen_clean_drc.patch
+    (8972438232f3).
+    - Every file's base and result md5 matches the patch header. Old copies are kept in
+      build/rc3/a24s/rc11/fr5m/fingen/pre_install_tools/.
+    - **Usage:** DRONECHIRP_FINISH_GEN must name the gen/ of a whole run tree (runs/R/gen). Unset, every path is as
+      before.
+  - **Gate tools still read the live gen/:** analog_ref, detour_check, label_check, launch_check, mask_dams,
+    pair_planes, pair_skew and rules_check, and heater_tj_plate.py through the main repo.
+    - This is harmless for fr5m and fr5n, whose heater geometry is unchanged. A follow-up points the gates at the
+      run's gen.
+  - **fr5m's (515/516) and fr5n's (517/518) finishes** now start on their own, unseeded unless finish_seed passes
+    seedfin first. Each post file says which.

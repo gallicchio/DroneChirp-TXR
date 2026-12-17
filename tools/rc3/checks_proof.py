@@ -675,7 +675,7 @@ def case_fence_density(base, R):
 def unc_json(name, board, worst):
     """A pair_skew JSON with the uncoupled column: every gated pair's legs at 1.0 mm (TX0's P leg at `worst`), and a
     reported pair at 13.6 mm (the OSCin links' reading on c15h_s13)."""
-    lanes = dict((l["name"], l["pair"]) for l in json.load(open(os.path.join(ROOT, "gen", "rc3_lanes.json")))["lanes"])
+    lanes = dict((l["name"], l["pair"]) for l in json.load(open((os.path.join(os.environ["DRONECHIRP_FINISH_GEN"], "rc3_lanes.json") if os.environ.get("DRONECHIRP_FINISH_GEN") else os.path.join(ROOT, "gen", "rc3_lanes.json"))))["lanes"])
 
     def row(name_, kind, f, pnet, p, n):
         st = lambda mm: [dict(mm=mm, layers=["F.Cu"], at=[10.0, 10.0])]
