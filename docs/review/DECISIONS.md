@@ -4941,3 +4941,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - REFUSED 659, no line differing; kicad_rails 2/499;
     - J301's bridge clean; TX clock lane 1 -0.21 dB; pp equals fr5mB's; corridor clear on both fixes.
     - LOOP1's ghosts are a no-op (0 cells differ). It went to agent 24 as fr5n at 07:02.
+- **fr5m's two seeds routed clean. fr5n's plan test is running. The ECP5 board has the same unchecked-neck exposure
+  (coordinator, 2026-12-17 07:05 by `date`).**
+  - **fr5m seeds 515 and 516** routed with 0 nets in pieces in about 5160 s each (convergence.tsv rows r11-fr5m).
+    Their finishes wait for finish_gen and then run fix_necks.
+  - **fr5n** (gen_fr5n: 9c6c2d9, NEAR_AUDIT, TRACK_NOSTACK_NM and package A2; placement 10f14_q2): plan test
+    a24s_fr5n started at 07:03. Seeds 517/518 start only if its standing lines are clean.
+  - **A/B/C:** ends through 11_grow are byte-identical across A, B and C.
+  - **DroneChirp-ECP5's gen/project.py** also sets min_connection 0.0. Once TXR's neck tools are proven, the same
+    neck scan runs on the ECP5 board before any ECP5 release.
