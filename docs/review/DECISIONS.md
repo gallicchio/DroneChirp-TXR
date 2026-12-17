@@ -4162,3 +4162,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       is re-stated against the board it was meant for.
     - Writing "no worse" against the plan board was the coordinator's slip.
   - The flag joins the Phase 2 flags list. On fr5m's finished boards, +5V's dc must equal fr5k's or s511's.
+- **fr5l's routed boards read 0 nets in pieces, both seeds (coordinator, 2026-12-16 20:22 by `date`).** C507-Pad1 is joined, so
+  option A″ did what it was meant to.
+  - **The coordinator's own check:** kicad_pieces on runs/a24s_r10s51{3,4}/hardware/DroneChirp-TXR.kicad_pcb reads 0
+    nets and 0 links on each.
+    - A first run on first_pass.kicad_pcb read PLL_CE 2 and GND 497. That board is the router's snapshot from before
+      its later passes, not the routed board, so it is no measure.
+  - **Agent 24:** lanes_same 12 of 12; plan_drc on the routed boards 0.
+  - **The stopping rule's outcome waits for the finished boards** (CLEAN_CHAIN finishes running). By open nets, the
+    rounds run 5/6, 4/5, 2/2, 3/3, 3/3, 1/1, 0/0.
