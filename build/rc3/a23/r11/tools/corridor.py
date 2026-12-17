@@ -12,7 +12,8 @@ net_pocket pass A on MODEL (every wall hard, the fix's rows included) between th
 in the chain's box + BOXM (12) mm (a 3 mm box missed VTUNE_MON's real detours: calibrate on the model without the fix): "free path" when it finds a link, "NO FREE PATH" otherwise (then the net needs planned copper
 or the row must move).  A fix that moves parts also lists their pads in "moves": each is checked against MODEL_PLAN's
 copper of other nets, PADCLR (0.25) mm at least, and with --plan-board EXTRACT.json against a planned board's copper as
-well (see below).  Writes OUTDIR/corridor.txt; em python."""
+well (see below), and with it the board-geometry check (outline, slots, holes, courtyards; see below).  Writes
+OUTDIR/corridor.txt; em python."""
 import json, math, os, sys, subprocess, collections
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
@@ -126,6 +127,76 @@ if MVP:
                     "%s %s %s %.3f mm %s" % (q[1], q[2], q[3], q[0], q[4]) for q in sorted(near)[:4])))
         say("  " + ("every moved pad is %.2f mm or more from the planned board's copper of other nets" % PADCLR if not nbad else
                     "%d moved pad(s) closer than %.2f mm to the planned board's copper of other nets: the part or that copper must move" % (nbad, PADCLR)))
+# (2026-12-17 02:0x, the coordinator's standing rule after R455's 1.2 mm east site fell in J301's slot: any proposed part
+# site or via is checked against everything the board has, not copper alone) with --plan-board, every moved pad, every
+# row of the fix (vias and tracks, any layer) and every moved part's courtyard against the planned board's outline
+# (Edge.Cuts, its slots and cutouts as holes: inside it, EDGE_CLR from its edge, default the board's copper-to-edge
+# clearance), its drilled holes without a net (mounting holes, NPTH, pegs: HOLE_CLR from the hole, default the board's
+# hole clearance), and the courtyards of every part the fix does not move on the same face (no overlap).  A moved
+# part's courtyard is its courtyard on the planned board carried by the rigid move of its pads to the fix's pads.
+# Courtyards and clearances come from the planned board itself (crtyd_dump.py, KiCad py; cached in OUTDIR).
+if PB:
+    from shapely.geometry import Polygon, box as _box
+    from shapely.ops import unary_union
+    Q = json.load(open(PB))
+    ROOT = os.path.abspath(os.path.join(H, "../../../../.."))
+    pcbp = Q["pcb"] if os.path.isabs(Q["pcb"]) else os.path.join(ROOT, Q["pcb"])
+    cache = os.path.join(OUT, "geom_%s.json" % os.path.basename(os.path.dirname(pcbp)))
+    if not os.path.exists(cache) or os.path.getmtime(cache) < os.path.getmtime(pcbp):
+        subprocess.run(["nice", "-n", "19", os.path.expanduser("~/.local/kicad10/AppDir/AppRun"), "python3.11", os.path.join(H, "crtyd_dump.py"), pcbp, cache],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    GM = json.load(open(cache))
+    EC = float(os.environ.get("EDGE_CLR", GM["edge_clr"])); HC = float(os.environ.get("HOLE_CLR", GM["hole_clr"]))
+    board = unary_union([Polygon([(a - O, b - O) for a, b in pg[0]], [[(a - O, b - O) for a, b in h] for h in pg[1:]]) for pg in Q["outline"]])
+    holes = [("%s %s" % (q["ref"], q["num"] or "hole"), Point(q["x"] - O, q["y"] - O).buffer(max(q["drill"]) / 2))
+             for q in Q["pads"] if not q["net"] and q.get("drill") and max(q["drill"]) > 0]
+    G_ = [("pad %s.%s (%s)" % (q[0], q[1], e), _box(*q[4:8]), q[2]) for e, q in MVP]
+    for e, r in rows:
+        if r[0] == "line":
+            G_.append(("%s %s row %s (%s)" % (s(r[1]), LN[r[2]], [[round(c, 3) for c in pt] for pt in r[3]], e), LineString(r[3]).buffer(r[4] / 2) if len(r[3]) > 1 else Point(r[3][0]).buffer(r[4] / 2), s(r[1])))
+        else:
+            G_.append(("%s via %s (%s)" % (s(r[1]), [round(c, 3) for c in r[2]], e), Point(r[2]).buffer(r[3][0] / 2), s(r[1])))
+    say("== board geometry of %s on %s: %d pads and rows against the outline (slots and cutouts; %.2f mm), %d holes without a net (%.2f mm)%s" % (
+        os.path.basename(FIX), os.path.basename(pcbp), len(G_), EC, len(holes), HC, ", and the moved parts' courtyards" if MVP else ""))
+    nb = 0
+    for lab, g, net in G_:
+        why = []
+        if not board.contains(g):
+            why.append("OFF THE BOARD / IN A SLOT OR CUTOUT (%.4f mm2 outside)" % g.difference(board).area)
+        elif g.distance(board.boundary) < EC:
+            why.append("%.3f mm from the board's edge or a slot (copper-to-edge %.2f)" % (g.distance(board.boundary), EC))
+        for hr, hg in holes:
+            if g.distance(hg) < HC:
+                why.append("%.3f mm from %s's hole (hole clearance %.2f)" % (g.distance(hg), hr, HC))
+        if why:
+            nb += 1; say("  %s: %s" % (lab, "; ".join(why)))
+    mref = sorted({q[0] for e, q in MVP})
+    others = {r: unary_union([Polygon(p) for p in v["crtyd"] if len(p) >= 3]) for r, v in GM["fps"].items() if r not in mref and v["crtyd"]}
+    for ref in mref:
+        fp = GM["fps"].get(ref)
+        if not fp or not fp["crtyd"]:
+            nb += 1; say("  %s: no courtyard on %s, NOT CHECKED" % (ref, os.path.basename(pcbp))); continue
+        new = {q[1]: ((q[4] + q[6]) / 2, (q[5] + q[7]) / 2) for e, q in MVP if q[0] == ref}
+        com = [n for n in new if n in fp["pads"]]
+        if not com:
+            nb += 1; say("  %s: no pad of the fix's on the planned board, courtyard NOT CHECKED" % ref); continue
+        pr = max(((a, b) for a in com for b in com if a != b), key=lambda ab: math.dist(fp["pads"][ab[0]], fp["pads"][ab[1]]), default=(com[0], com[0]))
+        o0, o1, n0, n1 = fp["pads"][pr[0]], fp["pads"][pr[1]], new[pr[0]], new[pr[1]]
+        th = (math.atan2(n1[1] - n0[1], n1[0] - n0[0]) - math.atan2(o1[1] - o0[1], o1[0] - o0[0])) if pr[0] != pr[1] else 0.0
+        c_, s_ = math.cos(th), math.sin(th)
+        mv_ = lambda p: (n0[0] + c_ * (p[0] - o0[0]) - s_ * (p[1] - o0[1]), n0[1] + s_ * (p[0] - o0[0]) + c_ * (p[1] - o0[1]))
+        cg = unary_union([Polygon([mv_(p) for p in poly]) for poly in fp["crtyd"] if len(poly) >= 3])
+        why = []
+        if not board.contains(cg):
+            why.append("courtyard OFF THE BOARD / OVER A SLOT OR CUTOUT (%.4f mm2 outside)" % cg.difference(board).area)
+        for r2, og in sorted(others.items()):
+            if GM["fps"][r2]["side"] == fp["side"] and cg.intersects(og) and cg.intersection(og).area > 1e-4:
+                why.append("courtyard overlaps %s's (%.4f mm2)" % (r2, cg.intersection(og).area))
+        b_ = cg.bounds
+        say("  %s courtyard at (%.2f,%.2f)-(%.2f,%.2f), %s face (moved %.1f deg): %s" % (ref, b_[0], b_[1], b_[2], b_[3], fp["side"], math.degrees(th), "; ".join(why) if why else "clear"))
+        nb += bool(why)
+    say("  " + ("every pad, row and courtyard clears the outline, the slots, the holes and the other courtyards" if not nb else
+                "%d item(s) fail the board-geometry check: the part, the via or the row must move" % nb))
 jobs = []
 for fin in FIN.split(","):
     D = json.load(open(fin)); tag = os.path.basename(fin).replace(".json", "")

@@ -4671,3 +4671,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Lane trials must give b507k's LOOP0 exactly, on the base and on v2c.
   - **kicad_rails recount:** v2 has 2 nets in pieces (PLL_CE 2, GND 497), identical to b507k's rails. The earlier
     81/85 came from a cached count of the wrong file.
+- **R455's final site is plan (75.6, 145.2). corridor.py checks the outline, holes and courtyards. LOOP0's pin gets a
+  stopping point (coordinator, 2026-12-17 02:20 by `date`).**
+  - **R455 at plan (75.6, 145.2), F, rot 0:**
+    - At 73.1 its body took D301's reference spot, and two references were lost (451 placed). At 75.6 none is lost,
+      R455's own reference is gained (453), and J301 keeps its spot.
+    - S_TRIG's B trunk stops at x 74.35 and reaches pad 1 through a via and 0.6 mm of F.
+    - Plan test a23f_jk3 is running. The bar for J301's bridge is 4 fence vias and no foreign copper, as J201's has.
+  - **corridor.py** (a23/r11/tools, f3fa6ea67be2) with --plan-board checks every moved pad and fix row against the
+    outline and slots (0.50 mm), unnetted holes (0.25 mm), and moved courtyards against the outline and other
+    courtyards.
+    - The slot site fails 8 items, both good sites clear, and a deliberate overlap is flagged. Keep-outs come next.
+  - **LOOP0's pin:**
+    - pin v2 gives b507k's vias and fan-outs on both base and v2c, with the centreline 34.6 mm against 35.0. The
+      search cuts two corners about 0.6 mm early.
+    - **Ruling:** one more trial (the original corridor with end_grow [0.0]). If it is not exact, pin v2 is accepted.
+      Determinism is the goal. The accepted pin must pass lane_match, pair_skew and row 7's uncoupled model
+      (within 0.5 dB).
+  - **Row 5's corrected EM:** pod and podB p1 are at -36 dB about 250k steps in, decaying cleanly.
