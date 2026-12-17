@@ -5089,3 +5089,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - snap_geom installs gated, flag off, after route C.
     - Flag on is a later-round decision, gated on pair_skew for every pair: several flipped ends are on skew-matched
       lanes.
+- **fr5n2 passes its plan test and a routed seed. Package A3 goes to agent 24 (coordinator, 2026-12-17 09:57 by `date`).**
+  - **a23f_fr5n2:**
+    - REFUSED 659, no line differing from b507k or fr5n; kicad_rails 81 nets in pieces, 0 rails; plan_drc 0;
+    - plan_gates as fr5n's; return vias as b507k's;
+    - against fr5n's rails, only LOOP0_P's diagonal and LOOP0_N's run differ, each starting at the closed end.
+  - **a23f_n2s517** (517's env): violations by type 32, equal to fr5m 515/516. R720/R721's GND vias are laid. The
+    CLK_Q2P In2 stub moved as on 517/518, so CLK_Q2's row needs no join_ends.
+    - Three lane gaps remain on all routed boards of this line (LOOP1_N F 0.190, RX0_P B 0.175, P2C_CLK_N B 0.150).
+      LOOP1_N's is outside snap_ends' 0.15 mm reach and goes with the geometric snap_ends round.
+  - **Package A3** = A2 plus join_ends: lanes.py cc779d08dc7c, rc3_lanes.json 9b4f6f809ec6; md5_A3.txt 3d7eb7bff3d1.
+    - Agent 24 builds gen_fr5n2.
+    - If it equals a23f_n2s517's gen, that route becomes seed 517 and only 518 is routed.
+  - **fr5n 517/518** finish for S6 data only. fr5n2 replaces fr5n as a release candidate.
