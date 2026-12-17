@@ -24,4 +24,31 @@ echo "thermal_gate: heaters' total $CAP W (build/budget.json, ${DRONECHIRP_REV:-
 python3 sim/thermal_timing.py --show placed --zone-h 3.84,3.84 --cap-total $CAP --gate --json $O/p2f.json > $O/p2f.log 2>&1
 rc=$?
 grep -E '^P1 |^P2f|^P2 |^P3 |^L[csM]? +level|^GATE' $O/p2f.log | cut -c1-170
+# (pod agent 24, 2026-12-12; the coordinator's west-bulge ruling) THERMAL 12's four tight parts against T2's tested boxes
+# (docs/THERMAL.md section 12, written before the cold end grew: y through gen/outline.gy), from the placement the gate
+# used.  A NOTE only, in OUTDIR/t2_boxes.txt and here: the gate above, on the parts as laid, is the check; a part outside
+# its box (9f's Q501 since its move; the west bulge's U508 and Q504) is one that combination was not tested for.
+python3 - "${THERMAL_PLACEMENT:-build/placement.json}" > $O/t2_boxes.txt 2>&1 <<'PY' || true
+import json, os, sys
+sys.path.insert(0, "gen")
+import outline as O
+T2 = {"Q501": (68.0, 70.5, 47.0, 49.5), "Q504": (4.5, 7.5, 56.0, 58.5), "U505": (75.5, 79.5, 34.0, 36.5),
+      "U508": (2.0, 6.0, 39.0, 41.5)}
+pl = json.load(open(sys.argv[1]))["place"]
+out = []
+for r, (x0, x1, y0, y1) in T2.items():
+    if r not in pl:
+        continue
+    x, y = pl[r][:2]
+    b = (x0, x1, O.gy(y0), O.gy(y1))
+    if b[0] <= x <= b[1] and b[2] <= y <= b[3]:
+        continue
+    w = getattr(O, "BULGE_W", 0.0)
+    moved = (" (W %g west with the bulge: x %.1f-%.1f, %s)" % (w, b[0] - w, b[1] - w, "inside that" if b[0] - w <= x <= b[1] - w
+             and b[2] <= y <= b[3] else "outside that too")) if w and O.in_bulge_band(x + w, y) else ""
+    out.append("%s at (%.2f, %.2f) outside T2's box x %.1f-%.1f, y %.1f-%.1f%s" % (r, x, y, b[0], b[1], b[2], b[3], moved))
+print("NOTE  T2's boxes (THERMAL 12; %s): %s" % (os.path.basename(sys.argv[1]), "; ".join(out) if out else
+      "the four tight parts inside theirs") + ("; the gate above, on the parts as laid, is the check" if out else ""))
+PY
+cut -c1-400 $O/t2_boxes.txt
 exit $rc

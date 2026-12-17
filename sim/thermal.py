@@ -70,7 +70,7 @@ def _m(x0, y0, x1, y1):
     return (y0, y1, x0, x1)
 
 
-BOARD = (0.0, O.L, 0.0, O.W)
+BOARD = (0.0, O.L, getattr(O, "X_MIN", 0.0), O.W)   # (pod agent 24, 2026-12-12: the west bulge's lobe from x X_MIN; 0.0 unbulged)
 NOT_BOARD = [_m(*r) for r in O.CUTAWAY]          # either side of the tongue: no board
 CONNECTOR = (2.0, 10.0, O.CONNECTOR[0] - 12.0, O.CONNECTOR[0] + 12.0)   # the QTH-020's footprint, under the overlap
 HOLES = [(y, x) for x, y in O.HOLES[:2]]        # the two at the connector, to the Brain-1 (the far pair goes to a bracket: left out)
@@ -399,8 +399,8 @@ def inside(x, y, r):
 def grid():
     x0, x1, y0, y1 = BOARD
     nx, ny = int(round((x1 - x0) / (D * 1e3))), int(round((y1 - y0) / (D * 1e3)))
-    xs = (np.arange(nx) + 0.5) * D * 1e3
-    ys = (np.arange(ny) + 0.5) * D * 1e3
+    xs = x0 + (np.arange(nx) + 0.5) * D * 1e3
+    ys = y0 + (np.arange(ny) + 0.5) * D * 1e3      # (from the board's least x and y: 0.0 unbulged)
     X, Y = np.meshgrid(xs, ys, indexing="ij")
     return X, Y
 

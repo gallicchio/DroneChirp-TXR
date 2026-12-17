@@ -594,7 +594,7 @@ def run_layout(path, which=0, variants="search", tset=None, zone_h=None):
         el = TL.placed_elems()
         ng = 1 + max(e[4] for e in el)
         snap_y = getattr(TL, "snap_y", TL.snap)           # (the pod's frame starts at y = 0)
-        nodes = [(snap_y(TH.PLACE[r][1]), TL.snap(TH.PLACE[r][0])) for r in TL.SENSOR_REFS[:ng]]
+        nodes = [(snap_y(TH.PLACE[r][1]), TL.snap(TH.PLACE[r][0] - TL.XM)) for r in TL.SENSOR_REFS[:ng]]   # (TL.XM: the west bulge's X_MIN, 0.0 unbulged)
         d, split, ts, title = None, "current", tset or 65.0, "placed (%s)" % os.path.relpath(TH.PLACEMENT, ROOT)
     else:
         d = json.load(open(path))

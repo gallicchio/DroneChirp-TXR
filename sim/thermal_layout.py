@@ -78,6 +78,7 @@ LAB, WASH, HOT = "lab, fan, cover", "flight, prop wash, cover", "flight, hot day
 LAB_STILL = "lab, still air, cover"
 CASES = (LAB, WASH, HOT)
 PITCH = TH.D * 1e3                                   # 0.5 mm
+XM = TH.BOARD[2]                                     # (pod agent 24, 2026-12-12) board x of node J = 0: the west bulge's X_MIN, 0.0 unbulged
 NXM, NYM = TH.grid()[0].shape                        # cells along the board (thermal.py's x), across
 
 # ---- the heater circuit (gen/sch_heat.py; firmware/src/config.h) ----
@@ -230,7 +231,7 @@ class Plate:
 # the sensors (their 2 x 2 mm)
 # ----------------------------------------------------------------------------------------------
 XS = (np.arange(NXM) + 0.5) * PITCH
-YS = (np.arange(NYM) + 0.5) * PITCH
+YS = XM + (np.arange(NYM) + 0.5) * PITCH            # (board x: from XM)
 CRIT = [(name, TH.PART_POINTS[name]) for name, refs, w, c in TH.PART_SPECS if c]      # thermal.py's frame
 NC = len(CRIT)
 # the timing parts observed beside the critical parts (thermal agent 2, 2026-11-26; --objective timing): rows NC .. NO-1 of
@@ -370,7 +371,7 @@ def place_followers(lay, reach=4.0):
             continue
         e = grp[0]
         kind, rot, I, J, _ = lay.el[e]
-        qpos = (J * PITCH, I * PITCH, rot, "B")
+        qpos = ((XM + J * PITCH), I * PITCH, rot, "B")
         qfp = fps[comps[q]["fp"]]
         px, py = PL.place_pt(qfp["pads"][pin][:2], qpos) if pin in qfp["pads"] else qpos[:2]
         court = fps[comps[ref]["fp"]]["court"]
@@ -419,11 +420,11 @@ def heater_candidates(step):
             for J in range(0, NJ):
                 if (I % step) or (J % step):
                     continue
-                if heater_ok(key[0], key[1], J * PITCH, I * PITCH):
+                if heater_ok(key[0], key[1], (XM + J * PITCH), I * PITCH):
                     Is.append(I); Js.append(J)
         Is, Js = np.array(Is, int), np.array(Js, int)
         hx, hy = HALF[key]
-        x, y = Js * PITCH, Is * PITCH
+        x, y = XM + Js * PITCH, Is * PITCH
         out[key] = dict(I=Is, J=Js, x=x, y=y, box=np.stack([x - hx, y - hy, x + hx, y + hy], 1))
     return out
 
@@ -528,7 +529,7 @@ def sensor_candidates(moving, thin=0.9, anywhere=False):
     out = []
     for I in range(I_LO, I_HI + 1):
         for J in range(0, NJ):
-            x, y = J * PITCH, I * PITCH
+            x, y = (XM + J * PITCH), I * PITCH
             b = (x - S_HALF[0], y - S_HALF[1], x + S_HALF[0], y + S_HALF[1])
             if b[0] < EDGE or b[2] > O.W - EDGE or b[1] < O.ZONE[2] + 0.3 or b[3] > O.ZONE[3] - 0.3:
                 continue
@@ -621,7 +622,7 @@ class Layout:
 
     def box(self, e):
         kind, rot, I, J, g = self.el[e]
-        return bbox(kind, rot, J * PITCH, I * PITCH)
+        return bbox(kind, rot, (XM + J * PITCH), I * PITCH)
 
     def groups(self):
         out = [dict(R=[], Q=None) for _ in range(self.ngroups())]
@@ -635,7 +636,7 @@ class Layout:
     def valid(self):
         for e in range(len(self.el)):
             kind, rot, I, J, g = self.el[e]
-            if not heater_ok(kind, rot, J * PITCH, I * PITCH):
+            if not heater_ok(kind, rot, (XM + J * PITCH), I * PITCH):
                 return False
             for f in range(e):
                 if hits(self.box(e), self.box(f), GAP):
@@ -857,7 +858,7 @@ class Search:
     def __init__(self, scorer, cands, rng):
         self.sc, self.cands, self.rng = scorer, cands, rng
         self.m = scorer.m
-        self.sxy = np.array([(J * PITCH, I * PITCH) for I, J in self.m.sensor_nodes])
+        self.sxy = np.array([((XM + J * PITCH), I * PITCH) for I, J in self.m.sensor_nodes])
         self._sub = {}
 
     def string_for(self, lay, e, cx, cy):
@@ -1078,7 +1079,7 @@ class Search:
 # starts
 # ----------------------------------------------------------------------------------------------
 def nearest_sensor(model, x, y):
-    d = [math.hypot(J * PITCH - x, I * PITCH - y) for I, J in model.sensor_nodes]
+    d = [math.hypot((XM + J * PITCH) - x, I * PITCH - y) for I, J in model.sensor_nodes]
     return int(np.argmin(d))
 
 
@@ -1095,7 +1096,7 @@ def placed_elems():
             continue
         for ref in refs:
             x, y, rot, side = place[ref]
-            el.append(["Q" if ref[0] == "Q" else "R", int(rot) % 180, snap(y), snap(x), g])
+            el.append(["Q" if ref[0] == "Q" else "R", int(rot) % 180, snap(y), snap(x - XM), g])
     return el
 
 
@@ -1161,18 +1162,18 @@ def layout_dict(model_nodes, lay):
         order, _ = lay.string_order(g)
         for k, e in enumerate(order[::-1] + [groups[g]["Q"]]):
             kind, rot, I, J, gg = lay.el[e]
-            out["heaters"].append(dict(ref=HEATER_REFS[g][k], group=g + 1, kind=kind, x=J * PITCH, y=I * PITCH,
+            out["heaters"].append(dict(ref=HEATER_REFS[g][k], group=g + 1, kind=kind, x=(XM + J * PITCH), y=I * PITCH,
                                        rot=rot, side="B"))
     for k, s in enumerate(lay.sens):
         I, J = model_nodes[s] if not isinstance(s, tuple) else s
-        out["sensors"].append(dict(ref=SENSOR_REFS[k], loop=k + 1, x=J * PITCH, y=I * PITCH))
+        out["sensors"].append(dict(ref=SENSOR_REFS[k], loop=k + 1, x=(XM + J * PITCH), y=I * PITCH))
     out["string_mm"] = [round(v, 1) for v in lay.string_lengths()]
     return out
 
 
 def layout_from_dict(d):
-    el = [[h["kind"], int(h["rot"]), snap(h["y"]), snap(h["x"]), int(h["group"]) - 1] for h in d["heaters"]]
-    return Layout(el, []), [(snap(s["y"]), snap(s["x"])) for s in d["sensors"]]
+    el = [[h["kind"], int(h["rot"]), snap(h["y"]), snap(h["x"] - XM), int(h["group"]) - 1] for h in d["heaters"]]
+    return Layout(el, []), [(snap(s["y"]), snap(s["x"] - XM)) for s in d["sensors"]]
 
 
 def clamped_powers(GsR, GsQ, b, split):
@@ -1384,10 +1385,10 @@ def thermal_py_check(el, sensor_nodes, tset):
         groups = [[] for _ in range(G)]
         rots = [[] for _ in range(G)]
         for kind, rot, I, J, g in sorted(el, key=lambda e: (e[4], e[0] == "Q")):
-            groups[g].append((I * PITCH, J * PITCH)); rots[g].append(rot)
+            groups[g].append((I * PITCH, (XM + J * PITCH))); rots[g].append(rot)
         TH.HEATER_GROUPS, TH.HEATER_ROTS = groups, rots
         TH.HEATERS = [h for g in groups for h in g]
-        TH.SENSORS = [(I * PITCH, J * PITCH) for I, J in sensor_nodes]
+        TH.SENSORS = [(I * PITCH, (XM + J * PITCH)) for I, J in sensor_nodes]
         TH.T_SET = tset
         for split in ("equal", "current"):
             r = {name: TH.run3(TH.CASES[name], split)[0] for name in CASES}
@@ -1473,12 +1474,12 @@ def draw(res, el, sensor_nodes, png, title):
             im = ax.imshow(Tm, extent=ext, cmap=cmap, interpolation="nearest")
         fig.colorbar(im, ax=ax, shrink=0.6)
         for kind, rot, I, J, g in el:
-            x0, y0, x1, y1 = bbox(kind, rot, J * PITCH, I * PITCH)
+            x0, y0, x1, y1 = bbox(kind, rot, (XM + J * PITCH), I * PITCH)
             ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec=COLORS[g],
                                    lw=1.2 if kind == "R" else 2.0, ls="-" if kind == "R" else "--"))
         for k, (I, J) in enumerate(sensor_nodes):
-            ax.plot(J * PITCH, I * PITCH, "s", mfc="none", mec=COLORS[k], ms=8, mew=2)
-            ax.annotate(SENSOR_REFS[k], (J * PITCH, I * PITCH), fontsize=7, color="k", xytext=(4, 4),
+            ax.plot((XM + J * PITCH), I * PITCH, "s", mfc="none", mec=COLORS[k], ms=8, mew=2)
+            ax.annotate(SENSOR_REFS[k], ((XM + J * PITCH), I * PITCH), fontsize=7, color="k", xytext=(4, 4),
                         textcoords="offset points")
         for n, pts in CRIT:
             for px, py in (pts if len(pts) == 1 else [(np.mean([p[0] for p in pts]), np.mean([p[1] for p in pts]))]):
@@ -1608,7 +1609,7 @@ def optimise(a):
                     if not add_random_group(lay, g, coarse, rng):
                         raise RuntimeError("no room for group %d" % (g + 1))
                 lay.sens = [nearest_sensor(model, s["x"], s["y"]) for s in d["sensors"]][:NG]
-                sxy = np.array([(J * PITCH, I * PITCH) for I, J in model.sensor_nodes])
+                sxy = np.array([((XM + J * PITCH), I * PITCH) for I, J in model.sensor_nodes])
                 while len(lay.sens) < NG:                # (and its sensor: a random spot clear of the others)
                     far = np.ones(len(sxy), bool)
                     for o in lay.sens:
@@ -1761,7 +1762,7 @@ def main():
         if a.show == "placed":
             el = placed_elems()
             ng = 1 + max(e[4] for e in el)
-            nodes = [(snap(TH.PLACE[r][1]), snap(TH.PLACE[r][0])) for r in SENSOR_REFS[:ng]]
+            nodes = [(snap(TH.PLACE[r][1]), snap(TH.PLACE[r][0] - XM)) for r in SENSOR_REFS[:ng]]
             r = show(el, nodes, a.tset, a.split, a.png, "placed (build/placement.json)", robust=not a.no_robust,
                      hot=not a.no_hot)
             if a.json:                   # the placed layout in the search's file format (a --start, heater_design.py)
@@ -1769,7 +1770,7 @@ def main():
                 for g, refs in enumerate(HEATER_REFS[:ng]):
                     for ref in refs:
                         x, y, rot, side = TH.PLACE[ref]
-                        heaters.append(dict(ref=ref, group=g + 1, kind="Q" if ref[0] == "Q" else "R", x=snap(x) * PITCH,
+                        heaters.append(dict(ref=ref, group=g + 1, kind="Q" if ref[0] == "Q" else "R", x=XM + snap(x - XM) * PITCH,
                                             y=snap(y) * PITCH, rot=int(rot) % 180, side="B"))
                 sensors = [dict(ref=s, loop=k + 1, x=I_J[1] * PITCH, y=I_J[0] * PITCH)
                            for k, (s, I_J) in enumerate(zip(SENSOR_REFS[:ng], nodes))]

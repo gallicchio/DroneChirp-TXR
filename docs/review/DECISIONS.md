@@ -4574,3 +4574,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - parity --push for the shared files;
     - CAVITY_K=24 as the default;
     - the finish reading the run's own gen (fr5m).
+- **Phase 2's remainder is committed: the gate code the dry run used, the flags list, CAVITY_K=24 as the default, and
+  parity (agent 24; coordinator, 2026-12-17 00:55 by `date`).**
+  - **The flags list** (build/rc3/a24s/phase2_flags.txt, 5e54fba5ab92) has two blocks:
+    - "fr5l as built": gen/ at 9c6c2d9; the five fr5h-proposed flags, all used by fr5l; FINISH_LINE 10f12;
+    - "fr5m additions".
+  - **The gate code** (rc11/phase2/gate_tools.txt, from a static walk of gates.sh's call graph). The coordinator
+    checked each md5 against the working tree:
+    - tools/label_check.py, tools/rc3/fast_neighbours.py, tools/podfix/thermal_gate.sh and heater_tj_plate.py;
+    - sim/thermal{,_layout,_timing}.py;
+    - sim/pi/cases_pod.py, dc.py and pdn.py.
+    Also committed: sim/em_region/strip_iso.py (the gnss_r10 case, used by S6) and strip_r10.py.
+  - **sim/pi/cavity.py** a130d419e607 -> db5823bdad26: the default K is 24. Identity: old code with K unset equals
+    new with K=8 byte for byte, and old with K=24 equals new with K unset.
+  - **Parity:**
+    - tools/r10_bias/*, sim/em_region/strip_r10.py and the rc3g launch cases are declared home=DroneChirp-TXR in
+      tools/parity_manifest.json.
+    - The 8 shared files newer here are pushed to the ECP5. Each ECP5 copy equalled this repo's previous version,
+      so no ECP5 work is overwritten.

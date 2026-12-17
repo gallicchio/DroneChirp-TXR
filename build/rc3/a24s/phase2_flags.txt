@@ -1,0 +1,98 @@
+phase2_flags.txt (pod agent 24, 2026-12-16 22:2x, updated 2026-12-17 01:0x; the coordinator: "rewrite it as fr5l as built ... plus a separate fr5m
+additions block").  Replaces phase2_fr5h_flags.txt (fr5h's, kept in git history).  Every flag and input RC3's release
+candidate s514 (a24s_r10s514) was built with, read from the runs' own records: runs/a23f_b507k/run.sh (the plan test,
+agent 23's build/rc3/a23/r11/b507/pt11.sh), runs/a24s_r10s514/run.sh + INPUTS.txt (the seed), fr5l_seeds_go2.sh ->
+seedpost_l.sh -> seedpost.sh -> tools/rc3/finish.sh (the finish), rc11/release/release_hug.sh (the release copy).
+
+=============================== fr5l as built (s514) ===============================
+
+== inputs ==
+  HW          build/rc3/frozen_hw_rc3_11 (netlist rc3_11, checks/netlist.net 36122bde8320)
+  PLACEMENT   tools/rc3/placement_rc3_10f12.json 9502e7f460f8
+  gen         build/rc3/a24s/gen_fr5l_v7 = runs/a23f_b507k/gen (agent 23's build/rc3/a23/r11/b507/gen_b507k), md5 list
+              rc11/phase2/gen_fr5l_v7_md5.txt (45 files); among them
+                rc3_slow.json  6849b510a633 (the plan: fr5l v7, agent 23's fr5l_fixo on fr5k)
+                rc3_lanes.json acdb2645b069 (fr5l's lanes, with "in4_polys" and "in2_keepouts")
+                routing.py dff6c3a582fb, routes.py 42eca70653da
+              Phase 2 (2026-12-17): gen/ at 9c6c2d9 = gen_p2 v2 (rc11/phase2/gen_p2_md5.txt 5df9ceb31ebe): the release
+              gen with gated hunks only (FEED_SNAP, SILK_FIX, NETLIST, the west bulge) and the schematic side; rails =
+              a23f_b507k 22849/22849, full route seed 514 = s514 24102/24102 but the silk ident date (gen_p2_table.txt)
+              The finish's scripts import the live gen/ (tools/rc3: sys.path M/gen), which s514's finish read as it
+              stood at 20:15-21:30 on 2026-12-16; gen at 9c6c2d9 holds the same for every name the finish reads
+              (rc11/phase2/finish_consts.py)
+  seeds       plan test SEED=1 (a23f_b507k); full route SEED=514 (COSTASLINK_ROUTE_SEED=514); s513 the same with 513
+
+== gen flags: the plan test and the seed alike ==
+  DRONECHIRP_REV=rc3
+  DRONECHIRP_R10_LINE=none
+  DRONECHIRP_RV_KEEP_PLANNED=1
+  DRONECHIRP_TROM_HMAX=6.3
+  DRONECHIRP_EARLY=SPI_SCK,DET_CLK
+  DRONECHIRP_HALO=1
+  DRONECHIRP_HALO_SPAN=1
+  DRONECHIRP_ANALOG_OUTER=1
+  DRONECHIRP_HALO_TX=1
+  DRONECHIRP_HALO_POD=1
+  DRONECHIRP_HALO_POD_NETS=S_TRIG,SNS_SCL,SNS_SDA,THERM_N
+  DRONECHIRP_HALO_GNSS=1          routing.py
+  DRONECHIRP_RAIL_TRIM=1          routing.py
+  DRONECHIRP_Q501D_TRIM=1         rc3_supply.py (rc11/q501d_trim.patch)
+  DRONECHIRP_LANE_PIN=1           lanes.py + rc3_lanes.json "pin" (rc11/lanepin)
+  DRONECHIRP_C381_NONE=1          decap_plan.py (rc11/c381)
+  DRONECHIRP_TIDY_HARD=1          tidy.py (rc11/tidyhard)
+  DRONECHIRP_LANE_MID=1           tune.py (1aa15b8); the finish's retune too, below
+  DRONECHIRP_IN4_STRIP=1          lanes.py + rc3_lanes.json "in4_polys" (rc11/in4strip)
+  DRONECHIRP_P2V8_POWER=1         project.py (rc11/p2v8)
+  DRONECHIRP_FANOUT_SKIP=R435.1   routes.py (rc11/fanskip)
+  DRONECHIRP_HEAT33_VIA=resite    rc3_supply.py (rc11/heat33/heat33_via.patch 2635ce5af1a7)
+  DRONECHIRP_VIA_NOSTACK=1        routing.py Router.via (rc11/pvstack, v2)
+  DRONECHIRP_TRACK_NOSTACK=1      routing.py Router.track (rc11/trackstack; the release gen's is v3)
+  DRONECHIRP_TIDY_DEDUP=1         tidy.py dedupe (rc11/tidydup, rc11/trackstack)
+  DRONECHIRP_IN2_KEEPOUT_SQP=1    lanes.py + rc3_lanes.json "in2_keepouts" (rc11/in2keep; via A in the plan)
+  DRONECHIRP_CAVITY_K=24          in the plan test's env (read by sim/pi/cavity.py; inert in gen)
+
+== the seed only (full route) ==
+  DRONECHIRP_NEGOTIATE=1
+  DRONECHIRP_SNAPSHOT=<run>/first_pass.kicad_pcb   (a snapshot path; no effect on copper)
+
+== the plan test only (stop and dump; not in a seed) ==
+  DRONECHIRP_STOP_AFTER_RAILS=<run>/rails.kicad_pcb
+  DRONECHIRP_BANDUMP=<run>/bans.npz
+
+== the finish (seedpost.sh -> tools/rc3/finish.sh f_a24s_r10s514) ==
+  FINISH_LINE=10f12   (finish.sh reads tools/rc3/placement_rc3_10f12.json)
+  RC3_NL=11           (SPLIT_NETLIST = build/rc3/frozen_hw_rc3_11 by default)
+  FIX_PLAN=build/rc3/runs/a23f_b507k/rails.kicad_pcb
+  DRONECHIRP_LANE_MID=1           (exported by seedpost.sh: the retune imports gen/tune.py)
+  DRONECHIRP_GROW_DEDUP=1         tools/rc3/grow_vias.py
+  DRONECHIRP_CAVITY_K=24          sim/pi/cavity.py: 24 modes (the gate's K=24 ruling)
+                                  (rc11/phase2/cavk/cavity_k24.patch makes 24 the default; =8 the old)
+  DRONECHIRP_CLEAN_END=1          tools/rc3/clean_drc.py
+  DRONECHIRP_CLEAN_ITEM_UNDO=1    tools/rc3/clean_drc.py
+  DRONECHIRP_CLEAN_CHAIN=1        tools/rc3/clean_drc.py
+  left at finish.sh's defaults: DRONECHIRP_TROM_HMAX 6.3, DRONECHIRP_CAVITY_BOXES none, FIX_NUDGE_PLANNED 1
+  report input (not the finish): FANOUT_REF=build/rc3/a24s/fr2/pp11_pairs.json 35db2de61a95 (seedpost's fanout_moves)
+
+== the release copy (rc11/release/release_hug.sh a24s_r10s514 DATE) ==
+  DRONECHIRP_SILK_FIX=1           gen/silk.py tidy_silk (04bc4a1232c6, bb9007f), on the un-hugged board, before the hug
+  DRONECHIRP_RELEASE_DATE=DATE    the silk's ident text
+  tools/translate_board.py OUT HW --hug --date DATE   (the title block's date), then --verify and --check
+  gates.sh on the hugged copy, the working tree's tools/ and sim/ at 21:0x (rc11/phase2/gate_tools.txt: the 10 then
+  uncommitted files and their md5s; tools/launch_check.py 2ceb4cb6cbaf then, 51fac405190d now, flag-off identical)
+  (the s514 dry run, 2026-12-16, ran the silk pass with SILK_FIX=1 and RELEASE_DATE 2026-12-16 but hugged without --date:
+  its title block reads 2026-12-01; release_hug.sh fixes that)
+
+== left at their defaults (the code reads them; none set for fr5l) ==
+  DRONECHIRP_COLD_GROW (6 on RC3), DRONECHIRP_FAN_HAS_VIA (0), DRONECHIRP_FAN_VIA_NEAR (1.0), DRONECHIRP_SZG_UNDER_J1 (1),
+  DRONECHIRP_PAD_VIA_SKIP (empty), DRONECHIRP_NETLIST (unset: the frozen hw's checks/netlist.net), DRONECHIRP_BULGE_W (0),
+  DRONECHIRP_FEED_SNAP (unset), DRONECHIRP_SLOW_SKIP (empty)
+
+=============================== fr5m additions (not used by fr5l) ===============================
+  DRONECHIRP_FEED_SNAP=1      gen/routes.py revb_copper's planned-via loop (83bd816d440d, c13b8cf; rc11/feedsnap/feed_snap.patch):
+                              a planned via within 0.10 mm of a standing same-net via is one via, the larger drill stands.
+                              On fr5l's plan: the +5V PH via at (33.90,5.50) goes, plan_drc 1 -> 0 (fs_go.sh's a24s_fson).
+  DRONECHIRP_SILK_FIX=1       the release silk pass (above), named here as fr5m's from the start: run on the un-hugged
+                              finished board, before the hug (release_hug.sh)
+  DRONECHIRP_RV_REFPLANES=1   a gate's reading, not copper: tools/launch_check.py --return-vias judges each transition's
+                              own reference planes (51fac405190d, e82332d; rc11/rvpatch).  For gates.sh's return_vias row.
+  (fr5m items, not flags: TX0_N's In4 edge to its ground via (16.37,30.53); CLK_Q2 at U103, option (b))

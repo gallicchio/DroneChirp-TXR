@@ -25,7 +25,7 @@ else:
     el = TL.placed_elems()
     ng = 1 + max(e[4] for e in el)
     snap_y = getattr(TL, "snap_y", TL.snap)
-    nodes = [(snap_y(TH.PLACE[r][1]), TL.snap(TH.PLACE[r][0])) for r in TL.SENSOR_REFS[:ng]]
+    nodes = [(snap_y(TH.PLACE[r][1]), TL.snap(TH.PLACE[r][0] - TL.XM)) for r in TL.SENSOR_REFS[:ng]]   # (TL.XM: the west bulge's X_MIN, 0.0 unbulged)
 for c in TL.CASES:
     TL.BASE[c] = dict(TL.BASE.get(c, {}), h_zone=3.84)
 variants = [("nominal", {})] + [(lb, TL.variant_by_label(lb)) for lb in

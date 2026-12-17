@@ -1,0 +1,36 @@
+gate_tools.txt (pod agent 24, 2026-12-17 01:0x; Phase 2's remainder: the uncommitted gate code the s514 dry run ran).
+How found: every file tools/rc3/gates.sh can run or import (a static walk of the bash scripts' tools/|sim/ paths and
+the Python imports through gen/, tools/, tools/rc3, tools/podfix, sim/, sim/pi: 96 files), against git status.  The
+dry run's gates (rc11/silk/fr5l/r10s514/gates, 21:0x-21:46 on 2026-12-16) ran the working tree; every file below was
+last written before 21:00 that day (mtime), so the md5 below is the one the dry run ran.  No gate outputs record md5s.
+
+file                              commit md5    HEAD md5      mtime        +/-      what changed (gate)
+tools/label_check.py              821861b575af  1d0b355f8f95  12-11 21:20  +2 -0    on a board with J703 (revision 10) silk
+                                  labels include silk.R10_LABELS, as gen/silk.py lays them (gates.sh: labels)
+tools/rc3/fast_neighbours.py      39a35e82f8c5  99b5fd4f8c9f  12-16 00:52  +17 -4   --also-fast A,B (more fast nets, e.g.
+                                  S_REF_MON from fr5 on) and --except F:O (listed, not gated: S_REF_MON:R_GA, S_REF_MON:VIO
+                                  by ruling); without the two options the output is as before (gates.sh: fastnb)
+tools/podfix/thermal_gate.sh      bc5ca53fc7ef  b165393cf714  12-12 22:43  +27 -0   a NOTE only (|| true): THERMAL 12's four
+                                  tight parts against T2's tested boxes, to OUTDIR/t2_boxes.txt; the gate verdict unchanged
+                                  (gates.sh: therm)
+tools/podfix/heater_tj_plate.py   5e153fbd6233  33622defd66a  12-12 22:35  +1 -1    sensor nodes from x - TL.XM (the west
+                                  bulge's X_MIN; 0.0 unbulged: identity) (heater_tj.sh; gates.sh: tj)
+sim/thermal.py                    239137d8741d  eb8159f6d69b  12-12 22:34  +3 -3    BOARD's x from outline.X_MIN; grid
+                                  centres from x0/y0 (0.0 unbulged: identity) (therm, tj)
+sim/thermal_layout.py             dc0c03f65fcd  0f37270b4c78  12-12 22:35  +23 -22  XM = TH.BOARD[2] added to every node x
+                                  (0.0 unbulged: identity) (therm, tj)
+sim/thermal_timing.py             96b2199afe4b  cd288e1257c0  12-12 22:35  +1 -1    sensor nodes from x - TL.XM (identity
+                                  at 0) (therm)
+sim/pi/cases_pod.py               98ea41e25a4e  de20826833ea  12-11 13:46  +14 -0   revision 10's U750 / U850 (TPS2553,
+                                  antenna bias, 50 mA each) as "optional" +3V3 sinks (pi: dc, pdn)
+sim/pi/dc.py                      e6723f21c749  f4f2fc5c8bc0  12-11 13:46  +9 -4    an "optional" sink whose part is not on
+                                  the board is skipped (run_rail, pin_total) (pi: dc)
+sim/pi/pdn.py                     6c610fa247bd  5c9a91116fdc  12-11 13:46  +2 -0    the same skip in setup (pi: pdn)
+
+Committed already: tools/launch_check.py 51fac405190d (e82332d: RV_REFPLANES + GNSS_KEEPOUT).  The dry run ran its
+base 2ceb4cb6cbaf (the patch went in at 22:11); flag off the two give the same output (identity on s514 hugged and
+un-hugged, s513, s511, RC2.1: rc11/rvpatch/out), so 51fac405190d reproduces the dry run's rows.
+Not a gate file: sim/gnss_splitter.py (d96ce3ecfaca vs HEAD 9a6c21b663e7, 12-11 21:05, +62 -16; mine, revision 10: the
+splitter model's placed-board lengths and values) is only named in gen/parts.py's text; no gate or build runs it.  Commit
+it with docs/images/sim/gnss_splitter.png (also modified), or leave it: Phase 2 does not need it.
+Not in the gates' walk and uncommitted: sim/em_region/strip_iso.py (agent 23's EM work; not mine to list).
