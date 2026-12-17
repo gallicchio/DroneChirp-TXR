@@ -4607,3 +4607,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     worse variant.
   - **Output match:** the worst board, channel B row C, reads -17.34 dB against -17, a thin margin the inductors do
     not affect (≤ 0.05 dB). It is recorded, and stays on S6's list.
+- **Row 5: every section_12g EM run on RC3 boards was invalid, because of an origin bug. The fix is installed in both
+  repos. Output match's thin worst board comes from fab etch on the line (agent 23; coordinator, 2026-12-17 01:10 by `date`).**
+  - **The bug:** section_12g.configure() read the pod's origin (U207/U307 pad 13) from hardware/, not from
+    --board-file.
+    - RC3's U207.13 sits 6 mm further along (y 141.877 on s514, against 135.877).
+    - So on s511 and s514 the section was placed 6 mm along the fixed domain: L?94-L?96 and TL?03/TL?04 inside
+      port 2's span, L?95/TL?04 in the PML and L?96 outside the domain. Every such run diverged.
+    - The ideal-L bound stands, being circuit-only. Rows 3-4 read positions from their own board.
+  - **The fix:** sim/em_stubs/section_12g.py c9bec37895a2 -> 6ba89bb6d6dc (s6/align/section_12g_origin.patch).
+    - The origin is read from the board modelled, and a new check_span() refuses any section that reaches port 2's
+      span.
+    - Identical old against new (geom, p1/p2 XML, info) for the ECP5 board and for pod and podB on hardware/.
+    - On s514 it reproduces the RC2-validated run's grid (336x218x17), via count (54) and stubs.
+    - Shared, so pushed to the ECP5.
+  - **Relaunched** (eqO.sh, PGID 3334942): pod and podB p1 then p2 on s514, L||C first and --ideal-l only if the
+    watchdog fires.
+  - **Output match:** the worst board (B row C, -17.29 dB at 1840 MHz) is set by the board's fab draws.
+    - Rank correlation with etch is -0.655. Over-etch plus thick prepreg takes the 7.7 mm jack line from 72.6 to
+      83.6 Ω.
+    - The PE43711 state and the pad values are not the lever.
+    - **fr5m option:** close the jack line's far gap to 0.25 mm, which gives -18.5 dB (+1.2 dB). A circuit sweep of
+      jack-line width and gap over all four rows is approved, to find the best option.
