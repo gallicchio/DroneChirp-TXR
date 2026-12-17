@@ -4652,3 +4652,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **Next:** v2c (N via at y 80.30, C739's tie planned), after lane-only trials bisect LOOP0's change. LOOP0 must
       match b507k.
   - **Row 5's corrected EM runs look stable:** pod p1 is at -19.7 dB at step 71k and falling.
+- **Correction: R455 "1.2 mm east" would have sat in a board slot. The site moves north of the slot, LOOP0 gets
+  pinned, and site checks must include the outline (coordinator, 2026-12-17 01:51 by `date`).**
+  - **Agent 23's room check read copper only.** J301's line runs on a 3.9 mm bridge between two Edge.Cuts slots
+    (x 78.95-94.05 and 97.95-108.55, y 162.25-165.35). Plan test a23f_jk1 was stopped and is unused.
+  - **Approved site:** R455 at KiCad (103.1, 160.2), F, rot 0, north of the slot.
+    - S_TRIG ends at a via (102.59, 161.0) on its B trunk, and the branch into the bridge is deleted.
+    - R455.2's tie via goes at (103.61, 159.4).
+    - The bridge then holds only the line, pour and fence, as channel A's does.
+    - Tests: silk trial G; plan test jk2 with the standing lines plus the bridge's fence-via count; corridor with
+      --plan-board.
+  - **Standing rule:** a proposed part site or via is checked against the Edge.Cuts outline and every slot, NPTH
+    holes, courtyards, keep-outs and all copper. corridor.py's pad check gains the outline, hole and courtyard tests.
+  - **LOOP0's lane route depends on lay order even on the base.** With CLK_Q2's lane left out, b507k's LOOP0 also
+    moves (23.7 mm).
+    - **Ruling:** pin LOOP0 to b507k's route (a rc3_lanes.json pin row, as CLK_Q2 has), whatever the removal trials
+      show.
+    - Lane trials must give b507k's LOOP0 exactly, on the base and on v2c.
+  - **kicad_rails recount:** v2 has 2 nets in pieces (PLL_CE 2, GND 497), identical to b507k's rails. The earlier
+    81/85 came from a cached count of the wrong file.
