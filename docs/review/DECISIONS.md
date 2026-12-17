@@ -3949,3 +3949,38 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The 08:35 release bar** listed launch_check --in2 as must-pass. s501's triage later accepted its one item (G1_D's
     crossing, In1 100 % over it, 0.034 pF, injection calibrated per board). That later ruling stands, and is the one
     item on that line.
+- **Release dry run on s511: RC3 beats RC2.1 on every gate except seven, all covered. clean_drc's dead-chain pass is
+  installed. Silk work is opened (coordinator, 2026-12-16 17:58 by `date`).**
+  - **Report:** build/rc3/a24s/rc11/release_dry/REPORT.md, written by the coordinator from agent 24's data, since the
+    harness refuses agent report files.
+  - **The seven gates RC3 doesn't beat:**
+    - **Planned in fr5l:** pieces (C507-Pad1) and drc (the staircase stub, C507).
+    - **Ruled already:** in2 (G1_D), analog_ref, jlc spacing_3w, acid_trap and stitch (stitch's count is up but its
+      worst gap falls from 5.62 to 4.35 mm), and uncoupled.
+    - **Named on S6's list:** TX clock lane 1's uncoupled stretch, 7.33 mm against RC2.1's 5.92, at (40.2, 68.7).
+    - **anchor:** a frame artefact on the hugged copy.
+  - **Rulings:**
+    1. **On the hug:**
+       - anchor_check, analog_ref and mask_dams read gen/board_info.ORIGIN (30, 15).
+       - Their positions are taken from the un-hugged finish gates; translate_board --verify proves the hug a pure
+         move.
+       - A gated patch to read the board's corner is a Phase 2 candidate, not a release blocker.
+    2. **The RC2.1 reference** is now build/rc3/a24s/rc11/release_dry/rc21_now: RC2.1 re-measured with today's tools,
+       with no verdict flips.
+    3. **plan_ends** applies to the fr5 line for joints with a positive gap. Those are +2V5_CML at U201.12 and U301.12
+       (+0.03 mm), and +3V3 at C140.1 (+0.08 mm), which fr5l's staircase drop removes.
+       - The two +2V5_CML joints are fixed in fr5l if their copper is planned, or by the finish's ends step if not.
+       - The 30 near-misses that KiCad joins with overlap are accepted.
+    4. **tools/rc3/clean_drc.py** -> 6b13435a7141 (clean_chain.patch 51c23ff4e731, DRONECHIRP_CLEAN_CHAIN=1):
+       - a dangling track's dead chain is deleted in the same round, by KiCad's own connectivity;
+       - flags off, boards are identical by content;
+       - with it, s511's clean takes 3 rounds against 12 and leaves 0 items, with unconnected unchanged.
+       fr5l's seed finishes set it.
+    5. **Silk** (agent 24, as a gen/silk.py patch tested on a copy of s511):
+       - footprint silk lines to at least 0.15 mm;
+       - names for TP404, TP406, TP412 and TP851;
+       - per-pin labels for J406, J901 and J902;
+       - H1-H4's references hidden;
+       - an ownership test for references, with the 40 that are 0.5 mm or more nearer another part fixed first;
+       - a look at the KiCad render.
+       Silk changes no copper, so it doesn't hold up fr5l's seeds.

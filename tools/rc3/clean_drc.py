@@ -53,6 +53,10 @@ MARGIN = 0.12                                  # gen/silk.MARGIN
 # and the whole round undone as before if it still grew (s507: 24 co-located via merges lost with one stub's deletion).
 CLEAN_END = os.environ.get("DRONECHIRP_CLEAN_END") == "1"
 ITEM_UNDO = os.environ.get("DRONECHIRP_CLEAN_ITEM_UNDO") == "1"
+# (pod agent 24, 2026-12-16; the coordinator) DRONECHIRP_CLEAN_CHAIN=1: a dangling track that is deleted takes its whole
+# dead chain with it, up to the first joint, in one round (dead_chain: by KiCad's own connectivity, in memory).  KiCad names only a dead branch's last track
+# dangling, so it went one track a round: s511's +3V3 staircase at (35.9, 80.7) plan was still 1 track long after 12.
+CLEAN_CHAIN = os.environ.get("DRONECHIRP_CLEAN_CHAIN") == "1"
 mm, FM = pcbnew.ToMM, pcbnew.FromMM
 
 
@@ -98,6 +102,57 @@ def trim_spot(b, t, at, free=None):
         if 0.05 < along < L - 0.05 and across <= w2 + 0.05 and (best is None or along < best[0]):
             best = (along, px, py, (sx, sy) == (mm(s.x), mm(s.y)))
     return best
+
+
+def dead_chain(b, t, at, keep=(), gone=()):
+    """(pod agent 24, 2026-12-16; DRONECHIRP_CLEAN_CHAIN=1) a dangling track's dead chain, deleted in one round as KiCad's
+    own rounds would delete it one track a round: the track is taken off the board, then the next track of its net and
+    layer that touches the end it freed is taken off too when KiCad's connectivity (in memory, tracks in pads ignored, as
+    DRC's dangling test does) now calls that track dangling at that end, and KiCad's unconnected count stays as it was
+    with the track gone; then on from that track's other end.  It stops at the first track still joined there (the
+    joint: a pad, a via, a zone, a branch), or one whose removal would cut a net, which goes back.  The chain's tracks
+    stay off the board; a dangling track with no chain behind it is put back (the step deletes it as before).  at: the
+    unjoined end, mm.  Returns ([tracks, the dangling one first], the last freed end (x, y) mm, why it stopped)."""
+    import math
+    net, lay = t.GetNetCode(), t.GetLayer()
+    b.BuildConnectivity()
+    u0 = b.GetConnectivity().GetUnconnectedCount(True)
+    s, e = t.GetStart(), t.GetEnd()
+    free = pcbnew.VECTOR2I(FM(at[0]), FM(at[1])) if at is not None else None
+    far = s if free is not None and math.hypot(free.x - e.x, free.y - e.y) < math.hypot(free.x - s.x, free.y - s.y) \
+        else e
+    chain, r, why = [t], t.GetWidth() / 2, "cap"
+    b.Remove(t)
+    while len(chain) < 500:
+        cands = [u for u in b.GetTracks() if u.GetClass() in ("PCB_TRACK", "PCB_ARC") and u.GetNetCode() == net and
+                 u.GetLayer() == lay and u.m_Uuid.AsString() not in keep and u.m_Uuid.AsString() not in gone and
+                 u.HitTest(far, int(r))]
+        b.BuildConnectivity()
+        cn = b.GetConnectivity()
+        nxt = None
+        for u in cands:
+            q = pcbnew.VECTOR2I(0, 0)
+            if cn.TestTrackEndpointDangling(u, True, q) and math.hypot(q.x - far.x, q.y - far.y) <= u.GetWidth() / 2 + r:
+                nxt = (u, q)
+                break
+        if nxt is None:
+            why = "joined" if cands else "no track on"
+            break
+        u, q = nxt
+        b.Remove(u)
+        b.BuildConnectivity()
+        if b.GetConnectivity().GetUnconnectedCount(True) > u0:
+            b.Add(u)
+            why = "would cut a net"
+            break
+        chain.append(u)
+        us, ue = u.GetStart(), u.GetEnd()
+        far = ue if math.hypot(q.x - us.x, q.y - us.y) < math.hypot(q.x - ue.x, q.y - ue.y) else us
+        r = u.GetWidth() / 2
+    if len(chain) == 1:
+        b.Add(t)
+    b.BuildConnectivity()
+    return chain, (mm(far.x), mm(far.y)), why
 
 
 def merge_vias(b, v1, v2, out=print):
@@ -276,7 +331,7 @@ def main(a):
         items = by_uuid(b)
         HELD.append(items)
         free = {}                              # (agent 24, CLEAN_END) dangling track uuid -> its unjoined end, mm
-        if CLEAN_END:
+        if CLEAN_END or CLEAN_CHAIN:
             b.BuildConnectivity()
             cn = b.GetConnectivity()
             for v in viols:
@@ -298,7 +353,7 @@ def main(a):
                     if it is not None and it.m_Uuid.AsString() not in gone and it.m_Uuid.AsString() not in keep:
                         p = it.GetPosition()
                         cut = trim_spot(b, it, (at["x"], at["y"]) if "x" in at else None,
-                                        free.get(it.m_Uuid.AsString())) \
+                                        free.get(it.m_Uuid.AsString()) if CLEAN_END else None) \
                             if it.GetClass() == "PCB_TRACK" else None
                         if cut is not None:                 # cut back to the via or pad on its middle, not deleted
                             q = pcbnew.VECTOR2I(FM(cut[1]), FM(cut[2]))
@@ -313,6 +368,23 @@ def main(a):
                             last_gone.add(it.m_Uuid.AsString())
                             edits += 1
                             continue
+                        if CLEAN_CHAIN and it.GetClass() in ("PCB_TRACK", "PCB_ARC"):
+                            fe = free.get(it.m_Uuid.AsString()) or ((at["x"], at["y"]) if "x" in at else None)
+                            chain, jat, jkind = dead_chain(b, it, fe, keep, gone)
+                            if len(chain) > 1:            # (agent 24, CLEAN_CHAIN) the dead chain, as one edit (off already)
+                                print("  %s: PCB_TRACK %s at (%.2f, %.2f): dead chain of %d tracks (%.2f mm) deleted "
+                                      "up to (%.2f, %.2f) (%s)" % (
+                                          k, it.GetNetname().split("/")[-1], mm(p.x), mm(p.y), len(chain),
+                                          sum(mm(c.GetLength()) for c in chain), jat[0], jat[1], jkind))
+                                ops = []
+                                for c in chain:
+                                    gone.add(c.m_Uuid.AsString())
+                                    last_gone.add(c.m_Uuid.AsString())
+                                    undo.append(("add", c))
+                                    ops.append(undo[-1])
+                                groups.append((set(c.m_Uuid.AsString() for c in chain), ops))
+                                edits += 1
+                                continue
                         print("  %s: %s %s at (%.2f, %.2f) deleted" % (k, it.GetClass(), it.GetNetname().split("/")[-1],
                                                                      mm(p.x), mm(p.y)))
                         gone.add(it.m_Uuid.AsString())
