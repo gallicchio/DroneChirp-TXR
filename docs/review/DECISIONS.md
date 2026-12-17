@@ -3877,3 +3877,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The keep-out's zone_pieces test used the right rules and stands.
     - Agent 24 confirms whether the s509 keep-out run (0 flags, 69.4 Ω), on which fr5k's seeds rest, used the right
       rules. If not, fr5k's own finished boards, now finishing at K=24, settle it.
+- **The s509 keep-out run used the run's own rules, so fr5k's seed approval stands. The keep-out is tied to via A
+  (coordinator, 2026-12-16 16:39 by `date`).**
+  - **Control:** s509's finished board, refilled the same way with no change, matches the finish's own extract
+    exactly. It has the single In2-In4 flag at 7.696 GHz.
+  - **SQ_P's In1-In2 |Z|:**
+    - keep-out alone: In2-In4 flag gone, but 109.1 Ω at 11.25 GHz, over the 84 Ω bar;
+    - keep-out + via A: 69.5 Ω at 11.25 GHz, with an in-band peak of 82.2 Ω at 11.50 GHz.
+  - **Ruling:** the In2 keep-out never ships without via A at (40.5, 97.5). Agent 24 adds a guard to the gen patch:
+    under the flag, the keep-out is laid only if the plan carries via A, otherwise it is skipped with a message. It is
+    held with the patch for Phase 2.
+  - The 82.2 Ω peak is close to the bar, so fr5k's finished boards at K=24 decide.
