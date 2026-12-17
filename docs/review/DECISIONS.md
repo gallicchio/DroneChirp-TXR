@@ -5062,3 +5062,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     clearance or refuse, then the shorter track, then lower (x, y).
     - Tests: flag off identical to s514/p2ctl; flag on keeps R720/R721's vias on fr5n's plan; the count of changed
       choices on s514's route.
+- **fr5n2: join_ends closes LOOP0's planned end gaps. A gap scan finds 9-10 such gaps per board, only one of which
+  costs clearance (coordinator, 2026-12-17 09:14 by `date`).**
+  - **The cause:** pairs._fanout starts LOOP0's end-B fan-out from a grid cell that overlaps leg_ties' planned stub,
+    not from the stub's end. So the copper overlaps, but the ends sit 0.088 mm (P) and 0.024 mm (N) apart, and
+    snap_ends later closes them by UUID order.
+  - **The fix:** a gated lane field join_ends (0.2 mm) on LOOP0's pin row only. After the lane, its loose ends move
+    onto the net's earlier planned ends, giving fr5m's finished geometry. No item or UUID is added.
+    - The dump test: grids identical through "before lane LOOP0", then only a 102-cell re-stamp; R720/R721's vias
+      laid.
+  - **The gap scan** (lane nets, same net and layer, under 0.2 mm), with both ways snap_ends could close each:
+    - 9 gaps on b507k, 10 on fr5n. Only LOOP0_P's costs clearance (-0.031 mm to R720's via one way).
+    - The tightest of the rest: RX0_N +0.009 mm to a +3V3 via one way; fr5n's CLK_Q2P In2 at exactly 0.150 one way.
+    - The main rows are left for the geometric snap_ends (agent 24's draft; three full-route tests queued).
+  - **Running:** fr5n2's plan test (a23f_fr5n2), a full route n2s517 with violations by type (bar: fr5m's 32), and S6
+    on fr5n 517/518 when their finishes land.
