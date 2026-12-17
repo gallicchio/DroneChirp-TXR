@@ -7,7 +7,9 @@ hole to hole.  A plan model that leaves out holes or the outline passes rows KiC
 S_REF_MON and S_ALERT_N rows by J1's NPTH peg, SNS_SDA's via 0.5 mm from the edge; coordinator, 2026-12-16).
 
 Left out, as the stage that follows mends them: dangling tracks and vias (a plan's rows wait for the router), silk,
-text, and same-net vias 0.001-0.10 mm apart (tidy merges them).  Co-located holes count: two vias of one net at one
+and text.  Same-net vias 0.001-0.10 mm apart count too (they were skipped as "tidy merges them" until fr5l v6 carried
+three SPI_SCK pairs 0.015 mm apart, plan beside gen fan-out, that TIDY_HARD would keep; coordinator, 2026-12-16;
+DRONECHIRP_PLAN_DRC_MERGE=1 restores the old skip).  Co-located holes count: two vias of one net at one
 spot are two drill hits, and under DRONECHIRP_TIDY_HARD tidy no longer merges planned ones (s504's finished board kept
 26; coordinator, 2026-12-16).  Same-net zones that overlap are
 listed as info.  Positions are board mm (KiCad - (30, 15)).
@@ -87,7 +89,8 @@ def main(a):
             continue
         if t == "hole_to_hole" and same and len(items) == 2:
             p, q = items[0].get("pos", {}), items[1].get("pos", {})
-            if math.hypot(p.get("x", 0) - q.get("x", 0), p.get("y", 0) - q.get("y", 0)) < MERGE:
+            if os.environ.get("DRONECHIRP_PLAN_DRC_MERGE") == "1" and \
+                    math.hypot(p.get("x", 0) - q.get("x", 0), p.get("y", 0) - q.get("y", 0)) < MERGE:
                 continue
         bad.append((t, items))
     print("plan_drc: %s: %d conflicts (copper, holes, edge), %d info; %d violations from KiCad in all%s"

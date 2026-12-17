@@ -4029,3 +4029,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     rules. It must match fr5k (5 flags at the same places, SQ_P's via out of In2-In4).
   - **Then seeds 513/514:** fr5k's flags + DRONECHIRP_CLEAN_CHAIN=1, on agent 23's gen copy with fr5l's rc3_slow and
     the TX1 box. Seedposts as fr5k's (CAVITY_K=24, CLEAN_END, CLEAN_ITEM_UNDO, CLEAN_CHAIN).
+- **fr5l v6 is held for v7: three SPI_SCK via pairs 0.015 mm apart. plan_drc now counts near same-net vias.
+  Placement 10f12 is installed (coordinator, 2026-12-16 18:37 by `date`).**
+  - **The defect (agent 23):** planning SPI_SCK nudged three of its vias 0.015 mm, and each landed beside gen's own
+    fan-out via (U102.16, U304.17, U204.17). Seeds 513/514 were never launched.
+    - **v7** drops the three duplicates, so gen lays them; moves SPI_SCK's 83.7° junction; and smooths DET_B_ADC's and
+      NRST's spikes. That takes the acid traps back toward fr5k's 25 from 33.
+  - **tools/rc3/plan_drc.py** -> the patched copy. It no longer skips same-net vias 0.001-0.10 mm apart, the same
+    false "tidy merges them" premise as the co-located holes this morning. DRONECHIRP_PLAN_DRC_MERGE=1 restores the
+    old skip.
+    - With the finish's rules: v6's rails board gives 6 (the 3 SPI_SCK pairs plus 3 below), and 0 with the old skip.
+    - fr5k's rails board gives 3: +3V3 (24.40/24.45, 70.80), +5V (33.85, 5.45)/(33.90, 5.50) and U501D--
+      (38.60, 97.80)/(38.66, 97.73). They are on s511's routed board too, and the finish merges them, so s511's
+      finished board gives 0.
+    - From fr5m on, plan_drc must read 0 under the new rule. Agent 23 removes those 3 at the source in v7 if they are
+      planned rows.
+  - **tools/rc3/placement_rc3_10f12.json** (9502e7f460f8) = 10f10 with only R145 moved, (48.51, 112.30, 0, F) ->
+    (51.60, 114.50, 0, F), checked part by part. It is installed for fr5l's finish.
