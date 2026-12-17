@@ -11,11 +11,13 @@ vias) and the chain's ends on planned copper (MODEL_BOARD's copper of that net: 
 net_pocket pass A on MODEL (every wall hard, the fix's rows included) between the chain's first end and each other end,
 in the chain's box + BOXM (12) mm (a 3 mm box missed VTUNE_MON's real detours: calibrate on the model without the fix): "free path" when it finds a link, "NO FREE PATH" otherwise (then the net needs planned copper
 or the row must move).  A fix that moves parts also lists their pads in "moves": each is checked against MODEL_PLAN's
-copper of other nets, PADCLR (0.25) mm at least (see below).  Writes OUTDIR/corridor.txt; em python."""
+copper of other nets, PADCLR (0.25) mm at least, and with --plan-board EXTRACT.json against a planned board's copper as
+well (see below).  Writes OUTDIR/corridor.txt; em python."""
 import json, math, os, sys, subprocess, collections
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 FIX, MB, MP, FIN, OUT = sys.argv[1:6]; RUN = "--run" in sys.argv
+PB = sys.argv[sys.argv.index("--plan-board") + 1] if "--plan-board" in sys.argv else None   # see the moved-pad check
 CLR = float(os.environ.get("CLR", "0.16")); O = 25.0
 LN = {0: "F.Cu", 1: "In2.Cu", 2: "B.Cu", 3: "In3.Cu"}; s = lambda n: (n or "").split("/")[-1]
 H = os.path.dirname(os.path.abspath(__file__)); NP = os.path.join(H, "../../r10/moves/net_pocket.py"); OUTL = os.path.join(H, "../../r10/moves/outline_board.json")
@@ -87,6 +89,43 @@ if MVP:
                 "%s %s %s %.3f mm %s" % (q[1], q[2], q[3], q[0], q[4]) for q in sorted(near)[:4])))
     say("  " + ("every moved pad is %.2f mm or more from the plan's copper of other nets" % PADCLR if not nbad else
                 "%d moved pad(s) closer than %.2f mm to the plan's copper of other nets: the part or that copper must move" % (nbad, PADCLR)))
+    # (2026-12-17 00:0x, the coordinator) --plan-board EXTRACT.json: a planned board (pi/extract.py of a plan test's
+    # rails.kicad_pcb, board + 25), so the check also sees what rc3_slow.json lacks -- lane copper, fan-outs, tie vias,
+    # other parts' pads.  Each moved pad against all of that board's copper of other nets: tracks on the pad's layers,
+    # vias, and the pads of parts the fix does not move (a moved part's own pads and copper of its nets are skipped).
+    # A board planned before the move still holds the moved part's old ties: such a hit says that copper must move with it.
+    if PB:
+        from shapely.geometry import Polygon
+        Q = json.load(open(PB)); moved = {q[0] for e, q in MVP}
+        BCLR = float(os.environ.get("BOARD_CLR", "0.15"))     # the board's copper clearance (Default / RF / DIFF classes)
+        say("== %d moved pads of %s against the planned board's copper (%s; %.2f mm at least)" % (len(MVP), os.path.basename(FIX), os.path.basename(PB), PADCLR))
+        qt = [(s(t[0]), t[1], (t[2] - O, t[3] - O), (t[4] - O, t[5] - O), t[6]) for t in Q["tracks"]]
+        qv = [(s(v[0]), (v[1] - O, v[2] - O), v[4]) for v in Q["vias"]]
+        qp = [(q["ref"], q["num"], s(q["net"]), set(q["layers"]), Polygon([(a - O, b - O) for a, b in q["poly"]]) if len(q["poly"]) >= 3 else Point(q["x"] - O, q["y"] - O))
+              for q in Q["pads"] if q["ref"] not in moved]
+        nbad = 0
+        for e, (ref, num, net, Ls, x0, y0, x1, y1) in MVP:
+            g = box(x0, y0, x1, y1); near = []
+            names = {LN[i] for i in Ls} | ({"In1.Cu", "In4.Cu"} if len(Ls) == 4 else set())
+            for (n, L, a, b, w) in qt:
+                if n != net and L in names:
+                    d = g.distance(LineString([a, b]) if a != b else Point(a)) - w / 2
+                    if d < PADCLR: near.append((round(max(d, 0.0), 3), n, "track", L, [[round(a[0], 3), round(a[1], 3)], [round(b[0], 3), round(b[1], 3)]]))
+            for (n, c, dv) in qv:
+                if n != net:
+                    d = g.distance(Point(c)) - dv / 2
+                    if d < PADCLR: near.append((round(max(d, 0.0), 3), n, "via", "", [round(c[0], 3), round(c[1], 3)]))
+            for (r2, n2, n, L2, pg) in qp:
+                if n != net and L2 & names:
+                    d = g.distance(pg)
+                    if d < PADCLR: near.append((round(d, 3), n, "pad", r2 + "." + n2, ""))
+            if near:
+                nbad += 1
+                say("  %s.%s %-16s (%.2f,%.2f) TOO CLOSE (%s): %s" % (ref, num, net, (x0 + x1) / 2, (y0 + y1) / 2,
+                    "under the board's %.2f mm clearance" % BCLR if min(near)[0] < BCLR else "DRC-legal, under %.2f" % PADCLR, "; ".join(
+                    "%s %s %s %.3f mm %s" % (q[1], q[2], q[3], q[0], q[4]) for q in sorted(near)[:4])))
+        say("  " + ("every moved pad is %.2f mm or more from the planned board's copper of other nets" % PADCLR if not nbad else
+                    "%d moved pad(s) closer than %.2f mm to the planned board's copper of other nets: the part or that copper must move" % (nbad, PADCLR)))
 jobs = []
 for fin in FIN.split(","):
     D = json.load(open(fin)); tag = os.path.basename(fin).replace(".json", "")

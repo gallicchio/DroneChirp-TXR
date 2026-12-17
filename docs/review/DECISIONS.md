@@ -4449,3 +4449,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     go with the UBLOX decision.
   - **corridor.py** gains a standing pad-against-plan check (0.25 mm) for fixes that move parts.
   - **Option (b)'s flag-off run optb0** is identical to b507k's rails (13516/13516).
+- **Option (b) as first laid (optb3) fails row 7. v2 adds U103's breakout rows, and gap_model gets a bend fix
+  (coordinator, 2026-12-17 00:01 by `date`).**
+  - **TX clock lane 1, laid against designed by diff swing (typ/min/hi):** b507k -1.07/-0.87/-1.19 dB; optb3
+    -0.87/-0.71/-0.96 dB. That fails the 0.5 dB bar. CM falls 3.3 dB and skew improves by about 10 ps.
+  - **gap_model correction (agent 23):** at mitred bends, samples within about 0.15 mm of a segment end were counted
+    uncoupled, though the partner is 0.151-0.167 mm away.
+    - With the fix: b507k -0.73/-0.61/-0.79, optb3 -0.56/-0.44/-0.63. Still FAIL on typ and hi.
+    - **Approved** as a model correction. Row 7 is re-run for all four clocks on s514.
+  - **The remaining loss is U103's breakout:**
+    - the F legs leave the 0.5 mm-pitch pins at 0.30 mm gap (P 3.09 mm, N 1.56 mm beyond the 1.5 mm budget);
+    - the In2 legs part after the vias (about 2 mm each at c 0.13).
+  - **What-if:** closing the U103 area gives -0.01/-0.02/0.00 dB.
+    - The 1.5 mm reference is reachable on the rules: about 1.0 mm a leg from the pin centre. So it is not a
+      reference error.
+    - The far via pair costs 0.00-0.02 dB, so the vias stay.
+  - **Q2_SIDE v2:**
+    - (a) neck the F pair to ≤ 0.20 mm gap past the pad toes;
+    - (b) converge the In2 legs within about 0.2 mm of the vias.
+    - A gen patch through agent 24, then a plan test, gap_model and pp. The bar is within 0.5 dB in all three cases.
+  - **pp_optb** gives b507k's verdicts, except that kicad_rails reads 85 nets in pieces against 81. The 4 extra nets
+    are to be named.
+  - **corr_b's pads** (corridor.py --plan-board, d65183338457):
+    - R114.1 at 0.164 mm from Q2_N is accepted (a designed passage).
+    - C146.2 (0.185 mm to G1_VT) and R133.2 (0.245 mm) are nudged to 0.25 mm if that costs nothing else.
