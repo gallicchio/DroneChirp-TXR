@@ -4133,3 +4133,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - J803 'UBLOX B'.
     - The hidden KEEP references D402, J103, J301, J302, J703, J803 and J902. Connectors should carry a printed
       name, so give them strips.
+- **fr5l v7's pp gates pass as fr5k's do, and seeds 513/514 run on (coordinator, 2026-12-16 19:22 by `date`).**
+  build/rc3/gates/planned_a23f_b507k.txt; agent 23's post_a23f_b507k/.
+  - **Pass:** 0 refused; kicad_pieces 0; kicad_rails, zone_pieces (0 of 14) and rail_ends pass; fast_nb 0; decoupling
+    and pulldowns pass; lanes_same 0 moved; sealed pass; heater_tj and thermal pass (2.53 ps).
+  - **Every planned gate gives fr5k's verdict:**
+    - dc +3V3_PLL 1.327 % (the finish's pll step takes it to about 0.78 %);
+    - cavity 2 flagged (fr5k 5);
+    - acid traps 25;
+    - drc 0 clearance or short items, and unconnected 162 against fr5k's 167.
+  - fast_return and gnd_pad_via fail as on fr5k and v6. They are finish-stage items.
