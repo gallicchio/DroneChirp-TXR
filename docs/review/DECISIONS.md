@@ -4797,3 +4797,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **lt_b9:** the base gen with pin v8 and the CLK_Q2 box gives b507k's whole lanes board (0 items differ). With
     lt_v8 exact on v2c, the pin is deterministic on both.
   - **Budget:** agent 23's kicad-cli calls go through drc_gate.sh: a flock, one at a time, and cores_ok.sh 4.
+- **Finish reruns are not item-for-item reproducible, so a seeded A/B/C test replaces the 16_fields bar for the
+  finish-gen patch (coordinator, 2026-12-17 03:48 by `date`).**
+  - **The cause:** copper added in the finish gets random KiCad UUIDs. DRC names one of several overlapping items by
+    UUID, so widen_net's step-downs change from run to run.
+    - Control ctl_pll reran widen_net's pll step on s514's own 5_islands and got 3 +3V3_PLL widths different from
+      s514's 6_pll.
+    - widen_net reads no gen file. fg514 matched s514 through ends, tune and tp.
+  - **The new bar:** pcbnew.KIID.SeedGenerator seeded in every KiCad Python, PYTHONHASHSEED=0. After seedchk proves
+    repeatability, three trees run s514's finish:
+    - A: unpatched tools, the run's gen;
+    - B: patched tools, the live gen, FINISH_GEN set to the run's gen;
+    - C: patched tools, the run's gen.
+    - A = B = C at every step. B's gen reads come only from FINISH_GEN. Gate rows from tools that read the live gen
+      are listed by tool.
+  - **Follow-up:** a release finish should repeat byte for byte. Agent 24 proposes either a standard KIID seed in
+    finish.sh or a geometric pick order in widen_net, whichever is smaller, as a gated patch.
+  - **Budget:** agent 24's kicad-cli calls take one flock, call cores_ok.sh 4, and are pinned to 4 cores.
+  - **fr5m integration** waits for agent 23's package (A or B per the Q2_SIDE stopping rule). The 02:44 package is
+    superseded.
