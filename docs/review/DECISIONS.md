@@ -4916,3 +4916,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - After its combined test a23f_fr5mA2 is clean, agent 24 builds **fr5n** and routes 2 seeds alongside fr5m's,
       finishing through finish_gen.
     - fr5n closes row 7's TX clock lane 1 item.
+- **Release blocker: KiCad doesn't check same-net necks (min_connection 0.0). C447.1 joins its net through a 0.064 mm
+  neck on every finished board. fr5n starts routing (coordinator, 2026-12-17 07:04 by `date`).**
+  - **Agent 23's neck scan** (build/rc3/a23/s6/loop0/skew/necks2.txt):
+    - Each finished board has about 400 same-net joins narrower than the 0.127 mm minimum. Almost all are backed by
+      other copper; 6-7 per board are load-bearing.
+    - **C447.1** (10 nF on FF_NTC_B_P), on s501/504/508/511/514: its B stub (51.40, 80.10)-(50.60, 80.10) ends
+      0.1428 mm off the trunk's centreline, both 0.15 mm wide. The neck is 0.064 mm, checked by the coordinator. It
+      is C447.1's only join: a likely open at the fab.
+    - **LOOP1_P's via** (57.20, 67.00) touches its own B leg by 5 µm or less, closing a 1.33 mm loop. The leg's
+      length then depends on the fab by about 8 ps, against a 5.3 ps skew bound. pair_skew's rails-stage readings
+      flip with it (+14.6 against +2.6 ps on identical copper).
+  - **Ruling:**
+    - **s514 is not releasable until this is fixed.**
+    - Agent 23 writes **fix_necks.py**, a gated finish step. It snaps join ends to the target's centreline (neck at
+      least 0.127 mm). A loop short-cut becomes a solid join or a clear gap of at least 0.127 mm, whichever tune's
+      length model assumed.
+    - Agent 23 also writes **neck_gate**: FAIL on any load-bearing neck under 0.127 mm.
+    - Tested on copies of s514 and s501: 0 load-bearing necks; no new pieces; DRC with min_connection 0.127 clean or
+      explained; skew within 1 ps between topologies.
+    - Then gen/project.py's min_connection goes to 0.127 so KiCad enforces it. fr5m and fr5n run it in their finish
+      or as a post step.
+  - **Package A2 is clean on every line:**
+    - REFUSED 659, no line differing; kicad_rails 2/499;
+    - J301's bridge clean; TX clock lane 1 -0.21 dB; pp equals fr5mB's; corridor clear on both fixes.
+    - LOOP1's ghosts are a no-op (0 cells differ). It went to agent 24 as fr5n at 07:02.
