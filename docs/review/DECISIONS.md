@@ -3888,3 +3888,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     under the flag, the keep-out is laid only if the plan carries via A, otherwise it is skipped with a message. It is
     held with the patch for Phase 2.
   - The 82.2 Ω peak is close to the bar, so fr5k's finished boards at K=24 decide.
+- **gen/lanes.py gets the In2 keep-out with its via-A guard, held for Phase 2 (coordinator, 2026-12-16 16:41 by `date`).**
+  - gen/lanes.py c58524b9c7da -> 5d35db521ba9 (in2keep_lanes_guard.patch). Under DRONECHIRP_IN2_KEEPOUT_SQP=1, the
+    keep-out is laid only if rc3_slow.json carries a GND via within 0.05 mm of (40.5, 97.5). Otherwise it prints
+    SKIPPED and lays nothing.
+  - **Tests** (build/rc3/a24s/rc11/in2keep/guard_test.txt):
+    - flag-off AST identity;
+    - 7 plans classified right (moved 0.04 mm found; 0.06 mm, wrong net and SLOW_SKIP not found);
+    - the guarded block on a board: 1 rule area with via A, 0 without, nothing with the flag off.
+  - gen/rc3_lanes.json doesn't take the data patch: it lacks "in4_polys" altogether. In Phase 2 it gets gen_fr5k's
+    entries (03a90e66259a): the two In4 polygons (the S_REF_MON strip and TX1's) and the In2 keep-out.
