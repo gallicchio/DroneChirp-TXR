@@ -1,0 +1,18 @@
+# order_deps.txt (pod agent 24, 2026-12-17 14:2x; the coordinator: "another order dependency, so add it to your list of
+# fixed ones").  Results that hung on an item order (file/UUID order, KiCad's DRC report order, an extract's track order)
+# rather than on geometry: where found, the fix, its state.
+1. gen/tidy.snap_ends: of two loose ends, the first in board track order (the saved file's UUID order) moved onto the
+   other (fr5n's LOOP0_P leg took R720.2/R721.2's GND vias).  Fix: DRONECHIRP_SNAP_GEOM (clearance kept, then the shorter
+   track, then lower (x, y)); installed b290954, flag off (turning it on is a later decision).
+2. tools/rc3/fix_necks.py: fixes made in KiCad's DRC report order (different each run), so a seeded finish's new UUIDs
+   and bytes differed at 15_clean (seedfin S1/S2, 12:48).  Fix: v2e sorts the report geometrically (agent 23f; aee3b05,
+   98c8d74facfd); test: seedfin3 S3/S4 (tickets 7/8).
+3. build/rc3/a24s/post/fanout_moves.py: the breadth-first walk took the first GND via met in the pi extract's track order,
+   so two vias at the same depth past a fork swapped board to board (C289.2: s514 vs fr5m 515/516 listed a 0.54 mm move on
+   identical copper).  Fix (14:1x, d8e9242fec2c -> 0db9eb5af7ca): of the vias met at the same depth, the one nearest the
+   pad, then the lower (x, y) (then the fewest pads passed); s514 -> 515/516 now 0 moved.
+4. Whole-finish new copper: random UUIDs, and KiCad's DRC names one of overlapping items by UUID order (ctl_pll's
+   widen_net step-downs differed run to run).  Fix: finish_seed (DRONECHIRP_FINISH_SEED: KiCad's UUID generator seeded per
+   invocation, PYTHONHASHSEED=0); seed3/finish_seed.patch 1422063e9b15, for install after S3/S4.
+Known, reporting only (no bytes change): clean_drc's log order and zones_intersect items follow KiCad's DRC report order.
+Known, not mine: LOOP0's lane route depends on lay order even on the base (DECISIONS, b507k).

@@ -5214,3 +5214,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     rail_cover (4 missing) and fanout_moves (10 over 0.30 mm) are pending their s514 base.
   - **S6 on these boards** (row 7, pair_skew, both lanes' EM, strip_r10, phase_kept) is running in agent 23's
     watchers. fr5n2's finishes (n2s517 at 11_grow, n2s518 started 13:47) follow.
+- **fanout_moves' tie is fixed. With the fixed tool fr5m equals s514 on fanout_moves and improves on rail_cover
+  (coordinator, 2026-12-17 13:58 by `date`).**
+  - **The fix** (build/rc3/a24s/post/fanout_moves.py 0db9eb5af7ca): the walk goes a level at a time and takes the
+    nearest GND via, then the lower (x, y).
+    - On s514 it now finds C289.2's nearer via, a 0.15 mm router stub that file order had hidden. So s514 reads 10
+      moved, as fr5m does.
+  - **rail_cover:** fr5m misses 4 planned rail rows, all among s514's 5, and covers more of two of them.
+  - **build/rc3/a24s/order_deps.txt** lists the order dependencies found and their fixes: snap_ends (SNAP_GEOM),
+    fix_necks (v2e), fanout_moves, finish UUIDs (finish_seed) and LOOP0's lay order (ghost_vias).
