@@ -132,7 +132,7 @@ for st in ${STEPS//,/ }; do
           # number (agent 24's scripts read 16_fields).  Exit 1 (a spot left) goes on: the necks gate reports it
           if [ "${DRONECHIRP_FIX_NECKS:-0}" = 1 ]; then
             nice -n 15 $KP tools/rc3/fix_necks.py $S/$N.kicad_pcb $S/necks/$N.kicad_pcb >> $S/log.txt 2>&1
-            [ $? -eq 2 ] && { echo "finish.sh: fix_necks grew KiCad's unconnected count (see $S/log.txt)"; exit 2; }
+            [ $? -eq 2 ] && { echo "finish.sh: fix_necks refused its OUT: KiCad's unconnected count grew, or pair_skew moved a pair more than 0.5 ps or past its limit, or could not run (see $S/log.txt)"; exit 2; }
             [ -f $S/necks/$N.kicad_pcb ] || { echo "finish.sh: fix_necks wrote no board (see $S/log.txt)"; exit 2; }
             mv $S/necks/$N.kicad_pcb $S/$N.kicad_pcb; rm -rf $S/necks
           fi;;

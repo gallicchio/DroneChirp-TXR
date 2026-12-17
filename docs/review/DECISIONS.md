@@ -5145,3 +5145,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Turning it on is a decision for the next round.
   - **fr5n2's plan test a24s_fr5n2** is clean: it equals a23f_fr5n2 (REFUSED 659, lanes and rails identical), with
     kicad_rails 0/81 and plan_drc 0. Seed 518 is routing. Ticket 5 (a23f_n2s517) waits for fix_necks v2.
+- **fix_necks v2 is installed: the repair at each neck follows the board's pair_skew walk, with measured U-turn
+  compensation. Finish tickets 5-8 are released (coordinator, 2026-12-17 11:42 by `date`).**
+  - **v2** (4cc5341072fd):
+    - pair_skew runs on IN first. If it can't run or measures no pair, exit 2.
+    - For a neck on a tuned leg, a GAP trial is measured. If the leg changes by more than 0.1 mm, the neck is
+      BRIDGEd; otherwise it is GAPped.
+    - After a bridge, a U-turn within 3 mm (the bridged net first, then the other leg) takes back the measured
+      change, accepted within 0.25 ps. If none works, the spot is left (exit 1).
+    - pair_skew on OUT exits 2 on any row moving more than 0.5 ps, a new fail or a lost measurement.
+  - **515's full finish** (clean, fields from 14_cav):
+    - LOOP1_P is bridged: -1.12 -> +1.73 -> -1.11 ps after LOOP1_N's corner moves 0.302 mm;
+    - connection_width 10 -> 0, DRC 0; pair_skew PASS (26 measured, 0 over); necks PASS;
+    - the lane row 0.38 ps, corners [0.3, 4.7], unchanged;
+    - every other gate as 515's first finish.
+  - **s514's 14_cav:** GAP (the trial moves the leg 0.010 mm), +0.01 -> +0.07 ps. Its full finish lands about 12:05;
+    if it fails, the coordinator holds the later tickets.
+  - **Installed:** tools/rc3/fix_necks.py c92f0db5b4e6 -> 4cc5341072fd. tools/rc3/finish.sh 73dfdbc011ff ->
+    4ffcc62437f6, line 135's message only. Old copies are in build/rc3/a23/r11/necks/pre_install_v2/.
+  - **Reports for the upstream walker fix:**
+    - pair_skew's short_via rule misplaces joints: MID cases move a joint to a track's end, up to 0.473 mm; CAP
+      cases skip a via's entry stub on an 0.008 mm graze (41 on s514).
+    - Pairs uneven by more than 0.1 mm include s514's loop line lane 1 (0.32 mm) and the bypass links (0.40 mm).
+    - agent 23's proposal: join only where the overlap is at least min_connection wide, at the contact point. It
+      rolls out with a re-tune in a gen round, never as a gate change on finished boards.

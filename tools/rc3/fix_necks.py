@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fix_necks.py IN OUT [--no-drc] -- (Pod layout agent 23f, 2026-12-17; the coordinator's order "fix_necks", finish.sh's
+"""fix_necks.py IN OUT [--no-drc] [--no-ps] -- v2 (Pod layout agent 23f, 2026-12-17; the coordinator's order "fix_necks", finish.sh's
 "necks" step under DRONECHIRP_FIX_NECKS=1) same-net copper narrower than 0.127 mm made solid or opened, so KiCad's DRC
 reads no connection_width item once gen's min_connection is 0.127.  KiCad's Python.
 
@@ -12,19 +12,23 @@ FIXES, each one spot (X and Y the two items):
           via's centre, a pad's inside at half the bridge's width), width min(0.20, the items') and 0.127 at least.
           Nothing moves.
   GAP     (a clear gap of 0.127 mm at least) for a loop short-cut on a net of sim/pair_skew.py's PAIRS or of netclass DIFF
-          or RF (impedance-controlled: a loop there is opened, never made solid): tune's length
-          model (pair_skew's walker, extract_rf.NetGraph) never joins a narrow graze, so the line it tuned is the loop.
-          The via, or the touching track (with the ends it shares), moves straight off (another net's track short of
-          clearance by 10 um or less is pushed off with it); of the candidates that clear the other nets the one
-          changing pair_skew's path least is taken, and what it changes there is put back by moving the nearest U-turn
-          top of the net (a track whose two neighbours turn the same way) out or in, so pair_skew's reading stays put.
-          (pair_skew's walker takes a via's entry track whose far end reaches the via's copper as the via itself, so a
-          via move changes the copper by more than pair_skew sees: both are logged.)
+          or RF (impedance-controlled), WHEN the board's own pair_skew walk goes round the loop (v2, the coordinator
+          10:4x): the via, or the touching track (with the ends it shares), moves straight off (another net's track
+          short of clearance by 10 um or less is pushed off with it); of the candidates that clear the other nets the
+          one moving the least copper is taken.  Whether the walk goes round or through is measured, not assumed: the
+          GAP is laid on a trial copy and sim/pair_skew.py run on it; if the spot's pair (a pair whose leg nets hold
+          the net) changes leg length by more than 0.1 mm, the walk (and tune, which matched that walk) went through
+          the neck, and the spot is BRIDGEd instead (fr5m 515/516's LOOP1_P: a 0.092 mm neck tune walked through, P
+          17.04 mm; a GAP sent the walk round the 2 mm hairpin, 19.06 mm, +10.9 ps).  A BRIDGE there that would break
+          clearance is refused and the spot left (exit 1).
   zone fills are not moved: a spot on a fill is reported (a zone setting or the fill's neighbours, not a track).
 Each fix is checked against other nets' tracks, vias and pads (netclass clearance) before it is made; then KiCad's DRC
 (refilled) judges: a fix near any new violation, or that grows the unconnected count, is taken back and the DRC run
-again (up to 3 rounds).  The zones are refilled before OUT is written.  Exit 0 done, 1 a spot left (listed), 2 KiCad's
-unconnected count grew (OUT not written)."""
+again (up to 3 rounds).  The zones are refilled before OUT is written.  PAIR_SKEW (v2): sim/pair_skew.py runs on IN
+before and on OUT after (the system python3, KiCad's AppImage paths taken out of its environment); a pair whose skew
+moves more than 0.5 ps, or that passed and no longer does (or is no longer measured), fails the run.  Exit 0 done, 1 a
+spot left (listed), 2 KiCad's unconnected count grew, pair_skew failed as above, or pair_skew could not run (OUT not
+written)."""
 import json
 import math
 import os
@@ -326,7 +330,7 @@ def stub_shorted(NB, it, new, via):
     return False
 
 
-def uturn_fix(NB, net, near_p, dl, cl, skip, pushed=()):
+def uturn_fix(NB, net, near_p, dl, cl, skip, pushed=(), every=False, radius=3.0):
     """put dl mm of copper back on net: a U-turn top (a track whose two neighbours share its ends and turn the same way,
     no via or pad at its ends) within 3 mm moved out (or in); [(track, a, b)] or None"""
     its = NB.by_net[net]
@@ -334,7 +338,7 @@ def uturn_fix(NB, net, near_p, dl, cl, skip, pushed=()):
     near = lambda p, q: math.dist(p, q) < 0.001   # noqa: E731
     cands = []
     for S in trs:
-        if S in skip or min(math.dist(S.a, near_p), math.dist(S.b, near_p)) > 3.0:
+        if S in skip or min(math.dist(S.a, near_p), math.dist(S.b, near_p)) > radius:
             continue
         n1 = [t for t in trs if t is not S and (near(t.a, S.a) or near(t.b, S.a))]
         n2 = [t for t in trs if t is not S and (near(t.a, S.b) or near(t.b, S.b))]
@@ -381,7 +385,167 @@ def uturn_fix(NB, net, near_p, dl, cl, skip, pushed=()):
     cands.sort(key=lambda r: (r[0], r[1]))
     for c in cands:
         print("     U-turn %s by %.3f: %s" % (c[4].name(NB.b), c[1], c[3] or "clear"), flush=True)
+    if every:
+        return cands
     return cands[0] if cands else None
+
+
+PS_SKEW = 0.5                    # ps: the most any pair's skew may move (v2, the coordinator 10:4x)
+PS_THROUGH = 0.1                 # mm: a GAP trial changing the spot's pair's leg by more: the walk went through the neck
+
+
+def _child_env():
+    """this environment without KiCad's AppImage paths (its PYTHONHOME / PYTHONPATH would load the wrong numpy)"""
+    e = {}
+    for k, v in os.environ.items():
+        if k in ("PYTHONHOME", "LD_PRELOAD", "APPDIR", "APPIMAGE", "ARGV0", "OWD"):
+            continue
+        if k in ("PYTHONPATH", "PATH", "LD_LIBRARY_PATH"):
+            v = ":".join(p for p in v.split(":") if "/AppDir" not in p)
+        e[k] = v
+    e.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    return e
+
+
+def run_ps(board_path, tag):
+    """sim/pair_skew.py on board_path: its JSON, or None (the reason printed)"""
+    out = os.path.join(tempfile.mkdtemp(prefix="fix_necks_ps_"), "ps_%s.json" % tag)
+    py = os.environ.get("DRONECHIRP_PS_PY", "/usr/bin/python3")
+    ps = os.path.join(M, "sim", "pair_skew.py")
+    # (v2d) the pair list is named after the repository pair_skew.py really lives in: run from a test tree (M's basename
+    # not the repository's) pair_skew would otherwise find no pair list and measure nothing
+    name = os.path.basename(os.path.dirname(os.path.dirname(os.path.realpath(ps))))
+    try:
+        r = subprocess.run([py, ps, "--board", board_path, "--out", out, "--name", name], cwd=M,
+                           env=_child_env(), capture_output=True, text=True, timeout=1800)
+        d = json.load(open(out))
+    except Exception as e:                      # noqa: BLE001 (any failure: no reading)
+        print("fix_necks: pair_skew (%s) failed: %s %s" % (tag, e, locals().get("r") and r.stderr[-300:]), flush=True)
+        return None
+    shutil.rmtree(os.path.dirname(out), ignore_errors=True)
+    n = len([p for p in d.get("pairs", []) if p.get("skew_ps") is not None])
+    if n == 0:                                  # (v2d) nothing measured is no reading, never a pass
+        print("fix_necks: pair_skew (%s, --name %s) measured no pair: no reading" % (tag, name), flush=True)
+        return None
+    return d
+
+
+def ps_rows(d):
+    """{name: (skew_ps or None, pass, p_len, n_len, leg nets)} for every pair, sum and lane-match row"""
+    rows = {}
+    for p in d.get("pairs", []):
+        rows[p["pair"]] = (p.get("skew_ps"), bool(p.get("pass")), p.get("p_len_mm"), p.get("n_len_mm"),
+                           set(p.get("p_nets") or []) | set(p.get("n_nets") or []))
+    for ln in d.get("lanes", []):
+        rows[ln.get("row", "lane match")] = (ln.get("mismatch_ps"), bool(ln.get("pass")), None, None, set())
+    return rows
+
+
+def ps_problems(d0, d1):
+    """the rows of d1 that moved more than PS_SKEW from d0, or passed in d0 and not in d1 (or are not measured)"""
+    r0, r1 = ps_rows(d0), ps_rows(d1)
+    bad = []
+    for k, (s0, ok0, _, _, _) in r0.items():
+        s1, ok1 = r1.get(k, (None, False))[:2]
+        if s0 is None:
+            continue
+        if s1 is None:
+            bad.append("%s: %+.2f ps before, not measured after" % (k, s0))
+        elif abs(s1 - s0) > PS_SKEW:
+            bad.append("%s: %+.2f -> %+.2f ps (moved %.2f, the bar %.1f)" % (k, s0, s1, abs(s1 - s0), PS_SKEW))
+        elif ok0 and not ok1:
+            bad.append("%s: %+.2f -> %+.2f ps, over its limit now" % (k, s0, s1))
+    return bad
+
+
+def leg_change(d0, d1, net):
+    """the largest change in leg length (mm) of the pairs whose leg nets hold net, and those pairs"""
+    r0, r1 = ps_rows(d0), ps_rows(d1)
+    worst, names = 0.0, []
+    for k, (s0, _, p0, n0, nets) in r0.items():
+        if net not in nets and not any(n.split("/")[-1] == net for n in nets):
+            continue
+        names.append(k)
+        s1, _, p1, n1, _ = r1.get(k, (None, False, None, None, set()))
+        for a, c in ((p0, p1), (n0, n1)):
+            if a is not None:
+                worst = max(worst, abs((c if c is not None else 1e9) - a))
+    return worst, names
+
+
+def trial_ps(b, tag):
+    """pair_skew on the board as it stands (a trial copy, zones as they are)"""
+    tdir = tempfile.mkdtemp(prefix="fix_necks_trial_")
+    tp = os.path.join(tdir, "trial.kicad_pcb")
+    pcbnew.SaveBoard(tp, b)
+    d = run_ps(tp, tag)
+    shutil.rmtree(tdir, ignore_errors=True)
+    return d
+
+
+def net_leg(d, net, sn):
+    """(pair name, 'p' or 'n', that leg's length in mm, the pair's skew in ps, the other leg's nets) of the first pair
+    with net on a leg"""
+    for p in (d or {}).get("pairs", []):
+        for side in ("p", "n"):
+            nets = p.get(side + "_nets") or []
+            if (net in nets or sn in nets) and p.get(side + "_len_mm") is not None and p.get("skew_ps") is not None:
+                return p["pair"], side, p[side + "_len_mm"], p["skew_ps"], p.get(("n" if side == "p" else "p") + "_nets") or []
+    return None
+
+
+def reading(d, name, side):
+    for p in (d or {}).get("pairs", []):
+        if p["pair"] == name and p.get(side + "_len_mm") is not None and p.get("skew_ps") is not None:
+            return p[side + "_len_mm"], p["skew_ps"]
+    return None
+
+
+def bridge_comp(b, NB, net, sn, mid, cl, X, Y, ps0):
+    """(v2, the coordinator 10:5x) after a BRIDGE on a neck pair_skew's walk went through: measure the bridged board,
+    and take back what the bridge changed in the walk by moving a U-turn top of the net, each candidate measured.
+    (fix or None, log text, refusal or None)"""
+    leg = net_leg(ps0, net, sn)
+    if leg is None:
+        return None, "no pair_skew pair has %s on a leg" % sn, None
+    name, side, l0, s0, others = leg
+    psb = trial_ps(b, "bridge")
+    rb = reading(psb, name, side)
+    if rb is None:
+        return None, "", "pair_skew did not measure %s after the bridge" % name
+    lb, sb = rb
+    txt = "pair_skew %s: before %+.2f ps (%s leg %.3f mm), after the bridge %+.2f ps (leg %+.3f mm)" % (
+        name[:44], s0, side.upper(), l0, sb, lb - l0)
+    if abs(sb - s0) <= 0.1:
+        return None, txt + ", no U-turn moved, final %+.2f ps" % sb, None
+    # the leg the bridge lengthened, shortened (a U-turn top of the net moved in); else the other leg lengthened as much
+    # (a U-turn top of its net moved out): each candidate measured, the skew back within 0.25 ps of before
+    full = {k.split("/")[-1]: k for k in NB.by_net}
+    tries = [(net, side, -(lb - l0))] + [(full[o], "n" if side == "p" else "p", lb - l0) for o in others if o in full]
+    tried = []
+    for tnet, tside, want in tries:
+        r0 = reading(psb, name, tside)
+        for c in [c for c in uturn_fix(NB, tnet, mid, want, cl, [X, Y], every=True) if not c[0]][:4]:
+            S = c[4]
+            for attempt in range(2):
+                fxm = apply_tracks(c[2])
+                psf = trial_ps(b, "uturn")
+                rf = reading(psf, name, tside)
+                if rf is not None and abs(rf[1] - s0) <= 0.25:
+                    return fxm, txt + ", U-turn top %s (%s) moved %.3f mm (%+.3f mm of copper on the %s leg), final %+.2f ps" % (
+                        S.name(b), tnet.split("/")[-1], c[1], want, tside.upper(), rf[1]), None
+                undo_fix(b, fxm)
+                got = (rf[0] - r0[0]) if rf is not None and r0 is not None else 0.0
+                tried.append("%s by %.3f: %s" % (S.name(b), c[1], "%+.2f ps" % rf[1] if rf else "not measured"))
+                if attempt or abs(got) < 0.25 * abs(want):
+                    break                         # off the walk (or a second try missed): the next U-turn
+                want2 = want * want / got         # on the walk but not one for one: scale once
+                again = [k for k in uturn_fix(NB, tnet, mid, want2, cl, [X, Y], every=True) if k[4] is S and not k[0]]
+                if not again:
+                    break
+                c = again[0]
+    return None, txt, "the bridge moves pair_skew %+.2f -> %+.2f ps and no U-turn top takes it back (%s)" % (
+        s0, sb, "; ".join(tried) or "no U-turn top of %s within 3 mm clears" % " or ".join(t[0].split("/")[-1] for t in tries))
 
 
 def apply_tracks(moves, via=None):
@@ -397,7 +561,10 @@ def apply_tracks(moves, via=None):
 
 
 def undo_fix(b, fx):
-    if fx[0] == "bridge":
+    if fx[0] == "multi":
+        for f in reversed(fx[1]):
+            undo_fix(b, f)
+    elif fx[0] == "bridge":
         b.Remove(fx[1])
         HELD.append(fx[1])
     else:
@@ -433,6 +600,10 @@ def main(a):
     cw0 = [v for v in d0["violations"] if v["type"] == "connection_width"]
     print("fix_necks: %s: KiCad (min_connection %.3f): %d connection_width item(s), %d unconnected, %d other violation(s)"
           % (src, NL.MIN_NECK, len(cw0), u0, len(d0["violations"]) - len(cw0)), flush=True)
+    ps0 = run_ps(src, "before") if "--no-ps" not in a else None
+    if ps0 is None and "--no-ps" not in a:
+        print("fix_necks: pair_skew could not run on IN: nothing done, OUT not written", flush=True)
+        return 2
     NB = NL.Board(b)
     obj_net, by_uuid = {}, {}
     for it in NB.items:
@@ -506,6 +677,7 @@ def main(a):
             else:
                 fixes.append((("bridge", fx[0]), desc, fx[1], fx[2]))
             continue
+        through = False                          # (v2) pair_skew's walk goes through this neck: BRIDGE and compensate
         geo = NL.geodesic(NB, net, X, Y, mid)
         if sn in tuned and geo is not None and geo > NL.LOOP_MM:
             best = None
@@ -521,7 +693,6 @@ def main(a):
                     for LL in via[0].layers:
                         hits += [(h, dd, LL, [(via[1], via[1], via[0].r)]) for h, dd in clear_all(NB, net, LL, [(via[1], via[1], via[0].r)], cl)]
                 dl = sum(math.dist(na, nb) - it.length for it, na, nb in tr)
-                dlv = sum(math.dist(na, nb) - it.length for it, na, nb in tr if not stub_shorted(NB, it, (na, nb), via))
                 pushed, bad = [], None
                 for h, dd, LL, sg in hits:
                     if any(h is p[0] for p in pushed):
@@ -538,32 +709,38 @@ def main(a):
                     print("   gap move %s by (%.3f,%.3f): %s pushed off, its net's copper %+.4f mm" % (
                         Z.name(b), vec[0], vec[1], h.name(b), pr[1]), flush=True)
                     tr = tr + pr[0]
-                comp = None
-                want = -dlv                              # tune's model (pair_skew's walker) kept: what tune matched in
-                if abs(want) > 0.02:
-                    comp = uturn_fix(NB, net, mid, want, cl, [it for it, _, _ in tr], pushed=[it for it, _, _ in tr if it.net != net])
-                    if comp is None or comp[0]:
-                        print("   gap move %s by (%.3f,%.3f): copper %+.3f mm and no U-turn takes it back (%s)" % (
-                            Z.name(b), vec[0], vec[1], dl, comp[3] if comp else "none near"), flush=True)
-                        continue
-                cost = 10 * abs(dlv) + abs(dl) + (comp[1] if comp else 0)
+                cost = abs(dl)
                 if best is None or cost < best[0]:
-                    best = (cost, Z, vec, tr, via, (dl, dlv), comp)
-            if best is None:
+                    best = (cost, Z, vec, tr, via, dl)
+            # (v2) the board's own pair_skew walk decides: the GAP on a trial copy, pair_skew run on it
+            through, why_t = None, ""
+            if best is not None and ps0 is not None:
+                cost, Z, vec, tr, via, dl = best
+                fx = apply_tracks(tr, via)
+                tdir = tempfile.mkdtemp(prefix="fix_necks_trial_")
+                tpath = os.path.join(tdir, "trial.kicad_pcb")
+                pcbnew.SaveBoard(tpath, b)
+                undo_fix(b, fx)
+                ps_t = run_ps(tpath, "trial")
+                shutil.rmtree(tdir, ignore_errors=True)
+                if ps_t is None:
+                    left.append("GAP?  " + desc + "  (pair_skew did not run on the GAP trial)")
+                    continue
+                dL, names = leg_change(ps0, ps_t, sn)
+                through = dL > PS_THROUGH
+                why_t = "pair_skew's walk %s the neck: a GAP trial changes %s by %.3f mm" % (
+                    "goes through" if through else "goes round", " / ".join(n[:40] for n in names) or "no pair", dL)
+                print("   %s: %s" % (desc[:60], why_t), flush=True)
+            if best is None and not through:
                 left.append("GAP?  " + desc + "  (geodesic %.2f mm; no move clears the other nets)" % geo)
                 continue
-            cost, Z, vec, tr, via, dl, comp = best
-            moves = tr + (comp[2] if comp else [])
-            fx = apply_tracks(moves, via)
-            dl, dlv = dl
-            how = "GAP: %s moved (%.3f,%.3f): copper %+.3f mm, pair_skew's path %+.3f mm" % (Z.name(b), vec[0], vec[1], dl, dlv)
-            if comp:
-                S = comp[4]
-                dc = sum(math.dist(p, q) - it.length for it, p, q in comp[2])
-                how += "; U-turn top %s moved %.3f mm (%+.3f): copper %+.4f mm, pair_skew's path %+.4f mm" % (
-                    S.name(b), comp[1], dc, dl + dc, dlv + dc)
-            fixes.append((fx, desc, how, [p for it, p, q in moves] + [q for it, p, q in moves]))
-            continue
+            if not through:
+                cost, Z, vec, tr, via, dl = best
+                fx = apply_tracks(tr, via)
+                how = "GAP: %s moved (%.3f,%.3f): copper %+.3f mm (%s)" % (Z.name(b), vec[0], vec[1], dl, why_t)
+                fixes.append((fx, desc, how, [p for it, p, q in tr] + [q for it, p, q in tr]))
+                continue
+            desc += "  [%s]" % why_t                    # (through: made solid below, as tune walked it)
         bw = max(NL.MIN_NECK, min(0.20, width_of(X), width_of(Y)))
         p = deep_point(X, mid, L, bw)
         q = deep_point(Y, mid, L, bw)
@@ -578,9 +755,23 @@ def main(a):
         t.SetLayer(L)
         t.SetNet(X.obj.GetNet())
         b.Add(t)
-        fixes.append((("bridge", t), desc, "BRIDGE (%.3f,%.3f)-(%.3f,%.3f) w%.3f%s" % (
-            p[0], p[1], q[0], q[1], bw, "" if geo is None or geo <= NL.LOOP_MM else " (a loop of %.2f mm made solid)" % geo),
-            [p, q]))
+        fx, pts, comp_txt = ("bridge", t), [p, q], ""
+        if through:
+            fxm, comp_txt, refused = bridge_comp(b, NB, net, sn, mid, cl, X, Y, ps0)
+            print("   %s: %s" % (desc[:60], comp_txt + ("; REFUSED: " + refused if refused else "")), flush=True)
+            if refused:
+                undo_fix(b, fx)
+                left.append("BRIDGE? " + desc + "  (%s)" % refused)
+                continue
+            if fxm:
+                fx = ("multi", [fx, fxm])
+                for kind, ob, _, _ in fxm[1]:
+                    if kind == "trk":
+                        pts += [(ob.GetStart().x / 1e6, ob.GetStart().y / 1e6), (ob.GetEnd().x / 1e6, ob.GetEnd().y / 1e6)]
+            comp_txt = "; " + comp_txt
+        fixes.append((fx, desc, "BRIDGE (%.3f,%.3f)-(%.3f,%.3f) w%.3f%s%s" % (
+            p[0], p[1], q[0], q[1], bw, "" if geo is None or geo <= NL.LOOP_MM else " (a loop of %.2f mm made solid)" % geo,
+            comp_txt), pts))
     print("fix_necks: %d fix(es) made, %d spot(s) left" % (len(fixes), len(left)), flush=True)
 
     def save(path):
@@ -625,8 +816,26 @@ def main(a):
             os.remove(dst)
             print("fix_necks: KiCad's unconnected count grew: OUT not written")
             return 2
-        if cw2:
-            return 1
+    if ps0 is not None:
+        ps1 = run_ps(dst, "after")
+        if ps1 is None:
+            os.remove(dst)
+            print("fix_necks: pair_skew could not run on OUT: OUT not written")
+            return 2
+        r0, r1 = ps_rows(ps0), ps_rows(ps1)
+        moved = [(k, r0[k][0], r1.get(k, (None,))[0]) for k in r0 if r0[k][0] is not None and
+                 (r1.get(k, (None,))[0] is None or abs(r1[k][0] - r0[k][0]) >= 0.05)]
+        print("fix_necks: pair_skew IN -> OUT: %d row(s), %d moved 0.05 ps or more%s" % (
+            len(r0), len(moved), "".join("\n   %s: %+.2f -> %s ps" % (k, s0, "%+.2f" % s1 if s1 is not None else "not measured")
+                                         for k, s0, s1 in moved)), flush=True)
+        bad = ps_problems(ps0, ps1)
+        if bad:
+            os.remove(dst)
+            print("fix_necks: PAIR_SKEW FAIL (OUT not written):\n   " + "\n   ".join(bad), flush=True)
+            return 2
+        print("fix_necks: pair_skew PASS: no pair moved more than %.1f ps or newly over its limit" % PS_SKEW, flush=True)
+    if drc_on and cw2:
+        return 1
     return 1 if left else 0
 
 
