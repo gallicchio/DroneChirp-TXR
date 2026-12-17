@@ -5198,3 +5198,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Ticket 5 (a23f_n2s517) was at step 6, so its clean step runs v2e. Its clean log's fix order shows which: v2e
       fixes GND first.
     - seedfin S3/S4 may now start.
+- **fr5m's finished boards (necks2) pass every gate s514 passes, plus necks and pair_skew (coordinator, 2026-12-17 13:51 by
+  `date`).**
+  - **The boards:** 515 f_a24s_r10s515_necks2/2_fields 4cfbbdece529 (fix_necks v2d); 516
+    f_a24s_r10s516_necks2/2_fields 688a8858a397 (v2e).
+    - Clean and fields were rerun from each board's 14_cav with FIX_NECKS=1.
+  - **Gates:**
+    - every status equals s514's, with drc 0/0/0 and dc PASS;
+    - the necks row PASSes (s514's gates predate it);
+    - pair_skew PASS, with loop line lane 1 at -1.11 ps (first pass -1.12; the v1 rerun +10.86).
+  - **fix_necks:** 9 fixes each, connection_width 10 -> 0, unconnected 0 -> 0, 0 of 27 pair_skew rows moved.
+    - LOOP1_P is bridged by a 0.2 mm B track into the hairpin leg, and LOOP1_N's U-turn corner moves out.
+    - The two seeds differ only in the double-listed GND crack patch, the difference v2e fixes.
+  - **Other checks:** plan_drc 0, kicad_rails 0, fast_nb 0. dc: +5V 1.890/1.902 % and +3V3 1.723 %, all PASS.
+    rail_cover (4 missing) and fanout_moves (10 over 0.30 mm) are pending their s514 base.
+  - **S6 on these boards** (row 7, pair_skew, both lanes' EM, strip_r10, phase_kept) is running in agent 23's
+    watchers. fr5n2's finishes (n2s517 at 11_grow, n2s518 started 13:47) follow.
