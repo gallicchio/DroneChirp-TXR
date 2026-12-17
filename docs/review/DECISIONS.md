@@ -4401,3 +4401,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       gated hunks in fr5m.
     - Q501's 9e/9f conditionals (the retired zt line), rf_launch (same AST) and rc3_split_close's tables (s514 uses
       "none") are dropped.
+- **fr5m costing, part 2: TX0_N's In4 tab and the silk strips are approved. S6 yields cores (coordinator, 2026-12-16 23:35 by
+  `date`).**
+  - **TX0_N's In4 tab** (build/rc3/a23/s6/optb/in4/): in4_polys[0]'s south edge goes from y 30.0 to 30.95 in the plan
+    frame. That takes it to the GND via (16.37, 30.53), with a 0.30 mm fill neck, 0.2 mm to TX0_N's via and 0.8 mm to
+    the slot hole.
+    - With RV_REFPLANES: s514 27 -> 26 and UNJOINED 1 -> 0; s511 the same.
+    - About 0.4 nH less return-loop inductance (an estimate). Data only, for fr5m.
+  - **Silk** (optb/silk/):
+    - SILK_FARPAD (gated, on top of SILK_FIX) prints J406's pin labels on B past the pin ends.
+    - TP412's name: C430 moves 0.9 mm south.
+    - J902's reference: D905-D908 move 1.3 mm south.
+    - J301's: R455 moves 2.0 mm north (trial C).
+    - These moves wait on corr_silk.
+    - The D402, J103 and J302 references stay hidden, since their names print. J703 goes with the UBLOX decision.
+  - **Row 5:** section_12g models channel A only, so line B's SPI_SCK rows are outside it. Agent 23 says whether
+    channel B needs its own run.
+  - **Cores:** bell read load 28 of 32 at 23:35, ours about 15, and another project's 12-process pool started after
+    ours. l1Dbus is paused until load + 2 ≤ 26.
