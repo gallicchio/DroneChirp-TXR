@@ -3898,3 +3898,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - the guarded block on a board: 1 rule area with via A, 0 without, nothing with the flag off.
   - gen/rc3_lanes.json doesn't take the data patch: it lacks "in4_polys" altogether. In Phase 2 it gets gen_fr5k's
     entries (03a90e66259a): the two In4 polygons (the S_REF_MON strip and TX1's) and the In2 keep-out.
+- **fr5k's finished boards have 1 open net each, C507-Pad1, open by plan. The stopping rule's bar (under 2) is met.
+  KiCad's DRC is down to that net and its one dangling track (coordinator, 2026-12-16 17:08 by `date`).**
+  - **s511/s512** (finished 17:08), both identical:
+
+    | Gate | Result |
+    |---|---|
+    | pieces | 1 net, Net-(C507-Pad1) |
+    | drc | 2 items: 1 track_dangling, 1 unconnected (C507-Pad1); 54 on s507, 33 on s509 |
+    | copper_short | PASS |
+    | cavity (K=24) | PASS, 11 cavities, 0 flagged. SQ_P's 7.7 GHz pocket and the 11.15 GHz mode are gone |
+    | thermal | PASS, 2.53 ps |
+    | lane_match | PASS, 0.4 ps |
+    | decoupling | PASS |
+    | pair_planes | 2 of 23 (TX1 cleared) |
+
+    - **Not yet compared with the triage:** power_vias 75/73, fast_return 30, return_vias 32, edge_stitch 7 gaps
+      (the true count), and the rest. Agent 24's gate diff against s509/s510 decides whether any of them is a
+      regression.
+  - **Open nets on finished boards by round:** fr5c 5/6, fr5d 4/5, fr5g 2/2, fr5h 3/3, fr5j 3/3, fr5k 1/1.
+  - **Next is fr5l:** A'' for C507-Pad1, with R145 moved (10f12), C507-Pad1 and HEAT2_SET in G1, and DET_B_ADC on S.
+    Its plan test and corridor bar are running. If fr5l's finished boards show 0 open, RC3 has its first fully
+    connected board.
