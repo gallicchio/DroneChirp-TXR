@@ -5175,3 +5175,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - Every other gate is as s514's first finish. The finished board (2_fields 78314a02be19) is in agent 23's test tree.
   - So v2 is proven on both cases: BRIDGE on fr5m/fr5n2 boards, GAP on s514. If s514 is chosen for release, its
     release board is made by a proper finish of clean and fields with fix_necks v2, not from the test tree.
+- **Seeded finishes repeat byte for byte except fix_necks' ordering. v2e sorts its targets. fr5n2 has two routed
+  seeds (coordinator, 2026-12-17 12:57 by `date`).**
+  - **seedfin S1/S2:** steps 1-14 are byte-identical. 15_clean and 16_fields are equal by content (0/0), but bytes
+    differ: fix_necks applies its fixes in KiCad's DRC report order, which varies, and seeded UUIDs follow fix
+    order.
+    - Flag off: ends, tune and tp equal s514's finish and fgab_A.
+  - **Ruling:** fix_necks v2e sorts every KiCad-report list geometrically, ungated (today's order is random anyway).
+    - Tests: v2e against v2d by content on 515 and s514; v2e seeded twice, byte-identical.
+    - Then seedfin S3/S4, ahead of fr5n 517. fr5n 518's finish is dropped.
+    - finish_seed is rebased as seed3 (1422063e9b15; finish.sh 4ffcc62437f6 -> 4bebee762652).
+  - **fr5n2 seed 518** (a24s_n2s518) routed clean: DRC 0, plan_drc 0, 32 violations (as n2s517), lanes_same 12/12,
+    REFUSED 659. The finishes for n2s517 (12:49) and the 515 necks2 rerun (12:56) are running with fix_necks v2d.
