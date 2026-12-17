@@ -132,7 +132,8 @@ if MVP:
 # row of the fix (vias and tracks, any layer) and every moved part's courtyard against the planned board's outline
 # (Edge.Cuts, its slots and cutouts as holes: inside it, EDGE_CLR from its edge, default the board's copper-to-edge
 # clearance), its drilled holes without a net (mounting holes, NPTH, pegs: HOLE_CLR from the hole, default the board's
-# hole clearance), and the courtyards of every part the fix does not move on the same face (no overlap).  A moved
+# hole clearance), the keep-outs (rule areas: a via in one that forbids vias, a pad or track in one that forbids them on its
+# layers), and the courtyards of every part the fix does not move on the same face (no overlap).  A moved
 # part's courtyard is its courtyard on the planned board carried by the rigid move of its pads to the fix's pads.
 # Courtyards and clearances come from the planned board itself (crtyd_dump.py, KiCad py; cached in OUTDIR).
 if PB:
@@ -150,14 +151,67 @@ if PB:
     board = unary_union([Polygon([(a - O, b - O) for a, b in pg[0]], [[(a - O, b - O) for a, b in h] for h in pg[1:]]) for pg in Q["outline"]])
     holes = [("%s %s" % (q["ref"], q["num"] or "hole"), Point(q["x"] - O, q["y"] - O).buffer(max(q["drill"]) / 2))
              for q in Q["pads"] if not q["net"] and q.get("drill") and max(q["drill"]) > 0]
+    KO = [dict(k, g=unary_union([Polygon(p) for p in k["polys"] if len(p) >= 3])) for k in GM.get("keepouts", [])]
     G_ = [("pad %s.%s (%s)" % (q[0], q[1], e), _box(*q[4:8]), q[2]) for e, q in MVP]
+    KIND = {}                                          # label -> (kind, copper layers) for the keep-out test
+    for e, q in MVP:
+        KIND["pad %s.%s (%s)" % (q[0], q[1], e)] = ("pad", {LN[i] for i in q[3]} | ({"In1.Cu", "In4.Cu"} if len(q[3]) == 4 else set()))
     for e, r in rows:
         if r[0] == "line":
             G_.append(("%s %s row %s (%s)" % (s(r[1]), LN[r[2]], [[round(c, 3) for c in pt] for pt in r[3]], e), LineString(r[3]).buffer(r[4] / 2) if len(r[3]) > 1 else Point(r[3][0]).buffer(r[4] / 2), s(r[1])))
+            KIND[G_[-1][0]] = ("track", {LN[r[2]]})
         else:
             G_.append(("%s via %s (%s)" % (s(r[1]), [round(c, 3) for c in r[2]], e), Point(r[2]).buffer(r[3][0] / 2), s(r[1])))
-    say("== board geometry of %s on %s: %d pads and rows against the outline (slots and cutouts; %.2f mm), %d holes without a net (%.2f mm)%s" % (
-        os.path.basename(FIX), os.path.basename(pcbp), len(G_), EC, len(holes), HC, ", and the moved parts' courtyards" if MVP else ""))
+            KIND[G_[-1][0]] = ("via", set(LN.values()) | {"In1.Cu", "In4.Cu"})
+    # (2026-12-17 02:5x, the coordinator after a24s_m1pt: R455.2's fan-out via landed on S_TRIG's rows) a moved part brings
+    # its fan-out: the vias the planned board joins to its pads (via in the pad, or at the end of the pad's own net's tracks
+    # within FAN_REACH mm of track from the pad).  Read from the planned board itself (pass the test's own rails board):
+    # each such via joins the geometry check below and is checked against the planned board's copper of other nets
+    # (tracks on any layer, vias, pads; the board's clearance BOARD_CLR, PADCLR noted) and against MODEL_PLAN's rows of
+    # other nets (a row the router refused is not on the board).
+    FAN_REACH = float(os.environ.get("FAN_REACH", "3.0")); FAN = []
+    BCLR_ = float(os.environ.get("BOARD_CLR", "0.15")); PADCLR_ = float(os.environ.get("PADCLR", "0.25"))
+    _qt = [(s(t[0]), t[1], (t[2] - O, t[3] - O), (t[4] - O, t[5] - O), t[6]) for t in Q["tracks"]]
+    _qv = [(s(v[0]), (v[1] - O, v[2] - O), v[4], v[3]) for v in Q["vias"]]
+    for ref in sorted({q[0] for e, q in MVP}):
+        fixp = {q[1]: ((q[4] + q[6]) / 2, (q[5] + q[7]) / 2) for e, q in MVP if q[0] == ref}
+        bp = [q for q in Q["pads"] if q["ref"] == ref]
+        off = [q["num"] for q in bp if q["num"] in fixp and math.dist((q["x"] - O, q["y"] - O), fixp[q["num"]]) > 0.05]
+        if not bp or off:
+            FAN.append((ref, None, None, "the planned board has %s %s: fan-out NOT CHECKED (pass the test's own rails board)" % (
+                ref, "nowhere" if not bp else "at another spot (pads %s)" % ",".join(off)))); continue
+        for q in bp:
+            net = s(q["net"]); pg = Polygon([(a - O, b - O) for a, b in q["poly"]]) if len(q["poly"]) >= 3 else Point(q["x"] - O, q["y"] - O).buffer(0.1)
+            seen, front, reach = set(), [], {}
+            for i, (n, L, a, b, w) in enumerate(_qt):
+                if n == net and L in q["layers"] and (pg.distance(Point(a)) <= 0.01 or pg.distance(Point(b)) <= 0.01):
+                    front.append((i, 0.0))
+            pts = {(round(q["x"] - O, 3), round(q["y"] - O, 3)): 0.0}
+            while front:
+                i, d0 = front.pop()
+                if i in seen: continue
+                seen.add(i); n, L, a, b, w = _qt[i]; d1 = d0 + math.dist(a, b)
+                for p in (a, b):
+                    k = (round(p[0], 3), round(p[1], 3))
+                    if pts.get(k, 1e9) > d1: pts[k] = min(d1, pts.get(k, 1e9))
+                if d1 > FAN_REACH: continue
+                for j, (n2, L2, a2, b2, w2) in enumerate(_qt):
+                    if j not in seen and n2 == net and L2 == L and (math.dist(a2, a) < 0.01 or math.dist(a2, b) < 0.01 or math.dist(b2, a) < 0.01 or math.dist(b2, b) < 0.01):
+                        front.append((j, d1))
+            for (n, c, dv, dr) in _qv:
+                if n != net: continue
+                inpad = pg.distance(Point(c)) <= 0.01
+                ends = [d for k, d in pts.items() if math.dist(k, c) < 0.02]
+                if inpad or (ends and min(ends) <= FAN_REACH):
+                    FAN.append((ref, q["num"], (n, c, dv), "%s" % ("in the pad" if inpad else "%.2f mm of track from the pad" % min(ends))))
+    for ref, num, v, how in FAN:
+        if v is None: continue
+        n, c, dv = v
+        lab = "fan-out via %s.%s %s %s (%s)" % (ref, num, n, [round(c[0], 3), round(c[1], 3)], how)
+        G_.append((lab, Point(c).buffer(dv / 2), n)); KIND[lab] = ("via", set(LN.values()) | {"In1.Cu", "In4.Cu"})
+    lab_kind = lambda lab: KIND[lab][0]; lab_layers = lambda lab: KIND[lab][1]
+    say("== board geometry of %s on %s: %d pads and rows against the outline (slots and cutouts; %.2f mm), %d holes without a net (%.2f mm), %d keep-outs%s" % (
+        os.path.basename(FIX), os.path.basename(pcbp), len(G_), EC, len(holes), HC, len(KO), ", and the moved parts' courtyards" if MVP else ""))
     nb = 0
     for lab, g, net in G_:
         why = []
@@ -168,6 +222,15 @@ if PB:
         for hr, hg in holes:
             if g.distance(hg) < HC:
                 why.append("%.3f mm from %s's hole (hole clearance %.2f)" % (g.distance(hg), hr, HC))
+        for k in KO:
+            if g.intersects(k["g"]) and g.intersection(k["g"]).area > 1e-6:
+                lays = set(k["layers"])
+                if lab_kind(lab) == "via" and k["novia"]:
+                    why.append("in keep-out %s (no vias)" % k["name"])
+                elif lab_kind(lab) == "pad" and (k["nopad"] or k["nofp"]) and lays & lab_layers(lab):
+                    why.append("in keep-out %s (no pads/footprints on %s)" % (k["name"], ",".join(sorted(lays & lab_layers(lab)))))
+                elif lab_kind(lab) == "track" and k["notrack"] and lays & lab_layers(lab):
+                    why.append("in keep-out %s (no tracks on %s)" % (k["name"], ",".join(sorted(lays & lab_layers(lab)))))
         if why:
             nb += 1; say("  %s: %s" % (lab, "; ".join(why)))
     mref = sorted({q[0] for e, q in MVP})
@@ -195,8 +258,47 @@ if PB:
         b_ = cg.bounds
         say("  %s courtyard at (%.2f,%.2f)-(%.2f,%.2f), %s face (moved %.1f deg): %s" % (ref, b_[0], b_[1], b_[2], b_[3], fp["side"], math.degrees(th), "; ".join(why) if why else "clear"))
         nb += bool(why)
-    say("  " + ("every pad, row and courtyard clears the outline, the slots, the holes and the other courtyards" if not nb else
+    say("  " + ("every pad, row and courtyard clears the outline, the slots, the holes, the keep-outs and the other courtyards" if not nb else
                 "%d item(s) fail the board-geometry check: the part, the via or the row must move" % nb))
+    if MVP:
+        say("== the moved parts' fan-out vias on %s (FAN_REACH %.1f mm): %d via(s); against its copper of other nets (%.2f mm, the board's clearance; %.2f noted) and %s's rows of other nets" % (
+            os.path.basename(pcbp), FAN_REACH, sum(1 for f in FAN if f[2]), BCLR_, PADCLR_, os.path.basename(MP)))
+        _qp = [(q["ref"], q["num"], s(q["net"]), Polygon([(a - O, b - O) for a, b in q["poly"]]) if len(q["poly"]) >= 3 else Point(q["x"] - O, q["y"] - O))
+               for q in Q["pads"]]
+        _pr = [r for v in json.load(open(MP))["nets"].values() for r in v.get("rows", [])]
+        nf = 0
+        for ref, num, v, how in FAN:
+            if v is None:
+                nf += 1; say("  %s: %s" % (ref, how)); continue
+            n, c, dv = v; g = Point(c).buffer(dv / 2); near = []
+            for (n2, L, a, b, w) in _qt:
+                if n2 != n:
+                    d = g.distance(LineString([a, b]) if a != b else Point(a)) - w / 2
+                    if d < PADCLR_: near.append((round(max(d, 0.0), 3), n2, "track " + L, [[round(a[0], 2), round(a[1], 2)], [round(b[0], 2), round(b[1], 2)]]))
+            for (n2, c2, d2, _) in _qv:
+                if n2 != n:
+                    d = g.distance(Point(c2)) - d2 / 2
+                    if d < PADCLR_: near.append((round(max(d, 0.0), 3), n2, "via", [round(c2[0], 2), round(c2[1], 2)]))
+            for (r2, k2, n2, pg2) in _qp:
+                if n2 != n and n2:
+                    d = g.distance(pg2)
+                    if d < PADCLR_: near.append((round(max(d, 0.0), 3), n2, "pad " + r2 + "." + k2, ""))
+            for r in _pr:
+                n2 = s(r[1])
+                if n2 == n: continue
+                if r[0] == "line":
+                    a, b = r[3][0], r[3][-1]
+                    d = g.distance(LineString(r[3]) if len(r[3]) > 1 else Point(r[3][0])) - r[4] / 2
+                    if d < BCLR_: near.append((round(max(d, 0.0), 3), n2, "PLANNED row " + LN.get(r[2], str(r[2])), [[round(p[0], 2), round(p[1], 2)] for p in r[3]]))
+                elif r[0] == "via":
+                    d = g.distance(Point(r[2])) - r[3][0] / 2
+                    if d < BCLR_: near.append((round(max(d, 0.0), 3), n2, "PLANNED via", [round(r[2][0], 2), round(r[2][1], 2)]))
+            bad = [x for x in near if x[0] < BCLR_]
+            nf += bool(bad)
+            say("  %s.%s %-14s via (%.2f,%.2f) d %.2f, %s: %s" % (ref, num, n, c[0], c[1], dv, how, "clear" if not near else
+                ("UNDER %.2f: " % BCLR_ if bad else "DRC-legal, under %.2f: " % PADCLR_) + "; ".join("%s %s %.3f mm %s" % (x[1], x[2], x[0], x[3]) for x in sorted(near)[:4])))
+        say("  " + ("every fan-out via the moved parts bring clears the planned board's and the plan's copper of other nets" if not nf else
+                    "%d fan-out via(s) or part(s) fail or were not checked: see above" % nf))
 jobs = []
 for fin in FIN.split(","):
     D = json.load(open(fin)); tag = os.path.basename(fin).replace(".json", "")

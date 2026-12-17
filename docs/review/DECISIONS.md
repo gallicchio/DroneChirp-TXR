@@ -4730,3 +4730,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **sim/gnss_splitter.py** (home=DroneChirp-TXR): agent 24's revision 10 placed-board walk from gen/rc3_split.py
     (12-11) replaces phase 1's estimate. It is committed with its figure docs/images/sim/gnss_splitter.png
     (06af67af10ad).
+- **S6: rows 3 and 5 pass on s514. corridor.py checks moved parts' fan-out vias. fr5m's combined test is rerunning
+  without C430 (coordinator, 2026-12-17 02:58 by `date`).**
+  - **Row 3, bankA on s514** (5 excitations; analysed in a private tree):
+    - every row's leak is under its bar: worst B -72.1 dB against -55 over 3.7-12 GHz, a 17.1 dB margin; A -77.6,
+      C -80.9, D -75.5;
+    - bank_path's worst of 300 boards with EM: A 91.6, B 84.5, C 66.9, D 81.9 dB against 40.
+    - **Pass.** Row 4 (bankB) is running.
+  - **Row 5, p1, both channels** (row5_eval, L||C, worst board): A board AA 97.7, AB 76.2, AC 59.3, AD 70.7; B board
+    BA 94.7, BB 71.1, BC 61.0, BD 69.3 dB, against 40. **Pass.** p2 is running.
+  - **corridor.py** (f1324edbccf5) takes a moved part's fan-out vias from the test's own plan board (in-pad, or within
+    3.0 mm on its net's tracks).
+    - They are checked against the geometry, other nets' copper and the plan's rows. A plan board showing the part
+      elsewhere gives NOT CHECKED, which fails the pass line.
+  - **fr5m's package** without C430: placement.py 1d0153b291c6, placement_rc3_10f13.json 078ebf17fab0. The combined
+    plan test is a23f_fr5m2 (PGID 3417692).
