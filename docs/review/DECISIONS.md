@@ -4046,3 +4046,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       planned rows.
   - **tools/rc3/placement_rc3_10f12.json** (9502e7f460f8) = 10f10 with only R145 moved, (48.51, 112.30, 0, F) ->
     (51.60, 114.50, 0, F), checked part by part. It is installed for fr5l's finish.
+- **fr5l v7 is in its plan test. The S6 EM plan is approved (coordinator, 2026-12-16 18:46 by `date`).**
+  - **v7** (fix fr5l_fixo.json 74cda8a7f691, rc3_slow 6849b510a633, placement 10f12, gen_b507k):
+    - SPI_SCK's three duplicate vias are dropped, with its rows ending on gen's fan-out vias.
+    - The TP405 junction now has every angle at 96° or more.
+    - DET_B_ADC's and NRST's spikes are smoothed.
+    - fr5k's +3V3 and U501D-- pairs are removed at the source.
+  - **Checks:** laycheck 0 of 5861; acid_trap 25, the same 25 as fr5k; plan_drc 1.
+  - **The plan_drc 1:** the +5V pair (33.85, 5.45)/(33.90, 5.50), rc3_supply's trunk via beside a routes.py
+    SECOND_FEEDS via. No plan row is involved.
+    - It is accepted for fr5l only, as the finish merges it (s511's finished board: 0). fr5l's finished board must
+      read 0 under the new rule.
+    - A gated routes.py fix (snap a second-feed via onto a same-net via within 0.10 mm) is for Phase 2/fr5m.
+  - **S6 EM plan** (build/rc3/a23/s6/S6_PLAN.md):
+    - **Rows 1-2,** the GNSS lane boxes on s511: running since 18:41, 8 core-h.
+    - **(a) Rows 5-8** (lineA/B, the J701/J801 launch, the uncoupled model with TX clock lane 1's stretch, legs0/1):
+      on s511 after rows 1-2, within 4 cores. Approved.
+    - **(b) Rows 3-4,** the bank boxes, 12-26 core-h: held for fr5l's finished board, since fr5l's area meets their
+      south edges. Approved.
+    - **(c) P28's bar:** approved provisionally. The proposed bar is ≤0.5 dB state difference and a loopback eye of
+      at least 150 mV over 80 ps. S6_PLAN.md must cite the basis of each number: the GTP receiver's sensitivity for
+      the eye, and the system budget the 0.5 dB protects, not just frz35's 0.43 dB.
+    - **(d) The launch_sma option in shared em_lib:** approved as an additive, flagged option, with flag-off identity.
+      The coordinator pushes it to the ECP5 with parity.
+  - In all, 25-43 core-h, at nice 19 under cores_ok.
