@@ -4848,3 +4848,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Q2_SIDE continues for the round after.** lpb9 (base, pin v8, box, no Q2_SIDE) tells whether the refusals
     belong to v2c or to pin v8. TX clock lane 1's -0.82 dB on s514 stays the open row 7 item, with 8.8 dB absolute
     margin.
+- **S6 row 4 passes on s514, so rows 3, 4 and 5 are closed. fr5m's plan test has started (coordinator, 2026-12-17 04:25 by
+  `date`).**
+  - **Row 4, bankB on s514** (5 excitations; analysed in a private tree):
+    - every row is under its bar: worst C -71.0 dB against -55 over 3.7-12 GHz (16.0 dB margin); B -71.7, A -75.5,
+      D -75.6;
+    - SW1 to SW2 RFC isolation is -83.6 dB worst at 8-12 GHz;
+    - bank_path's worst of 300 boards with EM: A 90.0, B 81.8, C 67.2, D 81.5 dB against 40. **Pass.**
+  - **Placement names:** A's is now placement_rc3_10f14_q2.json (078ebf17fab0). 10f13 is B's 4a5637022ea1 only.
+  - **fr5m:** agent 24 integrated gen_fr5m from 9c6c2d9 with NEAR_AUDIT, TRACK_NOSTACK_NM and package B. The checks
+    pass. Plan test a24s_fr5m started at 04:17.
+  - **S6 still open:** strip_r10 and row 7 on fr5m's finished boards, and TX clock lane 1's row 7 item until
+    Q2_SIDE lands.
