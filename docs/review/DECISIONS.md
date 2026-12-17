@@ -5121,3 +5121,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **Later:** tune and pair_skew's walker treat a join under min_connection as open, so no route relies on a
       neck.
   - **Other gates on the reruns:** they match s514's finish row for row, with the necks row PASS (0 load-bearing).
+- **fix_necks v2 at LOOP1_P: BRIDGE, then a measured U-turn compensation (coordinator, 2026-12-17 10:53 by `date`).**
+  - On 515's 14_cav the GAP trial changes loop line lane 1 by 2.02 mm, so v2 chooses BRIDGE. The bridge alone moves
+    the reading -1.12 -> +1.73 ps.
+  - **The cause:** pair_skew's short_via rule modelled the via-to-track joint at the track's near end, 0.47 mm from
+    the real contact at the track's middle.
+    - So the copper as routed is about +1.7 ps whenever the neck joins, and tune matched to the walker's artefact.
+  - **Approved:** after the bridge, pair_skew on a trial copy. If the pair moved more than 0.5 ps, the nearest U-turn
+    of the net takes the measured change back (clearance-checked, about 0.24 mm here). The after-run gates at 0.5
+    ps or the limit (exit 2). If no U-turn can take it, the spot is left (exit 1).
+  - **The later upstream item** now includes the short_via rule's joint placement. Agent 23 lists the pairs on s514
+    and n2s517 where it moves a joint by more than 0.1 mm.
