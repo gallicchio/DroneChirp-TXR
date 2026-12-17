@@ -74,3 +74,9 @@ seeds) and seedpost.sh (the finish).  Keep this current as fr5h's line changes; 
                             the fab layer), per-pin labels for J406/J901/J902.  Silk only: no copper changes (s511 copy:
                             flag off = orig 24849/24849; copper 15767/15767 same).  Run on the un-hugged board (BI.ORIGIN
                             30,15), before the hug.
+  DRONECHIRP_FEED_SNAP=1    gen/routes.py revb_copper's planned-via loop (installed 83bd816d440d, c13b8cf; rc11/feedsnap/
+                            feed_snap.patch): a planned via within 0.10 mm of a standing same-net via is that via, the larger
+                            drill stands (fr5l v7's +5V pair: decap_plan.PH_LINKS' 0.45/0.25 at (33.90,5.50) under
+                            rc3_supply's TRUNK_VIA 0.60/0.30 at (33.85,5.45)).  Plan test (fs_go.sh): flag off = a23f_b507k
+                            22849/22849; on: that via only, plan_drc 1 -> 0, +5V whole, power_vias no new item (trunk +
+                            twin (34.50,5.45) share 2, 0.914 A).  dc bar on the finished board (its via set is s511's).
