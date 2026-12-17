@@ -4756,3 +4756,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **corridor --plan-board on 5 boards:** geometry clear (courtyard, slots, holes, 46 keep-outs). S_TRIG is planned
     end to end, so "nothing to join" meets the bar.
   - **This item of fr5m is ready.** It goes to agent 24 in agent 23's package.
+- **Q2_SIDE v2c with LOOP0 pin v2 fails the standing lines. q2v2c5 is Q2_SIDE's last try for fr5m (coordinator, 2026-12-17 03:19 by
+  `date`).**
+  - **q2v2cp:** SLOW ROW REFUSED 14 (b507k 0); lanes CLK_Q2 (intended) and LOOP0 (34.6 mm) differ; kicad_rails
+    2/499.
+    - Cause 1: v2c's CLK_Q2 lane passes over G1_VT's planned U810.4 via, which is laid after the lanes. The pin via
+      moves and refuses G1_INJN and DET_CLK_DECL.
+    - Cause 2: pin v2's LOOP0 diagonals shift about 0.6 mm and refuse FF_NTC_A_P's In3 leg, which cascades into
+      SNS_SDA, FF_EN_A and FF_NTC_A_P.
+  - **Fix under test, q2v2c5:**
+    - CLK_Q2's pin row shuts In2 over U810.4's via box;
+    - LOOP0 pin v5 (a ±0.08 mm tube with its diagonals' neighbour cells shut) aims to reproduce b507k exactly.
+    - Lane trials run on base and on v2c.
+  - **The a24s_m2pt reference** (fr5m's gated code and In4 tab, no moves, no Q2_SIDE) matches b507k: REFUSED 659/659,
+    SLOW ROW 0, lanes identical, plan_drc 0, the same planned gates.
+  - **Stopping rule:**
+    - If q2v2c5 is clean (0 SLOW ROW, LOOP0 identical to b507k, kicad_rails as base, TX clock lane 1 within 0.5 dB),
+      Q2_SIDE joins fr5m.
+    - Otherwise fr5m goes without Q2_SIDE and the LOOP0 pin, and Q2_SIDE continues for the next round. Row 7's TX
+      clock lane 1 (-0.82 dB, 8.8 dB absolute margin) stays open until then.
