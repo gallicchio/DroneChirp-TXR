@@ -4070,3 +4070,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - **(d) The launch_sma option in shared em_lib:** approved as an additive, flagged option, with flag-off identity.
       The coordinator pushes it to the ECP5 with parity.
   - In all, 25-43 core-h, at nice 19 under cores_ok.
+- **S6 calls answered. launch_sma's gnd_vias option is installed in both repos, and TELEMETRY.md now records RX_SEL
+  (coordinator, 2026-12-16 18:56 by `date`).**
+  - **P28's eye bar** rests on DS187 v1.21:
+    - DVPPIN is at least 150 mV with external AC coupling (Table 85).
+    - JT_TJSE is at least 0.70 UI at 3.2 and 6.25 Gb/s (Table 93), so the eye must be open over 0.30 UI, which is
+      80.0 ps at 3.75 Gb/s.
+    - Table 87 puts the -1 grade's top rate at 3.75 Gb/s, so the lanes run at that grade's limit. That is noted for
+      bring-up.
+  - **The 0.5 dB state-difference bar is withdrawn.** No budget supports a number: option Y's designed 0.26-0.39 dB is
+    9-14 times the 0.03 dB lab-to-flight budget.
+    - The budget is protected by the same-state rule (sim/PATH_MODEL.md P28: calibrate and fly in one logged RX_SEL
+      state).
+    - p28_options' state difference is reported. A change of more than about 0.2 dB from frz35 comes to the
+      coordinator as a layout finding.
+  - **P27** becomes a layout check: plan_in --box legs0,legs1 on the Q/Qb nets (hard rows only), and pair_skew's legs
+    within 5.3 ps. tap_branches has no pod leg geometry.
+  - **sim/em_lib/launch_sma.py** -> 893f98071b3f (gnd_vias, additive). With the option off, --dry's geom.xml is
+    byte-identical on four cases. It is shared and pushed to the ECP5.
+    - Row 6 now models s511's measured launches: In4 voided to 3.95 mm, and 25-30 GND vias per jack, for J701 and
+      J801, at about 3-4 core-h each.
+  - **docs/TELEMETRY.md** (shared, pushed to the ECP5): RX_SEL is reported by the gateware and logged in every BLOCK
+    record's flags (bit 3) and with each calibration. A recording holds no header, so the flags carry it.
