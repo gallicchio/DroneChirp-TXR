@@ -10,7 +10,8 @@ For each such net, its router chain through the hit (the router copper joined to
 vias) and the chain's ends on planned copper (MODEL_BOARD's copper of that net: pads, fan-outs, rows).  With --run, a
 net_pocket pass A on MODEL (every wall hard, the fix's rows included) between the chain's first end and each other end,
 in the chain's box + BOXM (12) mm (a 3 mm box missed VTUNE_MON's real detours: calibrate on the model without the fix): "free path" when it finds a link, "NO FREE PATH" otherwise (then the net needs planned copper
-or the row must move).  Writes OUTDIR/corridor.txt; em python."""
+or the row must move).  A fix that moves parts also lists their pads in "moves": each is checked against MODEL_PLAN's
+copper of other nets, PADCLR (0.25) mm at least (see below).  Writes OUTDIR/corridor.txt; em python."""
 import json, math, os, sys, subprocess, collections
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
@@ -54,6 +55,38 @@ def on_planned(net, x, y, L=None):   # a point on MODEL's copper of the net (any
         xs = [q[0] - O for q in p["poly"]]; ys = [q[1] - O for q in p["poly"]]
         if min(xs) - 0.02 <= x <= max(xs) + 0.02 and min(ys) - 0.02 <= y <= max(ys) + 0.02: return True
     return False
+# (2026-12-16 23:5x, the coordinator's standing rule after fr5m's silk moves: two moved parts' pads sat on planned vias
+# that the router-copper check cannot see) a fix that moves parts lists their pads at the new spots in F["moves"]
+# ({entry: {"pads": [[REF, PAD, NET, [layer ids], x0, y0, x1, y1], ...]}}, placement frame, the pad's box; padrows.py and
+# mkfix.py write it); each is checked against MODEL_PLAN's copper of other nets -- its line rows on the pad's layers, its
+# vias on any -- for PADCLR (0.25) mm at least.  A fix without "moves" is checked exactly as before.
+MVP = [(e, q) for e, v in F.get("moves", {}).items() for q in v.get("pads", [])]
+if MVP:
+    from shapely.geometry import box
+    PADCLR = float(os.environ.get("PADCLR", "0.25"))
+    PR = [r for v in json.load(open(MP))["nets"].values() for r in v.get("rows", [])]
+    say("== %d moved pads of %s against the plan's copper (%s; %.2f mm at least)" % (len(MVP), os.path.basename(FIX), os.path.basename(MP), PADCLR))
+    nbad = 0
+    for e, (ref, num, net, Ls, x0, y0, x1, y1) in MVP:
+        g = box(x0, y0, x1, y1); near = []
+        for r in PR:
+            n = s(r[1])
+            if n == net: continue
+            if r[0] == "line" and r[2] in Ls:
+                a, b = r[3]
+                d = g.distance(LineString([a, b]) if a != b else Point(a)) - r[4] / 2
+            elif r[0] == "via":
+                d = g.distance(Point(r[2])) - r[3][0] / 2
+            else:
+                continue
+            if d < PADCLR:
+                near.append((round(max(d, 0.0), 3), n, r[0], LN.get(r[2]) if r[0] == "line" else "via", r[3] if r[0] == "line" else r[2]))
+        if near:
+            nbad += 1
+            say("  %s.%s %-16s (%.2f,%.2f) TOO CLOSE: %s" % (ref, num, net, (x0 + x1) / 2, (y0 + y1) / 2, "; ".join(
+                "%s %s %s %.3f mm %s" % (q[1], q[2], q[3], q[0], q[4]) for q in sorted(near)[:4])))
+    say("  " + ("every moved pad is %.2f mm or more from the plan's copper of other nets" % PADCLR if not nbad else
+                "%d moved pad(s) closer than %.2f mm to the plan's copper of other nets: the part or that copper must move" % (nbad, PADCLR)))
 jobs = []
 for fin in FIN.split(","):
     D = json.load(open(fin)); tag = os.path.basename(fin).replace(".json", "")
