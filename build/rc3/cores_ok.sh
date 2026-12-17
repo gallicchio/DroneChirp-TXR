@@ -8,7 +8,7 @@
 # Rule: busy = max(1-min load, runnable now) ; allow if busy + N <= nproc - 6,
 # and MemAvailable stays above 24 GB after N more routers at 3.7 GB each.
 N=${1:-1}
-CORES=$(nproc)
+CORES=$(getconf _NPROCESSORS_ONLN)   # not nproc: it honours OMP_NUM_THREADS (agent 23 lost a queue to it, 2026-12-16)
 read L1 _ _ RUN _ < /proc/loadavg
 RUNNING=${RUN%%/*}
 BUSY=$(python3 -c "import math;print(math.ceil(max($L1,$RUNNING-1)))")
