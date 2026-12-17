@@ -14,7 +14,7 @@ or the row must move).  A fix that moves parts also lists their pads in "moves":
 copper of other nets, PADCLR (0.25) mm at least, and with --plan-board EXTRACT.json against a planned board's copper as
 well (see below), and with it the board-geometry check (outline, slots, holes, courtyards; see below).  Writes
 OUTDIR/corridor.txt; em python."""
-import json, math, os, sys, subprocess, collections
+import json, math, os, re, sys, subprocess, collections
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 FIX, MB, MP, FIN, OUT = sys.argv[1:6]; RUN = "--run" in sys.argv
@@ -384,5 +384,10 @@ if RUN and jobs:
         p.wait()
         res = [l for l in open(os.path.join(OUT, pre + ".txt")) if l.startswith("pass A")]
         ok = res and "no link" not in res[0]
+        # (2026-12-17 03:0x) GOALPT=REST with no other piece of the net left (net_pocket: "goal 0 cells"): the fix's (or the
+        # model's) planned copper already joins the whole net, so no router link is wanted -- not a NO FREE PATH
+        lgt = open(os.path.join(OUT, "lg_%s.txt" % pre)).read() if os.path.exists(os.path.join(OUT, "lg_%s.txt" % pre)) else ""
+        none_left = g == "REST" and re.search(r"pieces: .*goal 0 cells", lgt) is not None
         say("  %s %-22s %-5s (%.2f,%.2f) -> %s: %s  [%s]" % (tag, n, mt_, a[0], a[1], g if g == "REST" else "(%.2f,%.2f)" % g,
+            "NOTHING TO JOIN (goal 0 cells: the rest of the net is joined already; no router link wanted)" if none_left else
             "free path" if ok else "NO FREE PATH", res[0].strip()[:90] if res else "no pass A line"))

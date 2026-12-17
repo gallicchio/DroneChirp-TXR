@@ -4745,3 +4745,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       elsewhere gives NOT CHECKED, which fails the pass line.
   - **fr5m's package** without C430: placement.py 1d0153b291c6, placement_rc3_10f13.json 078ebf17fab0. The combined
     plan test is a23f_fr5m2 (PGID 3417692).
+- **jk3 (R455 at plan (75.6, 145.2)) passes all three standing lines. J301's bridge matches J201's (coordinator, 2026-12-17 03:05 by
+  `date`).**
+  - **The three lines:** REFUSED 659 against 659, no line differing; SLOW ROW, LANE and PLANNED COPPER REFUSED all 0.
+    The lane diff is empty. kicad_rails reads 2 nets / 499 links, as b507k.
+  - **bridge.py:** J301's bridge has 4 GND fence vias and no foreign copper or pads (b507k: 3 vias, S_TRIG on F and B
+    plus a via, and R455's pads). J201 is unchanged.
+  - **R455** carries only its planned copper: S_TRIG's via and stub, and its tie via. It has no fan-out via of its
+    own.
+  - **corridor --plan-board on 5 boards:** geometry clear (courtyard, slots, holes, 46 keep-outs). S_TRIG is planned
+    end to end, so "nothing to join" meets the bar.
+  - **This item of fr5m is ready.** It goes to agent 24 in agent 23's package.
