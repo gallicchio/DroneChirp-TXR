@@ -4826,3 +4826,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     seeded launcher in finish.sh is the smaller fix.
     - **Approved** as a gated patch after A/B/C. Its test: seeded twice, byte-identical; flag off, equal to unseeded
       by boardcmp at the non-copper steps.
+- **fr5m is package B (no Q2_SIDE, no LOOP0 pin). q2v2c9 refused 6 slow rows (coordinator, 2026-12-17 04:17 by `date`).**
+  - **q2v2c9 (v2c, pin v8, CLK_Q2 box):**
+    - SLOW ROW REFUSED 6 (SNS_SDA ×5, FF_EN_A F), from the passives' GND fan-out vias (routes.py R.fanout, after the
+      lanes) landing on SNS_SDA's rows. The lane-stage boards are identical there.
+    - LOOP0 equals b507k, kicad_rails 2/499, TX clock lane 1 -0.21 dB on the rails board (b507k -0.73).
+    - Not waived. Under the stopping rule package B goes.
+  - **Package B's combined test a23f_fr5mB** equals b507k on all three lines (REFUSED 659 = 659, no line differing;
+    lane diff empty; kicad_rails 2/499).
+    - The rails board is identical to jk3's, and J301's bridge has 4 fence vias and nothing else.
+    - corridor --plan-board is clear for R455.
+    - Row 7 and pair_skew equal b507k's.
+  - **Package B** (build/rc3/a23/s6/pkg_fr5m/new_B, md5_B.txt):
+    - placement.py 1d0153b291c6; **placement_rc3_10f13.json 4a5637022ea1** (10f12 plus R455 only);
+    - rc3_lanes.json 9a259321dfa8 (the In4 tab); rc3_slow.json bc9b73de3d88; silk.py b77729ea9c1e; tune.py
+      c3dda96e48fc.
+    - Flags: TROM_RESERVE, SILK_FARPAD (new), LANE_PIN, IN4_STRIP.
+    - Agent 24 integrates it with its gated patches (NEAR_AUDIT, TRACK_NOSTACK_NM) and runs the plan test, then the
+      routes.
+  - **10f13 names only 4a5637022ea1.** Package A's placement is renamed.
+  - **Q2_SIDE continues for the round after.** lpb9 (base, pin v8, box, no Q2_SIDE) tells whether the refusals
+    belong to v2c or to pin v8. TX clock lane 1's -0.82 dB on s514 stays the open row 7 item, with 8.8 dB absolute
+    margin.
