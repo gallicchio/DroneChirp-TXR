@@ -26,7 +26,8 @@
 # The added gates (section 7 and the documents' rows that no script ran): rules_check's float_ctl, r_power, jack_dc,
 # choke_bypass, fiducials, netclass and bom; launch_check's return vias, --in2 and GNSS keep-out; pair_planes --gate;
 # label_check; detour_check (make_release's); translate_board --check; KiCad's DRC with schematic parity against the frozen sheets whose netlist is
-# the board's (or $GATES_SHEETS); the cavities' flags; jitter's report.
+# the board's (or $GATES_SHEETS); the cavities' flags; jitter's report; (2026-12-17) neck_gate's narrow same-net joins.
+#   tools/rc3/neck_gate.py  exit 0 PASS, 1 FAIL, 2 a tool error; its summary line "PASS|FAIL  necks: N load-bearing"
 # Not run here: tools/podfix/bank_diff.py per kept box (RC3_PLAN section 4: a changed box goes to S6, a ruling per box)
 # and checks.py --compare against RC2.1 (section 7's last table).
 #
@@ -212,6 +213,16 @@ else
     gl_rec drc $RC "$(gl_pf "$n")" "$(grep -E '^DRC: ' "$G/drc.txt"); sheets $(basename "$SD")$(grep -q 'RELEASE BLOCKER' "$G/drc.txt" && echo '; RELEASE BLOCKER: a heater net in pieces')"; fi
 fi
 
+# ---- (agent 23f, 2026-12-17; the coordinator's fix_necks order) narrow same-net joins: tools/rc3/neck_gate.py, KiCad's
+# Python; exit 0 PASS, 1 FAIL (a load-bearing neck under 0.127 mm of tracks, vias and pads that KiCad's own measure
+# confirms), 2 a tool error; zone-fill spots and the count of all narrow joins are information
+KPG=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
+rm -f "$G/necks.txt"
+run "$G/necks.txt" $KPG tools/rc3/neck_gate.py "$B"
+if why=$(gl_err necks $RC "0 1" "$G/necks.txt" "^(PASS|FAIL)  necks: [0-9]+ load-bearing"); then gl_rec necks $RC ERROR "$why"
+else n=$(gl_first 's/^(PASS|FAIL)  necks: ([0-9]+) load-bearing.*/\2/p' "$G/necks.txt")
+  judge_rc necks "$G/necks.txt" "$n" "$(grep -E '^(PASS|FAIL)  necks: ' "$G/necks.txt")"; fi
+
 # ---- gates.txt: finish.sh's lines as they were, the added gates' lines, the table and the errors ----------------------
 {
   echo "gates on $(md5sum < "$B" | cut -c1-12) $B"
@@ -231,6 +242,7 @@ fi
   grep -E "^[a-z_0-9]+ +(PASS|FAIL|note) " "$G/rules.txt" | cut -c1-200
   grep -hE "^launch_check --(return-vias|in2|gnss-keepout): ([0-9]+ (failure|violation)|every|no fast)" "$G/rv.txt" "$G/in2.txt" "$G/gk.txt" 2>/dev/null | cut -c1-200
   grep -hE "^pair_planes: [0-9]+ of|^label_check: [0-9]+ line|^translate_board --check: |^DRC: |RELEASE BLOCKER" "$G/pp.txt" "$G/labels.txt" "$G/sheet.txt" "$G/drc.txt" 2>/dev/null | cut -c1-200
+  grep -E "^(PASS|FAIL)  necks: " "$G/necks.txt" 2>/dev/null | cut -c1-200
   gl_end "gates.sh $NAME"
 } > "$G/gates.txt"
 rc=0; [ "$GL_FAIL" -gt 0 ] && rc=1; [ "$GL_ERR" -gt 0 ] && rc=2

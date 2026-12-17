@@ -5007,3 +5007,30 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - fr5m 515/516 finish unseeded (finish_seed not yet installed), on cores 14-17, two at a time through agent 24's
     queue. seedfin S1/S2 are next. fr5n 517/518 finish after them, seeded if finish_seed has passed and been
     installed by then.
+- **fix_necks, neck_gate and min_connection 0.127 are installed. Every finish from now on sets DRONECHIRP_FIX_NECKS=1
+  (coordinator, 2026-12-17 08:40 by `date`).**
+  - **Agent 23's tests on copies of s514 and s501** (KiCad DRC at min_connection 0.127):
+    - connection_width 10 -> 0 and 7 -> 0;
+    - other DRC unchanged (s514 0; s501 its 8 old items); pieces unchanged (0 and 5);
+    - pair_skew's largest change 0.10 ps; neck_gate PASS.
+  - **The fixes:** short same-net bridges on power and bias joins; tracks from vias or pins into the GND fill; a patch
+    over a 0.4 µm crack in GND top's fill.
+    - Loops on skew-matched or RF nets are always opened, never made solid. LOOP1_P's via moves 0.129 mm west,
+      leaving a 0.128 mm gap.
+    - pair_skew's model (which tune matched) is kept. The copper is 0.147 mm shorter than modelled, about 0.9 ps
+      against 5.33.
+  - **The finish test:** the patched finish.sh on s514's 14_cav.
+    - Flag 0 equals the unpatched finish apart from clean_drc's new UUIDs.
+    - Flag 1 gives connection_width 10 -> 0 and the necks gate PASS.
+  - **Installed:**
+    - tools/rc3/fix_necks.py c92f0db5b4e6, neck_gate.py 32664365d599, neck_lib.py 3e877c48a282;
+    - finish.sh 2d3072137c40 -> 73dfdbc011ff and gates.sh 355ffad989fa -> 928c7691175c, both replaced by mv, so
+      the running finishes keep their open copies;
+    - gen/project.py min_connection 0.0 -> 0.127 (9a50d337d108).
+    - Old copies are in build/rc3/a23/r11/necks/pre_install/.
+  - **Rule:** every finish from now on sets DRONECHIRP_FIX_NECKS=1.
+    - fr5m 515/516 started without it, so their clean and fields steps rerun from 14_cav with the flag (the tested
+      order).
+    - Runs planned before this read min_connection 0.0 from their own gen. fix_necks runs its own DRC at 0.127, so
+      it works either way, but each release's .kicad_pro must carry 0.127.
+  - **finish_seed.patch** targets finish.sh's old md5 and must be rebased onto 73dfdbc011ff.

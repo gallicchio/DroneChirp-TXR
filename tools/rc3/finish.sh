@@ -125,7 +125,17 @@ for st in ${STEPS//,/ }; do
          [ $? -eq 2 ] && { echo "finish.sh: cavity_fix failed (see $S/log.txt)"; exit 2; };;   # 1: modes left, board written
     clean) stage clean; nice -n 15 $KP tools/rc3/clean_drc.py $prev $S/$N.kicad_pcb \
           --netlist ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} > $S/log.txt 2>&1
-          [ $? -eq 2 ] && { echo "finish.sh: clean_drc grew KiCad's unconnected count (see $S/log.txt)"; exit 2; };;
+          [ $? -eq 2 ] && { echo "finish.sh: clean_drc grew KiCad's unconnected count (see $S/log.txt)"; exit 2; }
+          # (agent 23f, 2026-12-17; the coordinator's fix_necks order) then, under DRONECHIRP_FIX_NECKS=1, same-net copper
+          # narrower than 0.127 mm made solid or opened (tools/rc3/fix_necks.py: KiCad's connection_width items at 0.127
+          # and neck_gate's load-bearing joins), in a subdirectory as the pll step's second pass is; the stage keeps its
+          # number (agent 24's scripts read 16_fields).  Exit 1 (a spot left) goes on: the necks gate reports it
+          if [ "${DRONECHIRP_FIX_NECKS:-0}" = 1 ]; then
+            nice -n 15 $KP tools/rc3/fix_necks.py $S/$N.kicad_pcb $S/necks/$N.kicad_pcb >> $S/log.txt 2>&1
+            [ $? -eq 2 ] && { echo "finish.sh: fix_necks grew KiCad's unconnected count (see $S/log.txt)"; exit 2; }
+            [ -f $S/necks/$N.kicad_pcb ] || { echo "finish.sh: fix_necks wrote no board (see $S/log.txt)"; exit 2; }
+            mv $S/necks/$N.kicad_pcb $S/$N.kicad_pcb; rm -rf $S/necks
+          fi;;
     fields) stage fields; nice -n 15 python3 tools/rc3/production_fields.py $prev \
           ${SPLIT_NETLIST:-$M/build/rc3/frozen_hw_rc3_${RC3_NL:-9m}/checks/netlist.net} $S/$N.kicad_pcb > $S/log.txt 2>&1;;
     *) echo "finish.sh: unknown step $st"; exit 2;;
