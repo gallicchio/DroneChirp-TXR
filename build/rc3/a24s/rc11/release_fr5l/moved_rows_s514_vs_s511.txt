@@ -1,0 +1,22 @@
+21:39:53: Debug: Adding duplicate image handler for 'PNG file'
+21:39:53: Debug: Adding duplicate image handler for 'JPEG file'
+21:39:53: Debug: Adding duplicate image handler for 'TIFF file'
+21:39:53: Debug: Adding duplicate image handler for 'GIF file'
+21:39:53: Debug: Adding duplicate image handler for 'PNM file'
+21:39:53: Debug: Adding duplicate image handler for 'PCX file'
+21:39:53: Debug: Adding duplicate image handler for 'IFF file'
+21:39:53: Debug: Adding duplicate image handler for 'Windows icon file'
+21:39:53: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:39:53: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:39:53: Debug: Adding duplicate image handler for 'TGA file'
+21:39:53: Debug: Adding duplicate image handler for 'XPM file'
+21:39:53: Debug: Adding duplicate image handler for 'WebP file'
+moved_rows: 9 nets' rows differ; checked: +3V3 pocket, DET_B_ADC S-west r11 10f12, GND R145.2 fan r11 10f12, HEAT1_I, HEAT2_SET G1 r11 10f12, NRST S r11 10f12, Net-(C507-Pad1) R523 r11 10f12, Net-(U501D--) esc r10 fr4, SPI_SCK early r11 10f12
+   box bankA  +3V3 pocket        removed   2 added   0
+   box bankA  HEAT2_SET G1 r11 10f12 removed   0 added   2
+   box bankB  HEAT2_SET G1 r11 10f12 removed   0 added   2
+   box lineA  SPI_SCK early r11 10f12 removed   0 added   1
+   box lineB  SPI_SCK early r11 10f12 removed   0 added   8
+moved_rows: removed lines near structures on OLD_BOARD (for reference):
+moved_rows: added lines near structures on NEW_BOARD:
+moved_rows: 0 new run(s) or crossing(s) beside an RF, lane or clock structure

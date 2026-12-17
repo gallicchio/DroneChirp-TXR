@@ -4220,3 +4220,33 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - the SILK_FIX pass and hugged gates, now running;
     - moved_rows against s511, for S6's reruns;
     - S6's bank boxes (rows 3-4) on the chosen board.
+- **s514 is RC3's release candidate. Its release dry run covers every FAIL (coordinator, 2026-12-16 21:51 by `date`).**
+  Report: build/rc3/a24s/rc11/release_dry/REPORT_fr5l.md; data rc11/release_fr5l/ and rc11/silk/fr5l/r10s514/.
+  - **Why s514:** it ties s513 on every gate, and moved no fan-out via on a low-noise rail. s513 also moved C289.2 on
+    +2V5_CML, by 0.54 mm.
+  - **The dry run, on the hugged, silked copy:**
+    - silk copper is identical (15738/15738), with DRC 0 and plan_drc 0;
+    - the hug's verify and check pass;
+    - gates.sh gives 11 FAIL: the finish's 10, plus anchor's frame artefact (0 drifted un-hugged);
+    - hole_keepout 0 of 4.
+  - **Gate diff against s511:** pieces 1 -> 0, drc 2 -> 0, return_vias 32 -> 31. power_vias, fence_density,
+    spacing_3w, acid_trap and stitch shift by routing only; the rest is unchanged.
+  - **Each FAIL row names the ruling that covers it.** The coordinator read the table.
+  - **Rulings on the three open items:**
+    1. **pdn's 8 ports with no per-port number** (L388, R201/R301/R710/R810, R715/R716/R816) get zxi.py rows before
+       release. They are covered by the count ruling in the meantime.
+    2. **return_vias:** it is to judge each transition's own reference planes, per the 13:21 entry, as a Phase 2 gate
+       change, gated and identity-tested.
+    3. **The title block's date:** the release hug sets it (translate_board.py --date). Approved.
+  - **The In2-In4 cavity entries are understood.** They are two floating pieces with no GND via, both capacitive and
+    with no mode near a clock:
+    - REFCLK2_P's In3 clearance cell, 3.94 fF, which reproduces the log's 10772/5385/3590 Ω exactly;
+    - SQ_P's 1.5 mm² sliver, 94.6 fF, first mode about 29 GHz.
+    0 flagged is the right reading. Stitching the sliver would make a shorted stub near 14 GHz, so it is left alone.
+  - **What remains before release:**
+    - S6 on s514: the bank boxes; any reruns moved_rows calls for (lineB gains SPI_SCK's 8 planned rows); the TX-lane
+      ruling into UBLOX; row 7's clock swing;
+    - pdn's zxi rows;
+    - fr5m's items, if a round is needed (silk strips, the UBLOX fix if (b) finds one);
+    - Phase 2: commit gen/ and the flags list, the parity push, CAVITY_K=24 as the default;
+    - the owner's word before any upload or order.

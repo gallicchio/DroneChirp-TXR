@@ -1,0 +1,32 @@
+DroneChirp-TXR.kicad_pcb: 23196 track ends; 31 edge-to-edge or near-miss joints to their own net's via or pour (within 0.10 mm, not overlapping by half the width); 12 free ends (nothing of their net near); filled with .kicad_pro, .kicad_dru
+  GND                F.Cu   end (40.85, 59.14) board, (65.85, 74.14) page, w 0.15: pad U711.5 gap -0.060 mm
+  GND                B.Cu   end (76.40, 42.15) board, (101.40, 57.15) page, w 0.30: pad C862.2 gap -0.140 mm; pour 'GND bottom' gap +0.050 mm
+  +3V3_RF            B.Cu   end (49.94, 79.38) board, (74.94, 94.38) page, w 0.15: pad U417.10 gap -0.050 mm
+  +3V3_RF            B.Cu   end (37.21, 76.71) board, (62.21, 91.71) page, w 0.25: pad U416.1 gap -0.100 mm
+  +3V3               F.Cu   end (0.98, 58.92) board, (25.98, 73.92) page, w 1.00: via at (0.63, 58.95) d 0.60 gap -0.451 mm; via at (0.90, 59.60) d 0.60 gap -0.115 mm
+  +3V3               F.Cu   end (78.22, 55.45) board, (103.22, 70.45) page, w 0.15: pad U850.3 gap -0.050 mm
+  +3V3               F.Cu   end (9.77, 107.03) board, (34.77, 122.03) page, w 0.15: pad U511.8 gap -0.020 mm
+  +3V3               F.Cu   end (52.61, 144.47) board, (77.61, 159.47) page, w 0.15: pad C404.1 gap -0.060 mm
+  +3V3               F.Cu   end (70.23, 107.03) board, (95.23, 122.03) page, w 0.15: pad U512.5 gap -0.020 mm
+  +3V3               F.Cu   end (13.14, 80.58) board, (38.14, 95.58) page, w 0.15: pad C266.1 gap -0.010 mm
+  +3V3               F.Cu   end (65.14, 80.58) board, (90.14, 95.58) page, w 0.15: pad C366.1 gap -0.010 mm
+  +3V3               F.Cu   end (35.31, 104.29) board, (60.31, 119.29) page, w 0.25: pad U503.5 gap -0.090 mm
+  +3V3               F.Cu   end (9.75, 108.97) board, (34.75, 123.97) page, w 0.15: pad U511.5 gap -0.050 mm
+  +3V3               F.Cu   end (48.79, 95.79) board, (73.79, 110.79) page, w 0.25: pad U502.5 gap -0.010 mm
+  +3V3               F.Cu   end (9.77, 107.67) board, (34.77, 122.67) page, w 0.15: pad U511.7 gap -0.020 mm
+  +3V3               F.Cu   end (70.23, 107.67) board, (95.23, 122.67) page, w 0.15: pad U512.6 gap -0.020 mm
+  +3V3               B.Cu   end (7.95, 156.97) board, (32.95, 171.97) page, w 0.15: pad U513.8 gap -0.050 mm
+  +3V3               B.Cu   end (6.30, 157.20) board, (31.30, 172.20) page, w 0.25: pad U513.8 gap -0.080 mm
+  +3V3               B.Cu   end (59.30, 85.20) board, (84.30, 100.20) page, w 0.25: pad U514.8 gap -0.080 mm
+  +2V5_CML           F.Cu   end (68.02, 64.77) board, (93.02, 79.77) page, w 0.15: pad U301.12 gap +0.030 mm
+  +2V5_CML           F.Cu   end (16.02, 64.77) board, (41.02, 79.77) page, w 0.15: pad U201.12 gap +0.030 mm
+  +2V5_CML           B.Cu   end (62.00, 17.98) board, (87.00, 32.98) page, w 0.15: pad U410.1 gap -0.050 mm
+  F9PB_PPS_IN        F.Cu   end (57.55, 21.55) board, (82.56, 36.55) page, w 0.15: via at (57.35, 21.65) d 0.45 gap -0.070 mm
+  GNSS_LDO_EN        F.Cu   end (38.80, 53.70) board, (63.80, 68.70) page, w 0.20: pad U901.3 gap -0.050 mm
+  F9PB_3V3           In3.Cu end (60.20, 44.05) board, (85.20, 59.05) page, w 0.15: via at (60.20, 43.80) d 0.45 gap -0.050 mm
+  ISNS_GNSS          F.Cu   end (41.82, 51.45) board, (66.82, 66.45) page, w 0.15: pad U901.5 gap -0.050 mm
+  Net-(R204-Pad2)    F.Cu   end (24.80, 68.12) board, (49.80, 83.12) page, w 0.15: pad R204.2 gap -0.060 mm
+  Net-(U104-OUT3_P)  F.Cu   end (49.72, 68.86) board, (74.72, 83.86) page, w 0.15: pad R123.1 gap -0.070 mm
+  +5V_HEAT           B.Cu   end (63.50, 63.35) board, (88.50, 78.35) page, w 1.00: via at (63.10, 63.60) d 0.45 gap -0.253 mm
+  S_F9PB_SDA         B.Cu   end (49.90, 22.60) board, (74.90, 37.60) page, w 0.15: pad R917.2 gap -0.070 mm
+  F9PB_PPS_BUF       B.Cu   end (35.41, 25.14) board, (60.41, 40.14) page, w 0.15: pad R922.2 gap -0.030 mm

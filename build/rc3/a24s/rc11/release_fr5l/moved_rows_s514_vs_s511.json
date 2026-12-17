@@ -1,0 +1,44 @@
+{
+ "boxes": {
+  "bankA": {
+   "+3V3 pocket": [
+    2,
+    0
+   ],
+   "HEAT2_SET G1 r11 10f12": [
+    0,
+    2
+   ]
+  },
+  "bankB": {
+   "HEAT2_SET G1 r11 10f12": [
+    0,
+    2
+   ]
+  },
+  "lineB": {
+   "SPI_SCK early r11 10f12": [
+    0,
+    8
+   ]
+  },
+  "lineA": {
+   "SPI_SCK early r11 10f12": [
+    0,
+    1
+   ]
+  }
+ },
+ "new": [],
+ "nets": [
+  "+3V3 pocket",
+  "DET_B_ADC S-west r11 10f12",
+  "GND R145.2 fan r11 10f12",
+  "HEAT1_I",
+  "HEAT2_SET G1 r11 10f12",
+  "NRST S r11 10f12",
+  "Net-(C507-Pad1) R523 r11 10f12",
+  "Net-(U501D--) esc r10 fr4",
+  "SPI_SCK early r11 10f12"
+ ]
+}

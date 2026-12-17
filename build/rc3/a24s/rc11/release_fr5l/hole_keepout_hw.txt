@@ -1,0 +1,5 @@
+H3   ( 24.00, 156.50) own GND: clear
+H4   ( 56.00, 156.50) own GND: clear
+H1   ( 21.09,   7.00) own GND: clear
+H2   ( 58.91,   7.00) own GND: clear
+hole_keepout: 0 of 4 mounting holes with another net's copper within 3.2 mm of the centre on F.Cu/B.Cu PASS

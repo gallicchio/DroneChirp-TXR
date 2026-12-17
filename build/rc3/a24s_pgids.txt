@@ -239,3 +239,298 @@ a24s_ls1 1471455 STOPPED 07:11 (lsrv/stop; the owner's pause: no RX1 trial run)
 emq3 sims all ended 07:54 (BP2CCLKN 07:34, BP2CCLKP 07:50, BSALERTN 07:51, BTXEN3V3 07:54); EM queue empty
 08:10 a24s_hx2 + chain ended (chain 08:08); pruned to the keep-list (+ rails.kicad_pcb, bans.npz)
 08:10 PAUSE: all my jobs ended or stopped; no waiter or monitor running; nothing of pod agent 24 on bell (checked by PGID and by args)
+a24s_pprr4b 1837740 14:02 rr4b (gen_rr4b 288ce0dc30ed) stopped after the pairs: the base for fr1's box rails cut
+rf_pre net_astar 1841540 14:13 +3V3_RF A* preview on rr4b (rails hard)
+rf_pre2 net_astar 1844538 14:21 +3V3_RF A* preview with Q501-G/PLL/feed rows, edge 0.6
+a24s_pprr4b 1837740 ended 14:22 (pairs board saved); rf_pre 1841540, rf_pre2 1844538 ended
+p5v_a net_astar 1845350 14:23 +5V east-box re-draw A* (RF link v2 + Q501-G hard)
+p5v_e net_astar 1845481 14:24 +5V A* mode E (what it must cross)
+p5v_b net_astar 1845692 14:25 A* without the Q501-G link
+rf_b net_astar 1845694 14:25 A* without the Q501-G link
+p5v_v net_astar ended 14:26 +5V A* mode A with the explored region drawn
+p5v_cnoq net_astar 1846596 14:27 +5V A* with round pads as discs
+p5v_cq net_astar 1846598 14:27 +5V A* with round pads as discs
+p5v_dnoq net_astar 1847759 14:30 +5V A* with laycheck's pour model
+p5v_dq net_astar 1847761 14:30 +5V A* with laycheck's pour model
+p5v_enoq net_astar 1848174 14:31 +5V A* mode E (minimal hard crossing)
+p5v_eq net_astar 1848176 14:31 +5V A* mode E (minimal hard crossing)
+rf_ce net_astar 1848574 14:33 A* mode C (slow planned rows crossable)
+p5v_c net_astar 1848576 14:33 A* mode C (slow planned rows crossable)
+rf_c net_astar 1849027 14:34 RF link v3 rows (mode C)
+a24s_fr1 1851698 14:36 fr1 plan test (gen_fr1 05fb1f171c26)
+fr1_chain 1851887 14:37 nr4_chain a24s_fr1 + dc_loads (waits for the run)
+a24s_idgA 1853084 14:38 HALO_GNSS identity test (A: gen_rr4b as is, flag unset, stop after rails)
+a24s_idgB 1854027 14:38 HALO_GNSS identity test (B: gen_rr4b + halo_gnss_patch, flag unset, stop after rails)
+l0_S_REF_MON net_astar 1855182 14:40 GNSS-rule re-route A*
+l0_D403A net_astar  14:40 GNSS-rule re-route A*
+l0_VIO net_astar 1855186 14:40 GNSS-rule re-route A*
+l0_TX_EN_3V3 net_astar 1855188 14:40 GNSS-rule re-route A*
+l0_R521 net_astar 1855190 14:40 GNSS-rule re-route A*
+l0_S_REF_MON_2 net_astar 1856830 14:46 GNSS-rule re-route A* step 1
+l0_TX_EN_3V3_2 net_astar 1856832 14:46 GNSS-rule re-route A* step 1
+l0_R521_2 net_astar 1856834 14:46 GNSS-rule re-route A* step 1
+idg_cmp 1857970 14:48 HALO_GNSS identity compare (waits for idgA/idgB)
+a24s_pp7 1870022 15:05 fr1 plan on placement 10f7, stop after pairs (fr2 laycheck base)
+fr2_szg_w net_astar 1870744 15:06 SZG_SCL west re-plan A*
+dcprobe_fr1 1889013 15:11 dc_probe.py on fr1's plan-gate board (nice 19)
+a24s_pp7 1870022 STOPPED 15:18 (placement 10f7 superseded by 10f7c)
+fr2a_when_cores 1917005 15:28 waiter: pp7d + fr2a when cores_ok 2, then nr5_chain fr2a
+seeds_fr1_when_cores 1922847(as logged; ended) 15:31 waiter: seeds 301, 302 on fr1 (gen_fr1g, HALO_GNSS=1) as cores allow (ENDED after launching both seeds)
+15:32 a24s_r10s301 PGID 1925149 (r10 fr1 full-route seed 301 on a24s_fr1's plan, build/rc3/a24s/gen_fr1g, nice 19; build/rc3/a23/r10_seeds.sh)
+a24s_pp7d 1925498 15:32 gen_fr2a (plan 8568907795a7) on 10f7d, HALO_GNSS=1 (pp7d: pairs stop)
+a24s_fr2a 1926585 15:32 gen_fr2a (plan 8568907795a7) on 10f7d, HALO_GNSS=1 (fr2a: rails stop, fr2 prelim)
+emq_l0pre 1926991 15:33 waiter: lane-0 EM preview r10fr1p (gnss_r10 on fr1's plan board) after seeds/fr2a launch
+15:34 a24s_r10s302 PGID 1928929 (r10 fr1 full-route seed 302 on a24s_fr1's plan, build/rc3/a24s/gen_fr1g, nice 19; build/rc3/a23/r10_seeds.sh)
+seedpost_301 1930291 15:36 waiter: release finish of a24s_r10s301 (FINISH_LINE 10f6, FIX_PLAN a24s_fr1) + kicad_rails + lane-0 EM box with 5 drop-net variants (em_l0_box.sh)
+seedpost_302 1930293 15:36 waiter: release finish of a24s_r10s302 (FINISH_LINE 10f6, FIX_PLAN a24s_fr1) + kicad_rails
+fr2a chain (fr2a_when_cores -> nr5_chain) 1917005 STOPPED 16:31: fr2a refuses 36 rows on 10f7d and fails as built; its gates are not worth the cores
+16:48 a24s_pp8 PGID 2004854 (fr2b laycheck base: gen_pp8 = gen_fr2a + rails_fix_f7d (plan 9e5600c6a9a7, early +5V/+3V3 hops + GND tie) on 10f7d, STOP_AFTER_PAIRS, nice 19)
+17:15 a24s_pp8 2004854 ENDED 17:14 (pairs stop; 25 refused, all agent 23's fr2a block rows)
+a24s_fr2b 2023634 17:19 gen_fr2b (plan bcfe2539e7aa) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr2b plan test)
+fr2b chain (fr2b_go -> nr5_chain a24s_fr2b 10f7d) 2022688 17:19 waiter: plan_gates, zone_pieces, laycheck, INJ1, near_audit, decoupling, kicad_rails, dc_probe, pll_test FINISH_LINE=10f7d
+a24s_fr2b 2023634 + chain 2022688 STOPPED 17:28 (plan bcfe2539e7aa: agent 23's VIO local via (48.9,20.7) would leave route_power no 0.4 ISNS_RF route; relaunch with plan cfe074d5b92a)
+a24s_fr2b 2030796 17:29 gen_fr2b (plan cfe074d5b92a) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr2b plan test) -- ENDED 17:59 (chain 2029802 ENDED 18:25)
+fr2b chain (fr2b_go -> nr5_chain a24s_fr2b 10f7d) 2029802 17:29 waiter (relaunch)
+nltest_fr1nl 2035532 17:34 plan_gates.sh (with the 4 netlist .new files, scratch tree scratchpad/nltree) on fr1 as alias a24s_fr1nl (build/rc3/runs/a24s_fr1nl -> a24s_fr1 symlink; outputs build/rc3/planned/a24s_fr1nl, build/rc3/gates/*a24s_fr1nl*, build/pi/*a24s_fr1nl*: remove after) -- ENDED 17:43, alias files removed
+a24s_fr2c 2053430 18:00 gen_fr2c (plan f942a976c877) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr2c plan test) -- ENDED 18:29
+fr2c chain (fr2c_go -> nr5_chain a24s_fr2c 10f7d) 2052492 18:00 waiter -- STOPPED 18:33 (fr2c laid the same 2 refused rows; fr2d replaces it)
+a24s_fr2d 2074156 18:32 gen_fr2d (plan 15e47e7de9a3) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr2d plan test) -- ENDED 18:59
+fr2d chain (fr2d_go -> nr5_chain a24s_fr2d 10f7d) 2073183 18:32 waiter -- STOPPED 18:59 (fr2d 1 refused: EP via moved onto F9PB_PPS_IN; fr3 takes v3)
+a24s_fr3 2096309 18:59 gen_fr3 (plan 336d114af82f) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr3 plan test)
+fr3 chain (fr3_go -> nr5_chain a24s_fr3 10f7d) 2095370 18:59 waiter
+a24s_b1plan 2107143 19:14 gen_fr3 STOP_AFTER_PLAN (revB copper only) for B1's pre-local copper -- ENDED 19:15
+a24s_fr4 2139271 20:04 gen_fr4 (plan 865661760abe) on 10f7d, HALO_GNSS=1, rails stop + bandump (fr4 plan test) ENDED 20:33 (rails stop); chain ENDED 21:02
+fr4 chain (fr4_go -> nr5_chain a24s_fr4 10f7d, then fast_neighbours on the planned board) 2138334 20:04 waiter
+a24s_pp9 2144415 20:14 gen_pp9 (plan 997f8c3de5f7 = plan_fr4c + led_10f8_fix 23f7ca176c29) on 10f8, HALO_GNSS=1, STOP_AFTER_PAIRS (the placement rule's pairs-board run for 10f8) ENDED 20:43 (pairs stop)
+a24s_rt0 2145780 20:14 gen_rt0 = gen_fr4 + rail_trim.patch (routing 757875c121d4), DRONECHIRP_RAIL_TRIM unset, fr4's settings, rails stop (flag-off identity test vs a24s_fr4) ENDED 20:44 (rails stop; rails.kicad_pcb byte-identical to a24s_fr4, md5 78c49f1f8cc7)
+opt4_em o4a (option 4 EM: 2 sites x base/novia, 4 x 2 threads, on fr4's planned board) 2160483 20:45 STOPPED (killed by me, coordinator: option 4 dropped) 20:53
+a24s_si_refl 2229666 00:10 S_REF_MON reflection sweep (build/rc3/a24s/si/srefmon_si.py refl, libngspice, 1 core, nice 19)  ENDED 00:13 (ring-back metric bug: superseded by 2230727)
+a24s_dc_sense5 2230505 00:12 +2V5_CML pi dc with the sense at 5 points by U201 for agent 23 (scratch dc_r496/five.sh, 1 core, nice 19)
+a24s_si_refl 2230727 00:13 S_REF_MON refl sweep (fixed ring-back metric; srefmon_si.py refl, 1 core, nice 19)  STOPPED 00:2x (metric fix)
+a24s_si_rs 2230729 00:13 S_REF_MON rs sweep (fixed ring-back metric; srefmon_si.py rs, 1 core, nice 19)  STOPPED 00:2x (metric fix)
+a24s_si_refl 2232766 00:17 S_REF_MON refl sweep (ring-back after the first peak; srefmon_si.py refl, 1 core, nice 19)
+a24s_si_rs 2232768 00:17 S_REF_MON rs sweep (ring-back after the first peak; srefmon_si.py rs, 1 core, nice 19)
+a24s_si_rga_0.31 2239051 started 00:30 (srefmon_si xt_rga, fast 3.465 V, Rs 0/43.2/45.3, Cf 0/10n) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_rga_0.40 2239053 started 00:30 (srefmon_si xt_rga, fast 3.465 V, Rs 0/43.2/45.3, Cf 0/10n) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_rga_0.45 2239055 started 00:30 (srefmon_si xt_rga, fast 3.465 V, Rs 0/43.2/45.3, Cf 0/10n) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_cliff 2239646 started 00:31 (Rs 47.5/48.7/49.9 slow+xfast, 1 core)
+a24s_si_rga47 2241378 started 00:34 (/home/jason/.local/micromamba/envs/em/bin/python -u build/rc3/a24s/si/rga_par.py 0.31 fast 3.465 47.5 0,1e-8) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_rga47 2241380 started 00:34 (/home/jason/.local/micromamba/envs/em/bin/python -u build/rc3/a24s/si/rga_par.py 0.40 fast 3.465 47.5 0,1e-8) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_rga47 2241382 started 00:34 (rga_par.py 0.45 fast 3.465 47.5 0,1e-8) STOPPED 00:45 (superseded by xt_freq.py, harmonic)
+a24s_si_exact_zd 2248050 started 00:48 (exact_route zd 176.7 mm, Rs 45.3/47.5/49.9)
+a24s_pp10 2250579 started 00:51 (pairs stop, gen_pp9 on rc3_11 / 10f9) ENDED 01:18 (pairs.kicad_pcb)
+a24s_fr5_compose_v2r 2270205 started 01:31 (trial fr5 compose: fr5t2 + bd6 + v2t_fix (agent 23 00:28) + r11_fix on pp10_model; laycheck/gnss/fastbar/rail_ends) ENDED 01:31
+a24s_fr5_compose_v2x 2274145 started 01:37 (trial: v2r + p3v3_x63_fix + PPS via test row; laycheck/gnss/fastbar/rail_ends) ENDED 01:37
+a24s_dcprobe_v2r 2274749 started 01:3x (dc_probe on the v2r rails model, baseline); a24s_dcprobe_v2x 2274751 STOPPED (request superseded) ENDED 01:41
+a24s_dcprobe_v2y 2276428 started 01:39 (dc_probe +3V3 on the v2y rails model: +3V3 box rail x 63.19 stretch 1 mm north) ENDED 01:42
+a24s_dc_heaters_base 2276668 / a24s_dc_heaters_trim 2276670 started 01:41 (dc --only heaters on model_v2y, with and without the Q501-D trim) ENDED 01:42
+a24s_fr5_compose_v2a 2280359 started 01:44 (trial on agent 23's y7bus_v2 e667e2980a68 + p3v3_x63_fix) ENDED 01:47
+a24s_fr5_compose 2281504 started 01:46 (fr5 plan: fr5t2 + bd6 + y7bus_v2 e667e2980a68 + r11_fix + p3v3_x63_fix on pp10_model) ENDED 01:47
+a24s_fr5 2282844 01:47 gen_fr5 (plan 4f222e32ea9e) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5 plan test; RAIL_TRIM=1)
+a24s_fr5_go 2281905 started 01:47 (fr5_go chain: fr5 plan test then nr5_chain, fast_nb with S_REF_MON fast, fanout_moves vs pp10) ENDED 02:43
+a24s_fr5b_compose 2290817 started 02:00 (fr5b plan: fr5's list with y7bus_v2n a2812324ae57 in place of v2) ENDED 02:00
+a24s_fr5b 2292110 02:00 gen_fr5b (plan f50048471dbe) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5b plan test; RAIL_TRIM=1, Q501D_TRIM=1) STOPPED 02:03 (v2n replaced by e521dfde7566)
+a24s_fr5b_go 2291171 started 02:00 (fr5b_go chain: plan test then nr5_chain, fast_nb S_REF_MON fast, fanout_moves vs pp10) STOPPED 02:03
+a24s_si_exact_v2n 2293090 started 02:01 (exact_route on v2n's S_REF_MON path 135.5 mm / 6 vias, Rs 45.3/47.5/49.9) STOPPED 02:03 (v2n replaced; partial in si/exact_v2n_a281_partial.txt)
+a24s_fr5b_compose2 2293773 started 02:03 (fr5b plan on y7bus_v2n e521dfde7566: dead branch dropped, gen's J1.23 escape; stale a281 outputs in fr5/stale_fr5b_a281/, stale run dir removed) ENDED 02:03
+a24s_si_exact_v2n2 2293775 started 02:03 (exact_route on v2n e521's S_REF_MON: B 8.4 | In3 76.6 | B 30.1 | F 7.2 | In2 6.4 | F 4.1 | B 2.3, 6 vias, Rs 45.3/47.5/49.9) ENDED 02:05
+a24s_fr5b 2295155 02:03 gen_fr5b (plan 9feb05d35584) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5b plan test; RAIL_TRIM=1, Q501D_TRIM=1) STOPPED 02:38 (superseded by fr5c: its lanes drifted as fr5's)
+a24s_fr5b_go 2294220 started 02:03 (fr5b_go chain on plan 9feb05d35584) STOPPED 02:38
+a24s_lta 2304793 started 02:22 (lane trial a: plan_fr5b + lane_steer_a_fix (fr4's +3V3 stub back whole) + r481_fan_fix, pairs stop) STOPPED 02:51 after its main stage (lanes 12/12 as pp10; main 4615 laid, 3 refused = SNS_SCL U505 x3, fr4's accepted class; THERM_N band laid: r481_fan_fix works in gen)
+a24s_ltb 2304810 started 02:22 (lane trial b: plan_fr5b + lane_steer_b_fix (hop + via only) + r481_fan_fix, pairs stop) STOPPED 02:25 (CLK_Q2 back, REFCLK's mid via pair moved (52.0,59.5)->(51.9,60.7): the In2 stub steers it)
+a24s_lsrv 2308552 started 02:28 (lane server on gen_fr5c, plan_fr5c 7177bb46f6f4: parks before the lane pass, tables in build/rc3/a24s/lsrv; stop: touch lsrv/stop or kill) ENDED 02:38 (lsrv/stop)
+a24s_lspin 2314222 started 02:35 (gen_fr5c + lane-pin patch, DRONECHIRP_LANE_PIN=1, LANES_STOP: the pin's flag-on test vs pp10) ENDED 02:38
+a24s_lsoff 2314230 started 02:35 (gen_fr5c + lane-pin patch, DRONECHIRP_LANE_PIN=0, LANES_STOP: the pin's flag-off identity vs lsrv t0) ENDED 02:38
+a24s_fr5c 2316750 02:38 gen_fr5c (plan 7177bb46f6f4) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5c plan test; RAIL_TRIM=1, Q501D_TRIM=1)
+a24s_fr5c_go 2315814 started 02:38 (fr5c_go chain: lanes_same log watch (kills the run if a lane moved), nr5_chain, fast_nb, fanout_moves, lanes_same board) ENDED 03:30
+03:31 a24s_r10s501 PGID 2336914 (r11 fr5c full-route seed 501 on a24s_fr5c's plan, build/rc3/a24s/gen_fr5c, nice 19; build/rc3/a23/r10_seeds.sh) ENDED 04:47 (finish 06:3x)
+03:32 a24s_r10s502 PGID 2338159 (r11 fr5c full-route seed 502 on a24s_fr5c's plan, build/rc3/a24s/gen_fr5c, nice 19; build/rc3/a23/r10_seeds.sh) ENDED 04:53 (finish 06:3x)
+seedpost_501 2338257 03:32 waiter: release finish of a24s_r10s501 (FINISH_LINE 10f9, RC3_NL 11, FIX_PLAN a24s_fr5c) + kicad_rails + rail_cover + fanout_moves (FANOUT_REF pp10_pairs) + lanes_same log ENDED
+seedpost_502 2338259 03:32 waiter: release finish of a24s_r10s502 (FINISH_LINE 10f9, RC3_NL 11, FIX_PLAN a24s_fr5c) + kicad_rails + rail_cover + fanout_moves (FANOUT_REF pp10_pairs) + lanes_same log ENDED
+seedrep_501 2338894 03:33 waiter on seedpost_501 (2338257): fast_nb (S_REF_MON fast) + sim/pi dc (+3V3_RF/PLL/CML, +3V3) on the finished board, report post/f_r10s501.report.txt ENDED 06:33
+seedrep_502 2338921 03:33 waiter on seedpost_502 (2338259): fast_nb (S_REF_MON fast) + sim/pi dc (+3V3_RF/PLL/CML, +3V3) on the finished board, report post/f_r10s502.report.txt ENDED 06:36
+a24s_fr5d 2395325 06:54 gen_fr5d (plan 46cff7be20d9) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5d plan test; RAIL_TRIM=1, Q501D_TRIM=1)
+a24s_fr5d 2395325 STOPPED 06:56 by me (go script 2394385 too): relaunched with the +3V3 seam fix folded in
+a24s_fr5d 2397196 06:56 gen_fr5d (plan 965e58e38763) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5d plan test; RAIL_TRIM=1, Q501D_TRIM=1) ENDED 07:19 (chain 07:39)
+fr5d_go 2396255 06:56 waiter: fr5d plan test chain (lanes_same log --pgid 2397196, nr5_chain, fast_nb, fanout_moves, lanes_same board, kicad_pieces Q501-G/+3V3_RF) ENDED 07:39
+a24s_fr5e 2420371 07:29 gen_fr5e (plan 3997ac413bb1) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5e plan test; RAIL_TRIM=1, Q501D_TRIM=1) ENDED 07:53 (chain 08:16)
+fr5e_go 2419428 07:29 waiter: fr5e plan test chain (launch, lanes_same, nr5_chain, fast_nb, fanout_moves, lanes_same board, q501g_pieces, plan_drc) build/rc3/a24s/fr5e_go.sh ENDED 08:16
+a24s_fr5es 2423449 07:32 gen_fr5es (plan b472313eaa76) on rc3_11 / 10f9, HALO_GNSS=1, rails stop + bandump (fr5es plan test; RAIL_TRIM=1, Q501D_TRIM=1) ENDED (chain 08:20)
+fr5es_go 2422496 07:32 waiter: fr5es plan test chain (fr5e + xfix_sa; launch, lanes_same, nr5_chain, fast_nb, fanout_moves, lanes_same board, q501g_pieces, plan_drc) build/rc3/a24s/fr5es_go.sh ENDED 08:20
+07:40 a24s_r10s503 PGID 2429154 (r11 fr5d tidyhard full-route seed 503 on a24s_fr5d's plan, build/rc3/a24s/gen_fr5dt, nice 19; build/rc3/a23/r10_seeds.sh)
+07:40 a24s_r10s504 PGID 2430290 (r11 fr5d tidyhard full-route seed 504 on a24s_fr5d's plan, build/rc3/a24s/gen_fr5dt, nice 19; build/rc3/a23/r10_seeds.sh)
+seedpost_503 2430755 07:42 waiter: release finish of a24s_r10s503 (FINISH_LINE 10f9, RC3_NL 11, FIX_PLAN a24s_fr5d) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves (FANOUT_REF pp10_pairs) + lanes_same log ENDED 10:05
+seedpost_504 2430757 07:42 waiter: release finish of a24s_r10s504 (FINISH_LINE 10f9, RC3_NL 11, FIX_PLAN a24s_fr5d) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves (FANOUT_REF pp10_pairs) + lanes_same log ENDED 10:02
+seedrep_503 2430837 07:42 waiter on seedpost_503 (2430755): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s503.report.txt
+seedrep_504 2430839 07:42 waiter on seedpost_504 (2430757): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s504.report.txt
+a24s_pp11 2438723 07:57 gen_pp11 (plan_fr5f 621095abc60c) on rc3_11 / 10f10 (rc11/p10f10, R506 by U501.9), fr5es flags, pairs stop (R506 check: near_audit + laycheck base) ENDED 08:22
+place_a24n0 2443088 08:01 placer (gen/placement.py) with DRONECHIRP_PLACE_BASE=10f10 (rc11/p10f10), gen/ as is: the R506 NEAR row identity check
+place_a24n1 2443095 08:01 placer (gen/placement.py) with DRONECHIRP_PLACE_BASE=10f10 (rc11/p10f10), gen/ + R506 NEAR row: the R506 NEAR row identity check
+a24s_fr5f 2451782 08:06 gen_fr5f (plan 3b1cc4d195a8) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5f plan test; RAIL_TRIM=1, Q501D_TRIM=1) ENDED 08:55 (chain)
+fr5f_go 2450781 08:06 waiter: fr5f plan test chain on 10f10 (waits for tools/rc3/placement_rc3_10f10.json before nr5_chain; + q501g_pieces, plan_drc) build/rc3/a24s/fr5f_go.sh ENDED 08:55
+exact_br 2456544 08:14 S_REF_MON 144-case SI with the slot bridge (si/exact_route_br.py; Z_BR 128.3 / 121.5) ENDED (by 08:40)
+exact_br 2456548 08:14 S_REF_MON 144-case SI with the slot bridge (si/exact_route_br.py; Z_BR 128.3 / 121.5) ENDED (by 08:40)
+exact_br 2456886 08:14 S_REF_MON 144-case SI with the slot bridge (si/exact_route_br.py; Z_BR 128.3 / 121.5) ENDED (by 08:40)
+exact_br 2456888 08:14 S_REF_MON 144-case SI with the slot bridge (si/exact_route_br.py; Z_BR 128.3 / 121.5) ENDED (by 08:40)
+exact_s501n 2460786 08:19 S_REF_MON 144-case SI on s501's real north references (BR In1 3.97+6.74, B2 In2 17.31+2.05) ENDED (by 08:40)
+clk_solve  08:22 REFCLK/P2C_CLK plane classes field solve (si/clk/solve.py, 3 workers) ENDED
+exact_s501cpw 2465792 08:26 S_REF_MON 144-case SI, s501 north run stretch by stretch (ref + one-sided B fill) ENDED (by 08:40)
+exact_var 2468479 08:28 S_REF_MON SI variants on s501's north run (Rs 56 / Rs 68 / In4 strip under the bridge only) ENDED (by 08:40)
+exact_var 2468481 08:28 S_REF_MON SI variants on s501's north run (Rs 56 / Rs 68 / In4 strip under the bridge only) ENDED (by 08:40)
+exact_var 2468483 08:28 S_REF_MON SI variants on s501's north run (Rs 56 / Rs 68 / In4 strip under the bridge only) ENDED (by 08:40)
+exact_var 2474611 08:32 S_REF_MON SI variants v2 (In4 under the In2 part) / v3 (In4 under the In1 part) ENDED (by 08:40)
+exact_var 2474618 08:32 S_REF_MON SI variants v2 (In4 under the In2 part) / v3 (In4 under the In1 part) ENDED (by 08:40)
+exact_var 2474620 08:32 S_REF_MON SI variants v2 (In4 under the In2 part) / v3 (In4 under the In1 part) ENDED (by 08:40)
+xt_victims 2477354 08:41 crosstalk onto the no-In4 stretches' exposed neighbours (si/xt_victims.py) ENDED 08:42
+fr5g_go 2478984 08:37 waiter (PGID corrected from 2478972, the launching shell): fr5g plan test chain on 10f10 (fr5g_go.sh) ENDED 09:29
+a24s_fr5g 2479947 08:37 gen_fr5g (plan a1e0b660ec46) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5g plan test; RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) ENDED (rails stop, rails.kicad_pcb 09:02)
+exact_s501_fnorth 2486234 08:45 S_REF_MON 144-case SI, s501's north run moved to F over In1 (the alternative to an In4 strip): si/exact_s501_fnorth.txt ENDED 08:46
+exact_s501_strip 2492827 08:52 S_REF_MON 144-case SI on the In4 strip as built (north run 76.0/77.8 ohm from strip_z.py, bridge In1 128.3): si/exact_s501_strip.txt ENDED 08:55
+check_fr5f 2495101 08:54 plan_drc + GND kicad_pieces on fr5f's rails board with the In4 strip and agent 23's ties (rc11/in4strip/check_fr5f.sh) ENDED 08:55
+compose_fr5h0 2497925 08:57 fr5h0 = fr5g's fix list + a23_in4strip_vias 761acc58d6e8 (laycheck of the strip's ties) ENDED 08:58
+exact_fr5f_strip_built 2501770 09:02 S_REF_MON SI on fr5f's filled board with the strip + ties as built (strip_si.py stretches; si/run_built.sh waits for cores_ok): si/exact_fr5f_strip_built.txt STOPPED 09:45 by agent 24 (0 of 144 cases in 43 min: 0.20-0.36 mm stretches; rerun with them merged)
+a24s_fr5h 2505700 09:05 gen_fr5h (plan 5660238b0bf9) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5h plan test; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) (STOPPED 09:13)
+fr5h_go 2504729 09:05 waiter: fr5h plan test chain on 10f10 (fr5h_go.sh; gen_fr5h = gen_fr5g + lanes.py c58524b9c7da + rc3_lanes_strip + plan_fr5h0 5660238b0bf9 + routes.py fanskip 42eca70653da; IN4_STRIP=1 P2V8_POWER=1 LANE_MID=1 FANOUT_SKIP=R435.1) ENDED 09:13 (stopped with a24s_fr5h 2505700)
+fr5g_seeds_go 2507543 09:07 launcher: fr5g check-only seeds 505/506 (r10_seeds_i.sh) + their seedpost/seedrep ENDED 09:13
+09:07 a24s_r10s505 PGID 2508561 (r11 fr5g check-only full-route seed 505 on a24s_fr5g's plan, build/rc3/a24s/gen_fr5g, nice 19; build/rc3/a24s/r10_seeds_i.sh)
+09:08 a24s_r10s506 PGID 2510474 (r11 fr5g check-only full-route seed 506 on a24s_fr5g's plan, build/rc3/a24s/gen_fr5g, nice 19; build/rc3/a24s/r10_seeds_i.sh)
+seedpost_505 2511185 09:09 waiter: release finish of a24s_r10s505 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5g, LANE_MID 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_505 2511201 09:09 waiter on seedpost_505 (2511185): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s505.report.txt
+seedpost_506 2511214 09:09 waiter: release finish of a24s_r10s506 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5g, LANE_MID 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_506 2511277 09:09 waiter on seedpost_506 (2511214): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s506.report.txt
+compose_fr5h1 2514094 09:12 fr5h1 = fr5h0 + a23_acid_doglegs 5dd7afc8a00f (waits for cores_ok) ENDED 09:13
+a24s_fr5h 2505700 STOPPED 09:13 by agent 24: restarted on plan_fr5h1 (+ agent 23's acid-trap doglegs 5dd7afc8a00f, for fr5h per DECISIONS e8550b8 item 4); fr5h_go 2504729 STOPPED with it
+fr5h_go 2514917 09:13 waiter: fr5h plan test chain on 10f10, plan_fr5h1 ef36f1c90baf (fr5h0 + acid doglegs); gen_fr5h otherwise as before; IN4_STRIP=1 P2V8_POWER=1 LANE_MID=1 FANOUT_SKIP=R435.1 ENDED 10:13
+a24s_fr5h 2516783 09:14 gen_fr5h (plan ef36f1c90baf) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5h plan test; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) ENDED (rails stop 09:48)
+h33t 2532925 09:43 trial: DRONECHIRP_HEAT33_VIA=resite (rc11/heat33) on gen_fr5i (gen_fr5h + rc3_supply 0e5a05454702), fr5h's flags, stopped after revb_copper (STOP_AFTER_PLAN): the +3V3_HEAT twin's refusal gone? ENDED 09:43 (0 refused)
+a24s_h33r 2536485 09:43 gen_fr5i (plan ef36f1c90baf) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5h plan test; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) ENDED 10:35 (chain h33r_go) ENDED 10:17 (rails stop)
+h33r_go 2535503 09:43 waiter: h33r plan test chain (fr5h + DRONECHIRP_HEAT33_VIA=resite on gen_fr5i; h33r_go.sh, from fr5h_go.sh) ENDED 10:35
+check_fr5h 2539766 09:44 waiter: In4 strip checks on fr5h's rails board (rc11/in4strip/check_fr5h.sh: add_strip --existing --refill-all with s501's rules, plan_drc + GND kicad_pieces on the fill, strip_si -> si/run_built.sh exact_fr5h_strip_built) ENDED 09:51
+exact_fr5f_strip_built 2540430 09:45 S_REF_MON SI on fr5f's filled strip board, the route's stretches under 0.5 mm merged (strip_si.py 8c815ddc2731): B:8.4,via,In3:76.6,via,Z128.3/5.77:2.84,Z102.6/5.76:0.61,Z77.8/6.12:0.50,Z76.0/6.07:24.62,Z77.8/6.12:0.99,Z128.3/5.77:0.50,via,F:7.2,via,In2:6.4,via,F:4.1,via,B:2.3 ENDED 09:46
+grow_dbg 2555716 10:07 replay of s504's finish grow step (tools/rc3/grow_vias.py, instrumented copy in scratch grow504/) on 10_fence's board: why 34 grown +3V3_RF vias keep clearance conflicts ENDED 10:07 (import error)
+grow_dbg 2556845 10:09 replay of s504's grow step, rerun (tools/rc3 on the path) STOPPED 10:19 by agent 24 (its point made: the duplicated via never reverts; cores at the cap)
+grow_fix 2559633 10:12 s504's grow step with rc11/growdedup (DRONECHIRP_GROW_DEDUP=1, scratch copy) on 10_fence's board, then plan_drc ENDED 10:28 (plan_drc 6)
+fr5h_seeds_go 2562163 10:14 launcher: fr5h MAIN-line seeds 507/508 (r10_seeds_i.sh, fr5h's flags) + their seedpost (GROW_DEDUP=1)/seedrep
+10:14 a24s_r10s507 PGID 2563191 (r11 fr5h main full-route seed 507 on a24s_fr5h's plan, build/rc3/a24s/gen_fr5h, nice 19; build/rc3/a24s/r10_seeds_i.sh) ENDED 11:09 (routed: 4 nets in pieces)
+10:15 a24s_r10s508 PGID 2564929 (r11 fr5h main full-route seed 508 on a24s_fr5h's plan, build/rc3/a24s/gen_fr5h, nice 19; build/rc3/a24s/r10_seeds_i.sh) ENDED 11:33 (routed: 4 nets in pieces)
+seedpost_507 2565784 10:15 waiter: release finish of a24s_r10s507 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5h, LANE_MID 1, GROW_DEDUP 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves ENDED 12:23
+seedrep_507 2565833 10:16 waiter on seedpost_507 (2565784): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s507.report.txt ENDED 12:24
+seedpost_508 2565849 10:16 waiter: release finish of a24s_r10s508 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5h, LANE_MID 1, GROW_DEDUP 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_508 2565873 10:16 waiter on seedpost_508 (2565849): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s508.report.txt
+a24s_fr5i 2600541 10:38 gen_fr5i (plan ef36f1c90baf) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5i plan test: HEAT33_VIA=resite VIA_NOSTACK=1 TIDY_DEDUP=1; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) ENDED 11:03 (rails stop)
+fr5i_go 2599568 10:38 waiter: fr5i plan test chain (gen_fr5i: fr5h + HEAT33_VIA=resite + VIA_NOSTACK=1 (routing 90e37a4fbecc) + TIDY_DEDUP=1 (tidy 6a4ff1249b7f); fr5i_go.sh; + checks.py PV_STACKED=1) ENDED 11:29
+a24s_fr5j 2612498 10:42 gen_fr5j (plan ef36f1c90baf) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5j plan test: HEAT33_VIA=resite VIA_NOSTACK=1 TRACK_NOSTACK=1 TIDY_DEDUP=1; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1) ENDED 11:08 (rails stop)
+fr5j_go 2611522 10:43 waiter: fr5j plan test chain (gen_fr5j = gen_fr5i + routing dff6c3a582fb: TRACK_NOSTACK=1; fr5j_go.sh; + PV_STACKED checks + dup_tracks) ENDED 11:34
+fr5j_seeds_go 2674112 11:35 launcher: fr5j MAIN-line seeds 509/510 (r10_seeds_j.sh: fr5h's flags + HEAT33_VIA=resite VIA_NOSTACK=1 TRACK_NOSTACK=1 TIDY_DEDUP=1 on gen_fr5j: routing dff6c3a582fb, tidy d9e920b0b999) + seedpost (GROW_DEDUP=1) / seedrep
+11:35 a24s_r10s509 PGID 2675116 (r11 fr5j main full-route seed 509 on a24s_fr5j's plan, build/rc3/a24s/gen_fr5j, nice 19; build/rc3/a24s/r10_seeds_j.sh)
+11:36 a24s_r10s510 PGID 2676592 (r11 fr5j main full-route seed 510 on a24s_fr5j's plan, build/rc3/a24s/gen_fr5j, nice 19; build/rc3/a24s/r10_seeds_j.sh)
+seedpost_509 2677311 11:37 waiter: release finish of a24s_r10s509 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5j, LANE_MID 1, GROW_DEDUP 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_509 2677329 11:37 waiter on seedpost_509 (2677311): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s509.report.txt
+seedpost_510 2677358 11:37 waiter: release finish of a24s_r10s510 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5j, LANE_MID 1, GROW_DEDUP 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_510 2677423 11:37 waiter on seedpost_510 (2677358): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s510.report.txt
+12:31 a24s_r10s509 PGID 2675116 ENDED 12:30 (routed: 4 nets / 5 links); a24s_r10s510 PGID 2676592 ENDED 12:30 (routed: 4 nets / 5 links); launcher 2674112 done; seedpost/seedrep 509/510 continue (finishes)
+12:46 cav_k24 PGID 2816476 (fr5k cavity: cav_one.py K=24 on s507, baseline / via A / A+B; rc11/fr5k/cav/k24.sh)
+12:51 cav_k24t PGID 2819374 (fr5k cavity: tongue vias T1/T2/T1+A on s507, K=24; rc11/fr5k/cav/k24t.sh)
+12:52 cav_k24c PGID 2820403 (fr5k cavity: In2 tongue cut, cut+A, In1-In3 with cut, s507 K=24; rc11/fr5k/cav/k24c.sh)
+12:57 cav_k24b PGID 2824780 (fr5k cavity: s501/s504 In1-In2 K=24 baselines; rc11/fr5k/cav/k24b.sh)
+12:57 cav_k24r PGID 2825063 (fr5k cavity: REFCLK2_P pocket vias with A on s507, K=24; rc11/fr5k/cav/k24r.sh)
+13:03 cav_k24g PGID 2830632 (fr5k cavity: s507 with the grown +3V3_RF via, k8/K24, +A; s501+A; rc11/fr5k/cav/k24g.sh)
+13:03 cav_k8r PGID 2830756 (s508 In2-In4 3.64 GHz REFCLK2_P flag: baseline/R1/R2, s507 ref; rc11/fr5k/cav/k8r.sh)
+13:07 cav_k8s PGID 2832514 (s508 In2-In4 top-lobe vias; rc11/fr5k/cav/k8s.sh)
+13:08 corr_k2 PGID 2833398 (corridor.py on a24_fr5k_fix.json over s501/s504/s507/s508/s509; rc11/fr5k/fix/corr.sh)
+13:11 cav_k24v PGID 2835919 (fix vias A+R2 on s501/s504/s508 K=24, s507 k=8; rc11/fr5k/cav/k24v.sh)
+13:12 a24s_r10s508 finish seedpost 2565849 ENDED 12:58, seedrep 2565873 ENDED 12:59
+13:12 tx1_therm PGID 2836744 (thermal gate on s507 + TX1 In4 patch; rc11/fr5k/tx1/therm.txt)
+13:22 cavk_time PGID 2842938
+2842938
+2842938 (cavity gate k=8 vs K=24 timing on s507; rc11/fr5k/cavk/timek.sh)
+13:33 fr5k_assemble PGID 2849391 (v8n 79fbd4e494da + a24_fr5k_fix 887d6d601653: chk + corridor on 6 boards, then gen_fr5k/rc3_slow.json; rc11/fr5k/fix/assemble.sh)
+13:47 fr5k_assemble 2849391 ENDED (stopped by its own NO FREE PATH grep; those 4 are in nofix too: stack passes)
+13:48 post510 PGID 2859508 (s510 finished: gate diffs, dangling, K=24 In1-In2 cavity; rc11/fr5k/s509/post.sh 510)
+13:49 fr5k_go PGID 2861650 (fr5k plan test: v8n + a24_fr5k_fix + trim, plan 1bb0e8c87937, no 0' (failed corridor); DRONECHIRP_CAVITY_K=24; build/rc3/a24s/fr5k_go.sh)
+a24s_fr5k 2862641 13:49 gen_fr5k (plan 1bb0e8c87937) on rc3_11 / 10f10, HALO_GNSS=1, rails stop + bandump (fr5k plan test: HEAT33_VIA=resite VIA_NOSTACK=1 TRACK_NOSTACK=1 TIDY_DEDUP=1; IN4_STRIP=1, P2V8_POWER=1, FANOUT_SKIP=R435.1, RAIL_TRIM=1, Q501D_TRIM=1, LANE_MID=1)
+13:51 cleanend_replay PGID 2863976 (clean_drc patch test: s510 14_cav -> orig/off/end/both; rc11/cleanend/replay.sh)
+13:51 post509 PGID  (s509 finished: gate diffs, dangling, K=24 In1-In2 cavity; rc11/fr5k/s509/post.sh 509)
+13:51 cav509 PGID 2864751 (s509 K=24 In1-In2 cavity k0/kA/kAR2; rc11/fr5k/s509/cav509.sh)
+13:52 plancav PGID 2865089 (waits for a24s_fr5k rails board + run end; refill, extract, cavity K=24; rc11/fr5k/plancav/plancav.sh)
+13:55 cleanend_replay 2863976 KILLED (wrong cores_ok path); relaunched PGID 2866501
+13:59 cav509b PGID  (s509 In2-In4 7.7 GHz flag: base / + via A; rc11/fr5k/s509/cav509b.sh)
+13:59 cav509b PGID 2870578 (s509 In2-In4 7.7 GHz flag: base / + via A, waits for cores; rc11/fr5k/s509/cav509b.sh)
+14:03 cleanend_replay ENDED 14:02 (orig/off identical; end/both: round 1 through, unc 3->3); replay2 PGID 2873555 (item510, end507, both507; rc11/cleanend/replay2.sh)
+14:04 cav24i PGID 2874494 (In2-In4 7.7 GHz pocket K=24 on s510/s507/s501; rc11/fr5k/s509/cav24i.sh)
+14:05 cavP1 PGIDs 2875012 2875014 (s509 In2-In4 + GND via plan (41.6,97.7), alone and with A; rc11/fr5k/cav/s509_24i_P1*.txt)
+14:05 cavP2 PGIDs 2875332 2875334 2875336  (s509 In2-In4 pocket: via at plan (41.6,97.8), (43.6,98.2) hot spot, (42.1,98.6) block centre)
+14:06 cavP2 PGID 2875825 (pocket via P2 + A: In2-In4 3-12.5 GHz and In1-In2 K=24 on s509/s510; rc11/fr5k/s509/cavP2.sh)
+14:07 cavP3 PGIDs 2876735 2876737 2876739  (pocket options on s509: GND via (43.4,98.3), In2 cut, In4 cut)
+14:08 cavP4 PGIDs 2877291 2877293 2877295  (In2 cut in the pocket block + A on s509: In1-In2, In2-In3, In2-In4)
+14:11 a24s_r10s509 seedpost 2677311 ENDED; a24s_r10s510 seedpost 2677358 ENDED; post510 2859508 ENDED; post509 / cav509 / cav509b / cav24i / cavP* ENDED; replay2 2873555 ENDED
+14:12 in2void PGID 2879133 (s509 + In2 pocket void [+ via A]: refill, extract, cavity K=24, plan_drc; rc11/in2void/run.sh)
+14:14 in2keep_ko PGID 2879912 (waits for plancav's refill; In2 SQ_P keep-out on fr5k's plan board: id_test --on, zone_pieces, areas, cavity K=24, cav_one In1-In2; rc11/in2keep/ko.sh)
+14:28 zp_planned PGID 2904581 (keep-out on fr5k's planned board + zone_pieces vs nr5_post's; rc11/in2keep/zp_planned.sh); ko.sh 2879912 ENDED; plancav 2865089 ENDED; in2void 2879133 ENDED
+14:29 k24j PGID 2904822 (fr5j planned extract cavity K=24 for fr5k comparison; rc11/fr5k/plank/k24j.sh)
+14:44 k24j 2904822 ENDED; zp_planned 2904581 ENDED
+14:53 fr5k_go 2861650 ENDED 14:51 (fr5k plan test PASS); plancav/ko/zp_planned/k24j all ENDED; fr5k_seeds_go.sh PREPARED, not launched
+fr5k_seeds_go 2929785 14:54 launcher: fr5k MAIN-line seeds 511/512 (fr5k_seeds_wait.sh -> fr5k_seeds_go.sh -> r10_seeds_k.sh: fr5j's flags + IN2_KEEPOUT=1 on gen_fr5k plan 1bb0e8c87937, lanes e53ea60c6a5c / rc3_lanes 03a90e66259a) + seedpost (GROW_DEDUP=1 CAVITY_K=24 CLEAN_END=1 CLEAN_ITEM_UNDO=1) / seedrep
+14:54 fr5k_seeds_wait PGID 2929850 (coordinator: waits for cores_ok 2, then fr5k_seeds_go.sh: seeds 511/512 on gen_fr5k with IN2_KEEPOUT; seedposts CAVITY_K=24 CLEAN_END CLEAN_ITEM_UNDO)
+14:54 a24s_r10s511 PGID 2930882 (r11 fr5k main full-route seed 511 on a24s_fr5k's plan, build/rc3/a24s/gen_fr5k, nice 19; build/rc3/a24s/r10_seeds_k.sh)
+seedpost_511 2931338 14:55 waiter: release finish of a24s_r10s511 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5k, LANE_MID 1, GROW_DEDUP 1, CAVITY_K 24, CLEAN_END 1, CLEAN_ITEM_UNDO 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves
+seedrep_511 2931352 14:55 waiter on seedpost_511 (2931338): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s511.report.txt
+14:57 fr5k_s512_a24 PGID 2931998 (pod agent 24: seed 512 alone + its seedpost/seedrep; the coordinator's fr5k_seeds_wait 2929850 launched 511 and stopped at 512 for want of a core; my own waiter 2929785 was overwritten by the coordinator's fr5k_seeds_wait.sh and exited having run nothing) 
+14:57 a24s_r10s512 PGID 2933012 (r11 fr5k main full-route seed 512 on a24s_fr5k's plan, build/rc3/a24s/gen_fr5k, nice 19; build/rc3/a24s/r10_seeds_k.sh)
+seedpost_512 2933200 14:58 waiter: release finish of a24s_r10s512 (FINISH_LINE 10f10, RC3_NL 11, FIX_PLAN a24s_fr5k, LANE_MID 1, GROW_DEDUP 1, CAVITY_K 24, CLEAN_END 1, CLEAN_ITEM_UNDO 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves (fr5k_s512_a24.sh)
+seedrep_512 2933218 14:58 waiter on seedpost_512 (2933200): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s512.report.txt (fr5k_s512_a24.sh)
+14:58 fr5k_s512_a24 2931998 ENDED 14:58 (launched s512 + seedpost_512/seedrep_512)
+15:44 a24s_r10s511 PGID 2930882 ENDED 15:42 (routed: 1 net / 1 link, C507-Pad1); a24s_r10s512 PGID 2933012 ENDED 15:42 (same); seedpost/seedrep 511/512 continue (finishes)
+16:30 fr5lcav PGID 2980377 (agent 23's ask: cavity K=24 all pairs on a23/r11/b507/fr5l.kicad_pcb (A''), fr5l_base and fr5k rails control, each filled as fill_planned with planned/a24s_fr5k's rules; rc11/fr5l/cav/fr5lcav.sh; 3 x OMP 2)
+16:35 l24 PGID 2986197 (fr5l In2-In4 at 7.5 GHz: base / fr5l / fr5l + In2 keep-out CUT; rc11/fr5l/cav/l24.sh); fr5lcav 2980377 ENDED 16:34
+16:35 l24 2986197 ENDED 16:35
+16:36 in2void ctl PGID 2989854 (s509 finished board refilled with its own rules, no void, + the finish's own extract, cavity K=24: the control for the V/VA keep-out run; rc11/in2void/ctl.sh)
+16:39 in2void ctl 2989854 ENDED 16:39
+16:43 fr5lcav2 PGID 3015632 (agent 23's revised fr5l (C503-Pad2 entry gone): cavity K=24 all pairs + near.py; rc11/fr5l/cav/fr5lcav2.sh)
+16:45 fr5lcav2 3015632 ENDED 16:45
+17:09 post_511 PGID 3061612 (fr5k s511 finished: gate diff vs s509/s510, gdiff, dangling vs fr5k plan, cavity flags, cav_one In1-In2 K=24 SQ_P; rc11/fr5k/s511/post.sh)
+17:09 post_512 PGID 3061614 (fr5k s512 finished: gate diff vs s509/s510, gdiff, dangling vs fr5k plan, cavity flags, cav_one In1-In2 K=24 SQ_P; rc11/fr5k/s511/post.sh)
+17:13 seedpost_511 2931338 / seedrep_511 2931352 / seedpost_512 2933200 / seedrep_512 2933218 ENDED (finishes 17:08); post_511 3061612 / post_512 3061614 ENDED
+17:15 tx1e t1 PGID 3070348 (TX1 In4 box x 62.4 on s511 refilled: zone_pieces, return_vias, pair_planes (+ 61.8 control), cavity K=24 all pairs; rc11/fr5l/tx1e/t1.sh)
+17:17 fr5lcav3 PGID 3075242 (agent 23's fr5l v3 md5 929bb3e5a1f9: cavity K=24 all pairs + near.py; rc11/fr5l/cav/fr5lcav3.sh); tx1e t1 3070348 ENDED 17:2x
+17:19 release_dry gates_hw PGID 3078321 (gates.sh rc3 on the hugged copy of s511's finished board; rc11/release_dry/gates_hw.sh; nothing in hardware/)
+17:22 fr5lcav3 3075242 ENDED
+17:24 replay_cc.sh 3085313 cleanchain replay (4 runs on s511 14_cav)
+17:25 replay_cc.sh 3085313 KILLED by me (no DRONECHIRP_REV=rc3); replay_cc2.sh 3086022 cleanchain replay with DRONECHIRP_REV=rc3
+17:31 gates_rc21.sh 3095434 RC2.1 re-measured by today's gates (release_dry/rc21_now)
+17:31 pends.sh 3096128 plan_ends.py on the hugged s511 copy
+17:32 replay_cc2.sh's real PGID was 3086039 (not 3086022): KILLED by me after the chain run (pad test bug, fixed); replay_cc3.sh 3098524 all 4 runs on clean_drc.py 79fd77ecc905
+17:34 replay_cc3.sh real PGID 3098549 (not 3098524) KILLED by me (dead_chain made stricter before the test)
+17:35 correction: gates_rc21.sh's real PGID is 3095440 (not 3095434); pends.sh's was the setsid bash's (ENDED)
+17:35 replay_cc3.sh 3101145 relaunched: 4 runs on rc11/cleanchain/clean_drc.py 03056bfd53fc (final)
+17:37 replay_cc3.sh 3101145 KILLED by me (file edited after its start); replay_cc4.sh 3104046: 4 runs on clean_drc.final.py edb409dbe01a
+17:39 gates_rc21.sh 3095440 ENDED (exit 2: RC2.1's usual ERROR rows); pends.sh ENDED
+17:49 replay_cc4.sh 3104046 ENDED (geometric dead_chain: staircase still one a round); replay_cc4.sh 3116107 relaunched on clean_drc.final.py 6b13435a7141 (dead_chain by KiCad connectivity)
+17:56 replay_cc4.sh 3116107 ENDED
+3126062 a24s 12-16_18:10 rc11/silk/silk_t1.sh: gen/silk.tidy_silk orig / patched flag-off / DRONECHIRP_SILK_FIX=1 on a copy of s511's 16_fields (3 cores)
+3129848 a24s 12-16_18:25 rc11/silk/silk_t2.sh: final patched silk.py flag off / SILK_FIX=1 on the s511 copy, hug, silk_audit, DRC, render (2 cores)
+3126062 silk_t1.sh ENDED 18:25
+3131632 a24s 12-16_18:28 rc11/silk/silk_t3.sh: as silk_t2 with REF_OWN_TOL 0.09 (2 cores)
+3129848 silk_t2.sh ENDED
+3133346 a24s 12-16_18:31 rc11/silk/silk_t4.sh: as silk_t3 + pin labels' along-line gap (2 cores)
+3131632 silk_t3.sh ENDED
+18:34 fr5lcav6 PGID 3135264 (agent 23's fr5l v6 plan test a23f_b507j rails.kicad_pcb dee1c972eee5, rules planned/a23f_b507j: cavity K=24 all pairs + near.py; rc11/fr5l/cav/fr5lcav6.sh)
+3133346 silk_t4.sh ENDED
+18:35 fr5lcav6 3135264 STOPPED by me (the coordinator: HOLD fr5l, no cavity on v6; cavity on v7's plan-test board instead). Seeds 513/514 NOT launched (fr5l_seeds_go2.sh prepared, not run)
+19:12 3156539 fr5lcav7 a23f_b507k ENDED 19:14 (fr5l v7 K=24 cavity, rc11/fr5l/cav/fr5lcav7.sh)
+19:16 a24s_r10s513 PGID 3159784 ENDED 20:1x (routed 0/0) (r11 fr5l main full-route seed 513 on a23f_b507k's plan, build/rc3/a24s/gen_fr5l_v7, nice 19; build/rc3/a24s/r10_seeds_l.sh)
+19:17 a24s_r10s514 PGID 3160919 ENDED 20:1x (routed 0/0) (r11 fr5l main full-route seed 514 on a23f_b507k's plan, build/rc3/a24s/gen_fr5l_v7, nice 19; build/rc3/a24s/r10_seeds_l.sh)
+seedpost_513  19:18 waiter (seedpost_l.sh -> seedpost.sh): release finish of a24s_r10s513 (FINISH_LINE 10f12 once tools/rc3/placement_rc3_10f12.json = 9502e7f460f8, RC3_NL 11, FIX_PLAN a23f_b507k, LANE_MID 1, GROW_DEDUP 1, CAVITY_K 24, CLEAN_END 1, CLEAN_ITEM_UNDO 1, CLEAN_CHAIN 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves [ENDED 21:3x]
+seedrep_513  19:18 waiter on seedpost_513 (): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s513.report.txt [superseded: relaunched, see 19:18 line]
+seedpost_514  19:18 waiter (seedpost_l.sh -> seedpost.sh): release finish of a24s_r10s514 (FINISH_LINE 10f12 once tools/rc3/placement_rc3_10f12.json = 9502e7f460f8, RC3_NL 11, FIX_PLAN a23f_b507k, LANE_MID 1, GROW_DEDUP 1, CAVITY_K 24, CLEAN_END 1, CLEAN_ITEM_UNDO 1, CLEAN_CHAIN 1, FANOUT_REF pp11_pairs) + plan_drc routed/finished + kicad_rails + rail_cover + fanout_moves [ENDED 21:3x]
+seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi dc on the finished board, report post/f_r10s514.report.txt [superseded: relaunched, see 19:18 line]
+19:18 seedpost_513 is PID/PGID 3161106 (seedpost_l.sh exec'd straight into seedpost.sh: placement 10f12 already installed, so go2's capture missed it); seedrep_513 relaunched as 3161462 waiting on 3161106 (the first seedrep_513 had no PID to wait on and ended at once) [ALL ENDED 21:3x]
+19:18 seedpost_514 is PID/PGID 3161282 (seedpost_l.sh exec'd straight into seedpost.sh: placement 10f12 already installed, so go2's capture missed it); seedrep_514 relaunched as 3161485 waiting on 3161282 (the first seedrep_514 had no PID to wait on and ended at once) [ALL ENDED 21:3x]
+19:18 a24s_fsoff PGID 3162738 ENDED 19:5x (FEED_SNAP test, plan test on fr5l v7's gen + feed_snap.patch, flag off; rc11/feedsnap/fs_go.sh)
+19:18 3161740 fs_go.sh ENDED 19:59 (FEED_SNAP test chain, rc11/feedsnap: plan tests a24s_fsoff / a24s_fson on v7's gen + feed_snap.patch, then boardcmp, plan_drc, kicad_pieces, fill+dc, power_vias; their run PGIDs follow)
+19:19 a24s_fson PGID 3163914 ENDED 19:5x (FEED_SNAP test, plan test on fr5l v7's gen + feed_snap.patch, flag on; rc11/feedsnap/fs_go.sh)
+19:22 3166099 fr5l_silkpost.sh a24s_r10s513 STOPPED 21:2x (exported OMP_NUM_THREADS before cores_ok; replaced by fr5l_silkpost2.sh) (waits on seedpost 3161106; then SILK_FIX=1 silk pass on its 16_fields copy, DRC, plan_drc, hug, audits, gates.sh on the hugged copy; rc11/silk/fr5l/)
+19:22 3166101 fr5l_silkpost.sh a24s_r10s514 STOPPED 21:2x (exported OMP_NUM_THREADS before cores_ok; replaced by fr5l_silkpost2.sh) (waits on seedpost 3161282; then SILK_FIX=1 silk pass on its 16_fields copy, DRC, plan_drc, hug, audits, gates.sh on the hugged copy; rc11/silk/fr5l/)
+21:20 3209931 fr5l_silkpost2.sh a24s_r10s513 ENDED 21:4x (waits on seedpost 3161106; SILK_FIX=1 pass + gates; rc11/silk/fr5l/)
+21:20 3209933 fr5l_silkpost2.sh a24s_r10s514 ENDED 21:4x (waits on seedpost 3161282; SILK_FIX=1 pass + gates; rc11/silk/fr5l/)
+21:49 all pod agent 24 jobs of 12-16 evening ENDED: seeds 513/514 (routed 20:1x), seedposts 3161106/3161282 (finished 21:31/21:33), seedreps 3161462/3161485, silkpost2 3209931/3209933 (21:4x), fr5lcav7 3156539, fs_go 3161740 + a24s_fsoff/fson. Nothing of mine running.

@@ -1000,3 +1000,413 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
 - 17:59 fr2b rails stop: early/local/main 159/159/4404, 2 refused (agent 23's F9PB_PPS_IN B rows vs C482.2's re-laid GND fan-out via (58.0,15.4)); rails in pieces HEAT1_I only; ISNS_* whole.  Proposed to agent 23: local GND tie C482.2 -> existing via (58.3,16.1).  Chain (2029802) running plan_gates (new netlist fix).
 - 18:00 fr2c LAUNCHED (PGID 2053430, chain 2052492): plan f942a976c877 = fr2b + agent 23 c482gnd_fix.json (29278c0ff58b: LOCAL GND B 0.25 (58.9,15.95)-(58.3,16.1)); pp8 laycheck same as fr2b's (25 = WATCH + 24 re-laid), the tie 0 refused on pp8 and fr2b_rails.  Coordinator 18:0x: seeds 303-304 on fr2c (not fr2b); if fr2c lays 0 refused and its chain matches fr2b's on the rest, launch seeds without waiting for fr2c's full chain (seeds_fr2c_after.sh, PLAN_MD5=f942a976c877).
 - 18:25 fr2b chain DONE: passes the bar except the 2 refused F9PB_PPS_IN rows (fr2c running).  decoupling PASS (0/40 gated > 4 mm), near 116/0, dc_probe 1.829 %, pll 0.729/0.656/0.123 %, thermal/heater_tj PASS on rev-10 netlist, cavity flags = fr1's, kicad_rails HEAT1_I only.  sed pgids: fr2b ENDED.
+- 18:33 fr2c FAILED to fix: same 2 F9PB_PPS_IN refused.  Cause: routes.py EP fill vias (line ~2568) treat early/local rows as obstacles unless the entry is NAMED 'GND' (agent 23's entry is net GND but named 'GND C482.2 ...'), so U406's paddle via moved from (58.30,16.10) to (58.65,16.55), the tie dangled, fan-out laid (58.0,15.4).  fr2d LAUNCHED 18:32 (PGID 2074156, chain 2073183): plan 15e47e7de9a3 = tie + its own GND via (58.3,16.1) in the row (c482gnd_fix_v2.json; same mechanism as the C412.2/C904.2 early tie, which kept those pads from fan-out vias).  pp8 laycheck = fr2c's (25 = WATCH + 24 re-laid).  fr2c's chain stopped (kill -- -2052492).  Seeds now wait on fr2d: seeds_fr2d_after.sh PLAN_MD5=15e47e7de9a3.
+- 18:3x agent 23: C381/C380 ties for fr3 v2 = a23/r10/c381tie/c38x_ties_fix_v2.json (af46f3aebb53, local; carries R301.1's whole fan-out incl. its via (65.7,59.6)); 0/7 refused on pp8 and fr2b_rails; laycheck on fr2d when handed over.  HEAT1_I: no jumper site; short route (17 mm, 1 via) needs +5V_HEAT's trunk loop (B x 63.5 / In3) re-routed (my rail) -- details with the coordinator.
+- 18:4x coordinator: seeds 303-304 on fr2d ON HOLD (301/302 ended 21/20 nets in pieces with near-identical lists: systematic; agent 23 diagnosing).  Seedpost finishes on 301/302 continue.  fr2d plan test and fr3 go ahead.  Ledger rows for 301/302 added.
+- 18:59 fr2d: 1 refused (F9PB_PPS_IN (58.6,18.7)-(57.8,17.9) vs EP via (58.30,17.90): my via row moved U406's EP set).  Chain stopped.  fr3 LAUNCHED 18:59 (PGID 2096309, chain 2095370), plan 336d114af82f = fr2b + c482gnd_fix_v3 (tie as a row of the 'GND' entry, local, no via: EP code skips the GND-named entry, so U406's EP set = fr2b's incl. (58.30,16.10), tie ends on it) + heat1i_in2hop_fix 92ba6fce179e + c38x_ties_fix_v2 af46f3aebb53.  pp8 laycheck = fr2b's 25; new rows 0 refused on fr2b/fr2d rails.  Seeds on hold for fr4 (coordinator 18:5x).  NEW WORK: (1) B1 U508 west pocket In2 escapes laid before the box rails, then box rails re-drawn; (2) THERM_N U505 tiny stub dropped on s301 -- why, and count rows < 0.2 mm missing.
+- 19:46 fr3 chain DONE: full bar PASS (kicad_rails 0 rail nets in pieces, HEAT1_I whole; zone_pieces 0 FAIL; decoupling PASS; pll +2V5_CML 0.123 / +3V3_PLL 0.731 / +3V3_RF 0.660 %; dc_probe +3V3 U750 1.829 %; cavity = fr2b's 4 modes; gates_planned = fr2b's 6 FAIL).  Ledger row added.
+- B1 v3 (fr4/b1_fix.json 42fd9145dce9; v1/v2 superseded, kept as b1_fix_v1_superseded / b1_fix_v2_superseded): SCL In2+B north; SDA F/In2/B north; THERM_N U508 In2 -> U505 piece east lead + south link (one piece); +5V west branch of the box rails dropped whole, R757/R758 re-fed 0.2 mm from the +5V rail of record (1.6,77.5) on the west edge (B, In3 down the strip, F+In2 hops over agent 23's D402-K In3 column), 4 vias 40 mm.  No east feed exists without crossing Net-(Q504-D)'s B pour.  VIO: no path -> agent 23 (band design).  Coordinator APPROVED v3 incl. the branch drop.
+- fr4c = fr3 + agent 23 parts 1/2/3/4a + b1 v3 + fastnb_fix + therm_fix (plan 865661760abe): laycheck 0 refusals of mine (3 = part 4a SCL vs gen's C858.2 fan-out via on pp8; the plan test shows whether gen skips it); gnss_clear 4 OUT all pre-existing (identical on plan_fr3); fastbar 236 under 0.30, no B1/fastnb/therm row; 5 runs >= 1 mm all < 2 mm.
+- 20:04 fr4 plan test LAUNCHED (PGID 2139271, chain 2138334; gen_fr4 = gen_fr3 + plan_fr4c, 10f7d): nr5_chain then fast_neighbours on the planned board (post/fr4.fast_nb.txt).  No seeds on fr4 (coordinator): they wait for fr5.
+- +3V3_RF dc on s301/s302 finishes 1.466/1.462 % (planned 0.66 %): CAUSE gen routing.py Router.prune (end of route) removes a loose-ended track WHOLE when the net keeps its piece count; +3V3_RF's rail of record F (65.6,36.8)-(65.6,46.5) ran 2.3 mm past the east link's T at (65.6,44.2), so the row went, then its via, then the east link in cascade; 15_clean took the remnants.  Not pours (the 21 missing vias are B-only, outside the In2 pour).  s301 finished board: 20 vias / 54 rows missing on 6 nets (post/rail_cover).
+  FIX (coordinator approved): fr4/rail_tails_fix.json c797ea86b7ab (three tails trimmed: +3V3_RF, +5V_HEAT, +3V3_PLL) + drop the remaining dead stubs / one-layer rail vias in fr5 (rail_ends must exit 0 on fr5's planned board); gen patch gen_patches/rail_trim.patch 8c9894121cd7 behind DRONECHIRP_RAIL_TRIM=1 (default off; prune/sweep cut a rail track's dead tail back to its junction); flag-off identity test a24s_rt0 (PGID 2145780, 20:14) vs a24s_fr4's rails.kicad_pcb; then send for gen/routing.py.  Standing checks staged: tools/rc3/rail_ends.py.new (39a6b1b78b1e), rail_cover.py.new (372de6f270aa); rail_cover added to seedpost.sh, rail_ends to nr5_chain.sh.
+- 20:14 pp9 LAUNCHED (PGID 2144415): gen_pp9 = gen_fr4 + plan_pp9 997f8c3de5f7 (plan_fr4c + agent 23 led_10f8_fix 23f7ca176c29) on placement 10f8 (05e7a547157a), HALO_GNSS=1, pairs stop (placement rule run; agent 23 re-checks LED links + band design on it).
+- Next: pp9 -> identity test -> fr5 (10f8 + band design + rail fixes + B1's +5V feed re-routed straight down In3 now that D402-K's west column is gone).  Option 4 EM (opt4_geometry.json 7569757feb7c: GND vias (36.40,61.00) LOOP0/G0_Q, (39.20,64.60) CLK_Q2P/G0_MQB) only when bell is idle; 1b dropped.
+- 20:2x rail_dead.py (post/, ee2cbc594527): cut snapped to the junction (the meeting item's anchor projected on the row); a stub whose far copper meets only what its near end meets is DROPPED, not trimmed.  rail_ends (0a38b199b824, tools/rc3/rail_ends.py.new refreshed): skips ONE identical copy of the row (a duplicate is other copper, as in prune).  On fr3: rail_ends 5 loose / 12 one-layer vias; rail_dead covers exactly those (3 trims at the junctions +3V3_PLL 18.2 / +3V3_RF 44.2 / +5V_HEAT 63.6, +3V3 In2 stub + its via + F hop dropped, 12 vias, the dead +5V west rail of record chain 1.6,77.5 -> 17.1,111.5 dropped -- on fr4c B1 v3's +5V feed lands on its 77.5 end, so it is live there).  To be run on fr5's planned board.
+- 20:2x coordinator: option 4's +2 is no longer slack (band margin +2/+6): run option 4's EM after pp9 and the identity test, before fr5; if it passes, take the two gen GND vias out by planned items laid before the pairs (no gen change), else a flagged gen omit + identity test.  THERM_N rows: OWNERSHIP AGREED with agent 23 (20:2x): agent 23 owns "THERM_N U505 piece south link r10 fr4", the U505 piece's east-west run and every other THERM_N band row, therm_fix's column rows + its part-2 jog (0.30 from INJ0_N's via (11.4,63.9)); I own "THERM_N U508 escape r10 fr4" (ends (15.6,45.8); agent 23 sends a new junction first if the east lead's start moves), the SNS_SCL / SNS_SDA U508 escapes and the +5V pull-up feed.  Agent 23's scan: supply 17/21 either way.
+- Option 4 EM staged: opt4_em.py (site A window plan (34.0,58.3)-(44.0,65.6), aggressor LOOP0_P U711.19, ports U710.10/11, U711.14/15/18; site B (36.4,60.6)-(43.6,70.2), aggressor CLK_Q2P U103.10, ports U711.14/15; C730/C731 shorts; dxy 0.1, ~0.9 M cells), variants base / novia (the board file with that GND via cut out), opt4_em.sh (4 runs x 2 threads after cores_ok 8), opt4_cmp.py (worst |S| per 0.5-2 / 2-6 / 6-10 GHz; PASS if no other net's port worsens > 1.0 dB).  Setup dry-runs on fr3's planned board OK (all port ends on copper).
+- 20:33 fr4 rails stop: 4733 laid, 3 refused = part 4a's SNS_SCL U505 In3 rows vs gen's C858.2 fan-out via (66.70,46.14): gen does NOT skip it (part 4a's GND via/tie are in the local "GND" entry; R.fanout("GND") runs at the end of the pairs stage, before local).  Fix: agent 23's esc_fr4_part4a_stage_fix.json (977a2796c11d) moves the two rows to a new early entry "GND C858.2 tie r10 fr5" (like my "GND C412.2 C904.2 tie r10 10f7d"); goes into fr5's composition; confirm on fr5's planned board (no via at (66.70,46.14), SCL 0 refused).  rails in pieces: none.
+- 20:44 rt0 identity test PASS (rails.kicad_pcb byte-identical to fr4's, 78c49f1f8cc7); coordinator applied the patch to gen/routing.py (122ec785a993) and accepted the test; rail_ends/rail_cover installed (714ae23); seedpost runs tools/rc3/rail_cover.py after the finish, nr5_chain runs tools/rc3/rail_ends.py on the planned board (both already wired by path).  NOTE the release line's gen copies (gen_fr3/4) descend from an older gen than gen/ HEAD (no west-bulge grid etc.), so gen_fr5 = gen_rt0 (gen_fr4 + the same patch hunks), not gen/routing.py.
+- 20:43 pp9 (10f8 pairs) ENDED: 6 refused = 3 C858.2 (stage fix) + 3 LED-move: agent 23 folded them into led_10f8_b_fix.json (22b514c91021: early "GND D403.1 tie r10 10f8" via (27.1,110.85); SZG_SDA via -> (32.1,112.2)).  Agent 23's FF_NTC_A re-plan clears S_RX_SEL's boundary; I move my +3V3 pocket via (24.4,70.8) -> (24.45,70.8) (fr5/p3v3_pocket_fix.json).
+- 20:5x fr4 chain: kicad_rails FAIL +3V3 1 piece apart: my fastnb_fix's +3V3 box rails In3 jog ends (62.8,53.5) w0.15 on via (62.7,53.7)'s ring, 0.024 mm short of its drill; KiCad's remove_unused_layers flashes an inner ring only if a track reaches the drill (fr3's w0.2 reached it by 1 um).  Fix fr5/p3v3_box_fix.json (jog carried to the via centre).  rail_ends now has a RING check (post copy + tools/rc3/rail_ends.py.new f2d7afaea218): finds exactly that on fr4, 0 on fr3.  All nets on fr4's planned board: 69 ring-only plan row ends on 33 nets (102 board ends on 56 nets); s301's finished board 0 (the router/finish ends them at the via centre), so a rails-stop-board issue for kicad_rails, signals harmless.
+- fr5 pieces staged (fr5/): compose.sh (base plan_pp9, pp9 board), rail_dead_fr5.json 7fdb3358c66d (rail_dead on fr4 less the three approved trims), p3v3_pocket_fix 4d996ff3869f, p3v3_box_fix ccadaacad2f3, b1_5v_fix dfe3860e4a83 (In3 (3.6,69.25)-(3.2,69.9)-(1.3,74.3) to the kept via/B; F/In2 hops and 2 vias dropped).  Trial fr5t (no band design yet, plan 0eb114ecf387): laycheck 0/16 new rows refused, 0 on bans; gnss_clear = fr4c's 4; fastbar max run 1.80 (pre-existing +2V5_CML/REFCLK_P).  r10_seeds_h.sh staged (RAIL_TRIM=1 -> DRONECHIRP_RAIL_TRIM=1, checked in GEN's routing.py).
+- Option 4: both "gaps" are GND pin fan-outs (site A = U711.11 F fan to (36.4,61.0); site B = C739.2 B fan to (39.2,64.6)), so "removal" = relocation by early GND ties (candidates: U711.11 F tie to the existing via (37.12,59.83); C739.2 via-in-pad); asked agent 23 for the band's corridor through each gap.  EM o4a running (PGID 2160483).
+- 20:53 option 4 DROPPED (coordinator): o4a EM stopped (PGID 2160483 killed, recorded), novia board copies deleted; fr5 keeps gen's U711.11 / C739.2 fan-outs.  fr5_launch.sh / fr5_go.sh staged (gen_fr5, 10f8, DRONECHIRP_RAIL_TRIM=1).
+- 20:5x coordinator: fr5 on gen_rt0 accepted (r10_seeds_h guard right); rail_ends with RING installed (f2d7afaea218, e42373d).  Phase-2 condition: when fr5 has a passing seed, send the gen_rt0 vs gen/ difference list split (a) rev-10 changes gen/ lacks, (b) zt/9f-line changes gen_rt0 lacks, (c) other -- for merge planning.
+- 21:02 fr4 chain DONE: kicad_rails FAIL +3V3 1 (jog; fixed in fr5), sealed FAIL R512.1 (agent 23's U501D--/D402-K escape rows; asked them to check on 10f8), zone_pieces 0 FAIL, decoupling PASS, pll 0.123/0.756/0.661 %, dc 1.833 %, thermal/heater PASS, gates_planned 6 FAIL = fr3, fast_nb 0 > 4 mm.  Ledger row added.  Waiting on agent 23's band design for fr5.
+- 21:1x agent 23 r512_10f8_fix.json (75d21c877bea): R512.1 escape on 10f8 (U501D-- escape re-run on In2 + new Net-(R512-Pad1) esc via (32.6,112.6) / In3 / F / B to U503.4's fan-out via); its In3 crosses U501D--'s In2 once (~8 fF, accepted: ~26 fC per PWM edge into a feedback-held node, 10 Hz loop).  Trial fr5t2 (plan 2f3903c6fecc) = plan_pp9 + led_b + r512 + part4a stage + rail_tails + rail_dead + pocket + box jog + 5V feed: laycheck 0/37 new rows, 0 bans; gnss_clear 4 known; fastbar max 1.80.  rail_ends RING refined (a row reaching the drill itself flashes the via; tools/rc3/rail_ends.py.new 1429ef57dd28; fr3 0 / fr4 1 RING as before).
+- 22:3x waiting on agent 23's band design (bd4 runner on fr5t2's model at S_ALERT_N, ~5 steps left); background wait bd5ik6fnb on build/rc3/a23/r10/band/*fix*.json.  Nothing of mine running on bell.  On arrival: compose fr5 = fr5t2's list + the band fix (fr5/compose.sh), pre-launch checks, gen_fr5 = gen_rt0 + plan, fr5_go.sh (plan test); seeds via r10_seeds_h.sh RAIL_TRIM=1 PT=10f8 only after the full bar passes.
+- 23:3x coordinator: set Y7 (west corridor 9-10 slots, no gen change).  Mine: Y1 jog +3V3_RF box rails out of the north mouth (x 11.5-17.5, y 29-34; pll +3V3_RF <= 1 %, rail_ends 0); 2b jogs (+3V3_PLL rails of record & Net-(R546-Pad2) box rails at (17.4,42.0-42.8); my THERM_N U508 escape at (13.2-13.7,45.6), re-planned; Net-(R544-Pad2) rails of record at (15.0,49.4-50.4); dc on R544/R546, pll on +3V3_PLL); asked agent 23 for the geometry.  Answered: (3) gen/stitch.corridors runs only post-route (refill_only) and avoids all copper; pp9's corridor GND vias are edge stitching (after lanes, reads later planned rows) and pairs-stage fence/return/paddle/fan-out vias (after local) -> bus rows at stage local move them, no gen change.  (4) the VIO In3 stubs are 'VIO' plan rows the band fixes drop; they stayed on agent 23's model board only because apply_fix matched by rounding (16.675): fr2/apply_fix.py now matches within 0.006 mm (bd6: 183/183, was 181).  (5) 2a held.
+- 23:4x coordinator: bus at stage local agreed; on fr5's planned board report every pad GND fan-out via moved > 0.3 mm vs pp9 and passive GND pins left for the router (decoupling gate must pass): post/fanout_moves.py (tested: pp9 vs pp9 0; pp8 vs fr4 finds C482.2/C858.2 moves and R417.2), added to fr5_go.sh.
+- 23:44 R417 (coordinator): U406's FB_PG 1 k low side (10k/1k: current limit, PG; not Vout); its fan-out went to agent 23's 'GND R417.2 tie r10 10f7d' (local F (54.91,18)-(53.76,18) to U405.6 -> U405.EP vias; old spot taken by NR/SS U405's via (54.35,17.15) and ISNS_RF's B row x 55.0); joined on fr3/fr4 fin_pllt; s301/s302 (older plan) by gen's via (54.5,17.3).  No change.  fanout_moves.py now walks ties through other GND pads (TIED, not counted), true point-in-polygon, PLACED for moved parts (d8e9242fec2c): pp8->fr4 C482.2/C858.2 MOVED, R417.2 TIED; pp9->fr4 0 (D403 PLACED).
+- Y7 12 vias tagged: edge stitching 3 (12.1,32.3)(19.8,33.8)(23.4,33.8) move; rc3_split.TX0_GND 4 (19.75,43.2)(19.7,44.05)(20.5,43.65)(20.85,45.2) laid in revb_copper's first step: need a flagged rc3_split change; UB_FENCE[0] 3 (x~10.2 y 47.6-49.2) hold; G0_O1 fence() 2 (21.45,45.75)(21.45,49.45) would be skipped, not moved: hold or replace.  Told main + agent 23; their +3V3_RF In2 lane x 11.6-12.4 y 29-36 OK.  Waiting for esc/y7bus_fix.json.
+- 23:54 agent 23 bus v1 esc/y7bus_fix.json (5715331bf01f; z0: 8 slots, no gen change, 2b not needed, my THERM_N escape unchanged; carries Y1's +3V3_RF jog).  Trial y7t = fr5t2 + bd6 (be70184fe4b4) + y7bus v1: plan 1792709ebe1c; laycheck 2/458 refused = bus rows over the edge-stitch vias (19.8,33.8)/(12.1,32.3) that edge stitching moves (reads local rows); 2 BANNED = Y1 In2 rows on the +3V3 pour ban (old class); gnss_clear 3 known OUT (SZG_SCL cleared); fastbar max 1.80.  Y1 plan geometry: no loose ends, vias 2 layers, no RING.  Waiting for v2 (pin links); then fr5 = y7t's list with v2.  s301/s302 ledger rows already there (lines 90-91).
+- 23:55 coordinator: y7t accepted; confirm on fr5's plan-test log both edge-stitch vias relocated, no stitching gap > 4 mm; the 2 In2 rows on the +3V3 pour ban OK if zone_pieces 0 FAIL.  No TX0_GND flag now (fallback only if agent 23's pin links (zb) fail on a net; approved in advance on the given terms); 2a behind it.  On v2: compose fr5, pre-launch set (rail_ends = 0 incl.), plan test, then seeds with RAIL_TRIM=1, rail_cover + fanout_moves in their chain.  Model rail_ends (added rows laid, scratch re/addrows.py): y7t = fr5t2 exactly (9 loose / 4 VIA1 / 0 RING, all In2/B pour ends on a fill-less model): the bus and Y1 add none.
+- 23:56 agent 23: fr5 band design = cmp/bd6_bandfix.json then esc/y7bus_fix.json v2 (= SNS_SCL band r10 10f8 (b6 stage) + 8 bus entries + 8 pin links '<net> band r10 10f8' + the +3V3_RF jog + S_RX_SEL east link if it closes; all local but SNS_SCL).  SNS_SCL band starts at my U508 escape's end B (10.5,39.1): OK.  VIO stays a 0.15 signal (6.6 mV at 8 mA).  seedpost.sh: + fanout_moves (FANOUT_REF default pp9_pairs) on the finished seed's pi extract.
+- 00:33 Rs sweep done (si/rs.txt; E96 43.2/45.3/47.5 + xfast 14 ohm/0.15 ns; cliff 47.5/48.7/49.9 in si/rs_cliff.txt): pick 47.5 ohm (C273344 Yageo RC0402FR-0747R5L): fast 3.465 V min -0.23 (0.17 margin), xfast -0.37, slow 0 non-mono (48.7 has 1, 49.9 6), slow 3.465 166 mm shelf +20 mV over VIL.  R154 spot (22.7,88.95,90,B) sent to agent 23 (re-planned U105 end, laycheck 0/2).  rc3_place.py.new (rc11/: R481 host C298; R154 row) + near_audit 10f9 R481 PASS (2.66 mm); dc SENSE=R481:2 at 10f9 spot: U201 +0.87, U301 -3.73, ADCLK -1.06, VT -10.60 (C298.1 +0.16 mV).  rail_ends: fr5/planmodel.py (fr4 rails-stop board + plan diff) -> fr5t2 0/0/0, y7t 0/0/0 (identity = fr4 5/12/1); compose.sh runs it (rail_ends_TAG.txt); every fr4 item mapped to rail_tails/rail_dead_fr5/p3v3_box.  Sent main.  Running: si rga_par x3 (2239051/53/55), xtalk (2231011).
+- 00:53 R_GA: ngspice ladder too slow (>25 min/case; 6 rga_par + xtalk stopped/timed out); si/xt_freq.py (periodic steady state per harmonic, exact 2-port/4-port lines; validated vs ngspice: single line equal, coupled harmonic ladder = 4-port within 3 %, ngspice ladder ~5 % high late) -> si/rga_bar.txt: Rs 47.5 0.16 gap 41.3 mm +-324 (14 ohm)/+-291 (18 ohm) mV at U407.11, S/H <= +-14.3 mV; zd 0.25 gap 24.1 mm +-139; bar (a) passes every strap level; open (3.3 V) case 3.62 V ok (PA0 FT_a: no VDD clamp, 4.0 V abs max in ADC use); bar (b) passes.  NO cap.  SZG_SCL on zd +-68 mV (si/szg_bar.txt).
+- rc3_11 FROZEN (rebuild_rc3_11.sh; README_rc3_11.txt): only R154 47.5 (C273344) + REF_MON_SRC; ERC 0; identity rc3_10 byte-same sheets.  gen/sch_signal.py (RC3>=11, R154 standing) + gen/parts.py RC3_RES["47.5"] -- HOLD for Phase 2 commit (coordinator).  INTERFACES row 23 updated.  parity FAIL 15 all pre-existing.
+- placement 10f9 tools/rc3/placement_rc3_10f9.json 371e4a9b178d (moves_10f9.json; R154 added by hand to a scratch 10f8 then place_moves --hw rc3_11, 0 hole fails).  gen_rt0/rc3_place.py edited (R481 host C298, R154 row).  exact_route on zd 176.7 mm: 47.5 monotonic all corners, min -0.28 (14 ohm); slow 3.465 shelf -0.04 (si/exact_zd.txt).
+- pp10 LAUNCHED 00:5x PGID 2250579 (pp10_launch.sh: gen_pp9 on rc3_11/10f9, pairs stop).  Then: pp_check-style extract -> fr2/pp10_pairs.json, near_audit (rc11/near_new.py: the .new table), laycheck.
+- fr5 scripts on rc3_11/10f9: fr5_launch.sh (NL/PT), fr5_go.sh (PT=10f9 NL=11, nr5_chain 10f9, fanout vs pp10_pairs, fast_nb --also-fast S_REF_MON,REF_MON_SRC --except S_REF_MON:R_GA,S_REF_MON:VIO), r10_seeds_h.sh + seedpost.sh take NL.  tools/rc3/fast_neighbours.py: --also-fast/--except (identity on fr4: same output).  fr5/compose.sh: + planmodel rail_ends step (base still pp9 board: switch to pp10 when extracted).
+- coordinator c3ce867 committed R_GA/rc3_11/10f9.  Next: pp10 near_audit+laycheck; agent 23's shortened S_REF_MON -> exact_route; fr5 compose on pp10 = fr5t2 fixes + bd6 + y7bus v2 (links) + R154 end rows.
+- 01:18 pp10 (2250579) ENDED, pairs board.  near_audit with the new table PASS (117 rows; R481 2.66 mm from C298.1, R154 1.40 mm from U105.5); laycheck --all 21 refused (pp9 10), the 11 new all from the 10f9 moves: (a) SNS_CML old route x3 (v2 drops), (b) S_REF_MON old U105 end x2 vs REF_MON_SRC's fan, (c) S_RX_SEL/TX_EN_3V3 x5 vs R481.1's rail-fan via (12.9,67.4) (stub is local, before the rail fan; bd6 moves those rows), (d) +3V3_PLL In2 row 65 vs REF_OUT2N's U105.4 fan via pushed to (21.2,89.2) by REF_MON_SRC's fan via (pp9: 0.025 mm spare).  Real fr5 bug found: chip fan-outs run BEFORE stage local, so U105.5's fan would refuse agent 23's "S_REF_MON R154 end r11": agent 23's v2 sets both r11 rows early (01:3x); my fr5/r11_fix (mk_r11fix.py) moves +3V3_PLL row 65 to an early entry "+3V3_PLL U105 row r11" (and overrides the r11 rows to early if v2 lacks it).  Reported to main and agent 23.  convergence row added.
+- 01:3x fr5/pp10_model.py -> fr2/pp10_model.json (pp10 less REF_MON_SRC fan, R481.1 rail fan; REF_OUT2N fan via back at pp9's (21.4,89.0)); compose.sh default board pp10_model.json; fr5/fr5_compose.sh TAG V2FIX (fr5t2 list + bd6 + V2 + r11_fix).  Trial v2r on agent 23's v2t_fix.json (00:28) running (PGID 2270205).
+- 01:31 trial v2r (fr5_compose.sh on agent 23's v2t_fix.json 00:28; plan 824975d09a5c, 51 entries / 539 rows added): laycheck 3/539 refused = SNS_CML bus rows vs the edge-stitch GND via (19.8,33.8) (y7t's accepted class: stitching moves it), 2 BANNED = Y1 In2 rows on the +3V3 pour ban (accepted); gnss_clear 3 known; fastbar identical to y7t (206 under the bar, same 5 tops, max run class unchanged); rail_ends 0/0/0 on the 10f9 model.  Pipeline ready for v2 proper.
+- 01:3x +3V3 box rail move for agent 23's PPS_3V3 east link (final rows): fr5/p3v3_x63_fix.json 01e61f21c912 (x 63.19 / w0.15 stretch 1 mm north to y 51.29); trial v2y (fr5_compose.sh + XFIX): rail_ends 0/0/0, dc_probe +3V3 = v2r (U850 +0.11 mV; worst U750 1.834 %), fastbar identical, laycheck nothing new except the PPS test via BANNED by the Q501-D pour (fr4 bans).  Earlier 63.175/63.20 drafts dropped (zero margins fail in float).
+- 01:4x (b) Q501-D pour trim (coordinator: mine as gen's pour owner): DRONECHIRP_Q501D_TRIM=1 in gen/rc3_supply.py (d6f4305aa610) and gen_rt0/rc3_supply.py (1dcc38497208): POUR_Q501_9F_TRIM (east edge 62.2 over board y 51.3-52.9); patch rc11/q501d_trim.patch; backups scratchpad q501trim/*.bak.  Identity (q501trim/identity.py): flag off 116/116 rows identical in both copies; flag on only Q501's zone differs (140.40 -> 140.08 mm2 drawn).  Model cut (trim_model.py): fill 128.09 -> 127.92 mm2, 1 piece; dc heaters: Q501-D 1.64 mV both, hottest dT 0.48 -> 0.49 C.  fr5_launch.sh passes DRONECHIRP_Q501D_TRIM=${Q501D_TRIM:-1}; r10_seeds_h.sh passes it when Q501D_TRIM=1.  heater_tj/thermal/zone_pieces come from fr5's plan_gates.  Sent to main + agent 23.
+- 01:42 coordinator: (b) and (a') accepted.  gen/ edit kept (isolated hunk, flag-off identity); process: future gen/ edits go to the coordinator as a patch to apply (as rail_trim).  Record: gen/rc3_supply.py d6f4305aa610 after build/rc3/a24s/rc11/q501d_trim.patch (eb467ae93f20; pre-patch gen/rc3_supply.py 4c2480c5057b, which already held others' 97 uncommitted lines); gen_rt0/rc3_supply.py 83c75bde9152 -> 1dcc38497208 (same hunk).  fr5 on v2's arrival; the plan test vs fr4 (heater_tj, thermal, zone_pieces) decides the flag.
+- 01:47 fr5 LAUNCHED: plan_fr5 4f222e32ea9e = fr5t2's 8 fixes + bd6 + agent 23's y7bus_v2 e667e2980a68 (S_REF_MON north pending: the router routes it here; S_ALERT_N/S_RX_SEL 2 pieces each) + r11_fix (+3V3_PLL row 65 early; v2 has the r11 rows early) + p3v3_x63_fix; compose on pp10_model: laycheck 2/748 refused (SNS_CML bus vs edge-stitch GND via (19.8,33.8), accepted class), BANNED 2 Y1 + PPS via (gone on agent 23's pulled-back bans), gnss_clear 3 known, fastbar 205 under the bar, rail_ends 0/0/0 (10f9 model).  gen_fr5 = gen_rt0 (rc3_supply 1dcc38497208 trim, rc3_place 70d36e0e01c8, routing 757875c121d4) + plan; rc3_11 / 10f9, DRONECHIRP_Q501D_TRIM=1, RAIL_TRIM=1, HALO_GNSS=1; run PGID 2282844, chain fr5_go 2281905.  Check on its log: no +3V3_PLL refusal, REF_OUT2N fan via present, U105.5 not fanned, edge-stitch vias (19.8,33.8)/(12.1,32.3) relocated, no stitch gap > 4 mm beyond baseline, no gen via at (66.70,46.14), no D403.1 fan-out at (27.0,110.5); flag decided by heater_tj / thermal / zone_pieces vs fr4.
+- 02:00 coordinator: agent 23's S_REF_MON north approved (y7bus_v2n a2812324ae57: 50.4 mm / 4 vias north, 145.6 mm total).  fr5 plan test continues (tests the rest).  fr5b = fr5's list with v2n: plan_fr5b f50048471dbe (74 entries / 846 rows added); pre-launch: laycheck 2/846 refused (stitch class), 3 BANNED (2 Y1 + PPS via on fr4's unpulled bans), rows vs rows 0, gnss_clear 3 known, fastbar 205 under the bar (runs >= 1 mm: 4, fr5 5), rail_ends 0/0/0.  gen_fr5b = gen_rt0 + plan; fr5b_launch.sh / fr5b_go.sh (copies of fr5's); run PGID 2292110, chain 2291171, Q501D_TRIM=1.  fr5 so far: early 163/0, lanes 10/0, U105 2 pins fanned (pp10 3: REF_MON_SRC no longer fanned), edge stitching = pp10 (2 stretches > 4 mm, 8.6 mm), local 654/0 (PPS via laid: the trim works in gen).  Seeds go on fr5b after its full bar.  Owed: exact_route on S_REF_MON's final route (agent 23's segments), +3V3_PLL/ISNS_3V3 pickup if > 2 mm under 0.30.
+- 02:03 agent 23 replaced v2n (e521dfde7566: dead 8 mm S_REF_MON B branch dropped, gen's J1.23 escape used; sref_path_v2n.json 0ba063112671): stale fr5b (a281, PGID 2292110) + chain + exact_route stopped, run dir removed, stale compose outputs in fr5/stale_fr5b_a281/.  fr5b recomposed: plan 9feb05d35584 (74 entries / 839 rows); laycheck = fr5's (2 stitch-class refused, 3 BANNED), rows vs rows 0/839, gnss 3 known, fastbar 205 (runs >= 1 mm: 4), rail_ends 0/0/0.  My extraction of S_REF_MON agrees with agent 23: B 8.4 | In3 76.6 | B 30.1 | F 7.2 | In2 6.4 | F 4.1 | gen via (40.75,12.4) | B 2.3 = 135.2 mm, 6 vias, no off-path copper.  fr5b relaunched: run 2295155, chain 2294220, Q501D_TRIM=1.  exact_route v2n2 running (2293775).
+- 02:05 exact_route on the final S_REF_MON (v2n e521, si/exact_v2n.txt; 135.1 mm, 6 vias, + 1.4 mm REF_MON_SRC): Rs 47.5 monotonic at every corner (0 non-mono in its 144 cases: 12 VIO x corner lines of 12); xfast 3.465 min -0.32 V (lim -0.40), max 3.79 (lim 4.01); one slow 3.465 case of 12 with a -0.02 V shelf (the class approved with 47.5 in rs.txt / zd).  45.3: no fails but xfast 3.465 min -0.40 = the limit; 49.9: slow 3.3 1/12 and 3.465 2/12 shelves (-0.04).  47.5 stays.  Pickup: S_REF_MON In3 under +3V3_PLL's 0.8 mm In2 diagonal: 0.92 mm2 overlap (one In2 row; 0.18 pF parallel plate, ~0.35 pF with fringing) -> ~0.6 mA per odd harmonic up to the edge knee; into U102's +3V3_PLL port (pdn fr4: <= 0.19 ohm 10-100 MHz, <= 1.8 ohm 0.1-1 GHz) ~0.1-0.3 mV at 125 MHz, <= ~1 mV per harmonic to 1 GHz; ISNS_3V3 none.  In3's 58-ohm corner in exact_route covers the line's side of it.
+- 02:23 fr5 rails board: main stage 29 refused (fr4 3, pp10 16), rails in pieces: +3V3.  Causes: (1) CLK_Q2's lane re-routed (vias (60.0,61.2)/(60.0,62.0) vs (60.2,63.2)/(60.2,64.0)) because rail_dead_fr5 dropped the dead +3V3 stub (52.95,60.05) whose via's in3_close square held the lane south -> 23 refused round it; (2) gen's routing.fanout fanned R481.1 (via (12.9,67.4)) because a23's R481 sense entry ends on C298.1's fan via, laid later in the same loop -> THERM_N band x3 refused (my pp10_model had removed that via: wrong).  Fixes: fr5/lane_steer_{a,b}_fix.json, fr5/r481_fan_fix.json; trials a24s_lta (stub back whole, plan b37daefad539) / a24s_ltb (hop + via only, 02b0d6023223), pairs stop, via lt_launch.sh.  fr5 chain left running for heater_tj / thermal / zone_pieces (Q501D flag); fr5b running for S_REF_MON north in gen (same lane problem expected).
+- 02:38 Coordinator rulings (CLK_Q2: rc3_10 route back, b preferred, else gen patch gated; r481_fan_fix accepted; new standing check lanes_same).  Trials: lta (fr4 stub whole) = all 12 lanes as pp10; ltb (hop + via) = CLK_Q2 back but REFCLK's mid via pair (52.0,59.5)->(51.9,60.7) (the In2 stub held it) -> b fails, so the gen patch.  Lane server (lsrv_launch.sh, gen_fr5c, tables in build/rc3/a24s/lsrv: t0 = fr5 exactly; td = pins) found: CLK_Q2 close In2 [51.8,58.9,54.1,61.2] (the +3V3 via's in3_close square) + REFCLK In3 corridor y-max 59.55 -> 12/12 lanes as pp10 (log and copper).  Patch: rc11/lanepin/lane_pin.patch (md5 570dabda530d; gen/lanes.py "pin" variant behind DRONECHIRP_LANE_PIN=1 + gen/rc3_lanes.json "pin" rows; dry-run applies to gen/), in gen_fr5c (lanes 3c89f6fe7464, rc3_lanes 4158251ce838).  Flag on (a24s_lspin, LANES_STOP): 0 moved vs pp10 (log + copper); flag off (a24s_lsoff): 0 moved vs the unpatched table (lsrv t0) and vs fr5's log.  New tool build/rc3/a24s/post/lanes_same.py (log / board modes; --lanes-stage); fr4 vs pp10 0 moved, fr5 2 moved (CLK_Q2, REFCLK).  pp model note: a local entry ending on a via gen lays later in the same fan-out loop does not pre-empt the fan-out (R481.1 / C298.1).  fr5c = plan_fr5c 7177bb46f6f4 (fr5b + r481_fan_fix; no steering copper; laycheck 2/845 + 3 BANNED as fr5b, rows vs rows 0, gnss 3 known, fastbar 206 = 205 + C298.1's gen fan via (13.5,66.2) 0.174 from FFQB_A's router track, the same copper as on pp10/fr5, now a plan row; rail_ends 0/0/0) + gen_fr5c (lane pin) launched: run 2316750, chain 2315814 (fr5c_go.sh: lanes_same log watch stops the run if a lane moves).  fr5b stopped (superseded).
+- 02:44 fr5 chain ended: heater_tj PASS (Q501 133.9 mm2 vs fr4 134.2, Tj 115.5 / 134.7 C unchanged), thermal 2.53 ps / 0.0174 dB (= fr4), zone_pieces 0 FAIL (Net-(Q501-D) 1 piece 127.8 mm2, fr4 128.1) -> Q501D_TRIM decision: stays on (the coordinator's three tests pass against fr4).  kicad_rails +3V3 1, rail_ends: +3V3 box rails In2 (53.5,60.7) and +2V5_CML rails of record loose (both refused rows, the lane drift).  convergence row added.
+- 02:51 trial a (lta) main stage: 4615 laid, 3 refused (SNS_SCL U505 x3 only, = fr4): with pp10's lanes and r481_fan_fix every other row lays, THERM_N band included; stopped there (fr5c carries the same with the gen pin instead of the stub).
+- 03:07 fr5c rails board: early/local/main 163/750/4615 laid, refused 0/0/3 (SNS_SCL U505 x3 accepted), rails in pieces: none; lanes_same log 12/12 (02:41).  Chain running (nr5_chain etc.).  r10_seeds_h.sh + LANE_PIN; seedpost.sh + lanes_same log.
+- 03:32 fr5c chain ended (03:30): full bar PASS bar the sealed tool's crash on 3 rowless ESC entries (ESC D403.2, ESC TH201.1/.2 r10): sealed_pads with them left out (post/fr5c.sealed_noempty.txt) and the patched tool (rc11/sealed/sealed_empty_esc.patch caa5c204dba4) on the run's own plan: 0 sealed pads, 0 of 11 escapes fail.  kicad_rails PASS (0 rail nets in pieces), zone_pieces 0 FAIL, heater_tj PASS, thermal 2.53/0.0174, near_audit 0, rail_ends 0/0/0, decoupling PASS, dc +3V3 1.833 %, pll 0.035/0.778/0.663 %, fast_nb 0 > 4 mm, fanout_moves 1 (D403.1 = planned GND tie), lanes_same log 12/12 + board 0 moved.  gates_planned 6 FAIL and INJ1 skew as fr4 (planned-board classes).  GND via (66.70,46.14) still there = the accepted SNS_SCL U505 class.  Seeds a24s_r10s501 (2336914) / a24s_r10s502 (2338159) launched 03:31 with LANE_PIN/RAIL_TRIM/Q501D_TRIM/HALO_GNSS; seedpost_501/502 waiters (NL=11, FANOUT_REF pp10_pairs, lanes_same).  gen/ now carries lane pin (3c89f6fe7464 = gen_fr5c) and rc3_place.py.new (243cce6b9726).
+- 03:34 Coordinator: fr5c's bar accepted; sealed_pads patch installed (40fa36d).  r10s301 lane-0 EM variants run on (pre-check).  GNSS EM verdicts (lane 0 and lane 1 boxes, strip_iso gnss_r10 + strip_r10 as f5's) re-run on fr5c's better seed board once its finish passes.  Per seed (s501/s502) report: nets and links in pieces, rail_cover, fanout_moves, lanes_same, fast_nb, dc +3V3_RF and pll_test -> seedrep.sh waiters (seedrep_501 2338894, seedrep_502 2338921) write post/f_r10s50x.report.txt; then agent 23 diagnoses open nets by copper class.
+- 06:37 s501/s502 reports (post/f_r10s50x.report.txt; finish 16_fields): KiCad in pieces s501 5 nets / 5 links (SPI_MOSI, Net-(C509-Pad2), ATTA_LE, S_ALERT_N, Net-(Q501-G)), s502 6 / 7 (SPI_MOSI, Net-(C509-Pad2), Net-(U501C--), S_ALERT_N, Net-(Q501-G), DET_REF_T x2); router 6/7 and 7/9; 0 rail nets in pieces; finish DRC 8 violations + unconnected; lanes_same 12/12 both; rail_cover 18 (13 on the routed board: router prunes of dead plan branches, +3V3_RF via (49.9,81.2) stub and +3V3_PLL via (67.1,15.6) stub, both on no pour of their net, plus 0.07-0.38 mm corner bits); fanout_moves 10 / 9 > 0.30 mm, 0 without a via; fast_nb 1 run each (RX1_P beside +3V3 In2 5.6 mm 0.20 at (52.1,55.5)); dc PASS (+3V3_RF 0.615/0.620 %, +3V3_PLL 0.668/0.684 %, +2V5_CML 0.033 %, +3V3 1.726/1.724 %).  Better seed: s501.
+- 06:50 Q501-G (mine) open on both seeds: 0 copper after the router's prune (FIRST PASS walled in at Q501.1's pocket).  astar_net (q501g/astar_net.py, agent 23's astar4 made general) on fr5c's planned board: NO PATH at 0.20 and 0.15 mm; the y 30-66 band (PPS_3V3 east In3, SNS_SDA/S_TRIG In3, +2V5_CML In2 pour) closes every layer but one B channel (+3V3_RF east link's 0.4 B run / +2V5_CML 0.8 B run), which gen's GND fan-out via (70.95,58.45) at C860.2 shuts (the no-via mask leaves C860.2 no other spot).  hx2's link and r10s301's router route both cross the band rows (laycheck).  Fix (fr5/q501g_link_fix.json): +3V3_RF east link r10 bent 0.4 mm north over x 69.8-72.6 (same length within 0.1 mm), "Net-(Q501-G) link r11" (main, 21 rows: B past C381.2 at 0.013 mm over the bar, over the fan-out via, via (73.35,58.9), F to (78.3,59.8)); laycheck no new refusals, fastbar/gnss_clear unchanged, rail_ends 0.
+- 06:55 fast_nb RX1_P (mine, +3V3 rails of record): the In2 diagonal (51.7,55.8)-(55.8,59.9) ended 0.1 mm short of box rails' vertical from (55.8,60.0); the router swept the end to (55.8,60.0) (tilting it 0.25 mm from G1_INJP) and finish's 8_spread pushed it to 0.20 mm from RX1_P.  Fix in the same file: the vertical starts at (55.8,59.9).  Also seen: C381's decap_plan "old" other via (64.60,58.00) is not on the rc3 boards -> a dead GND B stub (as C280's, fixed by agent 23 12-11); not touched (gen patch; it binds Q501-G's new path to 0.013 mm).
+- 06:56 fr5d LAUNCHED (first try 06:54 stopped for the seam fix): plan_fr5d 965e58e38763 = fr5c + q501g_link_fix; gen_fr5d = gen_fr5c + that plan; PGID 2397196, chain fr5d_go 2396255 (+ kicad_pieces on Q501-G/+3V3_RF).
+
+## 07:20 (2026-12-16) rulings queue (DECISIONS 143451c), fr5d main stage
+- Coordinator installed my two patches in gen/ (0160b75):
+  - tidy.py 06498b586f33 (DRONECHIRP_TIDY_HARD);
+  - decap_plan.py 9af196102034 (DRONECHIRP_C381_NONE + the kb != "none" guard).
+  - Sources: rc11/tidyhard/ (tidy_hard.patch 00b9dba98367; old/new; run_tidy.py) and rc11/c381/ (c381_none.patch 32da413bc8cf; id_test.py).
+  - Identity tests, flag off:
+    - tidy on s501's routed board: old x2 and new all 4ec7421fe5d2;
+    - decap_plan power_helper_sites: equal for gen/ and gen_fr5d.
+  - Tidy flag on (s501's board with the s501 plan): 5377 hard, removed 5 of 20.
+- Phase 2 three-way: decap_plan, gen/ against gen_fr5e, differs only in C280's row (scratchpad/phase2/gen_rt0_vs_gen.txt).
+- fr5d main stage: 4637 laid, 3 refused (the SNS_SCL U505 class); rails in pieces: none.
+- plan_drc on fr5d's rails board (rules s501 hw) = 9, the same 9 as fr5c (post/fr5d.plan_drc.txt).
+- fr5e, my part: fr5/fr5e_a24_fix.json (db4a516c71f3).
+  - Delete "GND C858.2 tie r10 fr5".
+  - New "GND FL2301.2 tie r11" (local).
+  - Twin via on "+5V pull-up feed r10 fr4": (4.75,46.8) + In3.
+  - Dead branches: +3V3_PLL 5 rows, +3V3_RF pocket 2 rows.
+  - New "GND C381.2 tie r11" (local).
+  - Composed on fr5d as plan_fr5ea (96796e343d52): no new refusals from these rows; rail_ends 0.
+  - Coordinator accepted all of it.
+  - fr2/apply_fix.py gained a "delete" key.
+- gen_fr5e = gen_fr5d + both patches; fr5e_launch.sh sets C381_NONE=1 and TIDY_HARD=1; fr5e_go.sh adds plan_drc.
+- fr5e waits for agent 23's open-net and J1 rows (I told agent 23 about the C858 via and its SNS_SCL rows).
+- r10_seeds_h.sh: TIDY_HARD=1 -> DRONECHIRP_TIDY_HARD=1 (checked against GEN's tidy.py).
+- gen_fr5dt = gen_fr5d + the tidy patch: fr5d's seeds run on it with TIDY_HARD=1 (coordinator accepted).
+- 07:29 fr5e plan test launched.
+  - Run a24s_fr5e PGID 2420371; go chain fr5e_go.sh PGID 2419428 (includes plan_drc on rails with s501's rules).
+  - plan_fr5e 3997ac413bb1 = fr5d + fr5e_a24_fix (db4a516c71f3) + agent 23's a23_fr5e_fix (build/rc3/a23/r10/open501/, 5e2c923df85d).
+  - Compose checks: laycheck 3 of 984 refused; the 3 are D403.1's tie and the SNS_CML via, which clash only on the pp10 model board (coordinator: not blocking if plan_drc on fr5e's rails is clean); rows against each other 0; fastbar and gnss_clear unchanged; rail_ends 0.
+  - Agent 23's new links (SPI_MOSI, DET_REF_T, C509-Pad2, ATTA_LE) all lie outside the Q501-G channel; Net-(U501C--) and S_ALERT_N are still unlinked (agent 23's report to main).
+- fr5d chain so far:
+  - zone_pieces, inj1, decoupling, rail_ends, near_audit same as fr5c; kicad_rails 0 rails in pieces (89 nets in all, fr5c 90); dc +3V3 same as fr5c.
+  - laycheck 11 = fr5c's 3 + the 8 hole/edge items the new laycheck catches (fr5e removes them).
+  - plan_drc 9 = fr5c's 9.
+- 07:39 fr5d's chain passes the usual bar:
+  - Net-(Q501-G) WHOLE on the planned board (kicad_pieces 0);
+  - pll_test PLL 0.780 %, RF 0.666 %, CML 0.035 %;
+  - fast_nb 0; fanout_moves 1 (D403.1, as fr5c); lanes_same board 0 moved.
+  - Convergence row added.
+- 07:40 fr5d seeds: a24s_r10s503 PGID 2429154, a24s_r10s504 PGID 2430290.
+  - On gen_fr5dt (= gen_fr5d + tidy patch) with TIDY_HARD=1, LANE_PIN, RAIL_TRIM, Q501D_TRIM, HALO_GNSS; rc3_11 / 10f9.
+  - seedpost 2430755 / 2430757 (now with plan_drc routed and finished); seedrep 2430837 / 2430839 (now with fast_nb on the routed board too; seedrep.sh 0cdd03ca3c7a).
+  - The coordinator's tidy check: rail_cover missing (expect 0 bar fr5e's 2 dead branches), plan_drc routed (the +3V3_RF/U303.8 and ISNS_3V3/+5V_SZG conflicts gone), fast_nb.
+- 07:32 fr5es (fr5e + xfix_sa, the coordinator f8f2466) plan test: run PGID 2423449, go 2422496, plan b472313eaa76 (fr5/xfix_sa_fix.json 6cc4f09436bb = xfix_sa's 29 S_ALERT_N rows in apply_fix form).
+  - a24s_fr5e (before xfix_sa) runs beside it as the before/after pair.
+- 07:57 pp11 pairs board: run PGID 2438723 (pp11_launch.sh).
+  - gen_pp11 = gen_fr5es + plan_fr5f_r506only 621095abc60c, on placement 10f10, with fr5es's flags.
+  - Placement 10f10 = build/rc3/a24s/rc11/p10f10/placement_rc3_10f10.json (ef3e1da7358a), made by place_moves on 10f9 + moves_10f10: 1 part moved, 0 hole failures.
+  - near_audit with pp10's board carried to 10f10: PASS (117/117, NTC 2/2).
+- 08:0x R506 NEAR row (coordinator a122209): rc11/p10f10/r506_near.patch (77777a7271e0; rc3_place 243cce6b9726 -> 35c0907e39e0).
+  - The full placer stops on rc3_11 (_put_two: C701.1 on G0_SP).
+  - near_harness.py (Plan.auto with base 10f10, that check skipped):
+    - with the row against without, only R506 differs;
+    - with the row, place_near puts R506 at (43.91,101.172,0,F), 2.29 mm, not 10f10's (43.30,101.37,270,F) at 2.08 mm;
+    - why (near_why.py): the courtyard bbox touches C104's (0.01 mm overlap) and is 0.08 mm from U501's, inside the 0.2 mm gap;
+    - without the row, 103 other NEAR parts also differ from 10f10 (no 10f placement is placer-built).
+  - KiCad DRC on agent 23's m1_fin board: no courtyard violation for R506 (5 silk items only).
+  - My call (sent): keep 10f10, row as audit gate; 10f10b at NEAR's spot is the alternative.
+- 08:06 fr5f plan test (on 10f10): run PGID 2451782, go 2450779.
+  - plan_fr5f 3b1cc4d195a8 = fr5es + r506_fix (99eb7ffdce89) + a23_fr5f_salert (d6bf4d546fb9); interim plan_fr5f_r506only.json 621095abc60c.
+  - Compose: laycheck (74b07f1d2541) 3/1059 refused, the pp10-model items; FAST 0; 8 FASTSLOT listed; rail_ends HEAT1_I loose at R506.2's new pad (not on the 10f9 model).
+  - The chain waits for tools/rc3/placement_rc3_10f10.json (asked the coordinator to install it) before nr5_chain.
+- Queued: the S_REF_MON slot-bridge SI item (6232500), after the current runs.
+
+## 09:00 (2026-12-16) slot-bridge study done; netclass patch; In4 strip (DECISIONS 1bee113, 90dfe32); fr5g
+- fr5e/fr5es/fr5f bars recorded (convergence rows). fr5f: refused 0/0/3 (MON_2V5_CML, HEAT_ARM x2: R435.1's fan-out
+  via moved with R506 off 10f10); everything else as fr5e; planned gates 5 FAIL of 9 (power_vias 207 -> 209).
+- Slot-bridge SI (si/): S_REF_MON FAILS on s501's real north B run (5/144, min -0.48 V xfast); the bridge alone passes.
+  REFCLK / P2C_CLK PASS on the board's planes (si/clk/). Crosstalk within 1.5 mm all PASS (si/xt_victims.txt, worst
+  S_ALERT_N 67 mV). F-north alternative passes but F is crowded there.
+- Netclass +2V8_GNSS -> Power: rc11/p2v8/ (patch 62fcafaf55f6); the coordinator committed gen/project.py 5b718193e53f.
+  gen_fr5g/project.py updated to it (the running fr5g plan test has its own copy, dc2863a09ce3).
+- In4 strip (rc11/in4strip/): make_strip.py -> strip.json 66cdc8061d34 (2.0 mm, y 30 -> J1 via, x 29.05 leg grown to
+  x 30.4, grown 0.65 mm round GND via (28.7,11.7)); lanes.py patch in4strip_lanes.patch 223aa10e1c31 (DRONECHIRP_IN4_STRIP=1,
+  rc3_lanes.json "in4_polys"); id_test.py: flag-off trees identical, flag-on zone = strip.json via Router.zone.
+  - Fill on fr5f + agent 23's ties (a23_in4strip_vias 761acc58d6e8): 1 piece 54 mm2, 6 GND vias in it, joined to the In4
+    patch along all 7.0 mm of x 30 (one piece with it); plan_drc 0 conflicts; kicad_pieces GND 8 links = without the strip.
+  - SI as built (strip_z.py: 77.8 / 76.0 ohm): 1/144 (the baseline's slow settle case), min -0.35, max 3.82: PASS.
+  - Thermal (strip_thermal.py --poly, DRONECHIRP_REV=rc3): +0.012 W equal, +0.011 current, +0.009 one loop.
+  - rc3_lanes_strip.json c1b459b3a37d = gen_fr5g's rc3_lanes.json + in4_polys; for gen_fr5h with IN4_STRIP=1.
+  - compose fr5h0 (fr5g list + a23_in4strip_vias) running for laycheck.
+- r10_seeds_i.sh = _h + LANE_MID / P2V8_POWER / IN4_STRIP flags (each checked against GEN). fr5g seeds:
+  GEN=build/rc3/a24s/gen_fr5g PLAN_MD5=a1e0b660ec46 BASE=a24s_fr5g SET="r11 fr5g" SEEDS="505 506" NL=11 PT=10f10
+  HALO_GNSS=1 RAIL_TRIM=1 Q501D_TRIM=1 LANE_PIN=1 TIDY_HARD=1 LANE_MID=1 P2V8_POWER=1 bash build/rc3/a24s/r10_seeds_i.sh
+  then seedpost.sh a24s_r10sN a24s_fr5g 10f10 (NL=11) + seedrep.
+- Running: fr5g plan test (run 2479947, go 2478984), s503/s504 seedposts (2430755/2430757), compose_fr5h0.
+- 09:02 fr5g main stage: 4743 laid, 3 refused (MON_2V5_CML, HEAT_ARM x2 again): the plane fan-out (routes.py R.fanout
+  over IN2_POURS) added a 2nd +2V5_CML via at (44.7,129.2) beside R435.1's planned one (not on a pour when the fan-out
+  runs). Fix: rc11/fanskip/fanout_skip.patch 62771effd920 (DRONECHIRP_FANOUT_SKIP=REF.PIN; id_test.py flag-off trees
+  same), in gen_fr5h/routes.py 42eca70653da; sent to the coordinator. fr5g seeds HELD (bar failed).
+- 09:05 fr5h plan test launched: run 2505700, go 2504729 (gen_fr5h: lanes c58524b9c7da, rc3_lanes c1b459b3a37d,
+  plan_fr5h0 5660238b0bf9, project 5b718193e53f, routes 42eca70653da; IN4_STRIP P2V8_POWER LANE_MID FANOUT_SKIP=R435.1).
+  After its chain: strip checks on its rails board (rc11/in4strip/add_strip.py --existing --refill-all with s501's rules,
+  kicad_pieces GND, strip_si.py -> si/run_built.sh).
+- r10_seeds_i.sh: + C381_NONE and FANOUT_SKIP. Phase-2 three-way list now build/rc3/a24s/phase2_threeway.txt (+ in4_polys).
+- 09:07 fr5g check-only seeds 505/506 launched (fr5g_seeds_go 2507543; coordinator: as a check, the routing result early).
+- 09:13 fr5h restarted on plan_fr5h1 ef36f1c90baf (= fr5h0 + agent 23's acid doglegs 5dd7afc8a00f): run 2516783, go
+  2514917; the first run moved to runs/a24s_fr5h_stopped0. gen_fr5h/rc3_slow.json = plan_fr5h1.
+  Phase-2 flag list: phase2_fr5h_flags.txt. gen/routes.py (main) is 8b39fad4f2e0 (the coordinator quoted 42eca70653da,
+  gen_fr5g's patched copy; told).
+- 09:29 fr5g chain ended; bar FAIL only on 0-refused (3, fixed in fr5h); convergence row written. lanes_same board
+  "MOVED" LOOP0/REFCLK = agent 23's planned GND return vias (20.0,72.25)/(53.8,68.45) within 1.05 mm of lane vias
+  (lane copper unchanged): intended; fr5h will show the same. Reported 09:33.
+- Running: fr5h plan test (run 2516783, go 2514917), s503/s504 finishes (seedposts 2430755/2430757), s505/s506 routing
+  (+ seedposts 2511185/2511214, seedreps 2511201/2511277), si exact_fr5f_strip_built 2501770 (single core).
+- 09:3x coordinator: LOOP0/REFCLK reading accepted. Follow-ups after fr5h's bar: (1) lanes_same board: GND via added near a
+  lane = info "ADDED GND", MOVED only for own copper or a base GND via gone/moved, no --allow lists; (2) the standing
+  +3V3_HEAT via refusal (47.10,18.70) by C413.2: drop or re-site in the plan after fr5h; +3V3_HEAT whole, C413 decoupling same.
+  - (1) post/lanes_same_new.py 6db029cfc159 (old kept as lanes_same_old.py 7e22e8f28030); tested: fr5g 0 moved + 2 ADDED
+    GND (LOOP0, REFCLK); fr5f 0/0; a fr5g copy with one LOOP1 GND via deleted -> LOOP1 MOVED (base only); with a
+    REFCLK_N track end moved 0.1 mm -> REFCLK MOVED. To be moved over lanes_same.py after fr5h's chain (fr5h_go calls it).
+  - (2) rc11/heat33: heat33_via.patch 2635ce5af1a7 (gen/rc3_supply.py d6f4305aa610 -> 0848c80d66fc; gen_fr5h's copy
+    1dcc38497208 -> 0e5a05454702), DRONECHIRP_HEAT33_VIA=resite|drop; id_test.py: flag off (and bogus) rows identical.
+    resite: twin via (46.85,18.9) TRUNK on a B stub from (47.1,18.7) + In3 stub to (47.3,19.6); GND via 0.45/0.25 in
+    C413.2's pad (47.97,18.075) so the router's fan-out (48.0,18.1)-(47.5,18.2)-(46.4,19.3) is not needed. Site search
+    (heat scratch site.py on fr5g's copper): no spot within 1.5 mm of (47.8,19.1) keeps 0.15 mm from P2C_CLK_N (B lane,
+    y 19.82), C413.2/U404.6 and +5V_SZG's planned via (48.8,19.3) without displacing that fan-out; (46.85,18.9) clears
+    everything else by >= 0.42 mm. Trial h33t (STOP_AFTER_PLAN) 09:43: "rev B's ...: 992 segments, 305 vias; 0 refused".
+  - gen_fr5i = gen_fr5h + rc3_supply 0e5a05454702. Full plan test h33r (fr5h + resite; h33r_go.sh) launched 09:43:
+    run 2536485, go 2535503; its chain uses lanes_same_new.py and kicad_pieces with +3V3_HEAT.
+- 09:46 S_REF_MON SI as built on fr5f's filled strip board (si/exact_fr5f_strip_built.txt): 1/144 (3.465 V slow settle,
+  the baseline's own case), min -0.35 V, max 3.82 V: PASS, bar unchanged. The first run (raw stretches 0.20-0.36 mm) made
+  no case in 43 min and was stopped; strip_si.py (8c815ddc2731, v1 kept) now prints ROUTE with stretches < 0.5 mm merged
+  (conservative side, length kept) and ROUTE_RAW.
+- 09:48 fr5h rails board: early/local/main/rails 164/753/4754/10, refused 0/0/0/0 (+ the standing +3V3_HEAT revb refusal);
+  rails in pieces none. Chain running (go 2514917).
+- 09:51 strip checks on fr5h's own rails board (rc11/in4strip/check_fr5h.sh; s501's rules): strip fill 1 piece 54.0 mm2,
+  6 GND vias (agent 23's 4 ties + (18.2,29.2), (28.7,11.7)), joined to the In4 patch along all 7.00 mm of x 30, one piece
+  with it; plan_drc on the filled copy 0 conflicts (862; +1 info zones_intersect); GND kicad_pieces 8 links (= fr5f's);
+  strip_si stretches = fr5f's; SI as built (si/exact_fr5h_strip_built.txt) 1/144 (baseline case), min -0.35, max 3.82 PASS.
+- 10:13 fr5h chain ended: PASS (convergence row). lanes_same.py now = lanes_same_new.py 6db029cfc159 (installed 10:14);
+  fr5h board v2: 0 moved, 2 ADDED GND (post/fr5h.lanes_same_board_v2.txt).
+- 10:14 fr5h MAIN seeds 507/508 (fr5h_seeds_go.sh 2562163; PGIDs 2563191/2564929), seedposts with DRONECHIRP_GROW_DEDUP=1.
+- s503/s504 (fr5d) finished 10:05/10:02 (rows). plan_drc finished 40 = 6 + 34 from the finish's grow step: checks.py's
+  power_vias lists 18 +3V3_RF vias twice; grow_vias.py's old-size record of a twice-listed via is the grown size, so
+  every undo restores 0.60/0.30 and it leaves kept (unseen by the last sweep). rc11/growdedup/grow_dedup.patch
+  2a04fedbec99 (tools/rc3/grow_vias.py 21047e11c386 -> 8ab84f851d35, DRONECHIRP_GROW_DEDUP=1; id_test.py flag-off AST
+  identical). Replays in scratch grow504/: run.sh (instrumented old: the via (48.30,81.90) stays 0.60 and in DRC every
+  round), fix.sh (new + plan_drc). Sent to the coordinator 10:1x.
+- h33r rails 10:14: revb 0 refused, early/local/main/rails 0 refused, lanes 10/0, rails whole; chain running (go 2535503).
+- 10:28 grow_dedup replay on s504's 10_fence: plan_drc 6 (= 10_fence's 6; the old 11_grow 40); sent. Root cause upstream:
+  STACKED same-net vias (fr5h planned board 37 pairs: +3V3_RF 17 / +3V3 7 on the planned pocket rows (plane fan-out via
+  first, the plan row's via again: routes.py's planned-row loop never looks for its own net's via), +2V8_GNSS 8, ...).
+  rc11/pvstack: checks_stack.patch 375590496390 (DRONECHIRP_PV_STACKED=1; flag-off JSON identical bf8c771327b0; on:
+  209 -> 227, trunk 177 -> 159, lone 100 -> 109, 35 stacked faults), routing_stack.patch 154609d92306 (Router.via,
+  DRONECHIRP_VIA_NOSTACK=1; flag-off AST identical; not yet built: proposed for fr5i with heat33). checks.py not shared
+  with the ECP5. SWDIO open on s503 only: watch s507/s508 (agent 23 takes it if it recurs).
+- Cores slip 10:18: 3 x 30 s checks.py runs while cores_ok said no (33 busy); grow_dbg stopped to compensate.
+- 10:3x the coordinator installed grow_vias 8ab84f851d35, checks.py 0c45b02a02e5, gen/routing.py 2f7eb49eb642 (held for
+  Phase 2); plan_drc 27c422ca9285 counts co-located holes (s504 finished 66; fr5h planned 35 = the stacks; h33r same 35).
+  Queue: (1) VIA_NOSTACK safety -> v2 (stand-in dead item so items[-1] / _kill(len-1) / items[n0:] undo nothing standing;
+  rc11/pvstack routing_stack_v1_to_v2.patch a7853c1678ee, 2f7eb49eb642 -> 5677d30b65a4; unit_test_nostack.txt);
+  (2) tidy twin merge rc11/tidydup/tidy_dedup.patch 96f867454eb2 (DRONECHIRP_TIDY_DEDUP=1, tidy 6a4ff1249b7f; fr5h planned:
+  37 twins out, 0 stacked left); (4) 15_clean: round 1's 83 deletions grew unconnected 6 -> 8, whole round undone + kept;
+  h33r PASS (row written), heat33 patch sent; (3) fr5i launched 10:38 (PGID 2600541, go 2599568; gen_fr5i = gen_fr5h +
+  rc3_supply 0e5a05454702 + routing 90e37a4fbecc + tidy 6a4ff1249b7f; bar: full + plan_drc 0 + 0 stacked + kicad_rails 0 +
+  dc = fr5h). Monitor bs092ed8k (to ~11:10). Next: fr5i bar; s507/s508 SWDIO + open nets; doubled tracks count on fr5i.
+- 10:4x installed by the coordinator: routing 5677d30b65a4 (v2, held), tidy 6a4ff1249b7f (committed), rc3_supply
+  0848c80d66fc (held). Doubled tracks: fr5h planned 173 spots (+3V3_RF 96 / +3V3 42 on the pocket rows; plan itself only 3),
+  s504 finished 161; DC effect negligible (deduped fr5h: PLL 0.807, RF 0.675, +3V3 1.834 %). rc11/trackstack:
+  track_nostack.patch 7575ceb24344 (TRACK_NOSTACK, routing 9fcdfab2819c / fr5i copy dff6c3a582fb), tidy_dedupe_tracks.patch
+  579ed232bc9e (TIDY_DEDUP extended, tidy d9e920b0b999); tests pass. fr5j = fr5i + TRACK_NOSTACK launched 10:42
+  (PGID 2612498, go 2611522). Next: fr5i / fr5j bars, dup_tracks on fr5i's planned board by hand; s507/s508.
+- 11:29 fr5i PASS (row written): plan_drc 0 (co-located counted), 0 stacked, kicad_rails 0, dc deduped PLL 0.783 RF 0.676
+  +3V3 1.834 % vs fr5h dd 0.807/0.675/1.834; 25 min run (no slowdown: via index not needed). fr5j rails 11:08 0 refused:
+  doubled 173 -> 5 (1 exact TX_EN_3V3: v3's 0.001 mm key on a half-micron end -> v4 nm key, rc11/trackstack/
+  track_nostack_v3_to_v4.patch 37dd14abd90d, routing 6bd50eb50b50, sent for Phase 2; 4 sub-um near-twins: leave).
+  gen_fr5j tidy -> d9e920b0b999 (track-aware) for the seeds. fr5j_seeds_go.sh / r10_seeds_j.sh ready (509/510): launch
+  when fr5j's chain passes. s507 routed: KiCad pieces GND x2, U102-VregIN, C507-Pad1, SWCLK (SWD sibling of s503's SWDIO).
+- 11:34 fr5j PASS (row written): as fr5i, dup_tracks 5 (accepted), 0 stacked; rail_ends 3 LOOSE = pocket-row pad stubs
+  (U414.5 +3V3 (24.27,72.50); U417.1 (48.94,75.36), U417.16 (47.56,76.74) +3V3_RF), present since fr5h, hidden by the
+  doubles (each twin touched the other's end); proposed: drop them in the next plan. Seeds 509/510 launched 11:35/11:36
+  (PGIDs 2675116 / 2676592; seedpost 2677311 / 2677358; seedrep 2677329 / 2677423; launcher 2674112), flags confirmed
+  in the env. s508 routed 11:33: GND x2 (79.85,74.60) and U102-VregIN (72.25,98.94) as s507, S_RX_SEL, C507-Pad1.
+  Next: s507/s508 seedpost tables (+ dup_tracks on 16_fields, GND links), open lists to agent 23, rows.
+- 11:4x stub plan fix (the coordinator: mine, for the next plan with agent 23's s507/s508 open fixes): rc11/stubs/
+  stubs_a24_fix.json 6a14811c5bf7 (3 rows dropped), plan_fr5j_stubs.json 607629c4da3a; rail_ends 0, plan_drc 0, +3V3 /
+  +3V3_RF whole on fr5j's board less the stubs. s507 finish at 11_grow, s508 at 3_tune (11:39). Monitor btxcxjimf.
+  To agent 23 (with the finished open lists): fr5h's rails board build/rc3/runs/a24s_fr5h/rails.kicad_pcb.
+- 11:55 agent 23's a23_open507_fix.json 1799af32f9a2 (GND J802/C836 legs, U102-VregIN path, SPI_MOSI esc moved; on plan_fr5j_stubs; laycheck 0 refused, plan_drc 0) acknowledged; board paths sent; s507 finish at 12_fix, s508 at 7_cml.
+- 12:2x s507 finished (row written): 3 nets / 3 links (VregIN, C507-Pad1, SWCLK; GND's 2 links joined by the finish); plan_drc 27 = stacked vias (fr5h no NOSTACK); dup_tracks 154 / stacked 29; dc RF 0.628 PLL 0.705 +3V3 1.726 %; fanout_moves 7; fast_nb 0; lanes 12/12; rail_cover 0. Open list to agent 23.
+- 12:31 s507 gate diff vs s501's TRIAGE (rc11/gdiff/: s507_GATE_DIFF.md, s507_vs_s501_checks.txt, s507_dangling.txt;
+  gdiff.py / dangle_cls.py reusable for s508-s510). drc's 24 non-co-located = 22 dangling + 2 hole_to_hole (stacked twins);
+  all kept because 15_clean round 1 deleted both twins of each stacked pair (80 deletions), unconnected 3 -> 5, round undone.
+  Fake clears from that: edge_stitch's 2 gaps closed by dangling GND vias. New vs triage: cavity In1-In2 SQ_P mode (also s504),
+  pair_planes GTP TX1 P In3 1.8 mm, fence_density ROW_AB_OUT / ROW_BC_IN, return_vias 2 UNJOINED (G1_MQB, TX0_P), jlc items.
+  s509/s510 routed 12:30: same 4 nets / 5 links as s507 (GND x2, VregIN, C507-Pad1, SWCLK); plan_drc 0, 0 co-located,
+  0 stacked, 9 sub-micron near-twin tracks; finishes running (seedpost 2677311 / 2677358). s508 finish at 12_fix (12:30).
+- 13:1x fr5k items (rc11/fr5k/): fix/a24_fr5k_fix.json 0002d87966db on plan_fr5j_stubs (new entries only, stage rails):
+  cavity vias (40.5,97.5) [SQ_P island] + (49.75,76.25) [REFCLK2_P pocket, an 11.11 GHz mode the gate's k=8 misses, seen at
+  K=24 on s504/s507]; fence vias ROW_AB_OUT x2, ROW_BC_IN x2, ROW_BB_IN x3 (s508's new fence fail) at s501/s504's 10_fence
+  spots. laycheck 0 refused, plan_drc 0; stacked on a23 v8c: 0 / 0. corridor.py (corr_k2): hits HEAT2_SET / SWDIO /
+  BAND_B_V2 / SWCLK all keep free paths (costs +0.5). G1_MQB / TX0_P B-unjoined: no row (B is no reference of F<->In3 /
+  In2<->In3); B tie dropped (launch_check reads fill only). gen_fr5k = gen_fr5j + TX1 In4 polygon (rc3_lanes 9f4796cc6c8b).
+  SQ_P mode cause: s501's 11_grow made +3V3_RF (38.4,96.15) 0.6; s504/s507 kept stacked 0.45 twins (not grown) -- but
+  emulating the grow on s507 did not clear it (K=24 11.09 GHz 0.44); A clears it everywhere (drive 0.25-0.26).
+  s508 finished 12:59 (gate diff in progress: In2-In4 3.643 GHz REFCLK2_P flag from VTUNE_MON's In3 route, ROW_BB_IN fence).
+- 13:2x coordinator's rulings on fr5k items 1-5 (accepted): cavity = via A + no-stack growth (bar on fr5k finished: no flag at
+  k=8 or K=24, |Z| at 11.25 <= s501's 84 ohm; In2 keep-out in reserve); return vias accepted (B no reference); TX1 In4 polygon
+  accepted (gen/rc3_lanes.json in Phase 2); fences as planned; trim (fix/a24_fr5k_trim.json 408bc08378e5) only if s509/s510 show
+  the rows. Fix now 887d6d601653 (R2 pocket via dropped). Cavity gate costing (fr5k/cavk/): s507 k=8 154 s, K=24 178 s
+  (concurrent); K=24 adds REFCLK2_P's 11.114 GHz flag; patch cavk/cavity_k.patch (DRONECHIRP_CAVITY_K, default 8) for the
+  coordinator; flag-off: k=8 via the env copy gives the gate's frequencies, drives and flags (only 0.0-drive tie order differs).
+  To do: s509 K=24 pocket; fr5k plan-test board's In2-In4 cavity refilled (VTUNE_MON void) before seeds; corridor on the
+  stacked set when agent 23's chosen file arrives (they withdrew v8c: C509-Pad2 west re-plan fails corridor), then launch fr5k.
+- 13:5x fr5k stack (v8n 79fbd4e494da approved base + a24_fr5k_fix 887d6d601653 + a24_fr5k_trim 97daf263c7c1) =
+  rc11/fr5k/fix/fr5k_stacked_t.json 1af98c702015 -> gen_fr5k/rc3_slow.json 1bb0e8c87937 (old: rc3_slow.json.fr5j). laycheck 0,
+  plan_drc 0; corridor (stack w/o trim, 6 boards) no free path lost (4 NO FREE PATH in nofix too). Trim used: s510's round 1
+  undone by THERM_N deletion + R512.2 escape cut at the joined end (clean_drc trim_spot takes DRC pos = track start as the
+  dangling end; reported to coordinator; trim reverses that segment). s510 finished (3 open); s509 at 14_cav.
+  NEXT: plan test fr5k_go.sh at ~14:05 (with 0' if agent 23 sends it and it passes, else without); then In2-In4 cavity on the
+  refilled plan-test board; s509/s510 post.sh.
+- 13:5x fr5k plan test LAUNCHED (fr5k_go PGID 2861650; run a24s_fr5k; plan 1bb0e8c87937 without 0' (failed corridor);
+  DRONECHIRP_CAVITY_K=24 exported in fr5k_launch/go). C507 -> agent 23's option (b) for fr5l (a23f_b507, their dir).
+  cavity.py now a130d419e607 (K patch installed by coordinator); cav_one.py adjusted. clean_drc patch (rc11/cleanend/:
+  DRONECHIRP_CLEAN_END=1 free end by TestTrackEndpointDangling + T-joint cut targets; DRONECHIRP_CLEAN_ITEM_UNDO=1 per-item
+  redo) under replay test (PGID 2863976: s510 14_cav -> orig/off/end/both). s510 K=24 In1-In2: no flag; SQ_P |Z| 76.7 ohm at
+  11.25 (<= 84); REFCLK2_P pocket mode below 10.5 GHz (as s501); +A: SQ_P 52.6. s509 gate diff to redo after its seedpost.
+- 14:0x clean_drc patch rc11/cleanend/clean_end.patch (copy clean_drc.py; run via run_copy.py). s510 replay: orig == off
+  (logs identical; boards identical bar random uuids of new silk items); CLEAN_END=1: round 1 goes through, unconnected 3 at
+  every round, 12 rounds, 1 dangling item left (was 30), 426 s (orig 213 s). Item-undo replay2 running (item510, end507,
+  both507). s509 finished: 3 open (VregIN, C507-Pad1, SWCLK, as s510); round 1 undone (same 2 splitters); gate cavity FAIL:
+  In2-In4 7.696 GHz SQ_P drive 0.66, hot box plan x 41.6-44.6 y 94.9-99.1 (via A doesn't touch it); local copper/fill identical
+  to s510 -> checking K=24 on s510/s507/s501 (cav24i PGID 2874494). s509/s510 K=24 In1-In2: no flag, SQ_P 76.7 ohm at 11.25,
+  REFCLK2_P pocket below 10.5 GHz (as s501).
+- 14:1x clean_drc patch done (rc11/cleanend/clean_end.patch 29c8e08bd740; copy 727ec489a753): identity OK; CLEAN_END: s510
+  round 1 through (unc 3), s507 round 1 through with all 29 merges, 0 left; ITEM_UNDO alone on s510: exactly THERM_N + R512.2
+  undone, 28 kept. Sent to coordinator with s509/s510 results and the In2-In4 7.696 GHz SQ_P pocket (plan x 41.6-44.6, y
+  94.8-99.2; no GND via spot on the plan; In2 GND cut box 41.5,97.7-44.1,99.3 fixes it in sim; gen patch awaits ruling).
+  a24_fr5k_fix.json restored to 887d6d601653 (the pocket-via version was REFUSED on the plan: U501C-- via; set aside as fr5k2_stacked_refused.json). Waiting: fr5k plan test (go 2861650), plancav (2865089).
+- 14:2x coordinator: clean_drc installed (727ec489a753); fr5k seedposts must export DRONECHIRP_CLEAN_END=1
+  DRONECHIRP_CLEAN_ITEM_UNDO=1 (+ DRONECHIRP_CAVITY_K=24) -- put in the fr5k seed launcher when written. In2 keep-out approved:
+  gen patch rc11/in2keep/ (in2keep_lanes.patch, in2keep_rc3_lanes.patch; lanes_new.py e53ea60c6a5c, rc3_lanes_fr5k_new.json
+  03a90e66259a; flag DRONECHIRP_IN2_KEEPOUT_SQP=1; id_test.py flag-off: AST same, json only new key, no readers). Into fr5k
+  seeds if on the refilled plan-test board: zone_pieces 0 FAIL + supply areas unchanged, cavity K=24 no flag, SQ_P In1-In2
+  |Z| 11.25 <= 84; else fr5l. Jobs: ko.sh PGID 2879912 (waits for plancav), in2void s509 test 2879133.
+- 14:53 fr5k plan test DONE 14:51: PASS, equal to fr5j on every gate except fanout_moves 5 vs 3 (two GND pads reach my new
+  fence vias; old vias stay) and rail_ends 0 vs 3 loose (better). Planned-board cavity at K=24: 5 flags, the same set as fr5j's
+  extract run at K=24 (rc11/fr5k/plank/cav_fr5j_k24.log); fr5j's gate showed 3 only because it ran at K=8.
+  In2 keep-out on the plan board: zone_pieces on the chain's planned board + keep-out (rc11/in2keep/zp_planned.sh):
+  0 FAIL (same as without). Only "GND In2" pour area changes (-3.2 mm2); cavity flags the same with and without; no SQ_P
+  line on the plan board (the pocket comes from the finish's via growth); s509 finished board + keep-out: 0 flags K=24, SQ_P
+  In1-In2 69.4 ohm. Installed into gen_fr5k (lanes.py e53ea60c6a5c, rc3_lanes.json 03a90e66259a; flag-off identical; the
+  plan test's copies are *.fr5k_plantest). PREPARED, not launched: fr5k_seeds_go.sh (seeds 511/512, r10_seeds_k.sh,
+  IN2_KEEPOUT=1; seedposts CAVITY_K=24 CLEAN_END=1 CLEAN_ITEM_UNDO=1). It waits for the coordinator.
+- 14:58 fr5k seeds RUNNING (the coordinator 14:5x: plan-board cavity bar replaced by finished-board tests, 0 flags K=24 and
+  SQ_P <= 84 ohm). s511 PGID 2930882 (launched 14:54 by the coordinator's fr5k_seeds_wait 2929850), seedpost 2931338 / seedrep
+  2931352; s512 PGID 2933012 (my fr5k_s512_a24.sh 2931998, 14:57), seedpost 2933200 / seedrep 2933218. Both IN2_KEEPOUT=1
+  (run.log "1 In2 fill keep-outs"), seedposts CAVITY_K=24 CLEAN_END=1 CLEAN_ITEM_UNDO=1. To report when they finish: seed table,
+  gate diff vs s509/s510, cavity K=24 (11 pairs) + SQ_P |Z|, 15_clean round 1 + dangling left, open nets (stopping rule).
+- 15:45 CORRECTION: s511/s512 routed boards are NOT identical (I compared logs, not boards). hardware board 11117/2900 vs 11115/2898 segments/vias; differing nets FF_EN_B, Net-(C506-Pad2), Net-(Q502-G) (plan x 30-35, y 118-133) + a +3V3_PLL jog at (67,17). Only the open sets match. convergence rows corrected. Rule: compare boards (item diff) before writing 'identical'.
+- 16:35 agent 23's ask: cavity K=24 on all pairs of a23/r11/b507/fr5l.kicad_pcb (A'') + fr5l_base + fr5k rails control,
+  filled as fill_planned (planned/a24s_fr5k's .kicad_pro/.kicad_dru beside the board): control = the chain's fr5k exactly (5 flags).
+  fr5l = fr5k's 5 flags (SQ_N 7.667 -> 7.662). Changed: SQ_P's via (plan 42.4,96.8) moves from In2-In3/In3-In4 to the In2-In4
+  cavity (agent 23's C503-Pad2 In3 row ends 0.93 mm from it). Sent to agent 23 with a 1.2 mm ask. l24.sh (2986197) runs
+  In2-In4 at 7.5 GHz: base / fr5l / fr5l + In2 keep-out.
+  CORRECTION to my 14:2x keep-out tests: my plancav/ko refill had NO project rules beside the board (runs/a24s_fr5k has no
+  .kicad_pro; pcbnew used defaults), hence its 7 flags (chain 5) and the +2V5_CML zone_pieces piece. With the run's rules the
+  refill reproduces the chain exactly (rc11/fr5l/cav/fr5k_ctl). The keep-out's zone_pieces on the chain's planned board
+  (zp_planned, 0 FAIL) used the right rules.
+- 16:35 l24: fr5l In2-In4 SQ_P |Z| 7.5 GHz 59 ohm (no flag), with In2 keep-out CUT 178 ohm (no flag); base: SQ_P not in In2-In4. Sent to agent 23 and the coordinator (keep C503-Pad2's In3 row >= 1.2 mm from plan (42.4,96.8)).
+- 16:39 coordinator asked: did the s509 V/VA keep-out run use the run's rules? YES (run.sh copied 16_fields' .kicad_pro/.dru;
+  dru md5 96881cee38a6 equal). Control ctl.sh: s509 refilled no void = the finish's own extract exactly (In2-In4 7.696 flag).
+  V: 0 flags but SQ_P In1-In2 11.25 GHz 109.1 ohm (> 84); VA (+ via A): 0 flags, 69.5 ohm, max 82.2 at 11.50. The keep-out needs
+  via A (in fr5k's plan). fr5k finished boards at K=24 are the final word.
+- 16:41 via-A guard (the coordinator 16:4x, DECISIONS: keep-out never without via A): rc11/in2keep/lanes_guard.py 5d35db521ba9
+  = gen_fr5k lanes.py e53ea60c6a5c + in2_keepout_via() (GND via within 0.05 mm of plan (40.5,97.5) in gen's rc3_slow.json, entry
+  net as lay_slow reads it, less DRONECHIRP_SLOW_SKIP) + the flagged block lays only if found, else prints SKIPPED.
+  Patches: in2keep_guard_on_fr5k.patch (on gen_fr5k's lanes.py) and in2keep_lanes_guard.patch (on gen/lanes.py c58524b9c7da;
+  replaces in2keep_lanes.patch); in2keep_rc3_lanes.patch unchanged. guard_test.py -> guard_test.txt: (1) flag-off trees same vs
+  gen/ and gen_fr5k; (2) 7 plan cases right; (3) guarded block on a board: via A -> 1 area, none -> SKIPPED 0, flag off -> 0.
+  gen_fr5k untouched (s511/s512 finishing).
+- 16:45 fr5l v2 (agent 23, C503-Pad2 entry dropped): cavity K=24 all pairs = fr5k's 5 flags; SQ_P back out of In2-In4; In3 round SQ_P = base; |Z| within 10 % of fr5k. Sent to agent 23 and the coordinator.
+- 17:13 fr5k s511/s512 FINISHED (17:08): 1 open (C507-Pad1); DRC 2 (1 track_dangling +3V3 B 0.28 mm plan (35.9,80.7) =
+  "+3V3 pocket" row dead since the route dropped its +3V3 via (36.2,79.0) (on planned board, gone on routed; same on s509/s510),
+  15_clean peeled 0.1 mm/round to the 12-round cap; + C507 unconnected). 15_clean round 1 through, no round grew (ITEM_UNDO idle),
+  CLEAN_END on (442/819 s). cavity K=24 0 flags; SQ_P In1-In2 69.4 ohm @11.25, peak 82.7 @11.55. dc PASS. New vs s501 triage:
+  return_vias TX1_P GND via (61.90,29.40) not on In4 (my fr5k TX1 In4 box ends x 61.8; x 62.4 clears it, tested on s511: 32 -> 31).
+  Others in triage (TX0_P / OSCinM far, edge_stitch 7 = triage's 7 now that clean deletes the 2 dangling GND vias). Rows appended.
+- 17:18 coordinator queue (17:2x): 1 TX1 In4 box x 62.4 PASS on s511 (zone_pieces 0 FAIL = control, cavity K=24 0 flags,
+  rv 32->31, pp 2/23): rc11/fr5l/tx1e/rc3_lanes_fr5l_tx1e.json acdb2645b069 -> agent 23. 2 staircase: via (36.2,79.0) laid by
+  the rails router, meets nothing, dropped by the route's unused-via cleanup; rows kept by RV_KEEP_PLANNED; trimmed:
+  rc11/fr5l/stair/a24_fr5l_stair.json 99a7063d02db (14 rows) -> agent 23. fr5l v3 cavity fr5lcav3 3075242 running. Next: 3
+  release dry run (rc11/release_dry), 4 clean_drc dead-chain patch.
+- 17:22 fr5l v3 cavity (929bb3e5a1f9): fr5k's 5 flags, SQ_P out of In2-In4, |Z| within 10 %; sent to agent 23 (covers v4). Release dry run: hug moved -5,0 (verify: pure move; --check PASS); anchor_check on the hugged board: 994 drifted (must run before the hug or be told the offset); hole_keepout 0 of 4 PASS; silk_audit.txt written; gates.sh (rc3) on the hugged copy running (3078321).
+- 17:34 Release dry run (rc11/release_dry): gates on the hugged copy = s511's own except anchor (994 drifted: anchor_check, analog_ref, mask_dams use board_info.ORIGIN (30,15); counts unchanged) and sheet PASS; s6_list identical; plan_ends 32 near-miss + 12 free; silk_audit.txt (hits: 2222 silk lines < 0.15 mm, TP404/406/412/851 unnamed, J406/J901/J902 no per-pin labels, H1-H4 refs printed, 149/414 refs nearer another part); gate_table_rc3_vs_rc21.txt (7 not beaten, all ruled or queued). RC2.1 reference is from 12-10 (tools changed since): re-measuring with today's gates (gates_rc21.sh). REPORT.md write refused by the harness (subagent report files): content goes in the hand-back.
+- 17:34 Item 4: rc11/cleanchain/clean_drc.py (79fd77ecc905; patch clean_chain.patch) DRONECHIRP_CLEAN_CHAIN=1 deletes a dangling track's dead chain up to its first joint. v1 had a pad-test bug (GetBoundingBox().Inflate on a SWIG temporary returns garbage: REF_OUT2N walked through U101.9); fixed; replay_cc3.sh running (off_orig/off_copy/end_copy/chain on s511's 14_cav).
+- 17:49 RC2.1 re-measured by today's gates (release_dry/rc21_now): spacing_3w 71->38, decoupling 36->53, + power_vias_dc 22/283, fast_nb 0; no verdict flips. gate_table_rc3_vs_rc21.txt regenerated against rc21_now.
+- 17:49 Item 4: the geometric dead_chain stopped at every staircase step ("touch": 0.1 mm steps under 0.25 mm width), so the staircase still took 12 rounds. Rewritten: dead_chain follows KiCad's own connectivity in memory (TestTrackEndpointDangling(u, True) as DRC's 22; unconnected must not grow per step). chain_test on s511 14_cav: 22 dangling, 0 raise unconnected, the staircase 13 tracks in one go. clean_drc.final.py 6b13435a7141, clean_chain.patch 51c23ff4e731; replay_cc4.sh running (4 runs).
+- 17:56 Item 4 done: replay on s511 14_cav (clean_drc.final.py 6b13435a7141): flags off orig = copy by content (boardcmp 24842/24842, 0 differ); finish flags (END+ITEM_UNDO) copy = s511's own 15_clean by content (24849, 0 differ); + CLEAN_CHAIN=1: 3 rounds (210 s) against 12 (~490 s), 0 items left (s511 left the staircase track), unconnected 1 (C507), 9 chains in round 1 (staircase 13 tracks), no undo; vs s511 15_clean: 6 more dead tracks gone (staircase last, a 0.25 mm in-pad +3V3 stub, a 0.07 mm PLL_SYSREFREQ In3 sliver at its via, 2 U104-OUT1_N overlays of d23ed418), GND bottom +0.10 mm2.
+- 18:2x coordinator queue (after the dry run; rulings: hug anchor/analog_ref/mask_dams from un-hugged gates, RC2.1 ref = rc21_now,
+  plan_ends positive gaps only, CLEAN_CHAIN=1 in fr5l's seed finishes). 1 DONE (sent): the +2V5_CML stubs at U201.12/U301.12
+  are router copper (gen/routes.py fan-out "lines without a via", 0.15 mm from the pad centre, on the plan test's board
+  already, unchanged to 16_fields), redundant over the pad-to-via 0.25 mm copper; join_ends can't see them (no partner end).
+  No plan row to fix: a trim in a finish step or the fan-out skipping pin 12 (fr5m). 2 silk patch: rc11/silk/new/silk.py
+  (DRONECHIRP_SILK_FIX=1: lines to 0.15, H refs hidden, reference-ownership test, TP names by pad / far-face legs, pin
+  labels for J406/J901/J902) on a copy of s511 16_fields: silk_t1.sh 3126062 running. 3 fr5l_seeds_go.sh PREPARED (GO=1
+  guard; agent 23's gen_b507j c733c9e4eac7 / a23f_b507j / 10f12 for now; needs tools/rc3/placement_rc3_10f12.json).
+- 18:4x silk item 2 DONE (report held until after fr5l's launch, the coordinator): rc11/silk/silk_fix.patch eed9a8d1052b
+  (TARGET gen/silk.py 741445eae65b -> 04bc4a1232c6, DRONECHIRP_SILK_FIX=1). On s511 16_fields copy (silk_t4.sh): flag off =
+  orig by content (24849/24849); copper same (15767 items, 0 differ); KiCad DRC 0 silk items (silk checks on); hugged
+  audit: thin lines 2222 -> 0, designators off 149/414 (40 >= 0.5) -> 49/452 (0 >= 0.5, worst 0.45), H refs 4 -> 0, TP names
+  missing 4 -> 1 (TP412 '2V5 CML', on F.Fab; boxed by J702 and 0402s), pin labels J901/J902 on B behind the pins, J406
+  on F.Fab (no room on any side; needs a reserved strip in fr5m's placement). Renders before_/after_{F,B}.png.
+- 18:3x coordinator: HOLD fr5l (v6 had 3 SPI_SCK via pairs 0.015 mm apart); fr5lcav6 3135264 stopped by me; seeds not
+  launched. Ready: rc11/fr5l/cav/fr5lcav7.sh RUN; fr5l_seeds_go2.sh (gen copy md5-checked vs runs/RUN/gen, plan_drc 0 with
+  finish rules, cavity match file, r10_seeds_l.sh, seedpost_l.sh + CLEAN_CHAIN=1). tools/rc3/placement_rc3_10f12.json
+  installed by the coordinator. plan_drc on v6 rails (finish rules): 6 (3 SPI_SCK pairs + +3V3, +5V, U501D--).
+- 18:5x coordinator: fr5l v7 (a23f_b507k, agent 23 PGID 3138368, rc3_slow 6849b510a633, lanes acdb2645b069, placement 10f12
+  9502e7f460f8) plan_drc 1 = the +5V pair (33.85,5.45)/(33.90,5.50) (rc3_supply TRUNK_VIA + routes.py SECOND_FEEDS via),
+  accepted for fr5l only: fr5l_seeds_go2.sh's plan_drc gate now passes exactly that one item (confirmed to main); fr5l's
+  finished board must read 0. Waiting on v7's rails for fr5lcav7.sh a23f_b507k. FEED_SNAP (Phase 2): rc11/feedsnap/
+  feed_snap.patch (TARGET gen/routes.py 8b39fad4f2e0; DRONECHIRP_FEED_SNAP=1: a second-feed via within 0.10 mm of a standing
+  same-net via is taken out and its tracks end on the standing via); fs_go.sh (flag-off / flag-on plan tests on v7's gen)
+  prepared, to launch after fr5l's seeds.
+- 19:1x fr5l v7 cavity (fr5lcav7 3156539, a23f_b507k rails 67e14c085896, K=24 all pairs): fr5k's 5 flags at the same places;
+  SQ_P's via (42.4,96.8) near7 = fr5l_base (out of In2-In4). SQ_P |Z| In1-In2 11.25 GHz 77.7 -> 98.0, In2-In3 49.3 -> 76.1 vs
+  fr5k's plan board: v6/v7 plan SPI_SCK's In3 run (x 46.1-46.2/44.6, y 84-110), absent from fr5k's plan board but identical
+  (6 segments) on s511's finished board (cavity 0 flags there). MATCH written (rc11/fr5l/cav/fr5lcav7.match). plan_drc 1 =
+  the accepted +5V pair. LAUNCHED 19:16 via fr5l_seeds_go2.sh (gen build/rc3/a24s/gen_fr5l_v7 = runs/a23f_b507k/gen, 45 files
+  by md5): a24s_r10s513 3159784, a24s_r10s514 3160919; seedpost 3161106 / 3161282 (CLEAN_CHAIN=1, CAVITY_K 24, FINISH_LINE
+  10f12); seedrep relaunched 3161462 / 3161485 (go2's PID capture missed: seedpost_l.sh exec'd at once). fr5l's finished
+  board must read plan_drc 0.
+- 19:18 FEED_SNAP test chain fs_go.sh 3161740: a24s_fsoff 3162738, a24s_fson 3163914 (v7's gen + feed_snap.patch 83bd816d440d
+  on gen/routes.py 8b39fad4f2e0; only routes.py differs from v7's gen). Bars: fsoff = a23f_b507k by boardcmp; fson plan_drc 0
+  (finish rules), +5V whole, dc +5V no worse than fsoff, power_vias no new item at (33.85,5.45); twin (34.50,5.45) 0.60/0.30
+  0.65 mm (as on s511's finish). Outputs rc11/feedsnap/fs.done.
+- 19:2x coordinator: silk fix installed (gen/silk.py 04bc4a1232c6, bb9007f). (1) DRONECHIRP_SILK_FIX=1 added to
+  phase2_fr5h_flags.txt (release silk pass, un-hugged, before the hug). (2) rc11/silk/fr5l/fr5l_silkpost.sh waiters 3166099
+  (513, on seedpost 3161106) / 3166101 (514, on 3161282): SILK_FIX=1 pass on a 16_fields copy, copper same, DRC, plan_drc
+  (must be 0), hug, silk_audit/2 in+out, gates.sh on the hugged silked copy (10f12), render -> rc11/silk/fr5l/r10s51X/done.txt.
+  (3) rc11/silk/FR5M_SILK.md written (J406 strip 7.5 x 4.5, TP412 5.4 x 1.2, 7 reference strips 3.0 x 1.2).
+- 19:59 FEED_SNAP test DONE (sent): fsoff = a23f_b507k (22849/22849); fson - fsoff = the PH via (33.90,5.50) only; plan_drc
+  1 -> 0; +5V pieces 0/0; power_vias 192 -> 191 (the PH via's own item gone, nothing new at (33.85,5.45): trunk + twin
+  (34.50,5.45) share 2, 0.914 A each); dc +5V 110.81 -> 111.03 mV (2.216 -> 2.221 %, limit 3 %): misses "no worse" by
+  0.22 mV (the via step 1.12 -> 1.36 mV). Recommended accept (finish already ends there; s511 has the same via set).
+- 20:0x coordinator: FEED_SNAP accepted, installed gen/routes.py 83bd816d440d (c13b8cf), Phase 2; dc bar on the finished board. DRONECHIRP_FEED_SNAP=1 added to phase2_fr5h_flags.txt. Waiting on fr5l 513/514 (waiter on seedrep + silkpost).
+- 21:20 fr5l_silkpost.sh exported OMP_NUM_THREADS=2 before cores_ok (nproc -> 2; cores_ok would refuse for 2 h): waiters 3166099/3166101 stopped (mine, before any work), replaced by fr5l_silkpost2.sh 3209931 (513) / 3209933 (514), thread caps on the job lines. (The coordinator has since made cores_ok count with getconf.) fr5l finishes at step 9+ at 20:49.
+- 21:3x fr5l 513/514 FINISHED: DRC 0 (0 viol, 0 unconn, 0 parity) + pieces 0/0 (first RC3 boards at DRC 0); plan_drc finished 0; 15_clean 3 rounds; cavity 0 flagged; dc PASS (+5V 1.913/1.917 %); same gate FAILs as s511 less pieces/drc; return_vias 31; rail_cover 5 (s511 14). Convergence rows in; sent. Waiting on seedreps + fr5l_silkpost2 (SILK_FIX pass + hugged gates).
+- 21:5x coordinator queue (fr5l confirmed, DECISIONS 34cfa22): (1) RC = s514 (same gate table as s513; fanout_moves 9 vs
+  10, s514's set = s513's less C289.2 on +2V5_CML 0.54 mm). (2) Release dry run on s514 after the SILK_FIX pass: copy +
+  silk (copper same 15738/15738, DRC 0, plan_drc 0), hug --verify/--check pass, gates.sh hugged (11 FAIL = the 10 + anchor
+  frame), gate_cmp vs s511 + rc21_now (rc11/release_fr5l/mk_cmp.py -> gate_cmp.txt), s6_list (+moved rows), hole_keepout 0/4,
+  plan_ends 31/12 (positive gaps only the ruled +2V5_CML pair), silk audit as on s511, render looked at.
+  rc11/release_dry/REPORT_fr5l.md written (every FAIL with its ruling; open: pdn's 8 un-numbered ports (record), return_vias
+  gate's reference-plane test (Phase 2), title-block date 2026-12-01 -> --date at the release hug; In2-In4 entries = floating
+  pieces (REFCLK2_P 1 cell 3.94 fF = the log's 1/(wC) exactly; SQ_P 24-cell sliver 94.6 fF, first mode ~29 GHz) ->
+  rc11/release_fr5l/cav_piece.py, cav_cell.py, cav_win.py). (3) moved_rows s514 vs s511 -> agent 23 (0 new runs/crossings).
