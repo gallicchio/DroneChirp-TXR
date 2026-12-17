@@ -4592,3 +4592,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       tools/parity_manifest.json.
     - The 8 shared files newer here are pushed to the ECP5. Each ECP5 copy equalled this repo's previous version,
       so no ECP5 work is overwritten.
+- **Row 5: an --ideal-l section result is a lower bound and is accepted as release evidence (coordinator, 2026-12-17 00:59 by
+  `date`).**
+  - **The bound** (agent 23, s6/ideal_l/bound.py, tx_path_12g's run_one on s514): the five inductors modelled as L||C
+    at the datasheet's minimum SRF (60 fF / 48 fF), and as L alone.
+    - mid.py sweeps C at 0, 0.25, 0.5 and 1 times that value. S2-1 rises steadily with C in every row and band, so
+      L alone is the minimum across real parts.
+    - The pass band differs by 0.01 dB or less.
+  - **Whole path, worst S2-1 over 3.7-12 GHz, L alone, nominal / worst of 300 boards:**
+    - channel A: rows A-D 84.6/75.3, 86.8/75.7, 73.8/64.2, 98.8/77.3;
+    - channel B: 86.0/71.8, 93.1/77.0, 73.4/64.5, 102.4/76.2.
+    - Every row has 24 dB or more in hand against 40.
+  - **Ruling:** an --ideal-l EM section is judged on the L-alone circuit path (row5_eval.py), with the bar on the
+    worse variant.
+  - **Output match:** the worst board, channel B row C, reads -17.34 dB against -17, a thin margin the inductors do
+    not affect (≤ 0.05 dB). It is recorded, and stays on S6's list.
