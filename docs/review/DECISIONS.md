@@ -4787,3 +4787,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     refill ignore OMP_NUM_THREADS.
     - **Rule** (also in cores_ok.sh's header): call cores_ok.sh 4 before each kicad-cli drc or refill, and run one at
       a time per agent.
+- **Row 5 passes on both ports. The LOOP0 pin and CLK_Q2 box leave the base lanes board unchanged (coordinator, 2026-12-17 03:46 by
+  `date`).**
+  - **Row 5 p2 (pod and podB on s514, -50.5 dB):**
+    - Reciprocity holds: |S21| from p1 and |S12| from p2 agree within 0.09 dB below 3.7 GHz. The larger differences
+      are only in the -57 to -80 dB notches.
+    - row5_eval with p2's coupling gives AA 97.7, AB 76.1, AC 59.3, AD 70.7, BA 94.4, BB 71.1, BC 61.1, BD 69.3 dB,
+      within 0.3 dB of p1. **Row 5 passes:** the worst is 59.3 dB against 40.
+  - **lt_b9:** the base gen with pin v8 and the CLK_Q2 box gives b507k's whole lanes board (0 items differ). With
+    lt_v8 exact on v2c, the pin is deterministic on both.
+  - **Budget:** agent 23's kicad-cli calls go through drc_gate.sh: a flock, one at a time, and cores_ok.sh 4.
