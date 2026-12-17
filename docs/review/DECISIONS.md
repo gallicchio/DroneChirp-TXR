@@ -4092,3 +4092,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       J801, at about 3-4 core-h each.
   - **docs/TELEMETRY.md** (shared, pushed to the ECP5): RX_SEL is reported by the gateware and logged in every BLOCK
     record's flags (bit 3) and with each calibration. A recording holds no header, so the flags carry it.
+- **fr5l v7's seeds 513/514 are running (launched 19:16) (coordinator, 2026-12-16 19:20 by `date`).**
+  - **v7's plan test** (a23f_b507k): 0 refused at every stage (early 164, local 755, main 4922, rails 20); rails whole.
+    pp's gates are still running, and agent 23 reports them. A failure there stops the seeds.
+  - **Cavity at K=24** on its rails board: fr5k's 5 flags at the same places, and SQ_P's via out of In2-In4.
+    - SQ_P's In1-In2 |Z| at 11.25 GHz on the plan board is 98.0 Ω (fr5k's plan board 77.7). The cause is SPI_SCK's
+      now-planned In3 run, which fr5k's plan board lacked but s511's route laid.
+    - s511's finished board has the same segments and reads 69.4 Ω with 0 flags. fr5l's finished boards decide
+      against the 84 Ω bar.
+  - **plan_drc:** 1, the accepted +5V pair. fr5l's finished boards must read 0.
+  - **The launch:** gen_fr5l_v7 matches the plan test's gen by md5 (45 files); placement 10f12; seedposts with
+    CLEAN_CHAIN, CAVITY_K=24, CLEAN_END, ITEM_UNDO and GROW_DEDUP.
+  - **FEED_SNAP's test** is running beside them.
