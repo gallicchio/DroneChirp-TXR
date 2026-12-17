@@ -4377,3 +4377,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Queued: identity, gap_model, pp, and corridor on 5 boards. The sampler part is excluded for its ripple.
   - **Phase 2's reproduction test is tightened.** A rails boardcmp can't see route-time code, so every gen_p2 file must
     be either the release gen's by md5, or the release gen's plus gated hunks with flag-off identity shown.
+- **Phase 2: the first gen_p2 failed reproduction. gen_p2 v2 is built under the (a)/(b) rule, and the finish was
+  found to read the live gen/ (agent 24; coordinator, 2026-12-16 23:10 by `date`).**
+  - **gen_p2 v1** (gen/ + the 3 hunks) differs from b507k's rails: 22 items only in p2rep (12 on +3V3_RF around
+    U416/U417) and 1 only in b507k (TX_EN_3V3 F). p2raw is 134/70. So gen/'s ungated code changes the plan, and v1
+    is retired.
+  - **The finish imports M/gen, not the run's gen copy.** So s514's finish ran gen/ as it stood at 20:15.
+    - For the finish's modules (silk, tidy, stitch, placement, bank, rev, board_info, outline, tune), gen_p2 v2 carries
+      what the finish read.
+    - finish_consts.py: the only constants that differ are ones no finish script reads.
+    - **For fr5m:** a gated patch makes the finish read the run's own gen.
+  - **gen_p2 v2** (gen_p2_md5.txt 5df9ceb31ebe): 28 (a), 10 (b), 7 (c).
+    - (b) the bulge hunks (BULGE_W 0); routing with the bulge only, keeping TRACK_NOSTACK's v3 key as s514 ran;
+      routes with the bulge and FEED_SNAP; silk with SILK_FIX; board_info DRONECHIRP_NETLIST.
+    - lanes.py's via-A guard is inert in fact.
+    - (c) the 7 schematic-side files are gen/'s, which no fr5l stage imports.
+  - **Tests running** (PGIDs 3270156, 3276865):
+    - p2v2's rails against b507k;
+    - p2v2fr, a full route with seed 514, against s514, judged against the p2ctl control (the release gen, same env);
+    - the schematic regenerated from both gens against frozen_hw_rc3_11.
+  - **Installing gen_p2 drops some repo changes.**
+    - rc3_place's R506 row, C436/C442/C541 on F and the C413/C416/C419 NR/SS rows, and routing's v4 key, return as
+      gated hunks in fr5m.
+    - Q501's 9e/9f conditionals (the retired zt line), rf_launch (same AST) and rc3_split_close's tables (s514 uses
+      "none") are dropped.
