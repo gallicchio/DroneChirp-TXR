@@ -4707,3 +4707,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The combined plan test a23f_fr5m (PGID 3412214) gates it before it goes to agent 24.
   - **Docs figures overwritten by S6 runs:** serdes_eye.png (restored by agent 23) and clock_paths.png (12-16
     23:58; restored by the coordinator, copy in s6/out/). Every sim call now passes an explicit image path.
+- **fr5m: the C430 and R455 2.0 mm moves are dropped, gnss_splitter's placed walk is committed, and the finish-gen
+  patch needs a finish test (coordinator, 2026-12-17 02:43 by `date`).**
+  - **Agent 24's a24s_m1pt** (fr5m's gated code plus the In4 tab and SILK_FARPAD, C430 0.55 mm south, R455 2.0 mm
+    north) breaks the plan:
+    - SLOW ROW REFUSED 16; LOOP0 re-planned 35.0 -> 43.0 mm; plan_drc 1 (GND vias 0.05 mm apart).
+    - The cause is the fan-out, which runs before the lanes. C430's moved pads take new via spots, the later fan-outs
+      shift, and a GND via lands on LOOP0's via spot. R455.2's fan-out via lands on S_TRIG's rows.
+    - The same set without the moves (a24s_m2pt) keeps b507k's LOOP0.
+  - **Ruling:** the C430 move is dropped. TP412 loses its name; its reference and the test pad stand.
+    - The 2.0 mm north R455 move was already superseded by the jack-line site at plan (75.6, 145.2), which plans its
+      tie via. That site is judged by agent 23's jk3 and a23f_fr5m standing lines.
+    - corridor.py's moved-part check is to include the fan-out vias a moved part brings, not just its pads.
+  - **The flags-off full route of fr5m's gated code** (TROM_RESERVE, NEAR_AUDIT, TRACK_NOSTACK_NM, SILK_FARPAD) is
+    identical to p2ctl (24102/24102). rc3_place's NEAR table with NEAR_AUDIT on equals the pre-install gen's (118
+    rows).
+  - **The finish reading the run's gen** (rc11/fr5m/fingen/finish_gen.patch, plus finish_gen_clean_drc.patch;
+    DRONECHIRP_FINISH_GEN):
+    - The gate-stripped AST equals the base in all 14 files. That is necessary but not enough.
+    - Before install: a finish rerun of s514's routed board with FINISH_GEN = s514's run gen must give s514's
+      16_fields item for item.
+  - **sim/gnss_splitter.py** (home=DroneChirp-TXR): agent 24's revision 10 placed-board walk from gen/rc3_split.py
+    (12-11) replaces phase 1's estimate. It is committed with its figure docs/images/sim/gnss_splitter.png
+    (06af67af10ad).

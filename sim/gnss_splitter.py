@@ -23,7 +23,8 @@ files, de-embedded to the part); the GNSS SMA launch of sim/gnss_chain.py (openE
 the 50 ohm CPWG of sim/filters_bank.py for the copper; the ESD part as esd_y below (revision 10's ESD103-B1-02EL at
 both jacks: 0.13 pF + 0.3 nH, its data sheet; gnss_chain.esd_y, a parity file, keeps the PESD0402V05's 0.05 pF); the
 resistors as rfparts.Resistor.
-The copper lengths are this file's LAYOUT until the placed board's walk replaces them (phase 2).
+The copper lengths are LAYOUT: the placed board's walk (gen/rc3_split.py, phase 2), each shunt at its own tap; the
+first estimate's lengths are LAYOUT_PHASE1.
 
     ~/.local/micromamba/envs/em/bin/python sim/gnss_splitter.py [--opt]     -> build/gnss_splitter.json, docs/images/sim/
                                                                             gnss_splitter.png
@@ -100,16 +101,30 @@ def _scan_models():
 
 for _k, _v in _scan_models().items():
     MODELS.setdefault(_k, _v)
-# The copper (mm of 50 ohm CPWG on F.Cu), until the placed board gives its walk.  The splitter's parts sit end to end
-# with 0.5 mm of line between pads; the pod's branch keeps today's run to C701 and the SAW (gnss_chain's walk: about
-# 29 mm on F.Cu and 5 mm on In2, here all as F.Cu line); the UBLOX branch is the new jack's run below the old one.
-LAYOUT = dict(jack_to_node=2.0, node_to_split=1.5, split_gap=0.5, pod_to_c701=27.0, c701_to_saw=2.0,
-              ub_to_block=4.0, block_to_jack=3.0)
+# The copper (mm of 50 ohm CPWG on F.Cu).  Phase 1's estimate: the splitter's parts end to end with 0.5 mm of line
+# between pads, the ESD part and the choke at the jack.
+LAYOUT_PHASE1 = dict(jack_to_node=2.0, node_to_split=1.5, split_gap=0.5, pod_to_c701=27.0, c701_to_saw=2.0,
+                     ub_to_block=4.0, block_to_jack=3.0)
+# (pod agent 24, 2026-12-11) the placed walk, gen/rc3_split.py (lane 0; lane 1 its mirror): J701's pin south 4.2 mm to
+# D701's pad, 1.35 mm on to L754's (the node), 0.93 mm south and 1.2 mm east to C750 (Cc), 1.02 mm to the bar where
+# the arms part; the arms' gaps 1.45 / 1.02 / 0 mm (1.0 each here); the pod's output north, west, north and east to
+# C701 (27 mm, its old run's length); the receiver's output 0.94 mm to C755, 1.84 mm on to L755's pad, 4.085 mm on to
+# D702's, J703's pin 4.35 mm on (10.28 mm from C755).  Against Phase 1's lengths it costs 0.26 dB of margin with the
+# first values (the ESD part and the choke 4.2-5.55 mm down the line, not at the pin); the values were retuned for it.
+# (20:40: J703 at 14.0 mm below J701, the owner's torque-wrench pitch, not 12.7: the run south 1.3 mm longer, D702 with
+# the jack; it was 2.785 / 8.98 mm, LAYOUT_12P7)
+LAYOUT = dict(jack_to_esd=4.2, jack_to_node=1.35, node_to_split=2.13, cc_to_tee=1.02, split_gap=1.0, pod_to_c701=27.0,
+              c701_to_saw=2.0, ub_to_block=0.94, block_to_jack=10.28, ub_block_to_choke=1.84, ub_choke_to_esd=4.085)
+LAYOUT_12P7 = dict(LAYOUT, block_to_jack=8.98, ub_choke_to_esd=2.785)
 CHOKE_PAD_K = lambda name: 2.4 if "0603" in name else 1.0   # an 0603's pad (0.8 x 0.9 mm) against an 0402's (0.5 x 0.6)
 PAD_C = 0.03e-12                       # each 0402 pad's excess capacitance on the line, beyond the vendor's de-embedding
 CHOKE = "39nH 0603"  # (2026-12-11, the ideal-diode bias: LQW18AN39NG80D, 0.16 ohm max; 47 nH 0402 was 0.648)
 TOPO = "w2"
-VALUES = dict(L1="9.5nH", L2="7.5nH", Cc="1.6pF", Cm="1.9pF", Co="1.0pF", R1=120.0, R2=270.0)
+# (2026-12-11, the placed walk) Cc 1.6 -> 1.5 pF, Cm 1.9 -> 1.6, Co 1.0 -> 0.7, L2 7.5 -> 7.6 nH: a search over the
+# stocked Murata steps (worst of the SAW's VSWR 1.2 and 1.8, then 200 tolerance draws); Phase 1's values on the placed
+# walk: margin 0.05 dB, worst draw -0.12, at VSWR 1.8 -0.88
+VALUES = dict(L1="9.5nH", L2="7.6nH", Cc="1.5pF", Cm="1.6pF", Co="0.7pF", R1=120.0, R2=270.0)
+VALUES_PHASE1 = dict(L1="9.5nH", L2="7.5nH", Cc="1.6pF", Cm="1.9pF", Co="1.0pF", R1=120.0, R2=270.0)
 TOL_C = {}                             # pF, where a stocked grade is wider than W (+-0.05 pF): none now
 ALTERNATIVES = {
     "w1 one section (8.2 nH, 3.3/1.6 pF, 100 ohm)": dict(topo="w1", values=dict(L="8.2nH", Cc="3.3pF", Co="1.6pF", R=100.0)),
@@ -256,8 +271,13 @@ def lane(values=VALUES, layout=LAYOUT, choke=CHOKE, f=F, ideal_parts=False, spli
     padc = lambda node, k=1: N.z(node, "gnd", 1 / (1j * w * PAD_C * k))
     # the ANT jack: the launch with its voids, the ESD part at the pin (gnss_chain's model, as its input_net)
     N.abcd("antc", "jp", rp.cascade(TP.launch_abcd(f, GC.LAUNCH["void"], from_board=False), TP.line(f, -TP.LAUNCH_PAD_MM)))
-    N.z("jp", "gnd", 1 / esd_y(f))
-    N.line("jp", "node", lay["jack_to_node"])
+    # (phase 2, the placed walk) the ESD part "jack_to_esd" mm down the line from the pin (0: at the pin)
+    je = "jp"
+    if lay.get("jack_to_esd", 0.0) > 0:
+        je = "je"
+        N.line("jp", je, lay["jack_to_esd"])
+    N.z(je, "gnd", 1 / esd_y(f))
+    N.line(je, "node", lay["jack_to_node"])
     # the bias choke to the cathode, which its 100 nF and 100 pF hold at RF ground (the 100 pF's model; the 100 nF in
     # parallel makes it lower still below its own resonance, so the 100 pF alone is the worse case)
     if choke:
@@ -284,10 +304,14 @@ def lane(values=VALUES, layout=LAYOUT, choke=CHOKE, f=F, ideal_parts=False, spli
         for nd in ("s", "o1", "o2"):
             padc(nd, 2)
     else:
-        N.line("node", "s", lay["node_to_split"])
+        # (phase 2) Cc "cc_to_tee" mm short of the point where the arms part (0: at it)
+        sc_ = "s" if lay.get("cc_to_tee", 0.0) <= 0 else "sc"
+        N.line("node", sc_, lay["node_to_split"])
         gl = lay["split_gap"]
-        N.z("s", "gnd", val("Cc"))
-        padc("s", 2)
+        N.z(sc_, "gnd", val("Cc"))
+        padc(sc_, 2)
+        if sc_ != "s":
+            N.line(sc_, "s", lay["cc_to_tee"])
         secs = [("L", None)] if topo == "w1" else [("L1", "Cm"), ("L2", None)]
         for k, o in ((1, "o1"), (2, "o2")):
             prev = "s"
@@ -327,12 +351,21 @@ def lane(values=VALUES, layout=LAYOUT, choke=CHOKE, f=F, ideal_parts=False, spli
     N.line("o2", "b1", lay["ub_to_block"])
     N.z("b1", "b2", part_z("33pF", f))
     padc("b1"); padc("b2")
-    N.line("b2", "u", lay["block_to_jack"])
+    # (phase 2, the placed walk) the choke "ub_block_to_choke" mm past the block and the ESD part "ub_choke_to_esd"
+    # mm past the choke, block_to_jack the whole run (None: both at the jack, as drawn first)
+    if lay.get("ub_block_to_choke") is None:
+        N.line("b2", "u", lay["block_to_jack"])
+        uc = ue = "u"
+    else:
+        uc, ue = "uc", "ue"
+        N.line("b2", uc, lay["ub_block_to_choke"])
+        N.line(uc, ue, lay["ub_choke_to_esd"])
+        N.line(ue, "u", lay["block_to_jack"] - lay["ub_block_to_choke"] - lay["ub_choke_to_esd"])
     if choke:
-        N.z("u", "an1", part_z(choke, f))
+        N.z(uc, "an1", part_z(choke, f))
         N.z("an1", "gnd", part_z("100pF", f))
-        padc("u", CHOKE_PAD_K(choke))
-    N.z("u", "gnd", 1 / esd_y(f))
+        padc(uc, CHOKE_PAD_K(choke))
+    N.z(ue, "gnd", 1 / esd_y(f))
     N.abcd("u", "ubc", rp.cascade(TP.line(f, TP.LAUNCH_PAD_MM), TP.launch_abcd(f, GC.LAUNCH["void"], from_board=True)))
     return N, ["antc", "saw", "ubc"]
 
@@ -469,6 +502,19 @@ def main():
                                                       at_mhz=round(float(F[INB][np.argmin(rl50[INB])] / 1e6), 1))
     print("SAW VSWR 1.8: margin %.2f dB; antenna RL over the band with the pod port at 50 ohm: %.1f dB" % (
         res["chosen_saw_vswr_1.8"]["margin_db"], rl50[INB].min()))
+    # Phase 1's values on the placed walk, and on Phase 1's own lengths (what the retune answered)
+    for key, kw in (("phase1_values_placed_walk", dict(values=VALUES_PHASE1)),
+                    ("phase1_values_phase1_layout", dict(values=VALUES_PHASE1, layout=LAYOUT_PHASE1))):
+        lay_ = dict(LAYOUT_PHASE1, **kw["layout"]) if "layout" in kw else LAYOUT
+        if "layout" in kw:      # Phase 1's lengths: none of the walk's tap keys
+            globals()["LAYOUT"], keep = lay_, LAYOUT
+        N, P = lane(values=kw["values"], layout=lay_)
+        S_ = N.solve(P)
+        res[key] = dict(margin_db=round(margin(figures(S_, vswr_in=a.vswr)), 2),
+                        margin_saw_vswr_1_8_db=round(margin(figures(S_, vswr_in=1.8)), 2))
+        if "layout" in kw:
+            globals()["LAYOUT"] = keep
+        print(key, json.dumps(res[key]))
     # tolerance: every L +-2 % (the G grade), every C +-0.05 pF (the W grade), every R +-1 %, each part on its own,
     # each pad's excess capacitance 0.6..1.6 times PAD_C; 200 draws
     rng = np.random.default_rng(10)
