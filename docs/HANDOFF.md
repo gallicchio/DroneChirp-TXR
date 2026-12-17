@@ -82,6 +82,30 @@ Read these, in this order:
     - gen/ against the run copies: phase2_threeway.txt.
   - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
     bring the owner 8 layers or an I2C expander, with numbers.
+- **Wednesday evening (to 2026-12-16 21:5x by `date`): fr5l closes routing.** Its finished boards s513 and s514
+  (build/rc3/finish/f_a24s_r10s51{3,4}/16_fields) are the first RC3 boards with KiCad DRC 0 and 0 nets in pieces.
+  - **Open nets by round:** 5/6, 4/5, 2/2, 3/3, 3/3, 1/1 (fr5k), **0/0 (fr5l)**. The stopping rule is met.
+  - **What closed C507-Pad1** (option A″): R145 moved (placement 10f12), C507-Pad1 and HEAT2_SET in G1's two In2
+    lanes, DET_B_ADC on S, NRST and SPI_SCK planned.
+  - **plan_drc now counts same-net vias 0.001-0.10 mm apart.** fr5l v6 put three SPI_SCK plan vias 0.015 mm beside
+    gen's fan-out vias. v7 dropped them, and DRONECHIRP_FEED_SNAP removes gen's own +5V pair at the source.
+  - **Cavity:** SQ_P In1-In2 69.5 Ω at 11.25 GHz (bar 84), 0 flagged at K=24. dc passes (+5V 1.91 %).
+  - **New gated changes:**
+    - gen/silk.py DRONECHIRP_SILK_FIX (0.15 mm lines, reference ownership, TP names, J901/J902 pin labels);
+    - gen/routes.py DRONECHIRP_FEED_SNAP;
+    - the launch_sma gnd_vias option;
+    - TELEMETRY.md now logs RX_SEL (P28's same-state rule).
+  - **S6 EM on s511:** GNSS 20 of 22 pass. The TX lanes fail into UBLOX outside L1 under the +6 dB pair bound (63.0-63.7
+    against 67 dB).
+    - The phase-kept differential reads 79-81 dB. It is held for a convergence check and a common-mode basis
+      before it can become the bar.
+    - A geometry diff, f5 against s511, looks for a cheap fix in fr5m.
+    - Row 7's clock swing is being rerun at the measured gaps. The TX eye, pair_skew and P28's loopback eye pass.
+  - **Next:**
+    - the release dry run on the chosen fr5l board, with every FAIL fixed or covered by a named ruling;
+    - S6's bank boxes on that board;
+    - fr5m's silk strips (rc11/silk/FR5M_SILK.md);
+    - Phase 2 (commit gen/, the flags list, parity).
 - **Wednesday afternoon (to 2026-12-16 14:55 by `date`).** Owner prompt 104 asked whether the work was progressing or
   flip-flopping.
   - **Open nets on finished boards by plan round:** fr5c 5/6, fr5d 4/5, fr5g 2/2, fr5h 3/3, fr5j 3/3. fr5h and fr5j
