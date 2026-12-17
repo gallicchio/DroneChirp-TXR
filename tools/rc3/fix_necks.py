@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fix_necks.py IN OUT [--no-drc] [--no-ps] -- v2 (Pod layout agent 23f, 2026-12-17; the coordinator's order "fix_necks", finish.sh's
+"""fix_necks.py IN OUT [--no-drc] [--no-ps] -- v2e (Pod layout agent 23f, 2026-12-17; the coordinator's order "fix_necks", finish.sh's
 "necks" step under DRONECHIRP_FIX_NECKS=1) same-net copper narrower than 0.127 mm made solid or opened, so KiCad's DRC
 reads no connection_width item once gen's min_connection is 0.127.  KiCad's Python.
 
@@ -24,7 +24,8 @@ FIXES, each one spot (X and Y the two items):
   zone fills are not moved: a spot on a fill is reported (a zone setting or the fill's neighbours, not a track).
 Each fix is checked against other nets' tracks, vias and pads (netclass clearance) before it is made; then KiCad's DRC
 (refilled) judges: a fix near any new violation, or that grows the unconnected count, is taken back and the DRC run
-again (up to 3 rounds).  The zones are refilled before OUT is written.  PAIR_SKEW (v2): sim/pair_skew.py runs on IN
+again (up to 3 rounds).  (v2e) KiCad's report is put in a fixed geometric order first (drc_sorted), so the fixes, and a
+seeded finish's new UUIDs, come in the same order every run.  The zones are refilled before OUT is written.  PAIR_SKEW (v2): sim/pair_skew.py runs on IN
 before and on OUT after (the system python3, KiCad's AppImage paths taken out of its environment); a pair whose skew
 moves more than 0.5 ps, or that passed and no longer does (or is no longer measured), fails the run.  Exit 0 done, 1 a
 spot left (listed), 2 KiCad's unconnected count grew, pair_skew failed as above, or pair_skew could not run (OUT not
@@ -73,7 +74,27 @@ def kicad_drc(board_path, min_conn=None):
         subprocess.run(kienv.cli() + ["pcb", "drc", "--refill-zones", "--format", "json", "--severity-all", "--units",
                                       "mm", "-o", j, os.path.join(t, "b.kicad_pcb")],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return json.load(open(j))
+        return drc_sorted(json.load(open(j)))
+
+
+def _item_key(i):
+    p = i.get("pos") or {}
+    return (round(float(p.get("x", 0.0)), 4), round(float(p.get("y", 0.0)), 4), i.get("description", ""), i.get("uuid", ""))
+
+
+def drc_sorted(d):
+    """(v2e) KiCad's report in a fixed order: each entry's items by their rounded positions, then description (then UUID),
+    and the entries by their items' keys, then type and description.  KiCad lists them in a different order each run, and
+    the fixes follow this order (and with a seeded UUID generator the new copper's UUIDs, so the saved bytes)."""
+    for k in ("violations", "unconnected_items", "schematic_parity"):
+        lst = d.get(k)
+        if not isinstance(lst, list):
+            continue
+        for v in lst:
+            if isinstance(v.get("items"), list):
+                v["items"] = sorted(v["items"], key=_item_key)
+        lst.sort(key=lambda v: (tuple(_item_key(i) for i in v.get("items") or []), v.get("type", ""), v.get("description", "")))
+    return d
 
 
 def vkey(v):

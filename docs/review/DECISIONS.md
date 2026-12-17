@@ -5187,3 +5187,14 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - finish_seed is rebased as seed3 (1422063e9b15; finish.sh 4ffcc62437f6 -> 4bebee762652).
   - **fr5n2 seed 518** (a24s_n2s518) routed clean: DRC 0, plan_drc 0, 32 violations (as n2s517), lanes_same 12/12,
     REFUSED 659. The finishes for n2s517 (12:49) and the 515 necks2 rerun (12:56) are running with fix_necks v2d.
+- **fix_necks v2e is installed: KiCad's DRC report is sorted geometrically before use (coordinator, 2026-12-17 13:14 by `date`).**
+  - Seeded twice on 515's first-pass 15_clean: byte-identical (183888ea0612).
+  - Against v2d, with UUIDs masked, one item differs on 515 and s514. It is a GND fill crack that KiCad lists twice
+    (0.0122 and 0.0002 mm), and v2e patches the same one of the two every time. The other 8 fixes are the same copper.
+  - **Installed:** tools/rc3/fix_necks.py 4cc5341072fd -> 98c8d74facfd. The v2d copy is in
+    build/rc3/a23/r11/necks/pre_install_v2/fix_necks_v2d.py.
+  - **Which version each running finish used:**
+    - 515's necks2 rerun had passed its clean step, so it ran v2d.
+    - Ticket 5 (a23f_n2s517) was at step 6, so its clean step runs v2e. Its clean log's fix order shows which: v2e
+      fixes GND first.
+    - seedfin S3/S4 may now start.
