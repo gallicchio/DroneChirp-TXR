@@ -4950,3 +4950,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **A/B/C:** ends through 11_grow are byte-identical across A, B and C.
   - **DroneChirp-ECP5's gen/project.py** also sets min_connection 0.0. Once TXR's neck tools are proven, the same
     neck scan runs on the ECP5 board before any ECP5 release.
+- **Correction: C447.1 is soundly joined, and there is no open on any board. The earlier "release blocker" entry
+  overstated the finding (coordinator, 2026-12-17 07:15 by `date`).**
+  - C447.1's stub ends inside R463.2's pad, a 0.54 × 0.64 mm pad at KiCad (80.438, 95.325) whose centre FF_NTC_B_P's
+    trunk crosses.
+    - The stub overlaps the pad over 0.108 mm of its length at its full 0.15 mm width. The 0.064 mm graze to the
+      trunk lies inside the pad's copper.
+    - Checked by the coordinator from s514's 16_fields.
+    - The coordinator had checked only the neck's width, not agent 23's "only join" claim, and said "confirmed"
+      too broadly.
+    - Agent 23's scan joined pads only by track ends inside a pad's box; it is rebuilt to see tracks passing through.
+  - **What stands:**
+    - KiCad DRC with min_connection 0.127 gives 10 connection_width items on s514 and 7 on s501: LOOP1_P's via touch,
+      +3V3_SZG at J1.40, +3V3, +3V3_RF, G1_VT, and 5 GND-fill items. None is an only join.
+    - The rebuilt gate on s514: 0 only joins and 15 loop short-cuts under 0.127 mm.
+    - **LOOP1_P's via touch** (0.060 mm) makes LOOP1's length fab-dependent. It gets a clear gap of at least
+      0.127 mm, matching pair_skew's loop model (P 14.9 mm on B).
+  - **s514's status reverts:** releasable as before, subject to the standing rulings. fix_necks remains ordered so
+    that min_connection 0.127 can be enforced and LOOP1's topology is fixed. Its target is KiCad's connection_width
+    items plus the gate's load-bearing list.
