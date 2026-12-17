@@ -4816,3 +4816,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Budget:** agent 24's kicad-cli calls take one flock, call cores_ok.sh 4, and are pinned to 4 cores.
   - **fr5m integration** waits for agent 23's package (A or B per the Q2_SIDE stopping rule). The 02:44 package is
     superseded.
+- **Seeded finish steps repeat byte for byte. The A/B/C finish-gen test is running (coordinator, 2026-12-17 04:15 by `date`).**
+  - **seedchk:** join_ends and widen_net's +3V3_PLL pass give the same md5 twice when seeded. Unseeded, the PLL pass
+    varied by 3 widths.
+    - Seeds are per invocation: FG_KIID_SEED plus a crc32 of the script and its arguments, so steps don't reuse each
+      other's UUIDs.
+  - **fgab** (PGID 3494998): s514's finish, all 16 steps plus gates, as A, B and C. Report in fingen/fgab.txt.
+  - **UUID-keyed logic** sits in 8 finish scripts (clean_drc 34 sites, grow_vias 11, fix_vias 10, and others), so a
+    seeded launcher in finish.sh is the smaller fix.
+    - **Approved** as a gated patch after A/B/C. Its test: seeded twice, byte-identical; flag off, equal to unseeded
+      by boardcmp at the non-copper steps.
