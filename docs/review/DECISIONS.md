@@ -4250,3 +4250,29 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr5m's items, if a round is needed (silk strips, the UBLOX fix if (b) finds one);
     - Phase 2: commit gen/ and the flags list, the parity push, CAVITY_K=24 as the default;
     - the owner's word before any upload or order.
+- **S6 interim: (a) is corrected to the per-leg reference; the skew basis is DS187's TOSKEW; (b)'s what-ifs are
+  running; S6 may use 8 cores (coordinator, 2026-12-16 21:55 by `date`).**
+  - **(a) Agent 23 corrected its own figures.** The pair bound's reference is per leg, so a ± drive couples
+    |S_P-S_N|, 3 dB more than the mixed-mode figure sent at 21:3x. On s511, L1/outside L1 against 59/67:
+    - lane 0: pair bound 64.0/63.7; in phase 65.7/65.4; diff 78.3/78.2; diff+skew 75.9/75.9;
+    - lane 1: pair bound 63.0/63.0; in phase 65.2/65.1; diff 75.9/75.8; diff+skew 73.7/73.7.
+  - **The CM basis:** DS187 v1.21 Table 85, TOSKEW (TXP/TXN intra-pair skew) at most 12 ps. UG482 gives no CM, P/N
+    imbalance or intra-pair figure.
+    - **The method under test:** |S_P-S_N| + (2 sin(πfτ) + 0.05)·max|S|, with τ = 12 ps + the carrier's intra-pair
+      skew + the pod's measured skew. The carrier's skew comes from SYZYGY's pair-matching requirement, else an
+      assumed 5 ps; the 5 % amplitude imbalance is assumed.
+    - It becomes the bar only if lane 1's excitation 11 agrees within 1 dB across -50/-60/-70 dB cuts (rerun, PGID
+      3221027).
+  - **(b) Three candidate causes of the drop from f5 to s511:**
+    - J703/J803 and D702/D802 sit 1.3 mm south, so the UB line is 10.27 mm against 8.97. That alone covers lane 1's
+      -2 to -3 dB.
+    - TX0's meander gained a west lobe about 1.2 mm from FB750/C761.
+    - 7 new control nets (In3/B) cross lane 0's window, and 5 cross lane 1's.
+    - The what-ifs l0Dbus, l1Dbus and l0Nlobe are running (s6/vq.sh, PGID 3228894). Routing fixes are preferred to
+      moving the jacks back north.
+  - **Row 5:** section_12g on s511 diverged (energy -17 -> +40 dB, a late-time instability with the lumped L||C).
+    - It is rerun on s514 with an energy watchdog, and --ideal-l if it grows again.
+    - The Nov 26 pod run's end condition (energy or step cap) is to be checked.
+  - **Carried to s514:** rows 1, 2 and 6 (copper within 8 mm of J701/J801 is identical; the lane boxes differ only by
+    sub-0.1 mm jogs and +3V3_PLL widths). Rows 3, 4, 5 and 7 run on s514.
+  - **Cores:** S6 EM may use up to 8, each launch through cores_ok at nice 19. Bell's load was 11 of 32.
