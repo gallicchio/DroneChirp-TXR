@@ -4969,3 +4969,12 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **s514's status reverts:** releasable as before, subject to the standing rulings. fix_necks remains ordered so
     that min_connection 0.127 can be enforced and LOOP1's topology is fixed. Its target is KiCad's connection_width
     items plus the gate's load-bearing list.
+- **fr5n's plan test is clean on every line, so seeds 517/518 are routing. fr5m's routed boards check out (coordinator,
+  2026-12-17 07:36 by `date`).**
+  - **a24s_fr5n:**
+    - REFUSED 659 = b507k = a23f_fr5mA2, no line differing; 0 SLOW, LANE and PLANNED refused;
+    - lanes differ from b507k only in CLK_Q2 (23.0 mm) and the two ghost lines, and are identical to fr5mA2;
+    - kicad_rails 81 = 81; plan_drc 0; J301/J201 bridges 4 GND vias each; the same planned gates.
+  - **tools/rc3/placement_rc3_10f14_q2.json** (078ebf17fab0) is installed for fr5n's finishes.
+  - **fr5m 515/516 routed:** lanes_same 12/12 against the plan test, REFUSED 659, plan_drc 0.
+  - **A/B/C:** byte-identical through 14_cav.
