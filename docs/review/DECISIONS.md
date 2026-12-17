@@ -4860,3 +4860,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     pass. Plan test a24s_fr5m started at 04:17.
   - **S6 still open:** strip_r10 and row 7 on fr5m's finished boards, and TX clock lane 1's row 7 item until
     Q2_SIDE lands.
+- **fr5m's plan test is clean. Seeds 515/516 are routing. Their finish waits for the finish-gen install rather than a
+  partial live gen (coordinator, 2026-12-17 05:00 by `date`).**
+  - **a24s_fr5m** (gen_fr5m: 9c6c2d9, NEAR_AUDIT, TRACK_NOSTACK_NM and package B; placement 10f13):
+    - REFUSED 659 = 659, no line differing; 0 SLOW, LANE and PLANNED refused;
+    - lane lines identical; kicad_rails 81 = 81; plan_drc 0;
+    - J301's bridge 4 GND vias and nothing else;
+    - the same planned gates as b507k.
+    - Its rails board differs from a23f_fr5mB by exactly the items agent 24's three flags made on b507k.
+  - **tools/rc3/placement_rc3_10f13.json** (4a5637022ea1) is installed.
+  - **The finish's gen:** the guard log shows it reads tune, tidy, rev, outline, board_info, placement, rc3_place,
+    revb_plan, decap_plan, stitch and bank.
+    - gen_fr5m differs from the live gen in placement.py, rc3_place.py, tune.py, silk.py, routing.py, rc3_lanes.json
+      and rc3_slow.json.
+    - Installing only tune and silk would give a mixed finish. **Ruling:** fr5m's finishes wait for finish_gen
+      (installed once the A/B/C test passes) and read the run's own gen. The seeds take longer to route than A/B/C
+      takes to run.
