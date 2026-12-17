@@ -82,6 +82,30 @@ Read these, in this order:
     - gen/ against the run copies: phase2_threeway.txt.
   - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
     bring the owner 8 layers or an I2C expander, with numbers.
+- **Thursday morning (to 2026-12-17 08:4x by `date`): fr5m and fr5n are routed, and S6 rows 3-5 pass on s514.**
+  - **S6 EM on s514:** rows 3 and 4 (both filter banks) and row 5 (output sections, both ports) pass. The worst is
+    row 5's 59.3 dB against 40.
+  - **fr5m** (package B: the J301 jack line with R455 north of the slot; TROM_RESERVE; SILK_FARPAD; the In4 tab;
+    agent 24's gated code):
+    - The plan test matches b507k on every standing line.
+    - Seeds 515 and 516 routed with 0 in pieces. They are finishing.
+  - **fr5n** (fr5m plus Q2_SIDE v2c, LOOP0 pin v8 with ghost_vias, the CLK_Q2 box):
+    - The plan test is clean, and TX clock lane 1 is -0.21 dB on the rails board.
+    - Seeds 517 and 518 routed with 0 in pieces. They finish next.
+  - **New in the finish:**
+    - finish_gen: the finish reads its run's own gen. Seeded A/B/C was byte-identical at all 16 steps.
+    - fix_necks with neck_gate: same-net joins under 0.127 mm are made solid or opened. gen/project.py's
+      min_connection is 0.127.
+    - Every finish sets DRONECHIRP_FIX_NECKS=1. A seeded, byte-repeatable finish (finish_seed) is in test.
+  - **Findings, in DECISIONS:**
+    - Ripped trial vias leave hidden via bans, which explained LOOP0's moves. They are now explicit (ghost_vias).
+    - KiCad UUIDs made finish reruns unrepeatable.
+    - KiCad's min_connection was 0.
+    - The C447 "open" was withdrawn: the stub ends in R463.2's pad.
+  - **Next:**
+    - S6 strip_r10 and row 7 on fr5m's and fr5n's finished boards;
+    - the release dry run on the better of them;
+    - release_hug.sh.
 - **Thursday night (to 2026-12-17 00:5x by `date`): s514 is the release candidate, and the repo now rebuilds it.**
   - **The release dry run on s514** (build/rc3/a24s/rc11/release_dry/REPORT_fr5l.md): DRC 0 and 0 in pieces. Each of
     its 11 FAILs has a named ruling, and pdn's 8 open ports now pass Z×I one by one. release_hug.sh stamps the date
