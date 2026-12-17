@@ -4314,3 +4314,30 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       example. So the assumed 5 ps carrier skew stands.
     - On s511: lane 0 74.4 dB, lane 1 72.3 dB, against 67. The pair bound reads 63.7/63.0. This waits for conv.
   - **P27's plan_in** runs on a23f_b507k's planned board, since s514's gen is md5-identical to b507k's.
+- **return_vias judges each transition's own reference planes (gated); the release hug script is approved; Phase 2
+  found that the repo's gen/ cannot rebuild fr5l's plan (agent 24; coordinator, 2026-12-16 22:11 by `date`).**
+  - **tools/launch_check.py** 2ceb4cb6cbaf -> 51fac405190d (rv_refplanes.patch), gated by DRONECHIRP_RV_REFPLANES=1.
+    It is identical with the flag off on five boards (s514 hugged and un-hugged, s513, s511, RC2.1).
+    - **Flag on:** s514 31 -> 27, with UNJOINED 5 -> 1. G1_MQB, RX0_N, G0_INJP and TX1_N missed only B, which none of
+      them references.
+    - **The one left is real.** TX0_N (15.70, 31.20), In2<->In3 with references In1/In4: its GND via (16.37, 30.53)
+      stops 0.55 mm short of In4's fill at the slot edge. RC2.1 has the same item. **fr5m item:** grow In4's edge
+      to that via, as for TX1's polygon.
+    - It goes in the release flags. launch_check.py is shared, so the Phase 2 parity push carries it.
+  - **build/rc3/a24s/rc11/release/release_hug.sh RUN DATE** is approved. DATE is required, and every check stops the
+    script: copper_same, DRC, plan_drc, the hug's verify and check, and both date stamps.
+    - Tested on s514 with GATES=0: copper 15738/15738, DRC 0, plan_drc 0, STAMPS OK.
+  - **Phase 2's list** (rc11/phase2/P2_LIST.txt). The repo's gen/ lacks:
+    - fr5l's rc3_slow (6849b510a633) and rc3_lanes (acdb2645b069);
+    - three hunks from the 9f/g10 line, ruled but never installed: decap_plan C280 stub "none"; rc3_supply C280
+      GND_ISLAND_TRACKS; routes IN2_POURS +2V5_CML with TX1's stem east (12-10 22:05).
+    This is the gap the reproduction test was set to find.
+    - **Ruling:** agent 24 builds the candidate rc11/phase2/gen_p2 (gen/ + the 2 data files + the 3 hunks). Two runs
+      follow:
+      - a24s_p2rep, gen_p2 stopped after the rails, boardcmp against a23f_b507k's rails;
+      - a24s_p2raw, data only, to show the hunks are needed.
+    - If p2rep is identical, the coordinator installs gen_p2 into gen/ and checks every file's md5. Then Phase 2's
+      commit.
+  - **The flags list is to describe fr5l as built:** IN2_KEEPOUT_SQP, CAVITY_K=24, CLEAN_END, CLEAN_ITEM_UNDO,
+    CLEAN_CHAIN, FANOUT_REF, FINISH_LINE 10f12, and the inputs. A separate "fr5m additions" block lists FEED_SNAP,
+    SILK_FIX (the release silk pass) and RV_REFPLANES (a gate).

@@ -1,0 +1,175 @@
+Phase 2 list (pod agent 24, 2026-12-16 22:1x), HEAD c809453.  md5-12: HEAD, working tree (wt), and the release gen build/rc3/runs/a23f_b507k/gen
+(= gen_fr5l_v7 = agent 23's gen_b507k, by md5 on all 45 files; launch.sh copies *.py and *.json).  rel=wt / rel=HEAD:
+the release gen has that file; rel=own: a version of its own.  Untracked files show HEAD '-'.
+
+gen/board.py                             HEAD acbceac33994 wt 25bb74939a15  rel acbceac33994 rel=HEAD
+    west bulge: the planes reach the lobe.  DRONECHIRP_BULGE_W (default 0: inert).  pod agent 24, 12-12.
+    action: commit wt.
+gen/board_info.py                        HEAD beaa903a6094 wt beaa903a6094  rel 7144f84f0413 rel=own
+    wt = HEAD (DRONECHIRP_NETLIST, committed).  rel is the older file.  action: none.
+gen/decap_plan.py                        HEAD 9af196102034 wt 9af196102034  rel b2727cdb7d42 rel=own
+    wt = HEAD 9af196102034 (DRONECHIRP_C381_NONE + the kb != "none" guard, 0160b75).  rel = HEAD + C280's ground
+    stub (-0.72, 1.71) "none" (agent 23 g10.2; the coordinator: on both lines).  PLAN.  action: take C280's row from rel.
+gen/edge_plan.py                         HEAD c0c30bc5a272 wt 173b15b40d97  rel c0c30bc5a272 rel=HEAD
+    west bulge (grid x0, O.bp).  Inert at BULGE_W 0.  rel = HEAD.  action: commit wt.
+gen/footprints.py                        HEAD 219a9d29e874 wt 219a9d29e874  rel acb0fde9f58f rel=own
+    wt = HEAD (TSLP-2-20).  Schematic side.  rel older.  action: none.
+gen/lanes.py                             HEAD 657851e93a13 wt 5d35db521ba9  rel e53ea60c6a5c rel=own
+    DRONECHIRP_LANE_PIN, _IN4_STRIP, _IN2_KEEPOUT_SQP (+ via-A guard), rev 10, CLK_Q2 drift; installed by the
+    coordinator, held for Phase 2 (DECISIONS 3892: c58524b9c7da -> 5d35db521ba9).  rel = wt less in2_keepout_via (the
+    guard): the fr5l plan carries via A, so the keep-out is laid either way.  action: commit wt.
+gen/outline.py                           HEAD e13354835bb3 wt e5a40df87342  rel e13354835bb3 rel=HEAD
+    west bulge (BULGE_*, X_MIN, bx/bp).  DRONECHIRP_BULGE_W default 0: inert.  rel = HEAD.  action: commit wt.
+gen/pairs.py                             HEAD 173769f76665 wt a5693d270dc0  rel 173769f76665 rel=HEAD
+    west bulge (grid i0).  Inert at x0 0.  rel = HEAD.  action: commit wt.
+gen/parts.py                             HEAD d7efc1297016 wt 9570926c4f11  rel 86b53cb6e8b5 rel=own
+    rc3_11's parts (R154 47.5, the splitter's L/C values).  BOM/schematic side; layout reads frozen_hw_rc3_11.
+    action: commit wt.
+gen/pintables.py                         HEAD 972c7950be96 wt 972c7950be96  rel 2677e65fff2c rel=own
+    wt = HEAD.  Schematic side; rel older.  action: none.
+gen/rc3_lanes.json                       HEAD 921aef47cb1f wt fe928eb7d40e  rel acdb2645b069 rel=own
+    DATA.  wt = HEAD + "pin" + a "q501_9f" override block (LOOP1/REFCLK/RX1, not TX1).  rel acdb2645b069 = fr5l's
+    lanes (9f lanes as "lanes", TX1 v2 with its In2 leg, + "in4_polys" + "in2_keepouts", no "q501_9f").  PLAN.
+    action: take rel's file (the release's lanes of record; the frozen zt line keeps its own run copies).
+gen/rc3_place.py                         HEAD 5a978a374a1b wt 35c0907e39e0  rel 70d36e0e01c8 rel=own
+    wt 35c0907e39e0: R506 NEAR row (10f10, a122209), C436/C442/C541 face F and the NR/SS rows C413/C416/C419
+    at 3.0 mm (agent 23f audit + the coordinator).  The placer's rows (gen/placement.py); a build reads the placement
+    file (10f12), so expected inert: the reproduction test shows it.  rel lacks them.  action: commit wt.
+gen/rc3_slow.json                        HEAD b048e0bd014b wt b048e0bd014b  rel 6849b510a633 rel=own
+    DATA: the plan.  wt = HEAD b048e0bd014b (old).  rel 6849b510a633 = fr5l v7 (agent 23's fr5l_plan).  PLAN.
+    action: take rel's file.
+gen/rc3_split.py                         HEAD -            wt 5053b7e67530  rel 5053b7e67530 rel=wt
+    untracked; wt = rel.  Revision 10's splitters and antenna bias (pod agent 24, 12-11).  action: add.
+gen/rc3_split_bias.json                  HEAD -            wt fa8c3d418b52  rel fa8c3d418b52 rel=wt
+    untracked; wt = rel.  action: add.
+gen/rc3_split_close.json                 HEAD -            wt 796b2ac984e9  rel 8a80554c91d9 rel=own
+    untracked.  wt: the {9e, 9f} closure tables; rel: {}.  Read only when DRONECHIRP_R10_LINE names a line
+    (fr5l: none): inert.  action: add wt's.
+gen/rc3_supply.py                        HEAD a76808d06f92 wt 0848c80d66fc  rel 0e5a05454702 rel=own
+    wt 0848c80d66fc: DRONECHIRP_Q501D_TRIM, _HEAT33_VIA (heat33_via.patch 2635ce5af1a7, DECISIONS 3431), the bulge's
+    pour (BULGE_W), Q501 at 9f detected, PPS_3V3's east link, the 0-refused fix.  rel = wt + C280's GND_ISLAND_TRACKS
+    row (agent 23 g10.2 rider, with decap_plan's) and Q501's box written as 9f's (wt: 9e's box; 9f is detected).
+    PLAN.  action: take C280's row from rel; the Q501 box per the reproduction test.
+gen/revb_plan.py                         HEAD 548048a0b29d wt b8a147b19faf  rel 259109bd9ee0 rel=own
+    wt b8a147b19faf: revision 10's front end (r10) and placement 9f's R803 / C827 escapes made conditional on
+    Q501's site (q501_9f).  rel: 9f's fixed.  Same at 9f.  action: commit wt.
+gen/rework.py                            HEAD 4c9e88d074f6 wt e9570508ee45  rel e9570508ee45 rel=wt
+    wt = rel: DRONECHIRP_REWORK_KEEP_RAILS, revision 10's and the bulge's rework (pod agent 24, 12-11/12).
+    action: commit wt.
+gen/rf_launch.py                         HEAD 77c5cb5b00f1 wt 77c5cb5b00f1  rel 8f2a86abaaaa rel=own
+    rel: a comment only.  action: none.
+gen/router.py                            HEAD c5a7c8809896 wt 1f9adc59fa28  rel c5a7c8809896 rel=HEAD
+    west bulge (Grid x0/i0, simplify x0).  Inert at x0 0.  rel = HEAD.  action: commit wt.
+gen/routes.py                            HEAD b74b5afa1da9 wt 83bd816d440d  rel 42eca70653da rel=own
+    wt 83bd816d440d: DRONECHIRP_FEED_SNAP (c13b8cf), FANOUT_SKIP, RV_KEEP_PLANNED, BANDUMP, revision 10's closure
+    rows, the bulge's bounds.  rel 42eca70653da = wt less FEED_SNAP and the bulge, + IN2_POURS["+2V5_CML"] with TX1's
+    stem moved east (a23 TX1 helper, ruling 2026-12-10 22:05; wt keeps x 63-66).  PLAN.
+    action: take the IN2_POURS stem from rel.  FEED_SNAP stays unset for fr5l (on, its plan loses the one PH via).
+gen/routing.py                           HEAD d6ee864c6f83 wt 6bd50eb50b50  rel dff6c3a582fb rel=own
+    wt 6bd50eb50b50: DRONECHIRP_HALO*, _RAIL_TRIM, _VIA_NOSTACK (v2), _TRACK_NOSTACK v4 (nanometre key,
+    track_nostack_v3_to_v4.patch 37dd14abd90d), the bulge's _GX0.  rel dff6c3a582fb: TRACK_NOSTACK v3 (millimetre key),
+    no bulge.  v4 differs from v3 only on a half-micron double.  action: commit wt; the reproduction test shows
+    whether fr5l's plan meets such a double.
+gen/routing.py.orig                      HEAD -            wt a91cbff024be  rel -            rel=HEAD
+    untracked backup.  action: delete.
+gen/sch_gnss.py                          HEAD 84b7b0984e09 wt d734e1447abd  rel 499e7270ceba rel=own
+    rc3_11's schematic (splitter values).  Schematic side.  action: commit wt.
+gen/sch_signal.py                        HEAD 43e84082d1bf wt 8df31edadcf6  rel 43e84082d1bf rel=HEAD
+    rc3_11's schematic (R154 at U105.5).  Schematic side.  action: commit wt.
+gen/schematic.py                         HEAD 7e12af9f54a8 wt 7e12af9f54a8  rel 718b64b48573 rel=own
+    wt = HEAD.  rel older.  action: none.
+gen/silk.py                              HEAD 04bc4a1232c6 wt 04bc4a1232c6  rel 741445eae65b rel=own
+    wt = HEAD 04bc4a1232c6 (DRONECHIRP_SILK_FIX, bb9007f).  rel 741445eae65b = its base; flag off = base on s511's
+    copy (24849/24849).  action: none.
+gen/symbols.py                           HEAD a8d02e21453d wt a8d02e21453d  rel a88ffb143a3a rel=own
+    wt = HEAD.  rel older.  action: none.
+gen/tune.py                              HEAD 0ae6aac688ce wt 0ae6aac688ce  rel e4ae8d5f9f73 rel=own
+    wt = HEAD: TROM_HMAX default 10.0.  rel default 6.3.  Every fr5l run sets DRONECHIRP_TROM_HMAX=6.3: inert.
+    action: none (or make 6.3 the default, as both lines use it).
+tools/label_check.py                     HEAD 1d0b355f8f95 wt 821861b575af
+    revision 10's labels on a board with J703 (pod agent 24).  Gate reading (labels).  action: commit wt.
+tools/launch_check.py                    HEAD eec0ffebcb6b wt 2ceb4cb6cbaf
+    GNSS_KEEPOUT: J703/J803 and the splitter's nets (revision 10, pod agent 24).  Gate reading (gk).
+    action: commit wt; then rvpatch/rv_refplanes.patch (DRONECHIRP_RV_REFPLANES=1), proposed today.
+tools/podfix/heater_tj_plate.py          HEAD 33622defd66a wt 5e153fbd6233
+    TL.XM (the bulge's X_MIN; 0 unbulged): inert.  action: commit wt.
+tools/podfix/thermal_gate.sh             HEAD b165393cf714 wt bc5ca53fc7ef
+    T2's boxes as a NOTE (t2_boxes.txt; the bulge ruling).  A note, not a gate.  action: commit wt.
+tools/r10_bias/check.py                  HEAD -            wt 43f1f5ccd52d
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/dump.py                   HEAD -            wt 365aea269ee2
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/fplib.json                HEAD -            wt c0ae767d222f
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/geo.py                    HEAD -            wt 59ea6b28851f
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/pp.py                     HEAD -            wt 684b00867238
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/route.py                  HEAD -            wt 298190bca6a1
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/skel_json.py              HEAD -            wt 10a788983c8a
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/r10_bias/spec.py                   HEAD -            wt fc9c46ffdd23
+    untracked: revision 10's antenna-bias block helper.  Not used by fr5l.  action: add or archive.
+tools/rc3/apply_r10.sh                   HEAD -            wt 2046447259f2
+    untracked: revision 10's apply helper (pod agent 24, 12-11).  Not in fr5l's build or finish.  action: add or archive.
+tools/rc3/bulge_r10.py                   HEAD -            wt 0c67474eeeb9
+    untracked: west-bulge JSON helper (12-12).  Not used by fr5l.  action: add or archive.
+tools/rc3/close_r10.py                   HEAD -            wt 237bb11e888d
+    untracked: revision 10's closure step (12-12).  Not used by fr5l.  action: add or archive.
+tools/rc3/fast_neighbours.py             HEAD 99b5fd4f8c9f wt 39a35e82f8c5
+    --also-fast / --except (S_REF_MON as fast from fr5; pod agent 24 12-16).  Without them: as before.
+    action: commit wt.
+tools/rc3/patch_negx.py                  HEAD -            wt 156a3616911e
+    untracked: bulge grid patcher (12-12), superseded by the bulge hunks now in gen/.  action: archive.
+tools/rc3/place_r10.py                   HEAD -            wt 4c373ed0a0b2
+    untracked: revision 10's placement step (12-11).  Not used by fr5l.  action: add or archive.
+tools/rc3/placement_rc3_10e.json         HEAD -            wt 0be872cc5db5
+    untracked intermediate placement (the release's 10f12 is committed).  action: archive.
+tools/rc3/placement_rc3_10f.json         HEAD -            wt 55ef8c15bccb
+    untracked intermediate placement.  action: archive.
+tools/rc3/placement_rc3_10f6.json        HEAD -            wt 847a77173a03
+    untracked intermediate placement.  action: archive.
+tools/rc3/placement_rc3_10g.json         HEAD -            wt 1e2cc3d65bee
+    untracked intermediate placement.  action: archive.
+tools/rc3/placement_rc3_10g6.json        HEAD -            wt d09c6cf6b94e
+    untracked intermediate placement.  action: archive.
+
+== summary: what gen/ needs to rebuild fr5l's plan (a23f_b507k's rails) ==
+  DATA from the release gen:  rc3_slow.json 6849b510a633, rc3_lanes.json acdb2645b069.
+  CODE from the release gen (three hunks, all agent 23's 9f/g10 line, ruled for both lines, never installed in gen/):
+    decap_plan.py   C280's ground stub "none";
+    rc3_supply.py   C280's GND_ISLAND_TRACKS row;
+    routes.py       IN2_POURS["+2V5_CML"] with TX1's stem moved east.
+  To be shown inert by the reproduction test: gen/'s bulge hunks (BULGE_W 0), TRACK_NOSTACK v4 against v3,
+    rc3_place.py's newer rows, the in2_keepout_via guard, Q501's box (9e's written, 9f's detected).
+  Commit: every other wt change above (flag-gated or schematic side); add rc3_split*.  Delete gen/routing.py.orig.
+  Gate tools whose wt versions the release dry run used (uncommitted): tools/launch_check.py, tools/label_check.py,
+    tools/rc3/fast_neighbours.py, tools/podfix/thermal_gate.sh, tools/podfix/heater_tj_plate.py.
+
+== flags: what fr5l actually ran, against phase2_fr5h_flags.txt ==
+  plan test (agent 23's pt11.sh, a23f_b507k) and seeds 513/514 (runs/a24s_r10s51X/run.sh), gen flags, all present
+  in the fr5h list unless marked NEW:
+    REV=rc3  R10_LINE=none  RV_KEEP_PLANNED=1  TROM_HMAX=6.3  EARLY=SPI_SCK,DET_CLK  HALO=1  HALO_SPAN=1
+    ANALOG_OUTER=1  HALO_TX=1  HALO_POD=1  HALO_POD_NETS=S_TRIG,SNS_SCL,SNS_SDA,THERM_N  HALO_GNSS=1  RAIL_TRIM=1
+    Q501D_TRIM=1  LANE_PIN=1  C381_NONE=1  TIDY_HARD=1  LANE_MID=1  IN4_STRIP=1  P2V8_POWER=1  FANOUT_SKIP=R435.1
+    HEAT33_VIA=resite (fr5h list: "proposed")   VIA_NOSTACK=1 (proposed)   TRACK_NOSTACK=1 (proposed)
+    TIDY_DEDUP=1 (proposed)   IN2_KEEPOUT_SQP=1 (NEW: not in the list)   CAVITY_K=24 (plan env; read by the finish)
+  seeds only: NEGOTIATE=1, SNAPSHOT (as listed).  plan test only: STOP_AFTER_RAILS, BANDUMP (as listed).
+  the finish (fr5l_seeds_go2.sh -> seedpost_l.sh -> seedpost.sh -> tools/rc3/finish.sh):
+    FINISH_LINE=10f12 (NEW value; list: 10f10)  RC3_NL=11  FIX_PLAN=runs/a23f_b507k/rails.kicad_pcb  LANE_MID=1
+    GROW_DEDUP=1 (list: proposed)  CAVITY_K=24 (NEW)  CLEAN_END=1 (NEW)  CLEAN_ITEM_UNDO=1 (NEW)  CLEAN_CHAIN=1 (NEW)
+    FANOUT_REF=build/rc3/a24s/fr2/pp11_pairs.json (NEW)
+  the release copy (rc11/release/release_hug.sh): SILK_FIX=1, RELEASE_DATE=DATE, translate_board --hug --date DATE.
+  inputs: HW frozen_hw_rc3_11 (netlist 36122bde8320), PLACEMENT tools/rc3/placement_rc3_10f12.json 9502e7f460f8,
+    plan rc3_slow 6849b510a633, lanes acdb2645b069, seeds 513/514 (plan test SEED=1).
+  not used by fr5l: FEED_SNAP (installed for fr5m on; on, fr5l's plan loses the PH via: fs_go's a24s_fson).
+  The fr5h list needs: IN2_KEEPOUT_SQP, the five finish flags marked NEW, FINISH_LINE 10f12, the 10f12 placement and
+    the fr5l plan/lanes as inputs, and the "proposed" five moved into the main block.  I update it once you agree.
+
+== the reproduction test (proposed, not started) ==
+  Candidate gen = gen/'s *.py and *.json as they stand + the two DATA files + the three CODE hunks above, built in
+  rc11/phase2/gen_p2 (a copy, because only you install in gen/; installed, gen/ will be byte-identical to it, and
+  the md5 list proves it).  tools/rc3/launch.sh a24s_p2rep GEN=gen_p2, HW, PLACEMENT 10f12 and pt11.sh's env,
+  stopped after the rails; then boardcmp against runs/a23f_b507k/rails.kicad_pcb.  In parallel, a24s_p2raw: the same
+  with only the two DATA files (no CODE hunks), so the three hunks are shown necessary.  1 core each, about 35 min.
