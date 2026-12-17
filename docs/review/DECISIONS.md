@@ -4432,3 +4432,20 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     Bar: S21 ≥ 40 dB, S22 ≤ -20 dB nominal and ≤ -17 dB worst.
   - **Silk trial C** places J301's and J902's references and TP412's name (452 placed). corr_silk is checking +3V3_RF
     and ISNS_RF beside D905-D908.
+- **fr5m's silk package is settled. Part moves are now also checked against planned copper (coordinator, 2026-12-16 23:47 by
+  `date`).**
+  - **corridor.py only tests a fix against the router's copper.** Agent 23 also checked the moved pads against the
+    plan's own copper (rc3_slow.json), which caught two overlaps:
+    - D905-D908 moved 1.3 mm south would put D906's pads on ISNS_RF's planned via and track (U405's OUT-to-shunt row,
+      0.0 mm), with D907's GND pad 0.13 mm from F9PB_SDA_C's planned via.
+    - C430 moved 0.9 mm south would put its GND pad on SNS_SDA's via (22.8, 74.2).
+  - **The package:**
+    - SILK_FARPAD, so J406's pin labels print on B;
+    - C430 0.55 mm south, so TP412 is named;
+    - R455 2.0 mm north, so J301's reference prints. Its GND tie via must move with it, to be checked in the plan
+      test.
+    - Pads at least 0.25 mm clear of planned and s514 copper; no router copper of another net taken on 5 boards.
+  - **Hidden references, accepted since their names print:** D402, J103, J302 and J902 ("F9P B" names it); J703/J803
+    go with the UBLOX decision.
+  - **corridor.py** gains a standing pad-against-plan check (0.25 mm) for fixes that move parts.
+  - **Option (b)'s flag-off run optb0** is identical to b507k's rails (13516/13516).
