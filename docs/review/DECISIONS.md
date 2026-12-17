@@ -5034,3 +5034,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Runs planned before this read min_connection 0.0 from their own gen. fix_necks runs its own DRC at 0.127, so
       it works either way, but each release's .kicad_pro must carry 0.127.
   - **finish_seed.patch** targets finish.sh's old md5 and must be rebased onto 73dfdbc011ff.
+- **fr5n's routed boards lose R720.2's and R721.2's GND vias. The cause is a 0.088 mm gap in LOOP0_P's planned B leg,
+  which the pin row closes the wrong way. Fix: fr5n2 (coordinator, 2026-12-17 08:48 by `date`).**
+  - **KiCad violations on the routed boards, by type** (plan_drc --all):
+    - s514 33; fr5m 515/516 32 each (one fewer dangling track); fr5n 517/518 34 each.
+    - fr5n's two extra are dangling GND stubs at R720.2 and R721.2 (G0_LDUM).
+  - **The cause:**
+    - Every rails board, b507k included, has a 0.088 mm gap in LOOP0_P's B leg at KiCad (48.48-48.50, 90.20-90.29).
+    - The router closes it after the first pass. On fr5m it moves the diagonal's start, which is harmless. Under pin
+      v8 it moves the straight leg's end 0.086 mm south.
+    - refill's drcfix then removes the two GND vias (0.444/0.468 mm from the leg against 0.475), leaving R720/R721
+      on the B pour only.
+  - **Ruling:**
+    - Agent 23 closes the gap in the pin v8 row (fr5m's finished geometry), proven by a lane dump and a rails board.
+    - It scans b507k's and fr5n's lane copper for any other same-layer end gap under 0.2 mm, as a report.
+    - fr5n2's plan test adds the routed-board violation count by type, which must equal fr5m's.
+    - fr5n 517/518 finish anyway, for row 7's TX1 on a finished board and lane 0's strip_r10 without those vias.
+  - **finish_seed** is rebased onto the fix_necks finish.sh (9ab3d00c3589). seedfin now runs with FIX_NECKS=1 and
+    FINISH_GEN set.
