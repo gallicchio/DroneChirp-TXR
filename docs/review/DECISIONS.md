@@ -4295,3 +4295,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **R815, re-run:** own Q/QB 32.0 mV (s501 31.6), still covered by the 09:14 edge-synchronous ruling. U501 13.3 mV and
     U812 2.7 mV are as s501's.
   - **pdn's 11 FAIL ports are now each covered by a per-port number.**
+- **S6 row 7 on s514: TX clock lane 1 misses the 0.5 dB bar, so option (b) for CLK_Q2 at U103 goes into fr5m
+  (coordinator, 2026-12-16 22:04 by `date`).**
+  - **Model (20:20 ruling;** build/rc3/a23/s6/gap_model.py and cgap.py): each 0.05 mm sample of a leg is weighted by
+    c(g) from 2D solves at its measured gap. The reference keeps 1.5 mm uncoupled at each hop end.
+  - **Laid against designed, typ/min/hi:**
+    - TX clock lane 0: -0.05 dB, pass;
+    - **TX clock lane 1: -1.06/-0.98/-1.09 dB, FAIL** (absolute margin 8.8 dB). It loses at U103's staggered via
+      pair: In2 legs parted for 6.2/8.6 mm, and P's 4.02 mm F run;
+    - sampler clock lane 0: -0.41, pass;
+    - sampler clock lane 1: -0.47, pass but 0.03 dB from the bar in the hi case.
+  - **Ruling:** the 12-09 20:20 bar stands, and the absolute margin does not waive it.
+    - Option (b), placement around U103 so the via pair sits side by side, is costed for fr5m with corridor.py on 4
+      boards. The sampler part is costed too, and taken only if its ripple is small.
+  - **The rest of row 7:** the TX eye is 63.3 ps against 63, a pass, and pair_skew is as on s511.
+  - **The CM figure:**
+    - SYZYGY v1.1.1 sets no carrier pair-matching requirement; its Table 12 example, about 1.7 ps, is only an
+      example. So the assumed 5 ps carrier skew stands.
+    - On s511: lane 0 74.4 dB, lane 1 72.3 dB, against 67. The pair bound reads 63.7/63.0. This waits for conv.
+  - **P27's plan_in** runs on a23f_b507k's planned board, since s514's gen is md5-identical to b507k's.
