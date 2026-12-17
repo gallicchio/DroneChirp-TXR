@@ -195,7 +195,7 @@ def splitter(L, xe, y):
     J(xc, y)
     J(xcc, y)
     J(xs, y)
-    down("C 1.6pF GJM", xcc, y, ref="C%d50" % h, fsize=1.27, text="right")
+    down("C 1.5pF GJM", xcc, y, ref="C%d50" % h, fsize=1.27, text="right")
     # the two arms: arm 1 on the row (the pod), arm 2 on the UBLOX row
     W((xs, y), (xs, y2))
     xo = 0.0
@@ -204,17 +204,17 @@ def splitter(L, xe, y):
         a, b = ser("L 9.5nH", "L%d%02d" % (h, 50 + 2 * k), xs + 10.16, yy)
         W((xs, yy), a)
         xm = xs + 20.32
-        a2, b2 = ser("L 7.5nH", "L%d%02d" % (h, 51 + 2 * k), xs + 33.02, yy)
+        a2, b2 = ser("L 7.6nH", "L%d%02d" % (h, 51 + 2 * k), xs + 33.02, yy)
         W(b, (xm, yy), (xm + 5.08, yy), a2)
         J(xm, yy)
         J(xm + 5.08, yy)
         nm(b[0] + 1.27, yy, n("SM%d" % arm))
-        down("C 1.9pF GJM", xm, yy, ref="C%d%02d" % (h, 51 + k), fsize=1.27, text="left")
+        down("C 1.6pF GJM", xm, yy, ref="C%d%02d" % (h, 51 + k), fsize=1.27, text="left")
         xo = xs + 40.64
         W(b2, (xo, yy), (xo + 5.08, yy))
         J(xo, yy)
         J(xo + 5.08, yy)
-        down("C 1.0pF GJM", xo, yy, ref="C%d%02d" % (h, 53 + k), fsize=1.27, text="left")
+        down("C 0.7pF GJM", xo, yy, ref="C%d%02d" % (h, 53 + k), fsize=1.27, text="left")
     # R1 and R2 standing between the rows, each beside its node's shunt C
     for ref, key_, xr in (("R%d50" % h, "R 120", xs + 25.4), ("R%d51" % h, "R 270", xs + 45.72)):
         t, b = vpart(key_, ref, xr, (y + y2) / 2.0, fsize=1.27, text="right")
@@ -354,6 +354,9 @@ def splitter(L, xe, y):
     J(xtp + 5.08, ytp)
     nm(pin_flt[0] + 0.5, pin_flt[1], n("FLT"), size=0.8)
     U.tp(xtp + 5.08, ytp, "FAULT", ref="TP%d50" % h, key="TP1")
+    # (Phase 2, the gates' tp_ground: a ground pad within a probe's reach of every DC test pad) its ground pad beside it
+    U.tp(xtp + 5.08, ytp + 7.62, "GND", ref="TP%d51" % h, key="TP1")
+    gnd(xtp + 5.08, ytp + 7.62)
     pa, pb = ser("R 100k", "R%d54" % h, xtp + 17.78, ytp, above=False)
     W((xtp + 5.08, ytp), pa)
     W(pb, (pb[0] + 2.54, ytp), (pb[0] + 2.54, ytp - G))

@@ -4547,3 +4547,30 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     can be restored from the repo.
   - **Rule:** scratch trees never symlink build/. Every test of old code gets its own output directory, and a
     tool that can't be pointed elsewhere runs in a tree with no path into the real build.
+- **Phase 2: gen/ is now the release gen and committed. RC3's release candidate can be rebuilt from the repo (agent
+  24; coordinator, 2026-12-17 00:45 by `date`).**
+  - **gen_p2 v2's three tests pass:**
+    - **Rails:** a24s_p2v2 against a23f_b507k, boardcmp 22849/22849.
+    - **Full route** (seed 514 in s514's env): p2v2fr matches s514's routed board on 24102/24102 items, apart from
+      2 silk date texts (the runs finished after midnight).
+      - The control p2ctl (the release gen) differs from s514 in the same 2 texts and nothing else.
+      - p2v2fr against p2ctl: 0/0.
+      - So the route repeats exactly, and gen_p2 rebuilds it.
+    - **Schematic** (isolated trees, no symlinks, writes outside the tree refused by an audit hook): gen_p2 rebuilds
+      frozen_hw_rc3_11 byte for byte except the netlist's and ERC's date lines; netlist_same IDENTICAL (995/662/2869).
+      - The release gen cannot rebuild rc3_11 (it predates revision 10's footprints), which is why the 7
+        schematic-side files come from gen/.
+  - **Installed by the coordinator at 00:45:36.** 11 files changed: decap_plan, rc3_lanes.json, rc3_place,
+    rc3_slow.json, rc3_split_close.json, rc3_supply, revb_plan, rf_launch, routes, routing, tune.
+    - All 45 files match gen_p2_md5.txt (list md5 5df9ceb31ebe; aggregate 5df9ceb31ebe).
+    - The replaced versions are kept in rc11/phase2/pre_install_gen/. fr5m's gated hunks (rc3_place's rows,
+      routing's v4 key) are taken from there.
+  - **The incident, as agent 24 reported it:** its schtest "rel" run wrote frozen_hw_rc3_11/lib twice, at 23:20 and
+    23:37. Anything launched from it between 23:20 and the restore saw a broken lib. Only lib/ was touched, and the set
+    is clean against eec8b9f.
+  - **Still to do in Phase 2:**
+    - commit the uncommitted tools (launch_check, label_check, rc3/fast_neighbours, podfix);
+    - the flags list as "fr5l as built" plus fr5m additions;
+    - parity --push for the shared files;
+    - CAVITY_K=24 as the default;
+    - the finish reading the run's own gen (fr5m).

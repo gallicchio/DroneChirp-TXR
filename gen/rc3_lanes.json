@@ -235,10 +235,12 @@
    "layers": [
     2,
     3,
+    1,
     0
    ],
    "cost": {
     "3": 1.0,
+    "1": 1.0,
     "0": 1.0,
     "2": 1.5
    },
@@ -255,26 +257,40 @@
      [
       34.0,
       4.0,
-      64.5,
+      49.6,
       11.8
      ],
      [
-      34.0,
-      11.0,
-      68.0,
-      23.4
+      48.9,
+      9.5,
+      49.6,
+      28.4
+     ],
+     [
+      48.9,
+      28.0,
+      63.6,
+      28.4
+     ]
+    ],
+    "1": [
+     [
+      61.0,
+      27.4,
+      64.0,
+      31.5
      ],
      [
       63.2,
-      20.0,
-      64.6,
-      43.6
+      29.0,
+      63.6,
+      41.0
      ]
     ],
     "0": [
      [
       60.0,
-      42.6,
+      38.0,
       70.5,
       59.8
      ]
@@ -298,7 +314,7 @@
      ]
     ]
    },
-   "note": " (Pod layout agent 15/16, 2026-12-08: the In3 'close' box keeps the lane off In3 south of J1's lower row, x 39-45.6, y 9.7-14.2, where pins 21-27 drop their dogbone vias; plan g3)"
+   "note": " (Pod layout agent 15/16, 2026-12-08: the In3 'close' box keeps the lane off In3 south of J1's lower row, x 39-45.6, y 9.7-14.2, where pins 21-27 drop their dogbone vias; plan g3) (a23 TX1 helper, 2026-12-10, the coordinator's 22:05 ruling: TX1's in5_split 6 -> 0) TX0's pattern: In3 only under In2 ground, In2 across the bridge, then F.Cu.  In3 east along y 9.5-9.8 (the tongue's ground), down a column x 48.9-49.8 between +3V3_HEAT's 1 mm In3 trunk (x 47.3) and the +3V3 pour (from x 51; jogs round +5V_SZG's vias (49.7, 16.8) (48.8, 19.3)), east along the ground channel south of the +3V3 pour (y 27.05-29.5) at y 28.0-28.55 to a via pair at (62.1, 28.1); In2 x 63.45-63.75 across the bridge (P29's window), F.Cu from a via pair at (63.6, 38.3) between R509.1 and R510.2's B.Cu pads, in the F corridor now from y 38 (west of the +2V5_CML stem, moved to x 65.5-67.9: gen/routes.py)"
   },
   {
    "name": "RX1",
@@ -323,18 +339,12 @@
       12.2,
       37.4,
       20.0
-     ],
-     [
-      43.0,
-      47.0,
-      58.5,
-      61.6
      ]
     ],
     "1": [
      [
       35.9,
-      15.0,
+      15.6,
       42.0,
       19.0
      ],
@@ -347,30 +357,30 @@
      [
       40.3,
       47.0,
-      45.0,
-      49.5
+      59.6,
+      61.0
      ]
     ],
     "0": [
      [
       54.6,
       58.6,
-      58.5,
-      64.6
+      59.6,
+      63.4
      ]
     ]
    },
    "close": {
-    "0": [
+    "1": [
      [
-      50.0,
-      60.4,
-      54.65,
-      63.7
+      44.0,
+      61.0,
+      62.0,
+      67.0
      ]
     ]
    },
-   "note": "Pod layout agent 12, 2026-12-02: the F.Cu end east of U811's pin 6 (F corridor from x 54.6, the strip west of it closed): on 8a the stub ran between pin 6 (+3V3) and its capacitor C832 with CLK_Q2 on In2 under the pin, so +3V3 at U811.6 had no way out in any c1 seed",
+   "note": "Pod layout agent 23, 2026-12-10, placement 9f (Q501 at (56.5, 59.1) on B, its drain pour x 51.6-62.4, y 46-59): In2 from the J1 via pair (36.9, 15.6) all the way to a via pair at (58.3, 60.1) between the pour's south edge and Q501's gate pin, then F.Cu to U811.3/4 from the north-east (B.Cu's old diagonal and its via pair at (54.8, 62.1) lie under Q501's pins and pour); its lane ground vias on, as g9.2's at the J1 pair ((35.7, 15.4), (38.1, 15.6)); REFCLK's B close box keeps REFCLK on g9.2's J1 run beside them (without the box REFCLK fell to In3 there and was refused; with RX1's ground vias off it took a shorter column at x 38.4, and U403's +3V3 zone via moved onto S_PPS_F9PB's planned via). Pod layout agent 12, 2026-12-02: the F.Cu end east of U811's pin 6 (F corridor from x 54.6, the strip west of it closed): on 8a the stub ran between pin 6 (+3V3) and its capacitor C832 with CLK_Q2 on In2 under the pin, so +3V3 at U811.6 had no way out in any c1 seed",
    "gnd": {
     "reach": 0.85,
     "out": [
@@ -651,7 +661,26 @@
       76.0
      ]
     ]
-   }
+   },
+   "close": {
+    "0": [
+     [
+      51.0,
+      62.6,
+      61.0,
+      65.2
+     ]
+    ],
+    "2": [
+     [
+      51.0,
+      62.6,
+      61.0,
+      65.2
+     ]
+    ]
+   },
+   "note": "Pod layout agent 23, 2026-12-10, placement 9f: closed on F/B over g9.2's CLK_Q2 band (now north at y 61): without it the search's first with-ground-via centreline here failed its fan-outs and every retry; with it, g9.2's lane exactly."
   },
   {
    "name": "INJ0",
@@ -726,45 +755,37 @@
       56.0
      ],
      [
-      33.0,
-      50.0,
-      57.0,
+      50.4,
+      59.4,
+      54.2,
       70.5
      ]
     ],
     "3": [
      [
-      41.0,
+      42.55,
       50.0,
-      56.0,
-      64.0
+      53.0,
+      61.0
      ]
     ],
     "0": [
      [
       51.5,
-      66.0,
+      69.05,
       58.5,
       75.5
      ]
     ]
    },
-   "note": "agent 12, 2026-12-02 (the coordinator: REFCLK/P2C_CLK as planned lanes): B.Cu down the one column between the cans (In2 there is RX0/RX1's, In3 under them kept whole ground, S6's P30 rule 3), past U907 with R924 turned north-south (rc3_place.CONVERTERS), In3 under the lower right can south-west of RX1's B.Cu run, B.Cu and F.Cu to C135/C136; laid after the RX and clock lanes; its In3 to B.Cu via pair kept 2.4 mm from RX1's B.Cu end (its via pair at (54.8, 56.1)) by the close boxes, clear of U811.9's pin via",
+   "note": "Pod layout agent 23, 2026-12-10, placement 9f: B.Cu closed at x 38.0-41.4, y 15.7-22.9 so the J1 end keeps g9.2's run (east along y 15, down x 42.5): with RX1's lane ground vias off the search took a shorter column at x 38.4 there; In3 corridor from x 42.55 (B-to-In3 via pair at (42.5, 52.9), g9.2's (42.8, 52.9)); In3 south-east to a via pair at (52.0, 59.4), north of CLK_Q2's In2 run and the drain pour's west edge; B.Cu south between C836 and Q501's source pin (g9.2's column at x 56.6-57 lies under Q501's pins); F.Cu corridor from y 69.05 (the F via pair at (53.1, 69.0), g9.2's (53.1, 69.1)).",
    "close": {
     "2": [
      [
-      53.6,
-      61.0,
-      56.0,
-      63.5
-     ]
-    ],
-    "3": [
-     [
-      53.6,
-      61.0,
-      56.0,
-      63.5
+      38.0,
+      15.7,
+      41.4,
+      22.9
      ]
     ]
    }
@@ -848,5 +869,390 @@
    }
   }
  ],
- "_grow": "moved by tools/rc3/grow.py: the cold end grown 6.0 mm (y from 23.5 down + 6.0) from gen/rc3_lanes.json; RX1's first In2 box ends at y 19 and its column starts at 18 (agent 15, b1: on the grown board RX1's In2 diagonal from its J1 via pair took RX0's column x 38.15-39.7 at y 19-22, and RX0 was refused)"
+ "_grow": "moved by tools/rc3/grow.py: the cold end grown 6.0 mm (y from 23.5 down + 6.0) from gen/rc3_lanes.json; RX1's first In2 box ends at y 19 and its column starts at 18 (agent 15, b1: on the grown board RX1's In2 diagonal from its J1 via pair took RX0's column x 38.15-39.7 at y 19-22, and RX0 was refused)",
+ "r10": {
+  "_doc": "(pod agent 24, 2026-12-11) RC3 netlist revision 10's lanes, used in place of the rows above of the same name when the netlist has J703 (gen/lanes.planned_lanes).  P2C_CLK steps west of lane 1's splitter band under TX1's F.Cu run; that needs TX1 off In2 by y 38.3, as TX1's v2 lays it (agent 23, the coordinator's 22:05 ruling of 2026-12-10: both lines' gen copies, build/rc3/a23/gen_zt_tx1 and gen_g101*, with their +2V5_CML stem moved east; gen/ itself still has v1)",
+  "P2C_CLK": {
+   "name": "P2C_CLK",
+   "pair": [
+    "P2C_CLK_P",
+    "P2C_CLK_N"
+   ],
+   "layers": [
+    2,
+    1,
+    3,
+    0
+   ],
+   "cost": {
+    "2": 1.0,
+    "1": 1.5,
+    "3": 1.0,
+    "0": 1.3
+   },
+   "corridor": {
+    "2": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      145.5
+     ]
+    ],
+    "1": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      145.5
+     ]
+    ],
+    "3": [
+     [
+      0.5,
+      0.5,
+      89.5,
+      145.5
+     ]
+    ],
+    "0": [
+     [
+      55.5,
+      65.5,
+      61.5,
+      71.0
+     ]
+    ]
+   },
+   "note": "agent 12, 2026-12-02: laid last, after REFCLK took the B.Cu column between the cans: off J1 by rev B's planned vias, In2 east along y 18-21 (the only way out of that pocket: REFCLK's B.Cu lane west, U906 and +5V_SZG on B, TX1's In3 diagonal), In3 down the east side at x 66 (closed 0.4 mm short of TX1's column: 1.4 mm centre to centre; the J801 band east of it), F.Cu to C137/C138.  The centre column is closed to it on In2/In3 (RX0/RX1) (pod agent 24, 2026-12-11, RC3 netlist revision 10: lane 1's splitter puts P29's inner band over x 64.65 and east from y 38.2 to 53 (its output stubs at x 67.9, the receiver's line south at x 68.97), so the column at x 66 holds only to y 38.5 (the pod's output runs north at x 69.8 for it); the In3 box shut to the lane beside TX1 ends at y 38.4, where TX1 (its v2, the lines' own) has left In2 for F.Cu at (63.6, 38.3), and the lane steps west under TX1's F.Cu run, x 64.3 or west, to y 53)",
+   "close": {
+    "3": [
+     [
+      62.6,
+      21.0,
+      65.9,
+      38.4
+     ],
+     [
+      30.0,
+      22.0,
+      48.0,
+      58.0
+     ]
+    ],
+    "1": [
+     [
+      30.0,
+      22.0,
+      48.0,
+      62.0
+     ]
+    ]
+   }
+  },
+  "TX0": {
+   "name": "TX0",
+   "pair": [
+    "TX0_P",
+    "TX0_N"
+   ],
+   "layers": [
+    2,
+    3,
+    1,
+    0
+   ],
+   "cost": {
+    "3": 1.0,
+    "1": 1.0,
+    "0": 1.0,
+    "2": 1.5
+   },
+   "corridor": {
+    "2": [
+     [
+      31.0,
+      0.3,
+      37.0,
+      3.6
+     ]
+    ],
+    "3": [
+     [
+      15.6,
+      0.4,
+      37.0,
+      11.8
+     ],
+     [
+      12.0,
+      11.0,
+      37.0,
+      23.4
+     ],
+     [
+      12.2,
+      23.0,
+      16.8,
+      31.2
+     ]
+    ],
+    "1": [
+     [
+      12.2,
+      30.0,
+      16.8,
+      43.6
+     ]
+    ],
+    "0": [
+     [
+      9.5,
+      41.0,
+      20.0,
+      59.8
+     ]
+    ]
+   },
+   "cross": [
+    [
+     15.05,
+     31.3,
+     17.05,
+     38.3
+    ]
+   ],
+   "reserve": {
+    "0": [
+     [
+      15.9,
+      44.0,
+      19.6,
+      57.2
+     ]
+    ]
+   },
+   "note": "  (RC3 netlist revision 10, pod agent 24, 2026-12-11; the coordinator's ruling) the trombone's reserve east of the F.Cu run: x 15.9-19.6, y 44.0-57.2; SRC's copper there goes (gen/rework.py, rule b) and the stitch step refills what the trombone leaves"
+  }
+ },
+ "pin": {
+  "_doc": "(pod agent 24, 2026-12-16) DRONECHIRP_LANE_PIN=1: these rows take the place of the lanes of the same name after the q501_9f and r10 variants (gen/lanes.py).  Drawn on rc3_11 / placement 10f9 (Q501 at 9f, revision 10's J703): each lane is laid as on pp10 (tools: build/rc3/a24s/post/lanes_same.py, 0 moved in its log and its copper).  Off: nothing changes.",
+  "CLK_Q2": {
+   "name": "CLK_Q2",
+   "pair": [
+    "CLK_Q2P",
+    "Net-(U103-Q2_N)"
+   ],
+   "layers": [
+    1,
+    0
+   ],
+   "cost": {
+    "1": 1.0,
+    "0": 1.5
+   },
+   "corridor": {
+    "1": [
+     [
+      39.5,
+      59.5,
+      50.3,
+      67.1
+     ],
+     [
+      49.7,
+      59.0,
+      61.0,
+      65.1
+     ]
+    ],
+    "0": [
+     [
+      59.0,
+      59.0,
+      64.5,
+      64.6
+     ]
+    ]
+   },
+   "in3_clear": true,
+   "close": {
+    "1": [
+     [
+      51.8,
+      58.9,
+      54.1,
+      61.2
+     ]
+    ]
+   },
+   "pin": "pod agent 24, 2026-12-16: In2 shut at x 51.8-54.1, y 58.9-61.2 (the in3_close square of the +3V3 via (52.95, 60.05) that held this lane south of y 61.95 through rc3_10, 0.05 mm wider): without that via (rail_dead_fr5 dropped it as dead) the lane took y 60.55-61.75 and a via pair at (60.0, 61.6), and 23 planned rows round it were refused (fr5).  With the box: the via pair at (60.2, 63.6) as on fr4/pp9/pp10 (lane server, build/rc3/a24s/lsrv/td)"
+  },
+  "REFCLK": {
+   "name": "REFCLK",
+   "pair": [
+    "REFCLK_P",
+    "REFCLK_N"
+   ],
+   "layers": [
+    2,
+    3,
+    0
+   ],
+   "cost": {
+    "2": 1.0,
+    "3": 1.0,
+    "0": 1.3
+   },
+   "corridor": {
+    "2": [
+     [
+      36.5,
+      9.0,
+      44.6,
+      36.0
+     ],
+     [
+      33.0,
+      32.0,
+      44.6,
+      56.0
+     ],
+     [
+      50.4,
+      59.4,
+      54.2,
+      70.5
+     ]
+    ],
+    "3": [
+     [
+      42.55,
+      50.0,
+      53.0,
+      59.55
+     ]
+    ],
+    "0": [
+     [
+      51.5,
+      69.05,
+      58.5,
+      75.5
+     ]
+    ]
+   },
+   "note": "Pod layout agent 23, 2026-12-10, placement 9f: B.Cu closed at x 38.0-41.4, y 15.7-22.9 so the J1 end keeps g9.2's run (east along y 15, down x 42.5): with RX1's lane ground vias off the search took a shorter column at x 38.4 there; In3 corridor from x 42.55 (B-to-In3 via pair at (42.5, 52.9), g9.2's (42.8, 52.9)); In3 south-east to a via pair at (52.0, 59.4), north of CLK_Q2's In2 run and the drain pour's west edge; B.Cu south between C836 and Q501's source pin (g9.2's column at x 56.6-57 lies under Q501's pins); F.Cu corridor from y 69.05 (the F via pair at (53.1, 69.0), g9.2's (53.1, 69.1)).",
+   "close": {
+    "2": [
+     [
+      38.0,
+      15.7,
+      41.4,
+      22.9
+     ]
+    ]
+   },
+   "pin": "pod agent 24, 2026-12-16: In3 corridor to y 59.55 (was 61.0), so the B-to-In3 via pair stays at (52.0, 59.5) as on fr4/pp9/pp10: the dead +3V3 In2 stub (49.0-52.95, 60.05) had kept it there; without it the pair went to (51.9, 60.7) (CLK_Q2 pinned) or (52.0, 59.4) (CLK_Q2 drifted)"
+  }
+ },
+ "in4_polys": [
+  [
+   [
+    28.24,
+    11.24
+   ],
+   [
+    28.05,
+    11.7
+   ],
+   [
+    28.192,
+    12.044
+   ],
+   [
+    28.05,
+    12.186
+   ],
+   [
+    28.05,
+    19.136
+   ],
+   [
+    19.736,
+    27.45
+   ],
+   [
+    15.2,
+    27.45
+   ],
+   [
+    15.2,
+    30.0
+   ],
+   [
+    17.2,
+    30.0
+   ],
+   [
+    17.2,
+    29.45
+   ],
+   [
+    20.564,
+    29.45
+   ],
+   [
+    30.05,
+    19.964
+   ],
+   [
+    30.05,
+    19.55
+   ],
+   [
+    30.4,
+    19.55
+   ],
+   [
+    30.4,
+    12.664
+   ],
+   [
+    30.7,
+    12.364
+   ],
+   [
+    30.7,
+    11.1
+   ],
+   [
+    28.821,
+    11.1
+   ],
+   [
+    28.7,
+    11.05
+   ]
+  ],
+  [
+   [
+    49.5,
+    27.0
+   ],
+   [
+    62.4,
+    27.0
+   ],
+   [
+    62.4,
+    30.0
+   ],
+   [
+    49.5,
+    30.0
+   ]
+  ]
+ ],
+  "in2_keepouts": [[[41.5, 97.7], [44.1, 97.7], [44.1, 99.3], [41.5, 99.3]]]
 }

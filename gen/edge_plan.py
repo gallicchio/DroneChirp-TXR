@@ -76,7 +76,7 @@ class Copper:
         W, H = R.g.w, R.g.h
         self.b = {}
         for L in range(RR.NL):
-            for it in RS.local_copper(R, L, (-1.0, -1.0, W + 1.0, H + 1.0), round_pads=True):
+            for it in RS.local_copper(R, L, (R.g.x0 - 1.0, -1.0, R.g.x0 + W + 1.0, H + 1.0), round_pads=True):
                 bb = it[3]
                 for cx in range(int(bb[0] // CELL) - 1, int(bb[2] // CELL) + 2):
                     for cy in range(int(bb[1] // CELL) - 1, int(bb[3] // CELL) + 2):
@@ -124,7 +124,7 @@ def _free(R, C, x, y, why=None, fast=(), away=FAST_AWAY, extra=()):
         bad.append(w)
         return why is None
 
-    if not (0.5 <= x <= R.g.w - 0.5 and 0.5 <= y <= R.g.h - 0.5):
+    if not (R.g.x0 + 0.5 <= x <= R.g.x0 + R.g.w - 0.5 and 0.5 <= y <= R.g.h - 0.5):
         return False if why is None else (why.append("off the board") or False)
     for (x0, y0, x1, y1) in [(a - 0.2, b - 0.2, c + 0.2, d + 0.2) for (a, b, c, d) in O.FRAMES.values()]:
         if x0 <= x <= x1 and y0 <= y <= y1 and no("a GNSS can"):
@@ -676,7 +676,7 @@ def gnd_islands(R, C, out=print):
 # (the coordinator's ruling, 2026-12-09, DECISIONS.md RC3 "Four finish questions": "J701/J801 edge gaps: add the ground
 # vias at (74.6, 33.8) and (5.4, 33.8)"; inside the EM-verified GNSS launches, so both launch boxes go on S6's list.
 # Pod layout agent 19: laid as planned copper with the edge vias, so every seed has them)
-RULED_VIAS = (("J801's slot-side gap", (74.6, 33.8)), ("J701's slot-side gap", (5.4, 33.8)))
+RULED_VIAS = (("J801's slot-side gap", (74.6, 33.8)), ("J701's slot-side gap", O.bp((5.4, 33.8))))
 
 
 def ruled_vias(R, out=print):

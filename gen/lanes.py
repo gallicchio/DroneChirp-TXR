@@ -146,6 +146,50 @@ def in4_patches(R, boxes):
     return n
 
 
+def in4_polys(R, polys):
+    """(pod agent 24, 2026-12-16; DECISIONS 90dfe32) In4 GND fill over each polygon (plan mm), as in4_patches' boxes:
+    S_REF_MON's north run on B has no In4 under it north of the cold slot (build/rc3/a24s/rc11/in4strip)."""
+    import pcbnew
+    for pts in polys:
+        R.zone("GND", pcbnew.In4_Cu, [tuple(p) for p in pts], priority=0, clearance=0.2, min_width=0.2, item=False,
+               name="GND In4 strip", connect="solid")
+    return len(polys)
+
+
+def in2_keepouts(R, polys):
+    """(pod agent 24, 2026-12-16; the coordinator 14:1x) no In2 fill over each polygon (plan mm): a rule area (gen/routing.
+    Router.void: fills kept out, tracks, vias and pads allowed).  s509 / s510 (fr5j) have an In2-In4 mode at 7.696 GHz,
+    within 3 % of the clocks' second harmonic, driven 0.66 by SQ_P's via (42.4, 96.8): a U-shaped pocket where In3 has
+    no fill between PLL_MUXOUT's In3 row, REF_SQIN_N's and the +3V3_RF pocket's vias, under C503 and the +3V3_RF rail,
+    with no room for a ground via on the plan.  Without In2 GND over its south block the pocket is gone (cav_one, s509:
+    no flag 3-12.5 GHz; SQ_P's In1-In2 |Z| at 11.25 GHz 72 ohm with via A).  In2 there is only the upper reference of
+    PLL_MUXOUT's slow In3 row (build/rc3/a24s/rc11/in2keep)."""
+    import pcbnew
+    for pts in polys:
+        R.void(pcbnew.In2_Cu, [tuple(p) for p in pts], name="In2 keep-out SQ_P pocket")
+    return len(polys)
+
+
+def in2_keepout_via(plan=None, xy=(40.5, 97.5), tol=0.05):
+    """(pod agent 24, 2026-12-16; the coordinator 16:4x, DECISIONS: the In2 SQ_P keep-out never ships without via A) the
+    plan's entry carrying a GND via within TOL mm of XY (plan mm; via A, a24_fr5k_fix's "GND SQ_P island stitch"), or None.
+    The keep-out alone raises SQ_P's In1-In2 |Z| at 11.25 GHz 76.7 -> 109 ohm on s509 (with via A 69.5 ohm;
+    build/rc3/a24s/rc11/in2void).  PLAN: gen's rc3_slow.json (routes.SLOW_FILE, the file lay_slow lays); the entry's net as
+    lay_slow reads it (rec["net"], else the entry's name), less DRONECHIRP_SLOW_SKIP's nets."""
+    plan = plan or os.path.join(HERE, "rc3_slow.json")
+    if not os.path.exists(plan):
+        return None
+    skip = set(n for n in os.environ.get("DRONECHIRP_SLOW_SKIP", "").split(",") if n)
+    for name, rec in json.load(open(plan)).get("nets", {}).items():
+        nm = rec.get("net", name)
+        if nm != "GND" or nm in skip:
+            continue
+        for r in rec.get("rows", []):
+            if r and r[0] == "via" and math.hypot(r[2][0] - xy[0], r[2][1] - xy[1]) <= tol:
+                return name
+    return None
+
+
 def in3_close(R, nets, w, step=0.25):
     """(RC3_PLAN item 12, for a lane laid after other copper) The In2 cells where an "in3_clear" lane's centreline would
     put a leg over another net's In3 track or a via's In3 antipad: squares round every such via and along every such
@@ -322,6 +366,18 @@ def planned_lanes(R, pads, table=None, serving=False, stage=None):
     import routes as RS
     spec = json.load(open(table))
     tname = os.path.basename(table)
+    # (pod agent 24, 2026-12-11, RC3 netlist revision 10 on either line) a table's variant rows take the place of its
+    # rows of the same name: "q501_9f" when Q501 stands at placement 9f's site (agent 23's lanes planned round it),
+    # "r10" when the netlist has revision 10's UBLOX jack J703 (the lanes re-planned round the splitters)
+    # (pod agent 24, 2026-12-16; the coordinator's ruling on fr5's CLK_Q2 drift) "pin" (DRONECHIRP_LANE_PIN=1, after
+    # the others): lanes whose route other copper used to hold, with boxes that hold it themselves (off: as before)
+    for key, on in (("q501_9f", pads.xy.get(("Q501", "2"), (99.0, 0.0))[0] < 65.0), ("r10", ("J703", "1") in pads.xy),
+                    ("pin", os.environ.get("DRONECHIRP_LANE_PIN", "") == "1")):
+        var = spec.get(key)
+        if var and on:
+            spec["lanes"] = [var.get(l["name"], l) for l in spec["lanes"]]
+            print("copper: %s's %s lanes %s" % (tname, key, " ".join(sorted(k for k in var if not k.startswith("_")))),
+                  flush=True)
     off = []
     for k, xy in spec.get("key", {}).items():
         rp = tuple(k.split(".", 1))
@@ -337,6 +393,20 @@ def planned_lanes(R, pads, table=None, serving=False, stage=None):
         return 0, []
     if spec.get("in4") and stage is None:
         print("copper: %d In4 GND patches (%s)" % (in4_patches(R, spec["in4"]), tname), flush=True)
+    # (pod agent 24, 2026-12-16; DECISIONS 90dfe32) DRONECHIRP_IN4_STRIP=1: rc3_lanes.json's "in4_polys" too
+    if spec.get("in4_polys") and stage is None and os.environ.get("DRONECHIRP_IN4_STRIP") == "1":
+        print("copper: %d In4 GND strips (%s)" % (in4_polys(R, spec["in4_polys"]), tname), flush=True)
+    # (pod agent 24, 2026-12-16; the coordinator 14:1x) DRONECHIRP_IN2_KEEPOUT_SQP=1: rc3_lanes.json's "in2_keepouts"
+    # (the coordinator 16:4x, DECISIONS) only if the plan carries via A (in2_keepout_via); otherwise skipped, said so
+    if spec.get("in2_keepouts") and stage is None and os.environ.get("DRONECHIRP_IN2_KEEPOUT_SQP") == "1":
+        via_a = in2_keepout_via()
+        if via_a:
+            print("copper: %d In2 fill keep-outs (%s; via A in the plan: %s)" % (in2_keepouts(R, spec["in2_keepouts"]), tname,
+                                                                                via_a), flush=True)
+        else:
+            print("copper: In2 fill keep-outs SKIPPED (%s): the plan (%s) has no GND via within 0.05 mm of (40.5, 97.5) "
+                  "(via A); the keep-out never ships without it (DECISIONS)" % (tname, os.path.join(HERE, "rc3_slow.json")),
+                  flush=True)
     full = {}
     for n in R.by_net:
         full.setdefault(_short(n), n)
@@ -414,6 +484,8 @@ def planned_lanes(R, pads, table=None, serving=False, stage=None):
         for L, bxs in lane.get("reserve", {}).items():     # (room kept for the lane match's trombone, gen/tune.py)
             for x0, y0, x1, y1 in bxs:
                 R.keepout(x0, y0, x1, y1, [int(L)], via=True)
+                # (pod agent 24, 2026-12-11) for gen/rework.py: SRC's copper in a re-routed lane's reserve goes
+                R.lane_reserves = getattr(R, "lane_reserves", []) + [(name, tuple(lane["pair"]), int(L), (x0, y0, x1, y1))]
         if lane.get("fixed", True):
             for it in R.items[n0:]:
                 if it.net in nets and it.routed:

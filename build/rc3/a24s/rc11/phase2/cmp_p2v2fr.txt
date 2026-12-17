@@ -1,0 +1,18 @@
+00:41:16: Debug: Adding duplicate image handler for 'PNG file'
+00:41:16: Debug: Adding duplicate image handler for 'JPEG file'
+00:41:16: Debug: Adding duplicate image handler for 'TIFF file'
+00:41:16: Debug: Adding duplicate image handler for 'GIF file'
+00:41:16: Debug: Adding duplicate image handler for 'PNM file'
+00:41:16: Debug: Adding duplicate image handler for 'PCX file'
+00:41:16: Debug: Adding duplicate image handler for 'IFF file'
+00:41:16: Debug: Adding duplicate image handler for 'Windows icon file'
+00:41:16: Debug: Adding duplicate image handler for 'Windows cursor file'
+00:41:16: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+00:41:16: Debug: Adding duplicate image handler for 'TGA file'
+00:41:16: Debug: Adding duplicate image handler for 'XPM file'
+00:41:16: Debug: Adding duplicate image handler for 'WebP file'
+boardcmp: 24102 items in A, 24102 in B; 2 only in A, 2 only in B
+  A only 1x ('text', 'B.Silkscreen', 'Jason Gallicchio\n2026-12-16\ngithub.com/gallicchio/DroneChirp-TXR\nCERN-OHL-P-2.0', 39.3907, 104.875, 1.0)
+  A only 1x ('text', 'F.Silkscreen', 'Jason Gallicchio\n2026-12-16', 74.5, 155.5157, 1.0)
+  B only 1x ('text', 'B.Silkscreen', 'Jason Gallicchio\n2026-12-17\ngithub.com/gallicchio/DroneChirp-TXR\nCERN-OHL-P-2.0', 39.3907, 104.875, 1.0)
+  B only 1x ('text', 'F.Silkscreen', 'Jason Gallicchio\n2026-12-17', 74.5, 155.5157, 1.0)

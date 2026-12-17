@@ -239,7 +239,9 @@ def pll(pin):
 #   (ref, target (ref, pin), nets (supply pad's, other pad's), supply pad, other pad, (supply via, kind), (other via, kind))
 PH_SITES = [
     ("C281", ("R201", "1"), ("+2V5_CML", "GND"), (0.03, -0.05), (-0.93, -0.05), ((0.58, -0.59), "old"), ((-1.02, -0.69), "old")),
-    ("C280", ("R201", "1"), ("+2V5_CML", "GND"), (0.18, 0.95), (-0.78, 0.95), ((0.58, -0.59), "old"), ((-0.72, 1.71), "old")),
+    # (agent 23, 2026-12-11, g10.2; the coordinator: on both lines) C280's ground stub to (-0.72, 1.71) ended on no via
+    # (a dangling B stub inside Q504's drain pour): "none"; C280.2 joins C281.2 by rc3_supply.GND_ISLAND_TRACKS
+    ("C280", ("R201", "1"), ("+2V5_CML", "GND"), (0.18, 0.95), (-0.78, 0.95), ((0.58, -0.59), "old"), ((-0.72, 1.71), "none")),
     # (pod agent 24, 2026-12-16; the coordinator's ruling, DECISIONS 143451c) DRONECHIRP_C381_NONE=1: C381's ground stub to
     # (-0.32, -0.69) ends on no via on the rc3 boards (the "old" via is not there: a dead B stub, as C280's was); "none":
     # the plan's "GND C381.2 tie r11" joins C381.2 instead (off: as before)
@@ -289,7 +291,7 @@ def power_helper_sites(pin, placed=None):
             _t(cu, na, 2, [pa, a], W_SUP)
         if kb == "new":
             _v(cu, nb, pb)
-        if kb != "none":                          # (agent 23, g10.2: C280's ground pad joins by GND_ISLAND_TRACKS; C381's, 2026-12-16)
+        if kb != "none":                          # (agent 23, g10.2: C280's ground pad joins by GND_ISLAND_TRACKS)
             _t(cu, nb, 2, [b, pb], W_GND)
     # a regulator's SNS pin, now its own net, between OUT (pin 9) and NR/SS (pin 7) at 0.5 mm: a straight stub out and a
     # via of its own (the first rework walled U406's in: OUT's fan-out via sat off its end)

@@ -1,0 +1,90 @@
+bank.py               p2 ee32ccd04f4a  rel ee32ccd04f4a  gen/ ee32ccd04f4a
+    a
+board.py              p2 25bb74939a15  rel acbceac33994  gen/ 25bb74939a15
+    b  rel (= HEAD) + the bulge: one 'if getattr(O, "X_MIN", 0.0):' block (false at 0)
+board_info.py         p2 beaa903a6094  rel 7144f84f0413  gen/ beaa903a6094
+    b  rel + DRONECHIRP_NETLIST (commit 4bd46f5 alone; = HEAD). Unset (route, finish): NETLIST = os.path.join(CHECKS, 'netlist.net'), the release's line
+decap_plan.py         p2 b2727cdb7d42  rel b2727cdb7d42  gen/ 9af196102034  (install changes gen/)
+    a
+drcfix.py             p2 e6765040a36e  rel e6765040a36e  gen/ e6765040a36e
+    a
+edge_plan.py          p2 173b15b40d97  rel c0c30bc5a272  gen/ 173b15b40d97
+    b  rel (= HEAD) + the bulge: R.g.x0 (0.0) added to 3 bounds; RULED_VIAS through O.bp (identity at 0)
+footprints.py         p2 219a9d29e874  rel acb0fde9f58f  gen/ 219a9d29e874
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+lanes.py              p2 5d35db521ba9  rel e53ea60c6a5c  gen/ 5d35db521ba9
+    b* rel + in2_keepout_via guard (DECISIONS 16:4x). Runs under IN2_KEEPOUT_SQP=1, which s514 sets: proven inert, gen_p2's rc3_slow.json carries via A ('GND SQ_P island stitch r11 fr5k'), so the same keep-outs are laid; only the log line differs
+levels.py             p2 ed42a3536b80  rel ed42a3536b80  gen/ ed42a3536b80
+    a
+library.py            p2 68c5b20bdca8  rel 68c5b20bdca8  gen/ 68c5b20bdca8
+    a
+models3d.py           p2 2e81d04b1511  rel 2e81d04b1511  gen/ 2e81d04b1511
+    a
+negotiate.py          p2 dd1b9888a32b  rel dd1b9888a32b  gen/ dd1b9888a32b
+    a
+outline.py            p2 e5a40df87342  rel e13354835bb3  gen/ e5a40df87342
+    b  rel (= HEAD) + the west bulge. DRONECHIRP_BULGE_W unset: BULGE_W 0, X_MIN 0.0, bx/bp identity, OUTLINE/CUTAWAY unchanged (if BULGE_W), ZONE (0.0, ...) as before
+pairs.py              p2 a5693d270dc0  rel 173769f76665  gen/ a5693d270dc0
+    b  rel (= HEAD) + the bulge: g.i0 (0) added/subtracted in 3 cell sums
+parts.py              p2 9570926c4f11  rel 86b53cb6e8b5  gen/ 9570926c4f11
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+pintables.py          p2 972c7950be96  rel 2677e65fff2c  gen/ 972c7950be96
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+placement.py          p2 29844f11f176  rel 29844f11f176  gen/ 29844f11f176
+    a
+project.py            p2 5b718193e53f  rel 5b718193e53f  gen/ 5b718193e53f
+    a
+rc3_lanes.json        p2 acdb2645b069  rel acdb2645b069  gen/ fe928eb7d40e  (install changes gen/)
+    a
+rc3_place.py          p2 70d36e0e01c8  rel 70d36e0e01c8  gen/ 35c0907e39e0  (install changes gen/)
+    a
+rc3_slow.json         p2 6849b510a633  rel 6849b510a633  gen/ b048e0bd014b  (install changes gen/)
+    a
+rc3_split.py          p2 5053b7e67530  rel 5053b7e67530  gen/ 5053b7e67530
+    a
+rc3_split_bias.json   p2 fa8c3d418b52  rel fa8c3d418b52  gen/ fa8c3d418b52
+    a
+rc3_split_close.json  p2 8a80554c91d9  rel 8a80554c91d9  gen/ 796b2ac984e9  (install changes gen/)
+    a
+rc3_supply.py         p2 0e5a05454702  rel 0e5a05454702  gen/ 0848c80d66fc  (install changes gen/)
+    a
+rev.py                p2 be0534dbf003  rel be0534dbf003  gen/ be0534dbf003
+    a
+revb_plan.py          p2 259109bd9ee0  rel 259109bd9ee0  gen/ b8a147b19faf  (install changes gen/)
+    a
+rework.py             p2 e9570508ee45  rel e9570508ee45  gen/ e9570508ee45
+    a
+rf_launch.py          p2 8f2a86abaaaa  rel 8f2a86abaaaa  gen/ 77c5cb5b00f1  (install changes gen/)
+    a
+router.py             p2 1f9adc59fa28  rel c5a7c8809896  gen/ 1f9adc59fa28
+    b  rel (= HEAD) + the bulge: Grid(..., x0=0.0) default, i0 = 0; every hunk adds i0 / x0 (exact identity at 0)
+routes.py             p2 56b87fb12b73  rel 42eca70653da  gen/ 83bd816d440d  (install changes gen/)
+    b  rel + the bulge (R.g.x0 / g.i0 terms, 1 'if X_MIN' block) + FEED_SNAP (os.environ DRONECHIRP_FEED_SNAP == '1'; 1 'if FEED_SNAP:' block + 2 constants). Off-test 19:59: fsoff = a23f_b507k 22849/22849
+routing.py            p2 9fcdfab2819c  rel dff6c3a582fb  gen/ 6bd50eb50b50  (install changes gen/)
+    b  rel + the bulge only (gen/'s TRACK_NOSTACK v4 nm key NOT taken: the release's v3 mm key kept). _GX0 0.0: 'R.Grid(w, h)' as the release; i0 0
+sch_bands.py          p2 8920d09bf7f0  rel 8920d09bf7f0  gen/ 8920d09bf7f0
+    a
+sch_control.py        p2 bc15f4a902fe  rel bc15f4a902fe  gen/ bc15f4a902fe
+    a
+sch_gnss.py           p2 d734e1447abd  rel 499e7270ceba  gen/ d734e1447abd
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+sch_heat.py           p2 a0825ff221fe  rel a0825ff221fe  gen/ a0825ff221fe
+    a
+sch_signal.py         p2 8df31edadcf6  rel 43e84082d1bf  gen/ 8df31edadcf6
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+sch_telem.py          p2 09be22efce71  rel 09be22efce71  gen/ 09be22efce71
+    a
+sch_util.py           p2 04163ec71374  rel 04163ec71374  gen/ 04163ec71374
+    a
+schematic.py          p2 7e12af9f54a8  rel 718b64b48573  gen/ 7e12af9f54a8
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+silk.py               p2 04bc4a1232c6  rel 741445eae65b  gen/ 04bc4a1232c6
+    b  rel + SILK_FIX (commit bb9007f alone: 741445eae65b -> 04bc4a1232c6; = HEAD). Flag-off identity on s511's copy 24849/24849 (bb9007f); the finish ran this file
+stitch.py             p2 74ec856bcbb2  rel 74ec856bcbb2  gen/ 74ec856bcbb2
+    a
+symbols.py            p2 a8d02e21453d  rel a88ffb143a3a  gen/ a8d02e21453d
+    c  repo's (schematic side). Imported by no stage of fr5l (route: s514's gen/__pycache__ lists none; finish, release copy: static import scan none); frozen_hw_rc3_11 was made from these (gen/schematic.py --rc3 11, 00:49). schiso/ (isolated tree, guard.py): gen_p2 regenerates it, every file identical but the date line of checks/netlist.net and checks/erc.json; the release gen cannot (exit 1 at the library check, before any sheet)
+tidy.py               p2 d9e920b0b999  rel d9e920b0b999  gen/ d9e920b0b999
+    a
+tune.py               p2 e4ae8d5f9f73  rel e4ae8d5f9f73  gen/ 0ae6aac688ce  (install changes gen/)
+    a

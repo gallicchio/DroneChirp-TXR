@@ -440,6 +440,8 @@ def planes(board, netinfo):
     """Ground on every layer over the whole board (In1 solid; the others round the copper laid on them).
     The supplies' pours on In2 come with the routing (gen/routes.py)."""
     full = [(0, 0), (O.W, 0), (O.W, O.L), (0, O.L)]
+    if getattr(O, "X_MIN", 0.0):                # (the west bulge) the planes reach the lobe
+        full = [(O.X_MIN, 0), (O.W, 0), (O.W, O.L), (O.X_MIN, O.L)]
     g = netinfo["GND"]
     for layer, name in ((pcbnew.In1_Cu, "GND In1"), (pcbnew.F_Cu, "GND top"), (pcbnew.In2_Cu, "GND In2"), (pcbnew.B_Cu, "GND bottom")):
         zone(board, g, layer, full, name, priority=0)

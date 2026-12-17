@@ -49,8 +49,11 @@ def width_class(w):
 
 
 class Grid:
-    def __init__(self, w, h, edge_clear=0.3):
+    def __init__(self, w, h, edge_clear=0.3, x0=0.0):
         self.w, self.h = w, h
+        self.x0 = x0                # (pod agent 24, 2026-12-12, the west bulge, v2) the grid's least x, board mm (0.0 unbulged)
+        self.i0 = int(round(x0 / PITCH))   # x0 in whole cells: cell i's board x is (i + i0) * PITCH, as unbulged
+        assert abs(self.i0 * PITCH - x0) < 1e-9, "the grid's x0 is a whole number of cells"
         self.nx, self.ny = int(round(w / PITCH)) + 1, int(round(h / PITCH)) + 1
         self.n = self.nx * self.ny
         self.g = {(L, c): array("H", bytes(2 * self.n)) for L in range(NL) for c in CLS}
@@ -67,14 +70,14 @@ class Grid:
                             a[j * self.nx + i] += 1
 
     def cell(self, x, y):
-        return (int(round(x / PITCH)), int(round(y / PITCH)))
+        return (int(round(x / PITCH)) - self.i0, int(round(y / PITCH)))
 
     def k(self, x, y):
         i, j = self.cell(x, y)
         return j * self.nx + i
 
     def pos(self, k):
-        return ((k % self.nx) * PITCH, (k // self.nx) * PITCH)
+        return ((k % self.nx + self.i0) * PITCH, (k // self.nx) * PITCH)
 
     # ---- obstacles --------------------------------------------------------
     def shape_cells(self, shape, r):
@@ -107,7 +110,7 @@ class Grid:
                 j = cj + dj
                 if not (0 <= j < self.ny):
                     continue
-                dx, dy = i * PITCH - x, j * PITCH - y
+                dx, dy = (i + self.i0) * PITCH - x, j * PITCH - y
                 ux, uy = dx * ca + dy * sa, -dx * sa + dy * ca
                 gx, gy = max(0.0, abs(ux) - hw), max(0.0, abs(uy) - hh)
                 if gx * gx + gy * gy <= r * r + 1e-9:
@@ -123,7 +126,7 @@ class Grid:
             i = ci + di
             if not (0 <= i < self.nx):
                 continue
-            dx2 = (i * PITCH - x) ** 2
+            dx2 = ((i + self.i0) * PITCH - x) ** 2
             for dj in range(-n, n + 1):
                 j = cj + dj
                 if 0 <= j < self.ny and dx2 + (j * PITCH - y) ** 2 <= r2:
@@ -330,13 +333,13 @@ class Grid:
         return path
 
 
-def simplify(path, nx):
+def simplify(path, nx, x0=0.0):
     """Runs of one direction on one layer become segments; a change of layer
     is a via.  Returns (segments [(L, x0, y0, x1, y1)], vias [(x, y)])."""
     segs, vias = [], []
     if not path:
         return segs, vias
-    pts = [(L, (k % nx) * PITCH, (k // nx) * PITCH) for L, k in path]
+    pts = [(L, (k % nx + int(round(x0 / PITCH))) * PITCH, (k // nx) * PITCH) for L, k in path]
     i = 0
     while i < len(pts) - 1:
         L, x, y = pts[i]

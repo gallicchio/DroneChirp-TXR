@@ -50,6 +50,17 @@ def _short(n):
     return n.split("/")[-1]
 
 
+KEEP_NEAR = 1.5     # mm: a kept rail's planned item SRC lacks comes in if it ends (or sits) this near a moved pad of it
+
+
+def _near(seg, pts):
+    """seg (a router item's: ("via", x, y, ...) or (L, a, b, w)) has an end or centre within KEEP_NEAR of a point."""
+    if not seg or not pts:
+        return False
+    ends = [(seg[1], seg[2])] if seg[0] == "via" else [seg[1], seg[2]]
+    return any(math.hypot(e[0] - x, e[1] - y) <= KEEP_NEAR for e in ends for x, y in pts)
+
+
 def _exact_out(R, new_items, met, log, clear=0.15):
     """Kill every routed (imported) track or via that comes within `clear` of a new item's copper of another net
     (pcbnew's own shape test, on each copper layer both are on).  Returns how many."""
@@ -146,10 +157,27 @@ def run(R, pads, src, rip_names, log=print):
         return out
     src_pad, new_pad = pad_sets(sb), pad_sets(R.board)
     moved = sorted(k for k, xy in new_pad.items() if src_pad.get(k) != xy)
+    # (pod agent 24, 2026-12-11; the coordinator's rail-preserving variant) DRONECHIRP_REWORK_KEEP_RAILS: a rail that
+    # gains or moves pads is not ripped.  SRC's copper of it stays; of the plan's copper of it that SRC lacks, only the
+    # moved pads' own stubs and vias come in (an item with an end or centre within KEEP_NEAR mm of such a pad), the
+    # rest goes as for any unripped net; the router joins the new pads to the rail (a via meets an inner pour by
+    # itself).  "auto": every net of a moved pad named "+..." or "-..." and VIO; else a comma list of short names.
+    # Nets named for re-routing and AUGMENT's are never kept.  Unset (the default): every moved pad's net is ripped.
+    keep, keep_pts = set(), {}
+    kr = os.environ.get("DRONECHIRP_REWORK_KEEP_RAILS", "")
+    if kr:
+        named = {_short(n) for n in rip}
+        cand = {_short(pads.net.get(k) or "") for k in moved} - {""}
+        keep = ({n for n in cand if n[0] in "+-" or n == "VIO"} if kr == "auto" else
+                {n for n in kr.split(",") if n}) - named - {_short(a) for a in AUGMENT}
+        for k in moved:
+            n = _short(pads.net.get(k) or "")
+            if n in keep:
+                keep_pts.setdefault(n, []).extend(new_pad.get(k, ()))
     for k in moved:
         n = pads.net.get(k)
-        if n and _short(n) not in AUGMENT:          # (a ground pad that moved: its copper is checked item by item)
-            rip.add(n)
+        if n and _short(n) not in AUGMENT and _short(n) not in keep:   # (a ground pad that moved: its copper is
+            rip.add(n)                                                 # checked item by item)
     if moved:
         log("rework: %d pads moved or new since SRC: %s" % (len(moved), " ".join("%s.%s" % k for k in moved[:30])))
     # SRC's copper
@@ -179,10 +207,20 @@ def run(R, pads, src, rip_names, log=print):
             srcs.append((net, ("track", L, a, b, w)))
     # the plan's copper that SRC lacks: new (kept: a ripped net's, or a moved pad's) or taken out by the old flow
     new_items, killed = [], 0
+    kept_in = kept_out = 0
     for k, ids in planned.items():
         if k in matched:
             continue
         for i in ids:
+            if keep and _short(R.items[i].net) in keep:
+                if _near(R.items[i].seg, keep_pts.get(_short(R.items[i].net), ())):
+                    new_items.append(i)
+                    kept_in += 1
+                else:
+                    R._kill(i)
+                    killed += 1
+                    kept_out += 1
+                continue
             if R.items[i].net in rip or _short(R.items[i].net) in AUGMENT or i < getattr(R, "plan_end", 0) or \
                     i in getattr(R, "rework_keep", ()):  # (agent 13: DRONECHIRP_REWORK_ROWS' rows, gen/routes.py)
                 new_items.append(i)              # (a ripped net's, ground's, or the plan's own: new copper)
@@ -250,6 +288,8 @@ def run(R, pads, src, rip_names, log=print):
             gnd_out += 1
         else:
             met.add(net)
+    r10_out = _r10_out(R, pads, srcs, rip, skip, src_pad, new_pad, log)   # (RC3 netlist revision 10, Phase 2)
+    _bulge_out(srcs, rip, skip, log)            # (the west bulge: nothing unless gen/outline.BULGE_W)
     boxed = _box_rip(R, pads, srcs, rip, skip, log)
     n_in = 0
     for j, (net, cu) in enumerate(srcs):
@@ -275,6 +315,9 @@ def run(R, pads, src, rip_names, log=print):
             os.path.basename(src), n_in, len(matched), killed, len(rip), len(met),
             " ".join(sorted(_short(n) for n in met)) or "none", gnd_out, len(left),
             ("; not ripped yet in pieces: " + " ".join(sorted(_short(n) for n in extra))) if extra else "", time.time() - t0))
+    if keep:
+        log("rework: rails kept (DRONECHIRP_REWORK_KEEP_RAILS=%s): %s; %d of their planned items SRC lacks came in "
+            "(the moved pads' stubs and vias), %d went" % (kr, " ".join(sorted(keep)), kept_in, kept_out))
     for n in sorted(met):
         log("   rework: %s meets %s" % (_short(n), why.get(n, "?")))
     if os.environ.get("DRONECHIRP_REWORK_SNAPSHOT"):   # the board as imported, before anything is routed
@@ -282,7 +325,60 @@ def run(R, pads, src, rip_names, log=print):
     R.rework_ripped = sorted(rip | extra)
     R.rework_met = sorted(met)
     R.rework_boxed = sorted(boxed)
+    R.rework_r10_out = r10_out
+    R.rework_kept_rails = sorted(keep)
     return rip | extra
+
+
+# (pod agent 24, 2026-12-11, RC3 netlist revision 10's Phase 2; the coordinator's rulings (a) and (b), revision-10 boards
+# only: the netlist has J703) SRC's router copper that may not survive the new plan, any net's, ground's included:
+#   (a) inside a launch SMA's keep-out boxes (gen/routes.launch_keepout: half 3.1, and RC3's 3.9 x 1.6, 1.6 x 3.9,
+#       2.8 x 2.8 round the pin, every layer) when the jack's pin is new or moved since SRC;
+#   (b) inside a re-routed lane's reserve (gen/lanes: R.lane_reserves, the room kept for its trombone; a lane whose pair is
+#       ripped): the reserve layer's tracks and every via.  The stitch step refills the reserve's unused room with ground
+#       vias.
+# The nets of what goes are joined again by the router (as for the items that meet new copper).  Returns {why: {net: n}}.
+R10_LAUNCH_BOXES = ((3.1, 3.1), (3.9, 1.6), (1.6, 3.9), (2.8, 2.8))
+
+
+def _r10_out(R, pads, srcs, rip, skip, src_pad, new_pad, log):
+    if ("J703", "1") not in pads.xy:
+        return {}
+    import routes as RS
+    boxes = []
+    for ref in getattr(RS, "LAUNCH_SMAS", ("J701", "J801", "J703", "J803")):
+        k = (ref, "1")
+        if k in pads.xy and src_pad.get(k) != new_pad.get(k):
+            cx, cy = pads.xy[k]
+            boxes += [(None, (cx - hx, cy - hy, cx + hx, cy + hy), "launch " + ref) for hx, hy in R10_LAUNCH_BOXES]
+    ripped = {_short(n) for n in rip}
+    for name, pair, L, b in getattr(R, "lane_reserves", ()):
+        if set(pair) & ripped:
+            boxes.append((L, b, "reserve " + name))
+    out = {}
+    for j, (net, cu) in enumerate(srcs):
+        if j in skip or net in rip:
+            continue
+        for L, (x0, y0, x1, y1), why in boxes:
+            if cu[0] == "via":
+                r = cu[3] / 2
+                hit = x0 - r <= cu[1] <= x1 + r and y0 - r <= cu[2] <= y1 + r
+            else:
+                if L is not None and cu[1] != L:
+                    continue
+                h = cu[4] / 2
+                hit = _in_boxes(cu, [(x0 - h, y0 - h, x1 + h, y1 + h)])
+            if hit:
+                skip.add(j)
+                d = out.setdefault(why, {})
+                d[net] = d.get(net, 0) + 1
+                break
+    for why in sorted(out):
+        log("rework: r10 %s: %d SRC items left out: %s" % (why, sum(out[why].values()), " ".join(
+            "%s(%d)" % (_short(n), c) for n, c in sorted(out[why].items(), key=lambda q: _short(q[0])))))
+    if not out:
+        log("rework: r10: no SRC copper in the new launch boxes or the re-routed lanes' reserves")
+    return out
 
 
 def _in_boxes(cu, boxes):
@@ -293,6 +389,30 @@ def _in_boxes(cu, boxes):
         n = max(1, int(max(abs(bx - ax), abs(by - ay)) / 0.05))
         pts = [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n + 1)]
     return any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts for x0, y0, x1, y1 in boxes)
+
+
+# (pod agent 24, 2026-12-12; the coordinator's west-bulge rulings) with gen/outline.BULGE_W set, SRC (an unbulged board)
+# has every item of the band -- west of a band's cut in its y range, the room the moved block and the new corridor now
+# hold -- at its old place: each SRC router item (any net, ground's too) with a point there is left out; the router routes
+# those nets' pieces again, gen/edge_plan stitches the new edge.  A fast or paired net's item there is named (the bulge
+# moves none).  Nothing without the bulge.
+def _bulge_out(srcs, rip, skip, log):
+    import outline as _OB
+    if not getattr(_OB, "BULGE_W", 0.0):
+        return set()
+    bands = [(-1.0, a, c, b) for c, a, b in _OB.BULGE_BANDS]
+    out = {}
+    for j, (net, cu) in enumerate(srcs):
+        if j in skip or net in rip or not _in_boxes(cu, bands):
+            continue
+        skip.add(j)
+        out[_short(net)] = out.get(_short(net), 0) + 1
+    import routes as RS
+    fast = sorted(n for n in out if RS.is_fast(n))
+    log("rework: the bulge (W %.1f): %d SRC router items of %d nets in the band left out: %s%s" % (
+        _OB.BULGE_W, sum(out.values()), len(out), " ".join("%s(%d)" % kv for kv in sorted(out.items())),
+        ("; FAST NETS among them: " + " ".join(fast)) if fast else ""))
+    return set(out)
 
 
 def _box_rip(R, pads, srcs, rip, skip, log):

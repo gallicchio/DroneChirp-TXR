@@ -709,8 +709,18 @@ def pll(S, sq, y):
     U.decouple(*rx.pin("1"), ["C 100nF"], ["C139"], "VIO", pitch=7.62)
     gnd(*rx.pin("2"))
     ox_, oy_ = rx.pin("5")
-    W((ox_, oy_), (ox_ + 10.16, oy_))
-    hier(ox_ + 10.16, oy_, "S_REF_MON", "output", 0)
+    if U.RC3 >= 11:          # (rc3_11, pod agent 24 2026-12-16, the coordinator's ruling) S_REF_MON rang far past the
+        # FPGA's absolute maximum with no series resistor (build/rc3/a24s/si/srefmon_si.py): R154 at U105.5, its
+        # U105 side named REF_MON_SRC; S_REF_MON keeps its name on J1's side
+        xr5 = ox_ + 13.97                # (a ground symbol stands 33 mm east: R154 stands, pin 1 on REF_MON_SRC)
+        W((ox_, oy_), (xr5, oy_))
+        name(ox_ + 1.27, oy_, "REF_MON_SRC", size=1.0)
+        t5, b5 = vpart("R 47.5", "R154", xr5, oy_ + 3.81, text="left", fsize=1.0)
+        W(b5, (xr5 + 5.08, b5[1]))
+        hier(xr5 + 5.08, b5[1], "S_REF_MON", "output", 0)
+    else:
+        W((ox_, oy_), (ox_ + 10.16, oy_))
+        hier(ox_ + 10.16, oy_, "S_REF_MON", "output", 0)
     if U.RC3 >= 6:           # (the consistency audit, 2026-12-09, text only)
         note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
              "(TELEMETRY.md item 1).  With U101 unfitted (RC3 revision 6) it takes the reference from the links' node, "

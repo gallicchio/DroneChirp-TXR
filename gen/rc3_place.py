@@ -27,7 +27,10 @@ NEAR = [
     # netlist rc3_2 (Schematic agent 3, 2026-12-01; list N rows 2, 3, 7, 9, 10, 12, 13 and the audit's pulls)
     ("C480", "U406", "SNS_CML", 2.5, "FB", 0.2),       # N2: SNS to OUT at the regulator
     ("C482", "C418", "ISNS_CML", 2.5, "FB", 0.2),      # N2: the second 10 uF beside C418
-    ("R481", "U103", "+2V5_CML", 3.0, "BF", 0.2),      # N2: the sense point, at the fanout's supply pin
+    ("R481", "C298", "+2V5_CML", 3.0, "BF", 0.2),      # N2: the sense point, at the fanout's supply pin; (rc3_11 /
+    # placement 10f9, the coordinator 2026-12-16) at U201's +2V5_CML cap C298 (R481 at R496/the shunt failed dc by
+    # 27.9 mV; beside U201 every IC pin passes), sensing through C298's +2V5_CML via
+    ("R154", "U105", "REF_MON_SRC", 2.0, "B", 0.2),    # rc3_11: S_REF_MON's series resistor at U105.5 (skipped on rc3_10)
     ("C380", "R301", "+2V5_CML", 2.5, "FB", 0.2),      # N3
     ("C736", "R715", "+2V5_CML", 2.5, "FB", 0.2), ("C836", "R815", "+2V5_CML", 2.5, "FB", 0.2),
     ("C839", "R816", "+2V5_CML", 2.5, "FB", 0.2),     # (C739: CONVERTERS below, agent 12)
@@ -62,9 +65,7 @@ NEAR = [
     ("U417", "U104", "*", 10.0, "B", 0.3),
     ("R295", "U201.12", "+2V5_CML", 1.5, "FB", 0.2), ("R395", "U301.12", "+2V5_CML", 1.5, "FB", 0.2),
     ("C437", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C443", "U417", "+3V3_RF", 4.0, "B", 0.2),   # (the supply pins first)
-    # (agent 23f, 2026-12-15, the placement audit: rows to the faces placement 9e chose, tools/rc3/moves_9e.json, agent 17:
-    # each converter's +3V3_RF capacitor on F over its chip, C442 with a via in its pad; were "B")
-    ("C436", "U416", "+3V3_RF", 4.0, "F", 0.2), ("C442", "U417", "+3V3_RF", 4.0, "F", 0.2),
+    ("C436", "U416", "+3V3_RF", 4.0, "B", 0.2), ("C442", "U417", "+3V3_RF", 4.0, "B", 0.2),
     ("R459", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("R463", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
     ("C441", "U416", "FF_NTC_A_P", 5.0, "B", 0.2), ("C447", "U417", "FF_NTC_B_P", 5.0, "B", 0.2),
     ("R460", "U416", "FF_NTC_A_N", 5.0, "B", 0.2), ("R464", "U417", "FF_NTC_B_N", 5.0, "B", 0.2),
@@ -81,9 +82,7 @@ NEAR = [
     # bus is drawn round them, and the placer keeps every other part off its rows; see SWITCHES below)
     # (agent 11: C539 off the spot under U516's pins 3-4, where HEAT_EN leaves pin 3 southwards; rc3_supply.heater_bus)
     # (C538, C539, R553, R554 anchored in SWITCHES at their placement-6c spots: rc3_7's new capacitors moved them)
-    ("C541", "U517", "+5V", 4.0, "F", 0.2),          # (C540 is anchored with the switches: SWITCHES)
-    # (agent 23f, 2026-12-15, the placement audit: C541 found no B spot within 4 mm and the placer put it on F nearby,
-    # docs/LAYOUT.md "C539 and C541 found no NEAR spot"; the row reads its face now; was "B")
+    ("C541", "U517", "+5V", 4.0, "B", 0.2),          # (C540 is anchored with the switches: SWITCHES)
 
     # netlist rc3_6 (no squarer: U101 DNP on its land, R143/R144 fitted; REF_MON's re-bias from the bypass node).  C153
     # taps SQ_P at R143; REF_OUT2P/N still run from U101's OUT2 pads to U105 as on RC2.1.  The bias network goes at U105's
@@ -118,12 +117,6 @@ NEAR = [
     # N11: the parts given larger packages, placed again at the pad they serve (their RC2.1 spots overlapped)
     ("R101", "D101", "Net-(D101-A1)", 3.0, "FB", 0.2),
     ("R103", "C101", "REF_PAD", 3.0, "FB", 0.2),
-    # (agent 23f, 2026-12-15, the coordinator's ruling: NR/SS is each TPS7A94's reference-noise node, high impedance, and
-    # +2V5_CML feeds the CML clock path: its capacitor within 3.0 mm of the NR/SS pin, pad centre to pad centre, as
-    # tools/rc3/near_audit.py measures NEAR; on 10f6/10f7b all three stood 5.0-7.4 mm off)
-    ("C413", "U404.7", "Net-(U404-NR{slash}SS)", 3.0, "FB", 0.2),
-    ("C416", "U405.7", "Net-(U405-NR{slash}SS)", 3.0, "FB", 0.2),
-    ("C419", "U406.7", "Net-(U406-NR{slash}SS)", 3.0, "FB", 0.2),
     ("R418", "C419", "Net-(U406-NR{slash}SS)", 3.0, "FB", 0.2),
     ("R456", "J404", "TRIG_OUT", 4.0, "FB", 0.2),
     # N13: a ground test pad within 5 mm of each pad of its cluster, on the cluster's face
@@ -150,6 +143,8 @@ FREE = [
 # device's drain pour: 120 mm2 or more, net path at most Q501 31 / Q502 37 / Q503 41 / Q504 27 K/W (T2's limits for the
 # BUK98150-55A, 15 K/W junction to solder point).
 HEAT = {
+    # (Q501: 9e's spot; placement 9f, agent 23: board (56.5, 59.1) on B, turned 90, tools/rc3/moves_9f.json:
+    #  27.0 mm from U505, the gate's P2f 2.80 ps; the placement file's row rules)
     "Q501": (70.0, 47.5, 0), "Q502": (29.0, 134.0, 0), "Q503": (60.5, 131.5, 90), "Q504": (5.5, 56.0, 90),
     "R507": (62.5, 48.0, 90), "R508": (67.0, 39.0, 90), "R509": (66.0, 30.0, 0), "R510": (62.5, 39.0, 90),
     "R511": (38.5, 45.0, 90),

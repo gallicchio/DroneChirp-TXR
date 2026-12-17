@@ -46,6 +46,33 @@ COLD_CUT = float(_os.environ.get("DRONECHIRP_COLD_CUT", "23.5"))   # the band's 
 #                                parts and the slot; a cut nearer J1 moves the cold end's rows below it too)
 
 
+# (pod agent 24, 2026-12-12; the owner's 21:04 "grow the board ... to de-congest", the coordinator's west-bulge ruling)
+# DRONECHIRP_BULGE_W = W (default 0: off, every helper below the identity): the west edge bulges W mm out (a lobe at
+# x -W..0) over BULGE_Y0..BULGE_Y1, and every point west of its band's cut moves W west with it -- revision 10's lane-0
+# splitter and bias block, J701 / J703, U508, Q504 and its pour, R543 / R547 -- opening a corridor east of the block for
+# the slow nets.  The board frame stays (x may be negative there); the east edge and everything else keep their
+# coordinates, so no fast net or matched row changes length (build/rc3/a24s/post/study_flow.txt; the inventory in the
+# helper's notes).  BULGE_BANDS: (x_cut, y0, y1), board mm.
+BULGE_W = float(_os.environ.get("DRONECHIRP_BULGE_W", "0") or 0) if _REV.RC3 else 0.0
+BULGE_BANDS = ((14.7, 33.0, 56.6), (9.0, 56.6, 66.7))
+BULGE_Y0, BULGE_Y1 = BULGE_BANDS[0][1], BULGE_BANDS[-1][2]
+X_MIN = -BULGE_W if BULGE_W else 0.0   # the board's least x (0 without the bulge)
+
+
+def in_bulge_band(x, y):
+    """Whether a point of the unbulged board moves with the bulge (west of its band's cut)."""
+    return bool(BULGE_W) and any(x < c and a <= y <= b for c, a, b in BULGE_BANDS)
+
+
+def bx(x, y):
+    """An x written for the unbulged board, moved with the bulge when (x, y) lies in a band."""
+    return x - BULGE_W if in_bulge_band(x, y) else x
+
+
+def bp(p):
+    return (bx(p[0], p[1]), p[1])
+
+
 BAND_TAG = 10000.0             # old_xy's mark on a point in the new band (it has no place in the old frame)
 
 
@@ -118,7 +145,11 @@ J1_PIN1 = (17.75 + OFF, 10.10) # the template's pad 1 (docs/research/SYZYGY_TXR_
 J1_PADS = {"1": J1_PIN1, "2": (17.75 + OFF, 3.92), "39": (31.75 + OFF, 10.10), "40": (31.75 + OFF, 3.92)}
 OUTLINE = [(TONGUE[0], 0.0), (TONGUE[1], 0.0), (TONGUE[1], TONGUE[2]), (W, TONGUE[2]), (W, L), (0.0, L),
            (0.0, TONGUE[2]), (TONGUE[0], TONGUE[2])]                    # clockwise (y down)
+if BULGE_W:                    # (the west bulge) the lobe x -W..0, y BULGE_Y0..BULGE_Y1, in the west edge
+    OUTLINE = OUTLINE[:6] + [(0.0, BULGE_Y1), (-BULGE_W, BULGE_Y1), (-BULGE_W, BULGE_Y0), (0.0, BULGE_Y0)] + OUTLINE[6:]
 CUTAWAY = [(0.0, 0.0, TONGUE[0], TONGUE[2]), (TONGUE[1], 0.0, W, TONGUE[2])]   # not board: keep everything out
+if BULGE_W:                    # (the west bulge) the strip x X_MIN..0 north and south of the lobe: not board either
+    CUTAWAY = CUTAWAY + [(X_MIN, 0.0, 0.0, BULGE_Y0), (X_MIN, BULGE_Y1, 0.0, L)]
 # H1, H2: M3, required (SYZYGY figure 6); H3, H4: M3 at the far end, between the jacks, to hold it to a bracket
 HOLES = [(6.09 + OFF, 7.0), (43.91 + OFF, 7.0), (24.0, L - 5.0), (56.0, L - 5.0)]
 HOLE_KEEP = [3.4, 3.4, 3.4, 3.4]   # radius kept clear round each hole (M3: head 5.5, pad 6)
@@ -127,7 +158,7 @@ HOLE_KEEP = [3.4, 3.4, 3.4, 3.4]   # radius kept clear round each hole (M3: head
 SLOT_W = 3.0
 COLD_SLOT_Y = 24.0 + COLD_GROW # y 24-27 (RC3 phase B: + COLD_GROW) (21-24 until the regulators' telemetry shunts needed room)
 SMA_SLOT_Y = L - 14.2          # 0.55 mm from the jacks' leg pads
-ZONE = (0.0, W, COLD_SLOT_Y + SLOT_W, SMA_SLOT_Y)
+ZONE = (X_MIN, W, COLD_SLOT_Y + SLOT_W, SMA_SLOT_Y)   # (X_MIN: 0.0, or the west bulge's lobe)
 # bridges: the board left whole across a slot, x ranges.  The slot pieces are what is left between them.
 COLD_BRIDGES = [(0.0, 1.5), (11.0, 18.0), (30.0, 50.0), (62.0, 69.0), (78.5, 80.0)]
 #   11-18 lane 0 (TX0, RX0); 30-50 REFCLK, P2C_CLK, the supplies, the SYZYGY I2C, TX_EN, PPS, the heaters' 5 V;

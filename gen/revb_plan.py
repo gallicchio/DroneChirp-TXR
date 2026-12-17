@@ -118,7 +118,7 @@ JACK_PIN = (5.4, 31.1)    # (round seven, the six-layer DRC: at (6.4, 30.5) the 
 Y_LINE = 28.8
 
 
-def front_end(lane, chips):
+def front_end(lane, chips, r10=False, q501_9f=False):
     """A lane's whole front end from its chips' positions (chips: ref -> (x, y), the anchors of
     gen/placement._gnss_anchors).  Returns (parts {role: {net: (x, y)}}, copper)."""
     h = 7 + lane
@@ -145,11 +145,13 @@ def front_end(lane, chips):
     xd = JACK_PIN[0] + 4.5                                              # the ESD diode, clear of the SMA's legs
     parts["D_IN"] = {J: mx((xd, JACK_PIN[1]), lane), "GND": mx((xd, JACK_PIN[1] + 0.97), lane)}
     parts["C_IN"] = {J: mx((30.0, Y_LINE), lane), N1: mx((30.96, Y_LINE), lane)}
-    t(J, [jack, mx((xd, JACK_PIN[1]), lane), mx((xd + JACK_PIN[1] - Y_LINE, Y_LINE), lane), mx((30.0, Y_LINE), lane)], W_RF)
+    if not r10:
+        t(J, [jack, mx((xd, JACK_PIN[1]), lane), mx((xd + JACK_PIN[1] - Y_LINE, Y_LINE), lane), mx((30.0, Y_LINE), lane)], W_RF)
     gx = xd - 0.75     # its ground via, toward the jack (with the jacks 1 mm further out since the six-layer DRC, lane 1's
     #                    via on the inner side came onto R509's pad; on the outer side it clears R509 and J801's leg)
-    t("GND", [mx((xd, JACK_PIN[1] + 0.97), lane), mx((gx, JACK_PIN[1] + 0.97), lane)], W_GND)
-    v("GND", mx((gx, JACK_PIN[1] + 0.97), lane))
+    if not r10:                        # (revision 10: D?01 is gen/rc3_split's, with its own ground via)
+        t("GND", [mx((xd, JACK_PIN[1] + 0.97), lane), mx((gx, JACK_PIN[1] + 0.97), lane)], W_GND)
+        v("GND", mx((gx, JACK_PIN[1] + 0.97), lane))
     # P30 (2026-11-26, the coordinator's rule from S2g's walled EM, variant b: 101.5 dB against today's 73.7): the
     # input on F.Cu to a via just outside the can's top wall, a 1.6 mm In2 tunnel under the wall with a GND via either
     # side of it (on the ring), and F.Cu inside the can to the first SAW.  S2g modelled the tunnel at x 34.35; it
@@ -194,7 +196,12 @@ def front_end(lane, chips):
     t(O1, [vb, mx((22.3, 45.08), lane)], W)
     t(Pn, [mx((22.3, 46.1), lane), mx((22.3, 47.4), lane), (saw2[0] + (-0.4 if lane == 0 else 0.4), saw2[1])], W)
     t("GND", [mx((23.32, 44.15), lane), mx((23.95, 43.5), lane)], W_GND); v("GND", mx((23.95, 43.5), lane))
-    t("GND", [mx((22.3, 48.42), lane), mx((22.3, 49.1), lane)], W_GND); v("GND", mx((22.3, 49.1), lane))
+    if lane == 1:
+        # (Pod layout agent 23, 2026-12-10, placement 9f) R803's ground via 0.7 mm west of its pad, not 0.68 mm south:
+        # Q501's tab (board y 54.95-56.95) lies under the old spot (board (57.7, 55.1))
+        t("GND", [(57.7, 48.42), (57.0, 48.42)], W_GND); v("GND", (57.0, 48.42))
+    else:
+        t("GND", [mx((22.3, 48.42), lane), mx((22.3, 49.1), lane)], W_GND); v("GND", mx((22.3, 49.1), lane))
     # ---- out of the output can: LNA4's AO up to the 33 pF, up to In2 at the can's corner (lane 1: turned) ----
     O3, D = g + "O3", g + "D"
     lna4 = chips["U%d05" % h]
@@ -611,7 +618,9 @@ def escapes(pin):
         v(net, pts[-1])
     # lane 1's injection: each of its three pads walled in on F.Cu among the RX mux's and sampler's lines
     esc("R813", "1", "G1_INJP", [(0.0, -0.55)])
-    esc("C827", "1", "G1_INJP", [(0.0, 0.55)])
+    # (Pod layout agent 23, 2026-12-10, placement 9f) north-west of C827.1, at board (55.30, 60.20), not south: Q501's drain
+    # pin lies under the old spot, and its tab tie runs north from that pin along x 56.5
+    esc("C827", "1", "G1_INJP", [(-0.65, -0.71)])
     esc("C825", "2", "G1_INJP", [(0.0, 1.55)])
     # the PLL's PLL_CSB (U102.24, top row): its fan-out had no via, and the decoupling's vias under the PLL (2026-11-26,
     # gen/decap_plan) left its pin a 0.8 mm pocket between pin 26's +3V3_PLL via and RFoutA's line: a via in it

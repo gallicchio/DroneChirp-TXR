@@ -402,7 +402,7 @@ def _field(R, net, ids, layers, radius, centre, cls="mid", via=True):
                 ii, jj = i + di, j + dj
                 if not (0 <= ii < nx and 0 <= jj < g.ny):
                     continue
-                x, y = ii * RR.PITCH, jj * RR.PITCH
+                x, y = (ii + g.i0) * RR.PITCH, jj * RR.PITCH
                 if (x - cx) ** 2 + (y - cy) ** 2 > r2:
                     continue
                 kk = jj * nx + ii
@@ -902,9 +902,9 @@ def _fanout(R, net, piece, end_pt, L, partner_segs, margin=1.5, layers=None):
             path = None
             if starts and goals:
                 pts = [g.pos(k) for _, k in list(starts) + list(goals)]
-                bbox = (max(0, int((min(p[0] for p in pts) - margin) / RR.PITCH)),
+                bbox = (max(0, int((min(p[0] for p in pts) - margin) / RR.PITCH) - g.i0),
                         max(0, int((min(p[1] for p in pts) - margin) / RR.PITCH)),
-                        min(g.nx - 1, int((max(p[0] for p in pts) + margin) / RR.PITCH)),
+                        min(g.nx - 1, int((max(p[0] for p in pts) + margin) / RR.PITCH) - g.i0),
                         min(g.ny - 1, int((max(p[1] for p in pts) + margin) / RR.PITCH)))
                 path = g.route(starts, goals, cls, layers=layers or [L], allow_via=bool(layers and len(layers) > 1),
                                max_pop=120000, bbox=bbox)
@@ -1106,8 +1106,8 @@ def route_coupled_once(R, P, N, layers=(0, 2, 3), layer_cost=None, max_pop=30000
         lams = (la, -la) if la and la == lb else (lb, -lb) if lb and not la else (+1, -1)
         twisted = bool(la and lb and la != lb)
         for mg in margins:
-            bbox = (max(1, int((min(xs) - mg) / RR.PITCH)), max(1, int((min(ys) - mg) / RR.PITCH)),
-                    min(g.nx - 2, int((max(xs) + mg) / RR.PITCH)), min(g.ny - 2, int((max(ys) + mg) / RR.PITCH)))
+            bbox = (max(1, int((min(xs) - mg) / RR.PITCH) - g.i0), max(1, int((min(ys) - mg) / RR.PITCH)),
+                    min(g.nx - 2, int((max(xs) + mg) / RR.PITCH) - g.i0), min(g.ny - 2, int((max(ys) + mg) / RR.PITCH)))
             n0 = len(tried)
             for need_rv in (True, False):
                 for t, lam in enumerate(lams):

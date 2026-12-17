@@ -1,0 +1,7 @@
+p2v2 boardcmp exit 0: boardcmp: 22849 items in A, 22849 in B; 0 only in A, 0 only in B
+00:11 p2v2 ended
+p2v2fr boardcmp exit 1: boardcmp: 24102 items in A, 24102 in B; 2 only in A, 2 only in B
+00:41 p2v2fr ended
+p2ctl boardcmp exit 1: boardcmp: 24102 items in A, 24102 in B; 2 only in A, 2 only in B
+00:42 p2ctl ended
+ALL 00:42

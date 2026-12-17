@@ -34,8 +34,13 @@ def _box(x0, y0, x1, y1):
 # the drain pours (board mm, B.Cu), each round its device's tab as placed by gen/rc3_place.HEAT (T2's layout A): the tab
 # of a SOT-223 on B at turn 0 is 3.15 mm east of its centre, at turn 90 3.15 mm north
 POURS = {
-    "Q501": _box(71.3, 39.0, 79.3, 55.8),        # tab (73.15, 47.5); 0.7 mm off the right edge; 134 mm2 drawn (r4: 120 drawn
-    #                                               filled 114.1, under the rule; agent 11 lengthened it)
+    # (Pod layout agent 23, 2026-12-10, placement 9f: Q501 on the thermal plateau at board (56.5, 59.1), turned 90, tab
+    # north at board (56.5, 55.95), pad x 54.6-58.4, y 54.95-56.95) board x 51.6-62.4, y 46.0-59.0 (old frame y
+    # 40.0-53.0): 140 mm2 drawn round the tab and over R507's pad 1 (the drain's own string end), so the copper joined to
+    # the tab stays over 120 mm2 after the holes round the planned vias already inside it (rev B's G1 chain); its south
+    # edge 0.45 mm short of RX1's F.Cu via pair (y 59.7 on the lane trials) and the pins (y 61.25-63.25) outside.  9e's was
+    # _box(71.3, 39.0, 79.3, 55.8), tab (73.15, 47.5)
+    "Q501": _box(51.6, 40.0, 62.4, 53.0),
     "Q502": _box(30.6, 128.6, 41.6, 140.6),      # tab (32.15, 134.0); 0.7 mm off the SMA slot (y 141.3); 132 mm2
     "Q503": _box(54.5, 122.0, 66.5, 133.0),      # tab (60.5, 128.35); clear of its pins (y 133.6); 132 mm2
     # Q504 at (5.5, 56.0) turned 90 (tab north, at (5.5, 52.85); pad x 3.85-7.15), so CLK_Q0's In2-to-F via pair keeps its site at
@@ -44,6 +49,94 @@ POURS = {
     # (y 58.2-60.2) and R290/L290 stay outside
     "Q504": [(3.0, 41.5), (12.4, 41.5), (12.4, 55.0), (8.7, 55.0), (8.7, 57.4), (3.0, 57.4)],
 }
+# (RC3 netlist revision 10, pod agent 24, 2026-12-11; the coordinator's ruling: Q504's pour reshaped to 120 mm2 or more
+# by growing east or south) the UBLOX jack J703 (board (5.4, 51.1), 14.0 mm below J701 by the owner's torque-wrench rule;
+# its legs to y 54.75 on every layer, the launch void r 2.2 on B) takes the old pour's north end, and R543 moves 2.0 mm
+# east (board (13.0, 53.0)) off J703's leg.  The pour (board mm, below; the old frame is board y - 6): south of J703's
+# legs (0.3 mm, round them from y 53.6: arcs of r 1.4, and round the bias's +3V3 via at (1.35, 54.35)), between its south
+# legs to the void (0.3 mm), east of them round R543's drain pad (x 9.35 on) to x 14.7
+# from y 50.5 and down to y 61.0 (round C280/C281, which sit in it), west to x 1.3 (the edge's ground vias at x 0.8) and
+# the old south end round the tab.  (Phase 2, pod agent 24: the strip under R545's body, x 13.0-14.7 from y 47.0, is gone:
+# with it the drain guard's box (gen/routes.route_power: +5V's vias and B rows kept 1.2 mm off each POURS box) reached
+# y 45.8 and shut the bias's +5V via out of the band between the jacks.)  Besides, a tongue of the same net round the drain
+# pin 2 (x 4.25-6.75 to y 66.6, 0.3 mm from pins 1 and 3), a zone of its own outside POURS, so that the guard's box
+# keeps its south edge (the routed +5V column at x 11.4, y 66.2-67.4, on both lines' boards).  The jack's move to
+# 14.0 mm (20:25) cost the north end 1.3 mm (about 10 mm2); the east part's extension down to y 61.0, x 1.3 and the
+# arcs round the legs give it back: 124.1 mm2 filled on 9f's planned board with the rectangles (checks.py drain_pour),
+# against the old pour's 126.1 (the routed f5: 122.9), and about 1.6 mm2 more with the arcs.  tools/rc3/
+# checks.py drain_pour (the net's copper joined to the tab, 120 mm2, D3) and heater_tj on the routed board.  Applied by
+# copper() when the netlist carries J703.
+_R10_Q504_BOARD = [(9.35, 53.65), (9.28, 54.1), (9.0, 54.57), (8.57, 54.91), (8.13, 55.04), (7.59, 55.0), (7.25, 54.86),
+                   (7.03, 54.7), (6.84, 54.5), (6.66, 54.19), (6.58, 53.92), (6.55, 53.6), (4.25, 53.6), (4.18, 54.1),
+                   (3.96, 54.5), (3.63, 54.81), (3.21, 55.0), (2.85, 55.05), (2.49, 55.0), (2.15, 54.86), (1.82, 54.59),
+                   (1.6, 54.81), (1.3, 54.87), (1.3, 63.4), (8.7, 63.4), (8.7, 61.0), (14.7, 61.0), (14.7, 50.5),
+                   (9.35, 50.5)]
+POURS_R10 = {"Q504": [(x, round(y - 6.0, 3)) for x, y in _R10_Q504_BOARD]}
+# (21:30, power_vias_dc on f5) the tongue's south-west corner is cut on a line 0.65 mm from heater string 4's B.Cu row
+# out of Q504.3 (HEAT4_I, SRC's and the slow table's: (3.8, 66.0) (4.2, 66.4) (4.2, 66.5) (6.5, 68.8), 0.6 mm), so the
+# row stays as it was: the square tongue had met it, the rework left it out and the router took HEAT4_I round on three
+# 0.45 mm vias (power_vias_dc: three new items)
+_R10_TONGUE_BOARD = [(4.25, 63.35), (6.75, 63.35), (6.75, 66.6), (5.32, 66.6), (4.25, 65.53)]
+POURS_R10_EXTRA = {"Q504": [(x, round(y - 6.0, 3)) for x, y in _R10_TONGUE_BOARD]}   # (old frame, 0.05 mm overlap)
+# the same copper as rectangles (board mm), for tools/rc3/r10_gen.py's cut of the slow rows on B.Cu (the router keeps out
+# of a block_vias pour, the plan's rows do not)
+POURS_R10_BOXES = [(1.3, 53.6, 9.35, 61.0), (1.3, 61.0, 8.7, 63.4), (9.35, 50.5, 14.7, 61.0), (4.25, 63.4, 6.75, 65.3),
+                   (5.5, 65.3, 6.75, 66.6)]      # (the tongue in two, clear of HEAT4_I's row by cut_box's margin)
+# (pod agent 24's build helper, 2026-12-12, the coordinator's west-bulge ruling) With DRONECHIRP_BULGE_W (gen/outline.
+# BULGE_W) Q504, J703, R543 and the bias's +3V3 via move W west with lane 0's block, so the pour, the tongue and their
+# boxes move W west whole: every vertex, not point by point by band (the pour's east part, x 9.35-14.7 down to y 61.0,
+# lies across both cuts; moved whole it keeps every arc and gap round the moved parts as drawn, stays off the corridor
+# the bulge opens at x 14.7 - W to 14.7, and C280 / C281, which stay, drop out of it).  The tongue's south-west corner
+# is cut again 0.65 mm from heater string 4's B.Cu row out of Q504.3 as tools/rc3/bulge_r10.py moves it (its rows to
+# (4.4, 66.7) W west with Q504; from there the row runs sheared to the unmoved (6.5, 68.8)), and the tongue's second box
+# ends at y 66.2 for cut_box's margin to that row.  At W 4: the pour drawn 126.8 mm2 (as before), the tongue 7.4
+# (7.6 before); copper() prints both.
+try:
+    import outline as _O_bulge
+    _BULGE_W = float(getattr(_O_bulge, "BULGE_W", 0.0))
+except ImportError:
+    _BULGE_W = 0.0
+
+
+def _pour_area(pts):
+    return abs(sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1] for i in range(len(pts)))) / 2.0
+
+
+if _BULGE_W:
+    def _tongue_bulged(w):
+        import math
+        ax, ay = 4.4 - w, 66.7                    # HEAT4_I's row: (4.4 - w, 66.7) to (6.5, 68.8) after the move
+        dx, dy = 6.5 - ax, 68.8 - ay
+        nx, ny = dy / math.hypot(dx, dy), -dx / math.hypot(dx, dy)   # its normal, towards the tongue
+        f0 = (5.32 - w - ax) * nx + (66.6 - ay) * ny
+        x1 = math.ceil((ax + (0.65 - (66.6 - ay) * ny) / nx) * 100.0) / 100.0
+        t = math.ceil((0.65 - f0) / (-nx - ny) * 100.0) / 100.0
+        return [(round(4.25 - w, 3), 63.35), (round(6.75 - w, 3), 63.35), (round(6.75 - w, 3), 66.6), (x1, 66.6),
+                (round(5.32 - w - t, 3), round(66.6 - t, 3)), (round(4.25 - w, 3), 65.53)]
+    _R10_Q504_BOARD = [(round(x - _BULGE_W, 3), y) for x, y in _R10_Q504_BOARD]
+    _R10_TONGUE_BOARD = _tongue_bulged(_BULGE_W)
+    POURS_R10 = {"Q504": [(x, round(y - 6.0, 3)) for x, y in _R10_Q504_BOARD]}
+    POURS_R10_EXTRA = {"Q504": [(x, round(y - 6.0, 3)) for x, y in _R10_TONGUE_BOARD]}
+    POURS_R10_BOXES = [(round(x0 - _BULGE_W, 3), y0, round(x1 - _BULGE_W, 3), min(y1, 66.2) if x0 == 5.5 else y1)
+                       for x0, y0, x1, y1 in POURS_R10_BOXES]
+# (placement 9f, agent 23: Q501 on the thermal plateau at board (56.5, 59.1), turned 90, tab north; the pour board
+# x 51.6-62.4, y 46.0-59.0) revision 10 is drawn on it on both lines (the coordinator, 2026-12-11): copper() takes it
+# whenever Q501's tab stands there, so a 9e board given 9f's Q501 row gets 9f's pour
+POUR_Q501_9F = _box(51.6, 40.0, 62.4, 53.0)
+# (pod agent 24, 2026-12-16; the coordinator's ruling, for agent 23's direct PPS_3V3 east link) DRONECHIRP_Q501D_TRIM=1: the
+# pour's east edge pulled back from x 62.4 to 62.2 over board y 51.3-52.9 (old frame 45.3-46.9; 0.32 mm2 of the 140.4
+# drawn), so PPS_3V3's via at board (62.7, 52.1), beside the +3V3 box rail's In3 run at x 63.19, clears the pour's via
+# ban.  Unset: the box as before
+POUR_Q501_9F_TRIM = [(51.6, 40.0), (62.4, 40.0), (62.4, 45.3), (62.2, 45.3), (62.2, 46.9), (62.4, 46.9), (62.4, 53.0),
+                     (51.6, 53.0)]
+
+
+def q501_at_9f(pin):
+    """True if Q501 stands at placement 9f's site (its tab pin west of x 65, old frame)."""
+    try:
+        return pin("Q501", "2")[0] < 65.0
+    except KeyError:
+        return False
 
 
 # the heater bus (rc3_4's high-side switches; Pod layout agent 11, 2026-12-01): the router could not lay it at 1.0-0.6 mm
@@ -152,6 +245,32 @@ def heater_bus(pin, netof, strict=True):
     if u202:
         cu += [("line", "TX_EN_3V3", 0, [u202, (21.1, u202[1]), (21.1, 59.1), (20.9, 58.9), (20.2, 58.9)], 0.15),
                ("via", "TX_EN_3V3", (20.2, 58.9), V)]
+    # (pod agent 24, 2026-12-16, the coordinator's ask after fr5h: no standing refusal under the 0-refused bar)
+    # +3V3_HEAT's B -> In3 twin via at (47.1, 18.7) has been refused on every placement-10 board ("C413.2 GND": U404's
+    # NR/SS capacitor, on F at (47.97, 17.3) since placement 10), leaving (47.8, 19.1) lone at 0.75 A.  No spot within
+    # 1.5 mm of (47.8, 19.1) keeps 0.15 mm from P2C_CLK's B lane (y 19.82), C413.2 / U404.6 and +5V_SZG's planned via
+    # but where C413.2's own router fan-out to (46.4, 19.3) runs.  DRONECHIRP_HEAT33_VIA=resite: the twin at
+    # (46.85, 18.9) (0.97 mm from its partner; 0.45 mm from C413.2 and U404.6, 0.43 from P2C_CLK_N) on a B stub from
+    # (47.1, 18.7) and an In3 stub to the trunk's corner (47.3, 19.6), and C413.2 its own GND via in its pad (0.45/0.25,
+    # 0.25 mm from +3V3_HEAT's B line) so that the fan-out is not needed.  =drop: the refused via and its In3 stub left
+    # out (the board as laid since placement 10, less a 0.45 mm dead In3 stub).
+    import os
+    h33 = os.environ.get("DRONECHIRP_HEAT33_VIA", "")
+    if h33 in ("drop", "resite") and ("via", "+3V3_HEAT", (47.1, 18.7), TRUNK_VIA) in cu:
+        cu = [r for r in cu if r not in (("via", "+3V3_HEAT", (47.1, 18.7), TRUNK_VIA),
+                                         ("line", "+3V3_HEAT", 3, [(47.1, 18.7), (47.3, 19.1)], 1.0))]
+        if h33 == "resite":
+            cu += [("line", "+3V3_HEAT", 2, [(47.1, 18.7), (46.85, 18.9)], 0.8),
+                   ("via", "+3V3_HEAT", (46.85, 18.9), TRUNK_VIA),
+                   ("line", "+3V3_HEAT", 3, [(46.85, 18.9), (47.3, 19.6)], 1.0)]
+            try:
+                c413 = pin("C413", "2") if netof("C413", "2") == "GND" else None
+            except KeyError:
+                c413 = None
+            if c413 and abs(c413[0] - 47.97) < 0.02 and abs(c413[1] - 18.075) < 0.02:
+                cu.append(("via", "GND", (c413[0], c413[1]), V))
+            else:
+                print("rc3_supply: DRONECHIRP_HEAT33_VIA=resite: C413.2 not GND at (47.97, 18.075): no via in its pad")
     return cu
 
 
@@ -472,6 +591,22 @@ def copper(pin, netof, strict=True):
                 cu += SZG_RAIL
             if netof("R901", "1") == "+2V8_GNSS":
                 cu += GNSS_RAIL + GNSS_LINK
+    if netof("J703", "1"):                  # (revision 10: POURS_R10 above; kept in POURS for routes' drain guard)
+        POURS.update(POURS_R10)
+        if _BULGE_W:                        # (the west bulge: the pour moved with Q504)
+            print("copper: rc3_supply: Q504's drain pour moved %.1f mm west with the bulge: drawn %.1f mm2, its tongue %.1f "
+                  "mm2 (checks.py drain_pour: 120 or more, filled)" % (_BULGE_W, _pour_area(POURS_R10["Q504"]),
+                                                                       _pour_area(POURS_R10_EXTRA["Q504"])), flush=True)
+        for q, pts in POURS_R10_EXTRA.items():  # (Phase 2: the tongue round Q504's drain pin, outside the guard's box)
+            try:
+                pin(q, "2")
+            except KeyError:
+                continue
+            if netof(q, "2"):
+                cu.append(("zone", netof(q, "2"), 2, pts))
+    if q501_at_9f(pin):
+        POURS["Q501"] = POUR_Q501_9F_TRIM if __import__("os").environ.get("DRONECHIRP_Q501D_TRIM", "0") == "1" \
+            else POUR_Q501_9F
     for q, pts in POURS.items():
         try:
             pin(q, "2")
@@ -529,7 +664,12 @@ GND_ISLAND_TRACKS = [
                          (32.764, 76.656), (32.8, 76.7)], 0.25),              # to the ground via at (32.80, 76.70)
     ("C132", "1", None, [(51.05, 73.733), (51.05, 75.082), (51.9, 75.932), (51.9, 76.0)], 0.25),  # to (51.90, 76.00)
     ("J802", "2", (46.65, 62.8), [(46.55, 63.15), (46.55, 64.1), (46.56, 64.16)], 0.25),  # SW leg to (46.56, 64.16)
-    ("J802", "2", (46.65, 59.6), [(46.3, 60.1), (45.85, 60.1), (45.81, 60.157)], 0.25)]   # NW leg to C837.2's via
+    ("J802", "2", (46.65, 59.6), [(46.3, 60.1), (45.85, 60.1), (45.81, 60.157)], 0.25),   # NW leg to C837.2's via
+    # (Pod layout agent 23, 2026-12-11, g10.2 rider; agreed with agent 24 for revision 10, whose rc3_split lays it only
+    # when no C280 entry is here) C280.2 sits inside Q504's drain pour, a GND island on every 9f board: joined on B to
+    # C281.2, which sits on GND_ISLAND_VIAS' via at (12.17, 58.26) shared with R202.2.  No via in C280.2: R202.1
+    # (Net-(U201-R)) is on F above it.  0.21 mm from Q504-D's fill, 0.53 from C281.1 (d3s195)
+    ("C280", "2", None, [(12.14, 59.64), (11.99, 58.64)], 0.25)]
 GND_ISLAND_SEARCH = [("C540", "2", None)]
 # (Pod layout agent 19, 2026-12-09) pads of a moved part joined on their own layer (ref, pin, None, [points], width),
 # laid with the pad's own net by edge_plan.gnd_islands where the pad stands at the first point.  Empty: C540's move west

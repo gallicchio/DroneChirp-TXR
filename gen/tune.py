@@ -367,7 +367,8 @@ TROM_D = 1.2                 # mm: a trombone's two runs, centreline to centreli
 TROM_M = 0.15                # mm: each corner's 45 degree mitre
 TROM_END = 1.0               # mm of the straight run kept clear at each of its ends
 TROM_HMIN = 0.6              # mm: the shallowest trombone
-TROM_HMAX = float(os.environ.get("DRONECHIRP_TROM_HMAX", "10.0"))
+TROM_HMAX = float(os.environ.get("DRONECHIRP_TROM_HMAX", "6.3"))   # (agent 23, placement 9f: the coordinator's ruling,
+# 2026-12-10 23:09: 6.3 mm keeps TX0's trombone in its reserve F x 8.5-15, y 45-56.5 with TX1 v2: 10 mm reached x 5.12)
 TROM_CLEAR = (0.3, 0.2)      # mm from other nets' copper: generous first (the fill needs 0.2 between), then the rule's
 TROM_STEP = 0.25             # mm along the run between the positions tried
 _SQ = 4 * (2 - math.sqrt(2)) * TROM_M        # what a trombone's four mitres take off each leg's 2 h

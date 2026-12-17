@@ -21,6 +21,8 @@ import math
 from array import array
 import pcbnew
 import router as R
+import outline as _OL_X
+_GX0 = float(getattr(_OL_X, "X_MIN", 0.0) or 0.0)   # (pod agent 24, 2026-12-12, the west bulge, v2) the grid's least x (gen/outline.X_MIN)
 
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu, pcbnew.In3_Cu]     # six layers since round seven: In3 is index 3
 LIDX = {pcbnew.F_Cu: 0, pcbnew.In2_Cu: 1, pcbnew.B_Cu: 2, pcbnew.In3_Cu: 3}
@@ -43,6 +45,19 @@ def plane_polys(net):
     if poly is None:
         return None
     return poly if poly and isinstance(poly[0][0], (list, tuple)) else [poly]
+
+
+RAIL_TRIM = os.environ.get("DRONECHIRP_RAIL_TRIM", "") == "1"   # (pod agent 24, 2026-12-15) off: prune/sweep as before
+
+
+def _rail_name(net):
+    """(pod agent 24, 2026-12-15; DRONECHIRP_RAIL_TRIM=1) a supply or heater net: "+...", "ISNS_...", HEAT?_I,
+    Net-(Q50?-D) (tools/rc3/kicad_rails), whose loose-ended tracks prune and sweep cut back rather than remove whole."""
+    if not RAIL_TRIM:
+        return False
+    n = net.split("/")[-1]
+    return n.startswith("+") or n.startswith("ISNS_") or (n.startswith("HEAT") and n.endswith("_I")) or \
+        (n.startswith("Net-(Q50") and n.endswith("-D)"))
 
 
 def ring_bars(fp, B):
@@ -76,7 +91,7 @@ class Item:
 class Router:
     def __init__(self, board, P, B, w, h):
         self.board, self.P, self.B = board, P, B
-        self.g = R.Grid(w, h)
+        self.g = R.Grid(w - _GX0, h, x0=_GX0) if _GX0 else R.Grid(w, h)
         self.items = []
         self.by_net = {}
         self.nets = {}
@@ -306,6 +321,26 @@ class Router:
 
     # ---- adding copper ----------------------------------------------------------
     def track(self, net, L, a, b, width, stamp=True):
+        if stamp and os.environ.get("DRONECHIRP_TRACK_NOSTACK") == "1":
+            # (pod agent 24, 2026-12-16) a track of this net, layer and width already on these two ends (either way
+            # round) is the one asked for: fr5h's planned board had 173 exact doubled tracks (+3V3_RF 96 and +3V3 42 on
+            # the planned pocket rows, laid again by the plane fan-out; +3V3_PLL 10; 20 on signal rows), each two
+            # conductances in sim/pi's network, and tidy's dedupe refused to take one when both were planned
+            # (TIDY_HARD).  As Router.via's VIA_NOSTACK: the standing track is returned and an inert stand-in item
+            # appended (callers that set self.items[-1].routed or undo with self._kill(len(self.items) - 1) or
+            # self.items[n0:] touch only it).  self._seg_at indexes the stamped tracks by that key.
+            if not hasattr(self, "_seg_at"):
+                self._seg_at = {}
+            k = (net, L, tuple(sorted(((round(a[0], 3), round(a[1], 3)), (round(b[0], 3), round(b[1], 3))))),
+                 round(width, 3))
+            i = self._seg_at.get(k)
+            if i is not None and self.items[i].what == "track" and self.items[i].obj is not None:
+                self.n_track_stacked = getattr(self, "n_track_stacked", 0) + 1
+                if not hasattr(self, "borrowed"):
+                    self.borrowed = set()
+                self.borrowed.add(i)
+                self.items.append(Item(net, {}, {}, False, "dead"))
+                return self.items[i].obj
         t = pcbnew.PCB_TRACK(self.board)
         t.SetStart(self.P(*a)); t.SetEnd(self.P(*b))
         t.SetWidth(pcbnew.FromMM(width)); t.SetLayer(LAYERS[L])
@@ -315,6 +350,8 @@ class Router:
         if stamp:
             it = self._item(net, ("seg", a[0], a[1], b[0], b[1], width / 2), [L], what="track")
             it.obj, it.seg = t, (L, a, b, width)
+        if stamp and os.environ.get("DRONECHIRP_TRACK_NOSTACK") == "1":
+            self._seg_at[k] = len(self.items) - 1
         return t
 
     def polyline(self, net, L, pts, width):
@@ -328,6 +365,26 @@ class Router:
             if abs(x - qx) < 0.5 and abs(y - qy) < 0.5:
                 import traceback
                 print("DEBUG_VIA %s at (%.2f, %.2f):" % (net, x, y), " <- ".join("%s:%d" % (f.name, f.lineno) for f in traceback.extract_stack()[-6:-1]))
+        if os.environ.get("DRONECHIRP_VIA_NOSTACK") == "1":
+            # (pod agent 24, 2026-12-16) a via of this net and size already at (x, y) is the one asked for: fr5h's planned
+            # board had 37 same-net via pairs stacked at one spot (17 +3V3_RF and 7 +3V3 planned pocket vias the plane
+            # fan-out had put there first, 8 +2V8_GNSS, ...), two drill hits each, and checks.py's power_vias listed each
+            # twice (tools/rc3/grow_vias.py then grew one into clearance faults).  The existing via is returned, none added.
+            for i in self.by_net.get(net, ()):
+                it = self.items[i]
+                if it.what == "via" and it.obj is not None and it.seg and abs(it.seg[1] - x) < 0.001 \
+                        and abs(it.seg[2] - y) < 0.001 and abs(it.seg[3] - size[1]) < 0.001 \
+                        and abs(pcbnew.ToMM(it.obj.GetWidth(pcbnew.F_Cu)) - size[0]) < 0.001:
+                    self.n_stacked = getattr(self, "n_stacked", 0) + 1
+                    if not hasattr(self, "borrowed"):
+                        self.borrowed = set()
+                    self.borrowed.add(i)              # (the standing via's item, for the record)
+                    # (v2) an inert stand-in item: callers that set self.items[-1].routed after laying a via (restore,
+                    # prune's re-lay, gen/rework.py's import), undo with self._kill(len(self.items) - 1), or take
+                    # self.items[n0:] as their own (lanes, pairs, lay) touch it and nothing that stands; it is in no
+                    # net's list, has no copper and no pcbnew object, as a killed item
+                    self.items.append(Item(net, {}, {}, False, "dead"))
+                    return it.obj
         v = pcbnew.PCB_VIA(self.board)
         v.SetPosition(self.P(x, y))
         v.SetWidth(pcbnew.FromMM(size[0])); v.SetDrill(pcbnew.FromMM(size[1]))
@@ -404,7 +461,7 @@ class Router:
         inside = []
         for j in range(max(0, j0), min(self.g.ny - 1, j1) + 1):
             for i in range(max(0, i0), min(self.g.nx - 1, i1) + 1):
-                if point_in_poly(i * R.PITCH, j * R.PITCH, pts):
+                if point_in_poly((i + self.g.i0) * R.PITCH, j * R.PITCH, pts):
                     inside.append(j * self.g.nx + i)
         stamp = {}
         inset = set(inside)
@@ -561,17 +618,53 @@ class Router:
                    "*U103-Q2_N*", "*CLK_S0_P", "*CLK_S0_N", "*CLK_S1_P", "*CLK_S1_N", "*U102-RFout*", "*U103-CLK*",
                    "*REFCLK2_P", "*REFCLK2_N", "*REF_OUT2P", "*REF_OUT2N", "*REF_SQIN*", "*U104-OUT*", "*U104-IN*")
     HALO_SWITCHING = ("*SPI_SCK", "*SPI_MOSI", "*PLL_CSB", "*SNS_SCL", "*SZG_SCL", "*PWM*")
+    # (pod agent 24, 2026-12-12; the coordinator's f8 bar after f7's +5V_HEAT ran 0.2 mm beside TX1's F pair for 11.6 mm)
+    # DRONECHIRP_HALO_TX=1: while any net but ground and the TX pairs is routed, TX0's and TX1's tracks on the same layer
+    # stand HALO_TX mm off (edge to edge), so no route runs beside them on their layer; as the clock halo, not within
+    # about 1-2 mm of the route's own starts and goals, and the search runs again without it if walled.  Off by default.
+    HALO_TX = 0.55
+    HALO_TX_NETS = ("*TX0_P", "*TX0_N", "*TX1_P", "*TX1_N")
+    # (pod agent 24, 2026-12-12; the coordinator's per-net TX1 / pod-line rule, approved opt-in) DRONECHIRP_HALO_POD=1:
+    # while a net named in DRONECHIRP_HALO_POD_NETS (comma-separated short names or fnmatch patterns, e.g. S_TRIG) is
+    # routed, lane 1's pod line (G1_SP's and G1_N1's copper, C801's pads and FL801.1) stands HALO_POD mm off (edge to
+    # edge) on every layer the route may use, so the route keeps the rule's 1.0 mm xy; as the other halos, not within
+    # about 1-2 mm of the route's own starts and goals, and the search runs again without it if walled.  The rule's
+    # perpendicular crossing under G1_SP on In2 / In3 is not modelled here (a walled net falls back).  Off by default.
+    HALO_POD = 1.0
+    HALO_POD_COPPER = ("*G1_SP", "*G1_N1")
+    HALO_POD_PADS = ("C801.*", "FL801.1")
+    # (pod agent 24, 2026-12-15; the coordinator's GNSS clearance rule, revision 10, after lane 1's leak: G1_SP ran 0.18 mm
+    # beside S_TRIG's planned F rows for 18 mm and 0.25 mm beside ISNS_CML's router copper for 14 mm) DRONECHIRP_HALO_GNSS=1:
+    # while any net but ground and the GNSS RF nets is routed, the GNSS RF nets' tracks (each lane's input and splitter:
+    # routes.GNSS_RF and routes.GNSS_VICTIMS, both lanes) on the same layer stand HALO_GNSS mm off (edge to edge), their
+    # whole span; as the other halos, not within about 1-2 mm of the route's own starts and goals, and the search runs
+    # again without it if walled ("halo: NET walled with the halo").  Planned rows are not routed: tools/rc3/gnss_clear.py
+    # checks them.  Off by default.
+    HALO_GNSS = 1.0
+    HALO_GNSS_NETS = tuple("*G%d_%s" % (l, n) for l in (0, 1) for n in ("JACK", "N1", "O1", "P", "O3", "D", "S0", "A0", "SM1",
+                                                                        "SM2", "SP", "SU", "UB"))
 
-    def halo(self, net, cls, layers, starts, goals):
-        if os.environ.get("DRONECHIRP_HALO", "0") != "1":
+    def halo(self, net, cls, layers, starts, goals, box=None):
+        clk_on = os.environ.get("DRONECHIRP_HALO", "0") == "1"
+        tx_on = os.environ.get("DRONECHIRP_HALO_TX", "0") == "1"
+        pod_on = os.environ.get("DRONECHIRP_HALO_POD", "0") == "1"
+        gnss_on = os.environ.get("DRONECHIRP_HALO_GNSS", "0") == "1"
+        if not clk_on and not tx_on and not pod_on and not gnss_on:
             return None
         import fnmatch
         m = lambda n, pats: any(fnmatch.fnmatchcase(n, p) for p in pats)
-        if m(net, self.HALO_CLOCKS):
+        if pod_on:
+            pn = [q.strip() for q in os.environ.get("DRONECHIRP_HALO_POD_NETS", "").split(",") if q.strip()]
+            pod_on = bool(pn) and m(net.split("/")[-1], pn)
+        if clk_on and m(net, self.HALO_CLOCKS):
             other = self.HALO_SWITCHING
-        elif m(net, self.HALO_SWITCHING):
+        elif clk_on and m(net, self.HALO_SWITCHING):
             other = self.HALO_CLOCKS
         else:
+            other = ()
+        tx_on = tx_on and net.split("/")[-1] != "GND" and not m(net, self.HALO_TX_NETS)
+        gnss_on = gnss_on and net.split("/")[-1] != "GND" and not m(net, self.HALO_GNSS_NETS)
+        if not other and not tx_on and not pod_on and not gnss_on:
             return None
         blk = int(round(1.0 / R.PITCH))
         near = set()
@@ -586,11 +679,20 @@ class Router:
         if not xs:
             return None
         mrg = int(round(10.0 / R.PITCH))
-        box = (min(xs) - mrg, min(ys) - mrg, max(xs) + mrg, max(ys) + mrg)
+        if box is None:                           # (agent 23: box= from _route_net's DRONECHIRP_HALO_SPAN re-search)
+            box = (min(xs) - mrg, min(ys) - mrg, max(xs) + mrg, max(ys) + mrg)
+        self.halo_box = box
+        span = os.environ.get("DRONECHIRP_HALO_SPAN", "0") == "1"
         r = R.CLEAR + self.HALO + R.CLASSES[cls]
+        r_tx = max(R.CLEAR, self.HALO_TX) + R.CLASSES[cls]
+        r_gn = max(R.CLEAR, self.HALO_GNSS) + R.CLASSES[cls] if gnss_on else 0.0
         added = []
         for n_, ids in self.by_net.items():
-            if n_ == net or not m(n_, other):
+            if n_ == net:
+                continue
+            is_tx = tx_on and m(n_, self.HALO_TX_NETS)
+            is_gn = gnss_on and m(n_, self.HALO_GNSS_NETS)
+            if not is_tx and not is_gn and not (other and m(n_, other)):
                 continue
             for i in ids:
                 it = self.items[i]
@@ -600,15 +702,39 @@ class Router:
                 if L is None or L not in layers:
                     continue
                 sh = it.shape
-                cx, cy = sh[1] / R.PITCH, sh[2] / R.PITCH
-                if not (box[0] <= cx <= box[2] and box[1] <= cy <= box[3]):
-                    continue
+                if (is_tx or is_gn or span) and sh[0] == "seg":     # (a TX segment, or any with HALO_SPAN: its whole span)
+                    if (max(sh[1], sh[3]) / R.PITCH - self.g.i0 < box[0] or min(sh[1], sh[3]) / R.PITCH - self.g.i0 > box[2] or
+                            max(sh[2], sh[4]) / R.PITCH < box[1] or min(sh[2], sh[4]) / R.PITCH > box[3]):
+                        continue
+                else:
+                    cx, cy = sh[1] / R.PITCH - self.g.i0, sh[2] / R.PITCH
+                    if not (box[0] <= cx <= box[2] and box[1] <= cy <= box[3]):
+                        continue
                 arr = self.g.g[(L, cls)]
-                for k in self.g.shape_cells(sh, r):
+                for k in self.g.shape_cells(sh, r_gn if is_gn else (r_tx if is_tx else r)):
                     if (k % self.g.nx // blk, k // self.g.nx // blk) in near:
                         continue
                     arr[k] += 1
                     added.append((arr, k))
+        if pod_on:                                # (the pod line: every layer the route may use)
+            r_pod = max(R.CLEAR, self.HALO_POD) + R.CLASSES[cls]
+            for n_, ids in self.by_net.items():
+                if n_ == net:
+                    continue
+                cu = m(n_, self.HALO_POD_COPPER)
+                for i in ids:
+                    it = self.items[i]
+                    if it.shape is None or it.what == "dead":
+                        continue
+                    if not cu and not m(it.what or "", self.HALO_POD_PADS):
+                        continue
+                    for L in layers:
+                        arr = self.g.g[(L, cls)]
+                        for k in self.g.shape_cells(it.shape, r_pod):
+                            if (k % self.g.nx // blk, k // self.g.nx // blk) in near:
+                                continue
+                            arr[k] += 1
+                            added.append((arr, k))
         return added
 
     # (Pod layout agent 19, 2026-12-09; the coordinator's finish item (b), tools/rc3/analog_ref.py) the accurate analog nets
@@ -696,9 +822,9 @@ class Router:
                     if bbox_margin is not None:
                         pts = [self.g.pos(k) for _, k in list(starts) + list(goals)]
                         m = bbox_margin
-                        bbox = (max(0, int((min(p[0] for p in pts) - m) / R.PITCH)),
+                        bbox = (max(0, int((min(p[0] for p in pts) - m) / R.PITCH) - self.g.i0),
                                 max(0, int((min(p[1] for p in pts) - m) / R.PITCH)),
-                                min(self.g.nx - 1, int((max(p[0] for p in pts) + m) / R.PITCH)),
+                                min(self.g.nx - 1, int((max(p[0] for p in pts) + m) / R.PITCH) - self.g.i0),
                                 min(self.g.ny - 1, int((max(p[1] for p in pts) + m) / R.PITCH)))
                     guard = self.own_via_guard(net)
                     halo = self.halo(net, cls, layers, starts, goals)      # (agent 19: DRONECHIRP_HALO=1)
@@ -715,10 +841,48 @@ class Router:
                                                 max_pop=max_pop, bbox=bbox, via_cost=via_cost, layer_cost=layer_cost,
                                                 hug=hug, mask=mask, hug_factor=hug_factor, soft=soft)
                         if path is None and halo:         # (walled with the halo: the search again without it)
+                            hb = getattr(self, "halo_box", None) or (0, 0, 0, 0)
+                            print("halo: %s walled with the halo (box (%.1f, %.1f)-(%.1f, %.1f)), searched without it" % (
+                                net.split("/")[-1], (hb[0] + self.g.i0) * R.PITCH, hb[1] * R.PITCH, (hb[2] + self.g.i0) * R.PITCH, hb[3] * R.PITCH),
+                                flush=True)
                             self.unhalo(halo); halo = None
                             path = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via,
                                                 max_pop=max_pop, bbox=bbox, via_cost=via_cost, layer_cost=layer_cost,
                                                 hug=hug, mask=mask, hug_factor=hug_factor, soft=soft)
+                        # (agent 23, 2026-12-12) DRONECHIRP_HALO_SPAN=1: a path that leaves the halo box is searched
+                        # again with the halo over its bbox +-10 mm and the old box, at most twice; walled, the path
+                        # the smaller halo found is kept (halo may be [] here: nothing in the first box)
+                        grow = 2 if (path is not None and halo is not None and
+                                     os.environ.get("DRONECHIRP_HALO_SPAN", "0") == "1") else 0
+                        while grow and path is not None and halo is not None:
+                            grow -= 1
+                            hb, nx_ = self.halo_box, self.g.nx
+                            pi_ = [k % nx_ for _L, k in path]
+                            pj_ = [k // nx_ for _L, k in path]
+                            if hb[0] <= min(pi_) and max(pi_) <= hb[2] and hb[1] <= min(pj_) and max(pj_) <= hb[3]:
+                                break
+                            m_ = int(round(10.0 / R.PITCH))
+                            nb = (min(hb[0], min(pi_) - m_), min(hb[1], min(pj_) - m_),
+                                  max(hb[2], max(pi_) + m_), max(hb[3], max(pj_) + m_))
+                            self.unhalo(halo)
+                            halo = self.halo(net, cls, layers, starts, goals, box=nb)
+                            p2 = None
+                            if outer:
+                                p2 = self.g.route(starts, goals, cls, layers=outer, allow_via=allow_via,
+                                                  max_pop=max_pop, bbox=bbox, via_cost=via_cost,
+                                                  layer_cost=layer_cost, hug=hug, mask=mask, hug_factor=hug_factor,
+                                                  soft=soft)
+                            if p2 is None:
+                                p2 = self.g.route(starts, goals, cls, layers=layers, allow_via=allow_via,
+                                                  max_pop=max_pop, bbox=bbox, via_cost=via_cost,
+                                                  layer_cost=layer_cost, hug=hug, mask=mask, hug_factor=hug_factor,
+                                                  soft=soft)
+                            if p2 is None:
+                                print("halo: %s left its box; the grown halo walled; kept the first path (box "
+                                      "(%.1f, %.1f)-(%.1f, %.1f), grown (%.1f, %.1f)-(%.1f, %.1f))" % ((net.split("/")[-1],) + tuple(
+                                          v * R.PITCH for v in hb + nb)), flush=True)
+                                break
+                            path = p2
                     finally:
                         self.unhalo(halo)
                         self.restore_novia(guard)
@@ -771,9 +935,9 @@ class Router:
             path = None
             if starts and goals:
                 pts = [self.g.pos(k) for _, k in list(starts) + list(goals)]
-                bbox = (max(0, int((min(p[0] for p in pts) - margin) / R.PITCH)),
+                bbox = (max(0, int((min(p[0] for p in pts) - margin) / R.PITCH) - self.g.i0),
                         max(0, int((min(p[1] for p in pts) - margin) / R.PITCH)),
-                        min(self.g.nx - 1, int((max(p[0] for p in pts) + margin) / R.PITCH)),
+                        min(self.g.nx - 1, int((max(p[0] for p in pts) + margin) / R.PITCH) - self.g.i0),
                         min(self.g.ny - 1, int((max(p[1] for p in pts) + margin) / R.PITCH)))
                 guard = self.own_via_guard(net)
                 try:
@@ -789,7 +953,7 @@ class Router:
         return True
 
     def lay(self, net, path, width):
-        segs, vias = R.simplify(path, self.g.nx)
+        segs, vias = R.simplify(path, self.g.nx, self.g.x0)
         n0 = len(self.items)
         for (L, x0, y0, x1, y1) in segs:
             self.track(net, L, (x0, y0), (x1, y1), width)
@@ -883,6 +1047,30 @@ class Router:
         return out
 
     # ---- after routing --------------------------------------------------------------
+    def _tail_cut(self, i, owner, reach):
+        """(pod agent 24, 2026-12-15; the coordinator's +3V3_RF ruling) a track with one loose end: walking in from that
+        end, the first point whose copper meets another item of the net.  Returns (kept end, cut point) when the junction
+        lies inside the track (a dead tail past a T), None when the first meeting is the other end (a stub) or none."""
+        L, a, b, w = self.items[i].seg
+        ends = []
+        for p in (a, b):
+            near = self.g._disc(p[0], p[1], max(w / 2, reach))
+            ends.append(any(j != i for kk in near for j in owner.get((L, kk), ())))
+        if ends[0] == ends[1]:
+            return None
+        far, nearp = (a, b) if not ends[0] else (b, a)
+        Ln = math.hypot(far[0] - nearp[0], far[1] - nearp[1])
+        steps = max(1, int(Ln / 0.05))
+        for k in range(steps, -1, -1):
+            t = k / float(steps)
+            q = (nearp[0] + (far[0] - nearp[0]) * t, nearp[1] + (far[1] - nearp[1]) * t)
+            cells = self.g._disc(q[0], q[1], w / 2 + 0.01)
+            if any(j != i for kk in cells for j in owner.get((L, kk), ())):
+                if math.hypot(q[0] - nearp[0], q[1] - nearp[1]) > 0.05 and math.hypot(q[0] - far[0], q[1] - far[1]) > 0.05:
+                    return nearp, q
+                return None
+        return None
+
     def prune(self, net):
         """Take out the net's vias that change no layer (a fan-out via the router never used:
         KiCad reports it dangling) and every track with a loose end, each removal verified: the
@@ -925,6 +1113,24 @@ class Router:
                 else:
                     continue
                 seg, routed = it.seg, it.routed
+                if it.what == "track" and _rail_name(net):
+                    # (pod agent 24, 2026-12-15) a rail track with a dead tail past a junction: the tail cut back to the
+                    # junction, the track kept (s301 lost +3V3_RF's planned east link whole: its rail of record ran
+                    # 2.3 mm past the T, the net kept its piece count without it, and the cascade took the loop)
+                    cut = self._tail_cut(i, owner, 0.1)
+                    if cut is not None:
+                        self._kill(i)
+                        self.track(net, seg[0], cut[0], cut[1], seg[3])
+                        self.items[-1].routed = routed
+                        if self.unrouted(net) <= base:
+                            nt += 1
+                            killed = True
+                            break
+                        self._kill(len(self.items) - 1)
+                        self.track(net, seg[0], seg[1], seg[2], seg[3])
+                        self.items[-1].routed = routed
+                        keep.add(seg)
+                        continue
                 self._kill(i)
                 if self.unrouted(net) > base:              # it was carrying the net after all
                     if seg[0] == "via" and len(used) == 1:
@@ -1004,9 +1210,12 @@ class Router:
                 if not any(j != hit for kk in near for j in owner.get((L, kk), ())):
                     loose_end = p
             self._kill(hit)
-            if self.unrouted(net) > base:
+            grew = self.unrouted(net) > base
+            if grew or _rail_name(net):
                 # it carries the net through copper it crosses on the way (a pad of its own net under
-                # it) and runs on past: trim it back to the last point that touches something
+                # it) and runs on past: trim it back to the last point that touches something.  (pod agent 24,
+                # 2026-12-15) a rail's track is trimmed the same way even when the net would keep its pieces without
+                # it: a tail past a junction goes, the run up to the junction stays (a loop's second path is current)
                 far, nearp = (a, b) if loose_end == a else (b, a)
                 Ln = math.hypot(far[0] - nearp[0], far[1] - nearp[1])
                 cut = None
@@ -1025,10 +1234,11 @@ class Router:
                         n += 1
                         continue
                     self._kill(len(self.items) - 1)
-                self.track(net, L, a, b, w)
-                self.items[-1].routed = routed
-                keep.add(seg)
-                continue
+                if grew:
+                    self.track(net, L, a, b, w)
+                    self.items[-1].routed = routed
+                    keep.add(seg)
+                    continue
             n += 1
 
     def fatten(self, net, widths, split=1.5, keep_narrow=(), layers=None):
@@ -1175,7 +1385,7 @@ class Router:
                             continue
                         if di and dj and (self.g.keep[L][j * nx + ii] or self.g.keep[L][jj * nx + i]):
                             continue                      # a diagonal step clips the corner cell (a rule area)
-                        if (ii - sx / R.PITCH) ** 2 + (jj - sy / R.PITCH) ** 2 > maxd * maxd:
+                        if (ii - (sx / R.PITCH - self.g.i0)) ** 2 + (jj - sy / R.PITCH) ** 2 > maxd * maxd:
                             continue
                         par[kk] = k
                         nxt.append(kk)
@@ -1248,7 +1458,7 @@ def stamp(R, net, width, x0, y0, x1, y1):
                         for i in range(i0, i1 + 1)])
     finally:
         R.drop(net)
-    return dict(net=net, width=width, x0=i0 * RR.PITCH, y0=j0 * RR.PITCH, pitch=RR.PITCH, layers=layers, via=via)
+    return dict(net=net, width=width, x0=(i0 + R.g.i0) * RR.PITCH, y0=j0 * RR.PITCH, pitch=RR.PITCH, layers=layers, via=via)
 
 
 def point_in_poly(x, y, pts):

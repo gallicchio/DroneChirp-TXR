@@ -483,6 +483,11 @@ RC3_RES.update({
     "220": (4, "C25091", "0402WGF2200TCE", "R_0402_1005Metric", ["220Ω", "0402"],
             "heater pass device's gate resistor (S6: phase margin 72.5-76.6 degrees in ngspice) (Basic)"),
 })
+# revision 11 (pod agent 24, 2026-12-16; the coordinator's ruling on S_REF_MON's ringing): its series resistor at U105.5
+RC3_RES["47.5"] = (11, "C273344", "RC0402FR-0747R5L", "R_0402_1005Metric", ["47.5Ω", "0402"],
+                   "S_REF_MON's series resistor (R154) at U105.5: 125 MHz LVCMOS into 110-170 mm of pod line, J1 and the "
+                   "Brain-1's carrier; monotonic and within the FPGA's -0.40 / VCCO + 0.55 V at every driver corner "
+                   "(build/rc3/a24s/si/srefmon_si.py rs; 43.2 undershoots at 14 ohm, 48.7 is non-monotonic at 50 ohm)")
 RC3_CAPS = {  # value: (first revision, LCSC, MPN, footprint, match, note)
     "12pF": (8, "C1547", "0402CG120J500NT", "C_0402_1005Metric", ["12pF", "0402"],
              "REF_MON feed's speed-up across R149: 12 pF x 4.7 k matches U105's input x 10 k (build/rc3/refmon_check) (Basic)"),
@@ -544,24 +549,27 @@ _RES = STOCK + "Resistor_SMD"
 RC3_PARTS.update({
     "L 9.5nH": _r10("L", "L_0402_1005Metric", _IND, "C167489", "LQW15AN9N5G00D", "9.5nH", ["9.5nH", "0402"],
                     "GNSS splitter, each arm's first L (L1): Murata wirewound +-2 %, Q 30+ at 1.5 GHz (15,574 in stock)"),
-    "L 7.5nH": _r10("L", "L_0402_1005Metric", _IND, "C82918", "LQW15AN7N5G00D", "7.5nH", ["7.5nH", "0402"],
-                    "GNSS splitter, each arm's second L (L2): Murata wirewound +-2 % (16,656 in stock)"),
+    "L 7.6nH": _r10("L", "L_0402_1005Metric", _IND, "C2048575", "LQW15AN7N6G80D", "7.6nH", ["7.6nH", "0402"],
+                    "GNSS splitter, each arm's second L (L2): Murata wirewound +-2 % (6,014 in stock, 2026-12-11; "
+                    "7.5 nH until the placed walk: sim/gnss_splitter.py LAYOUT)"),
     "L 39nH CHOKE": _r10("L", "L_0603_1608Metric", _IND, "C2042966", "LQW18AN39NG80D", "39nH", ["39nH", "0603"],
                          "GNSS antenna-bias chokes (antenna node, UBLOX node): Murata 0603 wirewound, 1 A, 0.16 ohm max "
                          "(the receiver-alone feed crosses both); the splitter as good as with 47 nH 0402 (Murata's "
                          "LQW18AN39NG8Z model, an 0603's pads; sim/gnss_splitter.py); 6,769 in stock"),
-    "C 1.0pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C72134", "GJM1555C1H1R0WB01D", "1.0pF", ["1pF", "0402"],
-                        "GNSS splitter, each output's shunt (Co): C0G +-0.05 pF (56,194 in stock)"),
+    "C 0.7pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C397301", "GJM1555C1HR70WB01D", "0.7pF", ["0.7pF", "0402"],
+                        "GNSS splitter, each output's shunt (Co): C0G +-0.05 pF (56,461 in stock, 2026-12-11)"),
+    "C 1.5pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C76901", "GJM1555C1H1R5WB01D", "1.5pF", ["1.5pF", "0402"],
+                        "GNSS splitter, the common port's shunt (Cc): C0G +-0.05 pF (43,329 in stock, 2026-12-11); "
+                        "1.5 pF with the ESD103's 0.13 pF and the bias choke 4.2 and 5.55 mm down the jack's line "
+                        "(the placed walk, sim/gnss_splitter.py)"),
     "C 1.6pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C88881", "GJM1555C1H1R6WB01D", "1.6pF", ["1.6pF", "0402"],
-                        "GNSS splitter, the common port's shunt (Cc): C0G +-0.05 pF (5,529 in stock; the filter rows' "
-                        "part); 1.6 pF with the ESD103's 0.13 pF at the jack (sim/gnss_splitter.py)"),
-    "C 1.9pF GJM": _r10("C", "C_0402_1005Metric", _CAP, "C524559", "GJM1555C1H1R9WB01D", "1.9pF", ["1.9pF", "0402"],
-                        "GNSS splitter, each arm's middle shunt (Cm): C0G +-0.05 pF (6,138 in stock)"),
+                        "GNSS splitter, each arm's middle shunt (Cm): C0G +-0.05 pF (5,529 in stock; the filter rows' "
+                        "part)"),
     "R 120": _r10("R", "R_0402_1005Metric", _RES, "C25079", "0402WGF1200TCE", "120", ["120Ω", "0402"],
                   "GNSS splitter, R1 across the middle nodes (Basic)"),
     "R 270": _r10("R", "R_0402_1005Metric", _RES, "C25099", "0402WGF2700TCE", "270", ["270Ω", "0402"],
-                  "GNSS splitter, R2 across the outputs (300 ohm, Preferred C25102, holds too, with 0.1 dB less margin "
-                  "over tolerance)"),
+                  "GNSS splitter, R2 across the outputs (300 ohm, Preferred C25102: 0.06 dB less margin, and its "
+                  "worst tolerance draw fails by 0.03 dB)"),
     "R 210k": _r10("R", "R_0402_1005Metric", _RES, "C58827", "0402WGF2103TCE", "210k", ["210kΩ", "0402"],
                    "TPS2553 RILIM: 110-150 mA (TI SLVS841G, the current-limit table)"),
     "TPS2553": _r10("TPS2553", "SOT-23-6", SOT, "C55266", "TPS2553DBVR", "TPS2553", ["TPS2553DBVR"],
@@ -582,7 +590,7 @@ RC3_PARTS.update({
                   "of reverse current or less (VOFF 80 mV max); 7,746 in stock"),
     # (the coordinator, 2026-12-11) a single source: reserve or buy ahead at JLCPCB; Digi-Key or Mouser consignment of
     # the same part as the fallback (same land).  Emergency alternate only (not fitted): ESD105-B1-02EL E6327 (C535148,
-    # the same TSLP-2-20 land, 5.5 V, 0.3 pF) with Cc C?50 at 1.3 pF (GJM1555C1H1R3WB01D, C88880): DECISIONS.
+    # the same TSLP-2-20 land, 5.5 V, 0.3 pF) with Cc C?50 at 1.3 pF (GJM1555C1H1R3WB01D, C88880; re-checked on the placed walk): DECISIONS.
     "ESD GNSS": _r10("D_TVS", "Infineon_TSLP-2-20", "gen", "C535146", "ESD103-B1-02EL E6327", "ESD103", ["ESD103-B1-02EL"],
                      "the four GNSS jacks' ESD (ANT and UBLOX, both lanes): Infineon, bidirectional TVS, 15 V working, "
                      "trigger 21 V, 0.09 pF typical, +-10 kV contact; for 5 V of antenna bias (the coordinator's ruling "
