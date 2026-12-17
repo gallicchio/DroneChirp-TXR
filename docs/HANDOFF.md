@@ -82,6 +82,28 @@ Read these, in this order:
     - gen/ against the run copies: phase2_threeway.txt.
   - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
     bring the owner 8 layers or an I2C expander, with numbers.
+- **Thursday night (to 2026-12-17 00:5x by `date`): s514 is the release candidate, and the repo now rebuilds it.**
+  - **The release dry run on s514** (build/rc3/a24s/rc11/release_dry/REPORT_fr5l.md): DRC 0 and 0 in pieces. Each of
+    its 11 FAILs has a named ruling, and pdn's 8 open ports now pass Z×I one by one. release_hug.sh stamps the date
+    and stops on any copper change.
+  - **Phase 2:**
+    - gen/ is the release gen (9c6c2d9). A full route from it matches s514 on 24102/24102 items, apart from 2 silk
+      date texts, and the rc3_11 schematic rebuilds byte for byte apart from its dates.
+    - frozen_hw_rc3_11 is committed (eec8b9f), after a test run overwrote its lib.
+  - **S6 EM on s511/s514:**
+    - GNSS isolation is judged per leg with phase kept (DETAILS.md, PATH_MODEL), and both TX lanes pass into UBLOX
+      (74.4 and 72.3 dB against 67).
+    - The GNSS jack launches pass (J701 -24.35, J801 -26.90 dB).
+    - The TX eye, pair_skew, P27 and P28 pass.
+    - **Row 7:** TX clock lane 1 is -0.82 dB against 0.5, at U103's breakout.
+    - **Still running:** rows 3-5 (banks, output sections A and B).
+  - **fr5m, the next round:**
+    - Q2_SIDE v2 at U103, now in its plan test (optb3 failed: 28 rows refused and LOOP0 moved);
+    - TROM_RESERVE, which brings TX0's meander back inside its reserve and lifts lane 0's pair bound to 67.3 dB;
+    - TX0_N's In4 tab;
+    - silk: SILK_FARPAD, C430 and R455;
+    - rc3_place's rows and routing's v4 key as gated hunks;
+    - the finish reading the run's own gen.
 - **Wednesday evening (to 2026-12-16 21:5x by `date`): fr5l closes routing.** Its finished boards s513 and s514
   (build/rc3/finish/f_a24s_r10s51{3,4}/16_fields) are the first RC3 boards with KiCad DRC 0 and 0 nets in pieces.
   - **Open nets by round:** 5/6, 4/5, 2/2, 3/3, 3/3, 1/1 (fr5k), **0/0 (fr5l)**. The stopping rule is met.
