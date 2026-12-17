@@ -5256,3 +5256,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       skew through the LOOP paths) stands either way.
   - **Release choice:** fr5n2 if the fine-step re-finish passes every gate s514 passes and its S6 is clean.
     Otherwise fr5m, with row 7's TX clock, lane 1, at −0.82 dB as its one open item.
+- **The lanes' layer-mix study is in. T2 is chosen: coupled In2 bumps on TX0's own In2 run, with the length taken
+  off TX0's F.Cu trombone (coordinator, 2026-12-17 15:14 by `date`).**
+  - **The study:** agent 23, report only, build/rc3/a23/lanemix/README_lanemix.txt. Its model rebuilds pair_skew's
+    walk and reproduces n2s517's corners (−0.13, −5.43, +4.33, −0.97 ps; half-spread 4.88).
+    - Lane 0 minus lane 1 is +16.0 mm outer (TX0's F.Cu run and trombone) and −11.8 mm inner (TX1's In3 run is
+      8.9 mm longer; Q0's In2 run is 2.3 mm longer than Q2's).
+    - Each mm of lane difference adds 0.28 ps (outer) or 0.39 ps (inner) to the corner spread.
+  - **The options:**
+    - **A** (TX0's F.Cu run moved to In2) and **B** (TX1's In2 run moved to F.Cu) are blocked by other nets' vias and
+      copper. Each needs a placement and plan change: about a day's round, with routing risk in the pod's densest
+      spots. Not taken.
+    - **T** (bumps on Q2) touches row 7's path. Not taken.
+    - **T2** at 6 / 7 mm per leg gives a half-spread of 2.70 / 2.33 ps. It needs 0 vias and changes no clock path,
+      and its room is checked against every net, via, pad and power pour on In2. The bumps add 0.19 to 1.33 mm of
+      broadside crossing over In3 nets the run already crosses (5.9 mm). The minimum for half-spread 4.0 is 2.5 mm
+      per leg.
+  - **Ruling:**
+    - Agent 24 adds DRONECHIRP_LANE_IN2_MM to the LANE_FINE patch (off = identical bytes; tested at 6.0). Order:
+      remove TX0's trombone, lay the bumps, then re-aim with LANE_FINE. If the trombone can't be removed cleanly,
+      stop for a ruling.
+    - Tested by re-finishing fr5n2 517, with every gate against its base and the clock pairs unchanged item for
+      item.
+    - Agent 23 re-runs lane 0 EM, any S6 row the bumps reach, and its model on that board.
