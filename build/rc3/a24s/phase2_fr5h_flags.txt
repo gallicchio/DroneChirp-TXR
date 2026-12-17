@@ -53,3 +53,24 @@ seeds) and seedpost.sh (the finish).  Keep this current as fr5h's line changes; 
 == left at their defaults (named here because the code reads them) ==
   DRONECHIRP_COLD_GROW (6 on RC3), DRONECHIRP_FAN_HAS_VIA (0), DRONECHIRP_FAN_VIA_NEAR (1.0), DRONECHIRP_SZG_UNDER_J1 (1),
   DRONECHIRP_PAD_VIA_SKIP (empty), DRONECHIRP_NETLIST (unset: the frozen hw's checks/netlist.net)
+
+== added 10:3x for fr5h's seeds and proposed for the plan after fr5h (fr5i) ==
+  DRONECHIRP_GROW_DEDUP=1   the finish (exported by fr5h_seeds_go.sh's seedposts): tools/rc3/grow_vias.py each via once
+                            (rc11/growdedup/grow_dedup.patch 2a04fedbec99; a no-op until the patch is in tools/rc3)
+  DRONECHIRP_HEAT33_VIA=resite   gen/rc3_supply.py: +3V3_HEAT's twin trunk via at (46.85,18.9) and C413.2's GND via in
+                            its pad (rc11/heat33/heat33_via.patch 2635ce5af1a7; trial h33r, gen_fr5i)
+  DRONECHIRP_VIA_NOSTACK=1  gen/routing.py Router.via: no second same-net same-size via at one spot (rc11/pvstack/
+                            routing_stack.patch 154609d92306; not yet built)
+  DRONECHIRP_PV_STACKED=1   tools/rc3/checks.py power_vias: stacked pairs once, the second a fault (rc11/pvstack/
+                            checks_stack.patch 375590496390; a gate's reading, not copper)
+  DRONECHIRP_TRACK_NOSTACK=1  gen/routing.py Router.track: no second same-net/layer/width track on the same two ends
+                            (rc11/trackstack/track_nostack.patch 7575ceb24344; trial fr5j)
+  DRONECHIRP_TIDY_DEDUP=1   (extended, proposed) gen/tidy.py dedupe takes an exact doubled hard track too
+                            (rc11/trackstack/tidy_dedupe_tracks.patch 579ed232bc9e)
+
+== added 19:2x (2026-12-16, the coordinator): the release silk pass ==
+  DRONECHIRP_SILK_FIX=1     gen/silk.py tidy_silk (installed 04bc4a1232c6, bb9007f; rc11/silk/silk_fix.patch): silk lines to
+                            0.15 mm, H refs hidden, reference-ownership test, TP names by pad ring / far-face legs (else
+                            the fab layer), per-pin labels for J406/J901/J902.  Silk only: no copper changes (s511 copy:
+                            flag off = orig 24849/24849; copper 15767/15767 same).  Run on the un-hugged board (BI.ORIGIN
+                            30,15), before the hug.
