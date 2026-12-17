@@ -7,6 +7,8 @@
 # stays at nice 19, so once others start, running DroneChirp jobs yield the CPU to them.
 # Rule: busy = max(1-min load, runnable now) ; allow if busy + N <= nproc - 6,
 # and MemAvailable stays above 24 GB after N more routers at 3.7 GB each.
+# kicad-cli pcb drc / zone refill is multithreaded (300-450 % each) and ignores OMP_NUM_THREADS: call this with
+# N=4 before each one, and run one at a time (coordinator, 2026-12-17, after bell read load 35 of 32).
 N=${1:-1}
 CORES=$(getconf _NPROCESSORS_ONLN)   # not nproc: it honours OMP_NUM_THREADS (agent 23 lost a queue to it, 2026-12-16)
 read L1 _ _ RUN _ < /proc/loadavg

@@ -4775,3 +4775,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       Q2_SIDE joins fr5m.
     - Otherwise fr5m goes without Q2_SIDE and the LOOP0 pin, and Q2_SIDE continues for the next round. Row 7's TX
       clock lane 1 (-0.82 dB, 8.8 dB absolute margin) stays open until then.
+- **LOOP0's pin v8 reproduces b507k exactly. kicad-cli counts as 4 cores (coordinator, 2026-12-17 03:43 by `date`).**
+  - **pin v8** shuts the In3 cells two off each of b507k's two centre diagonals (76 cells) inside a ±0.08 mm tube.
+    LOOP0's 57 items (B, In3, vias) are then identical to b507k's on both base and v2c.
+    - Why v5 and v7 were refused: pairs.free passes a diagonal step only if both staircase cells are free.
+  - **CLK_Q2's close box** is final at x 44.6-45.1, y 64.9-66.0 (In2), leaving b507k's corner step free. It ships
+    only with Q2_SIDE (package A).
+  - **q2v2c9** (v2c, pin v8, the box) is the deciding test under the stopping rule. Package B (no Q2_SIDE, no pin) is
+    the fallback, with its combined test a23f_fr5mB running.
+  - **Budget:** bell read load 35 of 32 with six kicad-cli drc processes at 300-450 % each. kicad-cli's DRC and
+    refill ignore OMP_NUM_THREADS.
+    - **Rule** (also in cores_ok.sh's header): call cores_ok.sh 4 before each kicad-cli drc or refill, and run one at
+      a time per agent.
