@@ -4473,3 +4473,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **corr_b's pads** (corridor.py --plan-board, d65183338457):
     - R114.1 at 0.164 mm from Q2_N is accepted (a designed passage).
     - C146.2 (0.185 mm to G1_VT) and R133.2 (0.245 mm) are nudged to 0.25 mm if that costs nothing else.
+- **Two corrections from agent 23. optb3's plan refused 28 slow rows and broke LOOP0's lane, and the row 5 watchdog
+  killed every section run. Plan-test reports get a standing format (coordinator, 2026-12-17 00:07 by `date`).**
+  - **optb3's earlier "0 refused" counted the clock rows only.** run.log has 28 SLOW ROW REFUSED on 9 nets; b507k
+    has 0.
+    - kicad_rails' 4 extra nets are plan defects: CLK_Q2P's In2 start 0.224 mm from the moved via, with no join;
+      G1_INJP refused by a new GND via; FF_EN_A and FF_NTC_A_P.
+    - Option (b)'s new vias near U103 sit 0.8-1.2 mm from LOOP0's lane end, so lanes.py re-planned LOOP0: centreline
+      35.0 -> 24.7 mm, fan-outs up to 7.15 mm. Its new vias then refused FF_EN_A, FF_NTC_A_P, SNS_SDA and a GND return
+      via.
+    - G1_VT, G1_INJN and DET_CLK_DECL rows were refused near R114/C146.
+  - **The v2 bar:**
+    - run.log SLOW ROW REFUSED 0;
+    - every lane line except CLK_Q2 identical to b507k's;
+    - kicad_rails 81;
+    - row 7 within 0.5 dB in all three cases.
+    v2 lays the P/N vias where the lane's In2 starts, with In2 joins planned and coupled; necks the F pair; adds no GND
+    via within LOOP0's lane-end clearance; and places C146 so G1_VT keeps 0.25 mm.
+  - **Standing rule for plan-test reports:**
+    - "0 refused" means the whole run.log, every stage and net, quoted from grep;
+    - every report gives the refusal total, the lane-line diff and the kicad_rails count, each against the base.
+  - **Row 5's watchdog** took the pulse's ramp-up as its energy low and killed all 8 section runs in 1-2 minutes.
+    - The fix tracks the low only after the excitation and 10 dB below the peak. On s511's divergence it fires at step
+      84k, against the 137k blow-up.
+    - Requeued as eqS.sh (PGID 3300132).
