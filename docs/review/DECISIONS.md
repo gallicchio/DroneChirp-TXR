@@ -4341,3 +4341,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The flags list is to describe fr5l as built:** IN2_KEEPOUT_SQP, CAVITY_K=24, CLEAN_END, CLEAN_ITEM_UNDO,
     CLEAN_CHAIN, FANOUT_REF, FINISH_LINE 10f12, and the inputs. A separate "fr5m additions" block lists FEED_SNAP,
     SILK_FIX (the release silk pass) and RV_REFPLANES (a gate).
+- **P27 passes on s514. TX0's west lobe comes from GND vias laid inside its lane reserve (coordinator, 2026-12-16 22:12 by
+  `date`).**
+  - **P27:** plan_in on b507k's planned board against s514. legs0 and legs1 each have 10 planned items, 0 missing.
+    The boxes' 53 other misses are 0.05 mm jogs and TX0/TX1's re-laid F rows, none of them a leg.
+  - **TX0's lobe (agent 23, with its frame corrected).** The F.Cu reserve [15.9, 44.0, 19.6, 57.2] in the placement
+    frame is KiCad x 45.9-49.6, y 59.0-72.2.
+    - f5's four trombone lobes all lay inside it, to the east. On s511 and s514 the third lobe goes west to x 40.8,
+      toward FB750/C761 and the UBLOX branch.
+    - The cause: five GND vias inside the reserve, at (49.00, 63.00), (49.00, 64.75), (47.50, 70.00),
+      (48.75, 71.07) and (47.10, 71.17). They come from steps that don't honour lanes.py's via=True keep-out: the
+      route-time vias beside passives (R544 on B sits in the reserve) and finish 9_stitch.
+  - **Ruling:** fix it at the source. Every step that lays a GND via honours the lane reserves, behind gated patches
+    with the usual tests. R544's place inside the reserve is checked as a placement conflict.
+  - **fr5m's costing** covers this together with option (b) at U103 and l0Nlobe's measured dB at the UBLOX jack.
