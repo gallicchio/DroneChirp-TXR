@@ -1,0 +1,92 @@
+--- gen_trom/tune.py.orig	2026-12-16 22:23:29.281677755 -0800
++++ gen_trom/tune.py	2026-12-16 22:25:05.660278803 -0800
+@@ -372,6 +372,80 @@
+ TROM_CLEAR = (0.3, 0.2)      # mm from other nets' copper: generous first (the fill needs 0.2 between), then the rule's
+ TROM_STEP = 0.25             # mm along the run between the positions tried
+ _SQ = 4 * (2 - math.sqrt(2)) * TROM_M        # what a trombone's four mitres take off each leg's 2 h
++# (agent 23f, 2026-12-16; the coordinator's fr5m costing of TX0's west lobe on s511/s514) DRONECHIRP_TROM_RESERVE=1: a
++# pair whose planned lane keeps a reserve on the trombone's layer (gen/rc3_lanes.json "reserve", with the variant rows
++# gen/lanes.py takes: q501_9f, r10, pin) lays its trombones inside that reserve; the run's own band stays allowed.  Without
++# it the search took the deepest spot on either side, and s511/s514's third TX0 trombone went west, out of the reserve,
++# 4.52 mm deep against G0_BP's pad and toward the UBLOX branch (the east room was 3.4-4.1 mm: SH725's ground pad, the
++# +3V3_RF via at (49.80, 71.00), R545-Pad2's via).  Off by default: as before.
++TROM_RESERVE = os.environ.get("DRONECHIRP_TROM_RESERVE", "0") == "1"
++_RES = {}
++
++
++def _reserves(board):
++    """{(short net, layer id): [(x0, y0, x1, y1) board mm]}: the planned lanes' reserves, both legs' nets."""
++    key = id(board)
++    if key in _RES:
++        return _RES[key]
++    out = {}
++    _RES[key] = out
++    try:
++        if not __import__("rev").RC3:
++            return out
++        spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rc3_lanes.json")))
++    except (ImportError, OSError, ValueError):
++        return out
++    import board_info as BI
++    ox, oy = BI.ORIGIN                            # the table's frame: the board's top-left corner
++    pads = {}
++    for fp in board.GetFootprints():
++        for p in fp.Pads():
++            pads[(fp.GetReference(), p.GetNumber())] = (p.GetPosition().x / MM - ox, p.GetPosition().y / MM - oy)
++    for k, on in (("q501_9f", pads.get(("Q501", "2"), (99.0, 0.0))[0] < 65.0), ("r10", ("J703", "1") in pads),
++                  ("pin", os.environ.get("DRONECHIRP_LANE_PIN", "") == "1")):
++        var = spec.get(k)
++        if var and on:
++            spec["lanes"] = [var.get(l["name"], l) for l in spec["lanes"]]
++    lid = {0: pcbnew.F_Cu, 1: pcbnew.In2_Cu, 2: pcbnew.B_Cu, 3: pcbnew.In3_Cu}
++    for lane in spec.get("lanes", []):
++        for L, bxs in lane.get("reserve", {}).items():
++            for nm in lane["pair"]:
++                out.setdefault((_short(nm), lid[int(L)]), []).extend(
++                    (x0 + ox, y0 + oy, x1 + ox, y1 + oy) for x0, y0, x1, y1 in bxs)
++    return out
++
++
++def _in_reserve(board, run, s0, side, h, layer):
++    """TROM_RESERVE: every corner of the trombone inside the lane's reserve on `layer` (reached across to the run when it
++    lies beside it), or on the run's own band (True when the pair has no reserve there)."""
++    tp = run[0]
++    boxes = _reserves(board).get((_short(tp.GetNetname()), layer))
++    if not boxes:
++        return True
++    (ax, ay), _b = _seg_mm(tp)
++    nx, ny = run[3]
++    o_p = run[4]
++    cx, cy = ax - o_p * nx, ay - o_p * ny         # the centreline at the P track's start
++    r_ = abs(o_p) + 0.01
++    grown = []                                    # (a reserve is drawn beside the run: reach it across to the legs)
++    for x0, y0, x1, y1 in boxes:
++        if abs(nx) > 0.99:
++            x0, x1 = min(x0, cx - r_), max(x1, cx + r_)
++        elif abs(ny) > 0.99:
++            y0, y1 = min(y0, cy - r_), max(y1, cy + r_)
++        grown.append((x0, y0, x1, y1))
++    boxes = grown
++    for t, o in ((tp, o_p), (run[1], -o_p)):
++        segs, _ = _trom_segs(run, o, s0, side, h)
++        for a, b in segs:
++            for q in (a, b):
++                x, y = q.x / MM, q.y / MM
++                if any(x0 - 1e-3 <= x <= x1 + 1e-3 and y0 - 1e-3 <= y <= y1 + 1e-3 for x0, y0, x1, y1 in boxes):
++                    continue
++                if abs((x - cx) * nx + (y - cy) * ny) <= abs(o_p) + 0.01:
++                    continue                      # on the run itself
++                return False
++    return True
+ 
+ 
+ def _coupled_runs(board, p_nets, n_nets, layer):
+@@ -429,6 +503,8 @@
+ 
+ 
+ def _trom_clear(board, obst, run, s0, side, h, clear, layer):
++    if TROM_RESERVE and not _in_reserve(board, run, s0, side, h, layer):
++        return False
+     tp, tn = run[0], run[1]
+     o_p = run[4]
+     # (two wrappers of one track are not one Python object: the run's two tracks are told by their ends)

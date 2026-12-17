@@ -4355,3 +4355,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Ruling:** fix it at the source. Every step that lays a GND via honours the lane reserves, behind gated patches
     with the usual tests. R544's place inside the reserve is checked as a placement conflict.
   - **fr5m's costing** covers this together with option (b) at U103 and l0Nlobe's measured dB at the UBLOX jack.
+- **Correction: tune.py's greedy trombone search causes TX0's west lobe, not the GND vias. tune_reserve and Q2_SIDE
+  are approved for fr5m (coordinator, 2026-12-16 22:56 by `date`).** This supersedes the previous entry's cause and its ruling
+  about GND-via steps.
+  - **Agent 23's replay** (optb/trom_replay.py): the reserve's GND vias come after tune.match (gen stitch) or at
+    finish 9_stitch, and tune lays the same three trombones with or without them.
+    - gen/tune.py's _stretch goes deepest first and doesn't see the reserves. West at y 71 it finds 4.52 mm.
+    - East is limited to 3.4-4.1 mm by SH725's GND pad, the +3V3_RF via at (49.80, 71.00) and Net-(R545-Pad2)'s via.
+  - **DRONECHIRP_TROM_RESERVE** (optb/tune_reserve.patch): a trombone with any corner outside its lane's reserve or
+    band is refused.
+    - Flag off reproduces s514's run.log exactly. Flag on gives three east trombones; TX0_P's F copper spans x
+      44.40-49.22 against 40.81-49.44 and ends at +0.71 ps.
+    - The board diff shows TX0 only, and it crosses no new nets.
+    - It was written against the release gen's tune.py (e4ae8d5f9f73), not the repo's 0ae6aac688ce. It is installed
+      after Phase 2 reconciles gen/.
+  - **R544** stays: the reserve was drawn over it, and as a B part it limits no F trombone.
+  - **Option (b), DRONECHIRP_Q2_SIDE** (revb_q2side.patch, placement_optb2):
+    - R114 turns 180°, onto R116's existing GND via; P/N vias side by side at KiCad (71.00, 79.60)/(71.00, 80.40);
+      R132 abuts P's via; R133/C146 move 0.3 mm east.
+    - optb3's plan test: 0 refused. U103-end fan-outs P 1.98 / N 1.90 mm (were 3.31/2.47).
+    - Queued: identity, gap_model, pp, and corridor on 5 boards. The sampler part is excluded for its ripple.
+  - **Phase 2's reproduction test is tightened.** A rails boardcmp can't see route-time code, so every gen_p2 file must
+    be either the release gen's by md5, or the release gen's plus gated hunks with flag-off identity shown.
