@@ -1,0 +1,15 @@
+rc3_11 against rc3_10: RC3 netlist revision 11: S_REF_MON's series resistor R154 at U105.5 (pod agent 24).  The full comparison is netlist_same_full.txt beside this file.
+
+parts removed (0): none
+parts added (1): R154
+
+new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
+  R154   47.5       R_0402_1005Metric                                    C273344   fitted
+         1=REF_MON_SRC  2=S_REF_MON
+
+pins of kept parts whose net changed:
+  U105.5: S_REF_MON -> REF_MON_SRC
+1 pin changes on kept parts; 2867 -> 2869 pins on nets; 994 -> 995 parts
+
+kept parts whose value, footprint, DNP flag or fields changed:
+  none

@@ -4532,3 +4532,18 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     over 1.15-1.61 GHz, against -20.
   - **corr_b** confirms optb3 is dead: G1_INJN, G1_INJP and G1_VT have no free path on 5 boards. **Option (b) v2**'s
     plan test (a23f_q2v2, PGID 3311102) moves only R114, R113 and R116 (0.1 mm). C146 no longer moves.
+- **frozen_hw_rc3_11's lib was overwritten by a test run. It is restored and now committed (coordinator, 2026-12-17 00:41 by
+  `date`).**
+  - **The cause:** agent 24's Phase 2 schematic test (rc11/phase2/schtest.sh, 23:37) ran the release gen's
+    schematic.py in a scratch tree whose build/ is a symlink to the real build/.
+    - That schematic.py predates DRONECHIRP_RC3_OUT, so it wrote into build/rc3/frozen_hw_rc3_11 itself. It replaced
+      lib/ with hardware/lib plus additions, which lacks Infineon_TSLP-2-20 and its model, then exited 1 before
+      touching the sheets.
+    - Every launch with HW=frozen_hw_rc3_11 then died at load: agent 23's a23f_q2v2, relaunched as a23f_q2v2b on
+      b507k's hardware copy.
+  - **The restore:** lib/ comes from runs/a24s_r10s514/hardware/lib. Its tree md5 69ebc586469e (116 files) is identical
+    to s513's and b507k's copies. The six sheets were checked identical to s514's copy.
+  - **frozen_hw_rc3_11 was not in git.** It is now committed (12 MB), as Phase 2 required, so a damaged release folder
+    can be restored from the repo.
+  - **Rule:** scratch trees never symlink build/. Every test of old code gets its own output directory, and a
+    tool that can't be pointed elsewhere runs in a tree with no path into the real build.

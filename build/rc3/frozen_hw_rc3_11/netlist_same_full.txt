@@ -1,0 +1,4 @@
+   component R154: new
+   net /Control: connector, power, pMCU/S_REF_MON: lost ['U105.5'], gained ['R154.2']
+   net /Signal: clock, retiming, output chains/REF_MON_SRC: new (its 2 pins were on: ['(nothing)', '/Control: connector, power, pMCU/S_REF_MON'])
+netlist_same: 995 components, 662 nets, 2869 pins on nets, 58 library parts against build/rc3/frozen_hw_rc3_10/checks/netlist.net: 3 DIFFERENCES
