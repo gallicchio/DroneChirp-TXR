@@ -5052,3 +5052,13 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - fr5n 517/518 finish anyway, for row 7's TX1 on a finished board and lane 0's strip_r10 without those vias.
   - **finish_seed** is rebased onto the fix_necks finish.sh (9ab3d00c3589). seedfin now runs with FIX_NECKS=1 and
     FINISH_GEN set.
+- **fr5n's R720/R721 via loss is a UUID-order coin flip in gen/tidy.snap_ends (coordinator, 2026-12-17 08:49 by `date`).**
+  - snap_ends moves whichever of two loose ends comes first in board track order. That is the saved file's UUID order,
+    from gen's seeded KIID generator (board.py SeedGenerator(4881) plus a crc32 per stage).
+  - A2 creates a different number of items before LOOP0's segments, so they draw different UUIDs and the order flips:
+    fr5n moves the straight leg, fr5m the diagonal. The geometry going in is identical on every rails board.
+  - **Fix for fr5n2:** agent 23 closes the plan gap, so snap_ends has no choice to make.
+  - **Robustness, for a later round:** agent 24 drafts a gated geometric snap_ends (DRONECHIRP_SNAP_GEOM): keep
+    clearance or refuse, then the shorter track, then lower (x, y).
+    - Tests: flag off identical to s514/p2ctl; flag on keeps R720/R721's vias on fr5n's plan; the count of changed
+      choices on s514's route.
