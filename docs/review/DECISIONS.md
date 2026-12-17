@@ -4276,3 +4276,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Carried to s514:** rows 1, 2 and 6 (copper within 8 mm of J701/J801 is identical; the lane boxes differ only by
     sub-0.1 mm jogs and +3V3_PLL widths). Rows 3, 4, 5 and 7 run on s514.
   - **Cores:** S6 EM may use up to 8, each launch through cores_ok at nice 19. Bell's load was 11 of 32.
+- **pdn's 8 open ports are covered port by port on s514. All pass Z×I (agent 24; coordinator, 2026-12-16 21:58 by `date`).**
+  Files: build/rc3/a24s/rc11/release_fr5l/pdn/zxi8.{py,txt,json}. zxi23_s514 is agent 23's zxi.py, which reproduces
+  s501's zxi.txt byte for byte.
+  - **Targets:**
+    - the rail, 0.268 Ω to 10 MHz (+2V5_CML, the S3 spec in SIMULATION_PLAN.md 5);
+    - each port's own, 25.05 mV / dI: 1.566 Ω for feeds and pull-ups, 3.94 Ω for VT bias. These are the 09:14 bar
+      and method.
+  - **Worst |Z| to 10 MHz** (all pass):
+    - L388 0.193 Ω;
+    - R201/R301/R710/R810 0.43/0.30/0.56/0.63 Ω;
+    - R715/R716/R816 0.13/0.12/0.12 Ω.
+  - **All-at-the-pad bound:** 19-24 mV to 10 MHz, against 25.05. That level is rail-wide: U201, U710 and U810's own
+    pins read 23.2-23.9 mV.
+  - **The 4 VT pads** are the only ports over 0.268 Ω inside the band. Each has a 5-8 MHz anti-resonance of its 100 nF
+    with the branch L. The 49.9/150 Ω divider with 100 nF takes pad noise to 0.26 mV, leaving common mode at the
+    receiver's termination. They are accepted on their own Z×I.
+  - **R815, re-run:** own Q/QB 32.0 mV (s501 31.6), still covered by the 09:14 edge-synchronous ruling. U501 13.3 mV and
+    U812 2.7 mV are as s501's.
+  - **pdn's 11 FAIL ports are now each covered by a per-port number.**
