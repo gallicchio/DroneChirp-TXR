@@ -4689,3 +4689,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       Determinism is the goal. The accepted pin must pass lane_match, pair_skew and row 7's uncoupled model
       (within 0.5 dB).
   - **Row 5's corrected EM:** pod and podB p1 are at -36 dB about 250k steps in, decaying cleanly.
+- **LOOP0 is pinned with pin v2. Row 5's channel A passes. fr5m's package is in a combined plan test (coordinator, 2026-12-17 02:41
+  by `date`).**
+  - **LOOP0:** v2c's search log shows its corridor disconnected at grows 0 and 1.5 ("0 steps"), so end_grow [0.0]
+    cannot work.
+    - Its free search moves with lay order: base without CLK_Q2 23.7 mm, v2 24.7, b507k 35.0. It does not collide
+      with v2's copper.
+    - Pin v2 is taken per the stopping rule: 34.6 mm (B 3.0 / In3 33.4), b507k's vias and fan-outs, identical copper
+      on base and v2c.
+    - Skew is unchanged at -16.5 ps untuned. Each leg is 0.35 mm shorter, within tune's reach.
+    - s514's finished-board RX rows pass (loopback 0 at -0.01 dB). fr5m's finished boards are the gate.
+  - **Row 5, channel A, p1** (s514, the corrected origin, L||C; finished at -50.85 dB): worst-board S2-1 per
+    row_eval AA 97.7, AB 76.2, AC 59.3, AD 70.7 dB, against 40. Pass. Channel B and p2 are running.
+  - **fr5m's package** (build/rc3/a23/s6/pkg_fr5m):
+    - revb_plan v2c; the LOOP0 pin and the In4 tab; S_TRIG/R455's tie; tune TROM_RESERVE; silk FARPAD;
+    - placement **10f13** = 10f12 plus R113, R114, R116, R455 and C430.
+    - The combined plan test a23f_fr5m (PGID 3412214) gates it before it goes to agent 24.
+  - **Docs figures overwritten by S6 runs:** serdes_eye.png (restored by agent 23) and clock_paths.png (12-16
+    23:58; restored by the coordinator, copy in s6/out/). Every sim call now passes an explicit image path.
