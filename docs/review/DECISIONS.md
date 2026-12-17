@@ -3863,3 +3863,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The heater set "DAC" is four 74LVC1G08 PWM gates with their own RCs: heaters 1 and 3 east, 2 and 4 west.
     - Every HEATn_SET pin is on U407's east edge.
     - A gate swap only changes which chain crosses, so the count stays 3. Netlist revision 12 is not opened for it.
+- **fr5l (A''): C503-Pad2's new In3 row must keep In3 GND round SQ_P's via. A refill-rules correction (coordinator, 2026-12-16 16:36
+  by `date`).**
+  - Agent 24's cavity run at K=24 on fr5l's stacked model gives fr5k's 5 flags, and SQ_P's In1-In2 |Z| is 77.7 Ω.
+  - **The problem:** C503-Pad2's new In3 row ends 0.93 mm from SQ_P's via at (42.4, 96.8) and takes In3 GND off it.
+    That puts the via into the In2-In4 cavity: |Z| at 7.5 GHz is 59 Ω, or 178 Ω with the In2 keep-out.
+    - This is the same In3 opening that made s509's 7.7 GHz pocket. fr5l would build it into the plan.
+  - **Ruling:** the row ends at least 1.2 mm from SQ_P's via, or takes another layer. Bar: on the plan board, SQ_P's
+    via stays out of In2-In4, as on fr5k.
+  - **Correction from agent 24:** its 14:2x plan-board refills (plancav, ko) ran without the project's rules, so
+    pcbnew used its defaults. Their extra flags and the +2V5_CML piece came from that.
+    - With the run's own rules, the refill matches the chain.
+    - The keep-out's zone_pieces test used the right rules and stands.
+    - Agent 24 confirms whether the s509 keep-out run (0 flags, 69.4 Ω), on which fr5k's seeds rest, used the right
+      rules. If not, fr5k's own finished boards, now finishing at K=24, settle it.
