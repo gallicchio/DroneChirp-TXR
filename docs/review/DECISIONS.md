@@ -5102,3 +5102,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Agent 24 builds gen_fr5n2.
     - If it equals a23f_n2s517's gen, that route becomes seed 517 and only 518 is routed.
   - **fr5n 517/518** finish for S6 data only. fr5n2 replaces fr5n as a release candidate.
+- **fix_necks' fixed GAP at LOOP1_P breaks pair_skew on fr5m's boards. The GAP-or-BRIDGE choice must follow each
+  board's own pair_skew walk. Finishes are held (coordinator, 2026-12-17 10:42 by `date`).**
+  - **fr5m 515/516 necks reruns:** necks PASS and DRC 0, but pair_skew FAILs: loop line lane 1 -1.12 -> +10.86 ps
+    against 5.33, and "loopback 1 + RX1".
+    - On these boards LOOP1_P's via meets the far leg of a 2 mm B hairpin through a 0.092 mm neck. pair_skew's walk
+      and tune both go through it (P 17.04 mm, N 17.24).
+    - The GAP forces the walk round the hairpin (P 19.06 mm). The same geometry is on a23f_n2s517 and every
+      fr5m/fr5n routed board.
+    - On s514 the walk went round the hairpin (19.06 / 19.06), so agent 23's test there saw 0.10 ps.
+  - **Ruling:**
+    - For a neck on a pair_skew leg net, fix_necks BRIDGEs if the walk goes through it and GAPs if it goes round.
+      A bridge that would break clearance is refused, and the gate reports it.
+    - fix_necks runs pair_skew before and after, and exits 2 on any skew change over 0.5 ps or a new limit breach.
+    - Tests on 515's and s514's 14_cav.
+    - Finish tickets 5-8 wait for build/rc3/a24s/fixnecks_v2.ok, which the coordinator creates on install. 515/516
+      rerun again after it.
+    - **Later:** tune and pair_skew's walker treat a join under min_connection as open, so no route relies on a
+      neck.
+  - **Other gates on the reruns:** they match s514's finish row for row, with the necks row PASS (0 load-bearing).
