@@ -1,0 +1,78 @@
+silk_audit: 522 silk texts (70 board texts), 2260 silk graphic items; outline 80.1 x 161.6 mm
+
+== A identity text
+  F.Silkscreen h 1.50  at (44.55, 137.52)  'DroneChirp-TXR'
+  B.Silkscreen h 1.50  at (4.79, 89.92)  'DroneChirp-TXR'
+  F.Silkscreen h 1.00  at (44.55, 140.57)  'Jason Gallicchio | 2026-12-16'
+  B.Silkscreen h 1.00  at (9.44, 89.92)  'Jason Gallicchio | 2026-12-16 | github.com/gallicchio/DroneChirp-TXR | CERN-OHL-P-2.0'
+  name              present (3)
+  Jason Gallicchio  present (2)
+  date              present (2)
+  github URL        present (1)
+  dates printed: ['2026-12-16']
+
+== B printable sizes (text h < 0.8 or stroke < 0.15; lines < 0.15)
+     footprints with thin lines: 0, e.g. 
+
+== C silk outside the board outline
+  0 items
+
+== D visible designators nearer another part than their own (ink box to part box, edge to edge; part box = its pads
+     and body, gen/silk.py's own body box; same face)
+  49 of 452 visible designators  <- HIT
+    C823    at (46.17, 67.87): own part 0.45 mm, R123 0.00 mm (F.Silkscreen)
+    C440    at (28.77, 75.41): own part 0.45 mm, R457 0.00 mm (B.Silkscreen)
+    C480    at (56.41, 16.69): own part 0.45 mm, C415 0.00 mm (B.Silkscreen)
+    R128    at (48.89, 107.52): own part 0.67 mm, U504 0.30 mm (F.Silkscreen)
+    C413    at (49.32, 20.15): own part 0.45 mm, U405 0.08 mm (F.Silkscreen)
+    C2103   at (6.61, 89.27): own part 0.35 mm, L2103 0.00 mm (F.Silkscreen)
+    FL2303  at (14.66, 103.28): own part 0.35 mm, FL2201 0.00 mm (F.Silkscreen)
+    FL3201  at (64.64, 106.96): own part 0.35 mm, FL3304 0.00 mm (F.Silkscreen)
+    C3103   at (73.49, 89.27): own part 0.35 mm, L3103 0.00 mm (F.Silkscreen)
+    L296    at (16.75, 124.65): own part 0.35 mm, TL203 0.00 mm (F.Silkscreen)
+    C148    at (42.63, 75.11): own part 0.35 mm, C443 0.00 mm (B.Silkscreen)
+    R481    at (10.85, 70.44): own part 0.35 mm, L290 0.00 mm (B.Silkscreen)
+    C152    at (56.49, 69.62): own part 0.99 mm, R142 0.68 mm (B.Silkscreen)
+    C517    at (34.99, 100.12): own part 0.35 mm, U501 0.05 mm (F.Silkscreen)
+    C318    at (59.12, 75.04): own part 0.45 mm, R402 0.16 mm (F.Silkscreen)
+    TP417   at (72.21, 88.07): own part 0.99 mm, TP401 0.70 mm (B.Silkscreen)
+    C2106   at (6.92, 99.55): own part 0.25 mm, L2108 0.00 mm (F.Silkscreen)
+    C3306   at (58.22, 95.77): own part 0.25 mm, FL3401 0.00 mm (F.Silkscreen)
+    C3206   at (65.12, 94.88): own part 0.25 mm, L3203 0.00 mm (F.Silkscreen)
+    C3202   at (65.12, 87.59): own part 0.25 mm, L3201 0.00 mm (F.Silkscreen)
+    C2104   at (6.92, 93.03): own part 0.25 mm, L2104 0.00 mm (F.Silkscreen)
+    C2406   at (30.48, 89.88): own part 0.25 mm, FL2401 0.00 mm (F.Silkscreen)
+    C2105   at (6.92, 96.29): own part 0.25 mm, L2106 0.00 mm (F.Silkscreen)
+    C3105   at (73.18, 96.29): own part 0.25 mm, L3106 0.00 mm (F.Silkscreen)
+    C531    at (6.85, 103.78): own part 0.25 mm, FL2101 0.00 mm (F.Silkscreen)
+    C3106   at (73.18, 99.55): own part 0.25 mm, L3108 0.00 mm (F.Silkscreen)
+    C2206   at (14.98, 94.88): own part 0.25 mm, L2203 0.00 mm (F.Silkscreen)
+    C3104   at (73.18, 93.03): own part 0.25 mm, L3104 0.00 mm (F.Silkscreen)
+    C144    at (57.98, 106.25): own part 0.25 mm, FL3304 0.00 mm (F.Silkscreen)
+    C2306   at (22.38, 95.88): own part 0.25 mm, FL2401 0.00 mm (F.Silkscreen)
+    R121    at (46.25, 71.41): own part 0.25 mm, C134 0.00 mm (B.Silkscreen)
+    Q850    at (66.65, 40.26): own part 0.34 mm, R508 0.09 mm (B.Silkscreen)
+    C370    at (69.12, 105.28): own part 0.45 mm, U308 0.20 mm (B.Silkscreen)
+    C406    at (36.96, 14.93): own part 0.25 mm, U403 0.03 mm (F.Silkscreen)
+    R393    at (57.3, 128.75): own part 0.64 mm, C397 0.46 mm (F.Silkscreen)
+    C115    at (34.01, 77.04): own part 0.35 mm, C125 0.17 mm (F.Silkscreen)
+    J802    at (52.76, 64.62): own part 0.35 mm, Q501 0.20 mm (B.Silkscreen)
+    TL204   at (22.27, 127.0): own part 0.14 mm, U203 0.00 mm (F.Silkscreen)
+    R101    at (31.46, 159.42): own part 0.14 mm, J101 0.00 mm (F.Silkscreen)
+    R450    at (11.63, 17.31): own part 0.35 mm, U905 0.21 mm (B.Silkscreen)
+    FL2201  at (15.46, 106.96): own part 0.13 mm, FL2304 0.00 mm (F.Silkscreen)
+    R429    at (36.02, 130.4): own part 0.14 mm, R542 0.03 mm (F.Silkscreen)
+    C724    at (33.63, 65.91): own part 0.10 mm, U710 0.00 mm (F.Silkscreen)
+    C123    at (41.15, 73.29): own part 0.10 mm, U103 0.00 mm (F.Silkscreen)
+    C105    at (40.35, 85.28): own part 0.10 mm, U102 0.00 mm (F.Silkscreen)
+    R138    at (16.65, 73.57): own part 0.10 mm, T201 0.00 mm (F.Silkscreen)
+    C2202   at (16.11, 87.74): own part 0.10 mm, L2201 0.00 mm (F.Silkscreen)
+    R422    at (67.3, 137.64): own part 0.10 mm, U304 0.00 mm (F.Silkscreen)
+    C167    at (37.03, 78.08): own part 0.10 mm, U416 0.00 mm (B.Silkscreen)
+
+== E test points without their value (the rail or net) printed within 3 mm of the pad, edge to edge, on its face
+  HIT TP412 at (24.35, 66.45) (2V5 CML): its value not printed by it
+
+== F jumpers
+
+== G mounting holes with a printed reference

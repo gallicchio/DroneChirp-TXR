@@ -4104,3 +4104,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **The launch:** gen_fr5l_v7 matches the plan test's gen by md5 (45 files); placement 10f12; seedposts with
     CLEAN_CHAIN, CAVITY_K=24, CLEAN_END, ITEM_UNDO and GROW_DEDUP.
   - **FEED_SNAP's test** is running beside them.
+- **Silk fix installed: gen/silk.py 741445eae65b -> 04bc4a1232c6, gated by DRONECHIRP_SILK_FIX=1 (agent 24;
+  coordinator, 2026-12-16 19:21 by `date`).** Patch: build/rc3/a24s/rc11/silk/silk_fix.patch.
+  - **What it does:**
+    - Silk lines narrower than 0.15 mm are widened to 0.15 mm.
+    - The H1-H4 hole references are hidden.
+    - A reference is refused at a spot where another part on that face is nearer than its own.
+    - TP names, and J901/J902's per-pin labels from the netlist.
+  - **Checks:**
+    - Flag off gives the unpatched output by content (24849/24849).
+    - Copper is unchanged (15767 items).
+    - KiCad DRC with silk on: 0 silk items.
+    - The hug verify passes.
+  - **On s511's hugged board** (rc11/silk/silk_audit*), before -> after:
+    - thin lines 2222 -> 0;
+    - designators nearer another part 149 -> 49 (none now 0.5 mm or more; worst C823 0.45 mm);
+    - TPs with no name 4 -> 1;
+    - hole references 4 -> 0.
+  - **The coordinator looked at the renders:** J901/J902's B labels line up with their pins, and the top edge reads
+    cleanly.
+  - **The release silk pass runs with DRONECHIRP_SILK_FIX=1**, which goes in the flags list. fr5l's seedposts were
+    launched with the flag off, so they give today's silk. Their finished boards get the silk pass again, with the
+    flag on, before the gates.
+  - **Left for fr5m's placement:**
+    - TP412 '2V5 CML': boxed in by J702 and 0402s.
+    - J406's pin labels: the flight-controller UART, 1:NC 2:FC TX 3:FC RX 4:FC CTS 5:FC RTS 6:GND. They need a
+      reserved strip, since wiring the harness depends on them.
+    - J803 'UBLOX B'.
+    - The hidden KEEP references D402, J103, J301, J302, J703, J803 and J902. Connectors should carry a printed
+      name, so give them strips.

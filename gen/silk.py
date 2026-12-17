@@ -43,6 +43,31 @@ SIZES = (1.0, 0.8)            # reference heights tried, mm (the rules' minimum 
 THICK = 0.15                  # stroke, mm (the rules' minimum)
 CELL = 2.0                    # mm, the obstacle buckets
 
+# (pod agent 24, 2026-12-16, the coordinator's silk order after the release dry run on s511, ~/OpticsPCBs/CLAUDE_PCB.md
+# section 6; DRONECHIRP_SILK_FIX=1, off by default: with it off this file lays the silk exactly as before)
+#  - every footprint and board silk line drawn under LINE_MIN wide is drawn LINE_MIN wide ("KiCad checks text height but
+#    not the width of graphic lines: stock footprints draw 0.12 mm"), before anything is placed round it;
+#  - a mounting hole's reference is not printed ("Leave out MountingHole and its reference");
+#  - a reference is its own part's (REF_OWN): no other part on its face nearer its ink than its own part is, by more
+#    than REF_SLACK (none at all where a spot allows); a spot that fails it is not taken, and a reference with no other
+#    spot is hidden, as one with no room is (JLCPCB places by the CPL).  More spots are tried for it: nearer rings, and
+#    each side's spots flush with the part's ends as well as centred;
+#  - a test pad's name is measured to its pad, not its courtyard, and a part seen on a face it is not mounted on is
+#    measured there by its copper on that face (a jack's legs, not its body on the far side): TP404's "SDA" was
+#    refused for TP418's courtyard 0.9 mm off, TP412's "2V5 CML" for J702's courtyard on the face that has only its legs;
+#  - each pin of PIN_LABELS' connectors labelled next to itself (_pin_word: the net on the pin), all one connector's
+#    the same way: centred on the pin, in the strip outside the pads' ends, or past the body on the cable's side, or
+#    behind the pins on the far face; a connector whose labels find no way laid whole has them on its fab layer.
+import os as _os_fix
+SILK_FIX = _os_fix.environ.get("DRONECHIRP_SILK_FIX") == "1"
+LINE_MIN = 0.15               # mm, the narrowest silk line JLCPCB prints
+REF_SLACK = 0.5               # mm: a reference no nearer another part than its own by this much (the audit's line)
+REF_OWN_TOL = 0.09            # mm: owned outright (the audit flags past 0.1; a spot on the 0.1 mm ring is at 0.1 exactly)
+PIN_LABELS = ("J406", "J901", "J902")               # the JST-GH ports: each pin named next to itself
+PIN_REACH = 1.0               # mm: how far past the pads' ends (or the body) a pin label's row may start
+TP_BOX = _os_fix.environ.get("DRONECHIRP_SILK_TP_BOX", "ring")    # a test pad's extent for its name: "ring" (its pad and
+                                                    # its silk ring, what shows of it) or "pad"
+
 
 def KEEP(ref):
     return ref.startswith("J") or ref in ("D402", "D403", "D404")
@@ -656,6 +681,12 @@ def _drop_names(board):
     words = set(NAMES.values())
     n = 0
     for d in list(board.GetDrawings()):
+        if SILK_FIX and d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_Fab, pcbnew.B_Fab) and \
+                (d.Cast() if hasattr(d, "Cast") else d).GetText() in words:
+            board.Remove(d)                         # (a name an earlier SILK_FIX run left on the fab layer)
+            _KEEP.append(d)
+            n += 1
+            continue
         if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
             t = d.Cast() if hasattr(d, "Cast") else d
             ls = t.GetText().split("\n")
@@ -759,13 +790,50 @@ def place_names(board, fields, outline, out=print, texts=None):
                 q = _box(p.GetBoundingBox())
                 b = (min(b[0], q[0]), min(b[1], q[1]), max(b[2], q[2]), max(b[3], q[3]))
             part[ref] = b
+            if SILK_FIX and ref.startswith("TP") and len(fps[ref].Pads()):   # (a test pad: what shows of it, its
+                sl = B if fps[ref].IsFlipped() else F                          # pad and its own silk ring)
+                ps = [_box(p.GetBoundingBox()) for p in fps[ref].Pads()]
+                if TP_BOX == "ring":
+                    ps += [_box(it.GetBoundingBox()) for it in fps[ref].GraphicalItems()
+                           if it.GetLayer() == sl and not isinstance(it, pcbnew.PCB_TEXT)]
+                part[ref] = (min(q[0] for q in ps), min(q[1] for q in ps), max(q[2] for q in ps), max(q[3] for q in ps))
 
     def face(ref):
         return B if fps[ref].IsFlipped() else F
 
+    def legs(r, cu):
+        """(SILK_FIX) a part seen on the face it is not mounted on: its copper there (a jack's legs)."""
+        ps = [_box(p.GetBoundingBox()) for p in fps[r].Pads() if p.IsOnLayer(cu)]
+        return (min(q[0] for q in ps), min(q[1] for q in ps), max(q[2] for q in ps), max(q[3] for q in ps))
+
     # the named parts a person sees on each face: those mounted there and those with copper there (a jack's legs)
-    seen = {layer: {r: b for r, b in part.items() if face(r) == layer or any(p.IsOnLayer(cu) for p in fps[r].Pads())}
+    seen = {layer: {r: (b if face(r) == layer or not SILK_FIX else legs(r, cu)) for r, b in part.items()
+                    if face(r) == layer or any(p.IsOnLayer(cu) for p in fps[r].Pads())}
             for layer, cu in ((F, pcbnew.F_Cu), (B, pcbnew.B_Cu))}
+    # (SILK_FIX) the parts a name must stand clear of, each by its own boxes: on the far face a jack is its legs, one by
+    # one (the box round four corner legs is mostly empty board); and a test pad has no body over its courtyard, so a
+    # name may stand at its pad, MARGIN off
+    near_boxes = {layer: [(r, b) for r, b in seen[layer].items()] for layer in (F, B)}
+    if SILK_FIX:
+        # a part seen on the face it is not mounted on is a named neighbour there only where its label stands on that
+        # face too (J404's "TRIG OUT 3V3" on B): elsewhere that face shows its legs and no name, and a test pad's name
+        # beside them is read as the test pad's
+        named_on = {F: set(), B: set()}
+        for d in board.GetDrawings():
+            if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in named_on:
+                txt = (d.Cast() if hasattr(d, "Cast") else d).GetText()
+                for r, lab in LABELS.items():
+                    if txt.split("\n")[0] in lab:
+                        named_on[d.GetLayer()].add(r)
+        for layer, cu in ((F, pcbnew.F_Cu), (B, pcbnew.B_Cu)):
+            near_boxes[layer] = [(r, b) for r, b in seen[layer].items() if face(r) == layer] + \
+                [(r, _box(p.GetBoundingBox())) for r in seen[layer] if face(r) != layer and r in named_on[layer]
+                 for p in fps[r].Pads() if p.IsOnLayer(cu)]
+        tp = {own[r] for r in fps if r.startswith("TP")}
+        for layer in (F, B):
+            c2 = _Field()
+            c2.cells = {k: [b for b in v if b not in tp] for k, v in crt[layer].cells.items()}
+            crt[layer] = c2
     bodies = {layer: [(r, own[r]) for r in fps if face(r) == layer] for layer in (F, B)}    # every part's courtyard
     step, near = _mm(LABEL_STEP), _mm(NAME_NEAR)
     ob_ = outline.BBox()
@@ -941,12 +1009,15 @@ def place_names(board, fields, outline, out=print, texts=None):
                 ink = (ib.GetX() - rel[0], ib.GetY() - rel[1], rel[2] - ib.GetRight(), rel[3] - ib.GetBottom())
                 win = (body[0] - near - w, body[1] - near - h, body[2] + near + w, body[3] + near + h)
                 ex, ey = edges(layer, win)
-                nbr = [(r2, jb) for r2, jb in seen[layer].items()
+                nbr = [(r2, jb) for r2, jb in near_boxes[layer]
                        if r2 != ref and _dist(jb, win) < NAME_NEAR + LABEL_OWN + 0.1]
                 xs = {body[0] - near - w + i * step for i in range(int((win[2] - win[0] - w) // step) + 1)}
                 ys = {body[1] - near - h + j * step for j in range(int((win[3] - win[1] - h) // step) + 1)}
                 xs |= {e for e in ex} | {e - w for e in ex}
                 ys |= {e for e in ey} | {e - h for e in ey}
+                if SILK_FIX:                    # (the ink flush with every obstacle edge, as KiCad's DRC measures it)
+                    xs |= {e - ink[0] for e in ex} | {e - w + ink[2] for e in ex}
+                    ys |= {e - ink[1] for e in ey} | {e - h + ink[3] for e in ey}
                 xs = sorted(x for x in xs if win[0] <= x <= win[2] - w)
                 ys = sorted(y for y in ys if win[1] <= y <= win[3] - h)
                 for bx in xs:
@@ -991,7 +1062,7 @@ def place_names(board, fields, outline, out=print, texts=None):
         cands, nearer = spots(ref, text, layer)
         why = {"too near another named part": nearer} if nearer else {}
         for key, size, ang, b, rel, bi, gap in cands:
-            r = stands(layer, b, ang)
+            r = stands(layer, bi if SILK_FIX else b, ang)   # (SILK_FIX: the ink, KiCad's DRC's measure)
             if r is None and gap > NAME_TIGHT:
                 if any(_dist(bi, o) < gap for r2, o in bodies[layer] if r2 != ref):
                     r = "nearer another part"
@@ -1002,6 +1073,13 @@ def place_names(board, fields, outline, out=print, texts=None):
                 lay(ref, text, layer, size, ang, b, rel)
                 break
             why[r] = why.get(r, 0) + 1
+        if done[ref] is None and SILK_FIX:   # ("A label that will not fit goes to F.Fab, not on top of something")
+            fab = pcbnew.B_Fab if layer == B else pcbnew.F_Fab
+            t = _text(board, text, fab, SIZES[-1], 0)
+            t.SetLayer(fab)
+            t.SetMirrored(fab == pcbnew.B_Fab)
+            t.SetPosition(pcbnew.VECTOR2I(int((part[ref][0] + part[ref][2]) // 2), int((part[ref][1] + part[ref][3]) // 2)))
+            board.Add(t)
         if done[ref] is None:
             rows.append("   %-6s %-38s did not fit: of %d spots within %.1f mm on the %s face, %s" % (
                 ref, text, len(cands) + nearer, NAME_NEAR, "F" if layer == F else "B",
@@ -1024,7 +1102,8 @@ def place_names(board, fields, outline, out=print, texts=None):
             len(got), len(NAMES), sum(1 for r in got if done[r][4])))
         missed = [r for r in NAMES if not done[r]]
         if missed:
-            out("silk: NO ROOM FOR THE NAME OF %s" % ", ".join("%s %r" % (r, NAMES[r]) for r in missed))
+            out("silk: NO ROOM FOR THE NAME OF %s%s" % (", ".join("%s %r" % (r, NAMES[r]) for r in missed),
+                                                       " (on the fab layer instead)" if SILK_FIX else ""))
         return done
     lines = len(done["board"][5].split("\n")) if done["board"] else 0
     out("silk: the board's block %s; %d of %d names laid (%d where the cover leaves the board in view)"
@@ -1037,12 +1116,223 @@ def place_names(board, fields, outline, out=print, texts=None):
     return done
 
 
+def _is_hole(fp):
+    """A mounting hole (its library's MountingHole_*): no reference printed (SILK_FIX)."""
+    return "MountingHole" in str(fp.GetFPID().GetLibItemName())
+
+
+def _part_boxes(board):
+    """(SILK_FIX) each footprint's box as the release audit measures a reference's owner: its body (no texts) and its
+    pads, {ref: box}, and an index of them by face and CELL, {flipped: {cell: [(box, ref)]}}."""
+    boxes, index, c = {}, {False: {}, True: {}}, int(_mm(CELL))
+    for fp in board.GetFootprints():
+        bb = fp.GetBoundingBox(False)
+        b = _box(bb)
+        for p in fp.Pads():
+            q = _box(p.GetBoundingBox())
+            b = (min(b[0], q[0]), min(b[1], q[1]), max(b[2], q[2]), max(b[3], q[3]))
+        r = fp.GetReference()
+        boxes[r] = b
+        for cx in range(int(b[0] // c), int(b[2] // c) + 1):
+            for cy in range(int(b[1] // c), int(b[3] // c) + 1):
+                index[fp.IsFlipped()].setdefault((cx, cy), []).append((b, r))
+    return boxes, index
+
+
+def _owned(box, ref, flipped, boxes, index):
+    """(SILK_FIX) how much nearer the text box `box` (IU) is to the nearest other part on its face than to its own part,
+    mm (<= 0: its own part is the nearest)."""
+    own = _dist(box, boxes[ref])
+    c, e = int(_mm(CELL)), _mm(own + 0.01)
+    near = 99.0
+    seen_ = set()
+    for cx in range(int((box[0] - e) // c), int((box[2] + e) // c) + 1):
+        for cy in range(int((box[1] - e) // c), int((box[3] + e) // c) + 1):
+            for b, r in index[flipped].get((cx, cy), ()):
+                if r != ref and r not in seen_:
+                    seen_.add(r)
+                    near = min(near, _dist(box, b))
+    return own - near
+
+
+PIN_STRIP = (("F9PA_", "F9PB_", "F9P_"), ("_C", "_IN"))   # a net's owner and level, left off a pin's word
+
+
+def _pin_word(net):
+    """A pin's label from the net on it (CLAUDE_PCB.md: "Take each choice's text from the net on that pin"): its last
+    element without the GNSS port's owner (the connector's name says it) or the level shifter's _C and _IN, spaces for
+    underscores; a pin on no net is NC.  The flight controller's UART keeps its owner: "FC TX" is the line the
+    flight controller sends on (docs/HARNESS.md: a 1:1 cable, its pin 2 its TX), never this board's TX."""
+    s = net.split("/")[-1]
+    if not s or s.startswith("unconnected-"):
+        return "NC"
+    for p in PIN_STRIP[0]:
+        if s.startswith(p):
+            s = s[len(p):]
+            break
+    for p in PIN_STRIP[1]:
+        if s.endswith(p):
+            s = s[:-len(p)]
+            break
+    return s.replace("_", " ")
+
+
+def _drop_pins(board):
+    """(SILK_FIX) the pin labels an earlier run laid: a silk or fab text, on the board, whose text is a pin word of a
+    PIN_LABELS connector and which stands within PIN_REACH + 8 mm of it."""
+    fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    near = []
+    for ref in PIN_LABELS:
+        if ref in fps:
+            words = {_pin_word(p.GetNetname()) for p in fps[ref].Pads()}
+            near.append((words, _box(fps[ref].GetBoundingBox(False), PIN_REACH + 8.0)))
+    n = 0
+    for d in list(board.GetDrawings()):
+        if d.Type() == pcbnew.PCB_TEXT_T and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS, pcbnew.F_Fab,
+                                                              pcbnew.B_Fab):
+            t = d.Cast() if hasattr(d, "Cast") else d
+            p = t.GetPosition()
+            if any(t.GetText() in w and b[0] <= p.x <= b[2] and b[1] <= p.y <= b[3] for w, b in near):
+                board.Remove(d)
+                _KEEP.append(d)
+                n += 1
+    return n
+
+
+def place_pins(board, fields, outline, out=print):
+    """(SILK_FIX) each pin of PIN_LABELS' connectors labelled next to itself (CLAUDE_PCB.md section 6, "Header pins" and
+    the screw terminals: "Centre each label under its pin, in the strip just outside the terminal's outline"; "Rotate
+    the labels with the header"; "A label that will not fit goes to F.Fab, not on top of something").  A connector's
+    labels go one way, all of them: the way is the first of
+      - "pad side": on its own face, past its pads' ends, the near ends of the labels in a line up to PIN_REACH out;
+      - "cable side": on its own face, past its body on the side the cable comes in, the same;
+      - "far face": on the other face, behind the pins (a label's centre within 3 mm of its pin along the pin's axis);
+    at 1.0 mm, then the rules' 0.8, where every label is clear of bare copper, every other part's body, other silk and
+    the edge, each centred on its pin, turned to run along it.  A connector with no way has them on its own face's fab
+    layer at the pad side, and is reported."""
+    F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
+    crt, own = _courtyards(board)
+    hard, soft = _label_obstacles(board)
+    fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+
+    def clear(layer, b, skip):
+        if not (hard[layer].free(b) and soft[layer].free(b) and fields[layer].free(b) and _inside_all(outline, b)):
+            return False
+        c = int(_mm(CELL))
+        for cx in range(int(b[0] // c), int(b[2] // c) + 1):
+            for cy in range(int(b[1] // c), int(b[3] // c) + 1):
+                for o in crt[layer].cells.get((cx, cy), ()):
+                    if o != skip and _hit(b, o):
+                        return False
+        return True
+
+    rows = []
+    for ref in PIN_LABELS:
+        if ref not in fps:
+            rows.append("   %-6s not on the board" % ref)
+            continue
+        fp = fps[ref]
+        pins = [p for p in fp.Pads() if p.GetNumber() and p.GetNumber()[0].isdigit()]
+        if len(pins) < 2:
+            continue
+        mine = B if fp.IsFlipped() else F
+        other = F if mine == B else B
+        xs = [p.GetPosition().x for p in pins]
+        ys = [p.GetPosition().y for p in pins]
+        along_x = max(xs) - min(xs) > max(ys) - min(ys)          # the pins in a row along x: their labels run along y
+        ax = 1 if along_x else 0                                  # the box coordinate the labels run along (y: 1)
+        body = own[ref]
+        bc = (body[ax] + body[ax + 2]) / 2.0
+        pc = sum(ys if along_x else xs) / float(len(pins))
+        sgn = 1 if pc > bc else -1                                # the pads' side of the body
+        pb = [_box(p.GetBoundingBox()) for p in pins]
+        pad_end = max(b[ax + 2] for b in pb) if sgn > 0 else min(b[ax] for b in pb)
+        fb = _box(fp.GetBoundingBox(False))
+        body_end = fb[ax] if sgn > 0 else fb[ax + 2]              # the body's far edge, the cable's side
+        ang = 90 if along_x else 0
+        words = [(p, _pin_word(p.GetNetname())) for p in sorted(pins, key=lambda p: int(p.GetNumber())
+                                                                    if p.GetNumber().isdigit() else 0)]
+
+        def boxes(layer, size, start, s, centre=False):
+            """Each pin's label box with its near end at `start` (IU along the pins' axis), going the way `s`; or its
+            centre there (centre=True)."""
+            res = []
+            for p, w in words:                  # (the ink's box: a 0.8 mm text's box is 1.46 mm tall, over the pitch)
+                t = _text(board, w, layer, size, ang)
+                ib = t.GetEffectiveTextShape().BBox()
+                ln = ib.GetHeight() if along_x else ib.GetWidth()
+                c0 = start if centre else start + s * ln / 2.0
+                q = p.GetPosition()
+                if along_x:
+                    t.SetPosition(pcbnew.VECTOR2I(int(q.x), int(c0)))
+                else:
+                    t.SetPosition(pcbnew.VECTOR2I(int(c0), int(q.y)))
+                ib = t.GetEffectiveTextShape().BBox()          # (the strokes' width included: 0.8 + 0.15)
+                res.append((t, (ib.GetX(), ib.GetY(), ib.GetRight(), ib.GetBottom())))
+            return res
+
+        def apart(bs):
+            return all(not _hit(_box_grow(a[1], MARGIN), b[1]) for i, a in enumerate(bs) for b in bs[i + 1:])
+
+        got = None
+        step = _mm(0.1)
+        for way, layer, base, s, centred in (("pad side", mine, pad_end, sgn, False),
+                                             ("cable side", mine, body_end, -sgn, False),
+                                             ("far face", other, (pc if along_x else pc), sgn, True)):
+            for size in SIZES:
+                if way == "far face":
+                    offs = sorted(range(-12, 13), key=lambda k: (abs(k), -k))
+                    starts = [base + k * _mm(0.25) for k in offs]
+                else:
+                    starts = [base + s * (_mm(MARGIN) + k * step) for k in range(int(PIN_REACH / 0.1) + 1)]
+                for st in starts:
+                    bs = boxes(layer, size, st, s, centred)
+                    if apart(bs) and all(clear(layer, b, own[ref] if layer == mine else None) for _, b in bs):
+                        got = (way, layer, size, bs)
+                        break
+                if got:
+                    break
+            if got:
+                break
+        if got:
+            way, layer, size, bs = got
+        else:
+            way, layer, size = "FAB (no room)", pcbnew.B_Fab if mine == B else pcbnew.F_Fab, SIZES[-1]
+            bs = boxes(layer, size, pad_end + sgn * _mm(MARGIN), sgn)
+        for t, b in bs:
+            t.SetLayer(layer)
+            t.SetMirrored(layer in (pcbnew.B_SilkS, pcbnew.B_Fab))
+            board.Add(t)
+            if layer in fields:
+                fields[layer].add(_box_grow(b, MARGIN))
+                e = _mm(NAME_GAP)                   # (and a space's width clear along its line: "GND D901" read as one)
+                fields[layer].add((b[0], b[1] - e, b[2], b[3] + e) if along_x else (b[0] - e, b[1], b[2] + e, b[3]))
+        rows.append("   %-6s %-12s %-14s %.1f mm  %s" % (ref, way, pcbnew.LayerName(layer) if hasattr(pcbnew, "LayerName")
+                                                         else layer, size,
+                                                         " ".join("%s:%s" % (p.GetNumber(), w) for p, w in words)))
+    out("silk: the connectors' pin labels (way, layer, height, pin:label):")
+    for r in rows:
+        out(r)
+
+
 def tidy_silk(board, out=print):
     _drop_labels(board)
     _drop_names(board)
+    if SILK_FIX:
+        _drop_pins(board)
     outline = pcbnew.SHAPE_POLY_SET()
     board.GetBoardPolygonOutlines(outline, True)
     silk = {pcbnew.F_SilkS: pcbnew.F_Mask, pcbnew.B_SilkS: pcbnew.B_Mask}
+    if SILK_FIX:                                    # the printable width first: everything below goes round the result
+        widened = {}
+        items = [it for fp in board.GetFootprints() for it in fp.GraphicalItems()] + list(board.GetDrawings())
+        for it in items:
+            if it.GetLayer() in silk and isinstance(it, pcbnew.PCB_SHAPE) and 0 < it.GetWidth() < _mm(LINE_MIN) - 1:
+                w = round(pcbnew.ToMM(it.GetWidth()), 3)
+                widened[w] = widened.get(w, 0) + 1
+                it.SetWidth(_mm(LINE_MIN))
+        out("silk: silk lines widened to %.2f mm: %s" % (LINE_MIN, ", ".join(
+            "%d from %.3f" % (n, w) for w, n in sorted(widened.items())) or "none"))
     # footprint silk that lies off the board (or within MARGIN_EDGE of its edge): trimmed
     trimmed = 0
     for fp in board.GetFootprints():
@@ -1119,14 +1409,23 @@ def tidy_silk(board, out=print):
     # the nanometre where the old code lays them, the block and all 23 names laid, 367 references printed against 385
     # (19 give way, J902's among them: "F9P B" stands where it stood; one gains a spot; 16 move).  RC2.1 itself got
     # its names from tools/podfix/silk_names.py, which moves no reference and so found room for only 17 of the 23
+    if SILK_FIX:                                    # the pins' labels before the names: they stand at the pins
+        place_pins(board, fields, outline, out)
     place_names(board, fields, outline, out)
     fps = sorted(board.GetFootprints(), key=lambda fp: (not KEEP(fp.GetReference()), fp.GetReference()))
     placed = hidden = kept_miss = 0
+    holes = not_own = slack = 0
+    if SILK_FIX:
+        pboxes, pindex = _part_boxes(board)
     for fp in fps:
         ref = fp.GetReference()
         t = fp.Reference()
         layer = pcbnew.B_SilkS if fp.IsFlipped() else pcbnew.F_SilkS
         t.SetLayer(layer)
+        if SILK_FIX and _is_hole(fp):
+            t.SetVisible(False)
+            holes += 1
+            continue
         if not t.IsVisible() and not KEEP(ref):
             pass                                      # hidden earlier (a run of this step before): tried again below
         f = fields[layer]
@@ -1136,7 +1435,11 @@ def tidy_silk(board, out=print):
         home = t.GetPosition()
         spots = []
         rings = (0.25, 0.7, 1.3, 2.0, 3.0) if KEEP(ref) else (0.25, 0.7)
+        if SILK_FIX:
+            rings = (0.1, 0.25, 0.45, 0.7, 1.0, 1.3, 2.0, 3.0) if KEEP(ref) else (0.1, 0.25, 0.45, 0.7)
         best = None
+        fallback = None                               # (SILK_FIX) the first free spot within REF_SLACK of owned
+        refused = False                               # (SILK_FIX) a free spot turned down as another part's
         for size in SIZES:
             t.SetTextSize(pcbnew.VECTOR2I(_mm(size), _mm(size)))
             t.SetTextThickness(_mm(THICK))
@@ -1147,17 +1450,32 @@ def tidy_silk(board, out=print):
             cand = [(home.x, home.y)]
             for r in rings:
                 g = _mm(r)
-                cand += [(cx, cy - hh - g - th), (cx, cy + hh + g + th), (cx - hw - g - tw, cy), (cx + hw + g + tw, cy),
-                         (cx - hw - g - tw, cy - hh - g - th), (cx + hw + g + tw, cy - hh - g - th),
+                cand += [(cx, cy - hh - g - th), (cx, cy + hh + g + th), (cx - hw - g - tw, cy), (cx + hw + g + tw, cy)]
+                if SILK_FIX:                          # flush with the part's ends, above and below, and either side
+                    x0, x1, y0, y1 = cx - hw + tw, cx + hw - tw, cy - hh + th, cy + hh - th
+                    cand += [(x0, cy - hh - g - th), (x1, cy - hh - g - th), (x0, cy + hh + g + th),
+                             (x1, cy + hh + g + th), (cx - hw - g - tw, y0), (cx - hw - g - tw, y1),
+                             (cx + hw + g + tw, y0), (cx + hw + g + tw, y1)]
+                cand += [(cx - hw - g - tw, cy - hh - g - th), (cx + hw + g + tw, cy - hh - g - th),
                          (cx - hw - g - tw, cy + hh + g + th), (cx + hw + g + tw, cy + hh + g + th)]
             for x, y in cand:
                 t.SetPosition(pcbnew.VECTOR2I(int(x), int(y)))
                 box = _box(t.GetBoundingBox())
                 if f.free(box) and _inside(outline, box):
+                    if SILK_FIX:
+                        d = _owned(box, ref, fp.IsFlipped(), pboxes, pindex)
+                        if d > REF_OWN_TOL:           # another part nearer than its own (the audit's 0.1 mm)
+                            if d < REF_SLACK and fallback is None:
+                                fallback = (size, int(x), int(y), box)
+                            refused = True
+                            continue
                     best = (size, int(x), int(y), box)
                     break
             if best:
                 break
+        if SILK_FIX and not best and fallback:
+            best = fallback
+            slack += 1
         if best:
             size, x, y, box = best
             t.SetTextSize(pcbnew.VECTOR2I(_mm(size), _mm(size)))
@@ -1170,9 +1488,14 @@ def tidy_silk(board, out=print):
         else:
             t.SetVisible(False)
             hidden += 1
+            not_own += 1 if refused else 0
             if KEEP(ref):
                 kept_miss += 1
-                out("   silk: no room for %s's reference: hidden" % ref)
+                out("   silk: no %s for %s's reference: hidden" % ("spot of its own" if refused else "room", ref))
     out("silk: %d references placed, %d hidden (no room clear of pads and other silk), %d footprint silk items "
         "off the board trimmed" % (placed, hidden, trimmed))
+    if SILK_FIX:
+        out("silk: (SILK_FIX) of the hidden, %d had room only nearer another part than their own; %d placed within "
+            "%.1f mm of owned (no spot owned outright); %d mounting holes' references hidden" % (
+                not_own, slack, REF_SLACK, holes))
     return placed, hidden, trimmed
