@@ -35,6 +35,21 @@ TIDY_HARD = os.environ.get("DRONECHIRP_TIDY_HARD", "") == "1"
 # finished board kept 161 doubled-track spots).
 TIDY_DEDUP = os.environ.get("DRONECHIRP_TIDY_DEDUP", "") == "1"
 TWIN_TOL = 0.001                                  # mm
+# (pod agent 24, 2026-12-17; the coordinator's ruling) DRONECHIRP_SNAP_GEOM=1: snap_ends chooses which of two loose
+# ends moves by geometry, not by the board's track order.  That order is the saved file's UUID order (refill_only loads
+# the board from file), so it changed with nothing but the number of items gen made before a pair: fr5n's pin v8 row
+# put LOOP0_P's 3.46 mm straight B.Cu leg first, its end moved 0.086 mm onto the diagonal's (48.50, 90.20), and refill's
+# drcfix then took R720.2's and R721.2's GND vias (fr5m, the same plan gap, moved the 0.85 mm diagonal instead).  On:
+# a move is allowed only when the moved track's copper meets no other net's track, via or pad inside their clearance
+# that it was clear of before (a clearance it already broke does not block it); of two allowed moves the shorter
+# track's end moves, then the end at the lower (x, y); with no allowed move neither end moves (the gap stays for the
+# finish) and the refusal is logged.  A loose end snapped onto a joined end (the second pass) is held to the same test.
+# Pairs go nearest first, ties by position, nets by name: no step reads the track order.  TIDY_HARD's rules stand (two
+# planned ends both stay; the unplanned end is the only one that may move).  Off (the default): snap_ends is as before.
+# DRONECHIRP_SNAP_GEOM_AUDIT=1, the flag off: nothing on the board changes; each choice the flag would make differently
+# is logged ("tidy: snap_ends audit: ...") and counted.
+SNAP_GEOM = os.environ.get("DRONECHIRP_SNAP_GEOM", "") == "1"
+SNAP_AUDIT = os.environ.get("DRONECHIRP_SNAP_GEOM_AUDIT", "") == "1" and not SNAP_GEOM
 HARD_TOL = 0.005                                  # mm
 _HARD = set()                                     # uuids of the hard items, refreshed by _hard_refresh
 _HARD_ROWS = None                                 # {(net, layer name): [segments]}, {net: [via points]} (board mm)
@@ -729,6 +744,10 @@ def snap_ends(board, tol=0.15, log=print):
                    for o in segs[key]):
                 continue                          # (on another track: a T)
             loose.setdefault(key, []).append((t, which, p))
+    if SNAP_GEOM:
+        return _snap_geom(board, loose, ends, T, tol, log)
+    audit = _SnapCopper(board) if SNAP_AUDIT else None
+    n_audit = 0
     moved = 0
     for key, L in loose.items():
         # two loose ends of different tracks, within tol of each other: the first moved onto the second
@@ -742,6 +761,8 @@ def snap_ends(board, tol=0.15, log=print):
                 if _id(L[j][0]) in _HARD:
                     continue                      # (TIDY_HARD: two planned ends, both stay)
                 i, j = j, i                       # (TIDY_HARD: the unplanned end moves onto the planned one)
+            if audit is not None:
+                n_audit += _snap_audit_pair(audit, L[i], L[j], log)
             t, which, _p = L[i]
             e = L[j][2]
             nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
@@ -763,6 +784,12 @@ def snap_ends(board, tol=0.15, log=print):
                 continue
             e = min(c, key=lambda e: math.hypot(e[0] - p[0], e[1] - p[1]))
             nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
+            if audit is not None:
+                bl = audit.blockers(t, which, nq)
+                if bl:
+                    n_audit += 1
+                    log("   tidy: snap_ends audit: %s %s end at (%.2f, %.2f) onto a joined end at (%.2f, %.2f): moved;"
+                        " geometry would refuse (%s)" % (_snap_net(t), t.GetLayerName(), *_xy(p), *_xy(e), _snap_who(bl)))
             if which == 0:
                 t.SetStart(nq)
             else:
@@ -771,6 +798,181 @@ def snap_ends(board, tol=0.15, log=print):
             moved += 1
     if moved:
         log("tidy: %d track ends moved onto a neighbouring end of their net (within %.2f mm)" % (moved, tol))
+    if audit is not None:
+        log("tidy: snap_ends audit: %d choices the geometric rule (DRONECHIRP_SNAP_GEOM) would make differently" % n_audit)
+    return moved
+
+
+def _xy(p):
+    return (pcbnew.ToMM(p[0]), pcbnew.ToMM(p[1]))
+
+
+def _snap_net(t):
+    return t.GetNetname().split("/")[-1]
+
+
+def _snap_who(items):
+    out = []
+    for x in items[:4]:
+        if x.GetClass() == "PAD":
+            out.append("%s.%s %s" % (x.GetParentFootprint().GetReference(), x.GetNumber(), _snap_net(x)))
+        else:
+            q = x.GetPosition() if x.GetClass() == "PCB_VIA" else x.GetStart()
+            out.append("%s %s at (%.2f, %.2f)" % ("via" if x.GetClass() == "PCB_VIA" else "track", _snap_net(x),
+                                                  pcbnew.ToMM(q.x), pcbnew.ToMM(q.y)))
+    return ", ".join(out) + (" +%d" % (len(items) - 4) if len(items) > 4 else "")
+
+
+class _SnapCopper:
+    """(SNAP_GEOM) the board's copper by layer, to test a moved track end against other nets' tracks, vias and pads.
+    Each item's bounding box is taken once; a box only prefilters (the margin covers the ends snap_ends moves, at most
+    its tol), and every test uses the item's shape as it stands."""
+
+    MARGIN = pcbnew.FromMM(1.0)
+
+    def __init__(self, board):
+        self.floor = board.GetDesignSettings().m_MinClearance
+        self.items = []
+        for x in board.GetTracks():
+            self.items.append((x, x.GetBoundingBox()))
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                self.items.append((pd, pd.GetBoundingBox()))
+        self.items = [(x, (b.GetLeft(), b.GetTop(), b.GetRight(), b.GetBottom())) for x, b in self.items]
+
+    def blockers(self, t, which, nq):
+        """the other-net copper t's track would come inside clearance of with its end `which` at nq, and is clear of
+        now: [] when the move keeps every clearance; None when t cannot be tested (not a straight track)"""
+        if t.Type() != pcbnew.PCB_TRACE_T:
+            return None
+        lay = t.GetLayer()
+        a, b = (nq, t.GetEnd()) if which == 0 else (t.GetStart(), nq)
+        w = t.GetWidth()
+        new = pcbnew.SHAPE_SEGMENT(a, b, w)
+        old = t.GetEffectiveShape(lay)
+        net = t.GetNetCode()
+        own = max(t.GetOwnClearance(lay), self.floor)
+        r = w // 2 + self.MARGIN
+        x0, x1 = min(a.x, b.x) - r, max(a.x, b.x) + r
+        y0, y1 = min(a.y, b.y) - r, max(a.y, b.y) + r
+        out = []
+        for x, (l, tp, rt, bt) in self.items:
+            if rt < x0 or l > x1 or bt < y0 or tp > y1:
+                continue
+            if x.GetNetCode() == net or not x.IsOnLayer(lay):
+                continue
+            cl = max(own, x.GetOwnClearance(lay))
+            sh = x.GetEffectiveShape(lay)
+            if new.Collide(sh, cl) and not old.Collide(sh, cl):
+                out.append(x)
+        return out
+
+
+def _snap_choose(cu, A, B):
+    """(SNAP_GEOM) of loose ends A and B (track, which, point), the one to move onto the other: (mover, target), or
+    (None, why) when neither may move"""
+    ok, why = [], []
+    for m, g in ((A, B), (B, A)):
+        if _id(m[0]) in _HARD:
+            why.append("the end at (%.2f, %.2f) is planned" % _xy(m[2]))
+            continue
+        bl = cu.blockers(m[0], m[1], pcbnew.VECTOR2I(int(g[2][0]), int(g[2][1])))
+        if bl is None:
+            why.append("the end at (%.2f, %.2f) is not on a straight track" % _xy(m[2]))
+        elif bl:
+            why.append("the end at (%.2f, %.2f) would meet %s" % (*_xy(m[2]), _snap_who(bl)))
+        else:
+            ok.append((int(round(m[0].GetLength())), m[2], m, g))
+    if not ok:
+        return None, "; ".join(why)
+    ok.sort(key=lambda c: (c[0], c[1]))
+    return ok[0][2], ok[0][3]
+
+
+def _snap_audit_pair(cu, Mv, Tg, log):
+    """(SNAP_AUDIT) the order's choice (Mv moves onto Tg) against the geometric rule's: 1 when they differ, logged"""
+    m, g = _snap_choose(cu, Mv, Tg)
+    t = Mv[0]
+    if m is None:
+        log("   tidy: snap_ends audit: %s %s: the order moved the end at (%.2f, %.2f) (%.2f mm track) onto (%.2f, %.2f);"
+            " geometry would move neither (%s)" % (_snap_net(t), t.GetLayerName(), *_xy(Mv[2]),
+                                                   pcbnew.ToMM(t.GetLength()), *_xy(Tg[2]), g))
+        return 1
+    if m is not Mv:
+        log("   tidy: snap_ends audit: %s %s: the order moved the end at (%.2f, %.2f) (%.2f mm track) onto (%.2f, %.2f);"
+            " geometry would move the other (%.2f mm track)" % (_snap_net(t), t.GetLayerName(), *_xy(Mv[2]),
+                                                                pcbnew.ToMM(t.GetLength()), *_xy(Tg[2]),
+                                                                pcbnew.ToMM(Tg[0].GetLength())))
+        return 1
+    return 0
+
+
+def _snap_geom(board, loose, ends, T, tol, log):
+    """(SNAP_GEOM) snap_ends' two passes with the geometric choice; the track order is read nowhere"""
+    cu = _SnapCopper(board)
+    moved = refused = other = 0
+    names = {}
+    for key, L in loose.items():
+        names[key] = (L[0][0].GetNetname(), key[1])
+    for key in sorted(loose, key=lambda k: names[k]):
+        # each end with its place in the track order (only to count the choices the order would have made otherwise)
+        L = sorted(((t, which, p, n) for n, (t, which, p) in enumerate(loose[key])), key=lambda e: (e[2], e[1]))
+        used = set()
+        pairs_ = sorted(((math.hypot(a[2][0] - b[2][0], a[2][1] - b[2][1]), a[2], b[2], i, j) for i, a in enumerate(L)
+                         for j, b in enumerate(L) if i < j and _id(a[0]) != _id(b[0])), key=lambda x: x[:3])
+        for d, _pa, _pb, i, j in pairs_:
+            if d > T or i in used or j in used:
+                continue
+            if _id(L[i][0]) in _HARD and _id(L[j][0]) in _HARD:
+                continue                          # (TIDY_HARD: two planned ends, both stay)
+            m, g = _snap_choose(cu, L[i][:3], L[j][:3])
+            if m is None:
+                refused += 1
+                used |= {i, j}
+                log("   tidy: snap_ends left %s %s's ends at (%.2f, %.2f) and (%.2f, %.2f) apart: %s" % (
+                    _snap_net(L[i][0]), L[i][0].GetLayerName(), *_xy(L[i][2]), *_xy(L[j][2]), g))
+                continue
+            mi = i if m[2] == L[i][2] else j
+            # the order's choice: the end earlier in the track order moved, unless TIDY_HARD swapped them
+            first, second = (i, j) if L[i][3] < L[j][3] else (j, i)
+            if _id(L[first][0]) in _HARD:
+                first = second
+            if mi != first:
+                other += 1
+            t, which, _p = m
+            nq = pcbnew.VECTOR2I(int(g[2][0]), int(g[2][1]))
+            if which == 0:
+                t.SetStart(nq)
+            else:
+                t.SetEnd(nq)
+            used |= {i, j}
+            moved += 1
+        for i, (t, which, p, _n) in enumerate(L):
+            if i in used or _id(t) in _HARD:
+                continue
+            other_end = t.GetEnd() if which == 0 else t.GetStart()
+            c = [e for e in ends[key] if 1000 <= math.hypot(e[0] - p[0], e[1] - p[1]) <= T
+                 and math.hypot(e[0] - other_end.x, e[1] - other_end.y) >= 50000]
+            if not c:
+                continue
+            e = min(c, key=lambda e: (math.hypot(e[0] - p[0], e[1] - p[1]), e))
+            nq = pcbnew.VECTOR2I(int(e[0]), int(e[1]))
+            bl = cu.blockers(t, which, nq)
+            if bl is None or bl:
+                refused += 1
+                log("   tidy: snap_ends left %s %s's end at (%.2f, %.2f) off the joined end at (%.2f, %.2f): %s" % (
+                    _snap_net(t), t.GetLayerName(), *_xy(p), *_xy(e),
+                    "not a straight track" if bl is None else "it would meet " + _snap_who(bl)))
+                continue
+            if which == 0:
+                t.SetStart(nq)
+            else:
+                t.SetEnd(nq)
+            used.add(i)
+            moved += 1
+    if moved or refused:
+        log("tidy: %d track ends moved onto a neighbouring end of their net (within %.2f mm; by geometry: %d moved the"
+            " other end than the track order would, %d refused for clearance)" % (moved, tol, other, refused))
     return moved
 
 

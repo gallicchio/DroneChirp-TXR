@@ -5132,3 +5132,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     ps or the limit (exit 2). If no U-turn can take it, the spot is left (exit 1).
   - **The later upstream item** now includes the short_via rule's joint placement. Agent 23 lists the pairs on s514
     and n2s517 where it moves a joint by more than 0.1 mm.
+- **snap_geom is installed in gen/tidy.py, flag off (coordinator, 2026-12-17 11:01 by `date`).**
+  - **Route C** (flag on, p2ctl's gen and env, seed 514) changes exactly the 22 ends A's audit counted, and nothing
+    more.
+    - plan_drc --all is 33 = 33, with an item diff of 0/0.
+    - The largest pair_skew change is 0.03 ps (loop line lane 1). Every pair passes, and the same 5 entries are
+      unmeasured on both boards.
+  - **Installed:** gen/tidy.py d9e920b0b999 -> 524e093266da (snap_geom.patch 540f0a4aee6f). The old copy is
+    build/rc3/a24s/rc11/snapgeom/tidy_pre_install.py.
+    - Flag off is proven identical by route A (24102/24102).
+    - DRONECHIRP_SNAP_GEOM=1 turns it on; DRONECHIRP_SNAP_GEOM_AUDIT=1 logs only.
+    - Turning it on is a decision for the next round.
+  - **fr5n2's plan test a24s_fr5n2** is clean: it equals a23f_fr5n2 (REFUSED 659, lanes and rails identical), with
+    kicad_rails 0/81 and plan_drc 0. Seed 518 is routing. Ticket 5 (a23f_n2s517) waits for fix_necks v2.
