@@ -4507,3 +4507,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Unchanged:** crosstalk -21.0 dB and 3.77 ps; the TX eye 233.3 ps.
   - **Option (b) v2's test bar adds: all four clocks within 0.5 dB on v2's board.** Sampler clock lane 1 has 0.01 dB
     to spare, so any change near U103 must be shown not to cost it.
+- **GNSS isolation: the phase-kept per-leg method is adopted for RC3's TX lanes, so both lanes pass into UBLOX. Row 6
+  passes. Lane 0's lobe fix also restores the pair bound (coordinator, 2026-12-17 00:37 by `date`).**
+  - **Convergence (lane 1, run to -70 dB):** "ruled" is the per-leg figure, then the pair bound, then mixed CM.
+    - -70 dB cut: 71.9 / 62.7 / 67.9;
+    - -60 dB cut: 72.3 / 63.0 / 68.2;
+    - -50 dB cut: 71.2 / 62.3 / 67.6.
+    - -60 and -70 agree within 0.4 dB on every figure, and -60 is the stop the runs use. The -50 cut sits 0.4-1.2 dB
+      lower, on the pessimistic side.
+    - So the cancellation is resolved, and the two conditions set on 12-16 are met.
+  - **The bar is re-stated** (docs/DETAILS.md; sim/PATH_MODEL.md, shared and pushed):
+    - per leg with phase kept: |S_P-S_N| + (2 sin πfτ + 0.05)·max|S|;
+    - τ = 12 ps (DS187 TOSKEW) + 5 ps carrier (assumed, since SYZYGY sets none) + the pod's skew; imbalance 5 %
+      (assumed);
+    - bars 59 dB at L1 and 67 dB elsewhere in band, with the pair bound reported beside it.
+    - On s511: lane 0 74.4 dB, lane 1 72.3 dB. Both pass, with 5.3 dB or more in hand.
+  - **What-ifs on the pair bound:**
+    - rerouting the control bundle buys nothing (l0Dbus 63.9/63.5, l1Dbus 63.3), so it is dropped;
+    - folding TX0's west lobe (l0Nlobe) gives 67.3/67.3, a pass under the pair bound too, and the per-leg figure goes
+      74.4 -> 84.1.
+    - So TROM_RESERVE stays in fr5m. Lane 1's pair bound, 4 dB short, is not chased: its fix would be J803 north, a
+      placement change with a wide ripple, and the adopted bar passes.
+  - **Row 6, the GNSS jack launches with s511's measured vias, passes:** J701 S11 worst -24.35 dB and J801 -26.90 dB
+    over 1.15-1.61 GHz, against -20.
+  - **corr_b** confirms optb3 is dead: G1_INJN, G1_INJP and G1_VT have no free path on 5 boards. **Option (b) v2**'s
+    plan test (a23f_q2v2, PGID 3311102) moves only R114, R113 and R116 (0.1 mm). C146 no longer moves.
