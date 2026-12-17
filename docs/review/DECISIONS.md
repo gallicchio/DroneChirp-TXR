@@ -5223,3 +5223,36 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **rail_cover:** fr5m misses 4 planned rail rows, all among s514's 5, and covers more of two of them.
   - **build/rc3/a24s/order_deps.txt** lists the order dependencies found and their fixes: snap_ends (SNAP_GEOM),
     fix_necks (v2e), fanout_moves, finish UUIDs (finish_seed) and LOOP0's lay order (ghost_vias).
+- **fr5n2's first finished board passes row 7's TX clock, lane 1, but fails lane_match at its eps corners. The
+  cause is the tune's step size. A fine-step patch is requested, and the lanes' layer mix is to be studied
+  (coordinator, 2026-12-17 14:59 by `date`).**
+  - **Row 7 on f_a23f_n2s517/16_fields** (agent 23's s6/n2): TX clock, lane 1 −0.26 / −0.31 / −0.21 dB, PASS.
+    fr5m s515/s516 read −0.82 dB. Every other row matches s514's, and crosstalk is −20.3 dB. This is the item
+    fr5n2 exists to close.
+  - **The rest of that board, against s514's gates:** every status is the same except pair_skew (FAIL on the lane
+    row) and necks (PASS).
+    - drc 0/0/0. R720/R721 keep their GND vias.
+    - rail_cover 4 (= fr5m), fanout_moves 10 (= s514).
+    - dc PASS (+3V3 1.726 %).
+  - **lane_match:** the nominal is 0.03 ps, but the corners range over [0.1, 5.4] against 5.0. s514 reads
+    [0.3, 4.7].
+    - DRONECHIRP_LANE_MID was on. The retune aimed at +0.52 ps, but each step was about 1.45 ps (the smallest
+      equal-legs F.Cu bump). Its rounds went +1.41 → −0.07 → +1.45 → −0.03 and never came within LANE_MID_TOL
+      (0.25) of the aim.
+    - Even exactly at the aim, the worst corner is 4.88–4.91 ps. The spread is structural: lane 0's
+      data-minus-clock path has about 16.8 mm more outer and 12.3 mm less inner copper than lane 1's (s514:
+      16.3 / 11.9). Q2_SIDE's shorter clock legs add about 0.5 ps.
+  - **Ruling.**
+    - **Agent 24:** a gated DRONECHIRP_LANE_FINE patch to gen/tune.py. Under one bump quantum, it lays bumps on
+      both lanes' data pairs on the same outer layer, sized so their difference is the gap. Under the flag the
+      tolerance is 0.05 ps. Tests:
+      - flag off, identical bytes;
+      - fr5n2 517 re-finished with the flag on, every gate reported against f_a23f_n2s517;
+      - s514's tune with the flag on, lane corner max at or under 4.7 and every other pair within 0.1 ps.
+    - **Agent 24's queue:** the re-finish goes after S3/S4 and ahead of fr5n 517.
+    - **Agent 23:** a report-only study of rebalancing the lanes' layer mix, with corner half-spread 4.0 ps or
+      less as the aim.
+    - **The bar stays at 5.0 ps.** A 0.1 ps paper margin is not treated as margin. The bring-up item (measure lane
+      skew through the LOOP paths) stands either way.
+  - **Release choice:** fr5n2 if the fine-step re-finish passes every gate s514 passes and its S6 is clean.
+    Otherwise fr5m, with row 7's TX clock, lane 1, at −0.82 dB as its one open item.
