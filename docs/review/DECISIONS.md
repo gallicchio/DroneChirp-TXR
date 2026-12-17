@@ -5077,3 +5077,15 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The main rows are left for the geometric snap_ends (agent 24's draft; three full-route tests queued).
   - **Running:** fr5n2's plan test (a23f_fr5n2), a full route n2s517 with violations by type (bar: fr5m's 32), and S6
     on fr5n 517/518 when their finishes land.
+- **Geometric snap_ends (snap_geom): flag off is identical, and flag on keeps fr5n's vias. It goes in as gated code
+  only (coordinator, 2026-12-17 09:48 by `date`).**
+  - **Route A** (flag off, audit, p2ctl's gen and env, seed 514): 24102 = 24102 against p2ctl. The audit shows 22 of
+    s514's 75 snap_ends choices would flip, all "move the shorter track", none refused. UUID order never broke a
+    clearance on s514.
+  - **Route B** (flag on, gen_fr5n, seed 517): R720/R721's vias stay. plan_drc --all gives 32 (fr5m's count). Against
+    517, 19 choices flip (one end each, 0.05-0.10 mm). Nothing else changed.
+  - **Ruling:**
+    - fr5n2 uses join_ends, the narrower fix.
+    - snap_geom installs gated, flag off, after route C.
+    - Flag on is a later-round decision, gated on pair_skew for every pair: several flipped ends are on skew-matched
+      lanes.
