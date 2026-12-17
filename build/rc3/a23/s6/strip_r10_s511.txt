@@ -1,0 +1,290 @@
+{
+ "lane 0 (r10a23s511l0)": {
+  "excited": [
+   1,
+   2,
+   11
+  ],
+  "result": {
+   "transmit flip-flop Q/Qb": {
+    "UBLOX J?03": {
+     "L1": 80.2,
+     "E6": 81.4,
+     "L5_L2": 81.7,
+     "band_outside_L1": 80.2
+    },
+    "ANT J?01": {
+     "L1": 94.4,
+     "E6": 98.5,
+     "L5_L2": 99.5,
+     "band_outside_L1": 94.4
+    },
+    "pod line FL?01": {
+     "L1": 77.6,
+     "E6": 86.9,
+     "L5_L2": 88.9,
+     "band_outside_L1": 76.1
+    },
+    "verdict": "PASS"
+   },
+   "transmit TX lane": {
+    "UBLOX J?03": {
+     "L1": 64.0,
+     "E6": 63.8,
+     "L5_L2": 63.9,
+     "band_outside_L1": 63.7
+    },
+    "ANT J?01": {
+     "L1": 65.3,
+     "E6": 65.1,
+     "L5_L2": 65.7,
+     "band_outside_L1": 64.3
+    },
+    "pod line FL?01": {
+     "L1": 60.1,
+     "E6": 60.3,
+     "L5_L2": 61.9,
+     "band_outside_L1": 58.5
+    },
+    "verdict": "FAIL"
+   },
+   "transmit U103 clock leg": {
+    "UBLOX J?03": {
+     "L1": 87.6,
+     "E6": 89.4,
+     "L5_L2": 89.8,
+     "band_outside_L1": 87.6
+    },
+    "ANT J?01": {
+     "L1": 114.2,
+     "E6": 113.0,
+     "L5_L2": 111.9,
+     "band_outside_L1": 111.8
+    },
+    "pod line FL?01": {
+     "L1": 76.4,
+     "E6": 89.1,
+     "L5_L2": 94.0,
+     "band_outside_L1": 75.9
+    },
+    "verdict": "PASS"
+   },
+   "transmit balun T?01.1": {
+    "UBLOX J?03": {
+     "L1": 112.4,
+     "E6": 115.9,
+     "L5_L2": 116.7,
+     "band_outside_L1": 112.4
+    },
+    "ANT J?01": {
+     "L1": 108.6,
+     "E6": 112.1,
+     "L5_L2": 112.7,
+     "band_outside_L1": 108.5
+    },
+    "pod line FL?01": {
+     "L1": 117.1,
+     "E6": 121.1,
+     "L5_L2": 121.0,
+     "band_outside_L1": 114.3
+    },
+    "verdict": "PASS"
+   },
+   "item 11 LNA3 out": {
+    "direct into UBLOX": 150.3,
+    "into the pod line, then the splitter's isolation": 167.6,
+    "into the ANT node, then its split": 153.9,
+    "summed": 148.7,
+    "verdict": "PASS"
+   },
+   "item 11 LNA4 out": {
+    "direct into UBLOX": 144.4,
+    "into the pod line, then the splitter's isolation": 169.8,
+    "into the ANT node, then its split": 147.6,
+    "summed": 142.7,
+    "verdict": "PASS"
+   },
+   "item 11 injection node": {
+    "direct into UBLOX": 92.5,
+    "into the pod line, then the splitter's isolation": 129.9,
+    "into the ANT node, then its split": 109.5,
+    "summed": 92.4,
+    "verdict": "PASS"
+   },
+   "item 11 sampler D": {
+    "direct into UBLOX": 145.0,
+    "into the pod line, then the splitter's isolation": 135.5,
+    "into the ANT node, then its split": 125.6,
+    "summed": 125.2,
+    "verdict": "PASS"
+   },
+   "item 11 sampler Q": {
+    "direct into UBLOX": 124.6,
+    "into the pod line, then the splitter's isolation": 144.4,
+    "into the ANT node, then its split": 122.9,
+    "summed": 120.6,
+    "verdict": "PASS"
+   },
+   "item 11 sampler Qb": {
+    "direct into UBLOX": 124.3,
+    "into the pod line, then the splitter's isolation": 144.5,
+    "into the ANT node, then its split": 122.5,
+    "summed": 120.3,
+    "verdict": "PASS"
+   }
+  }
+ },
+ "lane 1 (r10a23s511l1)": {
+  "excited": [
+   1,
+   2,
+   11
+  ],
+  "result": {
+   "transmit flip-flop Q/Qb": {
+    "UBLOX J?03": {
+     "L1": 79.8,
+     "E6": 81.1,
+     "L5_L2": 81.4,
+     "band_outside_L1": 79.8
+    },
+    "ANT J?01": {
+     "L1": 93.3,
+     "E6": 97.4,
+     "L5_L2": 98.4,
+     "band_outside_L1": 93.2
+    },
+    "pod line FL?01": {
+     "L1": 84.1,
+     "E6": 94.5,
+     "L5_L2": 94.1,
+     "band_outside_L1": 83.8
+    },
+    "verdict": "PASS"
+   },
+   "transmit TX lane": {
+    "UBLOX J?03": {
+     "L1": 63.0,
+     "E6": 65.9,
+     "L5_L2": 67.2,
+     "band_outside_L1": 63.0
+    },
+    "ANT J?01": {
+     "L1": 68.4,
+     "E6": 71.0,
+     "L5_L2": 71.3,
+     "band_outside_L1": 68.3
+    },
+    "pod line FL?01": {
+     "L1": 70.7,
+     "E6": 73.3,
+     "L5_L2": 72.4,
+     "band_outside_L1": 70.3
+    },
+    "verdict": "FAIL"
+   },
+   "transmit U103 clock leg": {
+    "UBLOX J?03": {
+     "L1": 96.3,
+     "E6": 96.3,
+     "L5_L2": 95.9,
+     "band_outside_L1": 95.9
+    },
+    "ANT J?01": {
+     "L1": 107.0,
+     "E6": 107.5,
+     "L5_L2": 108.0,
+     "band_outside_L1": 107.0
+    },
+    "pod line FL?01": {
+     "L1": 88.4,
+     "E6": 98.5,
+     "L5_L2": 96.8,
+     "band_outside_L1": 88.2
+    },
+    "verdict": "PASS"
+   },
+   "transmit balun T?01.1": {
+    "UBLOX J?03": {
+     "L1": 111.4,
+     "E6": 115.5,
+     "L5_L2": 116.0,
+     "band_outside_L1": 111.4
+    },
+    "ANT J?01": {
+     "L1": 108.8,
+     "E6": 111.9,
+     "L5_L2": 112.6,
+     "band_outside_L1": 108.7
+    },
+    "pod line FL?01": {
+     "L1": 116.7,
+     "E6": 120.9,
+     "L5_L2": 120.5,
+     "band_outside_L1": 116.5
+    },
+    "verdict": "PASS"
+   },
+   "item 11 LNA3 out": {
+    "direct into UBLOX": 145.1,
+    "into the pod line, then the splitter's isolation": 173.5,
+    "into the ANT node, then its split": 154.3,
+    "summed": 144.6,
+    "verdict": "PASS"
+   },
+   "item 11 LNA4 out": {
+    "direct into UBLOX": 143.4,
+    "into the pod line, then the splitter's isolation": 161.7,
+    "into the ANT node, then its split": 160.1,
+    "summed": 143.3,
+    "verdict": "PASS"
+   },
+   "item 11 injection node": {
+    "direct into UBLOX": 106.6,
+    "into the pod line, then the splitter's isolation": 134.7,
+    "into the ANT node, then its split": 121.0,
+    "summed": 106.4,
+    "verdict": "PASS"
+   },
+   "item 11 sampler D": {
+    "direct into UBLOX": 120.4,
+    "into the pod line, then the splitter's isolation": 142.1,
+    "into the ANT node, then its split": 121.9,
+    "summed": 118.1,
+    "verdict": "PASS"
+   },
+   "item 11 sampler Q": {
+    "direct into UBLOX": 110.4,
+    "into the pod line, then the splitter's isolation": 139.3,
+    "into the ANT node, then its split": 120.7,
+    "summed": 110.0,
+    "verdict": "PASS"
+   },
+   "item 11 sampler Qb": {
+    "direct into UBLOX": 106.9,
+    "into the pod line, then the splitter's isolation": 135.8,
+    "into the ANT node, then its split": 117.6,
+    "summed": 106.5,
+    "verdict": "PASS"
+   },
+   "clock P2C_CLK": {
+    "harmonics_into_UBLOX": {
+     "10 x (1171.9 MHz)": 71.2,
+     "11 x (1289.1 MHz)": 76.9,
+     "12 x (1406.2 MHz)": 84.2,
+     "13 x (1523.4 MHz)": 79.8
+    },
+    "band": 70.9
+   },
+   "clock REFCLK": {
+    "harmonics_into_UBLOX": {
+     "10 x (1171.9 MHz)": 84.5,
+     "11 x (1289.1 MHz)": 84.7,
+     "12 x (1406.2 MHz)": 85.7,
+     "13 x (1523.4 MHz)": 85.8
+    },
+    "band": 84.2
+   }
+  }
+ }
+}

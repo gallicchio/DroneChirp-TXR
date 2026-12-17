@@ -4171,3 +4171,31 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Agent 24:** lanes_same 12 of 12; plan_drc on the routed boards 0.
   - **The stopping rule's outcome waits for the finished boards** (CLEAN_CHAIN finishes running). By open nets, the
     rounds run 5/6, 4/5, 2/2, 3/3, 3/3, 1/1, 0/0.
+- **S6 on s511: under the bar as written, the two TX lanes fail into UBLOX outside L1. A phase-kept method is held
+  pending a convergence check and a common-mode basis (coordinator, 2026-12-16 21:34 by `date`).**
+  build/rc3/a23/s6/strip_r10_s511.{json,txt,png}; f_a24s_r10s511/16_fields.
+  - **GNSS lanes, with DETAILS.md's "+6 dB pair bound" method:** 20 of 22 pass.
+    - **FAIL:** TX lane 0 into UBLOX, 63.7 dB outside L1 (64.0 at L1); TX lane 1, 63.0/63.0. The bar is 67 outside
+      L1 and 59 at L1, so L1 passes. f5 read 69.5/69.1 and 66.2/65.2.
+    - **Item 11 passes,** summed 92.4 dB against 89. That is 14 dB below f5's 106.8, so it needs an explanation.
+    - P2C_CLK harmonics worst 71.2 dB (10x, 1171.9 MHz); REFCLK 84.5. f5's lane-1 pod-line hole (39.8 dB) is gone
+      (70.7).
+  - **Agent 23's proposal (a):** keep phase. The legs' couplings are nearly in phase (-7 to -11°), so a differential
+    drive cancels them: (S_P-S_N)/√2 reads 81.3 dB on lane 0 and 78.9 dB on lane 1; common mode reads 68.5/68.1.
+    - The coordinator accepts it as physics, not yet as the bar, on two conditions:
+      - **convergence:** the cancellation stays within 1 dB from a -50 dB to a -60 dB stop, or a -70 dB rerun;
+      - **a stated basis for CM:** DS187/UG482's GTP TX common mode or skew, else -20 dB as a stated assumption.
+        CM adds in amplitude at worst phase.
+    - Then DETAILS.md and PATH_MODEL are re-stated, with this reason and with the pair-bound figure kept beside it.
+    - **This is a method change prompted by a fail,** and recorded as such.
+  - **(b) runs now:** a geometry diff, f5 against s511, for TX0, TX1, the UBLOX branch and item 11's 14 dB. A cheap fix
+    that restores the pair bound goes into fr5m either way.
+  - **Row 7:**
+    - TX eye 63.3 ps against 63: pass.
+    - pair_skew 0 of 26 over; the flip-flop legs +0.0 ps, so P27's skew part passes.
+    - Clock swing against the designed gap: -0.76 to -1.50 dB, against 0.5. It fails on a pessimistic model, which
+      takes stretches as uncoupled and the reference as coupled to the leg end. It is rerun per the 20:20 ruling.
+      Option (b) is due only if it still misses.
+  - **Row 8:** P28 Y's loopback eye is 177.5/178.8 mV over 166.7/175 ps (bar 150 mV over 80 ps): pass. The state
+    difference is 0.36/0.43 dB, as frz35.
+  - **Row 5:** output match is -25.9 dB nominal and -18.7 dB on the MC worst board, against -20 and -17: pass so far.
