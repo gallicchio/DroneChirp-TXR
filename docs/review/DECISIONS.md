@@ -4876,3 +4876,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Installing only tune and silk would give a mixed finish. **Ruling:** fr5m's finishes wait for finish_gen
       (installed once the A/B/C test passes) and read the run's own gen. The seeds take longer to route than A/B/C
       takes to run.
+- **Ripped trial vias leave hidden via bans. That explains LOOP0's moves and q2v2c9's 6 refusals. ghost_vias is
+  approved for the round after fr5m (coordinator, 2026-12-17 05:03 by `date`).**
+  - **lpb9** (base, pin v8, CLK_Q2 box, no Q2_SIDE) has the same 6 SLOW ROW REFUSED as q2v2c9. So they come from pin
+    v8, not v2c.
+  - **The mechanism:**
+    - routing.Router.via() bans a 0.5 mm disc round each via. _kill() lifts the ban only after freeze_vias(), so a
+      trial via laid and ripped during the plan stage stays banned.
+    - b507k's LOOP0 search leaves 5 ripped trial via pairs banned (637 cells). Pin v8 routes first time and leaves
+      none.
+    - The passives' later GND fan-out then takes those cells, which sit on rows that were traced on b507k's banned
+      grid.
+    - Any change to a lane's search can move the later fan-out this way.
+  - **Ruling:**
+    - A gated lane field ghost_vias sets the same ban discs explicitly. It goes on the LOOP0 pin row, keeping
+      b507k's grid exactly. Tests in order: dbgB0, dbgQ, the base full plan test (b507k exactly), then v2c plus
+      Q2_SIDE.
+    - Agent 23 reports the board-wide count of such bans by lane and stage on b507k.
+    - Planned-row reservation is deferred, because it changes the release's fan-out.
+  - **fr5m B is unaffected:** it uses the main LOOP0 row, which has the same bans as b507k.
