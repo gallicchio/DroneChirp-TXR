@@ -4999,3 +4999,11 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       run's gen.
   - **fr5m's (515/516) and fr5n's (517/518) finishes** now start on their own, unseeded unless finish_seed passes
     seedfin first. Each post file says which.
+- **A/B/C's gates differ only in tree names and runtimes. fr5m's finishes are running (coordinator, 2026-12-17 07:47 by `date`).**
+  - The thermal gate is an ERROR in all three trees, because they lack main's untracked build outputs. It is a test
+    artefact, not a patch effect.
+  - 15_clean's log lists DRC items in a different order on identical bytes. This is kicad-cli's report order, of a
+    piece with the UUID finding.
+  - fr5m 515/516 finish unseeded (finish_seed not yet installed), on cores 14-17, two at a time through agent 24's
+    queue. seedfin S1/S2 are next. fr5n 517/518 finish after them, seeded if finish_seed has passed and been
+    installed by then.
