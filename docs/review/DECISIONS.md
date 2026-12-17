@@ -4629,3 +4629,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The PE43711 state and the pad values are not the lever.
     - **fr5m option:** close the jack line's far gap to 0.25 mm, which gives -18.5 dB (+1.2 dB). A circuit sweep of
       jack-line width and gap over all four rows is approved, to find the best option.
+- **Output match: channel B's jack line takes channel A's geometry, with R455 moved east. Q2_SIDE v2 fails its
+  standing lines. The EM origin audit is clean (coordinator, 2026-12-17 01:39 by `date`).**
+  - **The jack-line sweep** (omatch/sweep.py, worst of 300 boards):
+    - 0.15 mm with 0.25 mm gaps both sides is best, at -18.5 dB worst board, and it is channel A's own layout. No
+      other width or gap does better.
+    - Channel B's line is spoiled by S_TRIG on F 0.25 mm from the RF line, with R455 beside it: the pour stands back
+      0.6-0.9 mm and two fence vias are missing.
+    - **fr5m:** R455 moves about 1.2 mm east (it replaces the 2.0 mm north silk move); S_TRIG ends at a via beside it;
+      the pour and the fence vias return.
+    - B gains 1.2 dB on row C (-17.3 -> -18.5), 2.0 on row B and 1.1 on row D. Row A gives 0.9 dB and stays at -27.3.
+    - J301's reference is rechecked. Corridor runs with --plan-board.
+  - **EM origin audit:** no other S6 case reads its origin from hardware/.
+    - Rows 1-2 read --board, with window and can guards.
+    - Row 6 is parametric, with gnd_vias measured on s511.
+    - Rows 3-4 read the s514 copy.
+  - **Q2_SIDE v2** (a23f_q2v2b) fails the standing lines.
+    - The three lines: SLOW ROW REFUSED 25 (base 0); LOOP0's lane changed (35.0 -> 24.7 mm); one PLANNED COPPER
+      REFUSED (the N via 0.13 mm from R132.1, rectangular pad check).
+    - G1_VT's refusals come from C739's GND fan-out via displaced by v2's R114/R116 via.
+    - Electrically v2 works: TX clock lane 1 is -0.26 dB, and the other three clocks are within 0.02 dB of b507k.
+    - **Next:** v2c (N via at y 80.30, C739's tie planned), after lane-only trials bisect LOOP0's change. LOOP0 must
+      match b507k.
+  - **Row 5's corrected EM runs look stable:** pod p1 is at -19.7 dB at step 71k and falling.
