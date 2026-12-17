@@ -5169,3 +5169,9 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Pairs uneven by more than 0.1 mm include s514's loop line lane 1 (0.32 mm) and the bypass links (0.40 mm).
     - agent 23's proposal: join only where the overlap is at least min_connection wide, at the contact point. It
       rolls out with a re-tune in a gen round, never as a gate change on finished boards.
+- **fix_necks v2 passes s514's full finish too (coordinator, 2026-12-17 12:03 by `date`).**
+  - LOOP1_P is GAPped there (the trial moves the leg 0.010 mm). 9 spots are fixed, connection_width 10 -> 0, DRC 0.
+  - pair_skew PASS (26 measured, 0 over; loop line lane 1 +0.07 ps). Lane row 0.38 ps; necks and pieces PASS.
+  - Every other gate is as s514's first finish. The finished board (2_fields 78314a02be19) is in agent 23's test tree.
+  - So v2 is proven on both cases: BRIDGE on fr5m/fr5n2 boards, GAP on s514. If s514 is chosen for release, its
+    release board is made by a proper finish of clean and fields with fix_necks v2, not from the test tree.
