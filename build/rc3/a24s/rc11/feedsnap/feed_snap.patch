@@ -1,0 +1,44 @@
+# feed_snap.patch (pod agent 24, 2026-12-16): TARGET gen/routes.py (base 8b39fad4f2e0; result 83bd816d440d). Phase 2.
+# Apply from the repository root: patch -p1 gen/routes.py < build/rc3/a24s/rc11/feedsnap/feed_snap.patch (the planned-copper loop is the same in gen_fr5k / gen_b507k's routes.py)
+# Gated by DRONECHIRP_FEED_SNAP=1 (off by default): a planned via within 0.10 mm of a standing same-net via: the larger drill stands.
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -2378,6 +2378,27 @@
+             if why:
+                 refused.append("via %s at (%.2f, %.2f): %s" % (c[1], x, y, ", ".join(sorted(set(why))[:4])))
+                 continue
++            if FEED_SNAP:
++                # (pod agent 24, 2026-12-16; DRONECHIRP_FEED_SNAP=1, Phase 2) a planned via within FEED_SNAP_R of a
++                # standing via of its net is one via: the larger drill stands (the trunk class over the router's), the
++                # other is not laid or is taken out.  fr5l v7's plan_drc 1: decap_plan.PH_LINKS' pw5b +5V via (R497.2 +
++                # (-1.56, 2.9) = (33.90, 5.50), router size) and rc3_supply's TRUNK_VIA at (33.85, 5.45), 0.07 mm apart,
++                # two drill hits the finish had to merge.  The stubs that ended on the one taken out end inside the
++                # other's pad (0.07 mm off its centre), on the same layers.
++                near_ = [i for i in R.by_net.get(net, []) if R.items[i].what == "via" and R.items[i].seg
++                         and 0.001 < math.hypot(R.items[i].seg[1] - x, R.items[i].seg[2] - y) <= FEED_SNAP_R]
++                if near_:
++                    i = min(near_, key=lambda i: math.hypot(R.items[i].seg[1] - x, R.items[i].seg[2] - y))
++                    sx, sy, sd = R.items[i].seg[1:4]
++                    if size[1] <= sd + 1e-6:
++                        print("router: planned via %s (%.3f, %.3f) %.2f/%.2f not laid: on the standing %.2f-drill via "
++                              "(%.3f, %.3f), %.3f mm off (FEED_SNAP)" % (c[1], x, y, size[0], size[1], sd, sx, sy,
++                                                                        math.hypot(sx - x, sy - y)), flush=True)
++                        continue
++                    R._kill(i)
++                    print("router: planned via %s (%.3f, %.3f) %.2f/%.2f laid in place of the standing %.2f-drill via "
++                          "(%.3f, %.3f), %.3f mm off (FEED_SNAP)" % (c[1], x, y, size[0], size[1], sd, sx, sy,
++                                                                    math.hypot(sx - x, sy - y)), flush=True)
+             R.via(net, x, y, size) if len(c) > 3 else R.via(net, x, y)
+             nv += 1
+             continue
+@@ -4293,6 +4314,10 @@
+         R.by_net[net] = [i for i in before if i in seen] + [i for i in now if i not in was]
+ 
+ 
++FEED_SNAP = os.environ.get("DRONECHIRP_FEED_SNAP") == "1"
++FEED_SNAP_R = 0.10          # mm: a planned via this near a standing via of its net is the same via (FEED_SNAP)
++
++
+ def second_feeds(R, pads):
+     """Each SECOND_FEEDS entry: a second path between those pieces of the net, at the first width that a search through
+     free copper finds (route_between: nothing else moves), kept out of PROTECT_BOXES.  Returns how many were laid."""

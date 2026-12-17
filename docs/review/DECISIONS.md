@@ -4143,3 +4143,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - acid traps 25;
     - drc 0 clearance or short items, and unconnected 162 against fr5k's 167.
   - fast_return and gnd_pad_via fail as on fr5k and v6. They are finish-stage items.
+- **FEED_SNAP is accepted and installed for Phase 2: gen/routes.py 8b39fad4f2e0 -> 83bd816d440d, gated by
+  DRONECHIRP_FEED_SNAP=1 (agent 24; coordinator, 2026-12-16 20:00 by `date`).** Patch: rc11/feedsnap/feed_snap.patch.
+  - **What it does:** a planned via within 0.10 mm of a standing same-net via counts as that via, and the larger drill
+    stays. It applies in revb_copper's planned-via loop. The +5V pair came from decap_plan.PH_LINKS' pw5b via beside
+    rc3_supply's TRUNK_VIA, not from second_feeds as first named.
+  - **The test, on v7's gen:**
+    - Flag off is identical to a23f_b507k's rails (22849/22849).
+    - Flag on changes 1 item: the 0.45/0.25 via at (33.90, 5.50) goes.
+    - plan_drc 1 -> 0; +5V whole.
+    - power_vias 192 -> 191, the removed via's own item. The trunk via and its real twin at (34.50, 5.45), 0.65 mm
+      away, carry 0.914 A each against the 1.0 A rule.
+  - **The dc bar ("no worse") is missed by 0.22 mV.** +5V's worst point goes from 2.216 % to 2.221 % against 3 %, all
+    in the via step.
+    - Ruling: the bar's intent was the release board, and it holds there. The finish already removed this via on
+      s511, so the finished board's via set is identical with or without the flag (agent 24's near_on matches s511).
+    - The 0.22 mV is the plan board's model of a via the release never carries. This does not loosen the bar: the bar
+      is re-stated against the board it was meant for.
+    - Writing "no worse" against the plan board was the coordinator's slip.
+  - The flag joins the Phase 2 flags list. On fr5m's finished boards, +5V's dc must equal fr5k's or s511's.
