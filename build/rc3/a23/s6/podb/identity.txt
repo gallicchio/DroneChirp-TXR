@@ -1,0 +1,12 @@
+podb identity (23f, 2026-12-16 23:39): geomtest.py (configure, read_board, layout built, build p1/p2, CSX XML) on s514 16_fields
+pod geom.json IDENTICAL old vs new
+pod p1.xml IDENTICAL old vs new
+pod p2.xml IDENTICAL old vs new
+pod p1_info.json IDENTICAL old vs new
+pod p2_info.json IDENTICAL old vs new
+c94eb60c4a8a4c48629470a7be619ddf  old/section_12g.py
+a055c40193dcbd0bb42f98f0f8bd3554  old/section_em.py
+c9bec37895a22efb7ce35b2551caaf30  new/section_12g.py
+30f786924cc44b71305ec72fc067e716  new/section_em.py
+50e868e44acc929fe9bc0936ee981ee2  section_12g_podb.patch
+85fe126b0f42501f85bd441e82dd10bf  section_em_podb.patch

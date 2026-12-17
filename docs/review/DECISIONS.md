@@ -4419,3 +4419,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     channel B needs its own run.
   - **Cores:** bell read load 28 of 32 at 23:35, ours about 15, and another project's 12-process pool started after
     ours. l1Dbus is paused until load + 2 ≤ 26.
+- **S6 row 5: channel B gets its own section run. The podB option is installed in both repos (agent 23; coordinator,
+  2026-12-16 23:40 by `date`).**
+  - sim/em_stubs/section_em.py a055c40193dc -> 30f786924cc4 and section_12g.py c94eb60c4a8a -> c9bec37895a2.
+    They add L_PRE/TL_PRE and MIRROR, with A's defaults, and a "podB" board: U307.13 origin, L392-L396 and TL301-TL304,
+    mirrored.
+  - **Identity:** for --board pod on s514, geom JSON, p1/p2 XML and info JSON are byte-identical, old code against new
+    (podb/identity.txt).
+  - **Why B needs its own run:** of 87/89 GND vias in the model window, only 45 match A's within 0.05 mm when
+    mirrored. B's stitch grid is shifted 0.3-0.6 mm beside the line under LS1-LS2.
+  - **Runs** (eqB.sh, PGID 3290323): p1/p2 on s514 behind A's sections, with the watchdog and the --ideal-l fallback.
+    Bar: S21 ≥ 40 dB, S22 ≤ -20 dB nominal and ≤ -17 dB worst.
+  - **Silk trial C** places J301's and J902's references and TP412's name (452 placed). corr_silk is checking +3V3_RF
+    and ISNS_RF beside D905-D908.
