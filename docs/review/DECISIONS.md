@@ -3920,3 +3920,32 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Next is fr5l:** A'' for C507-Pad1, with R145 moved (10f12), C507-Pad1 and HEAT2_SET in G1, and DET_B_ADC on S.
     Its plan test and corridor bar are running. If fr5l's finished boards show 0 open, RC3 has its first fully
     connected board.
+- **fr5k's gate diff: one new item against the triage, with its fix found. Release closure starts as a dry run on
+  s511 (coordinator, 2026-12-16 17:14 by `date`).**
+  - **Against s501's triage,** item by item:
+    - power_vias 75/73: dc clears the new ones, and the two left on dc are the triage's own.
+    - fast_return 30 and return_vias: TX0_P and U102-OSCinM are on the triage's list.
+    - edge_stitch is 7 gaps, the triage's true count, with 15_clean's round 1 now deleting the dangling GND vias.
+    - fence_density 21 -> 20.
+    - gnd_pad_via, shunt_gnd and uncoupled are unchanged.
+  - **New:** return_vias "GND VIA UNJOINED TX1_P (62.10, 28.50)". Its ground via at (61.90, 29.40) is 0.1 mm beyond
+    the fr5k In4 TX1 polygon.
+    - Moving the polygon's east edge to x 62.4 joins it: on s511, refilled, 32 -> 31.
+    - It goes in fr5l, if zone_pieces and cavity at K=24 on that refilled board pass.
+  - **SQ_P's In1-In2 |Z|:** 69.4 Ω at 11.25 GHz, peaking at 82.7 Ω at 11.55 GHz, under the 84 Ω bar on both seeds.
+  - **The last track_dangling:** a dead 0.28 mm head of the "+3V3 pocket" staircase at plan (35.9, 80.7).
+    - The +3V3 via at (36.2, 79.0) that ended it on the planned board is not a plan row, and the route drops it.
+    - 15_clean peels one segment a round and runs out after 12 rounds.
+    - **Fix in fr5l's plan:** either the via becomes a row (hard), or the staircase is trimmed, depending on what the
+      via served.
+  - **dc on s511/s512:** +3V3 1.72 %, +5V 1.90-1.91 %, RF 0.63 %, PLL 0.67-0.69 %. J1.40 carries 1.554 A of 1.6 A.
+  - **Release-closure dry run on s511** (agent 24), so that fr5l's finished board needs only re-running:
+    - translate_board --hug and the sheet gate;
+    - the gate table against RC2.1 (GATES_REV), under the floor rule: any gate RC3 does not beat goes to the
+      coordinator item by item;
+    - hole_keepout and s6_list;
+    - silk against CLAUDE_PCB section 6;
+    - anchor_check.
+  - **The 08:35 release bar** listed launch_check --in2 as must-pass. s501's triage later accepted its one item (G1_D's
+    crossing, In1 100 % over it, 0.034 pF, injection calibrated per board). That later ruling stands, and is the one
+    item on that line.
