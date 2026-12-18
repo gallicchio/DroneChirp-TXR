@@ -14,11 +14,17 @@
 # Every step's result is one line of OUT/done.txt; STAMPS FAIL, a copper difference, or a failed verify/check stops it
 # before the gates.  Nothing is written in hardware/ or gen/; the coordinator copies hw/ where the release goes.
 # DATE has no default: the release names its own.
+# (.new, 2026-12-17 18:2x; the coordinator: the release gen and the release .kicad_pro) the silk pass reads main's gen/silk.py,
+# which must be the release gen's b77729ea9c1e (fr5n2's, SILK_FARPAD; relgen/), run with DRONECHIRP_SILK_FARPAD=1 as the finish
+# ran it (stops otherwise); out/'s .kicad_pro gets min_connection 0.127 (the finish's boards carry the routed board's 0.0;
+# the finish itself stays at 0.0, as tested: fix_necks and neck_gate cover the necks), then KiCad's DRC on in/ (0.0) and
+# on out/ (0.127), each through AppRunG (its lock, cores_ok 4, slice 28-31): out/ must give 0 violations of every type and
+# 0 unconnected, or it stops before the hug; hw/ takes out/'s .kicad_pro.  Default placement 10f14_q2 (fr5n2's).
 R=${1:?RUN, e.g. a24s_r10s514}; DATE=${2:?DATE YYYY-MM-DD}; S=${R#a24s_}
 [[ $DATE =~ ^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$ ]] || { echo "DATE must be YYYY-MM-DD, not $DATE"; exit 2; }
 M=$HOME/pcbs/DroneChirp-TXR; H=$M/build/rc3/a24s/rc11/silk
-O=${3:-$M/build/rc3/a24s/rc11/release/${S}_$DATE}; PL=${PLACEMENT:-tools/rc3/placement_rc3_10f12.json}
-KP="$HOME/.local/kicad10/AppDir/AppRun python3.11"; K="$HOME/.local/kicad10/AppDir/AppRun kicad-cli"
+O=${3:-$M/build/rc3/a24s/rc11/release/${S}_$DATE}; PL=${PLACEMENT:-tools/rc3/placement_rc3_10f14_q2.json}
+KP="$HOME/.local/kicad10/AppDir/AppRun python3.11"; K="$M/build/rc3/a24s/rc11/fr5m/fingen/guard/AppRunG kicad-cli"
 NET=${NETLIST:-$M/build/rc3/frozen_hw_rc3_11/checks/netlist.net}
 export DRONECHIRP_REV=rc3
 F=$M/build/rc3/finish/f_$R/16_fields; P=DroneChirp-TXR
@@ -26,18 +32,35 @@ mkdir -p $O/in $O/out $O/hw; D=$O/done.txt
 echo "$R release copy, DATE $DATE, start $(date '+%F %H:%M')" > $D
 stop() { echo "STOPPED: $1" >> $D; echo "ALL $(date +%H:%M)" >> $D; exit 1; }
 [ -f $F/$P.kicad_pcb ] || stop "no $F/$P.kicad_pcb"
-echo "gen/silk.py $(md5sum < $M/gen/silk.py | cut -c1-12) (installed 04bc4a1232c6); netlist $(md5sum < $NET | cut -c1-12)" >> $D
+echo "gen/silk.py $(md5sum < $M/gen/silk.py | cut -c1-12) (the release gen's b77729ea9c1e); netlist $(md5sum < $NET | cut -c1-12)" >> $D
+[ "$(md5sum < $M/gen/silk.py | cut -c1-12)" = b77729ea9c1e ] || stop "gen/silk.py is not the release gen's b77729ea9c1e"
 # 1. in/
 cp $F/$P.kicad_{pcb,pro,dru} $O/in/; cp -r $F/checks $O/in/
 echo "in $(md5sum < $O/in/$P.kicad_pcb | cut -c1-12) from $F" >> $D
 # 2. out/: the silk pass, un-hugged
-DRONECHIRP_SILK_FIX=1 DRONECHIRP_RELEASE_DATE=$DATE OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 nice -n 19 \
+DRONECHIRP_SILK_FIX=1 DRONECHIRP_SILK_FARPAD=1 DRONECHIRP_RELEASE_DATE=$DATE OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 nice -n 19 \
   $KP $H/run_silk.py $M/gen $O/in/$P.kicad_pcb $O/out/$P.kicad_pcb $NET > $O/silk_log.txt 2>&1 || stop "silk pass exit $?"
 cp -r $F/checks $O/out/
 nice -n 19 $KP $H/copper_same.py $O/in/$P.kicad_pcb $O/out/$P.kicad_pcb > $O/copper_in_out.txt 2>&1
 c=$?; echo "copper_same in out exit $c: $(tail -1 $O/copper_in_out.txt | cut -c1-120)" >> $D; [ $c = 0 ] || stop "copper differs"
-nice -n 19 $K pcb drc --format json --severity-all --units mm -o $O/drc_out.json $O/out/$P.kicad_pcb > /dev/null 2>&1
-echo "drc out: $(python3 -c "import json,collections,sys; d=json.load(open(sys.argv[1])); print(dict(collections.Counter(v['type'] for v in d['violations'])), 'unconnected', len(d.get('unconnected_items', [])))" $O/drc_out.json 2>&1 | cut -c1-200)" >> $D
+# the release .kicad_pro: min_connection 0.127 in out/ (in/ keeps the finish's 0.0)
+python3 - $O/out/$P.kicad_pro > $O/min_connection.txt 2>&1 <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+old = re.findall(r'"min_connection":\s*([0-9.]+)', t)
+t2, n = re.subn(r'("min_connection":\s*)[0-9.]+', r'\g<1>0.127', t)
+if n != 1:
+    print("min_connection: %d entries in %s: not set" % (n, p)); sys.exit(1)
+open(p, "w").write(t2)
+print("min_connection %s -> 0.127 in out/'s .kicad_pro" % old[0])
+PY
+c=$?; echo "$(cat $O/min_connection.txt)" >> $D; [ $c = 0 ] || stop "min_connection not set"
+DS() { python3 -c "import json,collections,sys; d=json.load(open(sys.argv[1])); v=dict(collections.Counter(x['type'] for x in d['violations'])); u=len(d.get('unconnected_items', [])); print('%s unconnected %d' % (v, u)); sys.exit(0 if not v and u == 0 else 1)" $1; }
+for w in in out; do nice -n 19 $K pcb drc --format json --severity-all --units mm -o $O/drc_$w.json $O/$w/$P.kicad_pcb > /dev/null 2>&1; done
+echo "drc in (min_connection $(grep -oE '"min_connection": *[0-9.]+' $O/in/$P.kicad_pro | grep -oE '[0-9.]+$')): $(DS $O/drc_in.json 2>&1 | cut -c1-200)" >> $D
+o=$(DS $O/drc_out.json 2>&1); c=$?
+echo "drc out (min_connection $(grep -oE '"min_connection": *[0-9.]+' $O/out/$P.kicad_pro | grep -oE '[0-9.]+$')): $(echo "$o" | cut -c1-200) -> $([ $c = 0 ] && echo PASS || echo FAIL)" >> $D
+[ $c = 0 ] || stop "KiCad DRC on out/ at min_connection 0.127 is not 0 / 0"
 ( cd $M && nice -n 19 python3 tools/rc3/plan_drc.py $O/out/$P.kicad_pcb --rules $O/out > $O/plan_drc_out.txt 2>&1 )
 echo "plan_drc out exit $?: $(head -1 $O/plan_drc_out.txt | cut -c1-120)" >> $D
 # 3. hw/: the hug, with the date
