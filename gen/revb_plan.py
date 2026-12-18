@@ -32,6 +32,7 @@ W_RF_IN2 = 0.22   # 50 ohm on In2 (sim/rf_lines.IN2_W): six layers since round s
 W_SUP = 0.2       # an LNA's supply
 W_GND = 0.25      # a ground pad to its via
 W_CLK = 0.2       # the sampler clocks' legs (the ADCLK944's and NB7V52M's pins are 0.25 wide at 0.5 mm pitch)
+W_IN2 = 0.15      # (agent 23f, 2026-12-17) a clock leg on In2 (the lanes' In2 legs: rc3_lanes.json w_layers)
 
 # each lane's stages: (SAW, inductor, LNA, the LNA's supply suffix); can 0 holds stages 0 and 1, can 1 stages 2 and 3
 STAGES = [("FL%d01", "L%d01", "U%d02", 0), ("FL%d02", "L%d02", "U%d03", 1),
@@ -261,6 +262,8 @@ def clocks(pin):
     yP, yN = p_q[1] - 1.44, p_q[1] - 2.94                    # 61.6, 60.1
     xr_p, xb_p = p_q[0] - 1.95, p_c[0] + 1.45                # the pull-down at 37.3, the block at 35.8
     xr_n, xb_n = n_q[0] - 1.45, n_c[0] + 1.45                # 38.3, 36.3
+    if Q2_SIDE:                                   # (R116 0.1 mm west: R114's courtyard, west of Q2's P leg, clears it)
+        xr_n -= 0.1
     parts["R115"] = {"CLK_S0_P": (xr_p, yP), "GND": (xr_p, yP + 1.02)}
     parts["C723"] = {"CLK_S0_P": (xb_p + 0.48, yP), "G0_CK": (xb_p - 0.48, yP)}
     parts["R116"] = {"CLK_S0_N": (xr_n, yN), "GND": (xr_n, yN - 1.02)}
@@ -270,7 +273,11 @@ def clocks(pin):
     t("CLK_S0_N", [n_q, (n_q[0], yN), (xb_n + 0.48, yN)], W_CLK)
     t("G0_CKB", [(xb_n - 0.48, yN), (n_c[0], yN), n_c], W_CLK)
     t("GND", [(xr_p, yP + 1.02), (xr_p, yP + 1.7)], W_GND); v("GND", (xr_p, yP + 1.7))
-    t("GND", [(xr_n, yN - 1.02), (xr_n + 0.75, yN - 1.02)], W_GND); v("GND", (xr_n + 0.75, yN - 1.02))
+    if Q2_SIDE:                                   # (R114 turned: R116's ground runs on to R114's ground pad and its via)
+        g14 = pin("U103", "10")[0] - 1.15                    # R114's ground pad (below)
+        t("GND", [(xr_n, yN - 1.02), (g14, yN - 1.02), (g14, yN - 0.7)], W_GND)
+    else:
+        t("GND", [(xr_n, yN - 1.02), (xr_n + 0.75, yN - 1.02)], W_GND); v("GND", (xr_n + 0.75, yN - 1.02))
     # Q3 -> U810's CLK (bottom): out to the right along the pins' axis (P steps up 0.65 mm once clear of the pin row,
     # so the two blocks can stand stacked), then up into the CLK pins; P inside, N outside
     p_q, n_q = pin("U103", "7"), pin("U103", "6")            # CLK_S1_P (41.46, 64.25), CLK_S1_N (41.46, 64.75)
@@ -290,13 +297,43 @@ def clocks(pin):
     t("GND", [(43.0, n_q[1] + 1.29), (43.0, n_q[1] + 1.97)], W_GND); v("GND", (43.0, n_q[1] + 1.97))
     # Q2's start: up out of the pins, a pull-down on each leg, each leg to its own via (In2 from there)
     p_q, n_q = pin("U103", "10"), pin("U103", "9")           # Q2 (40.25, 63.04), Q2_N (40.75, 63.04)
-    parts["R114"] = {"CLK_Q2P": (p_q[0], 59.4), "GND": (p_q[0] + 1.02, 59.4)}
-    parts["R113"] = {"Net-(U103-Q2_N)": (n_q[0] + 0.27, 61.8), "GND": (n_q[0] + 1.29, 61.8)}
-    t("CLK_Q2P", [p_q, (p_q[0], 58.6)], W_CLK); v("CLK_Q2P", (p_q[0], 58.6))
-    t("Net-(U103-Q2_N)", [n_q, (n_q[0], 60.85)], W_CLK); v("Net-(U103-Q2_N)", (n_q[0], 60.85))
-    # R114's ground via straight below its pad (2026-11-24): beside it, at (41.95, 59.4), it came 0.135 mm from R814
-    t("GND", [(p_q[0] + 1.02, 59.4), (p_q[0] + 1.02, 60.15)], W_GND); v("GND", (p_q[0] + 1.02, 60.15))
-    t("GND", [(n_q[0] + 1.29, 61.8), (42.3, 61.15)], W_GND); v("GND", (42.3, 61.15))
+    if Q2_SIDE:
+        # (agent 23f, 2026-12-17; S6 row 7's option (b) v2, the coordinator's 00:1x ruling) the legs coupled out of the
+        # pins: N necked 0.1 mm west past its pad's toe (0.20 mm gap, P straight up its pin's axis) and up beside P to
+        # 0.35 mm short of its via; P's via 0.45 mm east of its pin, where DET_CLK's tap (taps()) stood off it until now,
+        # so the tap and its parts keep their places; N's via 0.65 mm south of it, under R132's pad's corner.  Each
+        # leg's In2 stub laid here, from its via to the lane's two legs' start (0.30 mm apart, 0.3 mm east of P's via),
+        # so the lane leaves the vias coupled.  R114 turned, its signal pad 0.12 mm west of P's axis (0.16 mm from N),
+        # its ground pad on R116's ground and the via north of it; R113's signal pad 0.2 mm east of N's axis.  A ground
+        # via within 0.95 mm of each signal via, so routes.grid_return_vias lays none round them (optb3's took
+        # G1_INJP's row and moved LOOP0's lane).
+        xv, yv, xn, yn = p_q[0] + 0.45, 58.6, n_q[0] + 0.05, 59.3     # (v2c: N's via 0.05 south, 0.155 mm off R132.1's pad box)
+        xs = xv + 0.3                                            # the lane's start (In2)
+        parts["R114"] = {"CLK_Q2P": (p_q[0] - 0.13, 59.4), "GND": (p_q[0] - 1.15, 59.4)}
+        parts["R113"] = {"Net-(U103-Q2_N)": (n_q[0] + 0.1, 61.8), "GND": (n_q[0] + 1.12, 61.8)}
+        t("CLK_Q2P", [p_q, (p_q[0], 59.4), (p_q[0], 58.9), (p_q[0] + 0.2, 58.7), (xv, 58.7), (xv, yv)], W_CLK)
+        v("CLK_Q2P", (xv, yv))
+        t("Net-(U103-Q2_N)", [n_q, (n_q[0], n_q[1] - 0.494), (n_q[0] - 0.1, n_q[1] - 0.594), (n_q[0] - 0.1, 61.8),
+                              (n_q[0] - 0.1, 59.6), (xn, 59.45), (xn, yn)], W_CLK)
+        v("Net-(U103-Q2_N)", (xn, yn))
+        t("CLK_Q2P", [(xv, yv), (xv + 0.15, yv + 0.15), (xs, yv + 0.15)], W_IN2, 1)
+        t("Net-(U103-Q2_N)", [(xn, yn), (xs, yv + 0.45)], W_IN2, 1)
+        t("GND", [(p_q[0] - 1.15, 59.4), (p_q[0] - 1.05, 58.6)], W_GND); v("GND", (p_q[0] - 1.05, 58.6))
+        # (v2c) C739's ground (B.Cu, under R114) tied on B.Cu to that via, as b507k's fan-out tied it: planned, its fan-out
+        # no longer lays a via of its own at (69.7, 79.7) on G1_VT's B.Cu row (v2's plan test: G1_VT refused, then G1_INJN
+        # and DET_CLK_DECL)
+        c739 = pin("C739", "2")
+        t("GND", [c739, (p_q[0] - 1.15, c739[1]), (p_q[0] - 1.05, 58.6)], W_GND, 2)
+        v("GND", (xv, yv - 0.8)); v("GND", (xn + 0.5, yn + 0.8))
+        t("GND", [(n_q[0] + 1.12, 61.8), (42.3, 61.15)], W_GND); v("GND", (42.3, 61.15))
+    else:
+        parts["R114"] = {"CLK_Q2P": (p_q[0], 59.4), "GND": (p_q[0] + 1.02, 59.4)}
+        parts["R113"] = {"Net-(U103-Q2_N)": (n_q[0] + 0.27, 61.8), "GND": (n_q[0] + 1.29, 61.8)}
+        t("CLK_Q2P", [p_q, (p_q[0], 58.6)], W_CLK); v("CLK_Q2P", (p_q[0], 58.6))
+        t("Net-(U103-Q2_N)", [n_q, (n_q[0], 60.85)], W_CLK); v("Net-(U103-Q2_N)", (n_q[0], 60.85))
+        # R114's ground via straight below its pad (2026-11-24): beside it, at (41.95, 59.4), it came 0.135 mm from R814
+        t("GND", [(p_q[0] + 1.02, 59.4), (p_q[0] + 1.02, 60.15)], W_GND); v("GND", (p_q[0] + 1.02, 60.15))
+        t("GND", [(n_q[0] + 1.29, 61.8), (42.3, 61.15)], W_GND); v("GND", (42.3, 61.15))
     # Q0's start: out to the left along the pins' axis, a pull-down on each leg, each leg to its own via
     p_q, n_q = pin("U103", "15"), pin("U103", "14")          # Q0 (38.54, 64.75), Q0_N (38.54, 64.25)
     parts["R112"] = {"Net-(U103-Q0_N)": (36.3, n_q[1] - 0.27), "GND": (36.3, n_q[1] - 1.29)}
@@ -328,6 +365,8 @@ TAP_VIA = 0.95
 # 0.005 mm of gap, no stub.  Q2's DET_CLK tap keeps 0.95 mm: nearer, its 49.9 ohm under the far pad would land on R114's
 # ground via (clocks()), and the heater R533 lies on B.Cu north of the via)
 TAP_PAD = 0.5
+# (agent 23f, 2026-12-16) DRONECHIRP_Q2_SIDE=1: S6 row 7's option (b) at U103 (clocks(), taps()); off: as before
+Q2_SIDE = __import__("os").environ.get("DRONECHIRP_Q2_SIDE", "0") == "1"
 
 
 def taps(pin, between):
@@ -341,6 +380,9 @@ def taps(pin, between):
     # Q2 (flip-flop B's clock): DET_CLK's 470 ohm east of the leg's via, its 49.9 ohm below, the 10 nF on to U107
     x2, y2 = pin("U103", "10")[0], 58.6                       # the via (clocks(): Q2's escape)
     a = (x2 + TAP_VIA, y2)
+    if Q2_SIDE:                                   # (P's via 0.45 mm east of its pin, under the old tap pad's line; R114's
+        x2 = pin("U103", "10")[0] + 0.45          # ground via gone west, so the tap's pad abuts the via as every other
+        a = (x2 + TAP_PAD, y2)                    # tap's: TAP_PAD, no stub; a, and so the tap's parts, as before)
     tn = (a[0] + 1.02, y2)
     parts[between("CLK_Q2P", "DET_CLK_T")] = {"CLK_Q2P": a, "DET_CLK_T": tn}
     parts[between("DET_CLK_T", "GND")] = {"DET_CLK_T": (tn[0], y2 + 1.17), "GND": (tn[0], y2 + 2.19)}

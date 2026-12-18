@@ -5349,3 +5349,29 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     [0.3, 4.7].
   - **Next:** s6t2 on ticket 9's board (f_a24s_n2s517t2). It re-runs lane 0's EM, because T2 re-lays TX0's
     trombone. n2s518's S6 is still running.
+- **Ticket 9 passes Test 2, and the release gen is installed in main gen/ (coordinator, 2026-12-17 20:01 by `date`).**
+  - **Ticket 9:** fr5n2 517 re-finished with T2 and LANE_FINE, unseeded (f_a24s_n2s517t2/16_fields
+    806c6b682912; build/rc3/a24s/rc11/relgen/../lanefine/cmp/t2report.txt).
+    - The lane row passes: 0.33 ps nominal, [0.2, 2.7] against 5.0.
+    - Every other gate status equals f_a23f_n2s517's. checks.py goes from 8 FAIL to 7; the only change is
+      lane_match.
+    - pair_skew: only TX0 moves (+0.01 ps). No clock pair changed by a single item.
+    - drc 0/0/0, necks PASS, fast_nb 0, kicad_rails 0, rail_cover 4, fanout_moves 10, stitch 24 nets: each the
+      same as 517's.
+  - **Run-to-run differences from 6_pll on** (widen_net's order on an unseeded finish):
+    - +2V5_CML: power_vias leaves 2 of 78 against 2 of 77. One pair via found no spot beside widened +3V3_RF
+      copper.
+    - +3V3_PLL and +3V3_RF widths, some of them far from both lanes.
+    - So R1 (seeded) is the board of record. S6 carries over from ticket 9's board only where boxdiff shows the box
+      identical.
+  - **Install:**
+    - build/rc3/a24s/rc11/relgen/install.sh c8df32a41feb moved 9 files in from the run gen: lanes.py, placement.py, rc3_lanes.json,
+      rc3_place.py, rc3_slow.json, revb_plan.py, routing.py, silk.py b77729ea9c1e and tune.py a213a08c4d3e.
+    - check_relgen.sh PASSes over 45 run-gen files. The exceptions: project.py keeps main's min_connection
+      0.127, and tidy.py stays 524e093266da with SNAP_GEOM off.
+    - R1's gen equals ticket 9's file by file. Parity PASS (gen/* is forked).
+  - **Next:**
+    1. idtest.sh: a plan test from main's gen against a24s_fr5n2.
+    2. R1 (ticket 11) and R2 (ticket 12) through q_rel.sh.new.
+    3. Agent 23's release S6 table on R1.
+    4. The release dry run with release_hug.sh.new (min_connection 0.127 and KiCad DRC 0 on out/).

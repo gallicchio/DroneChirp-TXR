@@ -126,6 +126,25 @@ NEAR = [
     ("TP423", "TP412", "*", 4.0, "BF", 0.3), ("TP424", "TP413", "*", 4.0, "BF", 0.3),
 ]
 
+# (pod agent 24, 2026-12-17; fr5m, the coordinator: the repo's NEAR rows that Phase 2's install of the release gen took
+# out, back behind a flag) DRONECHIRP_NEAR_AUDIT=1: placement 10f10's R506 row (agent 23's moves_10f10, DECISIONS
+# a122209: loop 1's 1 k input resistor at U501C's inverting input); the placement audit's faces (agent 23f, 2026-12-15:
+# C436 / C442 on F over their converters as placement 9e chose, C442 with a via in its pad; C541 on F, where the placer
+# put it when no B spot lay within 4 mm); and the NR/SS rows (the coordinator's ruling: each TPS7A94's reference-noise
+# capacitor within 3.0 mm of its NR/SS pin, pad centre to pad centre, as tools/rc3/near_audit.py measures).  The list
+# is then the pre-install gen's NEAR row for row (rc11/phase2/pre_install_gen/rc3_place.py 35c0907e39e0).  Unset: as before.
+import os as _os_na
+if _os_na.environ.get("DRONECHIRP_NEAR_AUDIT", "") == "1":
+    _NA_FACE = {"C436": "F", "C442": "F", "C541": "F"}
+    NEAR = [r[:4] + (_NA_FACE[r[0]],) + r[5:] if r[0] in _NA_FACE else r for r in NEAR]
+    _i = [r[0] for r in NEAR].index("R154") + 1
+    NEAR[_i:_i] = [("R506", "U501.9", "Net-(U501C--)", 3.0, "F", 0.2)]
+    _i = [r[0] for r in NEAR].index("R103") + 1
+    NEAR[_i:_i] = [("C413", "U404.7", "Net-(U404-NR{slash}SS)", 3.0, "FB", 0.2),
+                   ("C416", "U405.7", "Net-(U405-NR{slash}SS)", 3.0, "FB", 0.2),
+                   ("C419", "U406.7", "Net-(U406-NR{slash}SS)", 3.0, "FB", 0.2)]
+    del _i
+
 FREE = [
     "C510", "C511", "C512", "C513",          # (placed again by NEAR, at their moved sensors)
     "R101", "R103", "R418", "R456",          # (rc3_2's larger packages, placed again by NEAR)

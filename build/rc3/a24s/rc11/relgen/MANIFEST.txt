@@ -1,0 +1,17 @@
+# relgen MANIFEST (pod agent 24, 2026-12-17 18:2x; the coordinator: the release gen = fr5n2's gen in main, prepared, not applied)
+# main gen/ at e8e5efb takes these 9 files from R1's run gen (build/rc3/runs/a24s_n2s517r1/gen = gen_fr5n2
+# file by file, tune.py = gen_fr5n2's c3dda96e48fc + lane_tune.patch); main keeps its own project.py and tidy.py.
+# file             main now      new           source
+lanes.py           5d35db521ba9  cc779d08dc7c  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+placement.py       29844f11f176  1d0153b291c6  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+rc3_lanes.json     acdb2645b069  9b4f6f809ec6  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+rc3_place.py       70d36e0e01c8  259bf3fb0f40  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+rc3_slow.json      6849b510a633  bc9b73de3d88  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+revb_plan.py       259109bd9ee0  8e41742da051  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+routing.py         9fcdfab2819c  7670ecd5a8ad  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+silk.py            04bc4a1232c6  b77729ea9c1e  runs/a24s_n2s517r1/gen (= gen_fr5n2)
+tune.py            e4ae8d5f9f73  a213a08c4d3e  gen_fr5n2's c3dda96e48fc + lane_tune.patch 07fd243ed228 (TROM_RESERVE kept; same changed lines as main's e4ae8d5f9f73 -> cba7919ba6ad)
+project.py         9a50d337d108  9a50d337d108  main's, unchanged (the run gen's 5b718193e53f differs only in min_connection: main 0.127, run 0.0)
+tidy.py            524e093266da  524e093266da  main's, unchanged (SNAP_GEOM, flag off; the run gen's d9e920b0b999 is without it)
+# the other 34 files of the run gen equal main's already: 34 equal
+# main-only, untouched and not copied by tools/rc3/launch.sh (*.py, *.json only): rc3_supply.py.orig routing.py.orig vendored 

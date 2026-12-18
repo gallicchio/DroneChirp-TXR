@@ -353,6 +353,76 @@ def _lane_server(R, pads, d):
     os._exit(0)
 
 
+def _join_ends(R, nets, n0, tol):
+    """(agent 23f) planned_lanes' "join_ends": moves each loose end of the lane's own tracks (items from n0) onto the
+    nearest loose end of an earlier track of its net and layer within tol mm; returns a note per move."""
+    import pcbnew
+
+    def sd(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = dx * dx + dy * dy
+        u = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+        return math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy)
+
+    notes = []
+    for net in nets:
+        ids = [i for i in R.by_net.get(net, []) if R.items[i].what == "track" and R.items[i].seg
+               and R.items[i].obj is not None]
+        vias = [R.items[i].seg for i in R.by_net.get(net, []) if R.items[i].what != "dead" and R.items[i].seg
+                and R.items[i].seg[0] == "via"]
+        pads = [pd for fp in R.board.GetFootprints() for pd in fp.Pads() if pd.GetNetname() == net]
+
+        def loose(i, p):
+            L = R.items[i].seg[0]
+            for j in ids:
+                Lj, aj, bj, _w = R.items[j].seg
+                if j == i or Lj != L:
+                    continue
+                if sd(p, aj, bj) < 1e-3:                 # (another track's end, or a T on it)
+                    return False
+            if any(math.hypot(v[1] - p[0], v[2] - p[1]) < v[3] / 2 for v in vias):
+                return False
+            q = R.P(*p)
+            return not any(pd.IsOnLayer(R.board.GetLayerID(RR.LAYERS[L])) and pd.HitTest(q) for pd in pads)
+
+        old = [(i, w, R.items[i].seg[1 + w]) for i in ids if i < n0 for w in (0, 1)]
+        old = [(i, w, p) for i, w, p in old if loose(i, p)]
+        for i in [i for i in ids if i >= n0]:
+            for w in (0, 1):
+                L, a, b, wd = R.items[i].seg
+                p = (a, b)[w]
+                if not loose(i, p):
+                    continue
+                c = [(math.hypot(e[0] - p[0], e[1] - p[1]), e) for j, _w2, e in old
+                     if R.items[j].seg[0] == L and 1e-3 <= math.hypot(e[0] - p[0], e[1] - p[1]) <= tol]
+                if not c:
+                    continue
+                d, e = min(c)
+                it = R.items[i]
+                na, nb = (e, b) if w == 0 else (a, e)
+                R.g.sub(it.stamp)
+                shape = ("seg", na[0], na[1], nb[0], nb[1], wd / 2)
+                it.stamp = R.g.obstacle(shape, [L], RR.CLEAR)
+                R.g.add(it.stamp)
+                it.cells = {L: set(R.g.shape_cells(shape, 0.0))}
+                it.inner = it.cells
+                it.shape, it.seg = shape, (L, na, nb, wd)
+                (it.obj.SetStart if w == 0 else it.obj.SetEnd)(R.P(*e))
+                if hasattr(R, "_seg_at"):                 # (TRACK_NOSTACK's index of the stamped tracks)
+                    for k_ in [k_ for k_, v_ in R._seg_at.items() if v_ == i]:
+                        del R._seg_at[k_]
+                    if os.environ.get("DRONECHIRP_TRACK_NOSTACK_NM") == "1":
+                        pa, pb = R.P(*na), R.P(*nb)
+                        k_ = (net, L, tuple(sorted(((pa.x, pa.y), (pb.x, pb.y)))), pcbnew.FromMM(wd))
+                    else:
+                        k_ = (net, L, tuple(sorted(((round(na[0], 3), round(na[1], 3)),
+                                                    (round(nb[0], 3), round(nb[1], 3))))), round(wd, 3))
+                    R._seg_at[k_] = i
+                notes.append("%s %s (%.4f, %.4f) -> (%.4f, %.4f) %.4f mm" % (
+                    _short(net), RR.LAYERS[L], p[0], p[1], e[0], e[1], d))
+    return notes
+
+
 def planned_lanes(R, pads, table=None, serving=False, stage=None):
     """Lay the table's lanes (gen/rc3_lanes.json, or `table`).  Returns (laid, [refused names]).
     stage (Pod layout agent 13): only the lanes whose "stage" key is this ("rails": laid by gen/routes.autoroute right
@@ -475,6 +545,15 @@ def planned_lanes(R, pads, table=None, serving=False, stage=None):
             print("   LANE REFUSED %s (%s / %s): %s (%.0f s)" % (name, lane["pair"][0], lane["pair"][1],
                                                               res["why"][:600], time.time() - t), flush=True)
             continue
+        # (agent 23f, 2026-12-17) "ghost_vias": [[x, y], ...]: the via bans a lane's search leaves where it laid and
+        # ripped trial vias (routing.Router._kill clears a via's ban only after freeze_vias()), set here on purpose for
+        # a pin row whose search no longer lays them, so all that is planned after the lane (rc3_slow's rows, the
+        # passives' fan-out) sees the grid it was planned on.  Same disc as Router.via's ban.  Inert without the field.
+        if lane.get("ghost_vias"):
+            import routing as _RT
+            for gx, gy in lane["ghost_vias"]:
+                R._novia(gx, gy, _RT.VIA[1] / 2 + _RT.VIA[1] / 2 + 0.25)
+            print("   lane %s: %d ghost via bans (the planned search's ripped trial vias)" % (name, len(lane["ghost_vias"])), flush=True)
         gk = lane.get("gnd", {})
         gv = lane_gnd_vias(R, (P_, N_), res.get("vias_xy", []), gk.get("reach"), gk.get("out"), gk.get("min")) \
             if lane.get("gnd_vias", True) else (0, 0, 0)
@@ -504,6 +583,18 @@ def planned_lanes(R, pads, table=None, serving=False, stage=None):
                                      for v in res.get("vias_xy", []))) if res["vias"] else "",
                   " ".join(res["fan"]), lpo, lpi, lno, lni, gv[0], gv[1], gv[2],
                   "; P29 window %d cells" % lifted if lifted else "", time.time() - t), flush=True)
+        # (agent 23f, 2026-12-17; the coordinator: fr5n's R720/R721 ground-via loss) "join_ends": mm.  A lane's fan-out
+        # starts from a grid cell on a planned stub, not on the stub's end (LOOP0 at U712: P's diagonal from (18.50,
+        # 75.20), the leg tie's end (18.48, 75.2862), 0.088 mm off; N's run 0.024 mm off): the copper overlaps, so KiCad
+        # sees it joined, but tidy.snap_ends later moves whichever loose end comes first in the board's UUID order (fr5n
+        # tilted P's planned stub 0.086 mm toward R720/R721's ground vias, which refill's drcfix then took out).  Here,
+        # once the lane is laid and logged, each loose end of the lane's own copper within join_ends mm of a loose end
+        # of its net's earlier copper on that layer is moved onto it (the planned end stays: fr5m's finished geometry),
+        # board track and router item alike (re-stamped in place: no item, and no UUID, is added).  Inert without it.
+        if lane.get("join_ends"):
+            nj = _join_ends(R, nets, n0, float(lane["join_ends"]))
+            print("   lane %s: %d fan-out end(s) joined onto planned ends (join_ends): %s" % (
+                name, len(nj), "; ".join(nj) or "none"), flush=True)
         laid += 1
     print("copper: %d planned lanes laid, %d refused%s (%s, %.0f s)" % (
         laid, len(refused), (": " + " ".join(refused)) if refused else "", tname, time.time() - t00), flush=True)

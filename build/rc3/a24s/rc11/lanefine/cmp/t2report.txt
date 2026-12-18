@@ -1,0 +1,134 @@
+== Test 2: finish/f_a24s_n2s517t2 (16_fields 806c6b682912) against finish/f_a23f_n2s517 (16_fields 1676ab429397), 20:01
+-- lane row (gates' pair_skew on 16_fields; agent 23's model at 6.0 mm a leg: half-spread 2.70 ps)
+   f_a23f_n2s517                      nominal 0.03 ps, corner range [0.1, 5.4], worst corner (half-spread round the midpoint) 5.4 vs 5.0 -> FAIL
+   f_a24s_n2s517t2                    nominal 0.33 ps, corner range [0.2, 2.7], worst corner (half-spread round the midpoint) 2.7 vs 5.0 -> PASS
+   3_tune's last lines:
+      lane match (midpoint): lane 0 - lane 1 +0.32 ps, corners -2.98 to +2.42 round it; aim +0.28 ps (worst corner 2.70), -0.04 ps to go
+      lane match (midpoint): corners [0.2, 2.7] ps
+-- T2 (3_tune/log.txt)
+   lane match (In2): GTP TX0 (lane 0's data): 3 trombones on its outer layers taken out, the straights restored: P -23.583 mm, N -23.583 mm
+   In2.Cu: a coupled bump 0.845 mm out to the east at (45.80, 55.15) on a 5.0 mm run of TX0_P / TX0_N (+1.690 mm a leg), In3 under it: SNS_CML 0.69
+   In2.Cu: a coupled bump 0.845 mm out to the east at (45.80, 53.15) on a 5.0 mm run of TX0_P / TX0_N (+1.690 mm a leg), In3 under it: R_GA 0.85
+   In2.Cu: a coupled bump 0.710 mm out to the west at (45.30, 49.79) on a 4.3 mm run of TX0_P / TX0_N (+1.420 mm a leg), In3 under it: +2V8_GNSS 0.58
+   In2.Cu: a coupled bump 0.600 mm out to the west at (45.30, 47.79) on a 4.3 mm run of TX0_P / TX0_N (+1.200 mm a leg), In3 under it: SZG_SDA 0.48
+   lane match (In2): GTP TX0: 4 coupled bumps on In2.Cu, +6.000 mm a leg (asked 6.00, room 7.10); other nets' In3 copper under them: R_GA 0.85 mm, SNS_CML 0.69 mm, +2V8_GNSS 0.58 mm, SZG_SDA 0.48 mm
+   F.Cu: a trombone 3.90 mm deep (+7.44 mm a leg, 0.30 mm clear) on a 11.8 mm coupled run of TX0_P / TX0_N
+   F.Cu: a trombone 3.90 mm deep (+7.44 mm a leg, 0.30 mm clear) on a 11.8 mm coupled run of TX0_P / TX0_N
+   F.Cu: a trombone 0.72 mm deep (+1.08 mm a leg, 0.30 mm clear) on a 11.8 mm coupled run of TX0_P / TX0_N
+   lane match (fine): +1.34 ps to go (under one 1.42 ps step)
+   lane match (fine): lane 0 +0.467 mm a leg, lane 1 +0.240 mm a leg on F.Cu: +1.34 ps between them
+-- gates against f_a23f_n2s517 ('*' = differs)
+   gate            a23f_n2s517           a24s_n2s517t2         
+   pieces          PASS                  PASS                   
+   pair_skew       FAIL                  PASS                  *
+   checks          FAIL                  FAIL                   
+   clk_clear       PASS                  PASS                   
+   analog_ref      FAIL                  FAIL                   
+   mask_dams       PASS                  PASS                   
+   anchor          PASS                  PASS                   
+   jlc             FAIL                  FAIL                   
+   pi_extract      info                  info                   
+   dc              PASS                  PASS                   
+   dc_pin          PASS                  PASS                   
+   pdn             FAIL                  FAIL                   
+   jitter          info                  info                   
+   cavity          PASS                  PASS                   
+   power_vias_dc   FAIL                  FAIL                   
+   heater_tj       PASS                  PASS                   
+   thermal         PASS                  PASS                   
+   rules           FAIL                  FAIL                   
+   return_vias     FAIL                  FAIL                   
+   in2             FAIL                  FAIL                   
+   gnss_keepout    PASS                  PASS                   
+   pair_planes     FAIL                  FAIL                   
+   labels          PASS                  PASS                   
+   detour          PASS                  PASS                   
+   fast_nb         PASS                  PASS                   
+   sheet           FAIL                  FAIL                   
+   drc             PASS                  PASS                   
+   necks           PASS                  PASS                   
+   gate lines that differ in text:
+     517: gate pair_skew     exit 1   FAIL  26 pairs and sums measured; 1 over the limit or not followed: lane match (data minus clock at the flip-flops, lane to lane) 
+     t2 : gate pair_skew     exit 0   PASS  26 pairs and sums measured; 0 over the limit or not followed 
+     517: gate checks        exit 1   FAIL  checks.py: 27 rules, 8 FAIL, 16 PASS, 3 info; 
+     t2 : gate checks        exit 1   FAIL  checks.py: 27 rules, 7 FAIL, 17 PASS, 3 info; 
+     517: gate pi_extract    exit -   info  24 zones, 11646 tracks, 2965 vias, 3264 pads, 995 footprints -> build/pi/pod_rc3_fin_f_a23f_n2s517.json 
+     t2 : gate pi_extract    exit -   info  24 zones, 11653 tracks, 2964 vias, 3264 pads, 995 footprints -> build/pi/pod_rc3_fin_f_a24s_n2s517t2.json 
+     517: gate power_vias_dc exit 1   FAIL  power_vias by dc.py: 2 of 77 items left (75 cleared by the solved current) 
+     t2 : gate power_vias_dc exit 1   FAIL  power_vias by dc.py: 2 of 78 items left (76 cleared by the solved current) 
+-- pair_skew per pair (skewcmp 517 -> t2); |d skew| > 0.1 ps on any pair but TX0 and the lane row is a failure
+   pair                                                             skew A   skew B  d skew   d P ps  d N ps   limit  pass A/B
+   TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)                        -0.64    -0.64   +0.00    +0.00   +0.00    5.33  True/True
+   TX clock, lane 1 (Q2 to U301 CLK)                                  0.05     0.05   +0.00    +0.00   +0.00    5.33  True/True
+   sampler clock, lane 0 (Q1 to U710 CLK)                            -0.00    -0.00   +0.00    +0.00   +0.00    5.33  True/True
+   sampler clock, lane 1 (Q3 to U810 CLK)                            -0.01    -0.01   +0.00    +0.00   +0.00    5.33  True/True
+   PLL RFoutA to ADCLK944 CLK                                         0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   PLL RFoutB to LMK1D1204 IN0                                      -22.78   -22.78   +0.00    +0.00   +0.00  170.67  True/True
+   REFCLK (LMK1D1204 OUT0 to J1)                                     -0.16    -0.16   +0.00    +0.00   +0.00  170.67  True/True
+   P2C_CLK (OUT1 to J1)                                              23.98    23.98   +0.00    +0.00   +0.00  170.67  True/True
+   REFCLK2 (OUT2 to its test jack, N to its 49.9 ohm)                35.59    35.59   +0.00    +0.00   +0.00  170.67  True/True
+   bypass links R143/R144 to PLL OSCin (200 MHz, the top of REF I    86.93    86.93   +0.00    +0.00   +0.00  100.00  True/True
+   GTP TX0 (J1 to U201 D)                                             0.00     0.01   +0.01    -1.12   -1.13    5.33  True/True
+   GTP TX1 (J1 to U301 D)                                            -0.30    -0.30   +0.00    -1.48   -1.48    5.33  True/True
+   GTP RX0 (mux U711 to J1)                                           0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   GTP RX1 (mux U811 to J1)                                          -0.02    -0.02   +0.00    +0.00   +0.00    5.33  True/True
+   loopback, lane 0 (U201 Q to tap switch U712)                       0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   loopback, lane 1 (U301 Q to tap switch U812)                       0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   loop line, lane 0 (U712 B0 to mux U711 B0)                         0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   loop line, lane 1 (U812 B0 to mux U811 B0)                        -1.11    -1.11   +0.00    +0.00   +0.00    5.33  True/True
+   sampler 0 output to mux U711                                       0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   sampler 1 output to mux U811                                       0.02     0.02   +0.00    +0.00   +0.00    5.33  True/True
+   TX flip-flop A legs (U201 Q to the balun)                          0.03     0.03   +0.00    +0.00   +0.00    5.33  True/True
+   TX flip-flop B legs (U301 Q to the balun)                          0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   loopback 0 + RX0 (U201 Q to J1 through U712, U711)                 0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   loopback 1 + RX1 (U301 Q to J1 through U812, U811)                -1.13    -1.13   +0.00    +0.00   +0.00    5.33  True/True
+   sampler 0 + RX0 (U710 Q to J1 through U711)                        0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   sampler 1 + RX1 (U810 Q to J1 through U811)                        0.00     0.00   +0.00    +0.00   +0.00    5.33  True/True
+   pairs changed (|d skew| >= 0.01 ps): 1 of 26; largest: GTP TX0 (J1 to U201 D) +0.01 ps
+   lane row lane match (data minus clock at the flip-flops, lane to lane): mismatch A 0.03 B 0.33 ps (limit 5.00), pass False/True
+   failed A: lane match (data minus clock at the flip-flops, lane to lane)
+   failed B: 
+   same failed list: False
+   pairs other than TX0 moved by more than 0.1 ps: none
+-- checks with their bases (517 first)
+   drc:
+      gate drc           exit 0   PASS  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net; sheets frozen_hw_rc3_11 
+      gate drc           exit 0   PASS  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net; sheets frozen_hw_rc3_11 
+   necks:
+      gate necks         exit 0   PASS  PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-
+      gate necks         exit 0   PASS  PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-
+   fast_nb:
+      gate fast_nb       exit 0   PASS  fast_neighbours: 0 run(s) longer than 4.0 mm within 0.30 mm of a fast net (RC2.1's longest: 3.3 mm) 
+      gate fast_nb       exit 0   PASS  fast_neighbours: 0 run(s) longer than 4.0 mm within 0.30 mm of a fast net (RC2.1's longest: 3.3 mm) 
+   kicad_rails:
+      kicad_rails: 0 rail nets in pieces (none); 0 nets in pieces in all (KiCad's DRC on the run-rules fill)
+      kicad_rails: 0 rail nets in pieces (none); 0 nets in pieces in all (KiCad's DRC on the run-rules fill)
+   rail_cover:
+      rail_cover: 4 missing planned rail items on the last board (build/rc3/finish/f_a23f_n2s517/16_fields/DroneChirp-TXR.kicad_pcb)
+         +3V3_RF          vias   0  lines   3 (0.3 mm uncovered)  e.g. B.Cu (37.10,76.60)-(37.60,77.10) w0.25 +3V3_RF pocket; B.Cu (48.12,67.85)-(48.70,67.80
+         +3V3             vias   0  lines   1 (0.1 mm uncovered)  e.g. B.Cu (27.23,71.50)-(27.80,71.40) w0.15 +3V3 pocket
+      rail_cover: 4 missing planned rail items on the last board (build/rc3/finish/f_a24s_n2s517t2/16_fields/DroneChirp-TXR.kicad_pcb)
+         +3V3_RF          vias   0  lines   3 (0.3 mm uncovered)  e.g. B.Cu (37.10,76.60)-(37.60,77.10) w0.25 +3V3_RF pocket; B.Cu (48.12,67.85)-(48.70,67.80
+         +3V3             vias   0  lines   1 (0.1 mm uncovered)  e.g. B.Cu (27.23,71.50)-(27.80,71.40) w0.15 +3V3 pocket
+   fanout_moves:
+      fanout_moves: 10 moved > 0.30 mm, 0 left without a fan-out via (1 on low-noise rails)
+      fanout_moves: 10 moved > 0.30 mm, 0 left without a fan-out via (1 on low-noise rails)
+      the same refs
+   rules_check stitch (gates/jlc.json):
+      f_a23f_n2s517: FAIL 24 nets; 24 fast / RF nets with points over 3.0 mm from a ground via (sampled every 0.5 mm; ball fi
+      f_a24s_n2s517t2: FAIL 24 nets; 24 fast / RF nets with points over 3.0 mm from a ground via (sampled every 0.5 mm; ball fi
+      differs: TX1_N              517 class DIFF, points 1, worst_mm 3.02, at [63.78, 46.89, 'F.Cu'] | t2 class DIFF, points 1, worst_mm 3.02, at [63.78, 46.88, 'F.Cu']
+      (rows listed: 517 25, t2 25)
+-- nets changed (tracks and vias by content, 517 -> t2), the clock pairs item by item
+   +2V5_CML                 A only   2, B only   0 (vias 1/0); track length B - A: F.Cu -1.400
+   +3V3_PLL                 A only   5, B only   5 (vias 0/0); track length B - A: 0
+   +3V3_RF                  A only   3, B only   3 (vias 0/0); track length B - A: 0
+   GND                      A only   2, B only   2 (vias 2/2); track length B - A: 0
+   TX0_N                    A only  29, B only  37 (vias 0/0); track length B - A: F.Cu -7.399, In2.Cu +6.000
+   TX0_P                    A only  29, B only  37 (vias 0/0); track length B - A: F.Cu -7.399, In2.Cu +6.000
+   TX1_N                    A only   5, B only   1 (vias 0/0); track length B - A: F.Cu -0.240
+   TX1_P                    A only   5, B only   1 (vias 0/0); track length B - A: F.Cu -0.240
+   nets differing: 8 of 555
+   clock pairs' nets (TX clock / sampler clock rows): CLK_Q0P, CLK_Q2P, CLK_S0_N, CLK_S0_P, CLK_S1_N, CLK_S1_P, G0_CK, G0_CKB, G1_CK, G1_CKB, Net-(U103-Q0_N), Net-(U103-Q2_N), Net-(U201-CLK), Net-(U201-CLK_N), Net-(U301-CLK), Net-(U301-CLK_N)
+   clock nets changed: none (every item the same)
+-- fix_necks version: fix_necks version by the clean log's fix order (15_clean): v2e (its 4 GND fixes first: the sorted order); FIXED order: GND GND GND GND +3V3 +3V3_RF +3V3_SZG G1_VT LOOP1_P ; clean board saved 19:39:36 

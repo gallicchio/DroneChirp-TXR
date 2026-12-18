@@ -331,8 +331,16 @@ class Router:
             # self.items[n0:] touch only it).  self._seg_at indexes the stamped tracks by that key.
             if not hasattr(self, "_seg_at"):
                 self._seg_at = {}
-            k = (net, L, tuple(sorted(((round(a[0], 3), round(a[1], 3)), (round(b[0], 3), round(b[1], 3))))),
-                 round(width, 3))
+            if os.environ.get("DRONECHIRP_TRACK_NOSTACK_NM") == "1":
+                # (pod agent 24, 2026-12-17; fr5m, the coordinator: v4's key back behind a flag) the key in KiCad's
+                # integer nm, as the board stores the ends and width: two ends that round to the same 0.001 mm but
+                # differ in nm (or the reverse, across a rounding edge) are told apart as KiCad tells them.  Unset:
+                # the millimetre key fr5l was built with (v3).
+                pa, pb = self.P(*a), self.P(*b)
+                k = (net, L, tuple(sorted(((pa.x, pa.y), (pb.x, pb.y)))), pcbnew.FromMM(width))
+            else:
+                k = (net, L, tuple(sorted(((round(a[0], 3), round(a[1], 3)), (round(b[0], 3), round(b[1], 3))))),
+                     round(width, 3))
             i = self._seg_at.get(k)
             if i is not None and self.items[i].what == "track" and self.items[i].obj is not None:
                 self.n_track_stacked = getattr(self, "n_track_stacked", 0) + 1

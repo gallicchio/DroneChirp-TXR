@@ -315,7 +315,8 @@ ANCHORS.update({
     "U907": at(37.50, 21.00, 0, "B"),
     "J404": at(75.50, 151.50, 0),
     "U415": at(71.30, 147.80, 0),            # its output (pin 4) toward J404
-    "R455": at(67.00, 143.50, 90),           # S_TRIG's 10 k (the placer had put it on D301's planned line)
+    "R455": at(75.60, 139.20, 0),            # S_TRIG's 10 k (the placer had put it on D301's planned line; fr5m, agent 23f:
+                                             # out of J301's bridge, north of its slot, beside S_TRIG's trunk; silk G5)
     # J104's OUT2 parts beside the jack, on the bottom (2026-11-25: the rules had put the P leg's 100 nF 11 mm off)
     "C151": at(52.15, 68.50, 0, "B"),
     "C150": at(42.75, 64.00, 90, "B"),

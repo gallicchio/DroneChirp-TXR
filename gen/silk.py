@@ -65,6 +65,12 @@ REF_SLACK = 0.5               # mm: a reference no nearer another part than its 
 REF_OWN_TOL = 0.09            # mm: owned outright (the audit flags past 0.1; a spot on the 0.1 mm ring is at 0.1 exactly)
 PIN_LABELS = ("J406", "J901", "J902")               # the JST-GH ports: each pin named next to itself
 PIN_REACH = 1.0               # mm: how far past the pads' ends (or the body) a pin label's row may start
+# (agent 23f, 2026-12-16; fr5m silk costing) DRONECHIRP_SILK_FARPAD=1: a fourth way, "far face, pad side": on the other face,
+# past the pads' ends, the labels' near ends in a line up to PIN_REACH out, as "pad side" (J406: its "far face" strip within
+# 3 mm of the pins has R448 and U905 0.5 mm in the way; past the pad ends, 3.25-10.75 x 20.7-25.2, B is bare)
+FARPAD = _os_fix.environ.get("DRONECHIRP_SILK_FARPAD") == "1"
+def FARPAD_WAY(other, pad_end, sgn):
+    return (("far face, pad side", other, pad_end, sgn, False),) if FARPAD else ()
 TP_BOX = _os_fix.environ.get("DRONECHIRP_SILK_TP_BOX", "ring")    # a test pad's extent for its name: "ring" (its pad and
                                                     # its silk ring, what shows of it) or "pad"
 
@@ -1278,7 +1284,7 @@ def place_pins(board, fields, outline, out=print):
         step = _mm(0.1)
         for way, layer, base, s, centred in (("pad side", mine, pad_end, sgn, False),
                                              ("cable side", mine, body_end, -sgn, False),
-                                             ("far face", other, (pc if along_x else pc), sgn, True)):
+                                             ("far face", other, (pc if along_x else pc), sgn, True)) + FARPAD_WAY(other, pad_end, sgn):
             for size in SIZES:
                 if way == "far face":
                     offs = sorted(range(-12, 13), key=lambda k: (abs(k), -k))
