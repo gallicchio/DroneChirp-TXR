@@ -105,9 +105,14 @@ Read these, in this order:
     - SNAP_GEOM (flag off);
     - the release gen: fr5n2's 8 package files plus tune.py a213a08c4d3e. The idtest plan test from main's gen
       equals a24s_fr5n2 on every line, and on boardcmp 22879/22879.
-  - **Running:**
-    - R1 (ticket 11, fr5n2 517) and R2 (ticket 12, 518): seeded, with LANE_FINE and IN2 6.0.
-    - Agent 23's release S6 table on R1 (build/rc3/a23/s6/rel/s6r1.sh): every row is either measured on R1 or
+  - **Done (23:43-23:45):** R1 (ticket 11, fr5n2 517; 16_fields 70758afa0a0c) and R2 (ticket 12, 518;
+    8b5530188959): seeded, with LANE_FINE and IN2 6.0.
+    - On both, the lane row reads [0.2, 2.7] against 5.0, PASS.
+    - Every other gate status equals 517's and 518's. Their only differences are widen_net widths and 2 stitch vias,
+      with no clock net.
+    - R1 has back the +2V5_CML pair via that ticket 9 lacked.
+    - Recorded in DECISIONS (4c2e9e7).
+  - **Running:** agent 23's release S6 table on R1 (build/rc3/a23/s6/rel/s6r1.sh): every row is either measured on R1 or
       carried by box identity at 1 um. Rows 3-6 are being re-measured on ticket 9's board to carry.
   - **Then the release dry run:**
     - release_hug.sh c00ffb3c4205 writes min_connection 0.127 into the release .kicad_pro and needs KiCad DRC 0 there;
