@@ -5412,3 +5412,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     1. Agent 23's release S6 table (rel/R1/TABLE.md, under ruling R1).
     2. Then the release dry run on R1 with release_hug.sh: min_connection 0.127 in out/, and KiCad DRC 0 on
        in/ and out/.
+- **The release_hug rehearsal on R1 is clean. The real release run waits for R1's S6 table (coordinator, 2026-12-18 00:10 by `date`).**
+  - **The run:** release_hug.sh c00ffb3c4205 on f_a24s_n2s517r1/16_fields, DATE 2026-12-17, into the scratch folder
+    build/rc3/a24s/rc11/release_dry/r1_rehearsal/ only. The release folder was not written.
+  - **min_connection:** out/ and hw/ have 0.127 (one key edited); in/ keeps 0.0.
+  - **KiCad DRC --severity-all:** 0/0/0 on in/ (at 0.0) and on out/ (at 0.127). On hw/, gates.sh's drc reads 0 items
+    against frozen_hw_rc3_11, and necks PASS.
+  - **Silk:** copper_same 15795/15795, 0 differ. SILK_FARPAD is in effect. 452 references placed (s514's dry run
+    451).
+  - **Hug and stamps:** hug_verify reads "B is A moved". STAMPS OK: every date reads 2026-12-17.
+  - **Gates on hw/** (tag rc3_rel_r1_rehearsal): every status equals R1's finish gates except two. anchor goes to FAIL,
+    because the hug moves every part by 5.000 mm; the hugged-frame ruling reads anchor from the un-hugged gates. sheet
+    goes to PASS.
+  - **For the real run:** copy only .kicad_pcb, .kicad_pro, .kicad_dru and checks/ from hw/. Leave out .kicad_prl,
+    which KiCad writes, and .pkl. Give DATE explicitly.
