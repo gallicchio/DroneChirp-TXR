@@ -5708,3 +5708,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       - C3174373 (MMCX) read 401 in stock.
       - The cost lines in README.md:62, DETAILS.md:135 and PLAN.md:401 now carry these figures and rc3_11.
         doc_check: 0 stale.
+- **The ECP5 resumes: rp18 is generated in scratch and is exactly 19.c's corrections (coordinator, 2026-12-18 09:36 by `date`).**
+  - **Why now:** the ECP5 was paused until the pod's RC3 was upload-ready (its docs/HANDOFF.md). RC3 is installed,
+    and only the owner's order decision remains.
+  - **E1** (agent 24, build/rc3/a24s/e1; the ECP5 repo untouched at a7b11fa, netlist still 282cd7d1):
+    - rp18 has netlist md5 0da37bf3. Against rp17: 1,411 parts, 1,118 nets, 4,611 pins, 0 parts added or removed,
+      and 0 pin-net changes. The one difference is J101's value, +4 -> +6 dBm.
+    - Of the 12 sheets, 11 are byte-identical. signal's 3 lines change: J101's value, the REF IN note, and LOOP_NOTE,
+      which now carries the ECP5's own 5.0 GHz loop: 102 kHz, 60 deg, 151 fs at 125 MHz.
+    - The .lpf's ref_mon_p goes 10 -> 125 MHz. gen/lpf.py already said 125 (e0ddd30); only the committed .lpf was
+      stale. The coordinator checked both.
+    - **Reproduction check:** e939ace's four gen files reproduce rp17's sub-sheets byte for byte.
+    - **Checks, rp18 against rp17's counts in the same tree:**
+      - ERC 0 on 12 sheets;
+      - pin_audit PASS, 858/77/53 rows;
+      - net_check 273 of 273 paths, 0 problems;
+      - doc_check 67 claims, 0 stale.
+  - **Correction:** the pod's HANDOFF section 4 called the REF_MON change a filter retune. There is no parts change:
+    it is the .lpf constraint. Section 4 is corrected.
+  - **The resume order is adopted** (HANDOFF section 4): the 1.2 ohm heater strings first (24 value changes if adopted,
+    frozen once as rp18), then kicad_pieces, the tidy fixes, the negotiate trial, the route, necks, and silk.
+  - **Disk:** md0 is at 97% (139 GB free, shared). The pod's build/ is 58 GB: finish/ 14 GB in 102 trees, runs/
+    17 GB in 522. Superseded trees are pruned to their boards and logs from a reviewed keep-list (ticket H1).

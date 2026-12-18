@@ -755,18 +755,29 @@ build/rc3/a22_pgids.txt was checked.*
    - **The uncoupled stretches** (section 3 step 4).
    - **Optional:** R1's row in THERMAL.md section 16.
 
-## 4. The ECP5, paused
+## 4. The ECP5, resuming (2026-12-18: the pod's RC3 is installed, so its pause condition is met)
 
 - **Its last routed board is from 2026-11-26** (8 layers, netlist rp17). Its generator sources were corrected on
   2026-12-09, but hardware/ was not regenerated:
-  - REF IN at +6 dBm;
-  - REF_MON's filter tuned to 125 MHz;
+  - REF IN at +6 dBm (J101's value);
+  - REF_MON's .lpf timing constraint at 125 MHz (gen/lpf.py CLOCKS; the REF_MON parts don't change);
   - LOOP_NOTE;
-  - sim/power_paths.py.
-- **At its resume, the netlist rp18 must carry those changes** (HANDOFF_ROUTING 19.c). A REF_MON filter tuned for
-  10 MHz starves the reference counter at 125 MHz.
-- **Decided at the resume:** the 1.2 ohm heater strings, against its power budget, and the heater gains on its frozen
-  placement.
+  - sim/power_paths.py (a sim source change, no netlist effect).
+- **rp18 is generated in scratch** (ticket E1, build/rc3/a24s/e1; DECISIONS 2026-12-18).
+  - Against rp17: the same 1,411 parts and 1,118 nets, with 1 netlist difference (J101's value).
+  - Sheets: signal's three text lines change. The .lpf: ref_mon_p goes 10 -> 125 MHz.
+  - ERC 0, pin_audit, net_check and doc_check all equal rp17's counts.
+  - Not yet installed in the ECP5's hardware/. Installing it also changes the 12 title-block dates.
+- **The resume's order** (agent 24's proposal, adopted):
+  1. Decide the 1.2 ohm heater strings first, since they are the only netlist change, so rp18 is frozen once.
+  2. Port tools/rc3/kicad_pieces.py.
+  3. The tidy fixes: merge_close_vias twin dedup, the near-miss join_clear, TIDY_GUARD, and a DRC shorts gate.
+  4. Trial negotiate's walled-set stage on REF_MON_P/N, OUT3_N and DLY_OUT.
+  5. Route.
+  6. neck_gate, min_connection 0.127 and fix_necks.
+  7. The silk pass: identity block, the U1003/U1001 moves, and the 36 jack labels.
+- **Decided at the resume (step 1 above):** the 1.2 ohm heater strings, against its power budget and the cold-end
+  window, and the heater gains on its frozen placement.
 - **An untried router option** from the 6-layer experiments (build/la7/exp/, 2026-11-27):
   - gen/negotiate.py gives each long net one soft search at NEG_POP and then, with NEG_SKIP_BUDGET's default, never
     tries it again. A per-net soft budget scaled by span was proposed and never built.
