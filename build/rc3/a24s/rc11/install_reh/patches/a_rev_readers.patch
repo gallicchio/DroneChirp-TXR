@@ -1,0 +1,212 @@
+--- a/firmware/Makefile
++++ b/firmware/Makefile
+@@ -65,14 +65,14 @@
+ gen:
+ 	$(PYTHON) tools/lmx2572_regs.py
+ 	$(PYTHON) tools/make_dna.py
+-	$(PYTHON) tools/heater_design.py
++	DRONECHIRP_REV=rc21 $(PYTHON) tools/heater_design.py
+ 	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py
+ 	$(PYTHON) tools/band_table.py
+ 
+ check-gen:
+ 	$(PYTHON) tools/lmx2572_regs.py --check
+ 	$(PYTHON) tools/make_dna.py --check
+-	$(PYTHON) tools/heater_design.py --check
++	DRONECHIRP_REV=rc21 $(PYTHON) tools/heater_design.py --check
+ 	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py --check
+ 	$(PYTHON) tools/band_table.py --check
+ 
+--- a/firmware/tools/heater_design.py
++++ b/firmware/tools/heater_design.py
+@@ -69,7 +69,9 @@
+ LAYOUT_COVER = os.path.join(ROOT, "build", "thermal_layout_revb_cover.json")
+ if os.path.exists(LAYOUT_COVER):
+     LAYOUT = LAYOUT_COVER
+-REV = os.environ.get("DRONECHIRP_REV", "rc21").lower()  # sim/thermal.py reads the same variable for the strings
++sys.path.insert(0, os.path.join(ROOT, "gen"))
++import rev as _REV  # noqa: E402  (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
++REV = (os.environ.get("DRONECHIRP_REV") or _REV.REV).lower()  # sim/thermal.py follows the same switch for the strings
+ if REV not in ("rc21", "rc3"):
+     raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
+ if REV == "rc3":
+--- a/gen/board_info.py
++++ b/gen/board_info.py
+@@ -44,7 +44,8 @@
+ SHEET = dict(paper="User", size=(140.0, 225.0), rule="hug", origin=(30.0, 15.0),
+              title=TITLE, rev=REV + " RC2.1", date="2026-11-27", company=AUTHORS,
+              comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 155.5 mm, 6 layers", LICENCE, "https://" + URL])
+-if os.environ.get("DRONECHIRP_REV", "") == "rc3":     # (gen/rev.py: an RC3 build names itself on its sheet and its back)
++import rev as _REV                      # noqa: E402  (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
++if _REV.RC3:                            # (gen/rev.py: an RC3 build names itself on its sheet and its back)
+     SHEET = dict(SHEET, rev=REV + " RC3", date="2026-12-01",       # (2026-12-09, the consistency audit: RC3's length)
+                  comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers"] + SHEET["comments"][1:])
+ ORIGIN = SHEET["origin"]                # the board's top-left corner on KiCad's page
+@@ -58,7 +59,7 @@
+ # first 100 cm2 at JLCPCB's 6-layer base, rising to about $0.06 a cm2 a board on large panels; ENIG), no via-in-pad, the T
+ PCB_LAYERS = 6                          # JLC06161H-7628 since round seven (2026-11-25), DroneChirp-ECP5's stack
+ VIA_IN_PAD = False
+-OUTLINE_DESC = ("an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1)" if os.environ.get("DRONECHIRP_REV", "") == "rc3"
++OUTLINE_DESC = ("an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1)" if _REV.RC3
+                 else "an 80 x 155.5 mm T (a 50 mm tongue over the Brain-1)")      # (2026-12-09: RC3's length)
+ PCB_MODEL = dict(ref_price=60.0, ref_area_cm2=100.0, per_m2_low=300.0, per_m2_high=900.0, enig_extra=(0.0, 25.0),
+                  via_in_pad=(0.0, 40.0))
+--- a/gen/board.py
++++ b/gen/board.py
+@@ -600,7 +600,8 @@
+         board.Save(PCB)
+         set_sheet_paper()
+         raise SystemExit("board: the placement plan and pcbnew disagree; fix gen/placement.py's model")
+-    if os.environ.get("DRONECHIRP_REV") == "rc3":
++    import rev
++    if rev.RC3:                                     # (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
+         # (Pod layout agent 19, 2026-12-09; the CostasLink-FMC lesson, the coordinator's finish checklist item 1) every
+         # part at its frozen placement row, or the run stops before routing (tools/rc3/anchor_check.py)
+         sys.path.insert(0, os.path.join(ROOT, "tools", "rc3"))
+--- a/gen/rev.py
++++ b/gen/rev.py
+@@ -6,9 +6,21 @@
+ 
+     DRONECHIRP_REV=rc3      set by tools/rc3/launch.sh for an RC3 build (and by hand for mech/ or sim/ on RC3's outline)
+ 
+-When RC3 becomes the board in hardware/, the default flips here and nowhere else.
++When RC3 becomes the board in hardware/, the default flips here and nowhere else: DEFAULT below.
++
++(pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8) Every reader follows this file:
++- Python in gen/ imports rev; sim/thermal.py, sim/thermal_timing.py and firmware/tools/heater_design.py put gen/ on
++  their path and import it; sim/pi/cases_pod.py (shared with DroneChirp-ECP5) loads it by its path;
++- shell scripts run `python3 gen/rev.py`, which prints rc3 or rc21.
++DRONECHIRP_REV=rc3 builds RC3 and DRONECHIRP_REV=rc21 builds RC2.1 whatever the default; unset or empty gives DEFAULT;
++any other value is read as RC2.1 (the rule before this file had a default).
+ """
+ import os
+ 
+-RC3 = os.environ.get("DRONECHIRP_REV", "") == "rc3"
++DEFAULT = "rc21"                        # the board in hardware/: RC2.1 (flips to "rc3" when RC3 is installed)
++RC3 = (os.environ.get("DRONECHIRP_REV", "") or DEFAULT) == "rc3"
+ NAME = "RC3" if RC3 else "RC2.1"
++REV = "rc3" if RC3 else "rc21"          # the value a shell script compares
++
++if __name__ == "__main__":
++    print(REV)
+--- a/sim/pi/cases_pod.py
++++ b/sim/pi/cases_pod.py
+@@ -138,7 +138,20 @@
+ #     converters (U416, U417) and the two HD3SS3212 tap switches (U712, U812) on +3V3_RF.  The INA3221 U410 stays on
+ #     +3V3 (its VS, pin 4, in RC2.1 and RC3 alike); its pin 14 on +3V3_RF is IN-2, the rail's sense input, which draws
+ #     10 uA at most (ina3221 7.5: input bias current at IN-, 10 uA || 670 k).
+-RC3 = os.environ.get("DRONECHIRP_REV", "") == "rc3"
++def _rev_rc3():
++    """gen/rev.py's switch, loaded by its path (docs/HANDOFF.md 3.8: every reader follows it).  A repo without
++    gen/rev.py (DroneChirp-ECP5, which shares this file) keeps the variable's own rule."""
++    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, "gen", "rev.py")
++    if not os.path.exists(p):
++        return os.environ.get("DRONECHIRP_REV", "") == "rc3"
++    import importlib.util
++    spec = importlib.util.spec_from_file_location("_dronechirp_rev", p)
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod.RC3
++
++
++RC3 = _rev_rc3()
+ RC3_GROUP_A = 0.50                  # a 5 V group's design current (1.5 ohm strings, 2.5 W)
+ RC3_GROUP1_A = 0.75                 # the 3.3 V group (2.5 W at 3.3 V)
+ TPS22975_RON = 0.023                # TPS22975N on-resistance, ohm: 16 mohm typical at 5 V, the high-temperature maximum
+--- a/sim/thermal.py
++++ b/sim/thermal.py
+@@ -388,7 +388,8 @@
+ # RC3 (DRONECHIRP_REV=rc3, gen/rev.py's switch; Thermal agent T2, 2026-12-01): five 1.5 ohm resistors, 0.50 A, 2.5 W a
+ # group.  The model keeps every group's heat split as a 5 V string's; group 1's 3.3 V string (five 0.56 ohm) puts a
+ # little more of its heat in its pass device (docs/THERMAL.md 12).
+-if os.environ.get("DRONECHIRP_REV", "") == "rc3":
++import rev as _REV  # noqa: E402  (gen/rev.py, the one switch, on the path above; docs/HANDOFF.md 3.8)
++if _REV.RC3:
+     R_STRING = 7.5
+ 
+ 
+--- a/sim/thermal_timing.py
++++ b/sim/thermal_timing.py
+@@ -240,7 +240,8 @@
+ # (the consistency audit, 2026-12-09) the pod's RC3 has no squarer: the LTC6957-1 (U101) is DNP and REF IN reaches the
+ # LMX2572's OSCin through bypass links (docs/review/DECISIONS.md, Prompt 62), so P1 drops its term there (docs/THERMAL.md
+ # 8.1 noted the error, high). The LMX2572's own input buffer is inside its 2.5 ps/C sibling figure. RC2.1 keeps it.
+-SQUARER_FITTED = os.environ.get("DRONECHIRP_REV", "") != "rc3"
++import rev as _REV  # noqa: E402  (gen/rev.py, the one switch: thermal_layout put gen/ on the path; docs/HANDOFF.md 3.8)
++SQUARER_FITTED = not _REV.RC3
+ 
+ 
+ def paths(P):
+--- a/tools/podfix/heater_tj_plate.py
++++ b/tools/podfix/heater_tj_plate.py
+@@ -10,7 +10,9 @@
+ placement's.  Without them it is RC2.1's, unchanged."""
+ import os, sys, json
+ import numpy as np
+-ROOT = os.path.expanduser("~/pcbs/DroneChirp-TXR")
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # (pod agent 24, 2026-12-18;
++# docs/HANDOFF.md 3.8) this file's own repository: it was ~/pcbs/DroneChirp-TXR, so a copy of the repository read
++# main's sim/ and gen/, and main's gen/rev.py switch with them
+ sys.path.insert(0, os.path.join(ROOT, "sim")); sys.path.insert(0, os.path.join(ROOT, "gen"))
+ import thermal_layout as TL
+ TH = TL.TH
+--- a/tools/podfix/heater_tj.sh
++++ b/tools/podfix/heater_tj.sh
+@@ -4,7 +4,8 @@
+ # (heater_tj_plate.py, with $THERMAL_BRIDGES and $THERMAL_PLACEMENT; default build/placement.json, which must place the
+ # Q50x where the board has them), the collector copper (heater_tj_dump.py) and Tj (heater_tj.py: 125 C at 5.5 V, k 0.30).
+ # Writes OUTDIR/{bridges.json, plate_5v0.json, plate_5v5.json, tj_dump.json, tj.json, tj.txt}; exits 1 if the gate fails.
+-# DRONECHIRP_REV=rc3: RC3's two-line gate instead (heater_tj.py --two-line; docs/THERMAL.md 15).
++# RC3 by gen/rev.py (DRONECHIRP_REV; docs/HANDOFF.md 3.8): RC3's two-line gate instead (heater_tj.py --two-line;
++# docs/THERMAL.md 15).
+ set -e
+ B=$(readlink -f $1); O=$2; BR=${3:-}; PL=${4:-}
+ M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); SC=$M/tools/podfix
+@@ -24,7 +25,7 @@
+         sys.exit("heater_tj.sh: %s is at %s on the board but at %s in %s" % (r, a, b, sys.argv[2]))
+ print("heater_tj.sh: the Q50x stand where %s puts them" % sys.argv[2])
+ PY
+-if [ "${DRONECHIRP_REV:-}" = rc3 ]; then
++if [ "$(python3 $M/gen/rev.py)" = rc3 ]; then
+   # RC3 (Thermal agent T2, 2026-12-01): the two-line gate at 5.5 V, the set points 58, 65 and 70 C ($LAYOUT, if set,
+   # places the heaters as a saved layout; else the placement)
+   for t in 58 65 70; do TSET=$t python3 $SC/heater_tj_plate.py 5.5 $O/plate_5v5_t$t.json > $O/plate_5v5_t$t.log 2>&1 & done
+--- a/tools/podfix/thermal_gate.sh
++++ b/tools/podfix/thermal_gate.sh
+@@ -19,8 +19,9 @@
+ export THERMAL_BRIDGES=$(readlink -f $BR) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+ if [ -n "$PL" ]; then export THERMAL_PLACEMENT=$(readlink -f $PL); else export THERMAL_PLACEMENT=; fi
+ set +e
+-CAP=$(python3 -c "import json, os; b = json.load(open('build/budget.json')); p = b['power'] if os.environ.get('DRONECHIRP_REV', '') == 'rc3' else b.get('power_rc21', b['power']); print('%g' % p['heater_max_w'])") || { echo "thermal_gate: no heater total in build/budget.json"; exit 2; }
+-echo "thermal_gate: heaters' total $CAP W (build/budget.json, ${DRONECHIRP_REV:-rc21})" > $O/cap.txt
++REVV=$(python3 gen/rev.py)   # (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
++CAP=$(python3 -c "import json, sys; b = json.load(open('build/budget.json')); p = b['power'] if sys.argv[1] == 'rc3' else b.get('power_rc21', b['power']); print('%g' % p['heater_max_w'])" $REVV) || { echo "thermal_gate: no heater total in build/budget.json"; exit 2; }
++echo "thermal_gate: heaters' total $CAP W (build/budget.json, $REVV)" > $O/cap.txt
+ python3 sim/thermal_timing.py --show placed --zone-h 3.84,3.84 --cap-total $CAP --gate --json $O/p2f.json > $O/p2f.log 2>&1
+ rc=$?
+ grep -E '^P1 |^P2f|^P2 |^P3 |^L[csM]? +level|^GATE' $O/p2f.log | cut -c1-170
+--- a/tools/rc3/fill_planned.sh
++++ b/tools/rc3/fill_planned.sh
+@@ -10,7 +10,10 @@
+ M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+ KP="nice -n 15 $HOME/.local/kicad10/AppDir/AppRun python3.11"
+ mkdir -p "$D"; D=$(readlink -f "$D")
+-(cd "$R" && DRONECHIRP_REV=$(grep -o 'DRONECHIRP_REV=[a-z0-9]*' run.sh | head -1 | cut -d= -f2) \
++V=$(cd "$R" && grep -o 'DRONECHIRP_REV=[a-z0-9]*' run.sh | head -1 | cut -d= -f2 || true)
++# (pod agent 24, 2026-12-18; HANDOFF 3.8) a run.sh that names no revision is RC2.1's, explicitly, so gen/rev.py's
++# default flip leaves it so
++(cd "$R" && DRONECHIRP_REV=${V:-rc21} \
+     python3 -c "import sys; sys.path.insert(0, 'gen'); import project; project.write('$D')" > /dev/null)
+ cp "$B" "$D/DroneChirp-TXR.kicad_pcb"
+ # (agent 11) the run's own netlist beside the board, so tools/rc3/checks.py reads it and not hardware/'s (RC2.1's)
+--- a/tools/rc3/gates.sh
++++ b/tools/rc3/gates.sh
+@@ -48,6 +48,8 @@
+ ALLOW=${ANCHOR_ALLOW-TP424:moved by the finish (tp_ground)}
+ EM=${PI_PYTHON:-$HOME/.local/micromamba/envs/em/bin/python}          # shapely, for pair_planes
+ export DRONECHIRP_REV=${GATES_REV-rc3}   # (agent 21, 2026-12-10: GATES_REV= measures RC2.1 by the same gates; default rc3)
++[ -n "$DRONECHIRP_REV" ] || DRONECHIRP_REV=rc21   # (pod agent 24, 2026-12-18; HANDOFF 3.8) GATES_REV= and GATES_REV=rc21 both
++                                                  # name RC2.1 explicitly, so gen/rev.py's default flip leaves them RC2.1
+ . tools/rc3/gate_lib.sh
+ gl_init "$G/gate"
+ PI=$M/build/pi

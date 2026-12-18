@@ -1,0 +1,1368 @@
+diff --git a/.gitignore b/.gitignore
+index 46bf048..353e538 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -29,8 +29,11 @@
+ !/build/filter_rows_revb.json
+ !/build/part_tempco.json
+ !/build/bias_lb.json
+-# RC3's heater layout on placement 9e: firmware/tools/heater_design.py --check (make check-gen) reads it
++# RC3's heater layout on placement 9e (2026-12-09), kept as the record; firmware/tools/heater_design.py --check (make
++# check-gen) reads 10f14_q2's (2026-12-18) and the bridges it was solved with, R1's measured copper
+ !/build/thermal_layout_rc3_9e.json
++!/build/thermal_layout_rc3_q2.json
++!/build/thermal_bridges_rc3_r1.json
+ # RC3's frozen schematic set: the design source RC3 builds from until it is installed in hardware/ (the coordinator,
+ # 2026-12-09). Its 3D models and check outputs stay untracked.
+ !/build/rc3/
+diff --git a/build/thermal_bridges_rc3_r1.json b/build/thermal_bridges_rc3_r1.json
+new file mode 100644
+index 0000000..d209e13
+--- /dev/null
++++ b/build/thermal_bridges_rc3_r1.json
+@@ -0,0 +1,209 @@
++{
++ "cold": [
++  {
++   "x0": 11.0,
++   "x1": 18.0,
++   "fr": {
++    "fr_l1": 0.098,
++    "fr_l2": 0.742,
++    "fr_l3": 0.192,
++    "fr_l4": 0.138,
++    "fr_l5": 0.184,
++    "fr_l6": 0.114
++   },
++   "fills": {
++    "fr_l1": 0.0,
++    "fr_l2": 0.697,
++    "fr_l3": 0.027,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.07
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.098,
++    "fr_l2": 0.052,
++    "fr_l3": 0.192,
++    "fr_l4": 0.138,
++    "fr_l5": 0.184,
++    "fr_l6": 0.052
++   },
++   "table": "LANE"
++  },
++  {
++   "x0": 30.0,
++   "x1": 50.0,
++   "fr": {
++    "fr_l1": 0.124,
++    "fr_l2": 0.947,
++    "fr_l3": 0.085,
++    "fr_l4": 0.186,
++    "fr_l5": 0.231,
++    "fr_l6": 0.028
++   },
++   "fills": {
++    "fr_l1": 0.0,
++    "fr_l2": 0.922,
++    "fr_l3": 0.0,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.124,
++    "fr_l2": 0.028,
++    "fr_l3": 0.085,
++    "fr_l4": 0.186,
++    "fr_l5": 0.231,
++    "fr_l6": 0.028
++   },
++   "table": "CENTRE"
++  },
++  {
++   "x0": 62.0,
++   "x1": 69.0,
++   "fr": {
++    "fr_l1": 0.324,
++    "fr_l2": 0.912,
++    "fr_l3": 0.388,
++    "fr_l4": 0.16,
++    "fr_l5": 0.159,
++    "fr_l6": 0.002
++   },
++   "fills": {
++    "fr_l1": 0.0,
++    "fr_l2": 0.909,
++    "fr_l3": 0.343,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.324,
++    "fr_l2": 0.002,
++    "fr_l3": 0.388,
++    "fr_l4": 0.16,
++    "fr_l5": 0.159,
++    "fr_l6": 0.002
++   },
++   "table": "LANE"
++  }
++ ],
++ "sma": [
++  {
++   "x0": 12.0,
++   "x1": 16.0,
++   "fr": {
++    "fr_l1": 0.55,
++    "fr_l2": 0.85,
++    "fr_l3": 0.054,
++    "fr_l4": 0.054,
++    "fr_l5": 0.054,
++    "fr_l6": 0.054
++   },
++   "fills": {
++    "fr_l1": 0.512,
++    "fr_l2": 0.85,
++    "fr_l3": 0.0,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.091,
++    "fr_l2": 0.054,
++    "fr_l3": 0.054,
++    "fr_l4": 0.054,
++    "fr_l5": 0.054,
++    "fr_l6": 0.054
++   },
++   "table": "SMA_LINE"
++  },
++  {
++   "x0": 31.0,
++   "x1": 35.0,
++   "fr": {
++    "fr_l1": 0.073,
++    "fr_l2": 0.85,
++    "fr_l3": 0.019,
++    "fr_l4": 0.019,
++    "fr_l5": 0.019,
++    "fr_l6": 0.019
++   },
++   "fills": {
++    "fr_l1": 0.0,
++    "fr_l2": 0.85,
++    "fr_l3": 0.0,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.073,
++    "fr_l2": 0.019,
++    "fr_l3": 0.019,
++    "fr_l4": 0.019,
++    "fr_l5": 0.019,
++    "fr_l6": 0.019
++   },
++   "table": "SMA_LINE"
++  },
++  {
++   "x0": 45.0,
++   "x1": 49.0,
++   "fr": {
++    "fr_l1": 0.164,
++    "fr_l2": 0.85,
++    "fr_l3": 0.045,
++    "fr_l4": 0.045,
++    "fr_l5": 0.045,
++    "fr_l6": 0.045
++   },
++   "fills": {
++    "fr_l1": 0.0,
++    "fr_l2": 0.85,
++    "fr_l3": 0.0,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.164,
++    "fr_l2": 0.045,
++    "fr_l3": 0.045,
++    "fr_l4": 0.045,
++    "fr_l5": 0.045,
++    "fr_l6": 0.045
++   },
++   "table": "SMA_LINE"
++  },
++  {
++   "x0": 64.0,
++   "x1": 68.0,
++   "fr": {
++    "fr_l1": 0.55,
++    "fr_l2": 0.85,
++    "fr_l3": 0.054,
++    "fr_l4": 0.054,
++    "fr_l5": 0.054,
++    "fr_l6": 0.054
++   },
++   "fills": {
++    "fr_l1": 0.512,
++    "fr_l2": 0.85,
++    "fr_l3": 0.0,
++    "fr_l4": 0.0,
++    "fr_l5": 0.0,
++    "fr_l6": 0.0
++   },
++   "no_gnd_fill": {
++    "fr_l1": 0.091,
++    "fr_l2": 0.054,
++    "fr_l3": 0.054,
++    "fr_l4": 0.054,
++    "fr_l5": 0.054,
++    "fr_l6": 0.054
++   },
++   "table": "SMA_LINE"
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/build/thermal_layout_rc3_q2.json b/build/thermal_layout_rc3_q2.json
+new file mode 100644
+index 0000000..ba64474
+--- /dev/null
++++ b/build/thermal_layout_rc3_q2.json
+@@ -0,0 +1,921 @@
++{
++ "model": {
++  "name": "cover",
++  "cases": {
++   "lab, fan, cover": {
++    "h_zone": 3.84,
++    "h_rest": 35.0,
++    "t_air": 22.0,
++    "dt_brain": 18.0,
++    "g_standoff": 0.04
++   },
++   "flight, prop wash, cover": {
++    "h_zone": 3.84,
++    "h_rest": 35.0,
++    "t_air": 0.0,
++    "dt_brain": 10.0,
++    "g_standoff": 0.04
++   },
++   "flight, hot day, cover": {
++    "h_zone": 3.84,
++    "h_rest": 35.0,
++    "t_air": 40.0,
++    "dt_brain": 10.0,
++    "g_standoff": 0.04
++   }
++  },
++  "h_sens": 0.25,
++  "parts_moved": {}
++ },
++ "placement": {
++  "frozen": "tools/rc3/placement_rc3_10f14_q2.json"
++ },
++ "tset": 65.0,
++ "groups": 4,
++ "split": "current",
++ "hot": true,
++ "string_max": 160.0,
++ "t_part_max": 85.0,
++ "exit_keep": [
++  [
++   30.0,
++   33.0,
++   50.0,
++   39.0
++  ]
++ ],
++ "p_min": 0.05,
++ "p_max": 2.5,
++ "p_total": 9.98,
++ "layouts": [
++  {
++   "heaters": [
++    {
++     "ref": "R507",
++     "group": 1,
++     "kind": "R",
++     "x": 62.5,
++     "y": 54.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R508",
++     "group": 1,
++     "kind": "R",
++     "x": 67.0,
++     "y": 45.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R509",
++     "group": 1,
++     "kind": "R",
++     "x": 66.0,
++     "y": 36.0,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R510",
++     "group": 1,
++     "kind": "R",
++     "x": 62.5,
++     "y": 45.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R511",
++     "group": 1,
++     "kind": "R",
++     "x": 38.5,
++     "y": 51.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "Q501",
++     "group": 1,
++     "kind": "Q",
++     "x": 56.5,
++     "y": 59.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R518",
++     "group": 2,
++     "kind": "R",
++     "x": 17.5,
++     "y": 132.5,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R519",
++     "group": 2,
++     "kind": "R",
++     "x": 19.5,
++     "y": 144.0,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R520",
++     "group": 2,
++     "kind": "R",
++     "x": 41.5,
++     "y": 122.5,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R521",
++     "group": 2,
++     "kind": "R",
++     "x": 36.0,
++     "y": 117.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R522",
++     "group": 2,
++     "kind": "R",
++     "x": 38.5,
++     "y": 43.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "Q502",
++     "group": 2,
++     "kind": "Q",
++     "x": 29.0,
++     "y": 140.0,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R529",
++     "group": 3,
++     "kind": "R",
++     "x": 71.0,
++     "y": 138.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R530",
++     "group": 3,
++     "kind": "R",
++     "x": 72.0,
++     "y": 130.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R531",
++     "group": 3,
++     "kind": "R",
++     "x": 52.0,
++     "y": 120.0,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R532",
++     "group": 3,
++     "kind": "R",
++     "x": 45.0,
++     "y": 99.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R533",
++     "group": 3,
++     "kind": "R",
++     "x": 36.5,
++     "y": 94.5,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "Q503",
++     "group": 3,
++     "kind": "Q",
++     "x": 60.5,
++     "y": 137.5,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R543",
++     "group": 4,
++     "kind": "R",
++     "x": 13.0,
++     "y": 53.0,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R544",
++     "group": 4,
++     "kind": "R",
++     "x": 19.0,
++     "y": 55.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R545",
++     "group": 4,
++     "kind": "R",
++     "x": 15.0,
++     "y": 48.5,
++     "rot": 0,
++     "side": "B"
++    },
++    {
++     "ref": "R546",
++     "group": 4,
++     "kind": "R",
++     "x": 17.5,
++     "y": 42.0,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "R547",
++     "group": 4,
++     "kind": "R",
++     "x": 13.0,
++     "y": 39.5,
++     "rot": 90,
++     "side": "B"
++    },
++    {
++     "ref": "Q504",
++     "group": 4,
++     "kind": "Q",
++     "x": 5.5,
++     "y": 62.0,
++     "rot": 90,
++     "side": "B"
++    }
++   ],
++   "sensors": [
++    {
++     "ref": "U505",
++     "loop": 1,
++     "x": 78.0,
++     "y": 42.0
++    },
++    {
++     "ref": "U506",
++     "loop": 2,
++     "x": 28.0,
++     "y": 122.0
++    },
++    {
++     "ref": "U507",
++     "loop": 3,
++     "x": 56.0,
++     "y": 124.0
++    },
++    {
++     "ref": "U508",
++     "loop": 4,
++     "x": 5.0,
++     "y": 45.5
++    }
++   ],
++   "string_mm": [
++    96.5,
++    160.0,
++    156.0,
++    84.5
++   ],
++   "label": "placed (build/placement.json)",
++   "worst_c": 2.87,
++   "hottest_part_c": 81.07,
++   "powers_w": {
++    "lab, fan, cover": [
++     1.119,
++     1.112,
++     0.784,
++     0.621
++    ],
++    "flight, prop wash, cover": [
++     2.222,
++     2.035,
++     1.418,
++     1.363
++    ],
++    "flight, hot day, cover": [
++     0.152,
++     0.45,
++     0.347,
++     0.094
++    ]
++   },
++   "table": [
++    {
++     "part": "LMX2572 PLL",
++     "lab_c": 81.07,
++     "wash_minus_lab": -0.19,
++     "hot_minus_lab": -0.49
++    },
++    {
++     "part": "clock fanout",
++     "lab_c": 80.5,
++     "wash_minus_lab": 0.07,
++     "hot_minus_lab": -1.11
++    },
++    {
++     "part": "flip-flop A",
++     "lab_c": 74.51,
++     "wash_minus_lab": 1.81,
++     "hot_minus_lab": -2.12
++    },
++    {
++     "part": "GNSS sampler A",
++     "lab_c": 77.0,
++     "wash_minus_lab": 0.36,
++     "hot_minus_lab": -0.99
++    },
++    {
++     "part": "flip-flop B",
++     "lab_c": 76.24,
++     "wash_minus_lab": 1.17,
++     "hot_minus_lab": -2.87
++    },
++    {
++     "part": "GNSS sampler B",
++     "lab_c": 79.91,
++     "wash_minus_lab": 0.54,
++     "hot_minus_lab": -2.41
++    },
++    {
++     "part": "balun A",
++     "lab_c": 72.81,
++     "wash_minus_lab": 1.04,
++     "hot_minus_lab": -1.64
++    },
++    {
++     "part": "balun B",
++     "lab_c": 74.01,
++     "wash_minus_lab": 0.26,
++     "hot_minus_lab": -1.93
++    },
++    {
++     "part": "switch A1",
++     "lab_c": 71.26,
++     "wash_minus_lab": 0.35,
++     "hot_minus_lab": -0.98
++    },
++    {
++     "part": "switch A2",
++     "lab_c": 63.91,
++     "wash_minus_lab": -1.11,
++     "hot_minus_lab": 0.88
++    },
++    {
++     "part": "switch B1",
++     "lab_c": 72.51,
++     "wash_minus_lab": -0.31,
++     "hot_minus_lab": -1.09
++    },
++    {
++     "part": "switch B2",
++     "lab_c": 65.04,
++     "wash_minus_lab": -0.71,
++     "hot_minus_lab": 0.55
++    },
++    {
++     "part": "row A.A",
++     "lab_c": 67.39,
++     "wash_minus_lab": -0.69,
++     "hot_minus_lab": 0.16
++    },
++    {
++     "part": "row A.A ICs",
++     "lab_c": 65.17,
++     "wash_minus_lab": -1.23,
++     "hot_minus_lab": 0.82
++    },
++    {
++     "part": "row A.B",
++     "lab_c": 67.28,
++     "wash_minus_lab": -0.78,
++     "hot_minus_lab": 0.35
++    },
++    {
++     "part": "row A.B ICs",
++     "lab_c": 65.39,
++     "wash_minus_lab": -1.12,
++     "hot_minus_lab": 0.77
++    },
++    {
++     "part": "row A.C",
++     "lab_c": 68.21,
++     "wash_minus_lab": -0.6,
++     "hot_minus_lab": 0.31
++    },
++    {
++     "part": "row A.C ICs",
++     "lab_c": 66.74,
++     "wash_minus_lab": -0.77,
++     "hot_minus_lab": 0.54
++    },
++    {
++     "part": "row A.D",
++     "lab_c": 71.06,
++     "wash_minus_lab": -0.28,
++     "hot_minus_lab": 0.0
++    },
++    {
++     "part": "row A.D ICs",
++     "lab_c": 68.16,
++     "wash_minus_lab": -0.38,
++     "hot_minus_lab": 0.33
++    },
++    {
++     "part": "row B.A",
++     "lab_c": 68.31,
++     "wash_minus_lab": -1.0,
++     "hot_minus_lab": 0.16
++    },
++    {
++     "part": "row B.A ICs",
++     "lab_c": 66.21,
++     "wash_minus_lab": -1.15,
++     "hot_minus_lab": 0.62
++    },
++    {
++     "part": "row B.B",
++     "lab_c": 68.28,
++     "wash_minus_lab": -0.94,
++     "hot_minus_lab": 0.24
++    },
++    {
++     "part": "row B.B ICs",
++     "lab_c": 66.41,
++     "wash_minus_lab": -1.01,
++     "hot_minus_lab": 0.57
++    },
++    {
++     "part": "row B.C",
++     "lab_c": 69.17,
++     "wash_minus_lab": -0.69,
++     "hot_minus_lab": 0.13
++    },
++    {
++     "part": "row B.C ICs",
++     "lab_c": 67.71,
++     "wash_minus_lab": -0.71,
++     "hot_minus_lab": 0.36
++    },
++    {
++     "part": "row B.D",
++     "lab_c": 72.07,
++     "wash_minus_lab": -0.38,
++     "hot_minus_lab": -0.24
++    },
++    {
++     "part": "row B.D ICs",
++     "lab_c": 68.92,
++     "wash_minus_lab": -0.34,
++     "hot_minus_lab": 0.17
++    },
++    {
++     "part": "attenuator A",
++     "lab_c": 61.95,
++     "wash_minus_lab": -0.72,
++     "hot_minus_lab": 0.63
++    },
++    {
++     "part": "attenuator B",
++     "lab_c": 63.85,
++     "wash_minus_lab": -0.46,
++     "hot_minus_lab": 0.05
++    },
++    {
++     "part": "detector A",
++     "lab_c": 64.11,
++     "wash_minus_lab": -0.28,
++     "hot_minus_lab": -0.07
++    },
++    {
++     "part": "detector B",
++     "lab_c": 63.27,
++     "wash_minus_lab": -0.3,
++     "hot_minus_lab": 0.5
++    },
++    {
++     "part": "reference input",
++     "lab_c": 73.24,
++     "wash_minus_lab": 0.23,
++     "hot_minus_lab": -0.14
++    },
++    {
++     "part": "GNSS SAWs 0",
++     "lab_c": 66.81,
++     "wash_minus_lab": -0.66,
++     "hot_minus_lab": 0.54
++    },
++    {
++     "part": "GNSS SAWs 1",
++     "lab_c": 69.82,
++     "wash_minus_lab": 0.02,
++     "hot_minus_lab": -1.53
++    }
++   ],
++   "check": {
++    "cases": {
++     "lab, fan, cover": {
++      "P": [
++       1.119,
++       1.112,
++       0.784,
++       0.621
++      ],
++      "max_part_c": 81.07,
++      "bridges_w": {
++       "cold bridges": 1.702,
++       "SMA bridges": 1.284
++      },
++      "held": [],
++      "sensors_c": [
++       65.0,
++       65.0,
++       65.0,
++       65.0
++      ],
++      "loop_gain_k_per_w": [
++       12.01,
++       11.03,
++       12.69,
++       14.9
++      ],
++      "rga_diag": [
++       1.23,
++       2.05,
++       1.97,
++       1.23
++      ]
++     },
++     "flight, prop wash, cover": {
++      "P": [
++       2.222,
++       2.035,
++       1.418,
++       1.363
++      ],
++      "max_part_c": 80.88,
++      "bridges_w": {
++       "cold bridges": 2.928,
++       "SMA bridges": 1.936
++      },
++      "held": [],
++      "sensors_c": [
++       65.0,
++       65.0,
++       65.0,
++       65.0
++      ],
++      "loop_gain_k_per_w": [
++       13.79,
++       10.37,
++       12.08,
++       15.39
++      ],
++      "rga_diag": [
++       1.19,
++       2.24,
++       2.13,
++       1.21
++      ]
++     },
++     "flight, hot day, cover": {
++      "P": [
++       0.152,
++       0.45,
++       0.347,
++       0.094
++      ],
++      "max_part_c": 80.58,
++      "bridges_w": {
++       "cold bridges": 0.951,
++       "SMA bridges": 0.725
++      },
++      "held": [],
++      "sensors_c": [
++       65.0,
++       65.0,
++       65.0,
++       65.0
++      ],
++      "loop_gain_k_per_w": [
++       10.45,
++       11.5,
++       13.11,
++       14.56
++      ],
++      "rga_diag": [
++       1.28,
++       1.93,
++       1.88,
++       1.25
++      ]
++     }
++    },
++    "table": [
++     {
++      "part": "LMX2572 PLL",
++      "lab_c": 81.07,
++      "wash_minus_lab": -0.19,
++      "hot_minus_lab": -0.49
++     },
++     {
++      "part": "clock fanout",
++      "lab_c": 80.5,
++      "wash_minus_lab": 0.07,
++      "hot_minus_lab": -1.11
++     },
++     {
++      "part": "flip-flop A",
++      "lab_c": 74.51,
++      "wash_minus_lab": 1.81,
++      "hot_minus_lab": -2.12
++     },
++     {
++      "part": "GNSS sampler A",
++      "lab_c": 77.0,
++      "wash_minus_lab": 0.36,
++      "hot_minus_lab": -0.99
++     },
++     {
++      "part": "flip-flop B",
++      "lab_c": 76.24,
++      "wash_minus_lab": 1.17,
++      "hot_minus_lab": -2.87
++     },
++     {
++      "part": "GNSS sampler B",
++      "lab_c": 79.91,
++      "wash_minus_lab": 0.54,
++      "hot_minus_lab": -2.41
++     },
++     {
++      "part": "balun A",
++      "lab_c": 72.81,
++      "wash_minus_lab": 1.04,
++      "hot_minus_lab": -1.64
++     },
++     {
++      "part": "balun B",
++      "lab_c": 74.01,
++      "wash_minus_lab": 0.26,
++      "hot_minus_lab": -1.93
++     },
++     {
++      "part": "switch A1",
++      "lab_c": 71.26,
++      "wash_minus_lab": 0.35,
++      "hot_minus_lab": -0.98
++     },
++     {
++      "part": "switch A2",
++      "lab_c": 63.91,
++      "wash_minus_lab": -1.11,
++      "hot_minus_lab": 0.88
++     },
++     {
++      "part": "switch B1",
++      "lab_c": 72.51,
++      "wash_minus_lab": -0.31,
++      "hot_minus_lab": -1.09
++     },
++     {
++      "part": "switch B2",
++      "lab_c": 65.04,
++      "wash_minus_lab": -0.71,
++      "hot_minus_lab": 0.55
++     },
++     {
++      "part": "row A.A",
++      "lab_c": 67.39,
++      "wash_minus_lab": -0.69,
++      "hot_minus_lab": 0.16
++     },
++     {
++      "part": "row A.A ICs",
++      "lab_c": 65.17,
++      "wash_minus_lab": -1.23,
++      "hot_minus_lab": 0.82
++     },
++     {
++      "part": "row A.B",
++      "lab_c": 67.28,
++      "wash_minus_lab": -0.78,
++      "hot_minus_lab": 0.35
++     },
++     {
++      "part": "row A.B ICs",
++      "lab_c": 65.39,
++      "wash_minus_lab": -1.12,
++      "hot_minus_lab": 0.77
++     },
++     {
++      "part": "row A.C",
++      "lab_c": 68.21,
++      "wash_minus_lab": -0.6,
++      "hot_minus_lab": 0.31
++     },
++     {
++      "part": "row A.C ICs",
++      "lab_c": 66.74,
++      "wash_minus_lab": -0.77,
++      "hot_minus_lab": 0.54
++     },
++     {
++      "part": "row A.D",
++      "lab_c": 71.06,
++      "wash_minus_lab": -0.28,
++      "hot_minus_lab": 0.0
++     },
++     {
++      "part": "row A.D ICs",
++      "lab_c": 68.16,
++      "wash_minus_lab": -0.38,
++      "hot_minus_lab": 0.33
++     },
++     {
++      "part": "row B.A",
++      "lab_c": 68.31,
++      "wash_minus_lab": -1.0,
++      "hot_minus_lab": 0.16
++     },
++     {
++      "part": "row B.A ICs",
++      "lab_c": 66.21,
++      "wash_minus_lab": -1.15,
++      "hot_minus_lab": 0.62
++     },
++     {
++      "part": "row B.B",
++      "lab_c": 68.28,
++      "wash_minus_lab": -0.94,
++      "hot_minus_lab": 0.24
++     },
++     {
++      "part": "row B.B ICs",
++      "lab_c": 66.41,
++      "wash_minus_lab": -1.01,
++      "hot_minus_lab": 0.57
++     },
++     {
++      "part": "row B.C",
++      "lab_c": 69.17,
++      "wash_minus_lab": -0.69,
++      "hot_minus_lab": 0.13
++     },
++     {
++      "part": "row B.C ICs",
++      "lab_c": 67.71,
++      "wash_minus_lab": -0.71,
++      "hot_minus_lab": 0.36
++     },
++     {
++      "part": "row B.D",
++      "lab_c": 72.07,
++      "wash_minus_lab": -0.38,
++      "hot_minus_lab": -0.24
++     },
++     {
++      "part": "row B.D ICs",
++      "lab_c": 68.92,
++      "wash_minus_lab": -0.34,
++      "hot_minus_lab": 0.17
++     },
++     {
++      "part": "attenuator A",
++      "lab_c": 61.95,
++      "wash_minus_lab": -0.72,
++      "hot_minus_lab": 0.63
++     },
++     {
++      "part": "attenuator B",
++      "lab_c": 63.85,
++      "wash_minus_lab": -0.46,
++      "hot_minus_lab": 0.05
++     },
++     {
++      "part": "detector A",
++      "lab_c": 64.11,
++      "wash_minus_lab": -0.28,
++      "hot_minus_lab": -0.07
++     },
++     {
++      "part": "detector B",
++      "lab_c": 63.27,
++      "wash_minus_lab": -0.3,
++      "hot_minus_lab": 0.5
++     },
++     {
++      "part": "reference input",
++      "lab_c": 73.24,
++      "wash_minus_lab": 0.23,
++      "hot_minus_lab": -0.14
++     },
++     {
++      "part": "GNSS SAWs 0",
++      "lab_c": 66.81,
++      "wash_minus_lab": -0.66,
++      "hot_minus_lab": 0.54
++     },
++     {
++      "part": "GNSS SAWs 1",
++      "lab_c": 69.82,
++      "wash_minus_lab": 0.02,
++      "hot_minus_lab": -1.53
++     }
++    ],
++    "worst_c": 2.87,
++    "worst_wash_c": 1.81,
++    "worst_hot_c": 2.87,
++    "thermal_py": {
++     "equal": {
++      "worst_c": 1.65,
++      "groups_w": {
++       "lab, fan, cover": [
++        0.93,
++        1.38,
++        1.07,
++        0.63
++       ],
++       "flight, prop wash, cover": [
++        2.09,
++        2.37,
++        1.77,
++        1.39
++       ],
++       "flight, hot day, cover": [
++        0.13,
++        0.57,
++        0.48,
++        0.1
++       ]
++      }
++     },
++     "current": {
++      "worst_c": 2.28,
++      "groups_w": {
++       "lab, fan, cover": [
++        1.22,
++        1.27,
++        0.87,
++        0.71
++       ],
++       "flight, prop wash, cover": [
++        2.28,
++        2.31,
++        1.57,
++        1.49
++       ],
++       "flight, hot day, cover": [
++        0.25,
++        0.53,
++        0.39,
++        0.15
++       ]
++      }
++     }
++    },
++    "envelope": {
++     "coldest_air_c": -7.1,
++     "warmest_air_c": 42.3,
++     "coldest_air_no_total_limit_c": -7.1,
++     "budget_w": 9.98
++    }
++   }
++  }
++ ],
++ "bridges": "build/thermal_bridges_rc3_r1.json",
++ "env": {
++  "DRONECHIRP_REV": "rc3",
++  "THERMAL_PLACEMENT": "tools/rc3/placement_rc3_10f14_q2.json",
++  "THERMAL_BRIDGES": "build/thermal_bridges_rc3_r1.json"
++ },
++ "kr_per_w": [
++  0.25712,
++  0.3,
++  0.3,
++  0.3
++ ],
++ "source": "firmware/tools/heater_design.py --make-layout (2026-12-18): RC3 as placed for release candidate R1, placement 10f14_q2 on the 161.5 mm outline, R1's measured bridges"
++}
+\ No newline at end of file
+diff --git a/docs/THERMAL.md b/docs/THERMAL.md
+index 3a9a4a6..1ed956e 100644
+--- a/docs/THERMAL.md
++++ b/docs/THERMAL.md
+@@ -21,9 +21,13 @@ the ECP5 board, read its own copy. The earlier layout study is each repo's sim/T
+ 3.3 V, BUK98150-55A, 9.98 W), layout A and its gates are sections 12-15. On RC3's planned board (placement 9e,
+ the g9 plan, build/rc3/gates/therm_pb13.txt and tj_pb13.txt, 2026-12-10; pb12 gave 3.35 / 4.14 ps): P2f 3.36 / 4.15 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
+ against 0.030; the pass devices at most 114.1 C steady and 140.6 C in the fault bound. The closed board reruns both
+-gates. The firmware's RC3 gains are derived on the same placement and 161.5 mm outline (2026-12-09:
+-firmware/tools/heater_design.py --make-layout, then the derivation; build/thermal_layout_rc3_9e.json): Kp 271.2,
+-312.7, 375.6, 301.1 mW/C, Ki 2.137, 3.132, 3.795, 2.458 mW/(C s), tau_c 20 s. The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
++gates. The firmware's RC3 gains are derived on the board being built (2026-12-18: release candidate R1's placement
++10f14_q2 and its measured bridges, the 161.5 mm outline; firmware/tools/heater_design.py --make-layout, then the
++derivation; build/thermal_layout_rc3_q2.json): Kp 240.9, 310.1, 373.6, 286.1 mW/C, Ki 2.037, 3.104, 3.775, 2.216
++mW/(C s), tau_c 20 s. Q501's re-site out of lane 1's GNSS window leaves loop 1 less headroom: in "flight, prop wash,
++cover" it needs 2.22 W of its 2.5 W and cannot hold a further 10 C drop, as loop 2 already could not (a known limit,
++docs/review/DECISIONS.md 2026-12-18). On placement 9e (2026-12-09, build/thermal_layout_rc3_9e.json) they were Kp
++271.2, 312.7, 375.6, 301.1 mW/C and Ki 2.137, 3.132, 3.795, 2.458 mW/(C s). The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
+ 
+ - **Both boards meet the gate as laid out today:** ECP5 (t2 #1 as placed in pl_tap4, cover as built) P2f 3.49 ps;
+   pod (f953, 9 mm roof foam as drawn, h 3.84, 7.5 W) 4.00 ps, against 4.6 ps worst over the variants. **The ECP5 now
+diff --git a/firmware/README.md b/firmware/README.md
+index 10bae1a..fac86c3 100644
+--- a/firmware/README.md
++++ b/firmware/README.md
+@@ -604,12 +604,13 @@ builds RC2.1's (build_rc21/), and `make test` runs both boards' unit tests and S
+ 0 failures, 2026-12-09). RC3 differs in its pins (HEAT_ARM on PB9, armed once the
+ TMP117s' limits are checked; REFBUF_SEL on PC14, so the LSE is never enabled; the LOCK LED sinking into PC13; the
+ HEAT LED on HEAT_ARM itself) and its heaters (group 1 on 3.3 V; 0.5 ohm senses; full scales 831/553 mA capped at the
+-design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (`DRONECHIRP_REV=rc3 tools/heater_design.py`). Since 2026-12-09 they are
+-derived on RC3 as placed: placement 9e on the 161.5 mm outline with the planned board pb12's bridges
+-(build/thermal_layout_rc3_9e.json, written by `--make-layout`), each group's own power split (five 1.5 ohm on 5 V,
+-five 0.56 ohm on 3.3 V for group 1), 9.98 W in all. Kp 271.2, 312.7, 375.6, 301.1 mW/C and Ki 2.137, 3.132, 3.795,
+-2.458 mW/(C s), tau_c 20 s; T2's layout A on RC2.1's outline had given 276.4, 296.4, 375.3, 301.3 and 2.163, 3.007,
+-3.792, 2.460.
++design currents 750/500 mA; config.h). RC3 has its own gains and thermal model (`DRONECHIRP_REV=rc3 tools/heater_design.py`). Since 2026-12-18 they are
++derived on the board being built: release candidate R1's placement 10f14_q2 on the 161.5 mm outline with R1's
++measured bridges (build/thermal_layout_rc3_q2.json, written by `--make-layout`, and build/thermal_bridges_rc3_r1.json),
++each group's own power split (five 1.5 ohm on 5 V, five 0.56 ohm on 3.3 V for group 1), 9.98 W in all. Kp 240.9,
++310.1, 373.6, 286.1 mW/C and Ki 2.037, 3.104, 3.775, 2.216 mW/(C s), tau_c 20 s. Placement 9e with the planned board
++pb12's bridges had given 271.2, 312.7, 375.6, 301.1 and 2.137, 3.132, 3.795, 2.458 (2026-12-09), and T2's layout A on
++RC2.1's outline 276.4, 296.4, 375.3, 301.3 and 2.163, 3.007, 3.792, 2.460.
+ 
+ `tools/swd_regs.py` reads this register image over SWD (J403) with no Brain-1: it finds regs.c's `img` by its ELF
+ symbol and reads it with openocd without halting the chip (docs/BRINGUP.md 2.5).
+diff --git a/firmware/src/gen/heater_params_rc3.h b/firmware/src/gen/heater_params_rc3.h
+index ca65241..2be1521 100644
+--- a/firmware/src/gen/heater_params_rc3.h
++++ b/firmware/src/gen/heater_params_rc3.h
+@@ -1,17 +1,17 @@
+ /* heater_params.h - GENERATED by tools/heater_design.py from sim/thermal_layout.py's model of the layout in
+- * build/thermal_layout_rc3_9e.json (see the script's docstring).  Do not edit: change the script and run `make gen`.
++ * build/thermal_layout_rc3_q2.json (see the script's docstring).  Do not edit: change the script and run `make gen`.
+  *
+- * Design case "flight, prop wash, cover": loop gains G_kk 13.60, 10.28, 12.03, 15.82 K/W; C_k 9.22 J/K;
+- * tau_k = C_k Meq_kk 126.9, 99.8, 111.8, 145.8 s;
+- * diffusion lags 13.2, 9.9, 3.5, 9.4 s; dead time 14.4, 11.1, 4.7, 10.6 s;
++ * Design case "flight, prop wash, cover": loop gains G_kk 13.79, 10.37, 12.08, 15.39 K/W; C_k 9.22 J/K;
++ * tau_k = C_k Meq_kk 118.2, 99.9, 111.6, 142.1 s;
++ * diffusion lags 14.4, 9.9, 3.5, 11.1 s; dead time 15.6, 11.1, 4.7, 12.3 s;
+  * SIMC with tau_c = 20 s: Kp = tau_k / (G_kk (tau_c + theta)), Ti = min(tau_k, 4 (tau_c + theta)).
+  */
+ #ifndef HEATER_PARAMS_H
+ #define HEATER_PARAMS_H
+ 
+-#define HEATER_KP_MW_PER_C   { 271.2f, 312.7f, 375.6f, 301.1f }
+-#define HEATER_KI_MW_PER_CS  { 2.1366f, 3.1324f, 3.7946f, 2.4585f }
+-#define HEATER_TI_S          { 126.9f, 99.8f, 99.0f, 122.5f }
++#define HEATER_KP_MW_PER_C   { 240.9f, 310.1f, 373.6f, 286.1f }
++#define HEATER_KI_MW_PER_CS  { 2.0374f, 3.1040f, 3.7746f, 2.2157f }
++#define HEATER_TI_S          { 118.2f, 99.9f, 99.0f, 129.1f }
+ #define HEATER_RATE_MW_PER_S 200.0f
+ #define HEATER_SAMPLE_S      0.250f
+ 
+diff --git a/firmware/test/gen/thermal_model_rc3.h b/firmware/test/gen/thermal_model_rc3.h
+index afff7e9..2781693 100644
+--- a/firmware/test/gen/thermal_model_rc3.h
++++ b/firmware/test/gen/thermal_model_rc3.h
+@@ -1,5 +1,5 @@
+ /* thermal_model.h - GENERATED by tools/heater_design.py: the lumped 4-node model of the regulated zone for
+- * test/test_heater.c, from sim/thermal_layout.py's model of build/thermal_layout_rc3_9e.json.  Each node relaxes
++ * test/test_heater.c, from sim/thermal_layout.py's model of build/thermal_layout_rc3_q2.json.  Each node relaxes
+  * towards the plate's steady state for the lagged group powers q: C dT/dt = L (T_ss(q) - T), L = Meq^-1,
+  * Meq = GR 5/6 + GQ/6, T_ss(q) = T0 + GR (KR q^2) + GQ (q - KR q^2) (the resistors take KR q^2, the BCP56
+  * the rest).  Per case: T0, GR, GQ (sensor rows, group columns, K/W), the steady-state powers and which
+@@ -12,7 +12,7 @@
+ #define TM_KR_PER_W_K { 0.2571, 0.3000, 0.3000, 0.3000 }  /* each group's resistors' share: R_string / V^2 */
+ #define TM_P_TOTAL_MAX_MW 9980
+ static const double tm_C[TM_NG] = { 9.2222, 9.2222, 9.2222, 9.2222 };
+-static const double tm_lag_s[TM_NG] = { 13.208, 9.858, 3.544, 9.415 };
++static const double tm_lag_s[TM_NG] = { 14.399, 9.858, 3.544, 11.076 };
+ /* the heater set-point filter (schematic): R1, C1, R2, C2, R3 */
+ static const double tm_pwm_filter[5] = { 16900, 1e-06, 16900, 1e-06, 3090 };
+ static const struct {
+@@ -22,22 +22,22 @@ static const struct {
+     int reg[TM_NG], reg_drop[TM_NG];
+ } tm_cases[TM_NCASES] = {
+     { "lab, fan, cover",
+-      { 43.9134, 38.2482, 37.8642, 43.8544 },
+-      { { 13.33240, 3.73252, 3.89100, 4.49036 }, { 3.52621, 10.63024, 8.32521, 3.99206 }, { 3.68655, 8.09811, 11.85568, 3.51286 }, { 5.26769, 4.35861, 4.00718, 15.91992 } },
+-      { { 15.90961, 2.65274, 2.95969, 4.50955 }, { 3.94249, 11.80095, 8.04711, 5.16314 }, { 4.32538, 8.65806, 13.47431, 4.32425 }, { 4.79633, 3.14679, 2.91949, 15.28406 } },
+-      { 0.7592, 1.2010, 0.8396, 0.6779 }, { 1.1686, 1.6290, 1.1246, 1.0072 },
++      { 43.9235, 38.2435, 37.8465, 43.5036 },
++      { { 13.34151, 3.73850, 3.89444, 4.51379 }, { 3.53116, 10.63466, 8.31841, 3.97652 }, { 3.68905, 8.09468, 11.83582, 3.50367 }, { 5.21788, 4.27260, 3.89883, 15.58832 } },
++      { { 10.20817, 2.65980, 2.95850, 4.50842 }, { 4.40042, 11.81695, 8.03338, 5.15712 }, { 4.66784, 8.66274, 13.44045, 4.31545 }, { 5.55017, 3.05928, 2.83673, 14.49951 } },
++      { 1.1188, 1.1116, 0.7841, 0.6205 }, { 1.6175, 1.5153, 1.0584, 0.9395 },
+       { 1, 1, 1, 1 }, { 1, 1, 1, 1 } },
+     { "flight, prop wash, cover",
+-      { 20.6712, 15.8191, 15.4460, 20.6992 },
+-      { { 13.33240, 3.73252, 3.89100, 4.49036 }, { 3.52621, 10.63024, 8.32521, 3.99206 }, { 3.68655, 8.09811, 11.85568, 3.51286 }, { 5.26769, 4.35861, 4.00718, 15.91992 } },
+-      { { 15.90961, 2.65274, 2.95969, 4.50955 }, { 3.94249, 11.80095, 8.04711, 5.16314 }, { 4.32538, 8.65806, 13.47431, 4.32425 }, { 4.79633, 3.14679, 2.91949, 15.28406 } },
+-      { 1.7406, 2.1663, 1.4837, 1.4152 }, { 2.1740, 2.5000, 1.8867, 1.6973 },
+-      { 1, 1, 1, 1 }, { 1, 0, 1, 1 } },
++      { 20.6847, 15.8145, 15.4290, 20.3241 },
++      { { 13.34151, 3.73850, 3.89444, 4.51379 }, { 3.53116, 10.63466, 8.31841, 3.97652 }, { 3.68905, 8.09468, 11.83582, 3.50367 }, { 5.21788, 4.27260, 3.89883, 15.58832 } },
++      { { 10.20817, 2.65980, 2.95850, 4.50842 }, { 4.40042, 11.81695, 8.03338, 5.15712 }, { 4.66784, 8.66274, 13.44045, 4.31545 }, { 5.55017, 3.05928, 2.83673, 14.49951 } },
++      { 2.2216, 2.0349, 1.4181, 1.3631 }, { 2.5000, 2.5000, 1.7713, 1.6868 },
++      { 1, 1, 1, 1 }, { 0, 0, 1, 1 } },
+     { "flight, hot day, cover",
+-      { 60.6712, 55.8191, 55.4460, 60.6992 },
+-      { { 13.33240, 3.73252, 3.89100, 4.49036 }, { 3.52621, 10.63024, 8.32521, 3.99206 }, { 3.68655, 8.09811, 11.85568, 3.51286 }, { 5.26769, 4.35861, 4.00718, 15.91992 } },
+-      { { 15.90961, 2.65274, 2.95969, 4.50955 }, { 3.94249, 11.80095, 8.04711, 5.16314 }, { 4.32538, 8.65806, 13.47431, 4.32425 }, { 4.79633, 3.14679, 2.91949, 15.28406 } },
+-      { 0.0987, 0.4758, 0.3547, 0.0765 }, { 0.5018, 0.8667, 0.6183, 0.4511 },
++      { 60.6847, 55.8145, 55.4290, 60.3241 },
++      { { 13.34151, 3.73850, 3.89444, 4.51379 }, { 3.53116, 10.63466, 8.31841, 3.97652 }, { 3.68905, 8.09468, 11.83582, 3.50367 }, { 5.21788, 4.27260, 3.89883, 15.58832 } },
++      { { 10.20817, 2.65980, 2.95850, 4.50842 }, { 4.40042, 11.81695, 8.03338, 5.15712 }, { 4.66784, 8.66274, 13.44045, 4.31545 }, { 5.55017, 3.05928, 2.83673, 14.49951 } },
++      { 0.1521, 0.4501, 0.3466, 0.0937 }, { 0.7689, 0.7984, 0.5760, 0.4130 },
+       { 1, 1, 1, 1 }, { 1, 1, 1, 1 } },
+ };
+ 
+diff --git a/firmware/tools/heater_design.py b/firmware/tools/heater_design.py
+index a863945..a2bd9c6 100644
+--- a/firmware/tools/heater_design.py
++++ b/firmware/tools/heater_design.py
+@@ -40,12 +40,16 @@ out: in it this layout's loop 3 sits at 0 W and loop 1 near 2 W.
+                                              # test/gen/thermal_model_rc3.h, which the POD_RC3 build includes
+     DRONECHIRP_REV=rc3 python3 tools/heater_design.py --make-layout   # first: solve RC3's placed layout (below)
+ 
+-RC3 (re-derived 2026-12-09 by the consistency audit; docs/review/DECISIONS.md "The audit's phase 2"): the layout is
+-RC3's as placed, placement 9e (tools/rc3/placement_rc3_9e.json) on the 161.5 mm outline (gen/outline.py under
+-DRONECHIRP_REV=rc3), with the planned board pb12's measured bridges (build/rc3/gates/therm_pb12/bridges.json), the
+-cover's h 3.84, the 9.98 W total and 2.5 W a group: build/thermal_layout_rc3_9e.json, written by --make-layout, which
+-runs sim/thermal_layout.py --show placed --json with this script's power split.  Until then the gains came from layout
+-A on RC2.1's 155.5 mm outline (build/thermal_layout_rc3_cover.json), which the 161.5 mm model no longer reproduces.
++RC3 (re-derived 2026-12-18 for the board being built; docs/review/DECISIONS.md 2026-12-18, "The heater gains are
++re-derived for 10f14_q2"): the layout is RC3's as placed, placement 10f14_q2 (tools/rc3/placement_rc3_10f14_q2.json,
++release candidate R1's) on the 161.5 mm outline (gen/outline.py under DRONECHIRP_REV=rc3), with R1's measured bridges
++(build/thermal_bridges_rc3_r1.json, a tracked copy of R1's gate output build/rc3/finish/f_a24s_n2s517r1/gates/therm/
++bridges.json), the cover's h 3.84, the 9.98 W total and 2.5 W a group: build/thermal_layout_rc3_q2.json, written by
++--make-layout, which runs sim/thermal_layout.py --show placed --json with this script's power split.  10f14_q2 moves
++Q501 14.6 mm (out of lane 1's GNSS window), so loop 1 has less headroom: in "flight, prop wash, cover" it needs 2.22 W
++of its 2.5 W and cannot hold a further 10 C drop, as loop 2 already could not (a known limit).  Before: placement 9e
++with the planned board pb12's bridges (build/thermal_layout_rc3_9e.json, 2026-12-09, kept as the record), and before
++that layout A on RC2.1's 155.5 mm outline (build/thermal_layout_rc3_cover.json).
+ The power split is per group: KR_k = R_string,k / V_k^2 (the BUK98150-55A and its 0.5 ohm sense take the rest), five
+ 1.5 ohm on 5 V for groups 2-4 (7.5 ohm / 25 V^2 = 0.300 /W) and five 0.56 ohm on 3.3 V for group 1 (2.8 ohm /
+ 10.89 V^2 = 0.257 /W); RC2.1 keeps KR = 10 ohm / (5 V)^2.
+@@ -75,11 +79,11 @@ REV = (os.environ.get("DRONECHIRP_REV") or _REV.REV).lower()  # sim/thermal.py f
+ if REV not in ("rc21", "rc3"):
+     raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
+ if REV == "rc3":
+-    # (2026-12-09) RC3 as placed (placement 9e, 161.5 mm), written by --make-layout; until then Thermal agent T2's
+-    # layout A on RC2.1's outline, build/thermal_layout_rc3_cover.json
+-    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_9e.json")
+-    RC3_PLACEMENT = "tools/rc3/placement_rc3_9e.json"
+-    RC3_BRIDGES = "build/rc3/gates/therm_pb12/bridges.json"
++    # (2026-12-18) RC3 as placed for release candidate R1 (placement 10f14_q2, 161.5 mm, R1's measured bridges),
++    # written by --make-layout; from 2026-12-09 placement 9e with pb12's bridges (build/thermal_layout_rc3_9e.json)
++    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_q2.json")
++    RC3_PLACEMENT = "tools/rc3/placement_rc3_10f14_q2.json"
++    RC3_BRIDGES = "build/thermal_bridges_rc3_r1.json"
+     if "--make-layout" in sys.argv:
+         os.environ.setdefault("THERMAL_PLACEMENT", os.path.join(ROOT, RC3_PLACEMENT))
+         os.environ.setdefault("THERMAL_BRIDGES", os.path.join(ROOT, RC3_BRIDGES))
+@@ -96,7 +100,11 @@ def frozen_placement(root, layout):
+         os.environ["THERMAL_PLACEMENT"] = os.path.join(root, p)
+     # the measured bridges the layout was solved with (RC3's file names RC2.1's: Thermal agent T2), the same way
+     b = json.load(open(layout)).get("bridges")
+-    if b and not os.environ.get("THERMAL_BRIDGES") and os.path.exists(os.path.join(root, b)):
++    if b and not os.environ.get("THERMAL_BRIDGES"):
++        # (2026-12-18) a layout that names its bridges is solved with them: without the file the model falls back to
++        # the drawn bridges and the check fails on a mismatch of powers, which hides the cause (RC2.1's layouts name none)
++        if not os.path.exists(os.path.join(root, b)):
++            raise SystemExit("heater_design: %s names the bridges %s, which do not exist" % (os.path.basename(layout), b))
+         os.environ["THERMAL_BRIDGES"] = os.path.join(root, b)
+ 
+ 
+@@ -268,7 +276,7 @@ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--check", action="store_true")
+     ap.add_argument("--make-layout", action="store_true",
+-                    help="RC3: solve the placed layout (placement 9e, 161.5 mm, pb12's bridges) into %s" % os.path.relpath(LAYOUT, ROOT))
++                    help="RC3: solve the placed layout (placement 10f14_q2, 161.5 mm, R1's bridges) into %s" % os.path.relpath(LAYOUT, ROOT))
+     a = ap.parse_args()
+     if a.make_layout:
+         make_layout()
+@@ -367,8 +375,8 @@ def make_layout():
+     d["bridges"] = RC3_BRIDGES
+     d["env"] = dict(DRONECHIRP_REV="rc3", THERMAL_PLACEMENT=RC3_PLACEMENT, THERMAL_BRIDGES=RC3_BRIDGES)
+     d["kr_per_w"] = [round(float(k), 5) for k in TL.KR]
+-    d["source"] = ("firmware/tools/heater_design.py --make-layout (the consistency audit, 2026-12-09): RC3 as placed, "
+-                   "placement 9e on the 161.5 mm outline, pb12's measured bridges")
++    d["source"] = ("firmware/tools/heater_design.py --make-layout (2026-12-18): RC3 as placed for release candidate R1, "
++                   "placement 10f14_q2 on the 161.5 mm outline, R1's measured bridges")
+     json.dump(d, open(LAYOUT, "w"), indent=1)
+     print("wrote %s (placement %s, bridges %s)" % (os.path.relpath(LAYOUT, ROOT), RC3_PLACEMENT, RC3_BRIDGES))
+ 

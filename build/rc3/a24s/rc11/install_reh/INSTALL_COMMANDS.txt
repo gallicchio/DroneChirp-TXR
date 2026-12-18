@@ -1,0 +1,96 @@
+RC3 install: the command list (pod agent 24, 2026-12-18, refreshed 01:2x; docs/HANDOFF.md section 3 step 8).
+Base: main at 6db4c68 (patch a installed as 3c9de0e, patch e as 6db4c68).  Rehearsed in build/rc3/a24s/rc11/install_reh2/
+(the tree in its install state: 6db4c68 + b, c, d, f, g, h + R1's board, variant C).  The previous list is
+INSTALL_COMMANDS_c4800774.txt.  Nothing here runs until S6 on R1 is clean (agent 23's rel/R1/TABLE.md), the real
+release_hug.sh run exists, and the coordinator says so.  Nothing is uploaded or ordered.
+
+# ---- 0. inputs --------------------------------------------------------------------------------------------------------
+cd ~/pcbs/DroneChirp-TXR                                   # every command from the repo root (git apply needs it)
+R=build/rc3/a24s/rc11/install_reh; P=$R/patches; F=build/rc3/frozen_hw_rc3_11
+HW=<release_hug.sh OUT>/hw                                 # the real run: release_hug.sh a24s_n2s517r1 DATE OUT
+DATE=<the DATE given to release_hug.sh>                    # the rehearsal's was 2026-12-17
+(cd $P && md5sum -c MD5SUMS)       # b 119feb51 c 2fa9a9d8 d 88054add i 63c3860a f 87282601 (installed: INSTALLED.md5)
+#   a dry run: each patch applies, or is in already (g, h and h2 are installed: 5e2d697, dc53346; i may be by then).
+#   Rehearsed on dc53346: b, c, d, i, f apply and every touched file equals install_reh2's (series3)
+for p in b_rev_flip c_install_sheet d_doc_rc21_claims i_heater_gains_q2 f_rc3_release_docs g_launch_accepted h_footprint_ua h2_fetch_ua; do
+  git apply --check $P/$p.patch 2>/dev/null || git apply --reverse --check $P/$p.patch 2>/dev/null || echo "STOP: $p"; done
+git status --short -- hardware gen sim tools mfg docs firmware README.md    # nothing but known untracked files
+md5sum $HW/DroneChirp-TXR.kicad_pcb $HW/checks/netlist.net # netlist must be 36122bde8320 (frozen_hw_rc3_11's)
+grep -E "copper_same|DRC" <release_hug.sh OUT>/hug*.txt   # the hug a pure move, DRC 0/0/0 in and out (f says so)
+
+# ---- 1. RC2.1: the tag exists; check it, do not create one -----------------------------------------------------------
+git rev-parse "RC2.1^{commit}"                             # 3e680e4f64d24e4e4c4c85c28d74d2fb59d47e88 (annotated tag)
+git diff --quiet RC2.1 HEAD -- hardware mfg/release && echo "hardware/ and mfg/release/ = the tag's"
+git show RC2.1:hardware/DroneChirp-TXR.kicad_pcb | md5sum; md5sum hardware/DroneChirp-TXR.kicad_pcb   # both 53232b995404
+#   (checked 2026-12-18 00:5x: equal; the coordinator: step 1 is this check)
+
+# ---- 2. the patches, in order (a and e are installed) ---------------------------------------------------------------
+#   b  the flip: gen/rev.py DEFAULT "rc3"
+#   c  RC3's sheet = the hug's (140 x 235 mm, corner (25, 15), date = the release DATE); HARDWARE_BOARD = "RC3"
+#   d  doc_check: the four RC2.1-labelled size claims read RC2.1's length explicitly
+#   f  RC3's mfg/release_blockers.md (blockers, known limits, changes); docs/DETAILS.md and docs/BRINGUP.md: rc3_11,
+#      995 parts, 662 nets, placement 10f14_q2, R1 and its thermal gates, RC2.1 at its tag; heater loop 1's limit
+#   i  RC3's heater gains on the board being built (placement 10f14_q2, R1's measured bridges): heater_design.py's
+#      RC3 constants and a stop when a layout's named bridges are missing; build/thermal_layout_rc3_q2.json and
+#      build/thermal_bridges_rc3_r1.json (new, un-ignored by i's .gitignore lines: git add them); both RC3 headers;
+#      the gain sentences in docs/THERMAL.md and firmware/README.md.  RC2.1's headers unchanged
+#   g  gen/board_info.ACCEPTED (G1_D's In2 line, DECISIONS 2026-12-16 in2 (G1_D)); tools/launch_check.py lists it as
+#      ACCEPTED (shared: getattr, none by default)
+#   h  mfg/footprint_check.py's User-Agent: "kicad-release-tooling/1.0 (Python-urllib)", jlc_api's (shared)
+#   h2 the same User-Agent in tools/fetch_datasheets.py and sim/filters_lb.py (both shared)
+#   a patch already in (g and h are being installed now) reverse-applies cleanly and is skipped, by name
+for p in b_rev_flip c_install_sheet d_doc_rc21_claims i_heater_gains_q2 f_rc3_release_docs g_launch_accepted h_footprint_ua h2_fetch_ua; do
+  if git apply --reverse --check $P/$p.patch 2>/dev/null; then echo "installed already: $p"; continue; fi
+  git apply --check $P/$p.patch && git apply $P/$p.patch || { echo "STOP: $p"; break; }; done
+[ "$DATE" = 2026-12-17 ] || sed -i "s/rev=REV + \" RC3\", date=\"2026-12-17\"/rev=REV + \" RC3\", date=\"$DATE\"/" gen/board_info.py
+python3 gen/rev.py; DRONECHIRP_REV=rc21 python3 gen/rev.py # rc3, then rc21
+#   f's lane 0 line is a marked placeholder: fill it from R1's S6 table (or take it out) now.  make_release copies every
+#   "- " line of the file into RELEASE_NOTES.md, so this must print nothing before step 7:
+grep -n PLACEHOLDER mfg/release_blockers.md
+
+# ---- 3. the board, and RC3's schematic set and library (revision 11) --------------------------------------------------
+for e in kicad_pcb kicad_pro kicad_dru; do cp $HW/DroneChirp-TXR.$e hardware/DroneChirp-TXR.$e; done
+cp $HW/checks/netlist.net hardware/checks/netlist.net
+cp $F/*.kicad_sch hardware/                                # the six sheets; without them pcb_check finds 299 parity items
+cp $F/checks/erc.json hardware/checks/erc.json
+cp -a $F/lib/. hardware/lib/                               # 5 footprints and 2 models RC3 adds, its symbols, the B8666 change
+#   kept as they are: hardware/checks/gate_proofs.{json,txt} until step 6 rewrites them, checks/roles.json,
+#   fp-lib-table and sym-lib-table (all equal to frozen_hw_rc3_11's), DroneChirp-TXR.kicad_prl (KiCad's view state).
+
+# ---- 4. the board's gates by hand (kicad-cli one at a time, through AppRunG) -----------------------------------------
+export KICAD_APPRUN=$PWD/build/rc3/a24s/rc11/fr5m/fingen/guard/AppRunG
+export KICAD_SHARE=$HOME/.local/kicad10/AppDir/usr/share/kicad   # kienv cannot find it from the wrapper: net_check stops
+python3 tools/pcb_check.py                                 # rehearsal: DRC 0 items (0 violations, 0 unconnected, 0 parity)
+python3 tools/doc_check.py                                 # rehearsal (b-h in): 40 claims, 68 matches, 0 stale
+(cd tools && python3 pin_audit.py pin_audit_config.py -v | tail -1)   # PASS: 525 power rows, 36 of them U750-U852's
+make -C firmware check-gen                                 # both heater headers, rc21 and rc3, named explicitly
+#   (rehearsed with i on dc53346: PASS without pb12's untracked bridges; make -C firmware/test unit: 21156 checks, 0 failures)
+
+# ---- 5. parity: the shared files the patches touch (writes ../DroneChirp-ECP5; commit them there) ----------------------
+python3 tools/parity_check.py --push tools/launch_check.py mfg/footprint_check.py tools/fetch_datasheets.py sim/filters_lb.py
+#   (any already pushed with g and h is equal by then; pushing it again changes nothing)
+python3 tools/parity_check.py                              # must PASS (rehearsal: PASS)
+#   the ECP5's output is unchanged by g: launch_check on its board, main mode and --in2, byte-identical before and after
+#   (install_reh2/runs/g_E0*, g_E1*); h changes only the header its requests carry.
+
+# ---- 6. planted-fault proofs: the checkers or configs changed since their proofs ---------------------------------------
+python3 mfg/gate_proofs.py label_check launch_check pair_skew pin_audit doc_check --scratch <a scratch dir>
+#   doc_check: c and d change tools/doc_check_config.py, so it is re-proved too (the coordinator confirmed, 2026-12-18).
+#   Rehearsal (install_reh2/gp, the tree in its install state, R1's board 0128cd8efc49): 0 of 8 gates without a valid
+#   proof; launch_check's control lists G1_D's line as ACCEPTED and exits 0.  With the four: gate_proofs.json cfc92144,
+#   .txt 68b77621; with doc_check as well: the md5s in the report (runs/gp5_gate_proofs.*).  The real run's differ (the
+#   time, the scratch path and the real hw's board md5 go into them).
+
+# ---- 7. the release and the cost estimate -----------------------------------------------------------------------------
+python3 mfg/make_release.py --label "<the release's label>"  # writes mfg/release/ over RC2.1's (kept by the tag).
+#   NETWORK: footprint_check fetches EasyEDA land drawings for the 30 BOM codes not in mfg/jlc_footprint_cache.json,
+#   now with the generic User-Agent (h).  The release notes' "Not ready to order", "Known limits" and "Changes since
+#   the freeze" come from f's mfg/release_blockers.md (1, 9 and 5 lines; check the lane 0 line is filled).
+python3 mfg/cost_estimate.py                               # build/COST_ESTIMATE.md.  NETWORK: jlc_api's POSTs to
+#   jlcpcb.com for stale cache entries and 14 codes not cached (C106248 C1547 C167489 C2042966 C25079 C25086 C25099
+#   C270642 C273344 C2869734 C55266 C58827 C76901 C83571).
+#   Then the cost lines move: README.md:62 (doc_check's claim) and docs/DETAILS.md's cost row (line 135 after f)
+#   quote build/COST_ESTIMATE.md and name "RC3's netlist rc3_9m"; set them to the new figures and to rc3_11, with
+#   PLAN.md:401's, then rerun python3 tools/doc_check.py (rehearsal, with 14 codes unpriced: $1906-2051).
+
+# ---- 8. commit (the coordinator), and the ECP5's two pushed files in its own repository --------------------------------
