@@ -1,0 +1,1 @@
+/src/kicad/common/pgm_base.cpp(1091): assert "process" failed in Pgm().

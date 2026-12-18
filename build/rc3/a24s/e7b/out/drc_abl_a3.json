@@ -1,0 +1,5622 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-18T14:38:33",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint attributes don't match symbol",
+            "key": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Padstack is questionable",
+            "key": "padstack"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint not found in libraries",
+            "key": "lib_footprint_issues"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.7",
+    "schematic_parity": [],
+    "source": "DroneChirp-ECP5.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 80.5
+                    },
+                    "uuid": "91862fb3-61ec-41bd-833b-e1fe7fee1fdc"
+                },
+                {
+                    "description": "Pad J6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 81.3
+                    },
+                    "uuid": "5f7cf461-1dae-4a68-8baa-dc6ea1950c15"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad J6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 81.3
+                    },
+                    "uuid": "5f7cf461-1dae-4a68-8baa-dc6ea1950c15"
+                },
+                {
+                    "description": "Pad L6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 82.9
+                    },
+                    "uuid": "7f5020d6-9a36-4d3b-9409-eeccce306461"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 82.9
+                    },
+                    "uuid": "7f5020d6-9a36-4d3b-9409-eeccce306461"
+                },
+                {
+                    "description": "Pad L7 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 68.2,
+                        "y": 82.9
+                    },
+                    "uuid": "3bc3466a-b03d-4680-b06b-0564cde48019"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 82.9
+                    },
+                    "uuid": "7f5020d6-9a36-4d3b-9409-eeccce306461"
+                },
+                {
+                    "description": "Pad M6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 83.7
+                    },
+                    "uuid": "7e737b2e-8dcd-46fa-b6ba-c166f1e6aa6d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H7 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 68.2,
+                        "y": 80.5
+                    },
+                    "uuid": "12eaaa79-2bbc-4697-92dd-28ed508e6d21"
+                },
+                {
+                    "description": "Pad H6 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 80.5
+                    },
+                    "uuid": "91862fb3-61ec-41bd-833b-e1fe7fee1fdc"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H7 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 68.2,
+                        "y": 80.5
+                    },
+                    "uuid": "12eaaa79-2bbc-4697-92dd-28ed508e6d21"
+                },
+                {
+                    "description": "Pad F9 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 78.9
+                    },
+                    "uuid": "5ea1d52f-9a75-4625-b843-c623e015f46f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L7 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 68.2,
+                        "y": 82.9
+                    },
+                    "uuid": "3bc3466a-b03d-4680-b06b-0564cde48019"
+                },
+                {
+                    "description": "Pad P9 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 85.3
+                    },
+                    "uuid": "1d9f5995-fd97-47bb-9042-8b9709c5a175"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad F10 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 78.9
+                    },
+                    "uuid": "e01287d9-5ba0-4c1f-8acc-9bdf4b8ad740"
+                },
+                {
+                    "description": "Pad F9 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 78.9
+                    },
+                    "uuid": "5ea1d52f-9a75-4625-b843-c623e015f46f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad P10 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 85.3
+                    },
+                    "uuid": "2a334036-3bbd-4d10-9ae8-b074955b35ca"
+                },
+                {
+                    "description": "Pad P9 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 85.3
+                    },
+                    "uuid": "1d9f5995-fd97-47bb-9042-8b9709c5a175"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad F11 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 78.9
+                    },
+                    "uuid": "ba818651-d9e0-4b11-8ee4-8214ada040dd"
+                },
+                {
+                    "description": "Pad F10 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 78.9
+                    },
+                    "uuid": "e01287d9-5ba0-4c1f-8acc-9bdf4b8ad740"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad F12 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 78.9
+                    },
+                    "uuid": "18f6c883-e8df-443d-89f1-a58122379985"
+                },
+                {
+                    "description": "Pad F11 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 78.9
+                    },
+                    "uuid": "ba818651-d9e0-4b11-8ee4-8214ada040dd"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H14 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.8,
+                        "y": 80.5
+                    },
+                    "uuid": "f8abc173-880f-480d-b225-75994b4cf071"
+                },
+                {
+                    "description": "Pad F12 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 78.9
+                    },
+                    "uuid": "18f6c883-e8df-443d-89f1-a58122379985"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 80.5
+                    },
+                    "uuid": "373b7b11-9b94-4797-81e3-3761bd4d2c05"
+                },
+                {
+                    "description": "Pad J15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 81.3
+                    },
+                    "uuid": "42f06a6b-b670-4656-91f9-ba126a1a4c9f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 80.5
+                    },
+                    "uuid": "373b7b11-9b94-4797-81e3-3761bd4d2c05"
+                },
+                {
+                    "description": "Pad H14 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.8,
+                        "y": 80.5
+                    },
+                    "uuid": "f8abc173-880f-480d-b225-75994b4cf071"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 82.9
+                    },
+                    "uuid": "1e69c392-6717-40eb-921c-28bd7a8bdcc4"
+                },
+                {
+                    "description": "Pad L14 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.8,
+                        "y": 82.9
+                    },
+                    "uuid": "334a0d16-a684-44f5-8a8a-1718df9eceaa"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 82.9
+                    },
+                    "uuid": "1e69c392-6717-40eb-921c-28bd7a8bdcc4"
+                },
+                {
+                    "description": "Pad M15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 83.7
+                    },
+                    "uuid": "063eabcc-9875-4590-a379-a686819a6c49"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 82.9
+                    },
+                    "uuid": "1e69c392-6717-40eb-921c-28bd7a8bdcc4"
+                },
+                {
+                    "description": "Pad J15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 81.3
+                    },
+                    "uuid": "42f06a6b-b670-4656-91f9-ba126a1a4c9f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+3V3] on B.Cu, length 0.2000 mm",
+                    "pos": {
+                        "x": 80.3,
+                        "y": 94.1
+                    },
+                    "uuid": "1a8cc173-3e70-4fad-bafd-df09299bdbc6"
+                },
+                {
+                    "description": "Track [+3V3] on In4.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 81.9,
+                        "y": 95.2
+                    },
+                    "uuid": "f5a7a1ec-35e0-4dcc-b0ef-cef8e482963d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+3V3] on F.Cu, length 1.4000 mm",
+                    "pos": {
+                        "x": 81.9,
+                        "y": 89.1
+                    },
+                    "uuid": "81d2aa27-004a-4517-bd00-320bfdf277de"
+                },
+                {
+                    "description": "Pad M15 [+3V3] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 83.7
+                    },
+                    "uuid": "063eabcc-9875-4590-a379-a686819a6c49"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [GND] of C1067 on B.Cu",
+                    "pos": {
+                        "x": 80.5,
+                        "y": 90.725
+                    },
+                    "uuid": "c9977131-593a-458f-8f99-da9f1f359bc3"
+                },
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [GND] of C1061 on B.Cu",
+                    "pos": {
+                        "x": 81.22,
+                        "y": 94.1
+                    },
+                    "uuid": "4323b1c7-3d58-43d8-b3c3-5696699d79ec"
+                },
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                },
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L17 [/PWR_ST] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 76.2,
+                        "y": 82.9
+                    },
+                    "uuid": "1a0635bf-edd0-4a6b-9ef8-a17a1df9d1f3"
+                },
+                {
+                    "description": "Pad 2 [/PWR_ST] of R1336 on F.Cu",
+                    "pos": {
+                        "x": 82.42,
+                        "y": 89.65
+                    },
+                    "uuid": "cf29fd93-45f3-463a-a722-22b310f59593"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad F6 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 78.9
+                    },
+                    "uuid": "6a6939bb-65f4-4e36-88c5-54f82c2460a7"
+                },
+                {
+                    "description": "Pad P6 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 85.3
+                    },
+                    "uuid": "3c702355-53a8-4e62-88f6-38ff19c70eea"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [+2V5_AUX] of C1062 on B.Cu",
+                    "pos": {
+                        "x": 74.125,
+                        "y": 93.05
+                    },
+                    "uuid": "371ec9ab-63eb-4011-847f-b53686918feb"
+                },
+                {
+                    "description": "Pad P15 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 85.3
+                    },
+                    "uuid": "131a30d4-477e-4fa3-8054-86dbeafd57d7"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad F15 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 78.9
+                    },
+                    "uuid": "52d308d8-ba0f-444d-b252-ab76cf69bd77"
+                },
+                {
+                    "description": "Pad F6 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 78.9
+                    },
+                    "uuid": "6a6939bb-65f4-4e36-88c5-54f82c2460a7"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad P15 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 85.3
+                    },
+                    "uuid": "131a30d4-477e-4fa3-8054-86dbeafd57d7"
+                },
+                {
+                    "description": "Pad F15 [+2V5_AUX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 78.9
+                    },
+                    "uuid": "52d308d8-ba0f-444d-b252-ab76cf69bd77"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad J8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 81.3
+                    },
+                    "uuid": "f2bd236e-e7bf-41b1-bbfa-91c9660f8c5c"
+                },
+                {
+                    "description": "Pad K8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 82.1
+                    },
+                    "uuid": "de1e7173-f631-4b73-887b-e6f345cc35fd"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad K8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 82.1
+                    },
+                    "uuid": "de1e7173-f631-4b73-887b-e6f345cc35fd"
+                },
+                {
+                    "description": "Pad L8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 82.9
+                    },
+                    "uuid": "e4af1b52-7464-4c60-a340-af72c701caac"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 82.9
+                    },
+                    "uuid": "e4af1b52-7464-4c60-a340-af72c701caac"
+                },
+                {
+                    "description": "Pad M8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 83.7
+                    },
+                    "uuid": "f010c339-4a3e-48b4-8e4d-ed6050506597"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad M8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 83.7
+                    },
+                    "uuid": "f010c339-4a3e-48b4-8e4d-ed6050506597"
+                },
+                {
+                    "description": "Pad N8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 84.5
+                    },
+                    "uuid": "405be1e5-c028-4508-93d6-33c5dd8a7f7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H9 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 80.5
+                    },
+                    "uuid": "fcc72b6f-fdbc-46b8-8466-e1e767688c39"
+                },
+                {
+                    "description": "Pad H8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 80.5
+                    },
+                    "uuid": "d45f49f9-e212-469e-b35e-0eb5bc57b180"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N9 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 84.5
+                    },
+                    "uuid": "c6fd1011-9e8c-46f4-8794-73a1f606cde5"
+                },
+                {
+                    "description": "Pad N8 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 84.5
+                    },
+                    "uuid": "405be1e5-c028-4508-93d6-33c5dd8a7f7f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H10 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 80.5
+                    },
+                    "uuid": "df9f4cbf-c7db-4ebb-9685-59ab1c8c3f2f"
+                },
+                {
+                    "description": "Pad H9 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 80.5
+                    },
+                    "uuid": "fcc72b6f-fdbc-46b8-8466-e1e767688c39"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N10 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 84.5
+                    },
+                    "uuid": "deada20b-d515-44c7-a1bf-73d241cfd7bf"
+                },
+                {
+                    "description": "Pad N11 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 84.5
+                    },
+                    "uuid": "c605d216-0652-4115-a1b1-80e592ff0802"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N10 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 84.5
+                    },
+                    "uuid": "deada20b-d515-44c7-a1bf-73d241cfd7bf"
+                },
+                {
+                    "description": "Pad N9 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 84.5
+                    },
+                    "uuid": "c6fd1011-9e8c-46f4-8794-73a1f606cde5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N10 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 84.5
+                    },
+                    "uuid": "deada20b-d515-44c7-a1bf-73d241cfd7bf"
+                },
+                {
+                    "description": "Track [+1V2] on In4.Cu, length 6.8000 mm",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 90.6
+                    },
+                    "uuid": "5fbd951c-f383-4daa-8383-240582086fc9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H11 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 80.5
+                    },
+                    "uuid": "befcf516-dd9e-4661-b64c-0b0fbf36c4ff"
+                },
+                {
+                    "description": "Pad H10 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 80.5
+                    },
+                    "uuid": "df9f4cbf-c7db-4ebb-9685-59ab1c8c3f2f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H12 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 80.5
+                    },
+                    "uuid": "a352cc03-bb81-4f01-9f45-d195e6622767"
+                },
+                {
+                    "description": "Pad H11 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 80.5
+                    },
+                    "uuid": "befcf516-dd9e-4661-b64c-0b0fbf36c4ff"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N12 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 84.5
+                    },
+                    "uuid": "2194ebda-299a-4574-a82c-2111b391fe79"
+                },
+                {
+                    "description": "Pad N11 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 84.5
+                    },
+                    "uuid": "c605d216-0652-4115-a1b1-80e592ff0802"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 80.5
+                    },
+                    "uuid": "b5bf6508-6aaf-4d01-b32f-5778fa30cbed"
+                },
+                {
+                    "description": "Pad J13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 81.3
+                    },
+                    "uuid": "b886ed53-481a-45a9-bda6-346245a5b7a9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad H13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 80.5
+                    },
+                    "uuid": "b5bf6508-6aaf-4d01-b32f-5778fa30cbed"
+                },
+                {
+                    "description": "Pad H12 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 80.5
+                    },
+                    "uuid": "a352cc03-bb81-4f01-9f45-d195e6622767"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad J13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 81.3
+                    },
+                    "uuid": "b886ed53-481a-45a9-bda6-346245a5b7a9"
+                },
+                {
+                    "description": "Pad K13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 82.1
+                    },
+                    "uuid": "916d5fb2-33fe-4962-bb0e-f09575b998dc"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad K13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 82.1
+                    },
+                    "uuid": "916d5fb2-33fe-4962-bb0e-f09575b998dc"
+                },
+                {
+                    "description": "Pad L13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 82.9
+                    },
+                    "uuid": "e7e79441-884c-4587-a638-f09f49965813"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad L13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 82.9
+                    },
+                    "uuid": "e7e79441-884c-4587-a638-f09f49965813"
+                },
+                {
+                    "description": "Pad M13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 83.7
+                    },
+                    "uuid": "5abf7db8-7c20-4d9b-8c6b-931f410ba2a2"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad M13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 83.7
+                    },
+                    "uuid": "5abf7db8-7c20-4d9b-8c6b-931f410ba2a2"
+                },
+                {
+                    "description": "Pad N13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 84.5
+                    },
+                    "uuid": "d369f640-eff4-4673-8ed2-1a815f380174"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad N13 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.0,
+                        "y": 84.5
+                    },
+                    "uuid": "d369f640-eff4-4673-8ed2-1a815f380174"
+                },
+                {
+                    "description": "Pad N12 [+1V2] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 84.5
+                    },
+                    "uuid": "2194ebda-299a-4574-a82c-2111b391fe79"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2] on In4.Cu, length 0.1414 mm",
+                    "pos": {
+                        "x": 78.9,
+                        "y": 90.6
+                    },
+                    "uuid": "61818cec-b1b0-43c8-8c3c-8f290e9c8853"
+                },
+                {
+                    "description": "Track [+1V2] on B.Cu, length 0.3162 mm",
+                    "pos": {
+                        "x": 78.4,
+                        "y": 92.0
+                    },
+                    "uuid": "71055df8-8f83-4b4f-a931-9cc821738a22"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/PPS_GPSDO] on In5.Cu, length 6.6468 mm",
+                    "pos": {
+                        "x": 82.3,
+                        "y": 83.7
+                    },
+                    "uuid": "8a3cde92-77dd-45e7-b58c-bc436b678df5"
+                },
+                {
+                    "description": "Pad L18 [/PPS_GPSDO] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 77.0,
+                        "y": 82.9
+                    },
+                    "uuid": "2c645ae6-4c73-49d3-a069-0fa1d4902970"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/REF_MON_P] on B.Cu, length 4.6000 mm",
+                    "pos": {
+                        "x": 80.6,
+                        "y": 83.4
+                    },
+                    "uuid": "5df6377e-915c-45f6-bfea-2b531988fdf4"
+                },
+                {
+                    "description": "Pad L20 [/REF_MON_P] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 78.6,
+                        "y": 82.9
+                    },
+                    "uuid": "13cda638-1790-4f9e-a61f-059b3d9b3fdb"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/REF_MON_N] on In5.Cu, length 4.6000 mm",
+                    "pos": {
+                        "x": 82.9,
+                        "y": 85.7
+                    },
+                    "uuid": "03f05ffb-f540-4ad5-b642-08620e6ca63b"
+                },
+                {
+                    "description": "Pad M20 [/REF_MON_N] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 78.6,
+                        "y": 83.7
+                    },
+                    "uuid": "e59087a5-7a4a-41db-b081-7c527e9cc481"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/GNSS_EN] on In5.Cu, length 0.0752 mm",
+                    "pos": {
+                        "x": 79.0,
+                        "y": 89.4
+                    },
+                    "uuid": "3f3a47b5-6bdf-4d29-a515-d3e6d2403549"
+                },
+                {
+                    "description": "Pad R20 [/GNSS_EN] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 78.6,
+                        "y": 86.1
+                    },
+                    "uuid": "79d2ed6b-9913-4b6c-8418-3150c8c54a62"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T6 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 86.9
+                    },
+                    "uuid": "2a647349-e2b2-4f80-9ce7-44abb8955018"
+                },
+                {
+                    "description": "Pad U6 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 87.7
+                    },
+                    "uuid": "7814743c-9d5a-4bf4-9076-5267556ab43e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad U6 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 67.4,
+                        "y": 87.7
+                    },
+                    "uuid": "7814743c-9d5a-4bf4-9076-5267556ab43e"
+                },
+                {
+                    "description": "Pad U15 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 87.7
+                    },
+                    "uuid": "1af36607-3ca2-4842-82af-4a21211afb74"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [+1V2_VCCA] of C1072 on B.Cu",
+                    "pos": {
+                        "x": 74.125,
+                        "y": 90.95
+                    },
+                    "uuid": "b4eb886a-4fc8-4e78-9920-b2dccc8c0666"
+                },
+                {
+                    "description": "Pad U15 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 87.7
+                    },
+                    "uuid": "1af36607-3ca2-4842-82af-4a21211afb74"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad U15 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 87.7
+                    },
+                    "uuid": "1af36607-3ca2-4842-82af-4a21211afb74"
+                },
+                {
+                    "description": "Track [+1V2_VCCA] on In2.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 74.649999,
+                        "y": 87.3
+                    },
+                    "uuid": "c1a5f173-ec80-48f3-90a4-3aa6508d5ca1"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on In2.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 74.649999,
+                        "y": 87.3
+                    },
+                    "uuid": "c1a5f173-ec80-48f3-90a4-3aa6508d5ca1"
+                },
+                {
+                    "description": "Pad T15 [+1V2_VCCA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 74.6,
+                        "y": 86.9
+                    },
+                    "uuid": "f7b634f4-1612-4c1c-a8a9-a038cf5f08a8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on B.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 76.4,
+                        "y": 91.7
+                    },
+                    "uuid": "8472181e-501d-4ed6-8d90-e1d2ebb3e3de"
+                },
+                {
+                    "description": "Pad 1 [+1V2_VCCA] of C1072 on B.Cu",
+                    "pos": {
+                        "x": 74.125,
+                        "y": 90.95
+                    },
+                    "uuid": "b4eb886a-4fc8-4e78-9920-b2dccc8c0666"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on In2.Cu, length 0.7000 mm",
+                    "pos": {
+                        "x": 83.4,
+                        "y": 87.3
+                    },
+                    "uuid": "94ce2e6a-87fe-4e98-9f91-3b038ac18339"
+                },
+                {
+                    "description": "Track [+1V2_VCCA] on F.Cu, length 0.7000 mm",
+                    "pos": {
+                        "x": 83.4,
+                        "y": 87.3
+                    },
+                    "uuid": "d5edcb4e-7793-4ad6-94ae-d3d75f7b802e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on In2.Cu, length 2.4000 mm",
+                    "pos": {
+                        "x": 83.4,
+                        "y": 87.3
+                    },
+                    "uuid": "8bd8c8ab-b4a1-42a1-a0e5-f4c0c21030b1"
+                },
+                {
+                    "description": "Track [+1V2_VCCA] on B.Cu, length 0.9899 mm",
+                    "pos": {
+                        "x": 83.5,
+                        "y": 87.1
+                    },
+                    "uuid": "9e906af7-af1f-4b84-a92c-13f317e4b819"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T7 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 68.2,
+                        "y": 86.9
+                    },
+                    "uuid": "59bc970e-94ef-4ded-99ec-585aceba683f"
+                },
+                {
+                    "description": "Track [+1V2_HTX] on In5.Cu, length 9.3000 mm",
+                    "pos": {
+                        "x": 69.7,
+                        "y": 87.3
+                    },
+                    "uuid": "ac3dd0ba-3657-4704-9d61-6ba1c368ec70"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on In5.Cu, length 9.3000 mm",
+                    "pos": {
+                        "x": 69.7,
+                        "y": 87.3
+                    },
+                    "uuid": "ac3dd0ba-3657-4704-9d61-6ba1c368ec70"
+                },
+                {
+                    "description": "Pad T10 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 86.9
+                    },
+                    "uuid": "e669ecb8-9f44-430e-bcb1-6f7f1e55cf3a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T11 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 86.9
+                    },
+                    "uuid": "f3e2cfad-d544-4af8-8406-ca37280f17ed"
+                },
+                {
+                    "description": "Pad T10 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 86.9
+                    },
+                    "uuid": "e669ecb8-9f44-430e-bcb1-6f7f1e55cf3a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T11 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 86.9
+                    },
+                    "uuid": "f3e2cfad-d544-4af8-8406-ca37280f17ed"
+                },
+                {
+                    "description": "Pad T14 [+1V2_HTX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 73.8,
+                        "y": 86.9
+                    },
+                    "uuid": "52d6d9f7-f4dd-4ab6-8bc9-0119ad5b1c3d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on B.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 79.8,
+                        "y": 88.6
+                    },
+                    "uuid": "eb29699a-9ea9-484e-9138-08cff9ef4ddc"
+                },
+                {
+                    "description": "Track [+1V2_HTX] on In5.Cu, length 0.1414 mm",
+                    "pos": {
+                        "x": 80.6,
+                        "y": 87.1
+                    },
+                    "uuid": "72e7969c-ba59-4b88-9e12-fe1367b1be08"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T8 [+1V2_HRX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.0,
+                        "y": 86.9
+                    },
+                    "uuid": "d12d802d-a699-4e61-b789-dec46faf9bff"
+                },
+                {
+                    "description": "Pad T9 [+1V2_HRX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 86.9
+                    },
+                    "uuid": "f8fa4d1a-7487-47c7-a4d7-c645e9b0eec5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad T9 [+1V2_HRX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 69.8,
+                        "y": 86.9
+                    },
+                    "uuid": "f8fa4d1a-7487-47c7-a4d7-c645e9b0eec5"
+                },
+                {
+                    "description": "Pad T12 [+1V2_HRX] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 72.2,
+                        "y": 86.9
+                    },
+                    "uuid": "b0e7bde7-c364-420c-b1ee-796dbf6e5cff"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad U20 [/TX_EN] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 78.6,
+                        "y": 87.7
+                    },
+                    "uuid": "9f1452b3-c899-4645-9c4e-5ff744bfcda3"
+                },
+                {
+                    "description": "Pad 1 [/TX_EN] of R401 on B.Cu",
+                    "pos": {
+                        "x": 82.3,
+                        "y": 94.01
+                    },
+                    "uuid": "85da32ef-4939-46a6-b047-2663defd77d4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad V11 [+2V5_AUXA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 88.5
+                    },
+                    "uuid": "2025adc1-ea3d-42b1-98b4-e1600dbe225f"
+                },
+                {
+                    "description": "Pad V10 [+2V5_AUXA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 88.5
+                    },
+                    "uuid": "1cfe04dd-49f9-417a-9031-9082d736eedf"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad V11 [+2V5_AUXA] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 88.5
+                    },
+                    "uuid": "2025adc1-ea3d-42b1-98b4-e1600dbe225f"
+                },
+                {
+                    "description": "Track [+2V5_AUXA] on In2.Cu, length 5.6500 mm",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 88.9
+                    },
+                    "uuid": "8ccb49d9-d103-4de0-8045-190d5f2d7dda"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/REFMON_BIAS] of R1420 on B.Cu",
+                    "pos": {
+                        "x": 81.8,
+                        "y": 88.09
+                    },
+                    "uuid": "5e451976-aa48-4e8e-a7f2-2a69a4a4d73e"
+                },
+                {
+                    "description": "Pad 2 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/REFMON_BIAS] of R1422 on B.Cu",
+                    "pos": {
+                        "x": 82.8,
+                        "y": 88.09
+                    },
+                    "uuid": "2db3e009-8ec6-4e56-916b-b390c0584598"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 92.1
+                    },
+                    "uuid": "b816edaa-d890-4aba-a1f2-9029aa00529f"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on B.Cu, length 0.0758 mm",
+                    "pos": {
+                        "x": 79.2,
+                        "y": 94.1
+                    },
+                    "uuid": "675834cb-6fd9-4a22-996a-fc203ccf0892"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on B.Cu, length 2.5000 mm",
+                    "pos": {
+                        "x": 85.2,
+                        "y": 91.5
+                    },
+                    "uuid": "f18d921e-7478-4fda-9efb-c5073028667c"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on B.Cu, length 0.4000 mm",
+                    "pos": {
+                        "x": 80.0,
+                        "y": 94.6
+                    },
+                    "uuid": "f1be4d93-5cec-46a6-97a1-cf3b1591555d"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on In4.Cu, length 1.8385 mm",
+                    "pos": {
+                        "x": 77.2,
+                        "y": 95.4
+                    },
+                    "uuid": "300c9afb-7434-4996-83a3-e8d582fd1149"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+3V3] on In4.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 81.9,
+                        "y": 95.2
+                    },
+                    "uuid": "f5a7a1ec-35e0-4dcc-b0ef-cef8e482963d"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on F.Cu, length 1.5556 mm",
+                    "pos": {
+                        "x": 84.5,
+                        "y": 88.7
+                    },
+                    "uuid": "cb02c296-5e2c-455d-9bf5-9ce8bdb824cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on F.Cu, length 0.7000 mm",
+                    "pos": {
+                        "x": 83.4,
+                        "y": 87.3
+                    },
+                    "uuid": "d5edcb4e-7793-4ad6-94ae-d3d75f7b802e"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on B.Cu, length 1.5000 mm",
+                    "pos": {
+                        "x": 76.4,
+                        "y": 91.7
+                    },
+                    "uuid": "8472181e-501d-4ed6-8d90-e1d2ebb3e3de"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on B.Cu, length 0.9899 mm",
+                    "pos": {
+                        "x": 83.5,
+                        "y": 87.1
+                    },
+                    "uuid": "9e906af7-af1f-4b84-a92c-13f317e4b819"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on B.Cu, length 1.3000 mm",
+                    "pos": {
+                        "x": 78.2,
+                        "y": 91.1
+                    },
+                    "uuid": "ecf59f99-192e-48a7-80cd-b787b4b18a5e"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_VCCA] on In2.Cu, length 0.7000 mm",
+                    "pos": {
+                        "x": 83.4,
+                        "y": 87.3
+                    },
+                    "uuid": "94ce2e6a-87fe-4e98-9f91-3b038ac18339"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on F.Cu, length 2.6870 mm",
+                    "pos": {
+                        "x": 81.782842,
+                        "y": 95.217157
+                    },
+                    "uuid": "07ba836c-ea09-48d3-86e3-76cf08d874cf"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on B.Cu, length 2.6000 mm",
+                    "pos": {
+                        "x": 79.8,
+                        "y": 87.1
+                    },
+                    "uuid": "9a2ebfce-89e6-42bd-a572-de81201ed506"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on B.Cu, length 0.8485 mm",
+                    "pos": {
+                        "x": 83.5,
+                        "y": 94.1
+                    },
+                    "uuid": "a356a912-73f2-4d09-8a31-0af323beb2bc"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on In4.Cu, length 5.9000 mm",
+                    "pos": {
+                        "x": 70.8,
+                        "y": 91.2
+                    },
+                    "uuid": "afb9a7f7-9628-494d-9cb9-dfea29d89121"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on In5.Cu, length 0.1000 mm",
+                    "pos": {
+                        "x": 81.0,
+                        "y": 86.8
+                    },
+                    "uuid": "8bd35654-cd63-4e9b-b0bb-4b3808f80e27"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2_HTX] on In5.Cu, length 9.3000 mm",
+                    "pos": {
+                        "x": 69.7,
+                        "y": 87.3
+                    },
+                    "uuid": "ac3dd0ba-3657-4704-9d61-6ba1c368ec70"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2] on In4.Cu, length 6.8000 mm",
+                    "pos": {
+                        "x": 70.6,
+                        "y": 90.6
+                    },
+                    "uuid": "5fbd951c-f383-4daa-8383-240582086fc9"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2] on In4.Cu, length 2.2627 mm",
+                    "pos": {
+                        "x": 76.9,
+                        "y": 93.5
+                    },
+                    "uuid": "7724d02d-a796-4ded-a555-e48932ee261c"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+1V2] on In4.Cu, length 0.6000 mm",
+                    "pos": {
+                        "x": 79.1,
+                        "y": 87.1
+                    },
+                    "uuid": "83c37cea-a2c3-495d-b729-d60e7c10a54b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+2V5_AUXA] on In2.Cu, length 0.9192 mm",
+                    "pos": {
+                        "x": 83.385355,
+                        "y": 89.714644
+                    },
+                    "uuid": "89017eb7-1f44-46e3-b143-04efff9f09df"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+2V5_AUXA] on In2.Cu, length 5.6500 mm",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 88.9
+                    },
+                    "uuid": "8ccb49d9-d103-4de0-8045-190d5f2d7dda"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [Net-(U104-OUT3_N)] on F.Cu, length 1.3200 mm",
+                    "pos": {
+                        "x": 78.75,
+                        "y": 94.48
+                    },
+                    "uuid": "0b641b05-ac07-4539-b4e7-755b4f473439"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/TX_EN] on B.Cu, length 1.1314 mm",
+                    "pos": {
+                        "x": 82.5,
+                        "y": 94.2
+                    },
+                    "uuid": "76095875-e877-4708-beee-c18d5c5bb4d4"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/PPS_GPSDO] on In5.Cu, length 6.6468 mm",
+                    "pos": {
+                        "x": 82.3,
+                        "y": 83.7
+                    },
+                    "uuid": "8a3cde92-77dd-45e7-b58c-bc436b678df5"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/PMCU_SCL] on F.Cu, length 0.0505 mm",
+                    "pos": {
+                        "x": 78.2,
+                        "y": 88.1
+                    },
+                    "uuid": "da5edd73-e1e1-47b9-870f-7a29827538b0"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/PMCU_SDA] on F.Cu, length 0.0505 mm",
+                    "pos": {
+                        "x": 78.2,
+                        "y": 87.3
+                    },
+                    "uuid": "238fd89d-fc67-4838-aaa3-b5314ab34b8b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [Net-(U104-OUT3_P)] on F.Cu, length 5.2900 mm",
+                    "pos": {
+                        "x": 77.65,
+                        "y": 94.48
+                    },
+                    "uuid": "f1fb6112-840b-44fa-8c5a-0e0a3bfa7841"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/GNSS_EN] on In5.Cu, length 0.0752 mm",
+                    "pos": {
+                        "x": 79.0,
+                        "y": 89.4
+                    },
+                    "uuid": "3f3a47b5-6bdf-4d29-a515-d3e6d2403549"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/GNSS_EN] on In5.Cu, length 3.7000 mm",
+                    "pos": {
+                        "x": 75.3,
+                        "y": 90.5
+                    },
+                    "uuid": "8209315e-8b49-455c-9ca0-dca0d815695f"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+                {
+                    "description": "Via [/REF_MON_P] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 83.2,
+                        "y": 91.0
+                    },
+                    "uuid": "1de51013-d5d0-4625-9986-072ead7edde3"
+                }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/REF_MON_P] on B.Cu, length 4.6000 mm",
+                    "pos": {
+                        "x": 80.6,
+                        "y": 83.4
+                    },
+                    "uuid": "5df6377e-915c-45f6-bfea-2b531988fdf4"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/REF_MON_N] on B.Cu, length 0.7000 mm",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 90.0
+                    },
+                    "uuid": "9e142fdf-1115-4bea-b680-d56ce44195ac"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/REF_MON_N] on In5.Cu, length 4.6000 mm",
+                    "pos": {
+                        "x": 82.9,
+                        "y": 85.7
+                    },
+                    "uuid": "03f05ffb-f540-4ad5-b642-08620e6ca63b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q503-D) Q503 tab patch' [Net-(Q503-D)] on F.Cu, priority 4",
+                    "pos": {
+                        "x": 56.849999,
+                        "y": 228.799999
+                    },
+                    "uuid": "50d0ba36-44f3-4356-bf5e-eb87f8fefb2a"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q504-D) Q504 tab patch' [Net-(Q504-D)] on F.Cu, priority 4",
+                    "pos": {
+                        "x": 46.849999,
+                        "y": 141.8
+                    },
+                    "uuid": "51522fb2-3ad2-4ea3-a1db-050466dbe22d"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'ISNS_5V F.Cu pour U1304.1' [/ISNS_5V] on F.Cu, priority 3",
+                    "pos": {
+                        "x": 60.2,
+                        "y": 56.6
+                    },
+                    "uuid": "9b327b5e-9f5d-4333-b5f6-974acface0d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q502-D) Q502 tab patch' [Net-(Q502-D)] on F.Cu, priority 4",
+                    "pos": {
+                        "x": 103.85,
+                        "y": 215.8
+                    },
+                    "uuid": "a26c405c-3a4e-4b3f-9db2-22e9b6c8b423"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3_RF In4.Cu 6' [+3V3_RF] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 76.6,
+                        "y": 194.9
+                    },
+                    "uuid": "b5d41c92-7685-45ac-acad-83ce4909ab4b"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q504-D) B.Cu collector pour Q504' [Net-(Q504-D)] on B.Cu, priority 3",
+                    "pos": {
+                        "x": 44.95,
+                        "y": 140.1
+                    },
+                    "uuid": "12b1c3fa-2bb8-443e-ba7a-63387af0fd45"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q501-D) B.Cu collector pour Q501' [Net-(Q501-D)] on B.Cu, priority 3",
+                    "pos": {
+                        "x": 93.949999,
+                        "y": 129.35
+                    },
+                    "uuid": "3a54c22d-fbb8-4b79-a6ca-5f0b73d18457"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3 In2.Cu 1' [+3V3] on In2.Cu, priority 2",
+                    "pos": {
+                        "x": 67.05,
+                        "y": 78.55
+                    },
+                    "uuid": "2de65ca5-4c55-4b54-ba6e-1f42dde712dd"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'ISNS_HEAT F.Cu pour U1311.1' [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_HEAT] on F.Cu, priority 3",
+                    "pos": {
+                        "x": 108.05,
+                        "y": 81.05
+                    },
+                    "uuid": "f66eab0b-5c77-4df5-85bb-d54c36b92190"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q502-D) B.Cu collector pour Q502' [Net-(Q502-D)] on B.Cu, priority 3",
+                    "pos": {
+                        "x": 101.199999,
+                        "y": 210.1
+                    },
+                    "uuid": "a272271c-0702-4da9-911c-e0019edbca42"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND plane In3' [GND] on In3.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "9deeb0e7-40cf-407a-8727-2c1e104b959c"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND plane In3' [GND] on In3.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "9deeb0e7-40cf-407a-8727-2c1e104b959c"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Net-(Q503-D) B.Cu collector pour Q503' [Net-(Q503-D)] on B.Cu, priority 3",
+                    "pos": {
+                        "x": 53.45,
+                        "y": 227.1
+                    },
+                    "uuid": "f9ee4a96-bb1f-4c3d-b0f3-a1b33f839042"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3_RF In4.Cu 4' [+3V3_RF] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 159.6
+                    },
+                    "uuid": "87b064cc-0c65-4352-9a47-b3b27a28f25a"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3 In4.Cu 2' [+3V3] on In4.Cu, priority 1",
+                    "pos": {
+                        "x": 30.5,
+                        "y": 17.5
+                    },
+                    "uuid": "912841f8-79cc-481b-a735-aa2e65eafd16"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3_RF In4.Cu 1' [+3V3_RF] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 166.5
+                    },
+                    "uuid": "7c61ae7a-f168-4b00-b79c-b3433880279c"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3_RF In4.Cu 2' [+3V3_RF] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 74.8,
+                        "y": 164.0
+                    },
+                    "uuid": "7ef213a4-41e8-47a0-980b-991c618af183"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+2V5_SMP In4.Cu 4' [+2V5_SMP] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 77.0,
+                        "y": 195.3
+                    },
+                    "uuid": "b0e22aff-6074-49e5-a68e-61b11405680c"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+3V3_RF In4.Cu 3' [+3V3_RF] on In4.Cu, priority 4",
+                    "pos": {
+                        "x": 75.4,
+                        "y": 155.2
+                    },
+                    "uuid": "b300d200-8652-4924-b62d-c4f9754c9c39"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'GND In4' [GND] on In4.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b5a3750e-3377-40f3-825d-ce3d2f8159eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone '+1V2 In4.Cu' [+1V2] on In4.Cu, priority 2",
+                    "pos": {
+                        "x": 68.65,
+                        "y": 80.15
+                    },
+                    "uuid": "b7110312-f3a1-42ad-9f5d-35bf873cd607"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1121 mm) (B.Cu)",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "connection_width"
+        },
+        {
+            "description": "Copper connection too narrow (rule 'BGA fanout escapes' minimum connection width 0.1000 mm; actual 0.0790 mm) (B.Cu)",
+            "items": [
+                {
+                    "description": "Track [GND] on B.Cu, length 0.4243 mm",
+                    "pos": {
+                        "x": 79.3,
+                        "y": 91.0
+                    },
+                    "uuid": "146e27b8-d040-4742-8863-b5a0277a0622"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 0.7071 mm",
+                    "pos": {
+                        "x": 79.0,
+                        "y": 90.7
+                    },
+                    "uuid": "09ada2fb-1854-4909-bf0a-904c87bfea53"
+                }
+            ],
+            "severity": "warning",
+            "type": "connection_width"
+        },
+        {
+            "description": "Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0648 mm) (B.Cu)",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "connection_width"
+        },
+        {
+            "description": "Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0618 mm) (B.Cu)",
+            "items": [
+                {
+                    "description": "Zone 'GND bottom' [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "6559cc3b-bd68-4ad5-a50b-4bd7461af1f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "connection_width"
+        },
+        {
+            "description": "Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0741 mm) (F.Cu)",
+            "items": [
+                {
+                    "description": "Zone 'GND top' [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 17.0
+                    },
+                    "uuid": "b2282fad-c87b-4585-b06a-367829fcbd7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "connection_width"
+        }
+    ]
+}

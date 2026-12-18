@@ -1,0 +1,11 @@
+  (U1505: 120 pads without a net, as expected (the eMMC's JEDEC NC/RFU balls))
+  unconnected_items                165
+  footprint_symbol_field_mismatch  11
+  items_not_allowed                8
+  clearance                        6
+  track_dangling                   4
+  copper_edge_clearance            3
+  via_dangling                     2
+  isolated_copper                  1
+  (sheet: User 140 x 305 mm, outline corner at (30, 17), drill/place origin (30, 252.5))
+DRC: 200 items (24 violations, 165 unconnected, 11 parity); 0 copper pads with no net

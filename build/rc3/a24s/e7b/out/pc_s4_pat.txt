@@ -1,0 +1,302 @@
+  (U1505: 120 pads without a net, as expected (the eMMC's JEDEC NC/RFU balls))
+  unconnected_items                165
+  connection_width                 99
+  footprint_symbol_field_mismatch  11
+  items_not_allowed                8
+  clearance                        6
+  track_dangling                   4
+  copper_edge_clearance            3
+  via_dangling                     2
+  isolated_copper                  1
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (52.00, -19.30) Via [/ETH_TXD3] on F.Cu - B.Cu
+       (50.50, -19.30) Track [/ETH_TXD3] on In5.Cu, length 1.5000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (50.50, -20.10) Track [/ETH_TXC] on In5.Cu, length 0.8000 mm
+       (51.30, -20.10) Track [/ETH_TXC] on In5.Cu, length 0.3086 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In6.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (45.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQMH] on In5.
+       (45.80, -25.50) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQMH] on F.Cu -
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0473 mm) (B.Cu)
+       (26.49, -6.27) Pad 1 [+3V3] of C1088 on B.Cu
+       (26.40, -5.50) Track [+3V3] on B.Cu, length 1.1314 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In5.Cu)
+       (30.30, -18.90) Track [/EMMC_D3] on In5.Cu, length 0.9000 mm
+       (29.40, -19.10) Track [/EMMC_D3] on In5.Cu, length 0.2000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (30.70, -20.10) Track [/EMMC_D0] on In5.Cu, length 0.5657 mm
+       (30.30, -19.70) Track [/EMMC_D0] on In5.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In1.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (38.60, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CLK] on In2.C
+       (38.60, -24.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CLK] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (43.80, -26.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10] on In2.C
+       (43.80, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (43.40, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10] on In2.C
+       (43.40, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (51.10, -16.50) Track [/FTDI_DTR_N] on In2.Cu, length 1.3000 mm
+       (52.40, -16.50) Track [/FTDI_DTR_N] on In2.Cu, length 0.1414 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (34.80, -27.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CAS_N] on In5
+       (37.00, -25.50) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CAS_N] on In5
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (37.80, -25.50) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA1] on F.Cu - 
+       (37.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA1] on In5.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (44.20, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A4] on In5.Cu
+       (44.20, -25.30) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A4] on F.Cu - B
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (30.00, -20.90) Via [/TELEM_TX] on F.Cu - B.Cu
+       (31.50, -20.90) Track [/TELEM_TX] on In5.Cu, length 1.5000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (50.50, -16.90) Track [/FTDI_DTR_N] on In2.Cu, length 0.2000 mm
+       (50.70, -16.90) Track [/FTDI_DTR_N] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (31.30, -9.70) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG1] on F.Cu, leng
+       (30.90, -9.30) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG1] on F.Cu, leng
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (51.30, -19.30) Track [/ETH_TXD0] on F.Cu, length 0.5657 mm
+       (51.70, -18.90) Track [/ETH_TXD0] on F.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (42.20, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25] on F.Cu, len
+       (44.40, -28.30) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25] on F.Cu, len
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (41.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25] on F.Cu, len
+       (41.80, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25] on F.Cu, len
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (50.50, -18.10) Track [/ETH_MDC] on F.Cu, length 1.9000 mm
+       (52.40, -18.10) Track [/ETH_MDC] on F.Cu, length 0.4000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (47.00, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ9] on F.Cu,
+       (46.60, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ9] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (F.Cu)
+       (46.20, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11] on F.Cu,
+       (46.20, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (45.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11] on F.Cu,
+       (45.80, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (45.40, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6] on F.Cu, 
+       (45.40, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6] on F.Cu, 
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (45.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6] on F.Cu, 
+       (45.00, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6] on F.Cu, 
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (38.20, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N] on F.Cu
+       (38.20, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N] on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (37.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N] on F.Cu
+       (37.80, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N] on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (43.40, -25.50) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQML] on F.Cu -
+       (43.40, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQML] on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (F.Cu)
+       (30.30, -8.50) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_SCK] on F.Cu,
+       (29.60, -8.50) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_SCK] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (43.00, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] on F.Cu,
+       (43.00, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (42.60, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] on F.Cu,
+       (42.60, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] on F.Cu,
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (41.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ0] on F.Cu,
+       (41.00, -25.30) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ0] on F.Cu - 
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (50.50, -17.70) Track [/ETH_RST_N] on F.Cu, length 1.9000 mm
+       (53.10, -17.70) Track [/ETH_RST_N] on F.Cu, length 0.7000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (30.70, -16.90) Track [/EMMC_D7] on In5.Cu, length 0.5657 mm
+       (30.30, -16.50) Track [/EMMC_D7] on In5.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (F.Cu)
+       (29.60, -22.00) Track [/SD_D0] on F.Cu, length 1.5000 mm
+       (30.30, -20.50) Track [/SD_D0] on F.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (F.Cu)
+       (37.40, -26.10) Track [/SD_D3] on F.Cu, length 1.5000 mm
+       (37.40, -25.20) Track [/SD_D3] on F.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (37.00, -24.80) Track [/SD_D3] on F.Cu, length 0.5657 mm
+       (37.00, -24.00) Track [/SD_D3] on F.Cu, length 0.8000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0876 mm) (F.Cu)
+       (24.30, 61.15) Track [+2V5_CML] on F.Cu, length 1.1927 mm
+       (25.04, 61.13) Pad 1 [+2V5_CML] of C298 on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0290 mm) (F.Cu)
+       (21.34, 6.35) Track [+3V3] on F.Cu, length 0.7625 mm
+       (22.10, 6.35) Track [+3V3] on F.Cu, length 0.6657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (30.30, -15.70) Track [/EMMC_RST_N] on F.Cu, length 0.9000 mm
+       (30.70, -16.10) Track [/EMMC_RST_N] on F.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In5.Cu)
+       (52.50, -19.30) Track [/UART_RX] on In5.Cu, length 0.4000 mm
+       (51.70, -18.90) Track [/UART_RX] on In5.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (51.30, -18.50) Track [/UART_RX] on In5.Cu, length 0.5657 mm
+       (50.50, -18.50) Track [/UART_RX] on In5.Cu, length 0.8000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (F.Cu)
+       (19.20, -11.70) Track [+3V3] on F.Cu, length 0.5000 mm
+       (19.20, -11.20) Via [+3V3] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1098 mm) (F.Cu)
+       (29.40, -74.20) Track [+3V3] on F.Cu, length 0.7071 mm
+       (29.10, -74.00) Track [+3V3] on F.Cu, length 0.3606 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1022 mm) (F.Cu)
+       (30.30, -73.70) Track [+3V3] on F.Cu, length 0.1000 mm
+       (29.15, -73.98) Pad 1 [+3V3] of R1350 on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (50.50, -20.10) Track [/ETH_RXD2] on F.Cu, length 1.5000 mm
+       (52.00, -20.10) Via [/ETH_RXD2] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (30.30, -19.70) Track [/SD_PWR_EN] on F.Cu, length 0.9000 mm
+       (30.70, -20.10) Track [/SD_PWR_EN] on F.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0642 mm) (F.Cu)
+       (23.08, -51.77) Via [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_C
+       (22.70, -51.60) Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (F.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (50.50, -18.50) Track [/ETH_MDIO] on F.Cu, length 1.5000 mm
+       (52.00, -18.50) Via [/ETH_MDIO] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (30.70, -19.30) Track [/EMMC_CLK] on F.Cu, length 0.5657 mm
+       (30.30, -18.90) Track [/EMMC_CLK] on F.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (52.40, -18.10) Track [/ETH_INT_N] on In2.Cu, length 0.3000 mm
+       (51.10, -18.10) Track [/ETH_INT_N] on In2.Cu, length 1.3000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (B.Cu)
+       (31.50, -19.30) Track [/EMMC_D4] on B.Cu, length 1.5000 mm
+       (30.00, -19.30) Via [/EMMC_D4] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (50.70, -17.70) Track [/ETH_INT_N] on In2.Cu, length 0.5657 mm
+       (50.50, -17.70) Track [/ETH_INT_N] on In2.Cu, length 0.2000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (B.Cu)
+       (44.80, -26.30) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5] on B.Cu, 
+       (44.60, -24.60) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5] on B.Cu, 
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (B.Cu)
+       (45.00, -24.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5] on B.Cu, 
+       (45.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5] on B.Cu, 
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (30.30, -18.10) Track [/EMMC_D2] on In2.Cu, length 0.9000 mm
+       (30.70, -18.50) Track [/EMMC_D2] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (31.50, -20.90) Track [/TELEM_RX] on In2.Cu, length 0.8000 mm
+       (30.70, -20.90) Track [/TELEM_RX] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In2.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (30.90, -14.90) Track [/F9PB_SDA] on In2.Cu, length 1.3000 mm
+       (31.30, -15.30) Track [/F9PB_SDA] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (29.80, -22.10) Track [/SD_D1] on In2.Cu, length 0.9000 mm
+       (30.30, -22.10) Track [/SD_D1] on In2.Cu, length 0.5500 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (31.00, -10.50) Track [/JTAG_TDI] on In2.Cu, length 1.1000 mm
+       (31.50, -10.50) Track [/JTAG_TDI] on In2.Cu, length 0.5500 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (31.50, -21.70) Track [/SD_D1] on In2.Cu, length 0.8000 mm
+       (30.70, -21.70) Track [/SD_D1] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (42.20, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5] on In2.C
+       (42.20, -26.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (42.60, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5] on In2.C
+       (42.60, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (33.90, -28.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N] on In2.
+       (36.60, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N] on In2.
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (37.40, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0] on In2.C
+       (37.40, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (37.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N] on In2.
+       (37.00, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N] on In2.
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (37.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0] on In2.C
+       (37.80, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (45.40, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7] on In2.Cu
+       (45.40, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7] on In2.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (46.20, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12] on In2.C
+       (46.20, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (45.80, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12] on In2.C
+       (45.80, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (46.60, -25.50) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ10] on F.Cu -
+       (46.60, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ10] on In2.
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (52.80, -18.90) Track [/ETH_TXD2] on In2.Cu, length 0.2000 mm
+       (51.70, -18.90) Track [/ETH_TXD2] on In2.Cu, length 0.9000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (50.50, -18.50) Track [/ETH_TXD2] on In2.Cu, length 0.8000 mm
+       (51.30, -18.50) Track [/ETH_TXD2] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In2.Cu)
+       (51.70, -19.70) Track [/ETH_TXD1] on In2.Cu, length 0.9000 mm
+       (52.70, -19.80) Track [/ETH_TXD1] on In2.Cu, length 0.2000 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (50.50, -19.30) Track [/ETH_TXD1] on In2.Cu, length 0.8000 mm
+       (51.30, -19.30) Track [/ETH_TXD1] on In2.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1027 mm) (In2.Cu)
+       (31.30, -17.70) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_0] on In2.Cu
+       (31.10, -17.60) Via [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_0] on F.Cu - B
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (In5.Cu)
+       (43.10, -26.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0] on In5.Cu
+       (43.80, -25.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0] on In5.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (43.40, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0] on In5.Cu
+       (43.40, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0] on In5.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (45.10, -25.60) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A8] on In5.Cu
+       (45.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A8] on In5.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (29.40, -8.90) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG0] on In2.Cu, le
+       (28.80, -9.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG0] on In2.Cu, le
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In3.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In5.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (F.Cu)
+       (31.30, -10.50) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_CS_N] on F.Cu
+       (30.90, -10.10) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_CS_N] on F.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In5.Cu)
+       (30.30, -18.10) Track [/EMMC_D5] on In5.Cu, length 0.9000 mm
+       (30.70, -18.50) Track [/EMMC_D5] on In5.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (30.30, -16.50) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_1] on In2.Cu
+       (30.70, -16.90) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_1] on In2.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (45.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7] on In2.Cu
+       (45.00, -24.80) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7] on In2.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu)
+       (39.50, 66.45) Track [GND] on B.Cu, length 0.5554 mm
+       (40.50, 66.45) Track [GND] on B.Cu, length 0.5554 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1121 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0648 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1014 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (rule 'BGA fanout escapes' minimum connection width 0.1000 mm; actual 0.0790 mm) (B.Cu)
+       (49.00, -6.30) Track [GND] on B.Cu, length 0.7071 mm
+       (49.30, -6.00) Track [GND] on B.Cu, length 0.4243 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1020 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1117 mm) (In2.Cu)
+       (0.00, -80.00) Zone 'GND In2' [GND] on In2.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0302 mm) (F.Cu)
+       (0.00, -80.00) Zone 'GND top' [GND] on F.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1041 mm) (F.Cu)
+       (0.00, -80.00) Zone 'GND top' [GND] on F.Cu, priority 0
+  (sheet: User 140 x 305 mm, outline corner at (30, 17), drill/place origin (30, 252.5))
+DRC: 299 items (123 violations, 165 unconnected, 11 parity); 0 copper pads with no net

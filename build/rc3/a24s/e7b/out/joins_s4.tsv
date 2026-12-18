@@ -1,0 +1,222 @@
+net	layer	kinds	neck_mm	verdict	class	kicad_mm	item_a	item_b
++1V2_HTX	In5.Cu	track-track	0.112	redundant	redundant		track In5.Cu (80.600,87.100)-(80.500,87.200) w0.300	track In5.Cu (80.900,87.000)-(80.800,87.000) w0.200
++2V5_CML	F.Cu	pad-track	0.095	ONLY JOIN	load-bearing	0.0876	track F.Cu (54.300,158.150)-(55.300,158.800) w0.150	pad C298.1 (55.037,158.130)
++2V5_SMP	B.Cu	pad-track	0.113	redundant	redundant		track B.Cu (83.800,201.100)-(82.900,201.100) w0.150	pad R1414.1 (82.556,201.306)
++2V5_SMP	F.Cu	track-via	0.125	LOOP 1.48 mm	cleared		track F.Cu (71.350,157.544)-(71.350,156.875) w0.150	via (71.600,156.775) d0.450
++2V5_SMP	F.Cu	via-via	0.043	LOOP 0.60 mm	load-bearing	0.0790	via (64.384,182.584) d0.600	via (63.960,182.160) d0.600
++3V3	B.Cu	pad-track	0.063	LOOP 3.51 mm	load-bearing	0.0473	track B.Cu (56.400,91.500)-(57.200,90.700) w0.250	pad C1088.1 (56.488,90.730)
++3V3	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (55.800,96.800)-(55.600,96.600) w0.150	pad R1016.1 (56.000,97.110)
++3V3	B.Cu	track-track	0.032	LOOP 0.82 mm	cleared		track B.Cu (79.000,188.900)-(78.800,189.000) w0.150	track B.Cu (77.900,190.500)-(78.600,189.800) w1.500
++3V3	B.Cu	track-track	0.104	redundant	redundant		track B.Cu (78.600,192.900)-(78.600,192.800) w0.200	track B.Cu (78.500,193.000)-(78.300,193.100) w0.150
++3V3	B.Cu	track-track	0.121	redundant	redundant		track B.Cu (36.300,247.300)-(35.900,247.300) w0.250	track B.Cu (36.300,247.500)-(35.900,247.900) w0.200
++3V3	B.Cu	track-track	0.121	redundant	redundant		track B.Cu (37.100,247.300)-(36.300,247.300) w0.250	track B.Cu (36.300,247.500)-(35.900,247.900) w0.200
++3V3	F.Cu	pad-track	0.068	redundant	redundant		track F.Cu (70.000,149.600)-(70.300,149.900) w0.200	pad C733.1 (69.600,149.430)
++3V3	F.Cu	pad-track	0.097	redundant	redundant		track F.Cu (52.650,103.725)-(54.250,104.125) w0.150	pad C1511.1 (52.680,103.350)
++3V3	F.Cu	pad-track	0.103	LOOP 1.84 mm	load-bearing	0.1022	track F.Cu (60.300,23.300)-(60.200,23.300) w1.500	pad R1350.1 (59.150,23.020)
++3V3	F.Cu	pad-track	0.122	redundant	redundant		track F.Cu (69.600,142.600)-(70.500,143.500) w0.200	pad U901.1 (68.862,142.450)
++3V3	F.Cu	track-track	0.028	redundant	redundant		track F.Cu (62.400,113.900)-(62.400,114.400) w0.250	track F.Cu (61.675,113.775)-(62.200,113.900) w0.150
++3V3	F.Cu	track-track	0.052	redundant	redundant		track F.Cu (48.200,85.400)-(48.600,85.800) w0.600	track F.Cu (49.200,85.300)-(49.200,85.800) w0.600
++3V3	F.Cu	track-track	0.053	LOOP 0.65 mm	load-bearing	0.0290	track F.Cu (52.400,103.100)-(52.400,102.900) w0.600	track F.Cu (52.100,103.350)-(52.650,103.725) w0.150
++3V3	F.Cu	track-track	0.099	LOOP 1.84 mm	load-bearing	0.1022	track F.Cu (59.100,23.000)-(59.400,22.800) w0.400	track F.Cu (60.300,23.300)-(60.200,23.300) w1.500
++3V3	F.Cu	track-track	0.116	redundant	redundant		track F.Cu (69.600,230.700)-(69.500,230.700) w0.200	track F.Cu (69.750,230.207)-(69.750,230.700) w0.150
++3V3	F.Cu	track-via	0.043	redundant	redundant		track F.Cu (48.200,85.400)-(48.600,85.800) w0.600	via (49.200,85.800) d0.600
++3V3	F.Cu	track-via	0.108	redundant	redundant		track F.Cu (38.300,245.500)-(38.100,245.400) w0.400	via (37.700,245.300) d0.450
++3V3_RF	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (65.900,187.500)-(65.800,187.600) w0.150	track B.Cu (65.700,187.700)-(65.700,188.700) w0.150
++3V3_RF	B.Cu	track-via	0.116	ONLY JOIN	load-bearing	0.1202	via (42.200,157.200) d0.450	track B.Cu (41.500,157.200)-(41.900,157.200) w0.200
++3V3_RF	F.Cu	track-via	0.035	LOOP 0.51 mm	cleared		track F.Cu (51.410,220.230)-(51.800,221.600) w0.150	via (51.800,220.500) d0.450
++5V_BUCK	B.Cu	track-via	0.074	redundant	redundant		via (64.700,59.500) d0.450	track B.Cu (64.800,59.800)-(64.800,60.800) w0.200
+ADC_FTUNE	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (63.700,209.700)-(65.200,211.200) w0.150	track In4.Cu (65.300,211.300)-(65.400,211.300) w0.150
+ADC_FTUNE	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (65.200,211.200)-(65.300,211.200) w0.150	track In4.Cu (65.400,211.300)-(65.400,212.000) w0.150
+ADC_SP7	B.Cu	track-track	0.073	redundant	redundant		track B.Cu (49.410,216.642)-(49.410,215.975) w0.150	track B.Cu (49.300,215.900)-(49.300,215.800) w0.150
+ADC_SP7	B.Cu	track-via	0.087	redundant	redundant		via (49.300,215.800) d0.300	track B.Cu (49.410,216.642)-(49.410,215.975) w0.150
+B3_SW	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (83.400,66.900)-(83.400,67.200) w0.150	track F.Cu (83.600,66.800)-(83.500,66.800) w0.150
+B3_SW	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (83.800,66.600)-(83.600,66.800) w0.150	track F.Cu (83.500,66.900)-(83.400,66.900) w0.150
+B5_FB	F.Cu	track-track	0.035	redundant	redundant		track F.Cu (52.600,58.900)-(51.900,58.900) w0.200	track F.Cu (52.000,58.100)-(52.000,58.700) w0.200
+BAND_B_V1N	B.Cu	pad-track	0.125	redundant	redundant		track B.Cu (99.100,199.700)-(96.300,199.700) w0.150	pad C395.1 (96.000,199.452)
+CLK_SM_P	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (78.200,201.000)-(78.200,201.100) w0.150	track In2.Cu (78.800,200.400)-(78.300,200.900) w0.150
+CLK_SM_P	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (78.300,200.900)-(78.300,201.000) w0.150	track In2.Cu (78.200,201.100)-(76.800,201.100) w0.150
+CML_SNS_A	B.Cu	track-via	0.034	redundant	redundant		via (41.800,160.400) d0.300	track B.Cu (41.900,160.200)-(41.900,159.300) w0.150
+DET_A	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.400,205.300)-(66.500,205.300) w0.150	track B.Cu (66.300,205.500)-(66.300,205.400) w0.150
+DET_A	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.400,205.400)-(66.400,205.300) w0.150	track B.Cu (66.200,205.600)-(66.300,205.500) w0.150
+DET_A	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.400,205.400)-(66.400,205.300) w0.150	track B.Cu (66.500,205.200)-(66.600,205.200) w0.150
+DET_A	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.500,205.300)-(66.500,205.200) w0.150	track B.Cu (66.300,205.400)-(66.400,205.400) w0.150
+DET_A	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.600,205.200)-(67.100,204.700) w0.150	track B.Cu (66.400,205.300)-(66.500,205.300) w0.150
+DET_A	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (56.900,216.100)-(56.900,216.200) w0.150	track In2.Cu (57.100,216.000)-(57.000,216.000) w0.150
+DET_A	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (57.000,216.000)-(57.000,216.100) w0.150	track In2.Cu (56.900,216.200)-(56.600,216.200) w0.150
+DET_A	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (57.000,216.000)-(57.000,216.100) w0.150	track In2.Cu (57.200,215.800)-(57.100,215.900) w0.150
+DET_A	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (57.000,216.100)-(56.900,216.100) w0.150	track In2.Cu (57.100,215.900)-(57.100,216.000) w0.150
+DET_A	In2.Cu	track-via	0.034	redundant	redundant		via (57.200,215.700) d0.300	track In2.Cu (57.100,215.900)-(57.100,216.000) w0.150
+DET_DECL_A	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (57.700,224.300)-(57.700,224.400) w0.150	track F.Cu (57.600,224.500)-(51.400,224.500) w0.150
+DET_DECL_A	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (57.800,224.100)-(57.800,224.300) w0.150	track F.Cu (57.700,224.400)-(57.600,224.400) w0.150
+DET_DECL_A	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (57.800,224.300)-(57.700,224.300) w0.150	track F.Cu (57.600,224.400)-(57.600,224.500) w0.150
+DLY_D4	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (60.200,210.700)-(60.800,210.700) w0.150	track B.Cu (60.000,210.900)-(60.100,210.800) w0.150
+DLY_D5	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (60.500,213.800)-(60.600,213.800) w0.150	track In4.Cu (60.700,213.900)-(60.700,214.000) w0.150
+DLY_D5	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (60.600,213.800)-(60.600,213.900) w0.150	track In4.Cu (60.700,214.000)-(60.800,214.000) w0.150
+DLY_D5	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (60.600,213.900)-(60.700,213.900) w0.150	track In4.Cu (60.500,213.300)-(60.500,213.800) w0.150
+DLY_D5	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (60.600,213.900)-(60.700,213.900) w0.150	track In4.Cu (60.800,214.000)-(61.200,214.400) w0.150
+DLY_D7	F.Cu	track-via	0.034	redundant	redundant		track F.Cu (46.700,214.200)-(46.700,214.600) w0.150	via (46.500,214.700) d0.300
+DLY_D7	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (59.600,212.500)-(59.600,212.600) w0.150	track In2.Cu (59.500,212.700)-(57.000,215.200) w0.150
+DLY_D7	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (59.600,212.600)-(59.500,212.600) w0.150	track In2.Cu (59.800,212.400)-(59.700,212.500) w0.150
+DLY_D7	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (59.700,212.500)-(59.600,212.500) w0.150	track In2.Cu (59.500,212.600)-(59.500,212.700) w0.150
+EMMC_D0_J	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (55.400,78.200)-(55.400,78.400) w0.150	track F.Cu (55.300,78.500)-(53.900,78.500) w0.150
+EMMC_D2_J	F.Cu	pad-track	0.082	redundant	redundant		track F.Cu (51.000,78.600)-(51.000,78.400) w0.150	pad R1519.2 (50.700,78.890)
+EMMC_D4	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.200,79.400)-(57.300,79.400) w0.150	track In5.Cu (57.400,79.300)-(57.400,78.700) w0.150
+EMMC_D4	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.300,79.300)-(57.400,79.300) w0.150	track In5.Cu (56.900,79.700)-(57.200,79.400) w0.150
+EMMC_D5_J	In2.Cu	track-via	0.034	redundant	redundant		via (53.900,77.200) d0.300	track In2.Cu (54.000,79.900)-(54.000,77.400) w0.150
+ETH_INT_N	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (83.100,79.300)-(83.100,79.200) w0.150	track In2.Cu (83.200,79.100)-(83.400,78.900) w0.150
+ETH_INT_N	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (83.200,79.200)-(83.200,79.100) w0.150	track In2.Cu (82.500,79.300)-(83.100,79.300) w0.150
+ETH_MDIO	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (82.900,77.900)-(82.900,78.000) w0.150	track In4.Cu (82.800,78.100)-(82.400,78.100) w0.150
+ETH_MDIO	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (83.500,77.900)-(82.900,77.900) w0.150	track In4.Cu (82.800,78.000)-(82.800,78.100) w0.150
+ETH_RXC	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (85.500,91.200)-(85.300,91.400) w0.150	track In2.Cu (85.200,91.500)-(82.500,91.500) w0.150
+ETH_TXD2	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (82.800,78.000)-(82.800,78.100) w0.150	track In2.Cu (83.700,77.900)-(82.900,77.900) w0.150
+ETH_TXD2	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (82.800,78.100)-(82.600,78.100) w0.150	track In2.Cu (82.900,77.900)-(82.900,78.000) w0.150
+F9PA_EN	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (58.300,99.400)-(58.100,99.200) w0.150	pad R1537.1 (58.500,99.710)
+F9PB_3V3	F.Cu	track-track	0.114	redundant	redundant		track F.Cu (100.800,119.200)-(100.800,118.300) w0.150	track F.Cu (99.700,120.400)-(100.800,119.300) w0.150
+F9PB_EN	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (56.800,102.000)-(56.600,101.800) w0.150	pad R1544.1 (57.000,102.310)
+F9PB_EN	In5.Cu	track-via	0.088	redundant	redundant		via (56.000,100.620) d0.300	track In5.Cu (55.900,100.800)-(54.200,102.500) w0.150
+F9PB_PPS_BUF	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (58.200,102.000)-(58.400,101.800) w0.150	pad R1551.1 (58.000,102.310)
+F9PB_SCL	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.300,83.600)-(57.100,83.800) w0.150	track In5.Cu (57.000,83.900)-(57.000,84.200) w0.150
+F9PB_SCL	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.300,83.600)-(57.100,83.800) w0.150	track In5.Cu (57.600,83.500)-(57.400,83.500) w0.150
+FF_NTC_A_P	B.Cu	pad-track	0.086	redundant	redundant		track B.Cu (40.100,153.600)-(39.900,153.800) w0.200	pad U412.9 (40.000,154.312)
+FLASH_IO2	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (59.200,88.000)-(59.200,87.500) w0.150	track In4.Cu (59.800,88.600)-(59.300,88.100) w0.150
+FPGA_CCLK	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (53.800,94.200)-(53.600,94.000) w0.150	pad R1012.1 (54.000,94.510)
+FT_RESET_N	F.Cu	track-via	0.088	redundant	redundant		track F.Cu (71.250,30.125)-(71.250,29.100) w0.150	via (71.200,28.900) d0.300
+FT_RTS_N	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (74.700,46.600)-(74.900,46.400) w0.150	pad R1215.1 (74.500,46.910)
+FT_RXD	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (73.300,46.600)-(73.100,46.400) w0.150	pad R1214.1 (73.500,46.910)
+G0_MUX_N	F.Cu	track-via	0.038	redundant	redundant		track F.Cu (67.700,101.700)-(67.700,102.100) w0.120	via (67.900,102.300) d0.450
+G0_MUX_N	In2.Cu	track-via	0.124	redundant	redundant		via (67.900,102.300) d0.450	track In2.Cu (67.800,102.300)-(67.596,102.304) w0.120
+G0_MUX_P	F.Cu	pad-track	0.090	redundant	redundant		track F.Cu (66.700,101.900)-(67.100,102.300) w0.120	pad C734.1 (66.550,101.580)
+G0_MUX_P	In2.Cu	track-track	0.028	redundant	redundant		track In2.Cu (71.344,124.378)-(71.344,124.728) w0.120	track In2.Cu (71.465,106.556)-(71.465,124.378) w0.120
+G0_MUX_P	In2.Cu	track-track	0.028	redundant	redundant		track In2.Cu (71.465,124.728)-(71.465,125.128) w0.120	track In2.Cu (71.344,124.378)-(71.344,124.728) w0.120
+G0_VT	F.Cu	pad-track	0.015	redundant	redundant		track F.Cu (62.650,153.100)-(62.200,153.100) w0.200	pad U710.1 (63.144,153.250)
+G0_VT	F.Cu	pad-track	0.015	redundant	redundant		track F.Cu (62.650,153.100)-(62.650,152.300) w0.200	pad U710.1 (63.144,153.250)
+G1_MUX_N	In2.Cu	track-via	0.124	redundant	redundant		via (69.400,100.400) d0.450	track In2.Cu (69.300,100.400)-(69.096,100.404) w0.120
+G1_MUX_P	In2.Cu	track-via	0.126	redundant	redundant		via (68.600,100.500) d0.450	track In2.Cu (68.700,100.500)-(68.904,100.596) w0.120
+GND	B.Cu	pad-track	0.023	LOOP 0.66 mm	cleared		track B.Cu (43.250,38.100)-(42.500,39.300) w0.150	pad C1456.2 (43.250,38.920)
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL2301.2 (47.775,186.980)	fill GND top F.Cu island
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL2302.2 (47.775,188.980)	fill GND top F.Cu island
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL2303.2 (47.775,190.980)	fill GND top F.Cu island
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL3301.2 (90.275,186.980)	fill GND top F.Cu island
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL3302.2 (90.275,188.980)	fill GND top F.Cu island
+GND	F.Cu	fill-pad	0.002	ONLY JOIN	fill		pad FL3303.2 (90.275,190.980)	fill GND top F.Cu island
+GND	In1.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (47.210,193.630)	fill GND plane In1.Cu island
+GND	In1.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (50.790,193.630)	fill GND plane In1.Cu island
+GND	In3.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (47.210,193.630)	fill GND plane In3 In3.Cu island
+GND	In3.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (50.790,193.630)	fill GND plane In3 In3.Cu island
+GND	In6.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (47.210,193.630)	fill GND plane In6 In6.Cu island
+GND	In6.Cu	fill-pad	0.030	redundant	redundant		pad FL2304.3 (50.790,193.630)	fill GND plane In6 In6.Cu island
+H5_SS	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (105.200,62.800)-(105.200,62.900) w0.150	track F.Cu (105.300,63.000)-(106.700,63.000) w0.150
+H5_SS	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (105.300,62.900)-(105.300,63.000) w0.150	track F.Cu (105.000,62.600)-(105.200,62.800) w0.150
+HEAT4_I	F.Cu	pad-track	0.062	redundant	redundant		track F.Cu (64.000,219.500)-(63.400,218.900) w0.150	pad R542.2 (64.150,219.840)
+HMUX_ILM	F.Cu	pad-track	0.097	redundant	redundant		track F.Cu (106.800,82.500)-(106.000,83.300) w0.150	pad U1311.10 (106.750,82.150)
+HMUX_OV2	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (106.700,81.000)-(106.900,81.200) w0.150	pad R1341.2 (106.500,80.690)
+INITN	In2.Cu	track-via	0.034	redundant	redundant		via (59.600,89.700) d0.300	track In2.Cu (60.500,88.900)-(59.800,89.600) w0.150
+LOOP0_P	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (45.700,164.200)-(45.900,164.400) w0.150	track B.Cu (46.000,164.500)-(46.000,164.600) w0.150
+LOOP0_P	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (45.900,164.400)-(45.900,164.500) w0.150	track B.Cu (46.000,164.600)-(46.075,164.800) w0.150
+MUX_ILM	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (63.000,57.700)-(63.000,57.800) w0.150	track B.Cu (63.100,57.900)-(63.200,57.900) w0.150
+MUX_ILM	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (63.000,57.800)-(63.100,57.800) w0.150	track B.Cu (63.200,57.900)-(63.300,58.000) w0.150
+MUX_ILM	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (63.100,57.800)-(63.100,57.900) w0.150	track B.Cu (62.800,57.700)-(63.000,57.700) w0.150
+MUX_PR1	F.Cu	track-via	0.088	redundant	redundant		track F.Cu (63.650,59.950)-(63.650,60.500) w0.150	via (63.600,60.700) d0.300
+Net-(D402-A)	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (53.000,207.500)-(53.100,207.500) w0.150	track In2.Cu (53.200,207.400)-(53.200,205.600) w0.150
+Net-(D402-A)	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (53.100,207.400)-(53.200,207.400) w0.150	track In2.Cu (52.900,207.600)-(53.000,207.500) w0.150
+Net-(D402-A)	In2.Cu	track-via	0.034	redundant	redundant		via (52.900,207.600) d0.300	track In2.Cu (53.100,207.500)-(53.100,207.400) w0.150
+Net-(Q503-D)	B.Cu	pad-track	0.036	redundant	redundant		track B.Cu (48.300,231.800)-(50.700,231.800) w0.600	pad Q503.2 (51.850,231.000)
+Net-(U102-CPout)	F.Cu	pad-track	0.094	redundant	redundant		track F.Cu (63.100,171.900)-(62.000,173.000) w0.150	pad R109.2 (63.430,171.750)
+Net-(U102-RFoutAM)	F.Cu	pad-track	0.032	LOOP 0.62 mm	cleared		track F.Cu (71.630,168.537)-(71.630,168.188) w0.200	pad U102.22 (71.750,169.062)
+Net-(U102-VbiasVCO)	F.Cu	track-track	0.118	ONLY JOIN	load-bearing	0.1175	track F.Cu (69.000,177.560)-(69.000,176.730) w0.150	track F.Cu (69.000,176.600)-(68.800,176.400) w0.200
+Net-(U103-Q0)	In2.Cu	track-via	0.126	redundant	redundant		via (66.200,164.400) d0.450	track In2.Cu (66.000,164.300)-(65.400,164.300) w0.120
+Net-(U103-Q0_N)	In2.Cu	track-track	0.028	redundant	redundant		track In2.Cu (54.263,159.802)-(54.016,159.554) w0.120	track In2.Cu (53.931,159.639)-(53.719,159.427) w0.120
+Net-(U103-Q0_N)	In2.Cu	track-track	0.028	redundant	redundant		track In2.Cu (54.263,159.802)-(54.016,159.554) w0.120	track In2.Cu (54.656,160.364)-(54.178,159.887) w0.120
+Net-(U104-OUT0_P)	In5.Cu	track-track	0.028	redundant	redundant		track In5.Cu (77.835,146.875)-(77.835,142.544) w0.120	track In5.Cu (77.956,147.225)-(77.956,146.875) w0.120
+Net-(U104-OUT0_P)	In5.Cu	track-track	0.028	redundant	redundant		track In5.Cu (77.835,147.625)-(77.835,147.225) w0.120	track In5.Cu (77.956,147.225)-(77.956,146.875) w0.120
+Net-(U104-OUT0_P)	In5.Cu	track-via	0.124	redundant	redundant		via (82.300,163.600) d0.450	track In5.Cu (82.300,163.500)-(82.296,163.296) w0.120
+Net-(U104-OUT1_N)	In2.Cu	track-via	0.122	redundant	redundant		via (84.041,161.450) d0.300	track In2.Cu (83.900,161.400)-(83.300,161.400) w0.120
+Net-(U201-R)	F.Cu	pad-track	0.104	redundant	redundant		track F.Cu (44.300,151.000)-(43.200,151.000) w0.150	pad R201.2 (42.920,150.710)
+Net-(U201-R)	F.Cu	track-track	0.031	redundant	redundant		track F.Cu (47.395,154.550)-(47.945,154.550) w0.150	track F.Cu (47.800,154.400)-(47.800,154.100) w0.150
+Net-(U301-R)	F.Cu	track-track	0.031	redundant	redundant		track F.Cu (99.395,154.550)-(99.945,154.550) w0.150	track F.Cu (99.800,154.400)-(99.800,154.100) w0.150
+Net-(U404-FB_PG)	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (73.800,115.500)-(74.300,116.000) w0.150	track F.Cu (74.400,116.100)-(74.400,116.200) w0.150
+Net-(U404-FB_PG)	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (74.300,116.000)-(74.300,116.100) w0.150	track F.Cu (74.400,116.200)-(74.500,116.200) w0.150
+Net-(U404-FB_PG)	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (74.300,116.100)-(74.400,116.100) w0.150	track F.Cu (74.500,116.200)-(76.600,118.300) w0.150
+Net-(U405-FB_PG)	F.Cu	track-via	0.034	redundant	redundant		track F.Cu (80.400,118.700)-(80.200,118.500) w0.150	via (80.600,118.800) d0.300
+Net-(U501B--)	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (72.500,200.900)-(71.800,200.900) w0.150	track B.Cu (71.700,200.800)-(71.300,200.400) w0.150
+Net-(U501B--)	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (75.900,204.300)-(75.800,204.200) w0.150	track B.Cu (75.700,204.100)-(72.500,200.900) w0.150
+P2C_CLK_N	B.Cu	track-track	0.121	redundant	redundant		track B.Cu (61.600,80.900)-(61.700,80.800) w0.150	track B.Cu (62.200,80.825)-(61.827,80.825) w0.200
+PHY_LED1	F.Cu	pad-track	0.101	redundant	redundant		track F.Cu (104.700,48.000)-(104.300,48.400) w0.150	pad R1123.1 (105.020,47.800)
+PHY_RXD0	F.Cu	pad-track	0.082	redundant	redundant		track F.Cu (91.800,52.000)-(91.800,51.600) w0.150	pad R1109.1 (92.100,52.290)
+PHY_XO	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (96.300,45.900)-(96.100,46.100) w0.150	track F.Cu (96.000,46.200)-(95.800,46.200) w0.150
+PPS_F9P	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (53.000,85.700)-(53.100,85.600) w0.150	track B.Cu (51.100,85.800)-(52.900,85.800) w0.150
+PPS_F9P	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.500,83.900)-(58.500,83.900) w0.150	track In5.Cu (57.400,84.400)-(57.400,84.000) w0.150
+REFBUF_TP	F.Cu	pad-track	0.074	redundant	redundant		track F.Cu (86.700,162.100)-(86.700,164.500) w0.150	pad C162.2 (86.993,164.802)
+REFMON_BIAS	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (83.600,88.800)-(83.400,88.600) w0.150	pad R1424.1 (83.800,89.110)
+REFMON_BIAS	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (84.000,88.800)-(84.200,88.600) w0.150	pad R1424.1 (83.800,89.110)
+REF_MON_N	B.Cu	track-via	0.075	redundant	redundant		via (82.900,90.300) d0.450	track B.Cu (83.000,90.000)-(83.700,90.000) w0.200
+REF_SQIN	F.Cu	pad-track	0.110	redundant	redundant		track F.Cu (76.400,183.700)-(76.100,183.400) w0.200	pad R1425.1 (76.804,183.800)
+RX2_P	In2.Cu	track-track	0.015	redundant	redundant		track In2.Cu (65.264,118.725)-(65.264,137.356) w0.120	track In2.Cu (65.143,118.375)-(65.143,118.725) w0.120
+RX2_P	In2.Cu	track-track	0.015	redundant	redundant		track In2.Cu (65.264,99.744)-(65.264,118.375) w0.120	track In2.Cu (65.143,118.375)-(65.143,118.725) w0.120
+SDRAM_A12	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (76.200,70.600)-(76.300,70.600) w0.150	track In2.Cu (76.400,70.500)-(77.300,69.600) w0.150
+SDRAM_A12	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (76.300,70.500)-(76.400,70.500) w0.150	track In2.Cu (76.200,70.900)-(76.200,70.600) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (76.700,69.000)-(76.700,69.100) w0.150	track In2.Cu (78.800,66.900)-(76.800,68.900) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (76.800,68.900)-(76.800,69.000) w0.150	track In2.Cu (76.700,69.100)-(76.400,69.100) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (79.000,66.700)-(79.000,66.800) w0.150	track In2.Cu (78.900,66.900)-(78.800,66.900) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (79.000,66.800)-(78.900,66.800) w0.150	track In2.Cu (78.800,66.900)-(76.800,68.900) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (79.000,66.800)-(78.900,66.800) w0.150	track In2.Cu (79.100,66.500)-(79.100,66.700) w0.150
+SDRAM_A5	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (79.100,66.700)-(79.000,66.700) w0.150	track In2.Cu (78.900,66.800)-(78.900,66.900) w0.150
+SDRAM_DQ0	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (49.300,65.000)-(57.300,65.000) w0.150	track In2.Cu (49.200,65.200)-(49.200,65.100) w0.150
+SDRAM_DQ0	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (49.300,65.100)-(49.300,65.000) w0.150	track In2.Cu (42.700,71.700)-(49.200,65.200) w0.150
+SDRAM_DQ0	In4.Cu	track-track	0.054	redundant	redundant		track In4.Cu (58.600,77.600)-(58.600,79.000) w0.150	track In4.Cu (58.500,79.100)-(57.800,79.800) w0.150
+SDRAM_DQ10	In4.Cu	track-via	0.034	redundant	redundant		via (76.600,71.500) d0.300	track In4.Cu (75.300,70.300)-(76.400,71.400) w0.150
+SDRAM_DQ4	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (64.700,56.600)-(64.700,55.700) w0.150	track In2.Cu (64.600,55.600)-(64.300,55.300) w0.150
+SDRAM_DQ9	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (75.000,69.400)-(75.000,69.200) w0.150	track In5.Cu (75.200,69.500)-(75.100,69.500) w0.150
+SDRAM_DQ9	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (75.100,69.400)-(75.000,69.400) w0.150	track In5.Cu (76.200,70.500)-(75.200,69.500) w0.150
+SDRAM_DQ9	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (76.900,70.500)-(76.200,70.500) w0.150	track In5.Cu (77.000,70.700)-(77.000,70.600) w0.150
+SDRAM_DQ9	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (77.100,70.800)-(77.000,70.700) w0.150	track In5.Cu (76.900,70.600)-(76.900,70.500) w0.150
+SDRAM_DQMH	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (77.800,71.000)-(77.800,70.200) w0.150	track In2.Cu (77.900,70.100)-(78.100,70.100) w0.150
+SD_D2_J	F.Cu	pad-track	0.041	redundant	redundant		track F.Cu (43.100,78.000)-(42.100,78.000) w0.150	pad J1501.1 (41.724,76.950)
+SNS_SCL	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (42.400,200.700)-(42.500,200.600) w0.150	track B.Cu (42.600,200.500)-(43.100,200.500) w0.150
+SNS_SCL	B.Cu	track-track	0.114	redundant	redundant		track B.Cu (52.300,120.400)-(55.300,117.400) w0.150	track B.Cu (55.300,117.300)-(55.300,113.200) w0.150
+SNS_SDA	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (32.700,153.800)-(32.900,154.000) w0.150	track In2.Cu (33.000,154.100)-(33.100,154.100) w0.150
+SNS_SDA	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (32.900,154.000)-(33.000,154.000) w0.150	track In2.Cu (33.100,154.100)-(33.100,154.200) w0.150
+SNS_SDA	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (33.000,154.000)-(33.000,154.100) w0.150	track In2.Cu (33.100,154.200)-(33.200,154.200) w0.150
+SNS_SDA	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (33.100,154.100)-(33.100,154.200) w0.150	track In2.Cu (33.200,155.000)-(33.200,154.300) w0.150
+SNS_SDA	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (33.200,154.200)-(33.300,154.300) w0.150	track In2.Cu (33.000,154.100)-(33.100,154.100) w0.150
+SNS_SDA	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (89.300,51.200)-(89.300,60.900) w0.150	track In5.Cu (89.500,51.100)-(89.400,51.100) w0.150
+SNS_SDA	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (89.400,51.200)-(89.300,51.200) w0.150	track In5.Cu (89.500,44.300)-(89.500,51.100) w0.150
+SPI_MOSI	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.800,205.500)-(66.800,205.600) w0.150	track B.Cu (66.700,205.700)-(66.600,205.700) w0.150
+SPI_MOSI	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (66.800,205.600)-(66.700,205.600) w0.150	track B.Cu (66.600,205.700)-(66.600,211.500) w0.150
+SPI_MOSI	B.Cu	track-track	0.054	redundant	redundant		track B.Cu (71.800,205.500)-(66.800,205.500) w0.150	track B.Cu (66.700,205.600)-(66.700,205.700) w0.150
+SPI_SCK	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (56.100,215.900)-(55.900,215.700) w0.150	track F.Cu (56.200,216.100)-(56.200,216.000) w0.150
+SPI_SCK	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (56.100,216.000)-(56.100,215.900) w0.150	track F.Cu (56.300,216.200)-(56.200,216.100) w0.150
+TELEM_CTS	F.Cu	track-via	0.088	redundant	redundant		track F.Cu (43.237,89.250)-(44.000,89.250) w0.150	via (44.200,89.200) d0.300
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (56.500,83.900)-(56.700,83.700) w0.150	track In5.Cu (56.800,83.600)-(56.800,83.500) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (56.700,83.600)-(56.800,83.600) w0.150	track In5.Cu (56.900,83.500)-(56.900,83.400) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (56.800,83.500)-(56.900,83.500) w0.150	track In5.Cu (56.700,83.700)-(56.700,83.600) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (56.900,83.400)-(57.000,83.400) w0.150	track In5.Cu (56.800,83.600)-(56.800,83.500) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.000,83.300)-(57.100,83.300) w0.150	track In5.Cu (56.900,83.500)-(56.900,83.400) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.000,83.300)-(57.100,83.300) w0.150	track In5.Cu (57.200,83.200)-(58.600,81.800) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.000,83.400)-(57.000,83.300) w0.150	track In5.Cu (56.800,83.500)-(56.900,83.500) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.100,83.200)-(57.200,83.200) w0.150	track In5.Cu (57.000,83.400)-(57.000,83.300) w0.150
+TELEM_CTS	In5.Cu	track-track	0.054	redundant	redundant		track In5.Cu (57.100,83.300)-(57.100,83.200) w0.150	track In5.Cu (56.900,83.400)-(57.000,83.400) w0.150
+TELEM_CTS_B	F.Cu	pad-track	0.101	redundant	redundant		track F.Cu (42.100,89.100)-(42.200,89.100) w0.150	pad U1503.3 (41.562,89.250)
+TELEM_RTS	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (40.500,90.700)-(40.500,91.300) w0.150	track In2.Cu (40.600,91.400)-(40.700,91.400) w0.150
+TELEM_RTS	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (40.500,91.300)-(40.600,91.300) w0.150	track In2.Cu (40.700,91.400)-(40.700,92.500) w0.150
+TELEM_TX	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (85.200,92.000)-(85.400,91.800) w0.150	track In2.Cu (85.500,91.700)-(86.600,91.700) w0.150
+TP_FFA_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (52.800,159.500)-(48.900,155.600) w0.150	track In2.Cu (53.000,159.600)-(52.900,159.600) w0.150
+TP_FFA_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (52.900,159.600)-(52.900,159.500) w0.150	track In2.Cu (53.100,159.700)-(53.000,159.700) w0.150
+TP_FFA_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (53.000,159.600)-(52.900,159.600) w0.150	track In2.Cu (53.100,159.800)-(53.100,159.700) w0.150
+TP_FFA_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (53.000,159.700)-(53.000,159.600) w0.150	track In2.Cu (52.900,159.500)-(52.800,159.500) w0.150
+TP_FFA_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (53.500,160.200)-(53.100,159.800) w0.150	track In2.Cu (53.000,159.700)-(53.000,159.600) w0.150
+TP_FFB	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (107.100,156.600)-(107.300,156.400) w0.150	track F.Cu (107.400,156.300)-(107.500,156.300) w0.150
+TP_FFB	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (107.300,156.400)-(107.400,156.400) w0.150	track F.Cu (107.500,156.300)-(107.500,156.200) w0.150
+TP_FFB	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (107.400,156.400)-(107.400,156.300) w0.150	track F.Cu (107.500,156.200)-(107.700,156.000) w0.150
+TP_REF_R	In2.Cu	track-track	0.054	redundant	redundant		track In2.Cu (70.900,192.800)-(71.600,192.800) w0.150	track In2.Cu (70.800,190.700)-(70.800,192.700) w0.150
+UART_RX	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (81.800,73.100)-(81.800,73.200) w0.150	track F.Cu (81.700,73.300)-(81.600,73.300) w0.150
+UART_RX	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (81.800,73.200)-(81.700,73.200) w0.150	track F.Cu (81.600,73.300)-(81.600,74.900) w0.150
+UART_RX	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (81.900,73.000)-(81.800,73.100) w0.150	track F.Cu (81.700,73.200)-(81.700,73.300) w0.150
+UART_RX	F.Cu	track-via	0.034	redundant	redundant		track F.Cu (81.800,73.200)-(81.700,73.200) w0.150	via (81.900,73.000) d0.300
+USB_CC2	F.Cu	pad-track	0.099	redundant	redundant		track F.Cu (72.713,25.450)-(72.251,24.988) w0.150	pad J1201.B5 (72.250,24.355)
+VBUS_S	B.Cu	pad-track	0.116	redundant	redundant		track B.Cu (106.300,81.400)-(106.100,81.200) w0.150	pad R1341.1 (106.500,81.710)
+VIN_CD	F.Cu	track-via	0.063	LOOP 1.13 mm	load-bearing	0.0642	track F.Cu (52.700,45.400)-(52.100,44.800) w0.250	via (53.083,45.225) d0.600
+VIN_CD	F.Cu	track-via	0.063	LOOP 1.13 mm	load-bearing	0.0642	track F.Cu (52.700,45.700)-(52.700,45.400) w0.250	via (53.083,45.225) d0.600
+VIN_OV	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (49.400,47.900)-(49.400,48.000) w0.150	track F.Cu (49.700,47.800)-(49.500,47.800) w0.150
+VIN_OV	F.Cu	track-track	0.054	redundant	redundant		track F.Cu (49.400,48.000)-(46.100,48.000) w0.150	track F.Cu (49.500,47.800)-(49.500,47.900) w0.150
+WDT_EN	B.Cu	pad-track	0.121	redundant	redundant		track B.Cu (54.113,88.325)-(53.722,87.783) w0.150	pad R1027.1 (54.113,87.597)

@@ -6016,3 +6016,33 @@ as the ECP5's tools/route_neck_*.py (patch 022355cc).
 
 **For both repos' next revision:** neck_lib reports a pad lying wholly in its own pour as a "fill ONLY JOIN
 0.002 mm" info row. This is the B8666 FL2301-3/FL3301-3 GND pads on both boards. Fix it in both copies together.
+
+## 2026-12-18 15:41 - E7b: the ECP5's min_connection 0.127 installed with a BGA_EXITS band (ECP5 b1251b3)
+
+Pod agent 23's E7b (build/rc3/a24s/e7b/E7b_REPORT.md, 6eb542fb37b6) measured the held rule on rp18's planned board
+(e6_plan) and its first route (e6_base_s4).
+- **The held version** (an exception over BGA_FANOUT only) added 19 connection_width items to the plan and 99 to
+  the route. 77 of the route's 99 are the 0.1 mm exit lines that routes.exit_stacks lays up to 4 mm past the body,
+  beyond BGA_FANOUT.
+- **v2** (dbd7f370) adds a rule area, BGA_EXITS (BGA_FANOUT grown 5 mm), that only the connection_width rule reads.
+  - pcb_check, own rules -> v2: plan 25 -> 43 items (18 connection_width); route 200 -> 222 (22).
+  - BGA_FANOUT itself is not grown, because that would relax clearance to 0.1 mm where exit_stacks keeps 0.15.
+- **Readers checked:**
+  - tune.py takes only no-track areas;
+  - tidy, routing and route_kicad_pieces skip rule areas;
+  - rules_check matches "BGA_FANOUT" by name, or no-fill areas;
+  - route_fix_necks would add its own BGA_FANOUT escape rule beside v2's, which is harmless because the band
+    covers it.
+- **Identity (my own builds, e7b/idt):** two gen/board.py --planned builds, seed 4, E6's settings, from a78c236
+  with and without v2. As multisets of top-level items modulo UUIDs, they differ by the two BGA_EXITS zones alone
+  (14,080 -> 14,082 items), and the control equals E6's e6_plan item for item.
+  - The build's write order varies between identical runs: a line diff shows ~2,500 moved GND segment lines.
+    Board identity is therefore checked as item sets (idt/cmp_items.py).
+- **Installed:** ECP5 b1251b3. hardware/'s own .kicad_pro and .kicad_dru keep 0.0 until rp18 is installed there.
+
+**rp18's planned board already failed pcb_check --placement on 25 items before the rule.** They are listed in the
+ECP5's HANDOFF_ROUTING 19.c.
+- Agent 24's E8 has the 6 clearance items.
+- Agent 23's E9 traces the other 19 to their gen/ sources, with the planned rails' 13 narrow joins on 8 spots and a
+  0.079 mm GND sliver at (79.0, 90.7). That sliver is the mouth of a 0.06 mm gap between a track bend and the
+  pour; it is a copper fix.

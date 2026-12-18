@@ -1,0 +1,9 @@
+2026-12-18 14:55:08 run_e start, pid 234189 pgid 234189
+cores: ok: busy 6 + 4 <= 26 of 32 cores; mem avail 74G >= 38G
+2026-12-18 14:55:08 start pc_plan_p2
+2026-12-18 14:55:36 end pc_plan_p2 exit 1; guard refusals 0
+2026-12-18 14:55:36 start pc_s4_p2
+2026-12-18 14:56:21 end pc_s4_p2 exit 1; guard refusals 0
+6891aafe3ac298bdaae8fda8eb71b5c5  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/plan_p2/DroneChirp-ECP5.kicad_pcb
+581a3cd766ceb1cca54ddba7954a9299  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/s4_p2/DroneChirp-ECP5.kicad_pcb
+2026-12-18 14:56:21 run_e done

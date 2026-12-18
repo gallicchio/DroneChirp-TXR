@@ -1,0 +1,18 @@
+14:54:45: Debug: Adding duplicate image handler for 'PNG file'
+14:54:45: Debug: Adding duplicate image handler for 'JPEG file'
+14:54:45: Debug: Adding duplicate image handler for 'TIFF file'
+14:54:45: Debug: Adding duplicate image handler for 'GIF file'
+14:54:45: Debug: Adding duplicate image handler for 'PNM file'
+14:54:45: Debug: Adding duplicate image handler for 'PCX file'
+14:54:45: Debug: Adding duplicate image handler for 'IFF file'
+14:54:45: Debug: Adding duplicate image handler for 'Windows icon file'
+14:54:45: Debug: Adding duplicate image handler for 'Windows cursor file'
+14:54:45: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+14:54:45: Debug: Adding duplicate image handler for 'TGA file'
+14:54:45: Debug: Adding duplicate image handler for 'XPM file'
+14:54:45: Debug: Adding duplicate image handler for 'WebP file'
+BGA_FANOUT as before: True | BGA_EXITS as addarea 5.0: True | areas: {'BGA_FANOUT': 2, 'BGA_EXITS': 2} | layers per area: [8]
+  BGA_EXITS  (42.50, 58.75)-(64.00, 81.75) 8 layers
+  BGA_EXITS  (57.50, 69.00)-(84.50, 96.00) 8 layers
+  BGA_FANOUT (47.50, 63.75)-(59.00, 76.75) 8 layers
+  BGA_FANOUT (62.50, 74.00)-(79.50, 91.00) 8 layers

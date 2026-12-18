@@ -1,0 +1,4 @@
+items: A 14080, B 14082
+  zone           A    607  B    609
+only in A: 0 items; only in B: 2 items
+  only B: zone       BGA_EXITS                                x2

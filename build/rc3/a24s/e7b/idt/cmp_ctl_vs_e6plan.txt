@@ -1,0 +1,2 @@
+items: A 14080, B 14080
+only in A: 0 items; only in B: 0 items

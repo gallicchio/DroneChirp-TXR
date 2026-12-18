@@ -1,0 +1,3 @@
+Found 231 violations
+Found 499 unconnected items
+Saved DRC Report to /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/out/drc_plan_v3.json

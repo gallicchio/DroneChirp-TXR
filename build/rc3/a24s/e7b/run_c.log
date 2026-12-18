@@ -1,0 +1,12 @@
+2026-12-18 14:45:51 run_c start, pid 231915 pgid 231915
+cores: ok: busy 5 + 4 <= 26 of 32 cores; mem avail 75G >= 38G
+2026-12-18 14:45:51 start plan_v4
+2026-12-18 14:46:19 end plan_v4 exit 0
+2026-12-18 14:46:19 start s4_v4
+2026-12-18 14:47:03 end s4_v4 exit 0
+2026-12-18 14:47:03 start cw_la_w
+2026-12-18 14:47:38 end cw_la_w exit 0
+496f772a82860b1157e23d579e42c60a  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/plan_v4/DroneChirp-ECP5.kicad_pcb
+dea2f2f0bc741306c4e42754eff8f411  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/s4_v4/DroneChirp-ECP5.kicad_pcb
+01295611ee7608335b92b99f23b79a22  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/la12q_w/DroneChirp-ECP5.kicad_pcb
+2026-12-18 14:47:38 run_c done

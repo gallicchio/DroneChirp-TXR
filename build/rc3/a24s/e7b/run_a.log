@@ -1,0 +1,24 @@
+2026-12-18 14:29:18 run_a start, pid 226735 pgid 226735
+cores: ok: busy 5 + 4 <= 26 of 32 cores; mem avail 74G >= 38G
+2026-12-18 14:29:18 start ng_plan
+2026-12-18 14:29:18 start pc_plan_own
+2026-12-18 14:29:48 end pc_plan_own exit 1; guard refusals 0
+2026-12-18 14:29:48 start pc_plan_pat
+2026-12-18 14:30:17 end pc_plan_pat exit 1; guard refusals 0
+2026-12-18 14:30:17 start pc_s4_own
+2026-12-18 14:31:06 end pc_s4_own exit 1; guard refusals 0
+2026-12-18 14:31:06 start pc_s4_pat
+2026-12-18 14:31:53 end pc_s4_pat exit 1; guard refusals 0
+2026-12-18 14:31:53 start mk_la
+2026-12-18 14:32:18 end ng_plan exit 1; guard refusals 0
+2026-12-18 14:32:18 start ng_s4
+2026-12-18 14:32:25 end mk_la exit 139; guard refusals 0
+2026-12-18 14:32:25 start mk_plan
+2026-12-18 14:32:48 end mk_plan exit 139; guard refusals 0
+2026-12-18 14:34:27 end ng_s4 exit 1; guard refusals 0
+fb1076b98b1041536944f8fc2827a133  boards/la12q/DroneChirp-ECP5.kicad_pcb
+995646f719bfe1af6c6ad015f393d5c7  boards/plan_own/DroneChirp-ECP5.kicad_pcb
+995646f719bfe1af6c6ad015f393d5c7  boards/plan_pat/DroneChirp-ECP5.kicad_pcb
+0c7fe45756021118d2e33d08a71ac524  boards/s4_own/DroneChirp-ECP5.kicad_pcb
+0c7fe45756021118d2e33d08a71ac524  boards/s4_pat/DroneChirp-ECP5.kicad_pcb
+2026-12-18 14:34:27 run_a done

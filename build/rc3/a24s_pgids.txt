@@ -699,8 +699,30 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 13:52 217029 e8_s5 (E8: rp18 route_campaign8 seed 5, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
 13:52 217032 e8_s6 (E8: rp18 route_campaign8 seed 6, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
 13:52 217046 e8_wait (E8: campaign8's waiter: route_gates.sh on each seed as it ends; kicad-cli via AppRunG, FG_SLICE 21-23; nice 19 ionice c3) RUNNING
-13:55 218170 e8_fixpair (E8 item 5: patched tree e8/patch, planned build flag off then DRONECHIRP_GND_SPOT_CLEAR=1, each measured; nice 19 ionice c3 taskset 20) RUNNING
+13:55 218170 e8_fixpair (E8 item 5: patched tree e8/patch, planned build flag off then DRONECHIRP_GND_SPOT_CLEAR=1, each measured; nice 19 ionice c3 taskset 20) ENDED 15:16 rc 0
 2026-12-18 14:00 23f E7 run_h pgid 219195 (e7run_h.sh: 3 DRCs, rules v2)
 2026-12-18 14:03 23f E7 run_i pgid 220016 (e7run_i.sh: final tools: gates, route_fix_necks fn3 + checks)
 2026-12-18 14:23 coordinator e7 coord identity check (coord/run.sh) PGID 224485 KILLED at once by the coordinator (the patch had not applied: git apply in a repo subfolder skips the paths)
-2026-12-18 14:23 coordinator e7 coord identity check (coord/run.sh, restarted) PGID 224589 RUNNING
+2026-12-18 14:23 coordinator e7 coord identity check (coord/run.sh, restarted) PGID 224589 ENDED 14:24 (pod and fork listings on R1 equal, 134 joins, PASS)
+226735 a23f E7b e7brun_a.sh (a24s/e7b; route_neck_gate x2, pcb_check x4, marker.py x2; cores 24-27) started 2026-12-18 14:29
+229373 a23f E7b e7brun_b.sh (a24s/e7b; kicad-cli DRC x8 through AppRunG, cores 24-27) started 2026-12-18 14:37
+231915 a23f E7b e7brun_c.sh (a24s/e7b; kicad-cli DRC x3 through AppRunG, cores 24-27) started 2026-12-18 14:45
+232827 a23f E7b e7brun_d.sh (a24s/e7b; kicad-cli DRC x2 through AppRunG, cores 24-27) started 2026-12-18 14:49
+233480 a23f E7b ra.py on plan_p2 (guard; spawned a gen/ build, killed 2026-12-18 14:58)
+233856 a23f E7b ra.py on s4_p2 (the same stray gen/ build from the loop, killed 2026-12-18 14:59); 233478 its backgrounded shell, killed
+234189 a23f E7b e7brun_e.sh (a24s/e7b; pcb_check x2 with the v2 patch, cores 24-27) started 2026-12-18 14:55
+(correction, a23f: the two kill times above for 233480 and 233856/233478 were written without reading the clock; both were killed 2026-12-18 between 14:52 and 14:54)
+2026-12-18 15:01 coordinator e7b identity builds (idt/run_idt.sh: ctl and v2, --planned seed 4) PGID 235714 ENDED 15:39 (ctl = e6_plan as item sets; v2 = ctl + 2 BGA_EXITS zones)
+237531 a23f E9 run_trace.sh (a24s/e9/t0; one --planned build with a copper tracer, core 27) started 2026-12-18 15:05
+241278 a23f E9 run_var.sh p1 (a24s/e9/p1; one --planned build + pcb_check, core 24) started 2026-12-18 15:18
+241279 a23f E9 run_var.sh p3 (a24s/e9/p3; one --planned build + pcb_check, core 25) started 2026-12-18 15:18
+15:22 242393 e8_m_s6 (route_kicad_pieces --router --base e6_plan, four.py on e8/s6; taskset 21-23 nice 19) ENDED 15:24 (pieces rc 1: the --base path was relative after cd; rerun)
+15:26 243912 e8_m_s6b (rerun: route_kicad_pieces --router --base e6_plan, four.py on e8/s6; taskset 21-23 nice 19) ENDED 15:28 (pieces rc 3 = worse nets vs the plan, four rc 0)
+244999 a23f E9 chain.sh core 26: run_var p2 (a24s/e9/p2; --planned build + pcb_check) started 2026-12-18 15:29
+245000 a23f E9 chain.sh core 27: after 237531 ends, run_var p4 then p5 (a24s/e9/p4, p5) started 2026-12-18 15:29
+245001 a23f E9 chain.sh core 24: after 241278 ends, run_var p6 (a24s/e9/p6) started 2026-12-18 15:29
+245002 a23f E9 chain.sh core 25: after 241279 ends, run_var all (a24s/e9/all; p1-p6 together) started 2026-12-18 15:29
+15:33 246314 e8_m_s5 (route_kicad_pieces --router --base e6_plan, four.py on e8/s5; taskset 21-23 nice 19) ENDED 15:34 (pieces rc 3 = worse nets vs the plan, four rc 0)
+15:35 246878 e8_m_s4 (route_kicad_pieces --router --base e6_plan, four.py on e8/s4; taskset 21-23 nice 19) ENDED 15:36 (pieces rc 3 = worse nets vs the plan, four rc 0)
+15:38 247856 e8_r1_driver (e8/rework_step.sh r1: waits for the step, then route_kicad_pieces --base s4, route_drc_gate --base s4, four.py; taskset 20 for its measures) RUNNING
+15:38 247890 e8_r1 (route_rework.sh r1 on e8/s4 207151c2: 15 nets, the small walled sets; nice 19 ionice c3 taskset 20) RUNNING

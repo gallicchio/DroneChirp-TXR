@@ -1,0 +1,32 @@
+2026-12-18 14:37:00 run_b start, pid 229373 pgid 229373
+cores: ok: busy 10 + 4 <= 26 of 32 cores; mem avail 78G >= 38G
+2026-12-18 14:37:00 start abl_a0
+2026-12-18 14:37:23 end abl_a0 exit 0
+2026-12-18 14:37:23 start abl_a1
+2026-12-18 14:37:45 end abl_a1 exit 0
+2026-12-18 14:37:45 start abl_a2
+2026-12-18 14:38:09 end abl_a2 exit 0
+2026-12-18 14:38:09 start abl_a3
+2026-12-18 14:38:33 end abl_a3 exit 0
+2026-12-18 14:38:33 start abl_a4
+2026-12-18 14:38:55 end abl_a4 exit 0
+2026-12-18 14:38:55 start abl_a5
+2026-12-18 14:39:18 end abl_a5 exit 0
+2026-12-18 14:39:18 start plan_v3
+2026-12-18 14:39:45 end plan_v3 exit 0
+2026-12-18 14:39:45 start s4_v3
+2026-12-18 14:40:30 end s4_v3 exit 0
+52f528bbc9ec1e9db4387661256a3406  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a0/DroneChirp-ECP5.kicad_pcb
+bc09d1ae06c32ba8bc42ef09337132be  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a1/DroneChirp-ECP5.kicad_pcb
+9894712bb096eb8fc55f92d8b7d66e25  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a2/DroneChirp-ECP5.kicad_pcb
+7247b9cc4f00545d43855e2494a10c52  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a3/DroneChirp-ECP5.kicad_pcb
+fbbfe5dc6173da4cf96718f14be17201  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a4/DroneChirp-ECP5.kicad_pcb
+68fa888bdcd68e2ad7e8a61326fbe7c7  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/abl/a5/DroneChirp-ECP5.kicad_pcb
+fb1076b98b1041536944f8fc2827a133  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/la12q/DroneChirp-ECP5.kicad_pcb
+995646f719bfe1af6c6ad015f393d5c7  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/plan_own/DroneChirp-ECP5.kicad_pcb
+995646f719bfe1af6c6ad015f393d5c7  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/plan_pat/DroneChirp-ECP5.kicad_pcb
+995646f719bfe1af6c6ad015f393d5c7  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/plan_v3/DroneChirp-ECP5.kicad_pcb
+0c7fe45756021118d2e33d08a71ac524  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/s4_own/DroneChirp-ECP5.kicad_pcb
+0c7fe45756021118d2e33d08a71ac524  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/s4_pat/DroneChirp-ECP5.kicad_pcb
+0c7fe45756021118d2e33d08a71ac524  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7b/boards/s4_v3/DroneChirp-ECP5.kicad_pcb
+2026-12-18 14:40:31 run_b done

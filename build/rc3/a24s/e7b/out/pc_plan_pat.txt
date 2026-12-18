@@ -1,0 +1,62 @@
+  (U1505: 120 pads without a net, as expected (the eMMC's JEDEC NC/RFU balls))
+  connection_width                 19
+  footprint_symbol_field_mismatch  11
+  clearance                        6
+  items_not_allowed                5
+  copper_edge_clearance            2
+  isolated_copper                  1
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In6.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In5.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1119 mm) (B.Cu)
+       (12.20, 59.50) Track [+3V3_RF] on B.Cu, length 0.7000 mm
+       (11.90, 60.20) Track [+3V3_RF] on B.Cu, length 0.7071 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0473 mm) (B.Cu)
+       (26.49, -6.27) Pad 1 [+3V3] of C1088 on B.Cu
+       (26.40, -5.50) Track [+3V3] on B.Cu, length 1.1314 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (F.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0290 mm) (F.Cu)
+       (21.34, 6.35) Track [+3V3] on F.Cu, length 0.7625 mm
+       (22.70, 6.30) Track [+3V3] on F.Cu, length 0.3606 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0642 mm) (F.Cu)
+       (22.00, -52.40) Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN
+       (22.70, -51.60) Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0876 mm) (F.Cu)
+       (25.04, 61.13) Pad 1 [+2V5_CML] of C298 on F.Cu
+       (24.30, 61.15) Track [+2V5_CML] on F.Cu, length 1.1927 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In1.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In2.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1000 mm) (In2.Cu)
+       (41.00, -24.20) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1] on In2.C
+       (41.00, -24.00) Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1] on In2.C
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (In3.Cu)
+       (33.96, 85.16) Via [+2V5_SMP] on F.Cu - B.Cu
+       (34.38, 85.58) Via [+2V5_SMP] on F.Cu - B.Cu
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0790 mm) (F.Cu)
+       (18.60, -11.20) Via [+3V3] on F.Cu - B.Cu
+       (18.20, -11.60) Track [+3V3] on F.Cu, length 0.5657 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu)
+       (39.50, 66.45) Track [GND] on B.Cu, length 0.5554 mm
+       (40.50, 66.45) Track [GND] on B.Cu, length 0.5554 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.1121 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0648 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0618 mm) (B.Cu)
+       (0.00, -80.00) Zone 'GND bottom' [GND] on B.Cu, priority 0
+   - Copper connection too narrow (rule 'BGA fanout escapes' minimum connection width 0.1000 mm; actual 0.0790 mm) (B.Cu)
+       (49.30, -6.00) Track [GND] on B.Cu, length 0.4243 mm
+       (49.00, -6.30) Track [GND] on B.Cu, length 0.7071 mm
+   - Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm; actual 0.0741 mm) (F.Cu)
+       (0.00, -80.00) Zone 'GND top' [GND] on F.Cu, priority 0
+  (sheet: User 140 x 305 mm, outline corner at (30, 17), drill/place origin (30, 252.5))
+DRC (placement gate: planned copper only, unconnected items and track ends not counted): 44 items (33 violations, 0 unconnected, 11 parity); 0 copper pads with no net
