@@ -768,7 +768,12 @@ build/rc3/a22_pgids.txt was checked.*
   - Sheets: signal's three text lines change. The .lpf: ref_mon_p goes 10 -> 125 MHz.
   - ERC 0, pin_audit, net_check and doc_check all equal rp17's counts.
   - Not yet installed in the ECP5's hardware/. Installing it also changes the 12 title-block dates.
-- **The resume's order** (agent 24's proposal, adopted):
+- **Done (2026-12-18):**
+  - The 1.5 ohm strings stay.
+  - rp18 is frozen (the ECP5's build/frozen_hw_rp18, 4d3cd1d).
+  - The heater gains are re-derived on the frozen placement, with their solve environment tracked.
+  - Known: on the hot day at a 65 C set point, loops 1 and 2 sit under the 50 mW floor (DECISIONS).
+- **The resume's order** (agent 24's proposal, adopted; step 1 done):
   1. Decide the 1.2 ohm heater strings first, since they are the only netlist change, so rp18 is frozen once.
   2. Port tools/rc3/kicad_pieces.py.
   3. The tidy fixes: merge_close_vias twin dedup, the near-miss join_clear, TIDY_GUARD, and a DRC shorts gate.
@@ -776,6 +781,8 @@ build/rc3/a22_pgids.txt was checked.*
   5. Route.
   6. neck_gate, min_connection 0.127 and fix_necks.
   7. The silk pass: identity block, the U1003/U1001 moves, and the 36 jack labels.
+  8. Rebuild the gateware: LiteX already writes 125 MHz for REF_MON, but the bitstream on disk is from 12-01 at
+     10 MHz, and lpf_compare's clock check fails until it is rebuilt.
 - **Decided at the resume (step 1 above):** the 1.2 ohm heater strings, against its power budget and the cold-end
   window, and the heater gains on its frozen placement.
 - **An untried router option** from the 6-layer experiments (build/la7/exp/, 2026-11-27):

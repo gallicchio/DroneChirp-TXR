@@ -5771,3 +5771,31 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     on pl_tap4). The re-derived 1.5 ohm gains are Kp 877.6 / 420.7 / 646.9 / 673.1 mW/C. Its layout file also lacks
     the solve environment, as the pod's did before (i). Next ticket, E3: freeze rp18 in the ECP5 repo, and a gains
     patch modelled on (i).
+- **The ECP5: rp18 is frozen and its heater gains are re-derived on the frozen placement. The ECP5's 4d3cd1d,
+  installed by the coordinator. (coordinator, 2026-12-18 10:42 by `date`)**
+  - **E3 (a)**, d72a03028796: build/frozen_hw_rp18, netlist 4eb4cbd7, dated 2026-12-18.
+    - netlist_same against E1's 0da37bf3 is identical apart from the dates.
+    - The .lpf's REF_MON is at 125 MHz.
+    - The docs and two scripts name rp18 as the frozen netlist. rails_gate's auto-detect would otherwise pick rp16.
+  - **E3 (b)**, 6faa77928317: the frozen-placement layout files are tracked with their solve environment, and
+    heater_design applies that environment or stops. Both headers are regenerated.
+    - A fresh copy's check-gen exits 0 with the patch; without it, it exits 2.
+  - **The coordinator's checks on the patched ECP5 tree:**
+    - doc_check: 67 claims, 0 stale;
+    - parity PASS;
+    - make -C firmware check-gen: exit 0;
+    - make test: 15,806 + 13,445 checks, 0 failures.
+  - **Ruling on test_heater's t_ready_to_map:** it is not a loosened bound.
+    - Both branches still assert. If every loop regulates and none is at its floor or limit, the test requires
+      "ready"; otherwise it requires the at-limit flag and no "ready". That is config.h:341's documented behaviour.
+    - The change is the board's own behaviour: on the frozen placement's hot day at the fixed 65 C set point, loops 1
+      and 2 need 42 and 28 mW, under the 50 mW floor. So "ready to map" does not come at that set point.
+    - The flown rule (air + 55 C) is not affected. This is recorded as a known ECP5 limit.
+  - **Also known:**
+    - Prop wash can no longer hold a further 10 C drop: the 9 W cap binds.
+    - Loop 2's sensor is 11.1 mm from its heater, so Kp is 420.7.
+    - The hot-day overshoot is +0.42 C (0.16 C on pl_tap4).
+  - **The gateware build doesn't read the board .lpf.** LiteX's soc.py has set 125 MHz since e939ace. The only
+    bitstream on disk (12-01) was built at 10 MHz, so lpf_compare's new clock check fails until the gateware is
+    rebuilt. That rebuild is added to the ECP5's list.
+  - **Next for the ECP5** (HANDOFF section 4): kicad_pieces, then the tidy fixes, then the negotiate trial.
