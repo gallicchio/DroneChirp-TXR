@@ -5799,3 +5799,8 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     bitstream on disk (12-01) was built at 10 MHz, so lpf_compare's new clock check fails until the gateware is
     rebuilt. That rebuild is added to the ECP5's list.
   - **Next for the ECP5** (HANDOFF section 4): kicad_pieces, then the tidy fixes, then the negotiate trial.
+- **H1 is done: the owner allowed the deletion, and 10,365 paths in 354 trees are pruned (coordinator, 2026-12-18 10:52 by
+  `date`).**
+  - h1_delete.py validated every row (0 refused) and then deleted it. md0 went from 140 GB free (97 %) to 150 GB (96 %).
+  - Main's datasheets/, docs/, firmware/, mech/ and mfg/ are unchanged by git status.
+  - R1's and R2's 16_fields boards are intact: 70758afa0a0c and 8b5530188959.
