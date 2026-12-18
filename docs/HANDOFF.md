@@ -1,4 +1,4 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-16 09:08 by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-17 21:1x by `date`)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
@@ -17,7 +17,9 @@ Read these, in this order:
 
 - **DroneChirp-TXR, "the pod"** (this repo): a SYZYGY TXR-2 pod for the Opal Kelly Brain-1.
   - **RC3 is the board to order:** 6 layers (JLC06161H-7628), 80 x 161.5 mm, frozen netlist
-    build/rc3/frozen_hw_rc3_9m (916 parts, 631 nets), placement 9e.
+    build/rc3/frozen_hw_rc3_11 (995 parts). The release line is fr5n2: placement 10f14_q2 (078ebf17fab0), and main's
+    gen/ is its release gen (e158d18). The release candidate is R1, the seeded finish of seed 517
+    (build/rc3/finish/f_a24s_n2s517r1).
   - **RC2.1** is in hardware/. It passes every release gate but will not be ordered, and it is the floor RC3 must
     beat on every gate.
 - **DroneChirp-ECP5** (~/pcbs/DroneChirp-ECP5): the same job on one 8-layer board, 80 x 236 mm, netlist rp17.
@@ -82,6 +84,36 @@ Read these, in this order:
     - gen/ against the run copies: phase2_threeway.txt.
   - **Stopping rule (to the owner, 2026-12-16):** if two plan rounds in a row don't lower the open-net count, stop and
     bring the owner 8 layers or an I2C expander, with numbers.
+- **Thursday evening (to 2026-12-17 21:1x by `date`): fr5n2 is the release line, main's gen/ is its gen, and R1, the
+  seeded release finish, is running.**
+  - **fr5n2** (fr5m plus Q2_SIDE v2c at U103, LOOP0 pin v8 with ghost_vias and join_ends, and the CLK_Q2 box) closes
+    row 7. TX clock lane 1 reads -0.26 dB against 0.5; fr5m read -0.82.
+    - Its finished boards 517 and 518 pass every gate s514 passes, plus necks. R720/R721 keep their GND vias, which
+      they lost on fr5n.
+    - S6 on 517 and 518: GNSS as fr5m, with lane 0's pod line 4.3 dB better. phase_kept ruled 80.9 / 72.5 dB.
+  - **The lane match was the one new FAIL:** eps corners [0.1, 5.4] against 5.0.
+    - The tune's lane step was 1.45 ps, too coarse to land on the aim. The corners spread +/-4.9 ps because lane 0
+      carries about 16 mm more outer and 12 mm less inner copper than lane 1 (build/rc3/a23/lanemix).
+    - Fix, in gen/tune.py:
+      - DRONECHIRP_LANE_FINE: bumps on both lanes sized to their difference;
+      - DRONECHIRP_LANE_IN2_MM=6.0 (T2): TX0's F.Cu trombone becomes 6 mm a leg of coupled In2 bumps on its own In2
+        run.
+    - Ticket 9 (f_a24s_n2s517t2): [0.2, 2.7] PASS. Every other gate is the same, and no clock pair changed.
+  - **Installed today:**
+    - the seeded finish (DRONECHIRP_FINISH_SEED; S3/S4 byte-identical at all 16 steps);
+    - fix_necks v2e (walk-based GAP/BRIDGE; DRC report sorted);
+    - SNAP_GEOM (flag off);
+    - the release gen: fr5n2's 8 package files plus tune.py a213a08c4d3e. The idtest plan test from main's gen
+      equals a24s_fr5n2 on every line, and on boardcmp 22879/22879.
+  - **Running:**
+    - R1 (ticket 11, fr5n2 517) and R2 (ticket 12, 518): seeded, with LANE_FINE and IN2 6.0.
+    - Agent 23's release S6 table on R1 (build/rc3/a23/s6/rel/s6r1.sh): every row is either measured on R1 or
+      carried by box identity at 1 um. Rows 3-6 are being re-measured on ticket 9's board to carry.
+  - **Then the release dry run:**
+    - release_hug.sh c00ffb3c4205 writes min_connection 0.127 into the release .kicad_pro and needs KiCad DRC 0 there;
+    - SILK_FARPAD silk.
+  - **Bring-up:** T2's bump self-coupling makes lane 0 about 0.9 ps faster than pair_skew counts (2-D estimate);
+    the physical worst corner is about 3.6 ps. Measure lane skew through the LOOP paths.
 - **Thursday morning (to 2026-12-17 08:4x by `date`): fr5m and fr5n are routed, and S6 rows 3-5 pass on s514.**
   - **S6 EM on s514:** rows 3 and 4 (both filter banks) and row 5 (output sections, both ports) pass. The worst is
     row 5's 59.3 dB against 40.
