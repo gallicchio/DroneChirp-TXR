@@ -18,7 +18,7 @@ the left lane (lane 0) is side A, the right side B: `ANT A` / `UBLOX A`, `ANT B`
 
 **Status, 2026-12-11 11:10: drawn in RC3 netlist revision 10 (pod agent 24; build/rc3/frozen_hw_rc3_10, its
 README.txt; the coordinator's rulings 1-3 in DECISIONS).** Per lane: ANT (J701 / J801) -> ESD103-B1-02EL -> a
-two-section lumped Wilkinson (Murata LQW15AN 9.5 / 7.5 nH, GJM 1.6 / 1.9 / 1.0 pF, 120 / 270 ohm) -> the lane's SAW
+two-section lumped Wilkinson (Murata LQW15AN 9.5 / 7.6 nH, GJM 1.5 / 1.6 / 0.7 pF, 120 / 270 ohm) -> the lane's SAW
 through C701 / C801, and -> 33 pF -> ESD103 -> UBLOX (J703 / J803). The splitter: 3.7 dB at most to UBLOX across
 1160-1615 MHz, 3.6 dB to the pod in L1, isolation 27.4 dB or more, every port's return loss 19.8 dB or more in its
 band; the antenna port's 6 dB outside L1 is the SAW's reflection, inherent (ruling 1). The bias (12:09, the
@@ -27,6 +27,12 @@ ideal diode and 1.5 ohm; the receiver's bias through 39 nH and a second LM66100,
 pod's feed is up; their joint node (4.7 uF) through 39 nH to the antenna node. The pod alone: 3.2 V at 30 mA (3.0 V
 worst). The receiver alone: within 25 mV of today's external splitter up to 48 mA (sim/gnss_bias.py). Placement,
 copper and EM are RC3's phase 2.
+
+**Status, 2026-12-11 14:00 (phase 2, the placed walk):** on the placed copper (gen/rc3_split.py: the ESD part and
+the bias choke 4.2 and 5.55 mm down the jack's line, the arms 1 mm apart) the values above were retuned from 1.6 /
+1.9 / 1.0 pF and 7.5 nH, whose margin fell to 0.05 dB (worst tolerance draw -0.12). Now: 3.8 dB at most to UBLOX,
+3.7 dB to the pod in L1, isolation 26.2 dB or more (30.4 in L1), return loss UBLOX 17.5, pod port 25.3, antenna
+20.8 dB in L1; margin 0.18 dB, worst of 200 tolerance draws 0.04 dB, at the SAW's VSWR 1.8 -0.02 dB (as Phase 1).
 
 **The isolation finding (Prompt 91).** The splitter's antenna-side node is the GNSS jack node (J701 / J801) that the
 strip's openEMS models already evaluate. Today's models cover the transmit flip-flops, the GTP lanes and the 3.75 GHz

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-12-11T12:08:31")
+		(date "2026-12-11T20:21:44")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -48370,7 +48370,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "28e39fe9-b583-420c-f44a-a79b3fc3f51e")
+			(tstamps "2bfa1961-a6ee-537d-cff4-7a12b20d7533")
 			(units
 				(unit
 					(name "A")
@@ -48436,7 +48436,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "90949a73-7c9b-c40e-c923-67604e149589")
+			(tstamps "6aa1f1a4-e083-ce99-0902-16a27e966d47")
 			(units
 				(unit
 					(name "A")
@@ -48502,7 +48502,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "63364e04-2926-13c1-0a25-c1d649d3c70b")
+			(tstamps "fa343ded-9407-3490-fb53-a0eebe71e950")
 			(units
 				(unit
 					(name "A")
@@ -48568,7 +48568,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ca91c58e-923b-c49e-f084-bcf0700e6daa")
+			(tstamps "d9ea6551-6357-5765-ae2a-7abc4b1563e8")
 			(units
 				(unit
 					(name "A")
@@ -48634,7 +48634,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fd22046f-bc13-ac9d-cd31-34c266a32b91")
+			(tstamps "da82a5bb-5ac3-9504-95b4-567e264c4bcf")
 			(units
 				(unit
 					(name "A")
@@ -48700,7 +48700,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2a35440f-1d1b-1cd4-cdd2-15c124146121")
+			(tstamps "01214c50-73d5-968c-70ba-8dea69ff86eb")
 			(units
 				(unit
 					(name "A")
@@ -48766,7 +48766,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "537e5f2c-46dd-55f1-0d6a-eccc88b2bf06")
+			(tstamps "f3999e6c-e47d-b38d-e9e3-19bef4b9f25b")
 			(units
 				(unit
 					(name "A")
@@ -48832,7 +48832,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3f285291-d127-e1e3-1dfb-617e88bfcab5")
+			(tstamps "52c068d1-529d-204e-a907-a3c5ff9951c7")
 			(units
 				(unit
 					(name "A")
@@ -48898,7 +48898,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "840ef96f-fafa-3293-57d2-b842ed802daf")
+			(tstamps "2592ba19-ebca-4188-8277-ebd291b975f4")
 			(units
 				(unit
 					(name "A")
@@ -48964,7 +48964,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "86ec1146-e10f-bd8f-6629-a7f5d3a3f845")
+			(tstamps "00f39b1c-861a-132c-26e2-e652490cdfa1")
 			(units
 				(unit
 					(name "A")
@@ -49030,7 +49030,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "051837fc-b418-2216-3002-c72e80e0f733")
+			(tstamps "35ecdb69-af97-3235-6f80-767e217cd1ae")
 			(units
 				(unit
 					(name "A")
@@ -49096,7 +49096,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "904f68c6-79fa-facf-5a79-4d56fef7a1a6")
+			(tstamps "b3ad63b5-92ff-1270-c5b0-9f9ea888de02")
 			(units
 				(unit
 					(name "A")
@@ -49162,7 +49162,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "630e6a8e-f03d-ac00-b460-1bcabddec047")
+			(tstamps "9f8b967e-3846-ad72-7af2-01f7133081c3")
 			(units
 				(unit
 					(name "A")
@@ -49228,7 +49228,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1accc311-151a-c20b-7abf-2695530b422a")
+			(tstamps "827d8d51-9050-3ef7-f016-9c1692f028dd")
 			(units
 				(unit
 					(name "A")
@@ -49294,7 +49294,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a0970d8b-f6f7-bab3-f6ce-200049d55937")
+			(tstamps "00d69e71-69c4-e8ba-ea3f-1768fea4831b")
 			(units
 				(unit
 					(name "A")
@@ -49360,7 +49360,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f8f42492-c650-78bf-a0cd-d18016366029")
+			(tstamps "c62936de-fb61-9c4e-2405-9469d81da47a")
 			(units
 				(unit
 					(name "A")
@@ -49426,7 +49426,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6fa7994c-51cc-9cf2-455a-841d3b6948a7")
+			(tstamps "eb74b692-b4d1-af19-f7ff-d5c0e43eb175")
 			(units
 				(unit
 					(name "A")
@@ -49492,7 +49492,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2eb6d53c-21ea-cddf-44f5-2db9d2636894")
+			(tstamps "40073972-c22f-f566-7a08-04357deca769")
 			(units
 				(unit
 					(name "A")
@@ -49558,7 +49558,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e4fab34a-42f7-b835-45fc-5ac311026c8f")
+			(tstamps "834cfcf5-9186-a5be-2245-fc8818ca545d")
 			(units
 				(unit
 					(name "A")
@@ -49624,7 +49624,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ad315e76-2f41-64ef-1d83-ead9995c1884")
+			(tstamps "670e0d73-347a-0513-694a-637956959a92")
 			(units
 				(unit
 					(name "A")
@@ -49690,7 +49690,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "16b0de24-62fa-620d-f9fe-685d752921d2")
+			(tstamps "f52d15b7-7b28-c8ac-2cb3-18599906be4f")
 			(units
 				(unit
 					(name "A")
@@ -49756,7 +49756,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2792d451-a0d5-4a53-356f-b1a2d22977ce")
+			(tstamps "bf7912fb-9e58-913e-fc3b-73372c5701ee")
 			(units
 				(unit
 					(name "A")
@@ -49822,7 +49822,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "15f7324e-91ee-75b6-e566-4a8b98bb4c0f")
+			(tstamps "d7e90ea7-0745-b4d5-0fd8-a04652e5e39a")
 			(units
 				(unit
 					(name "A")
@@ -49888,7 +49888,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e81cfaeb-f27d-694f-d2bb-5c86800db220")
+			(tstamps "f099dd1b-58e1-c90e-3fd5-bd41dc8d3165")
 			(units
 				(unit
 					(name "A")
@@ -49954,7 +49954,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5ec3ca1c-3f3d-e9dd-0559-8433eda1ea2f")
+			(tstamps "051bf5b4-f5a6-bc36-87fd-aa905ea179e5")
 			(units
 				(unit
 					(name "A")
@@ -50020,7 +50020,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fd19be1e-9611-f116-8567-fb3103a34ba0")
+			(tstamps "948ae907-2681-db74-5704-05bbfcc3c979")
 			(units
 				(unit
 					(name "A")
@@ -50086,7 +50086,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "658000e0-eeb7-00eb-52f2-e5c9b4a1561d")
+			(tstamps "0f186662-382c-c914-7115-a2123d9d4b83")
 			(units
 				(unit
 					(name "A")
@@ -50152,7 +50152,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "915f0308-212d-3d36-7f99-bea05fd8da19")
+			(tstamps "d6db4223-6328-e801-4ca0-e2e066fad850")
 			(units
 				(unit
 					(name "A")
@@ -50218,7 +50218,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ea8d444c-2a16-4a47-44fe-9e2486c0a64e")
+			(tstamps "b419ce9a-4b0d-fdd1-8d1a-62d43a09b1c7")
 			(units
 				(unit
 					(name "A")
@@ -50284,7 +50284,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "93f690ad-9279-28ed-58bd-15a434961879")
+			(tstamps "48c8ad07-9a7f-f622-9e7e-57d0c32107e3")
 			(units
 				(unit
 					(name "A")
@@ -50301,6 +50301,72 @@
 		)
 		(comp
 			(ref "C750")
+			(value "1.5pF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C76901")
+				(field
+					(name "MPN") "GJM1555C1H1R5WB01D")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C76901")
+			)
+			(property
+				(name "MPN")
+				(value "GJM1555C1H1R5WB01D")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "f17a3395-355b-228e-8845-c54f3bfdfe39")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C751")
 			(value "1.6pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
@@ -50350,72 +50416,6 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f17a3395-355b-228e-8845-c54f3bfdfe39")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C751")
-			(value "1.9pF")
-			(footprint "DroneChirp:C_0402_1005Metric")
-			(fields
-				(field
-					(name "LCSC") "C524559")
-				(field
-					(name "MPN") "GJM1555C1H1R9WB01D")
-				(field
-					(name "Footprint") "DroneChirp:C_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "LCSC")
-				(value "C524559")
-			)
-			(property
-				(name "MPN")
-				(value "GJM1555C1H1R9WB01D")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
 			(tstamps "ac5b270d-4d0e-d0f5-4add-c24892bba618")
 			(units
 				(unit
@@ -50433,13 +50433,13 @@
 		)
 		(comp
 			(ref "C752")
-			(value "1.9pF")
+			(value "1.6pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C524559")
+					(name "LCSC") "C88881")
 				(field
-					(name "MPN") "GJM1555C1H1R9WB01D")
+					(name "MPN") "GJM1555C1H1R6WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -50456,11 +50456,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C524559")
+				(value "C88881")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R9WB01D")
+				(value "GJM1555C1H1R6WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -50499,13 +50499,13 @@
 		)
 		(comp
 			(ref "C753")
-			(value "1.0pF")
+			(value "0.7pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C72134")
+					(name "LCSC") "C397301")
 				(field
-					(name "MPN") "GJM1555C1H1R0WB01D")
+					(name "MPN") "GJM1555C1HR70WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -50522,11 +50522,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72134")
+				(value "C397301")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R0WB01D")
+				(value "GJM1555C1HR70WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -50565,13 +50565,13 @@
 		)
 		(comp
 			(ref "C754")
-			(value "1.0pF")
+			(value "0.7pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C72134")
+					(name "LCSC") "C397301")
 				(field
-					(name "MPN") "GJM1555C1H1R0WB01D")
+					(name "MPN") "GJM1555C1HR70WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -50588,11 +50588,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72134")
+				(value "C397301")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R0WB01D")
+				(value "GJM1555C1HR70WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -51274,7 +51274,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1dca2c2c-7042-b5e5-1355-461993a81203")
+			(tstamps "89fa6c08-1107-4030-1817-69cea6025716")
 			(units
 				(unit
 					(name "A")
@@ -51340,7 +51340,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "731afa98-0757-ed60-f24e-4815143d1d03")
+			(tstamps "cc116cff-44d3-6785-6da1-407c0e34ab75")
 			(units
 				(unit
 					(name "A")
@@ -51406,7 +51406,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9d64e4aa-fa99-0fd7-4d86-36a0af86bafa")
+			(tstamps "a4a55070-3fd3-0299-6d99-c07d43e1a6a0")
 			(units
 				(unit
 					(name "A")
@@ -51472,7 +51472,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2261203a-e790-3e5a-feae-3c1fadd86b28")
+			(tstamps "f6bce1f0-c45a-5252-5f91-c6775502c994")
 			(units
 				(unit
 					(name "A")
@@ -51538,7 +51538,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a109f16c-4472-2cbc-6f83-c4df65484044")
+			(tstamps "11e3018a-7614-9cfd-10a6-ac15a303c037")
 			(units
 				(unit
 					(name "A")
@@ -51604,7 +51604,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d04cd3e3-cfba-b0ff-01fe-09188d0e0e69")
+			(tstamps "97ce55c5-6962-1c64-6876-6f9fb11fc207")
 			(units
 				(unit
 					(name "A")
@@ -51670,7 +51670,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f33ee8ec-90c6-c898-ff6a-f6a3bd98cab5")
+			(tstamps "0e4d776f-3d02-f107-3113-3db4b87f7a72")
 			(units
 				(unit
 					(name "A")
@@ -51736,7 +51736,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "024e5458-5a88-d7b1-a3ee-b5ea6a746972")
+			(tstamps "9497856f-d8bd-2787-6eeb-7a20b6bcd3ba")
 			(units
 				(unit
 					(name "A")
@@ -51802,7 +51802,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3744d09c-bf91-0220-d146-f0f2143b81bb")
+			(tstamps "5774e327-501f-2479-edaa-2d7562d98f27")
 			(units
 				(unit
 					(name "A")
@@ -51868,7 +51868,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e1732dcf-3726-a8ab-0ad5-79ade1963d2a")
+			(tstamps "f99071bb-f578-a5a7-97d9-56bd3cd6875d")
 			(units
 				(unit
 					(name "A")
@@ -51934,7 +51934,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ec6607e3-54aa-ca4d-2f8f-7729e0f003d4")
+			(tstamps "44b8370e-87f1-1d9f-f157-e7259864629b")
 			(units
 				(unit
 					(name "A")
@@ -52000,7 +52000,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "17af7530-12a9-27ea-2685-4fcd5f69e7bc")
+			(tstamps "50db1c08-b384-172b-d3a1-9eff6b9e770e")
 			(units
 				(unit
 					(name "A")
@@ -52066,7 +52066,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0213feaf-75bd-d76a-954a-52e7c18369fc")
+			(tstamps "881d001d-46c4-6518-1f5c-81734cb15098")
 			(units
 				(unit
 					(name "A")
@@ -52132,7 +52132,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f034d663-eff8-efef-ed0b-cfae114a0bc9")
+			(tstamps "17ec679f-46dc-2da7-ad09-fb856694b038")
 			(units
 				(unit
 					(name "A")
@@ -52198,7 +52198,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6264f65e-eb4e-bfff-d4b5-ce71e78e6cbe")
+			(tstamps "9b1c75f2-8a7d-b8d9-31dd-bd4c454ddeff")
 			(units
 				(unit
 					(name "A")
@@ -52264,7 +52264,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "621cf3a8-a871-2be7-7fba-d15275e9085f")
+			(tstamps "59507407-6261-9fd9-61db-0d355ba92753")
 			(units
 				(unit
 					(name "A")
@@ -52330,7 +52330,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f4178a43-b492-d466-2846-86f5024aca17")
+			(tstamps "afa66292-b70b-4282-a88e-a03f5588e25c")
 			(units
 				(unit
 					(name "A")
@@ -52396,7 +52396,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "68919d04-260d-e560-f26f-7c816c1f7868")
+			(tstamps "0dbfa817-9f8f-1528-1306-1283867b7cbc")
 			(units
 				(unit
 					(name "A")
@@ -52462,7 +52462,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3548ea19-2c84-6f23-3dd8-238cd6f14c4f")
+			(tstamps "afec088a-9454-1e9c-9d40-95f74d12fcd6")
 			(units
 				(unit
 					(name "A")
@@ -52528,7 +52528,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fa5ed9e5-2f5a-b74d-b939-eda71fe310f8")
+			(tstamps "24f16d60-806f-34ab-5908-2ef682965e3a")
 			(units
 				(unit
 					(name "A")
@@ -52594,7 +52594,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "025ac162-2c55-292d-724c-1168166442f8")
+			(tstamps "1d05add4-92b8-702a-0cf1-940673e524c6")
 			(units
 				(unit
 					(name "A")
@@ -52660,7 +52660,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8e837926-ea91-3fc6-70b9-6390c1beae1f")
+			(tstamps "50e97004-214a-20ea-7c56-21b10dd0906a")
 			(units
 				(unit
 					(name "A")
@@ -52726,7 +52726,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4adbb426-7b87-d310-5c21-6ec9bbe9fb73")
+			(tstamps "fafd219e-df77-d226-67a4-4a759ae1b4b4")
 			(units
 				(unit
 					(name "A")
@@ -52792,7 +52792,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "88d88c10-ea8b-9062-e566-32ac7a4908b7")
+			(tstamps "3bb4b464-cfcb-7a96-883f-5d3330485708")
 			(units
 				(unit
 					(name "A")
@@ -52858,7 +52858,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c327deb5-88eb-4c69-dd20-27508907451d")
+			(tstamps "6b403e6f-2d9e-3211-166e-14b85a76293d")
 			(units
 				(unit
 					(name "A")
@@ -52924,7 +52924,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ce783dd1-9079-472d-bd72-5ead63a0b445")
+			(tstamps "aed30ded-308d-3860-74a6-d817c1aa0990")
 			(units
 				(unit
 					(name "A")
@@ -52990,7 +52990,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6e9fa9a5-cce2-86a2-5929-9e43b81f5248")
+			(tstamps "765c7b65-2156-6d00-5b09-0a78a3a44f2b")
 			(units
 				(unit
 					(name "A")
@@ -53056,7 +53056,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "256470f5-fe68-0f23-b3bf-2571051a203d")
+			(tstamps "80e22e5a-5f57-af49-66e2-0a201d92a995")
 			(units
 				(unit
 					(name "A")
@@ -53122,7 +53122,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "70bf100f-3017-b41a-387f-69ea427ed633")
+			(tstamps "9e8e11f5-052a-a0e7-180c-cbb10054d09e")
 			(units
 				(unit
 					(name "A")
@@ -53188,7 +53188,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6e3052ec-5e49-2c17-91c2-be5bc8000c78")
+			(tstamps "f301246f-21dd-17b7-87d4-e3224e08a997")
 			(units
 				(unit
 					(name "A")
@@ -53205,6 +53205,72 @@
 		)
 		(comp
 			(ref "C850")
+			(value "1.5pF")
+			(footprint "DroneChirp:C_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C76901")
+				(field
+					(name "MPN") "GJM1555C1H1R5WB01D")
+				(field
+					(name "Footprint") "DroneChirp:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C76901")
+			)
+			(property
+				(name "MPN")
+				(value "GJM1555C1H1R5WB01D")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "62ed0138-0ab9-2090-aefb-32b9bbf5dab9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C851")
 			(value "1.6pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
@@ -53254,73 +53320,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2e98f48f-93e7-25bb-a891-dcf37ed9a105")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C851")
-			(value "1.9pF")
-			(footprint "DroneChirp:C_0402_1005Metric")
-			(fields
-				(field
-					(name "LCSC") "C524559")
-				(field
-					(name "MPN") "GJM1555C1H1R9WB01D")
-				(field
-					(name "Footprint") "DroneChirp:C_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "DroneChirp")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "LCSC")
-				(value "C524559")
-			)
-			(property
-				(name "MPN")
-				(value "GJM1555C1H1R9WB01D")
-			)
-			(property
-				(name "Sheetname")
-				(value "GNSS: front ends, samplers, RX muxes")
-			)
-			(property
-				(name "Sheetfile")
-				(value "gnss.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/GNSS: front ends, samplers, RX muxes/")
-				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
-			)
-			(tstamps "ed9e5ff7-a956-c090-2656-79097c406d6c")
+			(tstamps "971c4eb7-332e-1c85-bb8f-3abf221aab83")
 			(units
 				(unit
 					(name "A")
@@ -53337,13 +53337,13 @@
 		)
 		(comp
 			(ref "C852")
-			(value "1.9pF")
+			(value "1.6pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C524559")
+					(name "LCSC") "C88881")
 				(field
-					(name "MPN") "GJM1555C1H1R9WB01D")
+					(name "MPN") "GJM1555C1H1R6WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -53360,11 +53360,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C524559")
+				(value "C88881")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R9WB01D")
+				(value "GJM1555C1H1R6WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -53386,7 +53386,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a9dc9132-9546-7104-322a-398452b79130")
+			(tstamps "9d24c1b1-6f7d-9ee7-0082-d892a83b0e75")
 			(units
 				(unit
 					(name "A")
@@ -53403,13 +53403,13 @@
 		)
 		(comp
 			(ref "C853")
-			(value "1.0pF")
+			(value "0.7pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C72134")
+					(name "LCSC") "C397301")
 				(field
-					(name "MPN") "GJM1555C1H1R0WB01D")
+					(name "MPN") "GJM1555C1HR70WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -53426,11 +53426,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72134")
+				(value "C397301")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R0WB01D")
+				(value "GJM1555C1HR70WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -53452,7 +53452,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2f445db7-ba6b-0f3a-1ad4-8538ed1a9192")
+			(tstamps "87dc6029-8d64-a39c-ad2d-b38dbe382cf7")
 			(units
 				(unit
 					(name "A")
@@ -53469,13 +53469,13 @@
 		)
 		(comp
 			(ref "C854")
-			(value "1.0pF")
+			(value "0.7pF")
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C72134")
+					(name "LCSC") "C397301")
 				(field
-					(name "MPN") "GJM1555C1H1R0WB01D")
+					(name "MPN") "GJM1555C1HR70WB01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -53492,11 +53492,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C72134")
+				(value "C397301")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H1R0WB01D")
+				(value "GJM1555C1HR70WB01D")
 			)
 			(property
 				(name "Sheetname")
@@ -53518,7 +53518,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7abd5bf1-48bc-7008-817e-a809ee484b38")
+			(tstamps "c66574eb-339e-6c34-2d6f-3fd166f185e3")
 			(units
 				(unit
 					(name "A")
@@ -53584,7 +53584,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e61f7aa-e47f-da83-7761-ce7dc5e4cf43")
+			(tstamps "b511a08d-9219-92b6-1513-de8c3836db33")
 			(units
 				(unit
 					(name "A")
@@ -53650,7 +53650,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a74501e8-99cc-5ffa-35c8-d2e201196c20")
+			(tstamps "54e0dfbf-074a-2d93-1ab8-2689b5767a61")
 			(units
 				(unit
 					(name "A")
@@ -53716,7 +53716,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e42331f3-0a84-c7a9-02b9-755d667413ab")
+			(tstamps "352a6ea4-755a-09ce-9fa4-de6d0f03545b")
 			(units
 				(unit
 					(name "A")
@@ -53782,7 +53782,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "18b941e3-1c45-397e-fe52-99d36ad0c1de")
+			(tstamps "163e2db8-4189-92b6-468f-9f575aceef84")
 			(units
 				(unit
 					(name "A")
@@ -53848,7 +53848,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "000fca63-d2f8-a118-e53e-e8841fd1e727")
+			(tstamps "4df0b90a-04dd-9dbe-7ddc-046f497de207")
 			(units
 				(unit
 					(name "A")
@@ -53914,7 +53914,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e3af0030-277f-de91-592a-c1af827e9038")
+			(tstamps "0161313d-ecc4-5117-8f21-72034d7d231e")
 			(units
 				(unit
 					(name "A")
@@ -53980,7 +53980,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ada70d97-50f6-51ef-7fe2-62a7546a9eba")
+			(tstamps "1847e717-1ba6-fb3c-4822-1c47cd55b98d")
 			(units
 				(unit
 					(name "A")
@@ -54046,7 +54046,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "6d5820b5-5e32-8bb1-3847-87b06a008d98")
+			(tstamps "2d837cb8-e9f1-0952-4846-755651660092")
 			(units
 				(unit
 					(name "A")
@@ -54112,7 +54112,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "e892397e-5a60-a332-e0cf-3f10c6bf38aa")
+			(tstamps "6d2a03b1-c4ac-0e98-eee8-517c1b6ab8ca")
 			(units
 				(unit
 					(name "A")
@@ -54178,7 +54178,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "670b14c3-64d8-0bdd-19e9-ef9b90f70d2e")
+			(tstamps "7348739b-840e-2f21-e92e-debbe99aef20")
 			(units
 				(unit
 					(name "A")
@@ -54244,7 +54244,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "79b0ce48-e99a-2396-8882-16af210981f4")
+			(tstamps "d6943ac3-537d-91d4-8b54-2de58ee7dcd1")
 			(units
 				(unit
 					(name "A")
@@ -54310,7 +54310,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7b2d0d2e-f3f2-3893-75a0-9b72f71ebb0b")
+			(tstamps "159d7184-09bd-7e14-281b-eccce0378e95")
 			(units
 				(unit
 					(name "A")
@@ -54376,7 +54376,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8035b9cc-9e8a-8c44-f8ca-67e008a48d73")
+			(tstamps "e9c8e758-2450-41e0-4e93-86513718afeb")
 			(units
 				(unit
 					(name "A")
@@ -54442,7 +54442,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fd9f3fe7-d8e8-29d1-a5f4-767150668150")
+			(tstamps "90479642-b1ad-6923-5848-1c08ea04a78a")
 			(units
 				(unit
 					(name "A")
@@ -54508,7 +54508,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5a023b6e-0559-7ee8-68f7-061612ddd31a")
+			(tstamps "0de16a8a-1b5e-47e5-b18c-b33dc555785d")
 			(units
 				(unit
 					(name "A")
@@ -54574,7 +54574,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4b65477f-94d6-c19a-1ea8-65a7514831e7")
+			(tstamps "722dd25b-3798-688a-56b7-dc7566d5ce01")
 			(units
 				(unit
 					(name "A")
@@ -54772,7 +54772,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "831f886e-4dfd-f4a3-17c8-b280d304516f")
+			(tstamps "72a5ee23-d39d-eece-8aa2-c21ef97f5ba3")
 			(units
 				(unit
 					(name "A")
@@ -54838,7 +54838,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "86472910-6343-713f-c62e-65ede9d8be29")
+			(tstamps "0d6039b9-ad51-9a69-956f-f28ed2483e98")
 			(units
 				(unit
 					(name "A")
@@ -54904,7 +54904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ea5d7134-bda8-0284-64c4-805fc9c88970")
+			(tstamps "35bff3f8-7f6c-ce90-6e97-e8751ded498d")
 			(units
 				(unit
 					(name "A")
@@ -54970,7 +54970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7aa1adb9-c103-33f1-8f10-db202d28a494")
+			(tstamps "bfdc573c-e577-1104-9044-1cbfcd9e7922")
 			(units
 				(unit
 					(name "A")
@@ -55036,7 +55036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5ac28e0d-199e-80ad-20d2-551d1fc3a8e0")
+			(tstamps "5c2c8150-1a27-fe84-a72f-8933df54b016")
 			(units
 				(unit
 					(name "A")
@@ -55102,7 +55102,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2de7aad9-4f8b-1b47-48d0-b964151c005e")
+			(tstamps "025954c4-0c32-bc3f-e113-46f2af357adc")
 			(units
 				(unit
 					(name "A")
@@ -55168,7 +55168,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cbd0dd27-6d85-0681-43f5-29157188f871")
+			(tstamps "ecd0cf6c-dc1f-a1b3-99a9-2fba6a3b54eb")
 			(units
 				(unit
 					(name "A")
@@ -55234,7 +55234,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "45e70a3f-8801-d075-74e7-f7396a01822e")
+			(tstamps "5b4f37b6-e650-4a44-d9af-9615e79578ef")
 			(units
 				(unit
 					(name "A")
@@ -55300,7 +55300,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "84aa9514-f442-ff63-5dd8-087b764506a5")
+			(tstamps "939a72ca-26ce-5642-5523-8cb602f4d9df")
 			(units
 				(unit
 					(name "A")
@@ -55366,7 +55366,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7660ba42-bdad-f3dd-b02d-8577cecf9952")
+			(tstamps "3dd253e8-c2e6-6a00-668f-f2f33b1e7d0f")
 			(units
 				(unit
 					(name "A")
@@ -55432,7 +55432,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "49211da0-3de9-1d44-f5b8-8abbb3bca355")
+			(tstamps "2a97e92c-9bab-8f96-36d3-6bfe09526901")
 			(units
 				(unit
 					(name "A")
@@ -55498,7 +55498,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "21c85e8e-f990-02db-2f3a-9c6328a400cf")
+			(tstamps "0e921ae1-4f48-b1f1-8cb6-37f8ca2e8e11")
 			(units
 				(unit
 					(name "A")
@@ -55564,7 +55564,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b66b5c03-2265-a246-11d0-0c9dfb03160e")
+			(tstamps "715799dd-2e15-ec71-64dd-88ce0ddf4cf8")
 			(units
 				(unit
 					(name "A")
@@ -55630,7 +55630,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2b6512a7-cb30-2314-6091-530029eadc14")
+			(tstamps "76a36aee-cb1d-9088-926c-c35d4e21a180")
 			(units
 				(unit
 					(name "A")
@@ -55762,7 +55762,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "eb9ff156-b755-5b05-08e0-2ad5e4c702a6")
+			(tstamps "eb7ec753-a785-8bd4-f57c-de0a1033dc1e")
 			(units
 				(unit
 					(name "A")
@@ -55828,7 +55828,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "48d67a34-8210-af80-e781-c3b47529616b")
+			(tstamps "f2e069d7-a193-a88d-8bdc-deec991597de")
 			(units
 				(unit
 					(name "A")
@@ -55894,7 +55894,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4c18f746-723a-a192-de94-230c081fa023")
+			(tstamps "22400596-bef4-ed6e-407c-cfc97b327801")
 			(units
 				(unit
 					(name "A")
@@ -55960,7 +55960,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2fa94026-7bc6-f877-9450-efdf6cbba0b6")
+			(tstamps "5fc438bb-52ef-ac83-77fd-673ac230450f")
 			(units
 				(unit
 					(name "A")
@@ -56026,7 +56026,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7eb36b61-dd2a-3a31-a0e8-6ceeaaaee9f6")
+			(tstamps "63ad5024-e744-b680-4b7e-e1ca8ed07d2b")
 			(units
 				(unit
 					(name "A")
@@ -56084,7 +56084,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2dcf3ad2-e6b0-afc3-4459-19b290d95cb5")
+			(tstamps "ba4f616e-bc96-76d9-2a77-53344f888303")
 			(units
 				(unit
 					(name "A")
@@ -56151,7 +56151,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "728c62ce-0d5e-40e1-f149-771e01238f6b")
+			(tstamps "cad591f0-6d0c-31e6-34d4-7f49f299beeb")
 			(units
 				(unit
 					(name "A")
@@ -56218,7 +56218,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "db373a05-2724-2640-7491-621c74a82b1e")
+			(tstamps "fa0ba1f7-5855-cdcf-26d3-9badb4f1cc36")
 			(units
 				(unit
 					(name "A")
@@ -56285,7 +56285,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8a973fde-9059-54e0-7f62-497fb0d22b24")
+			(tstamps "5b85ff1c-7c58-3551-d599-a1cfbf7941dd")
 			(units
 				(unit
 					(name "A")
@@ -56352,7 +56352,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8eb713fd-af49-0cd9-b84e-2edf8bfd6b9d")
+			(tstamps "2eb744b0-efa8-8db1-68e7-d15f4affc7db")
 			(units
 				(unit
 					(name "A")
@@ -56419,7 +56419,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a3b87b20-f5e7-a111-e041-4e73ee656e69")
+			(tstamps "f16736c7-9ade-75fd-b7e1-1d747c1f59dd")
 			(units
 				(unit
 					(name "A")
@@ -56486,7 +56486,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "03da62dc-3d8f-47cd-fa1e-7683eb0e97b2")
+			(tstamps "08f4edbf-8a76-33be-cb2d-02f04f8344d2")
 			(units
 				(unit
 					(name "A")
@@ -56553,7 +56553,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d2f94d3b-2c73-e7f5-58a6-6cfceefa7afe")
+			(tstamps "f44d3176-1bc0-3908-3a0a-e3dd5525fe02")
 			(units
 				(unit
 					(name "A")
@@ -56700,7 +56700,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "59a59212-8076-6193-d6fd-eddf1597e375")
+			(tstamps "03602511-29ad-18a4-93cd-c2b2ba1eaff6")
 			(units
 				(unit
 					(name "A")
@@ -56832,7 +56832,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "78dc37d1-d832-1565-880b-e69c7dbbe70e")
+			(tstamps "a34caea5-3d55-ada6-eafc-c4a03ce4aaa7")
 			(units
 				(unit
 					(name "A")
@@ -56904,7 +56904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f57018e1-86bc-90b5-7409-0dafb8664f89")
+			(tstamps "ba50464f-83bd-eecc-916f-f322ad572fba")
 			(units
 				(unit
 					(name "A")
@@ -56970,7 +56970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dbc4b86f-b146-e610-250f-1033c85de71b")
+			(tstamps "910b5ccd-4fef-fbf7-756d-64e9c01019e7")
 			(units
 				(unit
 					(name "A")
@@ -57028,7 +57028,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "12a6d5f7-59d8-489d-2423-a1b413516342")
+			(tstamps "2c36a0cd-a61e-3faf-de05-10db075d6301")
 			(units
 				(unit
 					(name "A")
@@ -57101,7 +57101,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "79107ee4-5616-c7ad-8511-8d15c27e60a7")
+			(tstamps "96835456-208e-52ee-9ba7-be8a5d792558")
 			(units
 				(unit
 					(name "A")
@@ -57182,7 +57182,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4c81d088-8f86-53c8-c71f-63dd55fee48a")
+			(tstamps "e87bf81f-c695-7b66-e2c2-8d17f4f9e838")
 			(units
 				(unit
 					(name "A")
@@ -57248,7 +57248,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "be5a4fef-0905-d6af-5edd-21f3bb439213")
+			(tstamps "2ff02b7d-dfce-fc5a-ea4a-bb545de2c90d")
 			(units
 				(unit
 					(name "A")
@@ -57314,7 +57314,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1abb081e-5c31-d4ef-b021-a381594a6ce5")
+			(tstamps "c09e0a0e-b7c4-3330-d853-29e71d63bf3c")
 			(units
 				(unit
 					(name "A")
@@ -57380,7 +57380,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "042bcadb-eea0-b067-def3-b715704b7faa")
+			(tstamps "d1484f3a-44bc-de05-b898-d52cfa8732e7")
 			(units
 				(unit
 					(name "A")
@@ -57463,13 +57463,13 @@
 		)
 		(comp
 			(ref "L751")
-			(value "7.5nH")
+			(value "7.6nH")
 			(footprint "DroneChirp:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C82918")
+					(name "LCSC") "C2048575")
 				(field
-					(name "MPN") "LQW15AN7N5G00D")
+					(name "MPN") "LQW15AN7N6G80D")
 				(field
 					(name "Footprint") "DroneChirp:L_0402_1005Metric")
 				(field
@@ -57486,11 +57486,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C82918")
+				(value "C2048575")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN7N5G00D")
+				(value "LQW15AN7N6G80D")
 			)
 			(property
 				(name "Sheetname")
@@ -57595,13 +57595,13 @@
 		)
 		(comp
 			(ref "L753")
-			(value "7.5nH")
+			(value "7.6nH")
 			(footprint "DroneChirp:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C82918")
+					(name "LCSC") "C2048575")
 				(field
-					(name "MPN") "LQW15AN7N5G00D")
+					(name "MPN") "LQW15AN7N6G80D")
 				(field
 					(name "Footprint") "DroneChirp:L_0402_1005Metric")
 				(field
@@ -57618,11 +57618,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C82918")
+				(value "C2048575")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN7N5G00D")
+				(value "LQW15AN7N6G80D")
 			)
 			(property
 				(name "Sheetname")
@@ -57842,7 +57842,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "47a42164-2611-fde5-9e2d-cf20258ecbb3")
+			(tstamps "8329b4a2-f5a1-0e9a-d1b2-9ffc254b460f")
 			(units
 				(unit
 					(name "A")
@@ -57908,7 +57908,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "928434db-052d-5252-0a43-bcdb30225fee")
+			(tstamps "53928334-62b3-a974-da0d-19a73205f1da")
 			(units
 				(unit
 					(name "A")
@@ -57974,7 +57974,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ef088f15-2077-f29d-70be-720a8430adc3")
+			(tstamps "4e1bf053-1da7-9629-0773-c80e1edba331")
 			(units
 				(unit
 					(name "A")
@@ -58040,7 +58040,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "69852af6-3ed8-ffd1-ed78-5b94cb52989a")
+			(tstamps "8d3c1def-edbf-6944-c69f-ae2f7851ac8a")
 			(units
 				(unit
 					(name "A")
@@ -58106,7 +58106,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4fe8cee6-56e8-14f7-dc99-35a8803802af")
+			(tstamps "bf3ddad1-c611-d1ac-58c9-d696af6d9be9")
 			(units
 				(unit
 					(name "A")
@@ -58123,13 +58123,13 @@
 		)
 		(comp
 			(ref "L851")
-			(value "7.5nH")
+			(value "7.6nH")
 			(footprint "DroneChirp:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C82918")
+					(name "LCSC") "C2048575")
 				(field
-					(name "MPN") "LQW15AN7N5G00D")
+					(name "MPN") "LQW15AN7N6G80D")
 				(field
 					(name "Footprint") "DroneChirp:L_0402_1005Metric")
 				(field
@@ -58146,11 +58146,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C82918")
+				(value "C2048575")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN7N5G00D")
+				(value "LQW15AN7N6G80D")
 			)
 			(property
 				(name "Sheetname")
@@ -58172,7 +58172,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "da384f4c-9db9-de74-8fb4-514c3a64e626")
+			(tstamps "9b0ba481-66a6-a66b-ebea-012c1ae5cf5c")
 			(units
 				(unit
 					(name "A")
@@ -58238,7 +58238,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "30fd1799-2f3c-a9d6-40a5-dd0757ddabd6")
+			(tstamps "64af72ed-4215-6c0c-8703-8ae0e4b0d247")
 			(units
 				(unit
 					(name "A")
@@ -58255,13 +58255,13 @@
 		)
 		(comp
 			(ref "L853")
-			(value "7.5nH")
+			(value "7.6nH")
 			(footprint "DroneChirp:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C82918")
+					(name "LCSC") "C2048575")
 				(field
-					(name "MPN") "LQW15AN7N5G00D")
+					(name "MPN") "LQW15AN7N6G80D")
 				(field
 					(name "Footprint") "DroneChirp:L_0402_1005Metric")
 				(field
@@ -58278,11 +58278,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C82918")
+				(value "C2048575")
 			)
 			(property
 				(name "MPN")
-				(value "LQW15AN7N5G00D")
+				(value "LQW15AN7N6G80D")
 			)
 			(property
 				(name "Sheetname")
@@ -58304,7 +58304,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "067b9d37-474f-a2b7-1f7f-2379857ad947")
+			(tstamps "dc278478-2e07-9c91-bd3f-59374af8d3fa")
 			(units
 				(unit
 					(name "A")
@@ -58370,7 +58370,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "37037870-cc04-448c-0a54-ef6f5e9bf41a")
+			(tstamps "9a5011cd-9877-88c6-bcb8-290d5ba655d5")
 			(units
 				(unit
 					(name "A")
@@ -58436,7 +58436,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1b11c2d9-219c-91b9-d9d7-95d502a92f6a")
+			(tstamps "6506c867-e433-585c-3cf7-c2915e6af9c0")
 			(units
 				(unit
 					(name "A")
@@ -58577,7 +58577,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dd082165-42e4-e1a9-2f64-d8c9141d4d85" "625ff008-0b4b-0c7f-2beb-93ca51c8b127")
+			(tstamps "243fdd1c-0068-44f2-60f1-715ae088d343" "0abc67e6-5dc2-0a34-ad38-5b0ddd70ea56")
 			(units
 				(unit
 					(name "A")
@@ -58660,7 +58660,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ee43f41d-89f4-799f-b4b4-bf1e1b56daf2")
+			(tstamps "bd15b4a6-648f-31ae-e8e8-c27fed08adee")
 			(units
 				(unit
 					(name "A")
@@ -58726,7 +58726,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b9d7fe3b-c6d0-74d2-42a6-25aeccf61cfa")
+			(tstamps "cd5f03e1-7cec-464b-41dc-37743ce8fab0")
 			(units
 				(unit
 					(name "A")
@@ -58792,7 +58792,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7e05c0ce-6b51-4b21-f048-cd17aae4361d")
+			(tstamps "7d524e6e-4e98-e41f-849c-ebb4943a6c34")
 			(units
 				(unit
 					(name "A")
@@ -58858,7 +58858,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "27f63514-5d76-1509-0da7-c1374cc05e9e")
+			(tstamps "4876014b-8b33-6615-527f-5633e6047efc")
 			(units
 				(unit
 					(name "A")
@@ -58924,7 +58924,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a30dda17-4625-fb00-f072-eb73c7d453fd")
+			(tstamps "894281e9-1e9c-7d91-4eb7-3c191abf2704")
 			(units
 				(unit
 					(name "A")
@@ -58990,7 +58990,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "699458b4-7577-a125-f986-083bf419876b")
+			(tstamps "dd8adc48-566f-5b2d-0215-91d517564c51")
 			(units
 				(unit
 					(name "A")
@@ -59056,7 +59056,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "12542935-8854-7b1e-4644-e3ac2799e1b1")
+			(tstamps "5d18a8ad-a12b-3cab-6dd9-389e6c7aabaa")
 			(units
 				(unit
 					(name "A")
@@ -59122,7 +59122,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4f7d5429-5eb4-6abe-365d-7a0770604c3a")
+			(tstamps "ad712ff3-f31b-ecd5-a1d2-59b81f69f2aa")
 			(units
 				(unit
 					(name "A")
@@ -59188,7 +59188,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9d72ae1e-9eb6-ab0f-4edf-0a24ba647af9")
+			(tstamps "af219e22-188b-c4b2-a444-b10a6fd0fd09")
 			(units
 				(unit
 					(name "A")
@@ -59254,7 +59254,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9ff29dab-94d8-a106-2702-9e3d90ba52d2")
+			(tstamps "0b6d0fc9-fdfc-e204-b6f6-7694e32c711d")
 			(units
 				(unit
 					(name "A")
@@ -59320,7 +59320,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8fa90884-5863-989e-553a-8e64a908a3f5")
+			(tstamps "1ce3d7ac-968a-3381-b83b-0900d9d8d0db")
 			(units
 				(unit
 					(name "A")
@@ -59386,7 +59386,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0989eb3b-287f-86bc-9038-468c4f8b9ab3")
+			(tstamps "8795c8dd-c239-f164-1546-64966ebf3556")
 			(units
 				(unit
 					(name "A")
@@ -59650,7 +59650,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "12a7f435-fc3c-7d8c-fafb-f304b14adbbd")
+			(tstamps "ac020246-aad2-63ca-188e-3a4f86846177")
 			(units
 				(unit
 					(name "A")
@@ -59716,7 +59716,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4c5b364f-ee33-a417-1c63-5caa80f5e129")
+			(tstamps "e77b1eb0-5ce1-d02c-a281-430e8f2095eb")
 			(units
 				(unit
 					(name "A")
@@ -60112,7 +60112,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "45ad56f1-4c3b-9490-49cb-6de950d95d88")
+			(tstamps "84db766b-4bfe-c468-8e75-af9e3783a04d")
 			(units
 				(unit
 					(name "A")
@@ -60178,7 +60178,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f9754af3-598b-f35d-6b45-b37637e6a9ed")
+			(tstamps "b5ee0f21-c6ab-05c4-5db8-b80a1638eba6")
 			(units
 				(unit
 					(name "A")
@@ -60244,7 +60244,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "94217c0c-c670-9dfc-60ab-3a16e6c237fe")
+			(tstamps "652bcad8-1ae0-7b88-5f7b-636b644652d0")
 			(units
 				(unit
 					(name "A")
@@ -60310,7 +60310,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4ddb2e05-4c3b-a995-2594-2f7f8a53875e")
+			(tstamps "3960c936-a38d-ce29-ec4d-fd8245cf6157")
 			(units
 				(unit
 					(name "A")
@@ -60376,7 +60376,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a9af7d10-e67a-bd65-7bd9-03c90d828f0d")
+			(tstamps "ff42e7e1-e096-cbc2-20df-5128b4753e12")
 			(units
 				(unit
 					(name "A")
@@ -60442,7 +60442,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "93505960-dacf-cec0-e5ab-2edd6b8e524d")
+			(tstamps "0f1f126e-071a-31a1-9962-aeed676855e1")
 			(units
 				(unit
 					(name "A")
@@ -60508,7 +60508,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a7d99896-6394-95a8-3dd4-f080d59e9fbf")
+			(tstamps "da959fca-a756-ecf3-f695-8b693b2efe8b")
 			(units
 				(unit
 					(name "A")
@@ -60574,7 +60574,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d0a806b1-5748-eb4c-2952-706034590b4b")
+			(tstamps "c26d5127-cc46-d18f-20a4-20251d04e96e")
 			(units
 				(unit
 					(name "A")
@@ -60640,7 +60640,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1f19d368-c40a-c2d4-a0ef-d9a42888ccbe")
+			(tstamps "6ac03d99-c7a6-2dae-494d-d539b30674ec")
 			(units
 				(unit
 					(name "A")
@@ -60706,7 +60706,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dbd1cb04-d68a-ddbf-0ff9-edc223934b27")
+			(tstamps "28a62f0e-70a6-5390-f43c-860840d50860")
 			(units
 				(unit
 					(name "A")
@@ -60772,7 +60772,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0025aa36-2319-8e72-7055-61663dcf51d8")
+			(tstamps "17ba5b05-fde5-3423-9f58-cdf727cda415")
 			(units
 				(unit
 					(name "A")
@@ -60838,7 +60838,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7ad49e3f-ef5f-0ab7-1691-de8156d76475")
+			(tstamps "1ebb99d7-a64b-6a57-84f3-83dfe7bb354b")
 			(units
 				(unit
 					(name "A")
@@ -60904,7 +60904,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2750dbd4-29e2-eeb5-9eb0-399e3b121e2e")
+			(tstamps "3f248363-6bd1-8dce-b32f-a4cf5f3bf8e0")
 			(units
 				(unit
 					(name "A")
@@ -60970,7 +60970,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "56d067e8-a81e-17f4-362b-3e257aeef4c0")
+			(tstamps "b5d86ce0-e65f-faa2-2290-ee6cbb2aeb38")
 			(units
 				(unit
 					(name "A")
@@ -61036,7 +61036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "ce4818e7-a3ea-ee67-4e1b-08735380ee3e")
+			(tstamps "c3c7013a-4fce-4fe3-0ee0-87156415741d")
 			(units
 				(unit
 					(name "A")
@@ -61102,7 +61102,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "169e4403-00d6-b3b2-9339-8278b7d529cc")
+			(tstamps "02198e54-19f9-fea3-f778-77f97bc2b3a2")
 			(units
 				(unit
 					(name "A")
@@ -61168,7 +61168,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "23fad8e6-0892-ac33-01a9-ca9e15af61bf")
+			(tstamps "ea754a27-c57d-4b8f-e48a-0224036c9779")
 			(units
 				(unit
 					(name "A")
@@ -61234,7 +61234,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "66c3d313-251a-0171-4b66-47b5887dfaba")
+			(tstamps "a6b74bf1-4bf0-a4b0-7e80-267fbb1dc660")
 			(units
 				(unit
 					(name "A")
@@ -61300,7 +61300,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1b8a2d0d-2bfa-05df-4f6c-fd001c806dea")
+			(tstamps "5dacfdd6-9226-d60f-66dd-400d258f6797")
 			(units
 				(unit
 					(name "A")
@@ -61366,7 +61366,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "69a35f95-7a3d-652b-ab26-78483bf395f0")
+			(tstamps "ed71f801-36a1-9503-fee9-3473d4bd0a72")
 			(units
 				(unit
 					(name "A")
@@ -61432,7 +61432,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3301af1a-fca3-b367-b674-7c27fe5f57b9")
+			(tstamps "7fefcc97-467e-edf3-54e6-4cc587359ee5")
 			(units
 				(unit
 					(name "A")
@@ -61498,7 +61498,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "eb1e8ca6-2110-4cc7-cfbb-7d843b49776c")
+			(tstamps "3dacdf9c-8568-da51-ea06-c8ec535eeb85")
 			(units
 				(unit
 					(name "A")
@@ -61564,7 +61564,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b475f5c9-516c-0a1b-46a3-91effb9c79c3")
+			(tstamps "c951e114-1c8f-252e-872c-5fd824ffb0ad")
 			(units
 				(unit
 					(name "A")
@@ -61630,7 +61630,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "0d8f9214-a412-1b2e-bb50-2711da555784")
+			(tstamps "55325278-f6e7-4157-e8a2-baaa3cf11903")
 			(units
 				(unit
 					(name "A")
@@ -61696,7 +61696,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7585f04c-b4e0-4b8a-e96c-d3e3e98fd230")
+			(tstamps "05f76dbf-f7a8-eb7c-2e18-5d400dd2dfcb")
 			(units
 				(unit
 					(name "A")
@@ -61762,7 +61762,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "96d99ceb-cbbd-22ec-b2d6-bf1bf6fbc6be")
+			(tstamps "26e8899d-9508-dd48-34a3-5e723ea28915")
 			(units
 				(unit
 					(name "A")
@@ -61828,7 +61828,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "649e6eb1-291a-1412-5a1d-bca06b929143")
+			(tstamps "b72f5b10-27f5-7450-9014-8cb8d2dd6b69")
 			(units
 				(unit
 					(name "A")
@@ -61894,7 +61894,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "99ab65b2-838e-312e-e10e-1d278138fb77")
+			(tstamps "a9fd6655-f424-53e9-9b1d-37f3bef0452b")
 			(units
 				(unit
 					(name "A")
@@ -61960,7 +61960,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5b7dd964-ee58-db59-368a-68ea4aac2a30")
+			(tstamps "70f1af2d-e279-8a16-0c72-8bc2e453c827")
 			(units
 				(unit
 					(name "A")
@@ -62026,7 +62026,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b4806be8-cd1f-b1e0-929f-ef992e1078e6")
+			(tstamps "c512144d-4741-380b-2e0f-1c9b9b9da940")
 			(units
 				(unit
 					(name "A")
@@ -62092,7 +62092,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "415124f5-fd10-fdc9-d5d1-430ffea923fd")
+			(tstamps "86924866-5fca-b691-c58f-df490312b38e")
 			(units
 				(unit
 					(name "A")
@@ -62158,7 +62158,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cfce011b-ea24-c149-4c01-84a501ecac88")
+			(tstamps "174f0201-748d-1336-1dfc-deeb25ebb735")
 			(units
 				(unit
 					(name "A")
@@ -62224,7 +62224,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7585e200-0fd4-bba4-f9f4-97f7c5aaa837")
+			(tstamps "3df51949-47ea-cf40-c9c7-45b726ebdd90")
 			(units
 				(unit
 					(name "A")
@@ -62293,7 +62293,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5123dbef-5495-eba5-1601-4ca80adb113f")
+			(tstamps "e829fea5-343c-75be-5740-f1a51588c3dc")
 			(units
 				(unit
 					(name "A")
@@ -62362,7 +62362,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f3899646-2e26-e9d7-0a0c-f69f21130767")
+			(tstamps "e34748f7-ca03-1c0d-ef6a-abbdbcc2ebee")
 			(units
 				(unit
 					(name "A")
@@ -62428,7 +62428,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c7142f80-e66e-4d28-592f-e54d08d48d45")
+			(tstamps "e45c94b4-2a65-f703-e665-7d07fd0c35c4")
 			(units
 				(unit
 					(name "A")
@@ -62494,7 +62494,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1a1a1a58-1609-ec75-3d92-bccd5f768d1f")
+			(tstamps "0d13a540-5872-e709-5be6-ebe026cdbaae")
 			(units
 				(unit
 					(name "A")
@@ -62560,7 +62560,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5a28e97f-4dd5-3887-4629-7b4140bc9e2e")
+			(tstamps "b55c8d2e-6bc8-b4f3-5d7f-4666d1e884d8")
 			(units
 				(unit
 					(name "A")
@@ -62626,7 +62626,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "51c69f95-65a9-88cd-bdc9-3b5c2a7c24e2")
+			(tstamps "eb7c6621-bbd7-aa06-d9a2-86fe2db4c013")
 			(units
 				(unit
 					(name "A")
@@ -62692,7 +62692,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "524b6b83-5a91-dba8-a495-6fc0264b7e15")
+			(tstamps "0b9d6ad0-d192-4bc2-dec9-4900002213be")
 			(units
 				(unit
 					(name "A")
@@ -62761,7 +62761,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "913cf07f-c3a3-1b19-c006-5318180b5a91")
+			(tstamps "1cba1f93-b096-6ed8-cd69-772de72a6516")
 			(units
 				(unit
 					(name "A")
@@ -62830,7 +62830,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7a32e648-ecd0-2152-6043-f9d8a9c4c91a")
+			(tstamps "c4902f76-207c-86b4-a2a3-c86591f9c87c")
 			(units
 				(unit
 					(name "A")
@@ -62896,7 +62896,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "65616133-92a8-cb40-8a4e-6e172d52ec11")
+			(tstamps "d27bf651-8bae-3416-1747-dadb8140cbb6")
 			(units
 				(unit
 					(name "A")
@@ -62962,7 +62962,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8ad50c2d-0508-b78d-cc05-8e5566edef1d")
+			(tstamps "4fb323a4-114f-2a9f-41d9-fb247f91b355")
 			(units
 				(unit
 					(name "A")
@@ -63028,7 +63028,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "780497e3-3751-4812-9db5-65d962eda800")
+			(tstamps "eb632de1-571f-f3b7-8095-b3f95ec80639")
 			(units
 				(unit
 					(name "A")
@@ -63094,7 +63094,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "74e457bf-07b6-ffc7-5f22-8a94a4b2741a")
+			(tstamps "c3390636-fc6b-c01f-7619-bf5d0ec7a4bf")
 			(units
 				(unit
 					(name "A")
@@ -63160,7 +63160,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3cf4c786-9f89-7540-69e3-6883adb6ac34")
+			(tstamps "ec3d24f3-b063-76fc-44f3-106fbeb160f1")
 			(units
 				(unit
 					(name "A")
@@ -63226,7 +63226,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "60884316-8be2-e0e2-68dd-e8abaa30bb33")
+			(tstamps "85579ecb-190d-0e1a-b714-f0991b0e8d0c")
 			(units
 				(unit
 					(name "A")
@@ -63278,7 +63278,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "9e0479d3-513c-abb6-b2cb-2df744aa23a0")
+			(tstamps "f1bc431a-2e71-cefb-40d6-d1fbfd538261")
 			(units
 				(unit
 					(name "A")
@@ -63327,7 +63327,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7549d8b9-41f8-5c7e-ffcb-3d2af6f8cd9d")
+			(tstamps "c903f179-ed91-1c8d-21ca-ba296d5a6f20")
 			(units
 				(unit
 					(name "A")
@@ -63382,7 +63382,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "57d0655b-7234-0e9a-2064-57caf47baa01")
+			(tstamps "cce5d86e-7ec7-0811-89d0-430f1bd90e5e")
 			(units
 				(unit
 					(name "A")
@@ -63437,7 +63437,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1225d0b9-a023-b9dc-85bb-d9acce62fe47")
+			(tstamps "83a5e623-593f-7c34-8043-46bc35d992ee")
 			(units
 				(unit
 					(name "A")
@@ -63492,7 +63492,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "23d53f83-3170-9826-2bbd-7c1725d099a2")
+			(tstamps "f09b09dc-8a7f-a0c7-fde2-f96337f3b35f")
 			(units
 				(unit
 					(name "A")
@@ -63547,7 +63547,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a304be7f-e89a-b018-5267-b98cfb9b5349")
+			(tstamps "600f040c-9f23-f3d1-daeb-2ceb93158915")
 			(units
 				(unit
 					(name "A")
@@ -63602,7 +63602,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "8723b352-c3f9-362a-95ef-9ba203e95c9a")
+			(tstamps "2b771e4b-abed-07c0-886c-ce0174cf2911")
 			(units
 				(unit
 					(name "A")
@@ -63657,7 +63657,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dfa7e2bc-e444-5d2b-b75b-6e9dd27398c4")
+			(tstamps "ac15a683-bb13-d557-cdbe-06b105e74047")
 			(units
 				(unit
 					(name "A")
@@ -63712,7 +63712,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2e789da0-1d28-689f-99b2-ead6399dbb4b")
+			(tstamps "a7d9b21d-3f8e-9bad-f957-8eecb77500fe")
 			(units
 				(unit
 					(name "A")
@@ -63767,7 +63767,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a2f1acc9-6099-9e5b-239a-7f29e5489006")
+			(tstamps "4438646d-bd16-fa53-64a3-003e5be613a7")
 			(units
 				(unit
 					(name "A")
@@ -63822,7 +63822,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "fc748b39-7415-38df-7d7b-b7701dad8817")
+			(tstamps "34aa551d-fcb1-390a-df5c-1b305f1ad46a")
 			(units
 				(unit
 					(name "A")
@@ -63877,7 +63877,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "29327961-01fb-b4c0-2491-4d94bc4396a9")
+			(tstamps "ebd024a5-312f-6e27-ad14-13ebdee0d945")
 			(units
 				(unit
 					(name "A")
@@ -63932,7 +63932,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "5124b42e-2efb-a60a-8559-f9500da70e33")
+			(tstamps "cab436b8-146b-e59f-0055-e0a695a08f9e")
 			(units
 				(unit
 					(name "A")
@@ -63987,7 +63987,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "56837b8d-3290-30bf-b912-0b07591b0308")
+			(tstamps "2969645b-cbd0-4ee9-97b9-40c31bb2a054")
 			(units
 				(unit
 					(name "A")
@@ -64036,7 +64036,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b1951931-5623-ee2a-3e6d-0b210d222e8e")
+			(tstamps "10ce65fd-6a44-9caf-3b10-46951b8268b9")
 			(units
 				(unit
 					(name "A")
@@ -64085,7 +64085,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c6ac1582-166a-5bf5-4aff-b698f728eea4")
+			(tstamps "b085e193-4887-5ab9-5f95-c8117e11d98f")
 			(units
 				(unit
 					(name "A")
@@ -64140,7 +64140,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "58b5df6c-74bf-185e-3084-57ee6405c72e")
+			(tstamps "8531e174-da3e-d1e5-334d-f622dfeadc37")
 			(units
 				(unit
 					(name "A")
@@ -64195,7 +64195,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "12c261f5-bc67-5f70-9053-c3dca97c3089")
+			(tstamps "3bfa45f9-e8d5-574e-19a7-5ebd21fb49e5")
 			(units
 				(unit
 					(name "A")
@@ -64250,7 +64250,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "7f575ec9-1777-b423-8562-89a4692a3702")
+			(tstamps "85530a47-ac70-c1a2-189a-c55997f6ded8")
 			(units
 				(unit
 					(name "A")
@@ -64305,7 +64305,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "87f39173-76a5-6fe9-90c0-72fe977f8192")
+			(tstamps "29bddef4-a78b-1938-d7b9-fc0e2f6fe284")
 			(units
 				(unit
 					(name "A")
@@ -64360,7 +64360,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cfbca6e9-9dd7-547d-669e-e1a39fa99ca3")
+			(tstamps "e61549f7-cef2-20ff-86cf-819408f4b6b1")
 			(units
 				(unit
 					(name "A")
@@ -64415,7 +64415,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "661e97b2-e63d-ce91-f2b6-d7e8ffbcbb80")
+			(tstamps "9ed2b996-aad5-a974-e275-8b36f5decdc1")
 			(units
 				(unit
 					(name "A")
@@ -64470,7 +64470,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "b72a3cad-bc37-ccb3-3080-89703aaed0f0")
+			(tstamps "f47d79bb-4c3e-b58c-1cd9-8bd9be8a5bd8")
 			(units
 				(unit
 					(name "A")
@@ -64525,7 +64525,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "d2f9afe0-5477-9ee4-df5e-99f61579cdb2")
+			(tstamps "466d4e5f-99fe-ed12-ace1-a59ecaf95c56")
 			(units
 				(unit
 					(name "A")
@@ -64580,7 +64580,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "11f08eb2-3c2e-ca52-6942-8c9b5b478b2b")
+			(tstamps "1999c799-cd7b-0fdf-7ce8-0f11929c08ae")
 			(units
 				(unit
 					(name "A")
@@ -64635,7 +64635,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "387b3d3a-9a3c-2ce2-29f2-fa62b3f8fbbc")
+			(tstamps "5361226e-5cc6-ba78-266d-92e078708e61")
 			(units
 				(unit
 					(name "A")
@@ -64690,7 +64690,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cd2ccadc-f754-bc2e-f6a5-0d28ca3c5de9")
+			(tstamps "7741788e-4b1b-613b-5e8e-f619347b32aa")
 			(units
 				(unit
 					(name "A")
@@ -64745,7 +64745,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "c6a860c2-2405-0f0a-8a43-dec8259d59cf")
+			(tstamps "96d9bceb-097c-c381-63c5-145f093ea7dc")
 			(units
 				(unit
 					(name "A")
@@ -64809,6 +64809,57 @@
 			)
 		)
 		(comp
+			(ref "TP751")
+			(value "GND")
+			(footprint "DroneChirp:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "DroneChirp:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "f0f88116-37c9-e9d0-cd37-a8ec8fec70cb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP850")
 			(value "FAULT")
 			(footprint "DroneChirp:TestPoint_Pad_D1.0mm")
@@ -64847,7 +64898,58 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "2a1e329e-6af1-9f14-7c75-50cbb2de88b0")
+			(tstamps "b9b2a0c1-ea86-a4d5-5c25-ef9e429288c1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP851")
+			(value "GND")
+			(footprint "DroneChirp:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "DroneChirp:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "DroneChirp")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "GNSS: front ends, samplers, RX muxes")
+			)
+			(property
+				(name "Sheetfile")
+				(value "gnss.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/GNSS: front ends, samplers, RX muxes/")
+				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
+			)
+			(tstamps "e7dda56b-9799-b10a-d85c-2b0b8a2ca74e")
 			(units
 				(unit
 					(name "A")
@@ -64902,7 +65004,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "69a09850-d254-bfd6-55f8-675dcc9b8bce")
+			(tstamps "f4527f8e-5d84-d8ea-b306-5d48c8e0614f")
 			(units
 				(unit
 					(name "A")
@@ -64972,7 +65074,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "84f43b76-7035-9ae0-6ab8-179dca70e884")
+			(tstamps "95e3f25a-78cc-703a-d6ae-36212f282a36")
 			(units
 				(unit
 					(name "A")
@@ -65042,7 +65144,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "87e19b14-9f75-e793-c053-e6b040cbb5d2")
+			(tstamps "66c777aa-6665-b0a6-eddd-57157d8a47c3")
 			(units
 				(unit
 					(name "A")
@@ -65112,7 +65214,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "efbbce36-0f43-8b15-1a84-f4964f744cb3")
+			(tstamps "4f3f8692-5ade-bdc8-0885-76f70ccf739e")
 			(units
 				(unit
 					(name "A")
@@ -65176,7 +65278,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "39f9f8cf-a30b-8b1b-d63d-b8c6d9597d15")
+			(tstamps "3a3f8dd7-90b5-9e97-fde2-5b0a190aaaab")
 			(units
 				(unit
 					(name "A")
@@ -65279,7 +65381,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f7e03574-3571-bdbc-2327-7001967dda47")
+			(tstamps "a12c9c1b-6a6a-7c6a-224d-4b042435a198")
 			(units
 				(unit
 					(name "A")
@@ -65394,7 +65496,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dad25c1d-cead-c9e8-6eb5-7ebb202fcb0d")
+			(tstamps "f0acd216-5e12-5a39-c55d-2ba120b6142c")
 			(units
 				(unit
 					(name "A")
@@ -65719,7 +65821,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "a7b57ec5-e030-1574-eb39-5926ad1ad133")
+			(tstamps "e5c8439e-77e7-9996-bd1b-0eb52c13a6d8")
 			(units
 				(unit
 					(name "A")
@@ -65789,7 +65891,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "661ebaf6-5b6b-127b-1e74-39412c310b0b")
+			(tstamps "952e080b-b2d2-7b04-8acd-e18721e83c8e")
 			(units
 				(unit
 					(name "A")
@@ -65859,7 +65961,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "3b62da6a-43f8-5551-ec0a-356096820872")
+			(tstamps "bdc87829-ca07-22a9-9121-6969efd0bf3a")
 			(units
 				(unit
 					(name "A")
@@ -65929,7 +66031,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "f509683c-d262-0f7e-984a-307c3e98c34d")
+			(tstamps "21414eb8-eb94-1807-3c6e-6457abfe0be2")
 			(units
 				(unit
 					(name "A")
@@ -65993,7 +66095,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "836f76e8-e41a-5a16-0f67-2955c7e1be88")
+			(tstamps "124a8249-4ed9-54e4-7206-0238d6bea752")
 			(units
 				(unit
 					(name "A")
@@ -66096,7 +66198,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "af4a0c13-d8d9-07d2-df3c-2bdfcbc5ace5")
+			(tstamps "c67f9ad6-cc6f-1f0d-acc7-830fd814c561")
 			(units
 				(unit
 					(name "A")
@@ -66211,7 +66313,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cc095334-d8a8-4317-0813-1e2ca0692305")
+			(tstamps "931e9dac-e300-59ab-9b82-51cc05024450")
 			(units
 				(unit
 					(name "A")
@@ -66326,7 +66428,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "4ab60384-fbed-3dfb-b32d-13df25498e19")
+			(tstamps "4ac30d39-c203-fe33-eba7-67e056a5f77b")
 			(units
 				(unit
 					(name "A")
@@ -66396,7 +66498,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "cf8d5f36-adf1-9ea4-c5db-eac586bf5d9d")
+			(tstamps "5c6a9b64-40a4-7dc3-37bd-1bff422ed96e")
 			(units
 				(unit
 					(name "A")
@@ -66466,7 +66568,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1be06b2d-b8c4-37d7-6d82-e833aeb3c0e1")
+			(tstamps "c28e1cf1-83a8-5268-73fb-57f1afd577f5")
 			(units
 				(unit
 					(name "A")
@@ -66544,7 +66646,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "dd89553d-7437-9aa7-79b2-967386e3624d")
+			(tstamps "ea8c23ee-bf1a-e3ea-65e6-61704e332669")
 			(units
 				(unit
 					(name "A")
@@ -66619,7 +66721,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1b619969-fca3-840f-f33d-180780526e72")
+			(tstamps "bbca1591-f8c1-a79b-683c-6cbb9ba9bb50")
 			(units
 				(unit
 					(name "A")
@@ -66686,7 +66788,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "76f1e0f3-084c-d5a2-20ec-4dd3e39d1176")
+			(tstamps "f9489048-e87e-96db-929f-fe700a066a9a")
 			(units
 				(unit
 					(name "A")
@@ -66762,7 +66864,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "72aab901-3068-6ec1-e65d-6e82535f42bd")
+			(tstamps "cf685ff1-8631-12d5-19a8-47fe7b557bc3")
 			(units
 				(unit
 					(name "A")
@@ -66846,7 +66948,7 @@
 				(names "/GNSS: front ends, samplers, RX muxes/")
 				(tstamps "/b0e701c3-d78d-cc0d-71ad-37e0a5f08152/")
 			)
-			(tstamps "1c4d2148-8776-d8ed-9264-f0b185bf2a8a")
+			(tstamps "f88e4763-fa7c-6aba-6b4b-9cbc1e0c3625")
 			(units
 				(unit
 					(name "A")
@@ -82624,6 +82726,18 @@
 			)
 			(node
 				(ref "TP424")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP751")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP851")
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")

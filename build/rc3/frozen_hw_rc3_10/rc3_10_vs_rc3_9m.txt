@@ -1,18 +1,18 @@
 rc3_10 against rc3_9m: RC3 netlist revision 10: the on-board GNSS splitter and the antenna bias (pod agent 24).  The full comparison is netlist_same_full.txt beside this file.
 
 parts removed (0): none
-parts added (76): C750 C751 C752 C753 C754 C755 C756 C757 C758 C759 C760 C761 C762 C763 C850 C851 C852 C853 C854 C855 C856 C857 C858 C859 C860 C861 C862 C863 D702 D802 FB750 FB850 J703 J803 L750 L751 L752 L753 L754 L755 L850 L851 L852 L853 L854 L855 Q750 Q850 R750 R751 R752 R753 R754 R755 R756 R757 R758 R759 R850 R851 R852 R853 R854 R855 R856 R857 R858 R859 TP750 TP850 U750 U751 U752 U850 U851 U852
+parts added (78): C750 C751 C752 C753 C754 C755 C756 C757 C758 C759 C760 C761 C762 C763 C850 C851 C852 C853 C854 C855 C856 C857 C858 C859 C860 C861 C862 C863 D702 D802 FB750 FB850 J703 J803 L750 L751 L752 L753 L754 L755 L850 L851 L852 L853 L854 L855 Q750 Q850 R750 R751 R752 R753 R754 R755 R756 R757 R758 R759 R850 R851 R852 R853 R854 R855 R856 R857 R858 R859 TP750 TP751 TP850 TP851 U750 U751 U752 U850 U851 U852
 
 new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
-  C750   1.6pF      C_0402_1005Metric                                    C88881    fitted
+  C750   1.5pF      C_0402_1005Metric                                    C76901    fitted
          1=G0_JACK  2=GND
-  C751   1.9pF      C_0402_1005Metric                                    C524559   fitted
+  C751   1.6pF      C_0402_1005Metric                                    C88881    fitted
          1=G0_SM1  2=GND
-  C752   1.9pF      C_0402_1005Metric                                    C524559   fitted
+  C752   1.6pF      C_0402_1005Metric                                    C88881    fitted
          1=G0_SM2  2=GND
-  C753   1.0pF      C_0402_1005Metric                                    C72134    fitted
+  C753   0.7pF      C_0402_1005Metric                                    C397301   fitted
          1=G0_SP  2=GND
-  C754   1.0pF      C_0402_1005Metric                                    C72134    fitted
+  C754   0.7pF      C_0402_1005Metric                                    C397301   fitted
          1=G0_SU  2=GND
   C755   33pF       C_0402_1005Metric                                    C1562     fitted
          1=G0_SU  2=G0_UB
@@ -32,15 +32,15 @@ new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
          1=G0_BK  2=GND
   C763   100nF      C_0402_1005Metric                                    C1525     fitted
          1=G0_BU  2=GND
-  C850   1.6pF      C_0402_1005Metric                                    C88881    fitted
+  C850   1.5pF      C_0402_1005Metric                                    C76901    fitted
          1=G1_JACK  2=GND
-  C851   1.9pF      C_0402_1005Metric                                    C524559   fitted
+  C851   1.6pF      C_0402_1005Metric                                    C88881    fitted
          1=G1_SM1  2=GND
-  C852   1.9pF      C_0402_1005Metric                                    C524559   fitted
+  C852   1.6pF      C_0402_1005Metric                                    C88881    fitted
          1=G1_SM2  2=GND
-  C853   1.0pF      C_0402_1005Metric                                    C72134    fitted
+  C853   0.7pF      C_0402_1005Metric                                    C397301   fitted
          1=G1_SP  2=GND
-  C854   1.0pF      C_0402_1005Metric                                    C72134    fitted
+  C854   0.7pF      C_0402_1005Metric                                    C397301   fitted
          1=G1_SU  2=GND
   C855   33pF       C_0402_1005Metric                                    C1562     fitted
          1=G1_SU  2=G1_UB
@@ -74,11 +74,11 @@ new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
          1=G1_UB  2=GND
   L750   9.5nH      L_0402_1005Metric                                    C167489   fitted
          1=G0_JACK  2=G0_SM1
-  L751   7.5nH      L_0402_1005Metric                                    C82918    fitted
+  L751   7.6nH      L_0402_1005Metric                                    C2048575  fitted
          1=G0_SM1  2=G0_SP
   L752   9.5nH      L_0402_1005Metric                                    C167489   fitted
          1=G0_JACK  2=G0_SM2
-  L753   7.5nH      L_0402_1005Metric                                    C82918    fitted
+  L753   7.6nH      L_0402_1005Metric                                    C2048575  fitted
          1=G0_SM2  2=G0_SU
   L754   39nH       L_0603_1608Metric                                    C2042966  fitted
          1=G0_JACK  2=G0_BK
@@ -86,11 +86,11 @@ new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
          1=G0_UB  2=G0_BU
   L850   9.5nH      L_0402_1005Metric                                    C167489   fitted
          1=G1_JACK  2=G1_SM1
-  L851   7.5nH      L_0402_1005Metric                                    C82918    fitted
+  L851   7.6nH      L_0402_1005Metric                                    C2048575  fitted
          1=G1_SM1  2=G1_SP
   L852   9.5nH      L_0402_1005Metric                                    C167489   fitted
          1=G1_JACK  2=G1_SM2
-  L853   7.5nH      L_0402_1005Metric                                    C82918    fitted
+  L853   7.6nH      L_0402_1005Metric                                    C2048575  fitted
          1=G1_SM2  2=G1_SU
   L854   39nH       L_0603_1608Metric                                    C2042966  fitted
          1=G1_JACK  2=G1_BK
@@ -142,8 +142,12 @@ new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
          1=G1_BP  2=GND
   TP750  FAULT      TestPoint_Pad_D1.0mm                                           fitted
          1=G0_FLT
+  TP751  GND        TestPoint_Pad_D1.0mm                                           fitted
+         1=GND
   TP850  FAULT      TestPoint_Pad_D1.0mm                                           fitted
          1=G1_FLT
+  TP851  GND        TestPoint_Pad_D1.0mm                                           fitted
+         1=GND
   U750   TPS2553    SOT-23-6                                             C55266    fitted
          1=+3V3  2=GND  3=+3V3  4=G0_FLT  5=G0_ILIM  6=G0_BL
   U751   LM66100    SOT-363_SC-70-6                                      C2869734  fitted
@@ -160,7 +164,7 @@ new parts: reference, value, footprint, LCSC, fitted or not, and each pin's net
 pins of kept parts whose net changed:
   C701.1: G0_JACK -> G0_SP
   C801.1: G1_JACK -> G1_SP
-2 pin changes on kept parts; 2683 -> 2865 pins on nets; 916 -> 992 parts
+2 pin changes on kept parts; 2683 -> 2867 pins on nets; 916 -> 994 parts
 
 kept parts whose value, footprint, DNP flag or fields changed:
   D701 (ESD103): value/footprint/DNP ('ESD 0.05pF', 'D_0402_1005Metric', False) -> ('ESD103', 'Infineon_TSLP-2-20', False); field Footprint: 'DroneChirp:D_0402_1005Metric' -> 'DroneChirp:Infineon_TSLP-2-20'; field LCSC: 'C19626254' -> 'C535146'; field MPN: 'PESD0402V05' -> 'ESD103-B1-02EL E6327'

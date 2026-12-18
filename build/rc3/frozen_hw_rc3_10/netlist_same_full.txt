@@ -77,7 +77,9 @@
    component R858: new
    component R859: new
    component TP750: new
+   component TP751: new
    component TP850: new
+   component TP851: new
    component U750: new
    component U751: new
    component U752: new
@@ -122,4 +124,4 @@
    libpart DroneChirp:LM66100: pins differ ([('1', 'VIN', 'passive'), ('2', 'GND', 'power_in'), ('3', 'CE', 'input'), ('4', 'N/C', 'passive'), ('5', 'ST', 'passive'), ('6', 'VOUT', 'passive')])
    libpart DroneChirp:Q_Dual_NMOS_S1G1D2S2G2D1: pins differ ([('1', 'S', 'passive'), ('2', 'G', 'input'), ('3', 'D', 'passive'), ('4', 'S', 'passive'), ('5', 'G', 'input'), ('6', 'D', 'passive')])
    libpart DroneChirp:TPS2553: pins differ ([('1', 'IN', 'power_in'), ('2', 'GND', 'power_in'), ('3', 'EN', 'input'), ('4', 'FAULT', 'output'), ('5', 'ILIM', 'passive'), ('6', 'OUT', 'power_out')])
-netlist_same: 992 components, 661 nets, 2865 pins on nets, 58 library parts against build/rc3/frozen_hw_rc3_9m/checks/netlist.net: 124 DIFFERENCES
+netlist_same: 994 components, 661 nets, 2867 pins on nets, 58 library parts against build/rc3/frozen_hw_rc3_9m/checks/netlist.net: 126 DIFFERENCES
