@@ -1,0 +1,6 @@
+2026-12-18 13:20:05 run_c start, pid 208650 pgid 208650
+2026-12-18 13:20:05 start cw_la_v1
+2026-12-18 13:20:39 end cw_la_v1 exit 0; guard refusals 0
+2026-12-18 13:20:39 start cw_c3_v1
+2026-12-18 13:21:21 end cw_c3_v1 exit 0; guard refusals 0
+2026-12-18 13:21:21 run_c done

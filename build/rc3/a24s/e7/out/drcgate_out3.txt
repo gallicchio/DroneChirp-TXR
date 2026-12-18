@@ -1,0 +1,1 @@
+route_drc_gate DroneChirp-ECP5.kicad_pcb: 6 copper shorts, crossings or clearance errors (KiCad's DRC: clearance 6) (0 not in drcgate_in.json): PASS

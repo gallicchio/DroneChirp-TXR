@@ -1,0 +1,1 @@
+fillhash: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/t/DroneChirp-ECP5/build/trials/la12q_v6h/DroneChirp-ECP5.kicad_pcb: min_connection 0.0 -> as is (the board reads 0.000 mm); refilled: 38 zones, 571667 points, sha1 9c6f9659fe525ed1 (9 s)

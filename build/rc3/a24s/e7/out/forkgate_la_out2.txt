@@ -1,0 +1,88 @@
+route_neck_gate: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn2/DroneChirp-ECP5.kicad_pcb
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL3302.2 (90.275,188.980)  /  fill GND top F.Cu island
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL2302.2 (47.775,188.980)  /  fill GND top F.Cu island
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL2303.2 (47.775,190.980)  /  fill GND top F.Cu island
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL3303.2 (90.275,190.980)  /  fill GND top F.Cu island
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL2301.2 (47.775,186.980)  /  fill GND top F.Cu island
+  info, on a zone fill: GND                      F.Cu   neck 0.002 mm  ONLY JOIN      pad FL3301.2 (90.275,186.980)  /  fill GND top F.Cu island
+  info, the merged copper is 0.127 mm or more there: +2V5_SMP                 F.Cu   neck 0.125 mm  LOOP 1.48 mm   track F.Cu (71.350,157.544)-(71.350,156.875) w0.150  /  via (71.600,156.775) d0.450
+  info, the merged copper is 0.127 mm or more there: +3V3                     B.Cu   neck 0.032 mm  LOOP 0.82 mm   track B.Cu (79.000,188.900)-(78.800,189.000) w0.150  /  track B.Cu (77.900,190.500)-(78.600,189.800) w1.500
+  info, the merged copper is 0.127 mm or more there: +3V3                     B.Cu   neck 0.086 mm  LOOP 0.58 mm   track B.Cu (41.750,197.873)-(42.150,197.873) w0.150  /  pad C270.1 (41.500,197.553)
+  info, the merged copper is 0.127 mm or more there: +3V3                     B.Cu   neck 0.112 mm  LOOP 0.80 mm   track B.Cu (35.800,247.100)-(35.900,247.300) w0.150  /  track B.Cu (35.900,248.100)-(35.900,248.300) w1.500
+  info, the merged copper is 0.127 mm or more there: +3V3_RF                  F.Cu   neck 0.035 mm  LOOP 0.51 mm   track F.Cu (51.410,220.230)-(51.800,221.600) w0.150  /  via (51.800,220.500) d0.450
+  info, the merged copper is 0.127 mm or more there: GND                      B.Cu   neck 0.023 mm  LOOP 0.66 mm   track B.Cu (43.250,38.100)-(42.500,39.300) w0.150  /  pad C1456.2 (43.250,38.920)
+  info, the merged copper is 0.127 mm or more there: Net-(U102-RFoutAM)       F.Cu   neck 0.032 mm  LOOP 0.62 mm   track F.Cu (71.630,168.537)-(71.630,168.188) w0.200  /  pad U102.22 (71.750,169.062)
+  info RX2_P                    In2.Cu neck 0.015 mm  redundant      track In2.Cu (65.264,99.744)-(65.264,118.375) w0.120  /  track In2.Cu (65.143,118.375)-(65.143,118.725) w0.120
+  info RX2_P                    In2.Cu neck 0.015 mm  redundant      track In2.Cu (65.143,118.375)-(65.143,118.725) w0.120  /  track In2.Cu (65.264,118.725)-(65.264,137.356) w0.120
+  info G0_VT                    F.Cu   neck 0.015 mm  redundant      track F.Cu (62.650,153.100)-(62.650,152.300) w0.200  /  pad U710.1 (63.144,153.250)
+  info G0_VT                    F.Cu   neck 0.015 mm  redundant      track F.Cu (62.650,153.100)-(62.200,153.100) w0.200  /  pad U710.1 (63.144,153.250)
+  info +3V3                     F.Cu   neck 0.029 mm  redundant      track F.Cu (44.300,201.500)-(44.200,201.500) w0.250  /  track F.Cu (44.500,201.580)-(44.500,201.504) w0.150
+  info GND                      In1.Cu neck 0.030 mm  redundant      pad FL2304.3 (50.790,193.630)  /  fill GND plane In1.Cu island
+  info GND                      In2.Cu neck 0.030 mm  redundant      pad FL2304.3 (50.790,193.630)  /  fill GND In2 In2.Cu island
+  info GND                      In3.Cu neck 0.030 mm  redundant      pad FL2304.3 (50.790,193.630)  /  fill GND plane In3 In3.Cu island
+  info GND                      In6.Cu neck 0.030 mm  redundant      pad FL2304.3 (50.790,193.630)  /  fill GND plane In6 In6.Cu island
+  info GND                      In1.Cu neck 0.030 mm  redundant      pad FL2304.3 (47.210,193.630)  /  fill GND plane In1.Cu island
+  info GND                      In2.Cu neck 0.030 mm  redundant      pad FL2304.3 (47.210,193.630)  /  fill GND In2 In2.Cu island
+  info GND                      In3.Cu neck 0.030 mm  redundant      pad FL2304.3 (47.210,193.630)  /  fill GND plane In3 In3.Cu island
+  info GND                      In6.Cu neck 0.030 mm  redundant      pad FL2304.3 (47.210,193.630)  /  fill GND plane In6 In6.Cu island
+  info GND                      In1.Cu neck 0.030 mm  redundant      pad FL2101.3 (34.340,194.230)  /  fill GND plane In1.Cu island
+  info GND                      In2.Cu neck 0.030 mm  redundant      pad FL2101.3 (34.340,194.230)  /  fill GND In2 In2.Cu island
+  info GND                      In3.Cu neck 0.030 mm  redundant      pad FL2101.3 (34.340,194.230)  /  fill GND plane In3 In3.Cu island
+  info GND                      In6.Cu neck 0.030 mm  redundant      pad FL2101.3 (34.340,194.230)  /  fill GND plane In6 In6.Cu island
+  info GND                      In1.Cu neck 0.030 mm  redundant      pad FL2101.3 (32.260,194.230)  /  fill GND plane In1.Cu island
+  info GND                      In2.Cu neck 0.030 mm  redundant      pad FL2101.3 (32.260,194.230)  /  fill GND In2 In2.Cu island
+  info GND                      In3.Cu neck 0.030 mm  redundant      pad FL2101.3 (32.260,194.230)  /  fill GND plane In3 In3.Cu island
+  info GND                      In6.Cu neck 0.030 mm  redundant      pad FL2101.3 (32.260,194.230)  /  fill GND plane In6 In6.Cu island
+  info B5_FB                    F.Cu   neck 0.035 mm  redundant      track F.Cu (52.600,58.900)-(51.900,58.900) w0.200  /  track F.Cu (52.000,58.100)-(52.000,58.700) w0.200
+  info +3V3                     B.Cu   neck 0.035 mm  redundant      track B.Cu (83.700,153.300)-(83.000,154.000) w0.250  /  track B.Cu (84.100,153.400)-(83.900,153.200) w0.200
+  info +3V3                     F.Cu   neck 0.035 mm  redundant      track F.Cu (96.700,201.500)-(96.800,201.500) w0.250  /  track F.Cu (96.100,201.400)-(96.500,201.400) w0.200
+  info Net-(Q503-D)             B.Cu   neck 0.036 mm  redundant      track B.Cu (48.300,231.800)-(50.700,231.800) w0.600  /  pad Q503.2 (51.850,231.000)
+  info G0_MUX_N                 F.Cu   neck 0.038 mm  redundant      track F.Cu (67.700,101.700)-(67.700,102.100) w0.120  /  via (67.900,102.300) d0.450
+  info +3V3                     F.Cu   neck 0.040 mm  redundant      track F.Cu (96.700,201.500)-(96.800,201.500) w0.250  /  track F.Cu (96.500,201.580)-(96.500,201.000) w0.150
+  info B3_SW                    F.Cu   neck 0.054 mm  redundant      track F.Cu (83.400,66.900)-(83.400,67.200) w0.150  /  track F.Cu (83.600,66.800)-(83.500,66.800) w0.150
+  info +3V3_RF                  B.Cu   neck 0.054 mm  redundant      track B.Cu (65.900,187.500)-(65.800,187.600) w0.150  /  track B.Cu (65.700,187.700)-(65.700,188.700) w0.150
+  info B3_SW                    F.Cu   neck 0.054 mm  redundant      track F.Cu (83.800,66.600)-(83.600,66.800) w0.150  /  track F.Cu (83.500,66.900)-(83.400,66.900) w0.150
+  info H5_SS                    F.Cu   neck 0.054 mm  redundant      track F.Cu (105.200,62.800)-(105.200,62.900) w0.150  /  track F.Cu (105.300,63.000)-(106.700,63.000) w0.150
+  info H5_SS                    F.Cu   neck 0.054 mm  redundant      track F.Cu (105.300,62.900)-(105.300,63.000) w0.150  /  track F.Cu (105.000,62.600)-(105.200,62.800) w0.150
+  info VIN_OV                   F.Cu   neck 0.054 mm  redundant      track F.Cu (49.400,47.900)-(49.400,48.000) w0.150  /  track F.Cu (49.700,47.800)-(49.500,47.800) w0.150
+  info VIN_OV                   F.Cu   neck 0.054 mm  redundant      track F.Cu (49.400,48.000)-(46.100,48.000) w0.150  /  track F.Cu (49.500,47.800)-(49.500,47.900) w0.150
+  info HEAT4_I                  F.Cu   neck 0.062 mm  redundant      track F.Cu (64.000,219.500)-(63.400,218.900) w0.150  /  pad R542.2 (64.150,219.840)
+  info +3V3                     F.Cu   neck 0.068 mm  redundant      track F.Cu (70.000,149.600)-(70.300,149.900) w0.200  /  pad C733.1 (69.600,149.430)
+  info +5V_BUCK                 B.Cu   neck 0.074 mm  redundant      via (64.700,59.500) d0.450  /  track B.Cu (64.800,59.800)-(64.800,60.800) w0.200
+  info +3V3_RF                  B.Cu   neck 0.075 mm  redundant      via (43.000,152.600) d0.450  /  track B.Cu (42.900,152.300)-(42.955,152.245) w0.200
+  info REF_MON_N                B.Cu   neck 0.075 mm  redundant      via (82.900,90.300) d0.450  /  track B.Cu (83.000,90.000)-(83.700,90.000) w0.200
+  info FF_NTC_A_P               B.Cu   neck 0.086 mm  redundant      track B.Cu (40.100,153.600)-(39.900,153.800) w0.200  /  pad U412.9 (40.000,154.312)
+  info +2V8_GNSS                B.Cu   neck 0.088 mm  redundant      track B.Cu (99.600,115.000)-(99.600,118.400) w0.150  /  track B.Cu (99.475,114.975)-(99.403,114.953) w0.150
+  info GND                      In1.Cu neck 0.089 mm  redundant      pad FL2304.3 (49.000,194.080)  /  fill GND plane In1.Cu island
+  info GND                      In2.Cu neck 0.089 mm  redundant      pad FL2304.3 (49.000,194.080)  /  fill GND In2 In2.Cu island
+  info GND                      In3.Cu neck 0.089 mm  redundant      pad FL2304.3 (49.000,194.080)  /  fill GND plane In3 In3.Cu island
+  info GND                      In6.Cu neck 0.089 mm  redundant      pad FL2304.3 (49.000,194.080)  /  fill GND plane In6 In6.Cu island
+  info G0_MUX_P                 F.Cu   neck 0.090 mm  redundant      track F.Cu (66.700,101.900)-(67.100,102.300) w0.120  /  pad C734.1 (66.550,101.580)
+  info +2V5_CML                 F.Cu   neck 0.095 mm  redundant      track F.Cu (54.300,158.150)-(55.300,158.800) w0.150  /  pad C298.1 (55.037,158.130)
+  info +3V3                     F.Cu   neck 0.097 mm  redundant      track F.Cu (52.650,103.725)-(54.250,104.125) w0.150  /  pad C1511.1 (52.680,103.350)
+  info USB_CC2                  F.Cu   neck 0.099 mm  redundant      track F.Cu (72.713,25.450)-(72.251,24.988) w0.150  /  pad J1201.B5 (72.250,24.355)
+  info +3V3_RF                  B.Cu   neck 0.101 mm  redundant      track B.Cu (48.600,158.400)-(48.300,158.100) w0.250  /  pad C737.1 (48.530,158.826)
+  info PMCU_SDA                 B.Cu   neck 0.103 mm  redundant      track B.Cu (61.250,221.100)-(61.229,221.147) w0.150  /  track B.Cu (61.200,220.700)-(61.200,221.000) w0.150
+  info +3V3                     F.Cu   neck 0.103 mm  redundant      track F.Cu (96.500,201.700)-(96.700,201.500) w0.250  /  track F.Cu (96.100,201.400)-(96.500,201.400) w0.200
+  info +3V3                     B.Cu   neck 0.104 mm  redundant      track B.Cu (78.500,193.000)-(78.300,193.100) w0.150  /  track B.Cu (78.600,192.900)-(78.600,192.800) w0.200
+  info +3V3                     F.Cu   neck 0.104 mm  redundant      track F.Cu (96.500,201.800)-(96.100,201.400) w0.200  /  track F.Cu (96.500,201.580)-(96.500,201.000) w0.150
+  info +3V3                     F.Cu   neck 0.106 mm  redundant      track F.Cu (44.500,201.580)-(44.500,201.504) w0.150  /  track F.Cu (44.500,201.800)-(44.900,201.400) w0.200
+  info +2V5_SMP                 B.Cu   neck 0.113 mm  redundant      track B.Cu (83.800,201.100)-(82.900,201.100) w0.150  /  pad R1414.1 (82.556,201.306)
+  info +3V3                     F.Cu   neck 0.116 mm  redundant      track F.Cu (69.600,230.700)-(69.500,230.700) w0.200  /  track F.Cu (69.750,230.207)-(69.750,230.700) w0.150
+  info FT_RTS_N                 B.Cu   neck 0.116 mm  redundant      track B.Cu (74.700,46.600)-(74.900,46.400) w0.150  /  pad R1215.1 (74.500,46.910)
+  info PHY_RX_CTL               F.Cu   neck 0.116 mm  redundant      track F.Cu (93.300,52.600)-(93.500,52.800) w0.150  /  pad R1108.1 (93.100,52.290)
+  info +3V3                     B.Cu   neck 0.116 mm  redundant      track B.Cu (55.800,96.800)-(55.600,96.600) w0.150  /  pad R1016.1 (56.000,97.110)
+  info VBUS_S                   B.Cu   neck 0.116 mm  redundant      track B.Cu (106.300,81.400)-(106.100,81.200) w0.150  /  pad R1341.1 (106.500,81.710)
+  info FT_RXD                   B.Cu   neck 0.116 mm  redundant      track B.Cu (73.300,46.600)-(73.100,46.400) w0.150  /  pad R1214.1 (73.500,46.910)
+  info +3V3_RF                  B.Cu   neck 0.117 mm  redundant      track B.Cu (48.500,158.800)-(48.700,158.600) w0.250  /  track B.Cu (48.600,158.400)-(48.300,158.100) w0.250
+  info +3V3                     F.Cu   neck 0.118 mm  redundant      track F.Cu (64.000,209.900)-(63.600,209.500) w0.150  /  pad R460.1 (64.178,210.250)
+  info +3V3                     B.Cu   neck 0.121 mm  redundant      track B.Cu (37.100,247.300)-(36.300,247.300) w0.250  /  track B.Cu (36.300,247.500)-(35.900,247.900) w0.200
+  info P2C_CLK_N                B.Cu   neck 0.121 mm  redundant      track B.Cu (61.600,80.900)-(61.700,80.800) w0.150  /  track B.Cu (62.200,80.825)-(61.827,80.825) w0.200
+  info +3V3                     B.Cu   neck 0.121 mm  redundant      track B.Cu (36.300,247.300)-(35.900,247.300) w0.250  /  track B.Cu (36.300,247.500)-(35.900,247.900) w0.200
+  info Net-(U104-OUT1_N)        In2.Cu neck 0.122 mm  redundant      via (84.041,161.450) d0.300  /  track In2.Cu (83.900,161.400)-(83.300,161.400) w0.120
+  info +3V3                     F.Cu   neck 0.122 mm  redundant      track F.Cu (69.600,142.600)-(70.500,143.500) w0.200  /  pad U901.1 (68.862,142.450)
+  info G0_MUX_N                 In2.Cu neck 0.124 mm  redundant      via (67.900,102.300) d0.450  /  track In2.Cu (67.800,102.300)-(67.596,102.304) w0.120
+  info G1_MUX_N                 In2.Cu neck 0.124 mm  redundant      via (69.400,100.400) d0.450  /  track In2.Cu (69.300,100.400)-(69.096,100.404) w0.120
+  info Net-(U104-OUT0_P)        In5.Cu neck 0.124 mm  redundant      via (82.300,163.600) d0.450  /  track In5.Cu (82.300,163.500)-(82.296,163.296) w0.120
+  info G1_MUX_P                 In2.Cu neck 0.126 mm  redundant      via (68.600,100.500) d0.450  /  track In2.Cu (68.700,100.500)-(68.904,100.596) w0.120
+PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure, 0.100 where an item meets BGA_FANOUT (2 such area(s)): 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 6 on zone fills and 7 the merged copper clears (info); 86 narrow joins in all; 149 s

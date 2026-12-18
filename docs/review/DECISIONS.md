@@ -5976,3 +5976,43 @@ a seven-revision-old netlist. The default is now rp18 (ECP5 89b6300; e6_hw_defau
 - **Gates:** each seed runs route_gates and route_kicad_pieces --router.
 - **Then:** route_rework.sh on the best seed's leftovers, starting with the small sets. The pod's walled-set stage
   is ported only if the rework cannot close them.
+
+## 2026-12-18 14:25 - E7: the neck tools forked for the ECP5 (a78c236); its min_connection rule held until measured on rp18
+
+Pod agent 23's E7 (build/rc3/a24s/e7/E7_REPORT.md) forked tools/rc3/neck_gate.py, neck_lib.py and fix_necks.py v2e
+as the ECP5's tools/route_neck_*.py (patch 022355cc).
+- **What the fork adds:**
+  - BGA_FANOUT items get a 0.1 mm limit;
+  - the pair_skew walk uses ECP5_PAIRS (sim/pair_skew.py is shared, byte-identical);
+  - a ratsnest guard, since KiCad's 499 cap makes the pod's u1 <= u0 measure nothing on la12q_v6h;
+  - NARROW TRACK is reported rather than bridged.
+- **Identity, which I re-ran myself:** on R1's release board, the pod's neck_gate (main tree) and the fork (a
+  fresh ECP5 89b6300 + the patch) list the same 134 joins, line for line, and both PASS.
+  - My first attempt applied the patch with git apply inside a subfolder of this repo. That silently skips every
+    path outside the folder, so the "patched" run would have been unpatched.
+  - Caught by the md5 check, redone in its own git root. The lesson is in CLAUDE_PCB.md (OpticsPCBs 6a396e4).
+
+**la12q_v6h (rp17 trial):** 93 narrow joins, 6 load-bearing.
+- **fix_necks:** 12 bridges. The gate goes FAIL -> PASS, and KiCad's connection_width items go 18 -> 6 under the
+  drafted rules.
+- **No collateral:** 0 new DRC copper items, no net worse (420 / 765, ratsnest 770), pair_skew's 19 measured
+  rows unchanged. The lane-match row is unmeasured, because the TX clocks are unrouted on that board; it is
+  reported as unmeasured.
+- **The 6 left:** 4 GND pour pinches, SDRAM_DQ1's 0.1 mm escape past BGA_FANOUT, and one 0.079 mm spot that
+  KiCad reports and the library cannot find.
+
+**hardware/'s c3s1:** 130 narrow joins, 2 load-bearing. fix_necks was not run there.
+
+**Ruling on min_connection 0.127 for the ECP5:**
+- **The patch is right as drafted** (e7_project_min_connection.patch, 6804e76c): 0.127 board-wide, plus the rule
+  "BGA fanout escapes" at 0.1 mm for non-zone items in BGA_FANOUT, so that pours keep 0.127. Alone, 0.127 flags
+  the legal 0.1 mm escapes, 144 of la12q_v6h's 162 items.
+  - Folding the exception into "BGA fanout" was the wrong way: it covered the GND pours too, and hid a
+    0.1121 mm pinch.
+- **It is held:** it changes what pcb_check reports on every routed board, and its --placement gate on a planned
+  board is not yet measured.
+- **Next:** agent 23 measures it on E6's planned rp18 board and its seed-4 route. It is installed before step 6
+  if the planned board's gate holds.
+
+**For both repos' next revision:** neck_lib reports a pad lying wholly in its own pour as a "fill ONLY JOIN
+0.002 mm" info row. This is the B8666 FL2301-3/FL3301-3 GND pads on both boards. Fix it in both copies together.

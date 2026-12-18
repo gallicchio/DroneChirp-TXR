@@ -1,0 +1,6 @@
+2026-12-18 13:16:36 run_b start, pid 207776 pgid 207776
+2026-12-18 13:16:36 start cw_la_in
+2026-12-18 13:17:11 end cw_la_in exit 0; guard refusals 0
+2026-12-18 13:17:11 start cw_c3
+2026-12-18 13:17:54 end cw_c3 exit 0; guard refusals 0
+2026-12-18 13:17:54 run_b done

@@ -1,0 +1,35 @@
+2026-12-18 14:03:29 run_i start, pid 220016 pgid 220016
+cores: ok: busy 7 + 4 <= 26 of 32 cores; mem avail 81G >= 38G
+2026-12-18 14:03:29 start fgate3_c3
+2026-12-18 14:03:29 start fgate3_s514
+2026-12-18 14:03:29 start fgate3_la
+2026-12-18 14:03:29 start fgate3_r1
+2026-12-18 14:04:22 end fgate3_s514 exit 1; guard refusals 0
+2026-12-18 14:04:25 end fgate3_r1 exit 0; guard refusals 0
+2026-12-18 14:05:24 end fgate3_c3 exit 1; guard refusals 0
+2026-12-18 14:06:17 end fgate3_la exit 1; guard refusals 0
+cores: ok: busy 7 + 4 <= 26 of 32 cores; mem avail 81G >= 38G
+2026-12-18 14:06:17 start fn3_la
+2026-12-18 14:11:10 end fn3_la exit 1; guard refusals 0
+fb1076b98b1041536944f8fc2827a133  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/t/DroneChirp-ECP5/build/trials/la12q_v6h/DroneChirp-ECP5.kicad_pcb
+940d39e1d584665aa29e6a6b60093c9e  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn3/DroneChirp-ECP5.kicad_pcb
+cores: ok: busy 7 + 4 <= 26 of 32 cores; mem avail 80G >= 38G
+2026-12-18 14:11:10 start drcgate_out3
+2026-12-18 14:11:45 end drcgate_out3 exit 0; guard refusals 0
+2026-12-18 14:11:45 start pieces_out3
+2026-12-18 14:13:07 end pieces_out3 exit 0; guard refusals 0
+2026-12-18 14:13:07 start cw_rel_in
+2026-12-18 14:13:42 end cw_rel_in exit 0; guard refusals 0
+2026-12-18 14:13:42 start cw_rel_out3
+2026-12-18 14:14:17 end cw_rel_out3 exit 0; guard refusals 0
+2026-12-18 14:14:17 start cw_rel_c3
+2026-12-18 14:15:00 end cw_rel_c3 exit 0; guard refusals 0
+2026-12-18 14:15:00 start cw_bare_out3
+2026-12-18 14:15:35 end cw_bare_out3 exit 0; guard refusals 0
+2026-12-18 14:15:35 start ps_la_out3
+2026-12-18 14:15:42 end ps_la_out3 exit 1; guard refusals 0
+2026-12-18 14:15:42 start fill_rel_in
+2026-12-18 14:15:51 end fill_rel_in exit 0; guard refusals 0
+2026-12-18 14:15:51 start fgate3_la_out
+2026-12-18 14:18:25 end fgate3_la_out exit 0; guard refusals 0
+2026-12-18 14:18:25 run_i done

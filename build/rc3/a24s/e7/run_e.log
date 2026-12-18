@@ -1,0 +1,22 @@
+2026-12-18 13:32:00 run_e start, pid 211454 pgid 211454
+cores: ok: busy 3 + 4 <= 26 of 32 cores; mem avail 88G >= 38G
+2026-12-18 13:32:00 start fn_la
+2026-12-18 13:36:51 end fn_la exit 1; guard refusals 0
+fb1076b98b1041536944f8fc2827a133  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/t/DroneChirp-ECP5/build/trials/la12q_v6h/DroneChirp-ECP5.kicad_pcb
+400640506bc6cb8d3b5fb8e1bf045f10  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn/DroneChirp-ECP5.kicad_pcb
+cores: ok: busy 8 + 4 <= 26 of 32 cores; mem avail 86G >= 38G
+2026-12-18 13:36:51 start drcgate_in
+2026-12-18 13:37:25 end drcgate_in exit 1; guard refusals 0
+2026-12-18 13:37:25 start drcgate_out
+2026-12-18 13:37:59 end drcgate_out exit 0; guard refusals 0
+2026-12-18 13:37:59 start pieces_in
+2026-12-18 13:39:19 end pieces_in exit 0; guard refusals 0
+2026-12-18 13:39:19 start pieces_out
+2026-12-18 13:40:39 end pieces_out exit 0; guard refusals 0
+2026-12-18 13:40:39 start cw_la_out_bare
+2026-12-18 13:41:43 end cw_la_out_bare exit 0; guard refusals 0
+2026-12-18 13:41:43 start ps_la_out
+2026-12-18 13:41:50 end ps_la_out exit 1; guard refusals 0
+2026-12-18 13:41:50 start forkgate_la_out
+2026-12-18 13:44:16 end forkgate_la_out exit 0; guard refusals 0
+2026-12-18 13:44:16 run_e done

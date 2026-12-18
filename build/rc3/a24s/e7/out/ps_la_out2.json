@@ -1,0 +1,3482 @@
+{
+ "board": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn2/DroneChirp-ECP5.kicad_pcb",
+ "eout": 3.15,
+ "ein": 4.4,
+ "eout_range": [
+  3.0,
+  3.3
+ ],
+ "ein_range": [
+  4.2,
+  4.7
+ ],
+ "pairs": [
+  {
+   "pair": "PLL RFoutA to ADCLK944 U103 CLK",
+   "kind": "clock",
+   "f_hz": 5000000000.0,
+   "p_ps": 24.99,
+   "n_ps": 23.41,
+   "skew_ps": 1.58,
+   "skew_range_ps": [
+    1.5,
+    1.6
+   ],
+   "p_layers": {
+    "F.Cu": 3.27
+   },
+   "n_layers": {
+    "F.Cu": 3.0
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 3.27,
+   "n_len_mm": 3.0,
+   "p_nets": [
+    "Net-(U102-RFoutAP)",
+    "Net-(U103-CLK)"
+   ],
+   "n_nets": [
+    "Net-(U102-RFoutAM)",
+    "Net-(U103-CLK_N)"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.012,
+   "skew_ui_pct": 0.79,
+   "p_uncoupled_mm": 2.916,
+   "n_uncoupled_mm": 2.652,
+   "p_stretch_mm": 2.516,
+   "n_stretch_mm": 1.662,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 0.2,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.25,
+       151.74
+      ]
+     },
+     {
+      "mm": 0.2,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.25,
+       151.19
+      ]
+     },
+     {
+      "mm": 2.516,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.79,
+       149.62
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 0.205,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.75,
+       151.62
+      ]
+     },
+     {
+      "mm": 0.785,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.63,
+       151.19
+      ]
+     },
+     {
+      "mm": 1.662,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.95,
+       149.35
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "TX clock, lane 0 (U103 Q0 to U201 CLK)",
+   "error": "Net-(U103-Q0): no copper from ('U103', '15') to ('C203', '1')"
+  },
+  {
+   "pair": "TX clock, lane 1 (U103 Q2 to U301 CLK)",
+   "error": "Net-(U103-Q2): no copper from ('U103', '10') to ('C303', '1')"
+  },
+  {
+   "pair": "CLK_FO2 (U103 Q1 to the second fan-out U1401)",
+   "kind": "clock",
+   "f_hz": 5000000000.0,
+   "p_ps": 40.0,
+   "n_ps": 37.6,
+   "skew_ps": 2.41,
+   "skew_range_ps": [
+    2.3,
+    2.5
+   ],
+   "p_layers": {
+    "F.Cu": 5.87
+   },
+   "n_layers": {
+    "F.Cu": 5.46
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 5.87,
+   "n_len_mm": 5.46,
+   "p_nets": [
+    "CLK_FO2_P",
+    "FO2_INP"
+   ],
+   "n_nets": [
+    "CLK_FO2_N",
+    "FO2_INN"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.01,
+   "cm_over_diff": 0.019,
+   "skew_ui_pct": 1.2,
+   "p_uncoupled_mm": 2.798,
+   "n_uncoupled_mm": 2.394,
+   "p_stretch_mm": 1.459,
+   "n_stretch_mm": 1.165,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 0.281,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       39.25,
+       144.82
+      ]
+     },
+     {
+      "mm": 0.778,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       37.35,
+       144.54
+      ]
+     },
+     {
+      "mm": 0.28,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       36.95,
+       142.99
+      ]
+     },
+     {
+      "mm": 1.459,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       37.43,
+       141.25
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 1.165,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       39.75,
+       144.82
+      ]
+     },
+     {
+      "mm": 0.731,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       37.35,
+       142.99
+      ]
+     },
+     {
+      "mm": 0.498,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       38.24,
+       142.72
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "sampler clock, lane 0 (U1401 Q0 to U710 CLK)",
+   "kind": "clock",
+   "f_hz": 5000000000.0,
+   "p_ps": 39.54,
+   "n_ps": 39.57,
+   "skew_ps": -0.03,
+   "skew_range_ps": [
+    -0.0,
+    -0.0
+   ],
+   "p_layers": {
+    "F.Cu": 5.72
+   },
+   "n_layers": {
+    "F.Cu": 5.72
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 5.72,
+   "n_len_mm": 5.72,
+   "p_nets": [
+    "CLK_S0_P",
+    "G0_CK"
+   ],
+   "n_nets": [
+    "CLK_S0_N",
+    "G0_CKB"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.01,
+   "p_uncoupled_mm": 5.719,
+   "n_uncoupled_mm": 5.724,
+   "p_stretch_mm": 3.857,
+   "n_stretch_mm": 3.582,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 3.857,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.35,
+       140.12
+      ]
+     },
+     {
+      "mm": 1.862,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       35.24,
+       139.85
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.142,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.85,
+       140.12
+      ]
+     },
+     {
+      "mm": 3.582,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       38.04,
+       139.27
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "sampler clock, lane 1 (U1401 Q1 to U810 CLK)",
+   "kind": "clock",
+   "f_hz": 5000000000.0,
+   "p_ps": 35.56,
+   "n_ps": 35.11,
+   "skew_ps": 0.45,
+   "skew_range_ps": [
+    0.4,
+    0.5
+   ],
+   "p_layers": {
+    "F.Cu": 5.05
+   },
+   "n_layers": {
+    "F.Cu": 4.97
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 5.05,
+   "n_len_mm": 4.97,
+   "p_nets": [
+    "CLK_S1_P",
+    "G1_CK"
+   ],
+   "n_nets": [
+    "CLK_S1_N",
+    "G1_CKB"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.004,
+   "skew_ui_pct": 0.23,
+   "p_uncoupled_mm": 5.046,
+   "n_uncoupled_mm": 4.97,
+   "p_stretch_mm": 4.589,
+   "n_stretch_mm": 2.566,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 0.457,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       42.36,
+       141.25
+      ]
+     },
+     {
+      "mm": 4.589,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       44.46,
+       141.15
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.404,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       42.48,
+       141.75
+      ]
+     },
+     {
+      "mm": 2.566,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       46.36,
+       142.15
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK)",
+   "error": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_P: no copper from ('U1401', '10') to ('C1422', '1')"
+  },
+  {
+   "pair": "RFoutB to the delay line U105 IN",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 428.25,
+   "n_ps": 412.77,
+   "skew_ps": 15.49,
+   "skew_range_ps": [
+    15.1,
+    16.0
+   ],
+   "p_layers": {
+    "F.Cu": 4.78,
+    "In5.Cu": 54.29,
+    "B.Cu": 0.72
+   },
+   "n_layers": {
+    "F.Cu": 4.01,
+    "In5.Cu": 52.23,
+    "B.Cu": 1.32
+   },
+   "p_vias": 2,
+   "n_vias": 2,
+   "p_len_mm": 59.79,
+   "n_len_mm": 57.56,
+   "p_nets": [
+    "RFOUTB_P",
+    "DLY_IN_N"
+   ],
+   "n_nets": [
+    "RFOUTB_N",
+    "DLY_IN_P"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.008,
+   "skew_ui_pct": 0.48,
+   "p_uncoupled_mm": 9.294,
+   "n_uncoupled_mm": 7.054,
+   "p_stretch_mm": 4.678,
+   "n_stretch_mm": 2.607,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.507,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       43.38,
+       153.25
+      ]
+     },
+     {
+      "mm": 4.678,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       46.1,
+       152.5
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       49.7,
+       157.1
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.5,
+       177.0
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.3,
+       198.9
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.4,
+       200.8
+      ]
+     },
+     {
+      "mm": 2.145,
+      "layers": [
+       "B.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       44.9,
+       203.4
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.607,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       43.38,
+       153.75
+      ]
+     },
+     {
+      "mm": 1.902,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       47.5,
+       154.25
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.3,
+       159.2
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       46.8,
+       177.4
+      ]
+     },
+     {
+      "mm": 0.241,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       46.7,
+       198.6
+      ]
+     },
+     {
+      "mm": 1.822,
+      "layers": [
+       "B.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       44.7,
+       203.2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "delay line U105 Q to the reference buffer U104 IN0",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 455.54,
+   "n_ps": 452.56,
+   "skew_ps": 2.98,
+   "skew_range_ps": [
+    2.1,
+    4.1
+   ],
+   "p_layers": {
+    "B.Cu": 0.97,
+    "In5.Cu": 59.0,
+    "F.Cu": 3.58
+   },
+   "n_layers": {
+    "B.Cu": 0.97,
+    "In5.Cu": 56.0,
+    "F.Cu": 6.62
+   },
+   "p_vias": 2,
+   "n_vias": 2,
+   "p_len_mm": 63.55,
+   "n_len_mm": 63.59,
+   "p_nets": [
+    "DLY_OUT_P",
+    "Net-(U104-IN0_P)"
+   ],
+   "n_nets": [
+    "DLY_OUT_N",
+    "Net-(U104-IN0_N)"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.001,
+   "skew_ui_pct": 0.09,
+   "p_uncoupled_mm": 7.995,
+   "n_uncoupled_mm": 8.039,
+   "p_stretch_mm": 3.519,
+   "n_stretch_mm": 5.235,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 3.519,
+      "layers": [
+       "B.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       37.12,
+       203.8
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       44.36,
+       195.24
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       44.96,
+       157.34
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       45.56,
+       150.84
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       45.64,
+       150.46
+      ]
+     },
+     {
+      "mm": 1.102,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       45.4,
+       149.8
+      ]
+     },
+     {
+      "mm": 2.478,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       48.03,
+       148.75
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 0.974,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       36.95,
+       203.2
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       44.16,
+       157.86
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       44.76,
+       151.36
+      ]
+     },
+     {
+      "mm": 1.382,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       45.0,
+       150.4
+      ]
+     },
+     {
+      "mm": 5.235,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       47.67,
+       150.07
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "REFCLK (U104 OUT0 to DCU0 REFCLK Y11/Y12)",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 643.87,
+   "n_ps": 636.65,
+   "skew_ps": 7.22,
+   "skew_range_ps": [
+    6.1,
+    8.6
+   ],
+   "p_layers": {
+    "F.Cu": 4.73,
+    "In5.Cu": 70.81,
+    "In2.Cu": 13.11
+   },
+   "n_layers": {
+    "F.Cu": 8.18,
+    "In5.Cu": 66.64,
+    "In2.Cu": 13.34
+   },
+   "p_vias": 4,
+   "n_vias": 4,
+   "p_len_mm": 88.65,
+   "n_len_mm": 88.16,
+   "p_nets": [
+    "Net-(U104-OUT0_P)",
+    "REFCLK_P"
+   ],
+   "n_nets": [
+    "Net-(U104-OUT0_N)",
+    "REFCLK_N"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.004,
+   "skew_ui_pct": 0.23,
+   "p_uncoupled_mm": 15.462,
+   "n_uncoupled_mm": 14.962,
+   "p_stretch_mm": 1.497,
+   "n_stretch_mm": 3.823,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 0.629,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       51.88,
+       146.6
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       52.56,
+       146.04
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       52.64,
+       145.66
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       51.14,
+       144.04
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.76,
+       139.14
+      ]
+     },
+     {
+      "mm": 0.938,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       134.72
+      ]
+     },
+     {
+      "mm": 0.85,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       133.97
+      ]
+     },
+     {
+      "mm": 1.25,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       133.22
+      ]
+     },
+     {
+      "mm": 1.25,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       132.47
+      ]
+     },
+     {
+      "mm": 1.25,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       131.72
+      ]
+     },
+     {
+      "mm": 1.25,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       130.97
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.84,
+       125.66
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       45.14,
+       114.36
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       41.14,
+       110.24
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       40.66,
+       110.16
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       39.34,
+       99.06
+      ]
+     },
+     {
+      "mm": 0.817,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       38.9,
+       98.51
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       42.06,
+       83.44
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       42.36,
+       80.24
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       42.44,
+       79.36
+      ]
+     },
+     {
+      "mm": 1.497,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       42.1,
+       78.9
+      ]
+     },
+     {
+      "mm": 0.653,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.1,
+       76.23
+      ]
+     },
+     {
+      "mm": 1.018,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.02,
+       75.4
+      ]
+     },
+     {
+      "mm": 0.848,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.62,
+       74.1
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 3.823,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       51.88,
+       146.1
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       49.06,
+       144.24
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.24,
+       142.54
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.16,
+       139.46
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       134.72
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       133.97
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       133.22
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       132.47
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       131.72
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.56,
+       130.97
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       44.94,
+       123.04
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       40.66,
+       110.44
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       39.86,
+       110.44
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       39.14,
+       109.84
+      ]
+     },
+     {
+      "mm": 0.817,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       38.71,
+       98.7
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       37.94,
+       97.94
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       37.86,
+       87.36
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       41.86,
+       80.46
+      ]
+     },
+     {
+      "mm": 2.781,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       41.9,
+       79.1
+      ]
+     },
+     {
+      "mm": 0.863,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       42.04,
+       76.24
+      ]
+     },
+     {
+      "mm": 0.966,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.38,
+       75.4
+      ]
+     },
+     {
+      "mm": 0.848,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.97,
+       74.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "REFCLK1 (U104 OUT3 to DCU1 REFCLK Y19/W20)",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 525.46,
+   "n_ps": 529.01,
+   "skew_ps": -3.54,
+   "skew_range_ps": [
+    -4.8,
+    -2.0
+   ],
+   "p_layers": {
+    "F.Cu": 9.37,
+    "In5.Cu": 36.62,
+    "In2.Cu": 27.7
+   },
+   "n_layers": {
+    "F.Cu": 14.23,
+    "In5.Cu": 35.1,
+    "In2.Cu": 25.62
+   },
+   "p_vias": 3,
+   "n_vias": 3,
+   "p_len_mm": 73.69,
+   "n_len_mm": 74.95,
+   "p_nets": [
+    "Net-(U104-OUT3_P)",
+    "REFCLK1_P"
+   ],
+   "n_nets": [
+    "Net-(U104-OUT3_N)",
+    "REFCLK1_N"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.002,
+   "skew_ui_pct": 0.11,
+   "p_uncoupled_mm": 14.056,
+   "n_uncoupled_mm": 15.31,
+   "p_stretch_mm": 7.508,
+   "n_stretch_mm": 7.663,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 2.161,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       49.7,
+       143.92
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       50.66,
+       128.94
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       50.74,
+       118.16
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.74,
+       113.16
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       47.44,
+       109.46
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       48.46,
+       85.54
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       48.54,
+       85.16
+      ]
+     },
+     {
+      "mm": 7.508,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       48.2,
+       84.7
+      ]
+     },
+     {
+      "mm": 0.653,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       47.5,
+       76.23
+      ]
+     },
+     {
+      "mm": 1.018,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       47.42,
+       75.4
+      ]
+     },
+     {
+      "mm": 0.848,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       48.03,
+       74.1
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.527,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       49.12,
+       143.92
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       50.16,
+       129.16
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.54,
+       115.24
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       47.24,
+       112.94
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       47.16,
+       109.46
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       47.16,
+       86.56
+      ]
+     },
+     {
+      "mm": 7.663,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       48.0,
+       84.9
+      ]
+     },
+     {
+      "mm": 0.863,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       48.44,
+       76.24
+      ]
+     },
+     {
+      "mm": 0.966,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       47.78,
+       75.4
+      ]
+     },
+     {
+      "mm": 1.647,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       48.38,
+       74.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "P2C_CLK (U104 OUT1 to PCLKT6_1 G2/F1)",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 758.83,
+   "n_ps": 769.71,
+   "skew_ps": -10.88,
+   "skew_range_ps": [
+    -11.2,
+    -10.6
+   ],
+   "p_layers": {
+    "F.Cu": 15.3,
+    "In2.Cu": 37.65,
+    "In5.Cu": 42.95,
+    "B.Cu": 9.61
+   },
+   "n_layers": {
+    "F.Cu": 14.85,
+    "In2.Cu": 36.09,
+    "In5.Cu": 45.42,
+    "B.Cu": 10.82
+   },
+   "p_vias": 7,
+   "n_vias": 7,
+   "p_len_mm": 105.51,
+   "n_len_mm": 107.18,
+   "p_nets": [
+    "Net-(U104-OUT1_P)",
+    "P2C_CLK_P"
+   ],
+   "n_nets": [
+    "Net-(U104-OUT1_N)",
+    "P2C_CLK_N"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.005,
+   "skew_ui_pct": 0.34,
+   "p_uncoupled_mm": 21.054,
+   "n_uncoupled_mm": 22.726,
+   "p_stretch_mm": 8.074,
+   "n_stretch_mm": 7.503,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 4.637,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       51.88,
+       145.55
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       53.86,
+       143.84
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       53.94,
+       140.16
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       49.54,
+       132.26
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       44.14,
+       125.26
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       43.84,
+       124.84
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       43.36,
+       124.76
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       35.14,
+       109.36
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       34.64,
+       108.74
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       34.16,
+       108.66
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       31.44,
+       99.76
+      ]
+     },
+     {
+      "mm": 1.964,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       31.44,
+       78.6
+      ]
+     },
+     {
+      "mm": 1.572,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       30.19,
+       75.79
+      ]
+     },
+     {
+      "mm": 0.704,
+      "layers": [
+       "B.Cu",
+       "F.Cu"
+      ],
+      "at": [
+       28.75,
+       68.6
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       31.67,
+       65.68
+      ]
+     },
+     {
+      "mm": 8.074,
+      "layers": [
+       "B.Cu",
+       "F.Cu"
+      ],
+      "at": [
+       31.97,
+       64.18
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 3.513,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       51.88,
+       145.05
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       49.34,
+       135.84
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       43.94,
+       126.94
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       43.36,
+       125.04
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       42.56,
+       125.04
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In5.Cu"
+      ],
+      "at": [
+       34.94,
+       117.54
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       34.16,
+       108.94
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       33.36,
+       108.94
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       31.24,
+       106.94
+      ]
+     },
+     {
+      "mm": 0.748,
+      "layers": [
+       "In2.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       31.16,
+       99.76
+      ]
+     },
+     {
+      "mm": 5.35,
+      "layers": [
+       "F.Cu",
+       "In5.Cu"
+      ],
+      "at": [
+       31.16,
+       78.6
+      ]
+     },
+     {
+      "mm": 1.195,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       29.2,
+       75.73
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       28.13,
+       73.78
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       28.02,
+       68.97
+      ]
+     },
+     {
+      "mm": 0.704,
+      "layers": [
+       "B.Cu",
+       "F.Cu"
+      ],
+      "at": [
+       28.5,
+       68.35
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       31.42,
+       64.37
+      ]
+     },
+     {
+      "mm": 7.503,
+      "layers": [
+       "B.Cu",
+       "F.Cu"
+      ],
+      "at": [
+       31.72,
+       63.93
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "REFCLK test output (U104 OUT2 into its 100 ohm R123)",
+   "kind": "clock",
+   "f_hz": 312500000.0,
+   "p_ps": 8.85,
+   "n_ps": 2.46,
+   "skew_ps": 6.39,
+   "skew_range_ps": [
+    6.2,
+    6.5
+   ],
+   "p_layers": {
+    "F.Cu": 1.5
+   },
+   "n_layers": {
+    "F.Cu": 0.42
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 1.5,
+   "n_len_mm": 0.42,
+   "p_nets": [
+    "REFBUF_OUT2_P"
+   ],
+   "n_nets": [
+    "Net-(U104-OUT2_N)"
+   ],
+   "limit_ps": 64.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.003,
+   "skew_ui_pct": 0.2,
+   "p_uncoupled_mm": 1.495,
+   "n_uncoupled_mm": 0.416,
+   "p_stretch_mm": 1.495,
+   "n_stretch_mm": 0.416,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.495,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       50.88,
+       144.34
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 0.416,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       50.25,
+       143.92
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "reference squarer U101 OUT1 to PLL OSCin (200 MHz, the top of REF IN's range)",
+   "kind": "clock",
+   "f_hz": 200000000.0,
+   "p_ps": 27.5,
+   "n_ps": 26.81,
+   "skew_ps": 0.69,
+   "skew_range_ps": [
+    0.7,
+    0.7
+   ],
+   "p_layers": {
+    "F.Cu": 3.68
+   },
+   "n_layers": {
+    "F.Cu": 3.57
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 3.68,
+   "n_len_mm": 3.57,
+   "p_nets": [
+    "SQ_P",
+    "Net-(U102-OSCinP)"
+   ],
+   "n_nets": [
+    "SQ_N",
+    "Net-(U102-OSCinM)"
+   ],
+   "limit_ps": 100.0,
+   "pass": false,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.01,
+   "p_uncoupled_mm": 3.684,
+   "n_uncoupled_mm": 3.568,
+   "p_stretch_mm": 2.111,
+   "n_stretch_mm": 1.872,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.573,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.5,
+       163.24
+      ]
+     },
+     {
+      "mm": 2.111,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.53,
+       160.23
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 1.696,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.26,
+       163.24
+      ]
+     },
+     {
+      "mm": 1.872,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       41.94,
+       160.23
+      ]
+     }
+    ]
+   },
+   "unjoined": [
+    "R180.2",
+    "R182.1",
+    "R108.1",
+    "R181.2",
+    "R108.2"
+   ]
+  },
+  {
+   "pair": "REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)",
+   "error": "/SQ2_N: no copper from ('U101', '9') to ('C1426', '1')"
+  },
+  {
+   "pair": "DCU0 TX0 (U1001 W4/W5 to U201 D)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 458.21,
+   "n_ps": 459.7,
+   "skew_ps": -1.49,
+   "skew_range_ps": [
+    -1.5,
+    -1.5
+   ],
+   "p_layers": {
+    "F.Cu": 42.5,
+    "In2.Cu": 28.66
+   },
+   "n_layers": {
+    "F.Cu": 42.75,
+    "In2.Cu": 28.66
+   },
+   "p_vias": 2,
+   "n_vias": 2,
+   "p_len_mm": 71.16,
+   "n_len_mm": 71.41,
+   "p_nets": [
+    "TX0_P",
+    "Net-(U201-D_N)"
+   ],
+   "n_nets": [
+    "TX0_N",
+    "Net-(U201-D)"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.006,
+   "skew_ui_pct": 0.75,
+   "p_uncoupled_mm": 6.214,
+   "n_uncoupled_mm": 6.465,
+   "p_stretch_mm": 1.813,
+   "n_stretch_mm": 1.873,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.618,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       35.73,
+       72.5
+      ]
+     },
+     {
+      "mm": 0.201,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       35.6,
+       75.9
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       21.67,
+       88.32
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       17.23,
+       92.62
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       16.53,
+       100.52
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       16.2,
+       102.8
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       15.24,
+       118.06
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       15.16,
+       130.44
+      ]
+     },
+     {
+      "mm": 0.737,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.12,
+       131.3
+      ]
+     },
+     {
+      "mm": 1.813,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       14.55,
+       133.25
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 1.84,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       36.4,
+       72.46
+      ]
+     },
+     {
+      "mm": 0.201,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       36.0,
+       75.9
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       35.98,
+       76.83
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       24.38,
+       88.57
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       17.48,
+       99.93
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       17.0,
+       102.8
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       16.74,
+       116.84
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       15.44,
+       130.44
+      ]
+     },
+     {
+      "mm": 0.706,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.48,
+       131.3
+      ]
+     },
+     {
+      "mm": 1.873,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.99,
+       133.21
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "DCU0 TX1 (U1001 W8/W9 to U301 D)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 517.73,
+   "n_ps": 517.73,
+   "skew_ps": 0.0,
+   "skew_range_ps": [
+    -0.2,
+    0.2
+   ],
+   "p_layers": {
+    "F.Cu": 47.19,
+    "In2.Cu": 33.28
+   },
+   "n_layers": {
+    "F.Cu": 47.87,
+    "In2.Cu": 32.7
+   },
+   "p_vias": 2,
+   "n_vias": 2,
+   "p_len_mm": 80.47,
+   "n_len_mm": 80.57,
+   "p_nets": [
+    "TX1_P",
+    "Net-(U301-D_N)"
+   ],
+   "n_nets": [
+    "TX1_N",
+    "Net-(U301-D)"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.0,
+   "p_uncoupled_mm": 8.315,
+   "n_uncoupled_mm": 8.419,
+   "p_stretch_mm": 2.701,
+   "n_stretch_mm": 2.128,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.894,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       39.2,
+       72.5
+      ]
+     },
+     {
+      "mm": 0.601,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.0,
+       75.0
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.02,
+       79.53
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       45.29,
+       84.94
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       51.22,
+       90.87
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       67.3,
+       98.4
+      ]
+     },
+     {
+      "mm": 2.701,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       67.56,
+       129.5
+      ]
+     },
+     {
+      "mm": 1.813,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       66.55,
+       133.25
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 1.894,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.0,
+       72.5
+      ]
+     },
+     {
+      "mm": 0.601,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       40.4,
+       75.0
+      ]
+     },
+     {
+      "mm": 0.967,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       45.54,
+       84.69
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       63.93,
+       90.62
+      ]
+     },
+     {
+      "mm": 0.291,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.77,
+       94.32
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       68.1,
+       98.4
+      ]
+     },
+     {
+      "mm": 2.128,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       67.84,
+       129.5
+      ]
+     },
+     {
+      "mm": 1.873,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.99,
+       133.21
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004)",
+   "error": "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P: no copper from ('U1001', 'W13') to ('C1002', '1')"
+  },
+  {
+   "pair": "DCU0 RX0 (mux U711 A0 to U1001 Y5/Y6)",
+   "error": "/RX0_P: no copper from ('C734', '2') to ('U1001', 'Y5')"
+  },
+  {
+   "pair": "DCU0 RX1 (mux U811 A0 to U1001 Y7/Y8)",
+   "error": "/RX1_P: no copper from ('C834', '2') to ('U1001', 'Y7')"
+  },
+  {
+   "pair": "DCU1 RX2 (monitor sampler U1403 Q to U1001 Y14/Y15)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 824.43,
+   "n_ps": 824.43,
+   "skew_ps": 0.0,
+   "skew_range_ps": [
+    -0.6,
+    0.5
+   ],
+   "p_layers": {
+    "B.Cu": 2.25,
+    "In2.Cu": 109.01,
+    "F.Cu": 5.54
+   },
+   "n_layers": {
+    "B.Cu": 2.4,
+    "In2.Cu": 110.39,
+    "F.Cu": 3.75
+   },
+   "p_vias": 2,
+   "n_vias": 2,
+   "p_len_mm": 116.8,
+   "n_len_mm": 116.54,
+   "p_nets": [
+    "SM_Q",
+    "RX2_N"
+   ],
+   "n_nets": [
+    "SM_QB",
+    "RX2_P"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.0,
+   "p_uncoupled_mm": 9.213,
+   "n_uncoupled_mm": 8.96,
+   "p_stretch_mm": 4.419,
+   "n_stretch_mm": 3.549,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 0.562,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       50.05,
+       178.62
+      ]
+     },
+     {
+      "mm": 1.316,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       50.4,
+       176.61
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       50.6,
+       174.7
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       50.34,
+       147.56
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       49.44,
+       144.96
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       47.24,
+       140.56
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       44.44,
+       136.86
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       39.84,
+       124.66
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       35.54,
+       101.72
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       42.04,
+       77.54
+      ]
+     },
+     {
+      "mm": 4.419,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       43.2,
+       76.5
+      ]
+     },
+     {
+      "mm": 0.848,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       44.38,
+       74.1
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 0.512,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       49.55,
+       178.62
+      ]
+     },
+     {
+      "mm": 1.516,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       49.5,
+       176.61
+      ]
+     },
+     {
+      "mm": 0.374,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       49.8,
+       174.7
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       49.24,
+       146.74
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       47.04,
+       142.84
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       44.24,
+       137.84
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       39.64,
+       132.34
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       35.34,
+       120.44
+      ]
+     },
+     {
+      "mm": 0.593,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       35.26,
+       101.72
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       35.26,
+       82.86
+      ]
+     },
+     {
+      "mm": 0.224,
+      "layers": [
+       "In2.Cu"
+      ],
+      "at": [
+       40.66,
+       77.34
+      ]
+     },
+     {
+      "mm": 3.549,
+      "layers": [
+       "F.Cu",
+       "In2.Cu"
+      ],
+      "at": [
+       43.0,
+       76.3
+      ]
+     },
+     {
+      "mm": 0.848,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       44.03,
+       74.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "loopback, lane 0 (U201 Q to tap switch U712)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 49.1,
+   "n_ps": 49.1,
+   "skew_ps": 0.0,
+   "skew_range_ps": [
+    0.0,
+    0.0
+   ],
+   "p_layers": {
+    "F.Cu": 2.13,
+    "B.Cu": 2.48
+   },
+   "n_layers": {
+    "F.Cu": 2.13,
+    "B.Cu": 2.48
+   },
+   "p_vias": 1,
+   "n_vias": 1,
+   "p_len_mm": 4.61,
+   "n_len_mm": 4.61,
+   "p_nets": [
+    "FFQ_A",
+    "Net-(C208-Pad2)",
+    "LOOP0_T_P"
+   ],
+   "n_nets": [
+    "FFQB_A",
+    "Net-(C210-Pad2)",
+    "LOOP0_T_N"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": 0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.0,
+   "p_uncoupled_mm": 4.61,
+   "n_uncoupled_mm": 4.61,
+   "p_stretch_mm": 2.13,
+   "n_stretch_mm": 2.13,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 2.13,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.52,
+       138.68
+      ]
+     },
+     {
+      "mm": 0.435,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       16.67,
+       141.23
+      ]
+     },
+     {
+      "mm": 2.045,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       17.63,
+       142.14
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.13,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.02,
+       138.68
+      ]
+     },
+     {
+      "mm": 0.435,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       13.87,
+       141.23
+      ]
+     },
+     {
+      "mm": 2.045,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       14.83,
+       142.14
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "loopback, lane 1 (U301 Q to tap switch U812)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 54.3,
+   "n_ps": 54.13,
+   "skew_ps": 0.17,
+   "skew_range_ps": [
+    0.2,
+    0.2
+   ],
+   "p_layers": {
+    "F.Cu": 2.13,
+    "B.Cu": 3.36
+   },
+   "n_layers": {
+    "F.Cu": 2.13,
+    "B.Cu": 3.33
+   },
+   "p_vias": 1,
+   "n_vias": 1,
+   "p_len_mm": 5.49,
+   "n_len_mm": 5.46,
+   "p_nets": [
+    "FFQ_B",
+    "Net-(C308-Pad2)",
+    "LOOP1_T_P"
+   ],
+   "n_nets": [
+    "FFQB_B",
+    "Net-(C310-Pad2)",
+    "LOOP1_T_N"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.001,
+   "skew_ui_pct": 0.08,
+   "p_uncoupled_mm": 5.488,
+   "n_uncoupled_mm": 5.46,
+   "p_stretch_mm": 2.923,
+   "n_stretch_mm": 2.895,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 2.13,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.52,
+       138.68
+      ]
+     },
+     {
+      "mm": 0.435,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       68.67,
+       141.23
+      ]
+     },
+     {
+      "mm": 2.923,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       69.91,
+       141.83
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 2.13,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.02,
+       138.68
+      ]
+     },
+     {
+      "mm": 0.435,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       65.87,
+       141.23
+      ]
+     },
+     {
+      "mm": 2.895,
+      "layers": [
+       "B.Cu"
+      ],
+      "at": [
+       66.83,
+       142.14
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "error": "/GNSS: front ends, samplers, RX muxes/LOOP0_P: no copper from ('U712', '18') to ('U711', '18')"
+  },
+  {
+   "pair": "loop line, lane 1 (U812 B0 to mux U811 B0)",
+   "error": "/GNSS: front ends, samplers, RX muxes/LOOP1_P: no copper from ('U812', '18') to ('U811', '18')"
+  },
+  {
+   "pair": "sampler 0 output (U710 Q to mux U711 C0)",
+   "error": "/GNSS: front ends, samplers, RX muxes/G0_MQ: no copper from ('C730', '2') to ('U711', '14')"
+  },
+  {
+   "pair": "sampler 1 output (U810 Q to mux U811 C0)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 51.2,
+   "n_ps": 51.2,
+   "skew_ps": 0.0,
+   "skew_range_ps": [
+    0.0,
+    0.0
+   ],
+   "p_layers": {
+    "F.Cu": 7.71
+   },
+   "n_layers": {
+    "F.Cu": 7.71
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 7.71,
+   "n_len_mm": 7.71,
+   "p_nets": [
+    "G1_Q",
+    "G1_MQ"
+   ],
+   "n_nets": [
+    "G1_QB",
+    "G1_MQB"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.0,
+   "p_uncoupled_mm": 6.761,
+   "n_uncoupled_mm": 6.761,
+   "p_stretch_mm": 4.091,
+   "n_stretch_mm": 2.84,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 1.443,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       48.88,
+       138.35
+      ]
+     },
+     {
+      "mm": 4.091,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       50.96,
+       136.52
+      ]
+     },
+     {
+      "mm": 0.6,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       52.0,
+       140.13
+      ]
+     },
+     {
+      "mm": 0.35,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       53.25,
+       140.13
+      ]
+     },
+     {
+      "mm": 0.277,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       53.75,
+       140.13
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 0.812,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       49.41,
+       138.85
+      ]
+     },
+     {
+      "mm": 0.893,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       50.96,
+       140.51
+      ]
+     },
+     {
+      "mm": 2.84,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       52.0,
+       140.51
+      ]
+     },
+     {
+      "mm": 1.058,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       53.25,
+       140.51
+      ]
+     },
+     {
+      "mm": 1.158,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       53.75,
+       140.51
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "TX flip-flop A legs (U201 Q to the balun T201)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 56.59,
+   "n_ps": 56.58,
+   "skew_ps": 0.01,
+   "skew_range_ps": [
+    0.0,
+    0.0
+   ],
+   "p_layers": {
+    "F.Cu": 8.6
+   },
+   "n_layers": {
+    "F.Cu": 8.6
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 8.6,
+   "n_len_mm": 8.6,
+   "p_nets": [
+    "FFQ_A",
+    "Net-(T201-Secondary)"
+   ],
+   "n_nets": [
+    "FFQB_A",
+    "Net-(T201-Secondary_Dot)"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.0,
+   "skew_ui_pct": 0.0,
+   "p_uncoupled_mm": 8.598,
+   "n_uncoupled_mm": 8.596,
+   "p_stretch_mm": 7.248,
+   "n_stretch_mm": 7.248,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 7.248,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.52,
+       138.68
+      ]
+     },
+     {
+      "mm": 1.35,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       18.22,
+       142.38
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 7.248,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       15.02,
+       138.68
+      ]
+     },
+     {
+      "mm": 1.348,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       12.32,
+       142.38
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "TX flip-flop B legs (U301 Q to the balun T301)",
+   "kind": "data",
+   "f_hz": 5000000000.0,
+   "p_ps": 56.56,
+   "n_ps": 57.36,
+   "skew_ps": -0.8,
+   "skew_range_ps": [
+    -0.8,
+    -0.8
+   ],
+   "p_layers": {
+    "F.Cu": 8.59
+   },
+   "n_layers": {
+    "F.Cu": 8.73
+   },
+   "p_vias": 0,
+   "n_vias": 0,
+   "p_len_mm": 8.59,
+   "n_len_mm": 8.73,
+   "p_nets": [
+    "FFQ_B",
+    "Net-(T301-Secondary)"
+   ],
+   "n_nets": [
+    "FFQB_B",
+    "Net-(T301-Secondary_Dot)"
+   ],
+   "limit_ps": 4.0,
+   "pass": true,
+   "diff_factor_db": -0.0,
+   "cm_over_diff": 0.003,
+   "skew_ui_pct": 0.4,
+   "p_uncoupled_mm": 8.593,
+   "n_uncoupled_mm": 8.728,
+   "p_stretch_mm": 7.248,
+   "n_stretch_mm": 7.388,
+   "uncoupled_stretches": {
+    "p": [
+     {
+      "mm": 7.248,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.52,
+       138.68
+      ]
+     },
+     {
+      "mm": 1.345,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       70.22,
+       142.38
+      ]
+     }
+    ],
+    "n": [
+     {
+      "mm": 7.388,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       67.02,
+       138.68
+      ]
+     },
+     {
+      "mm": 1.34,
+      "layers": [
+       "F.Cu"
+      ],
+      "at": [
+       64.33,
+       142.38
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "pair": "injection, lane 0 (U201 Q through INJ0 to sampler U710 D)",
+   "error": "/INJ0_P: no copper from ('R284', '2') to ('C725', '1')"
+  },
+  {
+   "pair": "injection, lane 1 (U301 Q through INJ1 to sampler U810 D)",
+   "error": "/INJ1_P: no copper from ('R384', '2') to ('C825', '1')"
+  },
+  {
+   "pair": "loopback 0 + RX0 (U201 Q to U1001 Y5/Y6 through U712, U711)",
+   "error": "a part of the path was not measured"
+  },
+  {
+   "pair": "loopback 1 + RX1 (U301 Q to U1001 Y7/Y8 through U812, U811)",
+   "error": "a part of the path was not measured"
+  },
+  {
+   "pair": "sampler 0 + RX0 (U710 Q to U1001 Y5/Y6 through U711)",
+   "error": "a part of the path was not measured"
+  },
+  {
+   "pair": "sampler 1 + RX1 (U810 Q to U1001 Y7/Y8 through U811)",
+   "error": "a part of the path was not measured"
+  }
+ ],
+ "lanes": [
+  {
+   "row": "lane match (data minus clock at the flip-flops, lane to lane)",
+   "limit_ps": 5.0,
+   "gated": true,
+   "lanes": [],
+   "error": "not measured: TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK)",
+   "pass": false
+  }
+ ],
+ "uncoupled": {
+  "pairs": 19,
+  "target_mm": null,
+  "gated": false,
+  "over": [],
+  "total_mm": 293.12,
+  "longest_mm": 8.07,
+  "longest_pair": "P2C_CLK (U104 OUT1 to PCLKT6_1 G2/F1)"
+ },
+ "failed": [
+  "TX clock, lane 0 (U103 Q0 to U201 CLK)",
+  "TX clock, lane 1 (U103 Q2 to U301 CLK)",
+  "CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK)",
+  "reference squarer U101 OUT1 to PLL OSCin (200 MHz, the top of REF IN's range)",
+  "REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)",
+  "DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004)",
+  "DCU0 RX0 (mux U711 A0 to U1001 Y5/Y6)",
+  "DCU0 RX1 (mux U811 A0 to U1001 Y7/Y8)",
+  "loop line, lane 0 (U712 B0 to mux U711 B0)",
+  "loop line, lane 1 (U812 B0 to mux U811 B0)",
+  "sampler 0 output (U710 Q to mux U711 C0)",
+  "injection, lane 0 (U201 Q through INJ0 to sampler U710 D)",
+  "injection, lane 1 (U301 Q through INJ1 to sampler U810 D)",
+  "loopback 0 + RX0 (U201 Q to U1001 Y5/Y6 through U712, U711)",
+  "loopback 1 + RX1 (U301 Q to U1001 Y7/Y8 through U812, U811)",
+  "sampler 0 + RX0 (U710 Q to U1001 Y5/Y6 through U711)",
+  "sampler 1 + RX1 (U810 Q to U1001 Y7/Y8 through U811)",
+  "lane match (data minus clock at the flip-flops, lane to lane)"
+ ]
+}

@@ -1,0 +1,18 @@
+2026-12-18 13:49:49 run_g start, pid 216051 pgid 216051
+cores: ok: busy 2 + 4 <= 26 of 32 cores; mem avail 94G >= 38G
+2026-12-18 13:49:49 start fn2_la
+2026-12-18 13:54:39 end fn2_la exit 1; guard refusals 0
+fb1076b98b1041536944f8fc2827a133  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/t/DroneChirp-ECP5/build/trials/la12q_v6h/DroneChirp-ECP5.kicad_pcb
+a6df00b90f100781018f19c60c9169df  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn2/DroneChirp-ECP5.kicad_pcb
+cores: ok: busy 6 + 4 <= 26 of 32 cores; mem avail 86G >= 38G
+2026-12-18 13:54:39 start drcgate_out2
+2026-12-18 13:55:13 end drcgate_out2 exit 0; guard refusals 0
+2026-12-18 13:55:13 start pieces_out2
+2026-12-18 13:56:35 end pieces_out2 exit 0; guard refusals 0
+2026-12-18 13:56:35 start cw_la_out2_bare
+2026-12-18 13:57:10 end cw_la_out2_bare exit 0; guard refusals 0
+2026-12-18 13:57:10 start ps_la_out2
+2026-12-18 13:57:16 end ps_la_out2 exit 1; guard refusals 0
+2026-12-18 13:57:16 start forkgate_la_out2
+2026-12-18 13:59:45 end forkgate_la_out2 exit 0; guard refusals 0
+2026-12-18 13:59:45 run_g done

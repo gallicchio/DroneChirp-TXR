@@ -1,0 +1,8 @@
+2026-12-18 14:00:03 run_h start, pid 219195 pgid 219195
+2026-12-18 14:00:03 start cw_la_in_v2
+2026-12-18 14:00:38 end cw_la_in_v2 exit 0; guard refusals 0
+2026-12-18 14:00:38 start cw_la_fn2_v2
+2026-12-18 14:01:13 end cw_la_fn2_v2 exit 0; guard refusals 0
+2026-12-18 14:01:13 start cw_c3_v2
+2026-12-18 14:01:56 end cw_c3_v2 exit 0; guard refusals 0
+2026-12-18 14:01:56 run_h done

@@ -1,0 +1,145 @@
+drc_cw: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e7/fix/la12q_v6h_fn3/DroneChirp-ECP5.kicad_pcb (min_connection 0.0 -> 0.127; kicad-cli exit 0; 35 s)
+  violations 363, unconnected 499 (at KiCad's limit: a floor)
+  track_dangling                 199  (at KiCad's limit: a floor)
+  connection_width               150
+  clearance                        6
+  items_not_allowed                5
+  copper_edge_clearance            2
+  isolated_copper                  1
+  connection_width by net, layer, actual width (mm):
+    GND                                                          B.Cu           0.0618  x1
+    GND                                                          B.Cu           0.0648  x1
+    GND                                                          F.Cu           0.0741  x1
+    GND                                                          B.Cu           0.079  x1
+    /BUCK5_PG                                                    F.Cu           0.1  x1
+    /DONE                                                        F.Cu           0.1  x2
+    /EMMC_CLK                                                    F.Cu           0.1  x1
+    /EMMC_CMD                                                    F.Cu In2.Cu    0.1  x1
+    /EMMC_D0                                                     F.Cu In5.Cu    0.1  x1
+    /EMMC_D1                                                     F.Cu           0.1  x1
+    /EMMC_D2                                                     F.Cu In2.Cu    0.1  x1
+    /EMMC_D3                                                     F.Cu In5.Cu    0.1  x1
+    /EMMC_D4                                                     B.Cu F.Cu      0.1  x1
+    /EMMC_D5                                                     F.Cu In5.Cu    0.1  x1
+    /EMMC_D6                                                     F.Cu In5.Cu    0.1  x1
+    /EMMC_D7                                                     F.Cu In5.Cu    0.1  x1
+    /EMMC_RST_N                                                  F.Cu           0.1  x1
+    /ETH_INT_N                                                   F.Cu In2.Cu    0.1  x1
+    /ETH_MDIO                                                    F.Cu           0.1  x1
+    /ETH_RST_N                                                   F.Cu           0.1  x1
+    /ETH_RXC                                                     F.Cu           0.1  x1
+    /ETH_RXD0                                                    F.Cu           0.1  x2
+    /ETH_RXD1                                                    F.Cu           0.1  x1
+    /ETH_RXD2                                                    F.Cu           0.1  x1
+    /ETH_RXD3                                                    F.Cu In2.Cu    0.1  x1
+    /ETH_RX_CTL                                                  F.Cu           0.1  x1
+    /ETH_TXC                                                     F.Cu In5.Cu    0.1  x1
+    /ETH_TXD0                                                    F.Cu           0.1  x1
+    /ETH_TXD1                                                    F.Cu In2.Cu    0.1  x1
+    /ETH_TXD2                                                    F.Cu In2.Cu    0.1  x1
+    /ETH_TXD3                                                    F.Cu In5.Cu    0.1  x1
+    /ETH_TX_CTL                                                  F.Cu           0.1  x1
+    /F9PA_READY                                                  F.Cu           0.1  x1
+    /F9PA_SCL                                                    F.Cu           0.1  x1
+    /F9PA_SDA                                                    F.Cu           0.1  x2
+    /F9PB_READY                                                  F.Cu           0.1  x1
+    /F9PB_SCL                                                    F.Cu           0.1  x1
+    /F9PB_SDA                                                    F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/CFG0             F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/CFG1             F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2             F.Cu           0.1  x2
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25            F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_CS_N       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_SCK        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/LED0             F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/LED1             F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/LED2             F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/LED3             F.Cu           0.1  x2
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0         F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A1         F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A2         F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A3         F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A4         F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5         B.Cu F.Cu      0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6         F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7         F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A8         F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A9         F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA1        F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CAS_N      F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CKE        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CLK        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ0        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1        In2.Cu         0.1  x2
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ10       F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ11       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ12       F.Cu           0.1  x2
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ13       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ14       F.Cu           0.1  x2
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ15       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ3        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5        F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6        F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ7        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ9        F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQMH       F.Cu In5.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQML       F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_RAS_N      F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N       F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0         F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_1         F.Cu           0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_0         F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_1         F.Cu In2.Cu    0.1  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_KICK         F.Cu           0.1  x1
+    /FTDI_DTR_N                                                  F.Cu In2.Cu    0.1  x1
+    /FTDI_RTS_N                                                  F.Cu           0.1  x1
+    /IMU_INT1                                                    F.Cu           0.1  x1
+    /IMU_INT2                                                    F.Cu           0.1  x2
+    /INITN                                                       F.Cu In2.Cu    0.1  x1
+    /JTAG_TCK                                                    F.Cu In2.Cu    0.1  x1
+    /JTAG_TDI                                                    F.Cu In2.Cu    0.1  x1
+    /JTAG_TDO                                                    F.Cu In5.Cu    0.1  x1
+    /JTAG_TMS                                                    F.Cu In5.Cu    0.1  x1
+    /P2C_CLK_N                                                   F.Cu           0.1  x1
+    /P2C_CLK_P                                                   F.Cu           0.1  x1
+    /PMCU_NRST                                                   F.Cu           0.1  x1
+    /PMCU_SCL                                                    F.Cu           0.1  x1
+    /PMCU_SDA                                                    F.Cu           0.1  x1
+    /PPS_F9P                                                     F.Cu           0.1  x1
+    /PPS_F9P_B                                                   F.Cu In2.Cu    0.1  x1
+    /PPS_GPSDO                                                   F.Cu           0.1  x2
+    /PROGRAMN                                                    F.Cu In2.Cu    0.1  x1
+    /PWR_ST                                                      F.Cu           0.1  x2
+    /REF_MON_N                                                   F.Cu           0.1  x1
+    /REF_MON_P                                                   F.Cu           0.1  x1
+    /SD_CD_N                                                     F.Cu           0.1  x1
+    /SD_CLK                                                      F.Cu           0.1  x1
+    /SD_CMD                                                      F.Cu           0.1  x1
+    /SD_D0                                                       F.Cu           0.1  x1
+    /SD_D1                                                       F.Cu In2.Cu    0.1  x1
+    /SD_D2                                                       F.Cu           0.1  x2
+    /SD_D3                                                       F.Cu           0.1  x1
+    /SD_PWR_EN                                                   F.Cu           0.1  x1
+    /Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cu F.Cu           0.1  x3
+    /TELEM_CTS                                                   F.Cu In2.Cu    0.1  x1
+    /TELEM_RTS                                                   F.Cu           0.1  x1
+    /TELEM_RX                                                    F.Cu In2.Cu    0.1  x1
+    /TELEM_TX                                                    F.Cu In5.Cu    0.1  x1
+    /TRIG_OUT                                                    F.Cu           0.1  x1
+    /UART_RX                                                     F.Cu In5.Cu    0.1  x1
+    /F9PB_SDA                                                    In2.Cu         0.1082  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/CFG1             F.Cu           0.1082  x1
+    /FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_CS_N       F.Cu           0.1082  x1
+    /FTDI_DTR_N                                                  In2.Cu         0.1082  x1
+    /P2C_CLK_P                                                   F.Cu           0.1082  x1
+    GND                                                          B.Cu           0.1121  x1

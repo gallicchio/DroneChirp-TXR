@@ -1,0 +1,9 @@
+2026-12-18 13:12:33 run_a start, pid 206686 pgid 206686
+cores: ok: busy 2 + 3 <= 26 of 32 cores; mem avail 88G >= 35G
+2026-12-18 13:12:33 start ps_la
+2026-12-18 13:12:33 start podgate_c3
+2026-12-18 13:12:33 start podgate_la
+2026-12-18 13:12:40 end ps_la exit 1; guard refusals 0
+2026-12-18 13:14:19 end podgate_c3 exit 1; guard refusals 0
+2026-12-18 13:15:09 end podgate_la exit 1; guard refusals 0
+2026-12-18 13:15:09 run_a done

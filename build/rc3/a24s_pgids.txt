@@ -695,3 +695,12 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 13:44 214203 e6_m_base (E6: measure.sh e6_base_s4: route_kicad_pieces --router, route_drc_gate, four.py; kicad-cli via AppRunG) ENDED 13:46 (pieces rc 0: 109 nets, 165 links = ratsnest; drc_gate rc 1 = the same 6 clearance as the planned build; four rc 0)
 2026-12-18 13:44 23f E7 run_f pgid 214314 (e7run_f.sh: fill hashes, cores 24-27)
 2026-12-18 13:49 23f E7 run_g pgid 216051 (e7run_g.sh: route_fix_necks v2 on la12q_v6h + checks, cores 24-27)
+13:52 217026 e8_s4 (E8: rp18 route_campaign8 seed 4, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
+13:52 217029 e8_s5 (E8: rp18 route_campaign8 seed 5, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
+13:52 217032 e8_s6 (E8: rp18 route_campaign8 seed 6, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
+13:52 217046 e8_wait (E8: campaign8's waiter: route_gates.sh on each seed as it ends; kicad-cli via AppRunG, FG_SLICE 21-23; nice 19 ionice c3) RUNNING
+13:55 218170 e8_fixpair (E8 item 5: patched tree e8/patch, planned build flag off then DRONECHIRP_GND_SPOT_CLEAR=1, each measured; nice 19 ionice c3 taskset 20) RUNNING
+2026-12-18 14:00 23f E7 run_h pgid 219195 (e7run_h.sh: 3 DRCs, rules v2)
+2026-12-18 14:03 23f E7 run_i pgid 220016 (e7run_i.sh: final tools: gates, route_fix_necks fn3 + checks)
+2026-12-18 14:23 coordinator e7 coord identity check (coord/run.sh) PGID 224485 KILLED at once by the coordinator (the patch had not applied: git apply in a repo subfolder skips the paths)
+2026-12-18 14:23 coordinator e7 coord identity check (coord/run.sh, restarted) PGID 224589 RUNNING

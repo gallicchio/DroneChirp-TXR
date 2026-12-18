@@ -1,0 +1,25 @@
+--- a/hardware/DroneChirp-ECP5.kicad_pro	2026-12-18 13:50:17.678298572 -0800
++++ b/hardware/DroneChirp-ECP5.kicad_pro	2026-12-18 14:03:09.096304744 -0800
+@@ -153,7 +153,7 @@
+         "min_text_height": 0.8,
+         "min_text_thickness": 0.15,
+         "min_copper_edge_clearance": 0.3,
+-        "min_connection": 0.0,
++        "min_connection": 0.127,
+         "min_resolved_spokes": 1,
+         "solder_mask_clearance": 0.0,
+         "solder_mask_min_width": 0.0
+--- a/hardware/DroneChirp-ECP5.kicad_dru	2026-12-18 13:50:17.712534970 -0800
++++ b/hardware/DroneChirp-ECP5.kicad_dru	2026-12-18 14:03:09.158754874 -0800
+@@ -7,6 +7,11 @@
+     (constraint track_width (min 0.1mm))
+     (constraint clearance (min 0.1mm))
+     (condition "A.intersectsArea('BGA_FANOUT')"))
++# The board setup's min_connection (0.127 mm) at the escapes' own 0.1 mm there, for tracks, vias and pads (E7: without
++# it KiCad reads 144 of la12q_v6h's 162 connection_width items on the escapes); the pours keep 0.127.
++(rule "BGA fanout escapes"
++    (constraint connection_width (min 0.1mm))
++    (condition "A.Type != 'Zone' && A.intersectsArea('BGA_FANOUT')"))
+ # The inner layers' controlled geometries on JLC08161H-7628 (gen/stack.py; sim/em_lib/stacks.py's 2D solves).
+ (rule "Pairs on the inner layers"
+     (layer inner)

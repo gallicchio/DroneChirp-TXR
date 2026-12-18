@@ -1,0 +1,13 @@
+2026-12-18 13:44:48 run_f start, pid 214314 pgid 214314
+cores: ok: busy 6 + 4 <= 26 of 32 cores; mem avail 91G >= 38G
+2026-12-18 13:44:48 start fill_in_saved
+2026-12-18 13:44:50 end fill_in_saved exit 0; guard refusals 0
+2026-12-18 13:44:50 start fill_in_0
+2026-12-18 13:44:58 end fill_in_0 exit 0; guard refusals 0
+2026-12-18 13:44:58 start fill_in_127
+2026-12-18 13:45:07 end fill_in_127 exit 0; guard refusals 0
+2026-12-18 13:45:07 start fill_out_saved
+2026-12-18 13:45:09 end fill_out_saved exit 0; guard refusals 0
+2026-12-18 13:45:09 start fill_out_0
+2026-12-18 13:45:17 end fill_out_0 exit 0; guard refusals 0
+2026-12-18 13:45:17 run_f done

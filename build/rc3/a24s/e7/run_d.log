@@ -1,0 +1,16 @@
+2026-12-18 13:24:33 run_d start, pid 209538 pgid 209538
+cores: ok: busy 2 + 4 <= 26 of 32 cores; mem avail 88G >= 38G
+2026-12-18 13:24:33 start forkgate_r1
+2026-12-18 13:24:33 start podgate_s514
+2026-12-18 13:24:33 start forkgate_s514
+2026-12-18 13:24:33 start podgate_r1
+2026-12-18 13:25:27 end forkgate_s514 exit 1; guard refusals 0
+2026-12-18 13:25:27 end podgate_r1 exit 0; guard refusals 0
+2026-12-18 13:25:28 end forkgate_r1 exit 0; guard refusals 0
+2026-12-18 13:25:28 end podgate_s514 exit 1; guard refusals 0
+cores: ok: busy 4 + 2 <= 26 of 32 cores; mem avail 88G >= 31G
+2026-12-18 13:25:28 start forkgate_c3
+2026-12-18 13:25:28 start forkgate_la
+2026-12-18 13:27:14 end forkgate_c3 exit 1; guard refusals 0
+2026-12-18 13:28:04 end forkgate_la exit 1; guard refusals 0
+2026-12-18 13:28:04 run_d done

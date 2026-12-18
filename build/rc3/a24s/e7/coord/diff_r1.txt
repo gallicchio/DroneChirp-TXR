@@ -1,0 +1,8 @@
+1c1
+< neck_gate: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+---
+> route_neck_gate: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+136c136
+< PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on zone fills and 10 the merged copper clears (info); 134 narrow joins in all; 55 s
+---
+> PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure, 0.100 where an item meets BGA_FANOUT (0 such area(s)): 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on zone fills and 10 the merged copper clears (info); 134 narrow joins in all; 54 s
