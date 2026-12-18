@@ -1,0 +1,572 @@
+[
+ {
+  "face": "B.Cu",
+  "a": "J1.1",
+  "b": "J1.3",
+  "net_a": "SZG_SCL",
+  "net_b": "SZG_SDA",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   27.75,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.2",
+  "b": "J1.4",
+  "net_a": "+5V_SZG",
+  "net_b": "R_GA",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   27.75,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.5",
+  "b": "J1.7",
+  "net_a": "RX0_P",
+  "net_b": "RX0_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   29.25,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.6",
+  "b": "J1.8",
+  "net_a": "TX0_P",
+  "net_b": "TX0_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   29.25,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.9",
+  "b": "J1.11",
+  "net_a": "RX1_P",
+  "net_b": "RX1_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   30.75,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.10",
+  "b": "J1.12",
+  "net_a": "TX1_P",
+  "net_b": "TX1_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   30.75,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.13",
+  "b": "J1.15",
+  "net_a": "REFCLK_P",
+  "net_b": "REFCLK_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   32.25,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.14",
+  "b": "J1.16",
+  "net_a": "S_FC_TX",
+  "net_b": "S_FC_RTS",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   32.25,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.17",
+  "b": "J1.19",
+  "net_a": "S_ALERT_N",
+  "net_b": "S_TX_EN",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   33.75,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.18",
+  "b": "J1.20",
+  "net_a": "S_FC_CTS",
+  "net_b": "S_FC_RX",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   33.75,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.21",
+  "b": "J1.23",
+  "net_a": "S_PPS",
+  "net_b": "S_REF_MON",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   35.25,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.22",
+  "b": "J1.24",
+  "net_a": "S_GNSS_EN",
+  "net_b": "S_RX_SEL",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   35.25,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.25",
+  "b": "J1.27",
+  "net_a": "S_PPS_F9PB",
+  "net_b": "S_TRIG",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   36.75,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.26",
+  "b": "J1.28",
+  "net_a": "S_PPS_F9P",
+  "net_b": "S_F9PA_SDA",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   36.75,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.29",
+  "b": "J1.31",
+  "net_a": "S_F9PB_SCL",
+  "net_b": "S_F9PB_SDA",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   38.25,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.30",
+  "b": "J1.32",
+  "net_a": "S_F9PA_SCL",
+  "net_b": "unconnected-(J1-S17-Pad32)",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   38.25,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.33",
+  "b": "J1.35",
+  "net_a": "P2C_CLK_P",
+  "net_b": "P2C_CLK_N",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   39.75,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.34",
+  "b": "J1.36",
+  "net_a": "unconnected-(J1-C2P_CLKP-Pad34)",
+  "net_b": "unconnected-(J1-C2P_CLKN-Pad36)",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   39.75,
+   3.92
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.37",
+  "b": "J1.39",
+  "net_a": "unconnected-(J1-RSVD-Pad37)",
+  "net_b": "VIO",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   41.25,
+   10.1
+  ]
+ },
+ {
+  "face": "B.Cu",
+  "a": "J1.38",
+  "b": "J1.40",
+  "net_a": "unconnected-(J1-RSVD-Pad38)",
+  "net_b": "+3V3_SZG",
+  "copper": 0.2,
+  "exp_a": 0.04,
+  "exp_b": 0.04,
+  "dam": 0.12,
+  "at": [
+   41.25,
+   3.92
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2301.1",
+  "b": "FL2301.2",
+  "net_a": "Net-(FL2301-ANT)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   14.0,
+   97.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3303.1",
+  "b": "FL3303.2",
+  "net_a": "Net-(FL3302-CELL)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   56.5,
+   101.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3303.2",
+  "b": "FL3303.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL3303-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   56.33,
+   101.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3303.2",
+  "b": "FL3303.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL3303-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   55.28,
+   101.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2302.2",
+  "b": "FL2302.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL2302-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   12.77,
+   99.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2303.1",
+  "b": "FL2303.2",
+  "net_a": "Net-(FL2302-CELL)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   14.0,
+   101.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2303.2",
+  "b": "FL2303.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL2303-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   13.83,
+   101.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2303.2",
+  "b": "FL2303.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL2303-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   12.77,
+   101.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3301.1",
+  "b": "FL3301.2",
+  "net_a": "Net-(FL3301-ANT)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   56.5,
+   97.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3301.2",
+  "b": "FL3301.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL3301-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   56.33,
+   97.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3301.2",
+  "b": "FL3301.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL3301-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   55.28,
+   97.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2302.1",
+  "b": "FL2302.2",
+  "net_a": "Net-(FL2301-CELL)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   14.0,
+   99.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2302.2",
+  "b": "FL2302.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL2302-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   13.83,
+   99.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2301.2",
+  "b": "FL2301.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL2301-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   12.77,
+   97.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3302.1",
+  "b": "FL3302.2",
+  "net_a": "Net-(FL3301-CELL)",
+  "net_b": "GND",
+  "copper": 0.103,
+  "exp_a": -0.0125,
+  "exp_b": -0.01,
+  "dam": 0.125,
+  "at": [
+   56.5,
+   99.03
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3302.2",
+  "b": "FL3302.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL3302-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   56.33,
+   99.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL3302.2",
+  "b": "FL3302.4",
+  "net_a": "GND",
+  "net_b": "Net-(FL3302-GNSS)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   55.28,
+   99.37
+  ]
+ },
+ {
+  "face": "F.Cu",
+  "a": "FL2301.2",
+  "b": "FL2301.9",
+  "net_a": "GND",
+  "net_b": "Net-(FL2301-CELL)",
+  "copper": 0.103,
+  "exp_a": -0.01,
+  "exp_b": -0.0125,
+  "dam": 0.125,
+  "at": [
+   13.83,
+   97.37
+  ]
+ }
+]

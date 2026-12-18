@@ -1,0 +1,2 @@
+launch_check --gnss-keepout: build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb (DroneChirp-TXR): 82 fast nets, 1107 segments, 79 vias; GNSS input segments 60 (6 more on inner layers), jacks J701/J801/J703/J803, cans SH701/SH801/SH802/SH702
+launch_check --gnss-keepout: no fast net breaks the GNSS keep-out

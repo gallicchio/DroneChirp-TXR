@@ -1,0 +1,47 @@
+rules_check: DroneChirp-TXR  board build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb (995 parts, 2965 vias, 11654 tracks)  netlist build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/checks/netlist.net
+spacing_3w    FAIL 245 track pairs closer than 3-4 widths centre to centre (HS 3W, DIFF / RF 4W; not within 1.5 mm of a pad of either net, nor in a ball field) on 28 nets
+      what=/Control: connector, power, pMCU/REFCLK_N  class=DIFF  pairs=34  worst_x_w=2.62  at=[42.88, 15.43]  layer=B.Cu  beside=/Control: connector, power, pMCU/S_TX_EN
+      what=/Control: connector, power, pMCU/REFCLK_P  class=DIFF  pairs=30  worst_x_w=2.47  at=[38.95, 15.0]  layer=B.Cu  beside=/Control: connector, power, pMCU/S_TX_EN
+      what=/Control: connector, power, pMCU/P2C_CLK_P  class=DIFF  pairs=23  worst_x_w=2.66  at=[56.38, 22.92]  layer=B.Cu  beside=/S_F9PA_SDA
+      what=/RX1_N  class=DIFF  pairs=18  worst_x_w=2.5  at=[37.2, 13.0]  layer=B.Cu  beside=/Control: connector, power, pMCU/REFCLK_P
+      what=/Control: connector, power, pMCU/P2C_CLK_N  class=DIFF  pairs=16  worst_x_w=2.62  at=[64.1, 23.32]  layer=B.Cu  beside=+2V5_CML
+      what=/GNSS: front ends, samplers, RX muxes/G0_SP  class=RF  pairs=15  worst_x_w=2.07  at=[11.8, 34.8]  layer=F.Cu  beside=+3V3_RF
+      what=/RX1_P  class=DIFF  pairs=13  worst_x_w=3.17  at=[35.75, 12.23]  layer=B.Cu  beside=/RX0_N
+      what=/Control: connector, power, pMCU/TX0_P  class=DIFF  pairs=13  worst_x_w=2.6  at=[33.72, 2.47]  layer=B.Cu  beside=/Control: connector, power, pMCU/R_GA
+      what=/Signal: clock, retiming, output chains/CLK_Q0P  class=DIFF  pairs=12  worst_x_w=2.7  at=[9.2, 62.42]  layer=F.Cu  beside=/Control: connector, power, pMCU/TX_EN_3V3
+      what=/Control: connector, power, pMCU/TX1_P  class=DIFF  pairs=11  worst_x_w=2.66  at=[64.98, 55.52]  layer=F.Cu  beside=+2V5_CML
+      what=/RX0_P  class=DIFF  pairs=10  worst_x_w=2.5  at=[34.0, 12.7]  layer=B.Cu  beside=/Control: connector, power, pMCU/SZG_SDA
+      what=/Control: connector, power, pMCU/TX1_N  class=DIFF  pairs=10  worst_x_w=2.5  at=[36.3, 5.6]  layer=B.Cu  beside=/Control: connector, power, pMCU/S_FC_TX
+      ... 16 more rows (-v, or --json)
+acid_trap     FAIL 73 acid traps (junctions under 89 degrees), 652 right-angle corners (none at a pad or via)
+      what=GND  layer=B.Cu  at=[49.9, 75.3]  deg=2.9  why=acid trap
+      what=GND  layer=B.Cu  at=[70.05, 44.45]  deg=62.6  why=acid trap
+      what=GND  layer=B.Cu  at=[18.9, 71.2]  deg=6.7  why=acid trap
+      what=Net-(U102-VbiasVARAC)  layer=F.Cu  at=[35.9, 79.4]  deg=8.6  why=acid trap
+      what=+3V3_RF  layer=F.Cu  at=[73.5, 131.9]  deg=88.4  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[16.52, 69.31]  deg=17.7  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[49.1, 68.5]  deg=63.4  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[49.1, 68.3]  deg=63.4  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[48.9, 68.4]  deg=53.1  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[43.31, 68.83]  deg=19.2  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[17.2, 67.5]  deg=62.7  why=acid trap
+      what=+3V3_RF  layer=B.Cu  at=[68.52, 69.31]  deg=17.7  why=acid trap
+      ... 713 more rows (-v, or --json)
+stitch        FAIL 24 fast / RF nets with points over 3.0 mm from a ground via (sampled every 0.5 mm; ball fields excepted); board grid: 27 points over 6 mm (reported; fill islands are DRC's isolated-copper check)
+      what=/Control: connector, power, pMCU/P2C_CLK_P  class=DIFF  points=10  worst_mm=3.64  at=[59.21, 23.68, "B.Cu"]
+      what=/Control: connector, power, pMCU/TX1_P  class=DIFF  points=9  worst_mm=3.4  at=[63.3, 46.07, "F.Cu"]
+      what=Net-(C2403-Pad2)  class=RF  points=6  worst_mm=3.89  at=[26.0, 86.13, "F.Cu"]
+      what=/Control: connector, power, pMCU/P2C_CLK_N  class=DIFF  points=6  worst_mm=3.43  at=[58.84, 23.32, "B.Cu"]
+      what=Net-(L3103-Pad2)  class=RF  points=4  worst_mm=3.78  at=[75.23, 91.51, "F.Cu"]
+      what=Net-(FL2201-IN)  class=RF  points=4  worst_mm=3.93  at=[10.5, 102.15, "F.Cu"]
+      what=Net-(FL3201-IN)  class=RF  points=4  worst_mm=3.93  at=[69.5, 102.15, "F.Cu"]
+      what=Net-(C3403-Pad2)  class=RF  points=4  worst_mm=3.47  at=[54.5, 86.13, "F.Cu"]
+      what=Net-(FL3402-OUT)  class=RF  points=3  worst_mm=3.43  at=[54.5, 102.12, "F.Cu"]
+      what=Net-(L3105-Pad2)  class=RF  points=3  worst_mm=4.02  at=[75.23, 94.77, "F.Cu"]
+      what=Net-(FL2402-OUT)  class=RF  points=3  worst_mm=3.43  at=[26.0, 102.12, "F.Cu"]
+      what=Net-(L2107-Pad2)  class=RF  points=3  worst_mm=4.35  at=[4.77, 98.03, "F.Cu"]
+      ... 13 more rows (-v, or --json)
+in5_split     PASS 0 crossings of a split plane's zone edge by fast tracks (RF, DIFF, HS; In3.Cu under In2.Cu), on 0 nets
+drill_ar      PASS 3170 holes: 0 over 10:1 (on 1.600 mm), 0 with a ring under 0.05 mm, 0 under the 0.20 mm hole; reported: 0 vias drawing JLCPCB's small-via charge, 2800 rings under the guide's 0.15 mm
+      ... 1 more rows (-v, or --json)
+rules_check: 3 gated rule(s) failing (reported; --gate makes this the exit code)

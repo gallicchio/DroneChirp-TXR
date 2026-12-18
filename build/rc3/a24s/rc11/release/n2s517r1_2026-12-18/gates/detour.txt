@@ -1,0 +1,30 @@
+ ratio    track     tree  pads  net
+   2.5    168.6     68.1     4  /Control: connector, power, pMCU/HEAT1_I
+   2.3    158.5     70.0     4  /Control: connector, power, pMCU/SNS_CML
+   2.4    152.7     63.6     3  /Control: connector, power, pMCU/FF_EN_B
+  14.0    145.1     10.3     2  /Control: connector, power, pMCU/SWDIO
+   3.4    137.8     40.9     3  /Control: connector, power, pMCU/PLL_SYSREFREQ
+   4.6    109.2     23.7     3  /Control: connector, power, pMCU/HEAT4_SET
+   2.8     94.3     33.9    10  /Control: connector, power, pMCU/ISNS_RF
+   2.5     89.5     35.6     3  /Control: connector, power, pMCU/ISNS_3V3
+  26.5     78.2      2.9     3  Net-(L289-Pad1)
+   2.9     76.5     26.8     2  Net-(R510-Pad2)
+   2.4     75.4     31.8     3  /GNSS: front ends, samplers, RX muxes/F9PB_3V3
+   2.3     73.5     31.9     2  Net-(Q501-G)
+   3.5     65.1     18.8     4  /GNSS: front ends, samplers, RX muxes/F9PA_SDA_C
+   2.1     56.4     26.3     2  /Control: connector, power, pMCU/DET_CLK
+   4.4     48.7     11.1     9  /GNSS: front ends, samplers, RX muxes/G1_VT
+   2.2     41.0     18.8     3  /GNSS: front ends, samplers, RX muxes/G1_INJP
+   2.1     37.9     18.3     3  /Control: connector, power, pMCU/HEAT2_SET
+   4.1     36.1      8.8     3  /Signal: clock, retiming, output chains/DET_CLK_DECL
+   3.5     33.7      9.6     3  Net-(C507-Pad1)
+   5.5     33.4      6.0     2  /Control: connector, power, pMCU/DET_B_ADC
+   2.3     32.9     14.1     3  /Control: connector, power, pMCU/NRST
+   2.1     30.9     14.7     9  /GNSS: front ends, samplers, RX muxes/G0_VT
+   2.3     26.5     11.6     2  Net-(R532-Pad2)
+   2.5     26.2     10.6     9  Net-(U201-R)
+   2.3     22.9      9.8     3  Net-(C503-Pad2)
+   2.1     20.3      9.7     2  /Control: connector, power, pMCU/S_PPS
+   2.6     20.0      7.6     3  Net-(U416-AIN3)
+   2.1     15.4      7.3     2  Net-(U102-VbiasVARAC)
+0 RF net(s) detoured

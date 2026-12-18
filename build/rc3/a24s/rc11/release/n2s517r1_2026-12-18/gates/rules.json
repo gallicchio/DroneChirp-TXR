@@ -1,0 +1,2661 @@
+{
+ "board": "DroneChirp-TXR",
+ "src": "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb",
+ "netlist": "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/checks/netlist.net",
+ "rules": {
+  "choke_bypass": {
+   "status": "FAIL",
+   "fails": 1,
+   "total": 95,
+   "summary": "1 of 95 chokes and ferrites (not shunt elements) lack a bypass on their cold net or have it more than 5 mm away",
+   "rows": [
+    {
+     "what": "FB401",
+     "value": "600R@100MHz",
+     "nets": [
+      "+3V3_SZG",
+      "/Control: connector, power, pMCU/ISNS_3V3"
+     ],
+     "caps": [
+      0,
+      0
+     ],
+     "why": "no capacitor to ground on either side"
+    }
+   ]
+  },
+  "jack_dc": {
+   "status": "info",
+   "fails": 13,
+   "total": 18,
+   "summary": "13 of 18 coax jack pins have a DC path (through R, L, FB, no capacitor) to an IC or transistor pin: read each",
+   "rows": [
+    {
+     "what": "J701.1 ANT A",
+     "net": "/GNSS: front ends, samplers, RX muxes/G0_JACK",
+     "dc_to": [
+      "D701.1(A1) ESD103 after 0 ohm",
+      "U751.6(VOUT) LM66100 after 0 ohm",
+      "U752.3(CE) LM66100 after 0 ohm",
+      "U752.6(VOUT) LM66100 after 1.5 ohm"
+     ],
+     "dc_shunts": []
+    },
+    {
+     "what": "J801.1 ANT B",
+     "net": "/GNSS: front ends, samplers, RX muxes/G1_JACK",
+     "dc_to": [
+      "D801.1(A1) ESD103 after 0 ohm",
+      "U851.6(VOUT) LM66100 after 0 ohm",
+      "U852.3(CE) LM66100 after 0 ohm",
+      "U852.6(VOUT) LM66100 after 1.5 ohm"
+     ],
+     "dc_shunts": []
+    },
+    {
+     "what": "J203.1 POST A",
+     "net": "/Signal: clock, retiming, output chains/TP_POST_A",
+     "dc_to": [
+      "U204.5(RF1) PE43711 after 1000 ohm",
+      "TL204.1(1) 7.2 GHz after 1000 ohm",
+      "TL203.1(1) 5.9 GHz after 1000 ohm",
+      "TL202.1(1) 5.1 GHz after 1000 ohm",
+      "TL201.1(1) 4.4 GHz after 1000 ohm",
+      "U207.13(RFC) PE42540 after 1000 ohm"
+     ],
+     "dc_shunts": [
+      "R208 49.9 to GND"
+     ]
+    },
+    {
+     "what": "J303.1 POST B",
+     "net": "/Signal: clock, retiming, output chains/TP_POST_B",
+     "dc_to": [
+      "U304.5(RF1) PE43711 after 1000 ohm",
+      "TL304.1(1) 7.2 GHz after 1000 ohm",
+      "TL303.1(1) 5.9 GHz after 1000 ohm",
+      "TL302.1(1) 5.1 GHz after 1000 ohm",
+      "TL301.1(1) 4.4 GHz after 1000 ohm",
+      "U307.13(RFC) PE42540 after 1000 ohm"
+     ],
+     "dc_shunts": [
+      "R308 49.9 to GND"
+     ]
+    },
+    {
+     "what": "J103.1 CLK 3G75",
+     "net": "/Signal: clock, retiming, output chains/TP_CLK_3G75",
+     "dc_to": [
+      "U103.15(Q0) ADCLK944 after 1000 ohm"
+     ],
+     "dc_shunts": [
+      "R111 100 to GND"
+     ]
+    },
+    {
+     "what": "J201.1 OUT A",
+     "net": "Net-(D201-A1)",
+     "dc_to": [
+      "D201.1(A1) ESD 0.05pF after 0 ohm",
+      "U204.14(RF2) PE43711 after 71.5 ohm"
+     ],
+     "dc_shunts": [
+      "R212 95.3 to GND",
+      "R210 95.3 to GND"
+     ]
+    },
+    {
+     "what": "J202.1 FF A",
+     "net": "/Signal: clock, retiming, output chains/TP_FF_A",
+     "dc_to": [
+      "T201.1(Primary) ETC1-1-13 after 1000 ohm",
+      "U206.13(RFC) PE42540 after 1000 ohm"
+     ],
+     "dc_shunts": []
+    },
+    {
+     "what": "J301.1 OUT B",
+     "net": "Net-(D301-A1)",
+     "dc_to": [
+      "D301.1(A1) ESD 0.05pF after 0 ohm",
+      "U304.14(RF2) PE43711 after 71.5 ohm"
+     ],
+     "dc_shunts": [
+      "R312 95.3 to GND",
+      "R310 95.3 to GND"
+     ]
+    },
+    {
+     "what": "J302.1 FF B",
+     "net": "/Signal: clock, retiming, output chains/TP_FF_B",
+     "dc_to": [
+      "T301.1(Primary) ETC1-1-13 after 1000 ohm",
+      "U306.13(RFC) PE42540 after 1000 ohm"
+     ],
+     "dc_shunts": []
+    },
+    {
+     "what": "J402.1 PPS IN",
+     "net": "Net-(D401-A1)",
+     "dc_to": [
+      "D401.1(A1) ESD 0.05pF after 0 ohm",
+      "U402.2(input) 74LVC1G17 after 1000 ohm"
+     ],
+     "dc_shunts": [
+      "R408 100k to GND"
+     ]
+    },
+    {
+     "what": "J404.1 TRIG OUT",
+     "net": "/Control: connector, power, pMCU/TRIG_OUT",
+     "dc_to": [
+      "U415.4(output) 74LVC1G17 after 68 ohm"
+     ],
+     "dc_shunts": []
+    },
+    {
+     "what": "J703.1 UBLOX A",
+     "net": "/GNSS: front ends, samplers, RX muxes/G0_UB",
+     "dc_to": [
+      "D702.1(A1) ESD103 after 0 ohm",
+      "U751.1(VIN) LM66100 after 0 ohm"
+     ],
+     "dc_shunts": [
+      "R752 10k to GND"
+     ]
+    },
+    {
+     "what": "J803.1 UBLOX B",
+     "net": "/GNSS: front ends, samplers, RX muxes/G1_UB",
+     "dc_to": [
+      "D802.1(A1) ESD103 after 0 ohm",
+      "U851.1(VIN) LM66100 after 0 ohm"
+     ],
+     "dc_shunts": [
+      "R852 10k to GND"
+     ]
+    },
+    {
+     "what": "J101.1 10-200 MHz: square, or sine +6 to +16 dBm",
+     "net": "Net-(D101-A1)",
+     "dc_to": [
+      "D101.1(A1) ESD 0.05pF after 0 ohm"
+     ],
+     "dc_shunts": [
+      "R101 150 to GND",
+      "R103 37.4 to GND",
+      "R129 49.9 to GND"
+     ]
+    },
+    {
+     "what": "J102.1 REF SQ",
+     "net": "/Signal: clock, retiming, output chains/TP_REF_SQ",
+     "dc_to": [],
+     "dc_shunts": [
+      "R106 150 to GND"
+     ]
+    },
+    {
+     "what": "J104.1 REFCLK",
+     "net": "/Signal: clock, retiming, output chains/TP_REFCLK",
+     "dc_to": [],
+     "dc_shunts": []
+    },
+    {
+     "what": "J702.1 SAMP 0",
+     "net": "/GNSS: front ends, samplers, RX muxes/TP_G0_D",
+     "dc_to": [],
+     "dc_shunts": []
+    },
+    {
+     "what": "J802.1 SAMP 1",
+     "net": "/GNSS: front ends, samplers, RX muxes/TP_G1_D",
+     "dc_to": [],
+     "dc_shunts": []
+    }
+   ]
+  },
+  "r_power": {
+   "status": "info",
+   "fails": 0,
+   "total": 284,
+   "summary": "284 resistors: 0 over their package's rating across two rails, 0 into a shorted connector; 14 by the upper bound of an output against a rail (read each); 10 series elements listed with the current that reaches their rating",
+   "rows": [
+    {
+     "what": "R505",
+     "value": "0.5",
+     "pkg": "1206",
+     "rated_W": 0.25,
+     "nets": [
+      "HEAT1_I",
+      "GND"
+     ],
+     "case": "load",
+     "W": 21.78,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R516",
+     "value": "0.5",
+     "pkg": "1206",
+     "rated_W": 0.25,
+     "nets": [
+      "HEAT2_I",
+      "GND"
+     ],
+     "case": "load",
+     "W": 21.78,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R527",
+     "value": "0.5",
+     "pkg": "1206",
+     "rated_W": 0.25,
+     "nets": [
+      "HEAT3_I",
+      "GND"
+     ],
+     "case": "load",
+     "W": 21.78,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R541",
+     "value": "0.5",
+     "pkg": "1206",
+     "rated_W": 0.25,
+     "nets": [
+      "HEAT4_I",
+      "GND"
+     ],
+     "case": "load",
+     "W": 21.78,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R720",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "G0_LDUM_P",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.218,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R721",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "G0_LDUM_N",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.218,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R820",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "G1_LDUM_P",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.218,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R821",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "G1_LDUM_N",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.218,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R715",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "+2V5_CML",
+      "G0_Q"
+     ],
+     "case": "load",
+     "W": 0.125,
+     "how": "an output against +2V5_CML: at most 2.5 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R716",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "+2V5_CML",
+      "G0_QB"
+     ],
+     "case": "load",
+     "W": 0.125,
+     "how": "an output against +2V5_CML: at most 2.5 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R815",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "+2V5_CML",
+      "G1_Q"
+     ],
+     "case": "load",
+     "W": 0.125,
+     "how": "an output against +2V5_CML: at most 2.5 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R816",
+     "value": "49.9",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "+2V5_CML",
+      "G1_QB"
+     ],
+     "case": "load",
+     "W": 0.125,
+     "how": "an output against +2V5_CML: at most 2.5 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R106",
+     "value": "150",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "SQ_P",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.073,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R107",
+     "value": "150",
+     "pkg": "0402",
+     "rated_W": 0.0625,
+     "nets": [
+      "SQ_N",
+      "GND"
+     ],
+     "case": "load",
+     "W": 0.073,
+     "how": "an output against GND: at most 3.3 V (an upper bound)",
+     "info": true
+    },
+    {
+     "what": "R494",
+     "value": "0.05",
+     "pkg": "0805",
+     "rated_W": 0.125,
+     "nets": [
+      "ISNS_PLL",
+      "+3V3_PLL"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.58 A reaches its rating"
+    },
+    {
+     "what": "R495",
+     "value": "0.05",
+     "pkg": "0805",
+     "rated_W": 0.125,
+     "nets": [
+      "ISNS_RF",
+      "+3V3_RF"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.58 A reaches its rating"
+    },
+    {
+     "what": "R496",
+     "value": "0.05",
+     "pkg": "0805",
+     "rated_W": 0.125,
+     "nets": [
+      "ISNS_CML",
+      "+2V5_CML"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.58 A reaches its rating"
+    },
+    {
+     "what": "R497",
+     "value": "0.02",
+     "pkg": "1206",
+     "rated_W": 0.25,
+     "nets": [
+      "ISNS_5V",
+      "+5V"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 3.54 A reaches its rating"
+    },
+    {
+     "what": "R498",
+     "value": "0.05",
+     "pkg": "0805",
+     "rated_W": 0.125,
+     "nets": [
+      "ISNS_3V3",
+      "+3V3"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.58 A reaches its rating"
+    },
+    {
+     "what": "R511",
+     "value": "0.56",
+     "pkg": "2512",
+     "rated_W": 1.0,
+     "nets": [
+      "Net-(R510-Pad2)",
+      "+3V3_HTR"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.34 A reaches its rating"
+    },
+    {
+     "what": "R522",
+     "value": "1.5",
+     "pkg": "2512",
+     "rated_W": 1.0,
+     "nets": [
+      "Net-(R521-Pad2)",
+      "+5V_HEAT"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 0.82 A reaches its rating"
+    },
+    {
+     "what": "R533",
+     "value": "1.5",
+     "pkg": "2512",
+     "rated_W": 1.0,
+     "nets": [
+      "Net-(R532-Pad2)",
+      "+5V_HEAT"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 0.82 A reaches its rating"
+    },
+    {
+     "what": "R547",
+     "value": "1.5",
+     "pkg": "2512",
+     "rated_W": 1.0,
+     "nets": [
+      "Net-(R546-Pad2)",
+      "+5V_HEAT"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 0.82 A reaches its rating"
+    },
+    {
+     "what": "R901",
+     "value": "0.05",
+     "pkg": "0805",
+     "rated_W": 0.125,
+     "nets": [
+      "+2V8_GNSS",
+      "ISNS_GNSS"
+     ],
+     "case": "series",
+     "W": null,
+     "how": "in a supply's path: 1.58 A reaches its rating"
+    }
+   ]
+  },
+  "float_ctl": {
+   "status": "PASS",
+   "fails": 0,
+   "total": 1,
+   "summary": "1 nets join a controller pin to IC inputs with no resistor (they float while the controller is blank or in reset); 0 of them look like enables or selects, 0 sit on a ROM-bootloader pin",
+   "rows": [
+    {
+     "what": "/Control: connector, power, pMCU/REFBUF_SEL",
+     "driver": [
+      "U407.2(PC14_2)"
+     ],
+     "loads": [
+      "U104.2(IN) LMK1D1204"
+     ],
+     "boot": [],
+     "control": false
+    }
+   ]
+  },
+  "bom": {
+   "status": "info",
+   "fails": 4,
+   "total": 165,
+   "summary": "165 codes on 910 fitted parts: 134 Extended, 27 Basic, 4 Preferred; 88 Extended codes are R, C or L (a Basic part may exist); 4 codes with stock under 5 times the need or 100 pieces; 32 fitted parts with a footprint and no code; cache read back to 2026-12-01",
+   "rows": [
+    {
+     "what": "no LCSC code",
+     "parts": "6 x B8666, 4 x ADL5904, 4 x NB7V52M, 4 x LFCV-1450+, 4 x PE42540, 2 x 4.4 GHz, 2 x 5.1 GHz, 2 x 5.9 GHz, 2 x 7.2 GHz, 1 x TC2030 SWD, 1 x NetTie",
+     "refs": 32,
+     "type": "-"
+    },
+    {
+     "what": "C3174373",
+     "refs": 5,
+     "type": "Extended",
+     "value": "REF SQ",
+     "first": "J102",
+     "mpn": "MMCX-J-P-H-ST-SM1",
+     "stock": 11,
+     "need": 10,
+     "thin": true,
+     "passive": false
+    },
+    {
+     "what": "C4989717",
+     "refs": 4,
+     "type": "Extended",
+     "value": "LFCG-1800+",
+     "first": "FL2304",
+     "mpn": "LFCG-1800+",
+     "stock": 45,
+     "need": 8,
+     "thin": true,
+     "passive": false
+    },
+    {
+     "what": "C29788849",
+     "refs": 2,
+     "type": "Extended",
+     "value": "LFCG-360+",
+     "first": "FL2101",
+     "mpn": "LFCG-360+",
+     "stock": 28,
+     "need": 4,
+     "thin": true,
+     "passive": false
+    },
+    {
+     "what": "C3654517",
+     "refs": 1,
+     "type": "Extended",
+     "value": "SYZYGY TXR-2 (Brain-1 Port B)",
+     "first": "J1",
+     "mpn": "QTH-020-01-F-D-DP-A-K-TR",
+     "stock": 45,
+     "need": 2,
+     "thin": true,
+     "passive": false
+    },
+    {
+     "what": "C2934054",
+     "refs": 15,
+     "type": "Extended",
+     "value": "1.5",
+     "first": "R518",
+     "mpn": "FRC2512F1R50TS",
+     "stock": 62266,
+     "need": 30,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C490832",
+     "refs": 14,
+     "type": "Extended",
+     "value": "49.9",
+     "first": "R129",
+     "mpn": "ERA2AEB49R9X",
+     "stock": 14089,
+     "need": 28,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C22400107",
+     "refs": 12,
+     "type": "Extended",
+     "value": "10nF",
+     "first": "C141",
+     "mpn": "GRM1555C1H103JE01D",
+     "stock": 29882,
+     "need": 24,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C852560",
+     "refs": 12,
+     "type": "Extended",
+     "value": "16.9k",
+     "first": "R295",
+     "mpn": "RT0402BRD0716K9L",
+     "stock": 2675,
+     "need": 24,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C98088",
+     "refs": 8,
+     "type": "Extended",
+     "value": "100nH",
+     "first": "L286",
+     "mpn": "LQW18ANR10G00D",
+     "stock": 21881,
+     "need": 16,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C284730",
+     "refs": 8,
+     "type": "Extended",
+     "value": "95.3",
+     "first": "R210",
+     "mpn": "ARG02FTC95R3",
+     "stock": 7236,
+     "need": 16,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C237166",
+     "refs": 8,
+     "type": "Extended",
+     "value": "1nF",
+     "first": "C503",
+     "mpn": "0402N102J500CT",
+     "stock": 106953,
+     "need": 16,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C84404",
+     "refs": 8,
+     "type": "Extended",
+     "value": "8.2nH",
+     "first": "L701",
+     "mpn": "LQW15AN8N2G00D",
+     "stock": 37007,
+     "need": 16,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2041629",
+     "refs": 6,
+     "type": "Extended",
+     "value": "2.2nH",
+     "first": "L293",
+     "mpn": "LQW15AN2N2G8ZD",
+     "stock": 6858,
+     "need": 12,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C88881",
+     "refs": 6,
+     "type": "Extended",
+     "value": "1.6pF",
+     "first": "C2209",
+     "mpn": "GJM1555C1H1R6WB01D",
+     "stock": 5529,
+     "need": 12,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C42389461",
+     "refs": 5,
+     "type": "Extended",
+     "value": "0.05",
+     "first": "R494",
+     "mpn": "HoYH0805-3/4W-50mR-1%",
+     "stock": 582,
+     "need": 10,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C7467482",
+     "refs": 5,
+     "type": "Extended",
+     "value": "0.56",
+     "first": "R507",
+     "mpn": "FRL2512FR560TS",
+     "stock": 28157,
+     "need": 10,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C307427",
+     "refs": 4,
+     "type": "Extended",
+     "value": "1uF",
+     "first": "C298",
+     "mpn": "CL05B105KQ5NQNC",
+     "stock": 250729,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C162651",
+     "refs": 4,
+     "type": "Extended",
+     "value": "330nH",
+     "first": "L287",
+     "mpn": "LQW18ANR33G00D",
+     "stock": 18187,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C91613",
+     "refs": 4,
+     "type": "Extended",
+     "value": "10uH",
+     "first": "L288",
+     "mpn": "LQH2MCN100K02L",
+     "stock": 5468,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C412260",
+     "refs": 4,
+     "type": "Extended",
+     "value": "1.3nH",
+     "first": "L292",
+     "mpn": "LQW15AN1N3C80D",
+     "stock": 4268,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C270603",
+     "refs": 4,
+     "type": "Extended",
+     "value": "4.02",
+     "first": "R130",
+     "mpn": "0402WGF402KTCE",
+     "stock": 2228,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C25089",
+     "refs": 4,
+     "type": "Extended",
+     "value": "20",
+     "first": "R205",
+     "mpn": "0402WGF200JTCE",
+     "stock": 342288,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C601092",
+     "refs": 4,
+     "type": "Extended",
+     "value": "0.5",
+     "first": "R505",
+     "mpn": "HoYH1206-1W-500mR-1%",
+     "stock": 118160,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C162117",
+     "refs": 4,
+     "type": "Extended",
+     "value": "68pF",
+     "first": "C2201",
+     "mpn": "GRM1555C1H680FA01D",
+     "stock": 33780,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C161306",
+     "refs": 4,
+     "type": "Extended",
+     "value": "13pF",
+     "first": "C2203",
+     "mpn": "GJM1555C1H130FB01D",
+     "stock": 1632,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C161329",
+     "refs": 4,
+     "type": "Extended",
+     "value": "5.6pF",
+     "first": "C2303",
+     "mpn": "GJM1555C1H5R6BB01D",
+     "stock": 62872,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C162114",
+     "refs": 4,
+     "type": "Extended",
+     "value": "56pF",
+     "first": "C2401",
+     "mpn": "GRM1555C1H560GA01D",
+     "stock": 13478,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C701182",
+     "refs": 4,
+     "type": "Extended",
+     "value": "27nH",
+     "first": "L2105",
+     "mpn": "LQW18AN27NG10D",
+     "stock": 2253,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2048899",
+     "refs": 4,
+     "type": "Extended",
+     "value": "17nH",
+     "first": "L2106",
+     "mpn": "LQW18AN17NG80D",
+     "stock": 3689,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C113126",
+     "refs": 4,
+     "type": "Extended",
+     "value": "43nH",
+     "first": "L2202",
+     "mpn": "LQW18AN43NG00D",
+     "stock": 24792,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C76909",
+     "refs": 4,
+     "type": "Extended",
+     "value": "0.3pF",
+     "first": "C727",
+     "mpn": "GJM1555C1HR30WB01D",
+     "stock": 131841,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C397301",
+     "refs": 4,
+     "type": "Extended",
+     "value": "0.7pF",
+     "first": "C753",
+     "mpn": "GJM1555C1HR70WB01D",
+     "stock": 56461,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C167489",
+     "refs": 4,
+     "type": "Extended",
+     "value": "9.5nH",
+     "first": "L750",
+     "mpn": "LQW15AN9N5G00D",
+     "stock": 15574,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2048575",
+     "refs": 4,
+     "type": "Extended",
+     "value": "7.6nH",
+     "first": "L751",
+     "mpn": "LQW15AN7N6G80D",
+     "stock": 6014,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2042966",
+     "refs": 4,
+     "type": "Extended",
+     "value": "39nH",
+     "first": "L754",
+     "mpn": "LQW18AN39NG80D",
+     "stock": 6769,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C25871",
+     "refs": 4,
+     "type": "Extended",
+     "value": "1.8k",
+     "first": "R713",
+     "mpn": "0402WGF1801TCE",
+     "stock": 267379,
+     "need": 8,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C185419",
+     "refs": 3,
+     "type": "Extended",
+     "value": "3.09k",
+     "first": "R514",
+     "mpn": "RC0402FR-073K09L",
+     "stock": 19889,
+     "need": 6,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2933212",
+     "refs": 2,
+     "type": "Extended",
+     "value": "37.4",
+     "first": "R102",
+     "mpn": "FRC0603F37R4TS",
+     "stock": 9476,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C478868",
+     "refs": 2,
+     "type": "Extended",
+     "value": "220",
+     "first": "R207",
+     "mpn": "PTFR0402B220RP9",
+     "stock": 45496,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2998146",
+     "refs": 2,
+     "type": "Extended",
+     "value": "71.5",
+     "first": "R211",
+     "mpn": "FRC0402F71R5TS",
+     "stock": 45056,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C326601",
+     "refs": 2,
+     "type": "Extended",
+     "value": "22k",
+     "first": "R412",
+     "mpn": "RT0402BRD0722KL",
+     "stock": 31081,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C728556",
+     "refs": 2,
+     "type": "Extended",
+     "value": "200k",
+     "first": "R460",
+     "mpn": "RT0402BRD07200KL",
+     "stock": 7632,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C237511",
+     "refs": 2,
+     "type": "Extended",
+     "value": "820pF",
+     "first": "C2101",
+     "mpn": "GRM1555C1H821GA01D",
+     "stock": 2879,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C162095",
+     "refs": 2,
+     "type": "Extended",
+     "value": "300pF",
+     "first": "C2102",
+     "mpn": "GRM1555C1H301JA01D",
+     "stock": 26140,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C22075527",
+     "refs": 2,
+     "type": "Extended",
+     "value": "1.8nF",
+     "first": "C2103",
+     "mpn": "GRM1555C1H182GA01D",
+     "stock": 3608,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C88892",
+     "refs": 2,
+     "type": "Extended",
+     "value": "3.3pF",
+     "first": "C2104",
+     "mpn": "GJM1555C1H3R3WB01D",
+     "stock": 7082,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2169817",
+     "refs": 2,
+     "type": "Extended",
+     "value": "6.8pF",
+     "first": "C2105",
+     "mpn": "GJM1555C1H6R8WB01D",
+     "stock": 4483,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2203129",
+     "refs": 2,
+     "type": "Extended",
+     "value": "4.9pF",
+     "first": "C2106",
+     "mpn": "GJM1555C1H4R9BB01D",
+     "stock": 7780,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2220884",
+     "refs": 2,
+     "type": "Extended",
+     "value": "8.6pF",
+     "first": "C2202",
+     "mpn": "GJM1555C1H8R6WB01D",
+     "stock": 1200,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C161544",
+     "refs": 2,
+     "type": "Extended",
+     "value": "27pF",
+     "first": "C2204",
+     "mpn": "GRM1555C1H270FA01D",
+     "stock": 25708,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C3843196",
+     "refs": 2,
+     "type": "Extended",
+     "value": "9.4pF",
+     "first": "C2205",
+     "mpn": "GJM1555C1H9R4WB01D",
+     "stock": 7802,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2169708",
+     "refs": 2,
+     "type": "Extended",
+     "value": "11pF",
+     "first": "C2207",
+     "mpn": "GJM1555C1H110GB01D",
+     "stock": 30199,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C88880",
+     "refs": 2,
+     "type": "Extended",
+     "value": "1.3pF",
+     "first": "C2208",
+     "mpn": "GJM1555C1H1R3WB01D",
+     "stock": 16971,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C710851",
+     "refs": 2,
+     "type": "Extended",
+     "value": "75pF",
+     "first": "C2301",
+     "mpn": "GRM1555C1H750GA01D",
+     "stock": 6297,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C161313",
+     "refs": 2,
+     "type": "Extended",
+     "value": "1.7pF",
+     "first": "C2302",
+     "mpn": "GJM1555C1H1R7BB01D",
+     "stock": 7711,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2220908",
+     "refs": 2,
+     "type": "Extended",
+     "value": "4.6pF",
+     "first": "C2305",
+     "mpn": "GJM1555C1H4R6WB01D",
+     "stock": 1106,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C76951",
+     "refs": 2,
+     "type": "Extended",
+     "value": "150pF",
+     "first": "C2306",
+     "mpn": "GRM1555C1H151JA01D",
+     "stock": 126459,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C415393",
+     "refs": 2,
+     "type": "Extended",
+     "value": "43pF",
+     "first": "C2307",
+     "mpn": "GJM1555C1H430FB01D",
+     "stock": 4388,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C415397",
+     "refs": 2,
+     "type": "Extended",
+     "value": "8.7pF",
+     "first": "C2402",
+     "mpn": "GJM1555C1H8R7BB01D",
+     "stock": 2775,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C882567",
+     "refs": 2,
+     "type": "Extended",
+     "value": "22pF",
+     "first": "C2404",
+     "mpn": "GJM1555C1H220FB01D",
+     "stock": 34270,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C3832943",
+     "refs": 2,
+     "type": "Extended",
+     "value": "9.9pF",
+     "first": "C2405",
+     "mpn": "GJM1555C1H9R9WB01D",
+     "stock": 6720,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C3853959",
+     "refs": 2,
+     "type": "Extended",
+     "value": "16pF",
+     "first": "C2407",
+     "mpn": "GJM1555C1H160FB01J",
+     "stock": 45717,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C91630",
+     "refs": 2,
+     "type": "Extended",
+     "value": "560nH",
+     "first": "L2101",
+     "mpn": "LQW18CNR56J00D",
+     "stock": 8674,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C6584860",
+     "refs": 2,
+     "type": "Extended",
+     "value": "650nH",
+     "first": "L2102",
+     "mpn": "LQW18CNR65J0HD",
+     "stock": 4978,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C5788432",
+     "refs": 2,
+     "type": "Extended",
+     "value": "8.2nH",
+     "first": "L2103",
+     "mpn": "LQW18AN8N2G80D",
+     "stock": 9332,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2050434",
+     "refs": 2,
+     "type": "Extended",
+     "value": "37nH",
+     "first": "L2104",
+     "mpn": "LQW18AN37NG80D",
+     "stock": 3700,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C7521726",
+     "refs": 2,
+     "type": "Extended",
+     "value": "3.9nH",
+     "first": "L2109",
+     "mpn": "LQW18AN3N9G80D",
+     "stock": 7062,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C86134",
+     "refs": 2,
+     "type": "Extended",
+     "value": "39nH",
+     "first": "L2203",
+     "mpn": "LQW18AN39NG00D",
+     "stock": 7904,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C113109",
+     "refs": 2,
+     "type": "Extended",
+     "value": "11nH",
+     "first": "L2204",
+     "mpn": "LQW15AN11NG00D",
+     "stock": 39150,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C1330566",
+     "refs": 2,
+     "type": "Extended",
+     "value": "8nH",
+     "first": "L2205",
+     "mpn": "LQW15AN8N0G8ZD",
+     "stock": 7459,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C6287432",
+     "refs": 2,
+     "type": "Extended",
+     "value": "9.2nH",
+     "first": "L2206",
+     "mpn": "LQW15AN9N2G8ZD",
+     "stock": 9597,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C464439",
+     "refs": 2,
+     "type": "Extended",
+     "value": "5.6nH",
+     "first": "L2207",
+     "mpn": "LQW15AN5N6B80D",
+     "stock": 15993,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C91627",
+     "refs": 2,
+     "type": "Extended",
+     "value": "6.2nH",
+     "first": "L2208",
+     "mpn": "LQW15AN6N2B00D",
+     "stock": 745,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C167478",
+     "refs": 2,
+     "type": "Extended",
+     "value": "43nH",
+     "first": "L2301",
+     "mpn": "LQW15AN43NG00D",
+     "stock": 19390,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C113110",
+     "refs": 2,
+     "type": "Extended",
+     "value": "16nH",
+     "first": "L2302",
+     "mpn": "LQW15AN16NG00D",
+     "stock": 12003,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C90642",
+     "refs": 2,
+     "type": "Extended",
+     "value": "10nH",
+     "first": "L2303",
+     "mpn": "LQW15AN10NG00D",
+     "stock": 65085,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C5788430",
+     "refs": 2,
+     "type": "Extended",
+     "value": "51nH",
+     "first": "L2402",
+     "mpn": "LQW18AN51NG80D",
+     "stock": 2552,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C76901",
+     "refs": 2,
+     "type": "Extended",
+     "value": "1.5pF",
+     "first": "C750",
+     "mpn": "GJM1555C1H1R5WB01D",
+     "stock": 43329,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C705639",
+     "refs": 2,
+     "type": "Extended",
+     "value": "75",
+     "first": "R702",
+     "mpn": "RT0402BRD0775RL",
+     "stock": 15711,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C25099",
+     "refs": 2,
+     "type": "Extended",
+     "value": "270",
+     "first": "R751",
+     "mpn": "0402WGF2700TCE",
+     "stock": 637133,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C58827",
+     "refs": 2,
+     "type": "Extended",
+     "value": "210k",
+     "first": "R753",
+     "mpn": "0402WGF2103TCE",
+     "stock": 43400,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C270642",
+     "refs": 2,
+     "type": "Extended",
+     "value": "1.5",
+     "first": "R756",
+     "mpn": "0402WGF150KTCE",
+     "stock": 7746,
+     "need": 4,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C471404",
+     "refs": 1,
+     "type": "Extended",
+     "value": "470nF",
+     "first": "C114",
+     "mpn": "GRM155R71C474KE01D",
+     "stock": 45226,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C2987940",
+     "refs": 1,
+     "type": "Extended",
+     "value": "2.2nF",
+     "first": "C120",
+     "mpn": "GRM1555C1H222GA01D",
+     "stock": 9034,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C107006",
+     "refs": 1,
+     "type": "Extended",
+     "value": "330pF",
+     "first": "C121",
+     "mpn": "CC0402JRNPO9BN331",
+     "stock": 275143,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C170182",
+     "refs": 1,
+     "type": "Extended",
+     "value": "100nF",
+     "first": "C122",
+     "mpn": "1206N104J500CT",
+     "stock": 119169,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C273344",
+     "refs": 1,
+     "type": "Extended",
+     "value": "47.5",
+     "first": "R154",
+     "mpn": "RC0402FR-0747R5L",
+     "stock": 10610,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C861155",
+     "refs": 1,
+     "type": "Extended",
+     "value": "16.7k",
+     "first": "R418",
+     "mpn": "RT0603BRD0716K7L",
+     "stock": 1508,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C137210",
+     "refs": 1,
+     "type": "Extended",
+     "value": "68",
+     "first": "R456",
+     "mpn": "RC1206FR-7W68RL",
+     "stock": 14226,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C7420010",
+     "refs": 1,
+     "type": "Extended",
+     "value": "0.02",
+     "first": "R497",
+     "mpn": "FRM121WFR020TM",
+     "stock": 553413,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C106248",
+     "refs": 1,
+     "type": "Extended",
+     "value": "1uF",
+     "first": "C542",
+     "mpn": "CC0603KRX7R7BB105",
+     "stock": 94083,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C25902",
+     "refs": 1,
+     "type": "Extended",
+     "value": "4.87k",
+     "first": "R503",
+     "mpn": "0402WGF4871TCE",
+     "stock": 102863,
+     "need": 2,
+     "thin": false,
+     "passive": true
+    },
+    {
+     "what": "C3308714",
+     "refs": 24,
+     "type": "Extended",
+     "value": "S0911-46R",
+     "first": "SH711",
+     "mpn": "S0911-46R",
+     "stock": 317,
+     "need": 48,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C19626254",
+     "refs": 16,
+     "type": "Extended",
+     "value": "ESD 0.05pF",
+     "first": "D101",
+     "mpn": "PESD0402V05",
+     "stock": 3292,
+     "need": 32,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C85833",
+     "refs": 11,
+     "type": "Extended",
+     "value": "600R@100MHz",
+     "first": "FB401",
+     "mpn": "BLM18KG601SN1D",
+     "stock": 277308,
+     "need": 22,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C496551",
+     "refs": 8,
+     "type": "Extended",
+     "value": "10-200 MHz: square, or sine +6 to +16 dBm",
+     "first": "J101",
+     "mpn": "BWSMA-KWE-Z001",
+     "stock": 93230,
+     "need": 16,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C910729",
+     "refs": 8,
+     "type": "Extended",
+     "value": "SAFFB1G56AC0F0A",
+     "first": "FL701",
+     "mpn": "SAFFB1G56AC0F0AR1X",
+     "stock": 8606,
+     "need": 16,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C6752883",
+     "refs": 8,
+     "type": "Extended",
+     "value": "BGA524N6",
+     "first": "U702",
+     "mpn": "BGA524N6E6329XTSA1",
+     "stock": 21394,
+     "need": 16,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C7832",
+     "refs": 6,
+     "type": "Extended",
+     "value": "74LVC1G08",
+     "first": "U202",
+     "mpn": "SN74LVC1G08DCKR",
+     "stock": 129187,
+     "need": 12,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2864807",
+     "refs": 6,
+     "type": "Extended",
+     "value": "TMP1075",
+     "first": "U514",
+     "mpn": "TMP1075DGKR",
+     "stock": 20540,
+     "need": 12,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C5137198",
+     "refs": 5,
+     "type": "Extended",
+     "value": "FF A",
+     "first": "J202",
+     "mpn": "BWMMCX-KE",
+     "stock": 5406,
+     "need": 10,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C19829631",
+     "refs": 4,
+     "type": "Extended",
+     "value": "74LVC1G17",
+     "first": "U402",
+     "mpn": "SN74LVC1G17DCKR",
+     "stock": 14289,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C458219",
+     "refs": 4,
+     "type": "Extended",
+     "value": "BUK98150-55A",
+     "first": "Q501",
+     "mpn": "BUK98150-55A/CUF",
+     "stock": 6223,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C699536",
+     "refs": 4,
+     "type": "Extended",
+     "value": "TMP117",
+     "first": "U505",
+     "mpn": "TMP117AIDRVR",
+     "stock": 5865,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C535146",
+     "refs": 4,
+     "type": "Extended",
+     "value": "ESD103",
+     "first": "D701",
+     "mpn": "ESD103-B1-02EL E6327",
+     "stock": 267,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C544517",
+     "refs": 4,
+     "type": "Extended",
+     "value": "HD3SS3212",
+     "first": "U711",
+     "mpn": "HD3SS3212IRKSR",
+     "stock": 3951,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2869734",
+     "refs": 4,
+     "type": "Extended",
+     "value": "LM66100",
+     "first": "U751",
+     "mpn": "LM66100DCKR",
+     "stock": 40780,
+     "need": 8,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C133065",
+     "refs": 3,
+     "type": "Extended",
+     "value": "TELEM",
+     "first": "J406",
+     "mpn": "SM06B-GHS-TB(LF)(SN)",
+     "stock": 31385,
+     "need": 6,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C5220127",
+     "refs": 3,
+     "type": "Extended",
+     "value": "TPS7A9401",
+     "first": "U404",
+     "mpn": "TPS7A9401DSCR",
+     "stock": 8483,
+     "need": 6,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2834808",
+     "refs": 2,
+     "type": "Extended",
+     "value": "ETC1-1-13",
+     "first": "T201",
+     "mpn": "ETC1-1-13TR",
+     "stock": 1429,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C77131",
+     "refs": 2,
+     "type": "Extended",
+     "value": "10k NTC",
+     "first": "TH201",
+     "mpn": "NCP15XH103F03RC",
+     "stock": 302438,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C470929",
+     "refs": 2,
+     "type": "Extended",
+     "value": "PE43711",
+     "first": "U204",
+     "mpn": "PE43711B-Z",
+     "stock": 901,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C9382",
+     "refs": 2,
+     "type": "Extended",
+     "value": "74LVC1T45",
+     "first": "U401",
+     "mpn": "SN74LVC1T45DCKR",
+     "stock": 10448,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C181255",
+     "refs": 2,
+     "type": "Extended",
+     "value": "INA3221",
+     "first": "U410",
+     "mpn": "INA3221AIRGVR",
+     "stock": 4498,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2670434",
+     "refs": 2,
+     "type": "Extended",
+     "value": "ADS112C04",
+     "first": "U416",
+     "mpn": "ADS112C04IRTER",
+     "stock": 886,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C50714",
+     "refs": 2,
+     "type": "Extended",
+     "value": "74LVC2G17",
+     "first": "U904",
+     "mpn": "SN74LVC2G17DCKR",
+     "stock": 27666,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2149871",
+     "refs": 2,
+     "type": "Extended",
+     "value": "TPS22975N",
+     "first": "U516",
+     "mpn": "TPS22975NDSGR",
+     "stock": 3826,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2683448",
+     "refs": 2,
+     "type": "Extended",
+     "value": "LFCG-1200+",
+     "first": "FL2201",
+     "mpn": "LFCG-1200+",
+     "stock": 408,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C37361",
+     "refs": 2,
+     "type": "Extended",
+     "value": "74LVC2G14",
+     "first": "U208",
+     "mpn": "SN74LVC2G14DCKR",
+     "stock": 3657,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C83571",
+     "refs": 2,
+     "type": "Extended",
+     "value": "2N7002DW",
+     "first": "Q750",
+     "mpn": "2N7002DW-7-F",
+     "stock": 291816,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C55266",
+     "refs": 2,
+     "type": "Extended",
+     "value": "TPS2553",
+     "first": "U750",
+     "mpn": "TPS2553DBVR",
+     "stock": 17430,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C880333",
+     "refs": 2,
+     "type": "Extended",
+     "value": "TCA4307",
+     "first": "U903",
+     "mpn": "TCA4307DGKR",
+     "stock": 7268,
+     "need": 4,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2665711",
+     "refs": 1,
+     "type": "Extended",
+     "value": "LMX2572",
+     "first": "U102",
+     "mpn": "LMX2572RHAR",
+     "stock": 1376,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C514318",
+     "refs": 1,
+     "type": "Extended",
+     "value": "ADCLK944",
+     "first": "U103",
+     "mpn": "ADCLK944BCPZ-R7",
+     "stock": 160,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2985730",
+     "refs": 1,
+     "type": "Extended",
+     "value": "LMK1D1204",
+     "first": "U104",
+     "mpn": "LMK1D1204RGTR",
+     "stock": 679,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C38204",
+     "refs": 1,
+     "type": "Extended",
+     "value": "SN65LVDS2",
+     "first": "U105",
+     "mpn": "SN65LVDS2DBVR",
+     "stock": 3191,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C398358",
+     "refs": 1,
+     "type": "Extended",
+     "value": "TLV9061",
+     "first": "U108",
+     "mpn": "TLV9061IDBVR",
+     "stock": 243920,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C135342",
+     "refs": 1,
+     "type": "Extended",
+     "value": "2A PTC",
+     "first": "F401",
+     "mpn": "ASMD1206-200",
+     "stock": 34620,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C529343",
+     "refs": 1,
+     "type": "Extended",
+     "value": "STM32G071CBU6",
+     "first": "U407",
+     "mpn": "STM32G071CBU6",
+     "stock": 1063,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2867992",
+     "refs": 1,
+     "type": "Extended",
+     "value": "ADS7128",
+     "first": "U412",
+     "mpn": "ADS7128IRTER",
+     "stock": 478,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C3664478",
+     "refs": 1,
+     "type": "Extended",
+     "value": "BME688",
+     "first": "U413",
+     "mpn": "BME688",
+     "stock": 3855,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C2655100",
+     "refs": 1,
+     "type": "Extended",
+     "value": "LSM6DSO",
+     "first": "U414",
+     "mpn": "LSM6DSOTR",
+     "stock": 21631,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C779410",
+     "refs": 1,
+     "type": "Extended",
+     "value": "TLV9064",
+     "first": "U501",
+     "mpn": "TLV9064IPWR",
+     "stock": 23367,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    },
+    {
+     "what": "C186700",
+     "refs": 1,
+     "type": "Extended",
+     "value": "LP5907-2.8",
+     "first": "U901",
+     "mpn": "LP5907MFX-2.8/NOPB",
+     "stock": 3212,
+     "need": 2,
+     "thin": false,
+     "passive": false
+    }
+   ]
+  },
+  "fiducials": {
+   "status": "PASS",
+   "fails": 0,
+   "total": null,
+   "summary": "fiducials: 3 front, 3 back (SMD parts: 690 front, 287 back); 0 BGAs and parts at 0.4 mm pitch or less, and 26 at 0.5 mm, without two local ones",
+   "rows": [
+    {
+     "what": "U102",
+     "part": "LMX2572",
+     "pitch": 0.5,
+     "pads": 41,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U303",
+     "part": "ADL5904",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U811",
+     "part": "HD3SS3212",
+     "pitch": 0.5,
+     "pads": 21,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U711",
+     "part": "HD3SS3212",
+     "pitch": 0.5,
+     "pads": 21,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U307",
+     "part": "PE42540",
+     "pitch": 0.5,
+     "pads": 33,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U810",
+     "part": "NB7V52M",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U304",
+     "part": "PE43711",
+     "pitch": 0.5,
+     "pads": 25,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U207",
+     "part": "PE42540",
+     "pitch": 0.5,
+     "pads": 33,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U710",
+     "part": "NB7V52M",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U201",
+     "part": "NB7V52M",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U103",
+     "part": "ADCLK944",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U301",
+     "part": "NB7V52M",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U407",
+     "part": "STM32G071CBU6",
+     "pitch": 0.5,
+     "pads": 49,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U204",
+     "part": "PE43711",
+     "pitch": 0.5,
+     "pads": 25,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U203",
+     "part": "ADL5904",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U206",
+     "part": "PE42540",
+     "pitch": 0.5,
+     "pads": 33,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U306",
+     "part": "PE42540",
+     "pitch": 0.5,
+     "pads": 33,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U104",
+     "part": "LMK1D1204",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "F",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U106",
+     "part": "ADL5904",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U416",
+     "part": "ADS112C04",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U107",
+     "part": "ADL5904",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U417",
+     "part": "ADS112C04",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "J1",
+     "part": "SYZYGY TXR-2 (Brain-1 Port B)",
+     "pitch": 0.5,
+     "pads": 44,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U412",
+     "part": "ADS7128",
+     "pitch": 0.5,
+     "pads": 17,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U812",
+     "part": "HD3SS3212",
+     "pitch": 0.5,
+     "pads": 21,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    },
+    {
+     "what": "U712",
+     "part": "HD3SS3212",
+     "pitch": 0.5,
+     "pads": 21,
+     "local_fiducials": 0,
+     "side": "B",
+     "bga": false,
+     "why": "fewer than two fiducials within 6 mm of its courtyard",
+     "info": true
+    }
+   ]
+  },
+  "netclass": {
+   "status": "PASS",
+   "fails": 0,
+   "total": 662,
+   "summary": "7 classes; nets by class: Default 483, RF 128, Heater 20, DIFF 18, Power 9, Power_5V 3, GND 1; 1 patterns match no net",
+   "rows": [
+    {
+     "what": "/CLK_S0_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/CLK_S0_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/CLK_S1_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/CLK_S1_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Control: connector, power, pMCU/FF_NTC_A_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Control: connector, power, pMCU/FF_NTC_A_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Control: connector, power, pMCU/FF_NTC_B_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Control: connector, power, pMCU/FF_NTC_B_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Control: connector, power, pMCU/S_ALERT_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/GNSS: front ends, samplers, RX muxes/G0_LDUM_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/GNSS: front ends, samplers, RX muxes/G0_LDUM_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/GNSS: front ends, samplers, RX muxes/G1_LDUM_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/GNSS: front ends, samplers, RX muxes/G1_LDUM_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Heaters and sensors/THERM_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/INJ0_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/INJ0_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/INJ1_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/INJ1_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/LOOP0_T_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/LOOP0_T_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/LOOP1_T_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/LOOP1_T_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Signal: clock, retiming, output chains/REFCLK2_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Signal: clock, retiming, output chains/REFCLK2_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Signal: clock, retiming, output chains/REF_SQIN_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Signal: clock, retiming, output chains/SQ_N",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "/Signal: clock, retiming, output chains/SQ_P",
+     "why": "named like a pair leg, in class Default",
+     "info": true
+    },
+    {
+     "what": "class Power",
+     "why": "1783 of 2536 segments narrower than the class's 0.500 mm",
+     "info": true
+    },
+    {
+     "what": "class GND",
+     "why": "1465 of 1465 segments narrower than the class's 0.500 mm",
+     "info": true
+    },
+    {
+     "what": "class DIFF",
+     "why": "297 of 710 segments narrower than the class's 0.200 mm",
+     "info": true
+    },
+    {
+     "what": "class Power_5V",
+     "why": "257 of 366 segments narrower than the class's 0.800 mm",
+     "info": true
+    },
+    {
+     "what": "class RF",
+     "why": "178 of 398 segments narrower than the class's 0.290 mm",
+     "info": true
+    },
+    {
+     "what": "class Heater",
+     "why": "175 of 332 segments narrower than the class's 0.600 mm",
+     "info": true
+    }
+   ]
+  }
+ }
+}

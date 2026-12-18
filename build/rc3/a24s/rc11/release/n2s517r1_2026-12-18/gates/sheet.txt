@@ -1,0 +1,1 @@
+translate_board --check: DroneChirp-TXR.kicad_pcb is on User 140 x 235 mm with its outline's corner at (25, 15); the sheet that hugs it is 140 x 235 mm with the corner at (25, 15): the same

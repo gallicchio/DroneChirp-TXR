@@ -1,0 +1,1 @@
+ok: busy 2 + 4 <= 26 of 32 cores; mem avail 94G >= 38G

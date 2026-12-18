@@ -1,0 +1,2308 @@
+{
+ "board": "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb",
+ "name": "DroneChirp-TXR",
+ "origin": [
+  25.0,
+  25.0
+ ],
+ "patches": [],
+ "step": 0.25,
+ "margin": 0.3,
+ "min_mm": 1.0,
+ "stretches": [
+  {
+   "pair": "TX clock, lane 1 (Q2 to U301 CLK)",
+   "leg": "P",
+   "net": "CLK_Q2P",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 1.23,
+   "w": 0.15,
+   "a": [
+    45.01,
+    65.95
+   ],
+   "b": [
+    45.65,
+    65.31
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "TX clock, lane 1 (Q2 to U301 CLK)",
+   "leg": "P",
+   "net": "Net-(U301-CLK)",
+   "layer": "F.Cu",
+   "state": "edge",
+   "mm": 1.21,
+   "w": 0.29,
+   "a": [
+    64.03,
+    62.06
+   ],
+   "b": [
+    64.76,
+    62.55
+   ],
+   "above": null,
+   "above_mm": null,
+   "below": "In1.Cu",
+   "below_mm": 0.2104,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "F_x_In1_w29"
+  },
+  {
+   "pair": "sampler clock, lane 0 (Q1 to U710 CLK)",
+   "leg": "P",
+   "net": "G0_CK",
+   "layer": "F.Cu",
+   "state": "edge",
+   "mm": 1.45,
+   "w": 0.2,
+   "a": [
+    34.35,
+    66.76
+   ],
+   "b": [
+    34.35,
+    65.55
+   ],
+   "above": null,
+   "above_mm": null,
+   "below": "In1.Cu",
+   "below_mm": 0.2104,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "F_x_In1"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "P",
+   "net": "REFCLK_P",
+   "layer": "B.Cu",
+   "state": "none",
+   "mm": 16.92,
+   "w": 0.2,
+   "a": [
+    41.12,
+    30.2
+   ],
+   "b": [
+    40.43,
+    40.93
+   ],
+   "above": "In3.Cu",
+   "above_mm": 0.6256,
+   "below": null,
+   "below_mm": null,
+   "above_share": 0.58,
+   "own_fill_mm": null,
+   "cls": "B_In3_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "P",
+   "net": "REFCLK_P",
+   "layer": "B.Cu",
+   "state": "edge",
+   "mm": 1.26,
+   "w": 0.2,
+   "a": [
+    41.12,
+    28.94
+   ],
+   "b": [
+    41.12,
+    29.95
+   ],
+   "above": "In4.Cu",
+   "above_mm": 0.2104,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "B_In4_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "P",
+   "net": "REFCLK_P",
+   "layer": "B.Cu",
+   "state": "edge",
+   "mm": 1.05,
+   "w": 0.2,
+   "a": [
+    39.24,
+    15.0
+   ],
+   "b": [
+    38.5,
+    14.9
+   ],
+   "above": "In4.Cu",
+   "above_mm": 0.2104,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "B_In4_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "P",
+   "net": "REFCLK_P",
+   "layer": "B.Cu",
+   "state": "edge",
+   "mm": 1.02,
+   "w": 0.2,
+   "a": [
+    42.43,
+    15.47
+   ],
+   "b": [
+    42.52,
+    16.19
+   ],
+   "above": "In4.Cu",
+   "above_mm": 0.2104,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "B_In4_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "P",
+   "net": "REFCLK_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.76,
+   "w": 0.15,
+   "a": [
+    46.44,
+    55.46
+   ],
+   "b": [
+    47.51,
+    56.52
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.75,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "N",
+   "net": "REFCLK_N",
+   "layer": "B.Cu",
+   "state": "none",
+   "mm": 11.37,
+   "w": 0.2,
+   "a": [
+    41.48,
+    30.25
+   ],
+   "b": [
+    40.95,
+    40.9
+   ],
+   "above": "In3.Cu",
+   "above_mm": 0.6256,
+   "below": null,
+   "below_mm": null,
+   "above_share": 0.68,
+   "own_fill_mm": null,
+   "cls": "B_In3_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "N",
+   "net": "REFCLK_N",
+   "layer": "B.Cu",
+   "state": "edge",
+   "mm": 1.21,
+   "w": 0.2,
+   "a": [
+    53.28,
+    66.72
+   ],
+   "b": [
+    53.28,
+    67.69
+   ],
+   "above": "In4.Cu",
+   "above_mm": 0.2104,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "B_In4_x"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "N",
+   "net": "REFCLK_N",
+   "layer": "B.Cu",
+   "state": "edge",
+   "mm": 1.52,
+   "w": 0.15,
+   "a": [
+    37.72,
+    9.19
+   ],
+   "b": [
+    38.5,
+    8.6
+   ],
+   "above": "In4.Cu",
+   "above_mm": 0.2104,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "B_In4_x_w15"
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "leg": "N",
+   "net": "REFCLK_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.76,
+   "w": 0.15,
+   "a": [
+    46.92,
+    55.51
+   ],
+   "b": [
+    47.99,
+    56.58
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "P",
+   "net": "P2C_CLK_P",
+   "layer": "B.Cu",
+   "state": "none",
+   "mm": 16.99,
+   "w": 0.2,
+   "a": [
+    50.0,
+    20.18
+   ],
+   "b": [
+    65.04,
+    24.29
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.8436,
+   "below": null,
+   "below_mm": null,
+   "above_share": 0.94,
+   "own_fill_mm": 0.75,
+   "cls": "B_In2_x"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "P",
+   "net": "P2C_CLK_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 15.21,
+   "w": 0.15,
+   "a": [
+    63.65,
+    40.86
+   ],
+   "b": [
+    66.15,
+    26.93
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_x_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "P",
+   "net": "P2C_CLK_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.25,
+   "w": 0.15,
+   "a": [
+    63.21,
+    65.88
+   ],
+   "b": [
+    63.65,
+    65.06
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "P",
+   "net": "P2C_CLK_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.74,
+   "w": 0.15,
+   "a": [
+    61.97,
+    67.11
+   ],
+   "b": [
+    63.03,
+    66.05
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "N",
+   "net": "P2C_CLK_N",
+   "layer": "B.Cu",
+   "state": "none",
+   "mm": 17.26,
+   "w": 0.2,
+   "a": [
+    65.37,
+    24.13
+   ],
+   "b": [
+    50.15,
+    19.82
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.8436,
+   "below": null,
+   "below_mm": null,
+   "above_share": 0.94,
+   "own_fill_mm": 0.5,
+   "cls": "B_In2_x"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "N",
+   "net": "P2C_CLK_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 15.21,
+   "w": 0.15,
+   "a": [
+    66.45,
+    27.06
+   ],
+   "b": [
+    63.95,
+    40.99
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_x_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "N",
+   "net": "P2C_CLK_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.25,
+   "w": 0.15,
+   "a": [
+    63.16,
+    66.36
+   ],
+   "b": [
+    63.86,
+    65.65
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "leg": "N",
+   "net": "P2C_CLK_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.75,
+   "w": 0.15,
+   "a": [
+    63.95,
+    47.72
+   ],
+   "b": [
+    63.95,
+    46.23
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "reference squarer to PLL OSCin (200 MHz, the top of REF IN's range)",
+   "leg": "N",
+   "net": "Net-(U102-OSCinM)",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.75,
+   "w": 0.2,
+   "a": [
+    39.4,
+    89.83
+   ],
+   "b": [
+    39.4,
+    88.33
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.25,
+   "cls": "In3_In1_In4_f"
+  },
+  {
+   "pair": "REF_OUT2 to the LVDS receiver (200 MHz)",
+   "leg": "P",
+   "net": "REF_OUT2P",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 1.03,
+   "w": 0.15,
+   "a": [
+    39.8,
+    91.6
+   ],
+   "b": [
+    39.08,
+    91.7
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "REF_OUT2 to the LVDS receiver (200 MHz)",
+   "leg": "P",
+   "net": "REF_OUT2P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 1.49,
+   "w": 0.15,
+   "a": [
+    35.86,
+    91.7
+   ],
+   "b": [
+    34.62,
+    91.7
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.25,
+   "cls": "In2_In1_In4_f_w15"
+  },
+  {
+   "pair": "REF_OUT2 to the LVDS receiver (200 MHz)",
+   "leg": "N",
+   "net": "REF_OUT2N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 4.47,
+   "w": 0.15,
+   "a": [
+    33.3,
+    90.5
+   ],
+   "b": [
+    37.38,
+    90.8
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.25,
+   "cls": "In2_In1_In4_f_w15"
+  },
+  {
+   "pair": "REF_OUT2 to the LVDS receiver (200 MHz)",
+   "leg": "N",
+   "net": "REF_OUT2N",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 1.21,
+   "w": 0.15,
+   "a": [
+    37.59,
+    90.71
+   ],
+   "b": [
+    38.27,
+    90.03
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "TX0_P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 8.48,
+   "w": 0.15,
+   "a": [
+    14.55,
+    32.53
+   ],
+   "b": [
+    16.35,
+    37.8
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "B.Cu",
+   "below_mm": 0.8436,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "TX0_P",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 1.3,
+   "w": 0.15,
+   "a": [
+    15.65,
+    39.67
+   ],
+   "b": [
+    15.65,
+    38.63
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "TX0_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 27.09,
+   "w": 0.15,
+   "a": [
+    15.15,
+    29.82
+   ],
+   "b": [
+    28.11,
+    8.68
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "B.Cu",
+   "below_mm": 0.6256,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "TX0_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 2.01,
+   "w": 0.15,
+   "a": [
+    28.64,
+    8.15
+   ],
+   "b": [
+    29.88,
+    6.9
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "B.Cu",
+   "below_mm": 0.6256,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "TX0_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.26,
+   "w": 0.15,
+   "a": [
+    32.02,
+    4.77
+   ],
+   "b": [
+    32.73,
+    4.06
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "P",
+   "net": "Net-(U201-D_N)",
+   "layer": "F.Cu",
+   "state": "edge",
+   "mm": 1.28,
+   "w": 0.2,
+   "a": [
+    14.7,
+    59.4
+   ],
+   "b": [
+    15.02,
+    60.29
+   ],
+   "above": null,
+   "above_mm": null,
+   "below": "In1.Cu",
+   "below_mm": 0.2104,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "F_x_In1"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "N",
+   "net": "TX0_N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 8.39,
+   "w": 0.15,
+   "a": [
+    16.8,
+    37.63
+   ],
+   "b": [
+    14.85,
+    32.55
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "B.Cu",
+   "below_mm": 0.8436,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "N",
+   "net": "TX0_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 2.48,
+   "w": 0.15,
+   "a": [
+    15.45,
+    29.83
+   ],
+   "b": [
+    15.45,
+    27.6
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "N",
+   "net": "TX0_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 24.04,
+   "w": 0.15,
+   "a": [
+    15.45,
+    27.35
+   ],
+   "b": [
+    28.32,
+    8.89
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "B.Cu",
+   "below_mm": 0.6256,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "N",
+   "net": "TX0_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.76,
+   "w": 0.15,
+   "a": [
+    28.86,
+    8.36
+   ],
+   "b": [
+    29.92,
+    7.29
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "B.Cu",
+   "below_mm": 0.6256,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_B_w15"
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "leg": "N",
+   "net": "TX0_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.98,
+   "w": 0.15,
+   "a": [
+    32.05,
+    5.16
+   ],
+   "b": [
+    33.3,
+    3.95
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 6.72,
+   "w": 0.15,
+   "a": [
+    63.37,
+    28.98
+   ],
+   "b": [
+    63.45,
+    35.43
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_x_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.01,
+   "w": 0.15,
+   "a": [
+    47.62,
+    10.73
+   ],
+   "b": [
+    48.15,
+    11.26
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.23,
+   "w": 0.15,
+   "a": [
+    43.32,
+    9.75
+   ],
+   "b": [
+    44.31,
+    9.75
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.23,
+   "w": 0.15,
+   "a": [
+    45.04,
+    9.75
+   ],
+   "b": [
+    46.02,
+    9.75
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.75,
+   "w": 0.15,
+   "a": [
+    49.45,
+    20.94
+   ],
+   "b": [
+    49.45,
+    22.44
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 2.02,
+   "w": 0.15,
+   "a": [
+    49.86,
+    28.47
+   ],
+   "b": [
+    51.6,
+    28.55
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.74,
+   "w": 0.15,
+   "a": [
+    39.22,
+    7.73
+   ],
+   "b": [
+    40.27,
+    8.78
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.26,
+   "w": 0.15,
+   "a": [
+    46.73,
+    9.84
+   ],
+   "b": [
+    47.44,
+    10.55
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.96,
+   "w": 0.15,
+   "a": [
+    41.36,
+    9.75
+   ],
+   "b": [
+    43.08,
+    9.75
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.07,
+   "w": 0.15,
+   "a": [
+    49.15,
+    18.76
+   ],
+   "b": [
+    49.45,
+    19.44
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "P",
+   "net": "TX1_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.09,
+   "w": 0.15,
+   "a": [
+    49.25,
+    15.85
+   ],
+   "b": [
+    48.95,
+    15.1
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 6.79,
+   "w": 0.15,
+   "a": [
+    63.75,
+    35.14
+   ],
+   "b": [
+    63.5,
+    28.69
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": null,
+   "below_mm": null,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_x_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 1.27,
+   "w": 0.15,
+   "a": [
+    63.75,
+    35.39
+   ],
+   "b": [
+    63.75,
+    36.41
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.24,
+   "w": 0.15,
+   "a": [
+    49.25,
+    12.3
+   ],
+   "b": [
+    48.81,
+    11.49
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 2.21,
+   "w": 0.15,
+   "a": [
+    43.69,
+    9.45
+   ],
+   "b": [
+    45.66,
+    9.45
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.01,
+   "w": 0.15,
+   "a": [
+    47.56,
+    10.25
+   ],
+   "b": [
+    48.1,
+    10.78
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 2.25,
+   "w": 0.15,
+   "a": [
+    49.75,
+    20.56
+   ],
+   "b": [
+    49.75,
+    22.56
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 2.03,
+   "w": 0.15,
+   "a": [
+    39.11,
+    7.2
+   ],
+   "b": [
+    40.37,
+    8.46
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.0,
+   "w": 0.15,
+   "a": [
+    49.75,
+    19.56
+   ],
+   "b": [
+    49.75,
+    20.31
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 4.25,
+   "w": 0.15,
+   "a": [
+    49.75,
+    22.81
+   ],
+   "b": [
+    49.75,
+    26.81
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "leg": "N",
+   "net": "TX1_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 1.98,
+   "w": 0.15,
+   "a": [
+    49.98,
+    28.17
+   ],
+   "b": [
+    51.7,
+    28.25
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "GTP RX0 (mux U711 to J1)",
+   "leg": "P",
+   "net": "RX0_P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 21.1,
+   "w": 0.15,
+   "a": [
+    34.05,
+    15.01
+   ],
+   "b": [
+    39.15,
+    32.94
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX0 (mux U711 to J1)",
+   "leg": "N",
+   "net": "RX0_N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 20.19,
+   "w": 0.15,
+   "a": [
+    34.35,
+    14.94
+   ],
+   "b": [
+    39.45,
+    32.78
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "leg": "P",
+   "net": "RX1_P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 18.03,
+   "w": 0.15,
+   "a": [
+    41.75,
+    32.76
+   ],
+   "b": [
+    37.56,
+    17.07
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "leg": "P",
+   "net": "RX1_P",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 3.24,
+   "w": 0.15,
+   "a": [
+    41.75,
+    42.5
+   ],
+   "b": [
+    41.75,
+    45.49
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.75,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "leg": "N",
+   "net": "RX1_N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 18.28,
+   "w": 0.15,
+   "a": [
+    42.05,
+    32.89
+   ],
+   "b": [
+    37.86,
+    16.95
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.75,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "leg": "N",
+   "net": "RX1_N",
+   "layer": "In2.Cu",
+   "state": "one-sided",
+   "mm": 3.49,
+   "w": 0.15,
+   "a": [
+    42.05,
+    42.12
+   ],
+   "b": [
+    42.05,
+    45.37
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In4.Cu",
+   "below_mm": 0.618,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In2_In1_In4_w15"
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "leg": "N",
+   "net": "RX1_N",
+   "layer": "In2.Cu",
+   "state": "edge",
+   "mm": 7.24,
+   "w": 0.15,
+   "a": [
+    42.05,
+    34.89
+   ],
+   "b": [
+    42.05,
+    41.87
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.4,
+   "below": "In3.Cu",
+   "below_mm": 0.2028,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In2_In1_In3_w15"
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "leg": "P",
+   "net": "LOOP0_P",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 4.77,
+   "w": 0.15,
+   "a": [
+    37.05,
+    64.61
+   ],
+   "b": [
+    35.67,
+    68.05
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "leg": "P",
+   "net": "LOOP0_P",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.02,
+   "w": 0.15,
+   "a": [
+    37.05,
+    63.59
+   ],
+   "b": [
+    37.05,
+    64.36
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In3_In1_In4_w15"
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "leg": "N",
+   "net": "LOOP0_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 4.0,
+   "w": 0.15,
+   "a": [
+    36.92,
+    68.09
+   ],
+   "b": [
+    33.27,
+    68.35
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "leg": "N",
+   "net": "LOOP0_N",
+   "layer": "In3.Cu",
+   "state": "edge",
+   "mm": 2.94,
+   "w": 0.15,
+   "a": [
+    37.66,
+    61.76
+   ],
+   "b": [
+    40.1,
+    61.71
+   ],
+   "above": "In2.Cu",
+   "above_mm": 0.2028,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": null,
+   "cls": "In3_In2_In4_w15"
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "leg": "N",
+   "net": "LOOP0_N",
+   "layer": "In3.Cu",
+   "state": "one-sided",
+   "mm": 1.27,
+   "w": 0.15,
+   "a": [
+    37.35,
+    63.72
+   ],
+   "b": [
+    37.35,
+    64.74
+   ],
+   "above": "In1.Cu",
+   "above_mm": 0.618,
+   "below": "In4.Cu",
+   "below_mm": 0.4,
+   "above_share": 1.0,
+   "own_fill_mm": 0.5,
+   "cls": "In3_In1_In4_w15"
+  }
+ ],
+ "pairs": [
+  {
+   "pair": "TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)",
+   "kind": "clock",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 2.05,
+     "N": 2.03,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "F.Cu": {
+     "P": 2.52,
+     "N": 2.76,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "In2.Cu": {
+     "P": 23.07,
+     "N": 24.47,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.0
+  },
+  {
+   "pair": "TX clock, lane 1 (Q2 to U301 CLK)",
+   "kind": "clock",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 5.64,
+     "N": 4.0,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.84
+    },
+    "In2.Cu": {
+     "P": 21.0,
+     "N": 22.66,
+     "none": 0.0,
+     "one_sided": 0.63,
+     "edge": 1.13
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.77,
+   "longest_edge_mm": 1.23
+  },
+  {
+   "pair": "sampler clock, lane 0 (Q1 to U710 CLK)",
+   "kind": "clock",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 6.08,
+     "N": 6.09,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.94
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 1.45
+  },
+  {
+   "pair": "sampler clock, lane 1 (Q3 to U810 CLK)",
+   "kind": "clock",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 7.69,
+     "N": 7.51,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.13
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.75
+  },
+  {
+   "pair": "PLL RFoutA to ADCLK944 CLK",
+   "kind": "clock",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 4.42,
+     "N": 4.37,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.62
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.7
+  },
+  {
+   "pair": "PLL RFoutB to LMK1D1204 IN0",
+   "kind": "clock",
+   "rate": 117187500.0,
+   "layers": {
+    "F.Cu": {
+     "P": 6.57,
+     "N": 11.69,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.47
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.51
+  },
+  {
+   "pair": "REFCLK (LMK1D1204 OUT0 to J1)",
+   "kind": "clock",
+   "rate": 117187500.0,
+   "layers": {
+    "B.Cu": {
+     "P": 70.59,
+     "N": 61.36,
+     "none": 14.15,
+     "one_sided": 0.0,
+     "edge": 7.86
+    },
+    "F.Cu": {
+     "P": 2.31,
+     "N": 6.4,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.76
+    },
+    "In3.Cu": {
+     "P": 9.03,
+     "N": 9.48,
+     "none": 0.0,
+     "one_sided": 1.76,
+     "edge": 0.76
+    }
+   },
+   "longest_none_mm": 16.92,
+   "longest_one_sided_mm": 1.76,
+   "longest_edge_mm": 1.52
+  },
+  {
+   "pair": "P2C_CLK (OUT1 to J1)",
+   "kind": "clock",
+   "rate": 117187500.0,
+   "layers": {
+    "B.Cu": {
+     "P": 32.7,
+     "N": 32.8,
+     "none": 17.12,
+     "one_sided": 0.0,
+     "edge": 1.27
+    },
+    "F.Cu": {
+     "P": 0.8,
+     "N": 3.01,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.14
+    },
+    "In3.Cu": {
+     "P": 47.62,
+     "N": 45.65,
+     "none": 0.0,
+     "one_sided": 16.33,
+     "edge": 5.36
+    }
+   },
+   "longest_none_mm": 17.26,
+   "longest_one_sided_mm": 15.21,
+   "longest_edge_mm": 1.75
+  },
+  {
+   "pair": "REFCLK2 (OUT2 to its test jack, N to its 49.9 ohm)",
+   "kind": "clock",
+   "rate": 117187500.0,
+   "layers": {
+    "B.Cu": {
+     "P": 4.41,
+     "N": 0.69,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.12
+    },
+    "In3.Cu": {
+     "P": 2.47,
+     "N": 0.0,
+     "none": 0.0,
+     "one_sided": 0.12,
+     "edge": 0.38
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.24,
+   "longest_edge_mm": 0.77
+  },
+  {
+   "pair": "reference squarer to PLL OSCin (200 MHz, the top of REF IN's range)",
+   "kind": "clock",
+   "rate": 200000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 0.48,
+     "N": 5.54,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "F.Cu": {
+     "P": 11.73,
+     "N": 1.68,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.23
+    },
+    "In3.Cu": {
+     "P": 0.5,
+     "N": 4.02,
+     "none": 0.0,
+     "one_sided": 1.51,
+     "edge": 0.51
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 1.75,
+   "longest_edge_mm": 0.97
+  },
+  {
+   "pair": "REF_OUT2 to the LVDS receiver (200 MHz)",
+   "kind": "clock",
+   "rate": 200000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 0.49,
+     "N": 1.06,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "F.Cu": {
+     "P": 0.0,
+     "N": 3.17,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "In2.Cu": {
+     "P": 20.03,
+     "N": 18.39,
+     "none": 0.0,
+     "one_sided": 5.59,
+     "edge": 3.24
+    },
+    "In3.Cu": {
+     "P": 0.0,
+     "N": 0.25,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 4.47,
+   "longest_edge_mm": 1.21
+  },
+  {
+   "pair": "GTP TX0 (J1 to U201 D)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 34.1,
+     "N": 33.56,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.14
+    },
+    "In2.Cu": {
+     "P": 12.63,
+     "N": 13.16,
+     "none": 0.0,
+     "one_sided": 8.58,
+     "edge": 0.65
+    },
+    "In3.Cu": {
+     "P": 34.09,
+     "N": 33.75,
+     "none": 0.5,
+     "one_sided": 29.07,
+     "edge": 2.72
+    }
+   },
+   "longest_none_mm": 0.5,
+   "longest_one_sided_mm": 27.09,
+   "longest_edge_mm": 2.48
+  },
+  {
+   "pair": "GTP TX1 (J1 to U301 D)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 22.61,
+     "N": 23.52,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.25
+    },
+    "In2.Cu": {
+     "P": 8.22,
+     "N": 8.57,
+     "none": 0.0,
+     "one_sided": 6.76,
+     "edge": 0.88
+    },
+    "In3.Cu": {
+     "P": 42.2,
+     "N": 42.06,
+     "none": 0.0,
+     "one_sided": 10.56,
+     "edge": 12.24
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 6.79,
+   "longest_edge_mm": 4.25
+  },
+  {
+   "pair": "GTP RX0 (mux U711 to J1)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 1.6,
+     "N": 1.71,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.09
+    },
+    "F.Cu": {
+     "P": 0.83,
+     "N": 0.86,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "In2.Cu": {
+     "P": 45.78,
+     "N": 44.9,
+     "none": 0.0,
+     "one_sided": 21.4,
+     "edge": 0.75
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 21.1,
+   "longest_edge_mm": 0.76
+  },
+  {
+   "pair": "GTP RX1 (mux U811 to J1)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 3.91,
+     "N": 3.94,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.37
+    },
+    "F.Cu": {
+     "P": 3.45,
+     "N": 3.52,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "In2.Cu": {
+     "P": 52.78,
+     "N": 52.76,
+     "none": 0.0,
+     "one_sided": 22.89,
+     "edge": 5.36
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 18.28,
+   "longest_edge_mm": 7.24
+  },
+  {
+   "pair": "loopback, lane 0 (U201 Q to tap switch U712)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 0.27,
+     "N": 0.27,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "F.Cu": {
+     "P": 6.16,
+     "N": 6.16,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.38
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.5
+  },
+  {
+   "pair": "loopback, lane 1 (U301 Q to tap switch U812)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 0.27,
+     "N": 0.27,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "F.Cu": {
+     "P": 6.16,
+     "N": 6.16,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.37
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.5
+  },
+  {
+   "pair": "loop line, lane 0 (U712 B0 to mux U711 B0)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 7.59,
+     "N": 11.75,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    },
+    "In3.Cu": {
+     "P": 31.35,
+     "N": 28.45,
+     "none": 0.0,
+     "one_sided": 1.65,
+     "edge": 8.64
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 1.27,
+   "longest_edge_mm": 4.77
+  },
+  {
+   "pair": "loop line, lane 1 (U812 B0 to mux U811 B0)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "B.Cu": {
+     "P": 12.19,
+     "N": 12.69,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 1.68
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.75
+  },
+  {
+   "pair": "sampler 0 output to mux U711",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 0.24,
+     "N": 0.72,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.0
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.0
+  },
+  {
+   "pair": "sampler 1 output to mux U811",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 1.49,
+     "N": 3.21,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.24
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.49
+  },
+  {
+   "pair": "TX flip-flop A legs (U201 Q to the balun)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 7.42,
+     "N": 7.42,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.63
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.5
+  },
+  {
+   "pair": "TX flip-flop B legs (U301 Q to the balun)",
+   "kind": "data",
+   "rate": 3750000000.0,
+   "layers": {
+    "F.Cu": {
+     "P": 7.17,
+     "N": 7.17,
+     "none": 0.0,
+     "one_sided": 0.0,
+     "edge": 0.75
+    }
+   },
+   "longest_none_mm": 0.0,
+   "longest_one_sided_mm": 0.0,
+   "longest_edge_mm": 0.51
+  }
+ ],
+ "classes": {
+  "In2_In1_In4_w15": {
+   "state": "one-sided",
+   "mm": 42.2,
+   "pairs": [
+    "GTP RX0",
+    "GTP RX1"
+   ]
+  },
+  "In3_In2_B_w15": {
+   "state": "one-sided",
+   "mm": 27.4,
+   "pairs": [
+    "GTP TX0"
+   ]
+  },
+  "B_In2_x": {
+   "state": "none",
+   "mm": 17.1,
+   "pairs": [
+    "P2C_CLK"
+   ]
+  },
+  "In3_In2_x_w15": {
+   "state": "one-sided",
+   "mm": 15.2,
+   "pairs": [
+    "P2C_CLK"
+   ]
+  },
+  "B_In3_x": {
+   "state": "none",
+   "mm": 14.1,
+   "pairs": [
+    "REFCLK"
+   ]
+  },
+  "In3_In1_In4_w15": {
+   "state": "one-sided",
+   "mm": 13.1,
+   "pairs": [
+    "GTP TX0",
+    "GTP TX1",
+    "P2C_CLK",
+    "REFCLK",
+    "loop line, lane 0"
+   ]
+  },
+  "In2_In1_B_w15": {
+   "state": "one-sided",
+   "mm": 8.4,
+   "pairs": [
+    "GTP TX0"
+   ]
+  },
+  "In2_In1_x_w15": {
+   "state": "one-sided",
+   "mm": 6.8,
+   "pairs": [
+    "GTP TX1"
+   ]
+  },
+  "In2_In1_In4_f_w15": {
+   "state": "one-sided",
+   "mm": 3.0,
+   "pairs": [
+    "REF_OUT2 to the LVDS receiver"
+   ]
+  },
+  "In3_In1_In4_f": {
+   "state": "one-sided",
+   "mm": 0.9,
+   "pairs": [
+    "reference squarer to PLL OSCin"
+   ]
+  }
+ }
+}

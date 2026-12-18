@@ -1,0 +1,3 @@
+  project and rules: /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pro/.kicad_dru
+  (sheet: User 140 x 235 mm, outline corner at (25, 15), drill/place origin (25, 176.5))
+DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net

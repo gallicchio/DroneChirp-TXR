@@ -1,0 +1,230 @@
+[
+ {
+  "net": "FF_NTC_A_P",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 20.12,
+  "at": [
+   21.74,
+   70.66
+  ],
+  "fail": true
+ },
+ {
+  "net": "CML_SNS_B",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 6.76,
+  "at": [
+   62.96,
+   70.54
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_A_N",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 4.39,
+  "at": [
+   3.63,
+   73.15
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT4_I",
+  "layer": "In3.Cu",
+  "rail": "+3V3_RF",
+  "rail_layer": "In2.Cu",
+  "mm": 3.38,
+  "at": [
+   6.65,
+   73.65
+  ],
+  "fail": true
+ },
+ {
+  "net": "CML_SNS_A",
+  "layer": "In3.Cu",
+  "rail": "+3V3",
+  "rail_layer": "In2.Cu",
+  "mm": 2.68,
+  "at": [
+   20.51,
+   75.53
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT3_I",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 2.61,
+  "at": [
+   38.32,
+   125.12
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_B_P",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 2.58,
+  "at": [
+   58.1,
+   71.35
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT4_I",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 2.52,
+  "at": [
+   6.6,
+   72.15
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT4_I",
+  "layer": "In3.Cu",
+  "rail": "+3V3_PLL",
+  "rail_layer": "In2.Cu",
+  "mm": 2.4,
+  "at": [
+   5.5,
+   88.65
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT1_I",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 2.22,
+  "at": [
+   38.44,
+   126.34
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_B_P",
+  "layer": "In2.Cu",
+  "rail": "+5V_HEAT",
+  "rail_layer": "In3.Cu",
+  "mm": 1.95,
+  "at": [
+   48.4,
+   80.6
+  ],
+  "fail": true
+ },
+ {
+  "net": "REF_MON_AC",
+  "layer": "In3.Cu",
+  "rail": "+3V3_RF",
+  "rail_layer": "In2.Cu",
+  "mm": 1.7,
+  "at": [
+   27.15,
+   97.9
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_B_N",
+  "layer": "In2.Cu",
+  "rail": "+5V_HEAT",
+  "rail_layer": "In3.Cu",
+  "mm": 1.45,
+  "at": [
+   49.76,
+   78.66
+  ],
+  "fail": true
+ },
+ {
+  "net": "CML_SNS_A",
+  "layer": "In3.Cu",
+  "rail": "+3V3_RF",
+  "rail_layer": "In2.Cu",
+  "mm": 1.35,
+  "at": [
+   20.5,
+   78.34
+  ],
+  "fail": true
+ },
+ {
+  "net": "HEAT1_I",
+  "layer": "In2.Cu",
+  "rail": "+5V",
+  "rail_layer": "In3.Cu",
+  "mm": 1.11,
+  "at": [
+   71.52,
+   100.5
+  ],
+  "fail": true
+ },
+ {
+  "net": "CML_SNS_A",
+  "layer": "In3.Cu",
+  "rail": "+2V5_CML",
+  "rail_layer": "In2.Cu",
+  "mm": 0.82,
+  "at": [
+   20.56,
+   72.45
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_A_N",
+  "layer": "In3.Cu",
+  "rail": "+3V3",
+  "rail_layer": "In2.Cu",
+  "mm": 0.72,
+  "at": [
+   21.52,
+   75.28
+  ],
+  "fail": true
+ },
+ {
+  "net": "REF_MON_AC",
+  "layer": "In3.Cu",
+  "rail": "+3V3",
+  "rail_layer": "In2.Cu",
+  "mm": 0.6,
+  "at": [
+   29.65,
+   96.8
+  ],
+  "fail": true
+ },
+ {
+  "net": "FF_NTC_A_N",
+  "layer": "In2.Cu",
+  "rail": "VIO",
+  "rail_layer": "In3.Cu",
+  "mm": 0.4,
+  "at": [
+   10.75,
+   81.7
+  ],
+  "fail": true
+ }
+]

@@ -1,0 +1,2 @@
+fast_neighbours n2s517r1_2026-12-18: 0 fast/other pairs over 2.0 mm within 0.30 mm (edge to edge)
+fast_neighbours: 0 run(s) longer than 4.0 mm within 0.30 mm of a fast net (RC2.1's longest: 3.3 mm)

@@ -1,0 +1,13 @@
+V 5.50: I* 0.344 A, BCP56 at I* 0.945 W
+  lab, fan, cover          nominal   g1: P 0.72 W (BCP56 0.56 W), plate 71.4 C; at I*: 88.2 C; total 2.58 W held []
+  lab, fan, cover          nominal   g2: P 0.85 W (BCP56 0.62 W), plate 61.8 C; at I*: 77.9 C; total 2.58 W held []
+  lab, fan, cover          nominal   g3: P 0.61 W (BCP56 0.49 W), plate 59.8 C; at I*: 80.9 C; total 2.58 W held []
+  lab, fan, cover          nominal   g4: P 0.40 W (BCP56 0.35 W), plate 66.8 C; at I*: 95.0 C; total 2.58 W held []
+  flight, prop wash, cover nominal   g1: P 1.88 W (BCP56 0.75 W), plate 74.8 C; at I*: 76.8 C; total 5.99 W held []
+  flight, prop wash, cover nominal   g2: P 1.73 W (BCP56 0.77 W), plate 62.6 C; at I*: 66.6 C; total 5.99 W held []
+  flight, prop wash, cover nominal   g3: P 1.22 W (BCP56 0.74 W), plate 60.8 C; at I*: 71.5 C; total 5.99 W held []
+  flight, prop wash, cover nominal   g4: P 1.16 W (BCP56 0.73 W), plate 72.7 C; at I*: 85.5 C; total 5.99 W held []
+  flight, hot day, cover   nominal   g1: P 0.00 W (BCP56 0.00 W), plate 68.4 C; at I*: 97.8 C; total 0.23 W held [0, 3]
+  flight, hot day, cover   nominal   g2: P 0.10 W (BCP56 0.09 W), plate 56.3 C; at I*: 87.6 C; total 0.23 W held [0, 3]
+  flight, hot day, cover   nominal   g3: P 0.13 W (BCP56 0.12 W), plate 57.0 C; at I*: 88.4 C; total 0.23 W held [0, 3]
+  flight, hot day, cover   nominal   g4: P 0.00 W (BCP56 0.00 W), plate 65.0 C; at I*: 102.5 C; total 0.23 W held [0, 3]

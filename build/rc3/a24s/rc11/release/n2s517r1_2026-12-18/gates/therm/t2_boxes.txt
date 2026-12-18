@@ -1,0 +1,1 @@
+NOTE  T2's boxes (THERMAL 12; placement_rc3_10f14_q2.json): Q501 at (56.50, 59.10) outside T2's box x 68.0-70.5, y 53.0-55.5; the gate above, on the parts as laid, is the check

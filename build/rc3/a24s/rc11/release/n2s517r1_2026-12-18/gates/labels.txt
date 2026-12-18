@@ -1,0 +1,78 @@
+label_check: build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb: 18 RF jacks, 18 in gen/silk.py's LABELS
+   jack  value     line             face        mm  deg gap mm  nearest other  side   cover shows it
+   J101  10-200 MH REF IN 10-200MHz F    own   0.8   90   0.34  J402     9.42  above  no
+   J101  10-200 MH SQR, SINE +6..+16dBm F    own   0.8   90   0.34  J402     9.42  above  no
+   J102  REF SQ    REF SQ TP        B    own   1.0    0   0.15  J103    11.10  left   no
+   J102  REF SQ    1k -26dB R/O     B    own   1.0    0   0.15  J103    11.10  left   no
+   J103  CLK 3G75  CLK 3G75 TP      B    own   0.8    0   0.18  J702     3.01  right  no
+   J103  CLK 3G75  1k -26dB R/O     B    own   0.8    0   0.18  J702     3.01  right  no
+   J104  REFCLK    REFCLK TP        B    own   1.0    0   0.30  J302    15.74  right  no
+   J104  REFCLK    LVDS+ AC R/O     B    own   1.0    0   0.30  J302    15.74  right  no
+   J201  OUT A     OUT A -17dBm     F    own   0.8    0   0.38  J203    18.23  left   yes
+   J201  OUT A     NO DC,<20dBm     F    own   0.8    0   0.38  J203    18.23  left   yes
+   J202  FF A      FF A TP          F    own   1.0   90   0.79  J702    15.91  right  no
+   J202  FF A      1k -26dB R/O     F    own   1.0   90   0.79  J702    15.91  right  no
+   J203  POST A    POST A TP        F    own   1.0    0   0.12  J201    17.44  above  no
+   J203  POST A    1k -26dB R/O     F    own   1.0    0   0.12  J201    17.44  above  no
+   J301  OUT B     OUT B -17dBm     F    own   0.8   90   0.30  J402     9.05  left   yes
+   J301  OUT B     NO DC,<20dBm     F    own   0.8   90   0.30  J402     9.05  left   yes
+   J302  FF B      FF B TP          B    FAR   1.0   90   0.00  J803     9.26  below  no
+   J302  FF B      1k -26dB R/O     B    FAR   1.0   90   0.00  J803     9.26  below  no
+   J303  POST B    POST B TP        F    own   1.0   90   0.19  J301     6.32  left   no
+   J303  POST B    1k -26dB R/O     F    own   1.0   90   0.19  J301     6.32  left   no
+   J402  PPS IN    PPS IN CMOS      F    own   0.8    0   0.38  J301     3.40  right  yes
+   J402  PPS IN    0..+5V MAX       F    own   0.8    0   0.38  J301     3.40  right  yes
+   J404  TRIG OUT  TRIG OUT 3V3     B    FAR   0.8    0   0.00  J301     0.78  above  yes
+   J404  TRIG OUT  68R SHORT OK     B    FAR   0.8    0   0.00  J301     0.78  above  yes
+   J701  ANT A     ANT A            F    own   0.8    0   0.38  J703    11.60  right  no
+   J701  ANT A     <-45dBm 3V OUT   F    own   0.8    0   0.38  J703    11.60  right  no
+   J702  SAMP 0    SAMP A TP        B    own   1.0    0   0.15  J103     8.60  above  no
+   J702  SAMP 0    1k -26dB R/O     B    own   1.0    0   0.15  J103     8.60  above  no
+   J703  UBLOX A   UBLOX A          F    own   0.8   90   0.00  J202     9.99  below  no
+   J703  UBLOX A   DC IN 5V MAX     F    own   0.8    0   1.87  J702     5.33  right  no
+   J801  ANT B     ANT B            F    own   0.8    0   0.27  J803    11.59  left   no
+   J801  ANT B     <-45dBm 3V OUT   F    own   0.8    0   0.27  J803    11.59  left   no
+   J802  SAMP 1    SAMP B TP        B    own   1.0    0   0.15  J103    12.60  above  no
+   J802  SAMP 1    1k -26dB R/O     B    own   1.0    0   0.15  J103    12.60  above  no
+   J803  UBLOX B   UBLOX B          F    own   1.0    0   0.44  J801     5.11  above  no
+   J803  UBLOX B   DC IN 5V MAX     F    own   0.8    0   1.99  J302     5.90  left   no
+   note: J101: 'REF IN 10-200MHz' is under the cover
+   note: J101: 'SQR, SINE +6..+16dBm' is under the cover
+   note: J102: 'REF SQ TP' is under the cover
+   note: J102: '1k -26dB R/O' is under the cover
+   note: J103: 'CLK 3G75 TP' is under the cover
+   note: J103: '1k -26dB R/O' is under the cover
+   note: J104: 'REFCLK TP' is under the cover
+   note: J104: 'LVDS+ AC R/O' is under the cover
+   note: J202: 'FF A TP' is under the cover
+   note: J202: '1k -26dB R/O' is under the cover
+   note: J203: 'POST A TP' is under the cover
+   note: J203: '1k -26dB R/O' is under the cover
+   note: J302: 'FF B TP' is on the far face (B) from its jack
+   note: J302: 'FF B TP' is under the cover
+   note: J302: '1k -26dB R/O' is on the far face (B) from its jack
+   note: J302: '1k -26dB R/O' is under the cover
+   note: J303: 'POST B TP' is under the cover
+   note: J303: '1k -26dB R/O' is under the cover
+   note: J404: 'TRIG OUT 3V3' is on the far face (B) from its jack
+   note: J404: '68R SHORT OK' is on the far face (B) from its jack
+   note: J701: 'ANT A' is under the cover
+   note: J701: '<-45dBm 3V OUT' is under the cover
+   note: J702: 'SAMP A TP' is under the cover
+   note: J702: '1k -26dB R/O' is under the cover
+   note: J703: 'UBLOX A' is under the cover
+   note: J703: 'DC IN 5V MAX' is under the cover
+   note: J801: 'ANT B' is under the cover
+   note: J801: '<-45dBm 3V OUT' is under the cover
+   note: J802: 'SAMP B TP' is under the cover
+   note: J802: '1k -26dB R/O' is under the cover
+   note: J803: 'UBLOX B' is under the cover
+   note: J803: 'DC IN 5V MAX' is under the cover
+   note: row J101 J201 J301 J402: the labels are not laid alike (J101 F/90.0/above; J201 F/0.0/left; J301 F/90.0/left; J402 F/0.0/right)
+   note: row J701 J703: the labels are not laid alike (J701 F/0.0/right; J703 F/90.0/below)
+   note: row J701 J801: the labels are not laid alike (J701 F/0.0/right; J801 F/0.0/left)
+   note: row J801 J803: the labels are not laid alike (J801 F/0.0/left; J803 F/0.0/above)
+   note: row J302 J303 J404: the labels are not laid alike (J302 B/90.0/below; J303 F/90.0/left; J404 B/0.0/above)
+   note: row J202 J203: the labels are not laid alike (J202 F/90.0/right; J203 F/0.0/above)
+   note: row J703 J803: the labels are not laid alike (J703 F/90.0/below; J803 F/0.0/above)
+label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)

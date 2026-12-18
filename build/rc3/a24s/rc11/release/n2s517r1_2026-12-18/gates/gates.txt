@@ -1,0 +1,107 @@
+gates on 20138fa784f4 /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+DroneChirp-TXR.kicad_pcb: 0 nets in pieces, 0 links (KiCad's DRC)
+PASS  decoupling: 99 supply pins, median 1.40 mm, 0 over 3.0 mm and 0 over 5.0 mm against 0 over 3.0; copper path, pad edge to pad edge with vias, gated (+3V3_PLL, +3V3_RF, +2V5_CML, ISNS_ OUT, NR/SS;
+PASS  ep_vias: 0 of 32 exposed ground pads under their via count against 0 ("?": the count asked is a guess); ADCLK944 x1: 4 of 4, LMK1D1204 x1: 5 of 5, ADL5904 x4: 2/5 of 2, NB7V52M x4: 4 of 4, PE425
+info  via_in_pad: 91 via holes in ordinary SMD pads, listed for the order (filled and capped); C109.1 +3V3_PLL at (38.5, 88.9); R459.1 +3V3_RF at (34.5, 72.1); R201.1 +2V5_CML at (12.9, 58.5); all: C1
+FAIL  fast_return: 30 of 110 fast-net vias over 1.0 mm from a ground via against 0 (by gen/routes.py's names alone 26 of 98; RF-class nets not in those names 4 of 12); worst: INJ0_N 3.08 mm at (18.7, 
+FAIL  power_vias: 77 power and ground vias short of the via rule against 0: of 271 trunk vias, 27 under 0.60/0.30, 47 with no second via within 1.5 mm, 4 over 1.0 A a 0.30 mm drill; 33 lone on the gat
+FAIL  gnd_pad_via: 2 of 988 SMD ground pads 3.0 mm or more from a ground via against 0; median 0.96 mm, 168 over 1.5 mm; worst: FL2304.3 LFCG-1800+ 3.03 mm at (18.1, 103.8); FL3101.3 LFCG-360+ 3.02 mm
+PASS  sma_legs: 0 other nets inside the legs' circle (r 3.61 mm round the pin) of 8 SMA jacks against 0 (0 inside the legs' square too, the audit's test)
+PASS  jack_spacing: smallest pitch 14.0 mm against 14.0 or more, 0 of 8 pairs under it (8 SMA jacks); nearest: J101 (33.0, 154.5) to J402 (47.0, 154.5) on the edge y 161.5: 14.0 mm; J701 (5.4, 37.1) t
+PASS  pad_to_slot: tightest mounting tab 0.39 mm against 0.35 or more (1.0; edge-mounted connectors' tabs 0.35: J406, J901, J902), 0 of 6 tabs under their limit; nearest: J901.MP 0.39 mm from the outl
+PASS  fiducials: F.Cu 3 fiducials at (17.5, 2.5), (40.0, 154.5), (62.5, 2.5), 651 placed SMD parts; B.Cu 3 fiducials at (17.5, 2.5), (40.0, 154.5), (62.5, 2.5), 268 placed SMD parts; against 3 or more
+PASS  layer_marks: text on 6 of 6 copper layers (none without); (stackup) block present; F.Cu '1' at (2.7, 118.6); In1.Cu '2' at (2.7, 120.0); In2.Cu '3' at (2.7, 121.4); In3.Cu '4' at (2.7, 122.8); I
+FAIL  shunt_gnd: 8 of 30 RF shunt parts' ground pads over 0.3 mm (pad edge to via centre) from a ground via against 0; 0.00-0.58 mm (pad edge to via centre 0.00-0.58, to via pad's edge 0.00-0.35); wor
+info  rail_width: 16 rails with track under their floor (0.20 mm; VIO 0.30): VIO 329.8 mm under 0.30; +3V3 100.6 mm under 0.20; +3V3_RF 82.5 mm under 0.20; heater nets 37.2 mm under 0.20; +3V3_PLL 12.
+PASS  kelvin: 0 of 2 Kelvin taps not from their pin-12 pad alone, 0 flip-flop pins without a good tap, against 0; R295 (CML_SNS_A) from U201.12, 0.0 mm of track, 1 vias; R395 (CML_SNS_B) from U301.12,
+PASS  heat33_path: 0 of 1 3.3 V heater strings sharing copper or not fed from J1's pins, against 0; Q501's string (R511.2 at (38.5, 48.0) on +3V3_HTR): own path from J1.40 through U517 to +3V3_HEAT, N
+PASS  drain_pour: smallest 122.6 mm2 against 120 or more, 0 of 4 pass devices under it; Q504 BUK98150-5 122.6 mm2 (B.Cu 122.6; fill alone 122.6) tab at (5.5, 58.9); Q501 BUK98150-5 132.9 mm2 (B.Cu 132
+FAIL  edge_stitch: 36 of 742 mm of edge in 7 gaps over 4.0 mm between edge ground vias (centres within 1.5 mm of the outline or a slot) against 0; 252 stitches; worst: 7.2 mm on the slot at x 50.0-62.
+PASS  tp_ground: 0 of 25 test points short of their rule against 0 (9 MMCX test jacks: DNP, ground legs with vias; 16 DC pads: a ground test pad within 10 mm, 12 ground test pads)
+PASS  spare_caps: 0 of 4 flip-flop feed strings without a capacitor within 1.0 mm of the rail-end pad (edge to edge; its ground via within 1.5 mm) against 0; U201 FFQB_A via L289-L290-L291: L291.1 C21
+PASS  cp_ground: 0.0 of 39.6 mm of charge-pump and loop-filter track and 0 of their pads over another net's copper or no ground against 0 (nets Net-(C122-Pad1), Net-(U102-CPout), VTUNE, VTUNE_BUF_IN; 
+PASS  pulldowns: 0 of 4 lines without 100 k to ground against 0: PLL_SYNC R147 100k; PLL_SYSREFREQ R148 100k; SPI_SCK R145 100k; SPI_MOSI R146 100k
+info  void_size: 8 pads with a void under them (ground under less than half the pad); MMCX signal pads 5 of 10 voided, centre to ground 0.00-0.96 mm; fast 0402 pads 3 of 325 voided, centre to ground 0
+PASS  lane_match: mismatch 0.3 ps (eps_eff corners 0.2-2.7) against 5.0 ps; lane 0 323.9 ps  lane 1 323.6 ps; from build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/gates/pair_skew.json
+PASS  drain_guard: 0 supply items within 0.5 mm of a heater drain pour (B.Cu, or In4.Cu under it) against 0 (supply nets: +3V3_HEAT, +3V3_HTR, +3V3_SZG, +5V, +5V_HEAT)
+PASS  copper_short: 0 copper shorts, crossings or clearance errors (KiCad's DRC)
+FAIL  fence_density: 19 of 33 RF-class nets' outer runs (4 mm or more on F.Cu/B.Cu, 0.25 mm or wider) under 1.5 ground vias a mm within 1.2 mm against 0; median 1.45 a mm; 32 nets with a gap over 1.2 
+FAIL  uncoupled: 11 of 11 gated pairs (the lanes TX0/TX1/RX0/RX1/LOOP0/LOOP1, the 3.75 GHz clocks) with a leg's longest uncoupled stretch over 1.5 mm or not measured, against 0; worst: loop line, lane
+clk_clear: 34 clock nets' copper; against switching nets 2 stretches, 0 FAIL (1.0 mm or more within 0.50 mm, 30 deg of parallel); against slow nets 8 stretches of 0.3 mm or more listed (not gated)
+analog_ref: 11 accurate analog nets with In2/In3 copper; 10 with 0.5 mm or more under a rail on the facing layer: CML_SNS_A, CML_SNS_B, FF_NTC_A_N, FF_NTC_A_P, FF_NTC_B_N, FF_NTC_B_P, HEAT1_I, HEAT3_I
+mask_dams: 0 pad pairs of different nets with a dam under 0.10 mm (of 38 under 0.15 listed)
+anchor_check: 995 parts against tools/rc3/placement_rc3_10f14_q2.json: 994 drifted (1 allowed by name)
+spacing_3w    FAIL 245 track pairs closer than 3-4 widths centre to centre (HS 3W, DIFF / RF 4W; not within 1.5 mm of a pad of either net, nor in a ball field) on 28 nets
+acid_trap     FAIL 73 acid traps (junctions under 89 degrees), 652 right-angle corners (none at a pad or via)
+stitch        FAIL 24 fast / RF nets with points over 3.0 mm from a ground via (sampled every 0.5 mm; ball fields excepted); board grid: 27 points over 6 mm (reported; fill islands are DRC's isolated-
+in5_split     PASS 0 crossings of a split plane's zone edge by fast tracks (RF, DIFF, HS; In3.Cu under In2.Cu), on 0 nets
+drill_ar      PASS 3170 holes: 0 over 10:1 (on 1.600 mm), 0 with a ring under 0.05 mm, 0 under the 0.20 mm hole; reported: 0 vias drawing JLCPCB's small-via charge, 2800 rings under the guide's 0.15 m
+lane match (data minus clock at the flip-flops, lane to lane) lane 0 323.9 ps (data 599.1, clock 275.2)  lane 1 323.6 ps (data 552.1, clock 228.5)  mismatch   0.3 ps [0.2, 2.7]  limit 5.0 PASS
+26 pairs and sums measured; 0 over the limit or not followed
++2V5_CML (limit 1 % copper): worst NB7V52M U201 ICC 0.84 mV copper = 0.033 % -> PASS; lumped R496 shunt 30.7 mV
++3V3_PLL (limit 1 % copper): worst LMX2572 20.62 mV copper = 0.627 % -> PASS; lumped R494 shunt 9.5 mV
++3V3_RF (limit 1 % copper): worst LMK1D1204 20.87 mV copper = 0.634 % -> PASS; lumped R495 shunt 4.4 mV
++2V8_GNSS (limit 1 % copper): worst LNA feed FB704 4.15 mV copper = 0.148 % -> PASS; lumped R901 shunt 2.0 mV
++3V3 (limit 3 % copper): worst TPS2553 U750, antenna bias A (50 mA) 56.87 mV copper = 1.723 % -> PASS; lumped FB401 ferrite (DCR, data-sheet typ) 19.8 mV, R498 shunt 39.6 mV, NT401 net tie 0.8 mV, U51
++5V (limit 3 % copper): worst heater string R533 95.01 mV copper = 1.900 % -> PASS; lumped F401 PTC (ASMD1206-200 R1max about 0.1 ohm: assumed) 151.7 mV, R497 shunt 30.3 mV, U516 high-side switch 34.5
+VIO (limit 3 % copper): worst SN65LVDS2 U105 (ICC max, no load) 12.17 mV copper = 0.369 % -> PASS; lumped 
++3V3 pin J1.40 (+3V3_SZG) (limit 1.6 A at full heat (string 1 at 0.75 A), of 2 A): total 1.554 A -> PASS; heater string R511 (3.3 V) 750.0 mA, U406 (+2V5_CML LDO) input 644.8 mA, TPS2553 U750, antenna
+   L388 output feed                   worst 0.381 ohm at 1e+08 Hz -> FAIL (-3.1 dB); bands {'1000-100000': 0.1167, '100000-1e+07': 0.1932, '1e+07-1e+08': 0.3812
+   R715 sampler output pull-up        worst 1.097 ohm at 1e+08 Hz -> FAIL (-12.2 dB); bands {'1000-100000': 0.1273, '100000-1e+07': 0.1285, '1e+07-1e+08': 1.097
+   R716 sampler output pull-up        worst 0.697 ohm at 1e+08 Hz -> FAIL (-8.3 dB); bands {'1000-100000': 0.1213, '100000-1e+07': 0.1227, '1e+07-1e+08': 0.6973
+   R815 sampler output pull-up        worst 1.358 ohm at 1e+08 Hz -> FAIL (-14.1 dB); bands {'1000-100000': 0.1217, '100000-1e+07': 0.1566, '1e+07-1e+08': 1.357
+   R816 sampler output pull-up        worst 0.665 ohm at 1e+08 Hz -> FAIL (-7.9 dB); bands {'1000-100000': 0.1163, '100000-1e+07': 0.1176, '1e+07-1e+08': 0.6655
+   R201 VT bias                       worst 0.514 ohm at 1e+08 Hz -> FAIL (-5.7 dB); bands {'1000-100000': 0.1342, '100000-1e+07': 0.4312, '1e+07-1e+08': 0.5144
+   R301 VT bias                       worst 0.718 ohm at 1e+08 Hz -> FAIL (-8.6 dB); bands {'1000-100000': 0.0998, '100000-1e+07': 0.2997, '1e+07-1e+08': 0.7179
+   R710 VT bias                       worst 0.930 ohm at 1e+08 Hz -> FAIL (-10.8 dB); bands {'1000-100000': 0.1436, '100000-1e+07': 0.5556, '1e+07-1e+08': 0.929
+   R810 VT bias                       worst 0.620 ohm at 7.94e+06 Hz -> FAIL (-7.3 dB); bands {'1000-100000': 0.1448, '100000-1e+07': 0.6204, '1e+07-1e+08': 0.4
+   U812 HD3SS3212 tap switch U812     worst 0.993 ohm at 4.47e+06 Hz -> FAIL (-2.9 dB); bands {'1000-100000': 0.1959, '100000-1e+07': 0.9934, '1e+07-1e+08': 0.3
+   U501 TLV9064 and the heaters' gate drive worst 0.802 ohm at 2.51e+04 Hz -> FAIL (-7.6 dB); bands {'1000-100000': 0.8025, '100000-1e+07': 0.7637, '1e+07-1e+08
+heater Tj gate, two lines (k 0.30; steady <= 125 C, fault bound < 150 C): PASS
+GATE  placed (tools/rc3/placement_rc3_10f14_q2.json): P2f 2.53 ps of 4.6 PASS; Ls 0.0174 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0020 of 0.0043 dB; reported: L 0.1321, 
+-- added by gates.sh (2026-12-09)
+uncoupled column (reported, not gated): 22 pairs' legs, 442.6 mm of copper not beside the partner leg; longest stretch 13.59 mm (bypass links R143/R144 to PLL OSCin (200 MHz, the top of REF IN's range
+choke_bypass  FAIL 1 of 95 chokes and ferrites (not shunt elements) lack a bypass on their cold net or have it more than 5 mm away
+jack_dc       note 13 of 18 coax jack pins have a DC path (through R, L, FB, no capacitor) to an IC or transistor pin: read each
+r_power       note 284 resistors: 0 over their package's rating across two rails, 0 into a shorted connector; 14 by the upper bound of an output against a rail (read each); 10 series elements listed w
+float_ctl     PASS 1 nets join a controller pin to IC inputs with no resistor (they float while the controller is blank or in reset); 0 of them look like enables or selects, 0 sit on a ROM-bootloader 
+bom           note 165 codes on 910 fitted parts: 134 Extended, 27 Basic, 4 Preferred; 88 Extended codes are R, C or L (a Basic part may exist); 4 codes with stock under 5 times the need or 100 pieces
+fiducials     PASS fiducials: 3 front, 3 back (SMD parts: 690 front, 287 back); 0 BGAs and parts at 0.4 mm pitch or less, and 26 at 0.5 mm, without two local ones
+netclass      PASS 7 classes; nets by class: Default 483, RF 128, Heater 20, DIFF 18, Power 9, Power_5V 3, GND 1; 1 patterns match no net
+launch_check --return-vias: 31 failure(s)
+launch_check --in2: 1 failure(s)
+launch_check --gnss-keepout: no fast net breaks the GNSS keep-out
+pair_planes: 2 of 23 pairs have a stretch of 1.0 mm or more with no plane next to it
+label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+translate_board --check: DroneChirp-TXR.kicad_pcb is on User 140 x 235 mm with its outline's corner at (25, 15); the sheet that hugs it is 140 x 235 mm with the corner at (25, 15): the same
+DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on zone fills and 10 the merged co
+== gates.sh n2s517r1_2026-12-18: 28 gates; 10 FAIL, 0 ERROR (exit code: 0 all pass, 1 a gate FAIL, 2 a tool error)
+gate pieces        exit 0   PASS  DroneChirp-TXR.kicad_pcb: 0 nets in pieces, 0 links (KiCad's DRC) 
+gate pair_skew     exit 0   PASS  26 pairs and sums measured; 0 over the limit or not followed 
+gate checks        exit 1   FAIL  checks.py: 27 rules, 7 FAIL, 17 PASS, 3 info; 28 s 
+gate clk_clear     exit 0   PASS  clk_clear: 34 clock nets' copper; against switching nets 2 stretches, 0 FAIL (1.0 mm or more within 0.50 mm, 30 deg of parallel); against slow nets 8 stretches of 0.3 mm 
+gate analog_ref    exit 1   FAIL  analog_ref: 11 accurate analog nets with In2/In3 copper; 10 with 0.5 mm or more under a rail on the facing layer: CML_SNS_A, CML_SNS_B, FF_NTC_A_N, FF_NTC_A_P, FF_NTC_B_N
+gate mask_dams     exit 0   PASS  mask_dams: 0 pad pairs of different nets with a dam under 0.10 mm (of 38 under 0.15 listed) 
+gate anchor        exit 1   FAIL  anchor_check: 995 parts against tools/rc3/placement_rc3_10f14_q2.json: 994 drifted (1 allowed by name) 
+gate jlc           exit 0   FAIL  3 gated rule(s) failing of spacing_3w,acid_trap,stitch,in5_split,drill_ar: spacing_3w,acid_trap,stitch 
+gate pi_extract    exit -   info  24 zones, 11654 tracks, 2965 vias, 3264 pads, 995 footprints -> build/pi/pod_rc3_rel_n2s517r1.json 
+gate dc            exit -   PASS  7 rail rows, 0 over:  
+gate dc_pin        exit -   PASS  +3V3 pin J1.40 (+3V3_SZG) (limit 1.6 A at full heat (string 1 at 0.75 A), of 2 A): total 1.554 A -> PASS 
+gate pdn           exit -   FAIL  11 of 52 ports over their target 
+gate jitter        exit -   info  7 clock parts; jitter.py prints no verdict (SIMULATION_PLAN 5's proposed specs) 
+gate cavity        exit -   PASS  11 cavities, 0 modes flagged 
+gate power_vias_dc exit 1   FAIL  power_vias by dc.py: 2 of 77 items left (75 cleared by the solved current) 
+gate heater_tj     exit 0   PASS  heater Tj gate, two lines (k 0.30; steady <= 125 C, fault bound < 150 C): PASS 
+gate thermal       exit 0   PASS  GATE  placed (tools/rc3/placement_rc3_10f14_q2.json): P2f 2.53 ps of 4.6 PASS; Ls 0.0174 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0020 of 0.0043 dB; reported: L 0.1321, 
+gate rules         exit 0   FAIL  1 gated rule(s) failing of float_ctl,r_power,jack_dc,choke_bypass,fiducials,netclass,bom: choke_bypass 
+gate return_vias   exit 1   FAIL  launch_check --return-vias: 31 failure(s) 
+gate in2           exit 1   FAIL  launch_check --in2: 1 failure(s) 
+gate gnss_keepout  exit 0   PASS  launch_check --gnss-keepout: no fast net breaks the GNSS keep-out 
+gate pair_planes   exit 1   FAIL  pair_planes: 2 of 23 pairs have a stretch of 1.0 mm or more with no plane next to it 
+gate labels        exit 0   PASS  label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s) 
+gate detour        exit 0   PASS  0 RF net(s) detoured  
+gate fast_nb       exit 0   PASS  fast_neighbours: 0 run(s) longer than 4.0 mm within 0.30 mm of a fast net (RC2.1's longest: 3.3 mm) 
+gate sheet         exit 0   PASS  DroneChirp-TXR.kicad_pcb is on User 140 x 235 mm with its outline's corner at (25, 15); the sheet that hugs it is 140 x 235 mm with the corner at (25, 15): the  
+gate drc           exit 0   PASS  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net; sheets frozen_hw_rc3_11 
+gate necks         exit 0   PASS  PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on z

@@ -1,0 +1,31 @@
+pair_planes: build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb (DroneChirp-TXR), 23 pairs, F/In1/In2/In3/In4/B; coordinates in the board's frame (KiCad's less 25, 25)
+  none      P2C_CLK (OUT1 to J1)               N B.Cu     17.3 mm  (65.4, 24.1) -> (50.1, 19.8)  nearest fill: above In2.Cu 0.84 mm, below none; own layer's 0.50 mm off
+  none      P2C_CLK (OUT1 to J1)               P B.Cu     17.0 mm  (50.0, 20.2) -> (65.0, 24.3)  nearest fill: above In2.Cu 0.84 mm, below none; own layer's 0.75 mm off
+  none      REFCLK (LMK1D1204 OUT0 to J1)      N B.Cu     11.4 mm  (41.5, 30.2) -> (41.0, 40.9)  nearest fill: above In3.Cu 0.63 mm, below none; own layer's over 1 mm off
+  none      REFCLK (LMK1D1204 OUT0 to J1)      P B.Cu     16.9 mm  (41.1, 30.2) -> (40.4, 40.9)  nearest fill: above In3.Cu 0.63 mm, below none; own layer's over 1 mm off
+| pair | copper by layer, mm (P / N) | no plane next to it, mm | one-sided, mm | plane's edge, mm | longest stretch: none / one-sided |
+|---|---|---|---|---|---|
+| TX clock, lane 0 (ADCLK944 Q0 to U201 CLK) | B 2.0 / 2.0, F 2.5 / 2.8, In2 23.1 / 24.5 | - | - | - | 0.0 / 0.0 |
+| TX clock, lane 1 (Q2 to U301 CLK) | F 5.6 / 4.0, In2 21.0 / 22.7 | - | In2 0.6 | F 0.8, In2 1.1 | 0.0 / 0.8 |
+| sampler clock, lane 0 (Q1 to U710 CLK) | F 6.1 / 6.1 | - | - | F 1.9 | 0.0 / 0.0 |
+| sampler clock, lane 1 (Q3 to U810 CLK) | F 7.7 / 7.5 | - | - | F 1.1 | 0.0 / 0.0 |
+| PLL RFoutA to ADCLK944 CLK | F 4.4 / 4.4 | - | - | F 1.6 | 0.0 / 0.0 |
+| PLL RFoutB to LMK1D1204 IN0 | F 6.6 / 11.7 | - | - | F 1.5 | 0.0 / 0.0 |
+| REFCLK (LMK1D1204 OUT0 to J1) | B 70.6 / 61.4, F 2.3 / 6.4, In3 9.0 / 9.5 | B 14.2 | In3 1.8 | B 7.9, F 0.8, In3 0.8 | 16.9 / 1.8 |
+| P2C_CLK (OUT1 to J1) | B 32.7 / 32.8, F 0.8 / 3.0, In3 47.6 / 45.6 | B 17.1 | In3 16.3 | B 1.3, In3 5.4 | 17.3 / 15.2 |
+| REFCLK2 (OUT2 to its test jack, N to its 49.9 ohm) | B 4.4 / 0.7, In3 2.5 / 0.0 | - | - | In3 0.4 | 0.0 / 0.2 |
+| reference squarer to PLL OSCin (200 MHz, the top of REF IN's range) | B 0.5 / 5.5, F 11.7 / 1.7, In3 0.5 / 4.0 | - | In3 1.5 | F 1.2, In3 0.5 | 0.0 / 1.8 |
+| REF_OUT2 to the LVDS receiver (200 MHz) | B 0.5 / 1.1, F 0.0 / 3.2, In2 20.0 / 18.4, In3 0.0 / 0.2 | - | In2 5.6 | In2 3.2 | 0.0 / 4.5 |
+| GTP TX0 (J1 to U201 D) | F 34.1 / 33.6, In2 12.6 / 13.2, In3 34.1 / 33.8 | In3 0.5 | In2 8.6, In3 29.1 | F 1.1, In2 0.7, In3 2.7 | 0.5 / 27.1 |
+| GTP TX1 (J1 to U301 D) | F 22.6 / 23.5, In2 8.2 / 8.6, In3 42.2 / 42.1 | - | In2 6.8, In3 10.6 | F 1.2, In2 0.9, In3 12.2 | 0.0 / 6.8 |
+| GTP RX0 (mux U711 to J1) | B 1.6 / 1.7, F 0.8 / 0.9, In2 45.8 / 44.9 | - | In2 21.4 | In2 0.8 | 0.0 / 21.1 |
+| GTP RX1 (mux U811 to J1) | B 3.9 / 3.9, F 3.5 / 3.5, In2 52.8 / 52.8 | - | In2 22.9 | B 0.4, In2 5.4 | 0.0 / 18.3 |
+| loopback, lane 0 (U201 Q to tap switch U712) | B 0.3 / 0.3, F 6.2 / 6.2 | - | - | F 0.4 | 0.0 / 0.0 |
+| loopback, lane 1 (U301 Q to tap switch U812) | B 0.3 / 0.3, F 6.2 / 6.2 | - | - | F 0.4 | 0.0 / 0.0 |
+| loop line, lane 0 (U712 B0 to mux U711 B0) | B 7.6 / 11.8, In3 31.4 / 28.4 | - | In3 1.6 | In3 8.6 | 0.0 / 1.3 |
+| loop line, lane 1 (U812 B0 to mux U811 B0) | B 12.2 / 12.7 | - | - | B 1.7 | 0.0 / 0.0 |
+| sampler 0 output to mux U711 | F 0.2 / 0.7 | - | - | - | 0.0 / 0.0 |
+| sampler 1 output to mux U811 | F 1.5 / 3.2 | - | - | - | 0.0 / 0.0 |
+| TX flip-flop A legs (U201 Q to the balun) | F 7.4 / 7.4 | - | - | F 0.6 | 0.0 / 0.0 |
+| TX flip-flop B legs (U301 Q to the balun) | F 7.2 / 7.2 | - | - | F 0.8 | 0.0 / 0.0 |
+pair_planes: 2 of 23 pairs have a stretch of 1.0 mm or more with no plane next to it

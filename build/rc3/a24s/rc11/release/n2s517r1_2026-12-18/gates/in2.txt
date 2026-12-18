@@ -1,0 +1,3 @@
+launch_check --in2: 15 In2 50 ohm segments (31 mm) in build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+  - G1_D: In2 line (69.49, 84.91)-(69.49, 89.35), 0.22 mm: 39 of 303 points without In3.Cu GND fill under or 3 widths beside it, first at (69.49, 88.46), 0.00 mm off its centre
+launch_check --in2: 1 failure(s)

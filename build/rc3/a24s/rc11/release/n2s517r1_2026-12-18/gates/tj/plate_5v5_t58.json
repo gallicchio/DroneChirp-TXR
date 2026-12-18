@@ -1,0 +1,782 @@
+[
+ {
+  "variant": "nominal",
+  "case": "lab, fan, cover",
+  "group": 1,
+  "P": 0.724,
+  "pq": 0.556,
+  "T": 71.41,
+  "Tstar": 88.25,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "nominal",
+  "case": "lab, fan, cover",
+  "group": 2,
+  "P": 0.85,
+  "pq": 0.619,
+  "T": 61.76,
+  "Tstar": 77.9,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "nominal",
+  "case": "lab, fan, cover",
+  "group": 3,
+  "P": 0.609,
+  "pq": 0.491,
+  "T": 59.75,
+  "Tstar": 80.93,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "nominal",
+  "case": "lab, fan, cover",
+  "group": 4,
+  "P": 0.398,
+  "pq": 0.347,
+  "T": 66.82,
+  "Tstar": 94.95,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, prop wash, cover",
+  "group": 1,
+  "P": 1.877,
+  "pq": 0.75,
+  "T": 74.85,
+  "Tstar": 76.77,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, prop wash, cover",
+  "group": 2,
+  "P": 1.734,
+  "pq": 0.772,
+  "T": 62.62,
+  "Tstar": 66.6,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, prop wash, cover",
+  "group": 3,
+  "P": 1.218,
+  "pq": 0.743,
+  "T": 60.81,
+  "Tstar": 71.46,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, prop wash, cover",
+  "group": 4,
+  "P": 1.162,
+  "pq": 0.73,
+  "T": 72.73,
+  "Tstar": 85.49,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, hot day, cover",
+  "group": 1,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 68.44,
+  "Tstar": 97.78,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, hot day, cover",
+  "group": 2,
+  "P": 0.097,
+  "pq": 0.094,
+  "T": 56.27,
+  "Tstar": 87.59,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, hot day, cover",
+  "group": 3,
+  "P": 0.129,
+  "pq": 0.124,
+  "T": 57.01,
+  "Tstar": 88.4,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "nominal",
+  "case": "flight, hot day, cover",
+  "group": 4,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 64.95,
+  "Tstar": 102.49,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "lab, fan, cover",
+  "group": 1,
+  "P": 0.519,
+  "pq": 0.433,
+  "T": 70.62,
+  "Tstar": 92.22,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 1.89
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "lab, fan, cover",
+  "group": 2,
+  "P": 0.629,
+  "pq": 0.502,
+  "T": 59.99,
+  "Tstar": 81.5,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 1.89
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "lab, fan, cover",
+  "group": 3,
+  "P": 0.477,
+  "pq": 0.404,
+  "T": 58.71,
+  "Tstar": 84.22,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 1.89
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "lab, fan, cover",
+  "group": 4,
+  "P": 0.268,
+  "pq": 0.245,
+  "T": 65.99,
+  "Tstar": 99.02,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 1.89
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, prop wash, cover",
+  "group": 1,
+  "P": 1.877,
+  "pq": 0.75,
+  "T": 74.85,
+  "Tstar": 76.77,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, prop wash, cover",
+  "group": 2,
+  "P": 1.734,
+  "pq": 0.772,
+  "T": 62.62,
+  "Tstar": 66.6,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, prop wash, cover",
+  "group": 3,
+  "P": 1.218,
+  "pq": 0.743,
+  "T": 60.81,
+  "Tstar": 71.46,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, prop wash, cover",
+  "group": 4,
+  "P": 1.162,
+  "pq": 0.73,
+  "T": 72.73,
+  "Tstar": 85.49,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, hot day, cover",
+  "group": 1,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 68.44,
+  "Tstar": 97.78,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, hot day, cover",
+  "group": 2,
+  "P": 0.097,
+  "pq": 0.094,
+  "T": 56.27,
+  "Tstar": 87.59,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, hot day, cover",
+  "group": 3,
+  "P": 0.129,
+  "pq": 0.124,
+  "T": 57.01,
+  "Tstar": 88.4,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h -25 %",
+  "case": "flight, hot day, cover",
+  "group": 4,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 64.95,
+  "Tstar": 102.49,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "lab, fan, cover",
+  "group": 1,
+  "P": 0.913,
+  "pq": 0.646,
+  "T": 71.92,
+  "Tstar": 85.02,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 3.26
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "lab, fan, cover",
+  "group": 2,
+  "P": 1.075,
+  "pq": 0.705,
+  "T": 63.19,
+  "Tstar": 74.94,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 3.26
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "lab, fan, cover",
+  "group": 3,
+  "P": 0.746,
+  "pq": 0.568,
+  "T": 60.68,
+  "Tstar": 78.18,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 3.26
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "lab, fan, cover",
+  "group": 4,
+  "P": 0.525,
+  "pq": 0.436,
+  "T": 67.51,
+  "Tstar": 91.54,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 3.26
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, prop wash, cover",
+  "group": 1,
+  "P": 1.877,
+  "pq": 0.75,
+  "T": 74.85,
+  "Tstar": 76.77,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, prop wash, cover",
+  "group": 2,
+  "P": 1.734,
+  "pq": 0.772,
+  "T": 62.62,
+  "Tstar": 66.6,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, prop wash, cover",
+  "group": 3,
+  "P": 1.218,
+  "pq": 0.743,
+  "T": 60.81,
+  "Tstar": 71.46,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, prop wash, cover",
+  "group": 4,
+  "P": 1.162,
+  "pq": 0.73,
+  "T": 72.73,
+  "Tstar": 85.49,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.99
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, hot day, cover",
+  "group": 1,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 68.44,
+  "Tstar": 97.78,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, hot day, cover",
+  "group": 2,
+  "P": 0.097,
+  "pq": 0.094,
+  "T": 56.27,
+  "Tstar": 87.59,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, hot day, cover",
+  "group": 3,
+  "P": 0.129,
+  "pq": 0.124,
+  "T": 57.01,
+  "Tstar": 88.4,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "lab zone h +25 %",
+  "case": "flight, hot day, cover",
+  "group": 4,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 64.95,
+  "Tstar": 102.49,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.23
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "lab, fan, cover",
+  "group": 1,
+  "P": 0.724,
+  "pq": 0.556,
+  "T": 71.41,
+  "Tstar": 88.25,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "lab, fan, cover",
+  "group": 2,
+  "P": 0.85,
+  "pq": 0.619,
+  "T": 61.76,
+  "Tstar": 77.9,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "lab, fan, cover",
+  "group": 3,
+  "P": 0.609,
+  "pq": 0.491,
+  "T": 59.75,
+  "Tstar": 80.93,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "lab, fan, cover",
+  "group": 4,
+  "P": 0.398,
+  "pq": 0.347,
+  "T": 66.82,
+  "Tstar": 94.95,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, prop wash, cover",
+  "group": 1,
+  "P": 1.788,
+  "pq": 0.765,
+  "T": 75.27,
+  "Tstar": 78.12,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.57
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, prop wash, cover",
+  "group": 2,
+  "P": 1.573,
+  "pq": 0.781,
+  "T": 62.43,
+  "Tstar": 68.28,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.57
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, prop wash, cover",
+  "group": 3,
+  "P": 1.118,
+  "pq": 0.718,
+  "T": 60.48,
+  "Tstar": 72.99,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.57
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, prop wash, cover",
+  "group": 4,
+  "P": 1.087,
+  "pq": 0.709,
+  "T": 72.76,
+  "Tstar": 87.15,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 5.57
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, hot day, cover",
+  "group": 1,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 69.19,
+  "Tstar": 99.25,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.12
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, hot day, cover",
+  "group": 2,
+  "P": 0.028,
+  "pq": 0.028,
+  "T": 55.46,
+  "Tstar": 89.01,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.12
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, hot day, cover",
+  "group": 3,
+  "P": 0.091,
+  "pq": 0.088,
+  "T": 56.61,
+  "Tstar": 89.62,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.12
+ },
+ {
+  "variant": "flight zone h -10 %",
+  "case": "flight, hot day, cover",
+  "group": 4,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 65.69,
+  "Tstar": 104.05,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.12
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "lab, fan, cover",
+  "group": 1,
+  "P": 0.724,
+  "pq": 0.556,
+  "T": 71.41,
+  "Tstar": 88.25,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "lab, fan, cover",
+  "group": 2,
+  "P": 0.85,
+  "pq": 0.619,
+  "T": 61.76,
+  "Tstar": 77.9,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "lab, fan, cover",
+  "group": 3,
+  "P": 0.609,
+  "pq": 0.491,
+  "T": 59.75,
+  "Tstar": 80.93,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "lab, fan, cover",
+  "group": 4,
+  "P": 0.398,
+  "pq": 0.347,
+  "T": 66.82,
+  "Tstar": 94.95,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 2.58
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, prop wash, cover",
+  "group": 1,
+  "P": 1.962,
+  "pq": 0.73,
+  "T": 74.4,
+  "Tstar": 75.55,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 6.41
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, prop wash, cover",
+  "group": 2,
+  "P": 1.896,
+  "pq": 0.746,
+  "T": 62.61,
+  "Tstar": 65.04,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 6.41
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, prop wash, cover",
+  "group": 3,
+  "P": 1.318,
+  "pq": 0.762,
+  "T": 61.06,
+  "Tstar": 70.02,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 6.41
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, prop wash, cover",
+  "group": 4,
+  "P": 1.234,
+  "pq": 0.747,
+  "T": 72.66,
+  "Tstar": 83.96,
+  "pqstar": 0.945,
+  "held": [],
+  "total": 6.41
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, hot day, cover",
+  "group": 1,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 67.72,
+  "Tstar": 96.41,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.33
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, hot day, cover",
+  "group": 2,
+  "P": 0.164,
+  "pq": 0.156,
+  "T": 57.09,
+  "Tstar": 86.3,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.33
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, hot day, cover",
+  "group": 3,
+  "P": 0.167,
+  "pq": 0.158,
+  "T": 57.42,
+  "Tstar": 87.28,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.33
+ },
+ {
+  "variant": "flight zone h +10 %",
+  "case": "flight, hot day, cover",
+  "group": 4,
+  "P": 0.0,
+  "pq": 0.0,
+  "T": 64.25,
+  "Tstar": 101.03,
+  "pqstar": 0.945,
+  "held": [
+   0,
+   3
+  ],
+  "total": 0.33
+ }
+]

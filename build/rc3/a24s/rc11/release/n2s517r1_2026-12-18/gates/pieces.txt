@@ -1,0 +1,1 @@
+DroneChirp-TXR.kicad_pcb: 0 nets in pieces, 0 links (KiCad's DRC)

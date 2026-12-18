@@ -1,0 +1,60 @@
+
+== placed (tools/rc3/placement_rc3_10f14_q2.json); model thermal.CASES (the lab fan; nominal h); zone h 3.84 / 3.84 (--zone-h); variants ['nominal', 'lab zone h -25 %', 'lab zone h +25 %', 'flight zone h -10 %', 'flight zone h +10 %']
+part                            lab C      wash       hot   (nominal; flight - lab, C)
+TX flip-flop A                  74.49     +1.73     -2.09
+TX flip-flop B                  75.97     +0.59     -2.61
+GNSS sampler 0                  76.89     +0.11     -0.88
+GNSS sampler 1                  79.64     -0.05     -2.15
+reference input                 73.16     +0.08     -0.06
+PLL                             80.94     -0.44     -0.37
+fan-out                         80.34     -0.27     -0.95
+REFCLK buffer                   79.10     -0.37     -1.59
+GNSS SAWs 0                     66.77     -0.73     +0.58
+GNSS LNAs 0                     67.00     -0.65     +0.53
+GNSS SAWs 1                     69.63     -0.38     -1.35
+GNSS LNAs 1                     69.61     -0.19     -1.21
+passive A.A                     67.39     -0.64     +0.10
+passive A.B                     67.29     -0.73     +0.27
+passive A.C                     68.02     -0.57     +0.21
+passive A.D                     70.17     -0.35     -0.01
+passive B.A                     68.30     -1.12     +0.13
+passive B.B                     68.27     -1.06     +0.19
+passive B.C                     69.00     -0.83     +0.07
+passive B.D                     71.19     -0.62     -0.21
+path  worst of                                       budget  nominal    worst  of bud.   where; terms (dT C, ps)
+P1    chirp vs REF IN, B.D                             7.00     4.18     7.85     112%   lab zone h -25 %, hot day; PLL -1.46 3.66, fan-out -1.85 0.14, flip-flop -3.08 3.70, passive path -1.18 0.35
+P2f   chirp vs GNSS with the fold, B.D, lane 1         4.60     2.19     2.53      55%   lab zone h -25 %, hot day; passive path -1.18 0.35, SAWs -1.34 1.87, LNAs -1.22 0.17, fan-out skew -1.85 0.14
+P2    chirp vs GNSS without the fold, B.D, lane 1      6.80     7.90     9.52     140%   lab zone h -25 %, hot day; passive path -1.18 0.35, SAWs -1.34 1.87, LNAs -1.22 0.17, fan-out skew -1.85 0.14, flip-flop -3.08 3.70, sampler -2.74 3.29
+P3    eye, channel A (margin +-32 ps)                 10.55     3.09     4.80      46%   lab zone h -25 %, hot day; REFCLK buffer -2.45 4.66, fan-out -1.85 0.14
+level: 10^-3 in power is 0.0043 dB; each term |dB/C| x |flight - lab|, every term adding
+level part                      lab C      wash       hot   (nominal; flight - lab, C)
+CML regulator                   44.02    -20.74    +11.42
+flip-flop A                     74.49     +1.73     -2.09
+NTC A                           74.44     +1.89     -2.32
+tap switch A                    72.59     +0.74     -1.40
+band switch A1                  71.23     +0.25     -0.95
+band switch A2                  63.90     -1.13     +0.89
+attenuator A                    61.97     -0.70     +0.62
+detector A                      64.12     -0.26     -0.08
+CML copper A                    59.29     -6.60     +3.80
+flip-flop B                     75.97     +0.59     -2.61
+NTC B                           75.60     +0.55     -2.44
+tap switch B                    73.30     -0.36     -1.50
+band switch B1                  72.31     -0.75     -0.90
+band switch B2                  65.01     -0.77     +0.58
+attenuator B                    63.87     -0.42     +0.02
+detector B                      63.29     -0.27     +0.49
+CML copper B                    61.38     -4.56     +2.18
+path  worst of                                       budget  nominal    worst  of bud.   where; terms (dT C, dB)
+L     level at the jack, B.D, swing at its bound      0.030   0.1081   0.1321     440%   lab zone h -25 %, hot day; swing -3.08 0.1207, supply: regulator +11.45 0.0021, supply: copper +2.29 0.0008, tap switch -2.40 0.0012, band switch 1 -1.98 0.0024, band switch 2 -0.03 0.0000, attenuator +0.51 0.0019, rest -1.33 0.0031
+Lc    level at the jack, A.B, swing corrected             -   0.0228   0.0264        -   lab zone h -25 %, prop wash; swing less its thermometer +0.31 0.0123, supply: regulator -20.70 0.0037, supply: copper -6.69 0.0026, tap switch +0.10 0.0001, band switch 1 -0.58 0.0007, band switch 2 -1.73 0.0021, attenuator -0.23 0.0009, rest -1.79 0.0041
+Ls    level at the jack, A.D, swing at its sibling    0.013   0.0149   0.0174     134%   lab zone h +25 %, prop wash; swing +2.01 0.0026, supply: regulator -20.78 0.0037, supply: copper -6.55 0.0025, tap switch +1.40 0.0007, band switch 1 +1.08 0.0013, band switch 2 -0.56 0.0007, attenuator -1.14 0.0043, rest +0.66 0.0015
+LM    level monitor, channel A                        0.004   0.0016   0.0020      46%   lab zone h +25 %, prop wash; detector -0.61 0.0020
+variant                 P2f ps  L, channel A     Lc, channel A    Ls, channel A     L, channel B     Lc, channel B    Ls, channel B      (the worst over the rows and both flight cases; dB, and in units of 10^-3)
+nominal                   2.19  0.0914 ( 21.1)   0.0228 (  5.3)   0.0149 (  3.4)    0.1081 ( 24.9)   0.0171 (  3.9)   0.0123 (  2.8)  
+lab zone h -25 %          2.53  0.1046 ( 24.1)   0.0264 (  6.1)   0.0166 (  3.8)    0.1321 ( 30.4)   0.0221 (  5.1)   0.0156 (  3.6)  
+lab zone h +25 %          2.38  0.0936 ( 21.6)   0.0238 (  5.5)   0.0174 (  4.0)    0.0894 ( 20.6)   0.0205 (  4.7)   0.0120 (  2.8)  
+flight zone h -10 %       2.40  0.0927 ( 21.4)   0.0230 (  5.3)   0.0158 (  3.6)    0.1110 ( 25.6)   0.0178 (  4.1)   0.0107 (  2.5)  
+flight zone h +10 %       2.11  0.0921 ( 21.2)   0.0236 (  5.4)   0.0152 (  3.5)    0.1076 ( 24.8)   0.0198 (  4.6)   0.0144 (  3.3)  
+wrote /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/gates/therm/p2f.json
+GATE  placed (tools/rc3/placement_rc3_10f14_q2.json): P2f 2.53 ps of 4.6 PASS; Ls 0.0174 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0020 of 0.0043 dB; reported: L 0.1321, Lc 0.0264 dB)

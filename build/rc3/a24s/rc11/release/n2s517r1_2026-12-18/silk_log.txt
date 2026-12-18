@@ -1,0 +1,83 @@
+  silk: silk: silk lines widened to 0.15 mm: 8 from 0.060, 70 from 0.100, 2144 from 0.120
+  silk: silk: 7 footprint silk lines cut round other parts' pads
+  silk: silk: connector labels laid in 2 tries (try 1 kept: 0 with no spot, 3 not whole and clear on their own face)
+  silk: silk: connector labels (each one's ink's distance, edge to edge, to its own jack's pads and courtyard, and to the nearest other labelled connector's):
+  silk:    jack   label                            face     mm  deg  own mm  nearest other   way
+  silk:    J201   OUT A -17dBm / NO DC,<20dBm      F own   0.8    0    0.38  J203    18.23   clear
+  silk:    J301   OUT B -17dBm / NO DC,<20dBm      F own   0.8   90    0.30  J402     9.05   clear
+  silk:    J101   REF IN 10-200MHz / SQR, SINE +6..+16dBm F own   0.8   90    0.34  J402     9.42   clear
+  silk:    J402   PPS IN CMOS / 0..+5V MAX         F own   0.8    0    0.38  J301     3.40   clear
+  silk:    J701   ANT A / <-45dBm 3V OUT           F own   0.8    0    0.38  J703    11.60   clear
+  silk:    J801   ANT B / <-45dBm 3V OUT           F own   0.8    0    0.27  J803    11.59   clear
+  silk:    J404   TRIG OUT 3V3 / 68R SHORT OK      B FAR   0.8    0    0.00  J301     0.78   clear
+  silk:    J102   REF SQ TP / 1k -26dB R/O         B own   1.0    0    0.15  J103    11.10   clear
+  silk:    J103   CLK 3G75 TP / 1k -26dB R/O       B own   0.8    0    0.18  J702     3.01   clear
+  silk:    J104   REFCLK TP / LVDS+ AC R/O         B own   1.0    0    0.30  J302    15.74   clear
+  silk:    J202   FF A TP / 1k -26dB R/O           F own   1.0   90    0.79  J702    15.91   clear
+  silk:    J302   FF B TP / 1k -26dB R/O           B FAR   1.0   90    0.00  J803     9.26   clear
+  silk:    J203   POST A TP / 1k -26dB R/O         F own   1.0    0    0.12  J201    17.44   clear
+  silk:    J303   POST B TP / 1k -26dB R/O         F own   1.0   90    0.19  J301     6.32   clear
+  silk:    J702   SAMP A TP / 1k -26dB R/O         B own   1.0    0    0.15  J103     8.60   clear
+  silk:    J802   SAMP B TP / 1k -26dB R/O         B own   1.0    0    0.15  J103    12.60   clear
+  silk:    J703   UBLOX A / DC IN 5V MAX           F own   0.8    0    1.87  J702     5.33   clear
+  silk:    J803   UBLOX B                          F own   1.0    0    0.44  J801     5.11   split
+  silk:    J803   DC IN 5V MAX                     F own   0.8    0    1.99  J302     5.90   split
+  silk: silk: 18 of 18 connector labels laid (16 on their jack's own face, 0 with line 1 there and line 2 on the far face, 2 on the far face; 4 where the cover leaves the board in view)
+  silk: silk: the connectors' pin labels (way, layer, height, pin:label):
+  silk:    J406   far face, pad side B.Silkscreen   0.8 mm  1:NC 2:FC TX 3:FC RX 4:FC CTS 5:FC RTS 6:GND
+  silk:    J901   far face     B.Silkscreen   0.8 mm  1:3V3 2:SDA 3:SCL 4:GND 5:PPS 6:GND
+  silk:    J902   far face     B.Silkscreen   0.8 mm  1:3V3 2:SDA 3:SCL 4:GND 5:PPS 6:GND
+  silk: silk: the board's block and the parts' names (each name's ink's distance, edge to edge, to its own part's pads and courtyard, and to the nearest other named or labelled part's):
+  silk:    what   text                                   f   mm  deg  at, board mm      own mm  nearest other   cover shows it
+  silk:    board name DroneChirp-TXR                         F  1.5    0  ( 44.50, 137.47)       -  -           -   no
+  silk:    board  Jason Gallicchio (and 1 more lines)    F  1.0    0  ( 44.50, 140.52)       -  -           -   no
+  silk:    board B name DroneChirp-TXR                         B  1.5   90  (  4.74,  89.88)       -  -           -   no
+  silk:    board B Jason Gallicchio (and 3 more lines)    B  1.0   90  (  9.39,  89.88)       -  -           -   no
+  silk:    J403   TC2030 SWD                             F  1.0    0  ( 47.94, 122.95)    0.00  TP407    3.30   no
+  silk:    J406   TELEM                                  F  1.0    0  (  3.95,  13.69)    0.01  D404    15.56   yes
+  silk:    J703   UBLOX A                                F  0.8   90  (  0.86,  56.71)    0.00  TP750    2.93   no
+  silk:    J803   UBLOX B                                did not fit: of 3877178 spots within 3.0 mm on the F face, 2693565 on bare copper, 875821 too near another named part, 160592 on a part's body, 88462 on the edge, 54760 on other silk, 3978 on another word on its line
+  silk:    J901   F9P A                                  F  1.0    0  ( 75.09,  24.78)    0.00  J902     4.73   yes
+  silk:    J902   F9P B                                  F  1.0    0  ( 62.20,  12.45)    0.00  J901     9.31   yes
+  silk:    D402   LOCK                                   F  1.0    0  ( 34.77, 109.79)    0.18  D403     3.01   no
+  silk:    D403   HEAT ARM                               F  1.0    0  ( 23.65, 109.73)    0.24  D402     3.10   no
+  silk:    D404   TX EN                                  F  1.0    0  ( 21.79,  17.84)    0.17  TP409    6.36   yes
+  silk:    TP401  AIN3                                   B  1.0    0  ( 67.68,  89.27)    0.12  TP402    1.18   no
+  silk:    TP402  AIN4                                   B  1.0    0  ( 67.56,  93.31)    0.12  TP401    4.12   no
+  silk:    TP403  SCL                                    F  1.0    0  ( 28.42, 113.63)    0.19  D403     1.00   no
+  silk:    TP404  SDA                                    F  0.8   90  ( 28.74, 116.51)    0.16  TP403    1.01   no
+  silk:    TP405  SCK                                    F  1.0    0  ( 45.85, 112.53)    0.16  TP419    3.10   no
+  silk:    TP406  MOSI                                   F  1.0    0  ( 46.96, 118.52)    0.12  TP407    1.12   no
+  silk:    TP407  PPS                                    F  0.8    0  ( 53.15, 120.01)    0.94  TP419    3.00   no
+  silk:    TP408  5V                                     F  1.0    0  ( 32.45,  24.63)    0.88  TP420    3.18   yes
+  silk:    TP409  3V3                                    F  1.0    0  ( 22.47,  24.03)    0.16  TP420    3.20   yes
+  silk:    TP410  3V3 PLL                                B  0.8   90  ( 40.28,  89.05)    0.36  J102     1.49   no
+  silk:    TP411  3V3 RF                                 B  1.0    0  ( 21.83, 128.10)    0.71  TP422    3.01   no
+  silk:    TP412  2V5 CML                                did not fit: of 1185268 spots within 3.0 mm on the B face, 985818 too near another named part, 197678 on bare copper, 1412 on a part's body, 360 on other silk
+  silk:    TP413  2V8 GNSS                               B  1.0    0  ( 36.54,  37.63)    0.23  TP424    3.03   no
+  silk:    TP414  VIO                                    B  1.0    0  ( 47.80,  28.78)    0.16  TP424    5.18   yes
+  silk:    TP415  GND                                    F  1.0    0  (  7.25, 116.08)    0.12  J203    16.92   no
+  silk:    TP416  GND                                    F  1.0    0  ( 71.25, 116.08)    0.12  J303    17.69   no
+  silk:    TP417  GND                                    B  1.0    0  ( 69.46,  83.43)    0.72  TP401    3.02   no
+  silk:    TP418  GND                                    F  1.0    0  ( 23.53, 117.42)    0.74  TP404    3.04   no
+  silk:    TP419  GND                                    F  1.0    0  ( 52.60, 115.70)    0.12  TP407    1.25   no
+  silk:    TP420  GND                                    F  1.0   90  ( 27.32,  23.20)    0.12  TP408    1.39   yes
+  silk:    TP421  GND                                    B  1.0    0  ( 46.30,  86.13)    0.12  TP410    3.12   no
+  silk:    TP422  GND                                    B  1.0    0  ( 22.08, 121.58)    0.82  TP411    3.12   no
+  silk:    TP423  GND                                    B  1.0   90  ( 26.69,  68.70)    0.12  TP412    1.00   no
+  silk:    TP424  GND                                    B  1.0    0  ( 45.43,  36.22)    0.12  TP413    3.24   no
+  silk:    TP750  FAULT                                  F  1.0   90  (  2.21,  62.64)    0.89  TP751    3.14   no
+  silk:    TP751  GND                                    F  1.0   90  (  8.82,  62.03)    0.77  TP750    3.02   no
+  silk:    TP850  FAULT                                  B  1.0    0  ( 71.68,  56.03)    0.55  J803     0.66   no
+  silk:    TP851  GND                                    B  1.0   90  ( 79.12,  56.87)    0.12  J803     0.75   no
+  silk: silk: the identity blocks: board on F, 1.0 mm, 0 deg: DroneChirp-TXR (1.5 mm) / Jason Gallicchio / 2026-12-18; board B on B, 1.0 mm, 90 deg: DroneChirp-TXR (1.5 mm) / Jason Gallicchio / 2026-12-18 / github.com/gallicchio/DroneChirp-TXR / CERN-OHL-P-2.0; 35 of 37 names laid (8 where the cover leaves the board in view)
+  silk: silk: NO ROOM FOR THE NAME OF J803 'UBLOX B', TP412 '2V5 CML' (on the fab layer instead)
+  silk:    silk: no spot of its own for D402's reference: hidden
+  silk:    silk: no spot of its own for J103's reference: hidden
+  silk:    silk: no room for J302's reference: hidden
+  silk:    silk: no room for J703's reference: hidden
+  silk:    silk: no room for J803's reference: hidden
+  silk:    silk: no spot of its own for J902's reference: hidden
+  silk: silk: 452 references placed, 539 hidden (no room clear of pads and other silk), 0 footprint silk items off the board trimmed
+  silk: silk: (SILK_FIX) of the hidden, 19 had room only nearer another part than their own; 65 placed within 0.5 mm of owned (no spot owned outright); 4 mounting holes' references hidden
+run_silk: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/in/DroneChirp-TXR.kicad_pcb -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/out/DroneChirp-TXR.kicad_pcb

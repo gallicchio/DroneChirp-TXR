@@ -1,0 +1,50 @@
+rules_check: DroneChirp-TXR  board build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb (995 parts, 2965 vias, 11654 tracks)  netlist build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/checks/netlist.net
+choke_bypass  FAIL 1 of 95 chokes and ferrites (not shunt elements) lack a bypass on their cold net or have it more than 5 mm away
+      what=FB401  value=600R@100MHz  nets=["+3V3_SZG", "/Control: connector, power, pMCU/ISNS_3V3"]  caps=[0, 0]  why=no capacitor to ground on either side
+jack_dc       note 13 of 18 coax jack pins have a DC path (through R, L, FB, no capacitor) to an IC or transistor pin: read each
+      what=J701.1 ANT A  net=/GNSS: front ends, samplers, RX muxes/G0_JACK  dc_to=["D701.1(A1) ESD103 after 0 ohm", "U751.6(VOUT) LM66100 after 0 ohm", "U752.3(CE) LM66100 after 0 ohm", "U752.6(VOUT) LM66100 after 1.5 ohm"]  dc_shunts=[
+      what=J801.1 ANT B  net=/GNSS: front ends, samplers, RX muxes/G1_JACK  dc_to=["D801.1(A1) ESD103 after 0 ohm", "U851.6(VOUT) LM66100 after 0 ohm", "U852.3(CE) LM66100 after 0 ohm", "U852.6(VOUT) LM66100 after 1.5 ohm"]  dc_shunts=[
+      what=J203.1 POST A  net=/Signal: clock, retiming, output chains/TP_POST_A  dc_to=["U204.5(RF1) PE43711 after 1000 ohm", "TL204.1(1) 7.2 GHz after 1000 ohm", "TL203.1(1) 5.9 GHz after 1000 ohm", "TL202.1(1) 5.1 GHz after 1000 ohm",
+      what=J303.1 POST B  net=/Signal: clock, retiming, output chains/TP_POST_B  dc_to=["U304.5(RF1) PE43711 after 1000 ohm", "TL304.1(1) 7.2 GHz after 1000 ohm", "TL303.1(1) 5.9 GHz after 1000 ohm", "TL302.1(1) 5.1 GHz after 1000 ohm",
+      what=J103.1 CLK 3G75  net=/Signal: clock, retiming, output chains/TP_CLK_3G75  dc_to=["U103.15(Q0) ADCLK944 after 1000 ohm"]  dc_shunts=["R111 100 to GND"]
+      what=J201.1 OUT A  net=Net-(D201-A1)  dc_to=["D201.1(A1) ESD 0.05pF after 0 ohm", "U204.14(RF2) PE43711 after 71.5 ohm"]  dc_shunts=["R212 95.3 to GND", "R210 95.3 to GND"]
+      what=J202.1 FF A  net=/Signal: clock, retiming, output chains/TP_FF_A  dc_to=["T201.1(Primary) ETC1-1-13 after 1000 ohm", "U206.13(RFC) PE42540 after 1000 ohm"]  dc_shunts=[]
+      what=J301.1 OUT B  net=Net-(D301-A1)  dc_to=["D301.1(A1) ESD 0.05pF after 0 ohm", "U304.14(RF2) PE43711 after 71.5 ohm"]  dc_shunts=["R312 95.3 to GND", "R310 95.3 to GND"]
+      what=J302.1 FF B  net=/Signal: clock, retiming, output chains/TP_FF_B  dc_to=["T301.1(Primary) ETC1-1-13 after 1000 ohm", "U306.13(RFC) PE42540 after 1000 ohm"]  dc_shunts=[]
+      what=J402.1 PPS IN  net=Net-(D401-A1)  dc_to=["D401.1(A1) ESD 0.05pF after 0 ohm", "U402.2(input) 74LVC1G17 after 1000 ohm"]  dc_shunts=["R408 100k to GND"]
+      what=J404.1 TRIG OUT  net=/Control: connector, power, pMCU/TRIG_OUT  dc_to=["U415.4(output) 74LVC1G17 after 68 ohm"]  dc_shunts=[]
+      what=J703.1 UBLOX A  net=/GNSS: front ends, samplers, RX muxes/G0_UB  dc_to=["D702.1(A1) ESD103 after 0 ohm", "U751.1(VIN) LM66100 after 0 ohm"]  dc_shunts=["R752 10k to GND"]
+      ... 6 more rows (-v, or --json)
+r_power       note 284 resistors: 0 over their package's rating across two rails, 0 into a shorted connector; 14 by the upper bound of an output against a rail (read each); 10 series elements listed with the current that reaches their rating
+      what=R494  value=0.05  pkg=0805  rated_W=0.125  nets=["ISNS_PLL", "+3V3_PLL"]  case=series  how=in a supply's path: 1.58 A reaches its rating
+      what=R495  value=0.05  pkg=0805  rated_W=0.125  nets=["ISNS_RF", "+3V3_RF"]  case=series  how=in a supply's path: 1.58 A reaches its rating
+      what=R496  value=0.05  pkg=0805  rated_W=0.125  nets=["ISNS_CML", "+2V5_CML"]  case=series  how=in a supply's path: 1.58 A reaches its rating
+      what=R497  value=0.02  pkg=1206  rated_W=0.25  nets=["ISNS_5V", "+5V"]  case=series  how=in a supply's path: 3.54 A reaches its rating
+      what=R498  value=0.05  pkg=0805  rated_W=0.125  nets=["ISNS_3V3", "+3V3"]  case=series  how=in a supply's path: 1.58 A reaches its rating
+      what=R511  value=0.56  pkg=2512  rated_W=1.0  nets=["Net-(R510-Pad2)", "+3V3_HTR"]  case=series  how=in a supply's path: 1.34 A reaches its rating
+      what=R522  value=1.5  pkg=2512  rated_W=1.0  nets=["Net-(R521-Pad2)", "+5V_HEAT"]  case=series  how=in a supply's path: 0.82 A reaches its rating
+      what=R533  value=1.5  pkg=2512  rated_W=1.0  nets=["Net-(R532-Pad2)", "+5V_HEAT"]  case=series  how=in a supply's path: 0.82 A reaches its rating
+      what=R547  value=1.5  pkg=2512  rated_W=1.0  nets=["Net-(R546-Pad2)", "+5V_HEAT"]  case=series  how=in a supply's path: 0.82 A reaches its rating
+      what=R901  value=0.05  pkg=0805  rated_W=0.125  nets=["+2V8_GNSS", "ISNS_GNSS"]  case=series  how=in a supply's path: 1.58 A reaches its rating
+      ... 14 more rows (-v, or --json)
+float_ctl     PASS 1 nets join a controller pin to IC inputs with no resistor (they float while the controller is blank or in reset); 0 of them look like enables or selects, 0 sit on a ROM-bootloader pin
+      what=/Control: connector, power, pMCU/REFBUF_SEL  driver=["U407.2(PC14_2)"]  loads=["U104.2(IN) LMK1D1204"]  boot=[]
+bom           note 165 codes on 910 fitted parts: 134 Extended, 27 Basic, 4 Preferred; 88 Extended codes are R, C or L (a Basic part may exist); 4 codes with stock under 5 times the need or 100 pieces; 32 fitted parts with a footprint and no code; cache read back to 2026-12-01
+      what=no LCSC code  parts=6 x B8666, 4 x ADL5904, 4 x NB7V52M, 4 x LFCV-1450+, 4 x PE42540, 2 x 4.4 GHz, 2 x 5.1 GHz, 2 x 5.9 GHz, 2 x 7.2 GHz, 1 x TC2030 SWD, 1 x NetTie  refs=32  type=-
+      what=C3174373  refs=5  type=Extended  value=REF SQ  first=J102  mpn=MMCX-J-P-H-ST-SM1  stock=11  need=10  thin=True
+      what=C4989717  refs=4  type=Extended  value=LFCG-1800+  first=FL2304  mpn=LFCG-1800+  stock=45  need=8  thin=True
+      what=C29788849  refs=2  type=Extended  value=LFCG-360+  first=FL2101  mpn=LFCG-360+  stock=28  need=4  thin=True
+      what=C3654517  refs=1  type=Extended  value=SYZYGY TXR-2 (Brain-1 Port B)  first=J1  mpn=QTH-020-01-F-D-DP-A-K-TR  stock=45  need=2  thin=True
+      what=C2934054  refs=15  type=Extended  value=1.5  first=R518  mpn=FRC2512F1R50TS  stock=62266  need=30  passive=True
+      what=C490832  refs=14  type=Extended  value=49.9  first=R129  mpn=ERA2AEB49R9X  stock=14089  need=28  passive=True
+      what=C22400107  refs=12  type=Extended  value=10nF  first=C141  mpn=GRM1555C1H103JE01D  stock=29882  need=24  passive=True
+      what=C852560  refs=12  type=Extended  value=16.9k  first=R295  mpn=RT0402BRD0716K9L  stock=2675  need=24  passive=True
+      what=C98088  refs=8  type=Extended  value=100nH  first=L286  mpn=LQW18ANR10G00D  stock=21881  need=16  passive=True
+      what=C284730  refs=8  type=Extended  value=95.3  first=R210  mpn=ARG02FTC95R3  stock=7236  need=16  passive=True
+      what=C237166  refs=8  type=Extended  value=1nF  first=C503  mpn=0402N102J500CT  stock=106953  need=16  passive=True
+      ... 123 more rows (-v, or --json)
+fiducials     PASS fiducials: 3 front, 3 back (SMD parts: 690 front, 287 back); 0 BGAs and parts at 0.4 mm pitch or less, and 26 at 0.5 mm, without two local ones
+      ... 26 more rows (-v, or --json)
+netclass      PASS 7 classes; nets by class: Default 483, RF 128, Heater 20, DIFF 18, Power 9, Power_5V 3, GND 1; 1 patterns match no net
+      ... 33 more rows (-v, or --json)
+rules_check: 1 gated rule(s) failing (reported; --gate makes this the exit code)

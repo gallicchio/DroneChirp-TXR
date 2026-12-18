@@ -1,0 +1,56 @@
+08:28:01: Debug: Adding duplicate image handler for 'PNG file'
+08:28:01: Debug: Adding duplicate image handler for 'JPEG file'
+08:28:01: Debug: Adding duplicate image handler for 'TIFF file'
+08:28:01: Debug: Adding duplicate image handler for 'GIF file'
+08:28:01: Debug: Adding duplicate image handler for 'PNM file'
+08:28:01: Debug: Adding duplicate image handler for 'PCX file'
+08:28:01: Debug: Adding duplicate image handler for 'IFF file'
+08:28:01: Debug: Adding duplicate image handler for 'Windows icon file'
+08:28:01: Debug: Adding duplicate image handler for 'Windows cursor file'
+08:28:01: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+08:28:01: Debug: Adding duplicate image handler for 'TGA file'
+08:28:01: Debug: Adding duplicate image handler for 'XPM file'
+08:28:01: Debug: Adding duplicate image handler for 'WebP file'
+bridge             layer    copper  (fills  non-GND fills)  no GND fill  thermal.py
+cold x  11.0- 18.0  F.Cu      0.10   ( 0.00   0.00)   0.10      0.25 LANE
+cold x  11.0- 18.0  In1.Cu    0.74   ( 0.70   0.00)   0.05      1.00 LANE
+cold x  11.0- 18.0  In2.Cu    0.19   ( 0.03   0.03)   0.19      0.10 LANE
+cold x  11.0- 18.0  B.Cu      0.14   ( 0.00   0.00)   0.14      0.10 LANE
+cold x  11.0- 18.0  In3.Cu    0.18   ( 0.00   0.00)   0.18      0.00 LANE
+cold x  11.0- 18.0  In4.Cu    0.11   ( 0.07   0.00)   0.05      0.00 LANE
+cold x  30.0- 50.0  F.Cu      0.12   ( 0.00   0.00)   0.12      0.35 CENTRE
+cold x  30.0- 50.0  In1.Cu    0.95   ( 0.92   0.00)   0.03      1.00 CENTRE
+cold x  30.0- 50.0  In2.Cu    0.09   ( 0.00   0.00)   0.09      0.40 CENTRE
+cold x  30.0- 50.0  B.Cu      0.19   ( 0.00   0.00)   0.19      0.35 CENTRE
+cold x  30.0- 50.0  In3.Cu    0.23   ( 0.00   0.00)   0.23      0.00 CENTRE
+cold x  30.0- 50.0  In4.Cu    0.03   ( 0.00   0.00)   0.03      0.00 CENTRE
+cold x  62.0- 69.0  F.Cu      0.32   ( 0.00   0.00)   0.32      0.25 LANE
+cold x  62.0- 69.0  In1.Cu    0.91   ( 0.91   0.00)   0.00      1.00 LANE
+cold x  62.0- 69.0  In2.Cu    0.39   ( 0.34   0.34)   0.39      0.10 LANE
+cold x  62.0- 69.0  B.Cu      0.16   ( 0.00   0.00)   0.16      0.10 LANE
+cold x  62.0- 69.0  In3.Cu    0.16   ( 0.00   0.00)   0.16      0.00 LANE
+cold x  62.0- 69.0  In4.Cu    0.00   ( 0.00   0.00)   0.00      0.00 LANE
+sma  x  12.0- 16.0  F.Cu      0.55   ( 0.51   0.00)   0.09      0.20 SMA_LINE
+sma  x  12.0- 16.0  In1.Cu    0.85   ( 0.85   0.00)   0.05      1.00 SMA_LINE
+sma  x  12.0- 16.0  In2.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  12.0- 16.0  B.Cu      0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  12.0- 16.0  In3.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  12.0- 16.0  In4.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  31.0- 35.0  F.Cu      0.07   ( 0.00   0.00)   0.07      0.20 SMA_LINE
+sma  x  31.0- 35.0  In1.Cu    0.85   ( 0.85   0.00)   0.02      1.00 SMA_LINE
+sma  x  31.0- 35.0  In2.Cu    0.02   ( 0.00   0.00)   0.02      0.00 SMA_LINE
+sma  x  31.0- 35.0  B.Cu      0.02   ( 0.00   0.00)   0.02      0.00 SMA_LINE
+sma  x  31.0- 35.0  In3.Cu    0.02   ( 0.00   0.00)   0.02      0.00 SMA_LINE
+sma  x  31.0- 35.0  In4.Cu    0.02   ( 0.00   0.00)   0.02      0.00 SMA_LINE
+sma  x  45.0- 49.0  F.Cu      0.16   ( 0.00   0.00)   0.16      0.20 SMA_LINE
+sma  x  45.0- 49.0  In1.Cu    0.85   ( 0.85   0.00)   0.04      1.00 SMA_LINE
+sma  x  45.0- 49.0  In2.Cu    0.04   ( 0.00   0.00)   0.04      0.00 SMA_LINE
+sma  x  45.0- 49.0  B.Cu      0.04   ( 0.00   0.00)   0.04      0.00 SMA_LINE
+sma  x  45.0- 49.0  In3.Cu    0.04   ( 0.00   0.00)   0.04      0.00 SMA_LINE
+sma  x  45.0- 49.0  In4.Cu    0.04   ( 0.00   0.00)   0.04      0.00 SMA_LINE
+sma  x  64.0- 68.0  F.Cu      0.55   ( 0.51   0.00)   0.09      0.20 SMA_LINE
+sma  x  64.0- 68.0  In1.Cu    0.85   ( 0.85   0.00)   0.05      1.00 SMA_LINE
+sma  x  64.0- 68.0  In2.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  64.0- 68.0  B.Cu      0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  64.0- 68.0  In3.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE
+sma  x  64.0- 68.0  In4.Cu    0.05   ( 0.00   0.00)   0.05      0.00 SMA_LINE

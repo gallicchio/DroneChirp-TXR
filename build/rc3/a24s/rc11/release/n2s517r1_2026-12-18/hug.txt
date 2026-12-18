@@ -1,0 +1,6 @@
+translate_board: DroneChirp-TXR.kicad_pcb -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+  moved by (-5.0, 0.0) mm: footprint 995, footprint zone 4, gr_arc 18, gr_circle 24, gr_line 16, gr_rect 18, gr_text 85, segment 23308, setup 2, via 2965, zone 390560
+  995 footprints, each moved by its own (at); the 22893 positions inside them unchanged (they are relative)
+  page and title block: (paper "User" 140 225) (title_block (title "DroneChirp-TXR") (date "2026-12-01") (rev "B RC3") (company "Jason Gallicchio and Claude") (comment 1 "SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers") (comment 2 "Hardware CERN-OHL-P-2.0, software MIT") (comment 3 "https://github.com/gallicchio/DroneChirp-TXR") ) -> (paper "User" 140 235) (title_block (title "DroneChirp-TXR") (date "2026-12-18") (rev "B RC3") (company "Jason Gallicchio and Claude") (comment 1 "SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers") (comment 2 "Hardware CERN-OHL-P-2.0, software MIT") (comment 3 "https://github.com/gallicchio/DroneChirp-TXR") )
+  verify: B is A moved; nothing else differs
+  outline corner (25, 15), drill/place origin (25, 176.5), on User (140 x 235 mm)

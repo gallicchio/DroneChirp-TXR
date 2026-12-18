@@ -1,0 +1,102 @@
+[
+ {
+  "clock": "P2C_CLK_N",
+  "noisy": "Net-(R509-Pad2)",
+  "layer": "In3.Cu",
+  "noisy_layer": "In2.Cu",
+  "mm": 4.73,
+  "closest": 0.174,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "P2C_CLK_P",
+  "noisy": "+5V_HEAT",
+  "layer": "In3.Cu",
+  "noisy_layer": "In3.Cu",
+  "mm": 2.71,
+  "closest": 0.325,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "P2C_CLK_P",
+  "noisy": "HEAT1_I",
+  "layer": "In3.Cu",
+  "noisy_layer": "In2.Cu",
+  "mm": 2.51,
+  "closest": -0.041,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "REF_SQIN_N",
+  "noisy": "Net-(R532-Pad2)",
+  "layer": "B.Cu",
+  "noisy_layer": "B.Cu",
+  "mm": 1.7,
+  "closest": 0.225,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "P2C_CLK_N",
+  "noisy": "HEAT1_I",
+  "layer": "In3.Cu",
+  "noisy_layer": "In2.Cu",
+  "mm": 1.31,
+  "closest": 0.225,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "P2C_CLK_P",
+  "noisy": "Net-(R509-Pad2)",
+  "layer": "In3.Cu",
+  "noisy_layer": "In2.Cu",
+  "mm": 1.31,
+  "closest": 0.475,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "REF_OUT2P",
+  "noisy": "HEAT4_SET",
+  "layer": "In2.Cu",
+  "noisy_layer": "In3.Cu",
+  "mm": 1.01,
+  "closest": 0.35,
+  "kind": "slow",
+  "fail": false
+ },
+ {
+  "clock": "Net-(U102-RFoutBM)",
+  "noisy": "SPI_MOSI",
+  "layer": "F.Cu",
+  "noisy_layer": "F.Cu",
+  "mm": 0.9,
+  "closest": 0.325,
+  "kind": "switching",
+  "fail": false
+ },
+ {
+  "clock": "Net-(U102-RFoutAP)",
+  "noisy": "PLL_CSB",
+  "layer": "F.Cu",
+  "noisy_layer": "F.Cu",
+  "mm": 0.9,
+  "closest": 0.325,
+  "kind": "switching",
+  "fail": false
+ },
+ {
+  "clock": "REF_OUT2N",
+  "noisy": "Net-(Q504-G)",
+  "layer": "In2.Cu",
+  "noisy_layer": "In3.Cu",
+  "mm": 0.45,
+  "closest": 0.486,
+  "kind": "slow",
+  "fail": false
+ }
+]

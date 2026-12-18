@@ -1,0 +1,28 @@
+gate pieces        exit 0   PASS  DroneChirp-TXR.kicad_pcb: 0 nets in pieces, 0 links (KiCad's DRC) 
+gate pair_skew     exit 0   PASS  26 pairs and sums measured; 0 over the limit or not followed 
+gate checks        exit 1   FAIL  checks.py: 27 rules, 7 FAIL, 17 PASS, 3 info; 28 s 
+gate clk_clear     exit 0   PASS  clk_clear: 34 clock nets' copper; against switching nets 2 stretches, 0 FAIL (1.0 mm or more within 0.50 mm, 30 deg of parallel); against slow nets 8 stretches of 0.3 mm 
+gate analog_ref    exit 1   FAIL  analog_ref: 11 accurate analog nets with In2/In3 copper; 10 with 0.5 mm or more under a rail on the facing layer: CML_SNS_A, CML_SNS_B, FF_NTC_A_N, FF_NTC_A_P, FF_NTC_B_N
+gate mask_dams     exit 0   PASS  mask_dams: 0 pad pairs of different nets with a dam under 0.10 mm (of 38 under 0.15 listed) 
+gate anchor        exit 1   FAIL  anchor_check: 995 parts against tools/rc3/placement_rc3_10f14_q2.json: 994 drifted (1 allowed by name) 
+gate jlc           exit 0   FAIL  3 gated rule(s) failing of spacing_3w,acid_trap,stitch,in5_split,drill_ar: spacing_3w,acid_trap,stitch 
+gate pi_extract    exit -   info  24 zones, 11654 tracks, 2965 vias, 3264 pads, 995 footprints -> build/pi/pod_rc3_rel_n2s517r1.json 
+gate dc            exit -   PASS  7 rail rows, 0 over:  
+gate dc_pin        exit -   PASS  +3V3 pin J1.40 (+3V3_SZG) (limit 1.6 A at full heat (string 1 at 0.75 A), of 2 A): total 1.554 A -> PASS 
+gate pdn           exit -   FAIL  11 of 52 ports over their target 
+gate jitter        exit -   info  7 clock parts; jitter.py prints no verdict (SIMULATION_PLAN 5's proposed specs) 
+gate cavity        exit -   PASS  11 cavities, 0 modes flagged 
+gate power_vias_dc exit 1   FAIL  power_vias by dc.py: 2 of 77 items left (75 cleared by the solved current) 
+gate heater_tj     exit 0   PASS  heater Tj gate, two lines (k 0.30; steady <= 125 C, fault bound < 150 C): PASS 
+gate thermal       exit 0   PASS  GATE  placed (tools/rc3/placement_rc3_10f14_q2.json): P2f 2.53 ps of 4.6 PASS; Ls 0.0174 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0020 of 0.0043 dB; reported: L 0.1321, 
+gate rules         exit 0   FAIL  1 gated rule(s) failing of float_ctl,r_power,jack_dc,choke_bypass,fiducials,netclass,bom: choke_bypass 
+gate return_vias   exit 1   FAIL  launch_check --return-vias: 31 failure(s) 
+gate in2           exit 1   FAIL  launch_check --in2: 1 failure(s) 
+gate gnss_keepout  exit 0   PASS  launch_check --gnss-keepout: no fast net breaks the GNSS keep-out 
+gate pair_planes   exit 1   FAIL  pair_planes: 2 of 23 pairs have a stretch of 1.0 mm or more with no plane next to it 
+gate labels        exit 0   PASS  label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s) 
+gate detour        exit 0   PASS  0 RF net(s) detoured  
+gate fast_nb       exit 0   PASS  fast_neighbours: 0 run(s) longer than 4.0 mm within 0.30 mm of a fast net (RC2.1's longest: 3.3 mm) 
+gate sheet         exit 0   PASS  DroneChirp-TXR.kicad_pcb is on User 140 x 235 mm with its outline's corner at (25, 15); the sheet that hugs it is 140 x 235 mm with the corner at (25, 15): the  
+gate drc           exit 0   PASS  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net; sheets frozen_hw_rc3_11 
+gate necks         exit 0   PASS  PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on z

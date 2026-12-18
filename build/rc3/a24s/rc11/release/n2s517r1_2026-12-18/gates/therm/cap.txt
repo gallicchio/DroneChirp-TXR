@@ -1,0 +1,1 @@
+thermal_gate: heaters' total 9.98 W (build/budget.json, rc3)

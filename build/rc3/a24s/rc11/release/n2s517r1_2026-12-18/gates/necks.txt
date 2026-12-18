@@ -1,0 +1,13 @@
+neck_gate: /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+  info, on a zone fill: GND                      F.Cu   neck 0.049 mm  LOOP 1.05 mm   pad C827.2 (79.992,75.908)  /  fill GND top F.Cu island
+  info, the merged copper is 0.127 mm or more there: +3V3                     F.Cu   neck 0.120 mm  LOOP 0.75 mm   track F.Cu (26.100,73.800)-(25.980,73.920) w1.000  /  track F.Cu (26.550,73.750)-(26.275,73.625) w0.150
+  info, the merged copper is 0.127 mm or more there: +3V3                     B.Cu   neck 0.102 mm  LOOP 0.53 mm   track B.Cu (33.500,170.700)-(33.111,170.118) w0.400  /  track B.Cu (32.112,170.675)-(33.175,170.675) w0.150
+  info, the merged copper is 0.127 mm or more there: +3V3                     B.Cu   neck 0.086 mm  LOOP 0.57 mm   track B.Cu (36.750,123.262)-(37.150,123.262) w0.150  /  pad C270.1 (36.500,122.942)
+  info, the merged copper is 0.127 mm or more there: +3V3_RF                  B.Cu   neck 0.085 mm  LOOP 0.51 mm   via (82.000,125.600) d0.600  /  track B.Cu (82.200,126.100)-(82.200,125.900) w0.150
+  info, the merged copper is 0.127 mm or more there: +5V                      In3.Cu neck 0.061 mm  LOOP 1.62 mm   via (53.500,33.200) d0.600  /  track In3.Cu (54.700,30.000)-(54.700,34.100) w1.800
+  info, the merged copper is 0.127 mm or more there: +5V                      B.Cu   neck 0.001 mm  LOOP 1.52 mm   track B.Cu (101.700,79.800)-(101.700,79.200) w0.300  /  track B.Cu (100.800,78.500)-(102.047,79.017) w0.300
+  info, the merged copper is 0.127 mm or more there: HEAT4_I                  In2.Cu neck 0.068 mm  LOOP 1.02 mm   via (61.324,136.176) d0.450  /  track In2.Cu (63.200,136.600)-(60.900,136.600) w0.400
+  info, the merged copper is 0.127 mm or more there: SQ_N                     F.Cu   neck 0.124 mm  LOOP 0.90 mm   track F.Cu (65.975,104.302)-(65.975,103.952) w0.200  /  pad U101.10 (66.175,105.050)
+  info, the merged copper is 0.127 mm or more there: SQ_N                     F.Cu   neck 0.124 mm  LOOP 0.90 mm   track F.Cu (65.975,104.302)-(65.975,103.952) w0.200  /  pad U101.10 (66.175,105.050)
+  info, the merged copper is 0.127 mm or more there: Net-(U102-OSCinM)        F.Cu   neck 0.032 mm  LOOP 0.62 mm   track F.Cu (66.630,99.463)-(66.630,99.812) w0.200  /  pad U102.9 (66.750,98.938)
+PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 on zone fills and 10 the merged copper clears (info); 134 narrow joins in all; 49 s

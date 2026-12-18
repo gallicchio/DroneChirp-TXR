@@ -1,0 +1,34 @@
+launch_check --return-vias: 96 fast-net vias in build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb
+  - Net-(U102-OSCinM) via at (41.90, 85.70): nearest ground via 1.50 mm
+  - Net-(U102-OSCinM) via at (39.40, 91.20): nearest ground via 1.00 mm
+  - SQ_N via at (35.80, 89.00): nearest ground via 1.70 mm
+  - SQ_N via at (41.20, 88.30): nearest ground via 1.32 mm
+  - G1_INJP via at (42.58, 63.80): nearest ground via 1.13 mm
+  - G1_MQB via at (53.80, 66.95): nearest ground via 1.50 mm
+  - LOOP1_P via at (57.20, 67.00): nearest ground via 1.70 mm
+  - G0_MQ via at (38.30, 62.05): nearest ground via 1.82 mm
+  - LOOP0_N via at (41.70, 63.55): nearest ground via 1.13 mm
+  - LOOP0_P via at (42.35, 63.15): nearest ground via 1.42 mm
+  - INJ0_N via at (11.40, 63.90): nearest ground via 1.60 mm
+  - INJ0_N via at (18.70, 63.60): nearest ground via 3.08 mm
+  - G0_INJN via at (22.60, 62.80): nearest ground via 1.16 mm
+  - G0_INJN via at (21.10, 64.30): nearest ground via 1.88 mm
+  - INJ1_N via at (55.53, 68.77): nearest ground via 1.16 mm
+  - G1_INJN via at (44.50, 67.30): nearest ground via 1.13 mm
+  - REF_OUT2P via at (20.10, 92.90): nearest ground via 2.19 mm
+  - REF_OUT2N via at (41.83, 88.75): nearest ground via 1.93 mm
+  - P2C_CLK_N via at (57.60, 69.80): nearest ground via 1.75 mm
+  - P2C_CLK_P via at (58.40, 69.80): nearest ground via 1.60 mm
+  - Net-(U104-OUT0_N) via at (52.50, 73.30): nearest ground via 1.63 mm
+  - Net-(U104-OUT0_N) via at (52.50, 72.10): nearest ground via 1.90 mm
+  - TX0_P via at (14.90, 31.20): nearest ground via 1.62 mm
+  - Net-(U104-OUT1_P) via at (52.30, 71.50): nearest ground via 1.33 mm
+  - REFCLK2_P via at (51.40, 70.50): nearest ground via 1.24 mm
+  - TX1_P via at (35.60, 5.35): nearest ground via 1.27 mm
+  - GND VIA UNJOINED: G1_MQB via at (53.80, 67.65): its ground vias (53.80, 68.45) not on B
+  - GND VIA UNJOINED: RX0_N via at (41.90, 57.10): its ground vias (42.70, 57.10) not on B
+  - GND VIA UNJOINED: G0_INJP via at (23.90, 62.90): its ground vias (23.54, 62.13) not on B
+  - GND VIA UNJOINED: TX0_N via at (15.70, 31.20): its ground vias (16.37, 30.53) not on B/F
+  - GND VIA UNJOINED: TX1_N via at (36.30, 5.60): its ground vias (36.75, 4.82) not on B
+launch_check --return-vias: GND VIA UNJOINED: 5; no GND fill on the layer (another net's pour, not a failure): 0
+launch_check --return-vias: 31 failure(s)
