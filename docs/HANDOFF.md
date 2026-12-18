@@ -816,6 +816,15 @@ KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/
 - **GNSS injection, per board (2026-12-16):** G1_INJP's In3 row crosses under G1_D (0.034 pF, 3-D solve), which raises
   G1's injection by about 1.4 dB, with a static phase shift, against the schematic's R813/C827 values. Measure G0's and G1's
   injection amplitude and phase on each board, and calibrate from those, not from the schematic.
+- **Heater loop 1's headroom, per board (2026-12-18):**
+  - On R1 (placement 10f14_q2), Q501 sits 14.6 mm from its 9e site, out of lane 1's GNSS window.
+  - Loop 1 needs 2.22 W of its 2.5 W cap in "flight, prop wash, cover" at 0 C air (1.74 W on 9e). So it cannot hold
+    a further 10 C drop there, as loop 2 already could not.
+  - The firmware's gains are derived on R1 (DECISIONS 2026-12-18).
+  - CAMPAIGN.md's set-point rule keeps group 1 at or below 1.96 W at every row. R1's campaign is no worse than
+    2.07 ps against 4.6, and its 9e rows read 4.73.
+  - At bring-up, log group 1's power and U505 at the set point in the lab fan case, against the model's 1.1 W.
+  - In flight, group 1 at its cap while U505 reads below the set point is this limit, not a fault.
 
 - the 1562.5 MHz B1I spur;
 - DET_REF at 125 MHz;

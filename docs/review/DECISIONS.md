@@ -5562,3 +5562,22 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       Q501's site is set by the GNSS EM. So this is recorded, not chased.
     - It goes in (f)'s known limits and HANDOFF section 7. The campaign rows on 10f14_q2 are checked if they are
       cheap.
+- **Patch (i) is installed: RC3's heater gains are derived on R1. R1's thermal campaign passes every row
+  (coordinator, 2026-12-18 02:11 by `date`).**
+  - **i_heater_gains_q2.patch 63c3860a5409:**
+    - firmware/tools/heater_design.py's RC3 constants name placement 10f14_q2, build/thermal_bridges_rc3_r1.json (a
+      byte copy of R1's gates/therm/bridges.json, checked by cmp) and build/thermal_layout_rc3_q2.json. Both files
+      are un-ignored and tracked.
+    - The RC3 headers are heater_params_rc3.h b2416a869632 and thermal_model_rc3.h 1ea2861f3a87.
+    - THERMAL.md:25 and firmware/README.md:609 quote the new gains, with 9e's as history.
+    - A missing bridges file now stops heater_design. Before, main's RC3 check-gen failed on a fresh clone, because
+      pb12's bridges file was untracked.
+  - **The coordinator's checks:** make -C firmware check-gen exit 0; make test exit 0 (unit_tests 21156 checks, 0
+    failures; swd_regs and pin_modes 0 failures); parity PASS.
+  - **The campaign on R1** (agent 24; a22h's thermal_timing gate, 10f14_q2, R1's bridges and copper grid; P2f ps):
+    - -20 C 2.07, -10 C 2.07, 0 C 1.97, 10 C 1.49, 20 C 0.93, 30 C 0.82, 40 C 1.66. The bar is 4.6. 9e read up to
+      4.73, and RC2.1 up to 1.73.
+    - Every row passes, and no group runs at its cap. Group 1 is at most 1.96 W.
+    - The "calibrate 32 C below the set point" note was 9e's and does not apply to R1, so CAMPAIGN.md (shared)
+      needs no change.
+  - **Loop 1's headroom** is a bring-up item in HANDOFF section 7.

@@ -40,12 +40,16 @@ out: in it this layout's loop 3 sits at 0 W and loop 1 near 2 W.
                                              # test/gen/thermal_model_rc3.h, which the POD_RC3 build includes
     DRONECHIRP_REV=rc3 python3 tools/heater_design.py --make-layout   # first: solve RC3's placed layout (below)
 
-RC3 (re-derived 2026-12-09 by the consistency audit; docs/review/DECISIONS.md "The audit's phase 2"): the layout is
-RC3's as placed, placement 9e (tools/rc3/placement_rc3_9e.json) on the 161.5 mm outline (gen/outline.py under
-DRONECHIRP_REV=rc3), with the planned board pb12's measured bridges (build/rc3/gates/therm_pb12/bridges.json), the
-cover's h 3.84, the 9.98 W total and 2.5 W a group: build/thermal_layout_rc3_9e.json, written by --make-layout, which
-runs sim/thermal_layout.py --show placed --json with this script's power split.  Until then the gains came from layout
-A on RC2.1's 155.5 mm outline (build/thermal_layout_rc3_cover.json), which the 161.5 mm model no longer reproduces.
+RC3 (re-derived 2026-12-18 for the board being built; docs/review/DECISIONS.md 2026-12-18, "The heater gains are
+re-derived for 10f14_q2"): the layout is RC3's as placed, placement 10f14_q2 (tools/rc3/placement_rc3_10f14_q2.json,
+release candidate R1's) on the 161.5 mm outline (gen/outline.py under DRONECHIRP_REV=rc3), with R1's measured bridges
+(build/thermal_bridges_rc3_r1.json, a tracked copy of R1's gate output build/rc3/finish/f_a24s_n2s517r1/gates/therm/
+bridges.json), the cover's h 3.84, the 9.98 W total and 2.5 W a group: build/thermal_layout_rc3_q2.json, written by
+--make-layout, which runs sim/thermal_layout.py --show placed --json with this script's power split.  10f14_q2 moves
+Q501 14.6 mm (out of lane 1's GNSS window), so loop 1 has less headroom: in "flight, prop wash, cover" it needs 2.22 W
+of its 2.5 W and cannot hold a further 10 C drop, as loop 2 already could not (a known limit).  Before: placement 9e
+with the planned board pb12's bridges (build/thermal_layout_rc3_9e.json, 2026-12-09, kept as the record), and before
+that layout A on RC2.1's 155.5 mm outline (build/thermal_layout_rc3_cover.json).
 The power split is per group: KR_k = R_string,k / V_k^2 (the BUK98150-55A and its 0.5 ohm sense take the rest), five
 1.5 ohm on 5 V for groups 2-4 (7.5 ohm / 25 V^2 = 0.300 /W) and five 0.56 ohm on 3.3 V for group 1 (2.8 ohm /
 10.89 V^2 = 0.257 /W); RC2.1 keeps KR = 10 ohm / (5 V)^2.
@@ -75,11 +79,11 @@ REV = (os.environ.get("DRONECHIRP_REV") or _REV.REV).lower()  # sim/thermal.py f
 if REV not in ("rc21", "rc3"):
     raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
 if REV == "rc3":
-    # (2026-12-09) RC3 as placed (placement 9e, 161.5 mm), written by --make-layout; until then Thermal agent T2's
-    # layout A on RC2.1's outline, build/thermal_layout_rc3_cover.json
-    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_9e.json")
-    RC3_PLACEMENT = "tools/rc3/placement_rc3_9e.json"
-    RC3_BRIDGES = "build/rc3/gates/therm_pb12/bridges.json"
+    # (2026-12-18) RC3 as placed for release candidate R1 (placement 10f14_q2, 161.5 mm, R1's measured bridges),
+    # written by --make-layout; from 2026-12-09 placement 9e with pb12's bridges (build/thermal_layout_rc3_9e.json)
+    LAYOUT = os.path.join(ROOT, "build", "thermal_layout_rc3_q2.json")
+    RC3_PLACEMENT = "tools/rc3/placement_rc3_10f14_q2.json"
+    RC3_BRIDGES = "build/thermal_bridges_rc3_r1.json"
     if "--make-layout" in sys.argv:
         os.environ.setdefault("THERMAL_PLACEMENT", os.path.join(ROOT, RC3_PLACEMENT))
         os.environ.setdefault("THERMAL_BRIDGES", os.path.join(ROOT, RC3_BRIDGES))
@@ -96,7 +100,11 @@ def frozen_placement(root, layout):
         os.environ["THERMAL_PLACEMENT"] = os.path.join(root, p)
     # the measured bridges the layout was solved with (RC3's file names RC2.1's: Thermal agent T2), the same way
     b = json.load(open(layout)).get("bridges")
-    if b and not os.environ.get("THERMAL_BRIDGES") and os.path.exists(os.path.join(root, b)):
+    if b and not os.environ.get("THERMAL_BRIDGES"):
+        # (2026-12-18) a layout that names its bridges is solved with them: without the file the model falls back to
+        # the drawn bridges and the check fails on a mismatch of powers, which hides the cause (RC2.1's layouts name none)
+        if not os.path.exists(os.path.join(root, b)):
+            raise SystemExit("heater_design: %s names the bridges %s, which do not exist" % (os.path.basename(layout), b))
         os.environ["THERMAL_BRIDGES"] = os.path.join(root, b)
 
 
@@ -268,7 +276,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--make-layout", action="store_true",
-                    help="RC3: solve the placed layout (placement 9e, 161.5 mm, pb12's bridges) into %s" % os.path.relpath(LAYOUT, ROOT))
+                    help="RC3: solve the placed layout (placement 10f14_q2, 161.5 mm, R1's bridges) into %s" % os.path.relpath(LAYOUT, ROOT))
     a = ap.parse_args()
     if a.make_layout:
         make_layout()
@@ -367,8 +375,8 @@ def make_layout():
     d["bridges"] = RC3_BRIDGES
     d["env"] = dict(DRONECHIRP_REV="rc3", THERMAL_PLACEMENT=RC3_PLACEMENT, THERMAL_BRIDGES=RC3_BRIDGES)
     d["kr_per_w"] = [round(float(k), 5) for k in TL.KR]
-    d["source"] = ("firmware/tools/heater_design.py --make-layout (the consistency audit, 2026-12-09): RC3 as placed, "
-                   "placement 9e on the 161.5 mm outline, pb12's measured bridges")
+    d["source"] = ("firmware/tools/heater_design.py --make-layout (2026-12-18): RC3 as placed for release candidate R1, "
+                   "placement 10f14_q2 on the 161.5 mm outline, R1's measured bridges")
     json.dump(d, open(LAYOUT, "w"), indent=1)
     print("wrote %s (placement %s, bridges %s)" % (os.path.relpath(LAYOUT, ROOT), RC3_PLACEMENT, RC3_BRIDGES))
 

@@ -21,9 +21,13 @@ the ECP5 board, read its own copy. The earlier layout study is each repo's sim/T
 3.3 V, BUK98150-55A, 9.98 W), layout A and its gates are sections 12-15. On RC3's planned board (placement 9e,
 the g9 plan, build/rc3/gates/therm_pb13.txt and tj_pb13.txt, 2026-12-10; pb12 gave 3.35 / 4.14 ps): P2f 3.36 / 4.15 ps nominal / worst against 4.6; Ls 0.0145 / 0.0167 dB
 against 0.030; the pass devices at most 114.1 C steady and 140.6 C in the fault bound. The closed board reruns both
-gates. The firmware's RC3 gains are derived on the same placement and 161.5 mm outline (2026-12-09:
-firmware/tools/heater_design.py --make-layout, then the derivation; build/thermal_layout_rc3_9e.json): Kp 271.2,
-312.7, 375.6, 301.1 mW/C, Ki 2.137, 3.132, 3.795, 2.458 mW/(C s), tau_c 20 s. The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
+gates. The firmware's RC3 gains are derived on the board being built (2026-12-18: release candidate R1's placement
+10f14_q2 and its measured bridges, the 161.5 mm outline; firmware/tools/heater_design.py --make-layout, then the
+derivation; build/thermal_layout_rc3_q2.json): Kp 240.9, 310.1, 373.6, 286.1 mW/C, Ki 2.037, 3.104, 3.775, 2.216
+mW/(C s), tau_c 20 s. Q501's re-site out of lane 1's GNSS window leaves loop 1 less headroom: in "flight, prop wash,
+cover" it needs 2.22 W of its 2.5 W and cannot hold a further 10 C drop, as loop 2 already could not (a known limit,
+docs/review/DECISIONS.md 2026-12-18). On placement 9e (2026-12-09, build/thermal_layout_rc3_9e.json) they were Kp
+271.2, 312.7, 375.6, 301.1 mW/C and Ki 2.137, 3.132, 3.795, 2.458 mW/(C s). The rest of this section is the 2026-11-26 hand-back, on RC2's layout f953.
 
 - **Both boards meet the gate as laid out today:** ECP5 (t2 #1 as placed in pl_tap4, cover as built) P2f 3.49 ps;
   pod (f953, 9 mm roof foam as drawn, h 3.84, 7.5 W) 4.00 ps, against 4.6 ps worst over the variants. **The ECP5 now
