@@ -5375,3 +5375,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     2. R1 (ticket 11) and R2 (ticket 12) through q_rel.sh.new.
     3. Agent 23's release S6 table on R1.
     4. The release dry run with release_hug.sh.new (min_connection 0.127 and KiCad DRC 0 on out/).
+- **fr5n is closed. Its finished board shows R720/R721 without GND vias, which confirms fr5n2's choice
+  (coordinator, 2026-12-17 20:20 by `date`).**
+  - **The board:** ticket 10, f_a24s_r10s517 (fr5n), unseeded, 16_fields c6878b2f84a2. Every gate status equals
+    f_a23f_n2s517's, and the lane row is [0.1, 5.4] as before the lane tune.
+  - **The install overlap:** its 16_fields step and gates ran after the release-gen install. Gate tools that
+    ignore FINISH_GEN read main's new gen, so the board is not used beyond the R720/R721 comparison.
+  - **R720.2 / R721.2:**
+    - On fr5n they have no GND fan-out via. Their 0.6 mm B.Cu stubs dangled and clean_drc deleted them, leaving
+      each pad on its 2 thermal spokes.
+    - On fr5n2 (517 and 518) each stub ends in a 0.45 mm GND via, beside the same spokes.
+  - **Agent 24's scripts installed by mv:** q_rel.sh 21cd342c93cb and release_hug.sh c00ffb3c4205. q_rel's dry
+    checks pass for R1 and R2. idtest (the plan test from main's gen) is due about 21:00. R1 and R2 are queued only
+    if it is clean.
