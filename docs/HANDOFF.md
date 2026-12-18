@@ -674,7 +674,16 @@ build/rc3/a22_pgids.txt was checked.*
    - The README showcase: RC3 renders to replace docs/images/readme/pod_*.png and the gallery close-ups, and a new
      cover sections image (docs/images/rc3/mech/).
 8. **Install and release:**
-   - Tag RC2.1 in git first; no tag exists yet.
+   - **Rehearsed (2026-12-18 by `date`):**
+     - build/rc3/a24s/rc11/install_reh/ holds INSTALL_COMMANDS.txt and the patches.
+     - Patch (a) is installed (3c9de0e): every DRONECHIRP_REV reader follows gen/rev.py, the default is still rc21,
+       and DRONECHIRP_REV=rc21 names RC2.1 explicitly.
+     - Held for the install: (b) the flip, (c) the sheet and HARDWARE_BOARD, and (d) doc_check's RC2.1 claims.
+     - Being drafted: (e) pin_audit tables for TPS2553 and LM66100; (f) release_blockers.md for RC3; (g)
+       launch_check's accepted item for G1_D; and (h) footprint_check's generic User-Agent.
+     - The install also copies frozen_hw_rc3_11's schematics, erc.json and lib/. The rulings are in DECISIONS
+       (3c9de0e).
+   - Tag RC2.1 in git first (the tag RC2.1 exists).
    - Install RC3's closed board into hardware/.
    - **The RC3 switch must flip everywhere at once** (the coordinator, 2026-12-10). gen/rev.py says the default flips
      there and nowhere else, but these read DRONECHIRP_REV themselves and must be made to follow gen/rev.py first:
