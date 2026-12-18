@@ -215,6 +215,46 @@ if 'U516' in _COMPS:
     RAILS['+5V_HEAT'] = (0.0, 5.50)
     # HEAT_EN = THERM_N / 2 (R553, R554 100 k): 0 .. 3.465 / 2
     RAILS['/Heaters and sensors/HEAT_EN'] = (0.0, 1.733)
+if 'U750' in _COMPS:
+    # (RC3 revision 10; pod agent 24, 2026-12-18) the GNSS antenna bias, per lane: gen/parts.py, gen/sch_gnss.py,
+    # sim/gnss_bias.py, DECISIONS 2026-12-11 (Prompt 92 and the LM66100 revision).  Lane 0's parts (lane 1's are 8xx):
+    #   +3V3 -> U750 TPS2553 (EN on IN: always on; 210 k ILIM, 110-150 mA) -> BL -> R755 1 ohm -> BR -> FB750 -> BP
+    #   (10 uF, 100 nF, 100 k bleed) -> U752 LM66100 -> BO -> R756 1.5 ohm -> BK, the node (4.7 uF, 100 nF, 100 pF)
+    #   -> L754 39 nH -> the ANT jack's node; the UBLOX jack's centre (UB) -> L755 39 nH -> BU (100 nF, 100 pF, 10 k
+    #   bleed) -> U751 LM66100 -> BK.  U752's CE on BK (reverse blocking); U751's CE at +5V through 10 k (R758),
+    #   pulled low by Q750 (2N7002DW) when BP falls.
+    # Ranges (DC, any source on or off):
+    #   BL, BP  +3V3 (3.117-3.465) less the switch, 1 ohm and the bead; 0 V with the pod off or the limiter tripped.
+    #           Nothing lifts them above +3V3: U752 blocks reverse current from BK.
+    #   BU      the receiver's antenna supply on UBLOX's centre: 0 V when it is off or absent (the 10 k bleed), up to
+    #           5 V (Prompt 92: "a u-blox at 3.3 V shares with the pod, and one at 5 V wins"); 5.5 V allows a
+    #           5 V supply's 10 %.
+    #   BK, BO  the higher of BP and BU through a conducting LM66100, or an external bias tee on ANT up to 5 V through
+    #           L754 (Prompt 92: "nothing back-feeds the pod, including an external bias tee up to 5 V on ANT"):
+    #           0-5.5 V.  BO is BK through 1.5 ohm whenever U752 blocks.
+    #   CE      +5V (4.468-5.50) through 10 k, or 0 V through Q750.  FLT: open drain, 100 k to +3V3.
+    #   ILIM    regulated by the TPS2553 itself into 210 k to GND (tps2553.txt:850-851, no voltage given): within 0 V
+    #           and the part's own IN, +3V3.
+    # The LM66100's VIN 1.5-5.5 V (lm66100.txt:177, recommended) is its conducting condition.  BU or BP at 0 V is its
+    # blocking state, inside the absolute maximum -6..6 V (:143), so the LM66100 table checks the absolute maxima
+    # (DECISIONS 2026-12-18, blocker 2), as does the TPS2553's.
+    for g, n in (('G0', 7), ('G1', 8)):
+        G = GN + g
+        for net, rng, members in (
+                ('_BL', (0.0, 3.465), [('U%d50' % n, None, None), ('R%d55' % n, '1', G + '_BR')]),
+                ('_BP', (0.0, 3.465), [('U%d52' % n, None, None), ('FB%d50' % n, None, G + '_BR'), ('Q%d50' % n, None, None),
+                                       ('C%d60' % n, '10uF', 'GND'), ('C%d61' % n, '100nF', 'GND'),
+                                       ('R%d59' % n, '100k', 'GND')]),
+                ('_BU', (0.0, 5.5), [('U%d51' % n, None, None), ('L%d55' % n, '39nH', G + '_UB'), ('R%d52' % n, '10k', 'GND'),
+                                     ('C%d58' % n, '100pF', 'GND'), ('C%d63' % n, '100nF', 'GND')]),
+                ('_BK', (0.0, 5.5), [('U%d51' % n, None, None), ('U%d52' % n, None, None), ('R%d56' % n, '1.5', G + '_BO'),
+                                     ('L%d54' % n, '39nH', G + '_JACK'), ('C%d56' % n, '100nF', 'GND'),
+                                     ('C%d57' % n, '100pF', 'GND'), ('C%d62' % n, '4.7uF', 'GND')]),
+                ('_BO', (0.0, 5.5), [('U%d52' % n, None, None), ('R%d56' % n, '1.5', G + '_BK')]),
+                ('_CE', (0.0, 5.50), [('U%d51' % n, None, None), ('R%d58' % n, '10k', '+5V'), ('Q%d50' % n, None, None)]),
+                ('_FLT', (0.0, 3.465), [('U%d50' % n, None, None), ('R%d54' % n, '100k', '+3V3'), ('TP%d50' % n, None, None)]),
+                ('_ILIM', (0.0, 3.465), [('U%d50' % n, None, None), ('R%d53' % n, '210k', 'GND')])):
+            RAILS.update(_checked(G + net, rng, members))
 # LMX2572 bypass pins: internal nodes, "Bypass" in the pin table, no voltage given; each on its own capacitor only.
 # Range: 0 to the part's own supply (+3V3_PLL).  The check shows only that each is on its own net, not tied to a rail.
 for pin, cap in (('VbiasVCO', 'C114'), ('VregIN', 'C113'), ('VbiasVCO2', 'C115'), ('VrefVCO2', 'C116'),
@@ -233,6 +273,10 @@ NB_VT = (Q('nb7v52m.txt', 203, 'VCMR Input Common Mode Range (Differential Confi
          '; the AC-coupled D and CLK inputs sit at their VT pin; VCC min 2.482')
 TPS = 'tps7a94.txt'
 STM = 'stm32g071cb.txt'
+GB = 'DroneChirp-TXR/datasheets/gnss_bias/'          # RC3's antenna-bias parts (pdftotext -layout of the .pdf beside each)
+TPS2553_T = GB + 'TI_TPS2553/tps2553.txt'
+TPS2553_AMR = 'Voltage range on IN, OUT, EN or EN, ILIM, FAULT –0.3 7 V'
+LM66100_T = GB + 'TI_LM66100/lm66100.txt'
 
 PARTS = {
     'LMX2572': {         # TI LMX2572RHAR, VQFN-40 (U102), on +3V3_PLL
@@ -526,6 +570,39 @@ PARTS = {
         '8': ('VDD', 1.71, 3.6, 'JLCPCB C2655100 listing "1.71V~3.6V" (tools/jlc_api.py, 2026-11-25): re-read against ST DS12140'),
         '5': ('VDDIO', 1.62, 3.6, 'LSM6DSO VDDIO 1.62 V to VDD + 0.1 V (ST DS12140 from memory, not quoted): re-read'),
         **{p: gnd('GND', 'JLCPCB C2655100 symbol: pins 6, 7 GND') for p in ('6', '7')},
+    },
+    # (RC3 revision 10; pod agent 24, 2026-12-18) the GNSS antenna bias (RAILS above).  Absolute maxima, as ruled
+    # (DECISIONS 2026-12-18), except the TPS2553's supply input, on its recommended range as the house's other supply
+    # inputs are (the stricter check).
+    'TPS2553': {         # TI TPS2553DBVR, SOT-23-6 (U750, U850: the bias's current limiter), SLVS841G.  Abs max and
+                         # recommended p.5, 6.1 and 6.3; pins p.3, Table 5-1 (SOT-23 column).  The differential rating
+                         # (TPS2553_T:195) "Voltage range from IN to OUT –7 7 V" holds: IN 3.465 V at most, OUT 0 V at least.
+        '1': ('IN', 2.5, 6.5, Q(TPS2553_T, 226, 'VIN Input voltage, IN 2.5 6.5 V') + ' (p.5, 6.3 Recommended Operating '
+              'Conditions; abs max ' + Q(TPS2553_T, 194, TPS2553_AMR) + ', p.5, 6.1); pin ' +
+              Q(TPS2553_T, 168, 'IN 1 6 1 6 I') + ' (p.3, Table 5-1)'),
+        '3': ('EN', -0.3, 7.0, Q(TPS2553_T, 194, TPS2553_AMR) + ' (p.5, 6.1); pin ' +
+              Q(TPS2553_T, 159, 'EN — — 3 4 I Enable input, logic high turns on power switch') + ' (p.3, Table 5-1; on IN)'),
+        '4': ('FAULT', -0.3, 7.0, Q(TPS2553_T, 194, TPS2553_AMR) + ' (p.5, 6.1); pin ' +
+              Q(TPS2553_T, 161, 'FAULT 4 3 4 3 O') + ' (p.3, Table 5-1; open drain, 100 k to +3V3)'),
+        '5': ('ILIM', -0.3, 7.0, Q(TPS2553_T, 194, TPS2553_AMR) + ' (p.5, 6.1); pin ' +
+              Q(TPS2553_T, 165, 'ILIM 5 2 5 2 O') + ' (p.3, Table 5-1; 210 k to GND)'),
+        '6': ('OUT', -0.3, 7.0, Q(TPS2553_T, 194, TPS2553_AMR) + ' (p.5, 6.1); pin ' +
+              Q(TPS2553_T, 170, 'OUT 6 1 6 1 O Power-switch output') + ' (p.3, Table 5-1)'),
+        '2': gnd('GND', Q(TPS2553_T, 163, 'GND 2 5 2 5 — Ground connection') + ' (p.3, Table 5-1)'),
+    },
+    'LM66100': {         # TI LM66100DCKR, SC-70-6 (U751/U851 the receiver's diode, U752/U852 the pod's), SLVSEZ8A.  Abs
+                         # max p.4, 6.1; pins p.3, Pin Functions.  VIN's recommended 1.5-5.5 V (LM66100_T:177) is the
+                         # conducting condition; at 0 V the part blocks, inside the abs max (RAILS above).
+        '1': ('VIN', -6.0, 6.0, Q(LM66100_T, 143, 'VIN Maximum Input Voltage Range –6 6 V') +
+              ' (p.4, 6.1 Absolute Maximum Ratings); pin ' + Q(LM66100_T, 119, '1 VIN I Device input') + ' (p.3)'),
+        '3': ('CE', -0.3, 6.0, Q(LM66100_T, 145, 'VCE Maximum CE Pin Voltage –0.3 6 V') + ' (p.4, 6.1); pin ' +
+              Q(LM66100_T, 122, '3 CE I') + ' (p.3; U751 at +5V through 10 k or 0 V, U752 on VOUT\'s node BK)'),
+        '5': gnd('ST', Q(LM66100_T, 127, 'Connect to GND if not required.') + ' (p.3, pin 5 ST; abs max ' +
+                 Q(LM66100_T, 146, 'VST Maximum ST Pin Voltage –0.3 6 V') + ')'),
+        '6': ('VOUT', -0.3, 6.0, Q(LM66100_T, 144, 'VOUT Maximum Output Voltage Range –0.3 6 V') + ' (p.4, 6.1); pin ' +
+              Q(LM66100_T, 128, '6 VOUT O Device output') + ' (p.3)'),
+        '2': gnd('GND', Q(LM66100_T, 120, '2 GND - Device ground') + ' (p.3)'),
+        '4': gnd('N/C', Q(LM66100_T, 124, '4 N/C - Not internally connected, can be tied to GND or left floating.') + ' (p.3)'),
     },
 }
 

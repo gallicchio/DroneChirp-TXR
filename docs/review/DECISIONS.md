@@ -5498,3 +5498,19 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Outside requests at make_release:** jlc_api's parts lookup, and footprint_check's fetch of 30 land drawings
     from EasyEDA. Both are reads of public part data, not uploads, and RC2.1's release made the same calls. Before
     they run, footprint_check's User-Agent, which names the project, becomes a generic client string like jlc_api's.
+- **Patch (e), pin_audit's tables for the TPS2553 and LM66100, is installed (coordinator, 2026-12-18 01:05 by `date`).**
+  - The patch is e_pin_audit_tables.patch 47c7e2c82410, in build/rc3/a24s/rc11/install_reh2/patches. It touches
+    tools/pin_audit_config.py only, which is forked.
+  - **TPS2553 (U750, U850):** IN is checked against its recommended 2.5-6.5 V (tps2553.txt:226), as the house does
+    for supply inputs. The other pins are checked against absolute maxima (:194), with the ±7 V IN-to-OUT rating
+    quoted.
+  - **LM66100 (U751/U752/U851/U852):** checked against absolute maxima, VIN -6..6 (lm66100.txt:143). The recommended
+    1.5-5.5 V is the conducting condition, quoted, not checked.
+  - **Rails:** G0/G1_BU is 0-5.5 V (the receiver's antenna supply, 5 V + 10 %). BP and BL are 0-3.465, and BK, BO
+    and CE are 0-5.5. Every derived rail is held to its exact member list.
+  - **The coordinator's checks:**
+    - hardware/'s (RC2.1) output is byte-identical before and after, PASS.
+    - On rc3_11's netlist (36122bde8320): PASS, 525 power rows, 0 FAIL, and the 36 new rows are present.
+  - **Agent 24's planted faults P1-P4 each FAIL.** P4 confirms that IN's recommended bound bites.
+  - **The config's md5 changed, so pin_audit's gate proof is re-proved at the install,** with label_check,
+    launch_check and pair_skew.
