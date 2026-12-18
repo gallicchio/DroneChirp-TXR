@@ -5426,3 +5426,33 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     goes to PASS.
   - **For the real run:** copy only .kicad_pcb, .kicad_pro, .kicad_dru and checks/ from hw/. Leave out .kicad_prl,
     which KiCad writes, and .pkl. Give DATE explicitly.
+- **The bump 3 fallback fired on ticket 9's lane 0 EM. R1 stands, and one EM decides bump 3 by a criterion set
+  now (coordinator, 2026-12-18 00:16 by `date`).**
+  - **The data** (agent 23; t2/s517t2, 00:12; ticket 9 against n2s517, worst / band, dB):
+
+    | Row | n2s517 | Ticket 9 |
+    |---|---|---|
+    | Pair bound | 68.1 / 67.7 | 67.2 / 66.6 |
+    | Ruled | 80.9 / 80.6 | 79.5 / 78.9 |
+    | Diff | 86.5 / 84.9 | 84.8 / 83.0 |
+    | In phase | 69.1 / 68.8 | 67.8 / 67.4 |
+
+    - Pod line L1: 60.3 both (bar 59).
+    - Lane 1 is unchanged.
+    - Lane 0 now misses the pair bound in band (66.6 against 67), the same kind of miss as lane 1's 63.1. Under the
+      2026-12-17 00:37 ruling the pair bound is reported, and the ruled per-leg figure is the bar: 78.9, which clears
+      67 by 11.9 dB.
+  - **Why the fallback is not taken as written:** it assumed the loss would come from bump 3's unbalanced +2V8_GNSS
+    crossing, which would show as conversion to common mode. The difference mode lost as much as the common mode
+    (1.7-1.9 dB against 1.2-1.4), which points to T2's 6 mm a leg of added In2 run as a whole, not to bump 3. Dropping
+    bump 3 also means a gen change, a re-finish and a re-aim of the lane match.
+  - **The test, and the criterion fixed in advance:**
+    - Agent 23 runs lane 0's EM on a copy of ticket 9's board with bump 3 straightened. It runs at the lowest priority,
+      after the jobs R1's table needs.
+    - If that board beats ticket 9 by more than 0.5 dB on the ruled row and on the pair bound: drop bump 3, as a
+      seeded re-finish (R3), and its lane row must PASS.
+    - Otherwise R1 and T2 stand, with no further bump work in this revision.
+    - A second variant, all four bumps straightened, runs only if it delays nothing. It is information for the next
+      revision.
+  - **The release** waits for this answer as well as R1's table. There is no rush, and the criterion is set before
+    the data.
