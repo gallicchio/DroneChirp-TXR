@@ -5730,3 +5730,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     frozen once as rp18), then kicad_pieces, the tidy fixes, the negotiate trial, the route, necks, and silk.
   - **Disk:** md0 is at 97% (139 GB free, shared). The pod's build/ is 58 GB: finish/ 14 GB in 102 trees, runs/
     17 GB in 522. Superseded trees are pruned to their boards and logs from a reviewed keep-list (ticket H1).
+- **H1, the disk prune: the list is reviewed and the deletion waits for the owner (coordinator, 2026-12-18 09:47 by `date`).**
+  - md0 is at 97% (139 GB free) and is shared with other projects. Agent 24's dry run is in build/rc3/a24s/h1/. It
+    covers 578 trees, 31.53 GB.
+    - 152 trees are kept whole: the release line (R1, R2, ticket 9, 517, 518, s511, s513, s514 and their runs), every
+      tree named as a path in agent 23's s6 scripts, and every tree changed in the last 48 h.
+    - 426 trees are pruned to their record: the final board, gates and logs.
+    - That frees 11.29 GB in 10,365 paths. No symlink points into a dropped path from outside it.
+  - **The coordinator's validator** (build/rc3/a24s/h1/h1_delete.py) passes all 10,365 rows:
+    - each is inside a finish/ or runs/ tree and below its root;
+    - no parent folder is a symlink, which matters because 742 rows are links into main's docs, firmware and mfg
+      folders, removed as links;
+    - none is git-tracked, and none is in a keep-whole tree;
+    - each row's type matches.
+  - The deletion (`h1_delete.py prune_list.txt --do`) is held for the owner's OK.
