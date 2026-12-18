@@ -5304,3 +5304,16 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - then agent 23's s6t2: lane 0 EM, the +2V8_GNSS crossing row, row 7, pair_skew, strip_r10, phase_kept and
       the lanemix model;
     - install lane_tune.patch after ticket 9 passes.
+- **The seeded finish is installed: finish_seed.patch 1422063e9b15, finish.sh 4ffcc62437f6 → 4bebee762652, plus
+  tools/rc3/seeded.py and seeded_apprun (coordinator, 2026-12-17 18:07 by `date`).**
+  - **seedfin3** (build/rc3/a24s/rc11/fr5m/fingen/seedfin3.txt), with fix_necks v2e and trees named DroneChirp-TXR:
+    - S3 and S4 are byte-identical at all 16 steps (16_fields 256fbc43ac77). fix_necks made the same 9 fixes in
+      the same order.
+    - Their gates.txt files differ only by the tree path and checks.py's run time. pair_skew measured 26 pairs and
+      PASSes. drc and necks PASS.
+  - **Flag off (unseeded):** 1_ends, 3_tune and 4_tp equal s514's finish by boardcmp (0/0), and no "seeded" line
+    appears.
+  - **Install:** the patch was applied in scratch and equals seed3/new for all 3 files. finish.sh was installed by
+    mv (tickets 9 and 10 are running on the old inode). Parity PASS.
+  - **From here on,** every finish sets DRONECHIRP_FINISH_SEED (seedpost_n.sh does it), beside
+    DRONECHIRP_FIX_NECKS=1 and FINISH_GEN = the run's gen. The release finish must be seeded.

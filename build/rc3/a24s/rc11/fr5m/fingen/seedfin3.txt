@@ -1,0 +1,41 @@
+seedfin3 start 13:15: fix_necks v2e 98c8d74facfd installed aee3b05 (checked 13:15: tools/rc3/fix_necks.py 98c8d74facfde98edaaf5faadd6ec806 = the coordinator's; finish.sh 4ffcc62437f6; seed3 applies); working tree fix_necks 98c8d74facfd, finish.sh 4ffcc62437f6
+fgab_S3: tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/fr5m/fingen/fgab_S3/DroneChirp-TXR (basename DroneChirp-TXR); tools/rc3 fix_necks 98c8d74facfd, finish.sh 4bebee762652 (seed3/new); gen = run gen: 0 differences; sim = run sim: 0 differences; budget.json 7d0119111e11; symlinks into build/: 0
+fgab_S4: tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/fr5m/fingen/fgab_S4/DroneChirp-TXR (basename DroneChirp-TXR); tools/rc3 fix_necks 98c8d74facfd, finish.sh 4bebee762652 (seed3/new); gen = run gen: 0 differences; sim = run sim: 0 differences; budget.json 7d0119111e11; symlinks into build/: 0
+S3 start 14:52: fix_necks 98c8d74facfd, finish.sh 4bebee762652
+S4 start 16:07: fix_necks 98c8d74facfd, finish.sh 4bebee762652
+S3 seeded finish exit 1 17:17
+flag-off ends..tp exit 0 17:28
+S4 seeded finish exit 1 18:04
+== (1) seeded finish twice: md5 S3 S4 per step
+1_ends: 4f9a8b7d45bc 4f9a8b7d45bc same
+2_kelvin: 4f9a8b7d45bc 4f9a8b7d45bc same
+3_tune: 88e9c0f898f4 88e9c0f898f4 same
+4_tp: 05b2e533ebdf 05b2e533ebdf same
+5_islands: 05b2e533ebdf 05b2e533ebdf same
+6_pll: 01ecff01c919 01ecff01c919 same
+7_cml: a76efc2231e3 a76efc2231e3 same
+8_spread: c3c37329f5bd c3c37329f5bd same
+9_stitch: 8be95aedb784 8be95aedb784 same
+10_fence: 75d78b8f13f9 75d78b8f13f9 same
+11_grow: 2154825d47fe 2154825d47fe same
+12_fix: bd6291d77fc4 bd6291d77fc4 same
+13_split: 507cc2871cdb 507cc2871cdb same
+14_cav: 507cc2871cdb 507cc2871cdb same
+15_clean: 256fbc43ac77 256fbc43ac77 same
+16_fields: 256fbc43ac77 256fbc43ac77 same
+gates.txt: 2 lines differ
+fix_necks: FIXED/LEFT lines in the same order (9 fixed)
+gates (S3): pieces=PASS pair_skew=PASS checks=FAIL clk_clear=PASS analog_ref=FAIL mask_dams=PASS anchor=PASS jlc=FAIL pi_extract=info dc=PASS dc_pin=PASS pdn=FAIL jitter=info cavity=PASS power_vias_dc=FAIL heater_tj=PASS thermal=PASS rules=FAIL return_vias=FAIL in2=FAIL gnss_keepout=PASS pair_planes=FAIL labels=PASS detour=PASS fast_nb=PASS sheet=FAIL drc=PASS necks=PASS 
+gate pair_skew     exit 0   PASS  26 pairs and sums measured; 0 over the limit or not followed 
+gate drc           exit 0   PASS  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net; sheets frozen_hw_rc3_11 
+gate necks         exit 0   PASS  PASS  necks: 0 load-bearing narrow join(s) of tracks, vias and pads (under 0.127 mm by KiCad's measure: 0 the only join, 0 a loop short-cut over 0.5 mm) against 0; 1 
+finish.sh: seeded (DRONECHIRP_FINISH_SEED 1, launcher /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/fr5m/fingen/fgab_S3/DroneChirp-TXR/_guard/AppRunG)
+== (2) flag off (unseeded), ends/tune/tp by boardcmp against s514's finish and fgab_A's
+1_ends vs s514: boardcmp: 24177 items in A, 24177 in B; 0 only in A, 0 only in B
+1_ends vs fgab_A: boardcmp: 24177 items in A, 24177 in B; 0 only in A, 0 only in B
+3_tune vs s514: boardcmp: 24201 items in A, 24201 in B; 0 only in A, 0 only in B
+3_tune vs fgab_A: boardcmp: 24201 items in A, 24201 in B; 0 only in A, 0 only in B
+4_tp vs s514: boardcmp: 24201 items in A, 24201 in B; 0 only in A, 0 only in B
+4_tp vs fgab_A: boardcmp: 24201 items in A, 24201 in B; 0 only in A, 0 only in B
+flag-off "seeded" lines: 0
+seedfin3 done 18:04

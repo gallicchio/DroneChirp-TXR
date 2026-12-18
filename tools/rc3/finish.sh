@@ -63,6 +63,17 @@ M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); cd "$M"
 T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,kelvin,tune,tp,islands,pll,cml,spread,stitch,fence,grow,fix,split,cav,clean,fields}
 D=$M/build/rc3/finish/$T; mkdir -p $D
 KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
+# (pod agent 24, 2026-12-17; the coordinator: a release finish should repeat byte for byte) DRONECHIRP_FINISH_SEED=N:
+# every KiCad Python of the finish seeds KiCad's UUID generator (tools/rc3/seeded.py: N + crc32 of the script and its
+# arguments' basenames) and PYTHONHASHSEED=0; kienv's relaunches and cavity_fix's KICAD_PYTHON go through
+# tools/rc3/seeded_apprun, which chains to the launcher kienv found.  Unset: as before.
+if [ -n "${DRONECHIRP_FINISH_SEED:-}" ]; then
+  export DRONECHIRP_SEED_NEXT=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(kienv.launcher() or '')")
+  [ -n "$DRONECHIRP_SEED_NEXT" ] || { echo "finish.sh: DRONECHIRP_FINISH_SEED needs a KiCad launcher (kienv)"; exit 2; }
+  export PYTHONHASHSEED=0 KICAD_APPRUN=$M/tools/rc3/seeded_apprun
+  export KICAD_PYTHON="$KICAD_APPRUN python3.11"; KP="$KICAD_APPRUN python3.11"
+  echo "finish.sh: seeded (DRONECHIRP_FINISH_SEED $DRONECHIRP_FINISH_SEED, launcher $DRONECHIRP_SEED_NEXT)"
+fi
 export DRONECHIRP_REV=rc3
 LINE=${FINISH_LINE:-9e}; PLF=tools/rc3/placement_rc3_$LINE.json
 [ -f $PLF ] || { echo "finish.sh: FINISH_LINE=$LINE: no $PLF"; exit 2; }

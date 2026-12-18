@@ -1,0 +1,62 @@
+# TARGET tools/rc3/finish.sh 4ffcc62437f6 -> 4bebee762652; new tools/rc3/seeded.py 5fa63ccd83c6, tools/rc3/seeded_apprun 80576cd1cc0c (pod agent 24, 2026-12-17; seed2's 9ab3d00c3589 rebased 13:0x onto a438c39's finish.sh (fix_necks v2's exit-2 message): the body unchanged, applies without offset; under the gate fix_necks runs seeded too, through $KP; DRONECHIRP_FINISH_SEED=N: the finish's KiCad Pythons seed KiCad's UUID generator per invocation, PYTHONHASHSEED=0; unset: finish.sh as before). Test: fingen/seedfin S1/S2 (12:48: byte-identical through 14_cav, 15_clean differs only by fix_necks' DRC-order targets: fixed by v2e's sort) and S3/S4 after v2e.
+--- a/tools/rc3/finish.sh
++++ b/tools/rc3/finish.sh
+@@ -63,6 +63,17 @@
+ T=$1; B0=$(readlink -f "$2"); STEPS=${3:-ends,kelvin,tune,tp,islands,pll,cml,spread,stitch,fence,grow,fix,split,cav,clean,fields}
+ D=$M/build/rc3/finish/$T; mkdir -p $D
+ KP=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(' '.join(kienv.python()))")
++# (pod agent 24, 2026-12-17; the coordinator: a release finish should repeat byte for byte) DRONECHIRP_FINISH_SEED=N:
++# every KiCad Python of the finish seeds KiCad's UUID generator (tools/rc3/seeded.py: N + crc32 of the script and its
++# arguments' basenames) and PYTHONHASHSEED=0; kienv's relaunches and cavity_fix's KICAD_PYTHON go through
++# tools/rc3/seeded_apprun, which chains to the launcher kienv found.  Unset: as before.
++if [ -n "${DRONECHIRP_FINISH_SEED:-}" ]; then
++  export DRONECHIRP_SEED_NEXT=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import kienv; print(kienv.launcher() or '')")
++  [ -n "$DRONECHIRP_SEED_NEXT" ] || { echo "finish.sh: DRONECHIRP_FINISH_SEED needs a KiCad launcher (kienv)"; exit 2; }
++  export PYTHONHASHSEED=0 KICAD_APPRUN=$M/tools/rc3/seeded_apprun
++  export KICAD_PYTHON="$KICAD_APPRUN python3.11"; KP="$KICAD_APPRUN python3.11"
++  echo "finish.sh: seeded (DRONECHIRP_FINISH_SEED $DRONECHIRP_FINISH_SEED, launcher $DRONECHIRP_SEED_NEXT)"
++fi
+ export DRONECHIRP_REV=rc3
+ LINE=${FINISH_LINE:-9e}; PLF=tools/rc3/placement_rc3_$LINE.json
+ [ -f $PLF ] || { echo "finish.sh: FINISH_LINE=$LINE: no $PLF"; exit 2; }
+--- /dev/null
++++ b/tools/rc3/seeded.py
+@@ -0,0 +1,26 @@
++# seeded.py SCRIPT ARGS... | -c CODE ARGS... (pod agent 24, 2026-12-17; the coordinator: a release finish should repeat
++# byte for byte).  Runs SCRIPT as KiCad's python3.11 would (as __main__, sys.path[0] its directory) after seeding KiCad's
++# UUID generator: DRONECHIRP_FINISH_SEED + crc32 of the script name and its arguments, each path cut to its basename (one
++# seed per invocation, not one for all: one seed everywhere would hand retune the UUIDs join_ends gave its tracks; basenames
++# so the same step in another tree or directory gets the same seed).  Why: a step's new copper gets random UUIDs, KiCad
++# saves items in UUID order and its DRC names one of several overlapping items by that order, so widen_net's step-downs
++# (and fix_vias', grow_vias', clean_drc's ...) changed run to run (fingen/ctl_pll: 3 +3V3_PLL widths on the same input).
++# Used through tools/rc3/seeded_apprun, which finish.sh puts in KICAD_APPRUN/KICAD_PYTHON/KP when the flag is set.
++import os, runpy, sys, zlib
++del sys.path[0]                                    # this file's directory; the script's own goes first below
++a = sys.argv[1:]
++if not a:
++    raise SystemExit("seeded.py: no script")
++import pcbnew                                      # noqa: E402
++k = " ".join(os.path.basename(x) if "/" in x else x for x in a)
++pcbnew.KIID.SeedGenerator((int(os.environ["DRONECHIRP_FINISH_SEED"]) + zlib.crc32(k.encode())) % (1 << 32))
++if a[0] == "-c":
++    sys.argv = ["-c"] + a[2:]
++    sys.path.insert(0, "")
++    exec(compile(a[1], "<string>", "exec"), {"__name__": "__main__", "__builtins__": __builtins__})
++elif a[0].startswith("-"):
++    raise SystemExit("seeded.py: option %s not handled" % a[0])
++else:
++    sys.argv = a
++    sys.path.insert(0, os.path.dirname(os.path.abspath(a[0])))
++    runpy.run_path(a[0], run_name="__main__")
+--- /dev/null
++++ b/tools/rc3/seeded_apprun
+@@ -0,0 +1,9 @@
++#!/bin/bash
++# seeded_apprun (pod agent 24, 2026-12-17): KiCad's launcher (DRONECHIRP_SEED_NEXT: the one kienv found before) with its
++# Python run through tools/rc3/seeded.py (DRONECHIRP_FINISH_SEED); kicad-cli and the rest passed through.  finish.sh sets
++# it as KICAD_APPRUN, so the steps' kienv relaunches (move_part, gnd_islands, split_fix, production_fields) are seeded too.
++R=${DRONECHIRP_SEED_NEXT:?seeded_apprun: DRONECHIRP_SEED_NEXT unset}
++case "$1" in
++  python3.11|python3|python) p=$1; shift; exec "$R" "$p" "$(dirname "$(readlink -f "$0")")/seeded.py" "$@";;
++esac
++exec "$R" "$@"

@@ -1,0 +1,9 @@
+#!/bin/bash
+# seeded_apprun (pod agent 24, 2026-12-17): KiCad's launcher (DRONECHIRP_SEED_NEXT: the one kienv found before) with its
+# Python run through tools/rc3/seeded.py (DRONECHIRP_FINISH_SEED); kicad-cli and the rest passed through.  finish.sh sets
+# it as KICAD_APPRUN, so the steps' kienv relaunches (move_part, gnd_islands, split_fix, production_fields) are seeded too.
+R=${DRONECHIRP_SEED_NEXT:?seeded_apprun: DRONECHIRP_SEED_NEXT unset}
+case "$1" in
+  python3.11|python3|python) p=$1; shift; exec "$R" "$p" "$(dirname "$(readlink -f "$0")")/seeded.py" "$@";;
+esac
+exec "$R" "$@"
