@@ -118,3 +118,19 @@ IN4_BELT = 8.0
 # the board, where everything is ">4 mm" (2026-11-25)
 import outline as _O  # noqa: E402
 BOARD_H = _O.L
+
+# Items a release gate finds that DECISIONS accepts, each keyed narrowly (pod agent 24, 2026-12-18; DECISIONS
+# 2026-12-18, blocker 1, option ii).  tools/launch_check.py (shared; getattr, none by default) prints each as ACCEPTED
+# with its reference, and lists an entry that matches nothing.  Any other item, or this one grown, still fails.
+# - in2: the net (its last path part), the line's layer, the reference layer it lacks, the segment's two ends within
+#   tol mm (either way round) and at most max_points failing points.  The frame is the one launch_check reports in:
+#   the board file read in tools/board_frame.py's design frame (the outline's top-left corner at (25, 25)), not the
+#   Gerbers' drill-origin frame.  RC3's hugged file holds this segment at y 74.91-79.35 (its corner at (25, 15)).
+ACCEPTED = []
+if _REV.RC3:
+    ACCEPTED = [
+        # G1_INJP's In3 row crosses about 0.5 mm under G1_D's In2 line: 39 of 303 points without In3 GND on release
+        # candidate R1 (a24s_n2s517r1); In1 GND is unbroken over it (the acceptance's condition a)
+        dict(check="in2", net="G1_D", layer="In2.Cu", ref_layer="In3.Cu", segment=((69.49, 84.91), (69.49, 89.35)),
+             tol=0.01, max_points=39, ref="DECISIONS 2026-12-16 in2 (G1_D)"),
+    ]

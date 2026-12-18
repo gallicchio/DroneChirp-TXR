@@ -5514,3 +5514,29 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Agent 24's planted faults P1-P4 each FAIL.** P4 confirms that IN's recommended bound bites.
   - **The config's md5 changed, so pin_audit's gate proof is re-proved at the install,** with label_check,
     launch_check and pair_skew.
+- **Patches (g) and (h) are installed. (f) waits for R1's lane 0 row, and (b), (c) and (d) wait for the release
+  (coordinator, 2026-12-18 01:33 by `date`).**
+  - **(g) g_launch_accepted.patch ee01501348b9:** gen/board_info.ACCEPTED (RC3 only; empty on RC2.1) holds one entry,
+    for G1_D's In2 line against In3.Cu.
+    - The segment is (69.49, 84.91)-(69.49, 89.35) in launch_check's design frame, within 0.01 mm, at most 39 points.
+      The ref is DECISIONS 2026-12-16.
+    - tools/launch_check.py (shared) prints an accepted item as ACCEPTED, and an entry that matches nothing as
+      "matched nothing". Only the release's main mode passes the list.
+    - The coordinator's check: launch_check on hardware/ (RC2.1) gives byte-identical stdout and launches.json before
+      and after, and hardware/ is unchanged.
+    - Agent 24's tests:
+      - R1 exits 0 with G1_D ACCEPTED.
+      - max_points 38 FAILs.
+      - The segment on G0_D FAILs, and so does a 0.5 mm move.
+      - The ECP5 copy is byte-identical in main and --in2 modes.
+  - **(h) h_footprint_ua.patch f4b1b7079ae1:** mfg/footprint_check.py (shared) now sends the generic User-Agent
+    "kicad-release-tooling/1.0 (Python-urllib)", with no project name. Agent 24's offline header capture confirms
+    it.
+  - **Both shared files** went to the ECP5 through parity_check --push, after checking that the ECP5 HEAD copies equalled
+    ours. Parity PASS.
+  - **Rulings:**
+    - make_release's "Changes since the freeze" heading stays. (f) writes RC3's section truthfully under it.
+    - doc_check is re-proved at the install, with label_check, launch_check, pair_skew and pin_audit.
+    - Agent 24 checks whether the heater gains, derived on placement 9e, carry over to 10f14_q2 by identity, or
+      re-derives them in scratch.
+    - (h2) gives tools/fetch_datasheets.py and sim/filters_lb.py the same generic UA.
