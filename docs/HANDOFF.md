@@ -112,13 +112,34 @@ Read these, in this order:
       with no clock net.
     - R1 has back the +2V5_CML pair via that ticket 9 lacked.
     - Recorded in DECISIONS (4c2e9e7).
-  - **Running:** agent 23's release S6 table on R1 (build/rc3/a23/s6/rel/s6r1.sh): every row is either measured on R1 or
-      carried by box identity at 1 um. Rows 3-6 are being re-measured on ticket 9's board to carry.
-  - **Then the release dry run:**
-    - release_hug.sh c00ffb3c4205 writes min_connection 0.127 into the release .kicad_pro and needs KiCad DRC 0 there;
-    - SILK_FARPAD silk.
+  - **Done:** R1's release S6 table (build/rc3/a23/s6/rel/R1/TABLE.md, committed; DECISIONS 2026-12-18 07:12).
+    - Every row is either measured on R1 or carried by box identity at 1 um, and every row passes under its
+      governing bar.
+    - An input audit (rel/audit.py) checks each step's log and output freshness, because runner logs had recorded
+      date's exit status (DECISIONS 98c1cb5).
+  - **Done:** the release dry run (release_hug.sh c00ffb3c4205; DECISIONS 42b8c83).
+    - KiCad DRC is 0 on in/ and out/, and min_connection is 0.127. The hw/ gates are clean apart from the expected
+      anchor move.
   - **Bring-up:** T2's bump self-coupling makes lane 0 about 0.9 ps faster than pair_skew counts (2-D estimate);
     the physical worst corner is about 3.6 ps. Measure lane skew through the LOOP paths.
+- **Friday morning (to 2026-12-18 08:18 by `date`): R1 is the release board. Its S6 table passes, bump 3 stays, and every
+  install patch is either in or held and ready.**
+  - **R1's S6 table:**
+    - Lane 0 ruled 79.5 / 78.9 and lane 1 72.5 / 72.5, against 67. The pair bound is reported only: lane 0 misses
+      in band at 66.6.
+    - Banks: S2-1 66.9 / 67.1 against 40; leak margins 17.5 / 16.0.
+    - Row 5: 59.3. J701 -24.35 and J801 -26.90. Row 7 PASS. Lane match 0.3 ps [0.2, 2.7].
+  - **R2** (the repeat finish) gives the same lane match, so T2 holds on a second route.
+  - **Bump 3** (DECISIONS 2026-12-18 08:18): straightening it (variant A) made all four criterion numbers 0.2-0.4 dB worse, so
+    the bumps stay and no R3 is needed.
+    - Straightening all four (variant B) is worse still. Lane 0's 1.4-1.7 dB loss against n2s517 comes from T2's
+      trombone removal, the re-aim and the fill, not from the bumps. That is a next-revision item.
+  - **Installed:** (a) the rev readers, (e) pin_audit tables, (g) launch_check's accepted item, (h)/(h2) generic
+    User-Agents, (i) heater gains on R1.
+  - **Held for the install day:** (b) the rev flip, (c) the sheet, (d) doc_check's RC2.1 claims, and (f) RC3's
+    release docs.
+    - (f) has its lane 0 line filled, md5 87282601, with no PLACEHOLDER left. All four apply on HEAD.
+  - **Next:** the real release_hug on R1 with a chosen DATE, then INSTALL_COMMANDS.txt (section 3 step 8).
 - **Thursday morning (to 2026-12-17 08:4x by `date`): fr5m and fr5n are routed, and S6 rows 3-5 pass on s514.**
   - **S6 EM on s514:** rows 3 and 4 (both filter banks) and row 5 (output sections, both ports) pass. The worst is
     row 5's 59.3 dB against 40.
@@ -678,9 +699,11 @@ build/rc3/a22_pgids.txt was checked.*
      - build/rc3/a24s/rc11/install_reh/ holds INSTALL_COMMANDS.txt and the patches.
      - Patch (a) is installed (3c9de0e): every DRONECHIRP_REV reader follows gen/rev.py, the default is still rc21,
        and DRONECHIRP_REV=rc21 names RC2.1 explicitly.
-     - Held for the install: (b) the flip, (c) the sheet and HARDWARE_BOARD, and (d) doc_check's RC2.1 claims.
-     - Being drafted: (e) pin_audit tables for TPS2553 and LM66100; (f) release_blockers.md for RC3; (g)
-       launch_check's accepted item for G1_D; and (h) footprint_check's generic User-Agent.
+     - Held for the install: (b) the flip, (c) the sheet and HARDWARE_BOARD, (d) doc_check's RC2.1 claims, and (f)
+       RC3's release docs (md5 87282601, lane 0 filled, 2026-12-18 08:17).
+     - Installed since: (e) pin_audit tables for TPS2553 and LM66100 (6db4c68); (g) launch_check's accepted item for
+       G1_D and (h) footprint_check's generic User-Agent (5e2d697); (h2) fetch_datasheets and filters_lb (dc53346);
+       (i) heater gains on R1 (08d2b8c).
      - The install also copies frozen_hw_rc3_11's schematics, erc.json and lib/. The rulings are in DECISIONS
        (3c9de0e).
    - Tag RC2.1 in git first (the tag RC2.1 exists).
@@ -703,6 +726,22 @@ build/rc3/a22_pgids.txt was checked.*
    - S1, the consigned parts;
    - S1d, the MMCX jacks' stock at JLCPCB: C3174373, which read 11 in stock against the five a board needs.
    JLC parts are not reserved until near ordering.
+
+10. **After RC3's release, the next-revision list** (none of these holds this release):
+   - **Lane 0's GNSS margin** (DECISIONS 2026-12-18 08:17): T2 cost lane 0 1.4-1.7 dB against n2s517, and the
+     In2 bumps are not the cause. Look at the trombone removal, LANE_FINE's re-aim of TX0 and +3V3_PLL, and the
+     F.Cu/In2 fill in lane 0's box.
+   - **widen_net's order:** on an unseeded finish its step-downs follow KiCad's UUID order. Make the order geometric
+     (order_deps).
+   - **Geometric snap_ends** (tidy.py SNAP_GEOM, installed flag off; DECISIONS 2026-12-17 09:48). The lane gaps
+     LOOP1_N F 0.190, RX0_P B 0.175 and P2C_CLK_N B 0.150 go with it.
+   - **pair_skew's short_via rule** misplaces joints (MID cases up to 0.473 mm; CAP cases on 0.008 mm grazes): the
+     upstream walker fix.
+   - **Gate tools that read the live gen/** (analog_ref, detour_check, label_check, launch_check, mask_dams,
+     pair_planes, pair_skew, rules_check, heater_tj_plate.py) are pointed at the run's gen.
+   - **The ECP5's neck scan** runs before any ECP5 release (its gen/project.py also sets min_connection 0.0).
+   - **The uncoupled stretches** (section 3 step 4).
+   - **Optional:** R1's row in THERMAL.md section 16.
 
 ## 4. The ECP5, paused
 

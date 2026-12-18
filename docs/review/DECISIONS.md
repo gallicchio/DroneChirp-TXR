@@ -5632,3 +5632,35 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - T2 holds on a second route.
   - **Next:** variant A against the four-number criterion (49ab4f3). Then (f)'s lane 0 placeholder is filled from
     R1, or from R3 if A meets the criterion.
+- **Bump 3 stays and no R3 is needed: variant A does not meet the four-number criterion. R1 stands as the release
+  candidate, and (f)'s lane 0 line is filled. (coordinator, 2026-12-18 08:17 by `date`)**
+  - **Criterion** (49ab4f3, fixed in advance): drop bump 3 only if variant A beats ticket 9 by more than 0.5 dB on
+    all four of ruled worst, ruled band, pair-bound worst and pair-bound band.
+  - **Lane 0 phase_kept, worst / band (dB):**
+
+    | Row | n2s517 | Ticket 9 (= R1) | Variant A, bump 3 straightened | Variant B, all four straightened |
+    |---|---|---|---|---|
+    | Ruled | 80.9 / 80.6 | 79.5 / 78.9 | 79.1 / 78.7 | 78.5 / 78.4 |
+    | Pair bound | 68.1 / 67.7 | 67.2 / 66.6 | 66.9 / 66.4 | 66.5 / 66.4 |
+
+    - Variant A is 0.2-0.4 dB worse than ticket 9 on all four numbers. The coordinator read both phase_kept logs, and
+      the input audit (rel/audit.py, re-run by the coordinator) is clean on every step of both variants.
+  - **What variant B shows** (information only):
+    - Straightening all four bumps does not recover the 1.4-1.7 dB that ticket 9 lost against n2s517. B is about
+      0.5 dB worse than ticket 9 on the ruled figures, so the bumps are not the cause.
+    - The loss lies in T2's other changes in lane 0's box:
+      - the trombones removed from F.Cu;
+      - LANE_FINE's re-aimed TX0 and +3V3_PLL tracks;
+      - the F.Cu and In2 GND fill, 10.6 and 4.8 mm^2 changed.
+    - The worst frequency moves from 1318 MHz (n2s517) to 1380 (ticket 9), 1430 (A) and 1515 (B).
+    - A later revision that wants lane 0's margin back looks at the trombone and re-aim geometry, not the bumps.
+      Added to the later-round list.
+  - **Pod line at L1:** R1 60.1 dB, which passes the 59 bar. A's 57.8 and B's 59.5 are not release numbers, since
+    neither variant was re-aimed for the lane match.
+  - **Patch (f) is filled:** f_rc3_release_docs.patch (2810ffec, then 87282601e709).
+    - Lane 0's line now reads: the pair bound misses 67 in band by 0.4 dB on R1 and is accepted. Pair bound 67.2 /
+      66.6; ruled 79.5 / 78.9, which clears 67 by 11.9 dB. Bump 3's test is cited.
+    - Lane 1's line now quotes R1's measured 63.3 / 63.2 and ruled 72.5 / 72.5, not fr5n2 517's 63.1 and
+      72.5 / 72.4.
+    - The patch has no PLACEHOLDER left, and git apply --check passes on HEAD. MD5SUMS and INSTALL_COMMANDS line 12
+      are updated.
