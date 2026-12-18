@@ -5902,3 +5902,51 @@ These are text in part descriptions and docstrings, so they stay out of a codes-
 **tools/jlc_api.py rewrites its whole cache (218 MB) on every query.** A full --refresh would write about 37 GB
 to md0, which is 96 % full. Agent 23 stopped its own refresh after 49 queries. The fix is a gated patch, shared
 with the ECP5.
+
+## 2026-12-18 13:07 - S2: lines 3 and 4 pass by simulation; jlc_api writes its cache every 20 answers
+
+Pod agent 23's S2 (build/rc3/a24s/s2/S2_REPORT.md, a19cb5a85113) ran the Monte Carlo reruns on R1 (20138fa784f4)
+that S1 named. Controls came first:
+- tx_path_12g on s514 reproduced the 12-16 record exactly.
+- as_laid_rows reproduced rows B-D of the 11-26 23:04 record exactly.
+- R1's row C at 0.5-500 MHz is 48.71 dB today. S1's "8.65 dB" came from an 11-26 06:50 record that predates git
+  history and does not reproduce on today's code (48.70 against 48.65). No document cites it.
+
+**Line 3, C1855288 (4.6 pF ±0.1 pF) at C2305 and C3305: PASS.**
+- Run: as_laid_rows --mc 300 with C5's tolerance at 0.1/4.6, the same draws as the control.
+- Worst of 300 boards, channel A / B:
+  - row C at 0.5-500 MHz: 48.71 -> 48.66;
+  - at 2.5-3.7 GHz: 42.89 / 43.17 -> 42.89 / 43.18 (bar 40);
+  - GNSS: 21.45 -> 21.45, against the "no worse than 21.3" bar.
+- At install, as_laid_rows' C5 tolerance becomes 0.1 pF, so the sim models the fitted part. The tolerance
+  option is as_laid_rows_tol.diff, 5c1392ab.
+
+**Line 4, C4989808 LFCG-1700+ at FL2304, FL2403, FL3304 and FL3403: PASS, with a thin margin.**
+- Row C at 2.5-3.7 GHz: 42.89 / 43.17 -> 41.48 / 41.77 (bar 40, margin 1.48 dB).
+- Row D's masks all pass.
+- S2-1 (tx_path_12g --mc 300): row C's worst 65.8 -> 63.8, against a bar of 40.
+- Row D's GNSS (13.8, already short of its 25 goal) loses 0.15 dB.
+- S2-2's known D-7 exception at 5-8 GHz goes from 27.8-29.1 to 26.5-28.0, against a 30 goal; S2-1 there stays
+  ≥ 87.8.
+- The sims choose an LTCC filter's model by the footprint's Value. So the swap is a value change on those four
+  parts, not a code change. The repo's sim/integrated_filters already holds the LFCG-1700+ files; the ones
+  downloaded today are byte-identical.
+
+**Ruling for the order:**
+- Lines 1, 2, 3 and 5 take their substitutes whenever their own parts are short.
+- Line 4 keeps the LFCG-1800+ if JLCPCB has 8 or more. Otherwise it takes the LFCG-1700+: it passes every bar,
+  and consigning eight filters costs more time than 1.4 dB of the row-C margin is worth.
+- Everything goes in as one install after a fresh stock read, then the release is re-made and every gate is
+  re-proved. That brings the short lines to 0.
+
+**tools/jlc_api.py installed** (patch e80e4285; 2db20e7f -> 6a2f15cc; shared, pushed to the ECP5).
+- **What changed:** the cache is written every 20 new answers (JLC_CACHE_SAVE_EVERY) and at exit, still as a
+  merge and atomic rename.
+- **Identity, offline, 60 queries:** HEAD and the patch give identical answers and byte-identical caches. I checked
+  the sha1s: 0a99ed8b9279 plain; 3716a2b9e958 with another process writing mid-run. Writes fall from 35 to 2.
+- **Readers:** make_release's gate subprocesses, rules_check's bom rule among them, read the file before its
+  in-process queries. Every later step shares the in-memory cache, so no reader sees a stale file.
+- **Disk:** a full release refresh drops from ~36 GB of writes to ~2 GB.
+
+S2's scratch trees and cache test copies (1.1 GB) were removed after their outputs were copied out (s2/out, md5s as
+reported).

@@ -1,0 +1,47 @@
+--- sim/as_laid_rows.py	2026-11-27 15:51:25.253229576 -0800
++++ build/rc3/a24s/s2/TA/sim/as_laid_rows.py	2026-12-18 12:51:35.717944968 -0800
+@@ -179,6 +179,12 @@
+         for key, v in r["lc"].items():
+             lc = CH.LC(key, v["values"])
+             lc.parts = {n: FB.snap_one(n, lc.fam[n], x, band="any") for n, x in v["values"].items()}
++            for (o_row, o_key, o_name), o_rel in TOL_OVERRIDE.items():     # (S2(a), agent 23f, 2026-12-18) --tol-rel
++                if o_row == row and o_key == key and o_name in lc.parts:
++                    print("tol override: row %s ch %s %s %s value %.4g tol %s tol_rel %.6f -> %.6f" % (
++                        row, ch, key, o_name, lc.parts[o_name]["value"], lc.parts[o_name]["tol"],
++                        lc.parts[o_name]["tol_rel"], o_rel), flush=True)
++                    lc.parts[o_name] = dict(lc.parts[o_name], tol_rel=o_rel, tol="override")
+             self.lcs[key] = lc
+         # references as gen/levels.row_items numbers them (four digits: kind, channel, row, index over the row)
+         rf = rows_file["rows"][row]
+@@ -563,6 +569,9 @@
+     return d
+ 
+ 
++TOL_OVERRIDE = {}     # (S2(a)) {(row, section, part name): relative tolerance} from --tol-rel; empty = unchanged
++
++
+ def mc(row, ends, n, seed=11):
+     rng = np.random.default_rng(seed)
+     rows = []
+@@ -706,7 +715,13 @@
+                     help="built: S1's field-solved line (path_model.LineModel); design: filters_bank's closed form")
+     ap.add_argument("--ltcc-em", choices=("deembed", "pins", "off"), default="deembed",
+                     help="the LTCC filters by their openEMS footprints (S2e; coordinator: deembed nominal, pins bound)")
++    ap.add_argument("--tol-rel", action="append", default=[],
++                    help="(S2(a)) ROW:SECTION:NAME=REL, e.g. C:hp650:C5=0.0217391: that LC part's relative tolerance "
++                         "in the MC draws, in place of its stock part's")
+     a = ap.parse_args()
++    for t in a.tol_rel:
++        k, v = t.split("=")
++        TOL_OVERRIDE[tuple(k.split(":"))] = float(v)
+     use_ltcc_em(a.ltcc_em)
+     if a.line == "built":
+         use_built_line()
+@@ -770,6 +785,7 @@
+             print("row %s ch %s done" % (row, ch), flush=True)
+         out["rows"][row] = entry
+     out["rows_file"] = os.path.relpath(a.rows_file, ROOT)
++    out["tol_override"] = {":".join(k): v for k, v in TOL_OVERRIDE.items()}
+     json.dump(out, open(a.out, "w"), indent=1, default=float)
+     report(out)
+     print("wrote", os.path.relpath(a.out, ROOT))

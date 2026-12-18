@@ -69,8 +69,10 @@ S1e. **Five RC3 lines short at JLCPCB on 2026-12-18** (build/COST_ESTIMATE.md, "
   0.2 W), C2866123 TLV9064QPWRQ1 and C2861774 LP5907QMFX-2.8Q1. The codes-only patch is
   build/rc3/a24s/s1/patch/s1_abc_ralec.patch (363321c3). Its identity test leaves 0 of 15,795 copper items changed;
   U901's upload rotation goes 270 -> 180 from the new code's JLC drawing (preview_check: 0 wrong). Lines 3 and 4 have
-  no drop-in: C1855288 (4.6 pF +-0.1 pF) and C4989808 LFCG-1700+ each need a Monte Carlo rerun first, or the
-  current part is pre-ordered or consigned. Install the patch once, at the order, after a fresh stock read.
+  no drop-in, but both substitutes pass their Monte Carlo reruns on R1 (S2, build/rc3/a24s/s2/S2_REPORT.md):
+  C1855288 (4.6 pF +-0.1 pF) moves no bar by more than 0.05 dB; C4989808 LFCG-1700+ (a value change on FL2304,
+  FL2403, FL3304, FL3403) leaves row C's 2.5-3.7 GHz stop band at 41.48 dB against 40. Line 4 keeps the LFCG-1800+
+  if JLCPCB has 8 or more. Install everything once, at the order, after a fresh stock read (DECISIONS 2026-12-18).
 
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock

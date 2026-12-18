@@ -1,0 +1,127 @@
+row A ch A done
+row A ch B done
+row B ch A done
+row B ch B done
+row C ch A done
+row C ch B done
+row D ch A done
+row D ch B done
+
+row A (A-1, A)
+  planned  mean loss  2.04 dB  flatness [1.8]  HI -
+      pass     10.0-350.0   MHz   -2.03 dB   results.json -2.27, MC worst -2.49, p2.5 -2.43
+      stop    420.0-3700.0  MHz   29.58 dB (asked 40)   results.json 46.78, MC worst 42.98, p2.5 43.73
+      stop      0.5-1.7     MHz   57.09 dB (asked 30)   results.json 70.33, MC worst 69.18, p2.5 69.52
+  laid A   mean loss  2.14 dB  flatness [2.47]  HI -
+      pass     10.0-350.0   MHz   -2.43 dB   MC worst -3.08, p2.5 -2.79
+      stop    420.0-3700.0  MHz   45.92 dB (asked 40)   MC worst 40.82, p2.5 42.51
+      stop      0.5-1.7     MHz   57.13 dB (asked 30)   MC worst 55.67, p2.5 56.17
+  laid B   mean loss  2.14 dB  flatness [2.47]  HI -
+      pass     10.0-350.0   MHz   -2.43 dB   MC worst -3.08, p2.5 -2.79
+      stop    420.0-3700.0  MHz   45.92 dB (asked 40)   MC worst 40.81, p2.5 42.51
+      stop      0.5-1.7     MHz   57.13 dB (asked 30)   MC worst 55.67, p2.5 56.17
+  attribution (channel A; the plan through this code, then one piece as laid with the rest as planned):
+      none      mean  2.05  flat [1.78]           -2.04   29.77   57.12  everything as planned
+      ends      mean  2.08  flat [1.81]           -1.93   29.73   57.13  the row's ends (SW1 pin to the chain, the chain to SW2)
+      between   mean  2.05  flat [1.78]           -1.89   29.77   57.12  the lines between the chain's parts
+      internal  mean  2.06  flat [1.81]           -1.92   30.05   57.13  the lines inside the LC sections (lumped in the plan)
+      arms      mean  2.06  flat [1.89]           -2.14   34.24   57.12  the shunt arms' own copper
+      pads      mean  2.04  flat [2.02]           -2.26   46.99   57.13  the shunt parts' own pads (the plan has a node's two)
+      vias      mean  2.05  flat [1.78]           -2.04   29.77   57.12  a via for each tank part (the plan: one a tank)
+      io        mean  2.11  flat [1.92]           -1.97   29.77   57.13  balun to SW1, SW2 to the stubs and the stub section
+  geometry A: {"sw1_to_chain_mm": 14.55, "chain_to_sw2_mm": 18.83, "between_parts_mm": [0.81], "lc_internal_line_mm": {"lpA": 4.31}, "arm_copper_mm": [0.48, 0.61], "arms": 5, "ground_pads": 5, "via_edge_mm": [0.42, 0.57], "bends": 2, "total_line_mm": 38.5, "planned": {"each_end_mm": 1.85, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 4.7}}
+  geometry B: {"sw1_to_chain_mm": 14.05, "chain_to_sw2_mm": 19.33, "between_parts_mm": [0.81], "lc_internal_line_mm": {"lpA": 4.31}, "arm_copper_mm": [0.48, 0.61], "arms": 5, "ground_pads": 5, "via_edge_mm": [0.42, 0.57], "bends": 2, "total_line_mm": 38.49, "planned": {"each_end_mm": 1.85, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 4.7}}
+
+row B (B-1, B)
+  planned  mean loss  2.36 dB  flatness [1.95]  HI -
+      pass    200.0-1100.0  MHz   -2.13 dB   results.json -2.49, MC worst -4.52, p2.5 -3.48
+      stop      0.5-150.0   MHz   45.59 dB (asked 40)   results.json 46.63, MC worst 44.48, p2.5 45.23
+      stop   1300.0-3700.0  MHz   17.83 dB (asked 40)   results.json 40.64, MC worst 32.33, p2.5 34.30
+      stop   2500.0-3700.0  MHz   77.83 dB (asked 50)   results.json 74.01, MC worst 57.92, p2.5 59.19
+      stop   1559.0-1610.0  MHz   57.21 dB   results.json 46.14, MC worst 40.24, p2.5 43.20
+  laid A   mean loss  2.55 dB  flatness [2.39]  HI -
+      pass    200.0-1100.0  MHz   -2.40 dB   MC worst -4.65, p2.5 -3.93
+      stop      0.5-150.0   MHz   46.07 dB (asked 40)   MC worst 45.31, p2.5 45.66
+      stop   1300.0-3700.0  MHz   48.00 dB (asked 40)   MC worst 32.88, p2.5 37.33
+      stop   2500.0-3700.0  MHz   72.07 dB (asked 50)   MC worst 53.83, p2.5 55.43
+      stop   1559.0-1610.0  MHz   48.05 dB   MC worst 43.26, p2.5 45.13
+  laid B   mean loss  2.55 dB  flatness [2.4]  HI -
+      pass    200.0-1100.0  MHz   -2.40 dB   MC worst -4.67, p2.5 -3.95
+      stop      0.5-150.0   MHz   46.07 dB (asked 40)   MC worst 45.31, p2.5 45.66
+      stop   1300.0-3700.0  MHz   47.95 dB (asked 40)   MC worst 32.88, p2.5 37.30
+      stop   2500.0-3700.0  MHz   72.31 dB (asked 50)   MC worst 54.06, p2.5 55.74
+      stop   1559.0-1610.0  MHz   48.01 dB   MC worst 43.23, p2.5 45.08
+  attribution (channel A; the plan through this code, then one piece as laid with the rest as planned):
+      none      mean  2.39  flat [1.97]           -2.18   45.67   17.46   69.42   57.66  everything as planned
+      ends      mean  2.36  flat [1.84]           -2.12   45.65   17.73   71.19   57.38  the row's ends (SW1 pin to the chain, the chain to SW2)
+      between   mean  2.39  flat [1.96]           -2.13   45.67   17.42   69.34   57.52  the lines between the chain's parts
+      internal  mean  2.40  flat [1.98]           -2.14   45.69   18.18   66.37   58.05  the lines inside the LC sections (lumped in the plan)
+      arms      mean  2.39  flat [2.01]           -2.23   45.75   23.52   67.55   52.81  the shunt arms' own copper
+      pads      mean  2.39  flat [1.97]           -2.18   45.94   36.17   68.19   49.77  the shunt parts' own pads (the plan has a node's two)
+      vias      mean  2.39  flat [1.97]           -2.18   45.67   17.46   69.42   57.66  a via for each tank part (the plan: one a tank)
+      io        mean  2.56  flat [2.18]           -2.16   45.71   17.86   69.45   57.87  balun to SW1, SW2 to the stubs and the stub section
+  geometry A: {"sw1_to_chain_mm": 9.85, "chain_to_sw2_mm": 8.57, "between_parts_mm": [0.6, 0.71], "lc_internal_line_mm": {"hp200": 1.79, "lp1300": 1.2}, "arm_copper_mm": [0.4, 0.48], "arms": 5, "ground_pads": 5, "via_edge_mm": [0.42, 0.42], "bends": 2, "total_line_mm": 22.71, "planned": {"each_end_mm": 9.25, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 20.5}}
+  geometry B: {"sw1_to_chain_mm": 9.35, "chain_to_sw2_mm": 9.07, "between_parts_mm": [0.6, 0.71], "lc_internal_line_mm": {"hp200": 1.79, "lp1300": 1.2}, "arm_copper_mm": [0.4, 0.48], "arms": 5, "ground_pads": 5, "via_edge_mm": [0.42, 0.57], "bends": 2, "total_line_mm": 22.71, "planned": {"each_end_mm": 9.25, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 20.5}}
+
+row C (C-7, C650)
+  planned  mean loss  4.37 dB  flatness [2.27, 0.35]  HI -3.66 dB min, 0.057 ptp
+      pass    650.0-1450.0  MHz   -4.42 dB   results.json -4.43, MC worst -4.78, p2.5 -4.64
+      pass   1750.0-1875.0  MHz   -4.17 dB   results.json -4.17, MC worst -4.42, p2.5 -4.36
+      stop   1559.0-1610.0  MHz   22.85 dB (asked 25)   results.json 22.73, MC worst 20.65, p2.5 21.65
+      stop   2500.0-3700.0  MHz   48.39 dB (asked 40)   results.json 47.90, MC worst 43.49, p2.5 44.20
+      stop      0.5-500.0   MHz   46.98 dB (asked 40)   results.json 46.97, MC worst 44.05, p2.5 44.83
+  laid A   mean loss  4.71 dB  flatness [2.2, 0.64]  HI -3.91 dB min, 0.093 ptp
+      pass    650.0-1450.0  MHz   -4.11 dB   MC worst -4.28, p2.5 -4.22
+      pass   1750.0-1875.0  MHz   -4.36 dB   MC worst -5.23, p2.5 -4.99
+      stop   1559.0-1610.0  MHz   23.66 dB (asked 25)   MC worst 21.45, p2.5 22.53
+      stop   2500.0-3700.0  MHz   46.69 dB (asked 40)   MC worst 42.89, p2.5 43.18
+      stop      0.5-500.0   MHz   52.74 dB (asked 40)   MC worst 48.71, p2.5 49.96
+  laid B   mean loss  4.70 dB  flatness [2.17, 0.59]  HI -3.89 dB min, 0.079 ptp
+      pass    650.0-1450.0  MHz   -4.11 dB   MC worst -4.27, p2.5 -4.22
+      pass   1750.0-1875.0  MHz   -4.29 dB   MC worst -5.18, p2.5 -4.91
+      stop   1559.0-1610.0  MHz   23.64 dB (asked 25)   MC worst 21.43, p2.5 22.52
+      stop   2500.0-3700.0  MHz   46.90 dB (asked 40)   MC worst 43.17, p2.5 43.38
+      stop      0.5-500.0   MHz   52.75 dB (asked 40)   MC worst 48.71, p2.5 49.96
+  attribution (channel A; the plan through this code, then one piece as laid with the rest as planned):
+      none      mean  4.47  flat [2.23, 0.3]      -4.46   -4.21   22.92   46.34   47.12  everything as planned
+      ends      mean  4.55  flat [2.27, 0.39]     -4.33   -3.99   23.08   46.20   47.24  the row's ends (SW1 pin to the chain, the chain to SW2)
+      between   mean  4.43  flat [2.39, 0.37]     -4.32   -3.78   22.98   45.77   47.10  the lines between the chain's parts
+      internal  mean  4.47  flat [2.22, 0.34]     -4.25   -3.84   22.95   46.32   46.88  the lines inside the LC sections (lumped in the plan)
+      arms      mean  4.44  flat [2.22, 0.34]     -4.37   -4.24   22.98   46.26   48.57  the shunt arms' own copper
+      pads      mean  4.44  flat [2.18, 0.38]     -4.27   -4.29   23.06   46.19   51.35  the shunt parts' own pads (the plan has a node's two)
+      vias      mean  4.47  flat [2.23, 0.3]      -4.46   -4.21   22.92   46.34   47.12  a via for each tank part (the plan: one a tank)
+      io        mean  4.69  flat [2.16, 0.29]     -4.34   -4.05   23.14   46.71   47.28  balun to SW1, SW2 to the stubs and the stub section
+  geometry A: {"sw1_to_chain_mm": 11.85, "chain_to_sw2_mm": 10.06, "between_parts_mm": [1.54, 2.27, 2.27, 1.72], "lc_internal_line_mm": {"hp650": 1.79}, "arm_copper_mm": [0.4, 0.4], "arms": 3, "ground_pads": 3, "via_edge_mm": [0.42, 0.42], "bends": 9, "total_line_mm": 31.51, "planned": {"each_end_mm": 1.85, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 7.7}}
+  geometry B: {"sw1_to_chain_mm": 11.85, "chain_to_sw2_mm": 9.06, "between_parts_mm": [1.54, 2.27, 2.27, 1.72], "lc_internal_line_mm": {"hp650": 1.79}, "arm_copper_mm": [0.4, 0.4], "arms": 3, "ground_pads": 3, "via_edge_mm": [0.42, 0.42], "bends": 9, "total_line_mm": 30.5, "planned": {"each_end_mm": 1.85, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 7.7}}
+
+row D (D-7, D1500)
+  planned  mean loss  3.13 dB  flatness [4.01]  HI -5.87 dB min, 0.309 ptp
+      pass    200.0-1450.0  MHz   -4.26 dB   results.json -4.24, MC worst -5.02, p2.5 -4.83
+      stop   1559.0-1610.0  MHz   21.81 dB (asked 25)   results.json 21.90, MC worst 12.12, p2.5 13.88
+      stop   1700.0-2900.0  MHz   69.01 dB (asked 40)   results.json 68.87, MC worst 67.61, p2.5 68.65
+      stop   2500.0-3700.0  MHz   74.28 dB (asked 30)   results.json 74.25, MC worst 64.79, p2.5 66.30
+      stop      0.5-150.0   MHz   40.85 dB (asked 30)   results.json 40.86, MC worst 40.22, p2.5 40.45
+  laid A   mean loss  3.64 dB  flatness [4.49]  HI -6.95 dB min, 0.087 ptp
+      pass    200.0-1450.0  MHz   -4.35 dB   MC worst -5.28, p2.5 -4.96
+      stop   1559.0-1610.0  MHz   23.66 dB (asked 25)   MC worst 13.85, p2.5 15.64
+      stop   1700.0-2900.0  MHz   69.32 dB (asked 40)   MC worst 67.70, p2.5 69.04
+      stop   2500.0-3700.0  MHz   80.82 dB (asked 30)   MC worst 71.45, p2.5 73.46
+      stop      0.5-150.0   MHz   41.38 dB (asked 30)   MC worst 40.71, p2.5 40.94
+  laid B   mean loss  3.63 dB  flatness [4.49]  HI -6.92 dB min, 0.067 ptp
+      pass    200.0-1450.0  MHz   -4.34 dB   MC worst -5.27, p2.5 -4.95
+      stop   1559.0-1610.0  MHz   23.60 dB (asked 25)   MC worst 13.82, p2.5 15.61
+      stop   1700.0-2900.0  MHz   69.34 dB (asked 40)   MC worst 67.70, p2.5 69.06
+      stop   2500.0-3700.0  MHz   81.00 dB (asked 30)   MC worst 71.72, p2.5 73.66
+      stop      0.5-150.0   MHz   41.38 dB (asked 30)   MC worst 40.71, p2.5 40.94
+  attribution (channel A; the plan through this code, then one piece as laid with the rest as planned):
+      none      mean  3.24  flat [4.23]           -4.52   21.96   68.36   78.44   40.94  everything as planned
+      ends      mean  3.28  flat [4.24]           -4.19   22.22   68.18   77.66   40.96  the row's ends (SW1 pin to the chain, the chain to SW2)
+      between   mean  3.24  flat [4.23]           -4.16   21.96   68.36   78.44   40.94  the lines between the chain's parts
+      internal  mean  3.24  flat [4.19]           -4.13   22.09   68.22   78.48   40.97  the lines inside the LC sections (lumped in the plan)
+      arms      mean  3.28  flat [4.23]           -4.53   22.19   68.63   79.09   41.02  the shunt arms' own copper
+      pads      mean  3.38  flat [4.32]           -4.62   22.96   69.40   80.93   41.22  the shunt parts' own pads (the plan has a node's two)
+      vias      mean  3.24  flat [4.23]           -4.52   21.96   68.36   78.44   40.94  a via for each tank part (the plan: one a tank)
+      io        mean  3.40  flat [4.38]           -4.33   22.12   68.53   78.57   40.99  balun to SW1, SW2 to the stubs and the stub section
+  geometry A: {"sw1_to_chain_mm": 15.35, "chain_to_sw2_mm": 20.1, "between_parts_mm": [0.45, 0.54, 0.56], "lc_internal_line_mm": {"hp200": 1.79}, "arm_copper_mm": [0.48, 0.48], "arms": 3, "ground_pads": 3, "via_edge_mm": [0.42, 0.42], "bends": 2, "total_line_mm": 38.78, "planned": {"each_end_mm": 8.35, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 19.7}}
+  geometry B: {"sw1_to_chain_mm": 15.35, "chain_to_sw2_mm": 19.1, "between_parts_mm": [0.45, 0.54, 0.56], "lc_internal_line_mm": {"hp200": 1.79}, "arm_copper_mm": [0.48, 0.48], "arms": 3, "ground_pads": 3, "via_edge_mm": [0.42, 0.42], "bends": 2, "total_line_mm": 37.79, "planned": {"each_end_mm": 8.35, "between_parts_mm": 1.0, "lc_internal_line_mm": 0.0, "arm_copper_mm": 0.0, "total_line_mm": 19.7}}
+wrote build/al_c_r1.json

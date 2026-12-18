@@ -1,0 +1,382 @@
+[
+{
+"fn": "search",
+"kw": "C2050434",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C113109",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "by_code",
+"kw": "C113126",
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C113110",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C107006",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search_ex",
+"kw": "0402CG",
+"refresh": false,
+"kw_args": {
+"page_size": 100,
+"page": 1,
+"componentLibraryType": "base",
+"stockFlag": true
+}
+},
+{
+"fn": "search",
+"kw": "C162117",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C1546",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C133065",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C2048575",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C106248",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C2048899",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "by_code",
+"kw": "C106248",
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C161306",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C107006",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C19626254",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C106248",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C186700",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C135342",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C1330566",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C133065",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C113126",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C2042966",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C185419",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C181255",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C2169708",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C161313",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C1562",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C11702",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C2041629",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C170182",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C19829631",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C113109",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "by_code",
+"kw": "C107006",
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C137210",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "by_code",
+"kw": "C113110",
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C162095",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search_ex",
+"kw": "2010W2F",
+"refresh": false,
+"kw_args": {
+"page_size": 100,
+"page": 1,
+"componentLibraryType": "base",
+"stockFlag": true
+}
+},
+{
+"fn": "search",
+"kw": "C11702",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C2149871",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C161544",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C1525",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "by_code",
+"kw": "C113109",
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C19666",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C17168",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C135342",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C161329",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C1330566",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C167489",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search_ex",
+"kw": "2512",
+"refresh": false,
+"kw_args": {
+"page_size": 100,
+"page": 1,
+"componentLibraryType": "base",
+"stockFlag": true
+}
+},
+{
+"fn": "search",
+"kw": "C1547",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C137210",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C15195",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C113126",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search",
+"kw": "C167478",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C162651",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search_ex",
+"kw": "0603CG",
+"refresh": false,
+"kw_args": {
+"page_size": 100,
+"page": 1,
+"componentLibraryType": "base",
+"stockFlag": true
+}
+},
+{
+"fn": "search",
+"kw": "C162114",
+"ps": 5,
+"refresh": false
+},
+{
+"fn": "search",
+"kw": "C113110",
+"ps": 5,
+"refresh": true
+},
+{
+"fn": "search_ex",
+"kw": "2010",
+"refresh": false,
+"kw_args": {
+"page_size": 100,
+"page": 1,
+"componentLibraryType": "base",
+"stockFlag": true
+}
+}
+]

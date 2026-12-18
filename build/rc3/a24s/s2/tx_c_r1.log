@@ -1,0 +1,58 @@
+A B done
+A A done
+A C done
+A D done
+B A done
+B B done
+B C done
+B D done
+GUARD: refused os.mkdir /home/jason/.config/matplotlib (/home/jason/.config/matplotlib)
+wrote docs/images/sim/tx_path_12g_s_s2cR1.png
+AA loss 14.67 dB, RL in/out in band 12.5/30.0
+   3.7-5.0   rej  108.6 (row alone  108.5, round it  121.7) below pass  123.2 | MC worst rej 94.0, below pass 105.3
+   5.0-6.0   rej  110.2 (row alone  127.1, round it   99.1) below pass  187.2 | MC worst rej 86.9, below pass 161.3
+   6.0-8.0   rej  109.3 (row alone  123.8, round it  104.9) below pass  164.8 | MC worst rej 84.7, below pass 138.2
+   8.0-10.0  rej   99.2 (row alone  100.9, round it   93.0) below pass  130.6 | MC worst rej 74.7, below pass 110.3
+   10.0-12.0 rej   60.1 (row alone   60.3, round it   95.9) below pass  119.7 | MC worst rej 41.1, below pass 105.6
+AB loss 15.55 dB, RL in/out in band 12.9/33.8
+   3.7-5.0   rej   90.8 (row alone   90.8, round it  122.8) below pass  100.2 | MC worst rej 86.2, below pass 94.0
+   5.0-6.0   rej  102.4 (row alone  104.7, round it  100.3) below pass  172.0 | MC worst rej 87.2, below pass 155.9
+   6.0-8.0   rej   88.7 (row alone   88.5, round it  107.4) below pass  142.7 | MC worst rej 68.7, below pass 114.0
+   8.0-10.0  rej   74.5 (row alone   74.7, round it   93.0) below pass  107.0 | MC worst rej 54.0, below pass 89.3
+   10.0-12.0 rej   67.0 (row alone   67.1, round it   91.6) below pass  104.1 | MC worst rej 40.8, below pass 83.5
+AC loss 20.52 dB, RL in/out in band 10.4/26.1
+   3.7-5.0   rej   66.0 (row alone   66.0, round it  121.2) below pass   74.9 | MC worst rej 45.7, below pass 65.8
+   5.0-6.0   rej   58.7 (row alone   58.5, round it   99.0) below pass  124.5 | MC worst rej 42.8, below pass 103.5
+   6.0-8.0   rej   67.2 (row alone   67.2, round it  105.8) below pass  116.6 | MC worst rej 52.7, below pass 94.2
+   8.0-10.0  rej   55.0 (row alone   54.1, round it  104.8) below pass   84.3 | MC worst rej 44.5, below pass 71.7
+   10.0-12.0 rej   58.2 (row alone   57.7, round it   89.8) below pass   90.0 | MC worst rej 45.1, below pass 73.9
+AD loss 16.90 dB, RL in/out in band 8.3/30.2
+   3.7-5.0   rej   72.2 (row alone   72.2, round it  124.8) below pass  113.2 | MC worst rej 56.8, below pass 107.2
+   5.0-6.0   rej   48.9 (row alone   48.8, round it  118.6) below pass  127.3 | MC worst rej 29.1, below pass 100.3
+   6.0-8.0   rej   43.1 (row alone   42.9, round it  115.7) below pass  111.9 | MC worst rej 28.4, below pass 88.7
+   8.0-10.0  rej   55.7 (row alone   55.7, round it   91.9) below pass  102.3 | MC worst rej 41.6, below pass 82.7
+   10.0-12.0 rej   82.2 (row alone   81.8, round it   86.5) below pass  134.8 | MC worst rej 52.5, below pass 110.1
+BA loss 14.67 dB, RL in/out in band 12.5/30.0
+   3.7-5.0   rej  109.2 (row alone  109.2, round it  122.3) below pass  123.7 | MC worst rej 94.7, below pass 106.2
+   5.0-6.0   rej  112.1 (row alone  124.8, round it   99.8) below pass  186.5 | MC worst rej 88.8, below pass 161.5
+   6.0-8.0   rej  106.9 (row alone  123.3, round it  104.2) below pass  162.4 | MC worst rej 80.4, below pass 136.0
+   8.0-10.0  rej   94.1 (row alone  101.0, round it   95.8) below pass  131.5 | MC worst rej 73.4, below pass 111.4
+   10.0-12.0 rej   61.2 (row alone   61.4, round it   96.5) below pass  120.9 | MC worst rej 41.9, below pass 102.7
+BB loss 15.55 dB, RL in/out in band 12.8/34.1
+   3.7-5.0   rej   90.8 (row alone   90.8, round it  123.4) below pass  100.2 | MC worst rej 84.9, below pass 93.6
+   5.0-6.0   rej  106.8 (row alone  108.2, round it  101.0) below pass  177.6 | MC worst rej 89.9, below pass 155.5
+   6.0-8.0   rej   87.1 (row alone   86.9, round it  106.8) below pass  141.1 | MC worst rej 69.5, below pass 118.5
+   8.0-10.0  rej   68.4 (row alone   68.1, round it   94.3) below pass  105.2 | MC worst rej 53.2, below pass 86.8
+   10.0-12.0 rej   68.3 (row alone   67.9, round it   92.9) below pass  105.2 | MC worst rej 37.5, below pass 86.0
+BC loss 20.52 dB, RL in/out in band 10.5/25.9
+   3.7-5.0   rej   68.0 (row alone   68.0, round it  122.9) below pass   74.4 | MC worst rej 52.1, below pass 67.9
+   5.0-6.0   rej   60.1 (row alone   59.9, round it   99.2) below pass  123.4 | MC worst rej 44.1, below pass 106.7
+   6.0-8.0   rej   70.3 (row alone   70.4, round it  104.7) below pass  119.3 | MC worst rej 57.3, below pass 97.9
+   8.0-10.0  rej   59.4 (row alone   59.2, round it  105.8) below pass   85.9 | MC worst rej 44.5, below pass 72.1
+   10.0-12.0 rej   55.1 (row alone   53.3, round it   90.5) below pass   84.6 | MC worst rej 44.0, below pass 70.6
+BD loss 16.90 dB, RL in/out in band 8.3/30.2
+   3.7-5.0   rej   72.4 (row alone   72.4, round it  123.2) below pass  114.3 | MC worst rej 57.0, below pass 106.7
+   5.0-6.0   rej   55.9 (row alone   55.9, round it  115.9) below pass  134.0 | MC worst rej 33.9, below pass 104.9
+   6.0-8.0   rej   46.7 (row alone   46.5, round it  117.1) below pass  114.0 | MC worst rej 27.8, below pass 91.9
+   8.0-10.0  rej   58.5 (row alone   58.5, round it   94.9) below pass  105.5 | MC worst rej 44.2, below pass 81.5
+   10.0-12.0 rej   90.1 (row alone   89.5, round it   88.7) below pass  129.4 | MC worst rej 56.5, below pass 109.7

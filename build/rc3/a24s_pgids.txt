@@ -679,3 +679,7 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 2026-12-18 11:50 coordinator e45 coord identity check (run_coord.sh) PGID 174445 KILLED 11:51 by the coordinator (restaged sv30tw with sv30's project, as the agent did)
 2026-12-18 11:50 coordinator e45 coord identity check (run_coord.sh, restarted) PGID 174575 ENDED 11:57 (q_off 25218aa5, tw_on 481c565c: both equal the agent's)
 2026-12-18 11:51 coordinator e45 coord e5b defaults-on check (run_coord2.sh) PGID 174818 ENDED 12:05 (tw_default 481c565c = flags on; q_zero 25218aa5 = today's tidy)
+12:14 184272 e6_plan (E6: rp18 planned build --planned TRIAL=NONE, step-4 settings, scratch e6/DroneChirp-ECP5 at f80f09c; nice 19 ionice c3 taskset 24-27) ENDED 12:47 rc 0 (1979 s)
+12:14 184348 e6_base_s4 (E6: rp18 full route seed 4, step-4 settings, no stage; nice 19 ionice c3 taskset 20-23) RUNNING
+12:49 198867 e6_m_plan (E6: measure.sh e6_plan: route_kicad_pieces, route_drc_gate, four.py; kicad-cli via AppRunG) ENDED 12:50 (pieces rc 0, drc_gate rc 1 = 6 clearance, the inputs own; four rc 0)
+2026-12-18 12:52 agent23f S2 s2run.sh PGID 201093 (as_laid_rows/tx_path_12g controls + candidates in build/rc3/a24s/s2, <= 4 cores)

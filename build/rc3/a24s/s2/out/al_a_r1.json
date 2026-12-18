@@ -1,0 +1,3498 @@
+{
+ "board": "../../../../../../../../../../../../../pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb",
+ "board_mtime": 1797610975.3125257,
+ "ltcc_em": {
+  "mode": "deembed",
+  "lfcv": "fp_lfcv.s4p",
+  "lfcg": "fp_lfcg.s4p (FL?101; a stand-in for FL?201/304/403)",
+  "c_fix": 3e-13,
+  "c_fix_lfcg": 1e-13,
+  "c_pad": 3e-13
+ },
+ "note": "as_laid_rows.py - rows A-D of both channels as routed, through sim/integrated_filters/chains.py's own part models,\nagainst chains.py's planned evaluation of the same chains and values.  It changes no value: it reports.",
+ "line": {
+  "model": "built",
+  "z_3ghz": 52.894290160171856,
+  "eeff_3ghz": 3.2194892040341787,
+  "src": "sim/em_lib/lines.py",
+  "stub_tand": 0.018
+ },
+ "pads": {
+  "model": "em (sim/em_lib/data/compact.json footprints, open)",
+  "c_0402_pf": 0.10209999999999998,
+  "c_0603_pf": 0.2215
+ },
+ "ends": {
+  "A": {
+   "balun_to_sw1_mm": 2.42,
+   "sw2_to_ls1_mm": 0.74,
+   "stubs": [
+    {
+     "ref": "TL201",
+     "len_mm": 9.38,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 9.38
+    },
+    {
+     "ref": "TL202",
+     "len_mm": 8.09,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 8.09
+    },
+    {
+     "ref": "TL203",
+     "len_mm": 6.99,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 6.99
+    },
+    {
+     "ref": "TL204",
+     "len_mm": 5.73,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 5.73
+    }
+   ],
+   "planned": {
+    "balun_to_sw1_mm": 1.5,
+    "sw2_to_ls1_mm": 1.0
+   }
+  },
+  "B": {
+   "balun_to_sw1_mm": 2.42,
+   "sw2_to_ls1_mm": 0.74,
+   "stubs": [
+    {
+     "ref": "TL301",
+     "len_mm": 9.38,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 9.38
+    },
+    {
+     "ref": "TL302",
+     "len_mm": 8.09,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 8.09
+    },
+    {
+     "ref": "TL303",
+     "len_mm": 6.99,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 6.99
+    },
+    {
+     "ref": "TL304",
+     "len_mm": 5.73,
+     "w_mm": 0.29,
+     "copper_mm": 0.0,
+     "planned_len_mm": 5.73
+    }
+   ],
+   "planned": {
+    "balun_to_sw1_mm": 1.5,
+    "sw2_to_ls1_mm": 1.0
+   }
+  }
+ },
+ "rows": {
+  "A": {
+   "planned": {
+    "mean_loss_db": 2.04,
+    "flatness_db": [
+     1.8
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       10.0,
+       350.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.03
+     },
+     {
+      "band_mhz": [
+       420.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 29.58
+     },
+     {
+      "band_mhz": [
+       0.5,
+       1.7
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 57.09
+     }
+    ],
+    "points": {
+     "1.7": -56.14,
+     "10": -1.66,
+     "100": -1.69,
+     "250": -2.1,
+     "350": -3.3,
+     "420": -29.58,
+     "500": -48.55,
+     "1000": -75.27
+    }
+   },
+   "planned_results_json": {
+    "mean_loss_db": 1.98,
+    "masks": [
+     -2.27,
+     46.78,
+     70.33
+    ],
+    "mc_worst": [
+     -2.49,
+     42.98,
+     69.18
+    ],
+    "mc_p2_5": [
+     -2.43,
+     43.73,
+     69.52
+    ]
+   },
+   "chain": "A-1",
+   "band": "A",
+   "attribution_A": {
+    "none": {
+     "mean_loss_db": 2.05,
+     "flatness_db": [
+      1.78
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.04
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 29.77
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.12
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.72,
+      "250": -2.15,
+      "350": -3.31,
+      "420": -29.77,
+      "500": -48.22,
+      "1000": -72.16
+     }
+    },
+    "ends": {
+     "mean_loss_db": 2.08,
+     "flatness_db": [
+      1.81
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -1.93
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 29.73
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.13
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.7,
+      "100": -1.74,
+      "250": -2.19,
+      "350": -3.35,
+      "420": -29.73,
+      "500": -48.14,
+      "1000": -72.32
+     }
+    },
+    "between": {
+     "mean_loss_db": 2.05,
+     "flatness_db": [
+      1.78
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -1.89
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 29.77
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.12
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.72,
+      "250": -2.15,
+      "350": -3.31,
+      "420": -29.77,
+      "500": -48.22,
+      "1000": -72.16
+     }
+    },
+    "internal": {
+     "mean_loss_db": 2.06,
+     "flatness_db": [
+      1.81
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -1.92
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 30.05
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.13
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.72,
+      "250": -2.16,
+      "350": -3.33,
+      "420": -30.05,
+      "500": -48.35,
+      "1000": -71.57
+     }
+    },
+    "arms": {
+     "mean_loss_db": 2.06,
+     "flatness_db": [
+      1.89
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.14
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 34.24
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.12
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.71,
+      "250": -2.16,
+      "350": -3.41,
+      "420": -34.24,
+      "500": -48.75,
+      "1000": -71.25
+     }
+    },
+    "pads": {
+     "mean_loss_db": 2.04,
+     "flatness_db": [
+      2.02
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.26
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.99
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.13
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.7,
+      "100": -1.69,
+      "250": -2.17,
+      "350": -3.53,
+      "420": -47.53,
+      "500": -50.53,
+      "1000": -70.19
+     }
+    },
+    "vias": {
+     "mean_loss_db": 2.05,
+     "flatness_db": [
+      1.78
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.04
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 29.77
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.12
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.72,
+      "250": -2.15,
+      "350": -3.31,
+      "420": -29.77,
+      "500": -48.22,
+      "1000": -72.16
+     }
+    },
+    "io": {
+     "mean_loss_db": 2.11,
+     "flatness_db": [
+      1.92
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        10.0,
+        350.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -1.97
+      },
+      {
+       "band_mhz": [
+        420.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 29.77
+      },
+      {
+       "band_mhz": [
+        0.5,
+        1.7
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 57.13
+      }
+     ],
+     "points": {
+      "1.7": -56.17,
+      "10": -1.69,
+      "100": -1.73,
+      "250": -2.25,
+      "350": -3.44,
+      "420": -29.77,
+      "500": -48.41,
+      "1000": -72.47
+     }
+    }
+   },
+   "laid_A": {
+    "mean_loss_db": 2.14,
+    "flatness_db": [
+     2.47
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       10.0,
+       350.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.43
+     },
+     {
+      "band_mhz": [
+       420.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 45.92
+     },
+     {
+      "band_mhz": [
+       0.5,
+       1.7
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 57.13
+     }
+    ],
+    "points": {
+     "1.7": -56.17,
+     "10": -1.7,
+     "100": -1.73,
+     "250": -2.34,
+     "350": -3.99,
+     "420": -54.64,
+     "500": -53.14,
+     "1000": -68.92
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 14.55,
+     "chain_to_sw2_mm": 18.83,
+     "between_parts_mm": [
+      0.81
+     ],
+     "lc_internal_line_mm": {
+      "lpA": 4.31
+     },
+     "arm_copper_mm": [
+      0.48,
+      0.61
+     ],
+     "arms": 5,
+     "ground_pads": 5,
+     "via_edge_mm": [
+      0.42,
+      0.57
+     ],
+     "bends": 2,
+     "total_line_mm": 38.5,
+     "planned": {
+      "each_end_mm": 1.85,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 4.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -2.79,
+       "worst": -3.08
+      },
+      {
+       "p2_5": 42.51,
+       "worst": 40.82
+      },
+      {
+       "p2_5": 56.17,
+       "worst": 55.67
+      }
+     ],
+     "mean_loss_db": [
+      2.07,
+      2.44
+     ]
+    }
+   },
+   "laid_B": {
+    "mean_loss_db": 2.14,
+    "flatness_db": [
+     2.47
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       10.0,
+       350.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.43
+     },
+     {
+      "band_mhz": [
+       420.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 45.92
+     },
+     {
+      "band_mhz": [
+       0.5,
+       1.7
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 57.13
+     }
+    ],
+    "points": {
+     "1.7": -56.17,
+     "10": -1.7,
+     "100": -1.74,
+     "250": -2.34,
+     "350": -3.99,
+     "420": -54.64,
+     "500": -53.14,
+     "1000": -68.89
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 14.05,
+     "chain_to_sw2_mm": 19.33,
+     "between_parts_mm": [
+      0.81
+     ],
+     "lc_internal_line_mm": {
+      "lpA": 4.31
+     },
+     "arm_copper_mm": [
+      0.48,
+      0.61
+     ],
+     "arms": 5,
+     "ground_pads": 5,
+     "via_edge_mm": [
+      0.42,
+      0.57
+     ],
+     "bends": 2,
+     "total_line_mm": 38.49,
+     "planned": {
+      "each_end_mm": 1.85,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 4.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -2.79,
+       "worst": -3.08
+      },
+      {
+       "p2_5": 42.51,
+       "worst": 40.81
+      },
+      {
+       "p2_5": 56.17,
+       "worst": 55.67
+      }
+     ],
+     "mean_loss_db": [
+      2.07,
+      2.44
+     ]
+    }
+   }
+  },
+  "B": {
+   "planned": {
+    "mean_loss_db": 2.36,
+    "flatness_db": [
+     1.95
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1100.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.13
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 45.59
+     },
+     {
+      "band_mhz": [
+       1300.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 17.83
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 50.0,
+      "value": 77.83
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": null,
+      "value": 57.21
+     }
+    ],
+    "points": {
+     "150": -51.41,
+     "200": -3.34,
+     "600": -2.38,
+     "1100": -3.95,
+     "1300": -17.83,
+     "1420.4": -53.99,
+     "1575.42": -58.53
+    }
+   },
+   "planned_results_json": {
+    "mean_loss_db": 2.41,
+    "masks": [
+     -2.49,
+     46.63,
+     40.64,
+     74.01,
+     46.14
+    ],
+    "mc_worst": [
+     -4.52,
+     44.48,
+     32.33,
+     57.92,
+     40.24
+    ],
+    "mc_p2_5": [
+     -3.48,
+     45.23,
+     34.3,
+     59.19,
+     43.2
+    ]
+   },
+   "chain": "B-1",
+   "band": "B",
+   "attribution_A": {
+    "none": {
+     "mean_loss_db": 2.39,
+     "flatness_db": [
+      1.97
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.18
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.67
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 17.46
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 69.42
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 57.66
+      }
+     ],
+     "points": {
+      "150": -51.46,
+      "200": -3.38,
+      "600": -2.33,
+      "1100": -4.01,
+      "1300": -17.46,
+      "1420.4": -54.44,
+      "1575.42": -58.58
+     }
+    },
+    "ends": {
+     "mean_loss_db": 2.36,
+     "flatness_db": [
+      1.84
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.12
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.65
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 17.73
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 71.19
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 57.38
+      }
+     ],
+     "points": {
+      "150": -51.46,
+      "200": -3.37,
+      "600": -2.33,
+      "1100": -3.86,
+      "1300": -17.73,
+      "1420.4": -54.0,
+      "1575.42": -58.69
+     }
+    },
+    "between": {
+     "mean_loss_db": 2.39,
+     "flatness_db": [
+      1.96
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.13
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.67
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 17.42
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 69.34
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 57.52
+      }
+     ],
+     "points": {
+      "150": -51.46,
+      "200": -3.38,
+      "600": -2.33,
+      "1100": -4.01,
+      "1300": -17.42,
+      "1420.4": -54.32,
+      "1575.42": -58.44
+     }
+    },
+    "internal": {
+     "mean_loss_db": 2.4,
+     "flatness_db": [
+      1.98
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.14
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.69
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 18.18
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 66.37
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 58.05
+      }
+     ],
+     "points": {
+      "150": -51.41,
+      "200": -3.38,
+      "600": -2.33,
+      "1100": -4.04,
+      "1300": -18.18,
+      "1420.4": -55.01,
+      "1575.42": -59.0
+     }
+    },
+    "arms": {
+     "mean_loss_db": 2.39,
+     "flatness_db": [
+      2.01
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.23
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.75
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 23.52
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 67.55
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 52.81
+      }
+     ],
+     "points": {
+      "150": -50.41,
+      "200": -3.32,
+      "600": -2.29,
+      "1100": -4.06,
+      "1300": -23.52,
+      "1420.4": -52.92,
+      "1575.42": -52.81
+     }
+    },
+    "pads": {
+     "mean_loss_db": 2.39,
+     "flatness_db": [
+      1.97
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.18
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.94
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 36.17
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 68.19
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 49.77
+      }
+     ],
+     "points": {
+      "150": -51.09,
+      "200": -3.24,
+      "600": -2.23,
+      "1100": -4.01,
+      "1300": -36.17,
+      "1420.4": -53.87,
+      "1575.42": -50.06
+     }
+    },
+    "vias": {
+     "mean_loss_db": 2.39,
+     "flatness_db": [
+      1.97
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.18
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.67
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 17.46
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 69.42
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 57.66
+      }
+     ],
+     "points": {
+      "150": -51.46,
+      "200": -3.38,
+      "600": -2.33,
+      "1100": -4.01,
+      "1300": -17.46,
+      "1420.4": -54.44,
+      "1575.42": -58.58
+     }
+    },
+    "io": {
+     "mean_loss_db": 2.56,
+     "flatness_db": [
+      2.18
+     ],
+     "hi": null,
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1100.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -2.16
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.71
+      },
+      {
+       "band_mhz": [
+        1300.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 17.86
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 50.0,
+       "value": 69.45
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": null,
+       "value": 57.87
+      }
+     ],
+     "points": {
+      "150": -51.55,
+      "200": -3.44,
+      "600": -2.51,
+      "1100": -4.36,
+      "1300": -17.86,
+      "1420.4": -54.83,
+      "1575.42": -58.79
+     }
+    }
+   },
+   "laid_A": {
+    "mean_loss_db": 2.55,
+    "flatness_db": [
+     2.39
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1100.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.4
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 46.07
+     },
+     {
+      "band_mhz": [
+       1300.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 48.0
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 50.0,
+      "value": 72.07
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": null,
+      "value": 48.05
+     }
+    ],
+    "points": {
+     "150": -50.22,
+     "200": -3.24,
+     "600": -2.48,
+     "1100": -4.56,
+     "1300": -48.06,
+     "1420.4": -60.79,
+     "1575.42": -48.38
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 9.85,
+     "chain_to_sw2_mm": 8.57,
+     "between_parts_mm": [
+      0.6,
+      0.71
+     ],
+     "lc_internal_line_mm": {
+      "hp200": 1.79,
+      "lp1300": 1.2
+     },
+     "arm_copper_mm": [
+      0.4,
+      0.48
+     ],
+     "arms": 5,
+     "ground_pads": 5,
+     "via_edge_mm": [
+      0.42,
+      0.42
+     ],
+     "bends": 2,
+     "total_line_mm": 22.71,
+     "planned": {
+      "each_end_mm": 9.25,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 20.5
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -3.93,
+       "worst": -4.65
+      },
+      {
+       "p2_5": 45.66,
+       "worst": 45.31
+      },
+      {
+       "p2_5": 37.33,
+       "worst": 32.88
+      },
+      {
+       "p2_5": 55.43,
+       "worst": 53.83
+      },
+      {
+       "p2_5": 45.13,
+       "worst": 43.26
+      }
+     ],
+     "mean_loss_db": [
+      2.46,
+      2.94
+     ]
+    }
+   },
+   "laid_B": {
+    "mean_loss_db": 2.55,
+    "flatness_db": [
+     2.4
+    ],
+    "hi": null,
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1100.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -2.4
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 46.07
+     },
+     {
+      "band_mhz": [
+       1300.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 47.95
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 50.0,
+      "value": 72.31
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": null,
+      "value": 48.01
+     }
+    ],
+    "points": {
+     "150": -50.22,
+     "200": -3.24,
+     "600": -2.48,
+     "1100": -4.56,
+     "1300": -48.02,
+     "1420.4": -60.8,
+     "1575.42": -48.34
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 9.35,
+     "chain_to_sw2_mm": 9.07,
+     "between_parts_mm": [
+      0.6,
+      0.71
+     ],
+     "lc_internal_line_mm": {
+      "hp200": 1.79,
+      "lp1300": 1.2
+     },
+     "arm_copper_mm": [
+      0.4,
+      0.48
+     ],
+     "arms": 5,
+     "ground_pads": 5,
+     "via_edge_mm": [
+      0.42,
+      0.57
+     ],
+     "bends": 2,
+     "total_line_mm": 22.71,
+     "planned": {
+      "each_end_mm": 9.25,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 20.5
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -3.95,
+       "worst": -4.67
+      },
+      {
+       "p2_5": 45.66,
+       "worst": 45.31
+      },
+      {
+       "p2_5": 37.3,
+       "worst": 32.88
+      },
+      {
+       "p2_5": 55.74,
+       "worst": 54.06
+      },
+      {
+       "p2_5": 45.08,
+       "worst": 43.23
+      }
+     ],
+     "mean_loss_db": [
+      2.46,
+      2.94
+     ]
+    }
+   }
+  },
+  "C": {
+   "planned": {
+    "mean_loss_db": 4.37,
+    "flatness_db": [
+     2.27,
+     0.35
+    ],
+    "hi": {
+     "min": -3.66,
+     "ptp": 0.057
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       650.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.42
+     },
+     {
+      "band_mhz": [
+       1750.0,
+       1875.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.17
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 22.85
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 48.39
+     },
+     {
+      "band_mhz": [
+       0.5,
+       500.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 46.98
+     }
+    ],
+    "points": {
+     "500": -48.11,
+     "600": -8.82,
+     "650": -5.86,
+     "700": -5.0,
+     "900": -3.88,
+     "1000": -3.9,
+     "1400": -3.62,
+     "1420.4": -3.63,
+     "1450": -3.61,
+     "1559": -49.8,
+     "1610": -22.85,
+     "1750": -6.28,
+     "1875": -6.09
+    }
+   },
+   "planned_results_json": {
+    "mean_loss_db": 4.25,
+    "masks": [
+     -4.43,
+     -4.17,
+     22.73,
+     47.9,
+     46.97
+    ],
+    "mc_worst": [
+     -4.78,
+     -4.42,
+     20.65,
+     43.49,
+     44.05
+    ],
+    "mc_p2_5": [
+     -4.64,
+     -4.36,
+     21.65,
+     44.2,
+     44.83
+    ]
+   },
+   "chain": "C-7",
+   "band": "C650",
+   "attribution_A": {
+    "none": {
+     "mean_loss_db": 4.47,
+     "flatness_db": [
+      2.23,
+      0.3
+     ],
+     "hi": {
+      "min": -3.84,
+      "ptp": 0.077
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.46
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.21
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.92
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.34
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 47.12
+      }
+     ],
+     "points": {
+      "500": -48.24,
+      "600": -8.82,
+      "650": -5.9,
+      "700": -5.07,
+      "900": -4.0,
+      "1000": -3.92,
+      "1400": -3.79,
+      "1420.4": -3.79,
+      "1450": -3.68,
+      "1559": -49.82,
+      "1610": -22.92,
+      "1750": -6.33,
+      "1875": -6.39
+     }
+    },
+    "ends": {
+     "mean_loss_db": 4.55,
+     "flatness_db": [
+      2.27,
+      0.39
+     ],
+     "hi": {
+      "min": -3.87,
+      "ptp": 0.092
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.33
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -3.99
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 23.08
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.2
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 47.24
+      }
+     ],
+     "points": {
+      "500": -48.36,
+      "600": -8.84,
+      "650": -5.94,
+      "700": -5.15,
+      "900": -4.11,
+      "1000": -4.01,
+      "1400": -3.84,
+      "1420.4": -3.82,
+      "1450": -3.67,
+      "1559": -49.94,
+      "1610": -23.08,
+      "1750": -6.42,
+      "1875": -6.59
+     }
+    },
+    "between": {
+     "mean_loss_db": 4.43,
+     "flatness_db": [
+      2.39,
+      0.37
+     ],
+     "hi": {
+      "min": -3.72,
+      "ptp": 0.087
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.32
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -3.78
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.98
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 45.77
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 47.1
+      }
+     ],
+     "points": {
+      "500": -48.21,
+      "600": -8.88,
+      "650": -5.94,
+      "700": -5.1,
+      "900": -4.03,
+      "1000": -3.93,
+      "1400": -3.69,
+      "1420.4": -3.67,
+      "1450": -3.55,
+      "1559": -49.85,
+      "1610": -22.98,
+      "1750": -6.22,
+      "1875": -6.38
+     }
+    },
+    "internal": {
+     "mean_loss_db": 4.47,
+     "flatness_db": [
+      2.22,
+      0.34
+     ],
+     "hi": {
+      "min": -3.8,
+      "ptp": 0.077
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.25
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -3.84
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.95
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.32
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.88
+      }
+     ],
+     "points": {
+      "500": -47.97,
+      "600": -8.85,
+      "650": -5.87,
+      "700": -5.11,
+      "900": -4.02,
+      "1000": -3.93,
+      "1400": -3.76,
+      "1420.4": -3.76,
+      "1450": -3.65,
+      "1559": -49.84,
+      "1610": -22.95,
+      "1750": -6.32,
+      "1875": -6.44
+     }
+    },
+    "arms": {
+     "mean_loss_db": 4.44,
+     "flatness_db": [
+      2.22,
+      0.34
+     ],
+     "hi": {
+      "min": -3.77,
+      "ptp": 0.085
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.37
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.24
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.98
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.26
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 48.57
+      }
+     ],
+     "points": {
+      "500": -51.09,
+      "600": -8.08,
+      "650": -5.82,
+      "700": -5.07,
+      "900": -3.99,
+      "1000": -3.9,
+      "1400": -3.74,
+      "1420.4": -3.73,
+      "1450": -3.6,
+      "1559": -49.86,
+      "1610": -22.98,
+      "1750": -6.33,
+      "1875": -6.42
+     }
+    },
+    "pads": {
+     "mean_loss_db": 4.44,
+     "flatness_db": [
+      2.18,
+      0.38
+     ],
+     "hi": {
+      "min": -3.73,
+      "ptp": 0.093
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.27
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.29
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 23.06
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.19
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 51.35
+      }
+     ],
+     "points": {
+      "500": -56.28,
+      "600": -7.52,
+      "650": -5.72,
+      "700": -5.09,
+      "900": -4.02,
+      "1000": -3.91,
+      "1400": -3.7,
+      "1420.4": -3.68,
+      "1450": -3.53,
+      "1559": -49.91,
+      "1610": -23.06,
+      "1750": -6.35,
+      "1875": -6.47
+     }
+    },
+    "vias": {
+     "mean_loss_db": 4.47,
+     "flatness_db": [
+      2.23,
+      0.3
+     ],
+     "hi": {
+      "min": -3.84,
+      "ptp": 0.077
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.46
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.21
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.92
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.34
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 47.12
+      }
+     ],
+     "points": {
+      "500": -48.24,
+      "600": -8.82,
+      "650": -5.9,
+      "700": -5.07,
+      "900": -4.0,
+      "1000": -3.92,
+      "1400": -3.79,
+      "1420.4": -3.79,
+      "1450": -3.68,
+      "1559": -49.82,
+      "1610": -22.92,
+      "1750": -6.33,
+      "1875": -6.39
+     }
+    },
+    "io": {
+     "mean_loss_db": 4.69,
+     "flatness_db": [
+      2.16,
+      0.29
+     ],
+     "hi": {
+      "min": -4.08,
+      "ptp": 0.067
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        650.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.34
+      },
+      {
+       "band_mhz": [
+        1750.0,
+        1875.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.05
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 23.14
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 46.71
+      },
+      {
+       "band_mhz": [
+        0.5,
+        500.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 47.28
+      }
+     ],
+     "points": {
+      "500": -48.39,
+      "600": -9.0,
+      "650": -6.09,
+      "700": -5.3,
+      "900": -4.24,
+      "1000": -4.1,
+      "1400": -4.03,
+      "1420.4": -4.04,
+      "1450": -3.94,
+      "1559": -50.05,
+      "1610": -23.14,
+      "1750": -6.54,
+      "1875": -6.6
+     }
+    }
+   },
+   "laid_A": {
+    "mean_loss_db": 4.71,
+    "flatness_db": [
+     2.2,
+     0.64
+    ],
+    "hi": {
+     "min": -3.91,
+     "ptp": 0.093
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       650.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.11
+     },
+     {
+      "band_mhz": [
+       1750.0,
+       1875.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.36
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 23.66
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 46.69
+     },
+     {
+      "band_mhz": [
+       0.5,
+       500.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 52.74
+     }
+    ],
+    "points": {
+     "500": -58.62,
+     "600": -7.73,
+     "650": -5.93,
+     "700": -5.49,
+     "900": -4.36,
+     "1000": -4.15,
+     "1400": -3.88,
+     "1420.4": -3.86,
+     "1450": -3.73,
+     "1559": -50.46,
+     "1610": -23.66,
+     "1750": -6.63,
+     "1875": -7.17
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 11.85,
+     "chain_to_sw2_mm": 10.06,
+     "between_parts_mm": [
+      1.54,
+      2.27,
+      2.27,
+      1.72
+     ],
+     "lc_internal_line_mm": {
+      "hp650": 1.79
+     },
+     "arm_copper_mm": [
+      0.4,
+      0.4
+     ],
+     "arms": 3,
+     "ground_pads": 3,
+     "via_edge_mm": [
+      0.42,
+      0.42
+     ],
+     "bends": 9,
+     "total_line_mm": 31.51,
+     "planned": {
+      "each_end_mm": 1.85,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 7.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -4.22,
+       "worst": -4.28
+      },
+      {
+       "p2_5": -4.99,
+       "worst": -5.23
+      },
+      {
+       "p2_5": 22.52,
+       "worst": 21.45
+      },
+      {
+       "p2_5": 43.19,
+       "worst": 42.89
+      },
+      {
+       "p2_5": 49.9,
+       "worst": 48.66
+      }
+     ],
+     "mean_loss_db": [
+      4.62,
+      5.28
+     ]
+    }
+   },
+   "laid_B": {
+    "mean_loss_db": 4.7,
+    "flatness_db": [
+     2.17,
+     0.59
+    ],
+    "hi": {
+     "min": -3.89,
+     "ptp": 0.079
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       650.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.11
+     },
+     {
+      "band_mhz": [
+       1750.0,
+       1875.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.29
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 23.64
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 46.9
+     },
+     {
+      "band_mhz": [
+       0.5,
+       500.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 52.75
+     }
+    ],
+    "points": {
+     "500": -58.62,
+     "600": -7.73,
+     "650": -5.93,
+     "700": -5.48,
+     "900": -4.36,
+     "1000": -4.15,
+     "1400": -3.85,
+     "1420.4": -3.85,
+     "1450": -3.75,
+     "1559": -50.45,
+     "1610": -23.64,
+     "1750": -6.63,
+     "1875": -7.09
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 11.85,
+     "chain_to_sw2_mm": 9.06,
+     "between_parts_mm": [
+      1.54,
+      2.27,
+      2.27,
+      1.72
+     ],
+     "lc_internal_line_mm": {
+      "hp650": 1.79
+     },
+     "arm_copper_mm": [
+      0.4,
+      0.4
+     ],
+     "arms": 3,
+     "ground_pads": 3,
+     "via_edge_mm": [
+      0.42,
+      0.42
+     ],
+     "bends": 9,
+     "total_line_mm": 30.5,
+     "planned": {
+      "each_end_mm": 1.85,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 7.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -4.23,
+       "worst": -4.28
+      },
+      {
+       "p2_5": -4.9,
+       "worst": -5.18
+      },
+      {
+       "p2_5": 22.51,
+       "worst": 21.44
+      },
+      {
+       "p2_5": 43.38,
+       "worst": 43.18
+      },
+      {
+       "p2_5": 49.9,
+       "worst": 48.66
+      }
+     ],
+     "mean_loss_db": [
+      4.61,
+      5.27
+     ]
+    }
+   }
+  },
+  "D": {
+   "planned": {
+    "mean_loss_db": 3.13,
+    "flatness_db": [
+     4.01
+    ],
+    "hi": {
+     "min": -5.87,
+     "ptp": 0.309
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.26
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 21.81
+     },
+     {
+      "band_mhz": [
+       1700.0,
+       2900.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 69.01
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 74.28
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 40.85
+     }
+    ],
+    "points": {
+     "150": -54.25,
+     "200": -3.27,
+     "1000": -3.31,
+     "1400": -5.56,
+     "1420.4": -5.78,
+     "1450": -6.3,
+     "1500": -8.7,
+     "1559": -21.81,
+     "1610": -52.78,
+     "1700": -69.01,
+     "1750": -74.34,
+     "1875": -105.04,
+     "2300": -99.2,
+     "2900": -104.7
+    }
+   },
+   "planned_results_json": {
+    "mean_loss_db": 3.1,
+    "masks": [
+     -4.24,
+     21.9,
+     68.87,
+     74.25,
+     40.86
+    ],
+    "mc_worst": [
+     -5.02,
+     12.12,
+     67.61,
+     64.79,
+     40.22
+    ],
+    "mc_p2_5": [
+     -4.83,
+     13.88,
+     68.65,
+     66.3,
+     40.45
+    ]
+   },
+   "chain": "D-7",
+   "band": "D1500",
+   "attribution_A": {
+    "none": {
+     "mean_loss_db": 3.24,
+     "flatness_db": [
+      4.23
+     ],
+     "hi": {
+      "min": -6.32,
+      "ptp": 0.201
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.52
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 21.96
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.36
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 78.44
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.94
+      }
+     ],
+     "points": {
+      "150": -54.23,
+      "200": -3.32,
+      "1000": -3.41,
+      "1400": -6.12,
+      "1420.4": -6.28,
+      "1450": -6.56,
+      "1500": -8.81,
+      "1559": -21.96,
+      "1610": -53.42,
+      "1700": -68.36,
+      "1750": -72.37,
+      "1875": -107.17,
+      "2300": -98.73,
+      "2900": -110.63
+     }
+    },
+    "ends": {
+     "mean_loss_db": 3.28,
+     "flatness_db": [
+      4.24
+     ],
+     "hi": {
+      "min": -6.35,
+      "ptp": 0.151
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.19
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.22
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.18
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 77.66
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.96
+      }
+     ],
+     "points": {
+      "150": -54.26,
+      "200": -3.34,
+      "1000": -3.5,
+      "1400": -6.2,
+      "1420.4": -6.32,
+      "1450": -6.59,
+      "1500": -8.94,
+      "1559": -22.22,
+      "1610": -53.61,
+      "1700": -68.18,
+      "1750": -72.08,
+      "1875": -107.05,
+      "2300": -99.08,
+      "2900": -110.8
+     }
+    },
+    "between": {
+     "mean_loss_db": 3.24,
+     "flatness_db": [
+      4.23
+     ],
+     "hi": {
+      "min": -6.32,
+      "ptp": 0.201
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.16
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 21.96
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.36
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 78.44
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.94
+      }
+     ],
+     "points": {
+      "150": -54.23,
+      "200": -3.32,
+      "1000": -3.41,
+      "1400": -6.12,
+      "1420.4": -6.28,
+      "1450": -6.56,
+      "1500": -8.81,
+      "1559": -21.96,
+      "1610": -53.42,
+      "1700": -68.36,
+      "1750": -72.37,
+      "1875": -107.17,
+      "2300": -98.73,
+      "2900": -110.63
+     }
+    },
+    "internal": {
+     "mean_loss_db": 3.24,
+     "flatness_db": [
+      4.19
+     ],
+     "hi": {
+      "min": -6.27,
+      "ptp": 0.182
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.13
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.09
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.22
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 78.48
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.97
+      }
+     ],
+     "points": {
+      "150": -54.17,
+      "200": -3.33,
+      "1000": -3.43,
+      "1400": -6.09,
+      "1420.4": -6.23,
+      "1450": -6.53,
+      "1500": -8.88,
+      "1559": -22.09,
+      "1610": -53.47,
+      "1700": -68.22,
+      "1750": -72.15,
+      "1875": -106.81,
+      "2300": -99.12,
+      "2900": -111.0
+     }
+    },
+    "arms": {
+     "mean_loss_db": 3.28,
+     "flatness_db": [
+      4.23
+     ],
+     "hi": {
+      "min": -6.38,
+      "ptp": 0.15
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.53
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.19
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.63
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 79.09
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 41.02
+      }
+     ],
+     "points": {
+      "150": -52.94,
+      "200": -3.27,
+      "1000": -3.49,
+      "1400": -6.23,
+      "1420.4": -6.35,
+      "1450": -6.58,
+      "1500": -8.9,
+      "1559": -22.19,
+      "1610": -53.77,
+      "1700": -68.63,
+      "1750": -72.57,
+      "1875": -107.12,
+      "2300": -98.46,
+      "2900": -111.24
+     }
+    },
+    "pads": {
+     "mean_loss_db": 3.38,
+     "flatness_db": [
+      4.32
+     ],
+     "hi": {
+      "min": -6.6,
+      "ptp": 0.023
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.62
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.96
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 69.4
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 80.93
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 41.22
+      }
+     ],
+     "points": {
+      "150": -52.88,
+      "200": -3.19,
+      "1000": -3.71,
+      "1400": -6.58,
+      "1420.4": -6.59,
+      "1450": -6.67,
+      "1500": -9.25,
+      "1559": -22.96,
+      "1610": -54.81,
+      "1700": -69.4,
+      "1750": -73.13,
+      "1875": -106.96,
+      "2300": -98.31,
+      "2900": -113.15
+     }
+    },
+    "vias": {
+     "mean_loss_db": 3.24,
+     "flatness_db": [
+      4.23
+     ],
+     "hi": {
+      "min": -6.32,
+      "ptp": 0.201
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.52
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 21.96
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.36
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 78.44
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.94
+      }
+     ],
+     "points": {
+      "150": -54.23,
+      "200": -3.32,
+      "1000": -3.41,
+      "1400": -6.12,
+      "1420.4": -6.28,
+      "1450": -6.56,
+      "1500": -8.81,
+      "1559": -21.96,
+      "1610": -53.42,
+      "1700": -68.36,
+      "1750": -72.37,
+      "1875": -107.17,
+      "2300": -98.73,
+      "2900": -110.63
+     }
+    },
+    "io": {
+     "mean_loss_db": 3.4,
+     "flatness_db": [
+      4.38
+     ],
+     "hi": {
+      "min": -6.55,
+      "ptp": 0.227
+     },
+     "masks": [
+      {
+       "band_mhz": [
+        200.0,
+        1450.0
+       ],
+       "kind": "pass",
+       "asked": null,
+       "value": -4.33
+      },
+      {
+       "band_mhz": [
+        1559.0,
+        1610.0
+       ],
+       "kind": "stop",
+       "asked": 25.0,
+       "value": 22.12
+      },
+      {
+       "band_mhz": [
+        1700.0,
+        2900.0
+       ],
+       "kind": "stop",
+       "asked": 40.0,
+       "value": 68.53
+      },
+      {
+       "band_mhz": [
+        2500.0,
+        3700.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 78.57
+      },
+      {
+       "band_mhz": [
+        0.5,
+        150.0
+       ],
+       "kind": "stop",
+       "asked": 30.0,
+       "value": 40.99
+      }
+     ],
+     "points": {
+      "150": -54.28,
+      "200": -3.38,
+      "1000": -3.66,
+      "1400": -6.32,
+      "1420.4": -6.5,
+      "1450": -6.81,
+      "1500": -9.04,
+      "1559": -22.12,
+      "1610": -53.54,
+      "1700": -68.53,
+      "1750": -72.54,
+      "1875": -107.35,
+      "2300": -99.09,
+      "2900": -110.51
+     }
+    }
+   },
+   "laid_A": {
+    "mean_loss_db": 3.64,
+    "flatness_db": [
+     4.49
+    ],
+    "hi": {
+     "min": -6.95,
+     "ptp": 0.087
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.35
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 23.66
+     },
+     {
+      "band_mhz": [
+       1700.0,
+       2900.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 69.32
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 80.82
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 41.38
+     }
+    ],
+    "points": {
+     "150": -51.66,
+     "200": -3.26,
+     "1000": -4.14,
+     "1400": -6.95,
+     "1420.4": -6.89,
+     "1450": -6.97,
+     "1500": -9.82,
+     "1559": -23.66,
+     "1610": -55.4,
+     "1700": -69.46,
+     "1750": -72.95,
+     "1875": -106.51,
+     "2300": -99.75,
+     "2900": -113.96
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 15.35,
+     "chain_to_sw2_mm": 20.1,
+     "between_parts_mm": [
+      0.45,
+      0.54,
+      0.56
+     ],
+     "lc_internal_line_mm": {
+      "hp200": 1.79
+     },
+     "arm_copper_mm": [
+      0.48,
+      0.48
+     ],
+     "arms": 3,
+     "ground_pads": 3,
+     "via_edge_mm": [
+      0.42,
+      0.42
+     ],
+     "bends": 2,
+     "total_line_mm": 38.78,
+     "planned": {
+      "each_end_mm": 8.35,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 19.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -4.96,
+       "worst": -5.28
+      },
+      {
+       "p2_5": 15.64,
+       "worst": 13.85
+      },
+      {
+       "p2_5": 69.04,
+       "worst": 67.7
+      },
+      {
+       "p2_5": 73.46,
+       "worst": 71.45
+      },
+      {
+       "p2_5": 40.94,
+       "worst": 40.71
+      }
+     ],
+     "mean_loss_db": [
+      3.48,
+      4.07
+     ]
+    }
+   },
+   "laid_B": {
+    "mean_loss_db": 3.63,
+    "flatness_db": [
+     4.49
+    ],
+    "hi": {
+     "min": -6.92,
+     "ptp": 0.067
+    },
+    "masks": [
+     {
+      "band_mhz": [
+       200.0,
+       1450.0
+      ],
+      "kind": "pass",
+      "asked": null,
+      "value": -4.34
+     },
+     {
+      "band_mhz": [
+       1559.0,
+       1610.0
+      ],
+      "kind": "stop",
+      "asked": 25.0,
+      "value": 23.6
+     },
+     {
+      "band_mhz": [
+       1700.0,
+       2900.0
+      ],
+      "kind": "stop",
+      "asked": 40.0,
+      "value": 69.34
+     },
+     {
+      "band_mhz": [
+       2500.0,
+       3700.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 81.0
+     },
+     {
+      "band_mhz": [
+       0.5,
+       150.0
+      ],
+      "kind": "stop",
+      "asked": 30.0,
+      "value": 41.38
+     }
+    ],
+    "points": {
+     "150": -51.66,
+     "200": -3.25,
+     "1000": -4.13,
+     "1400": -6.91,
+     "1420.4": -6.88,
+     "1450": -6.96,
+     "1500": -9.81,
+     "1559": -23.6,
+     "1610": -55.34,
+     "1700": -69.52,
+     "1750": -73.03,
+     "1875": -106.39,
+     "2300": -99.88,
+     "2900": -113.68
+    },
+    "geometry": {
+     "sw1_to_chain_mm": 15.35,
+     "chain_to_sw2_mm": 19.1,
+     "between_parts_mm": [
+      0.45,
+      0.54,
+      0.56
+     ],
+     "lc_internal_line_mm": {
+      "hp200": 1.79
+     },
+     "arm_copper_mm": [
+      0.48,
+      0.48
+     ],
+     "arms": 3,
+     "ground_pads": 3,
+     "via_edge_mm": [
+      0.42,
+      0.42
+     ],
+     "bends": 2,
+     "total_line_mm": 37.79,
+     "planned": {
+      "each_end_mm": 8.35,
+      "between_parts_mm": 1.0,
+      "lc_internal_line_mm": 0.0,
+      "arm_copper_mm": 0.0,
+      "total_line_mm": 19.7
+     }
+    },
+    "no_via_near": [],
+    "mc": {
+     "n": 300,
+     "masks": [
+      {
+       "p2_5": -4.95,
+       "worst": -5.27
+      },
+      {
+       "p2_5": 15.61,
+       "worst": 13.82
+      },
+      {
+       "p2_5": 69.06,
+       "worst": 67.7
+      },
+      {
+       "p2_5": 73.66,
+       "worst": 71.72
+      },
+      {
+       "p2_5": 40.94,
+       "worst": 40.71
+      }
+     ],
+     "mean_loss_db": [
+      3.48,
+      4.07
+     ]
+    }
+   }
+  }
+ },
+ "rows_file": "build/filter_rows_revb.json",
+ "tol_override": {
+  "C:hp650:C5": 0.021739130434782608
+ }
+}

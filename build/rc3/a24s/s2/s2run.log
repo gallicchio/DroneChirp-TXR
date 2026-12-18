@@ -1,0 +1,21 @@
+2026-12-18 12:52:21 s2run start, pid 201093 pgid 201093
+phase 1: ok: busy 3 + 4 <= 26 of 32 cores; mem avail 88G >= 38G
+2026-12-18 12:52:21 start al_rec (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/T0: sim/as_laid_rows.py --mc 300 --board /home/jason/pcbs/DroneChirp-TXR/build/rc_board_1125_2312.kicad_pcb --rows-file build/filter_rows_rec.json --ltcc-em off --copy build/al_rec.kicad_pcb --out build/al_rec.json)
+2026-12-18 12:52:21 start al_c_r1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/T0: sim/as_laid_rows.py --mc 300 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb --copy build/al_c_r1.kicad_pcb --out build/al_c_r1.json)
+2026-12-18 12:52:21 start tx_c_s514 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/T0: sim/tx_path_12g.py --mc 300 --jobs 2 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/finish/f_a24s_r10s514/16_fields/DroneChirp-TXR.kicad_pcb --copy build/tx_c_s514.kicad_pcb --tag _s2c514)
+2026-12-18 12:53:07 end al_rec exit 0; guard refusals 0
+2026-12-18 12:53:12 end al_c_r1 exit 0; guard refusals 0
+2026-12-18 12:56:10 end tx_c_s514 exit 0; guard refusals 1
+phase 2: ok: busy 5 + 4 <= 26 of 32 cores; mem avail 87G >= 38G
+2026-12-18 12:56:10 start al_b_r1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/TB: sim/as_laid_rows.py --mc 300 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb --copy build/al_b_r1.kicad_pcb --out build/al_b_r1.json --rows-file /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/rows_lfcg1700.json)
+2026-12-18 12:56:10 start tx_c_r1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/T0: sim/tx_path_12g.py --mc 300 --jobs 2 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb --copy build/tx_c_r1.kicad_pcb --tag _s2cR1)
+2026-12-18 12:56:10 start al_a_r1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/TA: sim/as_laid_rows.py --mc 300 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb --copy build/al_a_r1.kicad_pcb --out build/al_a_r1.json --tol-rel C:hp650:C5=0.021739130434782608)
+2026-12-18 12:57:01 end al_a_r1 exit 0; guard refusals 0
+2026-12-18 12:57:02 end al_b_r1 exit 0; guard refusals 0
+2026-12-18 12:59:57 end tx_c_r1 exit 0; guard refusals 1
+phase 3: ok: busy 4 + 3 <= 26 of 32 cores; mem avail 88G >= 35G
+2026-12-18 12:59:58 start tx_b_r1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/TB: sim/tx_path_12g.py --mc 300 --jobs 2 --board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw/DroneChirp-TXR.kicad_pcb --copy build/tx_b_r1.kicad_pcb --tag _s2bR1 --rows-file /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/rows_lfcg1700.json)
+2026-12-18 12:59:58 start al_fix (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s2/T0: sim/as_laid_rows.py --mc 300 --board /home/jason/pcbs/DroneChirp-TXR/build/podfix_s2h/FIX.kicad_pcb --copy build/al_fix.kicad_pcb --out build/al_fix.json)
+2026-12-18 13:00:47 end al_fix exit 0; guard refusals 0
+2026-12-18 13:03:52 end tx_b_r1 exit 0; guard refusals 1
+2026-12-18 13:03:52 s2run done
