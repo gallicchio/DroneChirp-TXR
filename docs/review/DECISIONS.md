@@ -5279,3 +5279,28 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Tested by re-finishing fr5n2 517, with every gate against its base and the clock pairs unchanged item for
       item.
     - Agent 23 re-runs lane 0 EM, any S6 row the bumps reach, and its model on that board.
+- **On fr5n2 517's tune step, T2 with LANE_FINE passes the lane corners at 2.7 of 5.0 ps. fr5n2 518's finish
+  repeats 517's lane failure (coordinator, 2026-12-17 16:14 by `date`).**
+  - **The patch:** build/rc3/a24s/rc11/lanefine/lane_tune.patch 07fd243ed228 (gen/tune.py e4ae8d5f9f73 →
+    cba7919ba6ad). With both flags off it is byte-identical on s514 and on fr5n2 517.
+  - **LANE_FINE alone:**
+    - s514: [0.4, 4.6].
+    - fr5n2 517: [0.4, 4.9], a margin of 0.11. 0 of 26 pairs' skew moved.
+  - **T2 (6.0 mm per leg) with LANE_FINE on fr5n2 517:** 0.33 ps nominal, [0.2, 2.7], half-spread 2.70, which is
+    agent 23's model.
+    - The tune removes 23.58 mm per leg of TX0 trombone, lays 6.00 mm per leg of In2 bumps, then re-lays 15.96 mm
+      per leg of trombone.
+    - Other pairs: TX0's skew moves +0.01 ps and every other pair 0.00.
+  - **Agent 24's bump sites (accepted):** agent 23 checked them as clear by 0.15 mm.
+    - Bump 3 crosses +2V8_GNSS on In3, leaving the legs' overlap unbalanced by 0.37 mm.
+    - Fallback if S6's lane 0 GNSS rows lose more than 0.5 dB: drop bump 3 (about 5.4 mm per leg, half-spread about
+      2.9).
+  - **Bring-up item:** the bumps' self-coupling (2-D estimate) makes lane 0 about 1.0 ps (0.5–1.2) faster than
+    pair_skew counts. No aim offset.
+  - **fr5n2 518 (f_a24s_n2s518/16_fields a10ba6b8fadd):** the same lane row as 517 ([0.1, 5.4], FAIL), the same
+    tune rounds, and 0 of 26 pairs moved against 517. Every gate status equals 517's. R720/R721 are intact.
+  - **Next:**
+    - ticket 9: fr5n2 517 re-finished with both flags (f_a24s_n2s517t2);
+    - then agent 23's s6t2: lane 0 EM, the +2V8_GNSS crossing row, row 7, pair_skew, strip_r10, phase_kept and
+      the lanemix model;
+    - install lane_tune.patch after ticket 9 passes.
