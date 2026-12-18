@@ -69,7 +69,9 @@ LAYOUT = os.path.join(ROOT, "build", "thermal_layout_revb.json")   # rev B: f953
 LAYOUT_COVER = os.path.join(ROOT, "build", "thermal_layout_revb_cover.json")
 if os.path.exists(LAYOUT_COVER):
     LAYOUT = LAYOUT_COVER
-REV = os.environ.get("DRONECHIRP_REV", "rc21").lower()  # sim/thermal.py reads the same variable for the strings
+sys.path.insert(0, os.path.join(ROOT, "gen"))
+import rev as _REV  # noqa: E402  (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
+REV = (os.environ.get("DRONECHIRP_REV") or _REV.REV).lower()  # sim/thermal.py follows the same switch for the strings
 if REV not in ("rc21", "rc3"):
     raise SystemExit("DRONECHIRP_REV=%s: expected rc21 or rc3" % REV)
 if REV == "rc3":

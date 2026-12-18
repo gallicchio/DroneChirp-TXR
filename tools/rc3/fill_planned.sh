@@ -10,7 +10,10 @@ R=$(readlink -f "$1"); B=$(readlink -f "$2"); D=$3
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 KP="nice -n 15 $HOME/.local/kicad10/AppDir/AppRun python3.11"
 mkdir -p "$D"; D=$(readlink -f "$D")
-(cd "$R" && DRONECHIRP_REV=$(grep -o 'DRONECHIRP_REV=[a-z0-9]*' run.sh | head -1 | cut -d= -f2) \
+V=$(cd "$R" && grep -o 'DRONECHIRP_REV=[a-z0-9]*' run.sh | head -1 | cut -d= -f2 || true)
+# (pod agent 24, 2026-12-18; HANDOFF 3.8) a run.sh that names no revision is RC2.1's, explicitly, so gen/rev.py's
+# default flip leaves it so
+(cd "$R" && DRONECHIRP_REV=${V:-rc21} \
     python3 -c "import sys; sys.path.insert(0, 'gen'); import project; project.write('$D')" > /dev/null)
 cp "$B" "$D/DroneChirp-TXR.kicad_pcb"
 # (agent 11) the run's own netlist beside the board, so tools/rc3/checks.py reads it and not hardware/'s (RC2.1's)

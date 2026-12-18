@@ -65,14 +65,14 @@ $(TARGET).hex: $(TARGET).elf
 gen:
 	$(PYTHON) tools/lmx2572_regs.py
 	$(PYTHON) tools/make_dna.py
-	$(PYTHON) tools/heater_design.py
+	DRONECHIRP_REV=rc21 $(PYTHON) tools/heater_design.py
 	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py
 	$(PYTHON) tools/band_table.py
 
 check-gen:
 	$(PYTHON) tools/lmx2572_regs.py --check
 	$(PYTHON) tools/make_dna.py --check
-	$(PYTHON) tools/heater_design.py --check
+	DRONECHIRP_REV=rc21 $(PYTHON) tools/heater_design.py --check
 	DRONECHIRP_REV=rc3 $(PYTHON) tools/heater_design.py --check
 	$(PYTHON) tools/band_table.py --check
 

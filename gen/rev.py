@@ -6,9 +6,21 @@ one switch:
 
     DRONECHIRP_REV=rc3      set by tools/rc3/launch.sh for an RC3 build (and by hand for mech/ or sim/ on RC3's outline)
 
-When RC3 becomes the board in hardware/, the default flips here and nowhere else.
+When RC3 becomes the board in hardware/, the default flips here and nowhere else: DEFAULT below.
+
+(pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8) Every reader follows this file:
+- Python in gen/ imports rev; sim/thermal.py, sim/thermal_timing.py and firmware/tools/heater_design.py put gen/ on
+  their path and import it; sim/pi/cases_pod.py (shared with DroneChirp-ECP5) loads it by its path;
+- shell scripts run `python3 gen/rev.py`, which prints rc3 or rc21.
+DRONECHIRP_REV=rc3 builds RC3 and DRONECHIRP_REV=rc21 builds RC2.1 whatever the default; unset or empty gives DEFAULT;
+any other value is read as RC2.1 (the rule before this file had a default).
 """
 import os
 
-RC3 = os.environ.get("DRONECHIRP_REV", "") == "rc3"
+DEFAULT = "rc21"                        # the board in hardware/: RC2.1 (flips to "rc3" when RC3 is installed)
+RC3 = (os.environ.get("DRONECHIRP_REV", "") or DEFAULT) == "rc3"
 NAME = "RC3" if RC3 else "RC2.1"
+REV = "rc3" if RC3 else "rc21"          # the value a shell script compares
+
+if __name__ == "__main__":
+    print(REV)

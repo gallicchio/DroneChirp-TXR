@@ -19,8 +19,9 @@ if [ -z "$BR" ]; then $KP $SC/bridge_copper.py $B $O/bridges.json > $O/bridges.t
 export THERMAL_BRIDGES=$(readlink -f $BR) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 if [ -n "$PL" ]; then export THERMAL_PLACEMENT=$(readlink -f $PL); else export THERMAL_PLACEMENT=; fi
 set +e
-CAP=$(python3 -c "import json, os; b = json.load(open('build/budget.json')); p = b['power'] if os.environ.get('DRONECHIRP_REV', '') == 'rc3' else b.get('power_rc21', b['power']); print('%g' % p['heater_max_w'])") || { echo "thermal_gate: no heater total in build/budget.json"; exit 2; }
-echo "thermal_gate: heaters' total $CAP W (build/budget.json, ${DRONECHIRP_REV:-rc21})" > $O/cap.txt
+REVV=$(python3 gen/rev.py)   # (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
+CAP=$(python3 -c "import json, sys; b = json.load(open('build/budget.json')); p = b['power'] if sys.argv[1] == 'rc3' else b.get('power_rc21', b['power']); print('%g' % p['heater_max_w'])" $REVV) || { echo "thermal_gate: no heater total in build/budget.json"; exit 2; }
+echo "thermal_gate: heaters' total $CAP W (build/budget.json, $REVV)" > $O/cap.txt
 python3 sim/thermal_timing.py --show placed --zone-h 3.84,3.84 --cap-total $CAP --gate --json $O/p2f.json > $O/p2f.log 2>&1
 rc=$?
 grep -E '^P1 |^P2f|^P2 |^P3 |^L[csM]? +level|^GATE' $O/p2f.log | cut -c1-170

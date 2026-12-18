@@ -4,7 +4,8 @@
 # (heater_tj_plate.py, with $THERMAL_BRIDGES and $THERMAL_PLACEMENT; default build/placement.json, which must place the
 # Q50x where the board has them), the collector copper (heater_tj_dump.py) and Tj (heater_tj.py: 125 C at 5.5 V, k 0.30).
 # Writes OUTDIR/{bridges.json, plate_5v0.json, plate_5v5.json, tj_dump.json, tj.json, tj.txt}; exits 1 if the gate fails.
-# DRONECHIRP_REV=rc3: RC3's two-line gate instead (heater_tj.py --two-line; docs/THERMAL.md 15).
+# RC3 by gen/rev.py (DRONECHIRP_REV; docs/HANDOFF.md 3.8): RC3's two-line gate instead (heater_tj.py --two-line;
+# docs/THERMAL.md 15).
 set -e
 B=$(readlink -f $1); O=$2; BR=${3:-}; PL=${4:-}
 M=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); SC=$M/tools/podfix
@@ -24,7 +25,7 @@ for r in sorted(q):
         sys.exit("heater_tj.sh: %s is at %s on the board but at %s in %s" % (r, a, b, sys.argv[2]))
 print("heater_tj.sh: the Q50x stand where %s puts them" % sys.argv[2])
 PY
-if [ "${DRONECHIRP_REV:-}" = rc3 ]; then
+if [ "$(python3 $M/gen/rev.py)" = rc3 ]; then
   # RC3 (Thermal agent T2, 2026-12-01): the two-line gate at 5.5 V, the set points 58, 65 and 70 C ($LAYOUT, if set,
   # places the heaters as a saved layout; else the placement)
   for t in 58 65 70; do TSET=$t python3 $SC/heater_tj_plate.py 5.5 $O/plate_5v5_t$t.json > $O/plate_5v5_t$t.log 2>&1 & done

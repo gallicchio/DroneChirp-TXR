@@ -10,7 +10,9 @@ RC3 (Thermal agent T2, 2026-12-01): DRONECHIRP_REV=rc3 gives sim/thermal's 1.5 o
 placement's.  Without them it is RC2.1's, unchanged."""
 import os, sys, json
 import numpy as np
-ROOT = os.path.expanduser("~/pcbs/DroneChirp-TXR")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # (pod agent 24, 2026-12-18;
+# docs/HANDOFF.md 3.8) this file's own repository: it was ~/pcbs/DroneChirp-TXR, so a copy of the repository read
+# main's sim/ and gen/, and main's gen/rev.py switch with them
 sys.path.insert(0, os.path.join(ROOT, "sim")); sys.path.insert(0, os.path.join(ROOT, "gen"))
 import thermal_layout as TL
 TH = TL.TH

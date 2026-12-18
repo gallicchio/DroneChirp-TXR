@@ -388,7 +388,8 @@ V_HEAT, R_STRING = 5.0, 10.0                     # a group's supply and its five
 # RC3 (DRONECHIRP_REV=rc3, gen/rev.py's switch; Thermal agent T2, 2026-12-01): five 1.5 ohm resistors, 0.50 A, 2.5 W a
 # group.  The model keeps every group's heat split as a 5 V string's; group 1's 3.3 V string (five 0.56 ohm) puts a
 # little more of its heat in its pass device (docs/THERMAL.md 12).
-if os.environ.get("DRONECHIRP_REV", "") == "rc3":
+import rev as _REV  # noqa: E402  (gen/rev.py, the one switch, on the path above; docs/HANDOFF.md 3.8)
+if _REV.RC3:
     R_STRING = 7.5
 
 

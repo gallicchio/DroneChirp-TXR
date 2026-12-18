@@ -600,7 +600,8 @@ def main():
         board.Save(PCB)
         set_sheet_paper()
         raise SystemExit("board: the placement plan and pcbnew disagree; fix gen/placement.py's model")
-    if os.environ.get("DRONECHIRP_REV") == "rc3":
+    import rev
+    if rev.RC3:                                     # (gen/rev.py, the one switch; docs/HANDOFF.md 3.8)
         # (Pod layout agent 19, 2026-12-09; the CostasLink-FMC lesson, the coordinator's finish checklist item 1) every
         # part at its frozen placement row, or the run stops before routing (tools/rc3/anchor_check.py)
         sys.path.insert(0, os.path.join(ROOT, "tools", "rc3"))

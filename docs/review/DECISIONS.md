@@ -5456,3 +5456,45 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       revision.
   - **The release** waits for this answer as well as R1's table. There is no rush, and the criterion is set before
     the data.
+- **The install-stage rehearsal is done. Patch (a) is installed now, and the rest wait for the release (coordinator,
+  2026-12-18 00:54 by `date`).**
+  - **Agent 24's rehearsal:** build/rc3/a24s/rc11/install_reh/ (README.txt, INSTALL_COMMANDS.txt c48007740168,
+    patches/MD5SUMS). It ran on a `git archive` copy, with no network calls, and main untouched.
+  - **Patch (a), a_rev_readers.patch a51ca7e36467, installed:** every reader of DRONECHIRP_REV follows gen/rev.py.
+    - gen/rev.py gains DEFAULT ("rc21") and REV, and running it prints rc3 or rc21.
+    - DRONECHIRP_REV=rc21 names RC2.1 explicitly. gates.sh's GATES_REV= stays RC2.1.
+    - heater_tj_plate.py's hard-coded ROOT is fixed.
+    - Identity: byte-identical on 14 modules' values, thermal, thermal_gate, heater_tj, heater_design and doc_check,
+      under unset, rc3, rc21 and empty (id2/VERDICT.txt, base 42b8c83). make -C firmware check-gen exit 0.
+    - sim/pi/cases_pod.py is shared, so it went to the ECP5 through parity_check --push, after checking the ECP5
+      HEAD copy equalled ours (98ea41e25a4e). The ECP5 has no gen/rev.py, so it keeps the variable's own rule, which
+      I checked there. Parity PASS.
+  - **Held for the install:** (b) the flip (b_rev_flip.patch 119feb51c323), (c) the sheet and HARDWARE_BOARD
+    (2fa9a9d816bf), and (d) doc_check's RC2.1 claims (88054add4ce9).
+  - **The install takes from frozen_hw_rc3_11** the six .kicad_sch, checks/erc.json and lib/ as well as hw/'s pcb,
+    pro, dru and checks/netlist.net. Without the schematics, pcb_check finds 299 parity items.
+  - **Ruling, blocker 1 (launch_check on G1_D's In2 line, 39 of 303 points without In3 GND):** this is the crossing
+    accepted 2026-12-16 (in2 gate; In1 GND unbroken over G1_D). Option (ii): a narrow accepted-item list in the
+    pod's forked board_info.py.
+    - The entry is keyed to the net, the layer, the segment's ends within 0.01 mm, and at most 39 failing points,
+      with the DECISIONS reference.
+    - Any other item, or this one grown, still fails.
+    - launch_check.py is shared: it reads the list with getattr and a default of empty, so the ECP5 is unchanged.
+      Then it is re-proved through gate_proofs. Dropping the whole gate (option i) is refused.
+  - **Ruling, blocker 2 (pin_audit, six RC3 parts with no table):** agent 24 drafts patch (e) to
+    tools/pin_audit_config.py, with tables for TPS2553 (U750/U850) and LM66100 (U751/U752/U851/U852) from the local
+    data sheets.
+    - The tables check absolute maxima.
+    - The LM66100's 1.5-5.5 V VIN range is its conducting condition. A feed at 0 V (the receiver's antenna supply
+      off) is that diode's blocking state and within its absolute maximum, so it is not a violation.
+    - Each row cites its data sheet page, and the rows come to the coordinator before install.
+  - **Also for the install:**
+    - mfg/release_blockers.md needs an RC3 revision (patch f): known limits and changes since the freeze, from
+      DECISIONS.
+    - DETAILS' "placement 9e, 916 parts" is stale (R1: 10f14_q2, 995).
+    - The cost claims in README.md:62 and PLAN.md:401 follow cost_estimate.
+    - The gate proofs for label_check, launch_check and pair_skew are stale in main too, and are re-proved at
+      the install.
+  - **Outside requests at make_release:** jlc_api's parts lookup, and footprint_check's fetch of 30 land drawings
+    from EasyEDA. Both are reads of public part data, not uploads, and RC2.1's release made the same calls. Before
+    they run, footprint_check's User-Agent, which names the project, becomes a generic client string like jlc_api's.

@@ -48,6 +48,8 @@ TAG=${GATES_TAG:-rc3_fin_$NAME}
 ALLOW=${ANCHOR_ALLOW-TP424:moved by the finish (tp_ground)}
 EM=${PI_PYTHON:-$HOME/.local/micromamba/envs/em/bin/python}          # shapely, for pair_planes
 export DRONECHIRP_REV=${GATES_REV-rc3}   # (agent 21, 2026-12-10: GATES_REV= measures RC2.1 by the same gates; default rc3)
+[ -n "$DRONECHIRP_REV" ] || DRONECHIRP_REV=rc21   # (pod agent 24, 2026-12-18; HANDOFF 3.8) GATES_REV= and GATES_REV=rc21 both
+                                                  # name RC2.1 explicitly, so gen/rev.py's default flip leaves them RC2.1
 . tools/rc3/gate_lib.sh
 gl_init "$G/gate"
 PI=$M/build/pi

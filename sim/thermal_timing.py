@@ -240,7 +240,8 @@ def parts():
 # (the consistency audit, 2026-12-09) the pod's RC3 has no squarer: the LTC6957-1 (U101) is DNP and REF IN reaches the
 # LMX2572's OSCin through bypass links (docs/review/DECISIONS.md, Prompt 62), so P1 drops its term there (docs/THERMAL.md
 # 8.1 noted the error, high). The LMX2572's own input buffer is inside its 2.5 ps/C sibling figure. RC2.1 keeps it.
-SQUARER_FITTED = os.environ.get("DRONECHIRP_REV", "") != "rc3"
+import rev as _REV  # noqa: E402  (gen/rev.py, the one switch: thermal_layout put gen/ on the path; docs/HANDOFF.md 3.8)
+SQUARER_FITTED = not _REV.RC3
 
 
 def paths(P):
