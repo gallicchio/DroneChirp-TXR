@@ -5950,3 +5950,29 @@ that S1 named. Controls came first:
 
 S2's scratch trees and cache test copies (1.1 GB) were removed after their outputs were copied out (s2/out, md5s as
 reported).
+
+## 2026-12-18 13:50 - E6: the ECP5's step 4 has nothing to close; its first rp18 route; step 5 next
+
+Pod agent 24's E6 (build/rc3/a24s/e6) was to trial negotiate's walled-set stage on REF_MON_P/N, OUT3_N and DLY_OUT.
+- **The finding:** on rp18's frozen placement those nets are planned In2/In5 lanes (gen/lanes.json v11), whole
+  before the router runs and after a full route. A stage run would have measured nothing, so none ran.
+- **The cause:** the open items (the ECP5's HANDOFF_AUDIT 16-4 and 17-8) came from the la9/la10 placements, before
+  the planned lanes. Both are now closed in the ECP5 (89b6300).
+- **Spot-check:** I re-read four.txt and pieces.json. All six legs are whole, as are 16-4's other nets (G1_INJN,
+  USB_CC2, R520-Pad2, OUT1_N, DLY_IN).
+
+**The first rp18 route** (seed 4, step 4 of 19.9's settings; board 0c7fe457).
+- **Count:** 1,118 nets, 109 in pieces, 165 links by KiCad's count, equal to the ratsnest. The router agrees on 108.
+- **Negotiate:** 147 -> 114 in 11 rounds, and 89 of the 109 marked HARD.
+- **route_drc_gate:** 6 clearance items, all in the planned copper. The route added 0.
+- **Small sets walling each other** are listed in the ECP5's HANDOFF_ROUTING 19.c, for step 5's rework.
+
+**route_campaign8.sh defaulted HW to build/frozen_hw_rp12.** A step-5 campaign started without HW would have routed
+a seven-revision-old netlist. The default is now rp18 (ECP5 89b6300; e6_hw_default_rp18.patch ec2b8de8).
+
+**Ruling: step 5 runs now.**
+- **Run:** route_campaign8 on seeds 4, 5 and 6, with the recommended settings and tidy defaults; about 1.5 core-h
+  a seed.
+- **Gates:** each seed runs route_gates and route_kicad_pieces --router.
+- **Then:** route_rework.sh on the best seed's leftovers, starting with the small sets. The pod's walled-set stage
+  is ported only if the rework cannot close them.

@@ -1,0 +1,7 @@
+route_drc_gate DroneChirp-ECP5.kicad_pcb: 6 copper shorts, crossings or clearance errors (KiCad's DRC: clearance 6): FAIL
+  clearance FT_TCK/GND at (70.25, 30.12): Pad 16 [/USB: FT2232H, USB-C/FT_TCK] of U1202 on F.Cu | Track [GND] on F.Cu, length 0.7280 mm
+  clearance Net-(U405-NR/SS)/GND at (83.47, 114.50): Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm
+  clearance Net-(U406-NR/SS)/GND at (90.47, 114.50): Pad 7 [Net-(U406-NR/SS)] of U406 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm
+  clearance Net-(U405-NR/SS)/GND at (83.47, 114.50): Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm
+  clearance GND/Net-(U406-NR/SS) at (90.70, 114.90): Track [GND] on F.Cu, length 0.1414 mm | Pad 7 [Net-(U406-NR/SS)] of U406 on F.Cu
+  clearance GND/FT_TCK at (70.60, 29.40): Track [GND] on F.Cu, length 0.1414 mm | Pad 16 [/USB: FT2232H, USB-C/FT_TCK] of U1202 on F.Cu

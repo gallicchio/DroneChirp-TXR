@@ -782,13 +782,15 @@ build/rc3/a22_pgids.txt was checked.*
   - rp18 is frozen (the ECP5's build/frozen_hw_rp18, 4d3cd1d).
   - The heater gains are re-derived on the frozen placement, with their solve environment tracked.
   - Known: on the hot day at a 65 C set point, loops 1 and 2 sit under the 50 mW floor (DECISIONS).
-- **The resume's order** (agent 24's proposal, adopted; steps 1-3 done):
+- **The resume's order** (agent 24's proposal, adopted; steps 1-4 done):
   1. Decide the 1.2 ohm heater strings first, since they are the only netlist change, so rp18 is frozen once.
   2. Port tools/rc3/kicad_pieces.py. Done: the ECP5's tools/route_kicad_pieces.py (ECP5 2132b07).
   3. The tidy fixes: merge_close_vias twin dedup, the near-miss join_clear, TIDY_GUARD, and a DRC shorts gate.
      Done: DRONECHIRP_TIDY_DEDUP, _JOIN and _GUARD, and tools/route_drc_gate.py, which tools/route_gates.sh runs
      (ECP5 2132b07). The three are on by default there from ECP5 f80f09c; its HANDOFF_ROUTING.md 19.c has the numbers.
-  4. Trial negotiate's walled-set stage on REF_MON_P/N, OUT3_N and DLY_OUT.
+  4. Trial negotiate's walled-set stage on REF_MON_P/N, OUT3_N and DLY_OUT. Closed with nothing to do: they are
+     whole planned lanes on rp18's frozen placement (E6). The first rp18 route, seed 4, has 109 nets in pieces and
+     165 links (DECISIONS 2026-12-18).
   5. Route.
   6. neck_gate, min_connection 0.127 and fix_necks.
   7. The silk pass: identity block, the U1003/U1001 moves, and the 36 jack labels.

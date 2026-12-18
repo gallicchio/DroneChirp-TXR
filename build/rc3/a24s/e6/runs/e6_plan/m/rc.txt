@@ -1,0 +1,3 @@
+12:50:08 e6_plan pieces rc=0
+12:50:35 e6_plan drc_gate rc=1
+12:50:37 e6_plan four rc=0

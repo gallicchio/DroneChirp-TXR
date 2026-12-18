@@ -680,6 +680,18 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 2026-12-18 11:50 coordinator e45 coord identity check (run_coord.sh, restarted) PGID 174575 ENDED 11:57 (q_off 25218aa5, tw_on 481c565c: both equal the agent's)
 2026-12-18 11:51 coordinator e45 coord e5b defaults-on check (run_coord2.sh) PGID 174818 ENDED 12:05 (tw_default 481c565c = flags on; q_zero 25218aa5 = today's tidy)
 12:14 184272 e6_plan (E6: rp18 planned build --planned TRIAL=NONE, step-4 settings, scratch e6/DroneChirp-ECP5 at f80f09c; nice 19 ionice c3 taskset 24-27) ENDED 12:47 rc 0 (1979 s)
-12:14 184348 e6_base_s4 (E6: rp18 full route seed 4, step-4 settings, no stage; nice 19 ionice c3 taskset 20-23) RUNNING
+12:14 184348 e6_base_s4 (E6: rp18 full route seed 4, step-4 settings, no stage; nice 19 ionice c3 taskset 20-23) ENDED 13:42 rc 0 (5307 s)
 12:49 198867 e6_m_plan (E6: measure.sh e6_plan: route_kicad_pieces, route_drc_gate, four.py; kicad-cli via AppRunG) ENDED 12:50 (pieces rc 0, drc_gate rc 1 = 6 clearance, the inputs own; four rc 0)
 2026-12-18 12:52 agent23f S2 s2run.sh PGID 201093 (as_laid_rows/tx_path_12g controls + candidates in build/rc3/a24s/s2, <= 4 cores)
+2026-12-18 13:12 23f E7 run_a pgid 206686 (e7run_a.sh: pod neck_gate x2, pair_skew)
+2026-12-18 13:16 23f E7 run_b pgid 207695 (e7run_b.sh: drc_cw.py x2, kicad-cli via AppRunG lock)
+2026-12-18 13:16 23f E7 run_b (again, AppRunG copied into e7) pgid 
+2026-12-18 13:16 23f E7 run_b (again) pgid 207776
+2026-12-18 13:20 23f E7 run_c pgid  (e7run_c.sh: drc_cw.py x2 with a BGA connection_width rule)
+2026-12-18 13:20 23f E7 run_c pgid 208650 (the line above lacked it)
+2026-12-18 13:24 23f E7 run_d pgid 209538 (e7run_d.sh: pod/fork neck gates, <= 4 cores)
+2026-12-18 13:29 23f E7 run_e pgid 210981 (e7run_e.sh: route_fix_necks on la12q_v6h + checks, cores 24-27)
+2026-12-18 13:32 23f E7 run_e (again: the staged DRU read before its write) pgid 211454
+13:44 214203 e6_m_base (E6: measure.sh e6_base_s4: route_kicad_pieces --router, route_drc_gate, four.py; kicad-cli via AppRunG) ENDED 13:46 (pieces rc 0: 109 nets, 165 links = ratsnest; drc_gate rc 1 = the same 6 clearance as the planned build; four rc 0)
+2026-12-18 13:44 23f E7 run_f pgid 214314 (e7run_f.sh: fill hashes, cores 24-27)
+2026-12-18 13:49 23f E7 run_g pgid 216051 (e7run_g.sh: route_fix_necks v2 on la12q_v6h + checks, cores 24-27)

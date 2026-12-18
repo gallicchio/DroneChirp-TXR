@@ -1816,3 +1816,46 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
     worse (8 better), GND 963 -> 991 links: the long joins not made (this snapshot has no GND planes).
   - Pruned e45/: the two ECP5 trees and the pod's parity copy, 963 MB (1,173 -> 210 MB); kept patches, logs, inputs,
     the tidy outputs (e5/out, md5s above), scripts.
+
+## 12:1x (2026-12-18) E6: the walled-set negotiate trial on REF_MON_P/N, OUT3_N, DLY_OUT (the coordinator's ticket)
+- Ask: does the walled-set stage (the pod's gen/negotiate.py, E1 item 4) close REF_MON_P/N, Net-(U104-OUT3_N) and
+  DLY_OUT_P/N on rp18's frozen placement? Measure with route_kicad_pieces / route_drc_gate against a base run on the
+  same seed and settings. No gen/ change unless needed (then gated, off by default, identity-tested). <= 8 cores of
+  trials, nice 19, ionice -c3, cores_ok, AppRunG for kicad-cli, stop and report if a trial would exceed 6 h.
+- First finding (12:0x-12:1x, from the records, before any run): the four nets are not open on the frozen placement.
+  - 16-4 and 17-8 (HANDOFF_AUDIT) are from the la9/la10 placements, before 18.0 step 3's planned lanes.
+  - gen/lanes.json v11 lays OUT3, REF_MON and DLY_OUT as coupled In2/In5 lanes before the router; neither negotiate
+    rips planned copper. la12q_v6h (rp17, frozen placement): "20 planned lanes laid, 0 refused", lane gate 26 nets
+    0 in pieces; KiCad (E4/E5 counts): all five legs whole on q_in/q_base/q_on; on sv30 the router's raw snapshot
+    has OUT3_N in 2 pieces, whole after tidy (base and on); tw_base REF_MON_N 2 pieces (the twin-via bug, fixed in E5).
+- Tree: e6/DroneChirp-ECP5 = git archive of ECP5 f80f09c + 289 top-level build/ files under 5 MB + gen/vendored's 3
+  models; 0 symlinks (e6/setup.sh). placement 3b6e701f, rp18 netlist 4eb4cbd7, lanes c11db8b7, in4_plan_v6 113face6.
+- Runs (e6/run_build.sh; step-4 settings of HANDOFF_ROUTING 19.9: campaign8's environment + RAILS_PLANNED=1 +
+  in4_plan_v6, HW rp18, REPAIR_S 600, pad vias 1; no waiter, so no kicad-cli outside AppRunG):
+  - e6_plan, PGID 184272: --planned, TRIAL=NONE (lanes, rails, planned copper), taskset 24-27.
+  - e6_base_s4, PGID 184348: the full route, seed 4, no stage, first.kicad_pcb kept, taskset 20-23.
+- 12:47 e6_plan ENDED rc 0 (1979 s); board md5 995646f7. Router-side counts equal la12q_v6h's (rp17): 9359 tracks,
+  3193 vias, 417 nets the router has in pieces; "20 planned lanes laid, 0 refused"; the OUT3, REF_MON, DLY_OUT lane
+  lines identical to la12q_v6h's (centrelines 60.3 / 106.6 / 56.5 mm).
+  - measure.sh (PGID 198867, 12:49-12:50): route_kicad_pieces rc 0: 1,118 nets (866 with 2+), 418 in pieces, 761
+    links by net, ratsnest 766 (capped DRC). four.py rc 0: REF_MON_P/N, OUT3_P/N, DLY_OUT_P/N all WHOLE (pads 3/3/2/
+    2/3/3; 54/59/28/35/20/19 copper items). route_drc_gate rc 1: 6 clearance, the same GND tracks at U405/U406.7 and
+    U1202.16 as la12q_v6h (E5: the router input's own).
+- 13:42 e6_base_s4 ENDED rc 0 (5307 s: first pass 41 min, ECP5 negotiate 147 -> 114 in 1963 s, 11 rounds, then repair
+  110). Board md5 0c7fe457 (first.kicad_pcb a4d0ef69, neg.kicad_pcb bebbc3e5).
+  - measure.sh (PGID 214203, 13:44-13:46): route_kicad_pieces rc 0: 1,118 nets, 109 in pieces, 165 links = ratsnest
+    165 (DRC under its limit); the router agrees on 108 (GND 22 vs 198: fills; D401-A1 only the router's).
+    four.py rc 0: all six legs WHOLE (the same copper counts as the planned board). route_drc_gate rc 1: the same 6
+    clearance items as the planned board, 0 added by the route.
+  - Against the planned board: 314 nets closed; 8 nets with more links, 5 of them whole there (DREF_DECL, MUX_SS,
+    PHY_RX_CTL, SM_VT, Net-(U412-AIN3)): local-stage copper ripped as victims in the ECP5's negotiate and not re-laid.
+  - Leftovers (walls.py): 12 rails/GND nets (53 links), 97 others (112); negotiate called 89 of the 109 HARD (walled
+    by hard copper alone or out of its soft budget, not retried); 7 whole in negotiate, in pieces at the end; 13 not
+    rippable. Small mutual sets: U412-AIN3/CML_SNS_A, PHY_RX_CTL/ETH_RXD1/ETH_RXD2, SM_VT/R523-Pad1/THERM_N,
+    DREF_DECL/C501-Pad1, PPS_F9P/SPI_SCK/SPI_MOSI/F9PA_READY, REF_FILTA/C515-Pad1/R537-Pad1, PWR_ST/MUX_SS.
+- Conclusion: the walled-set stage has nothing to close on the four nets (they are planned lanes, whole before the
+  router and after the route; neither negotiate can take planned copper or fast/pair nets). No stage run (it would be
+  identical by construction: a run that measures nothing), no gen/ change, no patch. 16-4 / 17-8 are stale since the
+  lanes; REF_MON's open item on the frozen placement is its In4 reference (19.9 item 3, la12q_v6h lane_ref 92 cuts).
+- Pruned e6/DroneChirp-ECP5 (274 MB; e6/setup.sh rebuilds it). Kept e6/runs (113 MB with logs), scripts. Ledger:
+  0 RUNNING. ECP5 untouched (HEAD now f905d1d, the coordinator's jlc_api change; its tree clean).

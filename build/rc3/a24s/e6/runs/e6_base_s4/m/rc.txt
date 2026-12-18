@@ -1,0 +1,3 @@
+13:45:28 e6_base_s4 pieces rc=0
+13:46:11 e6_base_s4 drc_gate rc=1
+13:46:13 e6_base_s4 four rc=0

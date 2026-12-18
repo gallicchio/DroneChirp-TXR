@@ -1,0 +1,112 @@
+110 nets in pieces; 38 with STAMP lines after the first pass; 9 walled more by other nets' router copper than by hard copper
+  +1V0_PHY                     (no STAMP after the first pass)
+  +1V2_HRX                     (no STAMP after the first pass)
+  +2V5_SMP                     (no STAMP after the first pass)
+  +3V3                         (no STAMP after the first pass)
+  +3V3_DLY                     (no STAMP after the first pass)
+  +3V3_RF                      (no STAMP after the first pass)
+  +5V                          (no STAMP after the first pass)
+  +5V_BUCK                     (no STAMP after the first pass)
+  +5V_HEAT_BUCK                (no STAMP after the first pass)
+  ADC_VTUNE                    (no STAMP after the first pass)
+  ATTA_LE                      (no STAMP after the first pass)
+  ATTB_LE                      (no STAMP after the first pass)
+  BAND_A_V1                    (no STAMP after the first pass)
+  BAND_A_V2                    (no STAMP after the first pass)
+  BAND_B_V1                    (no STAMP after the first pass)
+  CFG2                         (no STAMP after the first pass)
+  DET_B                        (no STAMP after the first pass)
+  DET_CLK                      (no STAMP after the first pass)
+  DET_REF                      (no STAMP after the first pass)
+  DLY_D0                       (no STAMP after the first pass)
+  DLY_D6                       routed  21%  hard  78%  own   2%  top routed: SM_D:98 DLY_D8:44 +3V3:22
+  DLY_D9                       (no STAMP after the first pass)
+  DREF_DECL                    routed  65%  hard  35%  own   0%  top routed: REF_SQIN:40
+  DREF_T                       (no STAMP after the first pass)
+  EMMC_CMD                     routed  50%  hard  48%  own   2%  top routed: LED3:144 SDRAM_DQ3:142 SDRAM_DQ0:124
+  ETH_MDIO                     routed   0%  hard  54%  own  46%  top routed: 
+  ETH_RXD3                     (no STAMP after the first pass)
+  F9PA_EN                      (no STAMP after the first pass)
+  F9PA_READY                   routed  55%  hard  43%  own   2%  top routed: SD_CMD_J:149 LED3:144 SDRAM_DQ3:142
+  F9PB_3V3                     (no STAMP after the first pass)
+  FF_EN_A                      (no STAMP after the first pass)
+  FF_EN_B                      (no STAMP after the first pass)
+  FLASH_IO0                    routed  20%  hard  80%  own   0%  top routed: FLASH_SCK:22 WDT_KICK:17
+  FLASH_IO1                    (no STAMP after the first pass)
+  FTDI_RTS_N                   routed  11%  hard  27%  own  62%  top routed: FT_RTS_N:4
+  G0_MQ                        (no STAMP after the first pass)
+  G0_MQB                       (no STAMP after the first pass)
+  GND                          (no STAMP after the first pass)
+  HMUX_OV2                     routed  13%  hard  48%  own  39%  top routed: HEAT_OFF:23
+  IMU_INT1                     (no STAMP after the first pass)
+  ISNS_DLY                     (no STAMP after the first pass)
+  LED0                         routed   0%  hard   0%  own   0%  top routed: 
+  LED2                         routed  87%  hard  13%  own   0%  top routed: LED3:222 VBUS_S:158 SDRAM_DQ3:142
+  LED_HEAT                     (no STAMP after the first pass)
+  MDI0_N                       (no STAMP after the first pass)
+  MDI1_P                       (no STAMP after the first pass)
+  MDI2_N                       (no STAMP after the first pass)
+  MUX_SS                       routed  19%  hard  15%  own  66%  top routed: MUX_ILM:40
+  Net-(C101-Pad1)              (no STAMP after the first pass)
+  Net-(C504-Pad1)              routed  27%  hard  73%  own   0%  top routed: +3V3:240 +2V5_SMP:100 HEAT3_S4:88
+  Net-(C506-Pad2)              routed  29%  hard   0%  own  71%  top routed: +5V_HEAT:11
+  Net-(C507-Pad1)              routed  45%  hard  52%  own   3%  top routed: TP_REF:290 +2V5_SMP:121 HEAT3_S4:83
+  Net-(C515-Pad1)              routed  38%  hard  61%  own   1%  top routed: CLK_SM_P:361 HEAT3_S4:272 +3V3:163
+  Net-(C517-Pad2)              routed  34%  hard  64%  own   2%  top routed: +3V3_RF:150 +3V3:95 HEAT3_S4:85
+  Net-(D401-A1)                (no STAMP after the first pass)
+  Net-(Q501-G)                 (no STAMP after the first pass)
+  Net-(R537-Pad1)              routed  40%  hard  60%  own   0%  top routed: TP_REF:409 HEAT3_S4:270 +3V3:242
+  Net-(U404-FB_PG)             (no STAMP after the first pass)
+  Net-(U405-NR{slash}SS)       (no STAMP after the first pass)
+  Net-(U412-AIN3)              routed   0%  hard  70%  own  30%  top routed: 
+  Net-(U501C--)                routed  27%  hard  31%  own  43%  top routed: +3V3:13
+  P2C_BIAS                     (no STAMP after the first pass)
+  PHY_RXD1                     routed   0%  hard  53%  own  47%  top routed: 
+  PHY_RXD2                     (no STAMP after the first pass)
+  PHY_RXD3                     routed  26%  hard  51%  own  23%  top routed: +3V3_ETH:32
+  PHY_RX_CTL                   routed   1%  hard  59%  own  40%  top routed: ETH_RXD2:1
+  PHY_TXD0                     (no STAMP after the first pass)
+  PHY_TXD1                     (no STAMP after the first pass)
+  PHY_TXD2                     (no STAMP after the first pass)
+  PHY_TXD3                     (no STAMP after the first pass)
+  PHY_TX_CTL                   (no STAMP after the first pass)
+  PLL_CE                       (no STAMP after the first pass)
+  PLL_CSB                      (no STAMP after the first pass)
+  PLL_MUXOUT                   (no STAMP after the first pass)
+  PLL_SYNC                     (no STAMP after the first pass)
+  PLL_SYSREFREQ                (no STAMP after the first pass)
+  PMCU_BOOT0                   routed  25%  hard  40%  own  35%  top routed: SWCLK:14
+  PMCU_NRST                    (no STAMP after the first pass)
+  PMCU_SDA                     (no STAMP after the first pass)
+  PPS_F9P                      routed  43%  hard  57%  own   0%  top routed: SPI_MOSI:324 DLY_SETMIN:180 EMMC_D7:94
+  PPS_F9P_B                    (no STAMP after the first pass)
+  PWR_ST                       routed  53%  hard  21%  own  26%  top routed: LED1:88 IMU_INT2:76 SDRAM_DQ6:67
+  REFBUF_SEL                   (no STAMP after the first pass)
+  REF_FILTA                    routed  32%  hard  60%  own   8%  top routed: HEAT3_S4:425 TP_REF_R:409 +3V3_RF:191
+  RX_SEL                       routed   0%  hard  60%  own  40%  top routed: 
+  SDRAM_DQ1                    (no STAMP after the first pass)
+  SDRAM_DQ2                    (no STAMP after the first pass)
+  SD_D3_J                      routed  69%  hard  31%  own   0%  top routed: SDRAM_DQ4:686 LED3:667 SDRAM_DQ3:547
+  SM_VT                        routed  24%  hard  76%  own   0%  top routed: +2V5_SMP:30
+  SNS_SCL                      routed  32%  hard  60%  own   8%  top routed: DET_B:351 ADC_DECAP:40
+  SNS_SDA                      routed  41%  hard  51%  own   7%  top routed: DET_B:351 TP_FFA_R:87 INJ0_N:58
+  SPARE3_0                     (no STAMP after the first pass)
+  SPI_MOSI                     routed   0%  hard  69%  own  31%  top routed: 
+  SPI_SCK                      routed   0%  hard  38%  own  62%  top routed: 
+  SQ2_N                        routed  47%  hard  51%  own   2%  top routed: SPI_SCK:138 HEAT3_S4:121 REF_SQIN:107
+  SWDIO                        (no STAMP after the first pass)
+  THERM_N                      routed  20%  hard  78%  own   2%  top routed: +3V3:338 HEAT3_S4:200 REF_SQIN:108
+  TP_CLK_R                     (no STAMP after the first pass)
+  TX2_N                        (no STAMP after the first pass)
+  TX2_P                        (no STAMP after the first pass)
+  TX_EN                        routed  53%  hard  19%  own  28%  top routed: PMCU_SCL:430 +3V3:216
+  UART_TX                      routed   0%  hard  50%  own  50%  top routed: 
+  USB_DP_F                     (no STAMP after the first pass)
+  V25_FBPG                     (no STAMP after the first pass)
+  VA_NR                        (no STAMP after the first pass)
+  VBUS                         (no STAMP after the first pass)
+  VBUS_S                       (no STAMP after the first pass)
+  VCCA_PG                      (no STAMP after the first pass)
+  WDT_EN                       (no STAMP after the first pass)
+  WDT_SET2                     routed  25%  hard  41%  own  34%  top routed: +3V3:54 GND:10
+pairs in pieces walled by each other's router copper: 46 DLY_D6<-+3V3 LED2<-+5V LED2<-VBUS_S Net-(C504-Pad1)<-+3V3 Net-(C504-Pad1)<-+2V5_SMP Net-(C507-Pad1)<-+2V5_SMP Net-(C507-Pad1)<-GND Net-(C507-Pad1)<-+3V3 Net-(C507-Pad1)<-+3V3_RF Net-(C515-Pad1)<-+3V3 Net-(C515-Pad1)<-+3V3_RF Net-(C515-Pad1)<-+2V5_SMP Net-(C515-Pad1)<-REF_FILTA Net-(C517-Pad2)<-+3V3_RF Net-(C517-Pad2)<-+3V3 Net-(C517-Pad2)<-+2V5_SMP Net-(R537-Pad1)<-+3V3 Net-(R537-Pad1)<-+3V3_RF Net-(R537-Pad1)<-REF_FILTA Net-(R537-Pad1)<-+2V5_SMP Net-(U501C--)<-+3V3 PPS_F9P<-SPI_SCK PPS_F9P<-SPI_MOSI PPS_F9P<-+3V3 PPS_F9P<-F9PA_READY PWR_ST<-+3V3 PWR_ST<-MUX_SS REF_FILTA<-+3V3_RF REF_FILTA<-+3V3 SD_D3_J<-+5V
