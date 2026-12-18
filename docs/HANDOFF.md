@@ -709,6 +709,9 @@ build/rc3/a22_pgids.txt was checked.*
     placement fixes.
   - (NEG_SAVE's hang in the same report was fixed later: the copper goes out as JSON and is rebuilt in a fresh
     process.)
+- **ECP5 narrow joins (2026-12-17):** its gen/project.py still has min_connection 0.0. Before any ECP5 release, run
+  neck_gate on the finished board, set min_connection to 0.127 in the release .kicad_pro, and get KiCad DRC 0 there.
+  The item is in its HANDOFF_ROUTING.md (5e9c3ec).
 - **ECP5 voltage-drop images:** a run on 2026-12-09 at 23:00 overwrote seven docs/images/ecp5/sim/pi_dc_ecp5_*.png
   images with plots of a six-layer board. They were restored from git. Before trusting a fresh ECP5 DC plot, check
   that it shows eight copper layers.
