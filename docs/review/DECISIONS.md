@@ -5388,3 +5388,27 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - **Agent 24's scripts installed by mv:** q_rel.sh 21cd342c93cb and release_hug.sh c00ffb3c4205. q_rel's dry
     checks pass for R1 and R2. idtest (the plan test from main's gen) is due about 21:00. R1 and R2 are queued only
     if it is clean.
+- **R1 passes every gate that f_a23f_n2s517 passes, plus the lane match. It is the release candidate, pending agent
+  23's S6 table (coordinator, 2026-12-17 23:46 by `date`).**
+  - **The board:** ticket 11, f_a24s_n2s517r1: fr5n2 517 re-finished, seeded (DRONECHIRP_FINISH_SEED), with
+    LANE_FINE=1 and LANE_IN2_MM=6.0 on the release gen. 16_fields 70758afa0a0c. Reports:
+    build/rc3/a24s/rc11/lanefine/cmp/r1_vs_517.txt and r1_vs_t2.txt.
+  - **Lane row:** 0.33 ps nominal, [0.2, 2.7] against 5.0, PASS. 3_tune equals ticket 9's by content.
+  - **Against 517:** every gate status is the same except pair_skew (FAIL to PASS). checks.py goes from 8 FAIL to 7, and
+    the only rule that moved is lane_match. drc 0/0/0, necks PASS, fast_nb 0, kicad_rails 0, rail_cover 4 (same
+    rows), fanout_moves 10 (same refs), stitch 24 nets. dc all PASS: PLL 0.627 % (517 0.644), +3V3_RF 0.634 % (0.635),
+    +3V3 1.723 % (1.726), +5V 1.900 % (1.893). 8 of 555 nets differ, and no clock net: TX0 and TX1 from the tune, plus
+    widths on +2V5_CML, +3V3_PLL and +3V3_RF and 2 GND stitch vias, all from 6_pll's widen_net.
+  - **Against ticket 9:** every gate status is the same. power_vias is 2 of 77 against ticket 9's 2 of 78, because R1's
+    12_fix places the +2V5_CML pair via at (93.21, 70.72) that ticket 9 lacked, the same as 517. 4 of 555 nets differ
+    (+2V5_CML, +3V3_PLL, +3V3_RF, GND), and the first difference is at 6_pll.
+  - **Finding (widen_net):** on an unseeded finish, widen_net's step-downs follow KiCad's UUID order. Seeded finishes
+    are repeatable, but they do not equal unseeded ones. This is a later-round item: put widen_net in a geometric
+    order (order_deps). It does not affect this release, which is seeded.
+  - **R2 (ticket 12, f_a24s_n2s518r2, 16_fields 8b5530188959):** gates.sh 10 FAIL, 0 ERROR. Every status equals
+    518's except pair_skew (FAIL to PASS), and every status equals R1's. Lane row [0.2, 2.7]. 7 of 555 nets differ
+    from 518, no clock net. R2 is the repeat check (R2's light check is agent 23's).
+  - **Next:**
+    1. Agent 23's release S6 table (rel/R1/TABLE.md, under ruling R1).
+    2. Then the release dry run on R1 with release_hug.sh: min_connection 0.127 in out/, and KiCad DRC 0 on
+       in/ and out/.
