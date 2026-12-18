@@ -142,7 +142,7 @@
       "rules": {
         "max_error": 0.005,
         "min_clearance": 0.127,
-        "min_connection": 0.0,
+        "min_connection": 0.127,
         "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.2,
@@ -673,6 +673,10 @@
         "pattern": "*/HEAT?_I"
       },
       {
+        "netclass": "Power",
+        "pattern": "+2V8_GNSS"
+      },
+      {
         "netclass": "RF",
         "pattern": "/Bands: the four-band filter banks and their switches/BANK_A_OUT"
       },
@@ -770,6 +774,26 @@
       },
       {
         "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G0_SM1"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G0_SM2"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G0_SP"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G0_SU"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G0_UB"
+      },
+      {
+        "netclass": "RF",
         "pattern": "/GNSS: front ends, samplers, RX muxes/G1_D"
       },
       {
@@ -791,6 +815,26 @@
       {
         "netclass": "RF",
         "pattern": "/GNSS: front ends, samplers, RX muxes/G1_P"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G1_SM1"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G1_SM2"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G1_SP"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G1_SU"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/G1_UB"
       },
       {
         "netclass": "RF",
@@ -1143,6 +1187,78 @@
       {
         "netclass": "RF",
         "pattern": "Net-(U304-RF2)"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/P2C_CLK_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/P2C_CLK_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/REFCLK_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/REFCLK_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/TX0_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/TX0_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/TX1_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Control: connector, power, pMCU/TX1_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/LOOP0_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/LOOP0_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/LOOP1_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/GNSS: front ends, samplers, RX muxes/LOOP1_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/RX0_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/RX0_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/RX1_N"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/RX1_P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "/Signal: clock, retiming, output chains/CLK_Q0P"
+      },
+      {
+        "netclass": "DIFF",
+        "pattern": "Net-(U103-Q0_N)"
       }
     ]
   },

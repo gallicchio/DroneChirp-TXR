@@ -5664,3 +5664,47 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
       72.5 / 72.4.
     - The patch has no PLACEHOLDER left, and git apply --check passes on HEAD. MD5SUMS and INSTALL_COMMANDS line 12
       are updated.
+- **RC3 is installed: R1 is in hardware/, the default is rc3, and mfg/release/ holds RC3's release candidate.
+  Nothing is uploaded or ordered. (coordinator, 2026-12-18 09:21 by `date`)**
+  - **The release copy:** release_hug.sh c00ffb3c4205 on R1 with DATE 2026-12-18, committed in e71f6a8 as
+    build/rc3/a24s/rc11/release/n2s517r1_2026-12-18.
+    - copper_same 15795/15795. KiCad DRC 0 on in/ (min_connection 0.0) and on out/ (0.127). plan_drc 0.
+    - The hug is a pure move onto 140 x 235 at (25, 15). STAMPS OK on 2026-12-18.
+    - hw/ is 20138fa784f4, and the netlist is 36122bde8320.
+    - Its gate statuses equal the rehearsal's (the same 11 FAIL rows, each ruled, anchor from the hug). The board
+      differs from the rehearsal's only in its date and regenerated UUIDs; the coordinator diffed them.
+  - **INSTALL_COMMANDS.txt, step by step:**
+    - **Step 0:** MD5SUMS OK. RC2.1's tag is 3e680e4, and hardware/ and mfg/release/ were the tag's (53232b995404).
+    - **Step 2:** applied b, c, d and f (f 87282601); i, g, h and h2 were already in. The sheet date is set to
+      2026-12-18. rev.py prints rc3, and rc21 when DRONECHIRP_REV=rc21. No PLACEHOLDER is left.
+    - **Step 3:** R1's hw/ board, .kicad_pro, .kicad_dru and netlist copied in; frozen_hw_rc3_11's six sheets,
+      erc.json and lib/ (5 footprints and 2 models added).
+    - **Step 4, hardware/:**
+      - pcb_check: DRC 0 items (0 violations, 0 unconnected, 0 parity).
+      - doc_check: 40 claims, 68 matches, 0 stale.
+      - pin_audit: PASS, 525 power rows, 38 + 42 pair rows, 0 FAIL.
+      - make -C firmware check-gen: exit 0.
+    - **Step 5:** parity PASS.
+    - **Step 6:** gate_proofs re-proved label_check, launch_check, pair_skew, pin_audit and doc_check on 20138fa7.
+      0 of 8 gates are without a valid proof.
+    - **Step 7, make_release:** exit 0 at the third run. All 7 gate lines pass, with 170 BOM lines and 17 parts
+      excluded. The release notes carry R1's lane lines.
+    - **Two tool faults stopped the first two make_release runs. Each is fixed and committed:**
+      - The generic User-Agent's "(Python-urllib)" token gets 403 from easyeda.com. A one-request test showed the
+        plain "kicad-release-tooling/1.0" gets 200. It is now used in footprint_check, fetch_datasheets,
+        filters_lb and jlc_api, in both repos (f58d9c2 / ca70ba9).
+      - C458219 (Q501-Q504) has a symbol entry with svg false. footprint_check and preview_check now skip it.
+        The offline identity test over the 197 cached codes: 196 identical, and C458219 goes from 4 exceptions to
+        its SOT-223-3 land (0750bbe / a7b11fa).
+    - **FOOTPRINT_CHECK:** "every ordered part fits the footprint it is going on". Worth a look: land x11, names
+      x7, nofp x11, pads x1, shape x2. RC2.1 had land x8, names x7, nofp x12, pads x1, shape x2.
+      - The 3 new land items are C2869734 (SC-70-6, 0.262 mm) and C55266 (SOT-23-6, 0.213 mm). All pads match by
+        name, so pin 1 agrees; the offset is along the lead. JLC's placement preview decides them, as it does every
+        flag.
+      - C458219 is one of the 2 shape items: the CPL is not moved and the preview decides.
+    - **cost_estimate:** $2,033-2,178 for 5 boards with 2 assembled; $3,649-3,794 for five assembled;
+      $11,300-11,598 for twenty. jlcpcb.com accepted the plain User-Agent, and no code is unpriced.
+      - Five lines are short at JLCPCB on the day. They are TO_FETCH S1e, re-checked near the order.
+      - C3174373 (MMCX) read 401 in stock.
+      - The cost lines in README.md:62, DETAILS.md:135 and PLAN.md:401 now carry these figures and rc3_11.
+        doc_check: 0 stale.

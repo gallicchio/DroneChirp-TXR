@@ -8,7 +8,7 @@ number and where it comes from, the budget that rests on it, and what to do if i
 
 ## RC3's differences, step by step (the consistency audit, 2026-12-09)
 
-RC3's netlist is build/rc3/frozen_hw_rc3_9m (916 parts); its decisions are [DECISIONS][DECISIONS], "The pod's RC3".
+RC3's netlist is build/rc3/frozen_hw_rc3_11 (995 parts); its decisions are [DECISIONS][DECISIONS], "The pod's RC3".
 The pMCU firmware's default build (`make`) is RC3's since 2026-12-09; RC2.1's is `make POD_RC=2`.
 - **2.2a, the heater strings:** drain to supply, 7.5 ohm on groups 2-4 (Q502-Q504 to +5V_HEAT) and 2.8 ohm on group 1
   (Q501 to +3V3_HTR), within 5 %. The pass devices are BUK98150-55A MOSFETs (drain on the tab).

@@ -5,21 +5,22 @@
       "Application": "Pcbnew",
       "Version": "10.0.7"
     },
-    "CreationDate": "2026-12-01T19:55:02-08:00"
+    "CreationDate": "2026-12-18T08:54:49-08:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "DroneChirp-TXR",
       "GUID": "44726f6e-6543-4686-9972-702d5458522e",
-      "Revision": "B RC2.1"
+      "Revision": "B RC3"
     },
     "Size": {
       "X": 80.1,
-      "Y": 155.6
+      "Y": 161.6
     },
     "LayerNumber": 6,
     "BoardThickness": 1.6,
-    "Finish": "None"
+    "Finish": "ENIG",
+    "ImpedanceControlled": true
   },
   "DesignRules": [
     {
@@ -129,56 +130,66 @@
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.274,
+      "Thickness": 0.2104,
       "Material": "FR4",
+      "DielectricConstant": "4.4",
+      "LossTangent": "0.02",
       "Name": "F.Cu/In1.Cu",
       "Notes": "Type: dielectric layer 1 (from F.Cu to In1.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.0152,
       "Name": "In1.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.274,
+      "Thickness": 0.4,
       "Material": "FR4",
+      "DielectricConstant": "4.6",
+      "LossTangent": "0.02",
       "Name": "In1.Cu/In2.Cu",
       "Notes": "Type: dielectric layer 2 (from In1.Cu to In2.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.0152,
       "Name": "In2.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.274,
+      "Thickness": 0.2028,
       "Material": "FR4",
+      "DielectricConstant": "4.4",
+      "LossTangent": "0.02",
       "Name": "In2.Cu/In3.Cu",
       "Notes": "Type: dielectric layer 3 (from In2.Cu to In3.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.0152,
       "Name": "In3.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.274,
+      "Thickness": 0.4,
       "Material": "FR4",
+      "DielectricConstant": "4.6",
+      "LossTangent": "0.02",
       "Name": "In3.Cu/In4.Cu",
       "Notes": "Type: dielectric layer 4 (from In3.Cu to In4.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.0152,
       "Name": "In4.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.274,
+      "Thickness": 0.2104,
       "Material": "FR4",
+      "DielectricConstant": "4.4",
+      "LossTangent": "0.02",
       "Name": "In4.Cu/B.Cu",
       "Notes": "Type: dielectric layer 5 (from In4.Cu to B.Cu)"
     },

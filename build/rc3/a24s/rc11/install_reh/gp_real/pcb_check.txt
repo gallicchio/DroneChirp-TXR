@@ -1,0 +1,3 @@
+  (sheet: User 140 x 235 mm, outline corner at (25, 15), drill/place origin (25, 176.5))
+DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+pcb_check rc=0

@@ -1,0 +1,41 @@
+   ok  the board's size (gen/outline.L)                                     2
+   ok  the board's size (RC3)                                               1
+   ok  the README's size and parts (gen/outline.L, build/placement.json)    1
+   ok  the README's clock (budget clocks)                                   1
+   ok  the README's power (budget power, RC3)                               1
+   ok  the transmit eye's window as laid (build/serdes_eye.json)            1
+   ok  the GNSS chain's gain as built (build/gnss_chain.json)               1
+   ok  the README's transmit eye (build/s4/rc21/serdes_eye.json)            1
+   ok  the README's GNSS gain as built (build/gnss_chain.json)              1
+   ok  the README's REFCLK margin (build/s5/refclk_zdiff_rc21.json)         1
+   ok  the README's set-point rule (docs/CAMPAIGN.md)                       1
+   ok  the README's cover mass (RC3's check_cover)                          1
+   ok  the README's cost (build/COST_ESTIMATE.md)                           1
+   ok  the README's cost for five and twenty assembled (build/COST_ESTIMATE.md, by order size)   1
+   ok  the parts placed (build/placement.json) and the size, RC2.1          1
+   ok  the clocks (budget clocks)                                           1
+   ok  the transceiver reference (budget clocks)                            1
+   ok  the reference's divider                                              1
+   ok  the eye margin (budget eye)                                          1
+   ok  the power (budget power)                                             1
+   ok  the power totals (budget power)                                      1
+   ok  the power in DETAILS.md (budget power, RC3)                          1
+   ok  the zone's own parts (budget power)                                  1
+   ok  the detector tap (budget detector)                                   1
+   ok  the output pad (budget chain)                                        1
+   ok  the order's total now (build/COST_ESTIMATE.md)                       1
+   ok  a consigned part at Digi-Key (gen/parts.py consign=)                 5
+   ok  a consigned part at Digi-Key                                         1
+   ok  CAMPAIGN: the set point's limits                                     1
+   ok  CAMPAIGN: the calibration's set-point tolerance                      1
+   ok  CAMPAIGN: ready to map, 10^-3                                        1
+   ok  CAMPAIGN: ready to map, 3 x 10^-4                                    1
+   ok  CAMPAIGN: a loop at its floor or limit                               1
+   ok  CAMPAIGN: the over-temperature levels                                1
+   ok  CAMPAIGN: the pod's flight band                                      1
+   ok  CAMPAIGN: the pod's calibration band                                 1
+   ok  CAMPAIGN: the pod RC3's flight band                                  1
+   ok  CAMPAIGN: the pod RC3's calibration band                             1
+   ok  docs/INTERFACES.md's S lines against the netlist (RC3's column)     17
+   ok  gateware/constraints/dctx_pins.xdc's S-line balls against docs/INTERFACES.md   8
+doc check: 40 claims in 9 documents, 68 matches, 0 stale

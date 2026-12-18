@@ -4,25 +4,25 @@
    "gate": "label_check",
    "command": "tools/label_check.py",
    "checker": "tools/label_check.py",
-   "checker_md5": "1d0b355f8f9514c62b2776f2a6a6b1b6",
+   "checker_md5": "821861b575afdbe0e46ae51485d46a11",
    "inputs_md5": {},
-   "when": "2026-12-01 19:17:08",
+   "when": "2026-12-18 08:32:38",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "label_check: 32 line(s) of 32 checked, 0 failure(s), 27 note(s)",
-    "seconds": 3.3
+    "last": "label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)",
+    "seconds": 0.9
    },
    "build_inputs": [],
    "fault": "the RF jack J201's silkscreen line 1, \"OUT A -17dBm\", taken off the board (its label text keeps only NO DC,<20dBm)",
    "file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "change": "line 164378: (gr_text \"OUT A -17dBm\\nNO DC,<20dBm\" ...) -> (gr_text \"NO DC,<20dBm\" ...)",
+   "change": "line 196440: (gr_text \"OUT A -17dBm\\nNO DC,<20dBm\" ...) -> (gr_text \"NO DC,<20dBm\" ...)",
    "broken": {
     "exit": 1,
-    "last": "label_check: 31 line(s) of 32 checked, 1 failure(s), 27 note(s)",
-    "seconds": 3.9,
+    "last": "label_check: 35 line(s) of 36 checked, 1 failure(s), 39 note(s)",
+    "seconds": 0.9,
     "named": [
      "   FAIL: J201: its line 1, 'OUT A -17dBm', is not printed on the board"
     ],
@@ -76,27 +76,27 @@
    "checker": "tools/pin_audit.py",
    "checker_md5": "322456423d2a917cda80afbbac7865bb",
    "inputs_md5": {
-    "tools/pin_audit_config.py": "d2f035f1a332117d10580401de08d9cf"
+    "tools/pin_audit_config.py": "aee9ee0767e6755be4bc9d0352931bcf"
    },
-   "when": "2026-12-01 19:26:03",
+   "when": "2026-12-18 08:32:41",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
     "last": "RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)",
-    "seconds": 2.2
+    "seconds": 4.1
    },
    "build_inputs": [],
-   "fault": "U101 (LTC6957-1) pin 2, V+ (3.15-3.45 V by its data sheet), moved from +3V3_RF onto +5V (4.468-5.5 V) in the netlist",
+   "fault": "U102 (LMX2572) pin 7, VccDIG (3.0-3.5 V by its data sheet), moved from +3V3_PLL onto +5V (4.468-5.5 V) in the netlist",
    "file": "hardware/checks/netlist.net",
-   "change": "(node (ref \"U101\") (pin \"2\") ...) moved out of (net (name \"+3V3_RF\")) into (net (name \"+5V\"))",
+   "change": "(node (ref \"U102\") (pin \"7\") ...) moved out of (net (name \"+3V3_PLL\")) into (net (name \"+5V\"))",
    "broken": {
     "exit": 1,
     "last": "RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)",
-    "seconds": 2.9,
+    "seconds": 4.2,
     "named": [
-     "FAIL U101    LTC6957-1        2    V+           +5V                          3.15..3.45 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/txt/ltc6957_6957fb.txt:200 \"V+ V+ Operating Supply Voltage Range RLOAD = 50\u03a9 to (V+\u2013 2V) l 3.15 3.3 3.45 V\" (LTC6957-1 table); DroneChirp-TXR/datasheets/txt/ltc6957_6957fb.txt:1192 \"V+ (Pin 2): Supply Voltage (3.15V to 3.45V)\""
+     "FAIL U102    LMX2572          7    VccDIG       +5V                          3.0..3.5 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/txt/lmx2572.txt:390 \"VCC Supply voltage 3 3.3 3.5 V\" (6.5 EC; the ROC table has no supply row); pin DroneChirp-TXR/datasheets/txt/lmx2572.txt:315 \"VccDIG 7 Supply\""
     ],
     "context": [
      "RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)"
@@ -114,32 +114,33 @@
    "checker": "tools/doc_check.py",
    "checker_md5": "aee6ab86ef649d29e18138c2b5007c6c",
    "inputs_md5": {},
-   "when": "2026-12-01 19:25:41",
+   "when": "2026-12-18 08:32:54",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "doc check: 36 claims in 9 documents, 57 matches, 0 stale",
-    "seconds": 1.0
+    "last": "doc check: 40 claims in 9 documents, 68 matches, 0 stale",
+    "seconds": 0.4
    },
    "build_inputs": [
     "build/s4/rc21/serdes_eye.json",
     "build/s5/refclk_zdiff_rc21.json",
-    "build/thermal_t1/window_rc21.json"
+    "build/thermal_t1/window_rc21.json",
+    "build/thermal_t2/window_podA.json"
    ],
-   "fault": "the claim 'the board's size (gen/outline.L)' in docs/REVB.md line 19 made stale: 155.6 where the build says 155.5",
+   "fault": "the claim 'the board's size (gen/outline.L)' in docs/REVB.md line 21 made stale: 155.6 where the build says 155.5",
    "file": "docs/REVB.md",
-   "change": "line 19: \"**80 x 155.5 mm**\" -> \"**80 x 155.6 mm**\"",
+   "change": "line 21: \"**80 x 155.5 mm**\" -> \"**80 x 155.6 mm**\"",
    "broken": {
     "exit": 1,
-    "last": "doc check: 36 claims in 9 documents, 57 matches, 1 stale",
-    "seconds": 0.8,
+    "last": "doc check: 40 claims in 9 documents, 68 matches, 1 stale",
+    "seconds": 0.4,
     "named": [
-     "docs/REVB.md:19: the board's size (gen/outline.L): reads 155.6, the build says 155.5   [**80 x 155.6 mm**]"
+     "docs/REVB.md:21: the board's size (gen/outline.L): reads 155.6, the build says 155.5   [**80 x 155.6 mm**]"
     ],
     "context": [
-     "doc check: 36 claims in 9 documents, 57 matches, 1 stale"
+     "doc check: 40 claims in 9 documents, 68 matches, 1 stale"
     ]
    },
    "restored": {
@@ -225,27 +226,27 @@
    "gate": "launch_check",
    "command": "tools/launch_check.py mfg/release/gerbers",
    "checker": "tools/launch_check.py",
-   "checker_md5": "eec0ffebcb6bc5210e3e123fbf1693b0",
+   "checker_md5": "6b9aa79790cb8a941321664003896603",
    "inputs_md5": {},
-   "when": "2026-12-01 19:40:43",
+   "when": "2026-12-18 08:32:57",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "launch_check: 4 SMA launches and 0 relieved pads as designed -> hardware/checks/launches.json",
-    "seconds": 203.2
+    "last": "launch_check: 6 SMA launches and 0 relieved pads as designed, 1 accepted item(s) listed above (gen/board_info.ACCEPTED) -> hardware/checks/launches.json",
+    "seconds": 141.0
    },
    "build_inputs": [],
-   "fault": "copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.450000): a pad ring inside the launch's antipad",
+   "fault": "copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.200000): a pad ring inside the launch's antipad",
    "file": "mfg/release/gerbers/DroneChirp-TXR-In1_Cu.g1",
    "change": "before M02*: %LPD*% D10* X14000000Y7000000D03*",
    "broken": {
     "exit": 1,
-    "last": "- J201 centre pin: a pad flash on In1_Cu (('C', [0.45])): the ring is back",
-    "seconds": 154.9,
+    "last": "- J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back",
+    "seconds": 141.5,
     "named": [
-     "  - J201 centre pin: a pad flash on In1_Cu (('C', [0.45])): the ring is back"
+     "  - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back"
     ],
     "context": [
      "launch_check: 1 failure(s)"
@@ -261,30 +262,30 @@
    "gate": "pair_skew",
    "command": "sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate",
    "checker": "sim/pair_skew.py",
-   "checker_md5": "7c24e324025dab5713396a1e64c8e81c",
+   "checker_md5": "30c3acc1ad76c17b7216f953c926addb",
    "inputs_md5": {},
-   "when": "2026-12-01 19:24:12",
+   "when": "2026-12-18 08:37:41",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "750ab94f9d444c1acf667de4424fda94",
+   "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
     "last": "wrote build/PAIR_SKEW.json",
-    "seconds": 9.5
+    "seconds": 11.6
    },
    "build_inputs": [],
-   "fault": "the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 3.25 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 8.21 mm) bent 4 mm out at its middle",
+   "fault": "the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 1.81 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 16.82 mm) bent 4 mm out at its middle",
    "file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "change": "line 219325: (segment (start 65.0755 77.6273) (end 59.2727 71.8245) ...) replaced by (start 65.0755 77.6273) (end 65.0025 71.8975) and (start 65.0025 71.8975) (end 59.2727 71.8245), width 0.2, layer In2.Cu, (net \"/Signal: clock, retiming, output chains/CLK_Q0P\")",
+   "change": "line 252438: (segment (start 53.2623 76.3495) (end 36.4377 76.3495) ...) replaced by (start 53.2623 76.3495) (end 44.85 72.3495) and (start 44.85 72.3495) (end 36.4377 76.3495), width 0.15, layer In2.Cu, (net \"/Signal: clock, retiming, output chains/CLK_Q0P\")",
    "broken": {
     "exit": 1,
     "last": "wrote build/PAIR_SKEW.json",
-    "seconds": 12.7,
+    "seconds": 11.8,
     "named": [
-     "TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  280.3 ps ({'F.Cu': 4.72, 'In2.Cu': 34.04}, 2 vias)  N  256.8 ps ({'F.Cu': 5.0, 'In2.Cu': 30.44}, 2 vias)  skew  +23.5 ps [+22.9, +24.4]  limit 5.3 FAIL; diff -0.34 dB, CM/diff 0.14"
+     "TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  287.5 ps ({'F.Cu': 5.1, 'B.Cu': 6.21, 'In2.Cu': 27.93}, 3 vias)  N  275.5 ps ({'F.Cu': 5.19, 'B.Cu': 4.7, 'In2.Cu': 27.42}, 3 vias)  skew  +12.0 ps [+11.7, +12.3]  limit 5.3 FAIL; diff -0.09 dB, CM/diff 0.07  uncoupled P 27.4 mm (longest 18.9), N 25.4 mm (longest 18.1)"
     ],
     "context": [
-     "27 pairs and sums measured; 1 over the limit or not followed: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)"
+     "26 pairs and sums measured; 2 over the limit or not followed: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK); lane match (data minus clock at the flip-flops, lane to lane)"
     ]
    },
    "restored": {
@@ -307,5 +308,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-01 19:46:45"
+ "updated": "2026-12-18 08:38:24"
 }

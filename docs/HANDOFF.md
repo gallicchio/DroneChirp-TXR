@@ -139,7 +139,15 @@ Read these, in this order:
   - **Held for the install day:** (b) the rev flip, (c) the sheet, (d) doc_check's RC2.1 claims, and (f) RC3's
     release docs.
     - (f) has its lane 0 line filled, md5 87282601, with no PLACEHOLDER left. All four apply on HEAD.
-  - **Next:** the real release_hug on R1 with a chosen DATE, then INSTALL_COMMANDS.txt (section 3 step 8).
+  - **Done (to 2026-12-18 09:21):** RC3 is installed.
+    - The release copy of R1 is dated 2026-12-18 (build/rc3/a24s/rc11/release/n2s517r1_2026-12-18, in git).
+    - hardware/ is R1 (20138fa784f4), and gen/rev.py's default is rc3.
+    - mfg/release/ holds RC3's release candidate: make_release exit 0, every gate passes, and every gate has a valid
+      planted-fault proof.
+    - Cost: $2,033-2,178 for 5 boards with 2 assembled.
+    - Five lines are short at JLCPCB (TO_FETCH S1e).
+    - DECISIONS has the step-by-step record.
+    - **Nothing is uploaded or ordered: the order waits for the owner** (section 3 step 9).
 - **Thursday morning (to 2026-12-17 08:4x by `date`): fr5m and fr5n are routed, and S6 rows 3-5 pass on s514.**
   - **S6 EM on s514:** rows 3 and 4 (both filter banks) and row 5 (output sections, both ports) pass. The worst is
     row 5's 59.3 dB against 40.
@@ -695,6 +703,8 @@ build/rc3/a22_pgids.txt was checked.*
    - The README showcase: RC3 renders to replace docs/images/readme/pod_*.png and the gallery close-ups, and a new
      cover sections image (docs/images/rc3/mech/).
 8. **Install and release:**
+   - **Installed (2026-12-18 09:21 by `date`): every step below has been done. The record is in DECISIONS ("RC3 is installed").**
+     RC2.1 is measured with DRONECHIRP_REV=rc21 from now on.
    - **Rehearsed (2026-12-18 by `date`):**
      - build/rc3/a24s/rc11/install_reh/ holds INSTALL_COMMANDS.txt and the patches.
      - Patch (a) is installed (3c9de0e): every DRONECHIRP_REV reader follows gen/rev.py, the default is still rc21,
@@ -724,7 +734,9 @@ build/rc3/a22_pgids.txt was checked.*
 9. **Nothing is uploaded or ordered without the owner's word.** The owner's items at ordering are in
    [docs/TO_FETCH.md](TO_FETCH.md):
    - S1, the consigned parts;
-   - S1d, the MMCX jacks' stock at JLCPCB: C3174373, which read 11 in stock against the five a board needs.
+   - S1d, the MMCX jacks' stock at JLCPCB: C3174373 read 401 in stock on 2026-12-18 (11 on 2026-12-09);
+   - S1e, five RC3 lines short at JLCPCB on 2026-12-18 (build/COST_ESTIMATE.md): re-check near the order, then
+     substitute, pre-order or consign.
    JLC parts are not reserved until near ordering.
 
 10. **After RC3's release, the next-revision list** (none of these holds this release):

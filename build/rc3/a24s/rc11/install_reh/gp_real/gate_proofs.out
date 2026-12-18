@@ -1,0 +1,37 @@
+[08:32:33] copying /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR to /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/rc11/install_reh/gp_real/scratch/DroneChirp-TXR
+[08:32:36] copied (tools/jlc_cache.json linked; 270 top-level build/ files under 5 MB)
+[08:32:36] plotting the Gerbers in the copy
+[08:32:38] label_check: control (python3 tools/label_check.py)
+[08:32:39] label_check: control exit 0 in 1 s: label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+[08:32:39] label_check: fault: the RF jack J201's silkscreen line 1, "OUT A -17dBm", taken off the board (its label text keeps only NO DC,<20dBm)
+[08:32:40] label_check: broken exit 1 in 1 s; naming it:    FAIL: J201: its line 1, 'OUT A -17dBm', is not printed on the board
+[08:32:41] pin_audit: control (python3 tools/pin_audit.py tools/pin_audit_config.py)
+[08:32:45] pin_audit: control exit 0 in 4 s: RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)
+[08:32:45] pin_audit: fault: U102 (LMX2572) pin 7, VccDIG (3.0-3.5 V by its data sheet), moved from +3V3_PLL onto +5V (4.468-5.5 V) in the netlist
+[08:32:50] pin_audit: broken exit 1 in 4 s; naming it: FAIL U102    LMX2572          7    VccDIG       +5V                          3.0..3.5 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/txt/lmx2572.txt:390 "V
+[08:32:54] doc_check: control (python3 tools/doc_check.py)
+[08:32:54]    (copied build input(s) into the copy: build/s4/rc21/serdes_eye.json)
+[08:32:54]    (copied build input(s) into the copy: build/s5/refclk_zdiff_rc21.json)
+[08:32:55]    (copied build input(s) into the copy: build/thermal_t1/window_rc21.json)
+[08:32:55]    (copied build input(s) into the copy: build/thermal_t2/window_podA.json)
+[08:32:55] doc_check: control exit 0 in 0 s: doc check: 40 claims in 9 documents, 68 matches, 0 stale
+[08:32:56] doc_check: fault: the claim 'the board's size (gen/outline.L)' in docs/REVB.md line 21 made stale: 155.6 where the build says 155.5
+[08:32:56] doc_check: broken exit 1 in 0 s; naming it: docs/REVB.md:21: the board's size (gen/outline.L): reads 155.6, the build says 155.5   [**80 x 155.6 mm**]
+[08:32:57] launch_check: control (python3 tools/launch_check.py mfg/release/gerbers)
+[08:35:18] launch_check: control exit 0 in 141 s: launch_check: 6 SMA launches and 0 relieved pads as designed, 1 accepted item(s) listed above (gen/board_info.ACCEPTED) -> hardware/checks/launches.json
+[08:35:20] launch_check: fault: copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.200000): a pad ring inside the launch's antipad
+[08:37:41] launch_check: broken exit 1 in 142 s; naming it:   - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back
+[08:37:41] pair_skew: control (python3 sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate)
+[08:37:53] pair_skew: control exit 0 in 12 s: wrote build/PAIR_SKEW.json
+[08:38:01] pair_skew: fault: the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 1.81 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 16.82 mm) bent 4 mm out at its middle
+[08:38:13] pair_skew: broken exit 1 in 12 s; naming it: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  287.5 ps ({'F.Cu': 5.1, 'B.Cu': 6.21, 'In2.Cu': 27.93}, 3 vias)  N  275.5 ps ({'F.Cu': 5.19, 'B.Cu': 4.7, 'I
+[08:38:24] scratch copy deleted
+  pcb_check: can fail, proved 2026-12-01 19:15:10 on board md5 750ab94f: one track segment of the signal net /Control: connector, power, pMCU/REFBUF_SEL (two pads, no zone), its longest, 31.50 mm on In3.Cu, deleted: the net is cut in two -> exit 1, "drc.json unconnected_items: Missing connection between items: Track [/Control: connector, power, pMCU/REFBUF_SEL] on In3.Cu, length 1.2728 m"; control exit 0
+  label_check: can fail, proved 2026-12-18 08:32:38 on board md5 20138fa7: the RF jack J201's silkscreen line 1, "OUT A -17dBm", taken off the board (its label text keeps only NO DC,<20dBm) -> exit 1, "FAIL: J201: its line 1, 'OUT A -17dBm', is not printed on the board"; control exit 0
+  net_check: can fail, proved 2026-12-01 19:25:33 on board md5 750ab94f: U201 pin 3, the hop after J1.6 on the path 'ch A data', moved from Net-(U201-D_N) onto GND in the netlist: the path is cut -> exit 1, "ch A data                    BROKEN: BREAK TX0_P -> GND"; control exit 0
+  pin_audit: can fail, proved 2026-12-18 08:32:41 on board md5 20138fa7: U102 (LMX2572) pin 7, VccDIG (3.0-3.5 V by its data sheet), moved from +3V3_PLL onto +5V (4.468-5.5 V) in the netlist -> exit 1, "FAIL U102    LMX2572          7    VccDIG       +5V                          3.0..3.5 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/tx"; control exit 0
+  doc_check: can fail, proved 2026-12-18 08:32:54 on board md5 20138fa7: the claim 'the board's size (gen/outline.L)' in docs/REVB.md line 21 made stale: 155.6 where the build says 155.5 -> exit 1, "docs/REVB.md:21: the board's size (gen/outline.L): reads 155.6, the build says 155.5   [**80 x 155.6 mm**]"; control exit 0
+  detour_check: can fail, proved 2026-12-01 19:17:42 on board md5 750ab94f: a 40 mm out-and-back pair of segments added to the RF net /Control: connector, power, pMCU/TRIG_OUT (track 4.1 mm, tree 3.4 mm) at its segment end (104.66, 163.2) on F.Cu -> exit 1, "24.7     84.1      3.4     2  /Control: connector, power, pMCU/TRIG_OUT   <- RF: FAIL"; control exit 0
+  launch_check: can fail, proved 2026-12-18 08:32:57 on board md5 20138fa7: copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.200000): a pad ring inside the launch's antipad -> exit 1, "- J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back"; control exit 0
+  pair_skew: can fail, proved 2026-12-18 08:37:41 on board md5 20138fa7: the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 1.81 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 16.82 mm) bent 4 mm out at its middle -> exit 1, "TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  287.5 ps ({'F.Cu': 5.1, 'B.Cu': 6.21, 'In2.Cu': 27.93}, 3 vias)  N  275.5 ps ({'F.Cu': 5"; control exit 0
+[08:38:24] done in 351 s; 0 of 8 gates without a valid proof

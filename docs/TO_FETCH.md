@@ -50,6 +50,19 @@ parts are reserved near ordering (the coordinator's ruling, DECISIONS "Six quest
   the cart that each listing is the SM1 (surface-mount) jack, and that a "-K" pad is acceptable to JLCPCB's placement.
 - Not footprint-compatible (other makers' SMD MMCX, a different land pattern), so not alternates without a footprint
   change: BWMMCX-KEF (C5250057, 3,134), DL-MMCX-KEF-180 (C2999837, 1,173), KH-MMCX-PBS (C910124, 755).
+- **2026-12-18 09:20 (RC3's release cost estimate):** C3174373 read 401 in stock, so the alternates are not needed
+  on that day's stock.
+
+S1e. **Five RC3 lines short at JLCPCB on 2026-12-18** (build/COST_ESTIMATE.md, "Short at JLCPCB on the day", at
+09:20; "needed" includes attrition and minimum buys for two assembled boards):
+- C42389461 HoYH0805-3/4W-50mR-1% (R494, R495, R496, R498): 2 in stock, 97 needed;
+- C779410 TLV9064IPWR (U501): 3 in stock, 32 needed;
+- C2220908 GJM1555C1H4R6WB01D (C2305, C3305): 0 in stock, 220 needed;
+- C4989717 LFCG-1800+ (FL2304, FL2403, FL3304, FL3403): 1 in stock, 8 needed;
+- C186700 LP5907MFX-2.8/NOPB (U901): 21 in stock, 28 needed.
+- **Needed before ordering:** re-run `python3 mfg/cost_estimate.py` near the order. For any line still short, choose
+  one of three: an in-stock code with the same footprint and value, a JLC pre-order, or a consigned part. The 4.6 pF
+  capacitor is a filter value (the as-laid refit), so a substitute must keep the value and the GJM's Q.
 
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock

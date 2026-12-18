@@ -1,0 +1,43 @@
+make: Entering directory '/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/firmware'
+python3 tools/lmx2572_regs.py --check
+   10 MHz ref: fPD   5.0 MHz, R 2, N' 750, PLL_N 375, CPG 15 (6875 uA, target 13750), {'bw_khz': 55.9, 'pm_deg': 65.5, 'jitter_fs': 180}
+   25 MHz ref: fPD  25.0 MHz, R 1, N' 150, PLL_N  75, CPG  4 (2500 uA, target 2750), {'bw_khz': 95.4, 'pm_deg': 61.0, 'jitter_fs': 162}
+   50 MHz ref: fPD  25.0 MHz, R 2, N' 150, PLL_N  75, CPG  4 (2500 uA, target 2750), {'bw_khz': 95.4, 'pm_deg': 61.0, 'jitter_fs': 162}
+  100 MHz ref: fPD  25.0 MHz, R 4, N' 150, PLL_N  75, CPG  4 (2500 uA, target 2750), {'bw_khz': 95.4, 'pm_deg': 61.0, 'jitter_fs': 162}
+  125 MHz ref: fPD  62.5 MHz, R 2, N'  60, PLL_N  30, CPG  2 (1250 uA, target 1100), {'bw_khz': 115.4, 'pm_deg': 57.9, 'jitter_fs': 161}
+lmx2572_regs: outputs up to date
+python3 tools/make_dna.py --check
+RC3: syzygy-tools.py output (107 bytes) matches the independent DNA model; header CRC ok
+RC2.1: syzygy-tools.py output (107 bytes) matches the independent DNA model; header CRC ok
+RC3: DNA loads 5 V 1850 mA, 3.3 V 1600 mA cover sim/budget.py's 1813 and 1455 mA (build/budget.json power)
+RC2.1: DNA loads 5 V 1850 mA, 3.3 V 750 mA cover sim/budget.py's 1837 and 723 mA (build/budget.json power_rc21)
+make_dna: src/gen/dna_image.h up to date
+DRONECHIRP_REV=rc21 python3 tools/heater_design.py --check
+1. steady state (build/thermal_layout_revb_cover.json, layout 'placed (build/placement.json)', model cover): sensor rows, group columns
+  lab, fan, cover            T0 [45.34 36.45 37.92 45.03] C; P for 65 C [0.958 0.384 1.118 1.053] W (layout file [0.958, 0.384, 1.118, 1.053]); 10 C colder: [1.35 0.82 1.44 1.37] W, regulating [1, 1, 1, 1]
+  flight, prop wash, cover   T0 [21.58 13.94 15.35 21.45] C; P for 65 C [1.794 1.61  1.766 1.718] W (layout file [1.794, 1.61, 1.766, 1.718]); 10 C colder: [2.   2.   2.   1.99] W, regulating [0, 0, 0, 0]
+  flight, hot day, cover     T0 [61.58 53.94 55.35 61.45] C; P for 65 C [0.091 0.171 0.533 0.156] W (layout file [0.091, 0.171, 0.533, 0.156]); 10 C colder: [0.69 0.17 0.83 0.81] W, regulating [1, 1, 1, 1]
+   flight, prop wash, cover: loop gains G_kk [18.21  9.72 12.75 19.92] K/W (GR [15.42 10.09 12.86 15.61], GQ [ 9.   11.36 13.12  4.11])
+   PWM set-point filter: gain 0.1221 (3.3 V -> 402.9 mV = 402.9 mA), poles 15.6 and 46.5 Hz (time constants 10.2 and 3.4 ms: 0.014 s of the dead time); ripple at 3.9 kHz 12.2 uA
+2. dynamics: C_k = 9.22 J/K (4034 J/(m^2 K) over 9144 mm^2); time constants [253.4 109.1  85.5  24.7] s; diffusivity 9.03e-06 m^2/s; nearest heater [2.7 6.7 5.7 9.4] mm; diffusion lags [0.8 5.  3.5 9.9] s; dead time theta [ 2.   6.2  4.7 11.1] s
+3. SIMC, tau_c 10 s: tau_k [132.3  95.  119.  126.3] s, Kp [605.4 603.7 632.8 301.2] mW/C, Ti [48.  64.7 59.  84.2] s, Ki [12.608  9.325 10.729  3.575] mW/(C s)
+   lab, fan, cover            overshoot +0.05 C, last 20 min before the step within 0.0039 C, after the 10 C drop: final within 0.0038 C, peak power 7.50 W
+   flight, prop wash, cover   overshoot +0.02 C, last 20 min before the step within 0.0038 C, after the 10 C drop: no loop can hold (the 7.5 W budget is spent), peak power 7.50 W
+   flight, hot day, cover     overshoot +0.42 C, last 20 min before the step within 0.0035 C, after the 10 C drop: final within 0.0038 C, peak power 6.82 W
+heater_design: outputs up to date
+DRONECHIRP_REV=rc3 python3 tools/heater_design.py --check
+1. steady state (build/thermal_layout_rc3_q2.json, layout 'placed (build/placement.json)', model cover): sensor rows, group columns
+  lab, fan, cover            T0 [43.92 38.24 37.85 43.5 ] C; P for 65 C [1.119 1.112 0.784 0.621] W (layout file [1.119, 1.112, 0.784, 0.621]); 10 C colder: [1.62 1.52 1.06 0.94] W, regulating [1, 1, 1, 1]
+  flight, prop wash, cover   T0 [20.68 15.81 15.43 20.32] C; P for 65 C [2.222 2.035 1.418 1.363] W (layout file [2.222, 2.035, 1.418, 1.363]); 10 C colder: [2.5  2.5  1.77 1.69] W, regulating [0, 0, 1, 1]
+  flight, hot day, cover     T0 [60.68 55.81 55.43 60.32] C; P for 65 C [0.152 0.45  0.347 0.094] W (layout file [0.152, 0.45, 0.347, 0.094]); 10 C colder: [0.77 0.8  0.58 0.41] W, regulating [1, 1, 1, 1]
+   flight, prop wash, cover: loop gains G_kk [13.79 10.37 12.08 15.39] K/W (GR [13.34 10.63 11.84 15.59], GQ [10.21 11.82 13.44 14.5 ])
+   PWM set-point filter: gain 0.0838 (3.3 V -> 276.4 mV = 552.8 mA), poles 16.8 and 62.9 Hz (time constants 9.5 and 2.5 ms: 0.012 s of the dead time); ripple at 3.9 kHz 12.2 uA
+2. dynamics: C_k = 9.22 J/K (4034 J/(m^2 K) over 9144 mm^2); time constants [249.2 110.6  82.6  29.4] s; diffusivity 9.03e-06 m^2/s; nearest heater [11.4  9.4  5.7 10. ] mm; diffusion lags [14.4  9.9  3.5 11.1] s; dead time theta [15.6 11.1  4.7 12.3] s
+3. SIMC, tau_c 20 s: tau_k [118.2  99.9 111.6 142.1] s, Kp [240.9 310.1 373.6 286.1] mW/C, Ti [118.2  99.9  99.  129.1] s, Ki [2.037 3.104 3.775 2.216] mW/(C s)
+   lab, fan, cover            overshoot +0.02 C, last 20 min before the step within 0.0039 C, after the 10 C drop: final within 0.0039 C, peak power 9.98 W
+   flight, prop wash, cover   overshoot +0.05 C, last 20 min before the step within 0.0039 C, after the 10 C drop: final within 0.0039 C, peak power 9.98 W
+   flight, hot day, cover     overshoot +0.59 C, last 20 min before the step within 0.0039 C, after the 10 C drop: final within 0.0039 C, peak power 7.35 W
+heater_design: outputs up to date
+python3 tools/band_table.py --check
+band_table: test/gen/band_table.h matches gen/bank.py
+make: Leaving directory '/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/firmware'

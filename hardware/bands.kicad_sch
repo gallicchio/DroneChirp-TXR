@@ -9,6 +9,7 @@
 		(comment 1 "Made by gen/sch_bands.py")
 		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
 		(comment 3 "https://github.com/gallicchio/DroneChirp-TXR")
+		(comment 4 "RC3 netlist revision 11 (not the released RC2.1)")
 	)
 	(lib_symbols
 		(symbol "DroneChirp:74LVC2G14"

@@ -1,0 +1,9 @@
+gate pcb_check     pass  DRC: 0 items (0 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+gate label_check   pass  label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+gate net_check     pass  net check: 995 parts, 662 nets, 170 of 170 paths ok, 0 problems
+gate pin_audit     pass  RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)
+gate doc_check     pass  doc check: 40 claims in 9 documents, 68 matches, 0 stale
+gate detour_check  pass  0 RF net(s) detoured
+gate launch_check  pass  launch_check: 6 SMA launches and 0 relieved pads as designed, 1 accepted item(s) listed above (gen/board_info.ACCEPTED) -> hardware/checks/launches.js
+fab notes: 14 form fields off JLCPCB's defaults, via covering Epoxy Filled & Capped, min via option 0.25mm/(0.35/0.4mm), 2 impedance rows, 17 parts excluded, 3 items for a person -> mfg/release/FABRICATION_NOTES.txt
+release: DroneChirp-TXR_revB_gerbers.zip, 170 BOM lines; CPL: 0 placements moved to JLCPCB's origin, 119 predicted, 4 part numbers with no JLCPCB drawing (confirm in preview) -> mfg/release

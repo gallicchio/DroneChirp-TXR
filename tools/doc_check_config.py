@@ -23,6 +23,11 @@ import subprocess                                  # noqa: E402
 # order; O.L above is RC2.1's (hardware/, build/placement.json)
 L_RC3 = subprocess.check_output([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import outline; print('%%g' %% outline.L)"
                                  % os.path.join(ROOT, "gen")], env=dict(os.environ, DRONECHIRP_REV="rc3"), text=True).strip()
+# (pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8) RC2.1's length the same way, explicitly: the claims that name RC2.1
+# (README's RC2.1 caption, docs/REVB.md's and docs/LAYOUT.md's rev B, docs/DETAILS.md's RC2.1 row) read it, so gen/rev.py's
+# default flip to RC3 at the install (which moves O.L to RC3's) leaves them RC2.1's.  build/placement.json is RC2.1's.
+L_RC21 = subprocess.check_output([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import outline; print('%%g' %% outline.L)"
+                                  % os.path.join(ROOT, "gen")], env=dict(os.environ, DRONECHIRP_REV="rc21"), text=True).strip()
 
 PLACED = len(J("placement.json")["place"])
 POW, CLK, EYE, DET, CHAIN = B["power"], B["clocks"], B["eye"], B["detector"], B["chain"]
@@ -86,10 +91,10 @@ def dk(m, num, stock_i, price_i):
 # (what, regular expression, documents (None: all of DOCS), the values its groups must read: a list, or a
 # function of the match giving one)
 CLAIMS = [
-    ("the board's size (gen/outline.L)", r"\*\*80 x ([\d.]+) mm\*\*", ["docs/REVB.md", "docs/LAYOUT.md"], ["%g" % O.L]),
+    ("the board's size (gen/outline.L)", r"\*\*80 x ([\d.]+) mm\*\*", ["docs/REVB.md", "docs/LAYOUT.md"], [L_RC21]),
     ("the board's size (RC3)", r"80 x ([\d.]+) mm overall in RC3", ["docs/DETAILS.md"], [L_RC3]),
     ("the README's size and parts (gen/outline.L, build/placement.json)", r"80 x ([\d.]+) mm, six layers, (\d+) parts",
-     ["README.md"], ["%g" % O.L, "%d" % PLACED]),
+     ["README.md"], [L_RC21, "%d" % PLACED]),
     ("the README's clock (budget clocks)", r"a GPS-disciplined ([\d.]+) GHz clock", ["README.md"], [num(CLK["f_vco_hz"] / 1e9)]),
     ("the README's power (budget power, RC3)", r"at most ([\d.]+) W: 5 V (\d\.\d\d) A with ([\d.]+) W of heater, 3\.3 V "
      r"(\d\.\d\d) A with ([\d.]+) W of heater", ["README.md"],
@@ -114,7 +119,7 @@ CLAIMS = [
      r"\$(\d+),(\d\d\d)-(\d+),(\d\d\d) for five assembled, \$(\d+),(\d\d\d)-(\d+),(\d\d\d) for twenty", ["README.md"],
      [x for v in COST_COLS[4:8] for x in (v[:-3], v[-3:])]),
     ("the parts placed (build/placement.json) and the size, RC2.1", r"RC2.1: (\d+) parts, 0 overlaps, 80 x ([\d.]+) mm", ["docs/DETAILS.md"],
-     ["%d" % PLACED, "%g" % O.L]),
+     ["%d" % PLACED, L_RC21]),
     ("the clocks (budget clocks)", r"LMX2572: ([\d.]+) GHz to the flip-flops; ([\d.]+) MHz", ["docs/DETAILS.md"],
      [num(CLK["f_vco_hz"] / 1e9), num(CLK["f_refclk_hz"] / 1e6)]),
     ("the transceiver reference (budget clocks)", r"\| ([\d.]+) MHz LVDS", ["docs/INTERFACES.md"], [num(CLK["f_refclk_hz"] / 1e6)]),
@@ -150,7 +155,7 @@ CLAIMS = [
 #   (no variable)                                                     HARDWARE_BOARD's column against hardware/
 # DOC_CHECK_BOARD=RC3|RC2.1 overrides the column.  When RC3's set is installed into hardware/, set HARDWARE_BOARD to
 # "RC3" (the RC2.1 column then stays as a record, unchecked).
-HARDWARE_BOARD = "RC2.1"
+HARDWARE_BOARD = "RC3"                     # (pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8: RC3 installed)
 _NL_ENV = os.environ.get("DOC_CHECK_NETLIST")
 S_NETLIST = _NL_ENV or os.path.join("hardware", "checks", "netlist.net")
 S_BOARD = os.environ.get("DOC_CHECK_BOARD") or ("RC3" if _NL_ENV else HARDWARE_BOARD)
