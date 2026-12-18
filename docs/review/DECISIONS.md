@@ -5540,3 +5540,25 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - Agent 24 checks whether the heater gains, derived on placement 9e, carry over to 10f14_q2 by identity, or
       re-derives them in scratch.
     - (h2) gives tools/fetch_datasheets.py and sim/filters_lb.py the same generic UA.
+- **(h2) is installed. The heater gains are re-derived for 10f14_q2 and will be installed. Loop 1's smaller
+  headroom is a known limit (coordinator, 2026-12-18 01:47 by `date`).**
+  - **(h2) h2_fetch_ua.patch 9155503e7f4e:** tools/fetch_datasheets.py and sim/filters_lb.py (both shared) send the
+    generic UA. The ECP5 HEAD copies equalled ours. Parity push, then PASS. No *.py outside build/ still sends
+    "DroneChirp-tools".
+  - **Heater gains:** the 9e gains don't carry over by identity.
+    - 10f14_q2 moves Q501 by 14.62 mm and turns it 90 deg, out of lane 1's GNSS window. R543 and R544 move 2.0 and 1.5
+      mm, and the loop sensors U505 and U508 0.75 and 1.70 mm. R1's bridges differ from pb12's.
+    - Agent 24 re-derived the gains in scratch (install_reh2/heat). The procedure reproduces 9e's layout and headers
+      byte for byte.
+    - The new gains: loop 1 Kp 271.2 -> 240.9 mW/C, loop 4 Ki 2.458 -> 2.216; loops 2 and 3 within 1 %. Overshoot
+      +0.02 / +0.05 / +0.59 C. make unit: 0 failures, 21156 checks.
+    - Ruling: the firmware carries gains for the board being built. Agent 24 drafts the patch: heater_design's RC3
+      constants, thermal_layout_rc3_q2.json, and the two RC3 headers.
+  - **Known limit:**
+    - In "flight, prop wash, cover", loop 1 needs 2.22 W of its 2.5 W cap (1.74 W on 9e), and it saturates at a
+      further 10 C drop, as loop 2 already did. The cause is Q501's re-site, which cuts U505's response from 15.91 to
+      10.21 K/W.
+    - The design case still regulates. Loop 1's cap is bound by J1.40's 1.6 A budget, at 1.554 A at full heat, and
+      Q501's site is set by the GNSS EM. So this is recorded, not chased.
+    - It goes in (f)'s known limits and HANDOFF section 7. The campaign rows on 10f14_q2 are checked if they are
+      cheap.
