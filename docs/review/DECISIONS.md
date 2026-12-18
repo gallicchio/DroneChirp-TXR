@@ -5335,3 +5335,17 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - release_hug writes 0.127 into the release copy and runs KiCad's DRC there. It must give 0 of every type,
       reported against in/'s DRC.
   - **R1 and R2** (fr5n2 517 and 518, seeded, with LANE_FINE and IN2 6.0) are queued after the install.
+- **S6 on fr5n2's first finished board (f_a23f_n2s517/16_fields 1676ab429397): everything fr5m passes, it passes
+  too, plus row 7. Its one open item is the lane match, which ticket 9 (T2 with LANE_FINE) addresses (coordinator,
+  2026-12-17 19:46 by `date`).**
+  - **Row 7:** bar PASS. TX clock lane 1 −0.26 dB (fr5m −0.82). Sampler clocks −0.41 and −0.47 dB. Crosstalk
+    −20.3 dB.
+  - **pair_skew:** every intra-pair row passes. The lane match is [0.1, 5.4], FAIL, the known item.
+  - **EM, lane 0:** all transmit and item 11 rows pass. The pod line reads 60.3 dB, against fr5m's 56.0.
+  - **EM, lane 1:** the TX lane misses the pair bound at 63.1 against 67 (fr5m 63.0). Under 00:37's ruling the
+    pair bound is reported, not chased. The ruled per-leg figure is the bar.
+  - **phase_kept, ruled:** lane 0 80.9 / 80.6, lane 1 72.5 / 72.4. Both lanes clear 67 by at least 5.4 dB.
+  - **fr5m's necks2 boards (515 and 516):** row 7 FAIL (TX1 −0.82). Everything else as before; lane match
+    [0.3, 4.7].
+  - **Next:** s6t2 on ticket 9's board (f_a24s_n2s517t2). It re-runs lane 0's EM, because T2 re-lays TX0's
+    trombone. n2s518's S6 is still running.
