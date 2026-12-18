@@ -5604,3 +5604,31 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - sim/em_lib/queue.sh is fixed in both repos (x=$? right after the job). Tested on jobs false, exit 3 and
       true: logged 1, 3 and 0. Parity PASS.
     - Lesson in CLAUDE_PCB.md (OpticsPCBs ca0fa9f).
+- **R1's release S6 table is complete: every row passes under its governing bar, and every input passes the audit.
+  R2's light check holds. (coordinator, 2026-12-18 07:12 by `date`)**
+  - **Files:** build/rc3/a23/s6/rel/R1/TABLE.md, rebuilt 07:10, and rel/audit_R1.txt. Both are committed as release
+    evidence.
+  - **What the audit checks:** every step behind R1's rows, behind ticket 9's carried or base rows, and behind R2's
+    check. Each step's log has no Traceback or Error, and each output is non-empty and newer than the step's start.
+    The bump variants show FAIL there only because they are still running.
+  - **Lane EMs (strip_r10):**
+    - Lane 0: pair bound 67.2 / 66.6. Lane 1: 63.3 / 63.2. Both FAIL on the pair bound alone, as on ticket 9.
+    - phase_kept rules (2026-12-17 00:37): ruled 79.5 / 78.9 and 72.5 / 72.5 against 67. PASS.
+  - **Rows 3 and 4 (bank A and B):**
+    - Leak margins: 17.5 dB measured on R1, and 16.0 dB on bank B, whose EM is carried from ticket 9 by box identity.
+    - S2-1, bank_path's 300-board Monte Carlo worst with EM: 66.9 and 67.1 dB against 40. The coordinator checked
+      that summ.py reads S2-1's quantity, mc.supp_3p7_12_with_em_db: transmit-path suppression below the pass band,
+      SIMULATION_PLAN.md:134. Bank A row C's 300-board rejection is 50.2 dB, so it also meets S2-2's 30 dB goal.
+  - **Row 5:** 59.3 / 59.3 dB. The section EMs are carried by box identity; the bound and eval were rerun on R1.
+  - **Row 6:** J701 -24.35 dB, carried. J801 -26.90 dB, measured on R1.
+  - **Whole-net rows:**
+    - Row 7: PASS, the same as ticket 9 and 517.
+    - pair_skew: 0 rows over. Lane match 0.3 ps [0.2, 2.7] against 5.0.
+    - The lanemix model equals pair_skew.
+    - +2V8_GNSS: P-N 0.37 mm (reported).
+  - **R2 against n2s518:**
+    - Lane match FAIL 0.03 [0.1, 5.4] becomes PASS 0.33 [0.2, 2.7].
+    - 26 of 26 intra-pair rows PASS, none moved by 0.05 ps or more. Row 7 is identical.
+    - T2 holds on a second route.
+  - **Next:** variant A against the four-number criterion (49ab4f3). Then (f)'s lane 0 placeholder is filled from
+    R1, or from R3 if A meets the criterion.

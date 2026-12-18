@@ -1,0 +1,51 @@
+R1 em_l0                 OK
+R1 em_l1                 OK
+R1 strip_r10             OK
+R1 phase_kept            OK
+R1 bankA EM              OK
+R1 J801 EM               OK
+R1 r7_classes            OK
+R1 r7_laid               OK
+R1 r7_designed           OK
+R1 skew                  OK
+R1 xcross                OK
+R1 pieces                OK
+R1 bound                 OK
+R1 row5_p1               OK
+R1 row5_p2               OK
+R1 ba_A                  OK
+R1 ba_B                  OK
+R1 bp_A                  OK
+R1 bp_B                  OK
+t9 bankA EM              OK
+t9 bankB EM              OK
+t9 section pod p1        OK
+t9 section pod p2        OK
+t9 section podB p1       OK
+t9 section podB p2       OK
+t9 J701 EM               OK
+t9 J801 EM               OK
+t9 bound                 OK
+t9 row5_eval             OK
+t9 ba_A                  OK
+t9 ba_B                  OK
+t9 bp_A                  OK
+t9 bp_B                  OK
+t9 em_l0                 OK
+t9 em_l1                 OK
+t9 strip_r10             OK
+t9 phase_kept            OK
+t9 r7_designed           OK
+t9 skew                  OK
+t9 pieces                OK
+varA em_l0               FAIL: missing or empty r10a23svarAl0_p2.npz
+varA strip_r10           FAIL: no step log t2/varA/strip_r10.log; missing or empty strip_r10.json
+varA phase_kept          FAIL: no step log t2/varA/phase_kept.log; missing or empty phase_kept.json
+varB em_l0               FAIL: missing or empty r10a23svarBl0_p2.npz
+varB strip_r10           FAIL: no step log t2/varB/strip_r10.log; missing or empty strip_r10.json
+varB phase_kept          FAIL: no step log t2/varB/phase_kept.log; missing or empty phase_kept.json
+R2 skew                  OK
+R2 r7_classes            OK
+R2 r7_laid               OK
+R2 r7_designed           OK
+R2 pieces                OK
