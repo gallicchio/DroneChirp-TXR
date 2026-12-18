@@ -5744,3 +5744,30 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - none is git-tracked, and none is in a keep-whole tree;
     - each row's type matches.
   - The deletion (`h1_delete.py prune_list.txt --do`) is held for the owner's OK.
+- **The ECP5 keeps its 1.5 ohm heater strings, and rp18 stays E1's 0da37bf3 (coordinator, 2026-12-18 09:57 by `date`).**
+  - **E2** (agent 24, build/rc3/a24s/e2; frozen placement hardware/placement.json, T2's environment). Its controls
+    reproduce T2's gate and S6's headroom rows exactly.
+  - **1.5 ohm against 1.2 ohm:**
+
+    | Row | 1.5 ohm | 1.2 ohm | Bar |
+    |---|---|---|---|
+    | P2f | 3.47 ps | 3.55 ps | 4.6, gated |
+    | Ls | 0.0146 dB | 0.0152 dB | 0.030, gated |
+    | P1 | 6.39 ps | 7.06 ps (101 %) | 7.0 budget, reported |
+    | P2 | 7.02 ps | 7.43 ps | 6.8 budget, reported |
+    | P4 | 1.22 ps | 1.28 ps | 1.5 |
+    | Tj fault margin | 25.7 C | 14.0 C | |
+    | Cold end at the low corner | 58.4 C (3.4 C over the +55 C rule) | 64.5 C | |
+
+    - The coordinator checked P1 and P2 in E2's logs.
+    - Above about 2.67 W a group, the 9 W total cap binds.
+    - Power budget: no change.
+  - **Ruling:** 1.5 ohm meets the rule with margin. 1.2 ohm takes P1 past its budget and nearly halves the fault
+    margin, for cold-end margin the rule doesn't need. So there is no netlist change, and rp18 is frozen as E1
+    generated it.
+  - **Known, unchanged:** P2 is over its 6.8 ps budget with either string. It stays a reported row until the
+    LMX2572's and NB7V52M's tempcos are measured (the ECP5's THERMAL.md).
+  - **The ECP5's heater gains are stale on its frozen placement:** loop 2's sensor is 11.1 mm from its heater (3.2 mm
+    on pl_tap4). The re-derived 1.5 ohm gains are Kp 877.6 / 420.7 / 646.9 / 673.1 mW/C. Its layout file also lacks
+    the solve environment, as the pod's did before (i). Next ticket, E3: freeze rp18 in the ECP5 repo, and a gains
+    patch modelled on (i).
