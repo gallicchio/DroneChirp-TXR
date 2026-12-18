@@ -5581,3 +5581,26 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     - The "calibrate 32 C below the set point" note was 9e's and does not apply to R1, so CAMPAIGN.md (shared)
       needs no change.
   - **Loop 1's headroom** is a bring-up item in HANDOFF section 7.
+- **A crashed step logged "exit 0": the logging pattern is fixed, and R1's table waits for an input audit
+  (coordinator, 2026-12-18 06:48 by `date`).**
+  - **What happened:** agent 23's R1 table for rows 3 and 4 needs two checks: the leak margin, and bank_path's
+    S2-1 >= 40 dB on the worst of 300 Monte Carlo boards. bank_path crashed on both R1 and ticket 9. The private
+    sim tree lacked sim/em_lib/data/compact.json. The runner still logged "exit 0".
+  - **Cause:** in `echo "$(date +%H:%M) end $n exit $?"` the $(date) runs first, so $? is date's 0. Tested:
+    `false; echo "$(date) exit $?"` prints exit 0. Agent 23's scripts have 38 such lines. Agent 24's campaign
+    runner and the tracked sim/em_lib/queue.sh have it too. release_hug.sh:93 puts `exit $?` first, so it is right.
+  - **Effect so far:** none on a committed conclusion.
+    - Agent 23 caught the missing bank_path result itself and held the table back. Rows 3 and 4 had shown PASS
+      on the leak margin alone.
+    - bpfix.sh re-runs bank_path for ticket 9 and R1 with em_lib/data copied in, and it captures x=$? first.
+    - The R1 thermal campaign is complete: 22 of 22 jobs have results and no log has a traceback. Only its logged
+      rc was meaningless.
+    - Among R1/var and t9/var, only the three bank_path logs have a traceback.
+  - **Rulings:**
+    - No runner's logged exit status counts as evidence. Each table row is checked on its inputs: the producing
+      log has no Traceback or Error, and the output it reads is non-empty and newer than the step's start.
+    - summ.py marks a row INCOMPLETE on a missing, stale or crashed input.
+    - Scripts that are not running are fixed by writing .new, then mv. Running ones are left alone.
+    - sim/em_lib/queue.sh is fixed in both repos (x=$? right after the job). Tested on jobs false, exit 3 and
+      true: logged 1, 3 and 0. Parity PASS.
+    - Lesson in CLAUDE_PCB.md (OpticsPCBs ca0fa9f).
