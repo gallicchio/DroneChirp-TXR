@@ -55,14 +55,22 @@ parts are reserved near ordering (the coordinator's ruling, DECISIONS "Six quest
 
 S1e. **Five RC3 lines short at JLCPCB on 2026-12-18** (build/COST_ESTIMATE.md, "Short at JLCPCB on the day", at
 09:20; "needed" includes attrition and minimum buys for two assembled boards):
-- C42389461 HoYH0805-3/4W-50mR-1% (R494, R495, R496, R498): 2 in stock, 97 needed;
+- C42389461 HoYH0805-3/4W-50mR-1% (R494, R495, R496, R498, R901; build/COST_ESTIMATE.md prints only the first
+  four): 2 in stock, 97 needed;
 - C779410 TLV9064IPWR (U501): 3 in stock, 32 needed;
 - C2220908 GJM1555C1H4R6WB01D (C2305, C3305): 0 in stock, 220 needed;
 - C4989717 LFCG-1800+ (FL2304, FL2403, FL3304, FL3403): 1 in stock, 8 needed;
 - C186700 LP5907MFX-2.8/NOPB (U901): 21 in stock, 28 needed.
 - **Needed before ordering:** re-run `python3 mfg/cost_estimate.py` near the order. For any line still short, choose
   one of three: an in-stock code with the same footprint and value, a JLC pre-order, or a consigned part. The 4.6 pF
-  capacitor is a filter value (the as-laid refit), so a substitute must keep the value and the GJM's Q.
+  capacitor is a filter value (chains.py's planned fit), so a substitute must keep the value and the GJM's Q.
+- **Prepared (pod agent 23's S1, 2026-12-18; build/rc3/a24s/s1/S1_REPORT.md):** in-stock drop-ins for lines 1, 2
+  and 5, with the same footprints, values and pins: C5141277 RALEC LRE0805-2CR050F5 (0.5 W; worst case on the board
+  0.2 W), C2866123 TLV9064QPWRQ1 and C2861774 LP5907QMFX-2.8Q1. The codes-only patch is
+  build/rc3/a24s/s1/patch/s1_abc_ralec.patch (363321c3). Its identity test leaves 0 of 15,795 copper items changed;
+  U901's upload rotation goes 270 -> 180 from the new code's JLC drawing (preview_check: 0 wrong). Lines 3 and 4 have
+  no drop-in: C1855288 (4.6 pF +-0.1 pF) and C4989808 LFCG-1700+ each need a Monte Carlo rerun first, or the
+  current part is pre-ordered or consigned. Install the patch once, at the order, after a fresh stock read.
 
 S1c. **BLOCKER for the order:** U412's stock in a JLC cart (Pod release agent, 2026-11-27).
 - **Why:** U412 became the ADS7128IRTER (C2867992) on 2026-11-27, because the TLA2528IRTER (C2866175) had 1 in stock

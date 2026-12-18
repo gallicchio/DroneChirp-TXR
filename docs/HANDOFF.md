@@ -756,6 +756,10 @@ build/rc3/a22_pgids.txt was checked.*
      unconnected items, so on a board with more it undercounts. R1 and R2 have 0, so no RC3 figure is affected.
      Port the ECP5's ratsnest cross-check (its tools/route_kicad_pieces.py) as a gated patch.
    - **The uncoupled stretches** (section 3 step 4).
+   - **U901's dropout check:** add the LP5907's dropout at +2V8_GNSS's load against +3V3's minimum to
+     sim/power_paths.py. By hand: 120-140 mV of headroom, ~40 mV of dropout (DECISIONS 2026-12-18, S1).
+   - **gen text:** row D's chain is D-7, not D-6 (gen/parts.py:163, sch_bands.py:11), and U501 runs four heater
+     loops, not three (gen/parts.py:95).
    - **Optional:** R1's row in THERMAL.md section 16.
 
 ## 4. The ECP5, resuming (2026-12-18: the pod's RC3 is installed, so its pause condition is met)

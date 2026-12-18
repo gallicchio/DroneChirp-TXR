@@ -5852,3 +5852,53 @@ build/rc3/a24s/e45/patches). I reviewed both and re-ran the identity myself befo
   The finished board must still reach 0.
 
 The ECP5's resume order moves to step 4, negotiate's walled-set trial on REF_MON_P/N, OUT3_N and DLY_OUT.
+
+## 2026-12-18 12:47 - S1 reviewed: drop-ins for three short RC3 lines prepared, installed at the order
+
+Pod agent 23's S1 (build/rc3/a24s/s1/S1_REPORT.md, c94d2b6b14e5) looked for in-stock substitutes for the five RC3
+lines JLCPCB was short on this morning.
+
+**Line by line:**
+- **Line 1, the 50 mΩ shunt:** C5141277 RALEC LRE0805-2CR050F5, 0.5 W, 1 %, 50 ppm/C.
+  - The worst case on the board is 0.2 W, at R498.
+  - The line has five refs, not four: R901 is the fifth. cost_estimate prints only the first four, and TO_FETCH S1e
+    is corrected.
+- **Line 2, U501:** C2866123 TLV9064QPWRQ1, the AEC-Q100 grade of the same part, package and pins.
+- **Line 5, U901:** C2861774 LP5907QMFX-2.8Q1, the AEC-Q100 grade, with the same datasheet table and package.
+- **Line 3, the 4.6 pF, and line 4, the LFCG-1800+:** no drop-in. C1855288 (4.6 pF ±0.1 pF) and C4989808
+  (LFCG-1700+, about 2.2 dB less rejection at 2.5-3.7 GHz) each need the Monte Carlo rerun against the row masks
+  first. Otherwise the current part is pre-ordered or consigned.
+
+**The patch** is codes only: s1_abc_ralec.patch, 363321c3, in gen/parts.py and gen/pintables.py. I read it.
+- In a scratch tree its identity test leaves 0 of 15,795 copper items changed.
+- The netlist and board fields change in 14 places, all LCSC or MPN.
+- 3 BOM lines change, in the LCSC column only.
+- U901's upload rotation goes 270 -> 180, from the new code's own JLC drawing; preview_check finds 0 wrong.
+- The lines short fall from 5 to 2, and the total falls from $2,033-2,178 to $2,005-2,150.
+
+**Ruling: the patch is held, not installed now.** It goes in once, at the order, after a fresh stock read and
+with lines 3 and 4 settled.
+- **Why:** it changes hardware/'s fields and so R1's md5, which means re-proving every gate. Stock moves daily,
+  and nothing is being ordered yet.
+- **At install:**
+  - gen/parts.py's "0.05 SNS" description changes from 0.75 W to 0.5 W;
+  - docs/CLAUDE_PCB_AUDIT.md:479 ("rated 750 mW") is updated;
+  - the new parts' datasheets go into datasheets/.
+- **Lines 3 and 4:** their Monte Carlo reruns run now, since they are cheap (about 1.2 core-h in all), so the
+  order meets no open question.
+
+**U901's headroom is reviewed and accepted** (from S1's line 5 notes).
+- **Margin:** the input's minimum, about 2.97 V, less the output's +2 % top leaves 120-140 mV. The dropout at its
+  ~40 mA is ~40 mV, scaled from the 250 mV maximum at 250 mA.
+- **The ±2 % spec:** the LP5907's ±2 % is specified from VIN 3.8 V. Below that it still regulates above
+  dropout; only the accuracy is unguaranteed. That was already true of the fitted part and is unchanged.
+- **What's missing:** no repo check covers U901's dropout. It goes on the next-revision list.
+
+**Also found (next-revision list):**
+- gen/parts.py:163 and sch_bands.py:11 call row D's chain D-6; it is D-7.
+- gen/parts.py:95 says U501 runs three heater loops; it runs four.
+These are text in part descriptions and docstrings, so they stay out of a codes-only patch.
+
+**tools/jlc_api.py rewrites its whole cache (218 MB) on every query.** A full --refresh would write about 37 GB
+to md0, which is 96 % full. Agent 23 stopped its own refresh after 49 queries. The fix is a gated patch, shared
+with the ECP5.

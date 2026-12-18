@@ -1,0 +1,12 @@
+RC3 library: 0 files added to hardware/lib's (none); 0 changed, 0 missing
+  note moved 18,15: '74LVC1G08 AND gate on +2V5_CML: OUT A is'
+  note moved 18,0: "P2C_CLK: the LMK1D1204's LVDS, AC-couple"
+  note moved 36,0: "TRIG OUT: SYZYGY S12 (the Brain-1's gate"
+  note moved 0,28: 'RC3: U404 and U405 take +5V_SZG ahead of'
+build/rc3/frozen_hw_rc3_11/DroneChirp-TXR.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps;  25 labels,  87 wires,   0 nets joined by name
+build/rc3/frozen_hw_rc3_11/signal.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps;  67 labels, 752 wires,  11 nets joined by name
+build/rc3/frozen_hw_rc3_11/control.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps;  51 labels, 589 wires,   5 nets joined by name
+build/rc3/frozen_hw_rc3_11/heat.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps;   2 labels, 307 wires,   0 nets joined by name
+build/rc3/frozen_hw_rc3_11/bands.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps;  22 labels, 516 wires,   0 nets joined by name
+build/rc3/frozen_hw_rc3_11/gnss.kicad_sch   0 accidental touches,   0 net problems,   0 overlaps; 150 labels, 818 wires,   4 nets joined by name
+RC3 netlist revision 11: 0 ERC items; netlist -> build/rc3/frozen_hw_rc3_11/checks/netlist.net

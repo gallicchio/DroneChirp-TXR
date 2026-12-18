@@ -1,0 +1,58 @@
+diff -ru a/gen/parts.py b/gen/parts.py
+--- a/gen/parts.py	2026-12-16 00:35:37.110926037 -0800
++++ b/gen/parts.py	2026-12-18 12:27:47.769164074 -0800
+@@ -92,7 +92,7 @@
+                    ["STM32G071CBU6"], "Cortex-M0+ pMCU: SYZYGY DNA on I2C, the PLL and attenuators on SPI, three heater loops, every rail and detector on its ADC"),
+     "TMP117": P("TMP117", "TMP117_WSON-6_2x2mm_P0.65mm_NoEP", "gen", "C699536", "TMP117AIDRVR", "TMP117",
+                 ["TMP117AIDRVR"], "+-0.1 C digital thermometer: three heater loops' sensors and one at the PLL"),
+-    "TLV9064": P("TLV9064", "TSSOP-14_4.4x5mm_P0.65mm", SO, "C779410", "TLV9064IPWR", "TLV9064",
++    "TLV9064": P("TLV9064", "TSSOP-14_4.4x5mm_P0.65mm", SO, "C2866123", "TLV9064QPWRQ1", "TLV9064",
+                  ["TLV9064IPWR"], "quad rail-to-rail op amp on 5 V: the three heater current loops"),
+     "BCP56": P("BCP56", "SOT-223-3_TabPin2", SOT, "C41375109", "BCP56-16", "BCP56-16",
+                ["BCP56-16"], "NPN 1 A, 1.33 W, SOT-223: each heater group's linear pass transistor (its heat lands in the zone too)"),
+@@ -188,7 +188,7 @@
+     "BGA524N6": P("BGA524N6", "Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm", STOCK + "Package_LGA", "C6752883", "BGA524N6E6329XTSA1",
+                   "BGA524N6", ["BGA524N6E6329XTSA1"], "GNSS LNA, 19.6 dB, 0.55 dB NF, 2.6 mA at 2.8 V, PON enable: 4 a lane, 8 a board.  "
+                   "Second source MAX2659ELT+T (C28043): another footprint, not drawn"),
+-    "LP5907-2.8": P("LP5907MFX-2.8", "SOT-23-5", SOT, "C186700", "LP5907MFX-2.8/NOPB", "LP5907-2.8", ["LP5907MFX-2.8"],
++    "LP5907-2.8": P("LP5907MFX-2.8", "SOT-23-5", SOT, "C2861774", "LP5907QMFX-2.8Q1", "LP5907-2.8", ["LP5907MFX-2.8"],
+                     "2.8 V LDO, 250 mA, 6.5 uV rms, +-2 %: +2V8_GNSS for the eight LNAs from +3V3"),
+     "HD3SS3212": P("HD3SS3212", "Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm", "gen", "C544517", "HD3SS3212IRKSR", "HD3SS3212",
+                    ["HD3SS3212IRKSR"], "2:1 two-channel differential mux, 8 GHz, -40 to +85 C: RX0/RX1 from the loopback taps (B, SEL low) "
+@@ -280,7 +280,7 @@
+     "68": ("C25131", "0402WGF680JTCE", "R_0402_1005Metric", ["68Ω", "0402"], "TRIG OUT's series resistor: a short draws 3.3 V over 68 ohm and the gate's own, under the 74LVC1G17's 50 mA (2026-11-26; was 33 ohm, 53-73 mA; the ECP5's value) (Extended)"),
+     "20": ("C25089", "0402WGF200JTCE", "R_0402_1005Metric", ["20Ω", "0402"], "loopback tap (sim/bias_lb.py: 1.26 x the receiver's minimum at 10 MHz)"),
+     "47": ("C25118", "0402WGF470JTCE", "R_0402_1005Metric", ["47Ω", "0402"], "the switches' -3.3 V filter (with 10 uF); the heater loops' BCP56 base resistors (RC2.1: hFE 25's base drive from a TLV9064 on +3V3) (Preferred)"),
+-    "0.05 SNS": ("C42389461", "HoYH0805-3/4W-50mR-1%", "R_0805_2012Metric", ["50mΩ", "0805"], "rail current shunt: alloy, 1 %, 50 ppm/C, 0.75 W"),
++    "0.05 SNS": ("C55469589", "STE0805MW75R050F", "R_0805_2012Metric", ["50mΩ", "0805"], "rail current shunt: alloy, 1 %, 50 ppm/C, 0.75 W"),
+     "0.02 SNS": ("C7420010", "FRM121WFR020TM", "R_1206_3216Metric", ["20mΩ", "1206"], "5 V input current shunt: 1 %, 50 ppm/C, 1 W"),
+     "100 TF": ("C705627", "RT0402BRD07100RL", "R_0402_1005Metric", ["100Ω", "0402"], "10 dB pad, shunt arms: thin film, 0.1 %, 25 ppm/C (sim/PARTS_STABILITY.md)"),
+     "75 TF": ("C705639", "RT0402BRD0775RL", "R_0402_1005Metric", ["75Ω", "0402"], "10 dB pad, series arm: thin film, 0.1 %, 25 ppm/C"),
+diff -ru a/gen/pintables.py b/gen/pintables.py
+--- a/gen/pintables.py	2026-12-11 11:31:14.178277211 -0800
++++ b/gen/pintables.py	2026-12-18 12:27:47.784591514 -0800
+@@ -1402,10 +1402,10 @@
+     ],
+ )
+ 
+-# TLV9064: TLV9064IPWR, LCSC C779410
++# TLV9064: TLV9064QPWRQ1 (the AEC-Q100 grade of TLV9064IPWR), LCSC C2866123
+ PINS['TLV9064'] = dict(
+-    part='TLV9064IPWR',
+-    lcsc='C779410',
++    part='TLV9064QPWRQ1',
++    lcsc='C2866123',
+     package='TSSOP-14 (PW, outline PW0014A), 5.00 x 4.40 mm body, 0.65 mm pitch, no exposed pad',
+     source=('datasheets/tlv9064.pdf, TI SBOS839N (March 2017, revised July 2026); pin figure p.8 Figure 5-13 '
+             "'TLV9064 D or PW Package, 14-Pin SOIC or TSSOP (Top View)'; pin table p.8 Table 5-5 Pin Functions: "
+@@ -2304,8 +2304,8 @@
+ )
+ 
+ PINS['LP5907'] = dict(
+-    part='LP5907MFX-2.8/NOPB',
+-    lcsc='C186700',
++    part='LP5907QMFX-2.8Q1',
++    lcsc='C2861774',
+     package='SOT-23-5 (TI DBV)',
+     source=("datasheets/lp5907.pdf, TI SNVS798 (txt datasheets/txt/lp5907.txt): Figure 4-3 DBV and Table 4-2 Pin Functions "
+             "(lines 132-155), Recommended Operating Conditions (lines 199-200)"),

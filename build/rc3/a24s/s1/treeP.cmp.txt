@@ -1,0 +1,182 @@
+2026-12-18 12:28:44 patch a34e7461da65 applied exit 0: patching file gen/parts.py patching file gen/pintables.py 
+2026-12-18 12:28:44 start /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s1/treeP
+12:29:16 schematic exit 0; guard refusals 0; RC3 netlist revision 11: 0 ERC items; netlist -> build/rc3/frozen_hw_rc3_11/checks/netlist.net
+12:29:17 sync exit 0: sync: 7 footprints' values or fields brought up to the netlist; copper untouched ; refusals 0
+12:29:19 copper_same exit 0: copper_same: 15795 copper/part items in A, 15795 in B; 0 differ in A, 0 in B
+12:30:09 make_release (driver) exit 0; refusals 1; release: DroneChirp-TXR_revB_gerbers.zip, 170 BOM lines; CPL: 0 placements moved to JLCPCB's origin, 118 predicted, 4 part numbers with no JLCPCB drawing (confi
+  COST_ESTIMATE.md: DIFF 31
+  DroneChirp-TXR_revB_bom.csv: DIFF 6
+  DroneChirp-TXR_revB_by_hand.csv: same
+  DroneChirp-TXR_revB_consigned.csv: same
+  DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv: DIFF 2
+  DroneChirp-TXR_revB_cpl_kicad_native.csv: same
+  DroneChirp-TXR_revB_gerbers.zip: DIFF 0
+  FABRICATION_NOTES.txt: DIFF 6
+  FOOTPRINT_CHECK.txt: DIFF 11
+  IMPEDANCE_TABLE.txt: DIFF 2
+  PAIR_SKEW.txt: missing
+  PANEL_REQUEST.png: same
+  PANEL_REQUEST.txt: same
+  PLACEMENT_CHECKS.txt: DIFF 5
+  PREVIEW_CHECK.txt: DIFF 2
+  RELEASE_NOTES.md: DIFF 34
+  excluded_from_assembly.csv: same
+  gerbers: missing
+2026-12-18 12:30:09 done
+== netlist fields: control rebuild vs patched rebuild
+nlfields: 995 components A, 995 B; 662 nets A, 662 B; LCSC/MPN changes 0; other differences 0
+nlfields exit 0
+== board fields: control board vs patched board (KiCad)
+12:30:10: Debug: Adding duplicate image handler for 'PNG file'
+12:30:10: Debug: Adding duplicate image handler for 'JPEG file'
+12:30:10: Debug: Adding duplicate image handler for 'TIFF file'
+12:30:10: Debug: Adding duplicate image handler for 'GIF file'
+12:30:10: Debug: Adding duplicate image handler for 'PNM file'
+12:30:10: Debug: Adding duplicate image handler for 'PCX file'
+12:30:10: Debug: Adding duplicate image handler for 'IFF file'
+12:30:10: Debug: Adding duplicate image handler for 'Windows icon file'
+12:30:10: Debug: Adding duplicate image handler for 'Windows cursor file'
+12:30:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+12:30:10: Debug: Adding duplicate image handler for 'TGA file'
+12:30:10: Debug: Adding duplicate image handler for 'XPM file'
+12:30:10: Debug: Adding duplicate image handler for 'WebP file'
+boardfields: 995 footprints A, 995 B; LCSC/MPN changes 14; other differences 0
+  R494 F:LCSC: 'C42389461' -> 'C55469589'
+  R494 F:MPN: 'HoYH0805-3/4W-50mR-1%' -> 'STE0805MW75R050F'
+  R495 F:LCSC: 'C42389461' -> 'C55469589'
+  R495 F:MPN: 'HoYH0805-3/4W-50mR-1%' -> 'STE0805MW75R050F'
+  R496 F:LCSC: 'C42389461' -> 'C55469589'
+  R496 F:MPN: 'HoYH0805-3/4W-50mR-1%' -> 'STE0805MW75R050F'
+  R498 F:LCSC: 'C42389461' -> 'C55469589'
+  R498 F:MPN: 'HoYH0805-3/4W-50mR-1%' -> 'STE0805MW75R050F'
+  R901 F:LCSC: 'C42389461' -> 'C55469589'
+  R901 F:MPN: 'HoYH0805-3/4W-50mR-1%' -> 'STE0805MW75R050F'
+  U501 F:LCSC: 'C779410' -> 'C2866123'
+  U501 F:MPN: 'TLV9064IPWR' -> 'TLV9064QPWRQ1'
+  U901 F:LCSC: 'C186700' -> 'C2861774'
+  U901 F:MPN: 'LP5907MFX-2.8/NOPB' -> 'LP5907QMFX-2.8Q1'
+boardfields exit 0
+== release outputs: control tree vs patched tree
+  COST_ESTIMATE.md: DIFF
+      < 5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-18 12:16); `python3 mfg/cost_estimate.py`.
+      > 5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-18 12:30); `python3 mfg/cost_estimate.py`.
+      < | parts at JLCPCB (165 lines, attrition and minimum buys included) | $538 | $538 |
+      > | parts at JLCPCB (165 lines, attrition and minimum buys included) | $517 | $517 |
+      < | duty (35 %) and shipping | $546 | $594 |
+      < | **total** | **$2033** | **$2178** |
+      < | per assembled board | $1017 | $1089 |
+      > | duty (35 %) and shipping | $538 | $587 |
+      > | **total** | **$2005** | **$2150** |
+      > | per assembled board | $1002 | $1075 |
+      < - C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed
+      < - C779410 TLV9064IPWR (U501): 3 in stock, 32 needed
+      < - C186700 LP5907MFX-2.8/NOPB (U901): 21 in stock, 28 needed
+      < | parts at JLCPCB | $538 | $538 | $1137 | $3746 |
+      > | parts at JLCPCB | $517 | $517 | $1125 | $3769 |
+      < | duty (35 %) and shipping | $546-594 | $546-594 | $965-1013 | $2948-3036 |
+      < | **total** | **$2033-2178** | **$2033-2178** | **$3649-3794** | **$11300-11598** |
+      < | per assembled board | $1017-1089 | $1017-1089 | $730-759 | $565-580 |
+      < 
+      < - short at JLCPCB for 1 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 2 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 5 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 20 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 102 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C29788849 LFCG-360+ (FL2101,
+      > | duty (35 %) and shipping | $538-587 | $538-587 | $960-1009 | $2956-3045 |
+      > | **total** | **$2005-2150** | **$2005-2150** | **$3633-3778** | **$11332-11629** |
+      > | per assembled board | $1002-1075 | $1002-1075 | $727-756 | $567-581 |
+      > 
+      > - short at JLCPCB for 1 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 8 needed
+      > - short at JLCPCB for 2 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 8 needed
+      > - short at JLCPCB for 5 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 20 needed
+      > - short at JLCPCB for 20 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C29788849 LFCG-360+ (FL2101,FL3101): 28 in stock, 40 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 80 needed; C3308714 S0911-46R (SH7
+  DroneChirp-TXR_revB_bom.csv: DIFF
+      < 0.05,"R494,R495,R496,R498,R901",R_0805_2012Metric,C42389461
+      > 0.05,"R494,R495,R496,R498,R901",R_0805_2012Metric,C55469589
+      < TLV9064,U501,TSSOP-14_4.4x5mm_P0.65mm,C779410
+      > TLV9064,U501,TSSOP-14_4.4x5mm_P0.65mm,C2866123
+      < LP5907-2.8,U901,SOT-23-5,C186700
+      > LP5907-2.8,U901,SOT-23-5,C2861774
+  DroneChirp-TXR_revB_by_hand.csv: same
+  DroneChirp-TXR_revB_consigned.csv: same
+  DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv: DIFF
+      < U901,40.0000,109.1000,Top,270
+      > U901,40.0000,109.1000,Top,180
+  DroneChirp-TXR_revB_cpl_kicad_native.csv: same
+  DroneChirp-TXR_revB_gerbers.zip: DIFF
+  FABRICATION_NOTES.txt: DIFF
+      < Written 2026-12-18 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 20138fa784f4) and this folder's files.
+      > Written 2026-12-18 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 423b1441bc48) and this folder's files.
+      <     DroneChirp-TXR.kicad_pcb (md5 20138fa784f4), the design's stack table (sim/em_lib/stacks.py) and the released
+      >     DroneChirp-TXR.kicad_pcb (md5 423b1441bc48), the design's stack table (sim/em_lib/stacks.py) and the released
+  FOOTPRINT_CHECK.txt: DIFF
+      < run    2026-12-18T12:16:19-08:00
+      > run    2026-12-18T12:29:22-08:00
+      <   ok C42389461   R_0805_2012Metric                            R0805              5 placement(s)
+      >   !! C55469589   R_0805_2012Metric                            ?                  5 placement(s)
+      >        nofp  no land pattern published for C55469589: confirm in the preview
+      <   ok C779410     TSSOP-14_4.4x5mm_P0.65mm                     TSSOP-14_L5.0-W4.4 1 placement(s)
+      >   ok C2866123    TSSOP-14_4.4x5mm_P0.65mm                     TSSOP-14_L5.0-W4.4 1 placement(s)
+      <   ok C186700     SOT-23-5                                     TSOT-23-5_L2.9-W1. 1 placement(s)
+      >   ok C2861774    SOT-23-5                                     SOT-23-5_L2.9-W1.6 1 placement(s)
+      < worth a look: land x11, names x7, nofp x11, pads x1, shape x2
+      > worth a look: land x11, names x7, nofp x12, pads x1, shape x2
+  IMPEDANCE_TABLE.txt: DIFF
+      <   DroneChirp-TXR.kicad_pcb (md5 20138fa784f4), the design's stack table (sim/em_lib/stacks.py) and the released
+      >   DroneChirp-TXR.kicad_pcb (md5 423b1441bc48), the design's stack table (sim/em_lib/stacks.py) and the released
+  PANEL_REQUEST.png: same
+  PANEL_REQUEST.txt: same
+  PLACEMENT_CHECKS.txt: DIFF
+      <   U501                           C779410      TSSOP-14_4.4x5mm_P0.65mm
+      >   U501                           C2866123     TSSOP-14_4.4x5mm_P0.65mm
+      <   U901                           C186700      SOT-23-5
+      <       value LP5907-2.8; correction 270 (predicted): LP5907MFX-2.8 on SOT-23-5 (U901): footprint_check's fit by pin number lays JLCPCB's TSOT-23-5 drawing on ours at 90 deg, 5 pads to 0.01 mm, so 270; th
+      >   C2861774   SOT-23-5                                 read 180, predicted 180: AGREES
+  PREVIEW_CHECK.txt: DIFF
+      < 883 placements land on their pads with their bodies the right way (616 top, 267 bottom checked); 0 look wrong; 49 not checked (no land drawing, or no code)
+      > 878 placements land on their pads with their bodies the right way (611 top, 267 bottom checked); 0 look wrong; 54 not checked (no land drawing, or no code)
+  RELEASE_NOTES.md: DIFF
+      < Placement, computed (not a to-do): the upload CPL's rotations and origins come from JLCPCB's own land drawings (FOOTPRINT_CHECK.txt); 119 placements carry a predicted or table correction nobody has read in a preview yet, and PREVIEW_CHECK.txt places every mo
+      > Placement, computed (not a to-do): the upload CPL's rotations and origins come from JLCPCB's own land drawings (FOOTPRINT_CHECK.txt); 118 placements carry a predicted or table correction nobody has read in a preview yet, and PREVIEW_CHECK.txt places every mo
+      < | **total** | **$2033-2178** | **$2033-2178** | **$3649-3794** | **$11300-11598** |
+      < | per assembled board | $1017-1089 | $1017-1089 | $730-759 | $565-580 |
+      > | **total** | **$2005-2150** | **$2005-2150** | **$3633-3778** | **$11332-11629** |
+      > | per assembled board | $1002-1075 | $1002-1075 | $727-756 | $567-581 |
+      < - short at JLCPCB for 1 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 2 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 5 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 97 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL
+      < - short at JLCPCB for 20 wanted: C42389461 HoYH0805-3/4W-50mR-1% (R494,R495,R496,R498): 2 in stock, 102 needed; C779410 TLV9064IPWR (U501): 3 in stock, 32 needed; C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C29788849 LFCG-360+ (FL2101,
+      > - short at JLCPCB for 1 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 8 needed
+      > - short at JLCPCB for 2 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 8 needed
+      > - short at JLCPCB for 5 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 20 needed
+      > - short at JLCPCB for 20 wanted: C2220908 GJM1555C1H4R6WB01D (C2305,C3305): 0 in stock, 220 needed; C29788849 LFCG-360+ (FL2101,FL3101): 28 in stock, 40 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 1 in stock, 80 needed; C3308714 S0911-46R (SH7
+  excluded_from_assembly.csv: same
+== gerbers: control vs patched, creation dates dropped
+1,13c1,13
+< DroneChirp-TXR-B_Cu.gbl dabe7cdfe3de
+< DroneChirp-TXR-B_Mask.gbs 199062fc98dd
+< DroneChirp-TXR-B_Paste.gbp cc86d8959514
+< DroneChirp-TXR-B_Silkscreen.gbo b67169bac4b3
+< DroneChirp-TXR-Edge_Cuts.gm1 ad9afb1ee06c
+< DroneChirp-TXR-F_Cu.gtl 9f3d00526041
+< DroneChirp-TXR-F_Mask.gts 2dc6fd2b9f7b
+< DroneChirp-TXR-F_Paste.gtp dcb87b4090d9
+< DroneChirp-TXR-F_Silkscreen.gto d2cb0bb3c7f8
+< DroneChirp-TXR-In1_Cu.g1 35bfaeef53b1
+< DroneChirp-TXR-In2_Cu.g2 4892d573304c
+< DroneChirp-TXR-In3_Cu.g3 d1b00f367cf4
+< DroneChirp-TXR-In4_Cu.g4 07d43232e31a
+---
+> DroneChirp-TXR-B_Cu.gbl dafba94426f5
+> DroneChirp-TXR-B_Mask.gbs 7870cd8f821c
+> DroneChirp-TXR-B_Paste.gbp 0bbd29fb3288
+> DroneChirp-TXR-B_Silkscreen.gbo 3e2baf3a796e
+> DroneChirp-TXR-Edge_Cuts.gm1 2043817782d9
+> DroneChirp-TXR-F_Cu.gtl a4100529e29c
+> DroneChirp-TXR-F_Mask.gts 8b884bb3e31a
+> DroneChirp-TXR-F_Paste.gtp d1753e305bf9
+> DroneChirp-TXR-F_Silkscreen.gto 0b83a05872e6
+> DroneChirp-TXR-In1_Cu.g1 1980fd16009d
+> DroneChirp-TXR-In2_Cu.g2 04bf9436fa3a
+> DroneChirp-TXR-In3_Cu.g3 bc5b56b841f1
+> DroneChirp-TXR-In4_Cu.g4 d8950fed0693
+2026-12-18 12:30:11 s1pat done

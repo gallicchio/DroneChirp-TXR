@@ -1,0 +1,24 @@
+2026-12-18 12:15:41 start /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/s1/tree
+12:16:13 schematic exit 0; guard refusals 0; RC3 netlist revision 11: 0 ERC items; netlist -> build/rc3/frozen_hw_rc3_11/checks/netlist.net
+12:16:15 sync exit 0: sync: 0 footprints' values or fields brought up to the netlist; copper untouched ; refusals 0
+12:16:16 copper_same exit 0: copper_same: 15795 copper/part items in A, 15795 in B; 0 differ in A, 0 in B
+12:16:39 make_release (driver) exit 0; refusals 1; release: DroneChirp-TXR_revB_gerbers.zip, 170 BOM lines; CPL: 0 placements moved to JLCPCB's origin, 119 predicted, 4 part numbers with no JLCPCB drawing (confi
+  COST_ESTIMATE.md: DIFF 2
+  DroneChirp-TXR_revB_bom.csv: same
+  DroneChirp-TXR_revB_by_hand.csv: same
+  DroneChirp-TXR_revB_consigned.csv: same
+  DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv: same
+  DroneChirp-TXR_revB_cpl_kicad_native.csv: same
+  DroneChirp-TXR_revB_gerbers.zip: DIFF 0
+  FABRICATION_NOTES.txt: DIFF 2
+  FOOTPRINT_CHECK.txt: DIFF 2
+  IMPEDANCE_TABLE.txt: same
+  PAIR_SKEW.txt: missing
+  PANEL_REQUEST.png: same
+  PANEL_REQUEST.txt: same
+  PLACEMENT_CHECKS.txt: same
+  PREVIEW_CHECK.txt: same
+  RELEASE_NOTES.md: DIFF 20
+  excluded_from_assembly.csv: same
+  gerbers: missing
+2026-12-18 12:16:39 done
