@@ -5317,3 +5317,21 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
     mv (tickets 9 and 10 are running on the old inode). Parity PASS.
   - **From here on,** every finish sets DRONECHIRP_FINISH_SEED (seedpost_n.sh does it), beside
     DRONECHIRP_FIX_NECKS=1 and FINISH_GEN = the run's gen. The release finish must be seeded.
+- **The release line's gen goes into main gen/ before the release finishes; main's gen/ was behind fr5n2's
+  (coordinator, 2026-12-17 18:19 by `date`).**
+  - **Main gen/ against fr5n2's run gen** differs in 11 files: lanes.py, placement.py, project.py,
+    rc3_lanes.json, rc3_place.py, rc3_slow.json, revb_plan.py, routing.py, silk.py, tidy.py and tune.py.
+    - All of gen/* is "forked" in the parity manifest, so the ECP5 is not affected.
+    - Main lacks TROM_RESERVE. With main's tune.py plus lane_tune.patch (cba7919ba6ad), fr5n2's re-laid trombone
+      goes 4.52 mm deep, out of its reserve (agent 24, lf_tests3). The release tune.py is fr5n2's plus lane_tune
+      (a213a08c4d3e).
+    - release_hug.sh lays silk from main's gen/silk.py, which lacks fr5n2's SILK_FARPAD.
+  - **The install** (after ticket 9 passes):
+    - Main takes the run gen's 8 package files and tune.py a213a08c4d3e.
+    - It keeps its own project.py (min_connection 0.127) and tidy.py (SNAP_GEOM, flag off, proven identical).
+    - Checked file by file against R1's gen, and by a plan test from main gen against a24s_fr5n2.
+  - **min_connection:** every finished .kicad_pro so far carries the routed board's 0.0 (s514's finish too).
+    - The finish stays as tested.
+    - release_hug writes 0.127 into the release copy and runs KiCad's DRC there. It must give 0 of every type,
+      reported against in/'s DRC.
+  - **R1 and R2** (fr5n2 517 and 518, seeded, with LANE_FINE and IN2 6.0) are queued after the install.
