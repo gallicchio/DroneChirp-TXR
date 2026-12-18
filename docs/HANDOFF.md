@@ -790,9 +790,12 @@ KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/
 
 ## 7. Bring-up items carried forward
 
-- **Lane skew, per board (2026-12-16):** the lane match passes its eps_eff corners at 4.7 of 5.0 ps (the midpoint
-  tune), because lane 0 carries about 15 mm more outer copper than lane 1. Measure lane-to-lane skew on the built
-  board through the LOOP paths before trusting the corners' margin.
+- **Lane skew, per board (2026-12-16; updated 2026-12-17):** the release line's lane match passes its eps_eff
+  corners at 2.7 of 5.0 ps, after T2 moved 6 mm a leg of TX0's lane length into In2 bumps and LANE_FINE trimmed both
+  lanes. The bumps' self-coupling (agent 23's 2-D estimate) makes lane 0 about 0.94 ps (0.5-1.2) faster than
+  pair_skew counts, which puts the physical worst corner at about 3.6 ps. No aim offset was taken. Measure lane-to-lane
+  skew on the built board through the LOOP paths (docs/BENCH_LANE_SKEW.md), and compare it with the pair_skew
+  nominal (+0.33 ps on ticket 9) less about 0.9 ps.
 - **GNSS injection, per board (2026-12-16):** G1_INJP's In3 row crosses under G1_D (0.034 pF, 3-D solve), which raises
   G1's injection by about 1.4 dB, with a static phase shift, against the schematic's R813/C827 values. Measure G0's and G1's
   injection amplitude and phase on each board, and calibrate from those, not from the schematic.
