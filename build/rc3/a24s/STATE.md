@@ -1410,3 +1410,409 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
   gate's reference-plane test (Phase 2), title-block date 2026-12-01 -> --date at the release hug; In2-In4 entries = floating
   pieces (REFCLK2_P 1 cell 3.94 fF = the log's 1/(wC) exactly; SQ_P 24-cell sliver 94.6 fF, first mode ~29 GHz) ->
   rc11/release_fr5l/cav_piece.py, cav_cell.py, cav_win.py). (3) moved_rows s514 vs s511 -> agent 23 (0 new runs/crossings).
+- 22:0x-22:2x coordinator queue after s514's acceptance (4cb5a5f): (1) pdn zxi rows DONE (rc11/release_fr5l/pdn/zxi8.py/.txt/.json,
+  zxi23_s514.py = agent 23's zxi.py with the json as argv, reproduces zxi.txt on s501 byte for byte; all 8 ports PASS to
+  10 MHz; committed by the coordinator 68f1136).  (2) return_vias patch rc11/rvpatch/rv_refplanes.patch f82f54b1e23e
+  (TARGET tools/launch_check.py, base 2ceb4cb6cbaf -> 51fac405190d; DRONECHIRP_RV_REFPLANES=1): identity unset/=0 on
+  s514 hw + un-hugged, s513, s511, RC2.1 hugged; on: s514 31 -> 27 (UNJOINED 5 -> 1: TX0_N In2<->In3 refs In1/In4, its
+  GND via (16.37,30.53) not on In4; RC2.1 has the same TX0_N item), s511 32 -> 28, RC2.1 40 -> 38.  Sandbox tree
+  rc11/rvpatch/tree (symlinks + the patched copy).  (3) release script rc11/release/release_hug.sh RUN DATE [OUT]
+  (silk pass with RELEASE_DATE, hug --date, verify/check, STAMPS check, audits, gates, render); test GATES=0 on s514
+  -> rc11/release/test_s514: STAMPS OK (title block and silk 2026-12-16), hw = the dry run's hw except the date and
+  silk uuids.  (4a) Phase 2 list rc11/phase2/P2_LIST.txt (p2list.py + p2notes.py): gen/ needs the release DATA
+  (rc3_slow, rc3_lanes) + 3 CODE hunks from the release gen (C280 "none", C280 GND island row, IN2_POURS TX1 stem).
+  Sent to main; the reproduction test (gen_p2 + a24s_p2rep / a24s_p2raw) proposed, not started.
+- 22:59 p2rep / p2raw DONE (gen_p2 v1 = gen/ + 3 hunks; superseded by the coordinator's (a)/(b) rule): p2rep vs a23f_b507k's
+  rails 1 A-only / 22 B-only (+3V3 5, +3V3_RF 12 round U416/U417 (66-80, 82-94), ISNS_PLL, SPI_SCK, SQ_N 2, U301-D_N; A-only
+  TX_EN_3V3 F (51.1-51.86, 82.15)); p2raw 134 / 70.  So gen/'s ungated code is not inert at the rails (rc11/phase2/cmp_b507k_*).
+- 23:00 gen_p2 v2 (rc11/phase2/mk_gen_p2v2.py; v1 kept as gen_p2_v1): the release gen (runs/a23f_b507k/gen) with (b) the bulge
+  files (board, edge_plan, outline, pairs, router; routing.py's bulge hunks only, release's v3 NOSTACK key), routes.py
+  (bulge + FEED_SNAP), silk.py (SILK_FIX, bb9007f), board_info.py (NETLIST, 4bd46f5), lanes.py (via-A guard, inert: the plan
+  carries via A), (c) the 7 schematic-side files from gen/.  28 a / 10 b / 7 c; md5 list gen_p2_md5.txt (5df9ceb31ebe);
+  table gen_p2_table.txt.  Finding: the finish (tools/rc3/*, sys.path M/gen) ran the MAIN gen/, not the release gen: s514's
+  finish read gen/'s silk/tidy/stitch/placement/tune/board_info/outline.  gen_p2 holds gen/'s silk, board_info, outline
+  (and tidy/stitch/placement/bank/rev are md5-equal); tune differs by its default only (finish.sh exports 6.3); the finish's
+  constants dump (finish_consts.py, finish env): gen/ vs gen_p2 differ in decap_plan.PH_SITES, rc3_place.NEAR,
+  rc3_supply.GND_ISLAND_TRACKS/POURS only, none read by a finish script (grep); gen_p2 vs rel: new names only.
+  p2v2.sh 3270156: a24s_p2v2 3271304 (rails vs b507k), a24s_p2v2fr 3272635 (full route SEED 514 vs s514's routed board),
+  a24s_p2ctl 3273941 (release gen, same env: is the route repeatable?).  schgo.sh 3276865 waits for cores, then schtest.sh
+  (gen/schematic.py --rc3 11 from gen_p2 and from the release gen vs frozen_hw_rc3_11).
+- 00:4x (12-17) gen_p2 v2 tests DONE.  p2v2 rails = a23f_b507k 22849/22849 (0/0).  p2v2fr (gen_p2, s514 env, seed 514) vs
+  s514's routed board: 24102/24102 but 2 silk ident texts (date 2026-12-16 -> 12-17, built after midnight); p2ctl (release
+  gen) the same 2; p2v2fr vs p2ctl 0/0 (cmp_p2v2fr_vs_p2ctl.txt).  code_md5 vs s514: p2ctl tools/launch_check.py only;
+  p2v2fr the 17 non-(a) gen files + launch_check.py.  convergence.tsv rows added.
+- INCIDENT (mine): schtest.sh's tree_rel symlinked build/; the release gen's schematic.py has no DRONECHIRP_RC3_OUT, so its
+  runs wrote build/rc3/frozen_hw_rc3_11/lib: 23:20 (rmtree + partial build, died on gen/vendored) and 23:37 (rebuilt from
+  hardware/lib + additions, no Infineon_TSLP-2-20, exit 1 at the library check).  Agent 23's 00:34 launch died on it; the
+  coordinator restored lib/ from s514's copy and committed the set (eec8b9f).  Rule: no scratch tree symlinks build/.
+  tree_p2 / tree_rel removed.  Redone as rc11/phase2/schiso/: mktree.sh (copies only, 0 symlinks), guard.py (audit hook:
+  writes, deletes, mkdirs, renames and subprocess paths outside the tree refused; tested), schiso.sh 3319009: p2 exit 0,
+  0 refusals, all 129 files identical to frozen_hw_rc3_11 but the date line of checks/netlist.net (line 5) and
+  checks/erc.json (line 4); netlist_same IDENTICAL.  rel exit 1, 0 refusals: the library check (RF360_SMD1713-10P changed:
+  the release's schematic.py lacks revision 10's rc3_changed; its footprints.py has no TSLP-2-20), before any sheet.
+  The release gen's schematic side is commits of 12-01..12-09 (pre revision 10, 91e7960).  frozen_hw_rc3_11 clean vs git.
+- 00:5x (12-17) coordinator: gen_p2 installed (9c6c2d9); Phase 2 remainder committed (02e8019: flags list, 10 gate files
+  rc11/phase2/gate_tools.txt, cavity K=24 default rc11/phase2/cavk: identity old-unset = new-K8, old-K24 = new-unset).
+  fr5m patches in rc11/fr5m/ against base = gen/ at 9c6c2d9 (base_md5.txt), patches/ with TARGET headers, all git-apply clean:
+  tune_trom_reserve (agent 23's, c3dda96e48fc), rc3_place_near_audit (DRONECHIRP_NEAR_AUDIT; near_id.py: off = installed,
+  on = pre-install NEAR row for row), routing_nostack_nm (DRONECHIRP_TRACK_NOSTACK_NM, v4 key), silk_farpad (agent 23's,
+  b77729ea9c1e), rc3_lanes_in4_tab (data: in4_polys[0] tab y 30.0 -> 30.95).  silkmv/rc3_slow.json: R455's S_TRIG F rows
+  (66.6,147.8)-(66.4,148.0)-(66.4,149.5)-(66.8,149.9) -> one row (66.6,147.8)-(67.0,148.0) (the moved pad; else a dangling
+  stub).  place/moves_silk.json (C430 +0.55, R455 -2.0; place_moves: 0 hole failures).  fingen/: DRONECHIRP_FINISH_GEN on
+  13 tools/rc3 scripts (finish_gen.patch) + clean_drc.py separately (the no-patch rule); fingen_id.py: AST equal to base
+  once the gate is stripped, all 14.  Not covered (still the live gen/ under the flag): tools/*.py gates, sim/, podfix.
+  Runs: a24s_m0fr 3327722 (driver 3326096): gated code flags off, full route 514 vs p2ctl.  a24s_m1pt 3330720 (driver
+  3329121): fr5m without Q2_SIDE (gen_m1, placement_silk_only, 5 fr5m flags on) plan test + standing lines + plan_gates.
+  Waiting: agent 23's Q2_SIDE v2 (revb_plan rows + R114/R113/R116 moves) about 02:05.
+- 02:02 a24s_m1pt (fr5m less Q2_SIDE; silk moves on) DONE: SLOW ROW REFUSED 16 (b507k 0); REFUSED total 675 vs 659; lanes:
+  LOOP0 only differs (35.0 -> 43.0 mm, via pair (19.10,72.80) -> (20.40,78.00)) once timing is stripped; kicad_rails 85
+  vs 81; plan_drc 1 (hole_to_hole GND vias (20.00,72.25)/(20.00,72.20)); gates_planned the same 5 FAIL as b507k.  Only
+  C430 and R455 moved (fp_diff).  Cause: the fan-out runs before the lanes and the slow rows; C430's moved pads take new
+  via spots ((21.90,73.80) GND, (23.50,74.10)/(23.72,72.65) +3V3), the next fan-outs shift (a GND via at (18.90,72.60) on
+  LOOP0's old via spot), LOOP0 re-plans and walls in S_REF_MON, Q504-G, FF_EN_A, FF_NTC_A_P, S_ALERT_N rows; SNS_SDA's
+  rows refused by C430's own vias; R455.2's fan-out via (67.70,146.60) on S_TRIG's B rows (2 refused).
+  fr5m_pt.sh: lane diff now strips "(N s)".  a24s_m2pt 3388453 (driver 3386814): the same less the moves (placement 10f12,
+  base rc3_slow) to confirm.
+- 02:4x coordinator housekeeping: the 14 untracked docs/images/sim/pi_dc_pod_rc3_a24s_{fsoff,fson}_*.png (FEED_SNAP's dc
+  runs) moved to rc11/feedsnap/figs/.  RULE: --plots (or an explicit image path) on every sim call.  gnss_splitter.png
+  (tracked, my 12-11 revision 10 run) committed with sim/gnss_splitter.py by the coordinator.  Reported fr5m m0fr/m1pt.
+- 02:4x coordinator: C430's move DROPPED (TP412 loses its name).  R455's 2.0 mm N silk move superseded: R455's fr5m site is
+  plan (75.6,145.2), north of J301's bridge slot (agent 23's design: tie via and S_TRIG end via planned; its jk3 and
+  a23f_fr5m judge it).  I am fr5m's INTEGRATOR: agent 23 sends build/rc3/a23/s6/pkg_fr5m (revb_plan v2c, LOOP0 pin row, In4
+  tab, S_TRIG/R455 tie, TROM_RESERVE, SILK_FARPAD, placement 10f13 less C430) after its q2v2cp, jk3, a23f_fr5m report; then
+  fr5m = 9c6c2d9 + my 4 gated patches + that package, one plan test with the standing lines.  m2pt = the no-moves reference.
+  finish_gen: AST identity not enough: rerun s514's finish with FINISH_GEN = runs/a24s_r10s514/gen (+ clean_drc's patch);
+  16_fields must equal s514's item for item.
+- 02:50 a24s_fg514 3421794: rc11/fr5m/fingen/fg514.sh in fgtree/ (mkfgtree.sh: copies only, 0 links into build/; tools =
+  working tree's (16 steps' scripts = s514's finish, all mtimes before 12-16 20:15) + both patches (= fingen/new by md5);
+  gen = 9c6c2d9; FINISH_GEN = the tree's copy of runs/a24s_r10s514/gen (48 files by md5); s514's finish env).  Guard:
+  fingen/guard/ (fghook audit hook via sitecustomize for system/em Python and AppRunG/kgo.py for KiCad's through
+  KICAD_APPRUN/KICAD_PYTHON): writes/deletes/mkdir/rename and subprocess args under ~/pcbs outside the tree REFUSED (probed
+  in all three Pythons, harmless targets); logs READ-OUT, MISSING, GEN (which gen each script read).  Report fg514.report.txt.
+- 02:52 a24s_fg514 try 1 (3421794) stopped at retune (exit 2): gen/tune.py imports rf_lines from ROOT/sim, ROOT =
+  dirname(FINISH_GEN); the tree held the run's gen/ alone.  So FINISH_GEN must name a gen/ inside a whole run tree
+  (runs/R/gen: launch.sh's sim/, build/ beside it).  ends content = s514's (boardcmp 24177/24177 0/0); its md5 differs run
+  to run (item order: b539d45d93ee, ce438eda9f8b, s514's da8e4cceff93): byte md5 is not the judge, boardcmp is.
+  02:54 try 2 (3426739): the whole runs/a24s_r10s514 tree copied into fgtree (by md5, 0 links into build/).  3_tune and
+  4_tp = s514's by boardcmp (24201/24201, 0/0); tune's log = s514's but for times and temp paths.  GEN reads so far: only
+  the FINISH_GEN copy (retune 8, move_part 3, gnd_islands 2); 0 REFUSED, 0 READ-OUT, 0 MISSING.
+- 03:07 a24s_m2pt DONE (fr5m less Q2_SIDE and the moves: NEAR_AUDIT, TRACK_NOSTACK_NM, TROM_RESERVE, SILK_FARPAD on, In4
+  tab, placement 10f12): every standing line = a23f_b507k: REFUSED 659 = 659 (SLOW ROW 0; ROW VIA REFUSED R506.1, R540.2
+  and the L289 leg tie as b507k), lanes identical (12), kicad_rails 81 = 81, plan_drc 0, planned gates the same 5 FAIL
+  (dc pdn cavity checks jlc; checks' 9 the same), heater_tj/thermal/sealed/zone_pieces PASS.  The no-moves reference.
+  Integration dry run: mk_gen_fr5m.sh gen_fr5m_dry on agent 23's pkg_fr5m (02:44): checks pass (gen_pkg = base + new/,
+  tune/silk = my TROM_RESERVE/SILK_FARPAD targets, rc3_lanes = my In4 tab + the LOOP0 pin row); OUT vs gen_pkg differs in
+  rc3_place.py and routing.py only.  Waiting for agent 23's package report.
+- 03:2x-03:5x finish_gen findings.  ctl_pll (3448604): widen_net's pll step on s514's OWN 5_islands bytes != s514's 6_pll
+  (3 +3V3_PLL widths); on fg514's input != fg514's 6_pll (3 widths): the finish is not item-for-item repeatable even
+  unpatched (new pieces get random KiCad UUIDs; DRC names one of overlapping items by them; widen_net reads no gen file).
+  stepctl (3449674; driver stopped 03:5x for bell's load, steps 1-9 run): each step under FINISH_GEN on s514's own input
+  vs s514's output: ends, kelvin, tune, tp, islands, cml, spread, stitch = s514 by boardcmp (stitch byte-identical), pll
+  3 widths (the noise).  GEN reads only from the FINISH_GEN copy (retune, move_part, gnd_islands, stitch_rc3).
+- 03:4x coordinator: bell at load 35: one kicad-cli of mine at a time, cores_ok 4 before each, taskset 4-core slice.
+  guard/AppRunG: every kicad-cli through flock ~/.cache/a24s_kicad_cli.lock + cores_ok 4 (clean env: under KiCad's
+  Python cores_ok's python3 dies; fixed 03:53 after seedchk's wrappers looped) + taskset -c 28-31; Python passes
+  through unguarded when FG_TREE is unset (plan tests).  fr5m_go.sh sets KICAD_APPRUN to it.
+- 03:5x coordinator: seeded A/B/C approved as finish_gen's bar (if seedchk passes); B's gates rows may differ only where a
+  gate tool reads the live gen/ (list by tool).  Package: wait for agent 23's A (Q2_SIDE v2c9 + LOOP0 pin v8 + CLK_Q2 box)
+  or B (neither); mk_gen_fr5m.sh OUT PKG V (new_V, md5_V.txt, gen_pkgV; placement A 078ebf17fab0, B PLF_MD5): dry runs
+  pass for both (B placement 4a5637022ea1, rc3_lanes = my In4 tab 9a259321dfa8).  fr5m_go.sh V MD5LIST [PLF_MD5].
+  Follow-up after A/B/C: KIID seed standard in finish.sh (gated) vs widen_net picking by geometry: which is smaller.
+  UUID-keyed logic is in 8 finish scripts (clean_drc 34 sites, grow_vias 11, fix_vias 10, widen_net 4, stitch_rc3 4,
+  spread_fast 2, fence_vias 2, join_ends 2): seeding (finish.sh + a launcher) is the smaller.
+- seedchk (3473375): join_ends seeded twice = 45ddbb5bec45 both (byte-identical); its widen_net pair hung on the wrapper's
+  cores_ok, stopped 03:53.  kgo.py now seeds per invocation (FG_KIID_SEED + crc32 of script and args' basenames: one seed
+  for all would repeat join_ends' UUIDs in retune).  seedchk2 (3484650) waits for fg514 to end (one kicad-cli at a time).
+- 04:12 seedchk2 PASS (seeded widen_net pair a2e458bdd8e0 twice).  fgab 3494998 RUNNING: A/B/C seeded finishes of s514
+  (pinned A 22-23 / B 24-25 / C 26-27; kicad-cli one at a time through AppRunG's lock on 28-31).  04:19: ends A = B = C
+  byte for byte (c05d7beb2583).  seedfin 3505772 queued after fgab: finish_seed.patch (984a779a1a68: finish.sh gate
+  DRONECHIRP_FINISH_SEED, new tools/rc3/seeded.py + seeded_apprun; seed/new/) in fgab_S1/S2 (mkfgab.sh S1/S2): seeded
+  finish twice byte-identical per step; flag off ends/tune/tp vs s514 and fgab_A by boardcmp.
+- 04:1x coordinator + agent 23: fr5m = package B (q2v2c9 refused 6 slow rows): no Q2_SIDE, no LOOP0 pin; 10f13 =
+  4a5637022ea1 (10f12 + R455 only).  agent 23's a23f_fr5mB = b507k on the three lines, J301 bridge 4 GND vias.
+  gen_fr5m = mk_gen_fr5m.sh gen_fr5m pkg_fr5m B (md5_B.txt e9ab919d73c6; gen list 734124ad8980).  04:17 a24s_fr5m
+  3507989 (driver 3506060, fr5m_go.sh B; whole job taskset 18-21; KICAD_APPRUN = AppRunG): flags NEAR_AUDIT,
+  TRACK_NOSTACK_NM, FEED_SNAP, TROM_RESERVE, SILK_FARPAD.  fr5m_post2.sh queued: bridge.py (my copy), lines vs a23f_fr5mB,
+  rails boardcmp vs a23f_fr5mB / m2pt.  Seeds if clean: r10_seeds_m.sh (r10_seeds_l + fr5m flags checked vs GEN, SLICES
+  per seed, cores_ok 2, KICAD_APPRUN lock): SEEDS 515 516, BASE a24s_fr5m, PLAN_MD5 bc9b73de3d88.  Their finish needs
+  finish_gen installed (retune reads gen/tune.py: TROM_RESERVE; clean_drc's tidy_silk reads gen/silk.py: SILK_FARPAD) with
+  FINISH_GEN = runs/R/gen and DRONECHIRP_TROM_RESERVE/SILK_FARPAD in the finish env, and tools/rc3/placement_rc3_10f13.json.
+- 04:54 a24s_fr5m CLEAN (coordinator accepted 05:0x): REFUSED 659 = b507k = a23f_fr5mB, no line differs; lanes identical
+  (12); kicad_rails 0 rails / 81 = 81; plan_drc 0 (and 0 with s514's 16_fields rules); J301/J201 bridges 4 GND vias, nothing
+  foreign; planned gates = b507k's (same 5 FAIL, same 9 checks FAILs).  Rails vs a23f_fr5mB = exactly m2pt-vs-b507k's
+  items (my 3 flags) less the In4 strip zone.  10f13 installed by the coordinator (d5e70d2).
+- 04:59 a24s_r10s515 (PGID 3532648, slice 18-19) and 05:03 a24s_r10s516 (3539904, slice 20-21; fr5m_s516.sh: 516's first
+  cores_ok 2 read busy 36): s514's flags + fr5m's five, gen_fr5m, BASE a24s_fr5m.  seedpost_m 3536948 / 3543470 and
+  seedrep 3536970 / 3543526 wait.  Coordinator: the finish takes finish_gen (option a; no tune+silk-only gen install:
+  placement.py/rc3_place.py differ); send finish_gen + clean_drc patches with fgab's summary when A/B/C passes, and
+  finish_seed.patch too if seedfin passes by then.
+- 07:0x fr5m seeds 515/516 ROUTED (0 nets / 0 links in pieces, ~5160 s); convergence rows added; rchk.sh (lanes_same vs
+  a24s_fr5m, plan_drc routed) running.  fr5n (agent 23's package A2, coordinator-approved: 2 seeds after a clean plan
+  test, finish through finish_gen): gen_fr5n (mk_gen_fr5n.sh; md5_A2.txt 52f00acca163, list 30e4724e9886, placement
+  10f14_q2 078ebf17fab0), plan test a24s_fr5n 07:03 (fr5n_go.sh, pinned 18-21, + Q2_SIDE; post2 vs a23f_fr5mA2 / a24s_fr5m).
+  fr5m_pt.sh: plan_gates now whole under the kicad-cli lock (fill_planned/sealed_gate bypass AppRunG).  A/B/C through
+  11_grow byte-identical.  Coordinator: new release blocker min_connection 0.0 (C447.1 0.064 mm neck on every finished
+  board); agent 23's fix_necks.py + neck_gate to come (in line if installed in time, else a post step); hold nothing for it.
+- 07:2x coordinator correction: C447.1 is joined (its stub ends inside R463.2's pad); the release blocker is withdrawn.
+  Standing: LOOP1_P's via touch (fab-dependent length) and 7-10 connection_width items per board at min_connection 0.127;
+  fix_necks continues as a gated finish step; hold nothing for it.  fr5n_seeds_go.sh (seeds 517/518, r10_seeds_n.sh,
+  seedpost_n.sh: FINISH_GEN + PT 10f14_q2 + Q2_SIDE) ready, launched by hand after a24s_fr5n reads clean.
+- 07:4x A/B/C PASS on all 16 steps (byte-identical A = B = C; fields 6d05c7); B's finish steps read FINISH_GEN only;
+  gate tools read the tree's gen; heater_tj_plate.py (system py3.14) reads MAIN's gen/sim/tools in every tree (noted to
+  the coordinator).  finish_gen.patch 3097ec7942ea + finish_gen_clean_drc.patch 8972438232f3 sent for install (apply on
+  f414280).  Gates rows pending (fgab.txt).  fr5n seeds a24s_r10s517 (3630788) / 518 (3633284) routing since 07:37.
+- 07:4x finish_gen installed by the coordinator (65bc7cb).  fgab done 07:43: 16 steps A = B = C; gates rows differ only by
+  tree name / a runtime; thermal gate ERROR in all three trees (no build/ outputs); A's 15_clean log orders the three
+  zones_intersect joins differently from B/C (KiCad DRC report order; boards identical) -- sent.  515/516 finishes
+  started 07:43 UNSEEDED, re-pinned 14-15 / 16-17 (were on the fr5n route slices); FINISH_GEN verified by running
+  retune.py's installed sys.path header under each run's env (tune/silk from runs/R/gen, TROM_RESERVE/FARPAD True).
+  Finish queue (rc11/fr5m/fq_run.sh, two slots, ticket order, ~/.cache/a24s_fq_1217): 1 = 515 and 2 = 516 (fq_hold.sh),
+  3 = seedfin S1 (+ flag-off), 4 = seedfin S2 (seedfin2.sh 3642508), 5 = 517, 6 = 518 (seedpost_n requeued; seedreps
+  relaunched).  The first seedfin (3505772) started S1/S2 at 07:43 and was stopped 07:45 with its group; its partial
+  outputs removed.  fgtree pruned (827 MB).  Follow-up (later): gate tools onto the run's gen.
+- 08:4x-09:1x  fix_necks installed (60db4db: finish.sh 73dfdbc011ff, gates.sh 928c7691175c, min_connection 0.127).
+  seedpost_n.sh exports DRONECHIRP_FIX_NECKS=1 (tickets 5/6 read it at exec).  fr5m 515/516 (old finish.sh, no flag):
+  necks_rerun2.sh 3670308 / 3670327 wait for each seedpost group, take its slot by blocking flock, run finish.sh
+  f_a24s_r10s51x_necks from f_a24s_r10s51x/14_cav clean,fields FIX_NECKS=1 (finished board f_..._necks/2_fields; first
+  pass untouched), then seedpost's tail + seedrep_n.sh under post/f_r10s51x_necks.*; agent 23's S6 watcher confirmed.
+  seedrep_515/516 (first pass) stopped.  finish_seed rebased: fingen/seed2/finish_seed.patch 9ab3d00c3589 (finish.sh
+  73dfdbc011ff -> 1dbdc3cd5021); fgab_S1/S2 rebuilt (working tree tools + seed2; gen = run gen); seedfin_job.sh with
+  FIX_NECKS=1 and FINISH_GEN.  vtypes: routed KiCad violations s514 33, 515/516 32, 517/518 34 (+2 GND B.Cu stubs of
+  R720.2/R721.2: refill drcfix removed their vias, LOOP0_P's straight B.Cu leg tilted 0.086 mm by the post-first-pass
+  join of the plan's 0.088 mm gap at (48.48,90.286)/(48.50,90.20); fr5m joins the diagonal instead) -- sent.
+- 08:5x-09:0x  snap_ends UUID-order root cause confirmed (tidy.snap_ends: the first loose end in GetTracks() order, = the saved
+  file's UUID order, moves; fr5n's LOOP0_P straight leg 40aab82e (#6372) before the diagonal b0841589 (#6376); fr5m's
+  diagonal first).  Coordinator: draft gated DRONECHIRP_SNAP_GEOM -> rc11/snapgeom/snap_geom.patch 540f0a4aee6f (gen/tidy.py
+  d9e920b0b999 -> 524e093266da; apply --check OK); unit test (ut/): off = base bytes, audit = base bytes (16 choices on
+  517's first pass), geom moves the diagonal (the leg's move blocked by the two GND vias).  Route tests via sg_route.sh A
+  (p2ctl gen + patch, flag off + AUDIT, seed 514, 26-27 -> a24s_sg0 vs p2ctl) and B (gen_fr5n + patch, flag on, seed 517,
+  12-13 -> a24s_sgn517 vs 517), each waiting cores_ok 4 (lower priority than the finishes).  Results: snapgeom/out_{A,B}/log.txt.
+- 09:3x-09:5x  snap_geom route tests: A (a24s_sg0, off + audit) = p2ctl 24102/24102, 22 of 75 snap_ends choices differ
+  (all "shorter track", none refused); B (a24s_sgn517, on, fr5n 517) LOOP0_P diagonal moved, R720/R721 GND vias kept, no
+  drcfix lines, plan_drc --all 32 (= fr5m); 19 changed ends vs 517; pair_skew vs 517: 5 of 22 changed, largest TX clock
+  lane 0 +0.44 ps.  Accepted.  C (a24s_sg514g, on, p2ctl gen/env, seed 514; PGID 3727394 from 09:47) + sg_c_post.sh
+  (pair_skew vs p2ctl, skew/).  After C: snap_geom.patch for install, flag off (coordinator).  fr5n2 takes agent 23's
+  join_ends (A3), not snap_geom.
+- 09:57-10:0x  515/516 first-pass finishes ended (gates: DRC 0, necks FAIL 3 as expected, pair_skew PASS); necks reruns
+  took slots 2 (516, 09:57) and 1 (515, 09:59).  fr5n2 approved: gen_fr5n2 (mk_gen_fr5n2.sh; list 04a773f316fa) =
+  runs/a23f_n2s517/gen (45/45) -> a23f_n2s517 adopted as fr5n2 seed 517; plan test a24s_fr5n2 (fr5n2_go.sh, 3737741, 12-13);
+  seed 518 -> a24s_n2s518 (r10_seeds_n2.sh) after it.  Queue reordered: fr5n 517/518 tickets 5/6 stopped (3642758/88,
+  seedreps 3642773/803) and requeued as 7/8 (3740196/3740236, seedreps 3740219/3740253); fr5n2 gets 5 (a23f_n2s517,
+  queued once the plan test is clean) and 6 (a24s_n2s518).  phase2_flags.txt updated (FIX_NECKS, FINISH_SEED, SNAP_GEOM).
+- 10:2x-11:0x  515/516 necks reruns done (f_a24s_r10s51x_necks/2_fields): DRC 0, necks PASS, but pair_skew FAIL (loop line
+  lane 1 +10.86 ps): fix_necks GAP-opened LOOP1_P's via neck at (87.2,82.0); tune had matched LOOP1_N to the short-cut
+  (17.04/17.24 mm; p2ctl walks 19.06/19.06).  Coordinator ruling (a): fix_necks follows the pair_skew walk + before/after check
+  (agent 23 patching).  HOLD: tickets 5-8 and the necks2 reruns wait for build/rc3/a24s/fixnecks_v2.ok (hold_fq.sh; tickets
+  7/8 chain on started.6); necks_rerun3.sh 3778846/3778861 -> f_a24s_r10s51x_necks2.  Ledger finish rows for 515/516 added.
+  fr5n2 plan test a24s_fr5n2 clean (= a23f_fr5n2 0/0; vs fr5n only LOOP0's 2 joined tracks); ticket 5 = a23f_n2s517 queued
+  (hold_fq 3796517, seedrep 3796569); seed 518 a24s_n2s518 routing (3799250, 20-21) via fr5n2_seeds_go.sh (3796298), which
+  queues ticket 6 when routed.  Route C done (46/46 = A's 22 ends + 2 GND fills; plan_drc 33 = p2ctl; pair_skew max +0.03 ps);
+  snap_geom.patch 540f0a4aee6f sent for install flag off.  seedfin S1/S2 running (tickets 3/4 since 10:25/10:30).
+
+## 12:5x (pod agent 24)
+- fr5n2 seed 518 routed 12:00 (a24s_n2s518): KiCad 0/0, lanes_same 12/12 vs a24s_fr5n2, REFUSED 659 = plan test, plan_drc 0 (32 KiCad violations, = a23f_n2s517's). convergence rows r11-fr5n2 for a24s_n2s518 and a23f_n2s517 (adopted seed 517). Ticket 6 queued 12:01 with fix_necks 4cc5341072fd (queue log); seedrep_n2s518 relaunched on ticket 6's PID 3867706 (the first one ended at once: hold_fq had exec'd, no PID; its stub report kept as post/f_n2s518.report.premature_1201.txt).
+- Ticket 5 (a23f_n2s517) started 12:49 slot 1; necks2 515 started 12:56 slot 2 (its log: fix_necks.py 4cc5341072fd, finish.sh 4ffcc62437f6). 516 necks2, tickets 6, 7, 8 waiting.
+- seedfin (S1/S2, done 12:56): byte-identical 1_ends..14_cav; 15_clean/16_fields differ (c56f44cbc455 / 3e39c95b3ed4), boardcmp 24828/24828 0/0, same UUID set: fix_necks builds its targets in KiCad's DRC JSON order (varies run to run), the seeded generator hands UUIDs out in fix order. gates.txt differ only by tree name and run time. Flag off: ends/tune/tp = s514 = fgab_A by boardcmp (0/0), no "seeded" line. pair_skew/thermal/dc/pdn/jitter/power_vias_dc/checks.input ERROR in the trees: tree named fgab_S1 (PAIRS_BY_BOARD key) and build/budget.json (untracked) missing.
+- Coordinator 12:5x: agent 23 adds the sort as fix_necks v2e (ungated); after its install rerun seedfin as S3/S4, trees rebuilt, named DroneChirp-TXR inside their folders.
+- Prepared: fingen/seed3/finish_seed.patch 1422063e9b15 (seed2's body, header rebased: finish.sh 4ffcc62437f6 -> 4bebee762652; git apply --check OK at 71140ca); mkfgab3.sh (tree fgab_X/DroneChirp-TXR, seed3, budget.json copied; test build 12:56 OK, pair_skew in it measured 26 pairs on S1's 16_fields, then removed); seedfin_job3.sh; seedfin3.sh PGID 3892596 waits for fingen/v2e.go (write it after checking the installed fix_necks md5), then builds S3/S4 and queues tickets 9 (S3 + flag-off) and 10 (S4).
+- Pruned fgab_B, fgab_C (~975 MB). fgab_A kept (seedfin3's flag-off compare); fgab_S1/S2 to prune after seedfin3.
+- 12:58 queue reorder (the coordinator): S3/S4 ahead of fr5n 517; fr5n 518's finish dropped (agent 23 dropped its S6). seedfin3 relaunched as 3893665 with S3/S4 = tickets 7/8; fr5n 517 requeued as ticket 9 (3893667, slice 14-15, same env), seedrep 3893692; ticket 8 (518) and its seedrep stopped. Order now: 5 (running), 6, [516 necks2 polls slots], 7 S3, 8 S4 (both after v2e.go), 9 fr5n 517. v2e's md5 comes from the coordinator at install.
+- 13:15 v2e installed (aee3b05, fix_necks 98c8d74facfd, checked) -> fingen/v2e.go; seedfin3 built fgab_S3/S4/DroneChirp-TXR (tools = main + seed3, fix_necks 98c8d74facfd, budget.json) and queued tickets 7 (S3) and 8 (S4). fnver_watch (3910118) notes each finish's fix_necks version by its clean log's fix order into its post file.
+- 13:5x necks2 done: 515 (v2d by order) 4cfbbdece529, 516 (v2e by order) 688a8858a397; gates = s514's but necks (new row PASS); pair_skew PASS, loop line lane 1 -1.11 (first -1.12); 2 of 26 pairs moved <= +0.01 ps. Tables in rc11/fr5m/necks2_cmp/ (gtab_51x, skew_51x_first_vs_necks2, cmp_51x_first_vs_necks2). convergence finish rows added. Reported.
+- Ticket 6 (a24s_n2s518) started 13:47 slot 2; ticket 5 in slot 1.
+- 13:5x fanout_moves.py tie fix (coordinator): same depth -> nearest the pad, then lower (x, y) (then fewest pads); d8e9242fec2c -> 0db9eb5af7ca (old kept as rc11/fr5m/necks2_cmp/fanout_moves.orig.py). Rerun old/new on all 34 pairs (necks2_cmp/fm_tie/summary.txt): 7 differ, all C289.2: s514 -> 515/516 now 0 moved; pp10/pp11 -> s502, s504, s507, s510, s514 gain the C289.2 row (+1, low-noise) because pp's chain had only the far via (the router's 0.15 mm B.Cu stub to the nearer via (50.4,89.1) is on the routed boards); 515/516 (all passes) unchanged at 10. So s514 = fr5m = 10 (1 low-noise) under the fixed tool. List of order dependencies: a24s/order_deps.txt.
+- 14:0x pruned fgab_S1, fgab_S2 (~1 GB; seedfin.txt keeps the result). fgab_A kept for seedfin3's flag-off compare.
+- 14:5x ticket 5 (a23f_n2s517) finished 14:50 (v2e by order): pair_skew FAIL on the lane row's eps-corner range [0.1, 5.4] (nominal 0.03; corners -5.43..+4.33; s514 -4.73..+4.51 -> [0.3, 4.7]); recommended a tune lane target at the corner range's centre (+0.55 ps lane 0 here). R720/R721 on it: track + via each + 2 spokes, fix_necks untouched. Convergence row r11-fr5n2 finish. S3 (ticket 7) started 14:52 slot 1.
+
+## 15:4x lane-tune patch (the coordinator: LANE_FINE, then T2 = DRONECHIRP_LANE_IN2_MM)
+- lane_fine.patch b0dba1ec8660 (tune.py e4ae8d5f9f73 -> d815c7d4e2c2): Test 1 identity PASS (s514 2_kelvin, seeded retune, genb vs genn flag off: b5a9c4efcc17 both); Test 3 PASS (s514 flag on: lane 0.38 -> 0.49 ps, corners [0.3, 4.7] -> [0.4, 4.6]; skewcmp vs off: 0 of 26 pairs' skew moved; only TX0/TX1 legs +1.63/+1.52 ps each, both legs equal).  rc11/lanefine/lf_tests.sh, out/.
+- lane_tune.patch 07fd243ed228 (tune.py e4ae8d5f9f73 -> cba7919ba6ad; fr5n2's c3dda96e48fc -> a213a08c4d3e): LANE_FINE + DRONECHIRP_LANE_IN2_MM (T2).  git apply --check OK at 6bdd3ba.
+- T2 dry run on f_a23f_n2s517/2_kelvin (probe/n2_in2only.log): 3 TX0 F.Cu trombones recognised and taken out, P -23.583 / N -23.583 mm, straights restored (P one 11.973 mm track); 4 coupled In2 bumps, +6.000 mm a leg (room 7.10): east 0.845 at KiCad (45.80, 55.15), east 0.845 (45.80, 53.15), west 0.710 (45.30, 49.79), west 0.600 (45.30, 47.79); In3 under them R_GA 0.85, SNS_CML 0.69, +2V8_GNSS 0.58, SZG_SDA 0.48 mm.
+- Ticket 9 = the combined re-finish (both flags, IN2 6.0): runs/a24s_n2s517t2 (a23f_n2s517 + lane_tune.patch), slice 18-19, unseeded; seedrep -> post/f_n2s517t2.report.txt.  Ticket 10 (fr5n 517) behind it.
+- lf_tests2.sh (after lf_tests): both-flags-off identity on s514 and fr5n2 517 tune steps, then n2_t2 (T2 + FINE tune-step preview).
+- 16:1x lf_tests/lf_tests2 done: identity with both flags off byte-identical on s514 (b5a9c4efcc17) and fr5n2 517 (= n2_off f0a51912d070); n2_off reproduces f_a23f_n2s517's 3_tune (0.0 [0.1, 5.4] FAIL); n2_on (LANE_FINE only) 0.56 [0.4, 4.9] PASS (worst corner 4.89); n2_t2 (both, IN2 6.0) 0.33 [0.2, 2.7] PASS, half-spread 2.70 = agent 23's model; re-laid trombones 3.90 + 3.90 + 0.72 deep (+15.96 mm a leg vs 23.58 removed); skewcmp vs n2_off: TX0 skew +0.01, every other pair 0.00.
+- 16:07 ticket 6 (a24s_n2s518) ended: 16_fields a10ba6b8fadd; lane row as 517 (0.03 [0.1, 5.4] FAIL); gates = f_a23f_n2s517's; v2e; R720/R721 = 517's; ledger row added.  Ticket 8 (S4) started 16:07 in slot 2; ticket 9 waits for a slot (S3 in slot 1).
+- 18:04 seedfin3 done: S3 = S4 byte-identical 1_ends..16_fields (256fbc43ac77), FIXED order same (v2e), pair_skew measured PASS, gates differ by path and run time only; flag off = s514 = fgab_A (0/0).  finish_seed.patch 1422063e9b15 sent for install (apply --check OK at 1c9acc2).  fgab_S3/S4/A pruned (keep_S3S4/ kept).
+- 17:28 ticket 9 started (slot 1); its 3_tune = the preview ([0.2, 2.7]).  18:04 ticket 10 (fr5n 517) started (slot 2).  Test 2 report: lanefine/cmp/t2report.sh when post/f_n2s517t2.report.txt lands; then tell agent 23 the folder finish/f_a24s_n2s517t2.
+- 18:2x R1/R2 prepared, not queued (the coordinator: wait for the lane_tune install): runs/a24s_n2s517r1 (from a23f_n2s517) and runs/a24s_n2s518r2 (from a24s_n2s518), each gen = gen_fr5n2 file by file but tune.py a213a08c4d3e (gen_fr5n2's c3dda96e48fc + lane_tune.patch; the same changed lines as main's e4ae8d5f9f73 -> cba7919ba6ad); routed boards identical to their sources.  Queue with lanefine/q_rel.sh TICKET RUN SLICE (checks finish.sh 4bebee762652 + seed launcher, gen/tune.py cba7919ba6ad installed, the run gen file by file; then fq_run + seedrep).
+- lf_tests3 (18:17): main's patched tune.py cba7919ba6ad dropped into fr5n2's gen (no TROM_RESERVE) on 517's tune step: corners [0.2, 2.7] too, but the re-laid trombones differ: 4.52 deep (+8.69) + 3.81 deep (+7.27) -- the 4.52 mm west trombone TROM_RESERVE exists to prevent.  So R1/R2 use a213a08c4d3e (with TROM_RESERVE), as ticket 9 did.
+- 18:2x relgen/ prepared (the coordinator: the release gen = fr5n2's gen in main, not applied): MANIFEST.txt (9 files from runs/a24s_n2s517r1/gen; main keeps project.py, tidy.py), files/gen + files.md5, install.sh (coordinator's, by mv), check_relgen.sh (FAIL on today's main, PASS on a simulated install), idtest.sh (plan test from main gen vs a24s_fr5n2), lanefine/q_rel.sh.new, release/release_hug.sh.new.  mc127: f_a23f_n2s517/16_fields at min_connection 0.127 -> KiCad DRC 0 violations, 0 unconnected.
+- 20:00 ticket 9 (Test 2: T2 + LANE_FINE re-finish of fr5n2 517, unseeded) ended 19:52 -> finish/f_a24s_n2s517t2/16_fields 806c6b682912: pair_skew PASS (0.33 ps, corners [0.2, 2.7]); every other gate status = f_a23f_n2s517's; drc 0, necks PASS; skewcmp 1 of 26 (TX0 +0.01). Report rc11/lanefine/cmp/t2report.txt. One +2V5_CML pair via fewer (power_vias 78 vs 77): 12_fix found no spot after 6_pll's widen_net widened +3V3_RF 0.5 -> 1.0 beside TX1's trimmed trombone; 6_pll also differs far from the lanes (unseeded widen_net order, seeded.py's documented case), so R1 (seeded) is the board of record. Agent 23 told the folder; its S6 is running on it. Ledger row added.
+- 20:20 ticket 10 (fr5n 517) ended 20:18 -> f_a24s_r10s517/16_fields c6878b2f84a2; gates = f_a23f_n2s517's statuses; R720.2/R721.2 on 2 spokes only (fr5n's plan has no GND fan-out via there; stubs deleted by 15_clean as dangling); fr5n2 has the vias. Ledger row. idtest a24s_relgen_pt running (PGID 4096397) since 20:02; q_rel.sh / release_hug.sh installed by mv (21cd342c93cb / c00ffb3c4205).
+- 20:5x idtest a24s_relgen_pt CLEAN (main's gen after e158d18 = a24s_fr5n2: REFUSED 659 lines identical, lane lines 15 identical, kicad_rails 0/81 same, plan_drc identical, rails and planned boards boardcmp 0/0; plan_gates text differs only by the placement's path and bans.npz's zip timestamps). R1 queued: ticket 11 (a24s_n2s517r1, slot 1, 18-19, PGID 4115048, seeded, LANE_FINE/IN2 6.0), seedrep 4115215; R2: ticket 12 (a24s_n2s518r2, slot 2, 20-21, PGID 4115558), seedrep 4115612. q_rel.sh 75dc89370557 (PID lookup via the queue log: fq_run execs on a free slot).
+- 23:45 R1 (ticket 11, seeded, release gen) ended 23:43 -> finish/f_a24s_n2s517r1/16_fields 70758afa0a0c: pair_skew PASS [0.2, 2.7]; statuses = t2's; vs 517 only pair_skew differs; power_vias 77 (pair via back); nets vs t2 4 (widen_net order), vs 517 8; clock nets none. Reports lanefine/cmp/r1_vs_t2.txt, r1_vs_517.txt. Agent 23 told (s6r1.sh armed). R2 (ticket 12) ended; relrep writing r2_vs_518 / r2_vs_r1.
+- 23:46 R2 (ticket 12) ended -> f_a24s_n2s518r2/16_fields 8b5530188959: pair_skew PASS [0.2, 2.7]; vs 518 only pair_skew differs; vs R1 all statuses equal. Reports cmp/r2_vs_518.txt, r2_vs_r1.txt. Ledger row. Finish queue empty; release_hug.sh dry run waits for S6 on R1 (agent 23).
+- 00:0x (12-18) release_hug.sh rehearsal on R1 (the coordinator's leave): release_dry/r1_rehearsal/, DATE 2026-12-17, GATES=0 + gates.sh under tag rc3_rel_r1_rehearsal: in 70758afa0a0c -> out a47cd98c0a6c (copper_same 0) -> hw 0128cd8efc49; min_connection 0.127 in out/ and hw/; KiCad DRC in/ 0/0, out/ 0/0; plan_drc 0; verify/check/STAMPS OK; silk 18/18 labels, 452 refs, SILK_FARPAD in effect (J406 pins far face, pad side); gates on hw: statuses = R1's but anchor FAIL (hug's 5 mm move; ruling reads it un-hugged) and sheet PASS.
+
+## 00:4x (2026-12-18) install-stage rehearsal (the coordinator: HANDOFF 3.8 with its parts of 6 and 7), rc11/install_reh/
+- Scratch: base/ = git archive 42b8c83 (+ main's top-level build files < 5 MB and doc_check's four build inputs, copied);
+  pa/ = base + patch (a); pb/ = pa + (b); inst/DroneChirp-TXR = pb + (c) + the board, inst/DroneChirp-ECP5 = ECP5's
+  parity files (rsync, read only on the source).  No symlinks; GIT_CEILING_DIRECTORIES above every tree.
+- patches/: a_rev_readers.patch fccfe915 (12 files; gen/rev.py gains DEFAULT and REV, `python3 gen/rev.py` prints it),
+  b_rev_flip.patch 119feb51 (gen/rev.py DEFAULT "rc3"), c_install_sheet.patch 2fa9a9d8 (RC3 sheet 140 x 235 at (25, 15),
+  date = the release DATE; HARDWARE_BOARD "RC3").  apply_test/: a, b, c by git apply on a fresh HEAD extract = the trees.
+- Identity matrix (idall.sh, idrun.sh, moddump.py, idcmp.py -> id/VERDICT.txt).  Install: irun.sh, inst_runs.sh -> runs/.
+- Variant A (pcb, pro, dru, checks/ only): pcb_check FAIL, 299 parity items (hardware/'s schematic is RC2.1's).
+  Variant B (+ frozen_hw_rc3_11's six .kicad_sch and checks/erc.json): pcb_check 0 items PASS.
+- Network stubbed in the scratch copy only: tools/jlc_api.py _post/_post_body (cost_estimate's jlc_api.by_code) and
+  mfg/footprint_check.py svgs (EasyEDA land drawings); caches copied from main, any age; calls logged to inst/netlog.txt.
+- 00:5x results: identity matrix id2/VERDICT.txt all 8 IDENTICAL (base/pa/pb x unset/rc3/rc21/empty; heater_tj_plate's
+  hard-coded ~/pcbs/DroneChirp-TXR found and fixed in (a)).  (d) d_doc_rc21_claims.patch 88054add (identity under
+  unset/rc21).  Install C: pcb_check 0 items, doc_check 0 stale, net_check 170/170 (KICAD_SHARE needed with AppRunG),
+  parity PASS after the scratch push.  Blockers: launch_check (G1_D in2, ruled accepted, no release mechanism),
+  pin_audit (6 RC3 parts without tables), 3 stale proofs (label_check, pair_skew re-proved; launch_check's control
+  fails).  make_release rc 0 with both off in scratch; cost $1906-2051 with 14 codes unpriced.  INSTALL_COMMANDS.txt.
+  base/pa/pb/pd pruned; inst/ kept (942 MB).
+- 00:5x-01:2x (12-18) the coordinator's (g)/(e)/(f)/(h) task, scratch rc11/install_reh2/ (git archive 3c9de0e, then
+  6db4c68's files; R1's board variant C; ECP5 archive 45ae469 + harness.json).  RC2.1 tag: annotated, 3e680e4, its
+  hardware/ = HEAD's (53232b995404), mfg/release too: step 1 is a check.  (e) e_pin_audit_tables.patch 47c7e2c8
+  (TPS2553 IN on ROC by ruling; P1-P4 FAIL as planted; RC2.1 output identical) INSTALLED by the coordinator as 6db4c68.
+  (g) g_launch_accepted.patch ee015013: BI.ACCEPTED (RC3 only) + launch_check accepted_entry (main mode only); frame =
+  board file in board_frame's design frame.  Tests (g_tests.sh, pgid 15829): G1 rc 0 ACCEPTED; G0 = G1e identical;
+  G2 max 38, G3 G0_D copy, G3b moved: FAIL; ECP5 main and --in2 byte-identical.  (h) h_footprint_ua.patch f4b1b707
+  (shared; offline header capture).  (f) f_rc3_release_docs.patch def3593e (release_blockers RC3: 1 blocker, 8
+  limits incl. lane 0 PLACEHOLDER, 5 changes; DETAILS 9 edits, BRINGUP 1; doc_check 0 stale).  b, c, d re-checked on
+  6db4c68 (md5s unchanged); series b-h reproduces scratch.  Parity PASS after scratch push.  gate_proofs (pgid 18114)
+  for label_check, launch_check, pair_skew, pin_audit.  install_reh/patches holds b-h + MD5SUMS;
+  INSTALL_COMMANDS.txt refreshed (old kept as INSTALL_COMMANDS_c4800774.txt).
+- 01:23-01:27 gate_proofs in install_reh2/gp (pgid 18114, then 20550): label_check, launch_check (control exit 0,
+  G1_D ACCEPTED), pair_skew, pin_audit, then doc_check (its config changed by c and d): 0 of 8 gates without a valid
+  proof.  gate_proofs.json/.txt: with the four cfc92144/68b77621 (runs/gp4_*); with doc_check a7aa60e7/6a8985c8
+  (runs/gp5_*).  INSTALL_COMMANDS.txt a62102237a59.  Nothing of mine running.  install_reh2 782 MB (tree, ECP5 copy,
+  e_test, series, r1_gerbers): the coordinator's to prune with install_reh/inst.
+- 01:30-01:50 (12-18) the coordinator's rulings: Changes heading kept; doc_check re-prove confirmed; (g), (h) being
+  installed by the coordinator.  (h2) h2_fetch_ua.patch 9155503e (tools/fetch_datasheets.py, sim/filters_lb.py: the
+  generic UA; ECP5 copies = ours; offline capture 3 requests, 0 identifying, 6db4c68's 3 of 3).  INSTALL_COMMANDS
+  5d2fd1d3f75e: h2 in, skip-if-installed loop (rehearsed g, h first then b c d f h2 = scratch), doc_check confirmed.
+  Heater gains (scratch install_reh2/heat/): inputs differ 9e -> 10f14_q2 (Q501 14.6 mm + 90 deg, R543 2.0, R544 1.5,
+  U505 0.75, U508 1.70 mm; R1's bridges; 41 critical parts and outline identical; netlist irrelevant).  r9e re-run
+  reproduces 6db4c68's layout + both RC3 headers byte-identical.  q2 (10f14_q2 + R1 bridges): Kp 240.9/310.1/373.6/
+  286.1 (was 271.2/312.7/375.6/301.1), Ti 118.2/99.9/99.0/129.1, Ki 2.037/3.104/3.775/2.216; overshoot +0.02/+0.05/
+  +0.59 (was +0.02/+0.04/+0.56).  Both RC3 headers change; RC2.1's don't.  firmware make unit: 0 failures with new,
+  old, and old gains on the new plant.  Loop 1 now saturates at a further 10 C drop in prop wash (Q501's move).
+- 01:50-02:10 (12-18) (i) i_heater_gains_q2.patch 63c3860a5409 against dc53346 (scratch install_reh2/i): heater_design
+  RC3 constants -> 10f14_q2 + build/thermal_bridges_rc3_r1.json (tracked copy of R1's gate bridges; pb12's were
+  untracked and gitignored, so main's rc3 check-gen fails on a fresh clone) + a stop when a named bridges file is
+  missing; build/thermal_layout_rc3_q2.json; both RC3 headers (= the accepted scratch q2 run); .gitignore negations;
+  THERMAL.md and firmware/README.md gain sentences.  check-gen PASS (no pb12 file), make unit 21156/0, RC2.1 headers
+  identical, parity PASS (heater_design forked; headers, build/, .gitignore not compared), doc_check 0 stale.
+  (f) re-based: f_rc3_release_docs.patch 2810ffeceb51 (DETAILS 130/132/267 on R1's gates and gains; loop 1 limit in
+  release_blockers: 1/9/5).  Series b c d i f on dc53346 = scratch.  INSTALL_COMMANDS 87c6aff75518.
+  Campaign (camp/, pgid 31476, 22 gate runs, ~0.1 core-h): 9e check reproduces THERMAL 16 exactly; R1 rows -20..40:
+  2.07 2.07 1.97 1.49 0.93 0.82 1.66 ps, all pass; calibration sweep at -20/35: 2.07 (30.6 below) .. 0.81 (60): no
+  32 C rule needed.  Group 1 at most 1.96 W in the rows (no cap).  R1 grid in camp/in/cu_grid_r1.json.
+
+## 09:2x (2026-12-18) E1: the ECP5's rp18 in scratch (the coordinator's ticket; nothing in the ECP5's hardware/, nothing committed)
+- Tree: a24s/e1/DroneChirp-ECP5 = `git archive` of the ECP5 at a7b11fa (clean), plus untracked inputs copied, no symlinks:
+  - 274 top-level build/ files under 5 MB, build/frozen_hw_rp17 and build/thermal_t1;
+  - datasheets/txt and the pinout CSV;
+  - gen/vendored's 3 gitignored models (vendor data, docs/VENDOR_DATA.md) and tools/jlc_cache.json.
+- rp17 snapshot: e1/rp17/ (hardware/, the .lpf, fpga_pins.json).
+- Runner: e1/e1_gen.sh (fpga, lpf, library, schematic, project, sch_check; DRONECHIRP_DATE=2026-12-01 = rp17's title-block date; kicad-cli via AppRunG).
+  - Run 1, PGID 114655: library.py stopped on the 3 missing models.
+  - Run 2, PGID 115061: all 6 steps rc 0.
+  - Logs: e1/logs/.
+- rp18 = build/frozen_hw_rp18 in the scratch tree (netlist md5 0da37bf3).
+  - Against rp17 (282cd7d1), by netlist_freeze and netlist_same: 1411 parts, 1118 nets and 4611 pins on nets, all unchanged; 1 difference, J101's value +4 -> +6 dBm.
+  - Sheets: 11 of 12 byte-identical; signal.kicad_sch has 3 changed lines (J101's value, the REF IN note, LOOP_NOTE).
+  - .lpf: one line, ref_mon_p 10 -> 125 MHz. fpga_pins.json, .kicad_pro and .kicad_dru are identical.
+- Checks, rp18 against the rp17 base:
+  - ERC 0 on 12 sheets (rp17 0);
+  - pin_audit PASS, 858/77/53/0/0 rows, 0 FAIL, 16 DNP variants (same as rp17);
+  - net_check 273/273 paths, 0 problems (same);
+  - doc_check 67 claims, 333 matches, 0 stale (same).
+- Reproduction: e939ace's 4 gen files on a7b11fa reproduce rp17's 11 sub-sheets byte for byte (old/ pruned; e1/logs/old_gen_repro.txt).
+- The pod HANDOFF section 4's "REF_MON's filter tuned to 125 MHz" is the .lpf constraint, not a filter. The REF_MON parts are unchanged (R182 0 ohm, C1425/6 100 nF) and 19.c says so.
+- Silk: J101's +6 line reaches the board only through gen/board.py's silk pass. rp17's labels.json: 0 of 36 jack lines printed.
+
+## 09:3x-10:0x (2026-12-18) H1 (prune dry run) and E2 (the ECP5's 1.2 ohm strings), the coordinator's tickets
+- **H1** (a24s/h1/; nothing deleted). Summary sent to the coordinator 09:4x.
+  - 578 trees, 31.53 GB. 152 kept whole (15.54 GB); 426 pruned to their record, 354 of them touched.
+  - 11.29 GB freed (11.53 GB on disk) in 10,365 paths (prune_list.txt: bytes, type d/f/l, path). 742 are symlinks into main: remove without a trailing slash.
+  - 0 symlinks into dropped paths (15,080 checked), 0 processes inside the trees, 0 hard links.
+  - Re-run h1_scan.py then h1_plan.py before deleting.
+- **E2** (a24s/e2/; runs e2_run.sh, PGID 137606, and e2b_run.sh, PGID 138510, both ended; the controls all reproduce).
+  - Controls:
+    - gains --check on the committed tap4 layouts: up to date;
+    - gate_1r5 = T2's ecp5_frozen2 to the last digit;
+    - headroom 1r5 rows = S6's (0 differing lines);
+    - window on pl_t1 with the 1ffbcd0 SMA slot = T1/T2's 26.1-61.5 C and 57.0 C. Today's slot gives +1.4 C.
+  - On the frozen placement (hardware/placement.json 3b6e701f), 1.5 ohm -> 1.2 ohm:
+    - gate PASS for both: P2f 3.47 -> 3.55 ps of 4.6; Ls 0.0146 -> 0.0152 dB of 0.030;
+    - P1 6.39 -> 7.06 ps (budget 7.0: over, 101 %); P2 7.02 -> 7.43 (6.8; already over); P3 4.80 -> 4.76; P4 1.22 -> 1.28 (1.5); LM 0.0056 -> 0.0059;
+    - Tj steady 108.6 -> 116.4 C and fault 124.3 -> 136.0 C (125/150); fault margin 25.7 -> 14.0 C;
+    - low-corner ceiling 2.29 -> 2.67 W a group (0.589 A at 4.51 V; 2.72 W with a raised ladder);
+    - cold end D_max 58.4 -> 64.5 C (the +55 C rule's margin 3.4 -> 9.5 C), the 9 W total binding above about 2.67 W;
+    - power budget unchanged (the firmware's 9 W cap; +5V_HEAT 2.00 A max).
+  - Recommendation: do not adopt. rp18 stays E1's (0da37bf3).
+  - Gains re-derived on the frozen placement (both strings; scratch headers in e2/DroneChirp-ECP5/firmware, the tap4 originals in e2/tap4/): 1.5 ohm Kp 719.3/773.6/628.5/628.6 -> 877.6/420.7/646.9/673.1 mW/C, Ti 60.4/49.4/56.7/58.1 -> 46.6/88.1/53.9/55.0 s. Loop 2's sensor is 11.1 mm from its nearest heater.
+  - The ECP5's layout file doesn't record its environment, so the check fails without T2's (the gap (i) closed on the pod): proposed as a separate gains patch.
+
+## 10:0x-10:3x (2026-12-18) E3: the ECP5's two patches in scratch (e3/; nothing in ~/pcbs/DroneChirp-ECP5, nothing committed)
+- (a) e3/patches/e3a_rp18_freeze.patch (md5 d72a0302...): build/frozen_hw_rp18 (186 files: 12 sheets, project, checks/
+  erc+netlist+roles, netlist.net + lib/ as netlist_freeze frames it, README.txt, rp18_vs_rp17.txt, netlist_same_full.txt,
+  pin_audit/net_check/doc_check outs), .gitignore exceptions (vendor 3D models stay out), the .lpf at 125 MHz,
+  gateware/tools/lpf_compare.py's FREQUENCY check, two stale gateware comments, rp18 lines in README, RECOVERY,
+  HANDOFF, HANDOFF_ROUTING 19.c, LAYOUT, route_rework.sh's and rails_gate.sh's defaults.
+  - Six steps with DRONECHIRP_DATE=2026-12-18 (e3/a/gen.sh, all rc 0); netlist md5 4eb4cbd7, netlist_same vs 0da37bf3
+    IDENTICAL (dates only); ERC 0 / 12; pin_audit 858/77/53/0/0 0 FAIL 16 DNP; net_check 1411/1118/273 of 273/0;
+    doc_check 67/6/333/0 stale: all E1's.
+  - The gateware build does not read gateware/dronechirp_ecp5.lpf: LiteX writes its own from soc.py, whose
+    add_period_constraint is 125 MHz (e939ace, 12-01 22:03); LiteX generation only (e3/a/gw_gen.sh) gives
+    FREQUENCY PORT "ref_mon" 125.0 MHz. The committed build (12-01 20:07) is at 10 MHz: lpf_compare now FAILs it until rebuilt.
+  - The placement holds all 1,411 rp18 parts (R182 from rp17's step 10).
+- (b) e3/b/patches/e3b_heater_gains_frozen.patch (md5 6faa7792...): tracked frozen layouts (env recorded by
+  sim/thermal_layout.py --json), the bridges copy, heater_design's solve_env (apply or stop) and --make-layout,
+  headers regenerated (= E2's), test_heater.c's floor expectation, THERMAL.md 11 and firmware/README gain text.
+  - Fresh 9c4701d (+ build/pll_loop.json from sim/pll_loop.py, no THERMAL_/DRONECHIRP_ vars): check-gen 2 (the untracked
+    1r2 layout); with the patch: check-gen 0, tests 15,806 + 13,445 checks 0 failures both strings (e3/b/logs/fresh_*).
+  - Guards (fresh copy, x=$? first; run_fresh.sh's own guard rc lines read $(date)'s status and are void): T2's own
+    env with the la8 path 0; bridges file missing 1; c4s1's bridges 1; IN4 0.5, LAYERS 6, BODY8 set, another placement 1.
+  - Both patches apply to 9c4701d in either order; parity_check PASS, 0 shared files differ, identical to the base's;
+    every touched common file forked (RECOVERY home=ECP5). Verification copies removed; patches and logs kept.
+  - Tests: base 15,804 + 13,443 (rp13) checks, 0 failures, both strings; patched 15,806 + 13,445, 0 failures, both.
+  - The first patched run failed t_ready_to_map (hot day: loops 1 and 2 at 42 and 28 mW, under HEATER_FLOOR_MW 50):
+    the test now takes its expectation from the model's powers against config.h's floor and limit.
+
+## 10:4x-11:0x (2026-12-18) cleanup; E4 and E5 (e45/; ECP5 4d3cd1d in scratch, base tree d9879763; nothing committed)
+- Cleanup (the coordinator's OK): removed e1/DroneChirp-ECP5, e1/rp17, e2/DroneChirp-ECP5, e3/a/DroneChirp-ECP5,
+  e3/b/DroneChirp-ECP5 (plain copies); kept patches, logs, READMEs, result JSONs (rp18 netlist 0da37bf3 and compares
+  to e1/results, heater_params.h + thermal_model.h to e2/results). du 2,331 -> 25 MB: 2,306 MB freed.
+- E4: tools/route_kicad_pieces.py (forked, tools/route_*): e45/patches/e4_route_kicad_pieces.patch, md5 7725d132.
+  - hardware/'s board is NOT rp17: it is c3 seed 1 of 2026-11-26 00:12 (6 layers, 1,322 parts, 1,063 pad nets),
+    unchanged since 2115bb0; hardware/'s netlist and project files are rp17's (12-01). 2115bb0's netlist already had
+    24 more parts / 39 more nets (the loopback parts); rp17 1,411 / 1,118.
+  - c3s1 with its run's rules (build/campaign/c3/s1): 1,063 nets (844 with 2+ pads); 102 in pieces, 171 links; the
+    router's route_report: the same 102 nets, 101 with the same links; GND 8 (KiCad, fills joined) vs 155 (the
+    router's groups-1 without the fill). = build/drc_c3s1.log's 171.
+  - la12q_v6h (an rp17 board, 1,411 parts, the frozen placement): 1,118 nets (866 with 2+); KiCad 217 / 499, router 417
+    / 946 (taken before the refill's tidy, which joined 30 and removed 1,634).
+  - Guards rc 1: empty board, kicad-cli with no report (/bin/true), --refill with no rules, no unconnected list,
+    unconnected ignored, a link naming no board net. First la12q run failed on Net-(U405-NR{slash}SS): the DRC prints
+    names unescaped; fixed (_aliases).
+- E5 (running 11:02, PGID 159221): gen/tidy.py with DRONECHIRP_TIDY_DEDUP/JOIN/GUARD (all default off),
+  tools/route_drc_gate.py (rule 25), route_gates.sh runs it on pcb_check's drc.json. Fixed input: la12_sv30's
+  trial.kicad_pcb (md5 040055fa, the router's output in a --planned trial on the frozen placement, unfilled, untidied),
+  with la12r_f4's .kicad_pro and the common .kicad_dru; sv30tw = the same with 24 twin vias seeded.
+- 11:5x E4 and E5 done; nothing in ~/pcbs/DroneChirp-ECP5, nothing committed; 0 RUNNING in the ledger.
+  - KiCad's DRC lists at most 499 unconnected items (and 499 clearance, 199 of any other kind): la12q_v6h and every
+    E5 board hit it, so the first la12q comparison (217 nets / 499 links) was a truncated list. route_kicad_pieces now
+    reads KiCad's ratsnest too (KiCad's Python; it must equal the DRC's count when the DRC is under its limit) and,
+    at the limit, counts each net from KiCad's connectivity (zone islands as one piece; the rest reported).
+  - e4_route_kicad_pieces.patch md5 3759b3fd (tools/route_kicad_pieces.py, new, forked). c3s1 (hardware/):
+    1,063 nets, 102 in pieces, 171 links = ratsnest 171 = build/drc_c3s1.log; the router: the same 102 nets, 101 with
+    the same links, GND 8 vs 155 (fills). la12q_v6h: 1,118 nets, 420 in pieces, 765 by net, ratsnest 770; the router
+    417 / 946: 410 equal, 3 only KiCad (+2V5_AUX, GNSS_EN, ISNS_HEAT), 7 differ (fills, the refill's tidy: joins on
+    SWCLK and U103-Q2_N, splits on FF_NTC_A_N, WDT_EN, GNSS_EN, +2V5_AUX; ISNS_HEAT's pour under the project's fill).
+    Guards rc 1 (9 cases incl. no ratsnest, ratsnest disagrees, capped sum over the ratsnest).
+  - e5_tidy_fixes_drc_gate.patch md5 875486e6 (gen/tidy.py, tools/route_drc_gate.py new, tools/route_gates.sh).
+    Identity, flags off: base = base2 = off f08a2787 (sv30), tw_base = tw_off c7ed1e26 (sv30tw), q_base = q_off
+    25218aa5 (la12q_v6h); tidy's log lines identical too.
+    Flags on: twins 24 of 24 kept one (today's tidy 0 of 24); near-miss joins 16, longest 0.444 mm (today's 154,
+    longest 7.97 mm, 145 over 0.45, 118 of them GND); DRC new items vs the input 0 (sv30, sv30tw, la12q), today's
+    tidy adds 40 on sv30 (14 shorts, 15 crossings, 11 clearance, GND joins across G1_*/G0_*); absolute counts are the
+    inputs' own (sv30 4 pad-to-pad +1V2/GND clearance under the BGA; la12q 6, GND tracks at U405/U406.7 and U1202.16).
+    Pieces: la12q on vs base 0 nets worse (764 -> 763 by net); sv30 310 vs 316 nets in pieces, every net but GND no
+    worse (8 better), GND 963 -> 991 links: the long joins not made (this snapshot has no GND planes).
+  - Pruned e45/: the two ECP5 trees and the pod's parity copy, 963 MB (1,173 -> 210 MB); kept patches, logs, inputs,
+    the tidy outputs (e5/out, md5s above), scripts.

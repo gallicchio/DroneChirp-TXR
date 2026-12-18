@@ -752,13 +752,18 @@ build/rc3/a22_pgids.txt was checked.*
    - **Gate tools that read the live gen/** (analog_ref, detour_check, label_check, launch_check, mask_dams,
      pair_planes, pair_skew, rules_check, heater_tj_plate.py) are pointed at the run's gen.
    - **The ECP5's neck scan** runs before any ECP5 release (its gen/project.py also sets min_connection 0.0).
+   - **kicad_pieces's blind spot:** tools/rc3/kicad_pieces.py reads only KiCad's DRC list. That list stops at 499
+     unconnected items, so on a board with more it undercounts. R1 and R2 have 0, so no RC3 figure is affected.
+     Port the ECP5's ratsnest cross-check (its tools/route_kicad_pieces.py) as a gated patch.
    - **The uncoupled stretches** (section 3 step 4).
    - **Optional:** R1's row in THERMAL.md section 16.
 
 ## 4. The ECP5, resuming (2026-12-18: the pod's RC3 is installed, so its pause condition is met)
 
-- **Its last routed board is from 2026-11-26** (8 layers, netlist rp17). Its generator sources were corrected on
-  2026-12-09, but hardware/ was not regenerated:
+- **Its newest routed board is a trial of 2026-12-01** (build/trials/la12q_v6h: 8 layers, netlist rp17, the frozen
+  placement). hardware/'s .kicad_pcb is older: the 6-layer board of 2026-11-26 (campaign c3 seed 1, 1,322 parts);
+  only hardware/'s netlist, sheets and project are rp17. Its generator sources were corrected on 2026-12-09, but
+  hardware/ was not regenerated:
   - REF IN at +6 dBm (J101's value);
   - REF_MON's .lpf timing constraint at 125 MHz (gen/lpf.py CLOCKS; the REF_MON parts don't change);
   - LOOP_NOTE;
@@ -773,10 +778,12 @@ build/rc3/a22_pgids.txt was checked.*
   - rp18 is frozen (the ECP5's build/frozen_hw_rp18, 4d3cd1d).
   - The heater gains are re-derived on the frozen placement, with their solve environment tracked.
   - Known: on the hot day at a 65 C set point, loops 1 and 2 sit under the 50 mW floor (DECISIONS).
-- **The resume's order** (agent 24's proposal, adopted; step 1 done):
+- **The resume's order** (agent 24's proposal, adopted; steps 1-3 done):
   1. Decide the 1.2 ohm heater strings first, since they are the only netlist change, so rp18 is frozen once.
-  2. Port tools/rc3/kicad_pieces.py.
+  2. Port tools/rc3/kicad_pieces.py. Done: the ECP5's tools/route_kicad_pieces.py (ECP5 2132b07).
   3. The tidy fixes: merge_close_vias twin dedup, the near-miss join_clear, TIDY_GUARD, and a DRC shorts gate.
+     Done: DRONECHIRP_TIDY_DEDUP, _JOIN and _GUARD, and tools/route_drc_gate.py, which tools/route_gates.sh runs
+     (ECP5 2132b07). The three are on by default there from ECP5 f80f09c; its HANDOFF_ROUTING.md 19.c has the numbers.
   4. Trial negotiate's walled-set stage on REF_MON_P/N, OUT3_N and DLY_OUT.
   5. Route.
   6. neck_gate, min_connection 0.127 and fix_necks.

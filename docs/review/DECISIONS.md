@@ -5804,3 +5804,51 @@ found"). RC3 is the pod board; RC2.1's release stays in git as history.
   - h1_delete.py validated every row (0 refused) and then deleted it. md0 went from 140 GB free (97 %) to 150 GB (96 %).
   - Main's datasheets/, docs/, firmware/, mech/ and mfg/ are unchanged by git status.
   - R1's and R2's 16_fields boards are intact: 70758afa0a0c and 8b5530188959.
+
+## 2026-12-18 12:06 - E4 and E5 installed in the ECP5 (2132b07), and its tidy fixes on by default (f80f09c)
+
+Agent 24 ported the pod's KiCad count and tidy fixes to the ECP5 as two gated patches (e4 3759b3fd, e5 875486e6,
+build/rc3/a24s/e45/patches). I reviewed both and re-ran the identity myself before installing them:
+- **Fresh copy:** a git archive of the ECP5's 4d3cd1d (gen, tools) with both patches applied.
+- **Flags off:** tidy on la12q_v6h's finished board gives 25218aa5, today's tidy's board, byte for byte.
+- **Flags on:** sv30tw (the router's sv30 snapshot plus 24 seeded twin vias) gives 481c565c, agent 24's board.
+- **Other checks:** parity PASS, the ECP5's doc_check 67 claims 0 stale, py_compile clean.
+
+**E4, tools/route_kicad_pieces.py.**
+- **What it counts:** KiCad's own count of nets in pieces, taken from kicad-cli's DRC with the run's rules.
+- **Cross-check:** it also reads KiCad's ratsnest, which has no item limit.
+- **What it found:** KiCad's DRC lists at most 499 unconnected items.
+  - On a board with more, the DRC's list undercounts, and the tool counts each net from KiCad's connectivity.
+  - The pod's tools/rc3/kicad_pieces.py has the same blind spot. R1 and R2 have 0 unconnected items, so no RC3
+    figure is affected. The fix is on HANDOFF's next-revision list.
+- **On la12q_v6h:**
+  - 1,118 nets, 420 in pieces, 765 links by net (the ratsnest 770).
+  - The router agrees exactly on 410 of them. Every difference is the fill or the refill's tidy.
+- **hardware/'s board is not rp17:** the ECP5's hardware/DroneChirp-ECP5.kicad_pcb is the 6-layer board of
+  2026-11-26 (campaign c3 seed 1, 1,322 parts, 1,063 nets). Only hardware/'s netlist, sheets and project are rp17.
+  HANDOFF section 4 said "8 layers, netlist rp17" and is corrected.
+
+**E5, the tidy fixes.**
+- **The three flags:**
+  - DRONECHIRP_TIDY_DEDUP: an exact twin via keeps one; a merge removes the merged via by its id.
+  - DRONECHIRP_TIDY_JOIN: a join goes to the pad's edge, is at most 0.45 mm, and keeps 0.15 mm from other nets.
+  - DRONECHIRP_TIDY_GUARD: a removal that splits a net is put back.
+- **The gate:** tools/route_drc_gate.py checks shorts, crossings, clearance and hole clearance at error severity,
+  gated at 0. tools/route_gates.sh runs it on pcb_check's drc.json.
+- **Results, today's tidy against the flags:**
+  - On the router's sv30 snapshot, today's tidy adds 40 shorts, crossings and clearance items. The flags add 0,
+    and 0 on sv30tw and la12q_v6h too.
+  - Today's tidy keeps 0 of 24 twin vias; the flags keep 24 of 24.
+  - On la12q_v6h no net is worse.
+  - On sv30, which has no GND planes, GND has 28 more links: the long joins the flag refuses, the same joins that
+    made the 40 items.
+- **Ruling: all three flags default to on in the ECP5** (e5b, ba767913; DRONECHIRP_TIDY_X=0 turns one off).
+  - The 28 GND links are on a board without planes. On the finished board the planes and stitching close GND.
+    A short across a signal is a dead board.
+  - Check of e5b on the same fresh copy: no flag set on sv30tw gives 481c565c, the flags-on board; all three at 0
+    on la12q_v6h gives 25218aa5, today's board.
+- **Not ported:** gen/drcfix.py's `_in_own_pad`, because the ECP5 has no drcfix step.
+- **What is left on the inputs:** the router's own items remain, 4 clearance items on sv30 and 6 on la12q_v6h.
+  The finished board must still reach 0.
+
+The ECP5's resume order moves to step 4, negotiate's walled-set trial on REF_MON_P/N, OUT3_N and DLY_OUT.
