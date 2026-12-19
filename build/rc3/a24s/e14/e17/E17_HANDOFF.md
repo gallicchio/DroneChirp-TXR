@@ -1,4 +1,78 @@
-# E17 handoff (pod agent 23f, 2026-12-19 ~15:00)
+# E17 handoff (pod agent 23f), 2026-12-19: E17 is DONE
+
+**Accepted (the coordinator, DECISIONS 2026-12-19 ~16:xx):**
+- e17_corridors_draft.patch **v4, md5 914e31c1**, with gen/timing_corridors.json c06202ca. Q2 lane 1 is option (a).
+- e17_local_detour_draft.patch **09c9fffe**.
+- Both flags default off.
+- Option (b) is rejected because of pairs.corridor_keep's 2.2 mm end square.
+- The P-N skew is left to the tuner, as on E11.
+- **E17 installs only with or after E14 (site D).** Q2's corridor is fitted to site D's RX2. On e13p it hits RX2's lane
+  ground via at (51.25, 94.70).
+
+**The check is pairgap.py** (md5 116e98a3), the 0.5 mm fast-pair spacing rule.
+
+Inputs:
+- Board dumps come from pgdump.py (4cd3603f, KiCad python) and live in e17/out/pgdump_<board>.json.
+- Dumps kept: e13p, e14e, s4, s6, e11s4.
+
+How to run:
+- `pairgap.py out/pgdump_X.json [--plan] --json out/pairgap_X.json`
+- Use --plan on plan-stage boards.
+
+What it prints:
+- Its base first: per layer, the fast groups, the mm sampled, the samples and how many the escape exemption took out.
+- Then every named group with its mm.
+
+Exit code:
+- It exits 2 if a named group has no copper, or if it is given no input.
+- With --plan, the router-routed groups (Q0, Q2, LOOP0/1, SQ, CLK_SM, INJ0/1, DCLK) may be absent and are listed as
+  "not in the plan". When present on a plan board, they are listed with their plan-stage mm.
+- Negative tests passed. With SQ removed: exit 2 without --plan, and listed and exit 0 with it. With TX0 removed:
+  exit 2 even with --plan.
+
+Reports (out/pairgap_{e13p,e14e,s4,s6}.txt/.json, all exit 0):
+
+| board | group pairs | mm under 0.5 |
+|---|---|---|
+| e13p | 0 | 0 |
+| e14e | 1 | 22.9 (OUT0 beside OUT3, In2) |
+| s4 | 7 | 30.2 |
+| s6 | 8 | 36.7 |
+
+Nothing is open on E17. Everything below is history.
+
+---- (v4 note, 15:13) ----
+
+**v4 (current):**
+- Both pending tasks below are done. See E17_DESIGN.md §0c.
+- Patches: e17_corridors_draft.patch **914e31c1**, with dt/gen/timing_corridors.json **c06202ca**: Q2 lane 1 is
+  option (a), the other corridors are as in v2. e17_local_detour_draft.patch stays 09c9fffe.
+- Kept: v3 in out/e17_corridors_draft_v3_398907d3.patch and out/timing_corridors_v3.json. Option (b)'s table is
+  out/timing_corridors_b.json (2ead4943).
+
+New tools:
+
+| tool | interpreter | what it does |
+|---|---|---|
+| pgdump.py PCB OUT | KiCad | whole-board tracks, vias, pads and nets |
+| pairgap.py DUMP… | numpy | the 0.5 mm rule report |
+| q2rule.py GEOM TABLE DUMP… [--skip nets] | system | Q2 against fast copper at 0.5 mm |
+| qtop.py GEOM cP cN | system | starts the legs on E11's diagonals; lengths and ps against E11 |
+| mkb.py SCRATCH DY | system | option (b): E11's span geometry and the RX2 path |
+| mkcorr4.py IN GEOM OUT a\|b | system | the table |
+| pairchk_lib.py | | helpers |
+
+- pairchk.py now takes PAIRCHK_OWN=nets.
+- Board dumps (whole board) are in /tmp/claude-1000/s/203780882573/scratchpad/pg/pg_{e13p,e14e,s4,s6,e11s4}.json.
+- Region dumps: out/rdump_*.json covers x 42-56, y 58-101. rdumpL_* holds only pads, rule areas and lane nets.
+  rdumpB_* has RX2 replaced by (b)'s path.
+
+Open:
+- The coordinator's ruling on (a) versus (b) / (b').
+- Optionally, put the crossover on the west column to cut (a)'s P-N growth (+25.6 ps).
+- A router-side 0.5 mm class for fast nets.
+
+---- (earlier state, 15:00) ----
 
 Rules in force: analysis only, no builds, no commits, nothing written in ~/pcbs/DroneChirp-ECP5. Ledger every PGID in
 build/rc3/a24s_pgids.txt (absolute paths). Cores 24-27 (cores_ok.sh), nice 19, taskset. KiCad python

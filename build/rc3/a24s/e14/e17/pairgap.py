@@ -1,5 +1,15 @@
-"""pairgap.py DUMP.json [DUMP.json ...] [--gap 0.5] [--min 1.0] [--esc 2.0] [--worst 12] [--extended] [--json OUT]
-(E17, agent 23f; system python with numpy; reads only).  DUMP.json comes from pgdump.py (KiCad python), one per board.
+"""pairgap.py DUMP.json [DUMP.json ...] [--plan] [--gap 0.5] [--min 1.0] [--esc 2.0] [--worst 12] [--extended] [--json OUT]
+(E17, agent 23f; system python with numpy; reads only).  DUMP.json comes from pgdump.py (KiCad python), one per board,
+kept under e17/out (out/pgdump_<board>.json) so a report can be re-made from its own inputs.
+
+Base and exit code (the coordinator, ~16:xx: a check that measured nothing must not pass):
+- Each board prints its base first: per layer, the fast groups found there, the mm of fast copper sampled and the
+  number of samples (and how many of those the 2 mm escape exemption took out); then each named fast group with its mm.
+- A named group with no copper at all on a board is a failure, and the script exits 2.
+- --plan marks plan-stage boards (e12/runs/e13p, e14/runs/e14e). There, the groups the router lays after the plan
+  (PLAN_ABSENT_OK: Q0, Q2, LOOP0/1, SQ, CLK_SM, INJ0/1, DCLK) may be absent; they are listed as "not in the plan".
+- Exit 0 when every named group has copper (or is allowed absent); 2 otherwise.  The spacing runs themselves are
+  reported, not gated.
 
 The coordinator's fast-pair spacing rule (DECISIONS 2026-12-19 ~15:3x): fast pairs and lines on the same layer keep at least
 GAP (0.5 mm) edge to edge from any other net's fast pair.  The rule exempts copper within ESC (2 mm) of the net's own pins
@@ -44,6 +54,7 @@ G = {  # group: nets (the coordinator's fast list, 2026-12-19 ~15:3x)
     "INJ0": ["INJ0_P", "INJ0_N", "G0_INJP", "G0_INJN"], "INJ1": ["INJ1_P", "INJ1_N", "G1_INJP", "G1_INJN"],
     "SQ": ["SQ_P", "SQ_N"],
 }
+PLAN_ABSENT_OK = {"Q0", "Q2", "LOOP0", "LOOP1", "SQ", "CLK_SM", "INJ0", "INJ1", "DCLK"}   # routed after the plan
 GX = {  # --extended
     "CLK_S0": ["CLK_S0_P", "CLK_S0_N", "G0_CK", "G0_CKB"], "CLK_S1": ["CLK_S1_P", "CLK_S1_N", "G1_CK", "G1_CKB"],
     "CLK_FO2": ["CLK_FO2_P", "CLK_FO2_N"], "RFoutA": ["Net-(U103-CLK)", "Net-(U103-CLK_N)"],
@@ -96,6 +107,11 @@ def board(path, gap, minlen, esc, groups):
     segs = [(n, l, a, b, hw) for n, l, a, b, hw in d["tracks"] if n in n2g]
     bylayer = collections.defaultdict(list)
     for s in segs: bylayer[s[1]].append(s)
+    gmm = collections.defaultdict(float)
+    base = collections.defaultdict(lambda: dict(groups=set(), mm=0.0, samples=0, exempt=0))
+    for n, l, a, b, hw in segs:
+        ln = math.hypot(b[0] - a[0], b[1] - a[1]); gmm[n2g[n]] += ln
+        base[l]["groups"].add(n2g[n]); base[l]["mm"] += ln
     hits = collections.defaultdict(list)   # (netA, groupB, layer) -> [(x, y, gap, netB)]
     for L, ss in bylayer.items():
         ax = np.array([s[2][0] for s in ss]); ay = np.array([s[2][1] for s in ss])
@@ -106,11 +122,13 @@ def board(path, gap, minlen, esc, groups):
             k = max(1, int(round(ln / STEP)))
             t = (np.arange(k) + 0.5) / k
             px = a[0] + t * (b[0] - a[0]); py = a[1] + t * (b[1] - a[1])
+            base[L]["samples"] += k
             # own-pad exemption for side A
             if n in padarr:
                 pa = padarr[n]
                 ok = np.min(np.hypot(px[:, None] - pa[None, :, 0], py[:, None] - pa[None, :, 1]), axis=1) > esc
                 px, py = px[ok], py[ok]
+                base[L]["exempt"] += k - len(px)
             if len(px) == 0: continue
             other = np.nonzero(sg != n2g[n])[0]
             if len(other) == 0: continue
@@ -150,24 +168,44 @@ def board(path, gap, minlen, esc, groups):
         pairs.append(dict(pair=k, total=round(sum(r["length"] for r in best), 2), runs=len(best), gap=min(r["gap"] for r in best),
                           layers=sorted(set(r["layer"] for r in best)), worst=sorted(best, key=lambda r: -r["length"])))
     pairs.sort(key=lambda p: -p["total"])
-    return dict(board=path, missing=missing, pairs=pairs)
+    base = {L: dict(groups=sorted(v["groups"]), mm=round(v["mm"], 2), samples=v["samples"], exempt=v["exempt"]) for L, v in sorted(base.items())}
+    return dict(board=path, missing=missing, pairs=pairs, base=base, group_mm={g: round(gmm.get(g, 0.0), 2) for g in groups})
 
 
 def main(argv):
     opt = dict(gap=0.5, min=1.0, esc=2.0, worst=12, json=None)
-    files, ext, i = [], False, 0
+    files, ext, plan, i = [], False, False, 0
     while i < len(argv):
         a = argv[i]
         if a == "--extended": ext = True
+        elif a == "--plan": plan = True
         elif a.startswith("--"): opt[a[2:]] = argv[i + 1] if a == "--json" else float(argv[i + 1]); i += 1
         else: files.append(a)
         i += 1
     groups = dict(G, **GX) if ext else G
-    out = []
+    out, fail = [], []
+    if not files:
+        print("pairgap: no board dumps given: nothing measured, which is a failure"); return 2
     for f in files:
         r = board(f, opt["gap"], opt["min"], opt["esc"], groups)
         out.append(r)
         tot = sum(p["total"] for p in r["pairs"])
+        print("== %s%s: base" % (f, " (plan-stage board)" if plan else ""))
+        for L, v in r["base"].items():
+            print("  base %-7s %8.2f mm of fast copper, %6d samples (%d in the %.1f mm escapes), %2d groups: %s" % (
+                L, v["mm"], v["samples"], v["exempt"], opt["esc"], len(v["groups"]), " ".join(v["groups"])))
+        absent = [g for g, mm in r["group_mm"].items() if mm == 0]
+        okabs = [g for g in absent if plan and g in PLAN_ABSENT_OK]
+        bad = [g for g in absent if g not in okabs]
+        r["absent_ok"], r["absent_bad"] = okabs, bad
+        print("  groups: " + "  ".join("%s %.1f" % (g, mm) for g, mm in r["group_mm"].items()))
+        if okabs: print("  not in the plan (routed later, allowed absent with --plan): " + " ".join(okabs))
+        if plan:
+            stub = ["%s %.1f" % (g, r["group_mm"][g]) for g in groups if g in PLAN_ABSENT_OK and r["group_mm"].get(g, 0) > 0]
+            r["plan_stubs"] = stub
+            if stub: print("  not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): " + "  ".join(stub))
+        if bad:
+            print("  FAIL: named fast groups with no copper on this board: " + " ".join(bad)); fail.append(f)
         print("== %s: %d group pairs, %.1f mm of runs < %.2f mm gap (>%.1f mm long, outside %.1f mm of own pins)%s" % (
             f, len(r["pairs"]), tot, opt["gap"], opt["min"], opt["esc"], ("; nets not on the board: " + " ".join(r["missing"])) if r["missing"] else ""))
         for p in r["pairs"]:
@@ -178,7 +216,10 @@ def main(argv):
             print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f  box (%.2f,%.2f)-(%.2f,%.2f)" % (
                 w["layer"], w["netA"], ",".join(w["netB"]), w["length"], w["gap"], *w["box"]))
     if opt["json"]: json.dump(out, open(opt["json"], "w"), indent=1)
+    if fail:
+        print("pairgap: FAIL (exit 2): a named fast group has no copper on %s" % ", ".join(fail)); return 2
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

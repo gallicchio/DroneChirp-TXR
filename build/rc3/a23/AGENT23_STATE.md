@@ -2,6 +2,53 @@
 
 Started 20:57 2026-12-10 (date). The owner's ruling: both lines in parallel (DECISIONS.md, "Q501's site for 9f").
 
+## >>> 15:18 2026-12-19 (date): E17 DONE. v4 accepted; pairgap.py fixed as the check. Stopped.
+- **Accepted (~16:xx):** e17_corridors_draft 914e31c1 (json c06202ca, Q2 option (a)) and local_detour 09c9fffe.
+  - E17 installs only with or after E14.
+  - Option (b) was rejected. The P-N skew is left to the tuner.
+- **pairgap.py, now 116e98a3:**
+  - It prints its base: per-layer groups, mm, samples and escape-exempt samples; then every group's mm.
+  - It exits 2 when a named group has no copper, or when it is given no input.
+  - --plan allows the router-routed groups to be absent and lists them as "not in the plan".
+  - Dumps are now in e17/out/pgdump_*.json.
+- **Re-run, all exit 0, with unchanged results:** e13p 0; e14e 1 pair, 22.9 mm; s4 7 pairs, 30.2 mm; s6 8 pairs, 36.7 mm.
+- E17_HANDOFF.md says that v4 is the accepted patch and pairgap.py is the check.
+- No background jobs, no PGIDs.
+
+## >>> 15:13 2026-12-19 (date): E17 v4. pairgap.py, and Q2 lane 1 option (a) under the 0.5 mm fast-pair rule. Holding.
+- The coordinator rejected v3's Q2 corridor at ~15:3x (0.165 mm from RX2_P) and set the 0.5 mm fast-pair rule.
+- **pairgap.py** (e14/e17; board dumps from pgdump.py):
+  - e13p: 0.
+  - e14e: OUT0 - OUT3, In2, 22.85 mm at 0.309 (site D's re-plan).
+  - s4: 7 group pairs, 30.2 mm. s6: 8 pairs, 36.7 mm.
+  - The worst run is CLK_SM_N - Q2, In2, 11.6 mm at 0.218.
+- **Q2, option (a), recommended and now in the patch:**
+  - The pair is 0.4 mm west of E11's (P 46.80 / N 47.20), 0.519 mm from e14e's RX2.
+  - The U-turn is at y 96.83 / 97.23, and the crossover is on B on the east column.
+  - P +15.8 ps, N -9.7 ps, mean +3.1 ps; lane mismatch about 13.0 ps before tuning.
+  - corrcheck refuses only held-stage copper on e14e.
+- **Option (b)** (RX2's lane narrowed, E11's Q2 kept) fits geometrically but is not recommended. The end square
+  (rad 2.2) lets the pair router drop RX2's vias at y 94.69-99, which lanes.json cannot prevent.
+- **Patches:** e17_corridors_draft.patch 914e31c1 (json c06202ca). The local-detour patch stays 09c9fffe.
+- **Docs:** E17_DESIGN.md §0c (dd450cbe); handoff in e17/E17_HANDOFF.md.
+- No jobs ran in the background, and there were no PGIDs. The KiCad dumps ran in the foreground on core 25, after
+  cores_ok.
+
+## >>> 14:58 2026-12-19 E17 v3: Q2 pair corridor fitted to RX2 (analysis only) DONE; HOLDING for the go
+- Q2 lane 1 corridor = qgeom A82 (west column P 47.15/N 47.55, U legs y 96.7/97.1, N over P on B at y 82.6-81.6, vias
+  (51.50,82.60),(52.50,81.60)); fits RX2 on e13p and e14e; pushes held-stage vias/heaters only. Pair mean -0.6 ps vs E11 span.
+  Box (45.20,73.20)-(54.00,102.30). e17_corridors_draft.patch 398907d3 (json fe964f24); detour 09c9fffe unchanged.
+- Fallback (not taken): RX2 In2 lanes.json boxes keeping x >= 48.05 by Q2's column. E17_DESIGN.md §0b.
+- Ledger: qscan PGID 563528 ended by itself. Nothing running.
+
+## >>> 14:45 2026-12-19 E17 v2 (coordinator's three changes) DONE; HOLDING for the go
+- Flags default off: e17_corridors_draft.patch 0a085a73 (json 70a69a91), e17_local_detour_draft.patch 09c9fffe; both apply
+  to the batch and after e14_siteD_gen2 (compiles). Smoke: flag off = 0 cells changed, nothing logged.
+- SQ_N corridor = sqpath.py's 9.63 mm / 1 via way U101.10 -> R181.2 (F, via (45.15,89.75), B y 89.75) that fits REF_MON's
+  lane on e13p and e14e; pushes only +3V3_RF's hop step. No corridor held for lanes. Q2 box (45.2,89.4)-(51.2,102.3).
+  Via spots on all router layers (found +3V3_RF In2 over a LOOP1 E11 via spot). LOCAL DETOUR: a line per affected net.
+- Open flag: Q2 lane 1 vs RX2's lane on site D (e14e) at the U-turn; a pair search not run. E17_DESIGN.md c500899a §0.
+
 ## >>> 14:34 2026-12-19 E17 DESIGN DONE (analysis only, no builds) + RF-A-2 corner addendum
 - RF-A-2 corner: e14/patches/e14_siteD_in4_corner.patch 0c3cb901 (VPOS via 0.314 mm inside; e14/E14_CORNER.md), sent to main.
 - E17: build/rc3/a24s/e14/e17/E17_DESIGN.md (cce02cb9). One general mechanism, timing corridors: gen/timing_corridors.json

@@ -1,4 +1,10 @@
-== /tmp/claude-1000/s/203780882573/scratchpad/pg/pg_s4.json: 7 group pairs, 30.2 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+== out/pgdump_s4.json: base
+  base B.Cu      260.91 mm of fast copper,   5209 samples (1350 in the 2.0 mm escapes), 12 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2 SQ
+  base F.Cu      678.08 mm of fast copper,  13535 samples (4311 in the 2.0 mm escapes), 21 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu   1308.26 mm of fast copper,  26151 samples (1139 in the 2.0 mm escapes), 15 groups: CLK_SM INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    672.80 mm of fast copper,  13449 samples (744 in the 2.0 mm escapes),  7 groups: DLY_OUT INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON
+  groups: Q0 88.2  Q2 296.6  CLK_SM 97.2  DCLK 15.2  REF_MON 241.6  DLY_OUT 121.5  OUT0/REFCLK 177.7  OUT1/P2C_CLK 228.3  OUT2 3.9  OUT3/REFCLK1 151.1  TX0 141.0  TX1 324.7  TX2 6.0  RX0 125.2  RX1 144.6  RX2 238.1  LOOP0 96.1  LOOP1 96.7  INJ0 68.3  INJ1 227.5  SQ 30.6
+== out/pgdump_s4.json: 7 group pairs, 30.2 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
   CLK_SM / Q2                  11.60 mm   1 runs  min gap 0.218  In2.Cu
   INJ1 / REF_MON                8.70 mm   1 runs  min gap 0.295  In5.Cu
   INJ1 / OUT0/REFCLK            3.50 mm   1 runs  min gap 0.229  In5.Cu

@@ -1,6 +1,6 @@
 [
  {
-  "board": "/tmp/claude-1000/s/203780882573/scratchpad/pg/pg_s6.json",
+  "board": "out/pgdump_s6.json",
   "missing": [],
   "pairs": [
    {
@@ -269,6 +269,117 @@
      }
     ]
    }
-  ]
+  ],
+  "base": {
+   "B.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "LOOP1",
+     "OUT1/P2C_CLK",
+     "Q2",
+     "REF_MON",
+     "RX2",
+     "SQ"
+    ],
+    "mm": 271.47,
+    "samples": 5418,
+    "exempt": 1430
+   },
+   "F.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "LOOP1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT2",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1",
+     "TX2"
+    ],
+    "mm": 673.74,
+    "samples": 13456,
+    "exempt": 4302
+   },
+   "In2.Cu": {
+    "groups": [
+     "CLK_SM",
+     "INJ0",
+     "INJ1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1"
+    ],
+    "mm": 1349.56,
+    "samples": 26977,
+    "exempt": 1208
+   },
+   "In5.Cu": {
+    "groups": [
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "REF_MON"
+    ],
+    "mm": 713.65,
+    "samples": 14268,
+    "exempt": 698
+   }
+  },
+  "group_mm": {
+   "Q0": 88.17,
+   "Q2": 296.56,
+   "CLK_SM": 97.21,
+   "DCLK": 105.47,
+   "REF_MON": 241.59,
+   "DLY_OUT": 121.55,
+   "OUT0/REFCLK": 177.7,
+   "OUT1/P2C_CLK": 228.26,
+   "OUT2": 3.92,
+   "OUT3/REFCLK1": 151.12,
+   "TX0": 140.99,
+   "TX1": 319.86,
+   "TX2": 5.98,
+   "RX0": 125.15,
+   "RX1": 144.56,
+   "RX2": 238.06,
+   "LOOP0": 96.24,
+   "LOOP1": 94.87,
+   "INJ0": 67.45,
+   "INJ1": 233.09,
+   "SQ": 30.61
+  },
+  "absent_ok": [],
+  "absent_bad": []
  }
 ]
