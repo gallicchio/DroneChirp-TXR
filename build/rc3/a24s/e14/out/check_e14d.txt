@@ -1,0 +1,185 @@
+## e14d pcb cbefefe4cf10 (base e13p 1f3b8493a8f0); gate e14d: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 
+10:copper: IN4 PLAN in4_plan_v6.json: 16 polygons for 5 rails (+2V5_CML +2V5_SMP +3V3_DLY +3V3_PLL +3V3_RF), 11 spines; 0 refused
+171:   IN4 JUMPER RF-A-2 link (+3V3_RF): NOT LAID: walled in (5038 steps) (0 s)
+189:   POWER HOP spine RF-A-2 link: no way from RF-A to RF-A-2: walled in (5038 steps)
+361:   U1405: fan-out lines without a via for U1405.5 U1405.7 U1405.9 U1405.10 U1405.1 U1405.14 U1405.16
+362:   U1405: no fan-out for U1405.4
+363:   U1405  0 pins fanned 4 s
+666:   STAMP +3V3_RF [mid] walled in (369 steps) from C1437.1: B DCLK_DECL(routed) 28, GND(pad) 20, GND(routed) 19, +2V5_CML(planned track) 18
+671:   STAMP +3V3_RF [thin] walled in (414 steps) from C1437.1: B +2V5_CML(planned track) 31, DCLK_DECL(routed) 28, GND(pad) 26, GND(routed) 17
+742:   RAIL PLAN LEFT +3V3_RF           4: C1437.1 | C104.1 | U712.6 | U812.6
+768:copper: POURS DROPPED, no copper of their net reaches them: none
+874:   PLL RFoutA to ADCLK944 U103 CLK                  P   25.0 ps ({'F.Cu': 3.27}, 0 vias)  N   20.6 ps ({'F.Cu': 2.52}, 0 vias)  skew   +4.4 ps [+4.3, +4.5]  limit 4.0 FAIL; diff -0.02 dB, CM/diff 0.04  uncoupled P 3.
+911:   35 pairs and sums measured; 22 over the limit or not followed: PLL RFoutA to ADCLK944 U103 CLK; TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK); CLK_SM (U1401 Q2 to the monitor sampl
+924:   PLL RFoutA to ADCLK944 U103 CLK                  skew +4.4 -> +0.0 ps (target 1.5)
+1196:   tidy: removed a 0.69 mm stub of /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DCLK_VINM inside its neighbours' copper
+1988:   tidy: removed a dangling via of /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DCLK_DECL at (74.34, 160.45)
+2652:   PLL RFoutA to ADCLK944 U103 CLK                  P   25.0 ps ({'F.Cu': 3.27}, 0 vias)  N   25.0 ps ({'F.Cu': 3.27}, 0 vias)  skew   +0.0 ps [+0.0, +0.0]  limit 4.0 PASS; diff -0.00 dB, CM/diff 0.00  uncoupled P 3
+## (b) vs e13p (moved-not-new + displaced outside the boxes)
+gate: base 7, variant 8; boxes for the displaced match: 72,155.75,82,165.75 71.5,158.15,81.5,168.15 77.1,160.9,87.1,170.9 71.1,152.4,81.1,162.4
+zone necks gone (listed): 1
+   - connection_width | minimum connection width 0.1270 mm; actual 0.0741 mm) (F.Cu) | Zone 'GND top' [GND] on F.Cu, priority 0 (30.00,17.00)
+zone necks new (listed, not counted): 1
+   + connection_width | minimum connection width 0.1270 mm; actual 0.1088 mm) (B.Cu) | Zone 'GND bottom' [GND] on B.Cu, priority 0 (30.00,17.00)
+MOVED: + connection_width | minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu) | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       from - connection_width | minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu) | Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       shared: Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+counted item gone: - connection_width | minimum connection width 0.1270 mm; actual 0.0876 mm) (F.Cu) | Pad 1 [+2V5_CML] of C298 on F.Cu (55.04,158.13) ; Track [+2V5_CML] on F.Cu, length 1.1927 mm (54.30,158.15)
+NEW counted item: + connection_width | minimum connection width 0.1270 mm; actual 0.1146 mm) (B.Cu) | Pad 11 [+3V3_RF] of U413 on B.Cu (90.50,147.19) ; Track [+3V3_RF] on B.Cu, length 0.8485 mm (90.40,146.50)
+NEW counted item: + connection_width | minimum connection width 0.1270 mm; actual 0.1137 mm) (F.Cu) | Track [+3V3] on F.Cu, length 0.5397 mm (61.67,113.78) ; Track [+3V3] on F.Cu, length 1.1000 mm (62.40,113.30)
+(b): 2 new non-zone item(s) -> FAIL
+nets 1118 in pieces 417
+## (c) pieces vs e13p
+newly in pieces or more pieces (7):
+   +3V3 5 -> 8   new pieces: C1004.1 C1005.1 C1006.1 C1007.1 C1008.1 C1009.1; C1344.1; C732.1; R1423.1
+   ISNS_PLL 1 -> 2   new pieces: C403.1 R408.1 U410.12; R494.1 U404.10 U404.8 U404.9
+   Net-(U404-NR{slash}SS) 1 -> 2   new pieces: C404.1 R410.1; U404.7
+   Net-(U405-FB_PG) 2 -> 3   new pieces: R412.1; U405.5
+   SMP_NR 1 -> 2   new pieces: C1402.1 R1401.1; U1419.7
+   SWCLK 3 -> 4   new pieces: R444.2; U407.36
+   VBUS_S 5 -> 6   new pieces: C1322.1 C1365.1 R1315.1 TP1307.1; R1341.1
+fewer pieces (5): DLY_LDO_NR 2->1, G0_MQ 2->1, GND 23->22, ISNS_DLY 3->2, V25_FBPG 2->1
+same count, regrouped (3): +2V5_SMP 3, +3V3_RF 3, VA_NR 2
+## (a) ripple vs e13p; box: the site 71.9,158.1,83.5,168.5
+only A inside: 176 (tracks 156, vias 20); by net: GND 34, +3V3_RF 32, Net-(U104-VAC_REF0) 13, DCLK_DECL 9, Net-(U104-OUT3_N) 8, TX_EN 8, DLY_OUT_N 7, DCLK_VINM 7, Net-(U104-OUT3_P) 7, DLY_OUT_P 7, RX2_P 5, RX_SEL 5
+only A outside: 2843 (tracks 2448, vias 395); by net: +3V3 805, GND 231, +3V3_RF 166, +2V5_SMP 156, +2V5_AUX 73, +1V2_HTX 69, +2V8_GNSS 59, VBUS_S 55, +5V_HEAT 54, HEAT4_S3 52, +1V2_VCCA 51, +5V 49
+only B inside: 160 (tracks 143, vias 17); by net: +3V3_RF 32, GND 17, Net-(U104-VAC_REF0) 13, Net-(U104-OUT3_N) 10, DCLK_DECL 9, Net-(U104-OUT3_P) 9, DLY_OUT_P 8, TX_EN 7, DLY_OUT_N 7, +2V5_SMP 6, +3V3_PLL 5, Net-(U104-OUT0_N) 4
+only B outside: 2852 (tracks 2463, vias 389); by net: +3V3 771, GND 234, +3V3_RF 155, +2V5_SMP 153, +5V_HEAT 78, ISNS_5V 59, VBUS_S 59, HEAT1_I 56, +2V8_GNSS 56, +1V2_VCCA 56, HEAT4_S3 52, +3V3_PLL 49
+## E14 targets (+3V3_RF pieces, from np_e14d.json and np_e13p.json)
+  +3V3_RF site pieces 3; in the main piece: U1405.5:y U1405.7:y C1437.1:n U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: C104.1 | C1437.1
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+  +3V3_RF e13p pieces 3; in the main piece: U1405.5:n U1405.7:n C1437.1:n U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: C1437.1 | U1405.5 U1405.7
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+## local items (epv.py), site
+U1405 paddle (76.50, 163.15): 1 via(s) in it: GND (76.50, 163.15) 0.45/0.25
+U104 paddle (80.00, 162.80): 1 via(s) in it: GND (80.00, 162.80) 0.45/0.25
+DCLK_T planned via at (75.50, 165.40): DCLK_T 0.45/0.25
+     pads touching it: R1430.1; tracks ending on it: F.Cu (75.45,164.74)-(75.50,165.40) w 0.20
+U1405.5 VPOS via at (74.71, 164.05): +3V3_RF 0.30/0.15
+     pads touching it: U1405.5; tracks ending on it: B.Cu (74.35,163.69)-(74.71,164.05) w 0.20; B.Cu (75.06,163.90)-(74.71,164.05) w 0.20
+vias in pads (hole edge inside an SMD pad of the via's net), page x 70-85, y 155-170:
+   C1437.2 GND: via (73.00, 165.92) 0.45/0.25
+   C1408.1 +2V5_SMP: via (71.85, 160.46) 0.45/0.25
+   C1410.1 +2V5_SMP: via (71.60, 156.78) 0.45/0.25
+   C126.1 +2V5_CML: via (71.46, 162.45) 0.45/0.25
+   U1405.5 +3V3_RF: via (74.71, 164.05) 0.30/0.15
+   C1467.1 +3V3_PLL: via (72.25, 168.28) 0.45/0.25
+  (no EP VIAS SHORT line for U1405 or U104)
+## detector nets, site
+  DCLK_AC      0.92 mm (F.Cu 0.92), 0 vias
+  DCLK_T       0.66 mm (F.Cu 0.66), 1 vias
+  DCLK_IN      1.09 mm (B.Cu 1.09), 0 vias
+  DCLK_VINM    1.80 mm (B.Cu 1.80), 0 vias
+  DCLK_DECL    7.16 mm (B.Cu 7.16), 0 vias
+  DCLK_CRMS    1.09 mm (B.Cu 1.09), 0 vias
+  DCLK_DECLR   0.00 mm (), 0 vias
+  DET_CLK      0.72 mm (B.Cu 0.72), 0 vias
+  5 GHz path R1429.2 -> U1405.1 (DCLK_T + DCLK_IN copper): 1.75 mm, 1 vias
+## detector nets, e13p
+  DCLK_AC      0.92 mm (F.Cu 0.92), 0 vias
+  DCLK_T       0.66 mm (F.Cu 0.66), 1 vias
+  DCLK_IN      2.00 mm (B.Cu 2.00), 0 vias
+  DCLK_VINM    8.05 mm (B.Cu 8.05), 0 vias
+  DCLK_DECL   21.73 mm (B.Cu 21.73), 0 vias
+  DCLK_CRMS    1.18 mm (B.Cu 1.18), 0 vias
+  DCLK_DECLR   0.00 mm (), 0 vias
+  DET_CLK      0.72 mm (B.Cu 0.72), 0 vias
+  5 GHz path R1429.2 -> U1405.1 (DCLK_T + DCLK_IN copper): 2.66 mm, 1 vias
+## (e) blockers_all on camp s4's timing paths: site
+old path segments on In2: 960
+  HEAT4_S3               track  15  e.g. (13.70,54.50) (14.10,55.00) (13.80,54.70) (13.90,54.80)
+  +2V5_SMP               track  11  e.g. (36.80,41.80) (36.80,39.80) (48.40,57.90) (58.30,60.00)
+  +3V3_RF                track  11  e.g. (61.80,55.20) (61.80,54.20) (60.10,56.90) (17.48,63.34)
+  +3V3                   track  10  e.g. (36.80,52.60) (34.04,61.46) (37.70,58.40) (35.10,60.40)
+  RX2_N                  track   6  e.g. (48.14,94.54) (49.10,95.20) (47.24,65.54) (48.90,95.20)
+  HEAT3_S4               track   6  e.g. (44.10,97.60) (44.10,87.50) (41.90,82.00) (41.10,81.20)
+  +2V5_SMP               via     5  e.g. (48.40,56.60) (46.60,96.30) (46.70,96.80) (42.70,95.90)
+  RX2_P                  track   5  e.g. (47.86,66.56) (46.96,65.66) (48.60,95.50) (47.86,94.66)
+  +3V3_RF                via     4  e.g. (40.50,90.50) (58.80,56.90) (42.70,91.80) (42.40,91.20)
+  RX_SEL                 track   4  e.g. (43.80,41.60) (48.70,48.20) (48.70,49.50) (43.80,43.30)
+  HEAT1_I                track   3  e.g. (63.80,58.00) (64.00,58.20) (64.00,68.30)
+  GND                    track   2  e.g. (20.80,41.50) (22.00,40.80)
+  GND                    via     2  e.g. (37.90,56.00) (20.60,41.70)
+  +2V5_CML               track   2  e.g. (30.70,55.60) (30.70,58.00)
+  RX_SEL                 via     2  e.g. (37.90,53.90) (52.30,53.10)
+  +2V8_GNSS              track   2  e.g. (37.60,35.90) (39.50,35.90)
+  GNSS_LDO_EN            track   2  e.g. (43.70,54.40) (41.60,54.40)
+  HEAT4_S3               via     2  e.g. (20.20,58.25) (20.20,58.90)
+  FF_NTC_B_P             track   2  e.g. (65.40,56.60) (65.40,53.90)
+  +3V3                   via     1  e.g. (42.70,98.70)
+  +5V_HEAT               via     1  e.g. (42.70,82.90)
+  HEAT1_I                via     1  e.g. (47.84,103.56)
+  Net-(U404-NR{slash}SS) via     1  e.g. (43.10,29.30)
+  Net-(U404-NR{slash}SS) track   1  e.g. (43.10,27.90)
+  GNSS_LDO_EN            via     1  e.g. (43.70,54.40)
+  REF_INM                via     1  e.g. (41.20,90.50)
+  +3V3_PLL               via     1  e.g. (43.72,77.25)
+  GNSS_EN                track   1  e.g. (37.90,49.70)
+  RX2_N                  via     1  e.g. (49.10,95.20)
+  HEAT4_S4               via     1  e.g. (61.30,54.90)
+  HEAT3_S4               via     1  e.g. (44.92,99.72)
+## (e) blockers_all on camp s4's timing paths: e13p
+old path segments on In2: 960
+  SMP_FBPG               track   8  e.g. (24.60,41.50) (36.40,41.00) (32.40,41.50) (32.60,41.70)
+  +3V3_RF                track   6  e.g. (70.33,63.34) (71.30,61.50) (17.48,62.79) (17.48,63.34)
+  +3V3_RF                via     3  e.g. (42.40,91.20) (44.10,87.70) (42.70,95.00)
+  +5V_HEAT               via     2  e.g. (44.10,81.20) (44.10,81.90)
+  FF_NTC_B_P             track   2  e.g. (65.40,56.60) (65.40,53.90)
+  +3V3_PLL               via     1  e.g. (43.72,77.25)
+## (e) lines only the site has:
+>   +2V5_CML               track   2  e.g. (30.70,55.60) (30.70,58.00)
+>   +2V5_SMP               track  11  e.g. (36.80,41.80) (36.80,39.80) (48.40,57.90) (58.30,60.00)
+>   +2V5_SMP               via     5  e.g. (48.40,56.60) (46.60,96.30) (46.70,96.80) (42.70,95.90)
+>   +2V8_GNSS              track   2  e.g. (37.60,35.90) (39.50,35.90)
+>   +3V3_RF                track  11  e.g. (61.80,55.20) (61.80,54.20) (60.10,56.90) (17.48,63.34)
+>   +3V3_RF                via     4  e.g. (40.50,90.50) (58.80,56.90) (42.70,91.80) (42.40,91.20)
+>   +3V3                   track  10  e.g. (36.80,52.60) (34.04,61.46) (37.70,58.40) (35.10,60.40)
+>   +3V3                   via     1  e.g. (42.70,98.70)
+>   +5V_HEAT               via     1  e.g. (42.70,82.90)
+>   GND                    track   2  e.g. (20.80,41.50) (22.00,40.80)
+>   GND                    via     2  e.g. (37.90,56.00) (20.60,41.70)
+>   GNSS_EN                track   1  e.g. (37.90,49.70)
+>   GNSS_LDO_EN            track   2  e.g. (43.70,54.40) (41.60,54.40)
+>   GNSS_LDO_EN            via     1  e.g. (43.70,54.40)
+>   HEAT1_I                track   3  e.g. (63.80,58.00) (64.00,58.20) (64.00,68.30)
+>   HEAT1_I                via     1  e.g. (47.84,103.56)
+>   HEAT3_S4               track   6  e.g. (44.10,97.60) (44.10,87.50) (41.90,82.00) (41.10,81.20)
+>   HEAT3_S4               via     1  e.g. (44.92,99.72)
+>   HEAT4_S3               track  15  e.g. (13.70,54.50) (14.10,55.00) (13.80,54.70) (13.90,54.80)
+>   HEAT4_S3               via     2  e.g. (20.20,58.25) (20.20,58.90)
+>   HEAT4_S4               via     1  e.g. (61.30,54.90)
+>   Net-(U404-NR{slash}SS) track   1  e.g. (43.10,27.90)
+>   Net-(U404-NR{slash}SS) via     1  e.g. (43.10,29.30)
+>   REF_INM                via     1  e.g. (41.20,90.50)
+>   RX2_N                  track   6  e.g. (48.14,94.54) (49.10,95.20) (47.24,65.54) (48.90,95.20)
+>   RX2_N                  via     1  e.g. (49.10,95.20)
+>   RX2_P                  track   5  e.g. (47.86,66.56) (46.96,65.66) (48.60,95.50) (47.86,94.66)
+>   RX_SEL                 track   4  e.g. (43.80,41.60) (48.70,48.20) (48.70,49.50) (43.80,43.30)
+>   RX_SEL                 via     2  e.g. (37.90,53.90) (52.30,53.10)
+## four.py (e12/measure_seed.sh e14d, core 24)
+13:20:37 e14d pieces rc=0
+13:20:39 e14d four rc=0
+REF_MON_P            pads 3, copper items naming it 50, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 48, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 34, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 21, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 61, links 0: WHOLE
+log: lane OUT3: coupled Net-(U104-OUT3_P) / Net-(U104-OUT3_N) (In2 rule): centreline 61.4 mm, 1 via pairs, fan-outs Net-(U104-OUT3_P) 1.79 Net-(U104-OUT3_N) 2.74 Net-(U104-OUT3_P) 0.71 Net-(U104-OUT3_N) 0.64; legs 6.3+64.7 / 9.6+62.0 m
+log: lane REF_MON: coupled REF_MON_P / REF_MON_N (In2 rule): centreline 104.0 mm, 3 via pairs, fan-outs REF_MON_P 2.83 REF_MON_N 1.22 REF_MON_P 1.24 REF_MON_N 1.41; legs 13.5+103.7 / 6.6+110.5 mm (outer+inner), 5 / 6 vias; ground vias 
+log: lane DLY_OUT: coupled DLY_OUT_P / DLY_OUT_N (In2 rule): centreline 56.5 mm, 0 via pairs, fan-outs DLY_OUT_P 3.15 DLY_OUT_N 0.93 DLY_OUT_P 2.71 DLY_OUT_N 1.39; legs 3.4+59.8 / 2.5+56.6 mm (outer+inner), 2 / 2 vias; ground vias 3 ad
+log: copper: 20 planned lanes laid, 0 refused (gen/lanes.json)

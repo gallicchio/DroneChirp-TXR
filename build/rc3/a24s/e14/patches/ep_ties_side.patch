@@ -1,0 +1,35 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index a022776..6365cf5 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -1048,11 +1048,19 @@ def ep_ties(R, pads, width=0.2):
+     in past the pad's tip, then to the nearest point 0.3 mm inside the paddle (a corner pin is not
+     opposite the paddle, and a straight diagonal from it would graze the pin beside it).  Each tie
+     is checked exactly against the other nets' pads; one that does not fit is left to the router
+-    and named.  Returns (ties, left)."""
++    and named.  Returns (ties, left).
++
++    (E12, agent 23f, 2026-12-18; the coordinator's ep_ties ruling) each tie on its chip's own side: B.Cu for a chip on
++    the bottom.  The ties were laid on F.Cu for every chip, and under a B-side chip an F tie touches neither its pin nor
++    its paddle (both B-only pads): on rp18's plan the 9 such ties (U105, U107, U410, U411, U1404, U1405) touched only the
++    F ground fill and took F room (U1405.15's met R121 on F).  e12's refill test: the 9 ties deleted, or laid on B, change
++    no net's pieces; on B each one joins its pin to its paddle.  DRONECHIRP_EP_TIES_SIDE=0 lays them on F as before."""
+     n, left = 0, []
++    own_side = os.environ.get("DRONECHIRP_EP_TIES_SIDE", "1") == "1"
+     for ref, shape in R.ep_shape.items():
+         _, cx, cy, hw, hh, ang = shape
+-        copper = local_copper(R, 0, (cx - 5, cy - 5, cx + 5, cy + 5))
++        L = pads.layer.get(ref, 0) if own_side else 0     # (E12) the chip's own side: 2 (B.Cu) for a bottom chip
++        copper = local_copper(R, L, (cx - 5, cy - 5, cx + 5, cy + 5))
+         need = width / 2 + RR.CLEAR
+         for (r, num), xy in pads.xy.items():
+             if r != ref or pads.net[(r, num)] != "GND":
+@@ -1077,7 +1085,7 @@ def ep_ties(R, pads, width=0.2):
+                 ty = cy - hh + 0.3 if u[1] > 0 else cy + hh - 0.3
+             b = (tx, ty)
+             if _clear_of(copper, "GND", (px, py), a, need) and _clear_of(copper, "GND", a, b, need):
+-                R.polyline("GND", 0, [(px, py), a, b], width)
++                R.polyline("GND", L, [(px, py), a, b], width)
+                 n += 1
+             else:
+                 left.append("%s.%s" % (r, num))

@@ -1,0 +1,49 @@
+diff --git a/gen/in4_plan_v6.json b/gen/in4_plan_v6.json
+index 787d412..24e42a8 100644
+--- a/gen/in4_plan_v6.json
++++ b/gen/in4_plan_v6.json
+@@ -756,7 +756,7 @@
+      "R1428",
+      "1",
+      38.288,
+-     92.657
++     91.637
+     ]
+    ]
+   },
+@@ -840,6 +840,22 @@
+      79.5,
+      113.0
+     ],
++    [
++     72.1,
++     113.0
++    ],
++    [
++     72.1,
++     112.1
++    ],
++    [
++     70.3,
++     112.1
++    ],
++    [
++     70.3,
++     113.0
++    ],
+     [
+      51.4,
+      113.0
+diff --git a/hardware/placement.json b/hardware/placement.json
+index 25d10a2..f4793f7 100644
+--- a/hardware/placement.json
++++ b/hardware/placement.json
+@@ -6434,7 +6434,7 @@
+   "R1428": [
+    38.288,
+    92.14699999999999,
+-   90.0,
++   270.0,
+    "B"
+   ],
+   "R1429": [

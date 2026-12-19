@@ -1,0 +1,16 @@
+2026-12-19 11:44:19 e14b: batch md5s ok (ce6ec995 46035038)
+2026-12-19 11:44:19 start e14b core 26 pgid 509845 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch e13_placement.patch e13_in4_c1476.patch e14_siteB_place.patch e14_siteB_in4.patch ( 3 files changed, 91 insertions(+), 60 deletions(-))
+2026-12-19 11:48:02 e14c: batch md5s ok (ce6ec995 46035038)
+2026-12-19 11:48:02 start e14c core 27 pgid 511082 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch e13_placement.patch e13_in4_c1476.patch e14_siteC_place.patch e14_siteC_in4.patch ( 3 files changed, 90 insertions(+), 141 deletions(-))
+2026-12-19 11:51:38 e14c stopped by agent 23 (kill -- -511082): EP VIAS SHORT U1405 and U104 as in e14b
+2026-12-19 12:19:29 end e14b rc=0 2110 s pcb b0ab73599ae4
+2026-12-19 12:19:29 gate e14b: python3: can't open file '/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e14/guard.py': [Errno 2] No such file or directory
+2026-12-19 12:20:36 gate e14b (rerun by hand after copying guard.py): DRC (placement gate: planned copper only, unconnected items and track ends not counted): 5 items (5 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 12:42:26 e14d: batch md5s ok (ce6ec995 46035038)
+2026-12-19 12:42:26 start e14d core 26 pgid 525658 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch e13_placement.patch e13_in4_c1476.patch e14_siteD_place.patch e14_siteD_in4.patch e14_siteD_gen.patch ( 5 files changed, 126 insertions(+), 145 deletions(-))
+2026-12-19 13:17:08 end e14d rc=0 2082 s pcb cbefefe4cf10
+2026-12-19 13:18:02 gate e14d: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 13:22:55 e14e: batch md5s ok (ce6ec995 46035038)
+2026-12-19 13:22:56 start e14e core 26 pgid 537535 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch e13_placement.patch e13_in4_c1476.patch e14_siteD_place.patch e14_siteD_in4.patch e14_siteD_gen2.patch ( 5 files changed, 140 insertions(+), 145 deletions(-))
+2026-12-19 13:59:15 end e14e rc=0 2179 s pcb 6c48b3832233
+2026-12-19 14:00:10 gate e14e: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net

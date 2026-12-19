@@ -1,0 +1,93 @@
+--- a/gen/board_info.py
++++ b/gen/board_info.py
+@@ -27,7 +27,9 @@
+ # the bare board, for mfg/cost_estimate.py (shared; the pod's 4-layer model where a field is missing)
+ # (Layout agent 10, 2026-11-27, P31) JLC08161H-7628 by default; DRONECHIRP_LAYERS=6 the JLC06161H-7628 (gen/stack.py)
+ PCB_LAYERS = 8 if os.environ.get("DRONECHIRP_LAYERS", "8") == "8" else 6
+-VIA_IN_PAD = True                       # the FPGA's and eMMC's balls: filled, capped vias in pads
++VIA_IN_PAD = True                       # the FPGA's and eMMC's balls: filled, capped vias in pads; and U1405.5's VPOS
++#                                         via and C1437.1's (E14 draft: revb_plan.u1405_vpos; U1405.5's hole 0.05 mm
++#                                         into pin 5's pad, C1437.1's wholly in its pad)
+ OUTLINE_DESC = "an 80 x 236 mm rectangle"
+ # JLCPCB 6-layer, 1.6 mm, ENIG, 5 boards: about $2 a board for the first 100 cm2 at their 6-layer base, rising to about
+ # $0.06 a cm2 a board on large panels (their quote page, 2026); via-in-pad filled and capped: free on 6+ layers by
+--- a/gen/revb_plan.py
++++ b/gen/revb_plan.py
+@@ -1297,6 +1297,46 @@
+     return cu
+ 
+ 
++# (pod agent 23, E14 draft, 2026-12-19) U1405 (ADL5904, bottom) at its E14 site (rot 90, page (76.5, 163.15)): its VPOS
++# pins 5 and 7 (+3V3_RF) face west, into the ring the DECL -> C1436 -> CRMS line makes round them, so no fan-out via
++# finds them and the local stage's DECL line (west of the pins) shut them in (e14b: both in pieces).  One planned via on
++# In4's RF-A-2 island (its fill) where pin 5's tip ends, the hole 0.05 mm into the pad (via in pad, filled and capped:
++# the coordinator, 2026-12-19; listed with the others by tools/route_rules_gate's order_via_in_pad.txt and
++# mfg/fab_notes' via covering), a stub from pin 5 into it, and one from pin 7 out of its tip, west past pin 6's tip
++# (0.17 mm; pins 6 and 8 are NC) and 45 degrees into the via, all on B.Cu and laid with the plan, before the fan-outs
++# and the local nets.  The via clears pin 4 (DECL) by 0.77 mm, pin 6 by 0.375 and R1429.1 (top) by 0.27; DECL
++# keeps its way round the west side south of the via.  Keyed on pin 5 standing there: other placements get nothing.
++# And the VPOS 100 pF's own join (e14d: C1437.1 left in a piece of its own, its stamp walled in by DECL's line, the
++# REF_MON lane's In5 run at x 74.66 and R1440's pads on top): a 0.3/0.15 via in C1437.1's pad, 0.2 mm south of its
++# centre, on RF-A-2's fill (C1437.2's ground via stands in its pad the same way).  On e14d's copper it clears R1440's
++# TP_CLK_R line (top) by 0.17 mm, TX_EN's In5 lane by 0.18 and +2V5_CML's B run by 0.32.  Keyed on C1437.1 standing there.
++VPOS_PIN5 = (45.062, 66.90)        # U1405.5 at the E14 site (board mm)
++VPOS_C1437 = (43.88, 68.90)        # C1437.1 at the E14 site (board mm)
++
++
++def u1405_vpos(pin):
++    """U1405.5 / U1405.7's planned via and stubs at the E14 site, and C1437.1's via in its pad; [] if pin 5 stands
++    elsewhere.  pin(ref, num) -> (x, y)."""
++    try:
++        p5, p7 = pin("U1405", "5"), pin("U1405", "7")
++    except KeyError:
++        return []
++    if abs(p5[0] - VPOS_PIN5[0]) > 0.05 or abs(p5[1] - VPOS_PIN5[1]) > 0.05:
++        return []
++    v = (p5[0] - 0.352, p5[1] + 0.15)
++    xw = p5[0] - 0.712                                  # the pin 7 stub's column, 0.17 mm west of pin 6's tip
++    cu = [("via", "+3V3_RF", v, SMALL_VIA),
++          ("track", "+3V3_RF", 2, [p5, v], W_SUP),
++          ("track", "+3V3_RF", 2, [p7, (xw, p7[1]), (xw, v[1] - (v[0] - xw)), v], W_SUP)]
++    try:
++        c1 = pin("C1437", "1")
++    except KeyError:
++        return cu
++    if abs(c1[0] - VPOS_C1437[0]) <= 0.05 and abs(c1[1] - VPOS_C1437[1]) <= 0.05:
++        cu.append(("via", "+3V3_RF", (c1[0] - 0.08, c1[1] + 0.20), SMALL_VIA))
++    return cu
++
++
+ # (ECP5 layout agent 12, 2026-12-01; the coordinator: both legs of a planned pair carry the same number of vias) with
+ # U104's OUT0 / OUT3 laid as planned lanes on In2, the cross leaves P on In2 at V_P2's spot with no via there, and N at
+ # its via V_N: one via a leg at the cross, and the lane takes both on from In2 (V_P2 had brought P back up for a router
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -2334,6 +2334,7 @@
+     cu += RVB.clocks(lambda r, n: pads.xy[(r, n)])[1]
+     cu += RVB.mux_lines(lambda r, n: pads.xy[(r, n)])
+     cu += RVB.u104_supply(lambda r, n: pads.xy[(r, n)])
++    cu += RVB.u1405_vpos(lambda r, n: pads.xy[(r, n)])  # (E14 draft) U1405's VPOS via at its E14 site
+     ns = nv = 0
+     refused = []
+     for c in cu:
+@@ -6477,14 +6478,17 @@
+     # walled at U104.4 (551 steps, every via spot on a B pad).  pl_tap15 stands R122 on F west of pin 4 (it was on B
+     # under C133/C134's row); by plan west along pin 4's row into R122.1, whose pad stands 0.16 mm south of IN1_P's
+     # west run from pin 3 (y 66.05), so IN1_P keeps its way to its via (la9c_t15, R122.1 at y 66.49: IN1_P shut in)
+-    ("Net-(U104-IN1_N)", "U104", "4", [(-0.40, 0.0), (-1.79, 0.09)], 0.2, None, (46.70, 66.59, 46.80, 66.69),
+-     [_PL15, ("R122", "1", (46.70, 66.59, 46.80, 66.69))]),
++    # (pod agent 23, E14 draft, 2026-12-19) R122 0.22 mm further south (R122.1 at y 66.86, was 66.64) so U1405's paddle
++    # via (routing.ep_vias, at its centre (46.50, 66.15) at the E14 site) clears R122.1 by 0.215 mm (it had none:
++    # e14b's EP VIAS SHORT U1405); the line goes 45 degrees down after the pin's 0.40 mm and on west into R122.1
++    ("Net-(U104-IN1_N)", "U104", "4", [(-0.40, 0.0), (-0.71, 0.31), (-1.79, 0.31)], 0.2, None, (46.70, 66.81, 46.80, 66.91),
++     [_PL15, ("R122", "1", (46.70, 66.81, 46.80, 66.91))]),
+     # Net-(U104-IN1_P), its partner (U104.3 -> R121.1, still on B): with IN1_N's line under it the local-net stage left
+     # IN1_P in pieces in la9c_g16 (REFBUF_SEL took the via spot west of the pins first).  Its la9c_fp14 route's start by
+     # plan: west along pin 3's row, 45 degrees up past C1433.2 (0.30 mm) to a via at (45.70, 65.10), whence the router
+     # joins R121.1 on In3 / B as it did there
+     ("Net-(U104-IN1_P)", "U104", "3", [(-0.66, 0.0), (-1.74, -0.05), (-2.64, -0.95), (-2.84, -0.95)], 0.15, SMALL_VIA,
+-     (45.65, 65.05, 45.75, 65.15), [_PL15, ("R122", "1", (46.70, 66.59, 46.80, 66.69))], [_R121F]),
++     (45.65, 65.05, 45.75, 65.15), [_PL15, ("R122", "1", (46.70, 66.81, 46.80, 66.91))], [_R121F]),
+     # (pod agent 23, E12, 2026-12-18) with R121 on F north-west of pin 3 (over U1405's south-west corner; R121.1 at
+     # (46.56, 65.37)), IN1_P stays on F: west out of pin 3, 45 degrees up clear of REFBUF_SEL's pad (0.28 mm) and north
+     # of U1405.14's +3V3_RF via spot (47.25, 65.95), into R121.1; no via, and the B leg and the In3 hop it needed are gone

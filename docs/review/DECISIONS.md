@@ -6546,3 +6546,42 @@ Agent 24's interim note.
 - **Side finding:** ff206d00 and e13p are item-identical, yet KiCad reports the GND-neck violation with different item
   pairs on the two. The description depends on file order. Part of what (b)'s shared-item and displaced matches
   handled was the report, not the copper.
+
+## 2026-12-19 14:06 - E14's draft (site D) passes every local target; C1437.1's in-pad via approved; it becomes E16's second locality case
+
+Pod agent 23's draft (build/rc3/a24s/e14/E14_DRAFT_REPORT.md, 73dc55a1). Build e14e (pcb 6c48b383; gate 8) on the batch.
+- **Patches:**
+  - e14_siteD_place (1901650e): 11 entries. U1405's group rotated 90 at (76.5, 163.15); R1430.1 back on DCLK_T's
+    via; C1438 off U104's paddle via; R1431 and C1435 north; R122 moved 0.22 mm south.
+  - e14_siteD_in4 (b0f8bc77): RF-A-3 and its link deleted.
+  - e14_siteD_gen2 (1ca43dbe; I read it): revb_plan.u1405_vpos, keyed on U1405.5 standing at the site.
+    - A 0.3/0.15 +3V3_RF via on RF-A-2's fill, its hole 0.05 mm into pin 5's pad, with B stubs from pins 5 and 7.
+    - A via in C1437.1's pad.
+    - CLU_ESC's IN1_N entry follows R122.
+- **Local checks:**
+  - U1405.5, U1405.7, C1437.1, U1405.14, U1404.14 and U303.14 are joined. +3V3_RF has 2 pieces; the other is C104.1,
+    as in the base.
+  - The paddle vias at U1405 and U104 are at their centres. DCLK_T's planned via is kept with R1430.1 on it.
+  - DCLK_VINM (1.80 mm) and DCLK_DECL (7.16 mm, 0 vias) are whole. DCLK reach is 1.75 mm with 1 via (e13p 2.66).
+  - (b) inside the four boxes: 0 new. four.py: all WHOLE.
+- **Reported only:**
+  - (b) outside the boxes: 2 necks.
+  - (c): 7 nets newly in pieces, +3V3 5 -> 8.
+  - (a): 2.8k items outside the box.
+  - (e): unchanged.
+  All of it is the board-wide re-lay.
+
+**Ruled:**
+- **C1437.1's in-pad via is approved** under the 12:3x via-in-pad ruling: filled and capped, as C1437.2's GND via
+  already is. On e14d's copper it clears TP_CLK_R by 0.17 mm and TX_EN's In5 lane by 0.18 mm.
+- **The order notes:** tools/route_rules_gate.py (order_via_in_pad.txt) and mfg/fab_notes.py (via covering) list
+  in-pad vias from the board itself. The hand-written HANDOFF_ROUTING line ("via-in-pad (POFV) under the BGA and the
+  eMMC") is corrected at install, to say that passives' pads also carry them and where the list comes from.
+- **Two fragile margins, kept with guards rather than fixed board-wide now:**
+  - ep_vias' margin at U1405's paddle is 0.005 mm, a grid-cell effect.
+  - The VPOS via is 0.05 mm inside RF-A-2's corner.
+  - Every plan check of this area must show both paddle vias present (no EP VIAS SHORT) and the VPOS via on fill.
+  - Agent 23 adds a data-only In4 edit that widens RF-A-2's corner so the via sits at least 0.3 mm inside.
+- **Site D is E16's second locality case (test 4),** built under containment with boxes covering every changed pad.
+  It is judged in full there.
+- The redundant 0.15 mm fan-out lines over the planned stubs (same net) are left for step 7's tidy.

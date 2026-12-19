@@ -1,0 +1,15 @@
+diff --git a/gen/in4_plan_v6.json b/gen/in4_plan_v6.json
+index 787d412..4ea573a 100644
+--- a/gen/in4_plan_v6.json
++++ b/gen/in4_plan_v6.json
+@@ -1365,8 +1365,8 @@
+     [
+      "C1476",
+      "1",
+-     46.552,
+-     98.919
++     50.92,
++     105.45
+     ],
+     [
+      "C1418",

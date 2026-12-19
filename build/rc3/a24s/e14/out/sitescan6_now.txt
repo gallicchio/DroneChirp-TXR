@@ -1,0 +1,5 @@
+DCLK_T via (page): (75.496249, 165.399999) ; fixed +3V3_RF vias: [(79.25, 165.0), (75.4, 194.5), (101.5, 214.4), (51.8, 221.6), (72.4, 188.2), (100.4, 158.3), (101.0, 217.3), (52.2, 212.9), (67.8, 192.8), (77.5, 164.8), (97.3, 212.9), (77.5, 164.2), (76.2, 194.4), (102.2, 216.1), (53.0, 236.7), (67.4, 182.4), (51.8, 220.5), (52.4, 221.8), (100.8, 220.6)]
+candidates scored: 1; clear (0 pad hits, 0 courtyard overlaps) with an R pocket spot: 0; with only an o spot: 0
+(columns: pocket R = a +3V3_RF-filled via spot, o = a clear spot with no +3V3_RF fill; extra movers: none)
+pocket  padhits  crtyd  dclk_mm  rot  centre  pocket_spots  pin14_spot  paddle_inner_items  overlaps  ep_via_spot
+('', 0, 0, 3.9, 0, 77.0, 160.75, [], (77.25, 162.89, 0.7), 5, [], (77.0, 160.75))
