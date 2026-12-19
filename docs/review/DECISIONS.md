@@ -6125,3 +6125,26 @@ items_not_allowed, 2 copper_edge_clearance and 1 isolated_copper.
   - drop_orphan_pours doesn't follow joins from zone to zone. On rp18's plan, the two pairs of same-net In4 zones
     whose boxes touch (+2V5_SMP; +3V3_RF 1/4) each have their own copper and are kept. Read the build log's
     "POURS DROPPED" line after each build.
+
+## 2026-12-18 21:16 - E11: a fresh rp18 campaign on ECP5 30143d8; seed 4 picked (106 nets / 162 links, route_drc_gate 0); U1405 to a placement fix
+
+Pod agent 23's E11 (build/rc3/a24s/e11/E11_REPORT.md, 63264264dba4) ran route_campaign8 on seeds 4-6 with E8's
+settings, on E9's code.
+- **Seeds:**
+  - s4 (3241e40d): 106 nets / 162 links.
+  - s5 (35351a2b): 107 / 166.
+  - s6 (f5b41e3e): 112 / 169.
+  - For comparison, E8's s4 on db69cb1 was 109 / 165.
+- **Gates:** route_drc_gate is 0 on every seed (E8: 6), and in2 is 71 (104). pair_skew FAIL rows rose from 6 to 8;
+  that is noted and stays with step 6's lane/skew pass.
+- **Accepted: s4,** by E8's rule (fewest links). No rework was run. E10's walled-set stage goes onto s4 once
+  installed.
+- **U1405.14:** agent 23 traced the open to U104's unused IN1_P escape (routes.py CLU_ESC). R121 sits on B, so the
+  F run takes pin 14's only via spot, and its via makes the router ring DCLK_VINM round the chip.
+  - **Rejected:** the gen/ draft u14b (ac080e95). It joined the pads, but the gate went 8 -> 9 and DCLK_VINM and
+    DCLK_DECL opened.
+  - **Ruled: a placement fix.** R121 goes B -> F beside U104 pin 3, as pl_tap15 did for R122 (IN1_N). This keeps
+    rp18's netlist. It is verified by a --planned build before install: the +3V3_RF pads joined, no gate item
+    added, DCLK nets whole.
+- **Still open on +3V3_RF:** U1404.14, U303.14, and U712.6/U812.6 (lost on every seed). Agent 23 looks at their
+  causes with the R121 fix.

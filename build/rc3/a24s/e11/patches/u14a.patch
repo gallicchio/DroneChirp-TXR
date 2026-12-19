@@ -1,0 +1,42 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index a022776..817e174 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -4008,6 +4008,9 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
+     if DENSE_LATE_ESC:                           # (dense-areas helper: after the power class's hops, before the fan-outs)
+         print("copper: %d walled-in pins given a planned escape after the power stages (DENSE_LATE)" %
+               wall_escapes(R, pads, DENSE_LATE_ESC), flush=True)
++    if U1405_RF:                                 # (E11, agent 23f: U1405's supply pins, before the fan-outs and the router)
++        print("copper: %d of U1405's +3V3_RF pins given a planned line (U1405_RF)" % wall_escapes(R, pads, U1405_RF_ESC),
++              flush=True)
+     if CLU_LINES:                                # (Layout agent 9, clusters helper: runs between the planned vias)
+         print("copper: %d planned runs between the clusters' planned vias (CLU_LINES)" % clu_lines(R, pads), flush=True)
+     if CLU_GND:                                  # (clusters helper: their fast vias' ground return vias)
+@@ -6639,6 +6642,27 @@ WALL_ESC = [
+ # it.  The plain lines (IN0_P's) stay early: they hold the room R119 used to.
+ # (an entry joins the late list when any entry of its net lays a via: USB_DM_F's bottom stub goes with its via)
+ DENSE_LATE_ESC = [e for e in _dense_on() if DENSE_LATE and e[0] in _DENSE_VIA_NETS]
++# (E11, agent 23f, 2026-12-18) U1405's +3V3_RF pins (the ADL5904 on the bottom under U104: pins 5 and 7 north, 14
++# south), by plan after the power stages and before the fan-outs and the router (DRONECHIRP_U1405_RF, default 1).  On
++# 30143d8 the fan-out found no via spot for any of them (pin 14: R121.2, R122.1 and IN1_P/IN1_N's planned lines; pins 5
++# and 7: G1_VT's P30 links and via), the router then laid DCLK_VINM from pin 16 east under pin 14 and right round the
++# chip to R1432.2 (its STAMP walled in by IN1_P's planned via and DCLK_IN), and the rail plan's taps were walled in:
++# +3V3_RF in 6 pieces, U1405.5/.7 and U1405.14 two of them.  No via fits by pin 14 (In4's RF-A is under it only east of
++# REF_MON's lane guard, where IN1_P's run from U104.3 passes on F), so its line goes east on B under pin 13 and between
++# the row and C134/C133's ground pads to the +3V3_RF hop at x 50.6 (0.168 mm from those pads, 0.168 from U104's ground
++# via); pin 5's goes west past pin 4 and down between CLK_SM_P's and the ground vias to the RF-A-2 tap's via at
++# (44.70, 65.10).  Each where its parts stand; DCLK_VINM is left to the router (via spots west of pin 16 and north of
++# R1432.2 measured free).  C1437.1 is not joined here: G1_VT's P30 links pass between it and pins 5/7.
++U1405_RF = os.environ.get("DRONECHIRP_U1405_RF", "1") == "1"
++U1405_RF_ESC = [
++    ("+3V3_RF", "U1405", "14", [(0.0, 0.412), (0.40, 0.812), (2.31, 0.812), (2.62, 1.202), (3.35, 1.202)], 0.15, None,
++     (50.55, 66.34, 50.65, 66.44), [("U1405", "13", (47.70, 65.138, 47.80, 65.238)),
++                                     ("C134", "2", (48.15, 66.473, 48.25, 66.573)),
++                                     ("C133", "2", (49.15, 66.473, 49.25, 66.573))]),
++    ("+3V3_RF", "U1405", "5", [(-0.55, 0.0), (-0.85, 0.30), (-1.55, 0.30), (-1.80, 0.55), (-1.80, 0.638), (-2.05, 0.888),
++                               (-2.05, 1.838), (-2.15, 1.938), (-2.15, 2.288), (-1.70, 2.738), (-1.55, 2.788)], 0.15, None,
++     (44.65, 65.05, 44.75, 65.15), [("U1405", "4", (45.512, 62.95, 45.612, 63.05))]),
++]
+ 
+ 
+ def hops_gnd(R, pads):

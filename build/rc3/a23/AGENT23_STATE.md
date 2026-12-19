@@ -2,6 +2,18 @@
 
 Started 20:57 2026-12-10 (date). The owner's ruling: both lines in parallel (DECISIONS.md, "Q501's site for 9f").
 
+## >>> 2026-12-18 21:20 E11 DONE (the coordinator; report build/rc3/a24s/e11/E11_REPORT.md 63264264dba4, sent)
+- **Campaign** (e11/camp, 30143d8; seeds 4 5 6). KiCad nets/links in pieces: s4 106/162, s5 107/166, s6 112/169.
+  route_drc_gate 0 in all three. **Pick s4** (fewest links; e11/camp/build/campaign/e11/s4, pcb 3241e40d). No rework;
+  E10's walled-set stage takes it.  Plan base m/plan (418/760).  Worse than the plan in s4: +3V3 4->7, +3V3_RF 5->7,
+  GND 17->24, R501-Pad1, U412-AIN3, SM_VT, WDT_SET0.
+- **U1405:** cause is U104's unused IN1_P escape (routes.py CLU_ESC, F run under U1405 pins 14-16 to a via at board
+  (45.70, 65.10), with R121 on B).  It takes pin 14's RF-A via spot (77.25, 162.95) and forces DCLK_VINM's ring round
+  the chip, which walls pins 5/7 and C1437.1.  Draft u14b (patches/u14b.patch ac080e95) joins all U1405 +3V3_RF pads
+  and C1437.1 (+3V3_RF 6->3 pieces, ripple 138/125).  But: gate 8->9 (0.1 mm cw x2, a new GND neck) and DCLK_VINM and
+  DCLK_DECL are now in pieces.  **Not installable; stopped.**  Recommended fix is in placement: R121 on F by U104.3.
+- **Housekeeping:** camp and gt kept; u14/u14a/u14b/base trees removed; all PGIDs ended and in the ledger.
+
 ## >>> 2026-12-18 18:32 E9 DONE (the coordinator; report build/rc3/a24s/e9/E9_REPORT.md cf6fa15e9337, sent)
 - **Task:** fix the rp18 planned board's placement-gate items at source, against ECP5 b1251b3. The control is v2, fd4ca5b9, gate 43.
 - **Patches** (build/rc3/a24s/e9/patches_b/):

@@ -1,0 +1,7 @@
+2026-12-18 19:20:53 start base core 27 pgid 300575 patches:  ()
+2026-12-18 20:00:25 end base rc=0 2372 s pcb 90e114041cbf
+2026-12-18 20:01:21 gate base: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 20:01:35 start u14a core 27 pgid 310281 patches: u14a.patch ( 1 file changed, 24 insertions(+))
+2026-12-18 20:12:08 start u14b core 27 pgid 312732 patches: u14b.patch ( 1 file changed, 30 insertions(+), 4 deletions(-))
+2026-12-18 20:50:28 end u14b rc=0 2300 s pcb a28eae01d117
+2026-12-18 20:52:03 gate u14b: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 9 items (9 violations, 0 unconnected, 0 parity); 0 copper pads with no net

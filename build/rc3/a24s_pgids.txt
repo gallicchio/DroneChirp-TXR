@@ -751,10 +751,10 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 17:50 274322 e9_p7 ENDED rc=1 (TypeError in fatten's box; p7 a9d7e77a withdrawn)
 17:50 280520 e9_p7 (a24s/e9/run_var.sh p7: p6 + p7 aff40128, the track filter fixed; nice 19 taskset 27) RUNNING
 17:50 280542 e9_all_c (a24s/e9/run_var.sh all_c: p1 p2b p3 p4 p5 p6 p7 aff40128; nice 19 taskset 24) RUNNING
-18:16 286849 e10_p1t_driver (e10/pristine/rework_step.sh p1t: waits, then pieces/drc_gate --base s4, four; core 20) RUNNING
-18:16 286898 e10_p1t (route_rework.sh p1t in e10/pristine = ECP5 db69cb1 unpatched: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1; nice 19 ionice c3 taskset 20) RUNNING
-18:22 288455 e10_i1t_driver (e10/rework_step.sh i1t: waits, then pieces/drc_gate --base s4, four; core 21) RUNNING
-18:22 288509 e10_i1t (route_rework.sh i1t in e10 = db69cb1 + the walled-set port, flag off: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1, identity vs 498b7816; nice 19 ionice c3 taskset 21) RUNNING
+18:16 286849 e10_p1t_driver (e10/pristine/rework_step.sh p1t: waits, then pieces/drc_gate --base s4, four; core 20) ENDED 19:21 (REJECT, as r1t)
+18:16 286898 e10_p1t (route_rework.sh p1t in e10/pristine = ECP5 db69cb1 unpatched: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1; nice 19 ionice c3 taskset 20) ENDED 19:17 rc 0 (3615 s)
+18:22 288475 e10_i1t_driver (ledger first said 288455; the real PGID is 288475; e10/rework_step.sh i1t: waits, then pieces/drc_gate --base s4, four; core 21) ENDED 19:27 (REJECT, as p1t and r1t: 108 nets / 162 links, 11 worse, drc_gate rc 1)
+18:22 288509 e10_i1t (route_rework.sh i1t in e10 = db69cb1 + the walled-set port, flag off: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1, identity vs 498b7816; nice 19 ionice c3 taskset 21) ENDED 19:23 rc 0 (3672 s)
 18:31 280520 e9_p7 ENDED rc=0 (pcb 584c371f; gate rerun 34 after the t0 rebuild)
 18:31 280542 e9_all_c ENDED rc=0 (pcb 7ca22a74; gate rerun 8)
 18:31 270026 e9_p2b ENDED rc=0 (17:45, gate 45); 270045 e9_all_b ENDED rc=0 (17:45, gate 9); 259183 e9_p2 chain ENDED rc=0 (17:39, gate 46). E9 builds all ended; scratch trees removed.
@@ -762,3 +762,22 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 19:10 291032 coord E9 identity: ended 19:09 (build a0b7a6d7 = agent 23's all_c item for item; its gate step failed on a path)
 19:10 297274 coord E9 gate (a24s/e9c/gate.sh: pcb_check --placement on a0b7a6d7; nice 19, kicad-cli via AppRunG) RUNNING
 19:10 297274 coord E9 gate: ended 19:10 (8 items, 0 parity, guard refusals 0)
+19:14 298997 e11_campaign_wrapper (a24s/e11/run_campaign.sh, ended after the launch)
+19:14 299023 e11_s4 (route_campaign8 e11 seed 4 in a24s/e11/camp, 30143d8; nice 19 ionice c3 taskset 24-26) RUNNING
+19:14 299026 e11_s5 (seed 5, same) RUNNING
+19:14 299029 e11_s6 (seed 6, same) RUNNING
+19:14 299039 e11_waiter (camp/build/campaign/e11/wait.sh: route_gates.sh on each seed as it ends; slice 24-26) RUNNING
+19:23 300575 e11_base (a24s/e11/run_plan.sh base 27: 30143d8 --planned, FAN_WHY=1, no patch; waits on cores_ok 1) RUNNING
+19:22 301258 e10_w1_driver (ledger first said 301248; the real PGID is 301258; e10/rework_step.sh w1: waits, then pieces/drc_gate --base s4, four; core 20) ENDED 20:34 (REJECT: 108 / 161, 5 worse, drc_gate +0)
+19:22 301292 e10_w1 (step 1, route_rework.sh w1 in e10 (db69cb1 + port) from e8/s4, the three swapped sets (8 nets), REWORK_SRC_COPPER=1 REWORK_WALLED=1; nice 19 ionice c3 taskset 20) ENDED 20:2x rc 0 (board 04e78b25, 4101 s)
+19:28 302900 e10_i30 (E10 rebase: r30/run_idt30.sh, ECP5 30143d8 + the rebased port (d9689d4d), flag off, gen/board.py --planned E6 settings seed 4, then cmp_items vs e9c allc a0b7a6d7; nice 19 ionice c3 taskset 21) ENDED 20:05 rc 0 (board 67942162, 2207 s; cmp_items vs allc: 14073 = 14073, 0 / 0, PASS)
+2026-12-18 20:01:38 agent23f E11 started PGID 310281 run_plan.sh u14a (U1405 +3V3_RF draft u14a e2bf5142, --planned seed 4, FAN_WHY=1) core 27
+2026-12-18 20:12:12 agent23f E11 started PGID 312732 run_plan.sh u14b (U1405 +3V3_RF draft u14b ac080e95: per-segment widths, pin 14 0.1 mm through the paddle-via squeeze) core 27
+20:12 312863 e10_w2_driver (e10/rework_step.sh w2: waits, then pieces/drc_gate --base s4, four; core 21) RUNNING
+20:12 312896 e10_w2 (step 2, route_rework.sh w2 in e10 (db69cb1 + port v2 0034f38b: walled_step gives spec-less named nets their kind's spec) from e8/s4, the same 8 nets as w1, REWORK_SRC_COPPER=1 REWORK_WALLED=1; nice 19 ionice c3 taskset 21) RUNNING
+2026-12-18 20:54:09 agent23f E11 started PGID 322315 measure_seed.sh plan runs/base (route_kicad_pieces + four.py) core 27; PGID 312732 u14b ended 20:52 (gate 9)
+2026-12-18 20:56:27 agent23f E11 started PGID 322871 measure_seed.sh s6 core 27; PGID 322315 plan measure ended 20:56
+2026-12-18 20:58:32 agent23f E11 started PGID 323414 measure_seed.sh s4 core 27; PGID 322871 s6 measure ended 20:58
+2026-12-18 21:07:22 agent23f E11 started PGID 325542 measure_seed.sh s4 again (final board; the 20:58 run 323414 measured it before its last stage) core 27
+2026-12-18 21:09:08 agent23f E11 started PGID 326022 measure_seed.sh s5 core 27; seeds 4/5/6 PGIDs 299023/299026/299029 ended (s6 20:45, s4 21:00, s5 21:08)
+2026-12-18 21:14:32 agent23f E11 all my jobs ended (seeds 299023/299026/299029, waiter 299039, u14b 312732, measures 322315/322871/323414/325542/326022); trees u14/u14a/u14b/base removed, camp (seeds) and gt kept
