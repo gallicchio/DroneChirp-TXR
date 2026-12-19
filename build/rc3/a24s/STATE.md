@@ -2388,3 +2388,22 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
   paths) matches. timing_cmp.py fixed for a lane-match ERROR row (s6).
 - Pruned the 5 .pkl caches (runs/p15b, p15c, seeds). Ledger lines all closed; nothing of mine running. Kept: e15/bt
   (591 M, the seed boards), runs/p15c, boards/, m/, out/.
+
+## E16 (2026-12-19, from 13:0x): contain the ECP5 plan's board-wide re-lay (the coordinator's ticket)
+- Base: ECP5 0207c6e (= 3a56e6e's code, the batch installed); base plan board e13i/runs/plan (ff206d00).  Trees e16/plan
+  (unpatched, 0207c6e) and e16/loc (+ e16/patches/e16_local_v1.patch, then edits in place for v2); each its own git root,
+  0 symlinks; nothing in ~/pcbs/DroneChirp-ECP5, nothing committed.
+- Design (gen/localplan.py + hooks in routing/router/routes/railplan, default off):
+  DRONECHIRP_PLAN_DUMP=<json> (any build, read only): the plan stage's end state: every track/via exact (nm) with its
+  router flag, in router order; the plan's pours as their Router.zone calls; every pad.  DRONECHIRP_LOCAL_PLAN=<json>
+  {"dump", "boxes" (KiCad mm), "join"}: held copper = the dump's tracks/vias outside the boxes (cut at box edges), held
+  pours = the dump's pours wholly outside, replayed; changed pads must lie inside a box with a 1.5 mm clearance zone or
+  the build stops.  Guards while the plan stage runs: (1) new copper outside the boxes + join taken out / cut as laid,
+  (2) _kill refuses held items, (3) in-place / cut-and-relay passes skip held items, (4) Grid.route keeps to the boxes
+  (corridor), (5) new pours wholly outside not added.  Released where the plan stage ends (before trial/autoroute), so
+  the tail (bridge width step, orphan pours, ground fills, voids) and board.py's post-steps run as in the base.
+- Runs: p0 = baseline unpatched (pgid 532646, core 25); p1 = test 1, patched flag off + dump (pgid 538877, core 23);
+  base_measures (pgid 539995, core 24): pc.sh + measure.sh on ff206d00 with e16's tools.
+- Tools: e16/outcmp.py (locality: out-of-box items vs base; violations = differing out items of nets that do not cross
+  a box edge; sanity: base vs base 0, base vs E15b's p15c 306 violations), e16/pc.sh, measure.sh, gatecmp.py (--boxes),
+  netcmp.py (e16 targets), cfg/t2_noboxes.json, cfg/t3_dogleg.json.

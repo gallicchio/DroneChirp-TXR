@@ -6602,3 +6602,50 @@ Pod agent 23's draft (build/rc3/a24s/e14/E14_DRAFT_REPORT.md, 73dc55a1). Build e
     +3V3_RF pour.
   - **On the list:** E16's test reports count lane_guard's "already a rail's pour" lines per lane. Every polygon that
     overlaps a fast lane is then re-cut, one at a time under containment, before release.
+
+## 2026-12-19 14:36 - E17 (timing corridors) accepted as a design; E16 tests 1 and 2 progress; the In4-over-lane overlap measured (E18)
+
+**E17** (agent 23, analysis only; build/rc3/a24s/e14/e17/E17_DESIGN.md cce02cb9; patches e17_corridors_draft
+3795703c and e17_local_detour_draft 2120c732). Each timing blocker is traced to the pass that lays it:
+- Q2: HEAT3_S4's layer-change via (rail_pass) and its companion (trunk_vias' two vias per layer change).
+- LOOP1: a +3V3 B run (rail_pass).
+- SQ_N: three passes: a +3V3_RF hop's B step (power_hops), REF_MON_P's lane via (planned_lanes), and SQ2_P's
+  fan/join.
+- CLK_SM: HEAT2_S4 (rail_pass), only on p15c.
+- INJ1: SMP_FBPG, U1419's TPS7A94 FB_PG with pads in 5.9 mm, laid by _local_try (F only, no box) as a 98.7 mm
+  ring. That is a real defect: an LDO feedback node 98.7 mm long.
+- **Why one-off moves won't hold:** on site D the blockers move. RX2's In2 lane lands on Q2's path, +2V5_SMP on
+  LOOP1's, and a GND via on SQ_N's.
+
+**Ruled:** accepted as a design.
+- **The mechanism:** gen/timing_corridors.json, where each corridor is a path clipped to a box with anchors, refused if
+  an anchor moves. Corridors are held as net-less obstacles in the class grids and in local_copper through
+  planned_lanes, power_stages and fan -> se_return_vias, then lifted for the router.
+- **The detour cap:** _local_try keeps an F-only try only if it is at most 4 x span + 3 mm.
+- **Conditions:**
+  - Both flags default off until a campaign accepts them.
+  - SQ_N's corridor must fit REF_MON's lane where it lies now, or the shortest box that would is reported. A
+    corridor must not force a fast lane to re-lay whole.
+  - Every LOCAL DETOUR REFUSED net is logged with its length and cap.
+- **When it builds:** under E16's containment, after test 3. SMP_FBPG goes through E16's new "release" list, whose
+  held copper is dropped and which is re-laid inside a box round U1419.
+
+**E16 so far:**
+- **Test 1 passes twice** (v2: 14,149 = 14,149). The dump content is identical between runs, so the plan stage is
+  deterministic.
+- **Test 2's trial** missed by 7 items. Two duplicate lines 1 nm apart (T201/T301 secondaries) were resolved by tidy
+  in file order, which KiCad sorts by uuid, and the held copies had fresh uuids.
+  - Fix, v4 (91e4bce7): the dump records uuids, the import restores them, and KIID is reseeded after the import.
+- **The no-change build logs 1085 MISMATCH removals** (fan's pattern chooser 619, power_stitch 179, _arm_via 64, ...).
+  These are the passes' own state-dependence, a noise floor. Later tests report only rows above it.
+- **v3 closes two gaps in held mode:**
+  - lane_guard now reads held In5 lane tracks;
+  - a held pour that no pass makes again is reported as STALE.
+
+**The In4-over-lane overlap** (agent 24's laneover.py, on the base): 2553 unique In5-lane cells lie under an In4 pour.
+- REF_MON accounts for about 965: under RF-A-2, the +3V3 pour, +1V2, RF-B-2 and PLL.
+- OUT0 and OUT1 about 250, under +3V3 and SMP-N-2. DLY_OUT 413, under RF-B-2.
+- This breaks the 2026-12-01 rule that a lane's reference must not be cut.
+- **E18**, after E17 and under containment: lane_guard also carves cells already under a rail's pour, with each
+  pour's reach checked. RF-A-2's link to U1405.5/.7 / C1437.1 lies over REF_MON, so it must be re-routed, not just
+  cut. This is a release item.

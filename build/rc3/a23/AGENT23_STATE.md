@@ -2,6 +2,81 @@
 
 Started 20:57 2026-12-10 (date). The owner's ruling: both lines in parallel (DECISIONS.md, "Q501's site for 9f").
 
+## >>> 14:34 2026-12-19 E17 DESIGN DONE (analysis only, no builds) + RF-A-2 corner addendum
+- RF-A-2 corner: e14/patches/e14_siteD_in4_corner.patch 0c3cb901 (VPOS via 0.314 mm inside; e14/E14_CORNER.md), sent to main.
+- E17: build/rc3/a24s/e14/e17/E17_DESIGN.md (cce02cb9). One general mechanism, timing corridors: gen/timing_corridors.json
+  (E11 s4 paths clipped to boxes; Q2 lane 1, LOOP1, SQ_N, CLK_SM), each line a net-less obstacle in the class grids
+  + local_copper while routes.py's three stages run (planned_lanes; power_stages; fan-outs .. rail_pass .. fast vias), lifted after.
+  Draft: e17/patches/e17_corridors_draft.patch 3795703c (railplan.py, routes.py, new json f85d2fb3); smoke test: grid restored
+  byte-identical, anchor refusal works. INJ1's SMP_FBPG 98.7 mm F ring (local_first -> _local_try, no box): separate
+  e17/patches/e17_local_detour_draft.patch 2120c732 (cap 4 x span + 3 mm). Static corrcheck: on e13p each corridor refuses exactly
+  its blockers; on e14e blockers moved (RX2's lane on Q2's path, +2V5_SMP on LOOP1's, a GND via on SQ_N's), all in held stages.
+- Ledger: blk11 PGID 550994, det PGID 551727, both ended by themselves. Nothing of mine running.
+
+## >>> 2026-12-19 14:06 E14 DRAFT DONE: e14e, every local target passes; reported to main (build/rc3/a24s/e14/E14_DRAFT_REPORT.md)
+- Both builds used:
+  - e14d: PGID 525658, pcb cbefefe4cf10, gate 8. C1437.1 was left alone.
+  - e14e: PGID 537535, ended 13:59:15, pcb 6c48b3832233, gate 8. The draft.
+- Draft patches (e14/patches): e14_siteD_place 1901650e, e14_siteD_in4 b0f8bc77, e14_siteD_gen2 1ca43dbe.
+  - Build 1's gen patch 7c86931f is the same without C1437.1's via.
+- e14e's local checks all pass:
+  - U1405.5/.7, C1437.1, U1405.14, U1404.14 and U303.14 are joined.
+  - Both paddle vias sit at the centre; no EP VIAS SHORT line.
+  - DCLK_T's planned via is kept, with R1430.1 on it.
+  - DCLK_VINM (1.80 mm) and DCLK_DECL (7.16 mm, 0 vias) are whole. The 5 GHz path is 1.75 mm with 1 via (e13p 2.66).
+  - (b) inside the boxes: nothing new.
+  - four.py: all WHOLE.
+- Reported only:
+  - (b) outside the boxes: U413.11 +3V3_RF neck, the +3V3 F neck at (61.67, 113.78), and the GND neck MOVED.
+  - (c): 7 nets newly in pieces.
+  - (a) and (e): the board-wide re-lay. E16 is to contain it.
+- In-pad listing: done automatically by tools/route_rules_gate.py (order_via_in_pad.txt) and mfg/fab_notes.py (via_covering).
+  The hand-written list is docs/HANDOFF_ROUTING.md:331; that edit is the coordinator's at install.
+- Open: C1437.1's in-pad via goes beyond the brief and needs the coordinator's confirmation. The fan-out lays redundant
+  0.15 mm lines on pins 5/7. ep_vias' grid margin is 0.005 mm.
+- Nothing of mine is running. Every PGID is ledgered (start, end and checks).
+## >>> 2026-12-19 12:43 E14 DRAFT (SITE D) BUILDING: e14d, PGID 525658, core 26, started 12:42:26 (build 1 of 2)
+- Assigned by the coordinator (DECISIONS 2026-12-19 ~12:3x): carry site B as the E14 draft with fixes. Via-in-pad is allowed for the VPOS via.
+  Budget: at most 2 plan builds. Judged on local targets only; (a), (c) and (e) are reported only (E16 makes the plan local).
+- Patches, in build/rc3/a24s/e14/patches, applied on the six batch patches (md5 check ok):
+  - e14_siteD_place 1901650e (from design/mD.json; design.py: 0 problems, out/design_mD.txt):
+    - R1430 at rot 270 (75.30, 166.31), so R1430.1 overlaps DCLK_T's planned via.
+    - C1438 at rot 90 (79.20, 161.55), off U104's paddle via and inside RF-A.
+    - R1431 and C1435 moved north (site C), C1434 at (76.80, 165.85), R1432 at (78.75, 165.85).
+    - R122 (F) moved 0.22 mm south, to (76.75, 164.37).
+  - e14_siteD_in4 b0f8bc77 (= site C's): RF-A-3 and its link removed; reach edits as site B.
+  - e14_siteD_gen 7c86931f:
+    - revb_plan.u1405_vpos: a 0.3/0.15 +3V3_RF via at (74.71, 164.05) with B stubs from pins 5 and 7, laid by revb_copper.
+    - routes CLU_ESC: the IN1_N entry and R122's boxes follow R122.
+    - board_info VIA_IN_PAD comment.
+  - The scratch edits are in e14/dt; the batch tree is e14/pt.
+- Next: check_d.sh e14d (local targets plus (a)/(b)/(c)/(e)/four), then report to main.
+## >>> 2026-12-19 12:25 E14 DONE AND REPORTED (build/rc3/a24s/e14/E14_REPORT.md, sent to main)
+- No placement-only site passes. The scan (C133 held as RF-A's anchor) leaves only today's site, which has no pocket
+  spot. The rot 90 family at (76.4-76.6, 163.1-163.2) has a pocket island on RF-A-2 but no paddle-via spot (R122.1/R121.1 on F).
+- e14b (site B, PGID 509845, ended 12:19:29, pcb b0ab7359, gate 5): (a)/(b)/(c)/(e) FAIL (board-wide re-lay; 1 new
+  +3V3 F neck; 8 nets newly in pieces); four WHOLE; C1437.1 joined; U1405.5/.7 still not joined (the plan's DECL route
+  took the pocket); EP VIAS SHORT U1405 and U104; DCLK_T via left dangling.  e14c stopped by me (PGID 511082).
+- gatemove.py: the displaced match outside the boxes (coordinator's ruling ~11:5x), md5 485cba9e; self-tested.
+- Recommendation: carry site B as a draft with 2 placement fixes and 2 gated gen items (a planned VPOS via before the
+  local nets; R121/R122 shifted for the paddle via); one plan build after E16.  No rot 180 build.
+- NEXT: wait for the coordinator's ruling.  No routes, no rework, commit nothing.
+
+## >>> 2026-12-19 11:45 E14 (U1405 group site search, plan builds only): SITE B BUILDING
+- Scan (e14/sitescan.py on e13p, reads only; group = U1405 + C1434-C1438 + R1430-R1432, their nets' copper lifted;
+  U104.5's supply via (79.25,165.00) kept, it is planned off U104): no clear site with a +3V3_RF-filled VPOS pocket
+  within 4 mm of the DCLK_T via unless U104's C133/C134 move; with them movable the only family is rot 90 round
+  (76.4-76.6, 163.1-163.2) (DCLK 1.9-2.0 mm vs 3.9 today) and rot 180 (76.6,163.15) (3.93 mm, DCLK crosses the ring).
+  Rot 0 sites (77.8-78.4, 164.2-164.6) all land pins 11/12 on U104.5's via.
+- railplan.load refuses an In4 polygon when an anchor moves > 0.05 mm (C133.1 anchors RF-A) or a reach pad leaves it
+  (C134.1, C1438.1 in RF-A; R1432.1 RF-A-2; C1437.1 RF-A-3), so C133 stays and E14 needs an in4_plan_v6 edit too.
+- Site B: U1405 rot 90 (76.5,163.15); e14/design/mB.json (design.py: 0 courtyard overlaps, 0 pad hits).
+  Patches e14/patches/e14_siteB_place.patch 5f830e60 (10 parts) + e14_siteB_in4.patch c815c969 (RF-A reach +R1432.1;
+  RF-A-2 reach U1405.5/.7 + C1437.1; RF-A-3 reach empty; RF-A-2 link from RF-A, box widened).
+- Build e14b: e14/run_plan.sh (now checks the batch md5s ce6ec995/46035038, ok), core 26, PGID 509845 (ledgered),
+  started 11:44:19.  NEXT: checks vs e13p ((a) ripple, (b) gatemove, (c) npdiff, four.py, targets, DCLK, (e) blockers on
+  camp s4's timing paths), then report.  No routes, no rework, commit nothing.
+
 ## >>> 2026-12-19 10:55 E12/E13 CAMPAIGN DONE AND REPORTED (build/rc3/a24s/e12/E13C_REPORT.md c18c8c2a1347, sent to main)
 - Seeds 4/5/6 (pgids 467228/467231/467234, waiter 467259, measure_all 468126; all ended, ledgered).
   KiCad nets/links: s4 106/161, s5 105/159, s6 103/154; route_drc_gate 0 on all; targets U1405.14, U1404.14, U303.14,

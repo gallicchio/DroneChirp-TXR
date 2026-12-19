@@ -1,0 +1,38 @@
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -1319,9 +1319,33 @@
+     return n
+ 
+ 
++# (pod agent 23f, E17 draft, 2026-12-19) LOCAL_DETOUR: a local net's F.Cu-only try (no via, no box) is kept only if its
++# new copper is at most LOCAL_DETOUR x the net's span + LOCAL_DETOUR_ADD mm; longer, it is taken out again (logged LOCAL
++# DETOUR REFUSED) and local_first goes on to its swap and its boxed route_power (bbox_margin 10 mm).  The batch's plan
++# (e12/runs/e13p) laid U1419's SMP_FBPG (TPS7A94 FB_PG, pads within a 5.9 mm span) as a 98.7 mm F.Cu ring out to x 3 and
++# y 41.7 (the routed boards: 21-22 mm), over INJ1's E11 path (G1_INJP / G1_INJN at y 41.5-41.7).  0: off.
++LOCAL_DETOUR = float(os.environ.get("DRONECHIRP_LOCAL_DETOUR", "4.0"))
++LOCAL_DETOUR_ADD = 3.0
++
++
+ def _local_try(R, net):
+-    return R.route_net(net, BB_W, layers=(0,), allow_via=False, max_pop=200000) or \
+-        R.route_net(net, SIG_W, layers=(0,), allow_via=False, max_pop=200000)
++    for w in (BB_W, SIG_W):
++        n0 = len(R.items)
++        if not R.route_net(net, w, layers=(0,), allow_via=False, max_pop=200000):
++            continue
++        new = [i for i in range(n0, len(R.items)) if R.items[i].net == net and R.items[i].what == "track" and R.items[i].seg]
++        got = sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
++                  for i in new)
++        cap = LOCAL_DETOUR * span(R, net) + LOCAL_DETOUR_ADD
++        if not LOCAL_DETOUR or got <= cap:
++            return True
++        for i in range(n0, len(R.items)):
++            if R.items[i].net == net:
++                R._kill(i)
++        print("   LOCAL DETOUR REFUSED %s: %.1f mm on F.Cu at %.2f mm for a %.1f mm span (at most %.1f)" % (
++            net.split("/")[-1], got, w, span(R, net), cap), flush=True)
++        return False
++    return False
+ 
+ 
+ def _local_swap(R, ref, net, done, most=4):
