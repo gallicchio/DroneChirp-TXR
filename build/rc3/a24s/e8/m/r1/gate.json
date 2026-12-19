@@ -1,0 +1,77 @@
+{
+ "source": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e8/DroneChirp-ECP5/build/rework/r1/DroneChirp-ECP5.kicad_pcb",
+ "items": [
+  {
+   "type": "clearance",
+   "nets": [
+    "GND",
+    "FT_TCK"
+   ],
+   "at": [
+    70.6,
+    29.4
+   ],
+   "what": "Track [GND] on F.Cu, length 0.1414 mm | Pad 16 [/USB: FT2232H, USB-C/FT_TCK] of U1202 on F.Cu"
+  },
+  {
+   "type": "clearance",
+   "nets": [
+    "GND",
+    "Net-(U406-NR/SS)"
+   ],
+   "at": [
+    90.7,
+    114.9
+   ],
+   "what": "Track [GND] on F.Cu, length 0.1414 mm | Pad 7 [Net-(U406-NR/SS)] of U406 on F.Cu"
+  },
+  {
+   "type": "clearance",
+   "nets": [
+    "FT_TCK",
+    "GND"
+   ],
+   "at": [
+    70.25,
+    30.12
+   ],
+   "what": "Pad 16 [/USB: FT2232H, USB-C/FT_TCK] of U1202 on F.Cu | Track [GND] on F.Cu, length 0.7280 mm"
+  },
+  {
+   "type": "clearance",
+   "nets": [
+    "Net-(U406-NR/SS)",
+    "GND"
+   ],
+   "at": [
+    90.47,
+    114.5
+   ],
+   "what": "Pad 7 [Net-(U406-NR/SS)] of U406 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm"
+  },
+  {
+   "type": "clearance",
+   "nets": [
+    "Net-(U405-NR/SS)",
+    "GND"
+   ],
+   "at": [
+    83.47,
+    114.5
+   ],
+   "what": "Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm"
+  },
+  {
+   "type": "clearance",
+   "nets": [
+    "Net-(U405-NR/SS)",
+    "GND"
+   ],
+   "at": [
+    83.47,
+    114.5
+   ],
+   "what": "Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm"
+  }
+ ]
+}

@@ -695,10 +695,10 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 13:44 214203 e6_m_base (E6: measure.sh e6_base_s4: route_kicad_pieces --router, route_drc_gate, four.py; kicad-cli via AppRunG) ENDED 13:46 (pieces rc 0: 109 nets, 165 links = ratsnest; drc_gate rc 1 = the same 6 clearance as the planned build; four rc 0)
 2026-12-18 13:44 23f E7 run_f pgid 214314 (e7run_f.sh: fill hashes, cores 24-27)
 2026-12-18 13:49 23f E7 run_g pgid 216051 (e7run_g.sh: route_fix_necks v2 on la12q_v6h + checks, cores 24-27)
-13:52 217026 e8_s4 (E8: rp18 route_campaign8 seed 4, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
-13:52 217029 e8_s5 (E8: rp18 route_campaign8 seed 5, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
-13:52 217032 e8_s6 (E8: rp18 route_campaign8 seed 6, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) RUNNING
-13:52 217046 e8_wait (E8: campaign8's waiter: route_gates.sh on each seed as it ends; kicad-cli via AppRunG, FG_SLICE 21-23; nice 19 ionice c3) RUNNING
+13:52 217026 e8_s4 (E8: rp18 route_campaign8 seed 4, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) ENDED 15:34 rc 0 (6126 s)
+13:52 217029 e8_s5 (E8: rp18 route_campaign8 seed 5, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) ENDED 15:32 rc 0 (5880 s)
+13:52 217032 e8_s6 (E8: rp18 route_campaign8 seed 6, step-4/5 settings, scratch e8/DroneChirp-ECP5 at 89b6300, TREE=0; nice 19 ionice c3 taskset 21-23) ENDED 15:22 rc 0 (5373 s)
+13:52 217046 e8_wait (E8: campaign8's waiter: route_gates.sh on each seed as it ends; kicad-cli via AppRunG, FG_SLICE 21-23; nice 19 ionice c3) ENDED 15:42 (all gated)
 13:55 218170 e8_fixpair (E8 item 5: patched tree e8/patch, planned build flag off then DRONECHIRP_GND_SPOT_CLEAR=1, each measured; nice 19 ionice c3 taskset 20) ENDED 15:16 rc 0
 2026-12-18 14:00 23f E7 run_h pgid 219195 (e7run_h.sh: 3 DRCs, rules v2)
 2026-12-18 14:03 23f E7 run_i pgid 220016 (e7run_i.sh: final tools: gates, route_fix_necks fn3 + checks)
@@ -724,5 +724,30 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 245002 a23f E9 chain.sh core 25: after 241279 ends, run_var all (a24s/e9/all; p1-p6 together) started 2026-12-18 15:29
 15:33 246314 e8_m_s5 (route_kicad_pieces --router --base e6_plan, four.py on e8/s5; taskset 21-23 nice 19) ENDED 15:34 (pieces rc 3 = worse nets vs the plan, four rc 0)
 15:35 246878 e8_m_s4 (route_kicad_pieces --router --base e6_plan, four.py on e8/s4; taskset 21-23 nice 19) ENDED 15:36 (pieces rc 3 = worse nets vs the plan, four rc 0)
-15:38 247856 e8_r1_driver (e8/rework_step.sh r1: waits for the step, then route_kicad_pieces --base s4, route_drc_gate --base s4, four.py; taskset 20 for its measures) RUNNING
-15:38 247890 e8_r1 (route_rework.sh r1 on e8/s4 207151c2: 15 nets, the small walled sets; nice 19 ionice c3 taskset 20) RUNNING
+15:38 247856 e8_r1_driver (e8/rework_step.sh r1: waits for the step, then route_kicad_pieces --base s4, route_drc_gate --base s4, four.py; taskset 20 for its measures) ENDED 16:52 (REJECT)
+15:38 247890 e8_r1 (route_rework.sh r1 on e8/s4 207151c2: 15 nets, the small walled sets; nice 19 ionice c3 taskset 20) ENDED 16:48 rc 0 (4229 s)
+241278 241279 244999 245000 245001 245002 a23f E9: stopped 2026-12-18 15:41 by kill -- -PGID (the a78c236 variant builds p1, p3, p2 and the three chains; the coordinator moved E9's base to b1251b3)
+249438 a23f E9 chain.sh core 24: run_var p1 then p4 (a24s/e9/p1, p4; b1251b3 + patch, --planned + pcb_check) started 2026-12-18 15:42
+249439 a23f E9 chain.sh core 25: run_var p2 then p5 (a24s/e9/p2, p5; b1251b3) started 2026-12-18 15:42
+249440 a23f E9 chain.sh core 26: run_var p3 then p6 (a24s/e9/p3, p6; b1251b3) started 2026-12-18 15:42
+249441 a23f E9 chain.sh core 27: after 237531 ends, run_var all (a24s/e9/all; b1251b3 + p1-p6) started 2026-12-18 15:42
+15:43 250402 e8_r2s_driver (e8/rework_step.sh r2s: waits, then pieces/drc_gate --base s4, four; core 21) ENDED 17:06 (REJECT)
+15:43 250444 e8_r2s (route_rework.sh r2s on e8/s4 207151c2, in parallel with r1: PPS_F9P set + router-walled nets, 15; nice 19 ionice c3 taskset 21) ENDED 17:01 rc 0 (4754 s)
+249441 a23f E9: stopped 2026-12-18 16:17 by kill -- -PGID (the all build with p6's first rule; p6 refined to 4d7f02cf)
+257145 a23f E9 chain.sh core 27: run_var all (a24s/e9/all; b1251b3 + p1-p6 with p6 4d7f02cf) started 2026-12-18 16:17
+257843 a23f E9 chain.sh core 27: run_var all again (p6 ac221c47: its helper renamed, 257145's build stopped on the name clash at 39 s) started 2026-12-18 16:20
+257843 a23f E9: stopped 2026-12-18 16:22 by kill -- -PGID (all with p2's first form; p2 now 2c8f95d7)
+259182 a23f E9 chain.sh core 27: run_var all (b1251b3 + p1-p6; p2 2c8f95d7, p6 ac221c47) started 2026-12-18 16:23
+259183 a23f E9 chain.sh core 24: after 249438 ends, run_var p2 (2c8f95d7) started 2026-12-18 16:23
+16:29 260456 e8_r1t_driver (e8/patch/rework_step.sh r1t: waits, then pieces/drc_gate --base s4, four; core 22) ENDED 17:34 (REJECT)
+16:29 260517 e8_r1t (route_rework.sh r1t in the patch tree e8/patch, r1's 15 nets from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1; nice 19 ionice c3 taskset 22) ENDED 17:32 rc 0 (3705 s)
+17:02 268103 e8_r2t_driver (e8/patch/rework_step.sh r2t: waits, then pieces/drc_gate --base s4, four; core 20) ENDED 18:10 (REJECT)
+17:02 268147 e8_r2t (route_rework.sh r2t in e8/patch: r2s's 15 nets from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1; nice 19 ionice c3 taskset 20) ENDED 18:06 rc 0 (3795 s)
+17:07 270026 e9_p2b (a24s/e9/run_var.sh p2b: p2 + a 1.7 mm track keep disc at each fiducial; nice 19 taskset 25) RUNNING
+17:07 270045 e9_all_b (a24s/e9/run_var.sh all_b: p1 p2b p3 p4 p5 p6; nice 19 taskset 26) RUNNING
+17:25 274322 e9_p7 (a24s/e9/run_var.sh p7: p6 + p7 a9d7e77a, fatten applies p6's thin-contact rule; nice 19 taskset 27) RUNNING
+17:26 274454 e9_all_c_chain (a24s/e9/chain_c.sh: waits for 259183, then run_var.sh all_c p1 p2b p3 p4 p5 p6 p7 on core 24; nice 19) RUNNING
+17:50 274454 e9_all_c_chain STOPPED (kill -- -274454): p7 a9d7e77a crashed in fatten (a via's seg read as a track's), all_c would too
+17:50 274322 e9_p7 ENDED rc=1 (TypeError in fatten's box; p7 a9d7e77a withdrawn)
+17:50 280520 e9_p7 (a24s/e9/run_var.sh p7: p6 + p7 aff40128, the track filter fixed; nice 19 taskset 27) RUNNING
+17:50 280542 e9_all_c (a24s/e9/run_var.sh all_c: p1 p2b p3 p4 p5 p6 p7 aff40128; nice 19 taskset 24) RUNNING

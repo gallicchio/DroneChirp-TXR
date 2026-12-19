@@ -1,0 +1,3 @@
+route_drc_gate DroneChirp-ECP5.kicad_pcb: 6 copper shorts, crossings or clearance errors (KiCad's DRC: clearance 6) (2 not in gate.json): FAIL
+  clearance Net-(U405-NR/SS)/GND at (83.76, 114.50): Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm
+  clearance Net-(U405-NR/SS)/GND at (83.76, 114.50): Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu | Track [GND] on F.Cu, length 0.1414 mm

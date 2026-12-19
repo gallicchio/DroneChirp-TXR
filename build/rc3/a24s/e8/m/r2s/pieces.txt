@@ -1,0 +1,152 @@
+DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 119 in pieces, 181 links (KiCad's DRC; its ratsnest 181)
+  GND                                   25  (46.82, 161.49)
+  +2V5_SMP                               2  (67.25, 155.54)
+  +3V3                                   6  (49.90, 216.70)
+  ATTB_LE                                1  (97.00, 227.14)
+  SNS_SCL                                3  (34.69, 198.68)
+  THERM_N                                2  (76.80, 219.40)
+  SNS_SDA                                3  (42.10, 213.10)
+  +3V3_RF                                7  (47.48, 160.34)
+  +1V0_PHY                               1  (93.00, 44.36)
+  +3V3_DLY                               4  (61.70, 220.40)
+  V25_FBPG                               1  (91.84, 93.60)
+  MDI0_N                                 1  (93.40, 44.36)
+  MDI1_P                                 1  (92.60, 44.36)
+  MDI2_N                                 1  (91.40, 44.36)
+  PPS_F9P                                2  (42.44, 119.07)
+  ETH_MDIO                               1  (84.92, 76.40)
+  SD_CMD_J                               1  (62.60, 71.49)
+  PHY_RXD1                               1  (91.40, 49.24)
+  ETH_RXD1                               1  (78.60, 77.30)
+  RX_SEL                                 1  (78.60, 86.90)
+  G0_MQ                                  1  (69.23, 153.85)
+  G0_MQB                                 1  (69.23, 154.90)
+  Net-(C506-Pad2)                        1  (99.28, 222.23)
+  Net-(C503-Pad2)                        1  (71.95, 191.27)
+  Net-(U501C--)                          1  (71.20, 192.40)
+  Net-(C517-Pad2)                        1  (62.24, 168.58)
+  PMCU_BOOT0                             1  (75.82, 205.75)
+  BAND_A_V1                              1  (36.50, 196.56)
+  BAND_A_V2                              1  (43.00, 202.07)
+  +5V_HEAT_BUCK                          2  (103.07, 62.16)
+  BUCK5_PG                               1  (56.40, 58.40)
+  VBUS_S                                 4  (62.23, 59.15)
+  MUX_PR1                                1  (63.65, 59.95)
+  +5V_BUCK                               1  (59.00, 58.40)
+  PWR_ST                                 2  (63.65, 57.65)
+  BAND_B_V1                              1  (99.16, 197.72)
+  +5V                                    1  (89.55, 65.72)
+  ISNS_DLY                               2  (68.20, 113.00)
+  PPS_F9P_B                              1  (53.61, 104.65)
+  FF_EN_A                                1  (66.56, 209.25)
+  PMCU_NRST                              1  (77.80, 85.30)
+  Net-(U102-OSCinP)                      1  (70.30, 177.51)
+  TX2_N                                  1  (73.80, 89.30)
+  VBUS                                   1  (76.40, 24.35)
+  USB_CC1                                1  (68.50, 23.70)
+  ISNS_HEAT                              1  (106.33, 81.35)
+  VCCA_PG                                2  (86.18, 87.47)
+  VA_NR                                  1  (87.60, 93.10)
+  TX2_P                                  1  (73.00, 89.30)
+  DET_B                                  1  (102.71, 212.35)
+  PLL_CE                                 1  (67.75, 177.55)
+  Net-(C504-Pad1)                        1  (66.81, 197.54)
+  SPI_SCK                                1  (86.80, 204.00)
+  F9PB_3V3                               1  (56.00, 102.31)
+  Net-(U405-NR{slash}SS)                 1  (83.76, 114.50)
+  Net-(C507-Pad1)                        1  (73.69, 198.69)
+  DET_A                                  1  (65.20, 205.30)
+  SPI_MOSI                               1  (72.94, 171.25)
+  CLK_SM_P                               1  (76.22, 196.90)
+  LED_HEAT                               1  (48.21, 116.30)
+  PHY_RXD2                               1  (90.10, 52.29)
+  +1V2_HRX                               2  (69.00, 86.90)
+  HEAT_OFF                               1  (106.75, 79.85)
+  Net-(C101-Pad1)                        1  (74.17, 192.17)
+  F9PA_EN                                1  (57.90, 99.20)
+  F9PA_READY                             1  (44.91, 102.38)
+  FF_EN_B                                1  (66.56, 209.75)
+  WDT_EN                                 1  (66.56, 210.75)
+  DET_B_ADC                              1  (65.00, 217.30)
+  REF_FILTA                              1  (69.88, 185.35)
+  TX_EN                                  1  (78.60, 87.70)
+  SWDIO                                  1  (73.44, 206.25)
+  PLL_CSB                                2  (70.75, 169.06)
+  ATTA_LE                                1  (71.25, 205.06)
+  PLL_MUXOUT                             1  (70.75, 205.06)
+  PLL_SYNC                               1  (69.25, 205.06)
+  PMCU_SDA                               1  (80.93, 96.07)
+  PLL_SYSREFREQ                          1  (67.75, 205.06)
+  REFBUF_SEL                             1  (67.25, 205.06)
+  Net-(R523-Pad1)                        1  (79.14, 196.78)
+  PHY_RXD3                               2  (85.10, 57.32)
+  Net-(U404-FB_PG)                       2  (65.13, 122.00)
+  EMMC_CMD                               1  (47.70, 79.91)
+  Net-(R537-Pad1)                        1  (64.84, 188.37)
+  SD_D3_J                                2  (40.62, 79.06)
+  ETH_RXD3                               1  (77.00, 77.30)
+  Net-(C515-Pad1)                        1  (74.69, 195.87)
+  HMUX_OV2                               1  (107.25, 79.85)
+  HMUX_SS                                1  (104.60, 78.40)
+  SQ2_N                                  2  (71.83, 181.05)
+  USB_DP_F                               1  (74.25, 30.12)
+  SDRAM_DQ1                              1  (68.25, 48.00)
+  SDRAM_DQ2                              1  (68.25, 48.80)
+  PHY_TXD3                               1  (88.60, 72.09)
+  PHY_TXD2                               1  (87.60, 72.09)
+  PHY_TXD1                               1  (86.60, 72.09)
+  PHY_TXD0                               1  (85.60, 72.09)
+  PHY_TX_CTL                             1  (84.60, 72.09)
+  IMU_INT1                               1  (65.00, 74.90)
+  SPARE7_0                               1  (61.30, 79.30)
+  FTDI_RTS_N                             1  (74.50, 45.89)
+  UART_TX                                1  (73.50, 45.89)
+  SPARE3_0                               1  (76.20, 83.70)
+  CFG2                                   1  (53.50, 99.71)
+  WDT_KICK                               1  (58.80, 90.90)
+  FLASH_IO1                              1  (48.41, 91.36)
+  INITN                                  1  (49.88, 98.50)
+  FLASH_IO0                              1  (55.59, 93.91)
+  FLASH_IO2                              1  (64.20, 90.10)
+  DET_CLK                                1  (48.20, 218.85)
+  P2C_BIAS                               2  (56.00, 96.09)
+  CML_SNS_A                              2  (32.70, 153.80)
+  DLY_D0                                 1  (58.56, 219.75)
+  DLY_D6                                 1  (59.25, 216.56)
+  DLY_D9                                 1  (61.25, 216.56)
+  WDT_SET2                               2  (54.76, 90.76)
+  DLY_SETMAX_E                           2  (66.80, 227.75)
+  ADC_VTUNE                              1  (48.80, 221.90)
+  DET_REF                                1  (48.91, 219.56)
+router (route_report.json): 118 in pieces, 352 links; KiCad: 119, 181
+  in both, same links: 116; only KiCad's: 1; only the router's: 0; different links: 2; router nets not on the board's pads: 0
+  only KiCad   ISNS_HEAT                            KiCad   1  router   0
+  links differ +3V3_RF                              KiCad   7  router   8
+  links differ GND                                  KiCad  25  router 196
+against pieces.json: 109 nets in pieces then, 119 now; 165 links then, 181 now (the ratsnest 165, 181); 26 nets worse
+  WORSE BUCK5_PG                               0 ->   1
+  WORSE CML_SNS_A                              0 ->   2
+  WORSE DET_B_ADC                              0 ->   1
+  WORSE DET_A                                  0 ->   1
+  WORSE ETH_RXD1                               0 ->   1
+  WORSE FLASH_IO2                              0 ->   1
+  WORSE SPARE7_0                               0 ->   1
+  WORSE WDT_KICK                               0 ->   1
+  WORSE INITN                                  0 ->   1
+  WORSE PPS_F9P                                1 ->   2
+  WORSE HEAT_OFF                               0 ->   1
+  WORSE HMUX_SS                                0 ->   1
+  WORSE ISNS_HEAT                              0 ->   1
+  WORSE MUX_PR1                                0 ->   1
+  WORSE SNS_SCL                                2 ->   3
+  WORSE SNS_SDA                                2 ->   3
+  WORSE DLY_SETMAX_E                           0 ->   2
+  WORSE SD_CMD_J                               0 ->   1
+  WORSE SD_D3_J                                1 ->   2
+  WORSE CLK_SM_P                               0 ->   1
+  WORSE USB_CC1                                0 ->   1
+  WORSE GND                                   22 ->  25
+  WORSE Net-(C503-Pad2)                        0 ->   1
+  WORSE Net-(R523-Pad1)                        0 ->   1
+  WORSE Net-(U102-OSCinP)                      0 ->   1
+  WORSE Net-(U404-FB_PG)                       1 ->   2

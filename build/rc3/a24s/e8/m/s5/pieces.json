@@ -1,0 +1,2354 @@
+{
+ "board": "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e8/DroneChirp-ECP5/build/campaign/e8/s5/DroneChirp-ECP5.kicad_pcb",
+ "nets": 1118,
+ "nets_2pad": 866,
+ "total": 167,
+ "capped": false,
+ "links": {
+  "GND": 22,
+  "+2V5_SMP": 2,
+  "+3V3": 6,
+  "/ATTB_LE": 1,
+  "/SNS_SCL": 2,
+  "/THERM_N": 3,
+  "/SNS_SDA": 2,
+  "+3V3_RF": 7,
+  "+1V0_PHY": 1,
+  "+3V3_DLY": 4,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG": 1,
+  "/Ethernet: RTL8211FI and RJ45/MDI0_N": 1,
+  "/Ethernet: RTL8211FI and RJ45/MDI1_P": 1,
+  "/Ethernet: RTL8211FI and RJ45/MDI2_N": 1,
+  "/ETH_MDIO": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD1": 1,
+  "/ETH_RXD1": 1,
+  "/RX_SEL": 1,
+  "/GNSS: front ends, samplers, RX muxes/G0_MQ": 1,
+  "/GNSS: front ends, samplers, RX muxes/G0_MQB": 1,
+  "/HEAT1_SET": 1,
+  "Net-(R501-Pad1)": 1,
+  "Net-(C506-Pad2)": 1,
+  "Net-(U501A--)": 1,
+  "Net-(C509-Pad2)": 1,
+  "Net-(C503-Pad2)": 1,
+  "Net-(U501C--)": 1,
+  "Net-(U501D--)": 1,
+  "/PMCU_BOOT0": 1,
+  "/BAND_A_V1": 1,
+  "/BAND_A_V2": 1,
+  "+5V_HEAT_BUCK": 2,
+  "/SQ_P": 1,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S": 4,
+  "+5V_BUCK": 1,
+  "/PWR_ST": 1,
+  "/BAND_B_V1": 2,
+  "+5V": 1,
+  "/ISNS_DLY": 2,
+  "/PPS_F9P_B": 1,
+  "/FF_EN_A": 1,
+  "/PMCU_NRST": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_N": 1,
+  "/VBUS": 1,
+  "/Signal: clock, retiming, output chains/SQ_N": 1,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG": 2,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VA_NR": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_T": 1,
+  "/PLL_CE": 1,
+  "/TELEM_CTS": 1,
+  "/SPI_SCK": 1,
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_3V3": 1,
+  "Net-(U405-NR{slash}SS)": 1,
+  "/SPI_MOSI": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TP_CLK_R": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_N": 1,
+  "/Control: the pMCU, the pod's regulators, PPS/LED_HEAT": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD2": 1,
+  "/ETH_RXD2": 1,
+  "+1V2_HRX": 2,
+  "/Ethernet: RTL8211FI and RJ45/PHY_RX_CTL": 1,
+  "Net-(C101-Pad1)": 2,
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PA_EN": 1,
+  "/F9PA_READY": 2,
+  "/FF_EN_B": 1,
+  "/WDT_EN": 1,
+  "/REF_FILTA": 1,
+  "/TX_EN": 1,
+  "/Control: the pMCU, the pod's regulators, PPS/SWDIO": 1,
+  "/PLL_CSB": 2,
+  "/ATTA_LE": 1,
+  "/PLL_MUXOUT": 1,
+  "/PLL_SYNC": 1,
+  "/PMCU_SDA": 1,
+  "/PLL_SYSREFREQ": 1,
+  "/REFBUF_SEL": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD3": 1,
+  "Net-(U404-FB_PG)": 1,
+  "Net-(Q501-G)": 1,
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_D3_J": 1,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HMUX_OV2": 1,
+  "/SQ2_N": 2,
+  "/USB: FT2232H, USB-C/USB_DP_F": 1,
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/B5_SYNC": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD3": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD2": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD1": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD0": 1,
+  "/Ethernet: RTL8211FI and RJ45/PHY_TX_CTL": 1,
+  "/IMU_INT1": 1,
+  "/UART_RX": 1,
+  "/FTDI_RTS_N": 1,
+  "/UART_TX": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO2": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_CLK": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS": 2,
+  "/Signal: clock, retiming, output chains/DLY_D0": 1,
+  "/Signal: clock, retiming, output chains/DLY_D9": 1,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2": 2,
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET0": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_VT": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_VTUNE": 1,
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_REF": 1
+ },
+ "in_pieces": {
+  "GND": [
+   [
+    [
+     46.82,
+     161.49,
+     "Via [GND] on F.Cu - B.Cu"
+    ],
+    [
+     46.98,
+     160.34,
+     "Pad 5 [GND] of U712 on B.Cu"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     58.64,
+     92.78,
+     "Pad 2 [GND] of U1004 on B.Cu"
+    ],
+    [
+     58.4,
+     92.1,
+     "Track [GND] on F.Cu, length 0.3162 mm"
+    ]
+   ],
+   [
+    [
+     62.85,
+     118.5,
+     "Pad 7 [GND] of U1420 on F.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     63.11,
+     123.25,
+     "Pad 2 [GND] of R1403 on F.Cu"
+    ],
+    [
+     64.11,
+     122.0,
+     "Pad 2 [GND] of R409 on F.Cu"
+    ]
+   ],
+   [
+    [
+     63.33,
+     119.75,
+     "Pad 2 [GND] of C1404 on B.Cu"
+    ],
+    [
+     62.85,
+     118.5,
+     "Pad 7 [GND] of U1420 on F.Cu"
+    ]
+   ],
+   [
+    [
+     64.11,
+     122.0,
+     "Pad 2 [GND] of R409 on F.Cu"
+    ],
+    [
+     63.33,
+     119.75,
+     "Pad 2 [GND] of C1404 on B.Cu"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     69.75,
+     118.5,
+     "Pad 2 [GND] of C1403 on B.Cu"
+    ],
+    [
+     68.76,
+     120.0,
+     "Pad 6 [GND] of U1419 on F.Cu"
+    ]
+   ],
+   [
+    [
+     73.2,
+     121.0,
+     "Pad 2 [GND] of C1402 on F.Cu"
+    ],
+    [
+     73.89,
+     122.5,
+     "Pad 2 [GND] of R1401 on F.Cu"
+    ]
+   ],
+   [
+    [
+     73.75,
+     33.38,
+     "Pad 2 [GND] of C1213 on B.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     74.36,
+     118.75,
+     "Pad 2 [GND] of R412 on F.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     74.36,
+     118.75,
+     "Pad 2 [GND] of R412 on F.Cu"
+    ],
+    [
+     73.2,
+     121.0,
+     "Pad 2 [GND] of C1402 on F.Cu"
+    ]
+   ],
+   [
+    [
+     77.2,
+     163.79,
+     "Pad 2 [GND] of R121 on B.Cu"
+    ],
+    [
+     76.75,
+     164.66,
+     "Pad 2 [GND] of R122 on F.Cu"
+    ]
+   ],
+   [
+    [
+     80.5,
+     90.72,
+     "Pad 2 [GND] of C1067 on B.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ],
+    [
+     78.89,
+     118.75,
+     "Pad 2 [GND] of R410 on F.Cu"
+    ]
+   ],
+   [
+    [
+     81.22,
+     94.1,
+     "Pad 2 [GND] of C1061 on B.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     81.3,
+     164.48,
+     "Pad 1 [GND] of C132 on B.Cu"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ],
+    [
+     85.8,
+     88.12,
+     "Pad 2 [GND] of C1427 on B.Cu"
+    ]
+   ],
+   [
+    [
+     99.67,
+     161.49,
+     "Via [GND] on F.Cu - B.Cu"
+    ],
+    [
+     99.83,
+     160.34,
+     "Pad 5 [GND] of U812 on B.Cu"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ],
+   [
+    [
+     30.0,
+     17.0,
+     "Zone 'GND bottom' [GND] on B.Cu, priority 0"
+    ],
+    [
+     30.0,
+     17.0,
+     "Zone 'GND top' [GND] on F.Cu, priority 0"
+    ]
+   ]
+  ],
+  "+2V5_SMP": [
+   [
+    [
+     66.18,
+     154.75,
+     "Pad 1 [+2V5_SMP] of C1474 on B.Cu"
+    ],
+    [
+     67.25,
+     155.54,
+     "Pad 1 [+2V5_SMP] of R716 on F.Cu"
+    ]
+   ],
+   [
+    [
+     78.82,
+     156.3,
+     "Pad 1 [+2V5_SMP] of C1475 on B.Cu"
+    ],
+    [
+     79.65,
+     157.14,
+     "Pad 1 [+2V5_SMP] of R816 on F.Cu"
+    ]
+   ]
+  ],
+  "+3V3": [
+   [
+    [
+     51.12,
+     217.85,
+     "Pad 10 [+3V3] of U1407 on B.Cu"
+    ],
+    [
+     49.9,
+     216.7,
+     "Track [+3V3] on B.Cu, length 0.4000 mm"
+    ]
+   ],
+   [
+    [
+     60.8,
+     92.2,
+     "Track [+3V3] on In4.Cu, length 0.2236 mm"
+    ],
+    [
+     60.9,
+     95.7,
+     "Track [+3V3] on B.Cu, length 0.5500 mm"
+    ]
+   ],
+   [
+    [
+     62.85,
+     119.0,
+     "Pad 6 [+3V3] of U1420 on F.Cu"
+    ],
+    [
+     62.37,
+     119.75,
+     "Pad 1 [+3V3] of C1404 on B.Cu"
+    ]
+   ],
+   [
+    [
+     69.8,
+     232.7,
+     "Track [+3V3] on F.Cu, length 0.3162 mm"
+    ],
+    [
+     69.3,
+     230.9,
+     "Track [+3V3] on F.Cu, length 0.2236 mm"
+    ]
+   ],
+   [
+    [
+     84.25,
+     154.25,
+     "Pad 6 [+3V3] of U811 on F.Cu"
+    ],
+    [
+     84.27,
+     154.25,
+     "Pad 1 [+3V3] of C833 on B.Cu"
+    ]
+   ],
+   [
+    [
+     84.8,
+     89.11,
+     "Pad 1 [+3V3] of R1423 on B.Cu"
+    ],
+    [
+     85.16,
+     87.47,
+     "Pad 1 [+3V3] of R1330 on F.Cu"
+    ]
+   ]
+  ],
+  "/ATTB_LE": [
+   [
+    [
+     97.0,
+     227.14,
+     "Track [/ATTB_LE] on F.Cu, length 0.6625 mm"
+    ],
+    [
+     70.25,
+     205.06,
+     "Pad 42 [/ATTB_LE] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "/SNS_SCL": [
+   [
+    [
+     34.69,
+     198.68,
+     "Pad 2 [/SNS_SCL] of U511 on F.Cu"
+    ],
+    [
+     37.9,
+     208.5,
+     "Track [/SNS_SCL] on In5.Cu, length 0.1000 mm"
+    ]
+   ],
+   [
+    [
+     89.6,
+     145.0,
+     "Track [/SNS_SCL] on B.Cu, length 0.5000 mm"
+    ],
+    [
+     101.9,
+     129.3,
+     "Track [/SNS_SCL] on In5.Cu, length 4.6669 mm"
+    ]
+   ]
+  ],
+  "/THERM_N": [
+   [
+    [
+     76.8,
+     219.4,
+     "Track [/THERM_N] on F.Cu, length 0.5657 mm"
+    ],
+    [
+     72.25,
+     211.94,
+     "Pad 23 [/THERM_N] of U407 on F.Cu"
+    ]
+   ],
+   [
+    [
+     77.46,
+     196.13,
+     "Pad 2 [/THERM_N] of U504 on F.Cu"
+    ],
+    [
+     77.46,
+     187.72,
+     "Pad 2 [/THERM_N] of U502 on F.Cu"
+    ]
+   ],
+   [
+    [
+     87.4,
+     192.1,
+     "Track [/THERM_N] on B.Cu, length 16.0000 mm"
+    ],
+    [
+     77.46,
+     196.13,
+     "Pad 2 [/THERM_N] of U504 on F.Cu"
+    ]
+   ]
+  ],
+  "/SNS_SDA": [
+   [
+    [
+     57.4,
+     212.1,
+     "Track [/SNS_SDA] on In2.Cu, length 1.3000 mm"
+    ],
+    [
+     49.91,
+     219.56,
+     "Pad 14 [/SNS_SDA] of U1407 on B.Cu"
+    ]
+   ],
+   [
+    [
+     89.31,
+     146.5,
+     "Pad 13 [/SNS_SDA] of U413 on B.Cu"
+    ],
+    [
+     107.8,
+     154.1,
+     "Track [/SNS_SDA] on In5.Cu, length 23.0000 mm"
+    ]
+   ]
+  ],
+  "+3V3_RF": [
+   [
+    [
+     48.53,
+     158.83,
+     "Pad 1 [+3V3_RF] of C737 on B.Cu"
+    ],
+    [
+     47.48,
+     160.34,
+     "Pad 6 [+3V3_RF] of U712 on B.Cu"
+    ]
+   ],
+   [
+    [
+     68.5,
+     187.19,
+     "Pad 14 [+3V3_RF] of U1404 on B.Cu"
+    ],
+    [
+     69.0,
+     188.5,
+     "Track [+3V3_RF] on F.Cu, length 0.7000 mm"
+    ]
+   ],
+   [
+    [
+     74.7,
+     162.1,
+     "Track [+3V3_RF] on In4.Cu, length 0.4000 mm"
+    ],
+    [
+     77.25,
+     162.19,
+     "Pad 14 [+3V3_RF] of U1405 on B.Cu"
+    ]
+   ],
+   [
+    [
+     76.3,
+     158.6,
+     "Track [+3V3_RF] on B.Cu, length 0.9000 mm"
+    ],
+    [
+     76.25,
+     155.69,
+     "Pad 1 [+3V3_RF] of C1437 on B.Cu"
+    ]
+   ],
+   [
+    [
+     77.25,
+     162.19,
+     "Pad 14 [+3V3_RF] of U1405 on B.Cu"
+    ],
+    [
+     77.25,
+     159.31,
+     "Track [+3V3_RF] on B.Cu, length 0.6875 mm"
+    ]
+   ],
+   [
+    [
+     101.03,
+     158.83,
+     "Pad 1 [+3V3_RF] of C837 on B.Cu"
+    ],
+    [
+     100.33,
+     160.34,
+     "Pad 6 [+3V3_RF] of U812 on B.Cu"
+    ]
+   ],
+   [
+    [
+     101.5,
+     210.7,
+     "Track [+3V3_RF] on F.Cu, length 0.4000 mm"
+    ],
+    [
+     101.52,
+     213.54,
+     "Track [+3V3_RF] on F.Cu, length 0.6875 mm"
+    ]
+   ]
+  ],
+  "+1V0_PHY": [
+   [
+    [
+     93.0,
+     44.36,
+     "Pad 3 [+1V0_PHY] of U1101 on F.Cu"
+    ],
+    [
+     93.5,
+     44.3,
+     "Track [+1V0_PHY] on B.Cu, length 2.4000 mm"
+    ]
+   ]
+  ],
+  "+3V3_DLY": [
+   [
+    [
+     61.7,
+     220.4,
+     "Pad 1 [+3V3_DLY] of TP1415 on F.Cu"
+    ],
+    [
+     60.75,
+     220.44,
+     "Pad 21 [+3V3_DLY] of U107 on B.Cu"
+    ]
+   ],
+   [
+    [
+     67.56,
+     219.75,
+     "Pad 22 [+3V3_DLY] of U105 on B.Cu"
+    ],
+    [
+     67.56,
+     221.25,
+     "Pad 19 [+3V3_DLY] of U105 on B.Cu"
+    ]
+   ],
+   [
+    [
+     67.56,
+     221.75,
+     "Pad 18 [+3V3_DLY] of U105 on B.Cu"
+    ],
+    [
+     69.75,
+     222.94,
+     "Track [+3V3_DLY] on B.Cu, length 0.6875 mm"
+    ]
+   ],
+   [
+    [
+     70.42,
+     114.83,
+     "Pad 1 [+3V3_DLY] of R179 on F.Cu"
+    ],
+    [
+     94.74,
+     103.42,
+     "Pad 1 [+3V3_DLY] of U1310 on F.Cu"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG": [
+   [
+    [
+     91.84,
+     93.6,
+     "Pad 5 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] of "
+    ],
+    [
+     90.2,
+     97.0,
+     "Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] on "
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/MDI0_N": [
+   [
+    [
+     93.4,
+     44.36,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/MDI0_N] of U1101 on F.Cu"
+    ],
+    [
+     96.97,
+     38.09,
+     "PTH pad 3 [/Ethernet: RTL8211FI and RJ45/MDI0_N] of J1101"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/MDI1_P": [
+   [
+    [
+     92.6,
+     44.36,
+     "Pad 4 [/Ethernet: RTL8211FI and RJ45/MDI1_P] of U1101 on F.Cu"
+    ],
+    [
+     95.7,
+     35.55,
+     "PTH pad 4 [/Ethernet: RTL8211FI and RJ45/MDI1_P] of J1101"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/MDI2_N": [
+   [
+    [
+     91.4,
+     44.36,
+     "Pad 7 [/Ethernet: RTL8211FI and RJ45/MDI2_N] of U1101 on F.Cu"
+    ],
+    [
+     93.17,
+     35.55,
+     "PTH pad 6 [/Ethernet: RTL8211FI and RJ45/MDI2_N] of J1101"
+    ]
+   ]
+  ],
+  "/ETH_MDIO": [
+   [
+    [
+     85.8,
+     73.9,
+     "Track [/ETH_MDIO] on In5.Cu, length 1.1314 mm"
+    ],
+    [
+     89.56,
+     46.2,
+     "Pad 14 [/ETH_MDIO] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD1": [
+   [
+    [
+     91.4,
+     49.24,
+     "Pad 24 [/Ethernet: RTL8211FI and RJ45/PHY_RXD1] of U1101 on F.Cu"
+    ],
+    [
+     91.1,
+     51.62,
+     "Via [/Ethernet: RTL8211FI and RJ45/PHY_RXD1] on F.Cu - B.Cu"
+    ]
+   ]
+  ],
+  "/ETH_RXD1": [
+   [
+    [
+     78.6,
+     77.3,
+     "Pad D20 [/ETH_RXD1] of U1001 on F.Cu"
+    ],
+    [
+     91.1,
+     53.31,
+     "Pad 2 [/ETH_RXD1] of R1110 on F.Cu"
+    ]
+   ]
+  ],
+  "/RX_SEL": [
+   [
+    [
+     78.6,
+     86.9,
+     "Pad T20 [/RX_SEL] of U1001 on F.Cu"
+    ],
+    [
+     80.72,
+     100.25,
+     "Track [/RX_SEL] on B.Cu, length 0.8700 mm"
+    ]
+   ]
+  ],
+  "/GNSS: front ends, samplers, RX muxes/G0_MQ": [
+   [
+    [
+     69.23,
+     153.85,
+     "Pad 2 [/GNSS: front ends, samplers, RX muxes/G0_MQ] of C730 on F.Cu"
+    ],
+    [
+     69.85,
+     152.75,
+     "Pad 14 [/GNSS: front ends, samplers, RX muxes/G0_MQ] of U711 on F.Cu"
+    ]
+   ]
+  ],
+  "/GNSS: front ends, samplers, RX muxes/G0_MQB": [
+   [
+    [
+     69.23,
+     154.9,
+     "Pad 2 [/GNSS: front ends, samplers, RX muxes/G0_MQB] of C731 on F.Cu"
+    ],
+    [
+     70.35,
+     152.75,
+     "Pad 15 [/GNSS: front ends, samplers, RX muxes/G0_MQB] of U711 on F.Cu"
+    ]
+   ]
+  ],
+  "/HEAT1_SET": [
+   [
+    [
+     77.46,
+     187.07,
+     "Pad 1 [/HEAT1_SET] of U502 on F.Cu"
+    ],
+    [
+     73.44,
+     209.75,
+     "Pad 28 [/HEAT1_SET] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(R501-Pad1)": [
+   [
+    [
+     76.57,
+     190.62,
+     "Pad 1 [Net-(R501-Pad1)] of R501 on F.Cu"
+    ],
+    [
+     79.14,
+     188.37,
+     "Pad 4 [Net-(R501-Pad1)] of U502 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(C506-Pad2)": [
+   [
+    [
+     99.28,
+     222.23,
+     "Pad 1 [Net-(C506-Pad2)] of R515 on B.Cu"
+    ],
+    [
+     67.9,
+     198.6,
+     "Track [Net-(C506-Pad2)] on F.Cu, length 0.9000 mm"
+    ]
+   ]
+  ],
+  "Net-(U501A--)": [
+   [
+    [
+     68.66,
+     198.78,
+     "Pad 1 [Net-(U501A--)] of C506 on F.Cu"
+    ],
+    [
+     74.26,
+     222.51,
+     "Pad 1 [Net-(U501A--)] of R517 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(C509-Pad2)": [
+   [
+    [
+     49.75,
+     233.81,
+     "Pad 1 [Net-(C509-Pad2)] of R526 on B.Cu"
+    ],
+    [
+     72.31,
+     198.78,
+     "Pad 2 [Net-(C509-Pad2)] of C509 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(C503-Pad2)": [
+   [
+    [
+     71.9,
+     188.8,
+     "Track [Net-(C503-Pad2)] on F.Cu, length 0.7071 mm"
+    ],
+    [
+     78.5,
+     184.51,
+     "Pad 1 [Net-(C503-Pad2)] of R504 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(U501C--)": [
+   [
+    [
+     71.3,
+     191.27,
+     "Pad 9 [Net-(U501C--)] of U501 on F.Cu"
+    ],
+    [
+     75.25,
+     220.57,
+     "Pad 1 [Net-(U501C--)] of R506 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(U501D--)": [
+   [
+    [
+     64.15,
+     220.86,
+     "Pad 1 [Net-(U501D--)] of R542 on F.Cu"
+    ],
+    [
+     68.7,
+     191.27,
+     "Pad 13 [Net-(U501D--)] of U501 on F.Cu"
+    ]
+   ]
+  ],
+  "/PMCU_BOOT0": [
+   [
+    [
+     75.82,
+     205.75,
+     "Pad 1 [/PMCU_BOOT0] of R444 on F.Cu"
+    ],
+    [
+     78.6,
+     85.3,
+     "Pad P20 [/PMCU_BOOT0] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/BAND_A_V1": [
+   [
+    [
+     36.5,
+     196.56,
+     "Track [/BAND_A_V1] on B.Cu, length 1.0200 mm"
+    ],
+    [
+     38.16,
+     197.72,
+     "Pad 1 [/BAND_A_V1] of U208 on B.Cu"
+    ]
+   ]
+  ],
+  "/BAND_A_V2": [
+   [
+    [
+     43.0,
+     202.07,
+     "Track [/BAND_A_V2] on F.Cu, length 0.4925 mm"
+    ],
+    [
+     66.56,
+     206.75,
+     "Pad 3 [/BAND_A_V2] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "+5V_HEAT_BUCK": [
+   [
+    [
+     103.07,
+     62.16,
+     "Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu"
+    ],
+    [
+     106.8,
+     62.4,
+     "Track [+5V_HEAT_BUCK] on B.Cu, length 1.5000 mm"
+    ]
+   ],
+   [
+    [
+     104.5,
+     81.71,
+     "Pad 1 [+5V_HEAT_BUCK] of R1339 on B.Cu"
+    ],
+    [
+     106.33,
+     80.65,
+     "Pad 7 [+5V_HEAT_BUCK] of U1311 on F.Cu"
+    ]
+   ]
+  ],
+  "/SQ_P": [
+   [
+    [
+     68.28,
+     179.55,
+     "Pad 1 [/SQ_P] of R182 on B.Cu"
+    ],
+    [
+     66.6,
+     179.7,
+     "Track [/SQ_P] on F.Cu, length 0.4776 mm"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S": [
+   [
+    [
+     62.23,
+     59.15,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of U1"
+    ],
+    [
+     62.45,
+     61.65,
+     "Pad 1 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of C1"
+    ]
+   ],
+   [
+    [
+     62.23,
+     59.15,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of U1"
+    ],
+    [
+     70.71,
+     27.4,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of R1"
+    ]
+   ],
+   [
+    [
+     102.26,
+     90.17,
+     "Pad 11 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of U"
+    ],
+    [
+     103.9,
+     81.2,
+     "Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] on B."
+    ]
+   ],
+   [
+    [
+     107.67,
+     80.65,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of U1"
+    ],
+    [
+     107.19,
+     79.4,
+     "Pad 1 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S] of C1"
+    ]
+   ]
+  ],
+  "+5V_BUCK": [
+   [
+    [
+     57.8,
+     61.26,
+     "Pad 1 [+5V_BUCK] of R1311 on F.Cu"
+    ],
+    [
+     59.0,
+     58.4,
+     "Track [+5V_BUCK] on B.Cu, length 2.8000 mm"
+    ]
+   ]
+  ],
+  "/PWR_ST": [
+   [
+    [
+     82.42,
+     89.65,
+     "Pad 2 [/PWR_ST] of R1336 on F.Cu"
+    ],
+    [
+     82.4,
+     82.5,
+     "Track [/PWR_ST] on B.Cu, length 0.9000 mm"
+    ]
+   ]
+  ],
+  "/BAND_B_V1": [
+   [
+    [
+     99.1,
+     195.3,
+     "Track [/BAND_B_V1] on In5.Cu, length 1.4000 mm"
+    ],
+    [
+     99.16,
+     197.72,
+     "Pad 1 [/BAND_B_V1] of U308 on B.Cu"
+    ]
+   ],
+   [
+    [
+     99.16,
+     197.72,
+     "Pad 1 [/BAND_B_V1] of U308 on B.Cu"
+    ],
+    [
+     71.75,
+     211.94,
+     "Pad 22 [/BAND_B_V1] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "+5V": [
+   [
+    [
+     89.2,
+     65.55,
+     "Pad 1 [+5V] of C1325 on B.Cu"
+    ],
+    [
+     89.55,
+     65.72,
+     "Pad 7 [+5V] of U1305 on F.Cu"
+    ]
+   ]
+  ],
+  "/ISNS_DLY": [
+   [
+    [
+     68.2,
+     113.0,
+     "Pad 1 [/ISNS_DLY] of C160 on B.Cu"
+    ],
+    [
+     68.47,
+     113.0,
+     "Pad 9 [/ISNS_DLY] of U106 on F.Cu"
+    ]
+   ],
+   [
+    [
+     70.42,
+     113.0,
+     "Pad 2 [/ISNS_DLY] of R179 on F.Cu"
+    ],
+    [
+     94.74,
+     104.08,
+     "Pad 2 [/ISNS_DLY] of U1310 on F.Cu"
+    ]
+   ]
+  ],
+  "/PPS_F9P_B": [
+   [
+    [
+     53.61,
+     104.65,
+     "Pad 2 [/PPS_F9P_B] of R1552 on F.Cu"
+    ],
+    [
+     65.8,
+     80.5,
+     "Pad H4 [/PPS_F9P_B] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FF_EN_A": [
+   [
+    [
+     66.56,
+     209.25,
+     "Pad 8 [/FF_EN_A] of U407 on F.Cu"
+    ],
+    [
+     51.7,
+     167.8,
+     "Track [/FF_EN_A] on F.Cu, length 1.0000 mm"
+    ]
+   ]
+  ],
+  "/PMCU_NRST": [
+   [
+    [
+     77.8,
+     85.3,
+     "Pad P19 [/PMCU_NRST] of U1001 on F.Cu"
+    ],
+    [
+     65.17,
+     209.0,
+     "Pad 1 [/PMCU_NRST] of C460 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_N": [
+   [
+    [
+     73.8,
+     89.3,
+     "Pad W14 [/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_N] of U1001 on F.Cu"
+    ],
+    [
+     89.0,
+     99.65,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_N] of C1003 on F.Cu"
+    ]
+   ]
+  ],
+  "/VBUS": [
+   [
+    [
+     76.05,
+     27.45,
+     "Track [/VBUS] on B.Cu, length 0.5523 mm"
+    ],
+    [
+     76.4,
+     24.35,
+     "Pad A4 [/VBUS] of J1201 on F.Cu"
+    ]
+   ]
+  ],
+  "/Signal: clock, retiming, output chains/SQ_N": [
+   [
+    [
+     71.17,
+     181.05,
+     "Track [/Signal: clock, retiming, output chains/SQ_N] on F.Cu, length 0.6000 mm"
+    ],
+    [
+     71.97,
+     186.19,
+     "Pad 2 [/Signal: clock, retiming, output chains/SQ_N] of R181 on B.Cu"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG": [
+   [
+    [
+     86.18,
+     87.47,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG] of R"
+    ],
+    [
+     84.33,
+     93.1,
+     "Pad 4 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG] of U"
+    ]
+   ],
+   [
+    [
+     91.84,
+     92.6,
+     "Pad 3 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG] of U"
+    ],
+    [
+     84.33,
+     93.1,
+     "Pad 4 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VCCA_PG] of U"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VA_NR": [
+   [
+    [
+     87.9,
+     93.1,
+     "Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VA_NR] on F.C"
+    ],
+    [
+     88.67,
+     89.6,
+     "Pad 1 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VA_NR] of R13"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P": [
+   [
+    [
+     73.0,
+     89.3,
+     "Pad W13 [/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P] of U1001 on F.Cu"
+    ],
+    [
+     83.6,
+     99.65,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P] of C1002 on F.Cu"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_T": [
+   [
+    [
+     64.98,
+     188.35,
+     "Pad 1 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     76.8,
+     184.82,
+     "Pad 2 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ]
+   ]
+  ],
+  "/PLL_CE": [
+   [
+    [
+     67.75,
+     177.55,
+     "Pad 1 [/PLL_CE] of R417 on F.Cu"
+    ],
+    [
+     69.75,
+     205.06,
+     "Pad 43 [/PLL_CE] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "/TELEM_CTS": [
+   [
+    [
+     43.24,
+     89.25,
+     "Pad 4 [/TELEM_CTS] of U1503 on F.Cu"
+    ],
+    [
+     66.6,
+     76.5,
+     "Pad C5 [/TELEM_CTS] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/SPI_SCK": [
+   [
+    [
+     86.0,
+     204.2,
+     "Track [/SPI_SCK] on B.Cu, length 0.2828 mm"
+    ],
+    [
+     71.75,
+     205.06,
+     "Pad 39 [/SPI_SCK] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_3V3": [
+   [
+    [
+     56.0,
+     102.31,
+     "Pad 1 [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ],
+    [
+     98.4,
+     120.4,
+     "Track [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ]
+   ]
+  ],
+  "Net-(U405-NR{slash}SS)": [
+   [
+    [
+     83.76,
+     114.5,
+     "Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu"
+    ],
+    [
+     86.1,
+     117.1,
+     "Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9000 mm"
+    ]
+   ]
+  ],
+  "/SPI_MOSI": [
+   [
+    [
+     73.44,
+     210.25,
+     "Track [/SPI_MOSI] on F.Cu, length 0.6875 mm"
+    ],
+    [
+     72.94,
+     171.25,
+     "Pad 17 [/SPI_MOSI] of U102 on F.Cu"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TP_CLK_R": [
+   [
+    [
+     53.83,
+     162.07,
+     "Pad 1 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     74.0,
+     165.52,
+     "Pad 2 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_N": [
+   [
+    [
+     76.22,
+     198.1,
+     "Pad 1 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     73.51,
+     159.75,
+     "Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ]
+   ]
+  ],
+  "/Control: the pMCU, the pod's regulators, PPS/LED_HEAT": [
+   [
+    [
+     48.21,
+     116.3,
+     "Pad 1 [/Control: the pMCU, the pod's regulators, PPS/LED_HEAT] of D403 on F.Cu"
+    ],
+    [
+     66.56,
+     206.25,
+     "Pad 2 [/Control: the pMCU, the pod's regulators, PPS/LED_HEAT] of U407 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD2": [
+   [
+    [
+     90.1,
+     52.29,
+     "Pad 1 [/Ethernet: RTL8211FI and RJ45/PHY_RXD2] of R1111 on F.Cu"
+    ],
+    [
+     91.0,
+     49.24,
+     "Pad 23 [/Ethernet: RTL8211FI and RJ45/PHY_RXD2] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/ETH_RXD2": [
+   [
+    [
+     77.8,
+     77.3,
+     "Pad D19 [/ETH_RXD2] of U1001 on F.Cu"
+    ],
+    [
+     90.1,
+     53.31,
+     "Pad 2 [/ETH_RXD2] of R1111 on F.Cu"
+    ]
+   ]
+  ],
+  "+1V2_HRX": [
+   [
+    [
+     69.0,
+     86.9,
+     "Pad T8 [+1V2_HRX] of U1001 on F.Cu"
+    ],
+    [
+     66.32,
+     90.95,
+     "Pad 1 [+1V2_HRX] of C1082 on B.Cu"
+    ]
+   ],
+   [
+    [
+     83.8,
+     95.81,
+     "Pad 2 [+1V2_HRX] of FB1302 on F.Cu"
+    ],
+    [
+     72.2,
+     86.9,
+     "Track [+1V2_HRX] on In5.Cu, length 0.4000 mm"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_RX_CTL": [
+   [
+    [
+     92.2,
+     49.24,
+     "Pad 26 [/Ethernet: RTL8211FI and RJ45/PHY_RX_CTL] of U1101 on F.Cu"
+    ],
+    [
+     93.1,
+     52.29,
+     "Pad 1 [/Ethernet: RTL8211FI and RJ45/PHY_RX_CTL] of R1108 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(C101-Pad1)": [
+   [
+    [
+     62.95,
+     222.5,
+     "Pad 2 [Net-(C101-Pad1)] of R102 on F.Cu"
+    ],
+    [
+     74.17,
+     192.17,
+     "Pad 1 [Net-(C101-Pad1)] of R103 on F.Cu"
+    ]
+   ],
+   [
+    [
+     74.17,
+     192.17,
+     "Pad 1 [Net-(C101-Pad1)] of R103 on F.Cu"
+    ],
+    [
+     74.42,
+     188.02,
+     "Pad 1 [Net-(C101-Pad1)] of C101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PA_EN": [
+   [
+    [
+     57.9,
+     99.2,
+     "Track [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ],
+    [
+     40.69,
+     100.42,
+     "Pad 1 [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ]
+   ]
+  ],
+  "/F9PA_READY": [
+   [
+    [
+     44.91,
+     102.38,
+     "Pad 5 [/F9PA_READY] of U1506 on F.Cu"
+    ],
+    [
+     56.5,
+     98.69,
+     "Pad 2 [/F9PA_READY] of R1538 on B.Cu"
+    ]
+   ],
+   [
+    [
+     56.5,
+     98.69,
+     "Pad 2 [/F9PA_READY] of R1538 on B.Cu"
+    ],
+    [
+     64.2,
+     78.1,
+     "Pad E2 [/F9PA_READY] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FF_EN_B": [
+   [
+    [
+     66.56,
+     209.75,
+     "Pad 9 [/FF_EN_B] of U407 on F.Cu"
+    ],
+    [
+     102.53,
+     167.66,
+     "Pad 1 [/FF_EN_B] of R422 on F.Cu"
+    ]
+   ]
+  ],
+  "/WDT_EN": [
+   [
+    [
+     66.56,
+     210.75,
+     "Pad 11 [/WDT_EN] of U407 on F.Cu"
+    ],
+    [
+     54.11,
+     89.09,
+     "Track [/WDT_EN] on B.Cu, length 0.7625 mm"
+    ]
+   ]
+  ],
+  "/REF_FILTA": [
+   [
+    [
+     71.3,
+     193.1,
+     "Track [/REF_FILTA] on In5.Cu, length 1.8000 mm"
+    ],
+    [
+     75.62,
+     192.8,
+     "Pad 2 [/REF_FILTA] of R104 on F.Cu"
+    ]
+   ]
+  ],
+  "/TX_EN": [
+   [
+    [
+     82.3,
+     94.01,
+     "Pad 1 [/TX_EN] of R401 on B.Cu"
+    ],
+    [
+     78.6,
+     87.7,
+     "Pad U20 [/TX_EN] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/Control: the pMCU, the pod's regulators, PPS/SWDIO": [
+   [
+    [
+     73.44,
+     206.25,
+     "Pad 35 [/Control: the pMCU, the pod's regulators, PPS/SWDIO] of U407 on F.Cu"
+    ],
+    [
+     77.23,
+     215.87,
+     "Pad 2 [/Control: the pMCU, the pod's regulators, PPS/SWDIO] of J403 on F.Cu"
+    ]
+   ]
+  ],
+  "/PLL_CSB": [
+   [
+    [
+     70.75,
+     169.06,
+     "Pad 24 [/PLL_CSB] of U102 on F.Cu"
+    ],
+    [
+     72.25,
+     205.06,
+     "Pad 38 [/PLL_CSB] of U407 on F.Cu"
+    ]
+   ],
+   [
+    [
+     79.51,
+     168.45,
+     "Pad 2 [/PLL_CSB] of R418 on F.Cu"
+    ],
+    [
+     70.75,
+     169.06,
+     "Pad 24 [/PLL_CSB] of U102 on F.Cu"
+    ]
+   ]
+  ],
+  "/ATTA_LE": [
+   [
+    [
+     71.25,
+     205.06,
+     "Pad 40 [/ATTA_LE] of U407 on F.Cu"
+    ],
+    [
+     45.0,
+     227.14,
+     "Pad 16 [/ATTA_LE] of U204 on F.Cu"
+    ]
+   ]
+  ],
+  "/PLL_MUXOUT": [
+   [
+    [
+     70.75,
+     205.06,
+     "Pad 41 [/PLL_MUXOUT] of U407 on F.Cu"
+    ],
+    [
+     72.94,
+     169.75,
+     "Pad 20 [/PLL_MUXOUT] of U102 on F.Cu"
+    ]
+   ]
+  ],
+  "/PLL_SYNC": [
+   [
+    [
+     69.25,
+     205.06,
+     "Pad 44 [/PLL_SYNC] of U407 on F.Cu"
+    ],
+    [
+     69.75,
+     174.94,
+     "Pad 5 [/PLL_SYNC] of U102 on F.Cu"
+    ]
+   ]
+  ],
+  "/PMCU_SDA": [
+   [
+    [
+     80.93,
+     96.07,
+     "Pad 2 [/PMCU_SDA] of R403 on B.Cu"
+    ],
+    [
+     77.8,
+     86.9,
+     "Pad T19 [/PMCU_SDA] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/PLL_SYSREFREQ": [
+   [
+    [
+     67.75,
+     205.06,
+     "Pad 47 [/PLL_SYSREFREQ] of U407 on F.Cu"
+    ],
+    [
+     68.75,
+     169.06,
+     "Pad 28 [/PLL_SYSREFREQ] of U102 on F.Cu"
+    ]
+   ]
+  ],
+  "/REFBUF_SEL": [
+   [
+    [
+     67.25,
+     205.06,
+     "Pad 48 [/REFBUF_SEL] of U407 on F.Cu"
+    ],
+    [
+     78.54,
+     162.55,
+     "Pad 2 [/REFBUF_SEL] of U104 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_RXD3": [
+   [
+    [
+     89.1,
+     52.29,
+     "Pad 1 [/Ethernet: RTL8211FI and RJ45/PHY_RXD3] of R1112 on F.Cu"
+    ],
+    [
+     90.6,
+     49.24,
+     "Pad 22 [/Ethernet: RTL8211FI and RJ45/PHY_RXD3] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(U404-FB_PG)": [
+   [
+    [
+     67.63,
+     110.5,
+     "Pad 2 [Net-(U404-FB_PG)] of R408 on F.Cu"
+    ],
+    [
+     73.24,
+     115.0,
+     "Pad 5 [Net-(U404-FB_PG)] of U404 on F.Cu"
+    ]
+   ]
+  ],
+  "Net-(Q501-G)": [
+   [
+    [
+     78.5,
+     183.49,
+     "Pad 2 [Net-(Q501-G)] of R504 on F.Cu"
+    ],
+    [
+     92.35,
+     135.3,
+     "Pad 1 [Net-(Q501-G)] of Q501 on B.Cu"
+    ]
+   ]
+  ],
+  "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_D3_J": [
+   [
+    [
+     40.62,
+     79.06,
+     "Pad 1 [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ],
+    [
+     40.62,
+     81.25,
+     "Pad 1 [/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's T"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HMUX_OV2": [
+   [
+    [
+     107.25,
+     79.85,
+     "Pad 4 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HMUX_OV2] of "
+    ],
+    [
+     106.7,
+     80.8,
+     "Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HMUX_OV2] on "
+    ]
+   ]
+  ],
+  "/SQ2_N": [
+   [
+    [
+     71.83,
+     181.05,
+     "Pad 9 [/SQ2_N] of U101 on F.Cu"
+    ],
+    [
+     72.2,
+     183.3,
+     "Track [/SQ2_N] on B.Cu, length 0.7000 mm"
+    ]
+   ],
+   [
+    [
+     71.83,
+     181.05,
+     "Pad 9 [/SQ2_N] of U101 on F.Cu"
+    ],
+    [
+     67.27,
+     179.55,
+     "Pad 2 [/SQ2_N] of R182 on B.Cu"
+    ]
+   ]
+  ],
+  "/USB: FT2232H, USB-C/USB_DP_F": [
+   [
+    [
+     74.25,
+     30.12,
+     "Pad 8 [/USB: FT2232H, USB-C/USB_DP_F] of U1202 on F.Cu"
+    ],
+    [
+     75.14,
+     28.4,
+     "Pad 6 [/USB: FT2232H, USB-C/USB_DP_F] of U1201 on B.Cu"
+    ]
+   ]
+  ],
+  "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/B5_SYNC": [
+   [
+    [
+     54.66,
+     56.8,
+     "Pad 17 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/B5_SYNC] of "
+    ],
+    [
+     54.8,
+     59.05,
+     "Pad 2 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/B5_SYNC] of R"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1": [
+   [
+    [
+     68.25,
+     48.0,
+     "Pad 4 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1] of U1002 on F.Cu"
+    ],
+    [
+     71.4,
+     78.1,
+     "Pad E11 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2": [
+   [
+    [
+     68.25,
+     48.8,
+     "Pad 5 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2] of U1002 on F.Cu"
+    ],
+    [
+     72.2,
+     77.3,
+     "Pad D12 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4": [
+   [
+    [
+     68.25,
+     51.2,
+     "Pad 8 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] of U1002 on F.Cu"
+    ],
+    [
+     72.2,
+     75.7,
+     "Pad B12 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6": [
+   [
+    [
+     68.25,
+     53.6,
+     "Pad 11 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6] of U1002 on F.Cu"
+    ],
+    [
+     73.0,
+     78.1,
+     "Pad E13 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8": [
+   [
+    [
+     76.2,
+     74.9,
+     "Pad A17 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8] of U1001 on F.Cu"
+    ],
+    [
+     79.75,
+     55.2,
+     "Pad 42 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8] of U1002 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD3": [
+   [
+    [
+     88.6,
+     72.09,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/PHY_TXD3] of R1106 on B.Cu"
+    ],
+    [
+     89.56,
+     46.6,
+     "Pad 15 [/Ethernet: RTL8211FI and RJ45/PHY_TXD3] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD2": [
+   [
+    [
+     87.6,
+     72.09,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/PHY_TXD2] of R1105 on B.Cu"
+    ],
+    [
+     89.56,
+     47.0,
+     "Pad 16 [/Ethernet: RTL8211FI and RJ45/PHY_TXD2] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD1": [
+   [
+    [
+     86.6,
+     72.09,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/PHY_TXD1] of R1104 on B.Cu"
+    ],
+    [
+     89.56,
+     47.4,
+     "Pad 17 [/Ethernet: RTL8211FI and RJ45/PHY_TXD1] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_TXD0": [
+   [
+    [
+     85.6,
+     72.09,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/PHY_TXD0] of R1103 on B.Cu"
+    ],
+    [
+     89.56,
+     47.8,
+     "Pad 18 [/Ethernet: RTL8211FI and RJ45/PHY_TXD0] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/Ethernet: RTL8211FI and RJ45/PHY_TX_CTL": [
+   [
+    [
+     84.6,
+     72.09,
+     "Pad 2 [/Ethernet: RTL8211FI and RJ45/PHY_TX_CTL] of R1102 on B.Cu"
+    ],
+    [
+     89.56,
+     48.2,
+     "Pad 19 [/Ethernet: RTL8211FI and RJ45/PHY_TX_CTL] of U1101 on F.Cu"
+    ]
+   ]
+  ],
+  "/IMU_INT1": [
+   [
+    [
+     65.0,
+     74.9,
+     "Pad A3 [/IMU_INT1] of U1001 on F.Cu"
+    ],
+    [
+     72.84,
+     57.75,
+     "Pad 4 [/IMU_INT1] of U1416 on B.Cu"
+    ]
+   ]
+  ],
+  "/UART_RX": [
+   [
+    [
+     72.5,
+     45.89,
+     "Pad 2 [/UART_RX] of R1213 on B.Cu"
+    ],
+    [
+     75.4,
+     78.9,
+     "Pad F16 [/UART_RX] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FTDI_RTS_N": [
+   [
+    [
+     74.5,
+     45.89,
+     "Pad 2 [/FTDI_RTS_N] of R1215 on B.Cu"
+    ],
+    [
+     77.0,
+     79.7,
+     "Pad G18 [/FTDI_RTS_N] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/UART_TX": [
+   [
+    [
+     73.5,
+     45.89,
+     "Pad 2 [/UART_TX] of R1214 on B.Cu"
+    ],
+    [
+     78.6,
+     79.7,
+     "Pad G20 [/UART_TX] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0": [
+   [
+    [
+     76.2,
+     83.7,
+     "Pad M17 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0] of U1001 on F.Cu"
+    ],
+    [
+     87.91,
+     87.41,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0] of TP1001 on B.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2": [
+   [
+    [
+     53.5,
+     99.71,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2] of R1003 on B.Cu"
+    ],
+    [
+     65.8,
+     86.1,
+     "Pad R4 [/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1": [
+   [
+    [
+     48.41,
+     91.36,
+     "Pad 2 [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1] of U1003 on F.Cu"
+    ],
+    [
+     64.2,
+     88.5,
+     "Pad V2 [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0": [
+   [
+    [
+     55.59,
+     93.91,
+     "Pad 5 [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0] of U1003 on F.Cu"
+    ],
+    [
+     64.2,
+     89.3,
+     "Pad W2 [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO2": [
+   [
+    [
+     51.0,
+     92.82,
+     "Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO2] on B.Cu, length 0."
+    ],
+    [
+     64.2,
+     90.1,
+     "Pad Y2 [/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO2] of U1001 on F.Cu"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_CLK": [
+   [
+    [
+     48.2,
+     218.85,
+     "Pad 1 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     78.44,
+     160.5,
+     "Pad 10 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG "
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS": [
+   [
+    [
+     56.0,
+     96.09,
+     "Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS] on B.Cu, length 0.6"
+    ],
+    [
+     57.0,
+     97.08,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS] of C1001 on B.Cu"
+    ]
+   ],
+   [
+    [
+     57.0,
+     97.08,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS] of C1001 on B.Cu"
+    ],
+    [
+     58.0,
+     96.09,
+     "Pad 2 [/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS] of R1015 on B.Cu"
+    ]
+   ]
+  ],
+  "/Signal: clock, retiming, output chains/DLY_D0": [
+   [
+    [
+     58.56,
+     219.75,
+     "Pad 1 [/Signal: clock, retiming, output chains/DLY_D0] of U107 on B.Cu"
+    ],
+    [
+     67.56,
+     219.25,
+     "Pad 23 [/Signal: clock, retiming, output chains/DLY_D0] of U105 on B.Cu"
+    ]
+   ]
+  ],
+  "/Signal: clock, retiming, output chains/DLY_D9": [
+   [
+    [
+     61.25,
+     216.56,
+     "Pad 11 [/Signal: clock, retiming, output chains/DLY_D9] of U107 on B.Cu"
+    ],
+    [
+     72.44,
+     219.25,
+     "Pad 2 [/Signal: clock, retiming, output chains/DLY_D9] of U105 on B.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2": [
+   [
+    [
+     54.76,
+     90.76,
+     "Pad 4 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2] of U1005 on B.Cu"
+    ],
+    [
+     56.36,
+     93.42,
+     "Pad 6 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2] of U1004 on B.Cu"
+    ]
+   ],
+   [
+    [
+     56.36,
+     93.42,
+     "Pad 6 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2] of U1004 on B.Cu"
+    ],
+    [
+     60.24,
+     89.74,
+     "Pad 1 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2] of U1006 on B.Cu"
+    ]
+   ]
+  ],
+  "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET0": [
+   [
+    [
+     58.64,
+     94.08,
+     "Pad 4 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET0] of U1004 on B.Cu"
+    ],
+    [
+     60.24,
+     91.41,
+     "Pad 6 [/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET0] of U1006 on B.Cu"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_VT": [
+   [
+    [
+     78.34,
+     198.25,
+     "Pad 5 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     78.34,
+     196.75,
+     "Pad 8 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_VTUNE": [
+   [
+    [
+     48.8,
+     221.9,
+     "Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG O"
+    ],
+    [
+     49.41,
+     219.56,
+     "Pad 15 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG "
+    ]
+   ]
+  ],
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_REF": [
+   [
+    [
+     48.91,
+     219.56,
+     "Pad 16 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG "
+    ],
+    [
+     69.69,
+     185.5,
+     "Pad 10 [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG "
+    ]
+   ]
+  ]
+ }
+}

@@ -1859,3 +1859,127 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
   lanes; REF_MON's open item on the frozen placement is its In4 reference (19.9 item 3, la12q_v6h lane_ref 92 cuts).
 - Pruned e6/DroneChirp-ECP5 (274 MB; e6/setup.sh rebuilds it). Kept e6/runs (113 MB with logs), scripts. Ledger:
   0 RUNNING. ECP5 untouched (HEAD now f905d1d, the coordinator's jlc_api change; its tree clean).
+
+## 13:5x (2026-12-18) E8: step 5, the rp18 route campaign (seeds 4, 5, 6) and its rework (the coordinator's ticket)
+- Tree: e8/DroneChirp-ECP5 = git archive of ECP5 89b6300 + the same untracked inputs as E6 (e8/setup.sh), 0 symlinks.
+  gen/ is identical to f80f09c (89b6300 changed docs, jlc_api, campaign8's HW default, rework's comment), so E6's
+  planned board (e6/runs/e6_plan, 995646f7) is the planned-board base, and seed 4 should reproduce E6's 0c7fe457.
+- Campaign: e8/run_campaign.sh -> tools/route_campaign8.sh e8 hardware/placement.json 4 5 6 with HW rp18 (explicit),
+  TREE=0, RAILS_PLANNED=1, IN4_PLAN gen/in4_plan_v6.json, STAMPS_ON=1, tidy and SVIA defaults; everything nice 19,
+  ionice -c3, taskset 21-23 (3 cores for the routes, the waiter and its gates); kicad-cli via AppRunG with FG_SLICE
+  21-23. PGIDs s4 217026, s5 217029, s6 217032, waiter 217046 (route_gates.sh on each seed as it ends).
+- **Pick rule, stated 13:55 before any result:** among the seeds, the fewest KiCad links in pieces
+  (route_kicad_pieces' by-net links, the ratsnest when the DRC is under its limit); then the fewest signal nets in
+  pieces (every net but GND, the "+" rails, VBUS, VBUS_S and VIN*); then the fewest route_drc_gate items; then the
+  lower seed. A seed with a planned-lane net in pieces (route_lane_gate / four.py) or with route_drc_gate items the
+  planned board lacks ranks after every seed without.
+- Rework (after the pick): tools/route_rework.sh, 15 nets a step, the small walled sets first; each step measured
+  with route_kicad_pieces --base and route_drc_gate --base on the step's input, kept only if no worse on both; stop
+  when a step gains nothing or after about 8 steps.
+- Item 5 (the six clearance items), found 13:5x from e6_plan's board: all three GND paths are railplan.gnd_pass's ground
+  vias (0.45/0.25 mm via at the end; stub 0.25 at U405.6 -> (82.7, 114.8) and U406.6 -> (90.0, 115.5), 0.2 at U1202.15
+  -> (70.2, 28.6)). _spot_near starts its search from every cell of the pad and never tests a start cell against the
+  stub's class grid, so the path's first cells run along the pad's edge (U405: (83.8,115.0)-(83.7,114.9)-(83.6,115.0))
+  and the stub's half-width reaches 0.10-0.135 mm from the next pin (NR/SS, FT_TCK; rule 0.15). Not the lanes or the
+  In4 table.
+  - Draft: e8/patches/e8_gnd_spot_clear.patch (md5 31448232, gen/railplan.py +7/-2): DRONECHIRP_GND_SPOT_CLEAR=1 lets
+    a start cell (and the inserted pad centre) only where the class grid is clear; default off. git apply --check
+    passes on ECP5 railplan.py 064b5019. Not installed.
+  - Test, PGID 218170 (e8/patch/run_pair.sh, core 20): planned build flag unset (identity vs e6_plan 995646f7) then
+    flag on; each measured (pieces, drc gate, four).
+  - 14:33 p_off (patched tree, flag unset) rc 0: file md5 e9aa220c vs e6_plan's 995646f7, but the copper is the same:
+    e8/copper_cmp.py (every top-level block, uuids and tstamps blanked, as a sorted multiset) digest fec52be5 for both,
+    0 blocks only in either. The build seeds no KIIDs and writes some blocks in another order, so file md5s of two
+    builds never match; the copper digest is the identity test. Measured: 418 in pieces / 761 by net / ratsnest 766,
+    drc gate the same 6 clearance, four WHOLE: equal to e6_plan.
+  - 15:13 p_on (DRONECHIRP_GND_SPOT_CLEAR=1) rc 0, board md5 ade107f2: route_drc_gate 0 items (PASS; base p_off 6
+    clearance); 418 in pieces / 761 by net / ratsnest 766, every net's links equal to p_off's; four WHOLE; 34 ground
+    vias given (as off). The copper differs from p_off in 4 GND stubs only (U405.6, U406.6, U1202.15 now straight off the
+    pad's centre; one at (44.1, 53.6) B.Cu whose via moves 0.1 mm) and one tidy stub fewer, plus the GND pours' refill.
+    PGID 218170 ENDED 15:16.
+- 15:2x-15:36 the three seeds (board md5; KiCad nets / links in pieces = ratsnest, under the DRC limit; route_kicad_pieces
+  --router --base e6_plan pieces.json (418 / 761 / ratsnest 766); four.py; route_drc_gate --report drc.json --base
+  e6_plan gate.json):
+  - s4 6126 s, 207151c2: 109 / 165 (signal 97 nets, 112 links; rails+GND 12, 53). Copper identical to E6's seed 4
+    (0c7fe457; copper_cmp 0 blocks differ): the route is deterministic. Router 110 (GND 198, D401-A1 router only).
+    Worse than the plan: +3V3 4->6, +3V3_RF 6->7, GND 17->22, PHY_RX_CTL, MUX_SS, DREF_DECL, SM_VT, U412-AIN3 0->1.
+  - s5 5880 s, 1928b440: 113 / 167 (signal 101, 114; rails 12, 53). Worse: +3V3 4->6, +3V3_RF 6->7, GND
+    17->22, PHY_RX_CTL, WDT_SET0, B5_SYNC, SM_VT, R501-Pad1 0->1. DRC gate 6 (0 not in the plan's).
+  - s6 5373 s, c3258d7a: 112 / 170 (signal 99, 115; rails 13, 55). Worse: +2V5_CML 0->1, +3V3 4->6, +3V3_RF 6->7,
+    MUX_ILM 0->1, SM_VT 0->2, GND 17->23. DRC gate 6 (0 not in the plan's).
+  - every seed: four WHOLE; lane gate the same 4 lane nets in 2 pieces (PMCU_NRST, PMCU_SDA, TX_EN, RX_SEL: lanes
+    that reach only some of their 5-6 pads) and REF_MON's 5/6 vias; so the lane demotion ties.
+  - **Pick by the 13:55 rule: seed 4** (165 links against 167 and 170). Its DRC gate: E6's identical copper added 0;
+    the waiter's s4 gates (drc.json) confirm it below.
+- 15:38 rework step r1 from s4 (207151c2): the small walled sets but PPS_F9P's: U412-AIN3, CML_SNS_A, PHY_RX_CTL,
+  ETH_RXD1, ETH_RXD2, SM_VT, R523-Pad1, THERM_N (+THERM_P by rework's pair rule), DREF_DECL, C501-Pad1, REF_FILTA,
+  C515-Pad1, R537-Pad1, PWR_ST, MUX_SS (15). e8/rework_step.sh: tools/route_rework.sh with RAILS_PLANNED=1, IN4_PLAN
+  v6, seed 4, REPAIR_S 600, HW rp18, TREE the e8 tree; nice 19, ionice c3, core 20; then pieces --base m/s4,
+  drc_gate --base m/s4/gate.json, four. PGIDs driver 247856, build 247890.
+- 15:42 the waiter's gates on all three (route_gates.sh summaries in campaign/e8/s<k>/gates): DRC 189 / 191 / 190 items
+  (165 / 167 / 170 unconnected); route_drc_gate 6 clearance each, 0 not in the planned board's (s4 confirmed:
+  m/s4/gate.json); in2 104 / 76 / 82 failures; return vias 52 / 54 / 51; gnss keep-out 1 each; pair_skew rows 6 / 9 /
+  8; dc 11 PASS each; thermal GATE PASS each; rules gate the same 6 of 11 failing; label_check 0. Seed 4 stands.
+  Ledger: e8_s4/s5/s6 and e8_wait ENDED; e8_m_* ENDED.
+- 15:43 rework step r2s in parallel with r1, also from s4 (cores 20 and 21): PPS_F9P, SPI_SCK, SPI_MOSI, F9PA_READY,
+  SD_CMD_J, LED3, LED2, EMMC_CMD, SD_D3_J, SNS_SCL, SNS_SDA, DET_B, PMCU_BOOT0, SWCLK, HEAT_OFF (the PPS_F9P set and
+  the router copper walling the other leftovers, from E6's walls). If r1 is kept, r2s's set is run again from r1's
+  board; if r1 is rejected, r2s is the step from s4. PGIDs driver 250402, build 250444.
+- 16:06 r1's import: "104 nets with items meeting the new copper, those items left out ... 189 nets in pieces now" (s4
+  has 109; 15 named). The ECP5 port sets R.plan_end just before autoroute, so every planned item SRC lacks is kept as
+  new copper (rework.py's kill branch never runs): the fan-outs, pad vias, local nets and rail-plan copper that s4's
+  prune, tidy, widening and negotiate changed or took out come back and push other nets' router items out. Proxy count
+  (e6_plan's board against s4's, tracks by key): 1,273 planned tracks not in s4, 817 changed in place (+3V3 146, SNS_SCL
+  28, SNS_SDA 27, +5V 15 ...), 456 taken out (+3V3 119, SMP_FBPG 23, +3V3_RF 18, HEAT_OFF 12 ...), 27 vias taken out.
+  The pod sets plan_end before its fan-outs ("whose unused pieces SRC's prune had taken out").
+  - r1 negotiate 121 -> 121 (862 s); 120 in pieces after the repair (s4: 110). r2s negotiate 118 -> 118 (594 s).
+  - Draft: e8/patches/e8_rework_src_copper.patch (gen/rework.py, md5 67e35539): DRONECHIRP_REWORK_SRC_COPPER=1 takes an
+    unmatched planned item out unless its net is ripped, GND (AUGMENT) or a planned lane's; default off. Trial r1t
+    (16:29, PGIDs driver 260456, build 260517, core 22): r1's 15 nets from s4 in e8/patch (railplan and rework flags,
+    both off by default; only this one set).
+- 16:52 r1 REJECT (4229 s; board md5 524244661): KiCad 121 nets / 180 links = ratsnest 180 against s4's 109 / 165;
+  22 nets worse (CML_SNS_A 0->2, DLY_SETMAX_E 0->2, GND 22->25, U404-FB_PG 1->2, 18 others 0->1, 11 of them among the
+  import's disturbed nets); route_drc_gate 6, 0 not in s4's; four WHOLE. The named set itself: U412-AIN3, PHY_RX_CTL,
+  SM_VT, DREF_DECL, MUX_SS closed, THERM_N 3->2, REF_FILTA 2->1, but their partners CML_SNS_A, ETH_RXD2 and R523-Pad1
+  opened. 11 nets better in all. Not kept; the input stays s4. PGIDs 247890 / 247856 ENDED.
+- 16:58 r1t's import (SRC_COPPER=1): "1225 planned items SRC had taken out removed; ripped: 15 named; 18 nets with
+  items meeting the new copper ...; 0 ground items left out; 125 nets in pieces now" (r1: 0 removed, 104 nets, 189).
+- 17:02 r2t (r2s's 15 nets from s4 with SRC_COPPER=1, e8/patch, core 20; PGIDs driver 268103, build 268147).
+- 17:06 r2s REJECT (4754 s; board md5 2feae562): 119 nets / 181 links = ratsnest against s4's 109 / 165; 26 nets
+  worse; route_drc_gate 6 clearance, 2 "not in s4's": the same U405.7 GND stub item at (83.76, 114.50) instead of
+  (83.47, 114.50) (the railplan stub, moved); four WHOLE. Named set: F9PA_READY 2->1, LED2 1->0; PPS_F9P 1->2, SD_D3_J
+  1->2, SNS_SCL/SDA 2->3, SD_CMD_J and HEAT_OFF 0->1. Better in all 14, among them DREF_DECL, MUX_SS, U412-AIN3,
+  PHY_RX_CTL, SM_VT (not named: their planned copper, ripped by s4's negotiate, came back with the import). Not kept.
+  PGIDs 250444 / 250402 ENDED.
+- 17:2x coordinator: drop the draft for the six clearance items (agent 23's E9 p5, aa0274cb, removes them at the
+  source: the gnd_pass stub leaving the pad's corner cell, also the GND 0.079 sliver and the +3V3 0.029 neck). My
+  e8_gnd_spot_clear.patch (31448232) and its p_off/p_on test stay as a record only; nothing more on it. The +3V3_RF
+  open at U1405 stays with E8 (then step 6). Gate results p5 would change: route_drc_gate's 6 clearance items on every
+  board here (e6_plan, s4, s5, s6, r1, r2s; r2s's 2 "new" items are the same U405.7 stub moved). The rework trials
+  r1t/r2t run in e8/patch, whose railplan.py carries the draft with its flag unset (p_off: same copper as e6_plan).
+- 17:34 r1t REJECT (3705 s; board md5 498b7816): KiCad 108 nets / 162 links = ratsnest against s4's 109 / 165 (better
+  in total) but 11 nets worse (+3V3 6->7, GND 22->23, +3V3_ETH, CML_SNS_A, ETH_RXD2, HEAT3_SET, MUX_ILM, MUX_PR1,
+  R512-Pad1, R523-Pad1, U102-OSCinP 0->1); 13 better (DREF_DECL, DREF_T, MUX_SS, C101-Pad1 2->0, C506-Pad2, Q501-G,
+  U412-AIN3, PHY_RX_CTL, PMCU_NRST, SM_VT, REF_FILTA 2->1, SNS_SCL 2->1, THERM_N 3->2). route_drc_gate 7: the 6 + a new
+  hole_clearance, MUX_SS's re-laid via against an imported SDRAM_DQ6 In2 track at (62.90, 56.90). four WHOLE.
+  PGIDs 260517 / 260456 ENDED.
+  - The small walled sets swap rather than close, in r1 and r1t alike: U412-AIN3 closes and CML_SNS_A opens,
+    PHY_RX_CTL closes and ETH_RXD2 opens, SM_VT closes and R523-Pad1 opens (PWR_ST, C515-Pad1, R537-Pad1 unchanged).
+- +3V3_RF at U1405 (stays with E8, then step 6): U1405.14 is open on the planned board and on every board here (2 of
+  +3V3_RF's 7 links on s4). The plan's fan-out leaves U1405.4/.5/.7/.14/.16/.9 with lines and no via ("fan-out lines
+  without a via"); the rail plan then reports "TAP LEFT U1405.14 (+3V3_RF): walled in (26 steps)" (B.Cu: own copper
+  20-21, the NC pad 13 (Q_N) 11-12, DCLK_VINM's router copper 1), and U1405.5/.7 walled by G1_VT's planned track and
+  vias (647 steps). Planned copper and a rail: no rework step reaches it.
+- 18:10 r2t REJECT (3795 s; board md5 7428da8d): KiCad 107 nets / 165 links = ratsnest against s4's 109 / 165; 9
+  nets worse (PPS_F9P 1->2, HMUX_PR1 0->2, SD_D3_J 1->2, SNS_SCL/SDA 2->3, HEAT_OFF, HMUX_ILM, HMUX_SS, SD_CMD_J
+  0->1); 10 better (F9PA_READY 2->1, LED2, HMUX_OV2, PMCU_NRST, REF_FILTA 2->1, C101-Pad1 2->1, ...); route_drc_gate
+  6, 0 new; four WHOLE. PGIDs 268147 / 268103 ENDED.
+- **Rework stopped** (a step gained nothing: no step kept). Four steps from s4, two as installed (r1, r2s) and two with
+  the import fix (r1t, r2t); none no-worse on every net. The fix cuts the disturbance (18/17 nets met against 104/103;
+  125/128 in pieces before routing against 189) and turns the totals from worse (121/180, 119/181) to level or better
+  (108/162, 107/165), but the walled sets swap partners instead of closing. The input stays s4 (207151c2).
+  Proposal: the pod's walled-set stage as a gated option (not ported). All four recorded in the scratch recipes
+  (route_rework.sh --record).
+- Pruned: .pkl, neg.kicad_pcb and stamps of the rework runs, .pkl of s5/s6 and p_on/p_off; the patch tree removed
+  (r1t, r2t moved to e8/patch/rework_out with its recipe and the two patched files). e8 699 MB, 0 symlinks. Ledger: no
+  e8 line RUNNING. ECP5 untouched.

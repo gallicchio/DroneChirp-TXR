@@ -6046,3 +6046,34 @@ ECP5's HANDOFF_ROUTING 19.c.
 - Agent 23's E9 traces the other 19 to their gen/ sources, with the planned rails' 13 narrow joins on 8 spots and a
   0.079 mm GND sliver at (79.0, 90.7). That sliver is the mouth of a 0.06 mm gap between a track bend and the
   pour; it is a copper fix.
+
+## 2026-12-18 18:13 - E8: the ECP5's rp18 route on seeds 4-6; seed 4 picked; no rework step kept; the rework import fixed behind a flag (ECP5 db69cb1)
+
+Pod agent 24's E8 (STATE.md "E8"; records in build/rc3/a24s/e8/m, logs/, patches/) ran route_campaign8 on
+build/frozen_hw_rp18 with RAILS_PLANNED=1 and in4_plan_v6.
+- **Seeds** (KiCad links, equal to the ratsnest; the plan e6_plan has 418 nets / 761 links):
+  - s4: 109 nets in pieces / 165 links (207151c2; the same copper as E6's seed 4, so the route is deterministic);
+  - s5: 113 / 167;
+  - s6: 112 / 170.
+- **Accepted: seed 4,** by the rule agent 24 stated at 13:55 before any result: fewest links, then fewest signal
+  nets, then fewest drc_gate items, then the lower seed. Every seed has the same 6 planned drc_gate items, 0 new.
+- **Rework: all four steps rejected** under the keep rule (no net may end worse):
+  - r1: 121 / 180;
+  - r2s: 119 / 181;
+  - r1t: 108 / 162, but 11 nets worse and 1 new hole_clearance;
+  - r2t: 107 / 165, with 9 nets worse.
+
+  The walled sets swap which net is open rather than closing. **Ruled:** the next lever for the ECP5's route is a
+  port of the pod's walled-set stage, gated and off by default. It follows E9's install and a fresh campaign on the
+  E9 planned board.
+- **Installed: the rework import fix** (agent 24's 67e35539, which I revised to ec9b2bb2 so that it fails loudly
+  if gen/lanes.json can't be read; ECP5 db69cb1).
+  - The ECP5 port sets plan_end just before autoroute, so every planned item the source board had pruned or
+    widened came back (r1: 104 nets lost items).
+  - With DRONECHIRP_REWORK_SRC_COPPER=1 such items are taken out unless the net is ripped, GND or a planned lane's.
+  - At 0 (the default) the test reduces to the old one, so the code is unchanged; I checked this by reading it,
+    not by a rebuild.
+- **Superseded:** agent 24's e8_gnd_spot_clear.patch (31448232) is kept as a record only. E9's p5 fixes the same 6
+  clearance items at their source (the gnd_pass stub leaving a pad by a corner cell).
+- **Open, to step 6:** +3V3_RF at U1405.14. The fan-out leaves a line but no via, and the rail plan's tap is
+  walled in. It needs a fan-out via or a plan change.

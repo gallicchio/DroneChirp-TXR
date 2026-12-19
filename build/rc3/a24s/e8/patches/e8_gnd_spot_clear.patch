@@ -1,0 +1,33 @@
+--- a/gen/railplan.py
++++ b/gen/railplan.py
+@@ -46,6 +46,12 @@
+ TAP_VIA = os.environ.get("DRONECHIRP_RAIL_TAP_VIA", "via")
+ GND_VIA_MM = float(os.environ.get("DRONECHIRP_GND_VIA_MM", "1.5"))   # a ground via this near every ground pad (0: off)
+ NEAR = float(os.environ.get("DRONECHIRP_RAIL_NEAR", "3.0"))   # mm: the rails' short connections joined first (0: off)
++# (pod agent 24, 2026-12-18, E8) DRONECHIRP_GND_SPOT_CLEAR=1: gnd_pass's stub leaves its pad only through pad cells
++# where the stub's own width clears every other net (the class grid), so it cannot step along the pad's edge towards
++# the next pin.  Off (0), every cell of the pad starts the search, as before: on rp18's frozen placement that laid the
++# 0.25 mm stubs at U405.6 / U406.6 and the 0.2 mm one at U1202.15 whose first step runs along the pad's edge, 0.10-0.135 mm
++# from the NR/SS and FT_TCK pins (KiCad DRC: six clearance errors on every rp18 board, planned and routed)
++GND_SPOT_CLEAR = os.environ.get("DRONECHIRP_GND_SPOT_CLEAR", "0") == "1"
+ PASS_CLASS = os.environ.get("DRONECHIRP_RAIL_PASS_CLASS", "0") == "1"
+ TAP_MAP = float(os.environ.get("DRONECHIRP_TAP_MAP", "30"))   # mm: a planned search longer than this takes coarse.map
+ RAIL_KINDS = ("pwr", "pwr5", "vin", "heat")
+@@ -769,7 +775,7 @@
+     try:
+         gl = g.g[(L, cls)]
+         vg = [g.g[(LL, "via")] for LL in range(RR.NL)]
+-        start = [k for k in it.cells[L] if not g.keep[L][k]]
++        start = [k for k in it.cells[L] if not g.keep[L][k] and not (GND_SPOT_CLEAR and gl[k])]
+         if not start:
+             return None
+         spot_ok = R.__dict__.get("gnd_spot_ok") if net == "GND" else None
+@@ -820,7 +826,7 @@
+             c = par[c]
+         path.reverse()
+         ck = g.k(x0, y0)                           # from the pad's centre, as _via_spot (no corner-only joins)
+-        if ck in it.cells[L] and path[0][1] != ck and not g.keep[L][ck]:
++        if ck in it.cells[L] and path[0][1] != ck and not g.keep[L][ck] and not (GND_SPOT_CLEAR and gl[ck]):
+             path.insert(0, (L, ck))
+         return path, g.pos(best[1])
+     finally:

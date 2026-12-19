@@ -1,0 +1,2 @@
+2026-12-18 13:52:18 launch e8 seeds 4 5 6 (pgid  217002)
+2026-12-18 13:52:18 route_campaign8 rc=0; seeds: s4 217026 s5 217029 s6 217032  waiter 217046

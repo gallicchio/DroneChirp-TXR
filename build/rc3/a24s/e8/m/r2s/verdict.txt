@@ -1,0 +1,1 @@
+REJECT: pieces rc 3, drc_gate rc 1, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 119 in pieces, 181 links (KiCad's DRC; its ratsnest 181); against pieces.json: 109 nets in pieces then, 119 now; 165 links then, 181 now (the ratsnest 165, 181); 26 nets worse

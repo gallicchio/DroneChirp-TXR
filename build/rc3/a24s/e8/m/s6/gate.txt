@@ -1,0 +1,1 @@
+route_drc_gate drc.json: 6 copper shorts, crossings or clearance errors (KiCad's DRC: clearance 6) (0 not in gate.json): PASS
