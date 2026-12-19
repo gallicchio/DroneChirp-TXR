@@ -6418,3 +6418,56 @@ and (e) reported. Its campaign is run after E16 is ruled.
 **The routed check:** route_campaign8 dg, seed 4, E11's settings, core 19 (s4 PGID 511600, waiter 511608). It passes
 if U712.6 / C737.1 and U812.6 / C837.1 are each joined on the routed board, and the fix then joins the next campaign.
 Its counts are reported but not judged: one seed.
+
+## 2026-12-19 12:25 - E14: no placement-only site for the U1405 group; site B carried as a draft; E16 retargeted to contain the plan's board-wide re-lay at its root
+
+Pod agent 23's E14 (build/rc3/a24s/e14/E14_REPORT.md, 8f0e480a0701; plan builds only).
+- **The scan** (sitescan.py, on e13p) at four rotations, 8 mm round today's site.
+  - C133 can't move: C133.1 anchors RF-A, and railplan.load refuses a moved anchor.
+  - U104.5's supply via blocks every rot-0 site to the south.
+  - Today's site has no via spot in the VPOS pocket. G1_VT's planned B "U" and the RX2 (In2) / OUT0 (In5) lanes
+    wall it in.
+  - The only family with a filled pocket is rot 90 at (76.4-76.6, 163.1-163.2), with DCLK reach 1.9-2.0 mm against
+    3.9. Its pocket via overlaps pin 5's tip by up to 0.14 mm, and R121.1 / R122.1 on F leave no paddle-via spot.
+  - Rot 180 adds about 5 mm to DCLK, or rings the DCLK_T via, so it is rejected.
+- **Site B** (e14b, rot 90 at (76.5, 163.15); e14_siteB_place 5f830e60 and e14_siteB_in4 c815c969; board b0ab7359):
+  - **Gains:** C1437.1 joins. U1405.14, U1404.14 and U303.14 are kept, and four.py is all WHOLE.
+  - **Still open:** U1405.5/.7, because the plan's DECL route runs over the pocket island.
+  - **New losses:** paddle vias at U1405 and U104, and DCLK_T's planned via (R1430.1 moved off it).
+  - **Checks:** (b) 1 new item (a +3V3 F neck 47 mm away); (c) 8 nets newly in pieces, mostly rails; (a) 2.8k
+    items outside the box; (e) many new blockers. These are mostly the board-wide re-lay, not the site.
+
+**Ruled on via-in-pad.** A VPOS via in U1405's pin-5 pad, or overlapping its tip, is allowed.
+- The owner allows via-in-pad, and the ECP5 already orders filled, capped vias in pads (gen/board_info.VIA_IN_PAD,
+  LAYOUT.md: free on 6+ layers).
+- It must meet the board's clearance to pins 4 and 6, and be listed with the other in-pad vias for the order notes.
+
+**Ruled: E14 is carried as a draft (agent 23, now).** The draft completes site B:
+- R1430.1 back on the DCLK_T via;
+- C1438 off U104's paddle via, inside RF-A;
+- RF-A-3 and its link deleted (b0f8bc77);
+- two gated gen items:
+  1. a planned VPOS via for U1405.5/.7, laid before the local nets, with stubs from both pins;
+  2. R121 / R122 shifted about 0.2 mm, with their CLU_ESC entries, so U1405's paddle via fits.
+- **Budget:** at most two plan builds.
+- **Judged now on the local targets only:** U1405.5/.7, C1437.1, U1405.14, U1404.14, U303.14; the U1405 and U104
+  paddle vias; DCLK_T / DCLK_VINM / DCLK_DECL; (b) inside the boxes.
+- (a), (c) and (e) are reported. The draft is judged in full once E16's containment is in.
+
+**Ruled: E16 is retargeted to the root cause: contain the plan's re-lay.**
+- **The pattern.** Every local change to the ECP5's plan re-lays +3V3, +3V3_RF and the heater copper board-wide.
+  That caused the batch's timing regressions, the GND neck that moves every build, (c)'s rail pieces on site B, and
+  (e)'s blockers. Fixing one spot re-breaks another: the owner's flip-flop question, at its mechanism.
+- **The fix.** Make the plan local: a flag (default off) that takes the accepted base build's rail and heater copper
+  outside the change's boxes as fixed, and lays only inside them and across their edges. This is like the rework
+  import (DRONECHIRP_REWORK_SRC_COPPER) and E15's per-pass keep-outs.
+- **The base** is the installed batch's plan (my e13i build, ff206d00 = e13p).
+- **Its tests can verify success:**
+  1. With the flag off, the build equals today's item for item.
+  2. With the flag on and no change, it equals the base item for item.
+  3. With the flag on and a local change (the dogleg fix, then site B), copper outside the boxes is identical to
+     the base, except where a net crosses a box edge. So (a)'s outside ripple goes to (nearly) 0.
+- **Then the timing nets' blockers** (the HEAT3_S4 vias on Q2's path, LOOP1's +3V3 tracks, SQ_N's) are fixed once,
+  as local changes that stay fixed.
+- **Planning the timing nets** as lanes remains the fall-back if containment can't be made to work.
+- **Who:** agent 24, after E15b reports.
