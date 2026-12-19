@@ -1,0 +1,199 @@
+diff --git a/gen/in4_plan_v6.json b/gen/in4_plan_v6.json
+index 787d412..fc5fa77 100644
+--- a/gen/in4_plan_v6.json
++++ b/gen/in4_plan_v6.json
+@@ -2099,5 +2099,58 @@
+    "to_pads": true
+   }
+  ],
++ "keepouts": [
++  {
++   "name": "spot2-eth-rx",
++   "nets": [
++    "+3V3"
++   ],
++   "box": [
++    58.6,
++    -43.4,
++    64.6,
++    -42.4
++   ],
++   "anchors": [
++    [
++     "R1107",
++     "2",
++     64.1,
++     -43.69
++    ],
++    [
++     "R1108",
++     "2",
++     63.1,
++     -43.69
++    ],
++    [
++     "R1109",
++     "2",
++     62.1,
++     -43.69
++    ],
++    [
++     "R1110",
++     "2",
++     61.1,
++     -43.69
++    ],
++    [
++     "R1111",
++     "2",
++     60.1,
++     -43.69
++    ],
++    [
++     "R1112",
++     "2",
++     59.1,
++     -43.69
++    ]
++   ],
++   "why": "pod agent 24, E15 (2026-12-19): the via spots below pad 2 of the RGMII receive row R1107-R1112 (KiCad x 88.6-94.6, y 53.6-54.6), kept clear of +3V3's power hops; its first hop, R1321.1 -> U1419 at 1.5 mm, ran over them on B.Cu before crowded_pad_vias, and ETH_RXD1 and ETH_RXD2 got no via (E11 s4: walled in at their pins)"
++  }
++ ],
+  "lane_guard": "carve"
+ }
+\ No newline at end of file
+diff --git a/gen/railplan.py b/gen/railplan.py
+index 7579007..7126fb4 100644
+--- a/gen/railplan.py
++++ b/gen/railplan.py
+@@ -66,7 +66,7 @@ def load(pads, log=print):
+     global _plan
+     if _plan is not None:
+         return _plan
+-    _plan = {"polys": [], "spines": [], "rails": set(), "file": None}
++    _plan = {"polys": [], "spines": [], "rails": set(), "file": None, "keepouts": []}
+     if not ON:
+         return _plan
+     if not os.path.exists(FILE):
+@@ -112,9 +112,30 @@ def load(pads, log=print):
+             refused += 1
+             continue
+         _plan["spines"].append(s)
++    # (pod agent 24, E15) the local keep-outs (hold()), each refused loudly as a polygon is if an anchor has moved
++    for ko in d.get("keepouts", []):
++        why = []
++        for ref, num, x, y in ko.get("anchors", []):
++            xy = pads.xy.get((ref, str(num)))
++            if xy is None:
++                why.append("anchor %s.%s is not on the board" % (ref, num))
++            elif math.hypot(xy[0] - x, xy[1] - y) > ANCHOR_TOL:
++                why.append("anchor %s.%s moved %.2f mm, to (%.2f, %.2f)" % (ref, num, math.hypot(xy[0] - x, xy[1] - y),
++                                                                             xy[0], xy[1]))
++        if why:
++            refused += 1
++            log("   IN4 PLAN REFUSED keep-out %s (%s): %s" % (ko.get("name", "?"), " ".join(ko.get("nets", [])),
++                                                             "; ".join(why[:6])))
++            continue
++        x0, y0, x1, y1 = ko["box"]
++        _plan["keepouts"].append(dict(ko, box=(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), held=0))
+     log("copper: IN4 PLAN %s: %d polygons for %d rails (%s), %d spines; %d refused" % (
+         os.path.basename(FILE), len(_plan["polys"]), len(_plan["rails"]), " ".join(sorted(_plan["rails"])),
+         len(_plan["spines"]), refused))
++    for ko in _plan["keepouts"]:
++        x0, y0, x1, y1 = ko["box"]
++        log("copper: IN4 PLAN keep-out %s: board (%.2f, %.2f)-(%.2f, %.2f), every layer, while %s's power hops are laid"
++            % (ko.get("name", "?"), x0, y0, x1, y1, " ".join(ko.get("nets", []))))
+     return _plan
+ 
+ 
+@@ -133,6 +154,59 @@ def pours(pads, layer_of):
+     return out
+ 
+ 
++# ---- local keep-outs ---------------------------------------------------------------------------------------------------
++# (pod agent 24, E15, 2026-12-19; the coordinator's ticket: "a local keep-out in the rail plan's data or code", not the rail
++# pass's ordering or costs board-wide)  The table's "keepouts", each {name, nets, box [x0, y0, x1, y1] (placement frame,
++# mm), anchors [[ref, pad, x, y]], why}.  While a power hop of a net it names is laid (routes.power_hops: its search, its
++# widening, its second feed), the box is another net's copper to that hop: an obstacle on every layer in every class grid
++# (its tracks' copper and its vias keep the clearance from the box, not only their centre lines) and a rectangle in
++# routes.local_copper (the widening's exact test).  Lifted after the hop; no other net, and no later pass, sees it.
++# "spot2-eth-rx": +3V3's first hop (R1321.1 -> U1419 at 1.5 mm, before any fan-out) ran north-west on B.Cu under the
++# RGMII receive row R1107-R1112, over the spots where crowded_pad_vias later gives each pad 2 its via; ETH_RXD1 and
++# ETH_RXD2 got none, and were walled in at their pins on the routed boards (E11 s4).
++_held = []
++
++
++def hold(R, pads, net, prev=None):
++    """Lifts the keep-outs `prev` holds (this function's last return), then lays those of the table that name `net`
++    (a short name or a full one).  Returns what it laid, for the next call or release()."""
++    release(R, prev)
++    out = []
++    for ko in load(pads)["keepouts"]:
++        if _short(net) not in ko.get("nets", []):
++            continue
++        x0, y0, x1, y1 = ko["box"]
++        cells = R.g.obstacle(("rect", (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, 0.0),
++                             list(range(RR.NL)))
++        R.g.add(cells)
++        _held.append(ko)
++        ko["held"] += 1
++        out.append((ko, cells))
++    return out
++
++
++def release(R, held):
++    """Lifts what hold() laid."""
++    for ko, cells in held or ():
++        R.g.sub(cells)
++        _held.remove(ko)
++
++
++def held_copper(box):
++    """routes.local_copper's entries for the keep-outs held now (every layer) that meet `box`: (net, kind, shape, bbox,
++    what), the net a name no pad has."""
++    bx0, by0, bx1, by1 = box
++    return [("<keep-out %s>" % ko.get("name", "?"), "rect", ko["box"], ko["box"], "keep-out %s" % ko.get("name", "?"))
++            for ko in _held if ko["box"][0] <= bx1 and ko["box"][2] >= bx0 and ko["box"][1] <= by1 and ko["box"][3] >= by0]
++
++
++def keepout_lines(pads):
++    """One line a keep-out: how many power hops it was held for."""
++    return ["IN4 PLAN keep-out %s held for %d power hops of %s" % (ko.get("name", "?"), ko["held"],
++                                                                     " ".join(ko.get("nets", [])))
++            for ko in load(pads)["keepouts"]]
++
++
+ # ---- the lanes and the split plane -------------------------------------------------------------------------------------
+ # (ECP5 layout agent 12, rails helper; the coordinator, 2026-12-01: "the In4 polygons must stay clear of the In5 lanes: a
+ # lane's reference must not be cut")  In5 lies between In4 (the split plane) and In6.  DRONECHIRP_LANE_GUARD:
+diff --git a/gen/routes.py b/gen/routes.py
+index 1ea8d8a..4ec7898 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -976,6 +976,7 @@ def local_copper(R, L_, box):
+             b = (min(a[0], c[0]) - hw, min(a[1], c[1]) - hw, max(a[0], c[0]) + hw, max(a[1], c[1]) + hw)
+             if near(b):
+                 out.append((t.GetNetname(), "seg", (a, c, hw), b, "track"))
++    out += RP.held_copper(box)                         # (pod agent 24, E15) a rail plan keep-out held now (railplan.hold)
+     return out
+ 
+ 
+@@ -5731,7 +5732,9 @@ def power_hops(R, pads):
+     cases = [h + (None,) for h in sorted(power_cases(), key=lambda h: (-round(h[4], 3), not h[0].startswith("ISNS"), -h[3]))]
+     if U1305_WEST:                                    # (layout agent 7's power-hop helper: the second hop to U1305.12)
+         cases = _west_case(cases, pads)
++    held_ = None
+     for net, a, bs, amps, sz, near in cases:
++        held_ = RP.hold(R, pads, net, held_)         # (pod agent 24, E15) the rail plan's keep-outs for this net's hop only
+         n = full.get(net)
+         if n is None:
+             left.append("%s: no such net" % net)
+@@ -5843,6 +5846,8 @@ def power_hops(R, pads):
+             left.append("%s: from the trunk at KiCad (%.2f, %.2f), %.1f mm from the pin; on %s; widths %s mm" % (
+                 what, j[0] + BI.ORIGIN[0], j[1] + BI.ORIGIN[1], math.hypot(j[0] - px, j[1] - py),
+                 "/".join(sorted({RR.LAYERS[s[0]] for s in segs})), "/".join("%.2f" % x for x in sorted({s[3] for s in segs}))))
++    RP.release(R, held_)
++    left += RP.keepout_lines(pads)
+     left.append("(%d hops in %.0f s)" % (laid, time.time() - t0))
+     return laid, left
+ 

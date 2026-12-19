@@ -1,0 +1,2 @@
+22:22:50 allc pieces rc=0
+22:22:51 allc four rc=0

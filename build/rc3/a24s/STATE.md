@@ -2270,3 +2270,51 @@ in the index), read-only probes fpnear.py / padsof.py / spot.py (KiCad python), 
   renamed e13_placement_v3.patch (84cde123). Seed and rework boards kept in e13/boards/seeds/ (e13a-e13e, r13b, r13e).
   Pruned runs/p13a, p13b_v1, p13c, p13e, p13g (p13d, p13h kept), trees pa/, v4/, v5/, v6/; plan/ (v3, its tools used
   by four.py and measure.sh) and v7/ (the final) kept. Every E13 ledger line closed. E13 done; report sent.
+
+## E15 (2026-12-19, from 08:2x): the spot-2 +3V3 rail keep-out, plan builds only
+Ticket (coordinator, after "E13 accepted"): a gated gen/ patch, drafted on ECP5 ad833b7 (not the batch), that keeps the
+rail plan's +3V3 trunk off the strip under R1110.2 / R1111.2 so ETH_RXD1 / ETH_RXD2 get via spots like ETH_RXD0 and
+RX_CTL; checks (a)-(c) against a0b7a6d7 with (b) as ruled 08:17 (a re-laid item matched by a shared copper item);
+(c) targets ETH_RXD1, ETH_RXD2, PHY_RX_CTL, ETH_RXD0, ETH_RXD3, ISNS_3V3, +3V3 no more pieces; check the plan itself
+(where the trunk goes, its length, +3V3's reach); local keep-out in the rail plan's data/code, no board-wide ordering or
+cost change; no seed routes; stop if two drafts fail (c).
+- Dir e15/ (scripts copied from e13, gt/ copied; boards/allc and m/allc the base's gate and pieces). Tree e15/plan
+  (setup.sh: ECP5 ad833b7 archive, own git root, 0 symlinks).
+- Cause found: the trunk is not the rail pass's. It is +3V3's first power hop, routes.power_hops "+3V3 R1321.1 -> U1419"
+  (sizing 1.74 A, 1.5 mm, F/B only, laid whole so never logged), before every fan-out and before crowded_pad_vias, which
+  is what gives each pad 2 of R1107-R1112 its via at y 53.98. Base trunk: hub (92.6, 55.6) -> B (92.1, 55.6) -> (91.04,
+  54.54) -> (81.86, 45.36) -> y 44.3 west -> x 42 south -> U1419.1; 126.8 mm at 1.5 mm (netgraph.py).
+- Design: gen/in4_plan_v6.json "keepouts" [{name, nets, box (placement frame), anchors, why}] (refused loudly if an
+  anchor moved, as the polygons); gen/railplan.py hold()/release()/held_copper()/keepout_lines(): while a hop of a named
+  net is laid, the box is an obstacle in every class grid on every layer (CLEAR + the class half width: copper and vias,
+  not only centre lines) and a "<keep-out NAME>" rectangle in routes.local_copper (the hop's exact widening test);
+  lifted after each hop. routes.py: 5 lines in power_hops and local_copper. Flag-off (RAILS_PLANNED=0) no effect.
+  Box widened from the ticket's x 89.6-91.6 to the whole receive row's pad-2 via row (KiCad x 88.6-94.6, y 53.6-54.6):
+  the hop runs before crowded_pad_vias, so the narrow strip would have left ETH_RXD0 / RX_CTL / RXC's spots open to
+  the diverted trunk.
+- Scripts: gatecmp.py applies the ruled shared-item match and prints matched pairs (on e13 p13h it matches the GND neck
+  by Track [GND] B.Cu 1.3448 mm (69.504, 162.45): PASS, as ruled); netcmp.py e15 targets; ripple.py e15 box; netgraph.py
+  (trunk path by length over >= 1.4 mm tracks; pad reach with filled zones).
+- 08:34 p15a (draft a, e15_keepout_a.patch 0881a0ce; pgid 462023, core 25) ENDED 09:11, board 9aad79f0, gate 9.
+  Hop log: keep-out held for 6 +3V3 hops; crowded_pad_vias 142 -> 144 (ETH_RXD1 and ETH_RXD2 stubs at R1110.2 /
+  R1111.2, like ETH_RXD0 / RX_CTL / RXC, which keep theirs; PHY_RXD3 gains one). Trunk: hub -> B (91.4, 56.8) -> west
+  y 56.8 (south of C1335) -> (86.0, 56.8) -> diagonal to (76.8, 47.6) -> north x 76.8 -> (76.0, 44.3) -> base path;
+  129.4 mm (+2.6). +3V3 reach (tracks, vias, filled zones): 308 pads in R1321.1's component as the base, none lost.
+  (a) 635 / 671 (inside 96 / 98, outside 539 / 573); (b) 4 counted + 5 zone, 0 new (PASS); (c) targets all as planned
+  (+3V3 4 -> 4) but FT_RTS_N newly in pieces (0 -> 1): the trunk's x 76.8 run covers its via spot (76.2, 46.4) east of
+  R1215 (B), walled in at R1215.1 (121 steps). (c) FAIL.
+- 09:23 p15b (draft b = a + keep-out ft-rts-escape, KiCad x 75.9-76.6, y 45.4-47.4; e15_keepout_b.patch a3b0762a;
+  pgid 473111, core 25) ENDED 10:01, board 45829586, gate 9. Both keep-outs held for 6 +3V3 hops; crowded_pad_vias
+  145 (ETH_RXD1, ETH_RXD2, PHY_RXD3 gain theirs; ETH_RXD0 / RX_CTL / RXC keep theirs). Trunk as a, its north run at
+  x 77.6 (clear of FT_RTS_N's via spot): 130.4 mm (+3.6), 1.5 mm, B/F, 2 vias as the base. Reach: 308 pads, none lost.
+  (a) 618 / 659 (inside 96 / 98, outside 522 / 561); (b) 4 counted + 5 zone, 0 new, 1 matched pair (the GND neck at
+  (70.50, 163.45), shared Track [GND] B.Cu 1.3448 mm (70.496, 162.45)): PASS; (c) targets all as planned, none newly
+  in pieces, 418 / 760 = base: PASS; four WHOLE; REFUSED lines as the base. But the ratsnest 765 -> 766
+  (route_kicad_pieces --base rc 3): a new 3.7 mm2 GND top island holding C732.2 (KiCad (68.24, 146.16), "no room for a
+  stitching via"), closed by the rail pass's +3V3 join at U901 re-laid at x 69.5: ripple 90 mm from the keep-out.
+  GND's KiCad links 17 = base (the router's 198 -> 199).
+- e15_keepout_b.patch applies to copies of e12/camp's railplan.py / routes.py / in4_plan_v6.json (git apply --check 0).
+- Stop rule: a failed (c); b passes (c) as written with the C732.2 caveat; no third draft. Recommendation: b as the
+  candidate, held for a seed check after the batch campaign (ETH_RXD1 / ETH_RXD2 to close, no target worse, C732.2
+  grounded on the routed boards); not to be installed on the plan alone. Ledger lines closed. Kept: e15/plan (draft b
+  applied), runs/p15a (pkl removed), runs/p15b, boards/p15a, boards/p15b, out/, m/. E15 done; report sent.

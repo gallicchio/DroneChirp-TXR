@@ -6267,3 +6267,47 @@ Pod agent 24's E13 (build/rc3/a24s/e13/; the ECP5 untouched).
 **E15 (agent 24, plan builds only until the batch is judged):** a gated gen/ patch that keeps the rail plan's +3V3
 trunk off the strip under R1110.2 / R1111.2. It is drafted against ad833b7, so it stays independent of the batch, and
 checked by (a)-(c) against a0b7a6d7.
+
+## 2026-12-19 10:08 - E15: the spot-2 +3V3 keep-out (draft b) passes the plan checks; seed check now, on top of the batch, with its rule set first
+
+Pod agent 24's E15 (build/rc3/a24s/e15/, STATE.md's E15 section; plan builds only, the ECP5 untouched).
+- **Cause.** The trunk over R1110.2 / R1111.2 isn't laid by the rail pass. It is +3V3's first power hop
+  (routes.power_hops, R1321.1 -> U1419: 1.74 A, 1.5 mm, F/B). It runs before every fan-out and before
+  crowded_pad_vias, so it takes the via spots below the RGMII receive row before those pads get them.
+- **Mechanism.** in4_plan_v6.json gets a "keepouts" table: name, nets, box, anchors, why. A keep-out whose anchor has
+  moved is refused loudly, as a polygon is.
+  - railplan.hold() lays the box as an obstacle on every layer only while a hop of a named net is laid. It is also a
+    rectangle in routes.local_copper for the widening's exact test.
+  - It is lifted after each hop. Nothing else sees it, and no ordering or cost changes.
+  - I read the patch: 234 lines, gen/railplan.py, gen/routes.py (+5) and the json.
+- **Draft a** (0881a0ce) held only the receive row: KiCad x 88.6-94.6, y 53.6-54.6. That is wider than the ticket's
+  strip, because the hop runs before crowded_pad_vias. ETH_RXD1 and ETH_RXD2 got via spots, but the trunk's new x 76.8
+  run covered FT_RTS_N's via spot east of R1215, so (c) FAILED.
+- **Draft b** (e15_keepout_b.patch, a3b0762a) adds a second box, "ft-rts-escape", at KiCad x 75.9-76.6, y 45.4-47.4.
+  Board 45829586, against a0b7a6d7:
+  - **The trunk:** 130.4 mm against 126.8 (+2.8 %). Still 1.5 mm, B/F, 2 vias.
+  - **Reach:** R1321.1's component still reaches the same 308 +3V3 pads; +3V3 stays at 4 links.
+  - **Via spots:** crowded_pad_vias goes 142 -> 145. R1110.2 and R1111.2 get stubs like RXD0, RX_CTL and RXC.
+  - **Plan checks:** (a) ripple 618 / 659 items, 96 / 98 inside. (b) PASS, 0 new, with one matched pair (the GND neck
+    by (70.50, 162.45)). (c) PASS: 418 / 760 as the base, no net newly in pieces, four.py all WHOLE.
+  - **Caveat:** the ratsnest goes 765 -> 766. A new GND top island holds C732.2, closed by a +3V3 track re-laid at U901,
+    90 mm away. C732.2 is already off GND in the batch's plan (e13p) too.
+
+**Ruled: draft b is the candidate; seed check now, not install.**
+- **The flip-flop risk is real here.** Draft b's second box plugs a hole draft a opened. So there is a stop rule:
+  if the seed check finds another escape walled by the moved trunk, there is no third box. The next step is the
+  general form: hold every via spot crowded_pad_vias would give, during all power hops.
+- **The check:** the batch tree (e12/camp as now, with E13) plus draft b, in a separate tree (camp is in use).
+  - The plan is checked by (a)-(c) against e13p (1f3b8493).
+  - Then route_campaign8 on seeds 4-6 with E11's settings, judged pair by pair against the batch campaign now running.
+  - It runs now rather than after the batch is judged, since load is low (about 4 of 32). If the batch is rejected,
+    this result is void and the check reruns on the base that stands.
+- **Pass rule, set before the routes.** All must hold:
+  1. route_drc_gate is 0 on every seed.
+  2. ETH_RXD1 and ETH_RXD2 are each joined on at least 2 of 3 seeds.
+  3. The median links and median nets in pieces are no worse than the batch campaign's (a harm guard).
+  4. No harm at named spots, each against the batch on the same seed:
+     - no batch target (U1405.14, U1404.14, U303.14, AIN3) is joined on fewer seeds than in the batch;
+     - FT_RTS_N is joined on every seed where the batch joins it;
+     - C732.2 is grounded on at least as many seeds as in the batch.
+- If (2) holds and only (3) fails, both run seeds 7-9 before ruling, as for the batch.
