@@ -6726,3 +6726,55 @@ on F (2.55 mm at 0.200).
     FEXT against gap over the coupled lengths pairgap finds.
   - Data-on-clock coupling, such as RX2 onto Q2, is jitter. Clock-on-clock coupling from one coherent source is a
     static phase offset; the pod's fan-out crosstalk was accepted on that basis at -20.4 dB.
+
+## 2026-12-19 15:24 - The 0.5 mm spacing rule checked with the 2-D solver: kept on stripline, tightened on F/B; E19 assigned
+
+I solved the coupling myself (build/rc3/a24s/e19/xtalk/xtalk.py, f63ca02e).
+- **Method:**
+  - sim/em_lib/xsec.py's 2-D solve of two edge-coupled pairs on JLC08161H-7628;
+  - a 4-conductor MTL (chain matrix), every leg 50 ohm at both ends;
+  - the aggressor driven differentially; victim differential output over aggressor differential;
+  - the worst of NEXT and FEXT.
+- **Results:** in2.json 26f97372, f.json b6ade31e, plots in2.png and f.png.
+
+**In2 stripline** (RX2-type 0.12/0.15 pair onto Q2-type 0.17/0.23, 5 GHz, 10-22 mm coupled). FEXT is negligible
+(-47 dB or lower). Coupling falls about 6.4 dB per 0.1 mm.
+
+| gap (mm) | 0.15 | 0.20 | 0.25 | 0.30 | 0.40 | 0.50 | 0.75 | 1.00 |
+|---|---|---|---|---|---|---|---|---|
+| dB | -25 | -29 | -32 | -35 | -42 | -48 | -64 | -80 |
+
+In5 is In2's mirror image.
+
+**F microstrip under mask** (0.20/0.15 pairs, 5 GHz).
+
+| gap (mm) | NEXT, 10 mm | FEXT, 10 mm |
+|---|---|---|
+| 0.20 | -25 dB | -44 dB |
+| 0.50 | -38 dB | -44 dB |
+| 1.00 | -53 dB | -53 dB |
+
+FEXT stays near -43 dB up to 0.5 mm and grows with length. At 3 mm long and 0.5 mm the worst is -43 dB.
+
+**What it costs in time.**
+- A full-swing data aggressor on a 5 GHz clock moves its edge by about k x 31.8 ps:
+  - -29 dB (0.2 mm stripline): 1.1 ps;
+  - -35 dB (0.3 mm): 0.56 ps;
+  - -48 dB (0.5 mm): 0.13 ps.
+- The pairgap runs on the routed boards, at gaps of 0.20-0.33 mm, couple at about -25 to -36 dB.
+- For a data aggressor on a clock that is up to a picosecond of data-dependent jitter.
+- Clock-on-clock from one coherent tree is a static offset instead; the pod's fan-out was accepted at -20.4 dB on that
+  basis.
+
+**Ruled (rule v2):**
+- **Stripline (In2/In5):** 0.5 mm edge to edge between different fast groups stands, at -48 dB or better at any
+  length.
+- **F/B microstrip:** 0.5 mm with a parallel run of at most 3 mm, or 1.0 mm for longer runs.
+- **Exceptions:** only by a ruling that cites the computed coupling, such as coherent clock-on-clock as a static
+  offset, or data-on-data down to -30 dB.
+- **pairgap.py** reports each run's estimated coupling from these tables.
+
+**E19 goes to a fresh agent** (agent 23 is done):
+- a router clearance from fast groups to other nets, with the partner leg exempt, behind a flag that defaults off;
+- the coupling estimate in pairgap.py;
+- a flag-off identity build.

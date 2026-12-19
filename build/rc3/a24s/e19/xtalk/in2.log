@@ -1,0 +1,72 @@
+In2 G 0.15 f 5.0 GHz L    1 mm: NEXT diff  -37.7 dB  FEXT diff  -65.0 dB  (leg  -37.3 /  -66.2)  kb_leg 0.0694
+In2 G 0.15 f 5.0 GHz L    3 mm: NEXT diff  -28.8 dB  FEXT diff  -55.7 dB  (leg  -28.5 /  -57.4)  kb_leg 0.0694
+In2 G 0.15 f 5.0 GHz L   10 mm: NEXT diff  -26.6 dB  FEXT diff  -53.1 dB  (leg  -26.3 /  -55.0)  kb_leg 0.0694
+In2 G 0.15 f 5.0 GHz L   22 mm: NEXT diff  -25.4 dB  FEXT diff  -47.3 dB  (leg  -25.0 /  -50.9)  kb_leg 0.0694
+In2 G 0.15 f 2.5 GHz L    1 mm: NEXT diff  -43.6 dB  FEXT diff  -70.3 dB  (leg  -43.2 /  -72.2)  kb_leg 0.0693
+In2 G 0.15 f 2.5 GHz L    3 mm: NEXT diff  -34.2 dB  FEXT diff  -60.6 dB  (leg  -33.9 /  -62.8)  kb_leg 0.0693
+In2 G 0.15 f 2.5 GHz L   10 mm: NEXT diff  -25.7 dB  FEXT diff  -51.4 dB  (leg  -25.3 /  -54.3)  kb_leg 0.0693
+In2 G 0.15 f 2.5 GHz L   22 mm: NEXT diff  -28.5 dB  FEXT diff  -52.9 dB  (leg  -28.1 /  -54.4)  kb_leg 0.0693
+   (solve 12 s)
+In2 G 0.20 f 5.0 GHz L    1 mm: NEXT diff  -41.0 dB  FEXT diff  -70.6 dB  (leg  -40.7 /  -69.5)  kb_leg 0.0475
+In2 G 0.20 f 5.0 GHz L    3 mm: NEXT diff  -32.2 dB  FEXT diff  -61.3 dB  (leg  -31.8 /  -60.6)  kb_leg 0.0475
+In2 G 0.20 f 5.0 GHz L   10 mm: NEXT diff  -30.0 dB  FEXT diff  -58.4 dB  (leg  -29.6 /  -58.2)  kb_leg 0.0475
+In2 G 0.20 f 5.0 GHz L   22 mm: NEXT diff  -28.7 dB  FEXT diff  -52.4 dB  (leg  -28.3 /  -56.5)  kb_leg 0.0475
+In2 G 0.20 f 2.5 GHz L    1 mm: NEXT diff  -46.9 dB  FEXT diff  -75.7 dB  (leg  -46.6 /  -75.4)  kb_leg 0.0475
+In2 G 0.20 f 2.5 GHz L    3 mm: NEXT diff  -37.6 dB  FEXT diff  -66.0 dB  (leg  -37.2 /  -66.1)  kb_leg 0.0475
+In2 G 0.20 f 2.5 GHz L   10 mm: NEXT diff  -29.0 dB  FEXT diff  -56.7 dB  (leg  -28.7 /  -57.5)  kb_leg 0.0475
+In2 G 0.20 f 2.5 GHz L   22 mm: NEXT diff  -31.9 dB  FEXT diff  -57.9 dB  (leg  -31.5 /  -58.7)  kb_leg 0.0475
+   (solve 12 s)
+In2 G 0.25 f 5.0 GHz L    1 mm: NEXT diff  -44.3 dB  FEXT diff  -75.2 dB  (leg  -43.9 /  -72.7)  kb_leg 0.0327
+In2 G 0.25 f 5.0 GHz L    3 mm: NEXT diff  -35.4 dB  FEXT diff  -66.0 dB  (leg  -35.1 /  -63.8)  kb_leg 0.0327
+In2 G 0.25 f 5.0 GHz L   10 mm: NEXT diff  -33.2 dB  FEXT diff  -63.1 dB  (leg  -32.9 /  -61.5)  kb_leg 0.0327
+In2 G 0.25 f 5.0 GHz L   22 mm: NEXT diff  -31.9 dB  FEXT diff  -56.9 dB  (leg  -31.6 /  -60.3)  kb_leg 0.0327
+In2 G 0.25 f 2.5 GHz L    1 mm: NEXT diff  -50.2 dB  FEXT diff  -80.2 dB  (leg  -49.8 /  -78.6)  kb_leg 0.0327
+In2 G 0.25 f 2.5 GHz L    3 mm: NEXT diff  -40.9 dB  FEXT diff  -70.6 dB  (leg  -40.5 /  -69.3)  kb_leg 0.0327
+In2 G 0.25 f 2.5 GHz L   10 mm: NEXT diff  -32.3 dB  FEXT diff  -61.3 dB  (leg  -31.9 /  -60.7)  kb_leg 0.0327
+In2 G 0.25 f 2.5 GHz L   22 mm: NEXT diff  -35.1 dB  FEXT diff  -62.3 dB  (leg  -34.7 /  -62.7)  kb_leg 0.0327
+   (solve 12 s)
+In2 G 0.30 f 5.0 GHz L    1 mm: NEXT diff  -47.5 dB  FEXT diff  -79.3 dB  (leg  -47.2 /  -75.9)  kb_leg 0.0226
+In2 G 0.30 f 5.0 GHz L    3 mm: NEXT diff  -38.7 dB  FEXT diff  -70.1 dB  (leg  -38.3 /  -67.0)  kb_leg 0.0226
+In2 G 0.30 f 5.0 GHz L   10 mm: NEXT diff  -36.5 dB  FEXT diff  -67.3 dB  (leg  -36.1 /  -64.7)  kb_leg 0.0226
+In2 G 0.30 f 5.0 GHz L   22 mm: NEXT diff  -35.2 dB  FEXT diff  -61.1 dB  (leg  -34.8 /  -63.5)  kb_leg 0.0226
+In2 G 0.30 f 2.5 GHz L    1 mm: NEXT diff  -53.4 dB  FEXT diff  -84.3 dB  (leg  -53.1 /  -81.8)  kb_leg 0.0226
+In2 G 0.30 f 2.5 GHz L    3 mm: NEXT diff  -44.1 dB  FEXT diff  -74.6 dB  (leg  -43.7 /  -72.5)  kb_leg 0.0226
+In2 G 0.30 f 2.5 GHz L   10 mm: NEXT diff  -35.5 dB  FEXT diff  -65.4 dB  (leg  -35.2 /  -63.9)  kb_leg 0.0226
+In2 G 0.30 f 2.5 GHz L   22 mm: NEXT diff  -38.4 dB  FEXT diff  -66.6 dB  (leg  -38.0 /  -66.5)  kb_leg 0.0226
+   (solve 12 s)
+In2 G 0.40 f 5.0 GHz L    1 mm: NEXT diff  -54.0 dB  FEXT diff  -86.8 dB  (leg  -53.6 /  -82.3)  kb_leg 0.0108
+In2 G 0.40 f 5.0 GHz L    3 mm: NEXT diff  -45.1 dB  FEXT diff  -77.7 dB  (leg  -44.7 /  -73.4)  kb_leg 0.0108
+In2 G 0.40 f 5.0 GHz L   10 mm: NEXT diff  -42.9 dB  FEXT diff  -75.4 dB  (leg  -42.5 /  -71.1)  kb_leg 0.0108
+In2 G 0.40 f 5.0 GHz L   22 mm: NEXT diff  -41.6 dB  FEXT diff  -69.7 dB  (leg  -41.2 /  -69.8)  kb_leg 0.0108
+In2 G 0.40 f 2.5 GHz L    1 mm: NEXT diff  -59.8 dB  FEXT diff  -91.7 dB  (leg  -59.5 /  -88.2)  kb_leg 0.0108
+In2 G 0.40 f 2.5 GHz L    3 mm: NEXT diff  -50.5 dB  FEXT diff  -82.1 dB  (leg  -50.1 /  -78.9)  kb_leg 0.0108
+In2 G 0.40 f 2.5 GHz L   10 mm: NEXT diff  -42.0 dB  FEXT diff  -73.0 dB  (leg  -41.6 /  -70.3)  kb_leg 0.0108
+In2 G 0.40 f 2.5 GHz L   22 mm: NEXT diff  -44.8 dB  FEXT diff  -75.1 dB  (leg  -44.4 /  -72.9)  kb_leg 0.0108
+   (solve 12 s)
+In2 G 0.50 f 5.0 GHz L    1 mm: NEXT diff  -60.4 dB  FEXT diff  -94.0 dB  (leg  -60.0 /  -88.7)  kb_leg 0.0052
+In2 G 0.50 f 5.0 GHz L    3 mm: NEXT diff  -51.5 dB  FEXT diff  -84.9 dB  (leg  -51.1 /  -79.8)  kb_leg 0.0052
+In2 G 0.50 f 5.0 GHz L   10 mm: NEXT diff  -49.3 dB  FEXT diff  -83.3 dB  (leg  -48.9 /  -77.4)  kb_leg 0.0052
+In2 G 0.50 f 5.0 GHz L   22 mm: NEXT diff  -48.0 dB  FEXT diff  -78.4 dB  (leg  -47.6 /  -76.2)  kb_leg 0.0052
+In2 G 0.50 f 2.5 GHz L    1 mm: NEXT diff  -66.3 dB  FEXT diff  -98.9 dB  (leg  -65.9 /  -94.6)  kb_leg 0.0052
+In2 G 0.50 f 2.5 GHz L    3 mm: NEXT diff  -56.9 dB  FEXT diff  -89.4 dB  (leg  -56.5 /  -85.3)  kb_leg 0.0052
+In2 G 0.50 f 2.5 GHz L   10 mm: NEXT diff  -48.4 dB  FEXT diff  -80.4 dB  (leg  -48.0 /  -76.6)  kb_leg 0.0052
+In2 G 0.50 f 2.5 GHz L   22 mm: NEXT diff  -51.2 dB  FEXT diff  -83.6 dB  (leg  -50.8 /  -79.3)  kb_leg 0.0052
+   (solve 12 s)
+In2 G 0.75 f 5.0 GHz L    1 mm: NEXT diff  -76.4 dB  FEXT diff -111.9 dB  (leg  -76.0 / -104.6)  kb_leg 0.0008
+In2 G 0.75 f 5.0 GHz L    3 mm: NEXT diff  -67.5 dB  FEXT diff -103.2 dB  (leg  -67.1 /  -95.7)  kb_leg 0.0008
+In2 G 0.75 f 5.0 GHz L   10 mm: NEXT diff  -65.3 dB  FEXT diff -101.1 dB  (leg  -64.9 /  -93.4)  kb_leg 0.0008
+In2 G 0.75 f 5.0 GHz L   22 mm: NEXT diff  -64.0 dB  FEXT diff -102.4 dB  (leg  -63.6 /  -92.0)  kb_leg 0.0008
+In2 G 0.75 f 2.5 GHz L    1 mm: NEXT diff  -82.2 dB  FEXT diff -116.6 dB  (leg  -81.9 / -110.6)  kb_leg 0.0008
+In2 G 0.75 f 2.5 GHz L    3 mm: NEXT diff  -72.9 dB  FEXT diff -107.4 dB  (leg  -72.5 / -101.2)  kb_leg 0.0008
+In2 G 0.75 f 2.5 GHz L   10 mm: NEXT diff  -64.3 dB  FEXT diff  -99.3 dB  (leg  -64.0 /  -92.5)  kb_leg 0.0008
+In2 G 0.75 f 2.5 GHz L   22 mm: NEXT diff  -67.2 dB  FEXT diff -101.5 dB  (leg  -66.8 /  -95.3)  kb_leg 0.0008
+   (solve 12 s)
+In2 G 1.00 f 5.0 GHz L    1 mm: NEXT diff  -92.4 dB  FEXT diff -129.9 dB  (leg  -92.0 / -120.6)  kb_leg 0.0001
+In2 G 1.00 f 5.0 GHz L    3 mm: NEXT diff  -83.5 dB  FEXT diff -122.2 dB  (leg  -83.1 / -111.7)  kb_leg 0.0001
+In2 G 1.00 f 5.0 GHz L   10 mm: NEXT diff  -81.3 dB  FEXT diff -114.8 dB  (leg  -80.9 / -109.4)  kb_leg 0.0001
+In2 G 1.00 f 5.0 GHz L   22 mm: NEXT diff  -80.0 dB  FEXT diff -112.7 dB  (leg  -79.6 / -105.8)  kb_leg 0.0001
+In2 G 1.00 f 2.5 GHz L    1 mm: NEXT diff  -98.2 dB  FEXT diff -134.3 dB  (leg  -97.9 / -126.5)  kb_leg 0.0001
+In2 G 1.00 f 2.5 GHz L    3 mm: NEXT diff  -88.9 dB  FEXT diff -125.7 dB  (leg  -88.5 / -117.1)  kb_leg 0.0001
+In2 G 1.00 f 2.5 GHz L   10 mm: NEXT diff  -80.3 dB  FEXT diff -119.2 dB  (leg  -80.0 / -108.5)  kb_leg 0.0001
+In2 G 1.00 f 2.5 GHz L   22 mm: NEXT diff  -83.2 dB  FEXT diff -112.9 dB  (leg  -82.8 / -111.3)  kb_leg 0.0001
+   (solve 12 s)
