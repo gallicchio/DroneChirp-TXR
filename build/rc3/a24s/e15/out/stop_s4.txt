@@ -1,0 +1,105 @@
+nets in more pieces than the batch's same seed: 21; in fewer: 18 (DCLK_DECL ETH_MDIO ETH_RXD1 ETH_RXD2 FLASH_IO0 FTDI_RTS_N FT_RXD GND HEAT1_SET LED0 MON_5V Net-(U501D--) PLL_CSB PLL_SYNC SNS_SDA SPARE3_0 SQ2_N TRIG_OUT)
+  CFG0                   pieces 1 -> 2  pads 2; to the moved trunk 36.92 mm (U1001.U4), to the old 41.50 mm (U1001.U4)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP INITN [thin] walled in (270 steps) from U1001.V3: F keep-out 16; In2 keep-out 65, CFG0(planned track) 30, FLASH_IO3(routed) 19, WDT_KICK(planned via) 17; B keep-out 16; In5 keep-out 16; In4 keep-out 16
+      STAMP CFG0 [thin] search budget (1500000 steps) from R1002.1: no region
+      STAMP CFG0 [thin] walled in (637 steps) from U1001.U4: F WDT_KICK(routed) 26, P2C_CLK_P(planned track) 21, keep-out 16, GND(planned via) 15; In2 keep-out 76, INITN(routed) 39, own 35, GND(planned via) 20; B keep-out 16, GND(routed
+  CLK_SM_N               pieces 1 -> 2  pads 3; to the moved trunk 103.09 mm (R1410.1), to the old 105.20 mm (R1410.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP CLK_SM_P [mid] walled in (7350 steps) from R1409.1,U1401.10: F own 52, CLK_SM_N(pad) 11, CLK_S1_N(pad) 5, CLK_SM_N(planned via) 2; In2 keep-out 319, RX2_P(planned track) 120, GND(planned via) 116, Net-(U103-Q2_N)(routed) 73;
+      STAMP CLK_SM_P [mid] walled in (7350 steps) from R1409.1,U1401.10: F own 52, CLK_SM_N(pad) 11, CLK_S1_N(pad) 5, CLK_SM_N(planned via) 2; In2 keep-out 319, RX2_P(planned track) 120, GND(planned via) 116, Net-(U103-Q2_N)(routed) 73;
+      STAMP CLK_SM_P [thin] walled in (8551 steps) from R1409.1,U1401.10: F own 54, CLK_SM_N(pad) 12, CLK_S1_N(pad) 6, CLK_SM_N(planned via) 5; In2 keep-out 375, RX2_P(planned track) 192, GND(planned via) 175, Net-(U103-Q2_N)(routed) 73
+  DREF_T                 pieces 1 -> 2  pads 3; to the moved trunk 128.35 mm (R1425.2), to the old 130.12 mm (R1425.2)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP DREF_T [thin] walled in (1091 steps) from R1425.2: F keep-out 91, Net-(U103-Q2_N)(routed) 57, REF_SQIN(routed) 50, +3V3(routed) 43
+  FLASH_SCK              pieces 1 -> 2  pads 3; to the moved trunk 37.36 mm (U1001.U3), to the old 42.01 mm (U1001.U3)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP FLASH_IO3 [thin] walled in (354 steps) from U1003.7: F +3V3(pad) 36, FLASH_SCK(pad) 22, keep-out 14, +3V3(planned via) 12
+      STAMP FLASH_SCK [thin] walled in (97 steps) from R1012.2: B own 23, WDT_SET2(routed) 16, WDT_WDO(planned track) 7, FPGA_CCLK(pad) 4
+      STAMP FLASH_SCK [thin] search budget (1500000 steps) from U1001.U3: no region
+  HEAT3_SET              pieces 1 -> 3  pads 3; to the moved trunk 137.83 mm (R550.1), to the old 139.54 mm (R550.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP HEAT3_SET [thin] walled in (185 steps) from R550.1: F GND(pad) 25, GND(planned via) 21, +3V3_RF(routed) 15, Net-(R512-Pad1)(pad) 13
+      STAMP HEAT3_SET [thin] walled in (10863 steps) from U504.1: F own 42, GND(pad) 35, +3V3_RF(planned via) 31, Net-(R501-Pad1)(routed) 27; In2 CLK_SM_P(routed) 150, Net-(U103-Q2_N)(routed) 84, +3V3_RF(planned via) 76, GND(planned via
+      STAMP Net-(C507-Pad1) [thin] walled in (211 steps) from R524.1: B HEAT3_SET(routed) 32, HEAT2_S4(routed) 28, own 19, Net-(U501B--)(planned via) 15
+  LOOP1_N                pieces 1 -> 2  pads 2; to the moved trunk 99.75 mm (U811.19), to the old 101.12 mm (U811.19)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP LOOP1_N [mid] walled in (11548 steps) from U811.19: F GND(pad) 185, Net-(L389-Pad1)(pad) 93, LOOP1_P(routed) 57, +3V3_RF(routed) 50; B +3V3(routed) 245, GND(pad) 182, GND(planned via) 167, +3V3_RF(planned track) 93
+      STAMP LOOP1_N [mid] walled in (10579 steps) from U811.19: F GND(pad) 102, Net-(L389-Pad1)(pad) 93, REFBUF_TPR(routed) 59, LOOP1_P(routed) 57; B +3V3(routed) 244, GND(pad) 183, GND(planned via) 148, +3V3_RF(planned track) 93
+      STAMP LOOP1_N [mid] walled in (10604 steps) from U811.19: F GND(pad) 102, Net-(L389-Pad1)(pad) 93, REFBUF_TPR(routed) 59, LOOP1_P(routed) 57; B +3V3(routed) 244, GND(pad) 183, GND(planned via) 148, +3V3_RF(planned track) 93
+  Net-(C515-Pad1)        pieces 1 -> 2  pads 3; to the moved trunk 135.29 mm (R538.1), to the old 137.47 mm (R538.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP Net-(C515-Pad1) [thin] walled in (711 steps) from R537.2: F Net-(C509-Pad2)(pad) 42, CLK_SM_P(routed) 28, Net-(R537-Pad1)(pad) 28, Net-(C507-Pad1)(pad) 21
+      STAMP Net-(C515-Pad1) [thin] walled in (544 steps) from R537.2: F Net-(C509-Pad2)(pad) 29, CLK_SM_P(routed) 28, Net-(R537-Pad1)(pad) 28, own 17
+      STAMP Net-(C515-Pad1) [thin] walled in (5449 steps) from R537.2: F Net-(C509-Pad2)(pad) 29, CLK_SM_P(routed) 28, Net-(R537-Pad1)(pad) 28, +3V3(routed) 20; In2 CLK_SM_P(routed) 119, Net-(U103-Q2_N)(routed) 56, HEAT2_S4(routed) 52, 
+  Net-(R501-Pad1)        pieces 1 -> 2  pads 2; to the moved trunk 131.75 mm (U502.4), to the old 133.41 mm (U502.4)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP Net-(R501-Pad1) [thin] walled in (297 steps) from R501.1: F Net-(C501-Pad1)(routed) 31, own 15, REF_INM(pad) 12, GND(planned via) 7
+      STAMP Net-(R501-Pad1) [thin] walled in (300 steps) from R501.1: F Net-(C501-Pad1)(routed) 31, REF_INM(pad) 12, own 12, GND(planned via) 7
+      STAMP Net-(R501-Pad1) [thin] walled in (9060 steps) from R501.1: F Net-(C501-Pad1)(routed) 35, REF_INM(pad) 12, Net-(C501-Pad1)(pad) 10, +3V3(routed) 8; In2 CLK_SM_P(routed) 133, Net-(U103-Q2_N)(routed) 110, GND(planned via) 73, +
+  Net-(R537-Pad1)        pieces 1 -> 2  pads 2; to the moved trunk 133.27 mm (U509.4), to the old 135.54 mm (U509.4)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP Net-(R537-Pad1) [thin] walled in (570 steps) from R537.1: F Net-(C509-Pad2)(pad) 29, CLK_SM_P(routed) 28, Net-(C515-Pad1)(pad) 18, Net-(C507-Pad1)(pad) 15
+      STAMP Net-(R537-Pad1) [thin] walled in (295 steps) from R537.1: F Net-(C515-Pad1)(routed) 33, Net-(C509-Pad2)(pad) 19, own 16, +3V3(routed) 12
+      STAMP Net-(R537-Pad1) [thin] walled in (570 steps) from R537.1: F Net-(C509-Pad2)(pad) 29, CLK_SM_P(routed) 28, Net-(C515-Pad1)(pad) 18, Net-(C507-Pad1)(pad) 15
+  Net-(U501B--)          pieces 1 -> 2  pads 3; to the moved trunk 140.97 mm (U501.6), to the old 142.92 mm (U501.6)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP Net-(U501B--) [thin] walled in (171 steps) from R528.1: F HEAT3_I(pad) 23, own 19, MON_5V(routed) 18, BAND_B_V1(planned via) 9
+      STAMP Net-(U501B--) [thin] walled in (113 steps) from R528.1: F own 19, MON_5V(routed) 11, HEAT3_I(pad) 10, +2V5_CML(routed) 7
+      STAMP Net-(U501B--) [thin] walled in (3004 steps) from R528.1: F HEAT3_I(pad) 23, +2V5_CML(planned via) 21, own 19, HEAT2_I(planned via) 18; In2 GND(planned via) 167, SM_D(routed) 91, PMCU_NRST(planned track) 82, DLY_D6(routed) 58
+  PWR_ST                 pieces 2 -> 3  pads 3; to the moved trunk 16.74 mm (U1304.9), to the old 18.88 mm (U1304.9)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP PWR_ST [thin] walled in (48 steps) from R1336.2: F own 27, +3V3(pad) 5, +3V3(routed) 4, REF_MON_N(planned via) 3
+      STAMP PWR_ST [thin] walled in (48 steps) from R1336.2: F own 27, +3V3(pad) 5, +3V3(routed) 4, REF_MON_N(planned via) 3
+      STAMP PWR_ST [thin] walled in (48 steps) from R1336.2: F own 27, +3V3(pad) 5, +3V3(routed) 4, REF_MON_N(planned via) 3
+  REF_FILTA              pieces 1 -> 2  pads 3; to the moved trunk 129.56 mm (U101.1), to the old 131.64 mm (U101.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP REF_FILTA [thin] walled in (179 steps) from R104.2: F GND(planned via) 27, own 22, +3V3_RF(routed) 20, GND(pad) 16
+      STAMP REF_FILTA [thin] search budget (1500000 steps) from U407.30: no region
+      STAMP Net-(R512-Pad1) [thin] walled in (8753 steps) from R512.1: F Net-(C501-Pad1)(routed) 35, GND(planned via) 30, Net-(R501-Pad1)(pad) 25, REF_FILTA(pad) 21; In2 CLK_SM_P(routed) 133, Net-(U103-Q2_N)(routed) 110, GND(planned via
+  SDRAM_DQ0              pieces 1 -> 2  pads 2; to the moved trunk 9.00 mm (U1002.2), to the old 9.00 mm (U1002.2)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SDRAM_A8 [thin] walled in (36232 steps) from U1001.D15: F SDRAM_DQ0(routed) 46, SD_D3(routed) 43, LED2(routed) 32, SDRAM_A2(planned track) 31; In2 keep-out 42, SDRAM_DQ1(planned track) 32, SDRAM_A7(planned track) 31, SDRAM_A
+      STAMP SDRAM_DQ0 [thin] search budget (1500000 steps) from U1002.2: no region
+      STAMP SDRAM_DQ0 [thin] walled in (35216 steps) from U1001.D11: F keep-out 82, LED2(routed) 49, SDRAM_DQ5(routed) 47, +5V(routed) 30; In2 SDRAM_DQ7(routed) 138, SDRAM_WE_N(routed) 84, SDRAM_DQ1(planned track) 55, SD_CLK(routed) 44;
+  SDRAM_DQ4              pieces 1 -> 2  pads 2; to the moved trunk 9.76 mm (U1002.8), to the old 11.14 mm (U1002.8)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SDRAM_DQ4 [thin] walled in (243 steps) from U1001.B12: F keep-out 41, own 29, CLK25(routed) 26, SDRAM_DQ7(planned track) 22
+      STAMP SDRAM_DQ4 [thin] walled in (241 steps) from U1001.B12: F keep-out 41, own 33, CLK25(routed) 24, SDRAM_DQ7(planned track) 22
+      STAMP SDRAM_DQ4 [thin] walled in (240 steps) from U1001.B12: F keep-out 41, own 28, SDRAM_DQ7(planned track) 22, SDRAM_DQ3(planned track) 21
+  SDRAM_DQMH             pieces 1 -> 2  pads 2; to the moved trunk 4.99 mm (U1002.39), to the old 10.15 mm (U1002.39)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SDRAM_DQMH [thin] walled in (48958 steps) from U1001.D16: no region
+      STAMP IMU_INT2 [thin] walled in (9009 steps) from U1416.9: F +5V(routed) 30, keep-out 24, PWR_ST(routed) 13, +3V3(planned via) 7; In2 SDRAM_A12(routed) 74, PWR_ST(routed) 54, ETH_RXD0(routed) 42, SDRAM_A9(routed) 36; B GND(pad) 97
+      STAMP SDRAM_DQ10 [thin] walled in (17642 steps) from U1002.45: F SDRAM_DQ9(routed) 81, keep-out 54, GND(pad) 40, SDRAM_DQ11(routed) 23; In2 +VIN_BUCK(routed) 145, SDRAM_DQMH(routed) 113, SDRAM_DQ9(routed) 101, SDRAM_DQ0(routed) 97
+  SDRAM_RAS_N            pieces 1 -> 2  pads 2; to the moved trunk 14.25 mm (U1002.18), to the old 17.28 mm (U1002.18)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SDRAM_RAS_N [thin] walled in (39305 steps) from U1001.A6: F SD_D0_J(routed) 107, SD_D1(routed) 65, TRIG_OUT(routed) 61, keep-out 56; In2 SDRAM_DQML(routed) 95, SDRAM_CS_N(routed) 68, SD_CMD_J(routed) 65, SDRAM_DQ7(routed) 48
+      STAMP SDRAM_CS_N [thin] walled in (129 steps) from U1002.19: F own 28, SDRAM_RAS_N(pad) 15, keep-out 9, ISNS_5V(planned via) 2
+      STAMP LED2 [thin] walled in (36115 steps) from U1001.B8: F SDRAM_DQ5(routed) 83, +5V(routed) 74, SD_D0_J(routed) 49, keep-out 48; In2 SDRAM_DQ7(routed) 98, TELEM_TX(routed) 69, SDRAM_A0(routed) 64, SD_CLK_J(routed) 62; B SDRAM_DQ7
+  SPI_SCK                pieces 2 -> 4  pads 5; to the moved trunk 115.69 mm (U102.16), to the old 117.72 mm (U102.16)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SPI_SCK [thin] walled in (18 steps) from U407.39: F own 16, PLL_CSB(pad) 10
+      STAMP SM_D [mid] walled in (1132 steps) from C1416.2: F +5V(planned track) 71, SPI_SCK(routed) 49, GND(planned via) 39, +3V3_DLY(planned via) 18
+      STAMP SPI_SCK [thin] walled in (18 steps) from U407.39: F own 16, PLL_CSB(pad) 10
+  SQ_P                   pieces 1 -> 2  pads 6; to the moved trunk 122.68 mm (C105.1), to the old 124.79 mm (C105.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP Net-(U102-OSCinP) [mid] walled in (7204 steps) from R108.1: F GND(planned via) 195, keep-out 132, GND(pad) 95, SQ_P(planned track) 89
+      STAMP SQ_P [mid] walled in (417 steps) from R180.2: B HEAT3_S4(pad) 26, SQ2_P(routed) 19, own 17, SQ2_N(routed) 15
+      STAMP SQ_P [thin] walled in (668 steps) from R180.2: B SQ2_N(routed) 42, HEAT3_S4(pad) 37, HEAT3_S4(routed) 27, SQ2_P(routed) 19
+  SWCLK                  pieces 1 -> 2  pads 4; to the moved trunk 148.12 mm (R445.1), to the old 149.90 mm (R445.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SWDIO [thin] walled in (30 steps) from U407.35: F own 16, TX_EN(pad) 10, SWCLK(pad) 5, TX_EN(planned track) 4
+      STAMP SWCLK [thin] search budget (1500000 steps) from J403.4: no region
+      STAMP SWCLK [thin] walled in (444 steps) from R444.2,R445.1,U407.36: F own 33, PMCU_BOOT0(pad) 29, GND(pad) 20, TX_EN(planned track) 17
+  TELEM_TX               pieces 1 -> 2  pads 3; to the moved trunk 15.38 mm (R1561.2), to the old 19.46 mm (R1561.2)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP TELEM_TX [thin] walled in (3035 steps) from R1561.2: F +3V3(planned via) 47, keep-out 35, ETH_RXD0(routed) 33, SDRAM_DQ9(routed) 19; In2 +3V3(planned via) 9, SDRAM_DQ9(routed) 7, SDRAM_A11(routed) 7, SDRAM_CLK(routed) 5; B +
+      STAMP TELEM_TX [thin] walled in (1369 steps) from R1561.2: F ETH_MDC(routed) 81, +3V3(planned via) 63, PHY_RST_N(routed) 42, keep-out 35
+      STAMP TELEM_TX [thin] walled in (1369 steps) from R1561.2: F ETH_MDC(routed) 81, +3V3(planned via) 63, PHY_RST_N(routed) 42, keep-out 35
+  THERM_N                pieces 1 -> 2  pads 11; to the moved trunk 24.85 mm (U1314.1), to the old 25.39 mm (U1314.1)
+      batch routed copper within 0.16 mm of the moved trunk: none
+      STAMP SM_VT [thin] walled in (493 steps) from U1403.8: B THERM_N(routed) 39, +2V5_SMP(routed) 27, SM_QB(pad) 24, SM_CKB(pad) 23
+      STAMP THERM_N [thin] walled in (13218 steps) from U502.2: F keep-out 66, GND(planned via) 56, Net-(U103-Q2_N)(routed) 42, GND(pad) 39; In2 Net-(U103-Q2)(routed) 121, GND(planned via) 91, Net-(U103-Q2_N)(routed) 63, CLK_SM_P(routed
+      STAMP SM_VT [thin] walled in (493 steps) from U1403.8: B THERM_N(routed) 39, +2V5_SMP(routed) 27, SM_QB(pad) 24, SM_CKB(pad) 23
+flagged for the stop rule: 0

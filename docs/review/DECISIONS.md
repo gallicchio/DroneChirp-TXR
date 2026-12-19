@@ -6471,3 +6471,37 @@ Pod agent 23's E14 (build/rc3/a24s/e14/E14_REPORT.md, 8f0e480a0701; plan builds 
   as local changes that stay fixed.
 - **Planning the timing nets** as lanes remains the fall-back if containment can't be made to work.
 - **Who:** agent 24, after E15b reports.
+
+## 2026-12-19 13:01 - E15b (the spot-2 keep-out on the batch) fails its pre-set rule and the stop rule applies; E15 waits for E16's containment, as a local detour
+
+Pod agent 24's seed check (build/rc3/a24s/e15/out/judge.txt; seeds 4-6 with E11's settings, pair by pair against the
+batch campaign).
+
+| | s4 | s5 | s6 |
+|---|---|---|---|
+| E15b nets / links | 111 / 163 | 115 / 170 | 110 / 160 |
+| Batch | 106 / 161 | 105 / 159 | 103 / 154 |
+
+1. route_drc_gate 0 on all six boards: PASS.
+2. ETH_RXD1 and ETH_RXD2 each joined on 3 of 3 (the batch: 1 and 2 of 3): PASS.
+3. Median links 163 against 159, and median nets 111 against 105, all of it signal nets: **FAIL**.
+4. The batch's targets and FT_RTS_N hold on every seed, but C732.2 is grounded on 0 seeds against 3. Its F island
+   gets no stitching via. **FAIL.**
+- **Timing (reported):**
+  - CLK_SM_N is unjoined on 3 of 3, and Q2_N on s6. INJ1 newly FAILs on s4 (+209.5 ps), and LOOP1_N is unjoined on s4.
+  - On the other side, LOOP1 passes on s5 and SQ passes on s6.
+  - (e) on p15c: new plan copper on the batch's Q2, CLK_SM and INJ1 paths (+3V3 vias, HEAT2_S4 tracks), 98-143 mm
+    from the keep-outs. It is later passes' copper, moved by the change: the board-wide re-lay again.
+- **Stop rule:** on s5 the moved trunk walls SDRAM_DQ10 at U1002.45. The trunk's new 1.5 mm diagonal covers all three
+  via spots the batch's seeds used.
+  - U1002.45 is an IC pin with no fan-out via, so the general form as written (holding crowded_pad_vias' spots)
+    would not have protected it.
+
+**Ruled: REJECT E15b. No third box.**
+- What it showed is worth keeping: with the RX row's via spots clear, ETH_RXD1 and ETH_RXD2 close on every seed.
+- But moving a 130 mm, 1.5 mm trunk is not a local change. It walls what lies on its new path, and it re-lays the
+  rest of the plan board-wide.
+- **E15 returns after E16's containment as a local detour:** the trunk keeps its base path and steps round the
+  RX row's via strip inside a small box (a jog, or a layer change under the strip). With everything outside the box
+  held, the change can't reach SDRAM, CLK_SM or Q2.
+- **gatecmp's displaced match:** "to 0.0001 mm" means identical at KiCad's 4 decimals, as agent 24 built it.

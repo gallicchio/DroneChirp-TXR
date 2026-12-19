@@ -1,0 +1,20 @@
+10:58:26: Debug: Adding duplicate image handler for 'PNG file'
+10:58:26: Debug: Adding duplicate image handler for 'JPEG file'
+10:58:26: Debug: Adding duplicate image handler for 'TIFF file'
+10:58:26: Debug: Adding duplicate image handler for 'GIF file'
+10:58:26: Debug: Adding duplicate image handler for 'PNM file'
+10:58:26: Debug: Adding duplicate image handler for 'PCX file'
+10:58:26: Debug: Adding duplicate image handler for 'IFF file'
+10:58:26: Debug: Adding duplicate image handler for 'Windows icon file'
+10:58:26: Debug: Adding duplicate image handler for 'Windows cursor file'
+10:58:26: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+10:58:26: Debug: Adding duplicate image handler for 'TGA file'
+10:58:26: Debug: Adding duplicate image handler for 'XPM file'
+10:58:26: Debug: Adding duplicate image handler for 'WebP file'
+old path segments on In2: 276
+  +3V3_RF                via     3  e.g. (44.10,87.70) (42.40,91.20) (42.70,95.00)
+  +3V3                   via     2  e.g. (41.90,98.10) (41.28,97.02)
+  +5V_HEAT               via     2  e.g. (44.10,81.20) (44.10,81.90)
+  HEAT2_S4               track   2  e.g. (44.20,100.00) (44.20,101.60)
+  +3V3_PLL               via     1  e.g. (43.72,77.25)
+exit 0

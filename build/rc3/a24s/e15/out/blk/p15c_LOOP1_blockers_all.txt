@@ -1,0 +1,17 @@
+10:58:52: Debug: Adding duplicate image handler for 'PNG file'
+10:58:52: Debug: Adding duplicate image handler for 'JPEG file'
+10:58:52: Debug: Adding duplicate image handler for 'TIFF file'
+10:58:52: Debug: Adding duplicate image handler for 'GIF file'
+10:58:52: Debug: Adding duplicate image handler for 'PNM file'
+10:58:52: Debug: Adding duplicate image handler for 'PCX file'
+10:58:52: Debug: Adding duplicate image handler for 'IFF file'
+10:58:52: Debug: Adding duplicate image handler for 'Windows icon file'
+10:58:52: Debug: Adding duplicate image handler for 'Windows cursor file'
+10:58:52: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+10:58:52: Debug: Adding duplicate image handler for 'TGA file'
+10:58:52: Debug: Adding duplicate image handler for 'XPM file'
+10:58:52: Debug: Adding duplicate image handler for 'WebP file'
+old path segments on In2: 135
+  +3V3_RF                track   2  e.g. (71.30,61.50) (70.90,61.10)
+  FF_NTC_B_P             track   2  e.g. (65.40,56.60) (65.40,53.90)
+exit 0

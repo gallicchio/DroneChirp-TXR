@@ -1,0 +1,25 @@
+timing rows e15 s6 vs e12 s6 (variant | batch same seed)
+  Q0       var  skew    -0.0  P  302.6 N  302.6 ps, vias 2/2, P In2 35.8 mm  PASS
+           bat  skew    -0.0  P  302.6 N  302.6 ps, vias 2/2, P In2 35.8 mm  PASS
+  Q2       var  ERROR t-(U103-Q2_N): no copper from ('U103', '9') to ('C304', '1')
+           bat  skew    +0.0  P 1029.6 N 1029.6 ps, vias 2/2, P In2 141.4 mm  PASS   <== NEWLY ERROR; NOW ERROR
+  LOOP0    var  skew    +0.6  P  285.3 N  284.7 ps, vias 1/1  PASS
+           bat  skew    +0.6  P  285.3 N  284.7 ps, vias 1/1  PASS
+  LOOP1    var  skew   -28.5  P  308.5 N  337.0 ps, vias 5/3  FAIL
+           bat  skew   -72.6  P  290.0 N  362.6 ps, vias 5/5  FAIL
+  LB0+RX0  var  skew    +0.6  PASS
+           bat  skew    +0.6  PASS
+  LB1+RX1  var  skew   -28.4  FAIL
+           bat  skew   -72.4  FAIL
+  SQ       var  skew    +0.7  P   27.5 N   26.8 ps, vias 0/0  PASS
+           bat  skew    +0.7  P   27.5 N   26.8 ps, vias 0/0  UNJOINED R181.2  FAIL
+  CLK_SM   var  ERROR ts/CLK_SM_N: no copper from ('U1401', '9') to ('C1421', '1')
+           bat  skew    +0.8  P  328.2 N  327.4 ps, vias 2/2, P In2 42.6 mm  PASS   <== NEWLY ERROR; NOW ERROR
+  INJ0     var  skew   -56.8  P  230.8 N  287.6 ps, vias 4/5, P In2 8.5 mm  FAIL
+           bat  skew   -61.6  P  225.9 N  287.6 ps, vias 4/5, P In2 8.5 mm  FAIL
+  INJ1     var  skew    +1.4  P  578.4 N  577.0 ps, vias 8/8, P In2 37.4 mm  PASS
+           bat  skew    -0.0  P  674.6 N  674.6 ps, vias 8/7, P In2 38.7 mm  PASS
+  lanes    var  ERROR not measured: TX clock, lane 1 (U103 Q2 to U301 CLK)
+           bat  lane 0 +156.3  lane 1 -43.5  mismatch 199.9 ps FAIL   <== NOW ERROR
+timing flags: 3
+exit 1

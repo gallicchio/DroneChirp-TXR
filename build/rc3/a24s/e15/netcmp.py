@@ -2,7 +2,7 @@
 """netcmp.py BASE_PIECES.json VAR_PIECES.json [e13|e15] (E13/E15, pod agent 24): route_kicad_pieces --json of the base
 plan and a variant plan: the target nets, each net newly in pieces (0 -> k), each net worse or better.  e13 (default):
 the eight swap nets, THERM_N, the moved parts' nets.  e15 (the coordinator's E15 ticket): ETH_RXD1, ETH_RXD2,
-PHY_RX_CTL, ETH_RXD0, ETH_RXD3, ISNS_3V3, and +3V3 (no more pieces than before).  A run that measured nothing must not
+PHY_RX_CTL, ETH_RXD0, ETH_RXD3, ISNS_3V3, and +3V3 (no more pieces than before); e15b: the same and FT_RTS_N.  A run that measured nothing must not
 pass (exit 2).  Exit 1 if a target net is worse or a net is newly in pieces."""
 import json, sys
 a, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
@@ -15,6 +15,9 @@ T = ["Net-(U412-AIN3)", "CML_SNS_A", "PHY_RX_CTL", "ETH_RXD1", "ETH_RXD2", "SM_V
 if len(sys.argv) > 3 and sys.argv[3] == "e15":
     T = ["ETH_RXD1", "ETH_RXD2", "PHY_RX_CTL", "ETH_RXD0", "ETH_RXD3", "ISNS_3V3", "+3V3"]
     print("targets (e15): %s" % " ".join(T))
+if len(sys.argv) > 3 and sys.argv[3] == "e15b":                 # (the seed-check ruling, 10:1x: FT_RTS_N added)
+    T = ["ETH_RXD1", "ETH_RXD2", "PHY_RX_CTL", "ETH_RXD0", "ETH_RXD3", "ISNS_3V3", "+3V3", "FT_RTS_N"]
+    print("targets (e15b): %s" % " ".join(T))
 print("base: %d nets in pieces, %d links; variant: %d nets, %d links" % (
     len([n for n in A if A[n]]), sum(A.values()), len([n for n in B if B[n]]), sum(B.values())))
 bad = 0

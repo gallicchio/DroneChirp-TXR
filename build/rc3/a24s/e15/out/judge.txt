@@ -1,0 +1,49 @@
+seed  campaign  nets/links in pieces (ratsnest)  signal nets/links  rail+GND nets/links  drc_gate  +3V3_RF pcs  GND pcs
+s4    e15       111 / 163 (163)                   101 / 118           10 /  45            0         5            22
+s4    e12       106 / 161 (161)                    96 / 113           10 /  48            0         5            25
+s5    e15       115 / 170 (170)                   105 / 125           10 /  45            0         5            22
+s5    e12       105 / 159 (159)                    95 / 113           10 /  46            0         5            23
+s6    e15       110 / 160 (160)                   100 / 116           10 /  44            0         5            21
+s6    e12       103 / 154 (154)                    93 / 108           10 /  46            0         5            23
+
+batch targets per seed (e15 | e12): U1405.14 U1404.14 U303.14 AIN3 FT_RTS_N C732.2
+  s4  e15 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:n
+      e12 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:y
+  s5  e15 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:n
+      e12 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:y
+  s6  e15 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:n
+      e12 U1405.14:y U1404.14:y U303.14:y AIN3:y FT_RTS_N:y C732.2:y
+
+named nets, pieces per seed (e15 | e12; 1 = joined)
+  ETH_RXD1         s4 1|2   s5 1|2   s6 1|1
+  ETH_RXD2         s4 1|2   s5 1|1   s6 1|1
+  PHY_RX_CTL       s4 1|1   s5 1|1   s6 1|1
+  ETH_RXD0         s4 1|1   s5 1|1   s6 1|1
+  ETH_RXD3         s4 1|1   s5 1|1   s6 1|2
+  ETH_RX_CTL       s4 1|1   s5 1|1   s6 1|1
+  ISNS_3V3         s4 1|1   s5 1|1   s6 1|1
+  +3V3             s4 8|8   s5 8|8   s6 8|8
+  FT_RTS_N         s4 1|1   s5 1|1   s6 1|1
+  Net-(U412-AIN3)  s4 1|1   s5 1|1   s6 1|1
+  SQ_N             s4 2|2   s5 2|2   s6 1|2
+  DET_A            s4 3|3   s5 3|3   s6 3|3
+  Net-(U501D--)    s4 1|2   s5 2|2   s6 1|2
+  THERM_N          s4 2|1   s5 1|1   s6 1|1
+  CML_SNS_A        s4 1|1   s5 1|1   s6 1|1
+  SM_VT            s4 1|1   s5 3|1   s6 3|1
+  Net-(R523-Pad1)  s4 1|1   s5 1|1   s6 1|1
+
+pass rule (pair by pair against the batch):
+  (1) route_drc_gate 0 on every seed                 PASS  (e15 gates [0, 0, 0])
+  (2) ETH_RXD1 joined on >= 2 of 3                   PASS  (e15 3 of 3 (batch 1 of 3))
+  (2) ETH_RXD2 joined on >= 2 of 3                   PASS  (e15 3 of 3 (batch 2 of 3))
+  (3) median links no worse                          FAIL  (e15 163 vs batch 159)
+  (3) median nets in pieces no worse                 FAIL  (e15 111 vs batch 105)
+  (4) U1405.14 on no fewer seeds                     PASS  (e15 3 vs batch 3)
+  (4) U1404.14 on no fewer seeds                     PASS  (e15 3 vs batch 3)
+  (4) U303.14 on no fewer seeds                      PASS  (e15 3 vs batch 3)
+  (4) AIN3 on no fewer seeds                         PASS  (e15 3 vs batch 3)
+  (4) C732.2 on no fewer seeds                       FAIL  (e15 0 vs batch 3)
+  (4) FT_RTS_N joined wherever the batch joins it    PASS  (batch joins on [4, 5, 6]; e15 misses [])
+verdict: FAIL
+judge exit 1

@@ -1,0 +1,5 @@
+== reach of +3V3 from R1321.1, e13p (1f3b8493) vs p15c (3ab51011), 2026-12-19 10:55:40
+trunk (netgraph >= 1.4 mm, R1321.1 -> U1419.1): e13p 126.81 mm of track, p15c 130.36 mm of track (both B.Cu/F.Cu 1.50 mm, 4 via visits)
+netgraph HOME (tracks, vias, filled zones, same-number pads): e13p 308, p15c 304; lost C1039.1 C511.1 U506.4 U506.5 (netgraph reached U506 in e13p over a 0.2 mm In4 hop run x 109.5 y 125-164 that p15c lays elsewhere)
+KiCad connectivity (BuildConnectivity, GetConnectedItems(R1321.1)): e13p 314 pads, p15c 314 pads, identical sets; U506.4 C511.1 C1039.1 joined on both
+route_kicad_pieces: +3V3 4 links on both (U1407.10, U1420.6/C1404.1, U811.6/C833.1, R1330.1/R1423.1)

@@ -1,0 +1,17 @@
+E15b item (e): other nets' plan copper within 0.16 mm of the batch's routed timing paths (agent 23's e12/blockers.py In2 and
+blockers_all.py all layers, unchanged; OLD_ROUTED = e12/camp/build/campaign/e12/s4/DroneChirp-ECP5.kicad_pcb 78bd279b;
+PLAN = p15c 3ab51011, control e13p 1f3b8493 = the batch's own plan). Coordinates: the scripts' frame, KiCad - (30, 97).
+group   ref segs In2/all   p15c hits                                             e13p (control) hits         new in p15c
+Q0       49 / 63           none                                                  none                        none
+Q2      261 / 276          +3V3_RF via 3, +5V_HEAT via 2, +3V3_PLL via 1,        +3V3_RF via 3, +5V_HEAT     +3V3 via (41.90,98.10) (41.28,97.02);
+                           +3V3 via 2, HEAT2_S4 track 2 (In2 and all alike)      via 2, +3V3_PLL via 1       HEAT2_S4 track (44.20,100.00) (44.20,101.60)
+LOOP0     0 / 81           In2 n/a (no In2 path: the script stops, exit 1);      the same                    none
+                           all layers none
+LOOP1     0 / 135          In2 n/a; all: +3V3_RF track 2, FF_NTC_B_P track 2     the same                    none
+SQ        6 / 37           none                                                  none                        none
+CLK_SM   34 / 48           HEAT2_S4 track 3 (In2)                                none                        HEAT2_S4 (44.20,100.00) (45.10,99.10) (45.40,99.10)
+INJ0     33 / 138          all: G0_V3 track 1                                    the same                    none
+INJ1     99 / 277          all: SMP_FBPG track 8, +3V3 track 1                   all: SMP_FBPG track 8       +3V3 track (36.00,52.70)
+The new items are not +3V3 power-hop copper (p15c hops.json: nearest hop item 0.9 mm away, +3V3_RF R495.2 -> U203); they
+are later-pass copper (+3V3 vias and track, the heater net HEAT2_S4) that draft b's re-lay moves, about 140 mm (Q2,
+CLK_SM: KiCad (71.3-75.4, 194.0-198.6)) and 98 mm (INJ1: KiCad (66.0, 149.7)) from the nearer keep-out. Raw outputs: out/blk/{p15c,e13p}_GROUP_{blockers,blockers_all}.txt.

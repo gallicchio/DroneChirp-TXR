@@ -2342,3 +2342,49 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
 - 10:56 routes launched (run_seeds.sh, slice 21,22,23; agent 23's campaign had ended 10:43): s4 494215, s5 494218,
   s6 494221, waiter 494246 (ledger). Coordinator told (plan checks done, PGIDs). Next: per gated seed measure_seed.sh
   sN <seed dir> m/e13p/pieces.json then collect.sh N > out/collect_sN.txt; judge vs e12/out/collect_s4-6.txt.
+- 11:0x the coordinator: E15b plan checks accepted; the batch accepted (DECISIONS ~11:0x) but it worsened the timing nets
+  (Q2 lane 1 In2 141 vs 84 mm, lane match 100-200 ps; LOOP1 5 vias, -52..-73 ps; SQ_N R181.2 unjoined; DET_A and
+  Net-(U501D--) newly in pieces). Two reported-only items added (the pass rule unchanged): (1) per seed the lane match and
+  pair_skew rows of Q0/Q2, LOOP0/LOOP1 (+ loopback sums), SQ, CLK_SM, INJ0/INJ1 against the batch's same seed, flag newly
+  FAIL or > 5 ps worse (timing_cmp.py, now a section of collect.sh; collect also lists SQ_N and Net-(U501D--));
+  (2) (e) on p15c: agent 23's blockers.py / blockers_all.py with OLD_ROUTED = batch s4 (78bd279b), control e13p
+  (blk.sh, pgid 495263, ENDED 11:01; out/blk_summary.txt): new in p15c vs the control: Q2 +3V3 vias (41.90,98.10)
+  (41.28,97.02) and HEAT2_S4 tracks (44.20,100.00) (44.20,101.60); CLK_SM HEAT2_S4 tracks (44.20,100.00) (45.10,99.10)
+  (45.40,99.10); INJ1 +3V3 track (36.00,52.70); Q0, LOOP0, LOOP1, SQ, INJ0 as the control. Not hop copper; ripple
+  ~140 / 98 mm from the keep-outs. LOOP0/LOOP1 have no In2 path (blockers.py stops on it, exit 1; blockers_all covers).
+- 11:03 measure_all.sh (pgid 498556) waits for "gated e15/sN" and runs measure_seed.sh + collect.sh per seed.
+  Next after E15b's report: E16 (timing nets independent of the plan's re-lay); not before the coordinator's ticket.
+- ~11:5x the coordinator (DECISIONS ~11:5x): check (b) gains a second match outside the change's 10 mm boxes only (same
+  type, nets and layer; the same reported actual value to 0.0001 mm; within 2 mm) -> displaced, not new; inside the
+  boxes only the shared-item match. Added to e15/gatecmp.py for E16 (old copy in scratchpad gatecmp_v1.py): --boxes
+  "x0,y0,x1,y1;..." (KiCad mm) or --var e15 (draft b's two keep-outs), --margin (default 10); off with no boxes; both
+  items wholly outside the grown boxes; actual equal at the report's 4 decimals; 2 mm between position centroids; pairs
+  printed "PAIR MATCHED" / "PAIR DISPLACED" with what they share. Synthetic tests (13 cases: shift 1.0/1.9 -> displaced,
+  2.1 -> new, inside a box, actual +0.0001, other net / layer / type -> new) as intended. E15's boards unchanged:
+  p15c vs e13p, p15b / p15a vs allc: 0 displaced, 0 new. Also: the batch installed in the ECP5 as 3a56e6e; ECP5 HEAD
+  0207c6e; the coordinator's U712.6/U812.6 hook-net fix routes on core 19; E15 routes unchanged.
+- 12:44-12:54 seeds gated (s4 c316a0e0, s5 2f1cfba5, s6 3209e3c2; builds ended ~12:37-12:39); measure_all ENDED 12:55
+  (collect rc 0). judge.py (out/judge.txt) against agent 23's batch (e12/out/collect_sN.txt, np_sN.json):
+  nets / links in pieces e15 111/163, 115/170, 110/160 vs batch 106/161, 105/159, 103/154 (signal 101/118, 105/125,
+  100/116 vs 96/113, 95/113, 93/108; rail+GND 10/45, 10/45, 10/44 vs 10/48, 10/46, 10/46); drc gate 0 on all six.
+  Rule: (1) PASS; (2) ETH_RXD1 3/3 (batch 1/3), ETH_RXD2 3/3 (batch 2/3) PASS; (3) median links 163 vs 159 FAIL,
+  median nets 111 vs 105 FAIL; (4) U1405.14 / U1404.14 / U303.14 / AIN3 3 vs 3 PASS, FT_RTS_N joined on every seed
+  PASS, C732.2 0 vs 3 FAIL ("tidy: no room for a stitching via in the F.Cu island at (68.30, 146.16) (pads C732.2)"
+  on all three e15 seeds, none in the batch: the p15b plan caveat). Verdict FAIL.
+- Stop rule (stopcheck.py, out/stop_sN.txt; nets in more pieces than the batch's same seed, pad distance to the moved
+  trunk, walled-in blockers, and the batch route under the moved trunk): s5 SDRAM_DQ10 (U1001.C17 | U1002.45) walled
+  at U1002.45 (79.75, 52.80) in a 165-cell F pocket KiCad (78.9-80.9, 52.3-53.2), no copper; its batch escapes on all
+  three seeds were vias at (82.60,54.10) / (81.40,52.80) / (82.60,53.40), 0.0-0.49 mm from the moved trunk's
+  centreline (now under the 1.5 mm diagonal (84.94,55.74)-(78.66,49.46)); e15 s4 / s6 squeezed a via at (80.90,53.20),
+  1.06 mm off it. The +3V3 plan copper within 2.5 mm of U1002.45 differs from e13p by that diagonal only. U1002.45 is
+  an SDRAM pin, not a two-pad passive, and gets no fan-out via ("fan-out lines without a via" in both campaigns), so
+  the general form as worded (crowded_pad_vias' spots) would not hold it. No third box (stop rule). Other flags not the
+  trunk: SNS_SDA s5 (the split-off pad TP1405.1 157 mm away), PMCU_SCL s5/s6 and SDRAM_DQ0 s6 (+3V3 plan copper by the
+  FPGA / the unmoved trunk west part, identical in e13p), Net-(U501C--) s6 (133 mm away).
+- Timing (out/timing_sN.txt): s4 5 flags (LOOP1_N and CLK_SM_N unjoined -> ERROR, INJ1 newly FAIL +209.5 ps, INJ0
+  16.3 ps worse); s5 3 (CLK_SM_N unjoined, INJ0 5.4 ps worse, lane mismatch 142.6 vs 100.6); s6 3 (Net-(U103-Q2_N)
+  unjoined -> Q2 and the lane match ERROR, CLK_SM_N unjoined). Better: lane mismatch s4 144.1 vs 184.9; LOOP1 s5
+  PASS (+0.0 vs -52.0), s6 -28.5 vs -72.6; SQ_N joined on s6. (e)'s prediction (new plan copper on Q2, CLK_SM, INJ1
+  paths) matches. timing_cmp.py fixed for a lane-match ERROR row (s6).
+- Pruned the 5 .pkl caches (runs/p15b, p15c, seeds). Ledger lines all closed; nothing of mine running. Kept: e15/bt
+  (591 M, the seed boards), runs/p15c, boards/, m/, out/.

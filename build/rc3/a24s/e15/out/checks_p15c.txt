@@ -1,0 +1,64 @@
+== p15c vs e13p 2026-12-19 10:49:25; board 3ab51011, base 1f3b8493
+-- (a) ripple
+items: base 14149, variant 14127; only in base 697, only in variant 675 (variant e15, margin 10 mm)
+only in base: INSIDE segment 82, INSIDE via 13, OUTSIDE segment 523, OUTSIDE via 59, OUTSIDE zone 20
+  INSIDE: segment GND x21; segment +3V3_ETH x18; segment +VIN_BUCK x12; segment ISNS_3V3 x9; via GND x9; segment +3V3 x6; segment SNS_SDA x3; segment SDRAM_DQ14 x2; segment SDRAM_DQ8 x2; via +VIN_BUCK x2; via ISNS_3V3 x2; segment SDRAM_A11 x1; segment SDRAM_A12 x1; segment SDRAM_A6 x1; segment SDRAM_A7 x1; segment SDRAM_A8 x1; segment SDRAM_A9 x1; segment SDRAM_CKE x1; segment SDRAM_CLK x1; segment SDRAM_DQMH x1
+  OUTSIDE: segment +3V3 x440; via +3V3 x43; segment +1V8_FTDI x17; segment ISNS_3V3 x13; segment HEAT2_I x10; segment HEAT3_S2 x9; segment HEAT2_S4 x8; zone GND x8; segment +5V x6; segment +VIN_BUCK x6; segment +2V5_SMP x5; segment +2V5_AUX x4; segment HEAT3_S3 x4; via +5V x3; via ISNS_3V3 x3; zone +3V3 x3; via +2V5_SMP x2; via HEAT2_I x2; via HEAT2_S4 x2; via HEAT3_S2 x2; zone +2V5_CML x2; zone +3V3_RF x2; segment +3V3_RF x1; via +2V5_AUX x1; via GND x1; zone +1V2 x1; zone +2V5_SMP x1; zone +3V3_DLY x1; zone +3V3_PLL x1; zone Net-(Q501-D) x1
+only in variant: INSIDE segment 82, INSIDE via 15, OUTSIDE segment 503, OUTSIDE via 55, OUTSIDE zone 20
+  INSIDE: segment GND x20; segment +3V3_ETH x18; segment +VIN_BUCK x15; via GND x9; segment +3V3 x7; segment ISNS_3V3 x7; via +VIN_BUCK x3; segment SDRAM_DQ15 x2; via +3V3_ETH x2; segment ETH_RXD1 x1; segment ETH_RXD2 x1; segment PHY_RXD3 x1; segment SDRAM_A11 x1; segment SDRAM_A12 x1; segment SDRAM_A6 x1; segment SDRAM_A7 x1; segment SDRAM_A8 x1; segment SDRAM_A9 x1; segment SDRAM_CKE x1; segment SDRAM_CLK x1; segment SDRAM_DQ14 x1; segment SDRAM_DQMH x1; via ISNS_3V3 x1
+  OUTSIDE: segment +3V3 x408; via +3V3 x32; segment +1V8_FTDI x19; segment HEAT2_S4 x18; segment HEAT3_S2 x13; segment ISNS_3V3 x11; segment HEAT2_I x8; segment HEAT3_S3 x8; zone GND x8; segment +5V x6; segment +VIN_BUCK x6; via ISNS_3V3 x6; via HEAT2_S4 x5; via HEAT2_I x4; segment +2V5_AUX x3; via +5V x3; zone +3V3 x3; segment +2V5_SMP x2; via HEAT3_S2 x2; zone +2V5_CML x2; zone +3V3_RF x2; segment +3V3_RF x1; via +2V5_AUX x1; via +2V5_SMP x1; via +VIN_BUCK x1; zone +1V2 x1; zone +2V5_SMP x1; zone +3V3_DLY x1; zone +3V3_PLL x1; zone Net-(Q501-D) x1
+-- (b) gate: base DRC (placement gate: planned copper only, unconnected items and track ends not counted): 7 items (7 violations
+   variant DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations
+gate items: base 3 counted + 4 zone; variant 3 counted + 5 zone
+  only variant [MATCHED to a gone base item, shared copper item: Track [GND] on B.Cu, length 1.3448 mm (70.4960,162.4500)]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+  only variant [zone, not counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Zone 'GND top' [GND] on F.Cu, priority 0 (30.00,17.00)
+  only base [counted, matched]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+matched pairs: 1
+  PAIR variant: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       base:    connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       shared:  Track [GND] on B.Cu, length 1.3448 mm (70.4960,162.4500)
+new counted items: 0 -> PASS
+gatecmp exit 0
+-- (c) nets
+pieces/four: 10:51:02 p15c pieces rc=0 10:51:04 p15c four rc=0 
+DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 417 in pieces, 755 links by net (KiCad's connectivity: the DRC stopped at its limit, 499); the ratsnest 761 links, 6 of them between islands of one zone
+against pieces.json: 417 nets in pieces then, 417 now; 755 links then, 755 now (the ratsnest 761, 761); 0 nets worse
+targets (e15b): ETH_RXD1 ETH_RXD2 PHY_RX_CTL ETH_RXD0 ETH_RXD3 ISNS_3V3 +3V3 FT_RTS_N
+base: 417 nets in pieces, 755 links; variant: 417 nets, 755 links
+  target ETH_RXD1             1 ->   1  as planned
+  target ETH_RXD2             1 ->   1  as planned
+  target PHY_RX_CTL           0 ->   0  as planned
+  target ETH_RXD0             1 ->   1  as planned
+  target ETH_RXD3             1 ->   1  as planned
+  target ISNS_3V3             0 ->   0  as planned
+  target +3V3                 4 ->   4  as planned
+  target FT_RTS_N             0 ->   0  as planned
+newly in pieces: 0 
+worse (already in pieces): 0 
+better: 0 
+(c) PASS
+netcmp exit 0
+-- four.py
+REF_MON_P            pads 3, copper items naming it 52, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 50, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 34, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 20, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 17, links 0: WHOLE
+-- REFUSED lines (< base only, > variant only):
+diff exit 0
+-- keep-out lines
+copper: IN4 PLAN keep-out spot2-eth-rx: board (58.60, -43.40)-(64.60, -42.40), every layer, while +3V3's power hops are laid
+copper: IN4 PLAN keep-out ft-rts-escape: board (45.90, -51.60)-(46.60, -49.60), every layer, while +3V3's power hops are laid
+copper: P29 GNSS keep-outs for 166 fast nets: 8 victim nets (26 segments), 41407 band cells (2477 channel cells on In2/In3), 16682 jack cells
+   POWER HOP IN4 PLAN keep-out spot2-eth-rx held for 6 power hops of +3V3
+   POWER HOP IN4 PLAN keep-out ft-rts-escape held for 6 power hops of +3V3
+-- batch targets (netpieces_all; base e13p | variant)
+  e13p  +3V3_RF          pieces 3; U1405.14:main U1404.14:main U303.14:main
+  e13p  GND              pieces 23; C732.2:NOT main
+  e13p  Net-(U412-AIN3)  pieces 1; WHOLE
+  e13p  FT_RTS_N         pieces 1; WHOLE
+  p15c  +3V3_RF          pieces 3; U1405.14:main U1404.14:main U303.14:main
+  p15c  GND              pieces 23; C732.2:NOT main
+  p15c  Net-(U412-AIN3)  pieces 1; WHOLE
+  p15c  FT_RTS_N         pieces 1; WHOLE
