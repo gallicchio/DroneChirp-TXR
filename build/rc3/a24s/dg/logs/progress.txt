@@ -1,0 +1,9 @@
+2026-12-19 11:10:51 tree  3 files changed, 60 insertions(+), 22 deletions(-); md5 b1973c63 46035038 4e8feabb a7ec80ee 
+2026-12-19 11:10:51 start plan
+2026-12-19 11:47:21 end plan rc=0 dc5aa7d5bbc4; 
+2026-12-19 11:47:21 (a) cmp_items vs e13p rc=1: items: A 14149, B 14135   segment        A   9474  B   9460 
+2026-12-19 11:48:38 (b) gatemove vs e13p rc=0: (b): 1 new non-zone item(s) -> FAIL
+2026-12-19 11:48:40 (c) npdiff vs e13p rc=0: fewer pieces (1): GND 23->22 same count, regrouped (0):  
+2026-12-19 11:48:40 stage 1 done
+2026-12-19 11:49:32 launch dg seed 4 core 19 (pgid 511574)
+2026-12-19 11:49:32 route_campaign8 rc=0; s4 pid 511600 waiter 511608

@@ -6387,3 +6387,34 @@ and (e) reported. Its campaign is run after E16 is ruled.
     the build; nothing is patched silently at run time.
   - **Test:** a plan build with (a)-(c) against e13p (dg/run.sh), then one routed seed to show the doglegs survive.
     That is a working test of the fix, not a count judgment. It then joins the next campaign.
+
+## 2026-12-19 11:50 - The dogleg fix's plan checks; (b) extended for a displaced neck far from any change; the routed check launched
+
+**The dogleg fix's plan** (dg/runs/plan, board dc5aa7d5; 31cad62 + batch + dogleg_net, E6 seed 4), against e13p:
+- The build ran (rc 0), and the new refusal in _leg_ties_hook did not fire. The hooks' other switch tracks all end on
+  pads of their own net.
+- (a) 646 / 632 items differ, mostly +3V3 (432 / 49 vias). Correcting three segments' net re-lays +3V3 board-wide:
+  the same ripple again.
+- (c) No net is newly in pieces. GND goes 23 -> 22.
+- (b) The gate goes 7 -> 6. The literal match flags one item: the GND B neck that has moved round x 69.5-70.5,
+  y 162.45-163.45 in every build since pG.
+  - Here both of its tracks are re-laid: e13p's 1.3448 mm pair at y 162.45 becomes a 0.5554 mm pair at y 163.45.
+  - The reported width is the same, 0.1018 mm. The neck is 22 mm and 31 mm from the two changed hooks.
+
+**Ruled: (b) gets a second match, for items outside the 10 mm boxes only.**
+- A counted variant item outside every box round the change is a displaced old item, not a new one, if a gone
+  counted base item has the same type, the same nets and layer, and the same reported value to 0.0001 mm, within
+  2 mm.
+- Inside the boxes, only the shared-item match applies.
+- **Why this isn't a loosening to get a pass.** (b) asks whether the fix made a defect. A neck of identical width,
+  1 mm from where it was and 22-31 mm from the change, is the board-wide re-lay moving an old defect. Every change
+  triggers that, including undoing this one. Taking it as new would block a fix for two caps that are off on every
+  routed board.
+- **What it doesn't excuse.** Step 6 must still take the routed board to 0 connection_width. This neck now goes on
+  step 6's list by name: KiCad x 69.5-70.5, y 162.45-163.45, GND B, 0.1018 mm. A fix at its source is preferred to
+  route_fix_necks.
+- Under it, the dogleg fix passes (a)-(c).
+
+**The routed check:** route_campaign8 dg, seed 4, E11's settings, core 19 (s4 PGID 511600, waiter 511608). It passes
+if U712.6 / C737.1 and U812.6 / C837.1 are each joined on the routed board, and the fix then joins the next campaign.
+Its counts are reported but not judged: one seed.

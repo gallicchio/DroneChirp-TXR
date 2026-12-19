@@ -1,0 +1,83 @@
+items: A 14149, B 14135
+  segment        A   9474  B   9460
+only in A: 646 items; only in B: 632 items
+  only A: segment    +1V8_FTDI                                x17
+  only A: segment    +2V5_CML                                 x1
+  only A: segment    +2V5_SMP                                 x3
+  only A: segment    +2V8_GNSS                                x1
+  only A: segment    +3V3                                     x432
+  only A: segment    +3V3_RF                                  x83
+  only A: segment    +5V                                      x7
+  only A: segment    +5V_HEAT                                 x1
+  only A: segment    /HEAT1_I                                 x1
+  only A: segment    /Heaters and sensors/HEAT1_S2            x2
+  only A: segment    /Heaters and sensors/HEAT3_S2            x3
+  only A: segment    /Heaters and sensors/HEAT4_S3            x2
+  only A: via        +2V5_SMP                                 x2
+  only A: via        +3V3                                     x49
+  only A: via        +3V3_RF                                  x6
+  only A: via        +5V                                      x3
+  only A: via        /HEAT1_I                                 x1
+  only A: via        /HEAT4_I                                 x1
+  only A: via        /Heaters and sensors/HEAT1_S2            x1
+  only A: via        /Heaters and sensors/HEAT1_S3            x1
+  only A: via        /Heaters and sensors/HEAT3_S2            x2
+  only A: via        /Heaters and sensors/HEAT4_S3            x1
+  only A: via        GND                                      x1
+  only A: zone       +2V5_CML In4.Cu                          x1
+  only A: zone       +2V5_CML In4.Cu 1                        x1
+  only A: zone       +2V5_CML In4.Cu 2                        x1
+  only A: zone       +2V5_SMP In4.Cu                          x1
+  only A: zone       +2V5_SMP In4.Cu 2                        x1
+  only A: zone       +2V5_SMP In4.Cu 3                        x1
+  only A: zone       +2V5_SMP In4.Cu 4                        x1
+  only A: zone       +3V3 In4.Cu                              x1
+  only A: zone       +3V3 In4.Cu 2                            x1
+  only A: zone       +3V3_DLY In4.Cu                          x1
+  only A: zone       +3V3_PLL In4.Cu                          x1
+  only A: zone       +3V3_RF In4.Cu                           x1
+  only A: zone       +3V3_RF In4.Cu 4                         x1
+  only A: zone       +3V3_RF In4.Cu 5                         x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only B: segment    +1V8_FTDI                                x19
+  only B: segment    +2V5_CML                                 x1
+  only B: segment    +2V5_SMP                                 x4
+  only B: segment    +2V8_GNSS                                x1
+  only B: segment    +3V3                                     x408
+  only B: segment    +3V3_RF                                  x89
+  only B: segment    +5V                                      x7
+  only B: segment    +5V_HEAT                                 x1
+  only B: segment    /HEAT1_I                                 x2
+  only B: segment    /Heaters and sensors/HEAT1_S2            x2
+  only B: segment    /Heaters and sensors/HEAT3_S2            x3
+  only B: segment    /Heaters and sensors/HEAT4_S3            x2
+  only B: via        +2V5_SMP                                 x2
+  only B: via        +3V3                                     x52
+  only B: via        +3V3_RF                                  x4
+  only B: via        +5V                                      x3
+  only B: via        /HEAT1_I                                 x1
+  only B: via        /HEAT4_I                                 x1
+  only B: via        /Heaters and sensors/HEAT1_S2            x1
+  only B: via        /Heaters and sensors/HEAT1_S3            x1
+  only B: via        /Heaters and sensors/HEAT3_S2            x2
+  only B: via        /Heaters and sensors/HEAT4_S3            x1
+  only B: zone       +2V5_CML In4.Cu                          x1
+  only B: zone       +2V5_CML In4.Cu 1                        x1
+  only B: zone       +2V5_CML In4.Cu 2                        x1
+  only B: zone       +2V5_SMP In4.Cu                          x1
+  only B: zone       +2V5_SMP In4.Cu 2                        x1
+  only B: zone       +2V5_SMP In4.Cu 3                        x1
+  only B: zone       +2V5_SMP In4.Cu 4                        x1
+  only B: zone       +3V3 In4.Cu                              x1
+  only B: zone       +3V3 In4.Cu 2                            x1
+  only B: zone       +3V3_DLY In4.Cu                          x1
+  only B: zone       +3V3_PLL In4.Cu                          x1
+  only B: zone       +3V3_RF In4.Cu                           x1
+  only B: zone       +3V3_RF In4.Cu 4                         x1
+  only B: zone       +3V3_RF In4.Cu 5                         x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1

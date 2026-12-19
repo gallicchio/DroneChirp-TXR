@@ -1,0 +1,7 @@
+gate: base 7, variant 6
+zone necks gone (listed): 1
+   - connection_width | minimum connection width 0.1270 mm; actual 0.0618 mm) (B.Cu) | Zone 'GND bottom' [GND] on B.Cu, priority 0 (30.00,17.00)
+zone necks new (listed, not counted): 0
+counted item gone: - connection_width | minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu) | Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+NEW counted item: + connection_width | minimum connection width 0.1270 mm; actual 0.1018 mm) (B.Cu) | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45)
+(b): 1 new non-zone item(s) -> FAIL

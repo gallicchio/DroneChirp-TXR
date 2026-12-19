@@ -1,0 +1,3 @@
+newly in pieces or more pieces (0):
+fewer pieces (1): GND 23->22
+same count, regrouped (0): 
