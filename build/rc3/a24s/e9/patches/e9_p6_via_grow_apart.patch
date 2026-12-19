@@ -1,0 +1,57 @@
+diff --git a/gen/railplan.py b/gen/railplan.py
+index e9a56fc..b32698f 100644
+--- a/gen/railplan.py
++++ b/gen/railplan.py
+@@ -1120,6 +1120,43 @@ class _CopperIndex:
+             self._add(L, e)
+ 
+ 
++# (E9, agent 23f, 2026-12-18) copper of one net that barely meets is joined by a sliver: KiCad's connection_width test
++# (min_connection 0.127 mm) reads it.  rp18's plan: +2V5_SMP's trunk companions 0.5996 mm apart (power_stitch's 0.65
++# and 1.25 mm spots on one track, from two rounds) both grown here to 0.60 mm, a 0.079 mm waist on six layers; and
++# R1535.1's +3V3 via grown to 0.60 mm 0.6 mm from the end of R1534.1's fan-out, fattened to 0.6 mm (0.079 mm on F.Cu).
++# A via is grown only where its new land stays VIA_APART clear of the net's other copper on every layer, or overlaps it
++# by a chord of VIA_CHORD or more (a track taken as the disc of its half width at its nearest point, a pad's edge as
++# straight).
++VIA_APART = 0.02                                  # mm: beyond KiCad's polygon error (ERROR_OUTSIDE, 0.005 mm a side)
++VIA_CHORD = 0.15                                  # mm: a join wider than min_connection with room to spare
++
++
++def _apart_or_merged(copper, net, x, y, r):
++    for n, kind, sh, bb, what in copper:
++        if n != net or bb[0] > x + r + 1.0 or bb[2] < x - r - 1.0 or bb[1] > y + r + 1.0 or bb[3] < y - r - 1.0:
++            continue
++        if kind == "disc":
++            d, r2 = math.hypot(sh[0] - x, sh[1] - y), sh[2]
++            if d < 0.01:
++                continue                          # the via itself
++        elif kind == "seg":
++            d, r2 = RT.pt_seg((x, y), sh[0], sh[1]), sh[2]
++        else:                                     # a pad's box
++            dx, dy = max(sh[0] - x, 0.0, x - sh[2]), max(sh[1] - y, 0.0, y - sh[3])
++            d = math.hypot(dx, dy)
++            if d <= 1e-9 or d >= r + VIA_APART:
++                continue                          # its centre on the pad, or clear of it
++            if 2 * math.sqrt(max(r * r - d * d, 0.0)) < VIA_CHORD:
++                return False
++            continue
++        if d >= r + r2 + VIA_APART or d <= abs(r - r2):
++            continue
++        q = (-d + r - r2) * (-d - r + r2) * (-d + r + r2) * (d + r + r2)
++        if q <= 0 or math.sqrt(q) / d < VIA_CHORD:
++            return False
++    return True
++
++
+ def _grow(RS, R, i, idx):
+     """Grow via item i of a rail to TRUNK_VIA where the copper round it allows on every layer (exact: other nets' copper
+     at the clearance, hole to hole, the In2 lines' via ban); returns the via's item index (new or the same) or None."""
+@@ -1138,6 +1175,8 @@ def _grow(RS, R, i, idx):
+         return None
+     if not all(RS._clear_of(copper[L], net, (x, y), (x, y), r + RR.CLEAR) for L in range(RR.NL)):
+         return None
++    if not all(_apart_or_merged(copper[L], net, x, y, r) for L in range(RR.NL)):
++        return None
+     R._kill(i)
+     R.via(net, x, y, size=TRUNK_VIA)
+     j = len(R.items) - 1

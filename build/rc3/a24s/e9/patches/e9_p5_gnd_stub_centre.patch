@@ -1,0 +1,17 @@
+diff --git a/gen/railplan.py b/gen/railplan.py
+index e9a56fc..b2bed2d 100644
+--- a/gen/railplan.py
++++ b/gen/railplan.py
+@@ -821,7 +821,11 @@ def _spot_near(R, net, it, box, width, maxd):
+         path.reverse()
+         ck = g.k(x0, y0)                           # from the pad's centre, as _via_spot (no corner-only joins)
+         if ck in it.cells[L] and path[0][1] != ck and not g.keep[L][ck]:
+-            path.insert(0, (L, ck))
++            # (E9, agent 23f, 2026-12-18) and straight from it to the first cell outside the pad: the search starts from
++            # every cell of the pad, so its path began at the cell where it left, often a corner, and the stub from the
++            # centre ran to that corner and turned there.  rp18's plan: C1075.2's ground stub left by the corner beside
++            # C1075.1 (+1V2_VCCA), and B.Cu's ground fill met it there in a 0.079 mm neck.
++            path = [(L, ck)] + [q for q in path if q[1] not in it.cells[L]]
+         return path, g.pos(best[1])
+     finally:
+         R.drop_ids(lifted)

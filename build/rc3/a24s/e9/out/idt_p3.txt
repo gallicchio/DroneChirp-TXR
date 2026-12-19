@@ -1,0 +1,44 @@
+== cmp_items control (fd4ca5b9) vs p3 (fde53bda6c68)
+items: A 14082, B 14085
+  segment        A   9422  B   9424
+  via            A   2554  B   2555
+only in A: 6 items; only in B: 9 items
+  only A: footprint  Net-(D401-A1)                            x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND top                                  x1
+  only B: footprint  Net-(D401-A1)                            x1
+  only B: segment    GND                                      x2
+  only B: via        GND                                      x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND top                                  x1
+exit 1
+== sigdiff control vs p3
+lines 19678 / 19681; only in A 8, only in B 11
+ - by kind/net: fill  5, pad  2, fp  1
+ + by kind/net: fill  5, pad  2, track GND 2, fp  1, via GND 1
+ changed copper/parts span x 75.00-76.60, y 240.40-242.00 (page mm)
+  - fill 'GND In2' GND In2.Cu islands8 831604b0a612
+  - fill 'GND In4' GND In4.Cu islands75 c6a61c2e95d4
+  - fill 'GND In5' GND In5.Cu islands17 6a27a5eb8317
+  - fill 'GND bottom' GND B.Cu islands54 409d8ea4af60
+  - fill 'GND top' GND F.Cu islands71 c2bf14ff986d
+  - fp R405 R_0402_1005Metric (75.000,240.910) r-90.0 F.Cu dnp1 [Datasheet=;Description=;KiLib_Generator=SMD_2terminal_chip_molded;LCSC=C25120;MPN=0402WGF499JTCE;Value=49.9]
+  - pad R405.1 Net-(D401-A1) (75.000,240.400)
+  - pad R405.2 GND (75.000,241.420)
+  + fill 'GND In2' GND In2.Cu islands8 531c1e3210ef
+  + fill 'GND In4' GND In4.Cu islands75 fa88a3b7c5ed
+  + fill 'GND In5' GND In5.Cu islands17 dfdce719719a
+  + fill 'GND bottom' GND B.Cu islands54 6a5fdd9d0306
+  + fill 'GND top' GND F.Cu islands71 d0467e0fe3cf
+  + fp R405 R_0402_1005Metric (76.000,240.910) r-90.0 F.Cu dnp1 [Datasheet=;Description=;KiLib_Generator=SMD_2terminal_chip_molded;LCSC=C25120;MPN=0402WGF499JTCE;Value=49.9]
+  + pad R405.1 Net-(D401-A1) (76.000,240.400)
+  + pad R405.2 GND (76.000,241.420)
+  + track GND F.Cu (76.000,241.400) (76.200,241.600) w0.250
+  + track GND F.Cu (76.200,241.600) (76.600,242.000) w0.250
+  + via GND (76.600,242.000) d0.450/0.250 F.Cu-B.Cu

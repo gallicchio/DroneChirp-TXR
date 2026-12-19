@@ -1,0 +1,11 @@
+gate: control 43, variant 41;  by type: clearance 6->6, connection_width 18->18, copper_edge_clearance 2->0, footprint_symbol_field_mismatch 11->11, isolated_copper 1->1, items_not_allowed 5->5
+  removed: connection_width B.Cu 0.1018 | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45)
+  removed: connection_width F.Cu 0.0290 | Track [+3V3] on F.Cu, length 0.6657 mm (52.10,103.35) ; Track [+3V3] on F.Cu, length 0.7625 mm (51.34,103.35)
+  removed: connection_width F.Cu 0.0642 | Track [VIN_CD] on F.Cu, length 0.8485 mm (52.70,45.40) ; Via [VIN_CD] on F.Cu - B.Cu (53.08,45.23)
+  removed: connection_width F.Cu 0.0790 | Track [+3V3] on F.Cu, length 0.5657 mm (48.20,85.40) ; Via [+3V3] on F.Cu - B.Cu (48.60,85.80)
+  removed: copper_edge_clearance  0.0000 | Pad 1 [Net-(D401-A1)] of R405 on F.Cu (75.00,240.40) ; Rectangle on Edge.Cuts (65.00,238.30)
+  removed: copper_edge_clearance  0.0000 | Pad 2 [GND] of R405 on F.Cu (75.00,241.42) ; Rectangle on Edge.Cuts (65.00,238.30)
+  added: connection_width B.Cu 0.1018 | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+  added: connection_width F.Cu 0.0290 | Track [+3V3] on F.Cu, length 0.2000 mm (52.40,103.10) ; Track [+3V3] on F.Cu, length 0.6657 mm (52.10,103.35)
+  added: connection_width F.Cu 0.0642 | Track [VIN_CD] on F.Cu, length 0.3000 mm (52.70,45.70) ; Track [VIN_CD] on F.Cu, length 1.2500 mm (52.00,44.60)
+  added: connection_width F.Cu 0.0790 | Track [+3V3] on F.Cu, length 0.5657 mm (48.20,85.40) ; Via [+3V3] on F.Cu - B.Cu (49.20,85.80)

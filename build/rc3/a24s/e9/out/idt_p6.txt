@@ -1,0 +1,68 @@
+== cmp_items control (fd4ca5b9) vs p6 (595a536e9cd0)
+items: A 14082, B 14081
+  segment        A   9422  B   9421
+only in A: 15 items; only in B: 14 items
+  only A: segment    +5V_HEAT                                 x1
+  only A: via        +2V5_SMP                                 x1
+  only A: via        +3V3                                     x1
+  only A: via        +5V_HEAT                                 x1
+  only A: via        /Power: drone input, 5 V, 3.3 V, the FPG x1
+  only A: zone       +3V3 In4.Cu 2                            x1
+  only A: zone       +3V3_RF In4.Cu 5                         x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND plane                                x1
+  only A: zone       GND plane In3                            x1
+  only A: zone       GND plane In6                            x1
+  only A: zone       GND top                                  x1
+  only B: via        +2V5_SMP                                 x1
+  only B: via        +3V3                                     x1
+  only B: via        +5V_HEAT                                 x1
+  only B: via        /Power: drone input, 5 V, 3.3 V, the FPG x1
+  only B: zone       +3V3 In4.Cu 2                            x1
+  only B: zone       +3V3_RF In4.Cu 5                         x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND plane                                x1
+  only B: zone       GND plane In3                            x1
+  only B: zone       GND plane In6                            x1
+  only B: zone       GND top                                  x1
+exit 1
+== sigdiff control vs p6
+lines 19678 / 19677; only in A 15, only in B 14
+ - by kind/net: fill  10, track +5V_HEAT 1, via +2V5_SMP 1, via +3V3 1, via +5V_HEAT 1, via /Power: 1
+ + by kind/net: fill  10, via +2V5_SMP 1, via +3V3 1, via +5V_HEAT 1, via /Power: 1
+ changed copper/parts span x 31.20-64.38, y 45.23-182.58 (page mm)
+  - fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 9d55cae7f474
+  - fill '+3V3_RF In4.Cu 5' +3V3_RF In4.Cu islands1 52be7f925c71
+  - fill 'GND In2' GND In2.Cu islands8 831604b0a612
+  - fill 'GND In4' GND In4.Cu islands75 c6a61c2e95d4
+  - fill 'GND In5' GND In5.Cu islands17 6a27a5eb8317
+  - fill 'GND bottom' GND B.Cu islands54 409d8ea4af60
+  - fill 'GND plane In3' GND In3.Cu islands3 4fb5ae70fa5c
+  - fill 'GND plane In6' GND In6.Cu islands3 f6cb997c7e8c
+  - fill 'GND plane' GND In1.Cu islands1 9920e22b6dec
+  - fill 'GND top' GND F.Cu islands71 c2bf14ff986d
+  - track +5V_HEAT B.Cu (31.200,148.950) (31.200,149.200) w0.150
+  - via +2V5_SMP (64.384,182.584) d0.600/0.300 F.Cu-B.Cu
+  - via +3V3 (49.200,85.800) d0.600/0.300 F.Cu-B.Cu
+  - via +5V_HEAT (31.200,148.950) d0.600/0.300 F.Cu-B.Cu
+  - via /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD (53.083,45.225) d0.600/0.300 F.Cu-B.Cu
+  + fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 398e94755c97
+  + fill '+3V3_RF In4.Cu 5' +3V3_RF In4.Cu islands1 d46cfb77d74c
+  + fill 'GND In2' GND In2.Cu islands8 7b6ad8cf9ecb
+  + fill 'GND In4' GND In4.Cu islands75 090eaf10ba4b
+  + fill 'GND In5' GND In5.Cu islands17 2915639b24e5
+  + fill 'GND bottom' GND B.Cu islands54 d4f52d103661
+  + fill 'GND plane In3' GND In3.Cu islands3 6961896a5751
+  + fill 'GND plane In6' GND In6.Cu islands3 ad3b3b33501f
+  + fill 'GND plane' GND In1.Cu islands1 bfc9561f1757
+  + fill 'GND top' GND F.Cu islands71 4dceb848bdef
+  + via +2V5_SMP (64.384,182.584) d0.450/0.250 F.Cu-B.Cu
+  + via +3V3 (49.200,85.800) d0.450/0.250 F.Cu-B.Cu
+  + via +5V_HEAT (31.200,148.950) d0.450/0.250 F.Cu-B.Cu
+  + via /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD (53.083,45.225) d0.450/0.250 F.Cu-B.Cu

@@ -1983,3 +1983,27 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
 - Pruned: .pkl, neg.kicad_pcb and stamps of the rework runs, .pkl of s5/s6 and p_on/p_off; the patch tree removed
   (r1t, r2t moved to e8/patch/rework_out with its recipe and the two patched files). e8 699 MB, 0 symlinks. Ledger: no
   e8 line RUNNING. ECP5 untouched.
+
+## 18:1x (2026-12-18) E10: the pod's walled-set stage ported into the ECP5's rework (the coordinator's ticket)
+- Base ECP5 db69cb1 (E8 installed: rework import fix ec9b2bb2). Trees: e10/DroneChirp-ECP5 (the port) and
+  e10/pristine/DroneChirp-ECP5 (db69cb1 as is), each its own git root (git init, no commit), 0 symlinks (e10/setup.sh).
+  db69cb1 differs from 89b6300 in gen/board.py (a BGA_EXITS rule area beside BGA_FANOUT), gen/project.py
+  (min_connection 0.127 + a DRU rule) and gen/rework.py: so a board from db69cb1 has two more rule-area zone blocks than
+  498b7816 (built at 89b6300). Hence two identity runs at once: p1t (pristine db69cb1) and i1t (the port, flag off),
+  both r1t again from s4 with DRONECHIRP_REWORK_SRC_COPPER=1; i1t vs 498b7816 by copper_cmp, and i1t vs p1t.
+- Port: e10/patches/e10_walled_sets.patch (md5 ecd86f73 at 18:2x; applies to db69cb1's gen/):
+  gen/walled.py (new, the pod's gen/negotiate.py renamed, knobs DRONECHIRP_WALLED_*; vias by the net's via class),
+  gen/router.py (Grid.route soft=), gen/routing.py (soft passed into route_net's two searches and route_between's; the
+  lay hook _soft_path in both lay branches), gen/routes.py (DRONECHIRP_REWORK_WALLED, default 0, and walled_step after
+  the repair, on R.rework_named), gen/rework.py (R.rework_named = the step's named nets). freeze_vias, routed_copper,
+  rip, restore, walls, region: already in the ECP5's routing.py, identical to the pod's (restore also tells svia).
+- Synthetic test (e10/test/test_walled.py, a two-net channel): routed in order B is walled in; negotiated 1 -> 0 in
+  pieces, kept; soft=None gives the same path; an undone negotiation restores the grid, via bans and copper exactly.
+- PGIDs: p1t driver 286849 / build 286898 (core 20, 18:16); i1t driver 288455 / build 288509 (core 21, 18:22).
+- **Keep/stop rule, stated 18:2x before any result:** each step from the last kept board (first s4, 207151c2), at most
+  15 nets named, with DRONECHIRP_REWORK_SRC_COPPER=1 and DRONECHIRP_REWORK_WALLED=1, seed 4, the campaign's settings.
+  Kept only if route_kicad_pieces --base <input's pieces.json> exits 0 (no net with more links, the ratsnest no higher),
+  route_drc_gate --base <input's gate.json> exits 0 (no item the input lacks) and four.py exits 0. A step gains
+  nothing if it is not kept (or kept with no net fewer). Every run judged against an input counts as a step, a parallel
+  one too. Stop after 6 steps, or after two in a row gaining nothing. Step 1: the three sets that swapped (U412-AIN3,
+  CML_SNS_A; PHY_RX_CTL, ETH_RXD1, ETH_RXD2; SM_VT, R523-Pad1, THERM_N); then the rest at 15 a step.

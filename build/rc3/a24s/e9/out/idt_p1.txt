@@ -1,0 +1,53 @@
+== cmp_items control (fd4ca5b9) vs p1 (359c3e98e51e)
+items: A 14082, B 14082
+only in A: 11 items; only in B: 11 items
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: footprint  /Signal: clock, retiming, output chains/ x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only B: footprint  /Signal: clock, retiming, output chains/ x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+exit 1
+== sigdiff control vs p1
+lines 19678 / 19678; only in A 11, only in B 11
+ - by kind/net: fp  11
+ + by kind/net: fp  11
+ changed copper/parts span x 35.00-105.75, y 103.60-227.75 (page mm)
+  - fp J1003 MMCX_BWMMCX-KE_Vertical (83.600,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=TX2_P]
+  - fp J1004 MMCX_BWMMCX-KE_Vertical (89.000,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=TX2_N]
+  - fp J106 MMCX_BWMMCX-KE_Vertical (86.500,161.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=REFCLK TP]
+  - fp J1402 MMCX_BWMMCX-KE_Vertical (61.000,204.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=REF TP]
+  - fp J1403 MMCX_BWMMCX-KE_Vertical (35.000,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=CLK TP]
+  - fp J1404 MMCX_BWMMCX-KE_Vertical (35.500,159.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=FF A TP]
+  - fp J1405 MMCX_BWMMCX-KE_Vertical (105.750,162.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=FF B TP]
+  - fp J1406 MMCX_BWMMCX-KE_Vertical (35.000,226.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=OUT A TP]
+  - fp J1407 MMCX_BWMMCX-KE_Vertical (105.000,227.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=OUT B TP]
+  - fp J702 MMCX_BWMMCX-KE_Vertical (56.500,153.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=GNSS 1 TP]
+  - fp J802 MMCX_BWMMCX-KE_Vertical (105.500,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=GNSS 2 TP]
+  + fp J1003 MMCX_BWMMCX-KE_Vertical (83.600,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=TX2_P]
+  + fp J1004 MMCX_BWMMCX-KE_Vertical (89.000,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=TX2_N]
+  + fp J106 MMCX_BWMMCX-KE_Vertical (86.500,161.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=REFCLK TP]
+  + fp J1402 MMCX_BWMMCX-KE_Vertical (61.000,204.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=REF TP]
+  + fp J1403 MMCX_BWMMCX-KE_Vertical (35.000,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=CLK TP]
+  + fp J1404 MMCX_BWMMCX-KE_Vertical (35.500,159.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=FF A TP]
+  + fp J1405 MMCX_BWMMCX-KE_Vertical (105.750,162.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=FF B TP]
+  + fp J1406 MMCX_BWMMCX-KE_Vertical (35.000,226.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=OUT A TP]
+  + fp J1407 MMCX_BWMMCX-KE_Vertical (105.000,227.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=OUT B TP]
+  + fp J702 MMCX_BWMMCX-KE_Vertical (56.500,153.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=GNSS 1 TP]
+  + fp J802 MMCX_BWMMCX-KE_Vertical (105.500,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=GNSS 2 TP]

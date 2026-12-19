@@ -1,0 +1,49 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index 6419e3b..4267811 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -3795,6 +3795,9 @@ def gnss_keepouts(R, pads):
+         len(victims), nseg, len(band), len(chan), len(jack))
+ 
+ 
++FID_VIA_MARGIN = 0.35         # mm: the largest via's land radius (0.6 mm trunk vias) and the grid's half pitch
++
++
+ def plan_and_route(R, pads, planned_only=False, rework=None):
+     """Everything from the pours to the last widened rail; returns a dict of counts.  rework=(SRC, [nets]): the plan,
+     then SRC's router copper put back but for those nets (gen/rework.py), then the router for what is left."""
+@@ -3805,6 +3808,18 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
+         R.keepout(x - 1.5, y - 1.5, x + 1.5, y + 1.5, [0, 2], via=True)  # a fiducial: bare laminate round its dot (both sides)
+     for x, y, side in getattr(PL, "LOCAL_FIDUCIALS", ()):   # (ECP5 layout agent 12) a local one: its face, and no via
+         R.keepout(x - 1.5, y - 1.5, x + 1.5, y + 1.5, [0] if side == "F" else [2], via=True)
++    # (E9, agent 23f, 2026-12-18) the keep-outs above hold centre lines and via centres, and gen/board.marks' rule area
++    # (KiCad's: radius 1.5 mm) holds copper.  rp18's plan had three 0.45 mm vias 1.65 mm from a local fiducial's centre
++    # (GND x2 from Router.fanout, VBUS_S from power_stitch), their lands 0.07 mm inside its circle, and +5V widened by
++    # Router.fatten to 1.5 mm with its centre line 0.07 mm off the square's corner, 0.05 mm inside.  So: no via centre
++    # within the circle plus FID_VIA_MARGIN, and the circle's cells (R.g.fid, by layer) for fatten's test at the new width.
++    R.g.fid = {}
++    for x, y, lays in [(x, y, (0, 2)) for x, y in PL.FIDUCIALS] + \
++            [(x, y, (0,) if s_ == "F" else (2,)) for x, y, s_ in getattr(PL, "LOCAL_FIDUCIALS", ())]:
++        for k in R.g._disc(x, y, 1.5 + FID_VIA_MARGIN):
++            R.g.novia[k] = 1
++        for L_ in lays:
++            R.g.fid.setdefault(L_, set()).update(R.g._disc(x, y, 1.5 + RR.PITCH * 0.6))
+     for x, y in getattr(_O, "LACING", ()):           # (Layout agent 11) the lacing holes, and the layer numbers' strip
+         k_ = _O.LACING_KEEP
+         R.keepout(x - k_, y - k_, x + k_, y + k_, list(range(RR.NL)), via=True)
+diff --git a/gen/routing.py b/gen/routing.py
+index de04ee7..3536253 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -1319,6 +1319,11 @@ class Router:
+                     g, kl, zl, me = self.g.g[(L, cls)], self.g.keep[L], self.g.zone[L], self.nid(net)
+                     if any(g[k] or kl[k] or (zl[k] and zl[k] != me) for k in cells):
+                         continue
++                    # (E9, agent 23f, 2026-12-18) and no fiducial's circle under the new width (gen/routes.plan_and_route,
++                    # R.g.fid): rp18's plan had +5V widened to 1.5 mm 0.05 mm into a local fiducial's rule area
++                    fid = getattr(self.g, "fid", {}).get(L)
++                    if fid and any(k in fid for k in self.g.shape_cells(("seg", a[0], a[1], b[0], b[1], 0.0), wn / 2)):
++                        continue
+                     it.obj.SetWidth(pcbnew.FromMM(wn))
+                     it.seg = (L, a, b, wn)
+                     it.stamp = self.g.obstacle(("seg", a[0], a[1], b[0], b[1], wn / 2), [L], max(R.CLEAR, self.net_clear.get(net, 0.0)))

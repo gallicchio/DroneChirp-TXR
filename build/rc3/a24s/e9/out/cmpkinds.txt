@@ -1,0 +1,14 @@
+p1     only A 11, only B 11;  by kind (A/B): footprint 11/11
+p2     only A 424, only B 452;  by kind (A/B): segment 353/381, via 51/51, zone 20/20
+p2b    only A 424, only B 452;  by kind (A/B): segment 353/381, via 51/51, zone 20/20
+p2a    only A 434, only B 462;  by kind (A/B): segment 363/391, via 51/51, zone 20/20
+p3     only A 6, only B 9;  by kind (A/B): footprint 1/1, segment 0/2, via 0/1, zone 5/5
+p4     only A 4, only B 3;  by kind (A/B): via 1/1, zone 3/2
+p5     only A 403, only B 453;  by kind (A/B): segment 352/392, via 36/46, zone 15/15
+p6     only A 15, only B 14;  by kind (A/B): segment 1/0, via 4/4, zone 10/10
+all    only A 613, only B 604;  by kind (A/B): footprint 12/12, segment 511/511, via 68/60, zone 22/21
+all_b  only A 613, only B 604;  by kind (A/B): footprint 12/12, segment 511/511, via 68/60, zone 22/21
+v2→p7      only A 38, only B 37;  by kind (A/B): segment 25/24, via 3/3, zone 10/10
+p6→p7      only A 33, only B 33;  by kind (A/B): segment 24/24, via 1/1, zone 8/8
+v2→all_c   only A 631, only B 622;  by kind (A/B): footprint 12/12, segment 530/530, via 67/59, zone 22/21
+all_b→all_c only A 30, only B 30;  by kind (A/B): segment 21/21, via 1/1, zone 8/8

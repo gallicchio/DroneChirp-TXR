@@ -751,3 +751,14 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 17:50 274322 e9_p7 ENDED rc=1 (TypeError in fatten's box; p7 a9d7e77a withdrawn)
 17:50 280520 e9_p7 (a24s/e9/run_var.sh p7: p6 + p7 aff40128, the track filter fixed; nice 19 taskset 27) RUNNING
 17:50 280542 e9_all_c (a24s/e9/run_var.sh all_c: p1 p2b p3 p4 p5 p6 p7 aff40128; nice 19 taskset 24) RUNNING
+18:16 286849 e10_p1t_driver (e10/pristine/rework_step.sh p1t: waits, then pieces/drc_gate --base s4, four; core 20) RUNNING
+18:16 286898 e10_p1t (route_rework.sh p1t in e10/pristine = ECP5 db69cb1 unpatched: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1; nice 19 ionice c3 taskset 20) RUNNING
+18:22 288455 e10_i1t_driver (e10/rework_step.sh i1t: waits, then pieces/drc_gate --base s4, four; core 21) RUNNING
+18:22 288509 e10_i1t (route_rework.sh i1t in e10 = db69cb1 + the walled-set port, flag off: r1t again from e8/s4 with DRONECHIRP_REWORK_SRC_COPPER=1, identity vs 498b7816; nice 19 ionice c3 taskset 21) RUNNING
+18:31 280520 e9_p7 ENDED rc=0 (pcb 584c371f; gate rerun 34 after the t0 rebuild)
+18:31 280542 e9_all_c ENDED rc=0 (pcb 7ca22a74; gate rerun 8)
+18:31 270026 e9_p2b ENDED rc=0 (17:45, gate 45); 270045 e9_all_b ENDED rc=0 (17:45, gate 9); 259183 e9_p2 chain ENDED rc=0 (17:39, gate 46). E9 builds all ended; scratch trees removed.
+18:32 291032 coord E9 identity (a24s/e9c/run.sh: ECP5 db69cb1 + p1 p2b p3-p7, --planned seed 4, cmp_items vs agent 23's all_c 7ca22a74, pcb_check --placement; nice 19 ionice c3) RUNNING
+19:10 291032 coord E9 identity: ended 19:09 (build a0b7a6d7 = agent 23's all_c item for item; its gate step failed on a path)
+19:10 297274 coord E9 gate (a24s/e9c/gate.sh: pcb_check --placement on a0b7a6d7; nice 19, kicad-cli via AppRunG) RUNNING
+19:10 297274 coord E9 gate: ended 19:10 (8 items, 0 parity, guard refusals 0)

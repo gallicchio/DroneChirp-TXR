@@ -1,0 +1,147 @@
+== cmp_items control (fd4ca5b9) vs all_b (78fffb139dab)
+items: A 14082, B 14073
+  via            A   2554  B   2546
+  zone           A    609  B    608
+only in A: 613 items; only in B: 604 items
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: footprint  /Signal: clock, retiming, output chains/ x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  Net-(D401-A1)                            x1
+  only A: segment    +1V2_HTX                                 x1
+  only A: segment    +2V5_AUX                                 x1
+  only A: segment    +2V5_SMP                                 x2
+  only A: segment    +3V3                                     x369
+  only A: segment    +3V3_DLY                                 x2
+  only A: segment    +3V3_ETH                                 x21
+  only A: segment    +5V                                      x10
+  only A: segment    +5V_HEAT                                 x3
+  only A: segment    +VIN_BUCK                                x17
+  only A: segment    /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: segment    /P2C_CLK_N                               x3
+  only A: segment    /Power: drone input, 5 V, 3.3 V, the FPG x2
+  only A: segment    GND                                      x79
+  only A: via        +2V5_SMP                                 x2
+  only A: via        +3V3                                     x41
+  only A: via        +3V3_ETH                                 x3
+  only A: via        +5V                                      x4
+  only A: via        +5V_HEAT                                 x3
+  only A: via        +VIN_BUCK                                x1
+  only A: via        /Heaters and sensors/HEAT1_S3            x1
+  only A: via        /P2C_CLK_N                               x1
+  only A: via        /Power: drone input, 5 V, 3.3 V, the FPG x1
+  only A: via        /Power: drone input, 5 V, 3.3 V, the FPG x1
+  only A: via        GND                                      x10
+  only A: zone       +2V5_CML In4.Cu                          x1
+  only A: zone       +2V5_CML In4.Cu 1                        x1
+  only A: zone       +2V5_SMP In4.Cu                          x1
+  only A: zone       +2V5_SMP In4.Cu 2                        x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only B: footprint  /Signal: clock, retiming, output chains/ x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  Net-(D401-A1)                            x1
+  only B: segment    +1V2_HTX                                 x1
+  only B: segment    +2V5_AUX                                 x1
+  only B: segment    +2V5_SMP                                 x2
+  only B: segment    +3V3                                     x394
+exit 1
+== sigdiff control vs all_b
+lines 19678 / 19668; only in A 608, only in B 598
+ - by kind/net: track +3V3 366, track GND 79, via +3V3 41, fill  22, track +3V3_ETH 17, track +VIN_BUCK 17, fp  12, track +5V 10, via GND 9, via +5V 4, track +5V_HEAT 3, track /P2C_CLK_N 3, via +3V3_ETH 3, via +5V_HEAT 3, pad  2, track +2V5_SMP 2, track +3V3_DLY 2, track /Power: 2, via +2V5_SMP 2, via /Power: 2, track +1V2_HTX 1, track +2V5_AUX 1, track /FPGA: 1, via +VIN_BUCK 1, via /Heaters 1
+ + by kind/net: track +3V3 391, track GND 62, via +3V3 38, fill  21, track +3V3_ETH 14, track +5V 13, fp  12, track +VIN_BUCK 10, via GND 7, via +5V 6, track +5V_HEAT 3, track /P2C_CLK_N 3, via +5V_HEAT 3, pad  2, track +2V5_SMP 2, track +3V3_DLY 2, track /FPGA: 2, via +2V5_SMP 2, track +1V2_HTX 1, track +2V5_AUX 1, via /Heaters 1, via /P2C_CLK_N 1, via /Power: 1
+ changed copper/parts span x 30.40-109.60, y 20.50-249.50 (page mm)
+  - fill '+2V5_CML In4.Cu 1' +2V5_CML In4.Cu islands1 15c6ce9f61d5
+  - fill '+2V5_CML In4.Cu' +2V5_CML In4.Cu islands1 fa4dbd088db6
+  - fill '+2V5_SMP In4.Cu 2' +2V5_SMP In4.Cu islands1 b640c3f8f76a
+  - fill '+2V5_SMP In4.Cu 3' +2V5_SMP In4.Cu islands1 744f4b76d3c5
+  - fill '+2V5_SMP In4.Cu 4' +2V5_SMP In4.Cu islands1 4a2d0cfb4044
+  - fill '+2V5_SMP In4.Cu' +2V5_SMP In4.Cu islands1 c39ef035c96d
+  - fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 9d55cae7f474
+  - fill '+3V3 In4.Cu' +3V3 In4.Cu islands2 f08921f5465a
+  - fill '+3V3_DLY In4.Cu' +3V3_DLY In4.Cu islands1 3968d75d6f56
+  - fill '+3V3_RF In4.Cu 3' +3V3_RF In4.Cu islands1 33b01b4a9744
+  - fill '+3V3_RF In4.Cu 4' +3V3_RF In4.Cu islands1 b359770f6ad9
+  - fill '+3V3_RF In4.Cu 5' +3V3_RF In4.Cu islands1 52be7f925c71
+  - fill '+3V3_RF In4.Cu' +3V3_RF In4.Cu islands1 7a8d614d3116
+  - fill 'GND In2' GND In2.Cu islands8 831604b0a612
+  - fill 'GND In4' GND In4.Cu islands75 c6a61c2e95d4
+  - fill 'GND In5' GND In5.Cu islands17 6a27a5eb8317
+  - fill 'GND bottom' GND B.Cu islands54 409d8ea4af60
+  - fill 'GND plane In3' GND In3.Cu islands3 4fb5ae70fa5c
+  - fill 'GND plane In6' GND In6.Cu islands3 f6cb997c7e8c
+  - fill 'GND plane' GND In1.Cu islands1 9920e22b6dec
+  - fill 'GND top' GND F.Cu islands71 c2bf14ff986d
+  - fill 'Net-(Q501-D) B.Cu collector pour Q501' Net-(Q501-D) B.Cu islands1 f593fd6d48ea
+  - fp J1003 MMCX_BWMMCX-KE_Vertical (83.600,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=TX2_P]
+  - fp J1004 MMCX_BWMMCX-KE_Vertical (89.000,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=TX2_N]
+  - fp J106 MMCX_BWMMCX-KE_Vertical (86.500,161.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=REFCLK TP]
+  - fp J1402 MMCX_BWMMCX-KE_Vertical (61.000,204.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=REF TP]
+  - fp J1403 MMCX_BWMMCX-KE_Vertical (35.000,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=CLK TP]
+  - fp J1404 MMCX_BWMMCX-KE_Vertical (35.500,159.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=FF A TP]
+  - fp J1405 MMCX_BWMMCX-KE_Vertical (105.750,162.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=FF B TP]
+  - fp J1406 MMCX_BWMMCX-KE_Vertical (35.000,226.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=OUT A TP]
+  - fp J1407 MMCX_BWMMCX-KE_Vertical (105.000,227.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=OUT B TP]
+  - fp J702 MMCX_BWMMCX-KE_Vertical (56.500,153.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=GNSS 1 TP]
+  - fp J802 MMCX_BWMMCX-KE_Vertical (105.500,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Value=GNSS 2 TP]
+  - fp R405 R_0402_1005Metric (75.000,240.910) r-90.0 F.Cu dnp1 [Datasheet=;Description=;KiLib_Generator=SMD_2terminal_chip_molded;LCSC=C25120;MPN=0402WGF499JTCE;Value=49.9]
+  - pad R405.1 Net-(D401-A1) (75.000,240.400)
+  - pad R405.2 GND (75.000,241.420)
+  - track +1V2_HTX In4.Cu (79.600,92.600) (79.600,93.400) w0.400
+  - track +2V5_AUX In4.Cu (76.939,97.539) (78.000,98.600) w0.300
+  - track +2V5_SMP In2.Cu (62.800,110.400) (63.500,110.400) w0.200
+  - track +2V5_SMP In4.Cu (62.800,110.400) (63.500,110.400) w0.200
+  + fill '+2V5_CML In4.Cu 1' +2V5_CML In4.Cu islands1 35069d20ae8b
+  + fill '+2V5_CML In4.Cu' +2V5_CML In4.Cu islands1 d57215183111
+  + fill '+2V5_SMP In4.Cu 2' +2V5_SMP In4.Cu islands1 8eeabdc2b27e
+  + fill '+2V5_SMP In4.Cu 3' +2V5_SMP In4.Cu islands1 cd5a6762be47
+  + fill '+2V5_SMP In4.Cu 4' +2V5_SMP In4.Cu islands1 3f62d9c3fe4e
+  + fill '+2V5_SMP In4.Cu' +2V5_SMP In4.Cu islands1 961224c71805
+  + fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 9f60bd4d201c
+  + fill '+3V3 In4.Cu' +3V3 In4.Cu islands2 80d336b9bbe5
+  + fill '+3V3_DLY In4.Cu' +3V3_DLY In4.Cu islands1 c216dda631f3
+  + fill '+3V3_RF In4.Cu 4' +3V3_RF In4.Cu islands1 c3e773413fdf
+  + fill '+3V3_RF In4.Cu 5' +3V3_RF In4.Cu islands1 d46cfb77d74c
+  + fill '+3V3_RF In4.Cu' +3V3_RF In4.Cu islands1 85a23bcea349
+  + fill 'GND In2' GND In2.Cu islands8 94f16ae5ff70
+  + fill 'GND In4' GND In4.Cu islands75 7022b4452bc9
+  + fill 'GND In5' GND In5.Cu islands17 a55782c3d2f8
+  + fill 'GND bottom' GND B.Cu islands51 5d054f304823
+  + fill 'GND plane In3' GND In3.Cu islands3 11336edd239d
+  + fill 'GND plane In6' GND In6.Cu islands3 4436308fcffe
+  + fill 'GND plane' GND In1.Cu islands1 1db36fc110c3
+  + fill 'GND top' GND F.Cu islands71 0a63d9d7d2d0
+  + fill 'Net-(Q501-D) B.Cu collector pour Q501' Net-(Q501-D) B.Cu islands1 899f88c4c84b
+  + fp J1003 MMCX_BWMMCX-KE_Vertical (83.600,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=TX2_P]
+  + fp J1004 MMCX_BWMMCX-KE_Vertical (89.000,103.600) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=TX2_N]
+  + fp J106 MMCX_BWMMCX-KE_Vertical (86.500,161.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=REFCLK TP]
+  + fp J1402 MMCX_BWMMCX-KE_Vertical (61.000,204.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=REF TP]
+  + fp J1403 MMCX_BWMMCX-KE_Vertical (35.000,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=CLK TP]
+  + fp J1404 MMCX_BWMMCX-KE_Vertical (35.500,159.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=FF A TP]
+  + fp J1405 MMCX_BWMMCX-KE_Vertical (105.750,162.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=FF B TP]
+  + fp J1406 MMCX_BWMMCX-KE_Vertical (35.000,226.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=OUT A TP]
+  + fp J1407 MMCX_BWMMCX-KE_Vertical (105.000,227.750) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=OUT B TP]
+  + fp J702 MMCX_BWMMCX-KE_Vertical (56.500,153.500) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=GNSS 1 TP]
+  + fp J802 MMCX_BWMMCX-KE_Vertical (105.500,152.000) r0.0 F.Cu dnp0 [Datasheet=;Description=;LCSC=C5137198;MPN=BWMMCX-KE;Production=DNP;Value=GNSS 2 TP]
+  + fp R405 R_0402_1005Metric (76.000,240.910) r-90.0 F.Cu dnp1 [Datasheet=;Description=;KiLib_Generator=SMD_2terminal_chip_molded;LCSC=C25120;MPN=0402WGF499JTCE;Value=49.9]
+  + pad R405.1 Net-(D401-A1) (76.000,240.400)
+  + pad R405.2 GND (76.000,241.420)
+  + track +1V2_HTX In4.Cu (79.600,92.600) (79.600,93.400) w0.600
+  + track +2V5_AUX In4.Cu (76.939,97.539) (78.000,98.600) w0.200
+  + track +2V5_SMP In2.Cu (63.150,109.794) (63.500,110.400) w0.200
+  + track +2V5_SMP In4.Cu (63.150,109.794) (63.500,110.400) w0.200
+  + track +3V3 B.Cu (35.900,246.000) (36.000,246.200) w0.150

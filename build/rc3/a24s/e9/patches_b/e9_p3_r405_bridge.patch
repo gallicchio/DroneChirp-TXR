@@ -1,0 +1,13 @@
+diff --git a/hardware/placement.json b/hardware/placement.json
+index d5ecac5..ee8a3d8 100644
+--- a/hardware/placement.json
++++ b/hardware/placement.json
+@@ -4872,7 +4872,7 @@
+    "B"
+   ],
+   "R405": [
+-   45.0,
++   46.0,
+    143.91,
+    270.0,
+    "F"

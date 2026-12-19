@@ -1,0 +1,9 @@
+2026-12-18 18:32:11 tree  5 files changed, 293 insertions(+), 6 deletions(-); symlinks 0; md5 1f28fed7 16db590d 897f0ccf a27a7a68 cd63a206 
+2026-12-18 18:32:11 start build
+2026-12-18 19:09:00 end build rc=0 a0b7a6d72698
+2026-12-18 19:09:00 cmp_items vs agent all_c rc=0: items: A 14073, B 14073 only in A: 0 items; only in B: 0 items 
+2026-12-18 19:09:01 start gate
+2026-12-18 19:09:01 end gate rc=1: 
+2026-12-18 19:09:01 done
+2026-12-18 19:09:57 start gate (gate.sh)
+2026-12-18 19:10:24 end gate rc=1: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net; guard refusals 0

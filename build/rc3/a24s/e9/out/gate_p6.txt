@@ -1,0 +1,10 @@
+gate: control 43, variant 36;  by type: clearance 6->6, connection_width 18->11, copper_edge_clearance 2->2, footprint_symbol_field_mismatch 11->11, isolated_copper 1->1, items_not_allowed 5->5
+  removed: connection_width F.Cu 0.0642 | Track [VIN_CD] on F.Cu, length 0.8485 mm (52.70,45.40) ; Via [VIN_CD] on F.Cu - B.Cu (53.08,45.23)
+  removed: connection_width F.Cu 0.0790 | Track [+3V3] on F.Cu, length 0.5657 mm (48.20,85.40) ; Via [+3V3] on F.Cu - B.Cu (48.60,85.80)
+  removed: connection_width F.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  removed: connection_width In1.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  removed: connection_width In2.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  removed: connection_width In3.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  removed: connection_width In5.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  removed: connection_width In6.Cu 0.0790 | Via [+2V5_SMP] on F.Cu - B.Cu (63.96,182.16) ; Via [+2V5_SMP] on F.Cu - B.Cu (64.38,182.58)
+  added: connection_width F.Cu 0.0790 | Track [+3V3] on F.Cu, length 0.5000 mm (49.20,85.30) ; Via [+3V3] on F.Cu - B.Cu (48.60,85.80)

@@ -1,0 +1,20 @@
+  (U1505: 120 pads without a net, as expected (the eMMC's JEDEC NC/RFU balls))
+  connection_width                 18
+  footprint_symbol_field_mismatch  11
+  clearance                        6
+  items_not_allowed                5
+  copper_edge_clearance            2
+  isolated_copper                  1
+   - Items not allowed (keepout area 'fiducial')
+       (53.10, -25.90) Via [GND] on F.Cu - B.Cu
+   - Items not allowed (keepout area 'fiducial')
+       (34.80, -34.70) Via [GND] on F.Cu - B.Cu
+   - Items not allowed (keepout area 'fiducial')
+       (32.83, -33.32) Via [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_
+   - Items not allowed
+       (33.00, -31.40) Track [+5V] on F.Cu, length 1.1314 mm
+   - Items not allowed
+       (32.20, -32.20) Track [+5V] on F.Cu, length 1.1314 mm
+  (sheet: User 140 x 305 mm, outline corner at (30, 17), drill/place origin (30, 252.5))
+DRC (placement gate: planned copper only, unconnected items and track ends not counted): 43 items (32 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+pc.sh ctl_b exit 1; pcb fd4ca5b92286 (../e7b/idt/runs/v2/DroneChirp-ECP5.kicad_pcb); schematic frozen; guard refusals 0

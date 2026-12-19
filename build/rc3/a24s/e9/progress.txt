@@ -1,0 +1,54 @@
+2026-12-18 15:05:13 start trace pgid 237531
+2026-12-18 15:17:57 start p1 core 24 pgid 241278 patches: e9_p1_production_field.patch ( 1 file changed, 11 insertions(+), 4 deletions(-))
+2026-12-18 15:17:57 start p3 core 25 pgid 241279 patches: e9_p3_r405_bridge.patch ( 1 file changed, 1 insertion(+), 1 deletion(-))
+2026-12-18 15:28:52 start p2 core 26 pgid 244999 patches: e9_p2_fiducial_keepouts.patch ( 2 files changed, 14 insertions(+))
+2026-12-18 15:41:42 rebase: base b1251b3 (the coordinator's 15:40 note); a78c236 variants stopped, trees removed; patches_b/
+2026-12-18 15:41:45 start p1 core 24 pgid 249438 patches: e9_p1_production_field.patch ( 1 file changed, 11 insertions(+), 4 deletions(-))
+2026-12-18 15:41:46 start p2 core 25 pgid 249439 patches: e9_p2_fiducial_keepouts.patch ( 2 files changed, 14 insertions(+))
+2026-12-18 15:41:46 start p3 core 26 pgid 249440 patches: e9_p3_r405_bridge.patch ( 1 file changed, 1 insertion(+), 1 deletion(-))
+2026-12-18 15:42:59 end trace rc=0 2266 s 8476c3a2b97a
+2026-12-18 15:43:45 start all core 27 pgid 249441 patches: e9_p1_production_field.patch e9_p2_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch ( 5 files changed, 112 insertions(+), 6 deletions(-))
+2026-12-18 16:17:15 start all core 27 pgid 257145 patches: e9_p1_production_field.patch e9_p2_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch ( 5 files changed, 140 insertions(+), 6 deletions(-))
+2026-12-18 16:17:54 end all rc=1 39 s pcb 
+2026-12-18 16:17:54 gate all: 
+2026-12-18 16:19:54 start all core 27 pgid 257843 patches: e9_p1_production_field.patch e9_p2_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch ( 5 files changed, 140 insertions(+), 6 deletions(-))
+2026-12-18 16:19:54 end p2 rc=0 2288 s pcb 239efff0d26c
+2026-12-18 16:20:08 end p1 rc=0 2303 s pcb 359c3e98e51e
+2026-12-18 16:20:31 gate p2: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 46 items (35 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 16:21:05 gate p1: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 32 items (32 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 16:21:09 start p4 core 24 pgid 249438 patches: e9_p4_orphan_pours.patch ( 1 file changed, 42 insertions(+))
+2026-12-18 16:21:21 end p3 rc=0 2375 s pcb fde53bda6c68
+2026-12-18 16:21:34 start p5 core 25 pgid 249439 patches: e9_p5_gnd_stub_centre.patch ( 1 file changed, 5 insertions(+), 1 deletion(-))
+2026-12-18 16:21:55 gate p3: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 41 items (30 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 16:21:58 start p6 core 26 pgid 249440 patches: e9_p6_via_grow_apart.patch ( 1 file changed, 67 insertions(+))
+2026-12-18 16:22:53 p2's first form (all keep-outs in fatten at the new width) recorded as p2a (runs/p2a); p2 rewritten 2c8f95d7 (the fiducials' circles only); all restarted
+2026-12-18 16:22:56 start all core 27 pgid 259182 patches: e9_p1_production_field.patch e9_p2_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch ( 5 files changed, 146 insertions(+), 6 deletions(-))
+2026-12-18 16:59:49 end p4 rc=0 2320 s pcb 85177f69a96f
+2026-12-18 17:00:25 gate p4: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 42 items (31 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 17:00:31 end p6 rc=0 2313 s pcb 595a536e9cd0
+2026-12-18 17:00:35 end p5 rc=0 2341 s pcb a18b33e6df39
+2026-12-18 17:00:56 start p2 core 24 pgid 259183 patches: e9_p2_fiducial_keepouts.patch ( 2 files changed, 20 insertions(+))
+2026-12-18 17:01:03 gate p6: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 36 items (25 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 17:01:31 end all rc=0 2315 s pcb d3235b2a5605
+2026-12-18 17:01:37 gate p5: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 37 items (26 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 17:02:10 gate all: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 10 items (10 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 17:07:15 start p2b core 25 pgid 270026 patches: e9_p2b_fiducial_keepouts.patch ( 2 files changed, 25 insertions(+))
+2026-12-18 17:07:16 start all_b core 26 pgid 270045 patches: e9_p1_production_field.patch e9_p2b_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch ( 5 files changed, 151 insertions(+), 6 deletions(-))
+2026-12-18 17:25:21 start p7 core 27 pgid 274322 patches: e9_p6_via_grow_apart.patch e9_p7_fatten_apart.patch ( 2 files changed, 208 insertions(+))
+2026-12-18 17:38:52 end p2 rc=0 2276 s pcb 995a5b3b87d8
+2026-12-18 17:39:27 gate p2: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 46 items (35 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 17:39:42 start all_c core 24 pgid 274454 patches: e9_p1_production_field.patch e9_p2b_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch e9_p7_fatten_apart.patch ( 5 files changed, 292 insertions(+), 6 deletions(-))
+2026-12-18 17:45:09 end p2b rc=0 2274 s pcb 6a77ccd19436
+2026-12-18 17:45:27 end all_b rc=0 2291 s pcb 78fffb139dab
+2026-12-18 17:45:44 gate p2b: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 45 items (34 violations, 0 unconnected, 11 parity); 0 copper pads with no net
+2026-12-18 17:46:15 gate all_b: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 9 items (9 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 17:48:33 end p7 rc=1 1392 s pcb 
+2026-12-18 17:48:33 gate p7: 
+2026-12-18 17:50:09 start p7 core 27 pgid 280520 patches: e9_p6_via_grow_apart.patch e9_p7_fatten_apart.patch ( 2 files changed, 209 insertions(+))
+2026-12-18 17:50:10 start all_c core 24 pgid 280542 patches: e9_p1_production_field.patch e9_p2b_fiducial_keepouts.patch e9_p3_r405_bridge.patch e9_p4_orphan_pours.patch e9_p5_gnd_stub_centre.patch e9_p6_via_grow_apart.patch e9_p7_fatten_apart.patch ( 5 files changed, 293 insertions(+), 6 deletions(-))
+2026-12-18 18:25:41 end all_c rc=0 2131 s pcb 7ca22a746331
+2026-12-18 18:25:42 gate all_c: FileNotFoundError: [Errno 2] No such file or directory: '/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e9/t0/tools/pcb_check.py'
+2026-12-18 18:25:48 end p7 rc=0 2139 s pcb 584c371f80f4
+2026-12-18 18:25:48 gate p7: FileNotFoundError: [Errno 2] No such file or directory: '/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e9/t0/tools/pcb_check.py'
+2026-12-18 18:27:42 gate p7 (rerun after the t0 rebuild, pc.sh rc=0): DRC (placement gate: planned copper only, unconnected items and track ends not counted): 34 items (23 violations, 0 unconnected, 11 parity); 0 copper 
+2026-12-18 18:28:12 gate all_c (rerun after the t0 rebuild, pc.sh rc=0): DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pad

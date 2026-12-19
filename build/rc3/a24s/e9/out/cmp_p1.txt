@@ -1,0 +1,24 @@
+items: A 14082, B 14082
+only in A: 11 items; only in B: 11 items
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only A: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: footprint  /Signal: clock, retiming, output chains/ x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /FPGA: ECP5-5G, SDRAM, flash, configurat x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G0 x1
+  only B: footprint  /GNSS: front ends, samplers, RX muxes/G1 x1
+  only B: footprint  /Signal: clock, retiming, output chains/ x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1

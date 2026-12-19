@@ -6077,3 +6077,51 @@ build/frozen_hw_rp18 with RAILS_PLANNED=1 and in4_plan_v6.
   clearance items at their source (the gnd_pass stub leaving a pad by a corner cell).
 - **Open, to step 6:** +3V3_RF at U1405.14. The fan-out leaves a line but no via, and the rail plan's tap is
   walled in. It needs a fan-out via or a plan change.
+
+## 2026-12-18 19:11 - E9: the rp18 planned board's placement gate 43 -> 8, fixed at source (ECP5 30143d8)
+
+Pod agent 23's E9 (build/rc3/a24s/e9/E9_REPORT.md, cf6fa15e9337) traced the rp18 planned board's placement-gate
+items to their gen/ sources. The board had 43 items under v2: 18 connection_width, 11 parity, 6 clearance, 5
+items_not_allowed, 2 copper_edge_clearance and 1 isolated_copper.
+- **Seven patches** (e9/patches_b, against b1251b3). For each item, the patch named fixes the item's cause:
+  - p1 (27ba7155): the 11 parity items. gen/board.py copies Production with LCSC and MPN, so the DNP MMCX jacks
+    carry it.
+  - p2b (a2462ef1): the 5 keepout items. No via centre within 1.85 mm of a fiducial, no centre line within 1.7 mm on
+    its layers, and fatten may not widen into the 1.5 mm circle. p2 (2c8f95d7) is superseded: it left a +3V3_ETH line
+    0.04 mm inside a circle. p2a (aceca816) is rejected: it raised the gate to 46.
+  - p3 (c4155837): the 2 edge items. R405 moves from x 45 to 46; e86db5b had moved SMA_BRIDGES and left R405 on the
+    bridge's edge.
+  - p4 (adc907c0): the isolated item. After the router, drop_orphan_pours takes off a non-GND pour that no via, pad
+    or same-layer track of its net reaches. On rp18 that is only +3V3_RF In4.Cu 3.
+  - p5 (aa0274cb): the 0.079 mm GND sliver, a +3V3 0.029 neck and all 6 of E8's clearance items. They share one
+    cause: a gnd_pass stub left its pad by a corner cell toward the next pin. Its path is on one layer by
+    construction (railplan.py:819), so the cell-only filter is safe.
+  - p6 (ac221c47): +2V5_SMP x6 and VIN_CD. _grow grows a via only where its new land is apart from, or solidly
+    merged with, the net's other copper on every layer.
+  - p7 (aff40128, on p6): the +3V3 0.079 neck at R1534/R1535. Router.fatten applies the same rule to a widened line.
+    Against p6 it changes 33 items: 24 short lines one width step narrower (mostly 0.6 -> 0.4 mm, 0.1-1.1 mm long),
+    1 via and 8 fills.
+- **Agent 23's builds** (gen/board.py --planned, seed 4, E6's settings; gate = pcb_check --placement with
+  frozen_hw_rp18's schematics):
+  - Single patches: p1 32, p3 41, p4 42, p5 37, p6 36, p7 34.
+  - p2, p2b and p5 alone add +3V3 via pairs that _grow made tangent (p6 prevents them), and p5 alone adds an In4
+    tangent that p7 handles. **The patches install together.**
+  - **all_c (p1 p2b p3-p7): 8 items**, all connection_width and none new against the control. Every other type is 0.
+- **My identity check** (e9c/run.sh): ECP5 db69cb1 plus the seven patches, one --planned build with the same settings.
+  Its board (a0b7a6d7) equals agent 23's all_c (7ca22a74, built on b1251b3) item for item: 14,073 each, 0 on either
+  side only. My pcb_check --placement under guard.py gives 8 items, all connection_width, 0 parity, 0 guard refusals.
+  The patched files' md5s in the ECP5 equal my tree's (board.py 1f28fed7, routes.py 16db590d, routing.py 897f0ccf,
+  railplan.py a27a7a68, placement.json cd63a206).
+- **Installed:** ECP5 30143d8 (p1 p2b p3 p4 p5 p6 p7).
+- **Left, with the step that owns each:**
+  - step 6 / route_fix_necks: the 4 GND pour necks, the four same-net grazes (+2V5_CML 0.0876 at C298.1, +3V3 0.0473
+    at C1088.1, +3V3_RF 0.1119, GND 0.1018 at revb_copper's star at (70.5, 162.5)), and WDT_EN 0.1152, which is in the
+    neck gate but not in KiCad's list;
+  - E8 / step 6: the +3V3_RF open at U1405 (C1437.1 has no via).
+- **Notes for whoever runs the next route:**
+  - p2b and p5 move routed copper broadly on the planned board (424/452 and 403/453 items), so seed 4's E8 route
+    (207151c2) is not the route of this code. A fresh campaign is needed.
+  - DET_B_ADC loses one planned join (pad 2 at (65.00, 217.30)); the router routes it.
+  - drop_orphan_pours doesn't follow joins from zone to zone. On rp18's plan, the two pairs of same-net In4 zones
+    whose boxes touch (+2V5_SMP; +3V3_RF 1/4) each have their own copper and are kept. Read the build log's
+    "POURS DROPPED" line after each build.

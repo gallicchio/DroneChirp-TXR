@@ -1,0 +1,145 @@
+== cmp_items control (fd4ca5b9) vs p5 (a18b33e6df39)
+items: A 14082, B 14132
+  segment        A   9422  B   9462
+  via            A   2554  B   2564
+only in A: 403 items; only in B: 453 items
+  only A: segment    +1V2_HTX                                 x1
+  only A: segment    +2V5_SMP                                 x2
+  only A: segment    +3V3                                     x270
+  only A: segment    +3V3_DLY                                 x2
+  only A: segment    +5V                                      x8
+  only A: segment    /HEAT1_I                                 x1
+  only A: segment    GND                                      x68
+  only A: via        +2V5_SMP                                 x1
+  only A: via        +3V3                                     x28
+  only A: via        +5V                                      x4
+  only A: via        /HEAT1_I                                 x2
+  only A: via        /HEAT4_I                                 x1
+  only A: zone       +2V5_CML In4.Cu                          x1
+  only A: zone       +2V5_SMP In4.Cu 4                        x1
+  only A: zone       +3V3 In4.Cu                              x1
+  only A: zone       +3V3 In4.Cu 2                            x1
+  only A: zone       +3V3_DLY In4.Cu                          x1
+  only A: zone       +3V3_RF In4.Cu                           x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND plane                                x1
+  only A: zone       GND plane In3                            x1
+  only A: zone       GND plane In6                            x1
+  only A: zone       GND top                                  x1
+  only A: zone       Net-(Q501-D) B.Cu collector pour Q501    x1
+  only B: segment    +1V2_HTX                                 x1
+  only B: segment    +2V5_SMP                                 x2
+  only B: segment    +3V3                                     x315
+  only B: segment    +3V3_DLY                                 x2
+  only B: segment    +5V                                      x11
+  only B: segment    /HEAT1_I                                 x2
+  only B: segment    GND                                      x59
+  only B: via        +2V5_SMP                                 x1
+  only B: via        +3V3                                     x36
+  only B: via        +5V                                      x6
+  only B: via        /HEAT1_I                                 x2
+  only B: via        /HEAT4_I                                 x1
+  only B: zone       +2V5_CML In4.Cu                          x1
+  only B: zone       +2V5_SMP In4.Cu 4                        x1
+  only B: zone       +3V3 In4.Cu                              x1
+  only B: zone       +3V3 In4.Cu 2                            x1
+  only B: zone       +3V3_DLY In4.Cu                          x1
+  only B: zone       +3V3_RF In4.Cu                           x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND plane                                x1
+  only B: zone       GND plane In3                            x1
+  only B: zone       GND plane In6                            x1
+  only B: zone       GND top                                  x1
+  only B: zone       Net-(Q501-D) B.Cu collector pour Q501    x1
+exit 1
+== sigdiff control vs p5
+lines 19678 / 19728; only in A 403, only in B 453
+ - by kind/net: track +3V3 270, track GND 68, via +3V3 28, fill  15, track +5V 8, via +5V 4, track +2V5_SMP 2, track +3V3_DLY 2, via /HEAT1_I 2, track +1V2_HTX 1, track /HEAT1_I 1, via +2V5_SMP 1, via /HEAT4_I 1
+ + by kind/net: track +3V3 315, track GND 59, via +3V3 36, fill  15, track +5V 11, via +5V 6, track +2V5_SMP 2, track +3V3_DLY 2, track /HEAT1_I 2, via /HEAT1_I 2, track +1V2_HTX 1, via +2V5_SMP 1, via /HEAT4_I 1
+ changed copper/parts span x 30.40-109.60, y 20.50-249.50 (page mm)
+  - fill '+2V5_CML In4.Cu' +2V5_CML In4.Cu islands1 fa4dbd088db6
+  - fill '+2V5_SMP In4.Cu 4' +2V5_SMP In4.Cu islands1 4a2d0cfb4044
+  - fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 9d55cae7f474
+  - fill '+3V3 In4.Cu' +3V3 In4.Cu islands2 f08921f5465a
+  - fill '+3V3_DLY In4.Cu' +3V3_DLY In4.Cu islands1 3968d75d6f56
+  - fill '+3V3_RF In4.Cu' +3V3_RF In4.Cu islands1 7a8d614d3116
+  - fill 'GND In2' GND In2.Cu islands8 831604b0a612
+  - fill 'GND In4' GND In4.Cu islands75 c6a61c2e95d4
+  - fill 'GND In5' GND In5.Cu islands17 6a27a5eb8317
+  - fill 'GND bottom' GND B.Cu islands54 409d8ea4af60
+  - fill 'GND plane In3' GND In3.Cu islands3 4fb5ae70fa5c
+  - fill 'GND plane In6' GND In6.Cu islands3 f6cb997c7e8c
+  - fill 'GND plane' GND In1.Cu islands1 9920e22b6dec
+  - fill 'GND top' GND F.Cu islands71 c2bf14ff986d
+  - fill 'Net-(Q501-D) B.Cu collector pour Q501' Net-(Q501-D) B.Cu islands1 f593fd6d48ea
+  - track +1V2_HTX In4.Cu (79.600,92.600) (79.600,93.400) w0.400
+  - track +2V5_SMP In2.Cu (62.800,110.400) (63.500,110.400) w0.200
+  - track +2V5_SMP In4.Cu (62.800,110.400) (63.500,110.400) w0.200
+  - track +3V3 B.Cu (38.175,247.975) (39.300,248.800) w0.150
+  - track +3V3 B.Cu (42.900,173.300) (43.200,173.300) w0.600
+  - track +3V3 B.Cu (42.900,173.900) (43.300,173.500) w0.600
+  - track +3V3 B.Cu (43.300,54.500) (43.300,54.800) w0.300
+  - track +3V3 B.Cu (43.300,54.500) (44.100,54.300) w0.300
+  - track +3V3 B.Cu (55.900,156.700) (55.955,156.645) w0.200
+  - track +3V3 B.Cu (55.900,158.600) (56.100,158.700) w0.150
+  - track +3V3 B.Cu (56.100,158.700) (56.300,158.700) w0.400
+  - track +3V3 B.Cu (56.300,158.700) (57.361,157.639) w0.600
+  - track +3V3 B.Cu (57.361,157.639) (61.139,153.861) w0.200
+  - track +3V3 B.Cu (59.200,224.300) (59.200,224.700) w0.600
+  - track +3V3 B.Cu (60.900,95.300) (61.700,96.100) w0.600
+  - track +3V3 B.Cu (61.700,96.100) (61.900,96.200) w0.150
+  - track +3V3 B.Cu (63.300,20.500) (63.600,20.500) w0.300
+  - track +3V3 B.Cu (63.600,20.500) (63.700,20.500) w0.300
+  - track +3V3 B.Cu (64.900,190.300) (64.900,191.800) w0.200
+  - track +3V3 B.Cu (64.900,191.800) (64.900,193.200) w0.200
+  - track +3V3 B.Cu (64.900,193.200) (64.900,194.700) w0.200
+  - track +3V3 B.Cu (65.500,96.600) (65.900,97.000) w0.400
+  - track +3V3 B.Cu (65.694,97.906) (65.900,97.700) w0.600
+  - track +3V3 B.Cu (65.700,150.900) (66.700,149.900) w0.200
+  - track +3V3 B.Cu (66.700,149.000) (66.700,149.900) w0.200
+  + fill '+2V5_CML In4.Cu' +2V5_CML In4.Cu islands1 3e5abb1eb5b1
+  + fill '+2V5_SMP In4.Cu 4' +2V5_SMP In4.Cu islands1 491d547415ab
+  + fill '+3V3 In4.Cu 2' +3V3 In4.Cu islands1 36e22a140e0a
+  + fill '+3V3 In4.Cu' +3V3 In4.Cu islands2 d0dd7afeeabc
+  + fill '+3V3_DLY In4.Cu' +3V3_DLY In4.Cu islands1 1c687de0f8a3
+  + fill '+3V3_RF In4.Cu' +3V3_RF In4.Cu islands1 e4edb831941a
+  + fill 'GND In2' GND In2.Cu islands8 a5e7700240ac
+  + fill 'GND In4' GND In4.Cu islands76 1e83166a3456
+  + fill 'GND In5' GND In5.Cu islands17 35ffc74ec519
+  + fill 'GND bottom' GND B.Cu islands55 15bebc682d5a
+  + fill 'GND plane In3' GND In3.Cu islands3 d1ae69de0a28
+  + fill 'GND plane In6' GND In6.Cu islands3 37535fe22ab6
+  + fill 'GND plane' GND In1.Cu islands1 121d169e4288
+  + fill 'GND top' GND F.Cu islands71 fd7261088a33
+  + fill 'Net-(Q501-D) B.Cu collector pour Q501' Net-(Q501-D) B.Cu islands1 b16c1c49fe14
+  + track +1V2_HTX In4.Cu (79.600,92.600) (79.600,93.400) w0.600
+  + track +2V5_SMP In2.Cu (63.500,109.700) (63.500,110.400) w0.200
+  + track +2V5_SMP In4.Cu (63.500,109.700) (63.500,110.400) w0.200
+  + track +3V3 B.Cu (38.175,247.975) (38.523,248.230) w0.150
+  + track +3V3 B.Cu (42.800,173.300) (43.200,173.300) w0.600
+  + track +3V3 B.Cu (43.100,173.700) (43.300,173.500) w0.600
+  + track +3V3 B.Cu (43.300,54.600) (43.300,54.800) w0.300
+  + track +3V3 B.Cu (43.300,54.600) (44.100,54.300) w0.300
+  + track +3V3 B.Cu (55.900,156.700) (56.300,156.300) w0.200
+  + track +3V3 B.Cu (56.300,156.300) (56.500,156.400) w0.150
+  + track +3V3 B.Cu (56.500,156.400) (58.600,156.400) w0.600
+  + track +3V3 B.Cu (58.600,156.400) (59.661,155.339) w0.400
+  + track +3V3 B.Cu (59.200,224.300) (59.200,224.593) w0.600
+  + track +3V3 B.Cu (59.661,155.339) (61.139,153.861) w0.200
+  + track +3V3 B.Cu (63.300,20.500) (63.700,20.500) w0.300
+  + track +3V3 B.Cu (64.900,190.300) (64.900,192.700) w0.200
+  + track +3V3 B.Cu (64.900,192.700) (65.900,193.700) w0.300
+  + track +3V3 B.Cu (65.600,98.000) (65.900,97.700) w0.600
+  + track +3V3 B.Cu (65.700,150.900) (66.000,150.600) w0.200
+  + track +3V3 B.Cu (65.700,96.800) (65.900,97.000) w0.400
+  + track +3V3 B.Cu (66.000,149.700) (66.000,150.600) w0.200
+  + track +3V3 B.Cu (66.000,149.700) (66.700,149.000) w0.200
+  + track +3V3 B.Cu (70.600,37.200) (70.600,38.700) w0.600
+  + track +3V3 B.Cu (70.600,38.700) (70.600,42.100) w0.200
+  + track +3V3 B.Cu (70.600,42.100) (70.600,43.600) w0.200

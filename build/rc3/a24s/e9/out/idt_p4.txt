@@ -1,0 +1,22 @@
+== cmp_items control (fd4ca5b9) vs p4 (85177f69a96f)
+items: A 14082, B 14081
+  zone           A    609  B    608
+only in A: 4 items; only in B: 3 items
+  only A: via        GND                                      x1
+  only A: zone       +2V5_SMP In4.Cu 2                        x1
+  only A: zone       +3V3_RF In4.Cu 3                         x1
+  only A: zone       GND In4                                  x1
+  only B: via        GND                                      x1
+  only B: zone       +2V5_SMP In4.Cu 2                        x1
+  only B: zone       GND In4                                  x1
+exit 1
+== sigdiff control vs p4
+lines 19678 / 19676; only in A 4, only in B 2
+ - by kind/net: fill  3, zone  1
+ + by kind/net: fill  2
+  - fill '+2V5_SMP In4.Cu 2' +2V5_SMP In4.Cu islands1 b640c3f8f76a
+  - fill '+3V3_RF In4.Cu 3' +3V3_RF In4.Cu islands1 33b01b4a9744
+  - fill 'GND In4' GND In4.Cu islands75 c6a61c2e95d4
+  - zone '+3V3_RF In4.Cu 3' +3V3_RF In4.Cu pri4 rule0 outline 5a0a73a84a63
+  + fill '+2V5_SMP In4.Cu 2' +2V5_SMP In4.Cu islands1 4226e969fba7
+  + fill 'GND In4' GND In4.Cu islands75 4d0af7af3593
