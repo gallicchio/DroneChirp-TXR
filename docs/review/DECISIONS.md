@@ -6238,7 +6238,9 @@ Pod agent 24's E13 (build/rc3/a24s/e13/; the ECP5 untouched).
   one that has gone still counts as new. Step 6 must still take the routed board to 0 connection_width.
 - Under this rule v7 passes (a)-(c). **Accepted into the batch.**
 - I checked that both patches apply to e12/camp's files: placement.json cleanly; in4_plan_v6.json at a 16-line offset,
-  onto SMP-S's C1476 anchor. Result md5s: placement.json 2fbbdd11, in4_plan_v6.json 23dcb80c.
+  onto SMP-S's C1476 anchor. Result md5s: placement.json ce6ec995, in4_plan_v6.json 46035038. (Corrected 08:18:
+  I first gave 2fbbdd11 / 23dcb80c, which are camp's files before the patch, read after `git apply --check`.
+  Agent 23 caught it before applying anything.)
 
 **Ruled: the batch's pass rule, set before its campaign.**
 - The batch is e12/camp (30143d8 + r121_place + r121_gen + d1 + ep_ties_side + trace_u712), plus v7 and its companion.
