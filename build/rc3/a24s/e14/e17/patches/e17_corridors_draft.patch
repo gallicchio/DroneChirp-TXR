@@ -1,6 +1,6 @@
 --- a/gen/railplan.py
 +++ b/gen/railplan.py
-@@ -146,6 +146,95 @@
+@@ -146,6 +146,98 @@
  LANE_GAP = float(os.environ.get("DRONECHIRP_LANE_GAP", "0.5"))
  
  
@@ -19,8 +19,11 @@
 +# the GND and pour-net fan-outs, railplan.rail_pass whole: second fan-out, FET tabs, gnd_pass, tap_pass, near_pass,
 +# supply_pass, the rails and heaters by route_power, widening, power_stitch, trunk_vias; and the fast single-ended ground
 +# vias).  Planned copper laid before or between these (revb_copper, the escapes, DENSE_LATE, CLU_LINES, CLU_GND,
-+# HOPS_GND) is not held: fixed spots, which a corridor would only refuse.  DRONECHIRP_TIMING_CORRIDORS=0: none.
-+CORRIDORS = os.environ.get("DRONECHIRP_TIMING_CORRIDORS", "1") == "1"
++# HOPS_GND) is not held: fixed spots, which a corridor would only refuse.  The table holds no corridor for "lanes" (the
++# coordinator, ~15:0x: no corridor may need a lane re-laid; SQ_N's fits REF_MON's lane where e13p and e14e lay it); the hook
++# stays for a later table.  DRONECHIRP_TIMING_CORRIDORS=1 turns them on; default off (installed as identity, turned on once
++# a campaign accepts them).
++CORRIDORS = os.environ.get("DRONECHIRP_TIMING_CORRIDORS", "0") == "1"   # default off: the batch's plan exactly
 +CORRIDOR_FILE = os.environ.get("DRONECHIRP_TIMING_CORRIDOR_FILE", os.path.join(HERE, "timing_corridors.json"))
 +_corr = None
 +_corr_on = []                                      # the corridor lines held now: (L, a, b, hw, name)
@@ -149,9 +152,9 @@
          return out
 --- /dev/null
 +++ b/gen/timing_corridors.json
-@@ -0,0 +1,1199 @@
+@@ -0,0 +1,1451 @@
 +{
-+ "note": "E17 draft (pod agent 23f, 2026-12-19): timing corridors, each line an obstacle on its own layer (the class grids and local_copper) while routes.py's three plan stages run (planned_lanes; power_stages; the fan-outs through railplan.rail_pass to the fast vias), lifted after; build/rc3/a24s/e14/e17/E17_DESIGN.md",
++ "note": "E17 draft (pod agent 23f, 2026-12-19): timing corridors, each line an obstacle on its own layer (the class grids and local_copper) while routes.py's power and plan stages run (power_stages; the fan-outs through railplan.rail_pass to the fast vias), lifted after; build/rc3/a24s/e14/e17/E17_DESIGN.md",
 + "corridors": [
 +  {
 +   "name": "Q2 lane 1",
@@ -161,17 +164,16 @@
 +    "Net-(U103-Q2_N)",
 +    "Net-(U301-CLK_N)"
 +   ],
-+   "why": "HEAT3_S4's layer change (48.00, 94.40) and In2 jog (railplan.rail_pass -> RS.route_power, heat) and its companion via (46.75, 94.40) with B/In2 stubs (railplan.trunk_vias -> routes.power_stitch(at=)) on E11's In2/F path",
++   "why": "Q2 lane 1's pair from the west column's top (E11's diagonal joins at (47.2, 74.7)) round a U-turn to the east column's (52.0, 79.4), fitted to RX2's In2 lane as e13p (x 50.06 / 50.34) and e14e (x 47.86 / 48.14, site D) lay it: the west column 0.05 mm west of E11's (P 47.15, N 47.55), the U-turn's legs at y 96.70 (N, inner) / 97.10 (P) south of RX2's vias in both, N over P on B.Cu at y 82.6-81.6 on the east column (vias (51.50, 82.60), (52.50, 81.60)), then E11's east column (P 52.00, N 52.40); qgeom.py / pairchk.py. Blockers it moves (held stages): HEAT3_S4's jog and vias (e13p), HEAT4_S3 (e14e), HEAT1_I's In5 run (e14e), +3V3 vias (46.70, 89.60) and (51.50, 90.40) (e13p), GND vias (46.70, 96.30), (51.25, 94.70) (e13p) and (46.70, 91.90) (e14e)",
 +   "passes": [
-+    "lanes",
 +    "power",
 +    "plan"
 +   ],
 +   "box": [
 +    45.2,
-+    91.0,
-+    51.2,
-+    97.8
++    73.2,
++    54.0,
++    102.3
 +   ],
 +   "anchors": [
 +    [
@@ -189,199 +191,326 @@
 +   ],
 +   "lines": [
 +    {
++     "net": "Net-(U103-Q2)",
++     "layer": "In2.Cu",
++     "a": [
++      47.15,
++      74.7
++     ],
++     "b": [
++      47.15,
++      96.383
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2)",
++     "layer": "In2.Cu",
++     "a": [
++      47.15,
++      96.383
++     ],
++     "b": [
++      47.867,
++      97.1
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2)",
++     "layer": "In2.Cu",
++     "a": [
++      47.867,
++      97.1
++     ],
++     "b": [
++      51.283,
++      97.1
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2)",
++     "layer": "In2.Cu",
++     "a": [
++      51.283,
++      97.1
++     ],
++     "b": [
++      52.0,
++      96.383
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2)",
++     "layer": "In2.Cu",
++     "a": [
++      52.0,
++      96.383
++     ],
++     "b": [
++      52.0,
++      79.4
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      47.55,
++      74.7
++     ],
++     "b": [
++      47.55,
++      96.217
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      47.55,
++      96.217
++     ],
++     "b": [
++      48.033,
++      96.7
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      48.033,
++      96.7
++     ],
++     "b": [
++      51.117,
++      96.7
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      51.117,
++      96.7
++     ],
++     "b": [
++      51.6,
++      96.217
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      51.6,
++      96.217
++     ],
++     "b": [
++      51.6,
++      82.69999999999999
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      51.6,
++      82.69999999999999
++     ],
++     "b": [
++      51.5,
++      82.6
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "B.Cu",
++     "a": [
++      51.5,
++      82.6
++     ],
++     "b": [
++      52.5,
++      81.6
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      52.5,
++      81.6
++     ],
++     "b": [
++      52.4,
++      81.5
++     ],
++     "hw": 0.085
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      52.4,
++      81.5
++     ],
++     "b": [
++      52.4,
++      79.4
++     ],
++     "hw": 0.085
++    },
++    {
 +     "net": "Net-(U103-Q2_N)",
 +     "layer": "F.Cu",
 +     "a": [
-+      48.2,
-+      94.1
++      51.5,
++      82.6
 +     ],
 +     "b": [
-+      48.2,
-+      93.1
++      51.5,
++      82.6
 +     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In2.Cu",
++     "a": [
++      51.5,
++      82.6
++     ],
++     "b": [
++      51.5,
++      82.6
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "B.Cu",
++     "a": [
++      51.5,
++      82.6
++     ],
++     "b": [
++      51.5,
++      82.6
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In5.Cu",
++     "a": [
++      51.5,
++      82.6
++     ],
++     "b": [
++      51.5,
++      82.6
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "Net-(U103-Q2_N)",
++     "layer": "In4.Cu",
++     "a": [
++      51.5,
++      82.6
++     ],
++     "b": [
++      51.5,
++      82.6
++     ],
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "Net-(U103-Q2_N)",
 +     "layer": "F.Cu",
 +     "a": [
-+      47.9,
-+      94.4
++      52.5,
++      81.6
 +     ],
 +     "b": [
-+      48.2,
-+      94.1
++      52.5,
++      81.6
 +     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2_N)",
-+     "layer": "F.Cu",
-+     "a": [
-+      46.7,
-+      94.4
-+     ],
-+     "b": [
-+      47.9,
-+      94.4
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2_N)",
-+     "layer": "F.Cu",
-+     "a": [
-+      48.2,
-+      93.1
-+     ],
-+     "b": [
-+      48.1,
-+      93.0
-+     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "Net-(U103-Q2_N)",
 +     "layer": "In2.Cu",
 +     "a": [
-+      49.7,
-+      95.6
++      52.5,
++      81.6
 +     ],
 +     "b": [
-+      49.5,
-+      95.6
++      52.5,
++      81.6
 +     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "Net-(U103-Q2_N)",
-+     "layer": "In2.Cu",
++     "layer": "B.Cu",
 +     "a": [
-+      48.1,
-+      93.0
++      52.5,
++      81.6
 +     ],
 +     "b": [
-+      47.6,
-+      92.5
++      52.5,
++      81.6
 +     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "Net-(U103-Q2_N)",
-+     "layer": "In2.Cu",
++     "layer": "In5.Cu",
 +     "a": [
-+      49.5,
-+      95.6
++      52.5,
++      81.6
 +     ],
 +     "b": [
-+      49.5,
-+      96.3
++      52.5,
++      81.6
 +     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "Net-(U103-Q2_N)",
-+     "layer": "In2.Cu",
++     "layer": "In4.Cu",
 +     "a": [
-+      47.7,
-+      96.3
++      52.5,
++      81.6
 +     ],
 +     "b": [
-+      46.7,
-+      95.3
++      52.5,
++      81.6
 +     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2_N)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      46.7,
-+      95.3
-+     ],
-+     "b": [
-+      46.7,
-+      94.4
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      49.7,
-+      95.2
-+     ],
-+     "b": [
-+      48.8,
-+      95.2
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      48.8,
-+      95.2
-+     ],
-+     "b": [
-+      48.8,
-+      95.1
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      48.8,
-+      95.1
-+     ],
-+     "b": [
-+      48.7,
-+      95.1
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      48.7,
-+      95.0
-+     ],
-+     "b": [
-+      47.2,
-+      93.5
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      48.7,
-+      95.1
-+     ],
-+     "b": [
-+      48.7,
-+      95.0
-+     ],
-+     "hw": 0.085
-+    },
-+    {
-+     "net": "Net-(U103-Q2)",
-+     "layer": "In2.Cu",
-+     "a": [
-+      47.2,
-+      93.5
-+     ],
-+     "b": [
-+      47.2,
-+      92.5
-+     ],
-+     "hw": 0.085
++     "hw": 0.225,
++     "via": true
 +    }
 +   ]
 +  },
@@ -393,7 +522,6 @@
 +   ],
 +   "why": "+3V3's 0.2 mm B run (railplan.rail_pass -> RS.route_power, pwr at PWR_W) on E11's B path",
 +   "passes": [
-+    "lanes",
 +    "power",
 +    "plan"
 +   ],
@@ -858,156 +986,196 @@
 +      65.068
 +     ],
 +     "hw": 0.1
++    },
++    {
++     "net": "LOOP1_P",
++     "layer": "F.Cu",
++     "a": [
++      58.2,
++      61.4
++     ],
++     "b": [
++      58.2,
++      61.4
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_P",
++     "layer": "In2.Cu",
++     "a": [
++      58.2,
++      61.4
++     ],
++     "b": [
++      58.2,
++      61.4
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_P",
++     "layer": "B.Cu",
++     "a": [
++      58.2,
++      61.4
++     ],
++     "b": [
++      58.2,
++      61.4
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_P",
++     "layer": "In5.Cu",
++     "a": [
++      58.2,
++      61.4
++     ],
++     "b": [
++      58.2,
++      61.4
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_P",
++     "layer": "In4.Cu",
++     "a": [
++      58.2,
++      61.4
++     ],
++     "b": [
++      58.2,
++      61.4
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_N",
++     "layer": "F.Cu",
++     "a": [
++      58.8,
++      60.8
++     ],
++     "b": [
++      58.8,
++      60.8
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_N",
++     "layer": "In2.Cu",
++     "a": [
++      58.8,
++      60.8
++     ],
++     "b": [
++      58.8,
++      60.8
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_N",
++     "layer": "B.Cu",
++     "a": [
++      58.8,
++      60.8
++     ],
++     "b": [
++      58.8,
++      60.8
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_N",
++     "layer": "In5.Cu",
++     "a": [
++      58.8,
++      60.8
++     ],
++     "b": [
++      58.8,
++      60.8
++     ],
++     "hw": 0.15,
++     "via": true
++    },
++    {
++     "net": "LOOP1_N",
++     "layer": "In4.Cu",
++     "a": [
++      58.8,
++      60.8
++     ],
++     "b": [
++      58.8,
++      60.8
++     ],
++     "hw": 0.15,
++     "via": true
 +    }
 +   ]
 +  },
 +  {
 +   "name": "SQ_N",
 +   "for": [
-+    "SQ_P",
-+    "SQ_N",
-+    "Net-(U102-OSCinP)",
-+    "Net-(U102-OSCinM)"
++    "SQ_N"
 +   ],
-+   "why": "REF_MON_P's lane via (44.90, 85.80) (planned_lanes' search), SQ2_P's B join at x 42.40 from U101.8's fan-out via (fan + local_first), +3V3_RF's B jog at y 88.4 (power_hops, the searched hop's In4-B-In4 step) on E11's path to R181.2",
++   "why": "SQ_N's way from U101.10 to R181.2 (the bypass link, fitted) that clears REF_MON's lane where e13p and e14e lay it and every other plan item of both as laid but +3V3_RF's hop step (the In4-B-In4 jog at y 88.4, power stage): sqpath.py, 9.63 mm, 1 via at [[45.15, 89.75]]; not E11's path, whose F leg ran through REF_MON_P's lane via (44.90, 85.80)",
 +   "passes": [
-+    "lanes",
 +    "power",
 +    "plan"
 +   ],
 +   "box": [
-+    38.6,
-+    80.0,
-+    47.3,
-+    90.5
++    39.85,
++    83.25,
++    46.65,
++    91.25
 +   ],
 +   "anchors": [
 +    [
-+     "R1439",
-+     "1",
-+     33.525,
-+     82.35
++     "U101",
++     "10",
++     41.175,
++     84.05
 +    ],
 +    [
-+     "R108",
-+     "1",
-+     38.25,
-+     83.55
-+    ],
-+    [
-+     "R108",
++     "R181",
 +     "2",
-+     38.25,
-+     84.57
++     41.975,
++     89.19
 +    ],
 +    [
-+     "R107",
++     "C106",
 +     "1",
-+     34.925,
-+     82.35
-+    ],
-+    [
-+     "R106",
-+     "1",
-+     36.275,
-+     82.35
-+    ],
-+    [
-+     "C105",
-+     "1",
-+     40.3,
++     42.0,
 +     81.474
 +    ]
 +   ],
 +   "lines": [
 +    {
-+     "net": "SQ_P",
++     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      40.525,
-+      84.05
++      41.35,
++      84.75
 +     ],
 +     "b": [
-+      40.525,
-+      83.45
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "SQ_P",
-+     "layer": "F.Cu",
-+     "a": [
-+      40.525,
-+      83.45
-+     ],
-+     "b": [
-+      40.303,
-+      81.5
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "SQ_P",
-+     "layer": "F.Cu",
-+     "a": [
-+      40.3,
-+      82.7
-+     ],
-+     "b": [
-+      40.1,
-+      82.7
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "SQ_P",
-+     "layer": "F.Cu",
-+     "a": [
-+      40.3,
-+      81.5
-+     ],
-+     "b": [
-+      40.3,
-+      82.7
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "Net-(U102-OSCinM)",
-+     "layer": "In5.Cu",
-+     "a": [
-+      40.6,
-+      83.5
-+     ],
-+     "b": [
-+      40.6,
-+      81.6
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "Net-(U102-OSCinM)",
-+     "layer": "In5.Cu",
-+     "a": [
-+      40.1,
-+      84.0
-+     ],
-+     "b": [
-+      40.6,
-+      83.5
-+     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "Net-(U102-OSCinM)",
-+     "layer": "In5.Cu",
-+     "a": [
-+      40.6,
-+      81.6
-+     ],
-+     "b": [
-+      40.7,
-+      81.5
++      41.35,
++      84.9
 +     ],
 +     "hw": 0.1
 +    },
@@ -1015,12 +1183,12 @@
 +     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      41.175,
-+      84.05
++      41.35,
++      84.9
 +     ],
 +     "b": [
-+      41.175,
-+      83.45
++      42.7,
++      86.25
 +     ],
 +     "hw": 0.1
 +    },
@@ -1028,12 +1196,12 @@
 +     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      41.175,
-+      83.45
++      42.7,
++      86.25
 +     ],
 +     "b": [
-+      41.989,
-+      81.5
++      42.7,
++      86.6
 +     ],
 +     "hw": 0.1
 +    },
@@ -1041,12 +1209,12 @@
 +     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      45.8,
-+      86.4
++      42.7,
++      86.6
 +     ],
 +     "b": [
-+      44.7,
-+      85.3
++      43.6,
++      87.5
 +     ],
 +     "hw": 0.1
 +    },
@@ -1054,25 +1222,12 @@
 +     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      41.175,
-+      83.45
++      43.6,
++      87.5
 +     ],
 +     "b": [
-+      41.1,
-+      82.4
-+     ],
-+     "hw": 0.075
-+    },
-+    {
-+     "net": "SQ_N",
-+     "layer": "F.Cu",
-+     "a": [
-+      44.7,
-+      85.3
-+     ],
-+     "b": [
-+      44.7,
-+      83.9
++      43.6,
++      88.25
 +     ],
 +     "hw": 0.1
 +    },
@@ -1080,12 +1235,38 @@
 +     "net": "SQ_N",
 +     "layer": "F.Cu",
 +     "a": [
-+      44.7,
-+      83.9
++      43.6,
++      88.25
 +     ],
 +     "b": [
-+      44.9,
-+      83.7
++      44.95,
++      89.6
++     ],
++     "hw": 0.1
++    },
++    {
++     "net": "SQ_N",
++     "layer": "F.Cu",
++     "a": [
++      44.95,
++      89.6
++     ],
++     "b": [
++      45.0,
++      89.6
++     ],
++     "hw": 0.1
++    },
++    {
++     "net": "SQ_N",
++     "layer": "F.Cu",
++     "a": [
++      45.0,
++      89.6
++     ],
++     "b": [
++      45.15,
++      89.75
 +     ],
 +     "hw": 0.1
 +    },
@@ -1093,12 +1274,12 @@
 +     "net": "SQ_N",
 +     "layer": "B.Cu",
 +     "a": [
-+      44.9,
-+      83.7
++      45.15,
++      89.75
 +     ],
 +     "b": [
-+      42.3,
-+      83.7
++      42.65,
++      89.75
 +     ],
 +     "hw": 0.1
 +    },
@@ -1106,12 +1287,12 @@
 +     "net": "SQ_N",
 +     "layer": "B.Cu",
 +     "a": [
-+      45.5,
-+      87.7
++      42.65,
++      89.75
 +     ],
 +     "b": [
-+      45.5,
-+      86.7
++      42.6,
++      89.7
 +     ],
 +     "hw": 0.1
 +    },
@@ -1119,12 +1300,12 @@
 +     "net": "SQ_N",
 +     "layer": "B.Cu",
 +     "a": [
-+      42.2,
-+      89.0
++      42.6,
++      89.7
 +     ],
 +     "b": [
-+      44.2,
-+      89.0
++      42.5,
++      89.7
 +     ],
 +     "hw": 0.1
 +    },
@@ -1132,79 +1313,84 @@
 +     "net": "SQ_N",
 +     "layer": "B.Cu",
 +     "a": [
-+      45.5,
-+      86.7
++      42.5,
++      89.7
 +     ],
 +     "b": [
-+      45.8,
-+      86.4
++      42.25,
++      89.45
 +     ],
 +     "hw": 0.1
 +    },
 +    {
 +     "net": "SQ_N",
-+     "layer": "B.Cu",
++     "layer": "F.Cu",
 +     "a": [
-+      42.3,
-+      83.7
++      45.15,
++      89.75
 +     ],
 +     "b": [
-+      41.1,
-+      82.5
++      45.15,
++      89.75
 +     ],
-+     "hw": 0.1
-+    },
-+    {
-+     "net": "SQ_N",
-+     "layer": "B.Cu",
-+     "a": [
-+      41.1,
-+      82.5
-+     ],
-+     "b": [
-+      41.1,
-+      82.4
-+     ],
-+     "hw": 0.075
-+    },
-+    {
-+     "net": "SQ_N",
-+     "layer": "B.Cu",
-+     "a": [
-+      44.2,
-+      89.0
-+     ],
-+     "b": [
-+      45.5,
-+      87.7
-+     ],
-+     "hw": 0.1
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "SQ_N",
 +     "layer": "In2.Cu",
 +     "a": [
-+      40.1,
-+      83.1
++      45.15,
++      89.75
 +     ],
 +     "b": [
-+      40.4,
-+      83.1
++      45.15,
++      89.75
 +     ],
-+     "hw": 0.1
++     "hw": 0.225,
++     "via": true
 +    },
 +    {
 +     "net": "SQ_N",
-+     "layer": "In2.Cu",
++     "layer": "B.Cu",
 +     "a": [
-+      40.4,
-+      83.1
++      45.15,
++      89.75
 +     ],
 +     "b": [
-+      41.1,
-+      82.4
++      45.15,
++      89.75
 +     ],
-+     "hw": 0.1
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "SQ_N",
++     "layer": "In5.Cu",
++     "a": [
++      45.15,
++      89.75
++     ],
++     "b": [
++      45.15,
++      89.75
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "SQ_N",
++     "layer": "In4.Cu",
++     "a": [
++      45.15,
++      89.75
++     ],
++     "b": [
++      45.15,
++      89.75
++     ],
++     "hw": 0.225,
++     "via": true
 +    }
 +   ]
 +  },
@@ -1218,7 +1404,6 @@
 +   ],
 +   "why": "HEAT2_S4's In2 run (railplan.rail_pass -> RS.route_power, heat) as E15's re-lay put it (p15c), on the batch's In2 path; not on it in e13p",
 +   "passes": [
-+    "lanes",
 +    "power",
 +    "plan"
 +   ],
@@ -1344,6 +1529,76 @@
 +      101.0
 +     ],
 +     "hw": 0.075
++    },
++    {
++     "net": "CLK_SM_P",
++     "layer": "F.Cu",
++     "a": [
++      45.62,
++      99.9
++     ],
++     "b": [
++      45.62,
++      99.9
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "CLK_SM_P",
++     "layer": "In2.Cu",
++     "a": [
++      45.62,
++      99.9
++     ],
++     "b": [
++      45.62,
++      99.9
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "CLK_SM_P",
++     "layer": "B.Cu",
++     "a": [
++      45.62,
++      99.9
++     ],
++     "b": [
++      45.62,
++      99.9
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "CLK_SM_P",
++     "layer": "In5.Cu",
++     "a": [
++      45.62,
++      99.9
++     ],
++     "b": [
++      45.62,
++      99.9
++     ],
++     "hw": 0.225,
++     "via": true
++    },
++    {
++     "net": "CLK_SM_P",
++     "layer": "In4.Cu",
++     "a": [
++      45.62,
++      99.9
++     ],
++     "b": [
++      45.62,
++      99.9
++     ],
++     "hw": 0.225,
++     "via": true
 +    }
 +   ]
 +  }

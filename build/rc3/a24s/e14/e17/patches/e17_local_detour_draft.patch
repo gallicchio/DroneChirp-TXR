@@ -1,34 +1,79 @@
 --- a/gen/routes.py
 +++ b/gen/routes.py
-@@ -1319,9 +1319,33 @@
+@@ -1300,7 +1300,9 @@
+             # net, USB_DM_F was laid on F.Cu straight across the USB-C's pin row and walled its A7 pad in (diag_rp)
+             continue
+         n0 = len(R.failed)
++        _DETOUR.pop(net, None)
+         ok = _local_try(R, net)
++        how_ = "F.Cu"
+         if not ok:
+             # (layout agent 3, 2026-11-26) a pin boxed in by its neighbours' local lines (U1301.5's VIN_OV under pin 4's
+             # line, laid first as the shorter net; U1304's MUX_ILM, U1311's HMUX_SS): each of up to four nets this
+@@ -1308,9 +1310,15 @@
+             # end whole, else both put back exactly
+             R.failed = R.failed[:n0]
+             ok = _local_swap(R, ref, net, done)
++            how_ = "the swap"
+             if not ok:
+                 R.failed = R.failed[:n0]
+                 ok = route_power(R, net, (BB_W, SIG_W), layer_cost=TOP, bbox_margin=10.0)
++                how_ = "route_power in a 10 mm box"
++        if net in _DETOUR:                            # (E17 draft) what became of a net LOCAL_DETOUR refused
++            print("   LOCAL DETOUR %s (%s): then %s, %.1f mm of its copper now" % (
++                net.split("/")[-1], ref, ("joined by " + how_) if ok else "left in pieces for the router",
++                _net_len(R, net)), flush=True)
+         if ok:
+             n += 1
+             done.append(net)
+@@ -1319,9 +1327,52 @@
      return n
  
  
 +# (pod agent 23f, E17 draft, 2026-12-19) LOCAL_DETOUR: a local net's F.Cu-only try (no via, no box) is kept only if its
-+# new copper is at most LOCAL_DETOUR x the net's span + LOCAL_DETOUR_ADD mm; longer, it is taken out again (logged LOCAL
-+# DETOUR REFUSED) and local_first goes on to its swap and its boxed route_power (bbox_margin 10 mm).  The batch's plan
-+# (e12/runs/e13p) laid U1419's SMP_FBPG (TPS7A94 FB_PG, pads within a 5.9 mm span) as a 98.7 mm F.Cu ring out to x 3 and
-+# y 41.7 (the routed boards: 21-22 mm), over INJ1's E11 path (G1_INJP / G1_INJN at y 41.5-41.7).  0: off.
-+LOCAL_DETOUR = float(os.environ.get("DRONECHIRP_LOCAL_DETOUR", "4.0"))
++# new copper is at most LOCAL_DETOUR x the net's span + LOCAL_DETOUR_ADD mm; longer, it is taken out again and local_first
++# goes on to its swap and its boxed route_power (bbox_margin 10 mm).  Every net it touches gets a line: "LOCAL DETOUR
++# REFUSED <net>: <length> ... (at most <cap>)" at the try (also for a swap partner), then "LOCAL DETOUR <net> (<chip>):
++# then joined by ... / left in pieces, <length> of its copper now" from local_first.  The batch's plan (e12/runs/e13p) laid
++# U1419's SMP_FBPG (TPS7A94 FB_PG, pads within a 5.9 mm span) as a 98.7 mm F.Cu ring out to x 3 and y 41.7 (the routed
++# boards: 21-22 mm), over INJ1's E11 path (G1_INJP / G1_INJN at y 41.5-41.7).  Default 0: off, the batch's behaviour
++# exactly (the E17 draft's value: 4.0).  DRONECHIRP_LOCAL_DETOUR_REPORT=1 with it off: the same test at 4.0, logged
++# "LOCAL DETOUR WOULD REFUSE ...", nothing changed.
++LOCAL_DETOUR = float(os.environ.get("DRONECHIRP_LOCAL_DETOUR", "0"))
 +LOCAL_DETOUR_ADD = 3.0
++LOCAL_DETOUR_REPORT = os.environ.get("DRONECHIRP_LOCAL_DETOUR_REPORT", "0") == "1"
++_DETOUR = {}                                      # net -> (length, cap) of its refused try, this local_first call
++
++
++def _net_len(R, net):
++    return sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
++               for i in R.by_net.get(net, []) if R.items[i].what == "track" and R.items[i].seg)
 +
 +
  def _local_try(R, net):
 -    return R.route_net(net, BB_W, layers=(0,), allow_via=False, max_pop=200000) or \
 -        R.route_net(net, SIG_W, layers=(0,), allow_via=False, max_pop=200000)
++    k = LOCAL_DETOUR or (4.0 if LOCAL_DETOUR_REPORT else 0.0)
 +    for w in (BB_W, SIG_W):
 +        n0 = len(R.items)
 +        if not R.route_net(net, w, layers=(0,), allow_via=False, max_pop=200000):
 +            continue
-+        new = [i for i in range(n0, len(R.items)) if R.items[i].net == net and R.items[i].what == "track" and R.items[i].seg]
++        if not k:
++            return True
 +        got = sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
-+                  for i in new)
-+        cap = LOCAL_DETOUR * span(R, net) + LOCAL_DETOUR_ADD
-+        if not LOCAL_DETOUR or got <= cap:
++                  for i in range(n0, len(R.items))
++                  if R.items[i].net == net and R.items[i].what == "track" and R.items[i].seg)
++        cap = k * span(R, net) + LOCAL_DETOUR_ADD
++        if got <= cap:
++            return True
++        if not LOCAL_DETOUR:
++            print("   LOCAL DETOUR WOULD REFUSE %s: %.1f mm on F.Cu at %.2f mm for a %.1f mm span (at most %.1f); kept (off)" % (
++                net.split("/")[-1], got, w, span(R, net), cap), flush=True)
 +            return True
 +        for i in range(n0, len(R.items)):
 +            if R.items[i].net == net:
 +                R._kill(i)
++        _DETOUR[net] = (got, cap)
 +        print("   LOCAL DETOUR REFUSED %s: %.1f mm on F.Cu at %.2f mm for a %.1f mm span (at most %.1f)" % (
 +            net.split("/")[-1], got, w, span(R, net), cap), flush=True)
 +        return False
@@ -36,3 +81,13 @@
  
  
  def _local_swap(R, ref, net, done, most=4):
+@@ -1354,6 +1405,9 @@
+         R.rip(m)
+         R.restore(m, saved)
+         R.failed = R.failed[:n0]
++        if _DETOUR.pop(m, None):                      # (E17 draft) a swap partner LOCAL_DETOUR refused: back as it was
++            print("   LOCAL DETOUR %s (%s, swap partner of %s): put back as it was, %.1f mm of its copper" % (
++                m.split("/")[-1], ref, net.split("/")[-1], _net_len(R, m)), flush=True)
+     return False
+ 
+ 

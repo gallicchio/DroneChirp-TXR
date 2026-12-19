@@ -6649,3 +6649,29 @@ Pod agent 23's draft (build/rc3/a24s/e14/E14_DRAFT_REPORT.md, 73dc55a1). Build e
 - **E18**, after E17 and under containment: lane_guard also carves cells already under a rail's pour, with each
   pour's reach checked. RF-A-2's link to U1405.5/.7 / C1437.1 lies over REF_MON, so it must be re-routed, not just
   cut. This is a release item.
+
+## 2026-12-19 14:59 - E17's Q2 corridor for site D (v3) rejected for crosstalk; a same-layer spacing rule for fast pairs
+
+**E17 v3** (agent 23; e17_corridors_draft 398907d3; E17_DESIGN.md section 0b, e538de7a).
+- It fits a Q2 lane 1 pair corridor round RX2's In2 lane as site D (e14e) lays it, with no lane moved.
+- West column 0.05 mm west of E11's, U-turn south of RX2's vias, N's crossover on B at y 82.6.
+- Lane match +0.6 ps against Q0, 2 vias.
+- **But** it keeps only 0.165 mm edge to edge from RX2_P for about 22 mm on In2. On e13p the two were about 2 mm apart.
+- The fallback, narrowing RX2 to x >= 48.05, would leave about 0.28 mm.
+
+**Ruled: rejected.** Q2 is the 5 GHz clock into U301 and RX2 a SerDes receive pair. Running them that close on one
+stripline layer trades a routing fit for crosstalk, which SIMULATION_PLAN item 3 asks us to bound.
+
+**New rule (coordinator, until EM sets a number):**
+- **Spacing:** fast pairs and lines on the same layer keep at least 0.5 mm edge to edge (about 3W at 0.17 mm) from any
+  other net's fast pair or line.
+- **Fast nets:**
+  - the clock pairs Q0/Q2, CLK_SM, DCLK_*, REF_MON, DLY_OUT and OUT0-3;
+  - the SerDes TX/RX pairs;
+  - LOOP0/1, INJ0/1, SQ_P/N, and P2C_CLK/REFCLK.
+- **Exempt:** within 2 mm of a net's own pins, and deliberate crossings on other layers.
+- **Next:**
+  - agent 23's pairgap.py measures how far e13p, e14e and the batch's routed s4/s6 already break it;
+  - Q2 on site D is re-solved under it, preferring a corridor that pushes held-stage copper over narrowing RX2's
+    lane;
+  - the rule then becomes a reported check in every plan and campaign report.

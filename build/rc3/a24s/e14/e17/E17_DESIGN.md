@@ -1,5 +1,108 @@
 # E17 design: timing corridors (pod agent 23f, 2026-12-19 ~14:35)
 
+## 0b. v3 (14:57, after the coordinator's ~15:2x request): Q2 lane 1's pair corridor, fitted to RX2's lane as it lies
+
+**Result: a pair corridor exists that fits RX2's In2 lane on both e13p and e14e. No lane moves.**
+- Its geometry is in out/q2_A82.json (made by qgeom.py; checked by pairchk.py on qcol_* dumps of x 43-56, y 72-101).
+- **e17_corridors_draft.patch 398907d3** (timing_corridors.json fe964f24) replaces 0a085a73 / 70a69a91.
+- **e17_local_detour_draft.patch 09c9fffe** is unchanged.
+- Both apply to the batch tree, and together after e14_siteD_gen2. The result compiles and the table loads.
+
+**Why E11's own path fails on site D.** On e14e, RX2's In2 lane runs at x 47.86 / 48.14 from y 66 to 95. That leaves only 0.115 mm edge to edge to E11's Q2_N column (x 47.60) for some 20 mm. RX2's vias at (49.10, 95.20) / (49.10, 96.00) then sit on E11's U-turn (P y 95.0-95.2, N y 96.7).
+
+**Squeeze on the west column.**
+- RX2_P's edge on e14e and the held-stage vias at x 46.70 leave 0.875 mm. The pair at E11's spacing needs 0.89 mm.
+- So the column moves 0.05 mm west, leaving 0.165 mm to RX2_P.
+- The three x 46.70 vias are pushed: +3V3 (46.70, 89.60) and GND (46.70, 96.30) on e13p; GND (46.70, 91.90) on e14e. All three are held-stage, search-placed vias, not fixed spots.
+
+**The pair (width 0.17, centre spacing 0.4, as E11):**
+- **West column:** P x 47.15, N x 47.55, from (47.15 / 47.55, 74.7), where E11's diagonal joins.
+- **U-turn:**
+  - legs at y 96.70 (N, inner) and 97.10 (P), with 45° chamfers;
+  - south of RX2's vias in both plans: e13p (49.80 / 50.60, 94.70), e14e (49.10, 95.20 / 96.00);
+  - also clear of e14e's GND (48.45, 96.00), (50.70, 96.20) and e13p's GND (49.00, 96.20).
+- **East column:** P x 52.00, N x 51.60.
+- **Crossover:** N crosses over P on B.Cu at y 82.6 → 81.6, vias at (51.50, 82.60) and (52.50, 81.60). It then follows E11's east column (P 52.00, N 52.40) to (52.0, 79.4), where E11 turns north-east.
+- **Why the crossover moved:** E11 crossed on F at the U's start. On site D that spot is RX2's. On the east column further south, FL3401 / FL3402 / FL3403's F pads and through pads leave no via spot east of P. The scan (qscan.sh, YX 80.6-96.0, bridge on F or B) put the cleanest spot at YX 82.6.
+
+**Lengths (in the corridor's span) against E11 s4:**
+
+| | In2 delay | ps/mm |
+|---|---|---|
+| inner layers | 6.997 ps/mm (eps_eff 4.40) | |
+| outer layers | 5.920 ps/mm | |
+
+| leg | E11 span | new span | change |
+|---|---|---|---|
+| P | In2 42.29 mm = 295.9 ps | In2 44.11 = 308.6 ps | +1.82 mm, +12.7 ps |
+| N | In2 42.72 + F 2.77 = 315.3 ps | In2 41.87 + B 1.41 = 301.3 ps | -14.0 ps |
+| pair mean | 305.6 ps | 305.0 ps | **-0.6 ps** |
+
+- **Whole leg:** P In2 84.24 → 86.06 mm (pair_skew's 84.06 → about 85.9).
+- **Against lane 1's partner Q0:** Q0's clock is 341.5 ps; Q2 goes from 628.2 to about 627.5 ps.
+- **Lane match:** lane 1's data-minus-clock goes 133.6 → about 134.2 against lane 0's 117.5. The mismatch moves from 16.1 to about 16.7 ps, so +0.6 ps, inside the 5 ps bound. (E11 s4 itself stood at 16.1 before trombones.)
+- **Intra-pair skew to tune:** in the span, P now leads N by 7.3 ps, where E11 had N 19.4 ps longer (E11 tuned it with about 3.9 mm of P wiggles at y 83.5-85.4). So the pair skew moves by about 26.7 ps for the tuner, the same job it did for E11.
+- **Vias:** 2 (N's crossover), the same count as E11's span.
+
+**Box:** (45.20, 73.20)-(54.00, 102.30). That is the pair's bounds + 1.5 mm, joined with HEAT3_S4's run.
+
+**corrcheck (out/corrcheck3_*.txt)** refuses only held-stage copper, and no lane on either plan:
+- **e13p / p15c:** HEAT3_S4's jog and vias; +3V3 vias (46.70, 89.60), (51.50, 90.40); GND vias (46.70, 96.30), (51.25, 94.70).
+- **e14e:** GND via (46.70, 91.90); HEAT1_I's In5 run under the crossover's east via (52.20, 77.6-90.6); HEAT4_S3's In2 run crossing the east column ((53.20, 81.70)-(49.60, 85.30)).
+- Pads within CLEAR + 0.10: L3403.1 / .2 at 0.21-0.22 mm, so no exit is lost.
+- LOOP1, SQ_N and CLK_SM are unchanged.
+
+**Fragility.** The west column keeps 0.165 mm from RX2_P's e14e copper over about 22 mm. If a later lanes stage puts RX2 0.01 mm further west, the corridor still holds the plan's copper off, but the router cannot fit the pair there.
+
+**Fallback, if the build shows that (a deliberate lane move, not taken).** Narrow RX2's In2 corridor in lanes.json:
+- From `"1": [[28.0, -6.5, 56.0, 126.0]]`
+- To `"1": [[28.0, -6.5, 56.0, 66.5], [28.0, 66.5, 46.5, 126.0], [48.05, 66.5, 56.0, 94.5], [52.8, 94.5, 56.0, 126.0], [28.0, 97.4, 56.0, 126.0]]`
+- This keeps RX2's centreline at x ≥ 48.05 beside Q2's column, and out of the U-turn zone (x 46.5-52.8, y 94.5-97.4). E11's own Q2 path then stands unchanged (0 ps).
+- Unverified: whether RX2 routes inside it on site D.
+
+## 0. v2 (14:45, after the coordinator's ruling ~15:0x): three changes; supersedes 3795703c / 2120c732
+
+1. **Both flags now default off (flag-off identity).**
+   - DRONECHIRP_TIMING_CORRIDORS defaults to "0". With it off, corridors() returns [], every hold is empty, and corridor_copper adds nothing. Smoke test: 0 grid cells changed, nothing logged.
+   - DRONECHIRP_LOCAL_DETOUR defaults to 0. With it off, `_local_try` is the batch's `route_net(BB_W) or route_net(SIG_W)` exactly.
+   - New patches:
+     - **e17_corridors_draft.patch 0a085a73**, with timing_corridors.json 70a69a91
+     - **e17_local_detour_draft.patch 09c9fffe**
+   - Each applies to the batch tree. Both apply after e14_siteD_gen2, and the result compiles.
+
+2. **SQ_N's corridor fits REF_MON's lane where it lies now.**
+   - It is no longer E11's path; E11's F leg ran through REF_MON_P's lane via at (44.90, 85.80).
+   - e17/sqpath.py (a 0.05 mm grid A*, on sqdump.py's copper from e13p and e14e together) found:
+     - With nothing pushed: a 16.2 mm way with 1 via.
+     - With only +3V3_RF's hop step pushed (the In4-B-In4 jog at y 88.4, power stage): **9.63 mm with 1 via**. This is the one chosen. E11's branch was about 12.9 mm with 2 vias.
+   - The route:
+     - F from U101.10's toe (41.35, 84.75), SE to (42.70, 86.25), S to 86.60, SE to (43.60, 87.50), S to 88.25, SE to (44.95, 89.60)
+     - via at (45.15, 89.75)
+     - B west at y 89.75 into R181.2 (41.97, 89.19)
+   - Box (39.85, 83.25)-(46.65, 91.25); anchors U101.10, R181.2, C106.1.
+   - SQ_P's and OSCinM's E11 lines are dropped, since they blocked nothing.
+   - corrcheck:
+     - e13p: it refuses only +3V3_RF's via (44.10, 87.70), the hop step.
+     - e14e: it refuses nothing.
+     - REF_MON's lane and vias, SQ2_P's fan-out and join, and e14e's GND via (44.20, 84.00) all stay where they are.
+   - **No corridor is held for the lanes stage now.** Every corridor is held for power and plan only. The routes.py lanes hook stays, unused.
+
+3. **Q2's box is now (45.2, 89.4)-(51.2, 102.3).**
+   - Each corridor's via spots were added as zero-length lines on all five router layers (half width = the via's radius). This stops a held stage's In4/In5 copper from taking a layer-change spot.
+   - It found one more LOOP1 blocker: a +3V3_RF In2 track over one of E11's LOOP1 via spots, (58.2, 61.4) or (58.8, 60.8), refused at -0.05 mm on e13p and p15c.
+
+4. **LOCAL_DETOUR logs every net it touches.**
+   - At the try (including a swap partner): "LOCAL DETOUR REFUSED <net>: <length> mm on F.Cu at <w> for a <span> mm span (at most <cap>)".
+   - From local_first: "LOCAL DETOUR <net> (<chip>): then joined by the swap / by route_power in a 10 mm box / left in pieces for the router, <length> mm of its copper now".
+   - For a swap partner put back: "... put back as it was, <length> mm".
+   - Optional report mode: DRONECHIRP_LOCAL_DETOUR_REPORT=1 with the cap off logs "LOCAL DETOUR WOULD REFUSE ..." at 4.0 and changes nothing. That gives the reach from a flag-off build.
+
+**Still open (my flag, not in the ruling): Q2 lane 1 against RX2 on site D.**
+- On e14e, RX2's In2 lane (x 47.86 / 48.14, y 66-95, then vias at (49.10, 95.20) / (49.10, 96.00)) crosses E11's Q2 U-turn: In2 (47.20, 93.50)-(48.70, 95.00) and y 95.0-95.2 out to x 51.6.
+- With no lanes stage, the corridor will not move RX2. So in a site D build, Q2's E11 U-turn stays blocked.
+- A Q2 pair corridor that fits RX2 in both places (x 50.06 on e13p, x 47.9-48.1 on e14e) probably exists: a U-turn on In2 south of RX2's vias (y about 96.8 or more), where RX2 runs on B.
+- That needs a pair search, which I have not run.
+
 This is plan analysis only. Nothing was built, committed or written in ~/pcbs/DroneChirp-ECP5.
 Coordinates are in the board frame (page = board + (30, 97)).
 Line numbers refer to the batch tree (e14/pt: 30143d8 plus the six batch patches) before the patch.
