@@ -6370,3 +6370,20 @@ and (e) reported. Its campaign is run after E16 is ruled.
 - Alongside it: find what removes the U712.6 / U812.6 doglegs between neg.kicad_pcb and the final board, without
   going through Router.track / via. The candidates are tidy.py and tune.py. This is reading and diffing the s4 boards
   only; no routes.
+
+## 2026-12-19 11:33 - The batch installed in the ECP5 (3a56e6e); the U712.6 / U812.6 stale-net fix drafted and under test
+
+- **Identity:** build/rc3/a24s/e13i: ECP5 31cad62 plus the six batch patches, without trace_u712, built --planned
+  with E6's settings (seed 4). It equals agent 23's e13p item for item (14,149; board ff206d00).
+- **Installed:** placement.json ce6ec995, in4_plan_v6.json 46035038 and routes.py 677973ab as ECP5 3a56e6e, with
+  HANDOFF_ROUTING (and 0207c6e, section 1's routing row). doc_check gives 0 stale of 67; parity_check PASS.
+- **U712.6 / U812.6** (agent 23, e12/DOGLEG_NOTE.md 8af72bae):
+  - placement.json's tap_hook 2/3 switch tracks still name "+3V3" from before U712/U812's VCC moved to +3V3_RF.
+  - The router holds them on +3V3. KiCad relabels them to their pads' net, and autoroute's prune (sweep_fast)
+    removes them as loose ends.
+  - So both caps are off on every routed board. --planned never prunes, so the plan hid it.
+  - **Fix** (dg/patches/dogleg_net.patch, 2f2d3871, drafted by me): the two nets corrected in placement.json, and
+    _leg_ties_hook raising SystemExit when a switch track's end is a pad centre on another net. A stale hook stops
+    the build; nothing is patched silently at run time.
+  - **Test:** a plan build with (a)-(c) against e13p (dg/run.sh), then one routed seed to show the doglegs survive.
+    That is a working test of the fix, not a count judgment. It then joins the next campaign.

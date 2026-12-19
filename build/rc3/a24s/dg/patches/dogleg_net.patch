@@ -1,0 +1,41 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index 02b4ecd..1dbcfdd 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -2163,6 +2163,14 @@ def _leg_ties_hook(R, pads, hook):
+             if net not in pads.of:
+                 left.append("%s: switch copper on a net the board has not" % net_l)
+                 continue
++            # (coordinator, 2026-12-19, from the pod's E14 dogleg note) a switch track whose end is a pad's centre must be on
++            # that pad's net: hooks 2 and 3 carried "+3V3" after U712.6 / U812.6 and C737.1 / C837.1 moved to +3V3_RF, so
++            # the router held them on +3V3, KiCad relabelled them, and autoroute's prune took them out as loose ends
++            for q in (pts[0], pts[-1]):
++                k = pad_of_near(pads, q)
++                if math.hypot(pads.xy[k][0] - q[0], pads.xy[k][1] - q[1]) <= 0.06 and pads.net[k] != net:
++                    raise SystemExit("routes: tap hook %s's switch track on %s ends at %s.%s, which is on %s: the placement's "
++                                     "hook is stale (correct its net)" % (h, net_l, k[0], k[1], pads.net[k]))
+             R.polyline(net, L, [tuple(p) for p in pts], w)
+             nt += 1
+         for net_l, xy in (sw or {}).get("vias", []):
+diff --git a/hardware/placement.json b/hardware/placement.json
+index d6548e7..4d0db65 100644
+--- a/hardware/placement.json
++++ b/hardware/placement.json
+@@ -9750,7 +9750,7 @@
+       0.25
+      ],
+      [
+-      "+3V3",
++      "+3V3_RF",
+       2,
+       [
+        [
+@@ -10048,7 +10048,7 @@
+       0.25
+      ],
+      [
+-      "+3V3",
++      "+3V3_RF",
+       2,
+       [
+        [
