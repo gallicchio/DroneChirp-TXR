@@ -1,0 +1,10 @@
+REF_MON_P            pads 3, copper items naming it 52, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 50, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 34, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 20, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 17, links 0: WHOLE
+log: lane OUT3: coupled Net-(U104-OUT3_P) / Net-(U104-OUT3_N) (In2 rule): centreline 60.3 mm, 1 via pairs, fan-outs Net-(U104-OUT3_P) 2.30 Net-(U104-OUT3_N) 3.33 Net-(U104-OUT3_P) 0.71 Net-(U104-OUT3_N) 0.64; legs 6.1+64.3 / 9.8+61.5 m
+log: lane REF_MON: coupled REF_MON_P / REF_MON_N (In2 rule): centreline 104.6 mm, 3 via pairs, fan-outs REF_MON_P 2.83 REF_MON_N 1.22 REF_MON_P 1.24 REF_MON_N 1.41; legs 13.5+104.2 / 6.6+111.1 mm (outer+inner), 5 / 6 vias; ground vias 
+log: lane DLY_OUT: coupled DLY_OUT_P / DLY_OUT_N (In2 rule): centreline 56.3 mm, 0 via pairs, fan-outs DLY_OUT_P 3.15 DLY_OUT_N 0.93 DLY_OUT_P 2.19 DLY_OUT_N 1.63; legs 3.1+59.3 / 2.7+56.4 mm (outer+inner), 2 / 2 vias; ground vias 4 ad
+log: copper: 20 planned lanes laid, 0 refused (gen/lanes.json)

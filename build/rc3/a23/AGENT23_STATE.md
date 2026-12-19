@@ -2,6 +2,63 @@
 
 Started 20:57 2026-12-10 (date). The owner's ruling: both lines in parallel (DECISIONS.md, "Q501's site for 9f").
 
+## >>> 2026-12-19 10:55 E12/E13 CAMPAIGN DONE AND REPORTED (build/rc3/a24s/e12/E13C_REPORT.md c18c8c2a1347, sent to main)
+- Seeds 4/5/6 (pgids 467228/467231/467234, waiter 467259, measure_all 468126; all ended, ledgered).
+  KiCad nets/links: s4 106/161, s5 105/159, s6 103/154; route_drc_gate 0 on all; targets U1405.14, U1404.14, U303.14,
+  Net-(U412-AIN3) joined 3/3; medians 159 links / 105 nets.  The pass rule is met; pick s6 (board 479c58cb).
+- Flagged, not in the rule: TX clock lane 1 (Net-(U103-Q2)) In2 141 mm vs E11's 84 (HEAT3_S4 vias at (48.00,94.40),
+  (46.75,94.40) from r121/pG on E11's path) -> lane match 100-200 ps, in2 ~2x; LOOP1 5 vias, skew -52..-73 ps (+3V3
+  tracks from d1); SQ_N R181.2 unjoined (+3V3_RF/SQ2_P/REF_MON_P copper from pG).  trace_u712: the plan's U712.6/U812.6
+  B doglegs are never laid in the routed builds (untraced writer; tidy.py/tune.py candidates).
+- NEXT: wait for the coordinator's ruling.  No rework; E14 waits; commit nothing.
+
+## >>> 2026-12-19 08:59 E13 PLAN CHECKS PASSED; E12/E13 CAMPAIGN RUNNING (seeds 4 5 6; sent to main)
+- E13 (DECISIONS 2026-12-19 08:17): e13_placement 51b65bf1 + e13_in4_c1476 e0a3a503 applied to e12/camp at 08:18
+  (md5s verified; camp placement ce6ec995, in4_plan_v6 46035038 after the patch; the coordinator's 2fbbdd11/23dcb80c were
+  the before-patch md5s, which the coordinator confirmed).
+- Plan e13p (pgid 458143, ended 08:54:24 rc 0, pcb 1f3b8493a8f0, gate 7): (b) PASS against a0b7a6d7 and ept under the
+  moved-not-new rule (e12/gatemove.py; 0 new non-zone items; gone: +3V3_RF B neck 0.1119); (c) 0 nets newly in
+  pieces; (a) 321/283 inside, 624/717 outside (control); four.py all WHOLE; REF_MON lane 104.6 mm, 3 via pairs, 5/6 vias.
+  Checks script e12/check_e13p.sh.
+- Campaign: e12/run_campaign.sh launched 08:59:16, slice 24,26,27 (25 is held by e15 p15a). PGIDs: launcher 467199
+  (exited at once), s4 467228, s5 467231, s6 467234, waiter 467259. Out: e12/camp/build/campaign/e12/sN.
+- NEXT: when the waiter finishes, per seed: measure_seed.sh sN camp/build/campaign/e12/sN m/e13p/pieces.json; netpieces
+  on targets + 4 GND pads; gates summary/kinds/lanes/pair_skew against e11's; REF_MON lane; E12TRACE U712.6/U812.6;
+  signal vs rail+GND split; rules (1)-(3), medians, pick (fewest links). Report once. No rework; E14 waits.
+
+## >>> 2026-12-18 23:41 U1405 PLACEMENT STUDY SENT (build/rc3/a24s/e12/U1405_STUDY.md 7e14636e); CAMPAIGN HELD FOR E13
+- On paper, no builds. U1405.5/.7 and C1437.1 are a release blocker, owned by E14. Ranking: rot 180 best for VPOS (via
+  on RF-A's fill at (77.3, 163.0)), but it fails on the 5 GHz DCLK_IN/DCLK_T path and needs C133/C134 moved.
+  VPOS-west fails (no +3V3_RF fill between the lane guards); VPOS-east fails (the NE spot can't be ringed); shifts land
+  on lane vias, REF_MON or C133/C134; moving C1437 alone fails (c). Recommendation: no build; for E14, a site search for
+  the whole U1405 group.
+- **NEXT when E13's patch arrives:** apply it to e12/camp (git apply --check at the root), check, then launch
+  run_campaign.sh (seeds 4 5 6, slice 24-26, cores_ok 3) BEFORE anything else.  Ledger the PGID (absolute path).
+
+## >>> 2026-12-18 23:26 DCLK_DECL CROSSING: STOPPED AT THE VIA CHECK (record build/rc3/a24s/e12/DCLK_DECL_CHECK.md 9ed67010, sent)
+- The coordinator accepted ep_ties_side and the G1_VT diagnosis, then asked for a planned inner crossing of U1405 for
+  DCLK_DECL. Via spots exist west of REF_MON's In5 lane by pin 4 and between R1431.1 and C1436.1. No In2, In5, F or B
+  path joins them (RX2, REF_MON and OUT0 run north to south under the chip; the hop wedges are via-dead). Not drafted;
+  e12/camp is unchanged.
+- Campaign still HELD for E13's patch. Nothing running.
+
+## >>> 2026-12-18 23:20 E12 RULING TASKS DONE; CAMPAIGN HELD FOR E13 (report build/rc3/a24s/e12/E12R_REPORT.md 0b0d40852864)
+- Step 1: d1 (c90da9e8) accepted by the coordinator. (a) ripple inside the boxes 188/142, outside 657/663; (b) gate 8,
+  no new non-zone item; (c) no net newly in pieces (+3V3_RF 6->3, VAC_REF0 2->1). GND regrouped: R1430.2 and C732.2
+  off, R121.2 and C132.1 on; REF_MON's In5 lane 1.7 mm west.
+- ep_ties: the coordinator ruled "draft the fix". patches/ep_ties_side.patch 50baa846 lays each tie on its chip's own
+  side; DRONECHIRP_EP_TIES_SIDE=0 restores the F ties. ept (99e16fb5) passes: gate and pieces are d1's item for item;
+  ripple against d1 is local (32/35 in, 8/13 out); 14 B ties reach their paddles; all 17 pins are in the main GND
+  piece. **Added to e12/camp.**
+- G1_VT (no draft): p30_vt's B links split C1437.1 from U1405.5/.7; DCLK_DECL's routed B track (pin 4 W round the north
+  to R1431/C1436 E) closes both pockets; neither pocket, nor RF-A-3's In4 region, has any via spot. vt0
+  (P30_VT=0, ac6604af): C1437.1 joins the bar but the piece stays walled by DCLK_DECL. Recommendation: a planned inner
+  crossing for DCLK_DECL or DCLK_CRMS.
+- **e12/camp** = 30143d8 + r121 (committed) + d1 + ep_ties_side + trace_u712. **Campaign HELD until E13's patch**, then
+  run_campaign.sh (seeds 4 5 6, slice 24-26). Report per seed: the states of R1430.2, C732.2, R121.2 and C132.1; REF_MON's
+  lane length, its lane-gate row and its pair_skew row against E11.
+- Nothing running; vt0 and ept trees removed, runs kept.
+
 ## >>> 2026-12-18 22:21 E12 STOPPED AT STEP 2 (the coordinator; report build/rc3/a24s/e12/E12_REPORT.md b8efc544ff81, sent)
 - R121 on F at board (46.56, 64.86) rot 90: r121_place c9303b8e + r121_gen 98e3a5c3 (the CLU_ESC entry swap is needed:
   placement alone still lays the old IN1_P via escape, pA).  pG (137f0731): IN1_P on F with no via, U1405.14, DCLK_VINM,

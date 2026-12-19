@@ -1,0 +1,11 @@
+tie U105.16 on B: laid
+tie U107.9 on B: laid
+tie U410.3 on B: laid
+tie U411.3 on B: laid
+tie U1405.11 on B: laid
+tie U105.9 on B: laid
+tie U410.5 on B: laid
+tie U1405.15 on B: laid
+tie U1404.15 on B: laid
+ties bties: 9
+refilled; nets 1118, in pieces 418, GND pieces 23

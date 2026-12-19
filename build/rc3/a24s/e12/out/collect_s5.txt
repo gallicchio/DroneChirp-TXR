@@ -1,0 +1,174 @@
+######## s5  board b2aecc53  10:40:51 s5 pieces rc=3 10:40:53 s5 four rc=0 
+nets in pieces 105, links 159 (ratsnest 159); signal 95 nets / 113 links; rail+GND 10 nets / 46 links
+against the plan (417 nets, 755 links): 5 nets worse
+  WORSE +3V3                                   4 ->   7
+  WORSE +3V3_RF                                2 ->   4
+  WORSE B5_SYNC                                0 ->   1
+  WORSE GND                                   16 ->  22
+  WORSE WDT_SET0                               0 ->   1
+rails in pieces: +1V0_PHY 1, +1V2_HRX 2, +2V5_SMP 2, +3V3 7, +3V3_DLY 4, +3V3_RF 4, +5V 1, +5V_BUCK 1, +5V_HEAT_BUCK 2, GND 22
+## summary
+router: 105 in pieces after the pruning
+router: 105 in pieces after the widening
+router: 317 unused vias and 398 loose tracks removed, 111 rail tracks widened, 44 loose ends swept; 105 in pieces
+DRC: 178 items (19 violations, 159 unconnected, 0 parity); 0 copper pads with no net
+route_drc_gate drc.json: 0 copper shorts, crossings or clearance errors (KiCad's DRC): PASS
+route_drc_gate exit 0
+launch_check --in2: 142 failure(s)
+launch_check --return-vias: 137 fast-net vias in build/campaign/e12/s5/DroneChirp-ECP5.kicad_pcb
+launch_check --return-vias: GND VIA UNJOINED: 7; no GND fill on the layer (another net's pour, not a failure): 22
+launch_check --return-vias: 51 failure(s)
+launch_check --gnss-keepout: build/campaign/e12/s5/DroneChirp-ECP5.kicad_pcb (DroneChirp-ECP5): 112 fast nets, 2367 segments, 137 vias; GNSS input segments 24 (2 more on inner layers), jacks J701/J801, cans SH702/SH801/SH701/SH802
+launch_check --gnss-keepout: 1 violation(s) on 1 net(s)
+   ANTIPAD SHRUNK: 70 below the target (informational); BELOW FLOOR: 5
+pair_skew FAIL or ERROR rows: 9
+pair_skew exit 1
+lane match (data minus clock at the flip-flops, lane to lane) lane 0 156.3 ps (data 459.0, clock 302.6)  lane 1 55.8 ps (data 1085.3, clock 1029.6)  mismatch 100.6 ps [70.5, 138.4]  limit 5.0 FAIL
+35 pairs and sums measured; 9 over the limit or not followed: reference squarer U101 OUT1 to PLL OSCin (200 MHz, the top of REF IN's range); REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz); DCU1 
+pair_planes (no plane beside a pair for 2 mm or more): pair_planes exit 0
+lane gate (lanes.json): 33 nets of 20 lanes gated, 4 in pieces; 1 pair lanes with unequal via counts -> FAIL
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   TX_EN      TX_EN                        IN 2 PIECES (6 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+lane gate, vias: 13 pair lanes, 1 with unequal via counts on their two legs -> FAIL
+dc: 11 PASS, 0 FAIL
+thermal, measured bridges:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.57     3.72      81%   lab zone h -25 %, prop wash; passive path -1.71 0.51, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.78     5.28      75%   lab zone h -25 %, prop wash; delay chip -0.51 2.34, REFCLK bu
+P4    transmit monitor                                 1.50     0.77     1.30      86%   lab zone h +25 %, prop wash; monitor sampler +1.06 1.27, seco
+L     level at the jack, A.D, swing at its bound      0.030   0.0608   0.0836     279%   lab zone h -25 %, hot day; swing -1.96 0.0767, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0200   0.0229        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0135   0.0157     120%   flight zone h +10 %, prop wash; swing -0.07 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0052   0.0057     133%   lab zone h +25 %, hot day; detector -1.78 0.0057
+GATE  placed (build/campaign/e12/placement.json): P2f 3.72 ps of 4.6 PASS; Ls 0.0157 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0057 of 0.0043 dB; repo
+thermal, wb_r1 width step:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.31     3.47      76%   lab zone h -25 %, prop wash; passive path -1.72 0.52, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.36     4.80      69%   lab zone h -25 %, prop wash; delay chip -0.42 1.95, REFCLK bu
+P4    transmit monitor                                 1.50     0.65     1.22      82%   lab zone h +25 %, prop wash; monitor sampler +0.99 1.18, seco
+L     level at the jack, A.A, swing at its bound      0.030   0.0620   0.0848     283%   lab zone h -25 %, hot day; swing -2.00 0.0784, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0189   0.0216        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0125   0.0146     112%   flight zone h +10 %, prop wash; swing -0.04 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0050   0.0056     129%   lab zone h +25 %, hot day; detector -1.74 0.0056
+GATE  placed (build/campaign/e12/placement.json): P2f 3.47 ps of 4.6 PASS; Ls 0.0146 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0056 of 0.0043 dB; repo
+   clock column           26  C:DLY_D7 C:DLY_SETMIN C:Net-(C503-Pad2) C:Net-(R537-Pad1) C:Net-(U501B--) C:Net-(U501D--) C:REF_FILTA L:ATTA_LE L:FF_EN_B L:Net-(C101-Pad1) L:PLL_CSB L:PLL_MUXOUT L:PLL_SYNC L:PLL_SYSREFREQ L:PMCU_BOO
+   FPGA W / eMMC / TELEM  13  C:EMMC_D6 C:SPARE7_0 C:WDT_KICK C:WDT_SET0 C:WDT_SET2 P:CFG2 P:F9PA_EN P:F9PA_READY P:FLASH_IO1 P:FLASH_IO2 P:P2C_BIAS P:PPS_F9P_B R:+3V3
+   E face power           12  C:ETH_RXD1 C:HMUX_OV2 C:TX_EN P:PHY_TXD1 P:PHY_TXD2 P:PHY_TXD3 P:PWR_ST P:V25_FBPG P:VA_NR P:VCCA_PG R:+5V R:+5V_HEAT_BUCK
+   FPGA N / SDRAM river   11  C:SD_D3_J L:FTDI_RTS_N L:SDRAM_DQ1 L:UART_RX L:UART_TX P:ETH_MDIO P:IMU_INT1 P:PHY_RXD3 P:PHY_TXD0 P:PHY_TX_CTL P:SDRAM_DQ2
+   zone banks / RF        10  L:ATTB_LE L:DET_B L:DET_CLK L:DET_REF L:FF_EN_A L:Net-(C509-Pad2) P:ADC_VTUNE P:BAND_A_V1 P:BAND_A_V2 P:BAND_B_V1
+   GNSS strip / FF row     7  C:SNS_SCL C:SNS_SDA L:DET_A P:G0_MQ P:G0_MQB R:+2V5_SMP R:+3V3_RF
+   PHY/RJ45                6  P:PHY_RXD1 P:PHY_RXD2 Pr:MDI0_N Pr:MDI1_P Pr:MDI2_N R:+1V0_PHY
+   FPGA under BGA          5  C:SDRAM_BA1 C:SPARE3_0 L:PMCU_NRST Pr:TX2_N Pr:TX2_P
+   cold end                5  C:ISNS_DLY C:Net-(U404-FB_PG) C:SS) L:LED_HEAT R:+3V3_DLY
+   USB                     5  L:LED1 L:LED2 L:VBUS_S P:USB_DP_F P:VBUS
+   FPGA S / SerDes         3  P:PMCU_SDA P:RX_SEL R:+1V2_HRX
+   W power chain           2  C:B5_SYNC R:+5V_BUCK
+copper rules (tools/route_rules_gate.py; rows in rules/rules.txt, holes in pads in rules/order_via_in_pad.txt):
+ep_vias       FAIL 17 of 63 exposed pads and tabs have fewer than 2 vias of their net in them (4 have none)
+gnd_pad_via   FAIL 100 of 1446 ground SMD pads have no ground via within 1.5 mm of their copper (C 42, R 19, FL 18, U 16, SH 3, X 1)
+via_size      FAIL power and ground vias by role: (a) 336 trunk vias in 192 layer changes, 182 under class size, 115 changes on one via, 65 short of the rail's current (3
+netclass      PASS 13 classes; nets by class: Default 728, RF 138, DIFF 86, HS 86, Heater 24, Power 22, MDI 8, Core 6, Power_VIN 6, Power_5V 6, USB 4, Power_Heat 3, GND 1
+layer_marks   PASS 8 of 8 copper layers carry their number; stack-up block present (the file's setup holds a stack-up)
+fiducials     PASS fiducials: 9 front, 3 back (SMD parts: 879 front, 504 back); 0 BGAs and parts at 0.4 mm pitch or less, and 35 at 0.5 mm, without two local ones
+launch_void   PASS 18 coax jack launches; 0 other signal or supply nets have copper inside a launch void (ground tracks listed as information)
+edge          PASS 0 pads of parts other than connectors have copper within 0.5 mm of the outline or a slot; 2 connector and hole pads listed
+fast_via_gnd  FAIL 41 of 145 vias on fast nets (classes DIFF/RF) have no ground via within 1.0 mm (0 of them under a BGA); 17 of these 41 fail the auditor's "within 1.5 m
+fast_se_via   FAIL 97 of 244 vias on fast single-ended nets (HS 244) change reference plane with no ground via within 1.5 mm; 97 keep their reference, 49 change it with o
+via_in_pad    LIST 368 holes have an edge inside an SMD pad's copper: 322 in the BGA fields, 46 elsewhere (29 on C, 6 on U, 6 on D, 5 on R); 0 of another net than the pad
+rules gate: 5 of 11 gated rules failing: ep_vias gnd_pad_via via_size fast_via_gnd fast_se_via -> FAIL
+label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+label_check failures: 0
+## drc classes
+  unconnected_items                159
+  connection_width                 15
+  track_dangling                   4
+DRC: 178 items (19 violations, 159 unconnected, 0 parity); 0 copper pads with no net
+## log
+10:copper: IN4 PLAN in4_plan_v6.json: 17 polygons for 5 rails (+2V5_CML +2V5_SMP +3V3_DLY +3V3_PLL +3V3_RF), 12 spines; 0 refused
+108:   lane REF_MON: coupled REF_MON_P / REF_MON_N (In2 rule): centreline 104.6 mm, 3 via pairs, fan-outs REF_MON_P 2.83 REF_MON_N 1.22 REF_MON_P 1.24 REF_MON_N 1.41; legs 13.5+104.2 / 6.6+111.1 mm (outer+inner), 5 / 6 vias; ground vias 7 added, 0 had one, 2 no spot (9 s)
+2337:copper: POURS DROPPED, no copper of their net reaches them: +3V3_RF In4.Cu 3 (In4.Cu)
+## four
+REF_MON_P            pads 3, copper items naming it 52, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 50, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 34, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 20, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 17, links 0: WHOLE
+## lanes: in pieces + REF_MON (e12 | e11)
+  -- e12/s5/gates/lanes.txt
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   TX_EN      TX_EN                        IN 2 PIECES (6 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+      REF_MON_P                    (51.10, -14.10) F-B  (53.20, -6.00) In5-B  (39.00, 14.10) In2-In5  (37.60, 31.20) In2-In5  (44.90, 85.80) In5-B
+      REF_MON_N                    (51.10, -13.30) F-In5  (52.90, -6.70) In5-B  (54.00, -6.00) In5-B  (39.60, 14.70) In2-In5  (38.40, 31.20) In2-In5  (45.30, 85.10) In5-B
+  -- e11/s5/gates/lanes.txt
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   TX_EN      TX_EN                        IN 2 PIECES (6 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+      REF_MON_P                    (51.10, -14.10) F-B  (53.20, -6.00) In5-B  (39.00, 14.10) In2-In5  (37.60, 31.20) In2-In5  (45.20, 84.70) In5-B
+      REF_MON_N                    (51.10, -13.30) F-In5  (52.90, -6.70) In5-B  (54.00, -6.00) In5-B  (39.60, 14.70) In2-In5  (38.40, 31.20) In2-In5  (45.80, 85.30) In5-B
+## pair_skew REF_MON rows + FAIL count (e12 | e11)
+  -- e12/s5/gates/pair_skew.txt
+CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK) P  328.2 ps ({'F.Cu': 1.53, 'In2.Cu': 42.57, 'B.Cu': 0.93}, 2 vias)  N  327.3 ps ({'F.Cu': 1.03, 'In2.Cu': 42.36, 'B.Cu': 1.53}, 2 vias)  skew   +0.8 ps [+0.8, +0.9]  limit 4.0 PASS; diff -0.00 dB, CM/diff 0.01  uncoupled P 6.9 mm (longest 2.9), N 6.8 mm (longest 3.7)
+REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)  ERROR /SQ2_N: no copper from ('U101', '9') to ('C1426', '1')
+DCU1 RX2 (monitor sampler U1403 Q to U1001 Y14/Y15) P  824.4 ps ({'B.Cu': 2.25, 'In2.Cu': 109.01, 'F.Cu': 5.54}, 2 vias)  N  824.4 ps ({'B.Cu': 2.4, 'In2.Cu': 110.39, 'F.Cu': 3.75}, 2 vias)  skew   +0.0 ps [-0.6, +0.5]  limit 4.0 PASS; diff -0.00 dB, CM/diff 0.00  uncoupled P 9.2 mm (longest 4.4), N 9.0 mm (longest 3.5)
+35 pairs and sums measured; 9 over the limit or not followed: reference squarer U101 OUT1 to PLL OSCin (200 MHz, the top of REF IN's range); REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz); DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004); loop line, lane 1 (U812 B0 to mux U811 B0); sampler 0 output (U710 Q to mux U711 C0); inj
+pair_skew FAIL or ERROR rows: 9
+  -- e11/s5/gates/pair_skew.txt
+CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK)  ERROR /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_N: no copper from ('U1401', '9') to ('C1421', '1')
+REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)  ERROR /SQ2_N: no copper from ('U101', '9') to ('C1426', '1')
+DCU1 RX2 (monitor sampler U1403 Q to U1001 Y14/Y15) P  824.4 ps ({'B.Cu': 2.25, 'In2.Cu': 109.01, 'F.Cu': 5.54}, 2 vias)  N  824.4 ps ({'B.Cu': 2.4, 'In2.Cu': 110.39, 'F.Cu': 3.75}, 2 vias)  skew   +0.0 ps [-0.6, +0.5]  limit 4.0 PASS; diff -0.00 dB, CM/diff 0.00  uncoupled P 9.2 mm (longest 4.4), N 9.0 mm (longest 3.5)
+35 pairs and sums measured; 8 over the limit or not followed: CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK); REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz); DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004); sampler 0 output (U710 Q to mux U711 C0); injection, lane 0 (U201 Q through INJ0 to sampler U710 D); injection, lane
+pair_skew FAIL or ERROR rows: 8
+## targets
+nets 1118 in pieces 105
+  +3V3_RF          KiCad links 4; pieces 5; in the main piece: U1405.14:y U1404.14:y U303.14:y U1405.5:n C1437.1:n U712.6:n U812.6:n
+  GND              KiCad links 22; pieces 23; in the main piece: R1430.2:n C732.2:y R121.2:y C132.1:y
+  Net-(U412-AIN3)  KiCad links 0; pieces 1: C442.1 R440.2 U412.4
+  SM_VT            KiCad links 0; pieces 1: C1420.1 R1414.2 R1415.1 U1403.1 +5
+  DET_A            KiCad links 2; pieces 3: R423.1 | R440.1 | U203.10
+  CML_SNS_A        KiCad links 0; pieces 1: C444.1 R295.2 R442.1 U412.5
+  ETH_RXD1         KiCad links 1; pieces 2: R1110.2 | U1001.D20
+  ETH_RXD2         KiCad links 0; pieces 1: R1111.2 U1001.D19
+  PHY_RX_CTL       KiCad links 0; pieces 1: R1108.1 U1101.26
+  Net-(R523-Pad1)  KiCad links 0; pieces 1: R523.1 U504.4
+  THERM_N          KiCad links 0; pieces 1: R536.2 U1314.1 U407.23 U502.2 +7
+## E12TRACE
+E12TRACE lines: 25
+== U712.6/C737.1: 8 added, 0 taken out
+   add  x5   by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 < <module>:685
+   add  x2   by track:482 < lay:970 < route_net:908 < route_power:1250 < rail_pass:1473 < plan_and_route:4073 < build:8175 < main:647 < 
+   add  x1   by track:482 < prune:414 < prune:1160 < autoroute:7927 < plan_and_route:4098 < build:8175 < main:647 < <module>:685
+   left at the end: 8
+     (2, (18.5, 61.80000000000001), (18.7, 61.599999999999994), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (18.7, 61.599999999999994), (18.8, 61.5), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (18.8, 61.5), (18.7, 61.400000000000006), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (18.7, 61.400000000000006), (18.6, 61.400000000000006), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (18.6, 61.400000000000006), (18.3, 61.099999999999994), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (18.2, 60.900000000000006), (18.2, 60.80000000000001), 0.2)  (by track:482 < lay:970 < route_net:908 < route_power:1250 < rail_pass:1473 < plan_a)
+     (2, (18.2, 60.80000000000001), (17.900000000000002, 60.5), 0.2)  (by track:482 < lay:970 < route_net:908 < route_power:1250 < rail_pass:1473 < plan_a)
+     (2, (18.3, 61.099999999999994), (18.2, 60.900000000000006), 0.2)  (by track:482 < prune:414 < prune:1160 < autoroute:7927 < plan_and_route:4098 < buil)
+== U812.6/C837.1: 13 added, 4 taken out
+   add  x4   by track:482 < lay:970 < fanout:1411 < rail_pass:1440 < plan_and_route:4073 < build:8175 < main:647 < <module>:685
+   add  x3   by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 < <module>:685
+   add  x2   by via:509 < fanout:1412 < plan_and_route:4058 < build:8175 < main:647 < <module>:685
+   add  x2   by track:482 < lay:970 < route_net:908 < route_power:1250 < rail_pass:1473 < plan_and_route:4073 < build:8175 < main:647 < 
+   add  x1   by via:509 < fanout:1412 < rail_pass:1440 < plan_and_route:4073 < build:8175 < main:647 < <module>:685
+   add  x1   by track:482 < fatten:1318 < rail_pass:1512 < plan_and_route:4073 < build:8175 < main:647 < <module>:685
+   kill x3   by _kill:1097 < kill:129 < kill:344 < prune:400 < prune:1160 < autoroute:7927 < plan_and_route:4098 < build:8175 < main:647
+   kill x1   by _kill:1097 < fatten:1316 < rail_pass:1512 < plan_and_route:4073 < build:8175 < main:647 < <module>:685
+   left at the end: 9
+     (2, (71.0, 61.80000000000001), (71.2, 61.599999999999994), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (71.2, 61.599999999999994), (71.3, 61.5), 0.25)  (by track:482 < lay:970 < fanout:1411 < plan_and_route:4058 < build:8175 < main:647 )
+     (2, (71.0, 61.80000000000001), (70.8, 61.599999999999994), 0.2)  (by track:482 < lay:970 < fanout:1411 < rail_pass:1440 < plan_and_route:4073 < build)
+     (2, (70.8, 61.599999999999994), (70.60000000000001, 61.400000000000006), 0.2)  (by track:482 < lay:970 < fanout:1411 < rail_pass:1440 < plan_and_route:4073 < build)
+     (2, (70.60000000000001, 61.400000000000006), (70.5, 61.400000000000006), 0.2)  (by track:482 < lay:970 < fanout:1411 < rail_pass:1440 < plan_and_route:4073 < build)
+     (2, (70.5, 61.400000000000006), (70.4, 61.30000000000001), 0.2)  (by track:482 < lay:970 < fanout:1411 < rail_pass:1440 < plan_and_route:4073 < build)
+     ('via', 70.4, 61.30000000000001, 0.25)  (by via:509 < fanout:1412 < rail_pass:1440 < plan_and_route:4073 < build:8175 < main)
+     (1, (70.2, 61.400000000000006), (70.0, 61.599999999999994), 0.2)  (by track:482 < lay:970 < route_net:908 < route_power:1250 < rail_pass:1473 < plan_a)
+     (1, (70.0, 61.599999999999994), (68.5, 61.599999999999994), 0.2)  (by track:482 < fatten:1318 < rail_pass:1512 < plan_and_route:4073 < build:8175 < ma)

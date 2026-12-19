@@ -1,0 +1,2 @@
+10:44:49 s6 pieces rc=3
+10:44:52 s6 four rc=0

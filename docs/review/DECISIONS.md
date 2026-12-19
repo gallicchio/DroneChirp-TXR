@@ -6311,3 +6311,62 @@ Pod agent 24's E15 (build/rc3/a24s/e15/, STATE.md's E15 section; plan builds onl
      - FT_RTS_N is joined on every seed where the batch joins it;
      - C732.2 is grounded on at least as many seeds as in the batch.
 - If (2) holds and only (3) fails, both run seeds 7-9 before ruling, as for the batch.
+
+## 2026-12-19 10:56 - The E12+E13 batch's campaign passes its pre-set rule and is accepted; three timing regressions trace to the plan's board-wide re-lay, not to the moved parts; E16 makes the timing nets independent of it
+
+Pod agent 23's campaign (build/rc3/a24s/e12/E13C_REPORT.md, c18c8c2a1347; out/collect_s4/5/6.txt). Seeds 4-6 on
+e12/camp (30143d8 + r121_place, r121_gen, d1, ep_ties_side, trace_u712, e13_placement, e13_in4_c1476), E11's settings.
+
+| | s4 | s5 | s6 | E11 (s4 / s5 / s6) |
+|---|---|---|---|---|
+| KiCad nets / links in pieces | 106 / 161 | 105 / 159 | 103 / 154 | 106/162, 107/166, 112/169 |
+| route_drc_gate | 0 | 0 | 0 | 0 |
+| DRC violations | 17 | 19 | 11 | 17 (s4) |
+
+- **The pre-set rule is met:**
+  1. route_drc_gate is 0 on every seed.
+  2. Each target is joined on 3 of 3 seeds: U1405.14, U1404.14 and U303.14 on +3V3_RF, and AIN3.
+  3. The medians are 159 links (at most 166) and 105 nets (at most 107).
+- **Also better:** SM_VT is whole on every seed, where it was in pieces on every E11 seed. CLK_SM and injection lane 1
+  now pass pair_skew. E11's two dangling +3V3_RF vias are gone. +3V3_RF has 4 links (E11: 7).
+- **Pick:** s6 (board 479c58cb, e12/camp/build/campaign/e12/s6).
+- **Worse on every seed, outside the rule:**
+  1. TX clock lane 1 (Net-(U103-Q2) / Q2_N, the pair router's In2 pair): In2 runs 141.4 mm against 84.1. The lane
+     match goes from about 15 ps to 100-200 ps (the bound is 5; it failed in E11 too).
+  2. LOOP1: 5 vias and -52 to -73 ps skew, against 1 via and 0.
+  3. SQ_N: R181.2 is unjoined.
+  4. DET_A and Net-(U501D--) are in pieces on every seed and on no E11 seed.
+- **Causes.** Agent 23's blockers.py listed other nets' plan copper within 0.16 mm of E11 s4's routed paths:
+  - the HEAT3_S4 vias at (48.00, 94.40) and (46.75, 94.40), from r121 alone;
+  - four +3V3 tracks, first appearing with d1;
+  - +3V3_RF, SQ2_P and REF_MON_P copper, from r121 alone.
+  None is a moved part. All are plan copper that the rail and heater passes re-lay board-wide after any local change.
+
+**Ruled: ACCEPT the batch.**
+- The rule was met as set.
+- The regressions are real, but they don't come from what the batch fixes. They come from the plan's board-wide
+  re-lay, which any placement change triggers, including taking this batch out again.
+- E11's Q2 route was one draw of that ripple, and it already failed at 15 ps. Rejecting the batch would not protect
+  these nets; making them independent of the ripple will (E16).
+- **Install** in the ECP5 once my identity build matches item for item: 31cad62 plus the six patches, without the
+  print-only tracer, against e13p (1f3b8493).
+
+**My miss, and the fix to the rules.** The batch rule judged connectivity only, so it could not see timing harm. From
+now on:
+- (e) Every plan-fix check also reports blockers.py's list: other nets' plan copper on the reference routed paths of
+  the timing nets. The timing nets are Q0 / Q2, LOOP0 / LOOP1, SQ_P / SQ_N, CLK_SM and the injection lanes.
+- Every campaign rule also includes: no lane-match or pair_skew row newly FAILs, and none gets worse than the
+  reference by more than 5 ps.
+- E15b's rule was set before this. Its timing rows are reported, and they will be judged against E16's result.
+
+**E16 (agent 24, after E15b):** make the timing nets independent of the plan's re-lay. The two candidates are:
+- lay them in the plan, as gen/lanes.json's 20 lanes are;
+- reserve their corridors against other nets' plan copper (E15's keep-out table, extended to the rail and heater
+  passes).
+The choice is made by plan checks (a)-(c) and (e), then a 3-seed campaign under a rule set first.
+
+**E14 (agent 23, now; plan builds only):** the U1405 group's site search on the batch, with rot 180 as the fall-back
+and (e) reported. Its campaign is run after E16 is ruled.
+- Alongside it: find what removes the U712.6 / U812.6 doglegs between neg.kicad_pcb and the final board, without
+  going through Router.track / via. The candidates are tidy.py and tune.py. This is reading and diffing the s4 boards
+  only; no routes.

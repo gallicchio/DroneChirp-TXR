@@ -6,3 +6,19 @@
 2026-12-18 22:09:22 gate pG: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 9 items (9 violations, 0 unconnected, 0 parity); 0 copper pads with no net
 2026-12-18 22:16:46 end d1 rc=0 2112 s pcb c90da9e8641f
 2026-12-18 22:17:43 gate d1: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 22:31:17 start vt0 core 26 pgid 351493 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ( 3 files changed, 28 insertions(+), 6 deletions(-))
+2026-12-18 22:39:17 start ept core 27 pgid 353534 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch ( 3 files changed, 39 insertions(+), 9 deletions(-))
+2026-12-18 23:06:41 end vt0 rc=0 2124 s pcb ac6604af4f27
+2026-12-18 23:08:20 gate vt0: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 5 items (5 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 23:15:28 end ept rc=0 2171 s pcb 99e16fb5d7ee
+2026-12-18 23:16:23 gate ept: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 08:19:05 start e13p core 27 pgid 458143 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ep_ties_side.patch e13_placement.patch e13_in4_c1476.patch ( 3 files changed, 50 insertions(+), 20 deletions(-))
+2026-12-19 08:54:24 end e13p rc=0 2119 s pcb 1f3b8493a8f0
+2026-12-19 08:55:23 gate e13p: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 7 items (7 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 08:59:16 launch e12 seeds 4 5 6 (pgid 467199)
+2026-12-19 08:59:16 route_campaign8 rc=0; seeds: s4 467228 s5 467231 s6 467234  waiter 467259
+2026-12-19 09:01:53 measure_all start (pgid 468126)
+2026-12-19 10:35:54 measured s4 (collect rc=0): nets in pieces 106, links 161 (ratsnest 161); signal 96 nets / 113 links; rail+GND 10 nets / 48 links
+2026-12-19 10:40:56 measured s5 (collect rc=0): nets in pieces 105, links 159 (ratsnest 159); signal 95 nets / 113 links; rail+GND 10 nets / 46 links
+2026-12-19 10:44:55 measured s6 (collect rc=0): nets in pieces 103, links 154 (ratsnest 154); signal 93 nets / 108 links; rail+GND 10 nets / 46 links
+2026-12-19 10:44:55 measure_all done

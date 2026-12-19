@@ -2318,3 +2318,27 @@ cost change; no seed routes; stop if two drafts fail (c).
   candidate, held for a seed check after the batch campaign (ETH_RXD1 / ETH_RXD2 to close, no target worse, C732.2
   grounded on the routed boards); not to be installed on the plan alone. Ledger lines closed. Kept: e15/plan (draft b
   applied), runs/p15a (pkl removed), runs/p15b, boards/p15a, boards/p15b, out/, m/. E15 done; report sent.
+
+## E15 seed check (2026-12-19, from 10:1x; the coordinator's ruling: draft b on top of the batch, rule set first)
+Ruling: tree e15/bt = ECP5 30143d8 + e12/patches r121_place, r121_gen, d1_r1428_u303, ep_ties_side, trace_u712 + e13
+e13_placement (51b65bf1), e13_in4_c1476 (e0a3a503) + e15_keepout_b (a3b0762a); plan checks (a)-(c) vs e13p (pcb
+1f3b8493) with the shared-item match; routes = route_campaign8 seeds 4-6 at E11 settings like agent 23's batch
+campaign; pass rule (1) drc gate 0 every seed, (2) ETH_RXD1 and ETH_RXD2 each joined on >= 2 of 3, (3) median links
+and nets in pieces no worse than the batch's, (4) no batch target (U1405.14, U1404.14, U303.14, AIN3) on fewer seeds,
+FT_RTS_N wherever the batch joins it, C732.2 grounded on >= as many seeds; stop rule: another net walled by the moved
+trunk -> report, no third box (next would be the general form). No rework; nothing committed; nothing in the ECP5.
+- mkbt.sh: bt built (archive 30143d8, git init, no commit; git apply --check then apply, in order). Before draft b:
+  placement ce6ec995 and in4 46035038 = camp; railplan a27a7a68, routes 2ed93996, routing cde66806 = camp; all 70
+  files of camp's code_md5.txt identical. Draft b applied clean (railplan 95a09d71, routes 5212d2d5, in4 11d1ac21).
+- 10:10 p15c plan (pgid 482261, core 25) ENDED 10:49, board 3ab51011, placement gate 8 (e13p 7). Both keep-outs held
+  for 6 +3V3 hops; crowded_pad_vias 145 (e13p 142). checks_bt.sh p15c: (a) 697 only-in-base / 675 only-in-variant;
+  (b) 3 counted + 5 zone vs 3 + 4, 0 new counted, 1 matched pair (GND neck (70.50, 163.45), shared Track [GND] B.Cu
+  1.3448 mm (70.496, 162.45)): PASS; (c) 417 / 755, ratsnest 761 = e13p, targets ETH_RXD1 1, ETH_RXD2 1, PHY_RX_CTL 0,
+  ETH_RXD0 1, ETH_RXD3 1, ISNS_3V3 0, +3V3 4, FT_RTS_N 0, all as planned, 0 newly in pieces: PASS; four WHOLE;
+  REFUSED lines as e13p; U1405.14 / U1404.14 / U303.14 main, AIN3 WHOLE, FT_RTS_N WHOLE, C732.2 NOT main (as e13p).
+  Trunk (netgraph >= 1.4 mm) 130.36 mm vs 126.81 (B/F 1.5 mm, 4 via visits). Reach: KiCad connectivity 314 pads from
+  R1321.1 on both, identical sets; netgraph's own HOME 308 -> 304 (C1039.1 C511.1 U506.4 U506.5: a later +3V3 hop's
+  0.2 mm In4 run at x 109.5 is laid elsewhere; KiCad joins them through the zones). out/reach_p15c.txt.
+- 10:56 routes launched (run_seeds.sh, slice 21,22,23; agent 23's campaign had ended 10:43): s4 494215, s5 494218,
+  s6 494221, waiter 494246 (ledger). Coordinator told (plan checks done, PGIDs). Next: per gated seed measure_seed.sh
+  sN <seed dir> m/e13p/pieces.json then collect.sh N > out/collect_sN.txt; judge vs e12/out/collect_s4-6.txt.
