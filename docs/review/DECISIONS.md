@@ -6505,3 +6505,14 @@ batch campaign).
   RX row's via strip inside a small box (a jog, or a layer change under the strip). With everything outside the box
   held, the change can't reach SDRAM, CLK_SM or Q2.
 - **gatecmp's displaced match:** "to 0.0001 mm" means identical at KiCad's 4 decimals, as agent 24 built it.
+
+## 2026-12-19 13:29 - The dogleg fix works on a routed board: U712.6 / C737.1 and U812.6 / C837.1 joined
+
+- **The run:** route_campaign8 dg, seed 4 (dg/tree: 31cad62 + batch + dogleg_net 2f2d3871; E11's settings; gated 13:28).
+- **+3V3_RF has 3 pieces:** the main one, C1437.1, and U1405.5/.7 (E14's blocker).
+  - U712.6, C737.1, U812.6 and C837.1 are all in the main piece, along with U1405.14, U1404.14 and U303.14.
+  - The batch's s4 had 5 pieces: those two, plus U712.6 and U812.6 each cut off.
+- The router's own count is 109 nets in pieces. That is one seed, so it is reported, not judged.
+- **PASS** as a working test.
+- The fix is not installed yet. It is E16's first locality case (test 3), and the ECP5's HEAD has to stay equal to
+  E16's base (ff206d00) until then. It goes in with the next campaign.

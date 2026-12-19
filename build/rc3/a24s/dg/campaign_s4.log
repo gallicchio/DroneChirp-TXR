@@ -1,0 +1,5 @@
+b1973c633cbf9d2d9e6acd938e7d122b  /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/dg/tree/build/campaign/dg/placement.json
+started dg (pad vias 1, repair 600 s): seeds 4  -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/dg/tree/build/campaign/dg
+2026-12-19_11:49:32 load 8.37: launched dg (hardware/placement.json, hw frozen_hw_rp18, code /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/dg/tree, seeds 4: s4 511600 )
+13:28:30 gated dg/s4: router: 314 unused vias and 392 loose tracks removed, 102 rail tracks widened, 41 loose ends swept; 109 in pieces
+13:28:30 dg all gated
