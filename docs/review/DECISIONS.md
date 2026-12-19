@@ -6675,3 +6675,54 @@ stripline layer trades a routing fit for crosstalk, which SIMULATION_PLAN item 3
   - Q2 on site D is re-solved under it, preferring a corridor that pushes held-stage copper over narrowing RX2's
     lane;
   - the rule then becomes a reported check in every plan and campaign report.
+
+## 2026-12-19 15:17 - E17 v4 accepted (Q2 corridor 0.52 mm from RX2 on site D); pairgap.py measures the 0.5 mm rule; the router cannot yet keep it
+
+**Q2 lane 1 on site D** (agent 23; e17_corridors_draft 914e31c1, timing_corridors.json c06202ca; local_detour
+09c9fffe; E17_DESIGN.md section 0c, dd450cbe).
+- **Option (a):**
+  - RX2 stays where e14e lays it.
+  - Q2's west column moves 0.4 mm west of E11 (P 46.80, N 47.20).
+  - The U-turn sits south of RX2's vias, with N's crossover on B on the east column.
+  - Lengths: P +15.8 ps and N -9.7 ps against E11's span, mean +3.1 ps. The lane mismatch before tuning goes from
+    16.09 to about 13.0 ps.
+  - Nearest fast copper: RX2_P at 0.519 mm.
+  - corrcheck on e14e refuses only held-stage copper.
+- **Ruled: accepted.** The P-N skew (+25.6 ps against E11's span) is left to the pair tuner, as on E11.
+- **Option (b), narrowing RX2's lane, is rejected.** pairs.corridor_keep opens a 2.2 mm square round RX2's DC-block
+  end on every layer, so the pair router can drop RX2's vias onto Q2's U-turn whatever lanes.json says.
+- **Dependency:** Q2's corridor is fitted to site D's RX2; on e13p it hits RX2's lane ground via. E17 installs only
+  with or after E14.
+
+**pairgap.py** (agent 23, e17/pairgap.py) measures same-layer runs over 1 mm long where two different fast groups come
+within 0.5 mm, outside 2 mm of their own pads.
+
+| board | group pairs | mm under 0.5 | worst run |
+|---|---|---|---|
+| e13p (plan) | 0 | 0 | - |
+| e14e | 1 | 22.85 | OUT0_P beside OUT3_N on In2 at 0.309 mm, from site D's board-wide re-plan |
+| batch s4 (routed) | 7 | 30.2 | - |
+| batch s6 (routed) | 8 | 36.7 | CLK_SM_N beside Q2 P on In2, 11.6 mm at 0.218 |
+
+Other s4/s6 runs: G1_INJN beside REF_MON_P on In5 (8.7 mm at 0.295); DCLK_DECL beside OUT0_P on In5; RX0 beside TX0
+on F (2.55 mm at 0.200).
+- **Ruled:**
+  - pairgap.py first gets a printed base (groups found, mm sampled per layer) and refuses a board missing a named
+    fast group.
+  - Then it is a reported check in every plan and campaign report.
+  - **Campaign guard:** against the base, no new run, and no existing run longer by more than 1 mm or closer by
+    more than 0.02 mm.
+  - The routed boards' existing runs go on the release list.
+  - e14e's OUT0/OUT3 run lies outside site D's box; E16 test 4 must show containment removing it.
+
+**The router cannot keep this rule today.**
+- Its per-net clearance (Router.net_clear) also applies between a pair's own legs. That is why routes.py's
+  SPACING_HS is "not for pairs".
+- So 0.5 mm for fast pairs would push P and N apart.
+- A corridor guarantees room, not the result: at 0.16 mm clearance the router may still hug a neighbour.
+- **E19 (design):**
+  - a clearance to other nets, with the partner leg exempt, for the fast groups;
+  - first, the number itself, from a 2-D cross-section of the real stack (In2, In5, F at their widths): NEXT and
+    FEXT against gap over the coupled lengths pairgap finds.
+  - Data-on-clock coupling, such as RX2 onto Q2, is jitter. Clock-on-clock coupling from one coherent source is a
+    static phase offset; the pod's fan-out crosstalk was accepted on that basis at -20.4 dB.

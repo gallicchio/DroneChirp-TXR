@@ -7,7 +7,8 @@ the lengths by net and layer."""
 import sys, json, math, collections
 CLEAR = 0.16
 SIG = {"F.Cu", "In2.Cu", "B.Cu", "In4.Cu", "In5.Cu"}
-OWN = {"Net-(U103-Q2)", "Net-(U103-Q2_N)", "Net-(U301-CLK)", "Net-(U301-CLK_N)"}
+import os
+OWN = set(os.environ["PAIRCHK_OWN"].split(",")) if os.environ.get("PAIRCHK_OWN") else {"Net-(U103-Q2)", "Net-(U103-Q2_N)", "Net-(U301-CLK)", "Net-(U301-CLK_N)"}
 def segd(p, a, b):
     ax, ay = a; bx, by = b; px, py = p; dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
     t = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))

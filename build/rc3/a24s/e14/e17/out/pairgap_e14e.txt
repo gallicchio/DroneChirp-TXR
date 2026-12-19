@@ -1,0 +1,4 @@
+== /tmp/claude-1000/s/203780882573/scratchpad/pg/pg_e14e.json: 1 group pairs, 22.9 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  OUT0/REFCLK / OUT3/REFCLK1   22.85 mm   1 runs  min gap 0.309  In2.Cu
+  worst runs:
+    In2.Cu  Net-(U104-OUT0_P)  vs Net-(U104-OUT3_N)               22.85 mm  gap 0.309  box (46.55,6.02)-(46.74,28.75)

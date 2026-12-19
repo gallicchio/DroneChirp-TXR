@@ -1,0 +1,39 @@
+[
+ {
+  "board": "/tmp/claude-1000/s/203780882573/scratchpad/pg/pg_e14e.json",
+  "missing": [],
+  "pairs": [
+   {
+    "pair": [
+     "OUT0/REFCLK",
+     "OUT3/REFCLK1"
+    ],
+    "total": 22.85,
+    "runs": 1,
+    "gap": 0.309,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "OUT3/REFCLK1",
+      "layer": "In2.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "Net-(U104-OUT3_N)"
+      ],
+      "length": 22.85,
+      "gap": 0.309,
+      "box": [
+       46.55,
+       6.02,
+       46.74,
+       28.75
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

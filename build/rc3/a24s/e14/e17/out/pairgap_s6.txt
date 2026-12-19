@@ -1,0 +1,19 @@
+== /tmp/claude-1000/s/203780882573/scratchpad/pg/pg_s6.json: 8 group pairs, 36.7 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  CLK_SM / Q2                  11.60 mm   1 runs  min gap 0.218  In2.Cu
+  INJ1 / REF_MON                8.70 mm   1 runs  min gap 0.295  In5.Cu
+  DCLK / OUT0/REFCLK            5.85 mm   2 runs  min gap 0.229  In5.Cu
+  INJ1 / RX2                    4.15 mm   1 runs  min gap 0.429  In2.Cu
+  RX0 / TX0                     2.55 mm   1 runs  min gap 0.200  F.Cu
+  Q2 / RX2                      1.60 mm   1 runs  min gap 0.356  In2.Cu
+  INJ1 / LOOP1                  1.15 mm   1 runs  min gap 0.200  F.Cu
+  RX0 / RX1                     1.10 mm   1 runs  min gap 0.200  F.Cu
+  worst runs:
+    In2.Cu  CLK_SM_N           vs Net-(U103-Q2)                   11.60 mm  gap 0.218  box (43.70,89.29)-(44.29,100.59)
+    In5.Cu  REF_MON_P          vs G1_INJN                          8.70 mm  gap 0.295  box (37.86,37.13)-(43.91,43.30)
+    In2.Cu  G1_INJN            vs RX2_N                            4.15 mm  gap 0.429  box (50.90,67.18)-(50.95,71.25)
+    In5.Cu  Net-(U104-OUT0_P)  vs DCLK_DECL                        3.50 mm  gap 0.229  box (47.57,45.28)-(47.84,48.61)
+    F.Cu    RX0_P              vs TX0_N                            2.55 mm  gap 0.200  box (36.40,-4.87)-(36.67,-2.47)
+    In5.Cu  Net-(U104-OUT0_P)  vs DCLK_DECL                        2.35 mm  gap 0.329  box (47.84,54.60)-(47.84,56.89)
+    In2.Cu  Net-(U103-Q2)      vs RX2_N,RX2_P                      1.60 mm  gap 0.356  box (49.42,95.20)-(50.98,95.20)
+    F.Cu    LOOP1_P            vs INJ1_P                           1.15 mm  gap 0.200  box (61.83,59.45)-(62.58,59.70)
+    F.Cu    RX1_P              vs RX0_N                            1.10 mm  gap 0.200  box (38.00,-1.38)-(38.00,-0.33)

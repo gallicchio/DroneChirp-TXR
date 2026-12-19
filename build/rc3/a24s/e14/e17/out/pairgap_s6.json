@@ -1,0 +1,274 @@
+[
+ {
+  "board": "/tmp/claude-1000/s/203780882573/scratchpad/pg/pg_s6.json",
+  "missing": [],
+  "pairs": [
+   {
+    "pair": [
+     "CLK_SM",
+     "Q2"
+    ],
+    "total": 11.6,
+    "runs": 1,
+    "gap": 0.218,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "CLK_SM",
+      "gB": "Q2",
+      "layer": "In2.Cu",
+      "netA": "CLK_SM_N",
+      "netB": [
+       "Net-(U103-Q2)"
+      ],
+      "length": 11.6,
+      "gap": 0.218,
+      "box": [
+       43.7,
+       89.29,
+       44.29,
+       100.59
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "INJ1",
+     "REF_MON"
+    ],
+    "total": 8.7,
+    "runs": 1,
+    "gap": 0.295,
+    "layers": [
+     "In5.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "REF_MON",
+      "gB": "INJ1",
+      "layer": "In5.Cu",
+      "netA": "REF_MON_P",
+      "netB": [
+       "G1_INJN"
+      ],
+      "length": 8.7,
+      "gap": 0.295,
+      "box": [
+       37.86,
+       37.13,
+       43.91,
+       43.3
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "DCLK",
+     "OUT0/REFCLK"
+    ],
+    "total": 5.85,
+    "runs": 2,
+    "gap": 0.229,
+    "layers": [
+     "In5.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "DCLK",
+      "layer": "In5.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "DCLK_DECL"
+      ],
+      "length": 3.5,
+      "gap": 0.229,
+      "box": [
+       47.57,
+       45.28,
+       47.84,
+       48.61
+      ]
+     },
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "DCLK",
+      "layer": "In5.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "DCLK_DECL"
+      ],
+      "length": 2.35,
+      "gap": 0.329,
+      "box": [
+       47.84,
+       54.6,
+       47.84,
+       56.89
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "INJ1",
+     "RX2"
+    ],
+    "total": 4.15,
+    "runs": 1,
+    "gap": 0.429,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "INJ1",
+      "gB": "RX2",
+      "layer": "In2.Cu",
+      "netA": "G1_INJN",
+      "netB": [
+       "RX2_N"
+      ],
+      "length": 4.15,
+      "gap": 0.429,
+      "box": [
+       50.9,
+       67.18,
+       50.95,
+       71.25
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "RX0",
+     "TX0"
+    ],
+    "total": 2.55,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "RX0",
+      "gB": "TX0",
+      "layer": "F.Cu",
+      "netA": "RX0_P",
+      "netB": [
+       "TX0_N"
+      ],
+      "length": 2.55,
+      "gap": 0.2,
+      "box": [
+       36.4,
+       -4.87,
+       36.67,
+       -2.47
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "Q2",
+     "RX2"
+    ],
+    "total": 1.6,
+    "runs": 1,
+    "gap": 0.356,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "Q2",
+      "gB": "RX2",
+      "layer": "In2.Cu",
+      "netA": "Net-(U103-Q2)",
+      "netB": [
+       "RX2_N",
+       "RX2_P"
+      ],
+      "length": 1.6,
+      "gap": 0.356,
+      "box": [
+       49.42,
+       95.2,
+       50.98,
+       95.2
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "INJ1",
+     "LOOP1"
+    ],
+    "total": 1.15,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "LOOP1",
+      "gB": "INJ1",
+      "layer": "F.Cu",
+      "netA": "LOOP1_P",
+      "netB": [
+       "INJ1_P"
+      ],
+      "length": 1.15,
+      "gap": 0.2,
+      "box": [
+       61.83,
+       59.45,
+       62.58,
+       59.7
+      ]
+     }
+    ]
+   },
+   {
+    "pair": [
+     "RX0",
+     "RX1"
+    ],
+    "total": 1.1,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "RX1",
+      "gB": "RX0",
+      "layer": "F.Cu",
+      "netA": "RX1_P",
+      "netB": [
+       "RX0_N"
+      ],
+      "length": 1.1,
+      "gap": 0.2,
+      "box": [
+       38.0,
+       -1.38,
+       38.0,
+       -0.33
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

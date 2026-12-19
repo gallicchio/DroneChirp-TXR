@@ -1,0 +1,2 @@
+== /tmp/claude-1000/s/203780882573/scratchpad/pg/pg_e13p.json: 0 group pairs, 0.0 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  worst runs:
