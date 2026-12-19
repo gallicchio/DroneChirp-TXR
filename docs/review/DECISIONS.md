@@ -6585,3 +6585,20 @@ Pod agent 23's draft (build/rc3/a24s/e14/E14_DRAFT_REPORT.md, 73dc55a1). Build e
 - **Site D is E16's second locality case (test 4),** built under containment with boxes covering every changed pad.
   It is judged in full there.
 - The redundant 0.15 mm fan-out lines over the planned stubs (same net) are left for step 7's tidy.
+
+## 2026-12-19 14:10 - E14's RF-A-2 corner addendum accepted; a pre-existing In4 pour over REF_MON's In5 lane goes on the list
+
+- **e14_siteD_in4_corner** (0c3cb901; e14/E14_CORNER.md 18b55a85) fills RF-A-2's inner corner with a 0.40 x 0.30 mm
+  rectangle (board x 44.40-44.80, y 66.70-67.00).
+  - The VPOS via now sits 0.314 mm inside the edge (it was 0.050).
+  - No other rail's reach pad, polygon or other net's pad centre falls inside the addition, and no In5 lane copper lies
+    under it.
+  - **Accepted** as test 4's fifth patch.
+- **Found, and older than E14:** RF-A-2's existing strip (board x 44.8-45.755) lies directly over REF_MON's In5 lane
+  (x 45.16-45.54).
+  - in4_plan_v6 was cut on an older lane route, so lane_guard logs those cells as "already a rail's pour" and leaves
+    them.
+  - That breaks the 2026-12-01 rule that In4 polygons stay clear of the In5 lanes. REF_MON's reference changes under a
+    +3V3_RF pour.
+  - **On the list:** E16's test reports count lane_guard's "already a rail's pour" lines per lane. Every polygon that
+    overlaps a fast lane is then re-cut, one at a time under containment, before release.
