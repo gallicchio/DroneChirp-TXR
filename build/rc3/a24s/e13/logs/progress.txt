@@ -1,0 +1,44 @@
+2026-12-18 21:59:25 start p13 core 23 pgid 342698 placement c732c93f
+2026-12-18 22:12:50 p13 stopped by me (IN4 PLAN REFUSED SMP-S: anchor C1476.1 moved 6.75 mm)
+2026-12-18 22:13:38 start p13b core 23 pgid 346148 tree plan placement c732c93f in4 b08781d2
+2026-12-18 22:13:38 start p13a core 22 pgid 346149 tree pa placement d63f54b0 in4 113face6
+2026-12-18 22:21:10 start base pgid 348002 core 21
+2026-12-18 22:22:51 done base: gate PermissionError: guard: subprocess path outside the tree: /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneCh; pieces 22:22:50 allc pieces rc=0 22:22:51 allc four rc=0 
+2026-12-18 22:25:30 pc allc: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pad
+2026-12-18 22:49:53 end p13a rc=0 2175 s pcb 07246d4239d8
+2026-12-18 22:49:59 end p13b rc=0 2181 s pcb 264312815477
+2026-12-18 22:50:48 gate p13a: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 7 items (7 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 22:50:48 done p13a
+2026-12-18 22:51:46 gate p13b: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 11 items (11 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 22:51:46 done p13b
+2026-12-18 22:56:22 start p13c core 23 pgid 357649 tree plan placement 317c0479 in4 42151d75
+2026-12-18 22:58:40 launch e13a seed 4 in pa (pgid 358355, slice 21-22)
+2026-12-18 22:58:40 route_campaign8 rc=0; e13a s4 358383 waiter 358391
+2026-12-18 23:32:31 end p13c rc=0 2169 s pcb bb3449419a8b
+2026-12-18 23:33:29 gate p13c: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 23:33:29 done p13c
+2026-12-18 23:37:33 start p13d core 23 pgid 366770 tree plan placement 19f8a756 in4 9113d988
+2026-12-19 00:12:33 end p13d rc=0 2100 s pcb 06cdae756740
+2026-12-19 00:13:31 gate p13d: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 7 items (7 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 00:13:31 done p13d
+2026-12-19 00:16:33 launch e13b seed 4 in plan (pgid 373302, slice 24-25)
+2026-12-19 00:16:33 route_campaign8 rc=0; e13b s4 373330 waiter 373338
+2026-12-19 00:45:08 start p13e core 23 pgid 378668 tree v4 placement 9771901a in4 9113d988
+2026-12-19 01:19:40 end p13e rc=0 2072 s pcb 1e4c33a58aa5
+2026-12-19 01:20:37 gate p13e: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 6 items (6 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 01:20:37 done p13e
+2026-12-19 01:23:55 launch e13c seed 4 in v4 (pgid 385662, slice 21-22)
+2026-12-19 01:23:55 route_campaign8 rc=0; e13c s4 385688 waiter 385696
+2026-12-19 02:46:13 start p13f core 26 pgid 399260 tree v5 placement 90faad29 in4 9113d988
+2026-12-19 02:59:40 start p13g core 26 pgid 402258 tree v6 placement 35fbfac4 in4 9113d988
+2026-12-19 03:33:42 end p13g rc=0 2042 s pcb fb68f1c43f40
+2026-12-19 03:34:35 gate p13g: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 6 items (6 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 03:34:35 done p13g
+2026-12-19 03:39:17 launch e13d seed 4 in v6 (pgid 408825, slice 24-25)
+2026-12-19 03:39:17 route_campaign8 rc=0; e13d s4 408851 waiter 408859
+2026-12-19 04:19:06 start p13h core 26 pgid 415446 tree v7 placement 201c4028 in4 9113d988
+2026-12-19 04:54:47 end p13h rc=0 2141 s pcb d22c68a0f7ab
+2026-12-19 04:55:45 gate p13h: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 6 items (6 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-19 04:55:45 done p13h
+2026-12-19 04:59:18 launch e13e seed 4 in v7 (pgid 421865, slice 21-22)
+2026-12-19 04:59:18 route_campaign8 rc=0; e13e s4 421891 waiter 421899

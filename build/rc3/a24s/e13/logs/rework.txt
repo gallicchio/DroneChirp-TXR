@@ -1,0 +1,6 @@
+2026-12-19 01:59:33 r13b start: src /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/plan/DroneChirp-ECP5/build/campaign/e13b/s4 (a632c3c8) rip ETH_RXD2,THERM_N
+2026-12-19 01:59:33 r13b launched rc=0 pgid 391811
+2026-12-19 03:01:10 r13b KEEP: pieces rc 0, drc_gate rc 0, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 102 in pieces, 157 links (KiCad's DRC; its ratsnest 157); against pieces.json: 108 nets in pieces then, 102 now; 166 links then, 157 now (the ratsnest 166, 157); 0 nets worse
+2026-12-19 07:11:54 r13e start: src /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/v7/DroneChirp-ECP5/build/campaign/e13e/s4 (d907899b) rip ETH_RXD1,SM_VT
+2026-12-19 07:11:54 r13e launched rc=0 pgid 446760
+2026-12-19 08:09:59 r13e REJECT: pieces rc 3, drc_gate rc 0, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 108 in pieces, 160 links (KiCad's DRC; its ratsnest 160); against pieces.json: 114 nets in pieces then, 108 now; 170 links then, 160 now (the ratsnest 170, 160); 1 nets worse

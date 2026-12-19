@@ -1,0 +1,51 @@
+== p13a (variant a) 2026-12-18 22:56:26; board 07246d42
+-- (a) ripple
+items: base 14073, variant 14132; only in base 497, only in variant 556 (variant a, margin 10 mm)
+only in base: INSIDE footprint 4, INSIDE segment 73, INSIDE via 13, INSIDE zone 3, OUTSIDE segment 357, OUTSIDE via 30, OUTSIDE zone 17
+  INSIDE: segment +3V3 x33; segment +3V3_ETH x11; segment +1V0_PHY x9; segment Net-(U412-AIN3) x9; via +3V3 x6; segment GND x5; segment ISNS_3V3 x4; via GND x3; via +1V0_PHY x2; footprint +3V3_ETH x1; footprint CML_SNS_A x1; footprint DET_A x1; footprint ISNS_3V3 x1; segment +VIN_BUCK x1; segment DET_A x1; via +3V3_ETH x1; via +5V_HEAT x1; zone +2V5_CML x1; zone +3V3 x1; zone Net-(Q504-D) x1
+  OUTSIDE: segment +3V3 x336; via +3V3 x23; zone GND x8; segment HEAT3_S2 x6; segment +2V5_AUX x4; segment +5V_HEAT x3; segment ISNS_3V3 x3; segment +2V5_SMP x2; segment HEAT2_I x2; via +5V_HEAT x2; via HEAT2_I x2; zone +2V5_SMP x2; zone +3V3 x2; segment +2V8_GNSS x1; via +2V5_AUX x1; via +2V5_SMP x1; via HEAT2_S4 x1; zone +1V2 x1; zone +3V3_DLY x1; zone +3V3_PLL x1; zone +3V3_RF x1; zone Net-(Q504-D) x1
+only in variant: INSIDE footprint 4, INSIDE segment 71, INSIDE via 17, INSIDE zone 3, OUTSIDE segment 394, OUTSIDE via 50, OUTSIDE zone 17
+  INSIDE: segment +3V3 x28; segment +1V0_PHY x10; segment +3V3_ETH x9; segment Net-(U412-AIN3) x9; segment GND x5; via +3V3 x5; segment ISNS_3V3 x4; segment +VIN_BUCK x3; via +1V0_PHY x3; via GND x3; segment +2V8_GNSS x2; via +3V3_ETH x2; via +5V_HEAT x2; footprint +3V3_ETH x1; footprint CML_SNS_A x1; footprint DET_A x1; footprint ISNS_3V3 x1; segment +5V_HEAT x1; via +2V8_GNSS x1; via +VIN_BUCK x1; zone +2V5_CML x1; zone +3V3 x1; zone Net-(Q504-D) x1
+  OUTSIDE: segment +3V3 x371; via +3V3 x40; zone GND x8; segment +2V5_AUX x5; segment +2V5_SMP x5; segment HEAT3_S2 x5; segment +VIN_BUCK x2; segment HEAT4_I x2; segment ISNS_3V3 x2; via +2V5_SMP x2; via HEAT3_S2 x2; zone +2V5_SMP x2; zone +3V3 x2; segment +2V8_GNSS x1; segment +5V_HEAT x1; via +2V5_AUX x1; via +5V_HEAT x1; via +VIN_BUCK x1; via HEAT2_I x1; via HEAT2_S4 x1; via HEAT4_I x1; zone +1V2 x1; zone +3V3_DLY x1; zone +3V3_PLL x1; zone +3V3_RF x1; zone Net-(Q504-D) x1
+-- (b) gate: base DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations
+   variant DRC (placement gate: planned copper only, unconnected items and track ends not counted): 7 items (7 violations
+gate items: base 4 counted + 4 zone; variant 4 counted + 3 zone
+  only variant x1 [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+  only base x1 [counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+  only base x1 [zone]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Zone 'GND bottom' [GND] on B.Cu, priority 0 (30.00,17.00)
+new counted items: 1 -> FAIL
+gatecmp exit 1
+-- (c) nets
+pieces/four: 22:58:01 p13a pieces rc=3 22:58:03 p13a four rc=0 
+DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 418 in pieces, 760 links by net (KiCad's connectivity: the DRC stopped at its limit, 499); the ratsnest 766 links, 6 of them between islands of one zone
+base: 418 nets in pieces, 760 links; variant: 418 nets, 760 links
+  target Net-(U412-AIN3)      0 ->   0  as planned
+  target CML_SNS_A            3 ->   3  as planned
+  target PHY_RX_CTL           0 ->   0  as planned
+  target ETH_RXD1             1 ->   1  as planned
+  target ETH_RXD2             1 ->   1  as planned
+  target SM_VT                0 ->   0  as planned
+  target Net-(R523-Pad1)      1 ->   1  as planned
+  target THERM_N             10 ->  10  as planned
+  target DET_A                2 ->   2  as planned
+  target ISNS_3V3             0 ->   0  as planned
+  target +2V5_SMP             2 ->   2  as planned
+  target GND                 17 ->  17  as planned
+newly in pieces: 0 
+worse (already in pieces): 0 
+better: 0 
+(c) PASS
+netcmp exit 0
+-- four.py
+REF_MON_P            pads 3, copper items naming it 54, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 59, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 35, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 20, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 19, links 0: WHOLE
+log: lane OUT3: coupled Net-(U104-OUT3_P) / Net-(U104-OUT3_N) (In2 rule): centreline 60.3 mm, 1 via pairs, fan-outs Net-(U104-OUT3_P) 2.24 Net-(U104-OUT3_N) 3.73 Net-(U104-OUT3_P) 0.71 Net-(U104-OUT3_N) 0.64; legs 6.0+64.3 / 10.0+61.7 
+log: lane REF_MON: coupled REF_MON_P / REF_MON_N (In2 rule): centreline 106.6 mm, 4 via pairs, fan-outs REF_MON_P 2.83 REF_MON_N 1.22 REF_MON_P 0.88 REF_MON_N 4.10; legs 15.4+104.0 / 10.9+111.4 mm (outer+inner), 5 / 6 vias; ground vias
+log: lane DLY_OUT: coupled DLY_OUT_P / DLY_OUT_N (In2 rule): centreline 56.5 mm, 0 via pairs, fan-outs DLY_OUT_P 3.15 DLY_OUT_N 0.93 DLY_OUT_P 1.50 DLY_OUT_N 1.74; legs 2.7+59.2 / 2.9+56.5 mm (outer+inner), 2 / 2 vias; ground vias 3 ad
+log: copper: 20 planned lanes laid, 0 refused (gen/lanes.json)
+-- REFUSED lines (< base only, > variant only):
+diff exit 0

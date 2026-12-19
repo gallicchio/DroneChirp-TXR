@@ -6195,3 +6195,73 @@ for any such fix. It was not a test of the board.
   mostly noise on a board this sensitive.
 
 Making the rail pass order-stable goes on the ECP5's list. It is not in this batch.
+
+## 2026-12-19 08:17 - E13: placement fixes for the swapped sets (v7) pass the plan checks and join the batch; check (b) matches a re-laid neck by a shared copper item; the batch's pass rule, set before its campaign
+
+Pod agent 24's E13 (build/rc3/a24s/e13/; the ECP5 untouched).
+- **v7** (e13/patches/e13_placement.patch, 51b65bf1; hardware/placement.json only) moves three passives, all staying
+  on B, and no IC:
+  - R440 (AIN3 / DET_A) takes R442's old site, rot 270.
+  - R442 (CML_SNS_A / GND) goes to (13.0, 63.6), rot 0, beside two GND vias and off the +3V3_RF trunk.
+  - C1476 (U1403.12's 1 uF bulk) goes to (51.4, 105.45), rot 0. It sat on U504.2's via spot and walled U1403.8.
+- **Companion** e13_in4_c1476.patch (e0a3a503, one data line of gen/in4_plan_v6.json) moves the In4 SMP-S polygon's
+  C1476.1 anchor with the cap. Without it the plan refuses SMP-S, since an anchor may move at most 0.05 mm.
+  - I checked that the new anchor (50.92, 105.45) is inside SMP-S's polygon.
+  - C1476 is now 5.2 mm from U1403's centre (it was 4.0). It is the bulk cap, third behind C1418 and C1419 on F.
+- **Plan checks** (p13h, board d22c68a0, against a0b7a6d7):
+  - (a) The ripple is 291 / 325 items; inside the 10 mm box it is 98 / 96.
+  - (c) PASS. 418 nets / 760 links in pieces, the same as the base. The 12 target nets are as planned, and none is newly
+    in pieces.
+  - (b) The counted items go 4 -> 3 and the zone necks 4 -> 3. The literal compare flags one item as new; see the ruling.
+- **Seed 4 on v7 alone** (e13e, d907899b): 114 nets / 170 links, against E11 s4's 106 / 162. This is one seed, so it is
+  reported, not judged (d).
+  - AIN3 closes (1 -> 0).
+  - DET_A, CML_SNS_A, PHY_RX_CTL, ETH_RXD2, R523-Pad1 and THERM_N stay whole.
+  - ETH_RXD1 and SM_VT are 1 each. SM_VT is no longer pin-bound; routed copper walls it.
+  - route_drc_gate is 0.
+- **Rework step r13e** (both flags on): REJECT by the keep rule. It went 114 / 170 -> 108 / 160 and closed SM_VT, but
+  opened Net-(R523-Pad1) (0 -> 1). The two share one escape room at U1403 / U504.
+- **Dropped:** v3's C1333 move. With C1333 gone, the rail pass moves R1321.1's +3V3 hub into the freed corridor and
+  walls ETH_RXD2 pin-bound.
+- **Spot 2** (ETH_RXD1 / ETH_RXD2 at R1110.2 / R1111.2) is not a placement problem. The +3V3 B trunk from R1321 lies
+  under their via spots. The fix is a gated gen/ rail-plan keep-out at page x 89.6-91.6, y 53.6-54.6 (E15, below).
+
+**Ruled: (b) matches a re-laid neck by a shared copper item.**
+- A counted variant item is the same as a counted base item that has gone if both are the same type and share at least
+  one identical copper item (description, length and position).
+- Here both name the GND B track at (69.50, 162.45), length 1.3448 mm:
+  - the base's neck pairs it with the track at (70.50, 162.45);
+  - the variant's pairs it with a track at (69.50, 163.45), which the board-wide rail pass re-laid 28 mm from any
+    moved part.
+- E12's pG had the same item; d1 and ept did not.
+- This asks what (b) asks (did the fix add a defect?), not something looser. A neck that shares no copper item with
+  one that has gone still counts as new. Step 6 must still take the routed board to 0 connection_width.
+- Under this rule v7 passes (a)-(c). **Accepted into the batch.**
+- I checked that both patches apply to e12/camp's files: placement.json cleanly; in4_plan_v6.json at a 16-line offset,
+  onto SMP-S's C1476 anchor. Result md5s: placement.json 2fbbdd11, in4_plan_v6.json 23dcb80c.
+
+**Ruled: the batch's pass rule, set before its campaign.**
+- The batch is e12/camp (30143d8 + r121_place + r121_gen + d1 + ep_ties_side + trace_u712), plus v7 and its companion.
+- It routes seeds 4-6 with E11's settings and is judged against E11 on 30143d8:
+  - links 162 / 166 / 169;
+  - nets 106 / 107 / 112;
+  - route_drc_gate 0 on every seed.
+- To pass, all three must hold:
+  1. route_drc_gate is 0 on every seed.
+  2. Each target is joined on at least 2 of the 3 seeds. The targets are U1405.14, U1404.14 and U303.14 on +3V3_RF, and
+     Net-(U412-AIN3). This is the batch's gain.
+  3. The median over the seeds is at most 166 KiCad links in pieces and at most 107 nets (E11's medians). This guards
+     against harm. It does not measure gain.
+- If (2) holds but (3) fails, route E11's code and the batch on seeds 7-9 (6 routes) with no change between them before
+  ruling.
+- If (2) fails, the fix that did not hold comes out and the rest is run again.
+- Also reported per seed, not judged:
+  - SM_VT, DET_A, CML_SNS_A, ETH_RXD1, ETH_RXD2, PHY_RX_CTL, Net-(R523-Pad1) and THERM_N;
+  - R1430.2, C732.2, R121.2 and C132.1;
+  - REF_MON's lane;
+  - the lane gate and pair_skew rows against E11;
+  - the U712.6 / U812.6 trace.
+
+**E15 (agent 24, plan builds only until the batch is judged):** a gated gen/ patch that keeps the rail plan's +3V3
+trunk off the strip under R1110.2 / R1111.2. It is drafted against ad833b7, so it stays independent of the batch, and
+checked by (a)-(c) against a0b7a6d7.

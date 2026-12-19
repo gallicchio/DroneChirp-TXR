@@ -2071,3 +2071,202 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
 - **Trial stopped by the stated rule (two steps in a row gained nothing).** No step kept; the walled-set stage did not
   close any of the three swapped sets. Scratch pruned (.pkl, neg.kicad_pcb, stamps of i1t, w1, w2, p1t). e10 is 965 MB:
   the e10 tree (db69cb1 + v2), the pristine tree (p1t), r30 (30143d8 + v2 rebased, i30's board).
+
+## 21:2x (2026-12-18) E13: placement fixes for the three pin-bound walled sets and THERM_N (the coordinator's ticket)
+Base ECP5 ad833b7 (E10 installed, off); its --planned board = a0b7a6d7 (e9c/runs/allc). E11's pick s4 (3241e40d, 106/162)
+at e11/camp/build/campaign/e11/s4. Work dir e13/: tree e13/plan/DroneChirp-ECP5 (setup.sh: git archive ad833b7, baseline
+in the index), read-only probes fpnear.py / padsof.py / spot.py (KiCad python), gt = git archive 30143d8 (as e11/gt).
+- Diagnosis (plan a0b7a6d7 + s4 stamps rendered to e13/png):
+  - spot 1 (U412 corner, B): row W->E C444 (CML), C442 (AIN3), R442 (CML), R440 (AIN3 top pad, DET_A bottom), with
+    U412.3's planned GND fan-out (40.5,157.9)->(40.8,160.4) between C442 and R442. AIN3 must reach R440's top pad through
+    the R442/R440 gap; CML must reach R442.1 inside the same pocket: the gap is the shared escape (plan: AIN3 has it,
+    s4: CML took it, AIN3 cut). CML's fourth pad R295.2 is east (48.28,156.9).
+  - spot 2 (PHY row R1107-R1112, F): ETH_RXD1/ETH_RXD2 have no planned pad-via stubs (RXC/RX_CTL/RXD0 do): the planned
+    +3V3 B rail (1.5 mm, (81.86,45.36)->(91.04,54.54)->(92.1,55.6)) is under their via spots; the F way south is shut by
+    C1333 (ISNS_3V3/GND 0402 at (90.83,55.15)) and its 0.8 mm ISNS track to C1334.1. s4: ETH_RXD2 ran east under R1110.2.
+  - spot 3 (U504 F over U1403 B): U1403.8 (SM_VT) is boxed on B; its only via spot is (78.4,196.2) between U504's pad
+    columns, which THERM_N (U504.2) and R523-Pad1 (U504.4) also need on F. U502.2 (same SC-70 layout) has a planned
+    west stub+via for THERM_N; U504.2 has none because C1476 (+2V5_SMP 1 uF, B, (76.07,195.92)) sits on that via spot,
+    and C1476's planned +2V5_SMP diagonal to R1418.1 closes pin 8's NW corner.
+  - THERM_N: whole in E11's s4; U502.2 and U407.23 both have planned escape stubs in the plan (not pin-bound); its
+    pin-bound spot is U504.2 (spot 3).
+- Patch e13/patches/e13_placement.patch md5 3896161a (hardware/placement.json only; tree file c732c93f), board mm:
+  R440 [12.5,62.438,90,B] -> [11.312,62.25,270,B]; R442 [11.312,62.25,270,B] -> [12.5,62.438,270,B] (swap; R440's AIN3
+  pad now south, reached from the AIN3 loop with no gap; R442.1 CML at the east end facing R295);
+  C1333 [60.83,-41.85,0,F] -> [63.75,-39.2,90,F] (east of R1321, ISNS pad by R1321.2); C1476 [46.072,98.919,180,B] ->
+  [53.0,97.4,270,B] (east of U1403 by R1417.1's +2V5_SMP track and a GND via). spot.py: no courtyard overlap; no
+  lane corridor on their layers; fiducials far; sides unchanged.
+- 21:59 p13: run_plan.sh p13 23 (--planned, E6 settings, seed 4), PGID 342698.
+- 22:0x p13's log: "IN4 PLAN REFUSED SMP-S (+2V5_SMP): anchor C1476.1 moved 6.75 mm" (gen/railplan.py ANCHOR_TOL 0.05 mm;
+  in4_plan_v6.json's SMP-S polygon anchors C1476.1 and R1418.1). 22:12 p13 stopped by me (kill -- -342698). C1476 and
+  R1418 cannot move on a placement-only patch; the C1476 spot lies inside SMP-S (its reach check passes), only the
+  anchor refuses. Two variants instead:
+  - b (tree e13/plan): e13_placement.patch (3896161a, 4 parts) + e13_in4_c1476.patch (2883176f: SMP-S's C1476.1
+    anchor [46.552, 98.919] -> [53.0, 96.92], one gen/ data line; gen/* is forked, so no parity file);
+  - a (tree e13/pa): e13_placement_a.patch (90adfa98: R440, R442, C1333 only; placement-only, spot 3 unaddressed).
+  Both patches apply to ad833b7 (git apply --check rc 0 on its placement.json, cd63a206).
+- 22:13 p13b (core 23, PGID 346148) and p13a (core 22, PGID 346149) launched; both logs: 17 polygons, 0 refused.
+- 22:2x the coordinator revised E13's checks (agent 23's E12: any local placement change makes the rail pass re-lay
+  +3V3 board-wide): (a) ripple reported only, split inside / outside 10 mm of the moved parts; (b) plan gate: no new
+  non-zone item against a0b7a6d7 (zone-fill necks listed, not counted); (c) plan nets: target nets as planned or
+  better, no net newly in pieces. Decisive test later: a 3-seed campaign on the combined batch (mine + agent 23's R121
+  and R1428/U303). My seed-4 route and rework stay, for the local question only (board-wide counts = noise). Hands off
+  R121, R122, R1428, U104, U1405, U1404, U303 (none of mine).
+  Scripts: e13/ripple.py, gatecmp.py, netcmp.py, checks.sh NAME VARIANT CORE; base.sh (22:21, PGID 348002, core 21):
+  pc.sh + measure.sh on a0b7a6d7 itself as the base of (b) and (c).
+- 22:25 base (a0b7a6d7) through my scripts: gate 8 = 4 counted + 4 zone (= E11's base, gatecmp 0 new); pieces 418 / 760
+  (= E11's m/plan). pc.sh fixed (guard.py refuses a subprocess outside e13: AppRunG copied into e13).
+- 22:50 p13a (variant a, board 07246d42): (a) ripple 497 / 556 items; inside 10 mm 93 / 95 (+3V3, +3V3_ETH, +1V0_PHY,
+  AIN3 9 segments, ISNS_3V3), outside 404 / 461 (+3V3 336 / 371 segments, the rail pass's board-wide re-lay);
+  (b) 4 counted + 3 zone: one counted item changed, the GND B track neck at (70.50, 162.45) (base: its tracks from
+  69.50 and 70.50 at y 162.45; p13a: from (70.50, 163.45)), the same spot as agent 23's E12 saw, 28 mm from my parts;
+  no other counted item new; (c) 418 / 760, every target as planned, none newly in pieces, none worse (ratsnest 765 ->
+  766: one more link between islands of one zone, a fill island; route_kicad_pieces exit 3 on that); four all WHOLE;
+  REFUSED lines identical to the base.
+- 22:51 p13b v1 (board 26431281): FAIL (b): C1476 at (83.0, 194.4) sits on FL3403's (F, MiniCircuits GE0805C) GND
+  through-hole pads (shorting_items, 2 pth_inside_courtyard, solder_mask_bridge). My spot.py checked courtyards on the
+  same side only; spot2.py now checks other pads (same side or TH) and vias too. Patches v1 kept as *_v1.patch.
+- 22:55 C1476 -> page (81.4, 202.3) rot 0, board [51.4, 105.3, 0, B] (south of U1403 by R1415 / R1414, pad 2 by the
+  GND via (82.2, 202.0); inside SMP-S, pad 1 0.3 mm from its south edge); anchor [50.92, 105.3]. Patches v2:
+  e13_placement.patch e8e8ce00, e13_in4_c1476.patch b4d7d105 (tree placement 317c0479, in4 42151d75). spot / spot2
+  clean on a0b7a6d7. 22:56 p13c (core 23, PGID 357649).
+- 22:58 route seed 4 on variant a (run_campaign.sh pa e13a, slice 21-22): seed PGID 358383, waiter 358391.
+- 23:33 p13c (variant b v2, board bb344941): (a) ripple 536 / 590; inside 10 mm 173 / 184 (+3V3, +2V5_SMP, +3V3_ETH,
+  +1V0_PHY, AIN3, HEAT3_S4, THERM_N 2), outside 363 / 406 (+3V3 299 / 320). (b) FAIL: 5 counted + 3 zone; new: a
+  connection_width neck, C1476.2 (GND) against R1415.2's re-planned GND stub (81.6, 201.4)-(82.1, 201.9) (its end
+  0.005 mm into the pad's corner); the (69.50/70.50, 162.45) neck re-laid as in p13a. (c) PASS (418 / 760, all
+  targets as planned; ratsnest 766 as p13a). REFUSED lines as the base; In4 17 polygons, 0 refused.
+- 23:38 C1476 -> page (81.4, 202.45) (pad 2's top 0.145 mm clear of that stub's end); patches v3:
+  e13_placement.patch 84cde123, e13_in4_c1476.patch e0a3a503 (anchor [50.92, 105.45]); v2 kept as *_v2.patch.
+  p13d (core 23, PGID 366770).
+- 00:13 p13d (variant b v3, board 06cdae75): (a) ripple 536 / 590 (as p13c): inside 10 mm 173 / 184, outside 363 / 406
+  (+3V3 299 / 320 segments). (b) 4 counted + 3 zone (base 4 + 4): the only changed counted item is the GND B track
+  neck at (69.50/70.50, 162.45), re-laid (one track now from (70.50, 163.45)), as in p13a, p13c and agent 23's E12;
+  outside every 10 mm box (28 mm from R440); no other counted item new; one zone neck fewer. (c) PASS: 418 / 760,
+  every target as planned, none newly in pieces or worse (ratsnest 765 -> 766: one more zone-island link, as p13a).
+  four WHOLE; REFUSED lines = base; In4 17 polygons, 0 refused. Plan copper at U504: THERM_N now has a planned west
+  stub (77.463, 196.134) -> (76.625, 196.129), as U502.2 has; the +2V5_SMP diagonal across U1403.8's NW corner is gone;
+  SM_VT's planned bridge unchanged (via (78.4, 196.2), F to (78.3, 198.8)).
+- 00:16 route seed 4 on variant b v3 (run_campaign.sh plan e13b, slice 24-25): seed 373330, waiter 373338.
+- 00:44 e13a s4 (variant a, board 60257017): 105 / 161 (E11 s4 106 / 162); signal 95 / 113, rail+GND 10 / 48 (GND 22);
+  drc_gate 0 PASS (DRC 16: connection_width 10, track_dangling 4, via_dangling 2); four all WHOLE; lanes FAIL (the
+  same four in pieces, REF_MON 5 / 6); pair_skew 8 FAIL; dc 11 / 0; thermal PASS (3.76 of 4.6); in2 66; return vias 53
+  (GND unjoined 9); gnss 1; rules 5 of 11 as E11. Swap nets: AIN3 1 -> 0 and ETH_RXD1 1 -> 0 (closed); SM_VT 1 (spot 3
+  not in variant a). New: DET_A 0 -> 2. R440.1 (DET_A, now R440's north pad) is walled in on B in 136 steps: AIN3 pad
+  (its own R440.2), CML pad (R442.1, 0.55 mm east: one 0.1 mm cell column), the +3V3_RF fan-out north and R442.2's
+  planned GND via (41.9, 160.5), which shuts that column's south end. Also new against E11 s4: ETH_RXD2, ETH_RXC,
+  PHY_RXD0 1 each (ETH_RXD2 walled at R1111.2 by ETH_RXD3 / ISNS_3V3 pads; seed-level).
+- 00:45 spot-1 v4: R442 -> board [12.75, 62.438, 90, B] (page (42.75, 159.438)): pads GND north (42.75, 158.928),
+  CML south (42.75, 159.948); the R440 / R442 pad gap 0.55 -> 0.80 mm (a 0.3 via fits) and R442.2's GND stub moves
+  north, off the column's south end. Courtyard 0.12 mm from C210's; spot2 clean; no lane corridor within 1.5 mm.
+  e13_placement_v4.patch 9408f3bb (tree v4/, placement 9771901a; in4 companion unchanged e0a3a503). p13e (core 23,
+  PGID 378668).
+- 01:20 p13e (v4, board 1e4c33a5): (a) ripple 654 / 725 (inside 10 mm 211 / 208, outside 443 / 517; +3V3 298 / 350
+  segments outside). (b) 3 counted + 3 zone (base 4 + 4): the base's +3V3_RF B neck at (42.20, 156.50), by U412, is
+  gone; the board-wide GND neck re-lay at (70.50, 163.45) as in every variant; gatecmp's literal exit 1 is that item.
+  (c) PASS: 418 / 760, every target as planned, none newly in pieces; the ratsnest back to 765 (pieces rc 0). four
+  WHOLE; REFUSED lines = base. Spot 1 plan copper: R442.2's GND stub goes north to a via at (42.2, 158.3); the
+  R440 / R442 column (x 41.87-42.20, three cells) is open south to y 160.6, where a 0.3 via fits clear of AIN3's
+  re-planned track (41.3, 159.9)-(41.3, 160.7) and R442.1.
+- Spot 2 finding (p13a / p13d plans, e13a route): with C1333 out of the corridor between the ETH row (y 53.3) and
+  R1321, the rail pass moves R1321.1's +3V3 hub into it: F 1.5 mm track (90.4, 54.75)-(90.4, 55.4), vias (89.925,
+  54.577), (90.4, 54.75), (90.4, 55.4), (91.1, 55.4), (90.4, 56.1); the B trunk now (90.4, 55.4)-(90.4, 53.9)-(89.34,
+  52.84). In the base the hub sat east at (92.6, 55.6). So RXD1's east exit opened (e13a: RXD1 east at y 54.8 to a
+  via at (93.6, 54.8)) and RXD2's south exit closed (its cells must be >= 53.815 by the pads, <= 53.765 by the hub).
+- 01:53 e13b s4 (variant b v3, board a632c3c8): 108 / 166 (E11 s4 106 / 162; board-wide, read as noise); signal 97 /
+  116, rail+GND 11 / 50 (GND 23); route_drc_gate 0 PASS; four all WHOLE. Local: AIN3 1 -> 0, CML 0, SM_VT 1 -> 0,
+  R523-Pad1 0, ETH_RXD1 1 -> 0, PHY_RX_CTL 0 (closed or whole); DET_A 0 -> 2 (R440.1's pocket, as e13a: fixed in v4);
+  ETH_RXD2 0 -> 1 (the hub, as e13a); THERM_N 0 -> 1: U504.2 now leaves by its planned west stub to a via (76.2,
+  196.1) and In5 south, but U502.2's side is walled in (3644 steps) by routed copper (R501-Pad1, HEAT3_S4, U103-Q2/
+  Q2_N, +3V3, SM_VT's new B / In2 route) and planned +3V3_RF / GND vias: a swap, not a pin-bound wall.
+- 01:23 seed 4 on v4 (run_campaign.sh v4 e13c, slice 21-22): seed 385688, waiter 385696.
+- 01:59 rework step r13b on e13b s4: rip ETH_RXD2,THERM_N, DRONECHIRP_REWORK_SRC_COPPER=1 DRONECHIRP_REWORK_WALLED=1
+  (both seen in the build's environment), core 25; step 391779, build 391811. Base m/e13b_s4/{pieces,gate}.json.
+- 02:05 ripple.py's boxes corrected (C1476's v3 / v4 spot (80.44, 201.94)-(82.36, 202.96) in place of v1's; R442's v4
+  box added). Re-split: p13d inside 10 mm 190 / 203, outside 346 / 387; p13e inside 226 / 226, outside 428 / 499
+  (+3V3 dominates both sides; p13e adds +3V3_RF 30 / 27 inside, U412's fan-out re-laid). Totals unchanged.
+- 02:08 e13b gates: DRC 14 (connection_width 9, track_dangling 3, via_dangling 2); drc_gate PASS; lanes FAIL (PMCU_NRST,
+  PMCU_SCL, PMCU_SDA, RX_SEL in pieces; REF_MON 5 / 6); pair_skew 8 FAIL; dc 11 / 0; thermal PASS (3.77 of 4.6); in2 76;
+  return vias 52 (GND unjoined 9); gnss 1; rules 5 of 11 (as E11); labels 0; POURS DROPPED +3V3_RF In4 3 (as E11).
+- 02:4x r13b's walled-set stage: ETH_RXD2 walled in 166 steps at R1111.2 by ETH_RXD3's pad, its own, the planned +3V3
+  track (the hub) and PHY_RXD2's pad: pads and planned copper only, so no rip can open it (stage undone, 1 -> 1).
+  So v3's C1333 move turns spot 2's routed swap (E11 s4: RXD1 walled by RXD2's routed track) into a pin-bound wall
+  for RXD2. Decision: drop the C1333 move. v5 = v4 less C1333: e13_placement_v5.patch c178c238 (3 hunks: C1476,
+  R442, R440; tree v5/, placement 90faad29; in4 companion e0a3a503 unchanged). 02:46 p13f (core 26, PGID 399260).
+- 02:52 e13c s4 (v4, board 83d6400f): 118 / 173 (board-wide noise, worse than E11 s4's 106 / 162); four all WHOLE.
+  Local: AIN3 0, CML 0, RXD1 0, PHY_RX_CTL 0, R523-Pad1 0; DET_A still 2, ETH_RXD2 1 (C1333 still moved in v4),
+  SM_VT 1, THERM_N 2 (U407.23 side), R501-Pad1 1. DET_A: R440.1 walled in 142 steps (AIN3 pad, own, GND pad, GND planned
+  track): R442.2's north GND stub to (42.2, 158.3) shuts the column's top, and CML (now R442's south pad) came up from
+  In5 by a via at (42.0, 160.2), the column's mouth. A three-net contest (AIN3, CML, DET_A) plus R442's GND stub in
+  one 2 x 2 mm box: whichever way R442 faces, one loses.
+- 03:00 p13f (v5) stopped (kill -- -399260) unfinished; v5 tree removed. v6 = v5 with R442 out of the box, by CML's
+  east end: board [14.4, 60.1, 0, B] (page (44.4, 157.1)): pad 1 CML (43.89, 157.1), pad 2 GND (44.91, 157.1) by the
+  GND via (45.27, 157.676); courtyard (43.42, 156.59)-(45.38, 157.62), 0.09 mm from C206's; spot / spot2 clean; no
+  lane corridor or fiducial within 2 / 8 mm. CML's pads: U412.5, C444.1 (west), R442.1, R295.2 (east): R442 sits on
+  the way. R440 keeps its v3 spot and is alone: DET_A's north pad has the old R442 area (42.0-43.3, 158.5-160.5) for
+  its via. e13_placement_v6.patch f73e73f1 (3 hunks: C1476, R442, R440; tree v6/, placement 35fbfac4; in4 companion
+  e0a3a503). 02:59 p13g (core 26, PGID 402258).
+- 02:58 e13c gates: DRC 22; drc_gate PASS; lanes FAIL (PMCU_NRST, PMCU_SDA, RX_SEL + 1; REF_MON 5 / 6); pair_skew 10;
+  rules 6 of 11 (launch_void too: a route through a launch void); in2 59; return vias 50 (GND unjoined 11). v4 is
+  superseded by v6; recorded only.
+- 03:01 r13b (rework on e13b s4, rip ETH_RXD2,THERM_N, SRC_COPPER=1 WALLED=1; board 7245c1b5): KEEP. pieces rc 0
+  (108 / 166 -> 102 / 157, ratsnest 166 -> 157, 0 nets worse), drc_gate rc 0 (PASS, nothing new), four rc 0 (all
+  WHOLE). Closed: THERM_N 1 -> 0, ADC_VTUNE, BAND_B_V1, DLY_D7, DREF_T, Net-(U501C--) 1 -> 0; DET_A 2 -> 1, SD_D3_J
+  2 -> 1, SNS_SCL 3 -> 2. ETH_RXD2 stays 1 (the pin-bound wall by the planned +3V3 hub; walled-set stage undone).
+- 03:2x pruned the pa/ and v4/ trees (e13a, e13c done); their seed boards and gate summaries kept in e13/boards/seeds/ (e13a_s4 60257017, e13c_s4 83d6400f).
+- 03:35 p13g (v6, board fb68f1c4): (a) ripple 308 / 360, about half of p13d's (no C1333 move, so no hub re-lay at
+  spot 2): inside 10 mm 122 / 134, outside 186 / 226 (+3V3 121 / 154 segments outside). (b) 3 counted + 3 zone (base
+  4 + 4): the base's +3V3_RF neck by U412 (42.20, 156.50) gone; the board-wide GND neck re-lay at (69.50, 163.45) as in
+  every variant (gatecmp's literal exit 1 is that item). (c) PASS: 418 / 760, every target as planned, none newly in
+  pieces or worse; ratsnest 766 (one more zone-island link, as p13a / p13d: pieces rc 3 on that alone). four WHOLE;
+  REFUSED lines = base. Spot 1 plan: R442.2's GND stub east to a via (45.6, 157.2); nothing planned in the old R442
+  box; AIN3's planned path as before. Spot 2 plan = base (hub at (92.6, 55.6)).
+- 03:39 seed 4 on v6 (run_campaign.sh v6 e13d, slice 24-25): seed 408851, waiter 408859.
+- 04:1x e13d's stamp stage: CML_SNS_A walled at R442.1 (82 steps): B own, Net-(C210-Pad2) planned via (43.87, 158.076),
+  +3V3_RF planned via, GND planned via; R206 (F) sits right above R442.1, so no via there; and the +3V3_RF trunk from
+  U412 east, re-planned round R442, runs (42.9, 156.5)-(44.4, 156.5)-(44.4, 157.7), between R442's pads. v6's R442
+  spot is on that trunk's path: bad. (West of C444 is no better: J1404's MMCX through-hole pads.)
+- v7: R442 -> board [13.0, 63.6, 0, B] (page (43.0, 160.6)), south-east of R440, clear of the +3V3_RF trunk (y <= 158.2)
+  and of DET_A's via room north (42.0-42.6, 158.5-159.0): pad 1 CML (42.49, 160.6), pad 2 GND (43.51, 160.6) by the GND
+  vias (44.6, 160.5) and (44.0, 161.6); courtyard (42.02, 160.09)-(43.98, 161.12) (U712's starts at 44.48, C210's ends
+  at 159.33, R440's at x 41.83); spot / spot2 clean; F above it free of pads (T201's pad 5 ends at y 160.085, x >= 43.62);
+  no lane corridor within 2 mm, no fiducial within 8. e13_placement_v7.patch 51b65bf1 (3 hunks; tree v7/, placement
+  201c4028; in4 companion e0a3a503). 04:19 p13h (core 26, PGID 415446).
+- 04:55 p13h (v7, board d22c68a0): (a) ripple 291 / 325, the smallest yet: inside 10 mm 98 / 96, outside 193 / 229
+  (+3V3 140 / 167 segments outside). (b) 3 counted + 3 zone (base 4 + 4): the base's +3V3_RF neck by U412 (42.20,
+  156.50) gone; the board-wide GND neck re-lay at (69.50, 163.45) as in every variant; nothing else. (c) PASS: 418 /
+  760, every target as planned, none newly in pieces or worse; ratsnest 765 (pieces rc 0). four WHOLE; REFUSED lines
+  = base. Spot 1 plan: R442.2's GND stub (43.5, 160.6)-(43.5, 160.9)-(43.1, 161.3) to a new via; the +3V3_RF trunk back
+  on its base path (43.8, 157.3)-(44.4, 157.6)-(45.8, 158.2); nothing planned in DET_A's via room (42.0-42.6,
+  158.5-159.0) or south of R442.1.
+- 04:59 seed 4 on v7 (run_campaign.sh v7 e13e, slice 21-22): seed 421891, waiter 421899.
+- 05:03 e13d s4 (v6, board 61df4121): 115 / 171 (signal 105 / 123, rail+GND 10 / 48); four all WHOLE. Local: AIN3 0;
+  DET_A leaves R440.1 now (B (41.5, 158.9)-(41.9, 159.3)-(41.9, 162.5), down the old R442 column), its one break is
+  at the far end (U203.10 / R423.1, 60 mm away, walled by routed DET_A_ADC, DLY_D2, MON_5V): not the spot; CML_SNS_A 2,
+  stranded at R442.1 as the stamp said (v6's spot, replaced by v7); ETH_RXD1 1 and ETH_RXD2 1 (spot 2 as the base);
+  SM_VT 1 (walled by routed copper, 1460-11407 steps: not pin-bound); THERM_N 0, R523-Pad1 0.
+- 05:1x e13d gated; its board and gates kept in e13/boards/seeds/ (e13d_s4 61df4121); v6 tree removed.
+- 07:04 e13e s4 (v7, board d907899b): 114 / 170 (signal 104 / 120, rail+GND 10 / 50, GND 23); E11 s4 106 / 162:
+  board-wide, read as noise (16 signal nets worse than E11 s4, none at the three spots: SDRAM, DLY, DREF, B5_SYNC ...).
+  four all WHOLE; route_drc_gate 0 PASS. Local, against E11 s4: AIN3 1 -> 0, CML 0, DET_A 0 (R440.1 east on B to a via
+  (43.2, 158.9), In5 on), CML from R442.1 by a via (41.8, 160.4); PHY_RX_CTL 0, ETH_RXD2 0, ETH_RXD1 1 (spot 2 as the
+  base: the same swap state as E11 s4); R523-Pad1 0, THERM_N 0, SM_VT 1 (as E11 s4), R501-Pad1 1, WDT_SET0 1 (as E11
+  s4). SM_VT is walled at U1403.8 in 3847-4016 steps by planned +3V3_RF / GND vias, R501-Pad1's pad and C501-Pad1's
+  route, and R501-Pad1 by SM_VT's route: a swap, no longer pin-bound (U1403.8 had one via spot before C1476 moved).
+- 07:11 rework step r13e on e13e s4: rip ETH_RXD1,SM_VT (the two of the 8 swap nets in pieces), SRC_COPPER=1 WALLED=1
+  (both seen in the build's environment), core 23; step 446728, build 446760. Base m/e13e_s4/{pieces,gate}.json.
+- 07:1x e13e gates: DRC 16 (connection_width 9, track_dangling 7); drc_gate PASS; lanes FAIL (PMCU_NRST, PMCU_SDA,
+  TX_EN, RX_SEL: E11 s4's four; REF_MON 5 / 6); pair_skew 8 FAIL (as E11 s4); dc 11 / 0; thermal PASS (3.68 of 4.6);
+  in2 70; return vias 50 (GND unjoined 8); gnss 1; rules 5 of 11 (ep_vias 18, gnd_pad_via 105, fast_via_gnd 43,
+  fast_se_via 94; launch_void PASS); labels 0; POURS DROPPED +3V3_RF In4 3 (as E11).
+- 08:09 r13e (rework on e13e s4, rip ETH_RXD1,SM_VT, SRC_COPPER=1 WALLED=1; board e092eced): REJECT by the keep rule:
+  pieces rc 3 (one net worse: Net-(R523-Pad1) 0 -> 1), drc_gate rc 0 (PASS, nothing new), four rc 0 (all WHOLE).
+  114 / 170 -> 108 / 160; closed SM_VT, CLK_SM_N, ADC_VTUNE, BAND_B_V1, Net-(C515-Pad1), Net-(Q501-G), TRIG_OUT; SD_D3_J,
+  SNS_SCL, SNS_SDA, SPI_SCK one link fewer. SM_VT and R523-Pad1 swap at U1403 / U504 (both leave by the same F room).
+  The walled-set stage was undone (1 -> 2 of 2): ETH_RXD1 walled at R1110.2 in 152 steps by ETH_RXD2's and ETH_RXD0's
+  pads and ETH_RXD3's route (spot 2 as the base); SM_VT at U1403.8 in 476 steps on B by SM_QB / SM_CKB pads, a planned
+  HEAT3_SET via and HEAT1_SET's route.
+- 08:1x the final patch is v7. patches/e13_placement.patch is now v7 (51b65bf1, = e13_placement_v7.patch); the v3 file
+  renamed e13_placement_v3.patch (84cde123). Seed and rework boards kept in e13/boards/seeds/ (e13a-e13e, r13b, r13e).
+  Pruned runs/p13a, p13b_v1, p13c, p13e, p13g (p13d, p13h kept), trees pa/, v4/, v5/, v6/; plan/ (v3, its tools used
+  by four.py and measure.sh) and v7/ (the final) kept. Every E13 ledger line closed. E13 done; report sent.

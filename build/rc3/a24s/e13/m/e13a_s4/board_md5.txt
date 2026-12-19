@@ -1,0 +1,1 @@
+60257017d2f65ce118a6032061a9b4e8  /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/pa/DroneChirp-ECP5/build/campaign/e13a/s4/DroneChirp-ECP5.kicad_pcb

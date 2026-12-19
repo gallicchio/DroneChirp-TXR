@@ -1,0 +1,6 @@
+ok: busy 3 + 1 <= 26 of 32 cores; mem avail 95G >= 27G
+ok: busy 8 + 2 <= 26 of 32 cores; mem avail 88G >= 31G
+ok: busy 5 + 2 <= 26 of 32 cores; mem avail 95G >= 31G
+ok: busy 4 + 2 <= 26 of 32 cores; mem avail 95G >= 31G
+ok: busy 2 + 2 <= 26 of 32 cores; mem avail 101G >= 31G
+ok: busy 4 + 2 <= 26 of 32 cores; mem avail 93G >= 31G

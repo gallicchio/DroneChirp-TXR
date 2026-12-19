@@ -1,0 +1,1 @@
+rework r13e started (pgid 446760): /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/v7/DroneChirp-ECP5/build/campaign/e13e/s4/DroneChirp-ECP5.kicad_pcb less ETH_RXD1,SM_VT -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/v7/DroneChirp-ECP5/build/rework/r13e

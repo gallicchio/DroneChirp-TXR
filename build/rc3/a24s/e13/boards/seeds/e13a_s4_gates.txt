@@ -1,0 +1,72 @@
+== /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e13/pa/DroneChirp-ECP5/build/campaign/e13a/s4 (8 layers)
+router: 105 in pieces after the pruning
+router: 105 in pieces after the widening
+router: 330 unused vias and 424 loose tracks removed, 107 rail tracks widened, 39 loose ends swept; 105 in pieces
+DRC: 177 items (16 violations, 161 unconnected, 0 parity); 0 copper pads with no net
+route_drc_gate drc.json: 0 copper shorts, crossings or clearance errors (KiCad's DRC): PASS
+route_drc_gate exit 0
+launch_check --in2: 66 failure(s)
+launch_check --return-vias: 137 fast-net vias in build/campaign/e13a/s4/DroneChirp-ECP5.kicad_pcb
+launch_check --return-vias: GND VIA UNJOINED: 9; no GND fill on the layer (another net's pour, not a failure): 25
+launch_check --return-vias: 53 failure(s)
+launch_check --gnss-keepout: build/campaign/e13a/s4/DroneChirp-ECP5.kicad_pcb (DroneChirp-ECP5): 110 fast nets, 1772 segments, 137 vias; GNSS input segments 24 (2 more on inner layers), jacks J701/J801, cans SH702/SH801/SH701/SH802
+launch_check --gnss-keepout: 1 violation(s) on 1 net(s)
+   ANTIPAD SHRUNK: 64 below the target (informational); BELOW FLOOR: 5
+pair_skew FAIL or ERROR rows: 8
+pair_skew exit 1
+lane match (data minus clock at the flip-flops, lane to lane) lane 0 119.6 ps (data 460.6, clock 341.0)  lane 1 131.6 ps (data 761.7, clock 630.1)  mismatch  12.0 ps [3.9, 24.8]  limit 5.0 FAIL
+35 pairs and sums measured; 8 over the limit or not followed: CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK); REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz); DCU1 TX2 (U1001 W13/W14 to MMCX 
+pair_planes (no plane beside a pair for 2 mm or more): pair_planes exit 0
+lane gate (lanes.json): 33 nets of 20 lanes gated, 4 in pieces; 1 pair lanes with unequal via counts -> FAIL
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   TX_EN      TX_EN                        IN 2 PIECES (6 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+lane gate, vias: 13 pair lanes, 1 with unequal via counts on their two legs -> FAIL
+dc: 11 PASS, 0 FAIL
+thermal, measured bridges:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.60     3.76      82%   lab zone h -25 %, prop wash; passive path -1.72 0.52, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.76     5.25      75%   lab zone h -25 %, prop wash; delay chip -0.51 2.35, REFCLK bu
+P4    transmit monitor                                 1.50     0.77     1.30      87%   lab zone h +25 %, prop wash; monitor sampler +1.06 1.27, seco
+L     level at the jack, A.D, swing at its bound      0.030   0.0611   0.0842     281%   lab zone h -25 %, hot day; swing -1.97 0.0773, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0201   0.0230        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0135   0.0157     121%   flight zone h +10 %, prop wash; swing -0.09 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0052   0.0057     133%   lab zone h +25 %, hot day; detector -1.78 0.0057
+GATE  placed (build/campaign/e13a/placement.json): P2f 3.76 ps of 4.6 PASS; Ls 0.0157 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0057 of 0.0043 dB; rep
+thermal, wb_r1 width step:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.31     3.47      76%   lab zone h -25 %, prop wash; passive path -1.72 0.52, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.36     4.80      69%   lab zone h -25 %, prop wash; delay chip -0.42 1.95, REFCLK bu
+P4    transmit monitor                                 1.50     0.65     1.22      82%   lab zone h +25 %, prop wash; monitor sampler +0.99 1.18, seco
+L     level at the jack, A.A, swing at its bound      0.030   0.0620   0.0848     283%   lab zone h -25 %, hot day; swing -2.00 0.0784, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0189   0.0216        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0125   0.0146     112%   flight zone h +10 %, prop wash; swing -0.04 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0050   0.0056     129%   lab zone h +25 %, hot day; detector -1.74 0.0056
+GATE  placed (build/campaign/e13a/placement.json): P2f 3.47 ps of 4.6 PASS; Ls 0.0146 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0056 of 0.0043 dB; rep
+   clock column           25  C:Net-(U501B--) C:Net-(U501C--) C:Net-(U501D--) C:REF_FILTA C:TP_REF L:ATTA_LE L:FF_EN_A L:FF_EN_B L:Net-(Q501-G) L:PLL_CSB L:PLL_MUXOUT L:PLL_SYSREFREQ L:PMCU_BOOT0 L:REFBUF_SEL L:SPI_MOSI L:WDT_EN P:DLY_D0 P:DLY_D9 P:PLL_CE P:SM_VT P:SPI_SCK P:SWDIO Pr:CLK_SM_N Pr:SQ2_N R:GND
+   E face power           14  C:HMUX_OV2 C:TX_EN L:ETH_MDIO L:ETH_RXC P:PHY_TXD1 P:PHY_TXD2 P:PHY_TXD3 P:PWR_ST P:RX_SEL P:V25_FBPG P:VA_NR P:VCCA_PG R:+5V R:+5V_HEAT_BUCK
+   FPGA W / eMMC / TELEM  12  C:EMMC_D5 C:FLASH_IO0 C:WDT_SET0 C:WDT_SET2 P:CFG2 P:F9PA_EN P:F9PA_READY P:FLASH_IO1 P:FLASH_IO2 P:P2C_BIAS P:PPS_F9P_B R:+3V3
+   zone banks / RF        11  C:TP_CLK_R L:ATTB_LE L:BAND_A_V1 L:BAND_B_V1 L:DET_B L:DET_CLK L:DET_REF L:Net-(C506-Pad2) L:Net-(C509-Pad2) P:ADC_VTUNE P:BAND_A_V2
+   FPGA N / SDRAM river    8  C:IMU_INT1 C:SD_D3_J L:SDRAM_DQ1 L:UART_RX L:UART_TX P:PHY_TXD0 P:PHY_TX_CTL P:SDRAM_DQ2
+   PHY/RJ45                8  P:PHY_RXD0 P:PHY_RXD1 P:PHY_RXD2 P:PHY_RXD3 Pr:MDI0_N Pr:MDI1_P Pr:MDI2_N R:+1V0_PHY
+   FPGA under BGA          7  C:ETH_INT_N C:ETH_RXD2 C:SDRAM_A6 C:SPARE3_0 L:PMCU_NRST Pr:TX2_N Pr:TX2_P
+   GNSS strip / FF row     7  C:SNS_SCL C:SNS_SDA L:DET_A P:G0_MQ P:G0_MQB R:+2V5_SMP R:+3V3_RF
+   cold end                5  C:ISNS_DLY C:Net-(U404-FB_PG) C:SS) L:LED_HEAT R:+3V3_DLY
+   USB                     4  L:LED0 L:LED1 P:USB_DP_F P:VBUS
+   W power chain           2  L:VBUS_S R:+5V_BUCK
+   FPGA S / SerDes         2  P:PMCU_SDA R:+1V2_HRX
+copper rules (tools/route_rules_gate.py; rows in rules/rules.txt, holes in pads in rules/order_via_in_pad.txt):
+ep_vias       FAIL 18 of 63 exposed pads and tabs have fewer than 2 vias of their net in them (4 have none)
+gnd_pad_via   FAIL 103 of 1446 ground SMD pads have no ground via within 1.5 mm of their copper (C 45, R 18, FL 18, U 17, SH 3, X 1)
+via_size      FAIL power and ground vias by role: (a) 338 trunk vias in 190 layer changes, 184 under class size, 111 changes on one via, 61 short of the rail's current (3
+netclass      PASS 13 classes; nets by class: Default 728, RF 138, HS 86, DIFF 86, Heater 24, Power 22, MDI 8, Core 6, Power_VIN 6, Power_5V 6, USB 4, Power_Heat 3, GND 1
+layer_marks   PASS 8 of 8 copper layers carry their number; stack-up block present (the file's setup holds a stack-up)
+fiducials     PASS fiducials: 9 front, 3 back (SMD parts: 878 front, 505 back); 0 BGAs and parts at 0.4 mm pitch or less, and 35 at 0.5 mm, without two local ones
+launch_void   PASS 18 coax jack launches; 0 other signal or supply nets have copper inside a launch void (ground tracks listed as information)
+edge          PASS 0 pads of parts other than connectors have copper within 0.5 mm of the outline or a slot; 2 connector and hole pads listed
+fast_via_gnd  FAIL 46 of 146 vias on fast nets (classes DIFF/RF) have no ground via within 1.0 mm (0 of them under a BGA); 12 of these 46 fail the auditor's "within 1.5 m
+fast_se_via   FAIL 101 of 257 vias on fast single-ended nets (HS 257) change reference plane with no ground via within 1.5 mm; 92 keep their reference, 63 change it with 
+via_in_pad    LIST 369 holes have an edge inside an SMD pad's copper: 322 in the BGA fields, 47 elsewhere (29 on C, 6 on U, 6 on R, 6 on D); 0 of another net than the pad
+rules gate: 5 of 11 gated rules failing: ep_vias gnd_pad_via via_size fast_via_gnd fast_se_via -> FAIL
+label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+label_check failures: 0
