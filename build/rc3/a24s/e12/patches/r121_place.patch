@@ -1,0 +1,18 @@
+diff --git a/hardware/placement.json b/hardware/placement.json
+index ee8a3d8..25d10a2 100644
+--- a/hardware/placement.json
++++ b/hardware/placement.json
+@@ -4482,10 +4482,10 @@
+    "F"
+   ],
+   "R121": [
+-   47.2,
+-   67.3,
++   46.56,
++   64.86,
+    90.0,
+-   "B"
++   "F"
+   ],
+   "R122": [
+    46.75,

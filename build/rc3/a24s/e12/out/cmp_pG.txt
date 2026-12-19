@@ -1,0 +1,2 @@
+only A 834, only B 920;  by kind (A/B): footprint 1/1, segment 690/767, via 80/89, zone 63/63
+cmp rc=0

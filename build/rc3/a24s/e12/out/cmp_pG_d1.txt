@@ -1,0 +1,1 @@
+only A 522, only B 396;  by kind (A/B): footprint 1/1, segment 453/327, via 46/46, zone 22/22

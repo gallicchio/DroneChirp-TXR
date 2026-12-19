@@ -1,0 +1,1 @@
+only A 918, only B 878;  by kind (A/B): footprint 2/2, segment 763/714, via 88/97, zone 65/65

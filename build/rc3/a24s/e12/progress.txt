@@ -1,0 +1,8 @@
+2026-12-18 21:32:33 start pA core 26 pgid 333293 patches: r121_place.patch ( 1 file changed, 3 insertions(+), 3 deletions(-))
+2026-12-18 21:32:33 start pG core 27 pgid 333294 patches: r121_place.patch r121_gen.patch ( 2 files changed, 10 insertions(+), 4 deletions(-))
+2026-12-18 21:37:21 pA stopped (pgid 333293): placement only, the old CLU_ESC IN1_P entry still lays its 4 segments and via (log line 77)
+2026-12-18 21:41:34 start d1 core 26 pgid 336996 patches: r121_place.patch r121_gen.patch d1_r1428_u303.patch ( 3 files changed, 28 insertions(+), 6 deletions(-))
+2026-12-18 22:08:26 end pG rc=0 2153 s pcb 137f07311ed1
+2026-12-18 22:09:22 gate pG: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 9 items (9 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+2026-12-18 22:16:46 end d1 rc=0 2112 s pcb c90da9e8641f
+2026-12-18 22:17:43 gate d1: DRC (placement gate: planned copper only, unconnected items and track ends not counted): 8 items (8 violations, 0 unconnected, 0 parity); 0 copper pads with no net

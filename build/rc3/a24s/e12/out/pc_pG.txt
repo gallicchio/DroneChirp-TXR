@@ -1,0 +1,5 @@
+  (U1505: 120 pads without a net, as expected (the eMMC's JEDEC NC/RFU balls))
+  connection_width                 9
+  (sheet: User 140 x 305 mm, outline corner at (30, 17), drill/place origin (30, 252.5))
+DRC (placement gate: planned copper only, unconnected items and track ends not counted): 9 items (9 violations, 0 unconnected, 0 parity); 0 copper pads with no net
+pc.sh pG exit 1; pcb 137f07311ed1 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e12/runs/pG/DroneChirp-ECP5.kicad_pcb); guard refusals 0

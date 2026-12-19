@@ -1,0 +1,52 @@
+diff --git a/gen/routing.py b/gen/routing.py
+index 48e2d92..c9e0e18 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -45,6 +45,23 @@ PLANE_MARGIN = 0.6                 # a via this far inside a pour's outline is o
+ PLANE_GROUP = {}
+ 
+ 
++
++def _e12_trace(what, net, seg):
++    """(E12 tracer, pod agent 23f, 2026-12-18; prints only, changes nothing) the +3V3_RF tracks and vias laid or taken
++    out at U712.6 / C737.1 and U812.6 / C837.1 (board mm), with the calls that did it."""
++    try:
++        if net != "+3V3_RF" or not seg:
++            return
++        pts = [(seg[1], seg[2])] if seg[0] == "via" else [seg[1], seg[2]]
++        if not any((16.3 <= q[0] <= 19.7 or 69.2 <= q[0] <= 72.6) and 60.8 <= q[1] <= 64.2 for q in pts):
++            return
++        import traceback
++        st = " < ".join("%s:%d" % (f.name, f.lineno) for f in traceback.extract_stack(limit=10)[:-1][::-1])
++        print("E12TRACE %s %s %s <- %s" % (what, net, seg, st), flush=True)
++    except Exception:
++        pass
++
++
+ class Holed(list):
+     """A pour's outline (a list of points, as every polygon here) with holes cut in it (.holes, lists of points): a via
+     or a cell in a hole is not in the pour (DroneChirp-ECP5: the eMMC's In3 escape's end in the +3V3 pour)."""
+@@ -462,6 +479,7 @@ class Router:
+         if stamp:
+             it = self._item(net, ("seg", a[0], a[1], b[0], b[1], width / 2), [L], what="track")
+             it.obj, it.seg = t, (L, a, b, width)
++            _e12_trace("add", net, it.seg)                # (E12 tracer: prints only)
+         return t
+ 
+     def polyline(self, net, L, pts, width):
+@@ -488,6 +506,7 @@ class Router:
+         self.n_vias += 1
+         it = self._item(net, ("disc", x, y, size[0] / 2), list(ST.ALL), plane=True, what="via")
+         it.obj, it.seg = v, ("via", x, y, size[1])
++        _e12_trace("add", net, it.seg)                    # (E12 tracer: prints only)
+         self._novia(x, y, size[1] / 2 + VIA[1] / 2 + 0.25)
+         if getattr(self, "_vcount", None) is not None:
+             for k in self.g._disc(x, y, size[1] / 2 + VIA[1] / 2 + 0.25):
+@@ -1075,6 +1094,7 @@ class Router:
+     def _kill(self, i):
+         """Take a track or via out of the board and of the router (its item stays, empty)."""
+         it = self.items[i]
++        _e12_trace("kill", it.net, it.seg)                # (E12 tracer: prints only)
+         if it.what == "via" and it.seg and getattr(self, "_vcount", None) is not None:
+             _, x, y, d = it.seg
+             for k in self.g._disc(x, y, d / 2 + VIA[1] / 2 + 0.25):

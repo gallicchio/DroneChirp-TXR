@@ -2,6 +2,17 @@
 
 Started 20:57 2026-12-10 (date). The owner's ruling: both lines in parallel (DECISIONS.md, "Q501's site for 9f").
 
+## >>> 2026-12-18 22:21 E12 STOPPED AT STEP 2 (the coordinator; report build/rc3/a24s/e12/E12_REPORT.md b8efc544ff81, sent)
+- R121 on F at board (46.56, 64.86) rot 90: r121_place c9303b8e + r121_gen 98e3a5c3 (the CLU_ESC entry swap is needed:
+  placement alone still lays the old IN1_P via escape, pA).  pG (137f0731): IN1_P on F with no via, U1405.14, DCLK_VINM,
+  DCLK_DECL joined; FAIL: ripple 834/920 (> p5 403/453, mostly +3V3 board-wide), gate 9 (new GND B zone neck 0.0787),
+  U1405.5/.7 + C1437.1 still walled by G1_VT planned copper.  RF-A-3 still drops.  Step 3 not run.
+- Step 4: U1404.14 = R1428.2 ring + PMCU_SCL In5 lane (x 68.8); U303.14 = the hop's via 0.2 mm outside RF-far's edge.
+  Draft d1 6c6d6e3c (R1428 rot 270 + RF-B anchor + RF-far notch) joins both; gate 8 but 2 new zone necks, ripple
+  918/878.  U712.6/U812.6: planned pin-cap chains removed by the router after negotiation (also in E8); tracer
+  trace_u712 dac54659 ready in e12/camp.  ep_ties lays B chips' GND ties on F (9 ties, 6 chips).
+- Nothing running; trees pA/pG/d1/draft removed, camp kept.
+
 ## >>> 2026-12-18 21:20 E11 DONE (the coordinator; report build/rc3/a24s/e11/E11_REPORT.md 63264264dba4, sent)
 - **Campaign** (e11/camp, 30143d8; seeds 4 5 6). KiCad nets/links in pieces: s4 106/162, s5 107/166, s6 112/169.
   route_drc_gate 0 in all three. **Pick s4** (fewest links; e11/camp/build/campaign/e11/s4, pcb 3241e40d). No rework;

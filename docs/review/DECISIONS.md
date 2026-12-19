@@ -6166,3 +6166,32 @@ Pod agent 24's E10 (STATE.md "E10"; build/rc3/a24s/e10) ported the pod's negotia
   (about 7 minutes a step) and undoes itself exactly when it can't gain, so it can be turned on for rework steps.
 - **Noted:** +3V3_ETH and HEAT3_SET get worse in every rework from s4. The import leaves out their old copper where
   it meets the new plan's.
+
+## 2026-12-18 22:21 - E12: R121's move joins U1405.14 but the plan checks fail as written; new checks for the ECP5's local plan fixes
+
+Pod agent 23's E12 (build/rc3/a24s/e12/E12_REPORT.md, b8efc544ff81).
+- **R121 to F** needs two patches: r121_place (c9303b8e) and r121_gen (98e3a5c3). The second retires the old CLU_ESC
+  IN1_P via escape for this placement and lays IN1_P on F into R121.1, as pl_tap15 did for IN1_N.
+  - **The plan:** U1405.14 joins; IN1_P, DCLK_VINM (now straight on B, not a 30 mm ring) and DCLK_DECL are whole.
+  - U1405.5/.7 and C1437.1 stay apart, walled by G1_VT's planned copper.
+  - The ripple was 834/920, mostly +3V3 re-laid board-wide. The gate went 8 -> 9, the extra item a GND-bottom zone
+    neck.
+- **d1** (6c6d6e3c) turns R1428 180 degrees and notches RF-far. It joins U1404.14 and U303.14, with gate 8 (two zone
+  necks replaced) and a ripple of 918/878.
+- **U712.6/U812.6** have their planned chains in the plan and after negotiation, but the router takes them out
+  later. This also happened at db69cb1. A print-only tracer (dac54659, which I read) names the function on the next
+  route.
+- **ep_ties** lays the GND ties of exposed-paddle chips on F even for B-side chips (9 ties under 6 chips). Agent 23
+  reports what they join before any fix.
+
+**Ruled: new checks for a local placement or gen fix to the ECP5's plan.** The rail pass re-lays +3V3 board-wide
+after any local change. That makes my earlier "ripple no wider than p5" cap, a stop rule for chasing, unable to pass
+for any such fix. It was not a test of the board.
+- (a) Ripple is reported, not capped, inside and outside a 10 mm box round the moved parts.
+- (b) Plan gate: no new non-zone item. A zone-fill neck is listed but not counted, because the routed board's fills
+  replace the plan's. Step 6 must still bring the routed board to 0 connection_width.
+- (c) Plan nets: the target pads are joined, and no net is newly in pieces.
+- (d) A batch of fixes is accepted or rejected by a full 3-seed campaign, not by one seed. Single-seed counts are
+  mostly noise on a board this sensitive.
+
+Making the rail pass order-stable goes on the ECP5's list. It is not in this batch.
