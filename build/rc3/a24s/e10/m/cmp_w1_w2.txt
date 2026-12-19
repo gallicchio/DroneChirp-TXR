@@ -1,0 +1,8 @@
+items: A 22672, B 22672
+only in A: 3 items; only in B: 3 items
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND top                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND top                                  x1

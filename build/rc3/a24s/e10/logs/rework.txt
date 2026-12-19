@@ -1,0 +1,9 @@
+2026-12-18 18:22:07 i1t start: src /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e8/DroneChirp-ECP5/build/campaign/e8/s4 (207151c2) rip Net-(U412-AIN3),CML_SNS_A,PHY_RX_CTL,ETH_RXD1,ETH_RXD2,SM_VT,Net-(R523-Pad1),THERM_N,DREF_DECL,Net-(C501-Pad1),REF_FILTA,Net-(C515-Pad1),Net-(R537-Pad1),PWR_ST,MUX_SS
+2026-12-18 18:22:07 i1t launched rc=0 pgid 288509
+2026-12-18 19:22:03 w1 start: src /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e8/DroneChirp-ECP5/build/campaign/e8/s4 (207151c2) rip Net-(U412-AIN3),CML_SNS_A,PHY_RX_CTL,ETH_RXD1,ETH_RXD2,SM_VT,Net-(R523-Pad1),THERM_N
+2026-12-18 19:22:03 w1 launched rc=0 pgid 301292
+2026-12-18 19:27:32 i1t REJECT: pieces rc 3, drc_gate rc 1, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 108 in pieces, 162 links (KiCad's DRC; its ratsnest 162); against pieces.json: 109 nets in pieces then, 108 now; 165 links then, 162 now (the ratsnest 165, 162); 11 nets worse
+2026-12-18 20:12:17 w2 start: src /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e8/DroneChirp-ECP5/build/campaign/e8/s4 (207151c2) rip Net-(U412-AIN3),CML_SNS_A,PHY_RX_CTL,ETH_RXD1,ETH_RXD2,SM_VT,Net-(R523-Pad1),THERM_N
+2026-12-18 20:12:17 w2 launched rc=0 pgid 312896
+2026-12-18 20:34:17 w1 REJECT: pieces rc 3, drc_gate rc 0, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 108 in pieces, 161 links (KiCad's DRC; its ratsnest 161); against pieces.json: 109 nets in pieces then, 108 now; 165 links then, 161 now (the ratsnest 165, 161); 5 nets worse
+2026-12-18 21:24:35 w2 REJECT: pieces rc 3, drc_gate rc 0, four rc 0; DroneChirp-ECP5.kicad_pcb: 1118 nets on its pads (866 with two or more); 108 in pieces, 161 links (KiCad's DRC; its ratsnest 161); against pieces.json: 109 nets in pieces then, 108 now; 165 links then, 161 now (the ratsnest 165, 161); 5 nets worse

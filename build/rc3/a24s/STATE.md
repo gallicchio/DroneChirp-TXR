@@ -2007,3 +2007,67 @@ seed-301 release board first (decides +3V3_PLL's F run beside G0_SP, the rails, 
   nothing if it is not kept (or kept with no net fewer). Every run judged against an input counts as a step, a parallel
   one too. Stop after 6 steps, or after two in a row gaining nothing. Step 1: the three sets that swapped (U412-AIN3,
   CML_SNS_A; PHY_RX_CTL, ETH_RXD1, ETH_RXD2; SM_VT, R523-Pad1, THERM_N); then the rest at 15 a step.
+- 19:1x coordinator: E9 installed in the ECP5 as 30143d8 (on db69cb1; patches gen/board.py, routes.py, routing.py,
+  railplan.py, hardware/placement.json; moves ~400-450 planned items). The identity runs and the walled-set trial stay on
+  db69cb1 from s4 as started. After the trial: rebase the port onto 30143d8, list every hunk conflicting with E9's in
+  routes.py / routing.py and how resolved, and one flag-off identity check at 30143d8: gen/board.py --planned with E6's
+  settings, seed 4, vs ~/pcbs/DroneChirp-TXR/build/rc3/a24s/e9c/runs/allc/DroneChirp-ECP5.kicad_pcb (a0b7a6d7) by
+  e7b/idt/cmp_items.py, equal item for item.
+- 19:17 p1t (db69cb1 as is) board b94d36ee: against r1t (498b7816) only the 2 BGA_EXITS rule-area zones differ (db69cb1's
+  own; cmp_items and copper_cmp, every other block equal); measured as r1t (108 / 162, 11 worse, REJECT).
+- 19:23 **identity: i1t (the port, flag off) board 0ebead5d = p1t item for item (cmp_items: 0 / 0)**; against 498b7816
+  only the same 2 BGA_EXITS zones. The port changes nothing with the flag off.
+- 19:22 step 1 w1 (flag on) from s4: the three swapped sets (8 nets), PGIDs driver 301248 / build 301292, core 20.
+- 19:2x handback forced by the harness mid-E10: w1 and i1t's measurement left running (ledger lines RUNNING).
+- 19:24 coordinator: patch md5 ecd86f73 (5 files) and the identity accepted; let w1 finish, run the steps to the rule's
+  stop, then rebase onto 30143d8 + the --planned identity. Ledger: the drivers' real PGIDs are 288475 (i1t) and 301258
+  (w1), not 288455 / 301248 as first written (corrected in a24s_pgids.txt).
+- 19:27 i1t measured as p1t and r1t: 108 / 162, 11 worse, drc_gate +1 (the same hole_clearance SDRAM_DQ6/MUX_SS at
+  62.90, 56.90), REJECT. Ledger line closed.
+- 19:28 rebase prepared alongside the trial (separate tree, the trial untouched): e10/setup30.sh r30 = 30143d8 archive,
+  own git root, 0 symlinks. The patch applies clean (git apply, no conflict; routes.py's 2 hunks offset +61 lines, the
+  other files at the same lines). E9's routing.py hunk is in fatten (line 1299+), its routes.py hunks at 853
+  (drop_orphan_pours), 3795/3805 (fiducial margins in plan_and_route) and 8099 (build calls drop_orphan_pours): none
+  overlaps or touches the port's hunks. Rebased patch e10/patches/e10_walled_sets_30143d8.patch md5 d9689d4d, hunk
+  bodies identical file for file to ecd86f73. All five files are "forked" in tools/parity_manifest.json (no parity
+  constraint). Identity build i30 (r30/run_idt30.sh, flag off, --planned E6 settings seed 4, core 21) PGID 302900,
+  then cmp_items vs e9c allc a0b7a6d7.
+- 20:05 **rebase identity PASS: i30 (30143d8 + d9689d4d, flag off, --planned E6 settings seed 4) board 67942162 =
+  e9c allc a0b7a6d7 item for item (cmp_items: 14073 = 14073, 0 / 0)**, 2207 s. Ledger line closed.
+- 20:0x w1's walled sets: "5 of the 8 named nets negotiated together (4 in pieces): ETH_RXD1 ETH_RXD2 R523-Pad1
+  CML_SNS_A THERM_N; left out: U412-AIN3 PHY_RX_CTL SM_VT" -- one leg of each swapped set. Cause: those three are laid
+  before autoroute (local_first / fan-out joins), so autoroute's spec has no entry for them; the ECP5's own negotiate
+  gives such nets their kind's first-pass spec (negotiate.py "locals", a local copy), the port's walled_step did not.
+  Fix drafted as v2 (e10/v2/gen/routes.py, walled_step only: a local spec copy, named sig/bb nets without a spec get
+  ((SIG_W,), BOT, 400000) / ((BB_W, SIG_W), TOP, 400000) as negotiate.py's locals). Flag-off path untouched (walled_step
+  only runs under DRONECHIRP_REWORK_WALLED=1). w1 is judged as run (v1).
+- 20:1x w1's walled sets: 12 rounds, 3 of the 5 in pieces in every soft round (each walled by its left-out partner's hard
+  copper), hardened 4 -> 4 of 5: undone (378 s); 109 in pieces after the walled sets (as after the repair).
+- 20:11 v2 installed in the e10 tree by mv (routes.py bf8718d7; w1's build had loaded v1 already). Patch v2 against
+  db69cb1: e10/patches/e10_walled_sets_v2.patch md5 0034f38b (v1 + the 8 lines in walled_step; git apply --check on
+  the pristine tree rc 0).
+- 20:12 step 2 w2 (v2) from s4 on the same 8 nets (a parallel step from s4, counted as a step), core 21, PGIDs driver
+  312863 / build 312896.
+- 20:34 **step 1 w1 (v1): board 04e78b25, 108 nets / 161 links, 5 worse, drc_gate +0 (PASS), four PASS -> REJECT
+  (gains nothing; 1 of 2 in a row).** Better: PHY_RX_CTL, SM_VT, U412-AIN3, DREF_T, PMCU_NRST, Q501-G (1->0), REF_FILTA,
+  SNS_SCL, C101-Pad1 (2->1). Worse: CML_SNS_A, ETH_RXD2, R523-Pad1 (the swap again: the walled set held only these legs and
+  was undone 4 -> 4), +3V3_ETH and HEAT3_SET (both among the import's 14 "items meeting the new copper, left out" nets,
+  worse in r1t too; not named, so outside the stage). THERM_N unchanged (3). Ledger lines closed.
+- 20:4x v2 rebased too: r30's routes.py given the v1->v2 delta (git apply rc 0); e10/patches/e10_walled_sets_v2_30143d8.patch
+  md5 8612a65b, hunk bodies identical file for file to v2 (0034f38b), routes.py's two hunks at +61 lines. i30's identity
+  holds for v2 by construction: the delta is inside walled_step, which a --planned build never calls (no rework, no
+  R.rework_named) and a rework calls only under DRONECHIRP_REWORK_WALLED=1.
+- 21:0x step 2 w2 (v2): "walled sets: 8 of the 8 named nets negotiated together (4 in pieces)"; 12 rounds: 2 in pieces in
+  every soft round, 4-8 of 8 still overlapping at pf 88; hardened 4 -> 4 of 8: undone (436 s); 109 after the walled sets.
+  Why: THERM_N walled in by copper outside the set (U502.2: DREF_T, C503-Pad2, HEAT3_S4 routed, +3V3_RF / GND planned
+  vias; U407.23: HEAT2_I / HEAT3_I planned tracks, MON_5V, an npth); SM_VT boxed at U1403.8 on B by SM_CKB / SM_QB / GND
+  pads and +2V5_SMP's routed copper; the swapped legs share their pin escapes (U412-AIN3 at U412.4 / C442.1 against
+  CML_SNS_A's pad and a keep-out, search budget 1.2 M steps spent; PHY_RX_CTL at R1108.1 against PHY_RXD0's pad, a +3V3_ETH
+  planned via and ETH_RXD1), so the overlap never clears: no capacity for both legs with the pads and the plan fixed.
+- 21:24 **step 2 w2 (v2): board cca4661f, 108 / 161, 5 worse (the same five as w1), drc_gate +0, four PASS -> REJECT
+  (gains nothing; 2 in a row).** w2's board equals w1's in every item but the three GND fills' polygon vertex lists
+  (cmp_items 3 / 3, all GND zones; with filled_polygon stripped every block equal): the undone set restored its copper
+  exactly, and v2 changed nothing else. Ledger lines closed.
+- **Trial stopped by the stated rule (two steps in a row gained nothing).** No step kept; the walled-set stage did not
+  close any of the three swapped sets. Scratch pruned (.pkl, neg.kicad_pcb, stamps of i1t, w1, w2, p1t). e10 is 965 MB:
+  the e10 tree (db69cb1 + v2), the pristine tree (p1t), r30 (30143d8 + v2 rebased, i30's board).

@@ -6148,3 +6148,21 @@ settings, on E9's code.
     added, DCLK nets whole.
 - **Still open on +3V3_RF:** U1404.14, U303.14, and U712.6/U812.6 (lost on every seed). Agent 23 looks at their
   causes with the R121 fix.
+
+## 2026-12-18 21:26 - E10: the walled-set stage installed in the ECP5, off by default (ECP5 ad833b7); it doesn't close the swapped sets
+
+Pod agent 24's E10 (STATE.md "E10"; build/rc3/a24s/e10) ported the pod's negotiate stage into the ECP5's rework.
+- **Identity, flag off:**
+  - a rework rerun on db69cb1 (i1t) equals the pristine control (p1t) item for item;
+  - a --planned build on 30143d8 with the rebased patch equals my a0b7a6d7 item for item (14,073).
+  v2 changes only walled_step, which neither of those runs reaches.
+- **Trial** from E8's s4, under the keep rule agent 24 stated in advance. w1 (v1) and w2 (v2) on the three swapped
+  sets both gave 108 / 161, with 5 nets worse. Both were rejected; the stop rule ended the trial after two steps.
+  - The v1 -> v2 fix: v1 left out the three nets laid before autoroute. Agent 24 ran w2 on v2 before reporting; I
+    have reviewed the 8-line change since.
+- **Why the stage doesn't close them:** the swapped legs share pin escapes, at U412.4/C442.1, R1108.1 and U1403.8,
+  and THERM_N is walled in by copper outside the set. **Ruled:** these go to placement fixes, like R121's (E12).
+- **Installed:** the rebased v2 (8612a65b) as ECP5 ad833b7. The five files' md5s equal agent 24's r30 tree. It is cheap
+  (about 7 minutes a step) and undoes itself exactly when it can't gain, so it can be turned on for rework steps.
+- **Noted:** +3V3_ETH and HEAT3_SET get worse in every rework from s4. The import leaves out their old copper where
+  it meets the new plan's.

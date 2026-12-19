@@ -1,0 +1,2 @@
+route_drc_gate DroneChirp-ECP5.kicad_pcb: 7 copper shorts, crossings or clearance errors (KiCad's DRC: clearance 6, hole_clearance 1) (1 not in gate.json): FAIL
+  hole_clearance SDRAM_DQ6/MUX_SS at (62.90, 56.90): Track [/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6] on In2.C | Via [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/MUX_S

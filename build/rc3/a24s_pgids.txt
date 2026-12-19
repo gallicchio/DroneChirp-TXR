@@ -773,8 +773,8 @@ seedrep_514  19:18 waiter on seedpost_514 (): fast_nb finished + routed, sim/pi 
 19:28 302900 e10_i30 (E10 rebase: r30/run_idt30.sh, ECP5 30143d8 + the rebased port (d9689d4d), flag off, gen/board.py --planned E6 settings seed 4, then cmp_items vs e9c allc a0b7a6d7; nice 19 ionice c3 taskset 21) ENDED 20:05 rc 0 (board 67942162, 2207 s; cmp_items vs allc: 14073 = 14073, 0 / 0, PASS)
 2026-12-18 20:01:38 agent23f E11 started PGID 310281 run_plan.sh u14a (U1405 +3V3_RF draft u14a e2bf5142, --planned seed 4, FAN_WHY=1) core 27
 2026-12-18 20:12:12 agent23f E11 started PGID 312732 run_plan.sh u14b (U1405 +3V3_RF draft u14b ac080e95: per-segment widths, pin 14 0.1 mm through the paddle-via squeeze) core 27
-20:12 312863 e10_w2_driver (e10/rework_step.sh w2: waits, then pieces/drc_gate --base s4, four; core 21) RUNNING
-20:12 312896 e10_w2 (step 2, route_rework.sh w2 in e10 (db69cb1 + port v2 0034f38b: walled_step gives spec-less named nets their kind's spec) from e8/s4, the same 8 nets as w1, REWORK_SRC_COPPER=1 REWORK_WALLED=1; nice 19 ionice c3 taskset 21) RUNNING
+20:12 312863 e10_w2_driver (e10/rework_step.sh w2: waits, then pieces/drc_gate --base s4, four; core 21) ENDED 21:24 (REJECT: 108 / 161, 5 worse, drc_gate +0; as w1)
+20:12 312896 e10_w2 (step 2, route_rework.sh w2 in e10 (db69cb1 + port v2 0034f38b: walled_step gives spec-less named nets their kind's spec) from e8/s4, the same 8 nets as w1, REWORK_SRC_COPPER=1 REWORK_WALLED=1; nice 19 ionice c3 taskset 21) ENDED 21:1x rc 0 (board cca4661f, 4095 s)
 2026-12-18 20:54:09 agent23f E11 started PGID 322315 measure_seed.sh plan runs/base (route_kicad_pieces + four.py) core 27; PGID 312732 u14b ended 20:52 (gate 9)
 2026-12-18 20:56:27 agent23f E11 started PGID 322871 measure_seed.sh s6 core 27; PGID 322315 plan measure ended 20:56
 2026-12-18 20:58:32 agent23f E11 started PGID 323414 measure_seed.sh s4 core 27; PGID 322871 s6 measure ended 20:58
