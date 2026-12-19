@@ -6516,3 +6516,33 @@ batch campaign).
 - **PASS** as a working test.
 - The fix is not installed yet. It is E16's first locality case (test 3), and the ECP5's HEAD has to stay equal to
   E16's base (ff206d00) until then. It goes in with the next campaign.
+
+## 2026-12-19 13:42 - E16's design: hold the base plan's own state (a plan dump), not the final board
+
+Agent 24's interim note.
+- **Baseline:** unpatched 0207c6e built by its recipe equals ff206d00 item for item (14,149; e16/out/cmp_p0.txt).
+- **Design:** DRONECHIRP_LOCAL_PLAN=<json> names a plan dump, the boxes (KiCad mm) and a 0.3 mm join. Default off;
+  gen/localplan.py, with hooks in routing, router, routes and railplan.
+  - **The dump** is written by the base's own --planned build at the end of the plan stage, before trial or
+    autoroute. It holds tracks and vias exact to the nm with their routed flags in router order, the plan's pours as
+    the Router.zone calls that made them, and the pads.
+  - **What is held:** dump copper outside the boxes. A track crossing an edge is cut there.
+  - **Guards, during the plan stage only:**
+    - new copper outside the boxes plus the join is taken out as it is laid;
+    - kill, rip and in-place passes (fatten, neck_clear, _widen, mmcx_necks, escape_runs, railplan _grow) skip held
+      items;
+    - Grid.route keeps to the boxes;
+    - a new pour wholly outside every box is not added.
+    After the plan stage the tail runs as in the base, and fills are recomputed.
+  - **Boxes:** any pad whose net, place, size or side differs from the dump's must lie 1.5 mm inside a box, or the
+    build stops.
+- **Accepted.** The board's copper has already been through post-plan steps that the held build runs again, and the
+  board can't tell plan pours from others.
+- **Conditions:**
+  - A dump that feeds a release is a build input. It is versioned in the ECP5 repo with its md5 and its code's md5,
+    and the build refuses a mismatched dump unless overridden. Lineage is a chain: dump N + boxes + patch gives board
+    N+1 and dump N+1.
+  - Each test reports MISMATCH removals per pass. That shows where the ripple came from.
+- **Side finding:** ff206d00 and e13p are item-identical, yet KiCad reports the GND-neck violation with different item
+  pairs on the two. The description depends on file order. Part of what (b)'s shared-item and displaced matches
+  handled was the report, not the copper.
