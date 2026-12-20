@@ -7194,3 +7194,36 @@ same-net.
 - **U810, U203, U1204 and U1403** are accepted at 2-3 for now: above rules_check's minimum of 2, and the NB7V52Ms
   U201/U301 run on 1 by rule. They go on the next re-plan's placement list.
 - **The pod's R1** (U107 at 2, the FL side pads at 1 plus plated holes) stands on its as-laid EM runs.
+
+## 2026-12-19 20:49 - Q2's diagnosis: CLK_SM's coupled stage takes Q2's free column, and Q2's coupled search never starts. Q2 becomes a planned lane
+
+Agent 24, e16/q2diag.py (out/q2diag_s4..6.txt).
+- **Q2's routed legs barely use the corridor:** on In2, P is 0.69 mm on and 105.8 off.
+- **The corridor's west column holds routed CLK_SM on every seed.**
+  - The corridor is lifted at the plan's end.
+  - The router's coupled stage then lays CLK_SM, a 37.5 mm centreline, straight down the free column, before Q2.
+  - In E11 s4, CLK_SM wasn't coupled, so Q2 got its 84.24 mm.
+  - The batch couples CLK_SM, so Q2 runs 141.4 mm, and CLK_SM_N runs 11.60 mm at 0.218 mm beside it (-30.9 dB).
+- **P's two extra vias** hop CLK_SM's In2 column on F. N goes round CLK_SM's south end, so it is 113.8 mm.
+- **Q2's coupled search never starts:** "no centreline (0 steps, the ends not joined ...)" on E11 s4, batch s4 and
+  every t5 seed.
+  - Q2 is routed as two single-ended searches, P first.
+  - A corridor gives room but no preference, and an earlier stage takes the room.
+
+**Ruled:**
+- **Q2 lane 1 becomes a planned lane** (lanes.json), with agent 23's option (a) geometry (0.5 mm from RX2), laid in
+  the lanes stage.
+  - Under containment, Q2's two nets are released and the boxes cover the whole lane.
+  - The hand-made Q2 corridor is retired.
+  - If Q0 drifts across seeds, Q0 becomes a lane too, so the lane match is set by design.
+- **The "0 steps" start failure in pairs.py** is recorded as a defect, to be root-caused later with a DEBUG run. The
+  lane makes Q2 independent of it.
+
+**Also ruled:**
+- Release coverage (localplan 4a302d08) is accepted. Box 3 grows to y0 179.2 for SQ2_P.
+- SMP_FBPG goes in release_drop with E17's reason; outcmp lists its removed ring as an intended removal.
+- Generated corridors (e16/gencorr.py, timing_corridors 815a38d5): 7 made from E11 s4. GEN INJ1 box 0 refuses exactly
+  the +2V5_SMP copper that broke INJ1.
+- **pairgap (e19) on the t5 seeds:** 10.8-13.4 mm under 0.5 mm, against the batch's 23-35. s6's RX1/TX1 F run (2.70
+  mm, -35.0 dB, outside the SerDes field) is new and stays a FAIL.
+- **v11's test 1 on fa739eeb** (p1g): equal to ff206d00. p1h runs on the final localplan.

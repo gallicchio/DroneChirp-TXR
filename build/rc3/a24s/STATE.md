@@ -2546,3 +2546,25 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
   lifted by the net's route_power (crossing_lift), not held again once lifted; strips in region.
 - 20:09 p1g (TEST 1 on v11, loc11, PLAN_DUMP format 4) and p5d (dev run of test 5 on sd11, OVERRIDE with p1c's format-3
   dump: no rejoin; not the re-run) running.  Then p2g (test 2 on p1g's dump), then p5b (test 5 re-run).
+- 20:35 TEST 5 routed seeds 4-6 (p5a's v10 plan): judge5 FAIL 9 criteria (out/judge5.txt): Q2 In2 P 106.52/106.52/106.63
+  (E11 84.2, batch 141.6; vias 4/2), lane mismatch 101.4/99.6/98.2 ps, SQ_N R181.2 1/3, timing flags 2 each (INJ1 NEWLY
+  FAIL + UNJOINED C802.2 C828.1 on all three -> the INJ1 rule FAILs; INJ0 worse by 20.4/9.4/14.1 ps), pairgap s6 1 new
+  (RX1/TX1 F 2.70 mm), E14 U1405.5/.7/C1437.1/U1405.14 n.  PASS: gate 0, LOOP1 1/1 vias + skew (batch fails), SMP_FBPG
+  16.4 mm, AIN3, medians 159/105, four (fixed seeds/four.py's tools path; REF_MON/OUT3/DLY_OUT whole).  HEAT3_S4 in
+  pieces on every routed seed.  SQ: skew +0.9 ps; SQ2_P 3.2 mm 1 via (batch 5.0); SQ_P 28.9 mm 3 vias (batch 19.6, 1).
+  Ledger: seeds/waiter/measure closed.  Coordinator: FAIL as written; works LOOP1/SMP_FBPG/medians/E6; INJ1 broken.
+- Coordinator ~21:xx: (1) generated corridors for every timing net crossing a box (reference E11 s4 / batch s4), the 4
+  hand-made stay; (2) Q2 diagnosis offline before the re-run; (3) release coverage as an import check (box 5 to 59.5);
+  (4) BRIDGE_MAX accepted; (5) e19 pairgap in every report; re-run after tests 1/2 on the final md5.
+- Done: localplan 4a302d08 (release_cover: SystemExit naming the shortfall unless cfg "release_drop"); cfg/t5_v11.json
+  (box 5 x0 59.5, box 3 y0 179.2 for SQ2_P's base via (72.50,179.50), SMP_FBPG in release_drop: E17's ring);
+  gencorr.py -> 7 GEN corridors (Q2 b0/b2, LOOP0 b0, SQ b3, CLK_SM b0, INJ1 b0/b2) in table 815a38d5 (sd11, loc11);
+  corrbox: on p5a GEN INJ1 box 0 refuses the +2V5_SMP blockers, OUT 0.  q2diag.py: Q2's corridor west column taken by
+  CLK_SM's coupled route (router's coupled stage, before Q2; In2 x 47.16/47.44 y 73.8-99.4), Q2's coupled search never
+  starts (0 steps, E11/batch/t5 alike), P hops CLK_SM on F (2 vias in box), N U-turns south of it (y 102.2); E11 s4 had
+  CLK_SM uncoupled -> Q2 84 mm.  Proposed (a) planned Q2 lane (recommended) / (b) reserve until own route / (c) cost;
+  awaiting the ruling.  e19 pairgap (pg19/): t5 4/10.8, 4/10.8, 5/13.4 vs batch 7/28.2, 7/23.0, 8/34.7; s6 RX1/TX1 not
+  exempt (0.65 mm in the field), new vs batch (0.725 mm there).
+- p1g (fa739eeb) 20:45: board = ff206d00 (0/0); format-4 dump 094f0fa9 = p1c's copper/pads/zones + pieces (1118 nets).
+  p5d (dev, old boxes): HEAT3_S4 whole, +2V5_SMP U1420.8/.9 joined, 0 outside, ISNS_SMP 2 (box-5 shortfall), DANGLING 3.
+  Running: p1h (TEST 1, final code, 20:40), p5e (dev: t5_v11 + GEN corridors on p1g's dump, OVERRIDE, 20:46).

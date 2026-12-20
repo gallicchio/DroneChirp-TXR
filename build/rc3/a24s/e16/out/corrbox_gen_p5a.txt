@@ -1,0 +1,22 @@
+== Q2 lane 1 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: L3403.1 0.222 L3403.2 0.206
+== LOOP1 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: R546.1 0.249
+== SQ_N (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: C101.2 0.180 C501.1 0.169 R181.1 0.216 U101.6 0.175 U101.9 0.175
+== CLK_SM (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN Q2 box 0 (held for power plan): refuses +3V3_RF via x2: (43.70,69.10)-(43.70,69.10) -0.011 (43.70,69.10)-(43.70,69.10) -0.035
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN Q2 box 2 (held for power plan): refuses +3V3_RF track x4: (62.30,61.60)-(60.30,61.60) In2 -0.085 (62.30,61.60)-(60.30,61.60) In2 -0.285 (63.80,61.60)-(62.30,61.60) In2 -0.085 (63.80,61.60)-(62.30,61.60) In2 -0.285
+   other nets' pads within CLEAR + 0.10 of a line: R546.2 0.225
+== GEN LOOP0 box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN SQ box 3 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN CLK_SM box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ1 box 0 (held for power plan): refuses +2V5_SMP track x7: (48.20,56.50)-(48.40,56.60) B.C 0.091 (48.40,57.90)-(48.40,56.60) F.C 0.041 (48.40,57.90)-(48.40,56.60) F.C 0.116 (49.60,56.80)-(49.20,56.40) F.C -0.051 (49.60,56.80)-(49.20,56.40) F.C -0.063 (49.60,56.80)-(49.20,56.40) F.C 0.041 (49.60,56.80)-(49.20,56.40) F.C 0.160; +2V5_SMP via x10: (48.40,56.60)-(48.40,56.60) -0.059 (48.40,56.60)-(48.40,56.60) -0.200 (48.40,56.60)-(48.40,56.60) 0.016 (48.40,56.60)-(48.40,56.60) 0.147 (49.20,56.40)-(49.20,56.40) -0.017 (49.20,56.40)-(49.20,56.40) -0.076 (49.20,56.40)-(49.20,56.40) -0.088 (49.20,56.40)-(49.20,56.40) 0.016 (49.20,56.40)-(49.20,56.40) 0.100 (49.20,56.40)-(49.20,56.40) 0.135
+   other nets' pads within CLEAR + 0.10 of a line: C822.2 0.181 R1406.1 0.208 R819.2 0.232
+== GEN INJ1 box 2 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none

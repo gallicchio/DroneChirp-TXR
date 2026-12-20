@@ -1,0 +1,59 @@
+exempt fields: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/fastgap_exempt.json (md5 f26382cf): 'serdes field' U1001 courtyard + 2.0 mm, groups TX0 TX1 TX2 RX0 RX1 RX2, floor -30 dB
+== pg19/pgdump_t5s5.json: base
+  base B.Cu      234.43 mm of fast copper,   4686 samples (1371 in the 2.0 mm escapes), 12 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2 SQ
+  base F.Cu      598.69 mm of fast copper,  11939 samples (4361 in the 2.0 mm escapes), 21 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu   1215.84 mm of fast copper,  24305 samples (1134 in the 2.0 mm escapes), 15 groups: CLK_SM INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    674.93 mm of fast copper,  13491 samples (802 in the 2.0 mm escapes),  9 groups: DLY_OUT INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON RX0 SQ
+  groups: Q0 88.2  Q2 241.4  CLK_SM 102.4  DCLK 14.2  REF_MON 289.1  DLY_OUT 121.5  OUT0/REFCLK 177.7  OUT1/P2C_CLK 228.3  OUT2 4.5  OUT3/REFCLK1 151.1  TX0 141.0  TX1 285.9  TX2 6.0  RX0 125.7  RX1 144.6  RX2 238.1  LOOP0 96.1  LOOP1 46.2  INJ0 77.2  INJ1 104.7  SQ 40.0
+  field 'serdes field': U1001 courtyard (31.50,-24.00)-(50.50,-5.00) + 2.0 mm, from this dump
+== pg19/pgdump_t5s5.json: 4 group pairs, 10.8 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  Q2 / RX2                      7.55 mm   1 runs  min gap 0.319  In2.Cu          est -38.2 dB
+  CLK_SM / Q2                   1.55 mm   1 runs  min gap 0.256  In2.Cu          est -41.2 dB
+  RX0 / RX1                     1.10 mm   1 runs  min gap 0.200  F.Cu            est -39.0 dB
+  RX0 / TX0                     0.55 mm   1 runs  min gap 0.228  F.Cu            est -41.1 dB
+  worst runs:
+    In2.Cu  RX2_N              vs Net-(U103-Q2)                    7.55 mm  gap 0.319  box (50.34,81.81)-(50.34,89.31)  est -38.2 dB
+    In2.Cu  Net-(U103-Q2_N)    vs CLK_SM_N                         1.55 mm  gap 0.256  box (43.40,99.62)-(43.91,100.91)  est -41.2 dB
+    F.Cu    RX1_P              vs RX0_N                            1.10 mm  gap 0.200  box (38.00,-1.38)-(38.00,-0.33)  est -39.0 dB
+    F.Cu    RX0_P              vs TX0_N                            0.55 mm  gap 0.228  box (36.40,-2.97)-(36.40,-2.47)  est -41.1 dB  (the rest of a 2.55 mm run whose part in serdes field is exempt)
+  coupling (est., in2.json/f.json at 5 GHz): 4 runs, 10.8 mm; worst -38.2 dB (In2.Cu RX2_N vs Net-(U103-Q2), 7.55 mm at 0.319); 2 runs over -40 dB, 0 over -30 dB
+  EXEMPT (serdes field): 1 runs, 2.1 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.15 mm  gap 0.200 (mean 0.239)  box (35.96,-5.12)-(36.00,-3.01)  est -33.4 dB  (of a 2.50 mm run)
+  F/B LENGTH RULE (rule v2: closer than 1.00 mm only up to 3.0 mm long): 2 runs, 4.0 mm
+    F.Cu    RX1_N              vs TX1_P                            2.80 mm  gap 0.725 (mean 0.730)  box (39.00,-2.98)-(39.10,-0.33)  est -51.1 dB  (the rest of a 3.05 mm run whose part in serdes field is exempt)
+    F.Cu    RX0_P              vs TX0_N                            1.25 mm  gap 0.228 (mean 0.571)  box (36.40,-2.97)-(36.40,-1.77)  est -39.2 dB  (the rest of a 3.25 mm run whose part in serdes field is exempt)
+  EXEMPT (serdes field) in the F/B length rule's pass: 2 runs, 3.0 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.40 mm  gap 0.200 (mean 0.275)  box (35.96,-5.38)-(36.00,-3.01)  est -32.5 dB  (of a 3.45 mm run)
+    F.Cu    TX1_P              vs RX1_N                            0.65 mm  gap 0.732 (mean 0.829)  box (40.02,-3.62)-(40.02,-3.02)  est -59.8 dB  (of a 3.35 mm run)
+== pg19/pgdump_b5.json: base
+  base B.Cu      268.55 mm of fast copper,   5359 samples (1419 in the 2.0 mm escapes), 12 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2 SQ
+  base F.Cu      674.01 mm of fast copper,  13455 samples (4295 in the 2.0 mm escapes), 21 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 LOOP1 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu   1297.33 mm of fast copper,  25932 samples (1237 in the 2.0 mm escapes), 16 groups: CLK_SM DCLK INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    644.33 mm of fast copper,  12881 samples (690 in the 2.0 mm escapes),  8 groups: DLY_OUT INJ0 INJ1 OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON RX0
+  groups: Q0 88.2  Q2 296.6  CLK_SM 97.2  DCLK 37.9  REF_MON 241.6  DLY_OUT 121.5  OUT0/REFCLK 177.7  OUT1/P2C_CLK 228.3  OUT2 3.9  OUT3/REFCLK1 151.1  TX0 141.0  TX1 349.9  TX2 6.0  RX0 126.4  RX1 144.6  RX2 238.1  LOOP0 96.1  LOOP1 97.8  INJ0 66.8  INJ1 142.9  SQ 30.6
+  field 'serdes field': U1001 courtyard (31.50,-24.00)-(50.50,-5.00) + 2.0 mm, from this dump
+== pg19/pgdump_b5.json: 7 group pairs, 23.0 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  CLK_SM / Q2                  11.60 mm   1 runs  min gap 0.218  In2.Cu          est -30.9 dB
+  INJ1 / RX1                    3.20 mm   1 runs  min gap 0.229  In2.Cu          est -33.9 dB
+  RX1 / TX1                     2.70 mm   1 runs  min gap 0.274  F.Cu            est -35.0 dB
+  DCLK / RX2                    2.25 mm   1 runs  min gap 0.295  In2.Cu          est -40.7 dB
+  Q2 / RX2                      1.60 mm   1 runs  min gap 0.356  In2.Cu          est -47.3 dB
+  RX0 / RX1                     1.10 mm   1 runs  min gap 0.200  F.Cu            est -39.0 dB
+  RX0 / TX0                     0.55 mm   1 runs  min gap 0.228  F.Cu            est -41.1 dB
+  worst runs:
+    In2.Cu  CLK_SM_N           vs Net-(U103-Q2)                   11.60 mm  gap 0.218  box (43.70,89.29)-(44.29,100.59)  est -30.9 dB
+    In2.Cu  G1_MUX_P           vs G1_INJN                          3.20 mm  gap 0.229  box (44.16,39.48)-(44.43,42.52)  est -33.9 dB
+    F.Cu    RX1_N              vs TX1_P                            2.70 mm  gap 0.274  box (39.00,-2.92)-(39.10,-0.38)  est -35.0 dB
+    In2.Cu  RX2_N              vs DCLK_DECL                        2.25 mm  gap 0.295  box (45.87,59.08)-(47.24,60.72)  est -40.7 dB
+    In2.Cu  Net-(U103-Q2)      vs RX2_N,RX2_P                      1.60 mm  gap 0.356  box (49.42,95.20)-(50.98,95.20)  est -47.3 dB
+    F.Cu    RX1_P              vs RX0_N                            1.10 mm  gap 0.200  box (38.00,-1.38)-(38.00,-0.33)  est -39.0 dB
+    F.Cu    RX0_P              vs TX0_N                            0.55 mm  gap 0.228  box (36.40,-2.97)-(36.40,-2.47)  est -41.1 dB  (the rest of a 2.55 mm run whose part in serdes field is exempt)
+  coupling (est., in2.json/f.json at 5 GHz): 7 runs, 23.0 mm; worst -30.9 dB (In2.Cu CLK_SM_N vs Net-(U103-Q2), 11.60 mm at 0.218); 4 runs over -40 dB, 0 over -30 dB
+  EXEMPT (serdes field): 1 runs, 2.1 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.15 mm  gap 0.200 (mean 0.239)  box (35.96,-5.12)-(36.00,-3.01)  est -33.4 dB  (of a 2.50 mm run)
+  F/B LENGTH RULE (rule v2: closer than 1.00 mm only up to 3.0 mm long): 2 runs, 6.7 mm
+    F.Cu    TX1_P              vs RX1_N                            5.40 mm  gap 0.274 (mean 0.525)  box (39.57,-2.97)-(40.04,-0.31)  est -31.4 dB  (the rest of a 6.05 mm run whose part in serdes field is exempt)
+    F.Cu    RX0_P              vs TX0_N                            1.25 mm  gap 0.228 (mean 0.571)  box (36.40,-2.97)-(36.40,-1.77)  est -39.2 dB  (the rest of a 3.25 mm run whose part in serdes field is exempt)
+  EXEMPT (serdes field) in the F/B length rule's pass: 2 runs, 3.0 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.40 mm  gap 0.200 (mean 0.275)  box (35.96,-5.38)-(36.00,-3.01)  est -32.5 dB  (of a 3.45 mm run)
+    F.Cu    TX1_P              vs RX1_N                            0.65 mm  gap 0.732 (mean 0.829)  box (40.02,-3.62)-(40.02,-3.02)  est -59.8 dB  (of a 6.05 mm run)

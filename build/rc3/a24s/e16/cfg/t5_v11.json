@@ -1,0 +1,61 @@
+{
+ "_env": {
+  "DRONECHIRP_LOCAL_DETOUR": "4.0",
+  "DRONECHIRP_LOCAL_PLAN": "this file",
+  "DRONECHIRP_TIMING_CORRIDORS": "1",
+  "DRONECHIRP_TIMING_CORRIDOR_FILE": "unset: the tree's gen/timing_corridors.json c06202ca"
+ },
+ "_note": "TEST 5 DRAFT (not run): site D + E17 (timing corridors + local-detour cap, both on: DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0). Boxes, KiCad page mm (board frame + (30, 97)): [0] site D (every e14_siteD_place pad + 1.5 mm, as test 4); [1] Q2 lane 1, [2] LOOP1, [3] SQ_N, [4] CLK_SM: each corridor's own box from timing_corridors.json c06202ca; [5] U1419 (TPS7A94) with R1402/R1403, SMP_FBPG and ISNS_SMP released (ISNS_SMP's 10 pads all lie in the box: refused as a dangling cut otherwise, p6a); box [0] without growth (the coordinator ~18:5x: box [6] dropped, test 4's (b) item to agent 25's graze repair)",
+ "_release_note": "SQ2_P added 18:4x after p5a's import refused it as a dangling cut ('/SQ2_P: 4 held items (2 cut pieces), its 3 pads all inside the boxes'): its pads C1425.1, R1419.1, U101.8 all lie in box [3] (SQ_N's corridor), and E17's SQ_N corridor is meant to move SQ2_P's B join (E17_DESIGN's table), so it is laid fresh inside the box, as ISNS_SMP (p6a)",
+ "_tree": "v10 (e16_local_v10.patch ada0e294) + e14_siteD_place, e14_siteD_in4, e14_siteD_in4_corner (0c3cb901), e14_siteD_gen2 + e14_siteD_c1437_via.patch 83ce0742 + e17_corridors_draft_on_e16.patch aa737ef0 (= 914e31c1 rebased past LP.finish, same +/- lines) + e17_local_detour_draft.patch 09c9fffe",
+ "boxes": [
+  [
+   70.885,
+   152.812,
+   84.498,
+   168.739
+  ],
+  [
+   75.2,
+   169.63,
+   84.0,
+   199.3
+  ],
+  [
+   84.25,
+   155.05,
+   93.9,
+   164.25
+  ],
+  [
+   69.85,
+   179.2,
+   76.65,
+   188.25
+  ],
+  [
+   71.2,
+   195.4,
+   77.72,
+   201.1
+  ],
+  [
+   59.5,
+   114.5,
+   71.5,
+   126.0
+  ]
+ ],
+ "code_md5": "beefeca70fe0bb4c583b4ef79788a43b",
+ "dump": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json",
+ "dump_md5": "593286532e509d10467b3eceec3f8bb6",
+ "release": [
+  "SMP_FBPG",
+  "ISNS_SMP",
+  "SQ2_P"
+ ],
+ "release_drop": {
+  "SMP_FBPG": "E17: the base's 98.7 mm F.Cu ring round U1419 is what E17's LOCAL_DETOUR cap replaces; the plan lays SMP_FBPG inside box [5] only and the router joins the rest (judged: routed length <= 26.6 mm)"
+ },
+ "_note_v11": "E16 v11 TEST 5 re-run cfg (pod agent 24, 2026-12-19 ~21:xx).  Under the coordinator's release-coverage rule (DECISIONS ~21:xx ruling 3: a released net's base copper must lie inside the boxes grown by the 0.3 mm join; localplan.release_cover): box [5] x0 60.5 -> 59.5 (ISNS_SMP's base via (60.10, 119.50) and F (60.2, 118.7)-(60.2, 119.3) w 0.8: 0.100 mm beyond); box [3] y0 180.25 -> 179.2 (SQ2_P's base via (72.50, 179.50) and its F/B legs to y 179.5: 0.450 mm beyond); SMP_FBPG in release_drop (its ring is E17's to replace).  Dump and code md5: p1h's (v11 test 1)."
+}

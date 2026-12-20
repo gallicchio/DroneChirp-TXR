@@ -1,0 +1,623 @@
+--- a/gen/localplan.py
++++ b/gen/localplan.py
+@@ -45,6 +45,8 @@
+     rest); a held pour keeps the base's name, and the renamed ones are counted.
+   * released nets ("release", the coordinator 2026-12-19): their dump copper is not imported at all; the plan lays them
+     fresh, inside the boxes only, under the same guards (a net the base laid far round, e.g. E17's SMP_FBPG ring).
++    (v11) Their base copper must lie inside the boxes grown by `join` (release_cover), or the build stops naming the
++    shortfall, unless the cfg's "release_drop" gives the reason that copper goes (E17's SMP_FBPG ring).
+   * dangling cuts: a net with held copper cut at a box edge whose pads all lie inside the boxes would keep outside
+     copper that reaches no pad outside (the cut leaves it hanging): the import lists every such net and stops
+     (SystemExit) unless the net is released (or DRONECHIRP_LOCAL_PLAN_OVERRIDE=1).  A net with pads on both sides, or
+@@ -54,6 +56,29 @@
+     (CLEAR_ZONE mm: the widest class's half width, the largest net clearance, a via's radius), inside a box, or the build
+     stops (SystemExit) before anything is laid.
+ 
++(v11, pod agent 24, 2026-12-19, the coordinator's DECISIONS ~20:xx on test 5)
++  * bridge pieces: a held cut piece with two or more cut ends, no pad or pour and BRIDGE_MAX mm of track or less
++    (test 5: the +3V3_RF In4 spine's 0.85 mm between boxes 0 and 1) is in no group a pass can join until both sides
++    are laid, so a hop that runs first finds no way (R495.2 -> U1404 NOT LAID, the U1405 group cut off): it is not
++    held, and its strip (each item grown by `join` and its half width) joins the region.  A longer one (a rail's trunk
++    from box to box, 39 items of +2V5_SMP in test 5) stays held, as before.  Both listed at the import.
++  * released nets laid after the power passes: a released net's route_power, local_first and Router.route_net calls
++    made before railplan.rail_pass has joined the rails are held back (defer) and made, in their order, once it has
++    (replay: after its small-via retry, before its widening), so a released net cannot wall a held power net's pads
++    in (test 5: ISNS_SMP, laid by power_stages first, walled +2V5_SMP's U1420.8/.9 in).  Logged per net (RELEASED
++    ... laid after the power passes).
++  * crossings (timing_corridors.json "crossings", railplan): a reserved line for a named power net is held like a
++    corridor's line against every other net and lifted when that net's own route_power runs; its strip (each line
++    grown by `join` and its half width) joins the region (test 5: HEAT3_S4 west of Q2 lane 1, E11's In2 path).
++  * the rejoin: when the plan stage ends, each net the boxes touch (cut, copper inside a box, released, a bridge;
++    lanes held whole apart) now in more pieces than the dump's base (format 4: "pieces", Router.groups per net at the
++    base's plan end) is joined once more inside the region, under the guards: route_power at its kind's widths for a
++    rail or heater (railplan.rail_pass's spec_of), else route_net at the width of its cut copper (SIG_W if none); an
++    attempt that joins nothing is taken out.  Ground, the lanes' nets and the USB/MDI/loopback legs are listed, not
++    tried (their own passes).  One line a net.
++  * guard 1b: routes._widen's sideways shift of a new track (it moves the track in place, past guard 1) is refused
++    where it would take the track more than OVERHANG outside the region (move_ok).
++
+ While the plan stage runs (the guards; all of them off when it ends):
+   1. a new track whose centre line lies wholly outside the boxes grown by `join` is taken out as it is laid; a planned
+      line that crosses that edge is cut at it (the part inside kept); a routed path (Router.lay) may end one step past it
+@@ -71,13 +96,13 @@
+ checked against their import (none moved, narrowed or gone), every live new item against the boxes, and the counts are
+ printed (LOCAL PLAN lines).  After that the held items are ordinary planned copper with the base's router flags.
+ """
+-import collections, glob, hashlib, json, math, os, sys
++import collections, glob, hashlib, json, math, os, sys, time
+ import pcbnew
+ 
+ ENV = "DRONECHIRP_LOCAL_PLAN"
+ DUMP_ENV = "DRONECHIRP_PLAN_DUMP"
+ OVERRIDE_ENV = "DRONECHIRP_LOCAL_PLAN_OVERRIDE"   # =1: take a dump whose md5 or code md5 is not the one the json states
+-FORMAT = 3
++FORMAT = 4                # (v11) + "pieces": Router.groups per net at the plan stage's end (the rejoin's base)
+ LANE_CLEAR = None         # (v8) mm: a held lane item this near a changed pad's new place is not held whole: the
+                           # router's own clearance (router.CLEAR, 0.16; v6-v7 took 0.2, which refused DLY_OUT's via at
+                           # 0.193 mm from R1430.2 in test 4, where e14e's own re-lay put a via 0.185 mm from it)
+@@ -86,6 +111,9 @@
+ OVERHANG = 0.25               # mm a routed path's segment may run past the boxes grown by JOIN (its last step onto held copper)
+ CLEAR_ZONE = 1.5              # mm round a changed pad: 1.0 (a 2.0 mm class's half width) + 0.2 (Power_VIN) + 0.3 (a via)
+ _HERE = ("routing.py", "localplan.py", "router.py")
++BRIDGE_MAX = 2.5              # (v11) mm of track at most in a bridge piece (test 5: +3V3_RF's 0.85 mm between boxes 0 and 1);
++                              # a longer held piece between boxes is a route of its own (a rail's trunk) and stays held
++REJOIN_POP = 3 * 400000        # (v11) the rejoin's search budget a try: railplan.rail_pass's (spec_of: 3 x POP)
+ 
+ 
+ def _caller():
+@@ -183,6 +211,9 @@
+         self.zsupp = collections.Counter()
+         self.mis = []                             # the first mismatches, for the log
+         self.release = {str(n) for n in cfg.get("release", [])}
++        # (v11) "release_drop": {net: why}: a released net whose base copper outside the boxes is meant to go (E17's
++        # SMP_FBPG ring); every other release must have its base copper inside the boxes grown by `join` (release_cover)
++        self.release_drop = {str(k): str(v) for k, v in cfg.get("release_drop", {}).items()}
+         self.cut_ids = set()                      # held pieces of tracks cut at a box edge
+         self.cut_ends = []                        # (v6) router-frame points where a held track was cut
+         self.zname, self.renamed = {}, []
+@@ -193,6 +224,14 @@
+         self.zones_off = []                       # pours not added (guard 5): kept referenced
+         self.zheld = {}                           # held pours: the call's record (json) -> its name
+         self.zseen = set()                        # held pours' records a pass called for again
++        self.cut_n = {}                           # (v11) held cut piece -> its number of cut ends (1 or 2)
++        self.rel = set()                          # (v11) the released nets on this board
++        self.extra_r = []                         # (v11) the region's strips: bridge pieces, crossings
++        self.bridge_nets = set()
++        self.deferring, self.deferred = False, []  # (v11) released nets' calls held until the rails are laid
++        self.base_pieces = None                   # (v11) the dump's "pieces" (format 4)
++        self.rejoin_done = False
++        self.lane_all = set()
+ 
+     # ---- frames ------------------------------------------------------------------------------
+     def setup(self, R):
+@@ -328,7 +367,10 @@
+                 " ".join(sorted(rel)) or "none", "" if len(rel) >= len(self.release) else
+                 "; NOT ON THIS BOARD: %s" % " ".join(sorted(self.release - rel - {n.split("/")[-1] for n in rel}))),
+                 flush=True)
++        self.release_cover(dump, rel)             # (v11) a released net's base copper inside the boxes, or SystemExit
+         self.lanes_whole = self.lane_nets(R, dump, rel)
++        self.rel = set(rel)
++        self.base_pieces = dump.get("pieces")
+         for e in dump["copper"]:
+             net = e[1]
+             if net not in R.nets:
+@@ -382,6 +424,7 @@
+                         self.cnt["held pieces of cut tracks"] += 1
+                         self.cnt["cut:" + net] += 1
+                         self.cut_ids.add(i)
++                        self.cut_n[i] = int(t0 != 0.0) + int(t1 != 1.0)
+                         if t0 != 0.0:
+                             self.cut_ends.append(a_)
+                         if t1 != 1.0:
+@@ -447,11 +490,15 @@
+             self.zname[self.zkey(z)] = (z["kw"].get("name"), z["kw"].get("pour"))
+             self.zpour.add((z["net"], z["kw"].get("pour")))
+             self.cnt["pours held"] += 1
++        self.bridges(R)                           # (v11) bridge pieces: not held, their strips in the region
+         self.n0 = len(R.items)
+-        # (v6) the region: the boxes, and a `join` square round each cut end only
++        # (v6) the region: the boxes, and a `join` square round each cut end only; (v11) and the strips of the bridge
++        # pieces and of the crossings
+         j = self.join
+-        self.region_r = list(self.boxes_r) + [(x - j, y - j, x + j, y + j) for x, y in self.cut_ends]
++        self.region_r = list(self.boxes_r) + [(x - j, y - j, x + j, y + j) for x, y in self.cut_ends] + \
++            self.extra_r + self.crossing_strips(R)
+         self.build_corridor(R)
++        self.deferring = bool(self.boxes_nm and self.rel)
+         print("copper: LOCAL PLAN: region = %d boxes + %d join squares (%.2f mm) round the cut ends; lanes held whole: "
+               "%s" % (len(self.boxes_r), len(self.cut_ends), j, " ".join(sorted(n.split("/")[-1] for n in self.lanes_whole
+                                                                                   if self.boxes_nm)) or "none"),
+@@ -462,6 +509,239 @@
+         print("copper: LOCAL PLAN: nets cut at a box edge (held pieces): %s" % (
+             " ".join("%s:%d" % (k.split("/")[-1], v) for k, v in cuts) or "none"), flush=True)
+ 
++    def release_cover(self, dump, rel):
++        """(v11, the coordinator ~21:xx) A released net's base copper (the dump's, centre lines and via centres) must lie
++        inside the boxes grown by `join`: its re-lay is kept to them, so base copper beyond them is a way the re-lay cannot
++        take (test 5: ISNS_SMP's via (60.10, 119.50) 0.10 mm beyond box 5's join edge).  Each release's shortfall printed;
++        one with a shortfall stops the build (SystemExit) unless the cfg's "release_drop" names it with a reason (its
++        outside copper is meant to go) or DRONECHIRP_LOCAL_PLAN_OVERRIDE=1."""
++        if not (rel and self.boxes_nm):
++            return
++        j = int(round(self.join * 1e6))
++        grown = [(b[0] - j, b[1] - j, b[2] + j, b[3] + j) for b in self.boxes_nm]
++
++        def beyond(x, y):
++            return min(math.hypot(max(b[0] - x, 0, x - b[2]), max(b[1] - y, 0, y - b[3])) for b in grown)
++        worst, nout, nall = {}, collections.Counter(), collections.Counter()
++        for e in dump["copper"]:
++            net = e[1]
++            if net not in rel:
++                continue
++            nall[net] += 1
++            if e[0] == "t":
++                ax, ay, bx, by = e[3:7]
++                n = max(1, int(math.hypot(bx - ax, by - ay) / 25000))       # every 0.025 mm
++                pts = [(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for k in range(n + 1)]
++            else:
++                pts = [(e[2], e[3])]
++            dm = max((beyond(x, y), x, y) for x, y in pts)
++            if dm[0] > 1000:                      # 1 um
++                nout[net] += 1
++                if dm[0] > worst.get(net, (0.0,))[0]:
++                    worst[net] = (dm[0], dm[1], dm[2], "via" if e[0] == "v" else "track")
++        lines, bad = [], []
++        short = lambda n: n.split("/")[-1]
++        for net in sorted(rel):
++            if net not in worst:
++                lines.append("%s inside (%d items)" % (short(net), nall[net]))
++                continue
++            d, x, y, what = worst[net]
++            txt = "%s: %d of %d items beyond, at most %.3f mm (a %s at (%.2f, %.2f))" % (
++                short(net), nout[net], nall[net], d / 1e6, what, x / 1e6, y / 1e6)
++            why = self.release_drop.get(net, self.release_drop.get(short(net)))
++            if why:
++                lines.append(txt + "; DROPPED by release_drop: " + why)
++                self.cnt["releases dropping base copper outside the boxes (release_drop)"] += 1
++            else:
++                lines.append(txt + "; NOT COVERED")
++                bad.append(txt)
++        print("copper: LOCAL PLAN: release coverage (a released net's base copper inside the boxes grown by %.2f mm): %s"
++              % (self.join, "; ".join(lines)), flush=True)
++        if bad and os.environ.get(OVERRIDE_ENV, "") != "1":
++            raise SystemExit("localplan: released nets' base copper lies beyond the boxes grown by join: %s.  Grow the "
++                             "boxes to cover it, or name the net in \"release_drop\" with the reason its outside copper "
++                             "goes (DRONECHIRP_LOCAL_PLAN_OVERRIDE=1 to go on)" % "; ".join(bad))
++
++    def bridges(self, R):
++        """(v11) A held cut piece with two or more cut ends and no pad or pour: taken out (not held), its strip in the
++        region (each item grown by `join` and its half width), its net touched."""
++        if not self.boxes_nm:
++            return
++        hs = set(self.held)
++        out, longer = [], []
++        ox, oy = pcbnew.ToMM(R.P(0, 0).x), pcbnew.ToMM(R.P(0, 0).y)
++        for n in sorted({R.items[i].net for i in self.cut_ids}):
++            for gr in R.groups(n):
++                if not any(i in hs for i in gr) or not all(R.items[i].what in ("track", "via") for i in gr):
++                    continue
++                ends = sum(self.cut_n.get(i, 0) for i in gr)
++                if ends < 2:
++                    continue
++                ln = sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
++                         for i in gr if R.items[i].what == "track")
++                if ln > BRIDGE_MAX:
++                    it0 = R.items[min(gr)]
++                    a0 = it0.seg[1] if it0.what == "track" else (it0.seg[1], it0.seg[2])
++                    longer.append("%s (%d items, %d cut ends, %.2f mm, at (%.2f, %.2f))" % (
++                        n.split("/")[-1], len(gr), ends, ln, a0[0] + ox, a0[1] + oy))
++                    continue
++                at = None
++                for i in sorted(gr):
++                    it = R.items[i]
++                    if it.what == "via":
++                        _, x, y, d = it.seg
++                        r = d / 2 + self.join
++                        self.extra_r.append((x - r, y - r, x + r, y + r))
++                        at = at or (x, y)
++                    else:
++                        L, a, b, w = it.seg
++                        r = w / 2 + self.join
++                        self.extra_r.append((min(a[0], b[0]) - r, min(a[1], b[1]) - r, max(a[0], b[0]) + r,
++                                             max(a[1], b[1]) + r))
++                        at = at or a
++                    it.held = False
++                    R._kill(i)
++                    if i in hs:
++                        hs.discard(i)
++                        self.held.remove(i)
++                    self.geo.pop(i, None)
++                    self.cut_ids.discard(i)
++                self.touch.add(n)
++                self.bridge_nets.add(n)
++                self.cnt["bridge pieces (not held, their strips in the region)"] += 1
++                out.append("%s (%d items, %d cut ends, %.2f mm, at (%.2f, %.2f))" % (n.split("/")[-1], len(gr), ends, ln,
++                                                                                    at[0] + ox, at[1] + oy))
++        print("copper: LOCAL PLAN: bridge pieces (held cut pieces with 2+ cut ends, no pad or pour, %.1f mm of track or "
++              "less: not held, their strips join the region): %d%s" % (BRIDGE_MAX, len(out),
++                                                                       (": " + ", ".join(out)) if out else ""), flush=True)
++        print("copper: LOCAL PLAN: longer pieces of that kind, held: %d%s" % (len(longer), (": " + ", ".join(longer))
++                                                                              if longer else ""), flush=True)
++
++    def crossing_strips(self, R):
++        """(v11) timing_corridors.json's crossings (railplan, with the timing corridors on): each line's strip."""
++        if not self.boxes_nm:
++            return []
++        try:
++            import railplan as RP
++        except ImportError:
++            return []
++        out, names = [], []
++        for c in RP.corridors(R.pads) if getattr(R, "pads", None) is not None else []:
++            if not c.get("reserve"):
++                continue
++            for l in c["lines"]:
++                r = l["hw"] + self.join
++                (ax, ay), (bx, by) = l["a"], l["b"]
++                out.append((min(ax, bx) - r, min(ay, by) - r, max(ax, bx) + r, max(ay, by) + r))
++            names.append("%s (%d lines)" % (c["name"], len(c["lines"])))
++        if names:
++            print("copper: LOCAL PLAN: crossings' strips in the region: %s" % ", ".join(names), flush=True)
++        return out
++
++    def defer(self, net, what, fn):
++        """(v11) A released net's call made before the rails are laid: held, made by replay().  True if held."""
++        if not (self.active and self.deferring) or net not in self.rel:
++            return False
++        self.deferred.append((net, what, fn))
++        return True
++
++    def replay(self, R):
++        """(v11) The released nets' held calls, in their order, once the rails are laid (railplan.rail_pass)."""
++        if not self.deferring:
++            return
++        self.deferring = False
++        calls = collections.OrderedDict()
++        for net, what, fn in self.deferred:
++            calls.setdefault(net, []).append(what)
++        res = collections.defaultdict(list)
++        for net, what, fn in self.deferred:
++            if not R.unrouted(net):
++                continue
++            fn()
++            res[net].append("%s: %s" % (what, "whole" if not R.unrouted(net) else "%d pieces" % len(R.groups(net))))
++        for net in sorted(self.rel):
++            print("copper: LOCAL PLAN: RELEASED %s laid after the power passes: %d calls held (%s); made: %s; now %s" % (
++                net.split("/")[-1], len(calls.get(net, [])), ", ".join(calls.get(net, [])) or "none",
++                "; ".join(res.get(net, [])) or "none", "whole" if not R.unrouted(net) else
++                "%d pieces" % len(R.groups(net))), flush=True)
++        self.deferred = []
++
++    def move_ok(self, a, b, a2, b2):
++        """(v11, guard 1b) routes._widen may move a new track a-b sideways to a2-b2: not past OVERHANG outside the region
++        (unless it was past it already)."""
++        if not self.active:
++            return True
++        return self.overhang(a2, b2) <= max(OVERHANG, self.overhang(a, b)) + 1e-9
++
++    def rejoin(self, R):
++        """(v11) Each net the boxes touch now in more pieces than the base's plan end: joined once more inside the region."""
++        if self.rejoin_done or not self.boxes_nm:
++            return
++        self.rejoin_done = True
++        if self.base_pieces is None:
++            print("copper: LOCAL PLAN REJOIN: skipped (the dump has no \"pieces\": format 4 needed)", flush=True)
++            return
++        import routes as RS
++        import railplan as RP
++        pads = getattr(R, "pads", None)
++        nets = ({R.items[i].net for i in self.cut_ids} | self.touch | self.rel | self.bridge_nets) - set(self.lanes_whole)
++        todo, skip = [], []
++        for n in sorted(nets):
++            if n not in R.by_net or n.startswith("<"):
++                continue
++            now, base = len(R.groups(n)), self.base_pieces.get(n)
++            if base is None or now <= base:
++                continue
++            kind = RS.net_kind(pads, n) if pads is not None else "sig"
++            if kind == "gnd":
++                skip.append("%s (ground: its vias and pours later)" % n.split("/")[-1])
++            elif n in self.lane_all:
++                skip.append("%s (a lane's net: the lane pass)" % n.split("/")[-1])
++            elif RS.PAIR_RE.search(n) or n.split("/")[-1] in RS.PAIR_LEGS:
++                skip.append("%s (a pair's leg: the pair passes)" % n.split("/")[-1])
++            else:
++                todo.append((now - base, n, now, base, kind))
++        joined = 0
++        for d, n, now, base, kind in sorted(todo, key=lambda t: (-t[0], t[1])):
++            n0, f0 = len(R.items), len(R.failed)
++            t0 = time.time()
++            if kind in RP.RAIL_KINDS:             # as railplan.rail_pass's spec_of: the kind's widths and layers
++                if kind == "vin":
++                    w, kw = RS.VIN_W, dict(layer_cost=RS.ANY)
++                elif kind == "heat":
++                    w = RS.HEAT_W if n == RS.HEAT_HEAD else RS.HEAT_W_STRING
++                    kw = dict(layer_cost=RS.HEAT_COST if RS.HEAT_IN2 else RS.HEAT_BOT)
++                elif kind == "pwr5":
++                    w, kw = (RS.PWR5_W, RS.PWR_W), dict(layer_cost=RS.ANY)
++                else:
++                    w, kw = (RS.PWR_W, RS.SIG_W), dict(layer_cost=RS.ANY)
++                RS.route_power(R, n, w, max_pop=REJOIN_POP, **kw)
++                how = "route_power (%s)" % kind
++            else:                                 # at the width the base laid its cut copper (else SIG_W)
++                ws = [R.items[i].seg[3] for i in self.cut_ids if R.items[i].net == n and R.items[i].what == "track"
++                      and R.items[i].seg]
++                w = max(ws) if ws else RS.SIG_W
++                R.route_net(n, w, max_pop=REJOIN_POP)
++                how = "route_net %.2f mm" % w
++            after = len(R.groups(n))
++            new = [i for i in range(n0, len(R.items)) if R.items[i].net == n and R.items[i].obj is not None
++                   and R.items[i].what in ("track", "via")]
++            if after >= now:
++                for i in new:
++                    R._kill(i)
++                print("copper: LOCAL PLAN REJOIN %s: base %d, before %d: NOT JOINED by %s, its try taken out (%.0f s)" % (
++                    n.split("/")[-1], base, now, how, time.time() - t0), flush=True)
++            else:
++                joined += 1
++                mm_ = sum(math.hypot(R.items[i].seg[2][0] - R.items[i].seg[1][0], R.items[i].seg[2][1] - R.items[i].seg[1][1])
++                          for i in new if R.items[i].what == "track")
++                print("copper: LOCAL PLAN REJOIN %s: base %d, before %d, after %d by %s; laid %.1f mm, %d vias (%.0f s)" % (
++                    n.split("/")[-1], base, now, after, how, mm_, sum(1 for i in new if R.items[i].what == "via"),
++                    time.time() - t0), flush=True)
++            R.failed = R.failed[:f0]
++        print("copper: LOCAL PLAN REJOIN: %d nets in more pieces than the base's plan end, %d tried, %d of them joined "
++              "further; not tried: %s" % (len(todo) + len(skip), len(todo), joined, ", ".join(skip) or "none"), flush=True)
++
+     def lane_nets(self, R, dump, rel):
+         """(v6) The nets of the lanes held whole (see the module's notes); the others printed with the reason."""
+         lf = os.environ.get("DRONECHIRP_LANES_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lanes.json"))
+@@ -480,6 +760,7 @@
+             nets = [full.get(x) for x in (lane["pair"] if "pair" in lane else [lane["net"]])]
+             if None in nets:
+                 continue
++            self.lane_all.update(nets)                # (v11) every lane's nets: the rejoin leaves them to the lane pass
+             if any(n in rel for n in nets):
+                 why.append("%s (released)" % lane["name"])
+                 continue
+@@ -693,6 +974,8 @@
+ 
+     # ---- the end of the plan stage ------------------------------------------------------------------
+     def finish(self, R):
++        self.replay(R)                            # (v11) if railplan.rail_pass did not run
++        self.rejoin(R)                            # (v11)
+         moved = gone = 0
+         for i in self.held:
+             it, geo = R.items[i], self.geo[i]
+@@ -884,8 +1167,10 @@
+     pads = sorted(pad_list(R.board), key=lambda p: (p[0], p[1], p[3], p[4]))
+     # (the router's order for the copper and the calls' order for the pours: the import lays them in it, so the
+     # passes after the plan stage meet them as the base's did; everything else sorted)
++    # (v11, format 4) Router.groups per net here (the plan stage's end): the rejoin's base
++    pieces = {n: len(R.groups(n)) for n in sorted(R.by_net) if not n.startswith("<")}
+     d = {"board_tracks": nt, "board_vias": nv, "code_files": cf, "code_md5": cm, "copper": cop, "format": FORMAT,
+-         "inputs": inputs, "pads": pads, "zone_uuids": zuu, "zones": zones}
++         "inputs": inputs, "pads": pads, "pieces": pieces, "zone_uuids": zuu, "zones": zones}
+     j = lambda v: json.dumps(v, sort_keys=True, separators=(",", ":"))
+     parts = []
+     for k in sorted(d):
+--- a/gen/railplan.py
++++ b/gen/railplan.py
+@@ -169,6 +169,12 @@
+ CORRIDOR_FILE = os.environ.get("DRONECHIRP_TIMING_CORRIDOR_FILE", os.path.join(HERE, "timing_corridors.json"))
+ _corr = None
+ _corr_on = []                                      # the corridor lines held now: (L, a, b, hw, name)
++# (E16 v11, pod agent 24, 2026-12-19, the coordinator's DECISIONS ~20:xx) "crossings": a reserved line for named power
++# nets (a heater string that must stay whole in the plan where a corridor took its old way), held as a corridor's line
++# is, against every net but its own, and lifted for good (this stage) when one of its nets' own route_power runs
++# (crossing_lift, from routes.route_power).  Each entry: name, nets, passes, box, anchors, lines, why (as a corridor's).
++_corr_cells = {}                                   # a held line -> its grid cells (to lift it alone)
++_reserve = {}                                      # a crossing's name -> its nets (full and short names)
+ 
+ 
+ def corridors(pads, log=print):
+@@ -179,7 +185,8 @@
+     _corr = []
+     if not (ON and CORRIDORS and os.path.exists(CORRIDOR_FILE)):
+         return _corr
+-    for c in json.load(open(CORRIDOR_FILE)).get("corridors", []):
++    tab = json.load(open(CORRIDOR_FILE))
++    for c in tab.get("corridors", []) + [dict(c_, reserve=True) for c_ in tab.get("crossings", [])]:
+         why = ["anchor %s.%s moved" % (r, n) for r, n, x, y in c.get("anchors", [])
+                if pads.xy.get((r, str(n))) is None
+                or math.hypot(pads.xy[(r, str(n))][0] - x, pads.xy[(r, str(n))][1] - y) > ANCHOR_TOL]
+@@ -188,9 +195,13 @@
+             continue
+         c["held"] = {}
+         _corr.append(c)
+-        log("copper: TIMING CORRIDOR %s: %d lines on %s, box (%.2f, %.2f)-(%.2f, %.2f), held for %s" % (
+-            c["name"], len(c["lines"]), "/".join(sorted({l["layer"] for l in c["lines"]})), *c["box"],
+-            " ".join(c["passes"])))
++        if c.get("reserve"):
++            _reserve[c["name"]] = set(c["nets"]) | {n_.split("/")[-1] for n_ in c["nets"]}
++            c["lifted"] = []
++        log("copper: TIMING %s %s: %d lines on %s, box (%.2f, %.2f)-(%.2f, %.2f), held for %s%s" % (
++            "CROSSING" if c.get("reserve") else "CORRIDOR", c["name"], len(c["lines"]),
++            "/".join(sorted({l["layer"] for l in c["lines"]})), *c["box"], " ".join(c["passes"]),
++            (", lifted for %s's own route" % " ".join(n_.split("/")[-1] for n_ in c["nets"])) if c.get("reserve") else ""))
+     return _corr
+ 
+ 
+@@ -200,6 +211,8 @@
+     for c in corridors(pads, log):
+         if pass_name not in c.get("passes", []):
+             continue
++        if c.get("lifted"):                      # (E16 v11) a crossing lifted for its net's route is not held again
++            continue
+         c["held"][pass_name] = c["held"].get(pass_name, 0) + 1
+         for l in c["lines"]:
+             if l["layer"] not in ST.ROUTER:
+@@ -210,16 +223,38 @@
+             R.g.add(cells)
+             e = (L, (ax, ay), (bx, by), l["hw"], c["name"])
+             _corr_on.append(e)
++            _corr_cells[e] = cells
+             held.append((cells, e))
+     return held
+ 
+ 
+ def corridors_release(R, held):
+     for cells, e in held or ():
++        if e not in _corr_on:                    # (E16 v11) a crossing's line lifted for its net's own route
++            continue
+         R.g.sub(cells)
+         _corr_on.remove(e)
+ 
+ 
++def crossing_lift(R, net):
++    """(E16 v11) The held lines of the crossings reserved for `net`: lifted (this stage), so its own route takes them."""
++    if not _reserve:
++        return 0
++    names = [k for k, v in _reserve.items() if net in v or net.split("/")[-1] in v]
++    n = 0
++    for e in [e for e in _corr_on if e[4] in names]:
++        R.g.sub(_corr_cells[e])
++        _corr_on.remove(e)
++        n += 1
++    if n:
++        for c in _corr or ():
++            if c["name"] in names:
++                c["lifted"].append(net.split("/")[-1])
++        print("   TIMING CROSSING %s lifted for %s's own route (%d lines)" % (" ".join(names), net.split("/")[-1], n),
++              flush=True)
++    return n
++
++
+ def corridor_copper(L, box):
+     """routes.local_copper's entries for the corridor lines held now on router layer L that meet box: (net, kind, shape,
+     bbox, what), the net a name no pad has."""
+@@ -234,7 +269,9 @@
+ 
+ def corridor_lines(pads):
+     """One line a corridor: the passes it was held for."""
+-    return ["TIMING CORRIDOR %s held: %s" % (c["name"], " ".join("%s %d" % kv for kv in sorted(c["held"].items())) or "never")
++    return ["TIMING %s %s held: %s%s" % ("CROSSING" if c.get("reserve") else "CORRIDOR", c["name"],
++                                        " ".join("%s %d" % kv for kv in sorted(c["held"].items())) or "never",
++                                        ("; lifted for %s" % (" ".join(c["lifted"]) or "nothing")) if c.get("reserve") else "")
+             for c in (_corr or [])]
+ 
+ 
+@@ -1573,6 +1610,9 @@
+         n0 = len(R.failed)
+         if not RS.route_power(R, net, w, **kw):
+             left[net] = [f[1] for f in R.failed[n0:] if f[0] == net]
++    lp_ = getattr(R, "_local", None)              # (E16 v11) a released net's call was held back (gen/localplan.py)
++    if lp_ is not None and lp_.deferring:
++        left = {n_: v for n_, v in left.items() if n_ not in lp_.rel}
+     log("copper: RAIL PLAN rail pass: %d nets still in pieces at their kind's widths (%.0f s)" % (len(left), time.time() - t0))
+     if SMALL and left:
+         t0 = time.time()
+@@ -1593,6 +1633,8 @@
+                 left[net] = [f[1] for f in R.failed[n0:] if f[0] == net]
+         log("copper: RAIL PLAN rail pass, the leftovers with 0.3/0.15 mm vias and 0.15 mm as a last width: %d nets still in "
+             "pieces (%.0f s)" % (len(left), time.time() - t0))
++    if lp_ is not None and lp_.deferring:         # (E16 v11) the released nets' held calls, once the rails are joined
++        lp_.replay(R)
+     R.failed = [f for f in R.failed if kinds.get(f[0]) not in RAIL_KINDS or R.unrouted(f[0])]
+     # 4. widened where there is room, as autoroute does at its end (the taps stay thin)
+     fine = set(RS.fine_chips(pads))
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -1206,6 +1206,10 @@
+     """Join a net's pieces at the first width that fits each, then narrower; the last
+     try searches four times as far.  hug_of=NET: the second leg of a pair, drawn along NET's copper (pair_hug; the
+     pair-skew helper, 2026-11-26, from the pod)."""
++    lp_ = getattr(R, "_local", None)              # (E16 v11) a released net: made after the rails (gen/localplan.py)
++    if lp_ is not None and lp_.defer(net, "route_power", lambda w_=widths, k_=dict(kw): route_power(R, net, w_, **k_)):
++        return False
++    RP.crossing_lift(R, net)                      # (E16 v11) a crossing reserved for this net: lifted for its route
+     coupled = kw.pop("coupled", None)
+     if coupled and R.unrouted(net) and R.unrouted(coupled) and not R.routed_copper(net) and \
+             not R.routed_copper(coupled):
+@@ -1303,34 +1307,44 @@
+             # (layout agent 3, 2026-11-26) the USB and MDI pairs as pairs, in the baseband pass: as the FT2232H's local
+             # net, USB_DM_F was laid on F.Cu straight across the USB-C's pin row and walled its A7 pad in (diag_rp)
+             continue
+-        n0 = len(R.failed)
+-        _DETOUR.pop(net, None)
+-        ok = _local_try(R, net)
+-        how_ = "F.Cu"
+-        if not ok:
+-            # (layout agent 3, 2026-11-26) a pin boxed in by its neighbours' local lines (U1301.5's VIN_OV under pin 4's
+-            # line, laid first as the shorter net; U1304's MUX_ILM, U1311's HMUX_SS): each of up to four nets this
+-            # chip laid nearest the failed pins ripped in turn, the failed net first, then it again; kept only if both
+-            # end whole, else both put back exactly
+-            R.failed = R.failed[:n0]
+-            ok = _local_swap(R, ref, net, done)
+-            how_ = "the swap"
+-            if not ok:
+-                R.failed = R.failed[:n0]
+-                ok = route_power(R, net, (BB_W, SIG_W), layer_cost=TOP, bbox_margin=10.0)
+-                how_ = "route_power in a 10 mm box"
+-        if net in _DETOUR:                            # (E17 draft) what became of a net LOCAL_DETOUR refused
+-            print("   LOCAL DETOUR %s (%s): then %s, %.1f mm of its copper now" % (
+-                net.split("/")[-1], ref, ("joined by " + how_) if ok else "left in pieces for the router",
+-                _net_len(R, net)), flush=True)
+-        if ok:
++        lp_ = getattr(R, "_local", None)          # (E16 v11) a released net: made after the rails (gen/localplan.py)
++        if lp_ is not None and lp_.defer(net, "local_first %s" % ref, lambda n_=net: _local_one(R, ref, n_, done)):
++            continue
++        if _local_one(R, ref, net, done):
+             n += 1
+-            done.append(net)
+-        else:
+-            print("   %s: local net %s left in pieces before the fan-out" % (ref, net.split("/")[-1]))
+     return n
+ 
+ 
++def _local_one(R, ref, net, done):
++    """local_first's try of one net: F.Cu alone, the swap, then route_power in a 10 mm box (E16 v11: its own function,
++    so a released net's whole try can be made later)."""
++    n0 = len(R.failed)
++    _DETOUR.pop(net, None)
++    ok = _local_try(R, net)
++    how_ = "F.Cu"
++    if not ok:
++        # (layout agent 3, 2026-11-26) a pin boxed in by its neighbours' local lines (U1301.5's VIN_OV under pin 4's
++        # line, laid first as the shorter net; U1304's MUX_ILM, U1311's HMUX_SS): each of up to four nets this
++        # chip laid nearest the failed pins ripped in turn, the failed net first, then it again; kept only if both
++        # end whole, else both put back exactly
++        R.failed = R.failed[:n0]
++        ok = _local_swap(R, ref, net, done)
++        how_ = "the swap"
++        if not ok:
++            R.failed = R.failed[:n0]
++            ok = route_power(R, net, (BB_W, SIG_W), layer_cost=TOP, bbox_margin=10.0)
++            how_ = "route_power in a 10 mm box"
++    if net in _DETOUR:                            # (E17 draft) what became of a net LOCAL_DETOUR refused
++        print("   LOCAL DETOUR %s (%s): then %s, %.1f mm of its copper now" % (
++            net.split("/")[-1], ref, ("joined by " + how_) if ok else "left in pieces for the router",
++            _net_len(R, net)), flush=True)
++    if ok:
++        done.append(net)
++    else:
++        print("   %s: local net %s left in pieces before the fan-out" % (ref, net.split("/")[-1]))
++    return ok
++
++
+ # (pod agent 23f, E17 draft, 2026-12-19) LOCAL_DETOUR: a local net's F.Cu-only try (no via, no box) is kept only if its
+ # new copper is at most LOCAL_DETOUR x the net's span + LOCAL_DETOUR_ADD mm; longer, it is taken out again and local_first
+ # goes on to its swap and its boxed route_power (bbox_margin 10 mm).  Every net it touches gets a line: "LOCAL DETOUR
+@@ -4879,6 +4893,8 @@
+                     om = (wn - w) / 2              # the near edge stays where the narrow track's was
+                     for o in ((0.0, om, -om, om / 2, -om / 2) if n_ > 1e-6 else (0.0,)):
+                         a2, b2 = (a[0] + o * nx_, a[1] + o * ny_), (b[0] + o * nx_, b[1] + o * ny_)
++                        if o and getattr(R, "_local", None) is not None and not R._local.move_ok(a, b, a2, b2):
++                            continue                # (E16 v11, guard 1b) not moved out of the local plan's region
+                         if _fits_x(R, net, L, a2, b2, wn, copper_of(L)):
+                             best = (wn, a2, b2, o)
+                             break
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -808,6 +808,11 @@
+         be joined is set aside (the others may still reach it) and the rest go on: one
+         blocked pad does not leave the whole net unrouted.  True if it ends in one piece.
+         hug: grid states where a step is cheap (router.HUG; a pair's second leg, routes.pair_hug)."""
++        lp_ = self._local                         # (E16 v11) a released net: made after the rails (gen/localplan.py)
++        if lp_ is not None and lp_.defer(net, "route_net", lambda a_=(net, width, layers, layer_cost, via_cost, max_pop,
++                                                                      allow_via, bbox_margin, hug, corridor):
++                                         self.route_net(*a_)):
++            return False
+         cls = self.cls_for(net, width)
+         tries = 0
+         stuck = set()                                 # items of pieces that failed as a start
