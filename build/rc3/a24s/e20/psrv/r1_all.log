@@ -1,0 +1,55 @@
+      A25DIAG installed in pairs._centreline (/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/pairs.py)
+      coupled: end: CLK_SM_P anchor (44.01, 62.25) on (0, 1, 2, 3, 4), 6 items, 0 other pieces ; CLK_SM_N anchor (44.20, 62.90) on (0, 1, 2, 3, 4), 8 items, 0 other pieces 
+      coupled: end: CLK_SM_P anchor (45.62, 99.90) on (0, 1, 2, 3, 4), 3 items, 0 other pieces ; CLK_SM_N anchor (45.02, 101.10) on (0, 1, 2, 3, 4), 3 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: CLK_SM_P end (44.10, 62.58) on [0, 1, 2], radius 1.9: 427 centre cells (P field 1343, N field 1676)
+      coupled: CLK_SM_P end (45.32, 100.50) on [0, 1, 2], radius 2.3: 1672 centre cells (P field 4288, N field 4246)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1638 goal cells seeded of 1672, 47266 cells reached
+      A25DIAG CLK_SM_P lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [2135, 0, 388, 893, 0]; start cells 427, goal cells 1672; box (35.10, 53.00)-(55.50, 110.70); layers [0, 1, 2]; need_rv True; In2 rule True
+      A25DIAG CLK_SM_P lam -1: ends: A centre (44.10, 62.58) s_A (P-N) (-0.19, -0.65); B centre (45.32, 100.50) s_B (+0.60, -1.20); P's side of A->B at A +0, at B -1 (not twisted); start directions on side -1: (1, 0) (1, 1) (1, -1)
+      A25DIAG CLK_SM_P lam -1: field (from end B) reaches 47266 cells in the box; edge count 2001
+      A25DIAG CLK_SM_P lam -1: start states after the start run: 393 (cells L1(45.40,61.40) L1(43.80,61.50) L1(43.90,61.50) L1(44.00,61.50) L1(44.10,61.50) L1(44.20,61.50))
+      A25DIAG CLK_SM_P lam -1: flood with every wall: 1171 cells (layers [(1, 1005), (2, 166)]), x 43.50..48.80 y 59.80..67.70, end B not reached
+      A25DIAG CLK_SM_P lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 740), (16, 168), (18, 10)]
+      A25DIAG CLK_SM_P lam -1: lift box             :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift copper          :   62597 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam -1: lift keep-outs       :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift pours           :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift In2 rule        :   36747 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam -1: lift via rule        :   37946 cells, end B REACHED at L0 (45.50, 102.70)
+      A25DIAG CLK_SM_P lam -1: lift copper+keep     :   62796 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam -1: lift copper+In2      :    7322 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam -1: lift keep+In2        :   36809 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam -1: lift copper+keep+In2 :    7242 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam -1: lift copper+via      :  126556 cells, end B REACHED at L1 (43.20, 100.90)
+Traceback (most recent call last):
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/routes.py", line 7624, in _pair_server
+    coupled_pairs(R, kinds, None, None, only=q.get("pairs") or [p for p, *_ in ROUTE_PAIRS])
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/routes.py", line 7568, in coupled_pairs
+    res = _coupled_one(R, P_, N_, layers, cost, widths)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/routes.py", line 7533, in _coupled_one
+    res = PR.route_coupled(R, P_, N_, layers=layers, layer_cost=cost, max_pop=PAIR_ROUTER_POP, w=w, gap=gap,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/pairs.py", line 1282, in route_coupled
+    res = route_coupled_once(R, P, N, layers, layer_cost, max_pop, margins, rip_ok, exclude, in2=in2,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/pairs.py", line 1433, in route_coupled_once
+    path, tot = _centreline(R, ep[0], ep[1], layers, layer_cost, kd, nv, lam, bbox, max_pop,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/pairs.py", line 244, in _centreline
+    zones = [zk.get(n) for n in nets if zk.get(n)]
+        ^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/psrv_diag.py", line 153, in _a25_diag
+    s, hb = flood(ign)
+            ^^^^^^^^^^
+  File "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/psrv_diag.py", line 100, in flood
+    c = cause_(L, kk) & ~ign
+        ^^^^^^^^^^^^^
+  File "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/psrv_diag.py", line 86, in cause_
+    return _a25_cause(L, k, inbox, pg, kd, zone, extra)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/psrv_diag.py", line 192, in _a25_cause
+    if not inbox[k]:
+           ~~~~~^^^
+IndexError: bytearray index out of range

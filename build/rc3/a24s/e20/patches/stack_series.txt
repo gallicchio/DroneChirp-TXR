@@ -1,0 +1,8 @@
+# E20 stack (ECP5 layout agent 25, 2026-12-19): the series on ECP5 0207c6e, in this order, each with git apply (no merged
+# variant needed beyond E20b's after-graze form); stack_series.patch is the tree's whole diff after the five.
+1 E19 v3 fast gap        e19/patches/e19_fast_gap_v3.patch            eb0e7a13
+2 graze repair v2        e19/graze/patches/graze_repair_v2.patch       c16e5a54
+3 P26 tie join           e19/ept/patches/p26_tie_join_draft.patch      85d28cd1
+4 E20 v3 same-net        e20/patches/e20_ep_samenet_v3.patch           f36ff0f2
+5 E20b top-up (after 2)  e20/patches/e20b_ep_topup_after_graze.patch   f022c9b1
+all                      e20/patches/stack_series.patch                98ffa705

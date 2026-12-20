@@ -1,0 +1,734 @@
+      A25DIAG installed in pairs._centreline (/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/pairs.py)
+      coupled: end: CLK_SM_P anchor (44.01, 62.25) on (0, 1, 2, 3, 4), 6 items, 0 other pieces ; CLK_SM_N anchor (44.20, 62.90) on (0, 1, 2, 3, 4), 8 items, 0 other pieces 
+      coupled: end: CLK_SM_P anchor (45.62, 99.90) on (0, 1, 2, 3, 4), 3 items, 0 other pieces ; CLK_SM_N anchor (45.02, 101.10) on (0, 1, 2, 3, 4), 3 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: CLK_SM_P end (44.10, 62.58) on [0, 1, 2], radius 1.9: 427 centre cells (P field 1343, N field 1676)
+      coupled: CLK_SM_P end (45.32, 100.50) on [0, 1, 2], radius 2.3: 1672 centre cells (P field 4288, N field 4246)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1638 goal cells seeded of 1672, 47266 cells reached
+      A25DIAG CLK_SM_P lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [2135, 0, 388, 893, 0]; start cells 427, goal cells 1672; box (35.10, 53.00)-(55.50, 110.70); layers [0, 1, 2]; need_rv True; In2 rule True
+      A25DIAG CLK_SM_P lam -1: ends: A centre (44.10, 62.58) s_A (P-N) (-0.19, -0.65); B centre (45.32, 100.50) s_B (+0.60, -1.20); P's side of A->B at A +0, at B -1 (not twisted); start directions on side -1: (1, 0) (1, 1) (1, -1)
+      A25DIAG CLK_SM_P lam -1: field (from end B) reaches 47266 cells in the box; edge count 2001
+      A25DIAG CLK_SM_P lam -1: start states after the start run: 393 (cells L1(45.40,61.40) L1(43.80,61.50) L1(43.90,61.50) L1(44.00,61.50) L1(44.10,61.50) L1(44.20,61.50))
+      A25DIAG CLK_SM_P lam -1: flood with every wall: 1171 cells (layers [(1, 1005), (2, 166)]), x 43.50..48.80 y 59.80..67.70, end B not reached
+      A25DIAG CLK_SM_P lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 740), (16, 168), (18, 10)]
+      A25DIAG CLK_SM_P lam -1: lift box             :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift copper          :   62597 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam -1: lift keep-outs       :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift pours           :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift In2 rule        :   36747 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam -1: lift via rule        :   37946 cells, end B REACHED at L0 (45.50, 102.70)
+      A25DIAG CLK_SM_P lam -1: lift copper+keep     :   62796 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam -1: lift copper+In2      :    7322 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam -1: lift keep+In2        :   36809 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam -1: lift copper+keep+In2 :    7242 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam -1: lift copper+via      :  126556 cells, end B REACHED at L1 (43.20, 100.90)
+      A25DIAG CLK_SM_P lam -1: lift all             : 4123910 cells, end B REACHED at L1 (45.40, 98.30)
+      A25DIAG CLK_SM_P lam -1: copper walls on the edge by net (edge cells, item kinds): GND 83 {'R1409.2': 1, 'via': 5} at L1(46.10,63.00) L1(46.20,63.00) L1(46.30,63.00); RX2_P 58 {'track': 4} at L1(46.50,61.70) L1(46.50,61.80) L1(46.50,61.90); +3V3_RF 43 {'U1405.5': 1, 'track': 3, 'routed track': 1} at L1(45.50,65.20) L1(45.50,65.30) L1(45.60,65.30); CLK_SM_P 43 {'R1409.1': 1, 'via': 2} at L1(43.80,61.60) L1(43.90,61.60) L1(44.00,61.60); Net-(U103-Q2_N) 27 {'track': 2} at L1(45.30,61.20) L1(45.40,61.20) L1(45.20,61.30); G1_VT 26 {'via': 1, 'track': 3} at L2(45.20,59.70) L2(45.30,59.70) L2(45.40,59.70); CLK_SM_N 25 {'via': 2} at L1(44.60,62.40) L1(44.60,62.50) L1(44.70,62.50); DCLK_DECL 12 {'U1405.4': 1, 'track': 1, 'routed track': 1} at L2(44.60,62.50) L2(44.70,62.50) L2(44.80,62.50)
+      A25DIAG CLK_SM_P lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG CLK_SM_P lam -1: lift GND's copper alone: 2084 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift RX2_P's copper alone: 30777 cells, end B REACHED at L1 (44.50, 98.40)
+      A25DIAG CLK_SM_P lam -1: lift +3V3_RF's copper alone: 26363 cells, end B REACHED at L1 (44.50, 98.40)
+      A25DIAG CLK_SM_P lam -1: lift CLK_SM_P's copper alone: 1613 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift Net-(U103-Q2_N)'s copper alone: 1670 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift G1_VT's copper alone: 2354 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift CLK_SM_N's copper alone: 1783 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: lift DCLK_DECL's copper alone: 8952 cells, end B not reached
+      A25DIAG CLK_SM_P lam -1: diag 5.6 s
+      coupled: search: 0 steps in 5.8 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2135 wrong side, 0 no fan-out, 388 no run, 893 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1638 goal cells seeded of 1672, 47266 cells reached
+      A25DIAG CLK_SM_P lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [2135, 0, 525, 756, 0]; start cells 427, goal cells 1672; box (35.10, 53.00)-(55.50, 110.70); layers [0, 1, 2]; need_rv True; In2 rule True
+      A25DIAG CLK_SM_P lam +1: ends: A centre (44.10, 62.58) s_A (P-N) (-0.19, -0.65); B centre (45.32, 100.50) s_B (+0.60, -1.20); P's side of A->B at A +0, at B -1 (not twisted); start directions on side +1: (-1, 1) (-1, 0) (-1, -1)
+      A25DIAG CLK_SM_P lam +1: field (from end B) reaches 47266 cells in the box; edge count 2001
+      A25DIAG CLK_SM_P lam +1: start states after the start run: 326 (cells L1(45.30,61.40) L1(43.50,61.50) L1(43.60,61.50) L1(43.70,61.50) L1(43.80,61.50) L1(43.90,61.50))
+      A25DIAG CLK_SM_P lam +1: flood with every wall: 1171 cells (layers [(1, 1005), (2, 166)]), x 43.50..48.80 y 59.80..67.70, end B not reached
+      A25DIAG CLK_SM_P lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 740), (16, 168), (18, 10)]
+      A25DIAG CLK_SM_P lam +1: lift box             :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift copper          :   61432 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam +1: lift keep-outs       :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift pours           :    1171 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift In2 rule        :   36937 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam +1: lift via rule        :   38122 cells, end B REACHED at L0 (45.50, 102.70)
+      A25DIAG CLK_SM_P lam +1: lift copper+keep     :   61631 cells, end B REACHED at L1 (46.70, 99.90)
+      A25DIAG CLK_SM_P lam +1: lift copper+In2      :    6070 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam +1: lift keep+In2        :   36999 cells, end B REACHED at L1 (44.10, 98.60)
+      A25DIAG CLK_SM_P lam +1: lift copper+keep+In2 :    5990 cells, end B REACHED at L1 (43.80, 102.10)
+      A25DIAG CLK_SM_P lam +1: lift copper+via      :  127140 cells, end B REACHED at L1 (43.20, 100.90)
+      A25DIAG CLK_SM_P lam +1: lift all             : 4143845 cells, end B REACHED at L0 (45.40, 98.30)
+      A25DIAG CLK_SM_P lam +1: copper walls on the edge by net (edge cells, item kinds): GND 83 {'R1409.2': 1, 'via': 5} at L1(46.10,63.00) L1(46.20,63.00) L1(46.30,63.00); RX2_P 58 {'track': 4} at L1(46.50,61.70) L1(46.50,61.80) L1(46.50,61.90); +3V3_RF 43 {'U1405.5': 1, 'track': 3, 'routed track': 1} at L1(45.50,65.20) L1(45.50,65.30) L1(45.60,65.30); CLK_SM_P 43 {'R1409.1': 1, 'via': 2} at L1(43.80,61.60) L1(43.90,61.60) L1(44.00,61.60); Net-(U103-Q2_N) 27 {'track': 2} at L1(45.30,61.20) L1(45.40,61.20) L1(45.20,61.30); G1_VT 26 {'via': 1, 'track': 3} at L2(45.20,59.70) L2(45.30,59.70) L2(45.40,59.70); CLK_SM_N 25 {'via': 2} at L1(44.60,62.40) L1(44.60,62.50) L1(44.70,62.50); DCLK_DECL 12 {'U1405.4': 1, 'track': 1, 'routed track': 1} at L2(44.60,62.50) L2(44.70,62.50) L2(44.80,62.50)
+      A25DIAG CLK_SM_P lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG CLK_SM_P lam +1: lift GND's copper alone: 2084 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift RX2_P's copper alone: 30901 cells, end B REACHED at L1 (44.50, 98.40)
+      A25DIAG CLK_SM_P lam +1: lift +3V3_RF's copper alone: 27010 cells, end B REACHED at L1 (44.50, 98.40)
+      A25DIAG CLK_SM_P lam +1: lift CLK_SM_P's copper alone: 1613 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift Net-(U103-Q2_N)'s copper alone: 1670 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift G1_VT's copper alone: 2354 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift CLK_SM_N's copper alone: 1783 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: lift DCLK_DECL's copper alone: 8952 cells, end B not reached
+      A25DIAG CLK_SM_P lam +1: diag 5.4 s
+      coupled: search: 0 steps in 5.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2135 wrong side, 0 no fan-out, 525 no run, 756 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1638 goal cells seeded of 1672, 49509 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2135 wrong side, 0 no fan-out, 388 no run, 893 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1638 goal cells seeded of 1672, 49509 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2135 wrong side, 0 no fan-out, 525 no run, 756 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1672 goal cells seeded of 1672, 57746 cells reached
+      coupled: search: 859 steps in 0.3 s (first f 886.7; first goal at step (859, 741.0307999999959, 743.865114999996); 1788 left in the heap; starts: 2135 wrong side, 0 no fan-out, 340 no run, 152 unreached, 789 pushed)
+      coupled: CLK_SM_P: ends +0.0, margin 8, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1: 741.0 (14.7 s)
+   coupled CLK_SM_P/CLK_SM_N: centreline 39.0 mm, 0 via pairs (IN2 RULE SHORT over 0.7 mm of the centre's path), fan-outs CLK_SM_P 1.42 CLK_SM_N 0.57 CLK_SM_P 1.89 CLK_SM_N 2.77; legs 3.9+42.6 / 5.5+42.4 mm (outer+inner), 2 / 3 vias; ground vias 0 added, 0 had one, 0 no spot (16 s)
+      coupled: end: Net-(U103-Q0) anchor (36.20, 67.40) on (0, 1, 2, 3, 4), 5 items, 0 other pieces ; Net-(U103-Q0_N) anchor (35.20, 66.45) on (0, 1, 2, 3, 4), 4 items, 0 other pieces 
+      coupled: end: Net-(U103-Q0) anchor (10.68, 55.57) on (0,), 1 items, 0 other pieces ; Net-(U103-Q0_N) anchor (10.68, 56.83) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U103-Q0) end (35.70, 66.92) on [0, 1], radius 2.3: 892 centre cells (P field 2525, N field 2682)
+      coupled: Net-(U103-Q0) end (10.68, 56.20) on [0, 1], radius 2.2: 1446 centre cells (P field 3212, N field 3183)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1302 goal cells seeded of 1446, 99813 cells reached
+      coupled: search: 2632 steps in 0.4 s (first f 669.3; first goal at step (2632, 538.7076000000004, 590.4601150000007); 3235 left in the heap; starts: 4460 wrong side, 0 no fan-out, 853 no run, 177 unreached, 1646 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1302 goal cells seeded of 1446, 99813 cells reached
+      coupled: search: 298 steps in 0.4 s (first f 671.7; first goal at step (298, 531.4814000000005, 575.7998000000005); 2235 left in the heap; starts: 4460 wrong side, 0 no fan-out, 726 no run, 168 unreached, 1782 pushed)
+      coupled: Net-(U103-Q0): ends +0.0, margin 8, polarity +1 (In2 rule): 538.7; ends +0.0, margin 8, polarity -1 (In2 rule): 531.5 (3.2 s)
+   coupled Net-(U103-Q0)/Net-(U103-Q0_N): centreline 31.3 mm, 0 via pairs (In2 rule), fan-outs Net-(U103-Q0) 3.21 Net-(U103-Q0_N) 1.89 Net-(U103-Q0) 3.55 Net-(U103-Q0_N) 2.22; legs 5.5+35.8 / 5.3+33.5 mm (outer+inner), 2 / 2 vias; ground vias 1 added, 0 had one, 1 no spot (6 s)
+      coupled: end: RX1_P anchor (38.10, 1.72) on (0,), 1 items, 0 other pieces ; RX1_N anchor (39.10, 1.72) on (0,), 1 items, 0 other pieces 
+      coupled: end: RX1_P anchor (38.42, -5.00) on (0,), 4 items, 0 other pieces ; RX1_N anchor (38.77, -5.00) on (0,), 4 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: RX1_P end (38.60, 1.72) on [0, 2], radius 2.1: 1567 centre cells (P field 3033, N field 3033)
+      coupled: RX1_P end (38.60, -5.00) on [0, 2], radius 1.8: 118 centre cells (P field 568, N field 561)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 118 goal cells seeded of 118, 144 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 7835 wrong side, 0 no fan-out, 586 no run, 4115 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 118 goal cells seeded of 118, 144 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 7835 wrong side, 0 no fan-out, 769 no run, 3932 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 118 goal cells seeded of 118, 144 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 7835 wrong side, 0 no fan-out, 586 no run, 4115 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 118 goal cells seeded of 118, 144 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 7835 wrong side, 0 no fan-out, 769 no run, 3932 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: RX1_P end (38.60, 1.72) on [0, 2], radius 4.1: 5163 centre cells (P field 8649, N field 8649)
+      coupled: RX1_P end (38.60, -5.00) on [0, 2], radius 3.8: 715 centre cells (P field 2046, N field 2039)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 715 goal cells seeded of 715, 36905 cells reached
+      coupled: search: 22 steps in 0.2 s (first f 148.5; first goal at step (22, 126.28000000000004, 141.83910000000003); 12811 left in the heap; starts: 25815 wrong side, 0 no fan-out, 2721 no run, 1 unreached, 12767 pushed)
+      coupled: RX1_P: ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity -1: 126.3 (3.3 s)
+   coupled RX1_P/RX1_N: NOT coupled (fan-outs 10.5 mm against a coupled run of 2.2 mm; 4 s)
+      coupled: end: Net-(U103-Q2) anchor (42.38, 64.35) on (0, 1, 2, 3, 4), 8 items, 0 other pieces ; Net-(U103-Q2_N) anchor (42.83, 64.84) on (0, 1, 2, 3, 4), 10 items, 0 other pieces 
+      coupled: end: Net-(U103-Q2) anchor (62.68, 55.57) on (0,), 1 items, 0 other pieces ; Net-(U103-Q2_N) anchor (62.68, 56.83) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U103-Q2) end (42.61, 64.59) on [0, 1], radius 1.9: 369 centre cells (P field 1631, N field 1649)
+      coupled: Net-(U103-Q2) end (62.68, 56.20) on [0, 1], radius 2.2: 1837 centre cells (P field 3390, N field 3385)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 29334 cells reached
+      A25DIAG Net-(U103-Q2) lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [1845, 0, 590, 517, 0]; start cells 369, goal cells 1837; box (32.70, 46.00)-(72.80, 74.50); layers [0, 1]; need_rv True; In2 rule True
+      A25DIAG Net-(U103-Q2) lam -1: ends: A centre (42.61, 64.59) s_A (P-N) (-0.45, -0.49); B centre (62.68, 56.20) s_B (+0.00, -1.26); P's side of A->B at A -1, at B -1 (not twisted); start directions on side -1: (1, 0) (0, -1) (1, -1)
+      A25DIAG Net-(U103-Q2) lam -1: field (from end B) reaches 29334 cells in the box; edge count 974
+      A25DIAG Net-(U103-Q2) lam -1: start states after the start run: 279 (cells L0(42.70,63.40) L0(42.80,63.40) L0(42.90,63.40) L0(43.00,63.40) L0(43.10,63.40) L0(43.20,63.40))
+      A25DIAG Net-(U103-Q2) lam -1: flood with every wall: 11250 cells (layers [(0, 1206), (1, 10044)]), x 32.70..47.80 y 53.40..74.50, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(16, 2832), (2, 2631), (1, 347), (4, 53), (18, 45), (17, 10), (6, 6), (3, 3), (20, 1)]
+      A25DIAG Net-(U103-Q2) lam -1: lift box             : 1023533 cells, end B REACHED at L1 (62.80, 54.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper          :   39652 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift keep-outs       :   11315 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift pours           :   11250 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift In2 rule        :   16005 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift via rule        :   11962 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+keep     :   60057 cells, end B REACHED at L1 (62.80, 54.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+In2      :   28577 cells, end B REACHED at L1 (61.30, 54.60)
+      A25DIAG Net-(U103-Q2) lam -1: lift keep+In2        :   19768 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+keep+In2 :   66377 cells, end B REACHED at L0 (61.90, 54.70)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+via      :   82897 cells, end B REACHED at L1 (60.70, 55.20)
+      A25DIAG Net-(U103-Q2) lam -1: lift all             :  453592 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam -1: copper walls on the edge by net (edge cells, item kinds): GND 681 {'R1408.2': 1, 'C727.2': 1, 'via': 34, 'track': 2, 'routed track': 1} at L0(34.70,61.00) L0(34.80,61.00) L0(34.90,61.00); CLK_SM_N 73 {'U1401.9': 1, 'track': 2, 'via': 2, 'routed track': 4} at L0(42.50,63.30) L0(42.60,63.30) L0(42.70,63.30); RX_SEL 62 {'track': 2} at L1(36.30,53.30) L1(36.30,53.40) L1(36.40,53.40); FO2_INP 38 {'U1401.1': 1, 'C1405.2': 1, 'track': 2} at L0(37.10,60.70) L0(37.20,60.70) L0(37.30,60.70); G0_CK 38 {'C723.2': 1, 'track': 2} at L0(33.80,59.30) L0(33.80,59.40) L0(33.80,59.50); +3V3_RF 36 {'track': 2} at L1(44.80,65.90) L1(44.90,65.90) L1(44.90,66.00); CLK_S0_P 34 {'C723.1': 1, 'track': 1, 'via': 1} at L0(37.00,60.40) L0(37.10,60.40) L0(37.20,60.40); Net-(U103-Q2) 33 {'via': 2, 'track': 2} at L0(42.50,63.70) L0(42.60,63.70) L0(42.60,63.80); Net-(U103-Q0_N) 27 {'routed track': 5} at L1(32.60,62.90) L1(32.70,62.90) L1(32.80,62.90); CLK_FO2_P 25 {'C1405.1': 1, 'track': 1, 'via': 1} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); G0_VT 24 {'U710.5': 1, 'track': 2, 'via': 1} at L0(33.10,58.70) L0(33.20,58.70) L0(33.30,58.70); Net-(U103-Q2_N) 17 {'via': 1} at L1(43.50,64.70) L1(43.50,64.80) L1(43.50,64.90); G0_INJP 8 {'C727.1': 1} at L0(32.60,63.40) L0(32.70,63.40) L0(32.80,63.40); +2V5_SMP 5 {'via': 1} at L0(42.50,63.30) L0(42.50,63.40) L0(42.50,63.50)
+      A25DIAG Net-(U103-Q2) lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U103-Q2) lam -1: lift GND's copper alone: 23581 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift CLK_SM_N's copper alone: 12238 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift RX_SEL's copper alone: 15030 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift FO2_INP's copper alone: 11732 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift G0_CK's copper alone: 11749 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift +3V3_RF's copper alone: 11496 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift CLK_S0_P's copper alone: 12038 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift Net-(U103-Q2)'s copper alone: 12947 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift Net-(U103-Q0_N)'s copper alone: 11571 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift CLK_FO2_P's copper alone: 12116 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: diag 4.3 s
+      coupled: search: 0 steps in 4.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 590 no run, 517 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 29334 cells reached
+      A25DIAG Net-(U103-Q2) lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [1845, 0, 408, 699, 0]; start cells 369, goal cells 1837; box (32.70, 46.00)-(72.80, 74.50); layers [0, 1]; need_rv True; In2 rule True
+      A25DIAG Net-(U103-Q2) lam +1: ends: A centre (42.61, 64.59) s_A (P-N) (-0.45, -0.49); B centre (62.68, 56.20) s_B (+0.00, -1.26); P's side of A->B at A -1, at B -1 (not twisted); start directions on side +1: (0, 1) (-1, 1) (-1, 0)
+      A25DIAG Net-(U103-Q2) lam +1: field (from end B) reaches 29334 cells in the box; edge count 974
+      A25DIAG Net-(U103-Q2) lam +1: start states after the start run: 358 (cells L0(42.60,63.40) L0(42.70,63.40) L0(42.80,63.40) L0(42.90,63.40) L0(42.60,63.50) L0(42.70,63.50))
+      A25DIAG Net-(U103-Q2) lam +1: flood with every wall: 11233 cells (layers [(0, 1189), (1, 10044)]), x 32.70..47.80 y 53.40..74.50, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(16, 2832), (2, 2571), (1, 347), (4, 53), (18, 45), (17, 10), (6, 6), (3, 3), (20, 1)]
+      A25DIAG Net-(U103-Q2) lam +1: lift box             : 1023538 cells, end B REACHED at L1 (62.80, 54.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper          :   39344 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift keep-outs       :   11298 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift pours           :   11233 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift In2 rule        :   15988 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift via rule        :   11945 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+keep     :   59384 cells, end B REACHED at L1 (62.80, 54.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+In2      :   33947 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift keep+In2        :   19751 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+keep+In2 :   64351 cells, end B REACHED at L1 (61.20, 54.60)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+via      :   87973 cells, end B REACHED at L1 (61.20, 54.80)
+      A25DIAG Net-(U103-Q2) lam +1: lift all             :  428514 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam +1: copper walls on the edge by net (edge cells, item kinds): GND 666 {'C727.2': 1, 'via': 33, 'track': 1, 'routed track': 1} at L0(34.70,61.00) L0(34.80,61.00) L0(34.90,61.00); CLK_SM_N 63 {'U1401.9': 1, 'track': 2, 'via': 1, 'routed track': 4} at L0(42.50,63.30) L0(42.60,63.30) L0(42.70,63.30); RX_SEL 62 {'track': 2} at L1(36.30,53.30) L1(36.30,53.40) L1(36.40,53.40); FO2_INP 38 {'U1401.1': 1, 'C1405.2': 1, 'track': 2} at L0(37.10,60.70) L0(37.20,60.70) L0(37.30,60.70); G0_CK 38 {'C723.2': 1, 'track': 2} at L0(33.80,59.30) L0(33.80,59.40) L0(33.80,59.50); +3V3_RF 36 {'track': 2} at L1(44.80,65.90) L1(44.90,65.90) L1(44.90,66.00); CLK_S0_P 34 {'C723.1': 1, 'track': 1, 'via': 1} at L0(37.00,60.40) L0(37.10,60.40) L0(37.20,60.40); Net-(U103-Q2) 33 {'via': 2, 'track': 2} at L0(42.50,63.70) L0(42.60,63.70) L0(42.60,63.80); Net-(U103-Q0_N) 27 {'routed track': 5} at L1(32.60,62.90) L1(32.70,62.90) L1(32.80,62.90); CLK_FO2_P 25 {'C1405.1': 1, 'track': 1, 'via': 1} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); G0_VT 24 {'U710.5': 1, 'track': 2, 'via': 1} at L0(33.10,58.70) L0(33.20,58.70) L0(33.30,58.70); Net-(U103-Q2_N) 17 {'via': 1} at L1(43.50,64.70) L1(43.50,64.80) L1(43.50,64.90); G0_INJP 8 {'C727.1': 1} at L0(32.60,63.40) L0(32.70,63.40) L0(32.80,63.40); +2V5_SMP 5 {'via': 1} at L0(42.50,63.30) L0(42.50,63.40) L0(42.50,63.50)
+      A25DIAG Net-(U103-Q2) lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U103-Q2) lam +1: lift GND's copper alone: 23581 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift CLK_SM_N's copper alone: 12238 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift RX_SEL's copper alone: 15013 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift FO2_INP's copper alone: 11715 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift G0_CK's copper alone: 11732 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift +3V3_RF's copper alone: 11479 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift CLK_S0_P's copper alone: 12021 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift Net-(U103-Q2)'s copper alone: 12930 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift Net-(U103-Q0_N)'s copper alone: 11554 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift CLK_FO2_P's copper alone: 12099 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: diag 4.1 s
+      coupled: search: 0 steps in 4.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 408 no run, 699 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 30867 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 590 no run, 517 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 30867 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 408 no run, 699 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1837 goal cells seeded of 1837, 36857 cells reached
+      A25DIAG Net-(U103-Q2) lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [1845, 0, 390, 717, 0]; start cells 369, goal cells 1837; box (32.70, 46.00)-(72.80, 74.50); layers [0, 1]; need_rv True; In2 rule False
+      A25DIAG Net-(U103-Q2) lam -1: ends: A centre (42.61, 64.59) s_A (P-N) (-0.45, -0.49); B centre (62.68, 56.20) s_B (+0.00, -1.26); P's side of A->B at A -1, at B -1 (not twisted); start directions on side -1: (1, 0) (0, -1) (1, -1)
+      A25DIAG Net-(U103-Q2) lam -1: field (from end B) reaches 36857 cells in the box; edge count 1310
+      A25DIAG Net-(U103-Q2) lam -1: start states after the start run: 370 (cells L0(42.70,63.40) L0(42.80,63.40) L0(42.90,63.40) L0(43.00,63.40) L0(43.10,63.40) L0(43.20,63.40))
+      A25DIAG Net-(U103-Q2) lam -1: flood with every wall: 16005 cells (layers [(0, 1453), (1, 14552)]), x 32.70..47.80 y 53.40..74.50, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 6138), (1, 772), (4, 59), (3, 25), (6, 7)]
+      A25DIAG Net-(U103-Q2) lam -1: lift box             : 1061283 cells, end B REACHED at L1 (62.50, 54.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper          :   30939 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift keep-outs       :   19768 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift pours           :   16005 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift via rule        :   16956 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+keep     :   62199 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+In2      :   30939 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam -1: lift keep+In2        :   19768 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+keep+In2 :   62199 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam -1: lift copper+via      :  105222 cells, end B REACHED at L1 (61.20, 54.60)
+      A25DIAG Net-(U103-Q2) lam -1: lift all             :  465796 cells, end B REACHED at L1 (61.20, 54.70)
+      A25DIAG Net-(U103-Q2) lam -1: copper walls on the edge by net (edge cells, item kinds): GND 900 {'U102.30': 1, 'U102.31': 1, 'U102.32': 1, 'R1408.2': 1, 'C727.2': 1, 'via': 39, 'track': 4, 'routed track': 1} at L0(34.70,61.00) L0(34.80,61.00) L0(34.90,61.00); +3V3_PLL 169 {'via': 6} at L0(36.80,71.10) L0(36.80,71.20) L0(36.80,71.30); +2V5_SMP 168 {'via': 8} at L0(42.50,63.30) L0(42.50,63.40) L0(42.50,63.50); G0_VT 110 {'U710.5': 1, 'via': 4, 'track': 2} at L0(33.10,58.70) L0(33.20,58.70) L0(33.30,58.70); +2V5_CML 90 {'via': 2} at L1(38.30,64.80) L1(38.40,64.80) L1(38.50,64.80); +3V3_RF 87 {'via': 4, 'track': 2} at L1(44.10,64.80) L1(44.10,64.90) L1(44.10,65.00); CLK_SM_N 85 {'U1401.9': 1, 'track': 2, 'via': 2, 'routed track': 5} at L0(42.50,63.30) L0(42.60,63.30) L0(42.70,63.30); CLK_S0_P 84 {'C723.1': 1, 'track': 1, 'via': 2} at L0(37.00,60.40) L0(37.10,60.40) L0(37.20,60.40); RX_SEL 76 {'track': 2, 'via': 1} at L1(36.30,53.30) L1(36.30,53.40) L1(36.40,53.40); Net-(U102-VrefVCO2) 65 {'via': 1, 'routed track': 2} at L0(34.80,70.70) L0(34.90,70.70) L0(34.90,70.80); CLK_FO2_P 62 {'C1405.1': 1, 'track': 1, 'via': 2} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); Net-(U102-VbiasVARAC) 60 {'C117.1': 1, 'via': 2, 'routed track': 1} at L0(34.60,72.40) L0(34.70,72.40) L0(34.80,72.40); FO2_VREF 52 {'via': 1} at L1(37.70,61.10) L1(37.80,61.10) L1(37.90,61.10); Net-(U103-Q0) 51 {'via': 1, 'routed track': 6} at L1(32.60,64.10) L1(32.70,64.10) L1(32.80,64.10)
+      A25DIAG Net-(U103-Q2) lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U103-Q2) lam -1: lift GND's copper alone: 27081 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift +3V3_PLL's copper alone: 16692 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift +2V5_SMP's copper alone: 18076 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift G0_VT's copper alone: 16722 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift +2V5_CML's copper alone: 16309 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift +3V3_RF's copper alone: 16830 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift CLK_SM_N's copper alone: 18158 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift CLK_S0_P's copper alone: 16947 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift RX_SEL's copper alone: 20586 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: lift Net-(U102-VrefVCO2)'s copper alone: 17458 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam -1: diag 4.3 s
+      coupled: search: 0 steps in 4.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 390 no run, 717 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1837 goal cells seeded of 1837, 36857 cells reached
+      A25DIAG Net-(U103-Q2) lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [1845, 0, 195, 912, 0]; start cells 369, goal cells 1837; box (32.70, 46.00)-(72.80, 74.50); layers [0, 1]; need_rv True; In2 rule False
+      A25DIAG Net-(U103-Q2) lam +1: ends: A centre (42.61, 64.59) s_A (P-N) (-0.45, -0.49); B centre (62.68, 56.20) s_B (+0.00, -1.26); P's side of A->B at A -1, at B -1 (not twisted); start directions on side +1: (0, 1) (-1, 1) (-1, 0)
+      A25DIAG Net-(U103-Q2) lam +1: field (from end B) reaches 36857 cells in the box; edge count 1310
+      A25DIAG Net-(U103-Q2) lam +1: start states after the start run: 465 (cells L0(42.60,63.40) L0(42.70,63.40) L0(42.80,63.40) L0(42.90,63.40) L0(42.60,63.50) L0(42.70,63.50))
+      A25DIAG Net-(U103-Q2) lam +1: flood with every wall: 15988 cells (layers [(0, 1436), (1, 14552)]), x 32.70..47.80 y 53.40..74.50, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 6078), (1, 772), (4, 59), (3, 25), (6, 7)]
+      A25DIAG Net-(U103-Q2) lam +1: lift box             : 1080961 cells, end B REACHED at L1 (62.50, 54.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper          :   30434 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift keep-outs       :   19751 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift pours           :   15988 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift via rule        :   16934 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+keep     :   61695 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+In2      :   30434 cells, end B REACHED at L0 (60.50, 56.00)
+      A25DIAG Net-(U103-Q2) lam +1: lift keep+In2        :   19751 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+keep+In2 :   61695 cells, end B REACHED at L1 (61.30, 54.70)
+      A25DIAG Net-(U103-Q2) lam +1: lift copper+via      :  106175 cells, end B REACHED at L1 (60.70, 55.20)
+      A25DIAG Net-(U103-Q2) lam +1: lift all             :  424304 cells, end B REACHED at L1 (61.20, 54.60)
+      A25DIAG Net-(U103-Q2) lam +1: copper walls on the edge by net (edge cells, item kinds): GND 885 {'U102.30': 1, 'U102.31': 1, 'U102.32': 1, 'C727.2': 1, 'via': 38, 'track': 3, 'routed track': 1} at L0(34.70,61.00) L0(34.80,61.00) L0(34.90,61.00); +3V3_PLL 169 {'via': 6} at L0(36.80,71.10) L0(36.80,71.20) L0(36.80,71.30); +2V5_SMP 168 {'via': 8} at L0(42.50,63.30) L0(42.50,63.40) L0(42.50,63.50); G0_VT 110 {'U710.5': 1, 'via': 4, 'track': 2} at L0(33.10,58.70) L0(33.20,58.70) L0(33.30,58.70); +2V5_CML 90 {'via': 2} at L1(38.30,64.80) L1(38.40,64.80) L1(38.50,64.80); +3V3_RF 87 {'via': 4, 'track': 2} at L1(44.10,64.80) L1(44.10,64.90) L1(44.10,65.00); CLK_S0_P 84 {'C723.1': 1, 'track': 1, 'via': 2} at L0(37.00,60.40) L0(37.10,60.40) L0(37.20,60.40); RX_SEL 76 {'track': 2, 'via': 1} at L1(36.30,53.30) L1(36.30,53.40) L1(36.40,53.40); CLK_SM_N 75 {'U1401.9': 1, 'track': 2, 'via': 1, 'routed track': 5} at L0(42.50,63.30) L0(42.60,63.30) L0(42.70,63.30); Net-(U102-VrefVCO2) 65 {'via': 1, 'routed track': 2} at L0(34.80,70.70) L0(34.90,70.70) L0(34.90,70.80); CLK_FO2_P 62 {'C1405.1': 1, 'track': 1, 'via': 2} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); Net-(U102-VbiasVARAC) 60 {'C117.1': 1, 'via': 2, 'routed track': 1} at L0(34.60,72.40) L0(34.70,72.40) L0(34.80,72.40); FO2_VREF 52 {'via': 1} at L1(37.70,61.10) L1(37.80,61.10) L1(37.90,61.10); Net-(U103-Q0) 51 {'via': 1, 'routed track': 6} at L1(32.60,64.10) L1(32.70,64.10) L1(32.80,64.10)
+      A25DIAG Net-(U103-Q2) lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U103-Q2) lam +1: lift GND's copper alone: 27081 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift +3V3_PLL's copper alone: 16675 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift +2V5_SMP's copper alone: 18059 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift G0_VT's copper alone: 16705 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift +2V5_CML's copper alone: 16292 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift +3V3_RF's copper alone: 16813 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift CLK_S0_P's copper alone: 16930 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift RX_SEL's copper alone: 20569 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift CLK_SM_N's copper alone: 18158 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: lift Net-(U102-VrefVCO2)'s copper alone: 17441 cells, end B not reached
+      A25DIAG Net-(U103-Q2) lam +1: diag 4.3 s
+      coupled: search: 0 steps in 4.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 195 no run, 912 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1837 goal cells seeded of 1837, 38438 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 390 no run, 717 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1837 goal cells seeded of 1837, 38438 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 195 no run, 912 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 91262 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 590 no run, 517 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 91262 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 408 no run, 699 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 92964 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 590 no run, 517 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1668 goal cells seeded of 1837, 92964 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 408 no run, 699 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 1837 goal cells seeded of 1837, 103455 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 390 no run, 717 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 1837 goal cells seeded of 1837, 103455 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 195 no run, 912 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 1837 goal cells seeded of 1837, 105587 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 390 no run, 717 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 1837 goal cells seeded of 1837, 105587 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 1845 wrong side, 0 no fan-out, 195 no run, 912 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U103-Q2) end (42.61, 64.59) on [0, 1], radius 3.9: 2039 centre cells (P field 4059, N field 4476)
+      coupled: Net-(U103-Q2) end (62.68, 56.20) on [0, 1], radius 4.2: 5195 centre cells (P field 8239, N field 8234)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 43310 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1774 no run, 4343 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 43310 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1527 no run, 4590 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 44952 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1774 no run, 4343 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 44952 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1527 no run, 4590 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 5195 goal cells seeded of 5195, 46863 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1130 no run, 4987 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 5195 goal cells seeded of 5195, 46863 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 877 no run, 5240 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 5195 goal cells seeded of 5195, 48896 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1130 no run, 4987 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 5195 goal cells seeded of 5195, 48896 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 877 no run, 5240 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 108164 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1774 no run, 4343 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 108164 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1527 no run, 4590 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 109809 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1774 no run, 4343 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 4568 goal cells seeded of 5195, 109809 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1527 no run, 4590 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 5195 goal cells seeded of 5195, 113267 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1130 no run, 4987 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 5195 goal cells seeded of 5195, 113267 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 877 no run, 5240 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 5195 goal cells seeded of 5195, 115342 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 1130 no run, 4987 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.1 s before it): 5195 goal cells seeded of 5195, 115342 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 10195 wrong side, 0 no fan-out, 877 no run, 5240 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U103-Q2) end (42.61, 64.59) on [0, 1], radius 6.4: 6264 centre cells (P field 10790, N field 10770)
+      coupled: Net-(U103-Q2) end (62.68, 56.20) on [0, 1], radius 6.7: 10367 centre cells (P field 16221, N field 16216)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 8881 goal cells seeded of 10367, 51020 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7370 no run, 11422 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 8881 goal cells seeded of 10367, 51020 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7130 no run, 11662 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 8881 goal cells seeded of 10367, 52628 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7370 no run, 11422 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 8881 goal cells seeded of 10367, 52628 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7130 no run, 11662 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 10367 goal cells seeded of 10367, 55253 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3806 no run, 14986 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 10367 goal cells seeded of 10367, 55253 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3371 no run, 15421 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 10367 goal cells seeded of 10367, 57291 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3806 no run, 14986 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 10367 goal cells seeded of 10367, 57291 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3371 no run, 15421 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 8881 goal cells seeded of 10367, 124914 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7370 no run, 11422 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 8881 goal cells seeded of 10367, 124914 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7130 no run, 11662 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 8881 goal cells seeded of 10367, 126522 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7370 no run, 11422 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 8881 goal cells seeded of 10367, 126522 cells reached
+      coupled: search: 0 steps in 0.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 7130 no run, 11662 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 10367 goal cells seeded of 10367, 130546 cells reached
+      coupled: search: 0 steps in 0.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3806 no run, 14986 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 10367 goal cells seeded of 10367, 130546 cells reached
+      coupled: search: 0 steps in 0.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3371 no run, 15421 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 10367 goal cells seeded of 10367, 132584 cells reached
+      coupled: search: 0 steps in 0.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3806 no run, 14986 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.4 s (grids 0.1 s before it): 10367 goal cells seeded of 10367, 132584 cells reached
+      coupled: search: 0 steps in 0.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 31320 wrong side, 0 no fan-out, 3371 no run, 15421 unreached, 0 pushed)
+      coupled: Net-(U103-Q2): ends +0.0, margin 8, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box) (38.7 s)
+   coupled Net-(U103-Q2)/Net-(U103-Q2_N): NOT coupled (no centreline: ends +0.0, margin 8, polarity -1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room) (In2 rule): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +; 39 s)
+      coupled: end: RX0_P anchor (36.83, -5.00) on (0,), 4 items, 0 other pieces ; RX0_N anchor (37.17, -5.00) on (0,), 4 items, 0 other pieces 
+      coupled: end: RX0_P anchor (36.55, 3.62) on (0,), 1 items, 0 other pieces ; RX0_N anchor (37.55, 3.62) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: RX0_P end (37.00, -5.00) on [0, 2], radius 1.8: 65 centre cells (P field 567, N field 675)
+      coupled: RX0_P end (37.05, 3.62) on [0, 2], radius 2.1: 1286 centre cells (P field 2844, N field 2838)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 32708 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 32708 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 32871 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 32871 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 82225 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.3 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 82225 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 83967 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1286 goal cells seeded of 1286, 83967 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 325 wrong side, 0 no fan-out, 138 no run, 57 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: RX0_P end (37.00, -5.00) on [0, 2], radius 3.8: 913 centre cells (P field 3039, N field 3042)
+      coupled: RX0_P end (37.05, 3.62) on [0, 2], radius 4.1: 6729 centre cells (P field 10905, N field 10899)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 6729 goal cells seeded of 6729, 38403 cells reached
+      coupled: search: 48 steps in 0.2 s (first f 150.2; first goal at step (23, 163.49, 147.205); 863 left in the heap; starts: 4565 wrong side, 0 no fan-out, 1079 no run, 895 unreached, 765 pushed)
+      coupled: RX0_P: ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1: 141.0 (4.9 s)
+   coupled RX0_P/RX0_N: NOT coupled (fan-outs 12.8 mm against a coupled run of 5.3 mm; 5 s)
+      coupled: end: TX2_P anchor (42.83, -5.00) on (0,), 4 items, 0 other pieces ; TX2_N anchor (43.17, -5.00) on (0,), 4 items, 0 other pieces 
+      coupled: end: TX2_P anchor (53.60, 2.65) on (0,), 1 items, 0 other pieces ; TX2_N anchor (59.00, 2.65) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: TX2_P end (43.00, -5.00) on [0, 2], radius 1.8: 0 centre cells (P field 85, N field 214)
+      coupled: TX2_P end (56.30, 2.65) on [0, 2], radius 4.3: 3815 centre cells (P field 6499, N field 6506)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: TX2_P end (43.00, -5.00) on [0, 2], radius 3.8: 0 centre cells (P field 85, N field 214)
+      coupled: TX2_P end (56.30, 2.65) on [0, 2], radius 6.3: 5656 centre cells (P field 10418, N field 10425)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: TX2_P end (43.00, -5.00) on [0, 2], radius 6.3: 0 centre cells (P field 85, N field 214)
+      coupled: TX2_P end (56.30, 2.65) on [0, 2], radius 8.8: 9712 centre cells (P field 16301, N field 16308)
+      coupled: TX2_P: ends grown 0.0 mm: no room for the pair's centre at end A; ends grown 2.0 mm: no room for the pair's centre at end A; ends grown 4.5 mm: no room for the pair's centre at end A (3.3 s)
+   coupled TX2_P/TX2_N: NOT coupled (no centreline: ends grown 0.0 mm: no room for the pair's centre at end A; ends grown 2.0 mm: no room for the pair's centre at end A; ends grown 4.5 mm: no room for the pair's centre at end A; 3 s)
+      coupled: end: LOOP0_P anchor (15.60, 67.05) on (0, 1, 2, 3, 4), 4 items, 0 other pieces ; LOOP0_N anchor (14.95, 66.65) on (0, 1, 2, 3, 4), 4 items, 0 other pieces 
+      coupled: end: LOOP0_P anchor (40.60, 57.05) on (0, 1, 2, 3, 4), 4 items, 0 other pieces ; LOOP0_N anchor (41.25, 57.35) on (0, 1, 2, 3, 4), 5 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: LOOP0_P end (15.27, 66.85) on [0, 2], radius 2.0: 384 centre cells (P field 1267, N field 1271)
+      coupled: LOOP0_P end (40.92, 57.20) on [0, 2], radius 2.0: 534 centre cells (P field 1672, N field 1750)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 534 goal cells seeded of 534, 31706 cells reached
+      coupled: search: 351 steps in 0.2 s (first f 780.7; first goal at step (351, 624.4945349999992, 628.5181849999992); 1080 left in the heap; starts: 1920 wrong side, 0 no fan-out, 490 no run, 65 unreached, 597 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 534 goal cells seeded of 534, 31706 cells reached
+      coupled: search: 308 steps in 0.2 s (first f 776.1; first goal at step (308, 615.7025049999992, 621.7146049999992); 1239 left in the heap; starts: 1920 wrong side, 0 no fan-out, 319 no run, 49 unreached, 784 pushed)
+      coupled: LOOP0_P: ends +0.0, margin 8, polarity +1: 624.5; ends +0.0, margin 8, polarity -1: 615.7 (0.7 s)
+   coupled LOOP0_P/LOOP0_N: centreline 41.1 mm, 0 via pairs, fan-outs LOOP0_P 0.68 LOOP0_N 1.23 LOOP0_P 1.66 LOOP0_N 2.02; legs 46.1+0.0 / 47.6+0.0 mm (outer+inner), 2 / 2 vias; ground vias 0 added, 0 had one, 0 no spot (1 s)
+      coupled: end: LOOP1_P anchor (68.55, 67.35) on (0, 1, 2, 3, 4), 4 items, 0 other pieces ; LOOP1_N anchor (67.55, 66.30) on (0, 1, 2, 3, 4), 4 items, 0 other pieces 
+      coupled: end: LOOP1_P anchor (57.30, 60.35) on (0,), 3 items, 0 other pieces ; LOOP1_N anchor (57.30, 59.95) on (0,), 3 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: LOOP1_P end (68.05, 66.82) on [0, 2], radius 2.3: 498 centre cells (P field 2000, N field 1558)
+      coupled: LOOP1_P end (57.30, 60.15) on [0, 2], radius 1.8: 868 centre cells (P field 2471, N field 2430)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 868 goal cells seeded of 868, 7344 cells reached
+      A25DIAG LOOP1_P lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [2490, 0, 284, 1210, 0]; start cells 498, goal cells 868; box (47.60, 50.40)-(77.50, 77.10); layers [0, 2]; need_rv True; In2 rule False
+      A25DIAG LOOP1_P lam -1: ends: A centre (68.05, 66.82) s_A (P-N) (+1.00, +1.05); B centre (57.30, 60.15) s_B (+0.00, +0.40); P's side of A->B at A +0, at B -1 (not twisted); start directions on side -1: (0, 1) (-1, 1) (-1, 0)
+      A25DIAG LOOP1_P lam -1: field (from end B) reaches 7344 cells in the box; edge count 0
+      A25DIAG LOOP1_P lam -1: start states after the start run: 537 (cells L0(67.70,64.50) L0(67.80,64.50) L0(67.50,64.60) L0(67.60,64.60) L0(67.70,64.60) L0(67.80,64.60))
+      A25DIAG LOOP1_P lam -1: flood with every wall: 11269 cells (layers [(0, 3055), (2, 8214)]), x 60.10..77.20 y 61.80..77.10, end B not reached
+      A25DIAG LOOP1_P lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 6454), (4, 161), (1, 122), (3, 7), (6, 6)]
+      A25DIAG LOOP1_P lam -1: lift box             :   43458 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift copper          :   21623 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam -1: lift keep-outs       :   14310 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift pours           :   11269 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift via rule        :   11410 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift copper+keep     :  132827 cells, end B REACHED at L2 (57.90, 61.80)
+      A25DIAG LOOP1_P lam -1: lift copper+In2      :   21623 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam -1: lift keep+In2        :   14310 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift copper+keep+In2 :  132827 cells, end B REACHED at L2 (57.90, 61.80)
+      A25DIAG LOOP1_P lam -1: lift copper+via      :   41008 cells, end B REACHED at L2 (56.90, 58.40)
+      A25DIAG LOOP1_P lam -1: lift all             :  958764 cells, end B REACHED at L0 (58.60, 61.30)
+      A25DIAG LOOP1_P lam -1: copper walls on the edge by net (edge cells, item kinds): GND 1980 {'U812.11': 1, 'U306.10': 1, 'U306.11': 1, 'U306.12': 1, 'U306.14': 1, 'U306.15': 1, 'U306.16': 1, 'U306.17': 1, 'U302.3': 1, 'T301.2': 1, 'T301.4': 1, 'R820.2': 1, 'R422.2': 1, 'J1405.2': 6, 'C394.2': 1, 'C393.2': 1, 'C366.2': 1, 'via': 80, 'track': 3, 'routed track': 4} at L0(74.60,62.90) L0(74.70,62.90) L0(72.10,63.00); +3V3 147 {'via': 3, 'routed track': 7} at L0(65.30,75.90) L0(65.30,76.00) L0(65.40,76.00); HEAT4_S3 72 {'R546.1': 1, 'routed track': 2} at L2(64.80,61.70) L2(64.70,61.80) L2(64.80,61.80); +2V5_CML 58 {'R391.1': 1, 'routed track': 1, 'via': 2} at L0(75.10,63.10) L0(75.10,63.20) L0(75.10,63.30); Net-(L390-Pad1) 50 {'R391.2': 1, 'R390.1': 1, 'L390.1': 1, 'track': 1} at L0(62.70,63.10) L0(62.70,63.20) L0(62.70,63.30); BAND_B_V2 45 {'via': 2} at L0(67.30,76.40) L0(67.40,76.40) L0(67.50,76.40); Net-(T301-Secondary_Dot) 40 {'T301.5': 1, 'C311.2': 1, 'track': 2} at L0(64.60,62.90) L0(64.70,62.90) L0(64.80,62.90); BAND_B_V1 40 {'via': 2} at L0(66.30,76.40) L0(66.40,76.40) L0(66.50,76.40); Net-(T301-Secondary) 39 {'T301.3': 1, 'C309.2': 1, 'track': 2} at L0(69.30,62.90) L0(69.40,62.90) L0(69.50,62.90); BANK_B_IN 35 {'T301.1': 1, 'track': 1} at L0(65.40,64.70) L0(65.50,64.70) L0(65.60,64.70); +5V 35 {'track': 1} at L2(77.10,75.50) L2(77.00,75.60) L2(77.10,75.60); RX_SEL 31 {'via': 1} at L0(72.20,63.00) L0(73.40,63.00) L0(72.20,63.10); FF_EN_B 27 {'R422.1': 1} at L0(73.20,70.10) L0(73.20,70.20) L0(73.20,70.30); Net-(C310-Pad2) 20 {'C310.2': 1} at L2(65.20,61.70) L2(65.20,61.80) L2(65.20,61.90)
+      A25DIAG LOOP1_P lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG LOOP1_P lam -1: lift GND's copper alone: 36521 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift +3V3's copper alone: 3906 cells, end B REACHED at L2 (57.10, 58.40)
+      A25DIAG LOOP1_P lam -1: lift HEAT4_S3's copper alone: 2073 cells, end B REACHED at L2 (57.00, 58.40)
+      A25DIAG LOOP1_P lam -1: lift +2V5_CML's copper alone: 3164 cells, end B REACHED at L0 (59.00, 60.10)
+      A25DIAG LOOP1_P lam -1: lift Net-(L390-Pad1)'s copper alone: 1496 cells, end B REACHED at L0 (59.00, 60.10)
+      A25DIAG LOOP1_P lam -1: lift BAND_B_V2's copper alone: 11504 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift Net-(T301-Secondary_Dot)'s copper alone: 12017 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift BAND_B_V1's copper alone: 11498 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift Net-(T301-Secondary)'s copper alone: 11913 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: lift BANK_B_IN's copper alone: 11815 cells, end B not reached
+      A25DIAG LOOP1_P lam -1: diag 2.2 s
+      coupled: search: 0 steps in 2.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2490 wrong side, 0 no fan-out, 284 no run, 1210 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 868 goal cells seeded of 868, 7344 cells reached
+      A25DIAG LOOP1_P lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [2490, 0, 457, 1037, 0]; start cells 498, goal cells 868; box (47.60, 50.40)-(77.50, 77.10); layers [0, 2]; need_rv True; In2 rule False
+      A25DIAG LOOP1_P lam +1: ends: A centre (68.05, 66.82) s_A (P-N) (+1.00, +1.05); B centre (57.30, 60.15) s_B (+0.00, +0.40); P's side of A->B at A +0, at B -1 (not twisted); start directions on side +1: (1, 0) (0, -1) (1, -1)
+      A25DIAG LOOP1_P lam +1: field (from end B) reaches 7344 cells in the box; edge count 0
+      A25DIAG LOOP1_P lam +1: start states after the start run: 480 (cells L0(68.00,64.20) L0(68.10,64.20) L0(67.50,64.30) L0(67.60,64.30) L0(67.70,64.30) L0(67.80,64.30))
+      A25DIAG LOOP1_P lam +1: flood with every wall: 11269 cells (layers [(0, 3055), (2, 8214)]), x 60.10..77.20 y 61.80..77.10, end B not reached
+      A25DIAG LOOP1_P lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 6454), (4, 161), (1, 122), (3, 7), (6, 6)]
+      A25DIAG LOOP1_P lam +1: lift box             :   43458 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift copper          :   21470 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam +1: lift keep-outs       :   14310 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift pours           :   11269 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift via rule        :   11410 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift copper+keep     :  132827 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam +1: lift copper+In2      :   21470 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam +1: lift keep+In2        :   14310 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift copper+keep+In2 :  132827 cells, end B REACHED at L0 (57.90, 61.80)
+      A25DIAG LOOP1_P lam +1: lift copper+via      :   45639 cells, end B REACHED at L2 (56.80, 58.60)
+      A25DIAG LOOP1_P lam +1: lift all             : 1149106 cells, end B REACHED at L0 (58.50, 61.40)
+      A25DIAG LOOP1_P lam +1: copper walls on the edge by net (edge cells, item kinds): GND 1980 {'U812.11': 1, 'U306.10': 1, 'U306.11': 1, 'U306.12': 1, 'U306.14': 1, 'U306.15': 1, 'U306.16': 1, 'U306.17': 1, 'U302.3': 1, 'T301.2': 1, 'T301.4': 1, 'R820.2': 1, 'R422.2': 1, 'J1405.2': 6, 'C394.2': 1, 'C393.2': 1, 'C366.2': 1, 'via': 80, 'track': 3, 'routed track': 4} at L0(74.60,62.90) L0(74.70,62.90) L0(72.10,63.00); +3V3 147 {'via': 3, 'routed track': 7} at L0(65.30,75.90) L0(65.30,76.00) L0(65.40,76.00); HEAT4_S3 72 {'R546.1': 1, 'routed track': 2} at L2(64.80,61.70) L2(64.70,61.80) L2(64.80,61.80); +2V5_CML 58 {'R391.1': 1, 'routed track': 1, 'via': 2} at L0(75.10,63.10) L0(75.10,63.20) L0(75.10,63.30); Net-(L390-Pad1) 50 {'R391.2': 1, 'R390.1': 1, 'L390.1': 1, 'track': 1} at L0(62.70,63.10) L0(62.70,63.20) L0(62.70,63.30); BAND_B_V2 45 {'via': 2} at L0(67.30,76.40) L0(67.40,76.40) L0(67.50,76.40); Net-(T301-Secondary_Dot) 40 {'T301.5': 1, 'C311.2': 1, 'track': 2} at L0(64.60,62.90) L0(64.70,62.90) L0(64.80,62.90); BAND_B_V1 40 {'via': 2} at L0(66.30,76.40) L0(66.40,76.40) L0(66.50,76.40); Net-(T301-Secondary) 39 {'T301.3': 1, 'C309.2': 1, 'track': 2} at L0(69.30,62.90) L0(69.40,62.90) L0(69.50,62.90); BANK_B_IN 35 {'T301.1': 1, 'track': 1} at L0(65.40,64.70) L0(65.50,64.70) L0(65.60,64.70); +5V 35 {'track': 1} at L2(77.10,75.50) L2(77.00,75.60) L2(77.10,75.60); RX_SEL 31 {'via': 1} at L0(72.20,63.00) L0(73.40,63.00) L0(72.20,63.10); FF_EN_B 27 {'R422.1': 1} at L0(73.20,70.10) L0(73.20,70.20) L0(73.20,70.30); Net-(C310-Pad2) 20 {'C310.2': 1} at L2(65.20,61.70) L2(65.20,61.80) L2(65.20,61.90)
+      A25DIAG LOOP1_P lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG LOOP1_P lam +1: lift GND's copper alone: 36521 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift +3V3's copper alone: 3883 cells, end B REACHED at L2 (57.10, 58.40)
+      A25DIAG LOOP1_P lam +1: lift HEAT4_S3's copper alone: 2050 cells, end B REACHED at L2 (57.00, 58.40)
+      A25DIAG LOOP1_P lam +1: lift +2V5_CML's copper alone: 3123 cells, end B REACHED at L0 (59.00, 60.10)
+      A25DIAG LOOP1_P lam +1: lift Net-(L390-Pad1)'s copper alone: 1473 cells, end B REACHED at L0 (59.00, 60.10)
+      A25DIAG LOOP1_P lam +1: lift BAND_B_V2's copper alone: 11504 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift Net-(T301-Secondary_Dot)'s copper alone: 12017 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift BAND_B_V1's copper alone: 11498 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift Net-(T301-Secondary)'s copper alone: 11913 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: lift BANK_B_IN's copper alone: 11815 cells, end B not reached
+      A25DIAG LOOP1_P lam +1: diag 2.4 s
+      coupled: search: 0 steps in 2.5 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2490 wrong side, 0 no fan-out, 457 no run, 1037 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 868 goal cells seeded of 868, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2490 wrong side, 0 no fan-out, 284 no run, 1210 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 868 goal cells seeded of 868, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 2490 wrong side, 0 no fan-out, 457 no run, 1037 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: LOOP1_P end (68.05, 66.82) on [0, 2], radius 4.3: 3213 centre cells (P field 6589, N field 6579)
+      coupled: LOOP1_P end (57.30, 60.15) on [0, 2], radius 3.8: 3493 centre cells (P field 6107, N field 6066)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 3493 goal cells seeded of 3493, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 16065 wrong side, 0 no fan-out, 1807 no run, 7832 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 3493 goal cells seeded of 3493, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 16065 wrong side, 0 no fan-out, 1968 no run, 7671 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 3493 goal cells seeded of 3493, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 16065 wrong side, 0 no fan-out, 1807 no run, 7832 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 3493 goal cells seeded of 3493, 7344 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 16065 wrong side, 0 no fan-out, 1968 no run, 7671 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: LOOP1_P end (68.05, 66.82) on [0, 2], radius 6.8: 7221 centre cells (P field 12327, N field 12317)
+      coupled: LOOP1_P end (57.30, 60.15) on [0, 2], radius 6.3: 6484 centre cells (P field 10159, N field 10118)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 6484 goal cells seeded of 6484, 7460 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 36105 wrong side, 0 no fan-out, 4602 no run, 17061 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 6484 goal cells seeded of 6484, 7460 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 36105 wrong side, 0 no fan-out, 4641 no run, 17022 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 6484 goal cells seeded of 6484, 7460 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 36105 wrong side, 0 no fan-out, 4602 no run, 17061 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 6484 goal cells seeded of 6484, 7460 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 36105 wrong side, 0 no fan-out, 4641 no run, 17022 unreached, 0 pushed)
+      coupled: LOOP1_P: ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined) (7.4 s)
+   coupled LOOP1_P/LOOP1_N: NOT coupled (no centreline: ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, po; 7 s)
+      coupled: end: INJ0_P anchor (22.06, 56.94) on (0,), 1 items, 0 other pieces ; INJ0_N anchor (19.32, 55.08) on (0,), 1 items, 0 other pieces 
+      coupled: end: INJ0_P anchor (16.84, 58.22) on (0, 1, 2, 3, 4), 3 items, 0 other pieces ; INJ0_N anchor (12.63, 58.22) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ0_P end (20.69, 56.01) on [0, 2], radius 3.3: 2651 centre cells (P field 4991, N field 4958)
+      coupled: INJ0_P end (14.73, 58.22) on [0, 2], radius 3.7: 0 centre cells (P field 1694, N field 277)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ0_P end (20.69, 56.01) on [0, 2], radius 5.3: 4209 centre cells (P field 6978, N field 6909)
+      coupled: INJ0_P end (14.73, 58.22) on [0, 2], radius 5.7: 0 centre cells (P field 5312, N field 612)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ0_P end (20.69, 56.01) on [0, 2], radius 7.8: 5711 centre cells (P field 10210, N field 10141)
+      coupled: INJ0_P end (14.73, 58.22) on [0, 2], radius 8.2: 0 centre cells (P field 11190, N field 1829)
+      coupled: INJ0_P: ends grown 0.0 mm: no room for the pair's centre at end B; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B (1.0 s)
+   coupled INJ0_P/INJ0_N: NOT coupled (no centreline: ends grown 0.0 mm: no room for the pair's centre at end B; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B; 1 s)
+      coupled: end: G0_INJP anchor (29.43, 56.75) on (0, 1, 2, 3, 4), 8 items, 0 other pieces ; G0_INJN anchor (29.51, 57.75) on (0, 1, 2, 3, 4), 3 items, 0 other pieces 
+      coupled: end: G0_INJP anchor (23.02, 56.94) on (0,), 1 items, 0 other pieces ; G0_INJN anchor (21.70, 55.40) on (0,), 4 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G0_INJP end (29.47, 57.25) on [0, 2], radius 2.1: 876 centre cells (P field 2790, N field 2317)
+      coupled: G0_INJP end (22.36, 56.17) on [0, 2], radius 2.6: 1323 centre cells (P field 3276, N field 3418)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 8000 cells reached
+      A25DIAG G0_INJP lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [4380, 0, 807, 1821, 0]; start cells 876, goal cells 1323; box (11.80, 45.60)-(39.50, 67.30); layers [0, 2]; need_rv True; In2 rule False
+      A25DIAG G0_INJP lam +1: ends: A centre (29.47, 57.25) s_A (P-N) (-0.08, -1.00); B centre (22.36, 56.17) s_B (+1.32, +1.54); P's side of A->B at A +1, at B -1 (TWISTED: P/N swap between the ends); start directions on side +1: (-1, 1) (-1, 0) (-1, -1)
+      A25DIAG G0_INJP lam +1: field (from end B) reaches 8000 cells in the box; edge count 273
+      A25DIAG G0_INJP lam +1: start states after the start run: 872 (cells L0(29.00,54.90) L0(29.10,54.90) L0(29.10,55.20) L0(29.00,55.50) L0(29.00,55.60) L0(29.00,55.70))
+      A25DIAG G0_INJP lam +1: flood with every wall: 13096 cells (layers [(0, 6798), (2, 6298)]), x 24.40..39.50 y 53.20..67.30, end B not reached
+      A25DIAG G0_INJP lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 4312), (1, 258), (3, 6)]
+      A25DIAG G0_INJP lam +1: lift box             :   16232 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift copper          :    7728 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam +1: lift keep-outs       :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift pours           :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift via rule        :   15357 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift copper+keep     :    7728 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam +1: lift copper+In2      :    7728 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam +1: lift keep+In2        :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift copper+keep+In2 :    7728 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam +1: lift copper+via      :    4624 cells, end B REACHED at L2 (20.90, 58.30)
+      A25DIAG G0_INJP lam +1: lift all             :  634341 cells, end B REACHED at L0 (24.00, 58.10)
+      A25DIAG G0_INJP lam +1: copper walls on the edge by net (edge cells, item kinds): GND 549 {'SH702.1': 1, 'J702.2': 7, 'C727.2': 1, 'C298.2': 1, 'C1407.2': 1, 'C128.2': 1, 'C116.2': 1, 'via': 11, 'routed track': 3} at L0(25.50,53.10) L0(25.60,53.10) L0(25.70,53.10); G0_INJP 248 {'C727.1': 1, 'track': 1, 'via': 2, 'routed track': 4} at L0(29.20,56.10) L0(29.30,56.10) L0(29.40,56.10); +3V3 195 {'U1414.8': 1, 'via': 8, 'routed track': 7} at L0(26.10,58.70) L0(26.20,58.70) L0(26.30,58.70); G0_VT 96 {'U710.5': 1, 'via': 3, 'track': 7} at L0(32.00,58.50) L0(32.00,58.60) L0(32.00,58.70); LOOP0_P 90 {'routed track': 2} at L2(33.60,60.60) L2(33.50,60.70) L2(33.60,60.70); +2V5_CML 61 {'C298.1': 1, 'C128.1': 1, 'via': 1, 'track': 3} at L0(25.50,53.20) L0(25.50,53.30) L0(25.60,53.30); CLK_FO2_P 54 {'R115.1': 1, 'C1405.1': 1, 'track': 2, 'via': 2} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); Net-(R204-Pad2) 48 {'U202.4': 1, 'R204.2': 1, 'track': 1, 'via': 1} at L0(25.90,62.20) L0(25.90,62.30) L0(25.90,62.40); +2V5_SMP 46 {'track': 1, 'via': 3} at L0(33.10,64.90) L0(33.00,65.00) L0(33.10,65.00); G0_INJN 41 {'R714.1': 1, 'via': 1} at L0(29.60,58.40) L0(29.70,58.40) L0(29.80,58.40); LOOP0_N 40 {'routed track': 2} at L2(34.20,61.90) L2(34.30,61.90) L2(34.10,62.00); FO2_INP 38 {'U1401.1': 1, 'C1405.2': 1, 'track': 2} at L0(37.10,60.70) L0(37.20,60.70) L0(37.30,60.70); G0_CK 38 {'C723.2': 1, 'track': 2} at L0(33.80,59.30) L0(33.80,59.40) L0(33.80,59.50); G0_TPR 37 {'R719.2': 1, 'C736.1': 1} at L0(29.70,55.00) L0(29.80,55.00) L0(29.90,55.00)
+      A25DIAG G0_INJP lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG G0_INJP lam +1: lift GND's copper alone: 5279 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam +1: lift G0_INJP's copper alone: 14631 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift +3V3's copper alone: 6580 cells, end B REACHED at L2 (24.00, 54.90)
+      A25DIAG G0_INJP lam +1: lift G0_VT's copper alone: 16543 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift LOOP0_P's copper alone: 16573 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift +2V5_CML's copper alone: 18578 cells, end B REACHED at L2 (24.10, 54.30)
+      A25DIAG G0_INJP lam +1: lift CLK_FO2_P's copper alone: 14200 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift Net-(R204-Pad2)'s copper alone: 13600 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift +2V5_SMP's copper alone: 14296 cells, end B not reached
+      A25DIAG G0_INJP lam +1: lift G0_INJN's copper alone: 13490 cells, end B not reached
+      A25DIAG G0_INJP lam +1: diag 1.5 s
+      coupled: search: 0 steps in 1.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 807 no run, 1821 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 8000 cells reached
+      A25DIAG G0_INJP lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [4380, 0, 519, 2109, 0]; start cells 876, goal cells 1323; box (11.80, 45.60)-(39.50, 67.30); layers [0, 2]; need_rv True; In2 rule False
+      A25DIAG G0_INJP lam -1: ends: A centre (29.47, 57.25) s_A (P-N) (-0.08, -1.00); B centre (22.36, 56.17) s_B (+1.32, +1.54); P's side of A->B at A +1, at B -1 (TWISTED: P/N swap between the ends); start directions on side -1: (1, 0) (1, 1) (1, -1)
+      A25DIAG G0_INJP lam -1: field (from end B) reaches 8000 cells in the box; edge count 273
+      A25DIAG G0_INJP lam -1: start states after the start run: 1031 (cells L0(29.40,54.90) L0(29.50,54.90) L0(29.40,55.00) L0(29.40,55.10) L0(29.40,55.20) L0(29.30,55.30))
+      A25DIAG G0_INJP lam -1: flood with every wall: 13096 cells (layers [(0, 6798), (2, 6298)]), x 24.40..39.50 y 53.20..67.30, end B not reached
+      A25DIAG G0_INJP lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 4312), (1, 258), (3, 6)]
+      A25DIAG G0_INJP lam -1: lift box             :   16232 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift copper          :    6583 cells, end B REACHED at L0 (20.90, 58.30)
+      A25DIAG G0_INJP lam -1: lift keep-outs       :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift pours           :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift via rule        :   15357 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift copper+keep     :    6315 cells, end B REACHED at L0 (20.90, 58.30)
+      A25DIAG G0_INJP lam -1: lift copper+In2      :    6583 cells, end B REACHED at L0 (20.90, 58.30)
+      A25DIAG G0_INJP lam -1: lift keep+In2        :   13096 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift copper+keep+In2 :    6315 cells, end B REACHED at L0 (20.90, 58.30)
+      A25DIAG G0_INJP lam -1: lift copper+via      :    4777 cells, end B REACHED at L2 (20.90, 58.30)
+      A25DIAG G0_INJP lam -1: lift all             :  668556 cells, end B REACHED at L0 (24.10, 56.10)
+      A25DIAG G0_INJP lam -1: copper walls on the edge by net (edge cells, item kinds): GND 549 {'SH702.1': 1, 'J702.2': 7, 'C727.2': 1, 'C298.2': 1, 'C1407.2': 1, 'C128.2': 1, 'C116.2': 1, 'via': 11, 'routed track': 3} at L0(25.50,53.10) L0(25.60,53.10) L0(25.70,53.10); G0_INJP 248 {'C727.1': 1, 'track': 1, 'via': 2, 'routed track': 4} at L0(29.20,56.10) L0(29.30,56.10) L0(29.40,56.10); +3V3 195 {'U1414.8': 1, 'via': 8, 'routed track': 7} at L0(26.10,58.70) L0(26.20,58.70) L0(26.30,58.70); G0_VT 96 {'U710.5': 1, 'via': 3, 'track': 7} at L0(32.00,58.50) L0(32.00,58.60) L0(32.00,58.70); LOOP0_P 90 {'routed track': 2} at L2(33.60,60.60) L2(33.50,60.70) L2(33.60,60.70); +2V5_CML 61 {'C298.1': 1, 'C128.1': 1, 'via': 1, 'track': 3} at L0(25.50,53.20) L0(25.50,53.30) L0(25.60,53.30); CLK_FO2_P 54 {'R115.1': 1, 'C1405.1': 1, 'track': 2, 'via': 2} at L0(36.20,62.00) L0(36.20,62.10) L0(36.20,62.20); Net-(R204-Pad2) 48 {'U202.4': 1, 'R204.2': 1, 'track': 1, 'via': 1} at L0(25.90,62.20) L0(25.90,62.30) L0(25.90,62.40); +2V5_SMP 46 {'track': 1, 'via': 3} at L0(33.10,64.90) L0(33.00,65.00) L0(33.10,65.00); G0_INJN 41 {'R714.1': 1, 'via': 1} at L0(29.60,58.40) L0(29.70,58.40) L0(29.80,58.40); LOOP0_N 40 {'routed track': 2} at L2(34.20,61.90) L2(34.30,61.90) L2(34.10,62.00); FO2_INP 38 {'U1401.1': 1, 'C1405.2': 1, 'track': 2} at L0(37.10,60.70) L0(37.20,60.70) L0(37.30,60.70); G0_CK 38 {'C723.2': 1, 'track': 2} at L0(33.80,59.30) L0(33.80,59.40) L0(33.80,59.50); G0_TPR 37 {'R719.2': 1, 'C736.1': 1} at L0(29.70,55.00) L0(29.80,55.00) L0(29.90,55.00)
+      A25DIAG G0_INJP lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG G0_INJP lam -1: lift GND's copper alone: 5057 cells, end B REACHED at L2 (22.90, 53.70)
+      A25DIAG G0_INJP lam -1: lift G0_INJP's copper alone: 14631 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift +3V3's copper alone: 3318 cells, end B REACHED at L2 (24.00, 54.90)
+      A25DIAG G0_INJP lam -1: lift G0_VT's copper alone: 16543 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift LOOP0_P's copper alone: 16573 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift +2V5_CML's copper alone: 13501 cells, end B REACHED at L0 (21.70, 53.70)
+      A25DIAG G0_INJP lam -1: lift CLK_FO2_P's copper alone: 14200 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift Net-(R204-Pad2)'s copper alone: 13600 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift +2V5_SMP's copper alone: 14296 cells, end B not reached
+      A25DIAG G0_INJP lam -1: lift G0_INJN's copper alone: 13490 cells, end B not reached
+      A25DIAG G0_INJP lam -1: diag 1.5 s
+      coupled: search: 0 steps in 1.6 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 519 no run, 2109 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 8040 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 807 no run, 1821 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 8040 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 519 no run, 2109 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 49375 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 807 no run, 1821 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 49375 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 519 no run, 2109 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 49429 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 807 no run, 1821 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 1323 goal cells seeded of 1323, 49429 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 4380 wrong side, 0 no fan-out, 519 no run, 2109 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G0_INJP end (29.47, 57.25) on [0, 2], radius 4.1: 3787 centre cells (P field 7435, N field 6947)
+      coupled: G0_INJP end (22.36, 56.17) on [0, 2], radius 4.6: 2901 centre cells (P field 5299, N field 5441)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 9189 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2243 no run, 9118 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 9189 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2036 no run, 9325 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 9229 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2243 no run, 9118 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 9229 cells reached
+      coupled: search: 0 steps in 0.1 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2036 no run, 9325 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 55274 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2243 no run, 9118 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 55274 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2036 no run, 9325 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 55896 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2243 no run, 9118 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 2901 goal cells seeded of 2901, 55896 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 18935 wrong side, 0 no fan-out, 2036 no run, 9325 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G0_INJP end (29.47, 57.25) on [0, 2], radius 6.6: 8132 centre cells (P field 12746, N field 12100)
+      coupled: G0_INJP end (22.36, 56.17) on [0, 2], radius 7.1: 4701 centre cells (P field 8017, N field 8159)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 15879 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 4006 no run, 20390 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 15879 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 3888 no run, 20508 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 16076 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 4006 no run, 20390 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.1 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 16076 cells reached
+      coupled: search: 0 steps in 0.2 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 3888 no run, 20508 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 69047 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 4006 no run, 20390 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 69047 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 3888 no run, 20508 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 69699 cells reached
+      coupled: search: 0 steps in 0.3 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 4006 no run, 20390 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.2 s (grids 0.0 s before it): 4701 goal cells seeded of 4701, 69699 cells reached
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 40660 wrong side, 0 no fan-out, 3888 no run, 20508 unreached, 0 pushed)
+      coupled: G0_INJP: ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +2.0, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +4.5, margin 20, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box) (9.4 s)
+   coupled G0_INJP/G0_INJN: NOT coupled (no centreline: ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined, met the search box); ends +0.0, margin 8, polarity -1 (no ground-via room): no centre; 9 s)
+      coupled: end: INJ1_P anchor (68.84, 58.22) on (0, 1, 2, 3, 4), 3 items, 0 other pieces ; INJ1_N anchor (65.50, 58.22) on (0, 1, 2, 3, 4), 3 items, 0 other pieces 
+      coupled: end: INJ1_P anchor (59.82, 59.25) on (0,), 1 items, 0 other pieces ; INJ1_N anchor (53.00, 54.86) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ1_P end (67.17, 58.22) on [0, 2], radius 3.3: 0 centre cells (P field 1188, N field 898)
+      coupled: INJ1_P end (56.41, 57.06) on [0, 2], radius 5.7: 0 centre cells (P field 7886, N field 1340)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ1_P end (67.17, 58.22) on [0, 2], radius 5.3: 3270 centre cells (P field 7705, N field 7696)
+      coupled: INJ1_P end (56.41, 57.06) on [0, 2], radius 7.7: 0 centre cells (P field 10882, N field 1948)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: INJ1_P end (67.17, 58.22) on [0, 2], radius 7.8: 10944 centre cells (P field 18352, N field 18233)
+      coupled: INJ1_P end (56.41, 57.06) on [0, 2], radius 10.2: 0 centre cells (P field 12220, N field 2554)
+      coupled: INJ1_P: ends grown 0.0 mm: no room for the pair's centre at end A; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B (1.2 s)
+   coupled INJ1_P/INJ1_N: NOT coupled (no centreline: ends grown 0.0 mm: no room for the pair's centre at end A; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B; 1 s)
+      coupled: end: G1_INJP anchor (41.93, 57.92) on (0, 1, 2, 3, 4), 3 items, 0 other pieces ; G1_INJN anchor (42.58, 59.26) on (0,), 1 items, 0 other pieces 
+      coupled: end: G1_INJP anchor (58.20, 55.60) on (0,), 6 items, 0 other pieces ; G1_INJN anchor (52.04, 54.86) on (0,), 1 items, 1 other pieces (C828.1 at 50.75, 54.61)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G1_INJP end (42.26, 58.59) on [0, 2], radius 2.3: 39 centre cells (P field 1127, N field 539)
+      coupled: G1_INJP end (55.12, 55.23) on [0, 2], radius 4.7: 0 centre cells (P field 1751, N field 1722)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G1_INJP end (42.26, 58.59) on [0, 2], radius 4.3: 232 centre cells (P field 2936, N field 981)
+      coupled: G1_INJP end (55.12, 55.23) on [0, 2], radius 6.7: 0 centre cells (P field 7162, N field 2261)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: G1_INJP end (42.26, 58.59) on [0, 2], radius 6.8: 585 centre cells (P field 6251, N field 2087)
+      coupled: G1_INJP end (55.12, 55.23) on [0, 2], radius 9.2: 0 centre cells (P field 11070, N field 2658)
+      coupled: G1_INJP: ends grown 0.0 mm: no room for the pair's centre at end B; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B (1.6 s)
+   coupled G1_INJP/G1_INJN: NOT coupled (no centreline: ends grown 0.0 mm: no room for the pair's centre at end B; ends grown 2.0 mm: no room for the pair's centre at end B; ends grown 4.5 mm: no room for the pair's centre at end B; 2 s)
+   coupled SQ_P/SQ_N: NOT coupled (end B has no piece of SQ_P; 0 s)
+      coupled: end: Net-(U102-OSCinP) anchor (40.30, 80.51) on (0,), 4 items, 0 other pieces ; Net-(U102-OSCinM) anchor (42.00, 80.51) on (0,), 4 items, 0 other pieces 
+      coupled: end: Net-(U102-OSCinP) anchor (38.25, 83.55) on (0,), 1 items, 0 other pieces ; Net-(U102-OSCinM) anchor (38.25, 84.57) on (0,), 1 items, 0 other pieces 
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U102-OSCinP) end (41.15, 80.51) on [0], radius 2.5: 27 centre cells (P field 375, N field 332)
+      coupled: Net-(U102-OSCinP) end (38.25, 84.06) on [0], radius 2.1: 115 centre cells (P field 521, N field 736)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 115 goal cells seeded of 115, 1594 cells reached
+      A25DIAG Net-(U102-OSCinP) lam +1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [135, 0, 60, 21, 0]; start cells 27, goal cells 115; box (28.30, 72.40)-(49.20, 93.40); layers [0]; need_rv True; In2 rule False
+      A25DIAG Net-(U102-OSCinP) lam +1: ends: A centre (41.15, 80.51) s_A (P-N) (-1.70, +0.00); B centre (38.25, 84.06) s_B (+0.00, -1.02); P's side of A->B at A +1, at B +1 (not twisted); start directions on side +1: (1, 1) (0, 1) (-1, 1)
+      A25DIAG Net-(U102-OSCinP) lam +1: field (from end B) reaches 1594 cells in the box; edge count 0
+      A25DIAG Net-(U102-OSCinP) lam +1: start states after the start run: 21 (cells L0(41.20,80.70) L0(41.10,80.80) L0(41.20,80.80) L0(41.10,80.90) L0(41.20,80.90) L0(41.10,81.00))
+      A25DIAG Net-(U102-OSCinP) lam +1: flood with every wall: 27 cells (layers [(0, 27)]), x 41.10..41.20 y 80.40..81.70, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 90)]
+      A25DIAG Net-(U102-OSCinP) lam +1: lift box             :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift copper          :   15228 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift keep-outs       :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift pours           :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift via rule        :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift copper+keep     :    1676 cells, end B REACHED at L0 (36.60, 85.20)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift copper+In2      :   15228 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift keep+In2        :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift copper+keep+In2 :    1676 cells, end B REACHED at L0 (36.60, 85.20)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift copper+via      :   15228 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift all             :  224647 cells, end B REACHED at L0 (37.40, 83.50)
+      A25DIAG Net-(U102-OSCinP) lam +1: copper walls on the edge by net (edge cells, item kinds): SQ_N 12 {'C106.1': 1, 'track': 1, 'via': 1} at L0(41.30,81.00) L0(41.30,81.10) L0(41.30,81.20); Net-(U102-OSCinP) 10 {'C105.2': 1, 'track': 1} at L0(41.10,80.30) L0(41.20,80.30) L0(41.00,80.40); SQ_P 9 {'C105.1': 1} at L0(41.00,81.00) L0(41.00,81.10) L0(41.00,81.20); Net-(U102-OSCinM) 8 {'C106.2': 1} at L0(41.30,80.30) L0(41.30,80.40) L0(41.30,80.50)
+      A25DIAG Net-(U102-OSCinP) lam +1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U102-OSCinP) lam +1: lift SQ_N's copper alone: 624 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift Net-(U102-OSCinP)'s copper alone: 574 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: lift SQ_P's copper alone: 2686 cells, end B REACHED at L0 (36.60, 85.30)
+      A25DIAG Net-(U102-OSCinP) lam +1: lift Net-(U102-OSCinM)'s copper alone: 542 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam +1: diag 0.4 s
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 115 goal cells seeded of 115, 1594 cells reached
+      A25DIAG Net-(U102-OSCinP) lam -1: why0 (wrong side, no fan-out, no run, unreached, pushed) = [135, 0, 60, 21, 0]; start cells 27, goal cells 115; box (28.30, 72.40)-(49.20, 93.40); layers [0]; need_rv True; In2 rule False
+      A25DIAG Net-(U102-OSCinP) lam -1: ends: A centre (41.15, 80.51) s_A (P-N) (-1.70, +0.00); B centre (38.25, 84.06) s_B (+0.00, -1.02); P's side of A->B at A +1, at B +1 (not twisted); start directions on side -1: (-1, -1) (0, -1) (1, -1)
+      A25DIAG Net-(U102-OSCinP) lam -1: field (from end B) reaches 1594 cells in the box; edge count 0
+      A25DIAG Net-(U102-OSCinP) lam -1: start states after the start run: 21 (cells L0(41.20,80.40) L0(41.10,80.50) L0(41.20,80.50) L0(41.10,80.60) L0(41.20,80.60) L0(41.10,80.70))
+      A25DIAG Net-(U102-OSCinP) lam -1: flood with every wall: 27 cells (layers [(0, 27)]), x 41.10..41.20 y 80.40..81.70, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: walls on the start component's edge (bits 1 box, 2 copper, 4 keep, 8 pour, 16 In2): [(2, 90)]
+      A25DIAG Net-(U102-OSCinP) lam -1: lift box             :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift copper          :   15729 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift keep-outs       :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift pours           :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift via rule        :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift copper+keep     :    1676 cells, end B REACHED at L0 (36.60, 85.20)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift copper+In2      :   15729 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift keep+In2        :      27 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift copper+keep+In2 :    1676 cells, end B REACHED at L0 (36.60, 85.20)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift copper+via      :   15729 cells, end B REACHED at L0 (36.70, 85.40)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift all             :  240150 cells, end B REACHED at L0 (37.40, 83.50)
+      A25DIAG Net-(U102-OSCinP) lam -1: copper walls on the edge by net (edge cells, item kinds): SQ_N 12 {'C106.1': 1, 'track': 1, 'via': 1} at L0(41.30,81.00) L0(41.30,81.10) L0(41.30,81.20); Net-(U102-OSCinP) 10 {'C105.2': 1, 'track': 1} at L0(41.10,80.30) L0(41.20,80.30) L0(41.00,80.40); SQ_P 9 {'C105.1': 1} at L0(41.00,81.00) L0(41.00,81.10) L0(41.00,81.20); Net-(U102-OSCinM) 8 {'C106.2': 1} at L0(41.30,80.30) L0(41.30,80.40) L0(41.30,80.50)
+      A25DIAG Net-(U102-OSCinP) lam -1: copper wall cells on the edge with no item's stamp: 0 
+      A25DIAG Net-(U102-OSCinP) lam -1: lift SQ_N's copper alone: 624 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift Net-(U102-OSCinP)'s copper alone: 574 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: lift SQ_P's copper alone: 2692 cells, end B REACHED at L0 (36.60, 85.30)
+      A25DIAG Net-(U102-OSCinP) lam -1: lift Net-(U102-OSCinM)'s copper alone: 542 cells, end B not reached
+      A25DIAG Net-(U102-OSCinP) lam -1: diag 0.4 s
+      coupled: search: 0 steps in 0.4 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 115 goal cells seeded of 115, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 115 goal cells seeded of 115, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U102-OSCinP) end (41.15, 80.51) on [0], radius 4.5: 27 centre cells (P field 377, N field 336)
+      coupled: Net-(U102-OSCinP) end (38.25, 84.06) on [0], radius 4.1: 491 centre cells (P field 1064, N field 1311)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 491 goal cells seeded of 491, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 491 goal cells seeded of 491, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 491 goal cells seeded of 491, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 491 goal cells seeded of 491, 1594 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: centre keep-outs built in 0.1 s
+      coupled: Net-(U102-OSCinP) end (41.15, 80.51) on [0], radius 7.0: 27 centre cells (P field 377, N field 336)
+      coupled: Net-(U102-OSCinP) end (38.25, 84.06) on [0], radius 6.6: 2234 centre cells (P field 4008, N field 4255)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2234 goal cells seeded of 2234, 2792 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2234 goal cells seeded of 2234, 2792 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2234 goal cells seeded of 2234, 2792 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: cost-to-go field in 0.0 s (grids 0.0 s before it): 2234 goal cells seeded of 2234, 2792 cells reached
+      coupled: search: 0 steps in 0.0 s (first f -1.0; first goal at step None; 0 left in the heap; starts: 135 wrong side, 0 no fan-out, 60 no run, 21 unreached, 0 pushed)
+      coupled: Net-(U102-OSCinP): ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +4.5, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined) (1.9 s)
+   coupled Net-(U102-OSCinP)/Net-(U102-OSCinM): NOT coupled (no centreline: ends +0.0, margin 8, polarity +1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1: no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity +1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +0.0, margin 8, polarity -1 (no ground-via room): no centreline (0 steps, the ends not joined); ends +2.0, margin 8, po; 2 s)
+router: 3 differential pairs laid coupled (DRONECHIRP_PAIR_ROUTER=pairs) of 14 tried, in 96 s

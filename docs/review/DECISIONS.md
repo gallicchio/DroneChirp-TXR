@@ -7387,3 +7387,37 @@ Agent 24's KiCad hole counts (e16/out/holes_p5g.txt, holes_p5h.txt; route_kicad_
   4. agent 25's full series and identity build;
   5. judge21 approved;
   6. E21's seeds.
+
+## 2026-12-19 22:26 - Agent 25's stack has flag-off identity; the pairs.py "0 steps" failure is a closed channel, not the start code
+
+Agent 25.
+
+**The stack** (e20/stack, ECP5 0207c6e plus E19 v3, graze v2, the P26 tie join, E20 v3 and E20b after graze):
+- stack_series.patch 98ffa705. Every patch applies plainly.
+- A flag-off plan build gives 14149 = 14149 against e13i (e20/out/cmp_stack_off_vs_e13i.txt).
+- **Overlap with E16 v11** (e20/out/ovl/):
+  - one real conflict: _lane_path and fast_gap_order inserted at one spot, so keep both;
+  - revb_copper: the P26 block, then site D's u1405_vpos;
+  - the rest is adjacent and merges cleanly, or is disjoint.
+
+**"0 steps"** (a park at the coupled pass via DRONECHIRP_PAIR_SERVER, which reproduces batch s4 lines 770-784, plus
+e20/psrv_diag.py):
+- The cost-to-go field from end B never reaches any start state, so the ends lie in separate regions of the pair
+  grid. Hundreds of start states pass the start tests, all unreached.
+- **Polarity is ruled out:** only G0_INJ is twisted.
+
+| Pair | Cause | Ruled |
+|---|---|---|
+| Q2 | planned copper of many nets round U103 | the planned path lane |
+| LOOP1 | rail-pass copper (HEAT4_S3, +3V3 stub) | E17's corridor already fixes it |
+| G0_INJ | the +2V5_CML In4 jumper's CML-W via at (25.10, 53.70) | an E21 full-plan corridor, once agent 24 confirms the IN4 JUMPER stage honours corridors |
+| OSCin | its ROUTE_PAIRS entry is F-only, from a 0.1 mm sliver; cannot couple | out of the coupled pass in E21's data (legs whole, +0.7 ps) |
+| CLK_SM | only the In2-rule tries fail | nothing to do |
+
+- **Also ruled:**
+  - The log's wording changes to "ends apart on the pair grid", with the walls named by net. It joins the series,
+    with boards identical.
+  - No general soft-wall retry.
+- **Next: agent 25 builds E21's full series.** Its stack, then agent 24's final gated patches (merged 3-way), the
+  tracer fix and the log change, all with identity on e13i. Site D's placement patches go last, because they cannot
+  be flag-off identical.
