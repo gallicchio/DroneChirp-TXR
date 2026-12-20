@@ -1,0 +1,23 @@
+boards: base ../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new runs/p6c/DroneChirp-ECP5.kicad_pcb (14147 items); 1 boxes: [60.500 114.500 71.500 126.000]
+out items: base 12406, new 12384; only base 22 ({'via': 2, 'segment': 20}), only new 0 ({})
+footprints and graphics (whole): only base 0 ({}), only new 0 ({})
+out zones with the same outline: 554; of them with a different fill: 1
+   fill differs: +3V3 In4.Cu (net +3V3)
+nets that cross a box edge: +2V5_SMP +3V3 +3V3_DLY +3V3_PLL +5V_HEAT DLY_LDO_NR G0_MUX_P GND GNSS_EN ISNS_SMP Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) PMCU_SCL PMCU_SDA REF_MON_N REF_MON_P RX2_N RX2_P SMP_FBPG
+  crossing  +2V5_SMP                           only base   1, only new   0
+      base segment In2.Cu (63.7000, 113.2000)-(64.7000, 114.2000) w 0.150
+  crossing  ISNS_SMP                           only base   3, only new   0
+      base segment F.Cu (60.2000, 118.7000)-(60.2000, 119.3000) w 0.800
+      base segment F.Cu (60.2000, 119.3000)-(60.1000, 119.5000) w 0.150
+      base via (60.1000, 119.5000)
+  crossing  SMP_FBPG                           only base  17, only new   0
+      base segment F.Cu (44.5000, 132.8000)-(45.5000, 132.8000) w 0.200
+      base segment F.Cu (54.6000, 138.5000)-(62.4000, 138.5000) w 0.200
+      base segment F.Cu (42.1000, 135.2000)-(44.5000, 132.8000) w 0.200
+      base segment F.Cu (66.4000, 138.0000)-(66.4000, 128.5000) w 0.200
+      base segment F.Cu (45.5000, 132.8000)-(49.9000, 137.2000) w 0.200
+      base segment F.Cu (62.4000, 138.5000)-(62.6000, 138.7000) w 0.200
+  crossing  GND                                only base   1, only new   0
+      base via (72.2655, 116.2005)
+in items (meeting a box): base {'segment': 174, 'via': 18, 'zone': 54}, new {'segment': 192, 'via': 20, 'zone': 54}
+VIOLATIONS (out items of nets that do not cross a box edge): 0

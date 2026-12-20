@@ -1,0 +1,85 @@
+items: A 14149, B 14068
+  segment        A   9474  B   9444
+  via            A   2570  B   2567
+  zone           A    608  B    560
+only in A: 408 items; only in B: 327 items
+  only A: footprint  +2V5_SMP                                 x4
+  only A: footprint  +3V3_RF                                  x5
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: footprint  GND                                      x1
+  only A: footprint  Net-(U104-IN1_N)                         x1
+  only A: segment    +2V5_CML                                 x11
+  only A: segment    +2V5_SMP                                 x9
+  only A: segment    +3V3                                     x12
+  only A: segment    +3V3_PLL                                 x6
+  only A: segment    +3V3_RF                                  x33
+  only A: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: segment    /PPS_GPSDO                               x5
+  only A: segment    /REF_MON_N                               x5
+  only A: segment    /REF_MON_P                               x5
+  only A: segment    /RX2_N                                   x8
+  only A: segment    /RX2_P                                   x13
+  only A: segment    /RX_SEL                                  x8
+  only A: segment    /Signal: clock, retiming, output chains/ x6
+  only A: segment    /Signal: clock, retiming, output chains/ x6
+  only A: segment    /TX_EN                                   x6
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x14
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x7
+  only A: segment    GND                                      x32
+  only A: segment    Net-(U102-RFoutAM)                       x6
+  only A: segment    Net-(U102-RFoutAP)                       x1
+  only A: segment    Net-(U103-CLK)                           x1
+  only A: segment    Net-(U103-CLK_N)                         x4
+  only A: segment    Net-(U103-Q2)                            x1
+  only A: segment    Net-(U104-IN1_N)                         x1
+  only A: segment    Net-(U104-OUT0_N)                        x17
+  only A: segment    Net-(U104-OUT0_P)                        x35
+  only A: segment    Net-(U104-OUT1_N)                        x8
+  only A: segment    Net-(U104-OUT1_P)                        x12
+  only A: segment    Net-(U104-OUT2_N)                        x1
+  only B: footprint  +2V5_SMP                                 x4
+  only B: footprint  +3V3_RF                                  x5
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: footprint  GND                                      x1
+  only B: footprint  Net-(U104-IN1_N)                         x1
+  only B: segment    +2V5_CML                                 x23
+  only B: segment    +2V5_SMP                                 x33
+  only B: segment    +3V3                                     x14
+  only B: segment    +3V3_PLL                                 x8
+  only B: segment    +3V3_RF                                  x51
+  only B: segment    /Bands: the four-band filter banks and t x1
+  only B: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only B: segment    /GNSS: front ends, samplers, RX muxes/G1 x2
+  only B: segment    /PLL_CSB                                 x2
+  only B: segment    /PPS_GPSDO                               x11
+  only B: segment    /REF_MON_N                               x2
+  only B: segment    /REF_MON_P                               x2
+  only B: segment    /RX2_N                                   x2
+  only B: segment    /RX2_P                                   x3
+  only B: segment    /RX_SEL                                  x9
+  only B: segment    /Signal: clock, retiming, output chains/ x1
+  only B: segment    /Signal: clock, retiming, output chains/ x1
+  only B: segment    /TX_EN                                   x3
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x3
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x9
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x3
+  only B: segment    GND                                      x38
+  only B: segment    Net-(U102-RFoutAM)                       x2
+  only B: segment    Net-(U102-RFoutAP)                       x1
+  only B: segment    Net-(U103-CLK)                           x1
+  only B: segment    Net-(U103-CLK_N)                         x5
+  only B: segment    Net-(U103-Q2)                            x2
+  only B: segment    Net-(U104-IN1_N)                         x2
+  only B: segment    Net-(U104-OUT0_N)                        x3
+  only B: segment    Net-(U104-OUT0_P)                        x3
+  only B: segment    Net-(U104-OUT1_N)                        x4

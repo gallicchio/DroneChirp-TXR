@@ -1,0 +1,46 @@
+items: A 14149, B 14147
+  segment        A   9474  B   9472
+only in A: 128 items; only in B: 126 items
+  only A: segment    +2V5_SMP                                 x24
+  only A: segment    +3V3                                     x14
+  only A: segment    +3V3_DLY                                 x11
+  only A: segment    +3V3_PLL                                 x10
+  only A: segment    +5V_HEAT                                 x8
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x17
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x23
+  only A: via        +2V5_SMP                                 x1
+  only A: via        +3V3                                     x4
+  only A: via        +3V3_PLL                                 x1
+  only A: via        /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: via        GND                                      x3
+  only A: zone       +3V3 In4.Cu                              x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND plane                                x1
+  only A: zone       GND plane In3                            x1
+  only A: zone       GND plane In6                            x1
+  only A: zone       GND top                                  x1
+  only B: segment    +2V5_SMP                                 x17
+  only B: segment    +3V3                                     x32
+  only B: segment    +3V3_DLY                                 x14
+  only B: segment    +3V3_PLL                                 x10
+  only B: segment    +5V_HEAT                                 x9
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x16
+  only B: segment    GND                                      x6
+  only B: via        +3V3                                     x6
+  only B: via        +3V3_PLL                                 x1
+  only B: via        /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: via        GND                                      x2
+  only B: zone       +3V3 In4.Cu                              x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND plane                                x1
+  only B: zone       GND plane In3                            x1
+  only B: zone       GND plane In6                            x1
+  only B: zone       GND top                                  x1

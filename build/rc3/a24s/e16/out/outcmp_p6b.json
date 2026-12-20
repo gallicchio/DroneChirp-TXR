@@ -1,0 +1,112 @@
+{
+ "rows": [
+  {
+   "net": "+2V5_SMP",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "+3V3",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 1
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_MUX_P",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/REF_MON_N",
+   "crosses": true,
+   "only_base": 7,
+   "only_new": 2
+  },
+  {
+   "net": "/REF_MON_P",
+   "crosses": true,
+   "only_base": 4,
+   "only_new": 2
+  },
+  {
+   "net": "/RX2_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/RX2_P",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ISNS_SMP",
+   "crosses": true,
+   "only_base": 3,
+   "only_new": 0
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+   "crosses": true,
+   "only_base": 17,
+   "only_new": 1
+  },
+  {
+   "net": "GND",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U104-OUT0_N)",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U104-OUT0_P)",
+   "crosses": true,
+   "only_base": 30,
+   "only_new": 3
+  },
+  {
+   "net": "Net-(U104-OUT1_N)",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U104-OUT1_P)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 2
+  }
+ ],
+ "violations": 0,
+ "cross": [
+  "+2V5_SMP",
+  "+3V3",
+  "+3V3_DLY",
+  "+3V3_PLL",
+  "+5V_HEAT",
+  "/GNSS: front ends, samplers, RX muxes/G0_MUX_P",
+  "/GNSS_EN",
+  "/PMCU_SCL",
+  "/PMCU_SDA",
+  "/REF_MON_N",
+  "/REF_MON_P",
+  "/RX2_N",
+  "/RX2_P",
+  "/Signal: clock, retiming, output chains/DLY_LDO_NR",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ISNS_SMP",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+  "GND",
+  "Net-(U104-OUT0_N)",
+  "Net-(U104-OUT0_P)",
+  "Net-(U104-OUT1_N)",
+  "Net-(U104-OUT1_P)"
+ ]
+}

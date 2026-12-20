@@ -1,0 +1,33 @@
+## check4 p4c: board 728e04193755, base ff206d00 ff206d00b311
+nets 1118 in pieces 418
+nets 1118 in pieces 417
+## E14 targets (+3V3_RF pieces; DCLK nets)
+  +3V3_RF held pieces 1; in the main piece: U1405.5:y U1405.7:y C1437.1:y U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: 
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+  +3V3_RF base pieces 3; in the main piece: U1405.5:n U1405.7:n C1437.1:n U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: C1437.1 | U1405.5 U1405.7
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+## detector nets (e14/dclk.py), held
+  DCLK_AC      0.92 mm (F.Cu 0.92), 0 vias
+  DCLK_T       0.66 mm (F.Cu 0.66), 1 vias
+  DCLK_IN      1.09 mm (B.Cu 1.09), 0 vias
+  DCLK_VINM    1.96 mm (B.Cu 1.96), 0 vias
+  DCLK_DECL   35.48 mm (B.Cu 8.92 In2.Cu 18.62 In5.Cu 7.94), 4 vias
+  DCLK_CRMS    1.36 mm (B.Cu 1.36), 0 vias
+  DCLK_DECLR   0.00 mm (), 0 vias
+  DET_CLK      0.72 mm (B.Cu 0.72), 0 vias
+  5 GHz path R1429.2 -> U1405.1 (DCLK_T + DCLK_IN copper): 1.75 mm, 1 vias
+## detector nets (e14/dclk.py), base

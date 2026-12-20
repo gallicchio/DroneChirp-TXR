@@ -6843,3 +6843,36 @@ Agent 25. build/rc3/a24s/e19/E19_DESIGN.md (fd0bc183) and patches/e19_fast_gap_d
   - Clocks get no exemption there.
 - **Next:** one flag-on plan build at 0.5 mm. It reports lane refusals, time and memory, pairgap, (b)/(c) against the
   base, and the lane-match and skew rows. A routed campaign follows under a pass rule set beforehand.
+
+## 2026-12-19 17:05 - E16 test 3 (dogleg under containment): locality and the dogleg's target pass, (b) fails inside a box; the box-growth rule
+
+Agent 24, run p3c: v6 (e16_local_v6.patch 620d3efc) plus dg/patches/dogleg_net.patch, cfg t3v4_dogleg.json, dump p1c.
+- **v6-v9 came out of test 4's first build:**
+  - lanes are held whole unless a lane net's pad changes or the net is released;
+  - searches keep to the boxes plus 0.3 mm round each cut end;
+  - pours are matched without name or number;
+  - v8 sets the lane clearance to the router's 0.16;
+  - v9 changes logging only.
+- **Locality: PASS.** 0 violations. Outside the boxes, 0 items are only in the base. 1 is only in test 3: a join stub
+  on a box-crossing net, which is allowed. One +3V3_PLL fill vertex differs by under a micron (the refill).
+- **The dogleg's target: met.** RAIL PLAN LEFT +3V3_RF goes 5 -> 3, with U712.6 and U812.6 joined. +3V3 goes 6 -> 4.
+- **Noise floor:** 475 MISMATCH rows above test 2's floor. 451 of them are +3V3 re-lays by rail_pass and
+  plan_and_route, 25-74 mm from the boxes. That is what containment stops: the flip-flopping's mechanism, measured.
+- **(c) PASS** (417 nets / 755 links, as the base). **pairgap PASS** (0 runs).
+- **(b) FAIL:** a new connection_width of 0.1146 mm at U412.16 (+3V3_RF B.Cu), inside box 1. The full re-lay plan
+  doesn't have it.
+- **Test 4 so far** (v7, p4c): locality 0 violations; +3V3_RF 2 -> 0 pieces (site D's aim); e14e's OUT0/OUT3 In2
+  run is gone; (b) has 1 new item inside the box. The v8 re-run is pending.
+- **p6b/p6c release demo:**
+  - Without held lanes, SMP_FBPG is laid locally at 16.2 mm, against the 98.7 mm ring.
+  - With lanes held, 4.1 mm is laid and the router has 1 join left.
+
+**Ruled:**
+- **(b) inside a box stays a fail.** It is a defect of the change, never waived.
+- **The cause is found first:** the pass, and what the copper narrows against.
+- **Box-growth rule:**
+  - If held copper just outside a box causes the defect, that box may grow once, to cover the item plus 1.5 mm,
+    logged in the cfg with the reason.
+  - If the change's own copper causes it, the change is fixed.
+  - No second growth without a ruling.
+- **The installed patch version** must pass tests 1 and 2 on its exact md5.

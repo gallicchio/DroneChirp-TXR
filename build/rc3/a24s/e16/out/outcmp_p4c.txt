@@ -1,0 +1,50 @@
+boards: base /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4c/DroneChirp-ECP5.kicad_pcb (14195 items); 1 boxes: [70.885 152.812 84.498 168.739]
+out items: base 12102, new 12104; only base 8 ({'segment': 8}), only new 10 ({'segment': 10})
+footprints and graphics (whole): only base 17 ({'footprint': 17}), only new 17 ({'footprint': 17})
+   only base: footprint R122
+   only base: footprint U1405
+   only base: footprint R1431
+   only base: footprint C1435
+   only base: footprint R1430
+   only base: footprint C1436
+   only base: footprint C132
+   only base: footprint C134
+   only base: footprint C721
+   only base: footprint C1474
+   only new: footprint R122
+   only new: footprint U1405
+   only new: footprint R1431
+   only new: footprint C1435
+   only new: footprint R1430
+   only new: footprint C1436
+   only new: footprint C132
+   only new: footprint C134
+   only new: footprint C721
+   only new: footprint C1474
+out zones with the same outline: 534; of them with a different fill: 1
+   fill differs: +3V3_DLY In4.Cu (net +3V3_DLY)
+nets that cross a box edge: +2V5_CML +2V5_SMP +3V3 +3V3_PLL +3V3_RF CLK_S0_N DLY_OUT_N DLY_OUT_P G1_D G1_VT GND LOOP0_N LOOP0_P Net-(U102-RFoutAM) Net-(U102-RFoutAP) Net-(U103-CLK) Net-(U103-CLK_N) Net-(U103-Q2) Net-(U103-Q2_N) Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) Net-(U104-OUT3_N) Net-(U104-OUT3_P) PPS_GPSDO REF_MON_N REF_MON_P RX2_N RX2_P RX_SEL TX_EN
+  crossing  +2V5_CML                           only base   8, only new   2
+      base segment B.Cu (69.7000, 166.8000)-(68.6000, 165.7000) w 0.800
+      base segment B.Cu (81.1607, 170.6607)-(80.1000, 169.6000) w 0.800
+      base segment B.Cu (76.5000, 169.1000)-(75.0000, 169.1000) w 0.800
+      base segment B.Cu (80.1000, 169.4000)-(79.8000, 169.1000) w 0.800
+      base segment B.Cu (78.3000, 169.1000)-(76.5000, 169.1000) w 0.800
+      base segment B.Cu (80.1000, 169.6000)-(80.1000, 169.4000) w 0.800
+      new segment B.Cu (81.1607, 170.6607)-(80.8910, 170.3910) w 0.800
+      new segment B.Cu (68.6000, 163.7518)-(68.6000, 163.6000) w 0.800
+  crossing  CLK_S0_N                           only base   0, only new   1
+      new segment F.Cu (70.8500, 157.0750)-(70.8500, 156.4750) w 0.200
+  crossing  DLY_OUT_N                          only base   0, only new   1
+      new segment In5.Cu (76.3645, 183.2439)-(76.3645, 183.1939) w 0.120
+  crossing  DLY_OUT_P                          only base   0, only new   1
+      new segment In5.Cu (76.6355, 183.3561)-(76.6355, 183.3061) w 0.120
+  crossing  GND                                only base   0, only new   4
+      new segment F.Cu (84.7500, 154.2500)-(84.7500, 154.1980) w 0.150
+      new segment B.Cu (70.6000, 157.7350)-(70.6000, 157.8850) w 0.250
+      new segment B.Cu (70.8082, 159.4131)-(70.6000, 159.0000) w 0.250
+      new segment B.Cu (70.6000, 158.3395)-(70.6000, 159.0000) w 0.250
+  crossing  Net-(U103-Q2_N)                    only base   0, only new   1
+      new segment F.Cu (70.7500, 162.1397)-(70.7500, 161.8398) w 0.200
+in items (meeting a box): base {'segment': 416, 'via': 60, 'zone': 74}, new {'segment': 475, 'via': 57, 'zone': 62}
+VIOLATIONS (out items of nets that do not cross a box edge): 0

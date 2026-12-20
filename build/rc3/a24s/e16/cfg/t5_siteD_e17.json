@@ -1,0 +1,48 @@
+{
+ "_note": "TEST 5 DRAFT (not run): site D + E17 (timing corridors + local-detour cap, both on: DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0). Boxes, KiCad page mm (board frame + (30, 97)): [0] site D (every e14_siteD_place pad + 1.5 mm, as test 4); [1] Q2 lane 1, [2] LOOP1, [3] SQ_N, [4] CLK_SM: each corridor's own box from timing_corridors.json c06202ca; [5] U1419 (TPS7A94) with R1402/R1403, SMP_FBPG and ISNS_SMP released (ISNS_SMP's 10 pads all lie in the box: refused as a dangling cut otherwise, p6a)",
+ "boxes": [
+  [
+   70.885,
+   152.812,
+   84.498,
+   168.739
+  ],
+  [
+   75.2,
+   169.63,
+   84.0,
+   199.3
+  ],
+  [
+   84.25,
+   155.05,
+   93.9,
+   164.25
+  ],
+  [
+   69.85,
+   180.25,
+   76.65,
+   188.25
+  ],
+  [
+   71.2,
+   195.4,
+   77.72,
+   201.1
+  ],
+  [
+   60.5,
+   114.5,
+   71.5,
+   126.0
+  ]
+ ],
+ "code_md5": "beefeca70fe0bb4c583b4ef79788a43b",
+ "dump": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json",
+ "dump_md5": "593286532e509d10467b3eceec3f8bb6",
+ "release": [
+  "SMP_FBPG",
+  "ISNS_SMP"
+ ]
+}

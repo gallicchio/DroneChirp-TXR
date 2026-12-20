@@ -1,0 +1,159 @@
+{
+ "rows": [
+  {
+   "net": "+2V5_CML",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 2
+  },
+  {
+   "net": "+2V5_SMP",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "+3V3_PLL",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "+3V3_RF",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Bands: the four-band filter banks and their switches/ROW_BD_IN",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/PLL_CSB",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/REF_MON_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/REF_MON_P",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/RX2_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/RX2_P",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 3
+  },
+  {
+   "net": "/RX_SEL",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_OUT_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_OUT_P",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "GND",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "Net-(U104-OUT0_N)",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U104-OUT0_P)",
+   "crosses": true,
+   "only_base": 24,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U104-OUT1_N)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U104-OUT1_P)",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U104-OUT3_N)",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U104-OUT3_P)",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  }
+ ],
+ "violations": 3,
+ "cross": [
+  "+2V5_CML",
+  "+2V5_SMP",
+  "+3V3",
+  "+3V3_PLL",
+  "+3V3_RF",
+  "/CLK_S0_N",
+  "/GNSS: front ends, samplers, RX muxes/G1_D",
+  "/GNSS: front ends, samplers, RX muxes/G1_VT",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_N",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_P",
+  "/PPS_GPSDO",
+  "/REF_MON_N",
+  "/REF_MON_P",
+  "/RX2_N",
+  "/RX2_P",
+  "/RX_SEL",
+  "/Signal: clock, retiming, output chains/DLY_OUT_N",
+  "/Signal: clock, retiming, output chains/DLY_OUT_P",
+  "/TX_EN",
+  "GND",
+  "Net-(U102-RFoutAM)",
+  "Net-(U102-RFoutAP)",
+  "Net-(U103-CLK)",
+  "Net-(U103-CLK_N)",
+  "Net-(U103-Q2)",
+  "Net-(U103-Q2_N)",
+  "Net-(U104-OUT0_N)",
+  "Net-(U104-OUT0_P)",
+  "Net-(U104-OUT1_N)",
+  "Net-(U104-OUT1_P)",
+  "Net-(U104-OUT3_N)",
+  "Net-(U104-OUT3_P)"
+ ]
+}

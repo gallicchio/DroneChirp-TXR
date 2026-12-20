@@ -1,0 +1,96 @@
+boards: base ../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new runs/p4/DroneChirp-ECP5.kicad_pcb (14068 items); 1 boxes: [70.885 152.812 84.498 168.739]
+out items: base 12102, new 12092; only base 38 ({'via': 1, 'segment': 37}), only new 28 ({'segment': 27, 'via': 1})
+footprints and graphics (whole): only base 17 ({'footprint': 17}), only new 17 ({'footprint': 17})
+   only base: footprint R122
+   only base: footprint U1405
+   only base: footprint R1431
+   only base: footprint C1435
+   only base: footprint R1430
+   only base: footprint C1436
+   only base: footprint C132
+   only base: footprint C134
+   only base: footprint C721
+   only base: footprint C1474
+   only new: footprint R122
+   only new: footprint U1405
+   only new: footprint R1431
+   only new: footprint C1435
+   only new: footprint R1430
+   only new: footprint C1436
+   only new: footprint C132
+   only new: footprint C134
+   only new: footprint C721
+   only new: footprint C1474
+out zones with the same outline: 534; of them with a different fill: 1
+   fill differs: +3V3_DLY In4.Cu (net +3V3_DLY)
+nets that cross a box edge: +2V5_CML +2V5_SMP +3V3 +3V3_PLL +3V3_RF CLK_S0_N DLY_OUT_N DLY_OUT_P G1_D G1_VT GND LOOP0_N LOOP0_P Net-(U102-RFoutAM) Net-(U102-RFoutAP) Net-(U103-CLK) Net-(U103-CLK_N) Net-(U103-Q2) Net-(U103-Q2_N) Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) Net-(U104-OUT3_N) Net-(U104-OUT3_P) PPS_GPSDO REF_MON_N REF_MON_P RX2_N RX2_P RX_SEL TX_EN
+  crossing  +2V5_CML                           only base   5, only new   2
+      base segment B.Cu (69.7000, 166.8000)-(68.6000, 165.7000) w 0.800
+      base segment B.Cu (76.5000, 169.1000)-(75.0000, 169.1000) w 0.800
+      base segment B.Cu (78.3000, 169.1000)-(76.5000, 169.1000) w 0.800
+      base segment B.Cu (79.8000, 169.1000)-(78.3000, 169.1000) w 0.800
+      base segment B.Cu (68.6000, 165.7000)-(68.6000, 163.6000) w 0.800
+      new segment B.Cu (80.0000, 168.8000)-(80.3000, 168.8000) w 0.600
+      new segment B.Cu (68.6000, 163.7518)-(68.6000, 163.6000) w 0.800
+  crossing  +2V5_SMP                           only base   1, only new   0
+      base via (80.9000, 152.6000)
+  crossing  +3V3_PLL                           only base   0, only new   1
+      new segment F.Cu (72.7000, 168.8000)-(72.3000, 168.8000) w 0.200
+  crossing  +3V3_RF                            only base   0, only new   1
+      new segment In4.Cu (80.5000, 169.0000)-(77.8000, 169.0000) w 0.300
+  VIOLATION ROW_BD_IN                          only base   0, only new   1
+      new segment F.Cu (84.5000, 165.7500)-(84.5000, 169.0390) w 0.290
+  VIOLATION PLL_CSB                            only base   0, only new   2
+      new segment F.Cu (70.7500, 169.0390)-(70.7500, 168.3750) w 0.150
+      new segment F.Cu (70.7500, 169.0625)-(70.7500, 168.3750) w 0.150
+  crossing  REF_MON_N                          only base   0, only new   2
+      new segment In5.Cu (74.9355, 181.9939)-(74.9355, 182.0439) w 0.120
+      new segment In5.Cu (73.2355, 149.7561)-(73.2355, 149.8062) w 0.120
+  crossing  REF_MON_P                          only base   0, only new   2
+      new segment In5.Cu (72.9645, 149.6439)-(72.9645, 149.6942) w 0.120
+      new segment In5.Cu (74.6645, 182.1061)-(74.6645, 182.1561) w 0.120
+  crossing  RX2_N                              only base   0, only new   2
+      new segment In2.Cu (69.8355, 149.1439)-(69.8709, 149.1793) w 0.120
+      new segment In2.Cu (80.3355, 191.3855)-(80.3355, 191.4355) w 0.120
+  crossing  RX2_P                              only base   5, only new   3
+      base segment In2.Cu (65.1430, 118.3750)-(65.1430, 118.7250) w 0.120
+      base segment In2.Cu (65.2645, 118.7250)-(65.2645, 137.3561) w 0.120
+      base segment In2.Cu (65.2645, 99.7439)-(65.2645, 118.3750) w 0.120
+      base segment In2.Cu (65.2645, 118.3750)-(65.1430, 118.3750) w 0.120
+      base segment In2.Cu (65.1430, 118.7250)-(65.2645, 118.7250) w 0.120
+      new segment In2.Cu (80.0645, 191.3855)-(80.0645, 191.4355) w 0.120
+      new segment In2.Cu (69.5645, 149.2561)-(69.5999, 149.2915) w 0.120
+      new segment In2.Cu (65.2645, 99.7439)-(65.2645, 137.3561) w 0.120
+  crossing  RX_SEL                             only base   0, only new   1
+      new segment In2.Cu (75.0000, 152.8000)-(78.7000, 152.8000) w 0.150
+  crossing  DLY_OUT_N                          only base   0, only new   1
+      new segment In5.Cu (76.3645, 183.2439)-(76.3645, 183.1939) w 0.120
+  crossing  DLY_OUT_P                          only base   0, only new   1
+      new segment In5.Cu (76.6355, 183.3561)-(76.6355, 183.3061) w 0.120
+  crossing  GND                                only base   0, only new   3
+      new segment F.Cu (74.7000, 152.5200)-(74.7021, 152.5120) w 0.250
+      new segment F.Cu (78.5300, 152.7500)-(78.5452, 152.5120) w 0.250
+      new via (84.9500, 161.5000)
+  crossing  Net-(U104-OUT0_N)                  only base   0, only new   1
+      new segment In5.Cu (77.5645, 142.7062)-(77.5645, 142.6561) w 0.120
+  crossing  Net-(U104-OUT0_P)                  only base  24, only new   1
+      base segment In5.Cu (78.0855, 150.9750)-(78.0855, 150.6250) w 0.120
+      base segment In5.Cu (78.2855, 149.4750)-(78.2855, 149.1250) w 0.120
+      base segment In5.Cu (78.2855, 148.7250)-(78.2855, 148.3750) w 0.120
+      base segment In5.Cu (77.8355, 150.9750)-(78.0855, 150.9750) w 0.120
+      base segment In5.Cu (77.8355, 147.9750)-(78.2855, 147.9750) w 0.120
+      base segment In5.Cu (77.8355, 148.3750)-(77.8355, 147.9750) w 0.120
+      new segment In5.Cu (77.8355, 142.5940)-(77.8355, 142.5439) w 0.120
+  crossing  Net-(U104-OUT1_N)                  only base   1, only new   1
+      base segment In2.Cu (79.2645, 152.7561)-(79.2645, 149.2561) w 0.120
+      new segment In2.Cu (79.2645, 149.3061)-(79.2645, 149.2561) w 0.120
+  crossing  Net-(U104-OUT1_P)                  only base   2, only new   1
+      base segment In2.Cu (84.5000, 161.7000)-(84.5000, 161.2000) w 0.120
+      base segment In2.Cu (79.5355, 152.6439)-(79.5355, 149.1439) w 0.120
+      new segment In2.Cu (79.5355, 149.1939)-(79.5355, 149.1439) w 0.120
+  crossing  Net-(U104-OUT3_N)                  only base   0, only new   1
+      new segment In5.Cu (80.1645, 146.0940)-(80.1645, 146.0439) w 0.120
+  crossing  Net-(U104-OUT3_P)                  only base   0, only new   1
+      new segment In5.Cu (80.4355, 146.2062)-(80.4355, 146.1561) w 0.120
+in items (meeting a box): base {'segment': 416, 'via': 60, 'zone': 74}, new {'segment': 396, 'via': 57, 'zone': 26}
+VIOLATIONS (out items of nets that do not cross a box edge): 3

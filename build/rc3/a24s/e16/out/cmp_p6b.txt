@@ -1,0 +1,81 @@
+items: A 14149, B 14026
+  segment        A   9474  B   9394
+  via            A   2570  B   2557
+  zone           A    608  B    578
+only in A: 267 items; only in B: 144 items
+  only A: segment    +2V5_SMP                                 x25
+  only A: segment    +3V3                                     x15
+  only A: segment    +3V3_DLY                                 x13
+  only A: segment    +3V3_PLL                                 x10
+  only A: segment    +5V_HEAT                                 x8
+  only A: segment    /GNSS: front ends, samplers, RX muxes/G0 x1
+  only A: segment    /GNSS_EN                                 x2
+  only A: segment    /PMCU_SCL                                x1
+  only A: segment    /PMCU_SDA                                x1
+  only A: segment    /REF_MON_N                               x10
+  only A: segment    /REF_MON_P                               x8
+  only A: segment    /RX2_N                                   x1
+  only A: segment    /RX2_P                                   x5
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x12
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x25
+  only A: segment    Net-(U104-OUT0_N)                        x10
+  only A: segment    Net-(U104-OUT0_P)                        x35
+  only A: segment    Net-(U104-OUT1_N)                        x11
+  only A: segment    Net-(U104-OUT1_P)                        x11
+  only A: via        +2V5_SMP                                 x1
+  only A: via        +3V3                                     x4
+  only A: via        +3V3_PLL                                 x1
+  only A: via        /GNSS_EN                                 x1
+  only A: via        /REF_MON_N                               x2
+  only A: via        /REF_MON_P                               x1
+  only A: via        /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: via        GND                                      x3
+  only A: via        Net-(U104-OUT0_N)                        x2
+  only A: via        Net-(U104-OUT0_P)                        x2
+  only A: via        Net-(U104-OUT1_N)                        x2
+  only A: via        Net-(U104-OUT1_P)                        x2
+  only A: zone       +3V3 In4.Cu                              x1
+  only A: zone       ANTIPAD:Net-(U104-OUT0_N)                x6
+  only A: zone       ANTIPAD:Net-(U104-OUT0_P)                x6
+  only A: zone       ANTIPAD:Net-(U104-OUT1_N)                x6
+  only A: zone       ANTIPAD:Net-(U104-OUT1_P)                x12
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only B: segment    +2V5_SMP                                 x15
+  only B: segment    +3V3                                     x17
+  only B: segment    +3V3_DLY                                 x18
+  only B: segment    +3V3_PLL                                 x10
+  only B: segment    +5V_HEAT                                 x8
+  only B: segment    /GNSS: front ends, samplers, RX muxes/G0 x2
+  only B: segment    /GNSS_EN                                 x5
+  only B: segment    /PMCU_SCL                                x3
+  only B: segment    /PMCU_SDA                                x3
+  only B: segment    /REF_MON_N                               x2
+  only B: segment    /REF_MON_P                               x2
+  only B: segment    /RX2_N                                   x2
+  only B: segment    /RX2_P                                   x2
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x10
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x10
+  only B: segment    GND                                      x5
+  only B: segment    Net-(U104-OUT0_N)                        x2
+  only B: segment    Net-(U104-OUT0_P)                        x3
+  only B: segment    Net-(U104-OUT1_N)                        x2
+  only B: segment    Net-(U104-OUT1_P)                        x2
+  only B: via        +3V3                                     x2
+  only B: via        +3V3_PLL                                 x1
+  only B: via        /GNSS_EN                                 x1
+  only B: via        /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: via        /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: via        GND                                      x2
+  only B: zone       +3V3 In4.Cu                              x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND plane                                x1
+  only B: zone       GND plane In3                            x1
+  only B: zone       GND plane In6                            x1
+  only B: zone       GND top                                  x1
