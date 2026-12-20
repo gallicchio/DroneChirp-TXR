@@ -7516,3 +7516,36 @@ epaudit_e20.py 740e19cb.
 because site D's placement is in E21), plus a G0_INJ corridor.
 - The G0_INJ corridor is generated from E11 s4's path, with a one-box cfg round the closure at (25.10, 53.70).
 - It gets corrbox on ff206d00 before E21.
+
+## 2026-12-19 23:02 - judge21 db84c45f is the set rule; E21's corridor table 64932173, with G0_INJ held at the pair's width
+
+Agent 24.
+
+**judge21 db84c45f** (e16/seeds/judge21.py) is the set rule.
+- Pairgap coverage reads fastgap.GROUPS (21 groups, the same as E19's pairgap) and fastgap_exempt.json.
+  - A run is covered unless both its groups are an exempt field's own and its box meets the field rectangle.
+  - Covered runs: none above -35 dB, and a table-edge '>' fails.
+  - Uncovered runs, and runs in the F/B length-rule pass, must be no worse than the batch's same seed, by groups and
+    layer.
+- Missing leg lines or pairgap rows give INCOMPLETE (tested).
+
+**The G0_INJ corridor** ("GEN INJ0 box 0", from E11 s4, one-box cfg e21_g0inj_box.json 0dda92d8).
+- At E11's track width it does not cover CML-W's via at (25.10, 53.70): it sits 0.50 mm away and refuses only within
+  0.46 mm.
+- The pair-grid channel between J702.2 and that via is 0.525 mm. A coupled pair needs 0.74 mm.
+- **Ruled:** the corridor's G0_INJ track lines are held at the pair's reach (e16/corrpair.py 8a39d000;
+  fastgap.PAIR_REACH).
+  - It then refuses the CML-W via, 3 +3V3 tracks, a +3V3 via, and 1 GND track with 3 GND vias, all power- or
+    plan-pass copper.
+  - The jumper search has free drop points 0.8-1.4 mm north.
+
+**E21's table** (gen11/timing_corridors_e21.json 64932173) is 8b0215a2 plus GEN INJ0 box 0.
+- All 67 anchors stand on ff206d00, and none is on a site D part.
+- **corrbox:**
+  - LOOP1 refuses 11 +3V3 B.Cu tracks;
+  - SQ_N refuses one +3V3_RF via;
+  - GEN INJ1 box 0 refuses one DCLK_DECL track;
+  - G0_INJ refuses as above;
+  - the rest refuse nothing.
+- **A plan pre-check** (loc11 with corridors on, nothing else) reports the CML-W jumper, +2V5_CML whole, the hold
+  lines, new pieces and the re-lays, before E21's series is built.

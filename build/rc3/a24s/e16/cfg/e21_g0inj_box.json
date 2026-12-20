@@ -1,0 +1,4 @@
+{
+ "note": "E21 (pod agent 24, 2026-12-19; DECISIONS ~23:xx item 2): one box round G0_INJ's closure on the base plan, the +2V5_CML CML-W jumper's via at board (25.10, 53.70), for gencorr.py only (no containment run uses it). Page mm (board + (30, 97)): board (21.5, 52.5)-(29.5, 57.0), E11 s4's G0_INJP In5 / G0_INJN In2 lines there (22.3-28.3, 53.75-56.5) and the via.",
+ "boxes": [[51.5, 149.5, 59.5, 154.0]]
+}

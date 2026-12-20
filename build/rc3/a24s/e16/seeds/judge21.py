@@ -2,8 +2,9 @@
 E21 pass rule (DECISIONS ~22:xx item 4 and ~23:xx) on the full re-plan's three seeds (s4, s5, s6 in that order), each
 against the batch's same seed (agent 23's e12 campaign, read only), from collect21.sh's reports out/collect21_NAME.txt.
 A seed not collected, or a criterion whose input line is missing, makes the verdict INCOMPLETE: nothing measured never
-passes.  Exit 0 PASS, 1 FAIL, 2 INCOMPLETE.  The bounds the coordinator ruled at ~23:xx (IN4 jumpers, epaudit, counted
-gate items, LANE GUARD) are marked "ruled"; "reported, no bound" lines gate nothing (E18's pours, the lane gate, tune).
+passes.  Exit 0 PASS, 1 FAIL, 2 INCOMPLETE.  Set by the coordinator (DECISIONS ~23:xx: IN4 jumpers, epaudit, counted gate
+items, LANE GUARD, pairgap by E19's router-gap coverage); "reported, no bound" lines gate nothing (E18's pours, the lane
+gate, tune).  Missing input lines (a seed's E6 legs among them) make it INCOMPLETE, never PASS.
 If a criterion fails: bisect by turning off that area's flags (the rule is not re-cut)."""
 import re, statistics, sys, os, json
 A = "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s"
@@ -145,6 +146,15 @@ def seed(name, s):
     if not seg:
         r["missing"].append("pairgap file")
     r["pg_exit"] = num(r"pairgap \(e19 \w+\) exit (\d+)", t, f=int)
+    # (DECISIONS ~23:xx ruling 1) the runs themselves, from E19's JSON reports: the seed's and the batch's same seed's
+    pj, pjb = A + "/e16/pg19/pairgap_%s.json" % name, A + "/e16/pg19/pairgap_b%d.json" % s
+    r["pgj"] = json.load(open(pj))[0] if os.path.exists(pj) else None
+    r["pgjb"] = json.load(open(pjb))[0] if os.path.exists(pjb) else None
+    need("pairgap json", r["pgj"])
+    need("pairgap json (batch)", r["pgjb"])
+    for lab, e in (("pairgap runs listed", r["pgj"]), ("pairgap runs listed (batch)", r["pgjb"])):
+        if e is not None and sum(p["runs"] for p in e["pairs"]) != sum(len(p["worst"]) for p in e["pairs"]):
+            r["missing"].append(lab)        # a pair's runs not all listed: its runs cannot be judged one by one
     return r
 
 
@@ -171,6 +181,62 @@ if any(inc.values()):
 
 k = lambda f: sum(1 for s in S if f(R[s]))
 res = []                                             # (area, name, ok, per-seed values)
+
+
+# (DECISIONS ~23:xx ruling 1) E19's router gap (gen/fastgap.py, DRONECHIRP_FAST_GAP) keeps two different fast groups
+# apart on one layer; pairgap.py measures exactly those groups (its G = fastgap.GROUPS, 21 groups, checked 2026-12-19),
+# so a counted run is covered unless it lies in an exempt field and both its groups are that field's (there the router
+# lets them sit at the grid's clearance).  Fields: e19/fastgap_exempt.json's groups, the region from the report's own
+# "fields" (courtyard box grown by the margin; a rectangle, so a run near a rounded corner is taken as inside).  A run
+# outside the field (the SerDes escapes past U1001's field included) is covered by the same test.
+FG_EXEMPT = A + "/e19/fastgap_exempt.json"
+FIELD_G = {e["name"]: set(e["groups"]) for e in json.load(open(FG_EXEMPT))["exempt"]}
+
+
+def pg_field(w, e):
+    for f in e.get("fields", []):
+        g = FIELD_G.get(f["name"])
+        if g and w["gA"] in g and w["gB"] in g:
+            x0, y0, x1, y1 = f["box"]
+            m, b = f["margin"], w["box"]
+            if b[0] <= x1 + m and b[2] >= x0 - m and b[1] <= y1 + m and b[3] >= y0 - m:
+                return f["name"]
+    return None
+
+
+def pg_runs(e, sec):
+    return [w for p in e["pairs"] for w in p["worst"]] if sec == "pairs" else list(e.get(sec, []))
+
+
+def pg_key(w):
+    return (tuple(sorted((w["gA"], w["gB"]))), w["layer"])
+
+
+def pg_txt(w):
+    return "%s/%s %s %.2f mm at %.3f: %s%.1f dB" % (w["gA"], w["gB"], w["layer"], w["length"], w["gap"], w.get("db_mark", ""),
+                                                  w["db"])
+
+
+def pg_covered_bad(r):
+    return [pg_txt(w) for w in pg_runs(r["pgj"], "pairs")
+            if not pg_field(w, r["pgj"]) and (w["db"] > PG_DB or w.get("db_mark") == ">")]
+
+
+def pg_vs_batch(r, sec):
+    """runs of `sec` (the counted pass's uncovered runs, or the F/B rule's runs) worse than the batch's same seed: a
+    run whose groups and layer the batch's same seed has no run of, or whose estimate is above the batch's worst there"""
+    bw = {}
+    for w in pg_runs(r["pgjb"], sec):
+        if sec == "fb_long" or pg_field(w, r["pgjb"]):
+            bw[pg_key(w)] = max(bw.get(pg_key(w), -1e9), w["db"])
+    bad = []
+    for w in pg_runs(r["pgj"], sec):
+        if sec == "pairs" and not pg_field(w, r["pgj"]):
+            continue
+        b = bw.get(pg_key(w))
+        if b is None or w["db"] > b + 1e-9 or w.get("db_mark") == ">":
+            bad.append("%s (batch %s)" % (pg_txt(w), "none" if b is None else "%.1f dB" % b))
+    return bad
 
 
 def ep_bad(r):
@@ -275,8 +341,12 @@ for tg in RF_TARGETS:
 # pairgap
 res.append(("pairgap", "E19 counted run length below the batch's same seed, every seed",
             k(lambda r: r["pg_mm"] < r["pg_mm_b"] and r["pg_exit"] in (0, 1)) == 3, [(R[s]["pg_mm"], R[s]["pg_mm_b"]) for s in S]))
-res.append(("pairgap", "[proposed] no counted run's estimated coupling above %.0f dB (the counted pass; F/B rule runs reported), every seed" % PG_DB,
-            k(lambda r: r["pg_db"] is not None and all(x <= PG_DB for x in r["pg_db"])) == 3, [max(R[s]["pg_db"]) if R[s]["pg_db"] else None for s in S]))
+res.append(("pairgap", "counted pass, runs E19's router gap covers: none above %.0f dB (a table-edge '>' reading fails), every seed" % PG_DB,
+            k(lambda r: not pg_covered_bad(r)) == 3, [pg_covered_bad(R[s]) for s in S]))
+res.append(("pairgap", "counted pass, runs it does not cover (an exempt field's own groups in the field): no worse than the batch's same seed",
+            k(lambda r: not pg_vs_batch(r, "pairs")) == 3, [pg_vs_batch(R[s], "pairs") for s in S]))
+res.append(("pairgap", "F/B length-rule pass: every run no worse than the batch's same seed (same groups and layer)",
+            k(lambda r: not pg_vs_batch(r, "fb_long")) == 3, [pg_vs_batch(R[s], "fb_long") for s in S]))
 # E6
 res.append(("E6", "the six E6 legs whole (four.py), every seed",
             k(lambda r: all(w == "WHOLE" for _, w in r["legs"]) and not r["four_bad"]) == 3,
@@ -303,7 +373,10 @@ for s in S:
     print("  s%d LANE GUARD already a rail's pour (E18; release item): %s total %s, batch %s; per lane: %s" % (
         s, "", g[1] if g else None, gb[1] if gb else None,
         " ".join("%s %d|%s" % (ln, c, plb.get(ln, 0)) for ln, c in sorted(set(pl.items()) | {(x, 0) for x in plb if x not in pl}))))
-    print("  s%d pairgap F/B length rule runs (reported): %s" % (s, "; ".join("%.1f dB %s" % x for x in r["pg_fb"]) or "none"))
+    print("  s%d pairgap runs: counted %s; F/B rule %s; uncovered (field) %s" % (
+        s, "; ".join(pg_txt(w) for w in pg_runs(r["pgj"], "pairs")) or "none",
+        "; ".join(pg_txt(w) for w in pg_runs(r["pgj"], "fb_long")) or "none",
+        "; ".join(pg_txt(w) for w in pg_runs(r["pgj"], "pairs") if pg_field(w, r["pgj"])) or "none"))
     print("  s%d counted gate items with their causes (gateclass): %s" % (s, "; ".join("%s %s %s" % it for it in r["gitems"]) or "none"))
     print("  s%d IN4 jumpers NOT LAID, listed: seed %s; batch %s" % (s, sorted(n for n, (_, nl) in r["jump"].items() if nl),
                                                                     sorted(n for n, (_, nl) in r["jump_b"].items() if nl)))

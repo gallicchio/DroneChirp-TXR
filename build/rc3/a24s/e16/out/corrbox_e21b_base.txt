@@ -1,0 +1,24 @@
+== LOOP1 (held for power plan): refuses +3V3 track x11: (56.26,58.96)-(58.44,61.14) B.C 0.061 (56.26,58.96)-(58.44,61.14) B.C 0.084 (56.26,58.96)-(58.44,61.14) B.C 0.104 (58.44,61.14)-(59.50,62.20) B.C -0.095 (58.44,61.14)-(59.50,62.20) B.C 0.025 (58.44,61.14)-(59.50,62.20) B.C 0.046 (58.44,61.14)-(59.50,62.20) B.C 0.104 (59.50,62.20)-(59.50,64.50) B.C -0.127 (59.50,62.20)-(59.50,64.50) B.C 0.025 (59.50,64.50)-(61.40,66.40) B.C 0.025 (59.50,64.50)-(61.40,66.40) B.C 0.037; +3V3_RF track x1: (68.50,61.60)-(56.70,61.60) In2 -0.050
+   other nets' pads within CLEAR + 0.10 of a line: R546.1 0.249
+== SQ_N (held for power plan): refuses +3V3_RF via x2: (44.10,87.70)-(44.10,87.70) 0.100 (44.10,87.70)-(44.10,87.70) 0.139
+   other nets' pads within CLEAR + 0.10 of a line: C101.2 0.180 C501.1 0.169 R181.1 0.216 U101.6 0.175 U101.9 0.175
+== CLK_SM (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN LOOP0 box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN LOOP1 box 11 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN SQ box 3 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN CLK_SM box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN CLK_SM box 6 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ1 box 0 (held for power plan): refuses DCLK_DECL track x1: (44.90,56.50)-(49.50,56.50) B.C -0.250
+   other nets' pads within CLEAR + 0.10 of a line: C822.2 0.181 R1406.1 0.208 R819.2 0.232
+== GEN INJ1 box 2 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ1 box 12 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ0 box 0 (held for power plan): refuses +2V5_CML via x1: (25.10,53.70)-(25.10,53.70) 0.065; +3V3 track x3: (23.60,56.70)-(23.90,56.40) B.C -0.225 (23.60,58.60)-(23.60,56.70) B.C 0.058 (23.90,56.40)-(23.90,55.70) B.C -0.084; +3V3 via x3: (22.00,54.80)-(22.00,54.80) 0.065 (22.00,54.80)-(22.00,54.80) 0.131 (22.00,54.80)-(22.00,54.80) 0.156; GND track x1: (23.00,55.70)-(23.40,56.10) F.C 0.151; GND via x4: (23.40,54.20)-(23.40,54.20) 0.131 (23.40,56.10)-(23.40,56.10) 0.051 (23.40,56.10)-(23.40,56.10) 0.131 (24.38,56.77)-(24.38,56.77) 0.122
+   other nets' pads within CLEAR + 0.10 of a line: C1451.1 0.240 J702.2 -0.210
