@@ -4,6 +4,8 @@
 # collect), gates (summary, drc classes), the LOCAL PLAN / TIMING CORRIDOR / LOCAL DETOUR lines, four.py, targets
 # (netpieces_all on the final board), Q2 lane 1's In2 (q2len), LOOP1 and SMP_FBPG (netlen), the timing rows against the
 # batch's same seed (timing_cmp) and pairgap on the routed board against the batch's same seed.
+# (v11, DECISIONS ~21:xx ruling 5) pairgap is E19's: e19/pgdump.py and e19/pairgap.py (7e4a4547, its exempt fields), into
+# pg19/, against the batch's same seed's E19 report pg19/pairgap_b<s>.json.
 s=$1; E=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16; A=$E/..; d=${SEED_DIR:-$E/sde17/DroneChirp-ECP5/build/campaign/e16t5/s$s}; g=$d/gates
 e=$A/e12/camp/build/campaign/e12/s$s; N=${MNAME:-t5s$s}; m=$E/m/$N; B=$d/DroneChirp-ECP5.kicad_pcb
 S="env -u PYTHONHOME -u PYTHONPATH python3"; F='^swig\|Debug\|assert\|webkit\|^ln:'
@@ -34,10 +36,10 @@ echo "  -- the batch's same seed:"; for n in SQ2_P SQ_P SQ_N; do echo -n "  batc
 echo "## timing (lane match and the timing nets' pair_skew rows, against the batch's same seed)"
 $S $E/seeds/timing_cmp.py $e/gates/pair_skew.json $g/pair_skew.json "$N vs e12 s$s"; echo "timing_cmp exit $?"
 echo "## pairgap (routed board) against the batch's same seed"
-$K $E/pg/pgdump.py $B $E/pg/pgdump_$N.json > $E/pg/pgdump_$N.log 2>&1; x=$?; echo "pgdump exit $x: $(tail -1 $E/pg/pgdump_$N.log)"
-$S $E/pg/pairgap.py $E/pg/pgdump_$N.json --json $E/pg/pairgap_$N.json > $E/pg/pairgap_$N.txt; x=$?; echo "pairgap exit $x"
-grep "group pairs" $E/pg/pairgap_$N.txt; echo "  batch s$s: $(grep 'group pairs' $E/pg/pairgap_b$s.txt)"
-$S - $E/pg/pairgap_b$s.json $E/pg/pairgap_$N.json <<'PY'
+$K $A/e19/pgdump.py $B $E/pg19/pgdump_$N.json > $E/pg19/pgdump_$N.log 2>&1; x=$?; echo "pgdump (e19) exit $x: $(tail -1 $E/pg19/pgdump_$N.log)"
+$S $A/e19/pairgap.py $E/pg19/pgdump_$N.json --json $E/pg19/pairgap_$N.json > $E/pg19/pairgap_$N.txt; x=$?; echo "pairgap (e19 $(md5sum < $A/e19/pairgap.py | cut -c1-8)) exit $x"
+grep "group pairs\|coupling (est\|EXEMPT (serdes field):" $E/pg19/pairgap_$N.txt; echo "  batch s$s: $(grep 'group pairs' $E/pg19/pairgap_b$s.txt)"
+$S - $E/pg19/pairgap_b$s.json $E/pg19/pairgap_$N.json <<'PY'
 import json, sys
 for lab, f in (("batch", sys.argv[1]), ("t5", sys.argv[2])):
     e = json.load(open(f))[0]
@@ -45,7 +47,7 @@ for lab, f in (("batch", sys.argv[1]), ("t5", sys.argv[2])):
     print("  SQ in pairgap, %-5s: group mm %s; %d pairs with SQ: %s" % (lab, e["group_mm"].get("SQ"), len(sq),
           "; ".join("%s %.2f mm (%d runs, gap %.3f, %s)" % ("/".join(p["pair"]), p["total"], p["runs"], p["gap"], ",".join(p["layers"])) for p in sq) or "none"))
 PY
-$S - $E/pg/pairgap_b$s.json $E/pg/pairgap_$N.json <<'PY'
+$S - $E/pg19/pairgap_b$s.json $E/pg19/pairgap_$N.json <<'PY'
 import json, sys
 def runs(f):
     out = {}

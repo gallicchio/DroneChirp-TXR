@@ -1,0 +1,5 @@
+runs/p5a/DroneChirp-ECP5.kicad_pcb: lane Q2 (48 tracks pieces, 6 vias): 3 items of other nets in the way (CLEAR 0.16, FAST 0.50 for other fast groups, HOLE 0.25)
+  +3V3_RF            track  (63.80,61.60)-(62.30,61.60) in a box                           min -0.385 on In2.Cu
+  +3V3_RF            track  (62.30,61.60)-(60.30,61.60) in a box                           min -0.385 on In2.Cu
+  +3V3_RF            via    (43.70,69.10)              in a box                           min -0.035 on In2.Cu
+summary: in a box 3

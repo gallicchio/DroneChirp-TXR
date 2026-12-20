@@ -7257,3 +7257,43 @@ Agent 25.
   1. All its accepted patches stacked as one series on 0207c6e with a flag-off identity build. This is the code half
      of the next ECP5 install; E16 v11 and E17 join it once final.
   2. pairs.py's "0 steps" start failure, root-caused.
+
+## 2026-12-19 21:28 - The Q2 path lane accepted; the release order is changing back and forth, so v11b's reserve comes with minimal release and a stop rule
+
+Agent 24.
+
+**The Q2 path lane:**
+- A new "path" lane kind (routes._lane_path) lays a lanes.json lane exactly as drawn, or refuses it and names the
+  blockers.
+- **Geometry** (e16/lanegeom.py, gen11/q2lane.json):
+  - agent 23's option (a) inside the old corridor box (0.5 mm from RX2);
+  - E11 s4's legs elsewhere, with P straight down x 42.25 to stay inside box 0.
+- **Offline:** P 631.7 ps, N 631.8 ps; P 84.57 mm on In2 (E11 84.2); vias 2/4 (N's B.Cu crossover).
+- Lane match before tune needs about 270 ps added to TX1. t5 s4's 101 ps came from Q2 growing after tune, which a
+  fixed lane can't do.
+- Q0 is 302.6 ps on every board, so it stays routed.
+- **Tables:** lanes.json 4a84de7e (sd11 only); timing_corridors 8b0215a2 (Q2's corridor retired; 8 generated).
+- **Boxes:** cfg t5_v11q adds boxes [6]-[12] to cover the lane. The staircase releases 29 base items rather than 51.
+- **Accepted.** N's extra vias go to the release EM check.
+
+**The release order is changing back and forth:**
+- Releasing first split +2V5_SMP (p5a). Releasing after the power passes (v11) splits ISNS_SMP and SQ2_P (p5e).
+  - ISNS_SMP: a GND track the base never lays, plus +2V5_SMP's new way west, box in U1420.10.
+  - SQ2_P: walled in by HEAT3_S4, which now routes inside box 3, grown for release coverage.
+- **Hole count against the base:** p5a has 4 broken nets and 1 piece of copper outside; p5e has 2 broken nets
+  (ISNS_SMP, SQ2_P) and nothing outside. That is progress, but one hole was traded for another.
+
+**Ruled:**
+- **v11b: a released net's base copper inside the boxes within 1 mm of its own pads is reserved** for other nets
+  through the power and plan passes. It is lifted for its own replay, by railplan's crossing lift. Nets in
+  release_drop and moved pads are excluded.
+- **Minimal release:** every released net states why the change needs it. One that doesn't is held, not released.
+- **Stop rule:**
+  - Every test 5 plan dev run reports its hole count by name.
+  - v11b must reach 0 broken nets without adding any.
+  - If it only trades holes, there are no more order mechanisms. Test 5 re-runs as is, and site D is either
+    narrowed or moved into the full re-plan campaign that E20's four-via pattern needs anyway.
+- **The pairs.py "0 steps" start failure:**
+  - Q2 on E11, the batch and t5; OSCin on all three; CLK_SM on E11; LOOP1 and G0_INJ on the batch; G0_INJ on t5.
+  - All log "polarity -1".
+  - Root cause goes to agent 25, after the stack identity.

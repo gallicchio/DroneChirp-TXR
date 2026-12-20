@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gencorr.py E11_S4 BATCH_S4 PLAN TABLE_IN CFG TABLE_OUT (E16 v11, pod agent 24, 2026-12-19; KiCad python, reads only):
+"""gencorr.py E11_S4 BATCH_S4 PLAN TABLE_IN CFG TABLE_OUT [LANES.json] (E16 v11, pod agent 24, 2026-12-19; KiCad python, reads only):
 the coordinator's DECISIONS ~21:xx, ruling 1: every timing net (the timing groups Q0, Q2, LOOP0, LOOP1, SQ, CLK_SM, INJ0,
 INJ1: e16/blk5.sh's nets) whose reference routed path crosses a box of CFG gets a corridor inside that box, generated from
 that path; no hand-picked additions.  The table's own corridors (the four hand-made ones) stay as they are: a net already
@@ -17,6 +17,10 @@ Board frame (KiCad page mm - (30, 97)).  Prints each corridor made, its lines by
 import sys, json, math, collections
 import pcbnew
 e11_p, bat_p, plan_p, tin, cfg_p, tout = sys.argv[1:7]
+LANE_NETS = set()                  # (v11, DECISIONS ~22:xx) LANES.json (8th argument): a planned lane's nets get no corridor
+if len(sys.argv) > 7:
+    for l_ in json.load(open(sys.argv[7]))["lanes"]:
+        LANE_NETS |= set(l_.get("pair") or [l_.get("net")])
 JOIN, BOX_M, ANCH, COVER = 0.3, 0.5, 6.0, 0.02
 ROUTER = ["F.Cu", "In2.Cu", "B.Cu", "In5.Cu", "In4.Cu"]
 GROUPS = collections.OrderedDict([
@@ -116,6 +120,9 @@ for g, nets in GROUPS.items():
             if hm:
                 skipped.append("%s %s box %d: has the hand-made corridor %s there" % (g, n, k, hm))
                 continue
+            if n in LANE_NETS:
+                skipped.append("%s %s box %d: a planned lane (lanes.json), laid pad to pad before everything" % (g, n, k))
+                continue
             nl = 0
             for L, a, b, w in tr.get(n, ()):
                 c = clip(a, b, gb)
@@ -169,6 +176,6 @@ json.dump(tab, open(tout, "w"), indent=1)
 print("generated corridors: %d" % len(made))
 for m in made:
     print("   " + m)
-print("not generated (a hand-made corridor there, or the plan's own copper): %d" % len(skipped))
+print("not generated (a hand-made corridor there, the plan's own copper, or a planned lane): %d" % len(skipped))
 for s in skipped:
     print("   " + s)

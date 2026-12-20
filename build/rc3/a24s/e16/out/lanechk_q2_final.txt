@@ -1,0 +1,25 @@
+runs/p5a/DroneChirp-ECP5.kicad_pcb: lane Q2 (46 tracks pieces, 6 vias): 8 items of other nets in the way (CLEAR 0.16, FAST 0.50 for other fast groups, HOLE 0.25)
+  +3V3_RF            track  (63.80,61.60)-(62.30,61.60) in a box                           min -0.385 on In2.Cu
+  +3V3_RF            track  (62.30,61.60)-(60.30,61.60) in a box                           min -0.385 on In2.Cu
+  +3V3_RF            via    (44.71,67.05)              in a box                           min 0.025 on In2.Cu
+  +3V3_RF            via    (43.70,69.10)              in a box                           min -0.164 on In2.Cu
+  GND                via    (42.20,68.30)              in a box                           min -0.260 on In2.Cu
+  GND                via    (42.30,67.60)              in a box                           min -0.260 on In2.Cu
+  GND                via    (42.05,65.26)              in a box                           min -0.035 on In2.Cu
+  INJ1_N             CORRIDOR GEN INJ1 box 12 (61.45,55.30)-(63.10,55.30) in a box, FAST INJ1                min 0.340 on In2.Cu
+summary: in a box 8
+runs/p1c/DroneChirp-ECP5.kicad_pcb: lane Q2 (46 tracks pieces, 6 vias): 13 items of other nets in the way (CLEAR 0.16, FAST 0.50 for other fast groups, HOLE 0.25)
+  +3V3_RF            track  (68.50,61.60)-(56.70,61.60) CROSSES a box edge                 min -0.185 on In2.Cu
+  +3V3               via    (46.70,89.60)              in a box                           min -0.210 on In2.Cu
+  +3V3               via    (51.50,90.40)              in a box                           min -0.210 on In2.Cu
+  GND                via    (42.05,65.26)              in a box                           min -0.035 on In2.Cu
+  GND                via    (42.10,67.90)              in a box                           min -0.160 on In2.Cu
+  GND                via    (42.30,68.80)              in a box                           min -0.260 on In2.Cu
+  GND                via    (46.70,96.30)              in a box                           min -0.210 on In2.Cu
+  GND                via    (51.25,94.70)              in a box                           min 0.040 on In2.Cu
+  HEAT3_S4           via    (46.75,94.40)              in a box                           min -0.260 on In2.Cu
+  HEAT3_S4           track  (48.00,94.40)-(46.75,94.40) in a box                           min -0.385 on In2.Cu
+  HEAT3_S4           track  (47.50,94.90)-(47.50,102.30) in a box                           min -0.385 on In2.Cu
+  HEAT3_S4           track  (48.00,94.40)-(47.50,94.90) in a box                           min -0.085 on In2.Cu
+  INJ1_N             CORRIDOR GEN INJ1 box 12 (61.45,55.30)-(63.10,55.30) in a box, FAST INJ1                min 0.340 on In2.Cu
+summary: CROSSES a box edge 1, in a box 12

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""outcmp.py BASE NEW --boxes "x0,y0,x1,y1;..." [--json OUT] (E16, pod agent 24, 2026-12-19): the locality test.
+"""outcmp.py BASE NEW --boxes "x0,y0,x1,y1;..." [--release NET,NET,...] [--json OUT] (E16, pod agent 24, 2026-12-19): the
+locality test.
 
 Every top-level item of the two boards, its text with uuid/tstamp blanked (as e7b/idt/cmp_items.py), sorted by where it
 lies against the change boxes (KiCad page mm, closed):
@@ -10,7 +11,12 @@ The "out" items of the two boards are compared as multisets.  A net "crosses a b
 it that meets a box and also runs outside it (a segment, a via's disc, a zone's outline), or a segment of it ends within
 a box's edge band.  The test: every "out" segment or via only one board has belongs to a net that crosses a box edge.
 Prints the counts, every crossing net with its differing items, and every VIOLATION (an out item of a net that does not
-cross).  Exit 0 if no violation, 1 if any, 2 on an error or an empty board."""
+cross).  Exit 0 if no violation, 1 if any, 2 on an error or an empty board.
+
+(v11, the coordinator's DECISIONS ~22:xx) --release: the cfg's released nets (its "release", release_drop's included).
+A released net's base copper is removed on purpose, so its out items only the base has are listed apart, as INTENDED
+REMOVALS (a released net), and are neither crossing rows nor violations; its out items only the new board has are judged
+as any net's."""
 import collections, json, re, sys
 
 U = re.compile(r'\((uuid|tstamp) "?[0-9a-fA-F-]{8,}"?\)')
@@ -151,6 +157,8 @@ def main():
             x0, y0, x1, y1 = map(float, s.split(","))
             boxes.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
     jout = a[a.index("--json") + 1] if "--json" in a else None
+    rel = set(x for x in (a[a.index("--release") + 1].split(",") if "--release" in a else []) if x)
+    rel_s = {x.split("/")[-1] for x in rel}
     A, B = items(base), items(new)
     if not A or not B:
         print("a board is empty")
@@ -204,8 +212,24 @@ def main():
             by[net(b) if kind(b) != "zone" else "zone:" + net(b)][i].append(b)
     viol = 0
     print("nets that cross a box edge: %s" % " ".join(sorted(n.split("/")[-1] for n in cross)))
-    rows = []
+    rows, intended = [], []
+    for n in sorted(by):                          # (v11) a released net's removed base copper: intended, listed apart
+        if n.split("/")[-1] in rel_s and by[n][0]:
+            intended.append((n, by[n][0]))
+            by[n][0] = []
+    print("INTENDED REMOVALS (a released net's base copper outside the boxes, --release): %d items of %d nets" % (
+        sum(len(L) for n, L in intended), len(intended)))
+    for n, L in intended:
+        segs = [b for b in L if kind(b) == "segment"]
+        mm_ = 0.0
+        for b in segs:
+            (s_, e_, w_) = classify(b, boxes)[2]
+            mm_ += ((e_[0] - s_[0]) ** 2 + (e_[1] - s_[1]) ** 2) ** 0.5
+        print("  released  %-34s only base %3d (%s; %.1f mm of track)" % (n.split("/")[-1][:34], len(L),
+              dict(collections.Counter(kind(b) for b in L)), mm_))
     for n in sorted(by):
+        if not by[n][0] and not by[n][1]:
+            continue
         nn = n[5:] if n.startswith("zone:") else n
         ok = nn in cross
         la, lb = by[n]
@@ -233,7 +257,8 @@ def main():
         dict(collections.Counter(k for (k, n), c in ib.items() for _ in range(c)))))
     print("VIOLATIONS (out items of nets that do not cross a box edge): %d" % viol)
     if jout:
-        json.dump({"rows": rows, "violations": viol, "cross": sorted(cross)}, open(jout, "w"), indent=1)
+        json.dump({"rows": rows, "violations": viol, "cross": sorted(cross),
+                   "intended": [{"net": n, "only_base": len(L)} for n, L in intended]}, open(jout, "w"), indent=1)
     return 0 if viol == 0 else 1
 
 
