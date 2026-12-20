@@ -504,3 +504,42 @@ baseline for time and memory (it also re-proves v2's flag-off identity).
   is "no copper from C137.2 to U1001.G2" flag-on); REF_MON ERROR (no lane). Lane match: not measured in either build
   (the TX clock lanes come after the plan stage). Over the limit or not followed: as routed 20 -> 21, matched 18 -> 18.
 - Kept for the coordinator: idt/tree, idt/runs/{plan, plan_on, plan_off2}.
+
+### 11.5 REF_MON on the lane server (ls/, PGID 608086, 17:54-18:33; DECISIONS: "one lane-server run on REF_MON")
+ls/tree = idt/tree (v2) + diagnostics only (patches/e19_ls_diag.patch b87088cf: a table's lane sets pop, seconds,
+margins; "dump_fast" lists the fast items after the lane pass; e19_ls_diag2.patch 3f2d041a adds the old-centreline probe
+and a lane's own "env"; e19_ls_diag3.patch 609cf054 adds the tube search).  Flag on (0.5), DRONECHIRP_COUPLED_DEBUG=1;
+tables in ls/tables (copies of gen/lanes.json c11db8b7), logs in ls/srv, analysis ls/ana.py, ls/out_t*.json.
+- **Budget is not the cause.**  t1 1.2M: refused, 16 tries (margins 8 and 20, both polarities, In2 rule or not, ground-via
+  room or not), each 1,200,001 steps, 99.9 s (= plan_on).  t2 2.4M: the same, 210.0 s.  t3 4.8M: 399.4 s; every
+  polarity +1 try empties the heap at 3.5-4.1M steps (no "budget": the search box holds no way), polarity -1 still at
+  4.8M with 259-410k left.  (Margin 20 was already in every run: route_coupled's default margins are (8, 20), and the
+  search met the box each time, so t4 "margin 20" adds nothing and was not run.)
+- **Where it closes** (t5 probe, t6 tube): every one of the flag-off centreline's 915 cells is open in the flag-on search
+  (no twin, keep, pour or In2-rule cell on it), but a search confined to 0.6 mm round that centreline empties its heap at
+  175-401k steps and stops at In5 (44.20, 43.40): the pass beside OUT0_N (laid before REF_MON) where the flag-off legs
+  run 0.540 mm from OUT0_N's edge (pairgap e13i, box (44.86, 42.58)-(45.24, 43.33)).  The 0.025 mm over the 0.5145 mm
+  blocking gap is geometric; on the 0.1 mm grid the grown cells are rasterised and a diagonal step needs its two corner
+  cells free (0.07 mm nearer the side), so the old line cannot be stepped.  Seeding the search with the flag-off path
+  would not help: the old path does not fit the twin grid at that point.
+- **The fix that works (t7, data only):** REF_MON laid before OUT0.  REF_MON lays at 1.2M in 9 s: centreline 103.9 mm,
+  3 via pairs (flag-off 104.6, 3), legs 13.5+103.6 / 6.6+110.5 mm (outer+inner), 5 / 6 vias (flag-off 13.5+104.2 /
+  6.6+111.1); per layer P F 2.5 B 11.0 In2 11.1 In5 92.5, N F 2.5 B 4.1 In2 10.6 In5 99.8 mm; simple-model skew -7.2 ps
+  (P 804.7, N 811.9 ps; flag-off -6.1 ps; the official pair_skew needs a saved board, the fork saves none).  OUT0 then
+  lays 77.5 mm, 2 via pairs (78.1, 2), legs 0.6 mm shorter inner each; every other lane as in plan_on; 20 laid, 0 refused.
+  Tightest gap to another fast group: OUT0_N on In5, 0.581 mm over 0.80 mm at (44.96, 42.68)-(45.23, 43.32), est -65.5 dB
+  (flag-off 0.540); next 0.745 mm (In2, OUT0_N); pairgap (0.5) on the lane-time copper: 0 runs.
+- **DLY_OUT**: with REF_MON laid ahead of it (t7) its extra centreline via pair goes: 56.3 mm, 0 via pairs, legs
+  3.1+59.3 / 2.7+56.4 mm, the flag-off lane exactly (its own copper the same as e13i's).
+- **Proposal**: not a budget scaled by the flag (no budget finds a way that is not there) and not a seed (it does not fit).
+  Order: with FAST_GAP on, REF_MON before OUT0 in the lane pass, as data so the flag-off order (and identity) stays:
+  e.g. a "fast_gap_order" list in gen/lanes.json read only when fastgap.ON.  (Moving it in "lanes" itself would change
+  the flag-off build's order too; whether its board would be the same is untested.)  Check (c) on a flag-on plan build
+  with that order, then.
+- **P2C_CLK's as-routed "no copper C137.2 to U1001.G2"** (p2c/result.txt): not a gap.  The final P2C_CLK_P copper is the
+  same string for string in plan_on and e13i; at the as-routed table (before the refill's tidy) it lacks tidy's three
+  joiners, among them F (29.8,-4.8)-(29.9,-4.6): the G2 side's end lies 0.224 mm from the centre of the 0.45 mm via,
+  inside its pad.  sim/net_path.py (extract_rf.NetGraph) joins a via node to the first off-centre track per layer only,
+  and the file's item order decides which: on plan_on's board less the joiners it picks the C137 side's end (already on
+  the via's centre chain) and finds no path; on e13i's board less the same joiners it picks the G2 side's and finds it.
+  A tracer artifact; not a (c) item.

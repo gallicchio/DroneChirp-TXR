@@ -1,0 +1,36 @@
+--- ptree/gen/routes.py
++++ ls/tree/gen/routes.py
+@@ -7404,9 +7404,13 @@
+             w, gap = _coupled_geom(PAIR_W)
+             PR.FAN_STRICT[0] = bool(lane.get("fan_strict", True))
+             try:
+-                res = PR.route_coupled(R, P_, N_, layers=layers, layer_cost=cost, max_pop=PAIR_ROUTER_POP, w=w, gap=gap,
+-                                       in2=bool(lane.get("in2", 1 in layers)), seconds=LANE_S, w_layers=PAIR_W_LAYERS,
+-                                       corridor=boxes)
++                # (E19 lane-server diagnostic, agent 25; not part of the patch) a table's lane may set its own step
++                # budget ("pop"), time ("seconds") and search margins ("margins")
++                res = PR.route_coupled(R, P_, N_, layers=layers, layer_cost=cost,
++                                       max_pop=int(lane.get("pop", PAIR_ROUTER_POP)), w=w, gap=gap,
++                                       in2=bool(lane.get("in2", 1 in layers)), seconds=float(lane.get("seconds", LANE_S)),
++                                       w_layers=PAIR_W_LAYERS, corridor=boxes,
++                                       **({"margins": tuple(lane["margins"])} if "margins" in lane else {}))
+             finally:
+                 PR.FAN_STRICT[0] = False
+             if not res["ok"]:
+@@ -7466,6 +7470,16 @@
+         laid += 1
+     print("copper: %d planned lanes laid, %d refused%s (gen/lanes.json)" % (
+         laid, len(refused), (": " + " ".join(refused)) if refused else ""), flush=True)
++    if spec.get("dump_fast"):                     # (E19 lane-server diagnostic) every fast group's copper now
++        import fastgap as FG_
++        for it in R.items:
++            if it.seg and it.stamp and it.what != "dead" and FG_.group(it.net):
++                if it.seg[0] == "via":
++                    print("FAST ITEM %s via (%.4f, %.4f)" % (it.net.split("/")[-1], it.seg[1], it.seg[2]))
++                else:
++                    L_, a_, b_, w_ = it.seg
++                    print("FAST ITEM %s %s (%.4f, %.4f)-(%.4f, %.4f) w %.3f %s" % (
++                        it.net.split("/")[-1], RR.LAYERS[L_], a_[0], a_[1], b_[0], b_[1], w_, it.what))
+     if os.environ.get("DRONECHIRP_LANES_STOP") and not os.environ.get("DRONECHIRP_LANES_SERVER"):    # (dev: a lane trial ends here, its board saved for a look)
+         R.board.Save(os.environ["DRONECHIRP_LANES_STOP"])
+         print("router: DRONECHIRP_LANES_STOP: board saved after the lane pass -> %s" % os.environ["DRONECHIRP_LANES_STOP"], flush=True)

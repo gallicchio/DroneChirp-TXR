@@ -1,0 +1,11 @@
+2026-12-19 18:08:14 graze: tree = ECP5 0207c6e (git archive), own git root
+2026-12-19 18:34:30 off: tree = 0207c6e + patch cd85d7d8; symlinks 0; md5 ebd0435b db7a696a 
+2026-12-19 18:34:30 off: start build (pgid 622660)
+2026-12-19 18:30 offline (apply.py, KiCad python, gen/graze.py from graze/tree; zones filled again as the build does after a joining tidy): p3e 87 grazes (6 under 0.127: U412.16 0.1146 = KiCad's, C1088.1 0.0473 = KiCad's, C298.1 0.0849 (KiCad 0.0876), R1027.1 0.1155, R456.1 0.1160, R456.2 0.1141), 87 stubs, 0 left; e13i 84 (3 under), 84 stubs; s6 85 (2 under), 85 stubs. 32 more on each joined by their net's pour too, left.
+2026-12-19 18:31 DRC (chk/pc.sh, kicad-cli through chk/AppRunG): gz_p3e vs base (gatecmp --boxes as checks_p3e): 1 counted + 4 zone, U412.16 gone, C298/C1088 gone, GND neck matched (shared item): PASS, 0 new; full DRC vs p3e: connection_width 8 -> 5, unconnected 499 = 499 and track_dangling 199 = 199 (per net, 0 differ).
+2026-12-19 18:33 gz_e13i vs base: 1 counted + 4 zone; C298, C1088 gone; the GND neck reported on its mirror pair (69.50 for 70.50: the named step-6 neck, ruled not new on E19 (b)); unconnected/dangling per net 0 differ. s6_orig vs gz_s6: 3 -> 1 counted (C298, C1088 gone; GND neck the same), zone 4 = 4, unconnected 154 = 154 and dangling 4 = 4 per net: PASS.
+2026-12-19 18:34 patch graze_repair_draft.patch cd85d7d8 (gen/graze.py new, gen/tidy.py +7: the gated call at tidy's end); applies clean to 0207c6e; flag-off identity build run_off.sh started (PGID 622660)
+2026-12-19 19:12:09 off: end build rc=0 2259 s; board 9e22279e8466
+2026-12-19 19:12:09 off: cmp_items vs e13i rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 19:12:09 off: graze lines in the log 1; done
+2026-12-19 19:12:39 off: the one 'graze' hit in the log is the board's output path; 0 lines from the code. Identity holds.

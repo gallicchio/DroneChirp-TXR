@@ -1,0 +1,17 @@
+plan_on_nojoin.kicad_pcb ERROR /P2C_CLK_P: no copper from ('C137', '2') to ('U1001', 'G2')
+   short_via [(54.9, 100.4, 'F.Cu'), (55.0, 100.6, 'F.Cu')]
+   short_via [(55.0, 88.1, 'B.Cu'), (55.1, 88.0, 'B.Cu')]
+plan_nojoin.kicad_pcb path OK, 5 pieces
+   short_via [(54.9, 100.4, 'F.Cu'), (54.8, 100.2, 'F.Cu')]
+   short_via [(55.0, 88.1, 'B.Cu'), (55.1, 88.0, 'B.Cu')]
+plan_on.kicad_pcb path OK, 7 pieces
+   short_via [(54.9, 100.4, 'F.Cu'), (55.0, 100.6, 'F.Cu')]
+   short_via [(55.0, 88.1, 'B.Cu'), (55.1, 88.0, 'B.Cu')]
+(E19, agent 25, 2026-12-19) P2C_CLK's as-routed "no copper C137.2 to U1001.G2" on plan_on: the final boards' P2C_CLK_P
+copper is string-identical in plan_on and e13i; at lane time (ls/out_t1.json) it lacks only tidy's three joiners
+(B (30.1,-17.0)-(30.0,-16.9), F (29.8,-4.8)-(29.9,-4.6), F (30.0,-4.4)-(29.9,-4.6), board frame), which the
+as-routed table (before the refill's tidy) did not see.  Without them sim/net_path.py finds no path on plan_on's board
+but finds it on e13i's: extract_rf.NetGraph joins a via node to the FIRST off-centre track on that layer only
+(`break`), and the file's item order decides which one; plan_on's pick at via (29.9,-4.6) F.Cu is the C137 side's
+(30.0,-4.4) end (already joined through the centre chain), e13i's the G2 side's (29.8,-4.8) end.  The (29.8,-4.8) end
+lies 0.224 mm from the centre of a 0.45 mm via: inside its pad.  A tracer artifact, not a gap; not a (c) item.

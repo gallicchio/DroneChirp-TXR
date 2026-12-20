@@ -1,0 +1,171 @@
+scan: 84 grazes, 3 under 0.127; 32 joined by their pour too (8.0 s)
+   GRAZE Net-(L3103-Pad2) L3105.1 on F.Cu at (106.362, 181.662): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (105.228, 181.120)-(106.325, 181.625) w 0.400
+   GRAZE /Control: the pMCU, the pod's regulators, PPS/ISNS_CML R496.1 on F.Cu at (89.790, 110.990): neck 0.8056 mm, joint width 1.000 (pad/via 1.025); tracks (90.400, 111.600)-(90.000, 111.200) w 1.000 (91.800, 109.600)-(90.300, 111.100) w 0.800
+   GRAZE Net-(L2103-Pad2) L2105.1 on F.Cu at (33.638, 181.662): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (34.773, 181.120)-(33.675, 181.625) w 0.400
+   GRAZE +2V8_GNSS R901.1 on F.Cu at (71.686, 138.487): neck 0.5653 mm, joint width 0.600 (pad/via 1.025); tracks (70.900, 138.400)-(71.600, 138.400) w 0.600
+   GRAZE +2V5 FB1303.1 on F.Cu at (92.587, 97.101): neck 0.5494 mm, joint width 0.600 (pad/via 0.875); tracks (92.500, 97.200)-(92.500, 98.200) w 0.600
+   GRAZE +1V2_VCCA R1331.1 on F.Cu at (84.682, 88.892): neck 0.8481 mm, joint width 1.000 (pad/via 1.025); tracks (84.500, 88.700)-(83.400, 87.600) w 1.000
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA R1331.2 on F.Cu at (87.076, 88.728): neck 0.3931 mm, joint width 0.400 (pad/via 1.025); tracks (87.200, 88.600)-(87.100, 88.700) w 0.400 (88.100, 88.600)-(87.200, 88.600) w 0.300
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA R1331.2 on F.Cu at (86.917, 89.708): neck 0.8482 mm, joint width 1.000 (pad/via 1.025); tracks (87.200, 90.000)-(87.300, 90.000) w 0.800 (87.300, 92.100)-(87.300, 90.000) w 1.000 (87.200, 90.000)-(87.100, 89.900) w 1.000
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_F D1301.1 on F.Cu at (48.718, 35.700): neck 1.2277 mm, joint width 1.500 (pad/via 2.300); tracks (47.300, 35.400)-(48.400, 35.400) w 1.500
+   GRAZE +3V3 U1308.2 on F.Cu at (91.978, 92.048): neck 0.1769 mm, joint width 0.250 (pad/via 0.280); tracks (92.100, 92.100)-(92.100, 90.600) w 0.250
+   GRAZE /Control: the pMCU, the pod's regulators, PPS/ISNS_CML U406.8 on F.Cu at (90.733, 113.923): neck 0.2593 mm, joint width 0.280 (pad/via 0.280); tracks (90.500, 113.500)-(90.500, 111.600) w 1.000
+   GRAZE +3V3 C1510.1 on F.Cu at (46.501, 104.296): neck 0.1348 mm, joint width 0.150 (pad/via 0.560); tracks (45.975, 104.025)-(47.100, 104.800) w 0.150
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK R1311.2 on F.Cu at (58.551, 58.757): neck 0.3782 mm, joint width 0.400 (pad/via 1.125); tracks (59.000, 59.200)-(58.600, 58.800) w 0.400
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA U1307.8 on F.Cu at (87.533, 92.523): neck 0.2593 mm, joint width 0.280 (pad/via 0.280); tracks (87.300, 92.100)-(87.300, 90.000) w 1.000
+   GRAZE +2V5 FB1304.1 on F.Cu at (92.587, 98.299): neck 0.5494 mm, joint width 0.600 (pad/via 0.875); tracks (92.500, 97.200)-(92.500, 98.200) w 0.600
+   GRAZE +2V5_AUXA FB1304.2 on F.Cu at (94.170, 98.908): neck 0.5533 mm, joint width 0.600 (pad/via 0.875); tracks (94.100, 99.000)-(93.600, 99.500) w 0.600
+   GRAZE /Control: the pMCU, the pod's regulators, PPS/ISNS_PLL C403.1 on F.Cu at (80.319, 110.122): neck 0.2946 mm, joint width 0.300 (pad/via 0.900); tracks (80.300, 110.100)-(79.600, 109.400) w 0.300
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1340.1 on F.Cu at (94.376, 84.272): neck 0.3931 mm, joint width 0.400 (pad/via 1.000); tracks (95.461, 85.361)-(94.400, 84.300) w 0.400
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1340.1 on F.Cu at (93.382, 83.700): neck 0.8591 mm, joint width 1.000 (pad/via 1.000); tracks (92.300, 83.500)-(93.200, 83.500) w 1.000
+   GRAZE +5V_HEAT_BUCK C1360.1 on F.Cu at (99.535, 78.619): neck 0.7413 mm, joint width 0.800 (pad/via 1.600); tracks (99.400, 78.500)-(99.400, 77.200) w 0.800
+   GRAZE +VIN C1305.1 on F.Cu at (63.100, 42.508): neck 1.2622 mm, joint width 1.500 (pad/via 1.600); tracks (62.800, 43.600)-(62.800, 42.800) w 1.500
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1339.1 on F.Cu at (91.231, 83.650): neck 0.7159 mm, joint width 0.800 (pad/via 1.000); tracks (91.100, 83.500)-(89.300, 83.500) w 0.800
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1339.1 on F.Cu at (92.118, 83.700): neck 0.8591 mm, joint width 1.000 (pad/via 1.000); tracks (92.300, 83.500)-(93.200, 83.500) w 1.000
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK C1319.1 on F.Cu at (34.856, 51.950): neck 0.6982 mm, joint width 0.800 (pad/via 1.150); tracks (35.000, 51.800)-(35.900, 51.800) w 0.800
+   GRAZE Net-(L2105-Pad2) L2107.1 on F.Cu at (33.638, 184.922): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (34.773, 184.380)-(33.675, 184.885) w 0.400
+   GRAZE /Control: the pMCU, the pod's regulators, PPS/ISNS_CML C409.1 on F.Cu at (91.942, 109.468): neck 0.6995 mm, joint width 0.800 (pad/via 0.900); tracks (91.800, 109.600)-(90.300, 111.100) w 0.800
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK L1301.2 on F.Cu at (38.743, 55.538): neck 0.6704 mm, joint width 0.800 (pad/via 3.175); tracks (40.400, 55.700)-(38.900, 55.700) w 0.800
+   GRAZE /HEAT2_I R516.1 on F.Cu at (91.871, 223.287): neck 0.5855 mm, joint width 0.600 (pad/via 1.125); tracks (90.900, 223.200)-(91.800, 223.200) w 0.600
+   GRAZE /HEAT2_I R516.1 on F.Cu at (92.611, 223.287): neck 0.5620 mm, joint width 0.600 (pad/via 1.125); tracks (92.700, 223.200)-(93.200, 223.200) w 0.600
+   GRAZE /GNSS: front ends, samplers, RX muxes/GNSS_LDO_EN U901.3 on F.Cu at (68.798, 144.650): neck 0.1791 mm, joint width 0.200 (pad/via 0.600); tracks (67.400, 146.100)-(68.800, 144.700) w 0.200
+   GRAZE Net-(L3105-Pad2) L3107.1 on F.Cu at (106.362, 184.922): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (105.228, 184.380)-(106.325, 184.885) w 0.400
+   GRAZE +VIN R1306.1 on F.Cu at (56.919, 46.769): neck 0.3935 mm, joint width 0.400 (pad/via 1.125); tracks (56.300, 47.400)-(56.900, 46.800) w 0.400
+   GRAZE Net-(L2107-Pad2) L2109.1 on F.Cu at (33.638, 188.182): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (34.773, 187.640)-(33.675, 188.145) w 0.400
+   GRAZE Net-(L3107-Pad2) L3109.1 on F.Cu at (106.362, 188.182): neck 0.3872 mm, joint width 0.400 (pad/via 0.875); tracks (105.228, 187.640)-(106.325, 188.145) w 0.400
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK C1318.1 on F.Cu at (36.650, 46.781): neck 0.7340 mm, joint width 0.800 (pad/via 1.600); tracks (36.500, 46.900)-(36.500, 48.400) w 0.800
+   GRAZE +5V_HEAT C1349.1 on F.Cu at (105.623, 98.115): neck 0.7258 mm, joint width 0.800 (pad/via 1.000); tracks (105.500, 98.000)-(103.600, 96.100) w 0.800
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD Q1302.5 on F.Cu at (53.765, 39.934): neck 0.3878 mm, joint width 0.400 (pad/via 0.600); tracks (55.100, 38.600)-(53.800, 39.900) w 0.400
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD Q1302.8 on F.Cu at (53.765, 44.066): neck 0.3878 mm, joint width 0.400 (pad/via 0.600); tracks (55.300, 45.600)-(53.800, 44.100) w 0.400
+   GRAZE +2V5_CML C298.1 on F.Cu at (54.794, 158.381): neck 0.0849 mm (KICAD), joint width 0.150 (pad/via 0.560); tracks (54.300, 158.150)-(55.300, 158.800) w 0.150
+   GRAZE /ISNS_3V3 C1334.1 on F.Cu at (88.650, 55.569): neck 0.7159 mm, joint width 0.800 (pad/via 1.000); tracks (88.500, 55.700)-(88.500, 57.300) w 0.800
+   GRAZE +2V5_SMP R1404.1 on F.Cu at (71.809, 118.469): neck 0.7239 mm, joint width 0.800 (pad/via 1.025); tracks (71.700, 118.600)-(71.300, 119.000) w 0.800
+   GRAZE /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ISNS_SMP R1404.2 on F.Cu at (69.982, 118.350): neck 0.8922 mm, joint width 1.000 (pad/via 1.025); tracks (68.800, 118.500)-(69.800, 118.500) w 1.000
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_2V5 R1335.2 on F.Cu at (94.821, 89.814): neck 0.5530 mm, joint width 0.600 (pad/via 1.025); tracks (95.000, 92.100)-(95.000, 90.000) w 0.600 (95.000, 90.000)-(94.900, 89.900) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S3 R546.1 on B.Cu at (93.007, 159.570): neck 0.5534 mm, joint width 0.600 (pad/via 1.225); tracks (93.100, 159.500)-(94.100, 158.500) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S4 R546.2 on B.Cu at (92.987, 153.608): neck 0.5236 mm, joint width 0.600 (pad/via 1.225); tracks (93.100, 153.100)-(93.100, 153.500) w 0.600
+   GRAZE /Heaters and sensors/HEAT1_S2 R509.1 on B.Cu at (91.930, 137.992): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (92.000, 137.900)-(93.200, 136.700) w 0.600
+   GRAZE /HEAT3_I Q503.3 on B.Cu at (51.055, 229.245): neck 0.5798 mm, joint width 0.600 (pad/via 1.500); tracks (50.600, 229.700)-(51.000, 229.300) w 0.600
+   GRAZE /Heaters and sensors/HEAT3_S4 R533.1 on B.Cu at (70.430, 177.512): neck 0.5785 mm, joint width 0.600 (pad/via 1.225); tracks (70.500, 177.400)-(73.300, 177.400) w 0.600
+   GRAZE +3V3 C1088.1 on B.Cu at (56.756, 90.968): neck 0.0473 mm (KICAD), joint width 0.250 (pad/via 0.560); tracks (56.400, 91.500)-(57.200, 90.700) w 0.250
+   GRAZE /Heaters and sensors/HEAT4_S1 R544.1 on B.Cu at (33.430, 139.492): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (33.500, 139.400)-(34.600, 138.300) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S2 R544.2 on B.Cu at (38.570, 142.488): neck 0.5785 mm, joint width 0.600 (pad/via 1.225); tracks (36.300, 142.600)-(38.500, 142.600) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S1 R543.2 on B.Cu at (40.570, 137.508): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (39.800, 138.300)-(40.500, 137.600) w 0.600
+   GRAZE /Heaters and sensors/HEAT1_S1 R507.2 on B.Cu at (100.768, 128.438): neck 0.5726 mm, joint width 0.600 (pad/via 1.225); tracks (99.900, 129.300)-(100.700, 128.500) w 0.600
+   GRAZE +3V3 C1210.1 on B.Cu at (77.485, 36.190): neck 0.4803 mm, joint width 0.560 (pad/via 0.560); tracks (77.139, 36.961)-(78.200, 35.900) w 0.600
+   GRAZE /Heaters and sensors/HEAT2_S1 R519.1 on B.Cu at (83.507, 229.570): neck 0.5534 mm, joint width 0.600 (pad/via 1.225); tracks (83.600, 229.500)-(84.900, 228.200) w 0.600
+   GRAZE /Heaters and sensors/HEAT2_S2 R519.2 on B.Cu at (80.493, 224.430): neck 0.5534 mm, joint width 0.600 (pad/via 1.225); tracks (79.700, 225.200)-(80.400, 224.500) w 0.600
+   GRAZE /Heaters and sensors/HEAT1_S1 R508.1 on B.Cu at (92.430, 128.488): neck 0.5785 mm, joint width 0.600 (pad/via 1.225); tracks (92.500, 128.600)-(96.300, 128.600) w 0.600
+   GRAZE /WDT_EN R1027.1 on B.Cu at (53.829, 87.803): neck 0.1155 mm (KICAD), joint width 0.150 (pad/via 0.540); tracks (54.113, 88.325)-(53.300, 87.200) w 0.150
+   GRAZE /Heaters and sensors/HEAT4_S4 R547.1 on B.Cu at (70.007, 136.575): neck 0.5610 mm, joint width 0.600 (pad/via 1.225); tracks (70.100, 136.500)-(70.800, 136.500) w 0.600
+   GRAZE +5V_HEAT R547.2 on B.Cu at (67.236, 130.836): neck 1.1614 mm, joint width 1.225 (pad/via 1.225); tracks (65.600, 129.200)-(66.900, 130.500) w 1.500
+   GRAZE /Heaters and sensors/HEAT3_S3 R532.1 on B.Cu at (69.608, 202.492): neck 0.5169 mm, joint width 0.600 (pad/via 1.225); tracks (69.500, 202.600)-(68.700, 203.400) w 0.600
+   GRAZE /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_HEAT C1348.1 on B.Cu at (105.482, 83.771): neck 0.3943 mm, joint width 0.400 (pad/via 0.900); tracks (105.500, 83.800)-(105.900, 84.200) w 0.400
+   GRAZE /Heaters and sensors/HEAT2_S2 R520.1 on B.Cu at (80.112, 232.008): neck 0.5236 mm, joint width 0.600 (pad/via 1.225); tracks (80.000, 231.900)-(80.000, 231.200) w 0.600
+   GRAZE /Heaters and sensors/HEAT2_S3 R520.2 on B.Cu at (86.070, 235.008): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (83.800, 237.300)-(86.000, 235.100) w 0.600
+   GRAZE /Heaters and sensors/HEAT1_S4 R511.1 on B.Cu at (48.492, 139.387): neck 0.5236 mm, joint width 0.600 (pad/via 1.225); tracks (48.600, 139.500)-(62.600, 139.500) w 0.600
+   GRAZE +5V_HEAT R511.2 on B.Cu at (45.730, 133.202): neck 1.2080 mm, joint width 1.225 (pad/via 1.225); tracks (45.000, 133.900)-(44.116, 134.784) w 1.500 (45.400, 133.500)-(45.000, 133.900) w 1.500 (45.000, 133.900)-(44.540, 134.360) w 1.500
+   GRAZE /Heaters and sensors/HEAT2_S3 R521.1 on B.Cu at (72.430, 232.508): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (72.500, 232.600)-(76.100, 236.200) w 0.600
+   GRAZE /Heaters and sensors/HEAT2_S4 R521.2 on B.Cu at (78.388, 229.508): neck 0.5236 mm, joint width 0.600 (pad/via 1.225); tracks (78.500, 224.300)-(78.500, 229.400) w 0.600
+   GRAZE /Heaters and sensors/HEAT1_S3 R510.1 on B.Cu at (73.007, 144.575): neck 0.5610 mm, joint width 0.600 (pad/via 1.225); tracks (73.100, 144.500)-(85.500, 144.500) w 0.600
+   GRAZE /HEAT1_I Q501.3 on B.Cu at (93.145, 131.245): neck 0.5798 mm, joint width 0.600 (pad/via 1.500); tracks (93.200, 131.300)-(93.600, 131.700) w 0.600
+   GRAZE /Heaters and sensors/HEAT3_S2 R531.1 on B.Cu at (56.608, 208.512): neck 0.5236 mm, joint width 0.600 (pad/via 1.225); tracks (56.500, 208.400)-(54.400, 208.400) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S2 R545.1 on B.Cu at (33.430, 145.492): neck 0.5533 mm, joint width 0.600 (pad/via 1.225); tracks (33.500, 145.400)-(36.300, 142.600) w 0.600
+   GRAZE /Heaters and sensors/HEAT4_S3 R545.2 on B.Cu at (39.392, 145.508): neck 0.5169 mm, joint width 0.600 (pad/via 1.225); tracks (40.200, 144.700)-(39.500, 145.400) w 0.600
+   GRAZE /Heaters and sensors/HEAT3_S1 R529.2 on B.Cu at (38.508, 224.608): neck 0.5169 mm, joint width 0.600 (pad/via 1.225); tracks (37.800, 223.900)-(38.400, 224.500) w 0.600
+   GRAZE Net-(Q502-D) R518.1 on B.Cu at (88.007, 229.570): neck 0.5534 mm, joint width 0.600 (pad/via 1.225); tracks (88.100, 229.500)-(90.800, 226.800) w 0.600
+   GRAZE /Heaters and sensors/HEAT2_S1 R518.2 on B.Cu at (85.013, 224.430): neck 0.5785 mm, joint width 0.600 (pad/via 1.225); tracks (84.900, 228.200)-(84.900, 224.500) w 0.600
+   GRAZE /HEAT3_I R527.1 on B.Cu at (49.696, 229.800): neck 0.5367 mm, joint width 0.600 (pad/via 1.125); tracks (49.800, 229.700)-(50.600, 229.700) w 0.600
+   GRAZE +2V5_SMP via (80.90, 152.60) on B.Cu at (80.900, 152.450): neck 0.3354 mm, joint width 0.450 (pad/via 0.450); tracks (81.100, 151.700)-(79.600, 151.700) w 1.500 (87.800, 151.700)-(81.100, 151.700) w 1.500
+   GRAZE +3V3 via (36.50, 198.30) on F.Cu at (36.396, 198.230): neck 0.3738 mm, joint width 0.450 (pad/via 0.450); tracks (36.200, 196.400)-(36.200, 198.100) w 0.600
+   GRAZE +3V3 via (63.40, 199.00) on In4.Cu at (63.480, 199.012): neck 0.4196 mm, joint width 0.450 (pad/via 0.450); tracks (64.200, 199.900)-(64.200, 199.100) w 1.500
+   GRAZE +2V5_CML via (52.90, 163.20) on B.Cu at (52.797, 163.138): neck 0.3803 mm, joint width 0.450 (pad/via 0.450); tracks (52.400, 162.900)-(51.800, 162.900) w 1.000
+   GRAZE +3V3_RF via (76.20, 194.40) on B.Cu at (75.990, 194.426): neck 0.1549 mm, joint width 0.450 (pad/via 0.450); tracks (72.700, 194.500)-(75.400, 194.500) w 1.200
+   GRAZE /ISNS_3V3 via (88.00, 55.40) on F.Cu at (88.170, 55.502): neck 0.2146 mm, joint width 0.450 (pad/via 0.450); tracks (88.500, 55.700)-(88.500, 57.300) w 0.800
+   GRAZE +1V2 via (84.80, 83.00) on B.Cu at (84.755, 83.181): neck 0.2530 mm, joint width 0.450 (pad/via 0.450); tracks (85.938, 84.400)-(84.638, 83.650) w 1.000
+   graze: Net-(L3103-Pad2) L3105.1 on F.Cu at (106.36, 181.66): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (106.32, 181.62)-(106.47, 181.76) w 0.400
+   graze: /Control: the pMCU, the pod's regulators, PPS/ISNS_CML R496.1 on F.Cu at (89.79, 110.99): neck 0.8056 -> 1.0437 mm (joint width 1.000); stub (90.00, 111.20)-(89.59, 110.91) w 1.000
+   graze: Net-(L2103-Pad2) L2105.1 on F.Cu at (33.64, 181.66): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (33.67, 181.62)-(33.53, 181.76) w 0.400
+   graze: +2V8_GNSS R901.1 on F.Cu at (71.69, 138.49): neck 0.5653 -> 0.6259 mm (joint width 0.600); stub (71.60, 138.40)-(71.85, 138.56) w 0.600
+   graze: +2V5 FB1303.1 on F.Cu at (92.59, 97.10): neck 0.5494 -> 0.6021 mm (joint width 0.600); stub (92.50, 97.20)-(92.68, 96.96) w 0.600
+   graze: +1V2_VCCA R1331.1 on F.Cu at (84.68, 88.89): neck 0.8481 -> 1.0541 mm (joint width 1.000); stub (84.50, 88.70)-(84.77, 89.12) w 1.000
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA R1331.2 on F.Cu at (87.08, 88.73): neck 0.3931 -> 0.4059 mm (joint width 0.400); stub (87.10, 88.70)-(86.99, 88.87) w 0.400
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA R1331.2 on F.Cu at (86.92, 89.71): neck 0.8482 -> 1.0626 mm (joint width 1.000); stub (87.30, 90.00)-(86.87, 89.48) w 1.000
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_F D1301.1 on F.Cu at (48.72, 35.70): neck 1.2277 -> 1.5043 mm (joint width 1.500); stub (48.40, 35.40)-(48.97, 35.89) w 1.500
+   graze: +3V3 U1308.2 on F.Cu at (91.98, 92.05): neck 0.1769 -> 0.2522 mm (joint width 0.250); stub (92.10, 92.05)-(91.85, 92.10) w 0.250
+   graze: /Control: the pMCU, the pod's regulators, PPS/ISNS_CML U406.8 on F.Cu at (90.73, 113.92): neck 0.2593 -> 0.2861 mm (joint width 0.280); stub (90.50, 113.50)-(90.75, 113.99) w 0.280
+   graze: +3V3 C1510.1 on F.Cu at (46.50, 104.30): neck 0.1348 -> 0.1509 mm (joint width 0.150); stub (46.46, 104.36)-(46.54, 104.25) w 0.150
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK R1311.2 on F.Cu at (58.55, 58.76): neck 0.3782 -> 0.4168 mm (joint width 0.400); stub (58.60, 58.80)-(58.43, 58.70) w 0.400
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA U1307.8 on F.Cu at (87.53, 92.52): neck 0.2593 -> 0.2861 mm (joint width 0.280); stub (87.30, 92.10)-(87.55, 92.59) w 0.280
+   graze: +2V5 FB1304.1 on F.Cu at (92.59, 98.30): neck 0.5494 -> 0.6021 mm (joint width 0.600); stub (92.50, 98.20)-(92.68, 98.44) w 0.600
+   graze: +2V5_AUXA FB1304.2 on F.Cu at (94.17, 98.91): neck 0.5533 -> 0.6011 mm (joint width 0.600); stub (94.10, 99.00)-(94.28, 98.76) w 0.600
+   graze: /Control: the pMCU, the pod's regulators, PPS/ISNS_PLL C403.1 on F.Cu at (80.32, 110.12): neck 0.2946 -> 0.3008 mm (joint width 0.300); stub (80.30, 110.10)-(80.40, 110.21) w 0.300
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1340.1 on F.Cu at (94.38, 84.27): neck 0.3931 -> 0.4221 mm (joint width 0.400); stub (94.40, 84.30)-(94.23, 84.19) w 0.400
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1340.1 on F.Cu at (93.38, 83.70): neck 0.8591 -> 1.0662 mm (joint width 1.000); stub (93.20, 83.50)-(93.62, 83.78) w 1.000
+   graze: +5V_HEAT_BUCK C1360.1 on F.Cu at (99.53, 78.62): neck 0.7413 -> 0.9524 mm (joint width 0.800); stub (99.40, 78.50)-(99.55, 78.87) w 0.800
+   graze: +VIN C1305.1 on F.Cu at (63.10, 42.51): neck 1.2622 -> 1.7132 mm (joint width 1.500); stub (62.80, 42.80)-(63.08, 42.11) w 1.500
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1339.1 on F.Cu at (91.23, 83.65): neck 0.7159 -> 0.8564 mm (joint width 0.800); stub (91.10, 83.50)-(91.43, 83.72) w 0.800
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_1V2 C1339.1 on F.Cu at (92.12, 83.70): neck 0.8591 -> 1.0662 mm (joint width 1.000); stub (92.30, 83.50)-(91.88, 83.78) w 1.000
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK C1319.1 on F.Cu at (34.86, 51.95): neck 0.6982 -> 0.9369 mm (joint width 0.800); stub (35.00, 51.80)-(34.63, 51.94) w 0.800
+   graze: Net-(L2105-Pad2) L2107.1 on F.Cu at (33.64, 184.92): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (33.67, 184.88)-(33.53, 185.02) w 0.400
+   graze: /Control: the pMCU, the pod's regulators, PPS/ISNS_CML C409.1 on F.Cu at (91.94, 109.47): neck 0.6995 -> 0.8007 mm (joint width 0.800); stub (91.80, 109.60)-(92.08, 109.32) w 0.800
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK L1301.2 on F.Cu at (38.74, 55.54): neck 0.6704 -> 0.8539 mm (joint width 0.800); stub (38.90, 55.70)-(38.69, 55.36) w 0.800
+   graze: /HEAT2_I R516.1 on F.Cu at (91.87, 223.29): neck 0.5855 -> 0.6435 mm (joint width 0.600); stub (91.80, 223.20)-(91.95, 223.46) w 0.600
+   graze: /HEAT2_I R516.1 on F.Cu at (92.61, 223.29): neck 0.5620 -> 0.6549 mm (joint width 0.600); stub (92.70, 223.20)-(92.54, 223.45) w 0.600
+   graze: /GNSS: front ends, samplers, RX muxes/GNSS_LDO_EN U901.3 on F.Cu at (68.80, 144.65): neck 0.1791 -> 0.2032 mm (joint width 0.200); stub (68.80, 144.70)-(68.83, 144.55) w 0.200
+   graze: Net-(L3105-Pad2) L3107.1 on F.Cu at (106.36, 184.92): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (106.32, 184.88)-(106.47, 185.02) w 0.400
+   graze: +VIN R1306.1 on F.Cu at (56.92, 46.77): neck 0.3935 -> 0.4026 mm (joint width 0.400); stub (56.90, 46.80)-(56.99, 46.62) w 0.400
+   graze: Net-(L2107-Pad2) L2109.1 on F.Cu at (33.64, 188.18): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (33.67, 188.14)-(33.53, 188.28) w 0.400
+   graze: Net-(L3107-Pad2) L3109.1 on F.Cu at (106.36, 188.18): neck 0.3872 -> 0.4013 mm (joint width 0.400); stub (106.32, 188.14)-(106.47, 188.28) w 0.400
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK C1318.1 on F.Cu at (36.65, 46.78): neck 0.7340 -> 0.9605 mm (joint width 0.800); stub (36.50, 46.90)-(36.66, 46.53) w 0.800
+   graze: +5V_HEAT C1349.1 on F.Cu at (105.62, 98.11): neck 0.7258 -> 0.8551 mm (joint width 0.800); stub (105.50, 98.00)-(105.85, 98.20) w 0.800
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD Q1302.5 on F.Cu at (53.76, 39.93): neck 0.3878 -> 0.5122 mm (joint width 0.400); stub (53.80, 39.90)-(53.60, 39.94) w 0.400
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD Q1302.8 on F.Cu at (53.76, 44.07): neck 0.3878 -> 0.5122 mm (joint width 0.400); stub (53.80, 44.10)-(53.60, 44.06) w 0.400
+   graze: +2V5_CML C298.1 on F.Cu at (54.79, 158.38): neck 0.0849 -> 0.1567 mm (joint width 0.150, under KiCad's 0.127); stub (54.75, 158.44)-(54.85, 158.33) w 0.150
+   graze: /ISNS_3V3 C1334.1 on F.Cu at (88.65, 55.57): neck 0.7159 -> 0.8564 mm (joint width 0.800); stub (88.50, 55.70)-(88.72, 55.37) w 0.800
+   graze: +2V5_SMP R1404.1 on F.Cu at (71.81, 118.47): neck 0.7239 -> 0.8366 mm (joint width 0.800); stub (71.70, 118.60)-(71.90, 118.25) w 0.800
+   graze: /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ISNS_SMP R1404.2 on F.Cu at (69.98, 118.35): neck 0.8922 -> 1.0424 mm (joint width 1.000); stub (69.80, 118.50)-(70.12, 118.12) w 1.000
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_2V5 R1335.2 on F.Cu at (94.82, 89.81): neck 0.5530 -> 0.6372 mm (joint width 0.600); stub (95.00, 90.00)-(94.78, 89.68) w 0.600
+   graze: /Heaters and sensors/HEAT4_S3 R546.1 on B.Cu at (93.01, 159.57): neck 0.5534 -> 0.7061 mm (joint width 0.600); stub (93.10, 159.50)-(92.81, 159.58) w 0.600
+   graze: /Heaters and sensors/HEAT4_S4 R546.2 on B.Cu at (92.99, 153.61): neck 0.5236 -> 0.7083 mm (joint width 0.600); stub (93.10, 153.50)-(92.82, 153.60) w 0.600
+   graze: /Heaters and sensors/HEAT1_S2 R509.1 on B.Cu at (91.93, 137.99): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (92.00, 137.90)-(91.92, 138.19) w 0.600
+   graze: /HEAT3_I Q503.3 on B.Cu at (51.05, 229.25): neck 0.5798 -> 0.6154 mm (joint width 0.600); stub (51.00, 229.30)-(51.25, 229.13) w 0.600
+   graze: /Heaters and sensors/HEAT3_S4 R533.1 on B.Cu at (70.43, 177.51): neck 0.5785 -> 0.7061 mm (joint width 0.600); stub (70.50, 177.40)-(70.42, 177.69) w 0.600
+   graze: +3V3 C1088.1 on B.Cu at (56.76, 90.97): neck 0.0473 -> 0.2515 mm (joint width 0.250, under KiCad's 0.127); stub (56.84, 91.06)-(56.66, 90.89) w 0.250
+   graze: /Heaters and sensors/HEAT4_S1 R544.1 on B.Cu at (33.43, 139.49): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (33.50, 139.40)-(33.42, 139.69) w 0.600
+   graze: /Heaters and sensors/HEAT4_S2 R544.2 on B.Cu at (38.57, 142.49): neck 0.5785 -> 0.7061 mm (joint width 0.600); stub (38.50, 142.60)-(38.58, 142.31) w 0.600
+   graze: /Heaters and sensors/HEAT4_S1 R543.2 on B.Cu at (40.57, 137.51): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (40.50, 137.60)-(40.58, 137.31) w 0.600
+   graze: /Heaters and sensors/HEAT1_S1 R507.2 on B.Cu at (100.77, 128.44): neck 0.5726 -> 0.7329 mm (joint width 0.600); stub (100.70, 128.50)-(100.99, 128.41) w 0.600
+   graze: +3V3 C1210.1 on B.Cu at (77.49, 36.19): neck 0.4803 -> 0.5636 mm (joint width 0.560); stub (77.70, 36.40)-(77.43, 36.11) w 0.560
+   graze: /Heaters and sensors/HEAT2_S1 R519.1 on B.Cu at (83.51, 229.57): neck 0.5534 -> 0.7061 mm (joint width 0.600); stub (83.60, 229.50)-(83.31, 229.58) w 0.600
+   graze: /Heaters and sensors/HEAT2_S2 R519.2 on B.Cu at (80.49, 224.43): neck 0.5534 -> 0.7061 mm (joint width 0.600); stub (80.40, 224.50)-(80.69, 224.42) w 0.600
+   graze: /Heaters and sensors/HEAT1_S1 R508.1 on B.Cu at (92.43, 128.49): neck 0.5785 -> 0.7061 mm (joint width 0.600); stub (92.50, 128.60)-(92.42, 128.31) w 0.600
+   graze: /WDT_EN R1027.1 on B.Cu at (53.83, 87.80): neck 0.1155 -> 0.1500 mm (joint width 0.150, under KiCad's 0.127); stub (53.77, 87.85)-(53.88, 87.76) w 0.150
+   graze: /Heaters and sensors/HEAT4_S4 R547.1 on B.Cu at (70.01, 136.57): neck 0.5610 -> 0.7120 mm (joint width 0.600); stub (70.10, 136.50)-(69.81, 136.58) w 0.600
+   graze: +5V_HEAT R547.2 on B.Cu at (67.24, 130.84): neck 1.1614 -> 1.4585 mm (joint width 1.225); stub (66.90, 130.50)-(67.48, 130.70) w 1.225
+   graze: /Heaters and sensors/HEAT3_S3 R532.1 on B.Cu at (69.61, 202.49): neck 0.5169 -> 0.7083 mm (joint width 0.600); stub (69.50, 202.60)-(69.60, 202.32) w 0.600
+   graze: /Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_HEAT C1348.1 on B.Cu at (105.48, 83.77): neck 0.3943 -> 0.4018 mm (joint width 0.400); stub (105.50, 83.80)-(105.38, 83.64) w 0.400
+   graze: /Heaters and sensors/HEAT2_S2 R520.1 on B.Cu at (80.11, 232.01): neck 0.5236 -> 0.7128 mm (joint width 0.600); stub (80.00, 231.90)-(80.10, 232.18) w 0.600
+   graze: /Heaters and sensors/HEAT2_S3 R520.2 on B.Cu at (86.07, 235.01): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (86.00, 235.10)-(86.08, 234.81) w 0.600
+   graze: /Heaters and sensors/HEAT1_S4 R511.1 on B.Cu at (48.49, 139.39): neck 0.5236 -> 0.7128 mm (joint width 0.600); stub (48.60, 139.50)-(48.32, 139.40) w 0.600
+   graze: +5V_HEAT R511.2 on B.Cu at (45.73, 133.20): neck 1.2080 -> 1.6480 mm (joint width 1.225); stub (45.00, 133.90)-(46.15, 133.41) w 1.225
+   graze: /Heaters and sensors/HEAT2_S3 R521.1 on B.Cu at (72.43, 232.51): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (72.50, 232.60)-(72.42, 232.31) w 0.600
+   graze: /Heaters and sensors/HEAT2_S4 R521.2 on B.Cu at (78.39, 229.51): neck 0.5236 -> 0.7128 mm (joint width 0.600); stub (78.50, 229.40)-(78.40, 229.68) w 0.600
+   graze: /Heaters and sensors/HEAT1_S3 R510.1 on B.Cu at (73.01, 144.57): neck 0.5610 -> 0.7120 mm (joint width 0.600); stub (73.10, 144.50)-(72.81, 144.58) w 0.600
+   graze: /HEAT1_I Q501.3 on B.Cu at (93.14, 131.25): neck 0.5798 -> 0.6154 mm (joint width 0.600); stub (93.20, 131.30)-(92.95, 131.13) w 0.600
+   graze: /Heaters and sensors/HEAT3_S2 R531.1 on B.Cu at (56.61, 208.51): neck 0.5236 -> 0.7083 mm (joint width 0.600); stub (56.50, 208.40)-(56.60, 208.68) w 0.600
+   graze: /Heaters and sensors/HEAT4_S2 R545.1 on B.Cu at (33.43, 145.49): neck 0.5533 -> 0.7061 mm (joint width 0.600); stub (33.50, 145.40)-(33.42, 145.69) w 0.600
+   graze: /Heaters and sensors/HEAT4_S3 R545.2 on B.Cu at (39.39, 145.51): neck 0.5169 -> 0.7083 mm (joint width 0.600); stub (39.50, 145.40)-(39.40, 145.68) w 0.600
+   graze: /Heaters and sensors/HEAT3_S1 R529.2 on B.Cu at (38.51, 224.61): neck 0.5169 -> 0.7083 mm (joint width 0.600); stub (38.40, 224.50)-(38.68, 224.60) w 0.600
+   graze: Net-(Q502-D) R518.1 on B.Cu at (88.01, 229.57): neck 0.5534 -> 0.7061 mm (joint width 0.600); stub (88.10, 229.50)-(87.81, 229.58) w 0.600
+   graze: /Heaters and sensors/HEAT2_S1 R518.2 on B.Cu at (85.01, 224.43): neck 0.5785 -> 0.7061 mm (joint width 0.600); stub (84.90, 224.50)-(85.19, 224.42) w 0.600
+   graze: /HEAT3_I R527.1 on B.Cu at (49.70, 229.80): neck 0.5367 -> 0.6425 mm (joint width 0.600); stub (49.80, 229.70)-(49.54, 229.85) w 0.600
+   graze: +2V5_SMP via (80.90, 152.60) on B.Cu at (80.90, 152.45): neck 0.3354 -> whole mm (joint width 0.450); stub (80.90, 151.70)-(80.90, 152.60) w 0.450
+   graze: +3V3 via (36.50, 198.30) on F.Cu at (36.40, 198.23): neck 0.3738 -> whole mm (joint width 0.450); stub (36.20, 198.10)-(36.50, 198.30) w 0.450
+   graze: +3V3 via (63.40, 199.00) on In4.Cu at (63.48, 199.01): neck 0.4196 -> whole mm (joint width 0.450); stub (64.20, 199.10)-(63.40, 199.00) w 0.450
+   graze: +2V5_CML via (52.90, 163.20) on B.Cu at (52.80, 163.14): neck 0.3803 -> whole mm (joint width 0.450); stub (52.40, 162.90)-(52.90, 163.20) w 0.450
+   graze: +3V3_RF via (76.20, 194.40) on B.Cu at (75.99, 194.43): neck 0.1549 -> whole mm (joint width 0.450); stub (75.40, 194.50)-(76.20, 194.40) w 0.450
+   graze: /ISNS_3V3 via (88.00, 55.40) on F.Cu at (88.17, 55.50): neck 0.2146 -> whole mm (joint width 0.450); stub (88.50, 55.70)-(88.00, 55.40) w 0.450
+   graze: +1V2 via (84.80, 83.00) on B.Cu at (84.76, 83.18): neck 0.2530 -> whole mm (joint width 0.450); stub (84.64, 83.65)-(84.80, 83.00) w 0.450
+graze: 84 same-net grazes (a joint's neck under its width; 3 under 0.127 mm), 84 made whole by a stub, 0 left; 32 more under their width joined by their net's pour as well, left alone
+saved /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/graze/boards/e13i: 84 stubs added; zones filled again; grazes left on the saved board 0 (39.4 s)

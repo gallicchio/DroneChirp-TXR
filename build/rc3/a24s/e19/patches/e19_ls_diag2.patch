@@ -1,0 +1,121 @@
+--- ../ptree/gen/routes.py	2026-12-19 16:28:27.600169306 -0800
++++ tree/gen/routes.py	2026-12-19 18:07:08.249874207 -0800
+@@ -7404,9 +7404,16 @@
+             w, gap = _coupled_geom(PAIR_W)
+             PR.FAN_STRICT[0] = bool(lane.get("fan_strict", True))
+             try:
+-                res = PR.route_coupled(R, P_, N_, layers=layers, layer_cost=cost, max_pop=PAIR_ROUTER_POP, w=w, gap=gap,
+-                                       in2=bool(lane.get("in2", 1 in layers)), seconds=LANE_S, w_layers=PAIR_W_LAYERS,
+-                                       corridor=boxes)
++                # (E19 lane-server diagnostic, agent 25; not part of the patch) a table's lane may set its own step
++                # budget ("pop"), time ("seconds") and search margins ("margins"); and environment ("env": the
++                # fork's own, e.g. DRONECHIRP_E19_OLDPATH for pairs.py's probe)
++                for k_, v_ in (lane.get("env") or {}).items():
++                    os.environ[k_] = str(v_)
++                res = PR.route_coupled(R, P_, N_, layers=layers, layer_cost=cost,
++                                       max_pop=int(lane.get("pop", PAIR_ROUTER_POP)), w=w, gap=gap,
++                                       in2=bool(lane.get("in2", 1 in layers)), seconds=float(lane.get("seconds", LANE_S)),
++                                       w_layers=PAIR_W_LAYERS, corridor=boxes,
++                                       **({"margins": tuple(lane["margins"])} if "margins" in lane else {}))
+             finally:
+                 PR.FAN_STRICT[0] = False
+             if not res["ok"]:
+@@ -7466,6 +7473,16 @@
+         laid += 1
+     print("copper: %d planned lanes laid, %d refused%s (gen/lanes.json)" % (
+         laid, len(refused), (": " + " ".join(refused)) if refused else ""), flush=True)
++    if spec.get("dump_fast"):                     # (E19 lane-server diagnostic) every fast group's copper now
++        import fastgap as FG_
++        for it in R.items:
++            if it.seg and it.stamp and it.what != "dead" and FG_.group(it.net):
++                if it.seg[0] == "via":
++                    print("FAST ITEM %s via (%.4f, %.4f)" % (it.net.split("/")[-1], it.seg[1], it.seg[2]))
++                else:
++                    L_, a_, b_, w_ = it.seg
++                    print("FAST ITEM %s %s (%.4f, %.4f)-(%.4f, %.4f) w %.3f %s" % (
++                        it.net.split("/")[-1], RR.LAYERS[L_], a_[0], a_[1], b_[0], b_[1], w_, it.what))
+     if os.environ.get("DRONECHIRP_LANES_STOP") and not os.environ.get("DRONECHIRP_LANES_SERVER"):    # (dev: a lane trial ends here, its board saved for a look)
+         R.board.Save(os.environ["DRONECHIRP_LANES_STOP"])
+         print("router: DRONECHIRP_LANES_STOP: board saved after the lane pass -> %s" % os.environ["DRONECHIRP_LANES_STOP"], flush=True)
+--- ../ptree/gen/pairs.py	2026-12-19 16:28:27.557784336 -0800
++++ tree/gen/pairs.py	2026-12-19 18:07:08.307013833 -0800
+@@ -637,6 +637,8 @@
+     for j in range(j0, j1 + 1):
+         inbox[j * nx + i0: j * nx + i1 + 1] = b"\x01" * NXB
+     diag = [(DIRS[d][0], DIRS[d][1] * nx) if d % 2 else None for d in range(8)]
++    if os.environ.get("DRONECHIRP_E19_OLDPATH"):      # (E19 lane-server diagnostic, agent 25; not part of the patch)
++        _e19_probe(R, g, use, blk, pg, kd, zone, extra, inbox, pc, bbox, lam, need_rv)
+ 
+     def free(L, k, d):
+         """the step into cell k on L along direction d (from k - dk[d]) is legal"""
+@@ -876,6 +878,70 @@
+     return path, total
+ 
+ 
++_E19_DONE = set()
++
++
++def _e19_probe(R, g, use, blk, pg, kd, zone, extra, inbox, pc, bbox, lam, need_rv):
++    """(E19 diagnostic) the flag-off board's centreline (DRONECHIRP_E19_OLDPATH: oldpath.py's points, router layers)
++    against this search's closed cells: each closed cell's reasons (T the twin's grown cells only, P the base pair
++    grid, K the centre keep-outs/corridor, Z a pour, X the In2 rule, O outside the box) and who owns it."""
++    import json
++    key = (bbox, extra is None)
++    if key in _E19_DONE:
++        return
++    _E19_DONE.add(key)
++    op = json.load(open(os.environ["DRONECHIRP_E19_OLDPATH"]))
++    fx = R.__dict__.get("fg_extra", {})
++    bp = {L: g.g[(L, "pair")] for L in use}
++    seen, rows = set(), []
++    for (L, x, y) in op["pts"]:
++        if L not in blk:
++            continue
++        k = g.k(x, y)
++        if (L, k) in seen:
++            continue
++        seen.add((L, k))
++        if not blk[L][k]:
++            rows.append((L, k, ""))
++            continue
++        xl = (extra or {}).get(L)
++        why = "".join(c for c, f in (("T", pg[L][k] and not bp[L][k]), ("P", bp[L][k]), ("K", kd[L][k]),
++                                     ("Z", zone[L][k]), ("X", xl is not None and xl[k]), ("O", not inbox[k])) if f)
++        rows.append((L, k, why or "?"))
++    nb = sum(1 for r in rows if r[2])
++    print("      E19 probe %s (box %s, %s, polarity %+d, rv %s): %d cells of the old centreline, %d closed (%s)" % (
++        op["pair"][0], bbox, "In2 rule" if extra is not None else "no In2 rule", lam, need_rv, len(rows), nb,
++        " ".join("%s %d" % (c, sum(1 for r in rows if c in r[2])) for c in "TPKZXO?")), flush=True)
++    runs, cur = [], None
++    for i, (L, k, why) in enumerate(rows):
++        if why and cur and cur[0] == L and cur[3] == i - 1:
++            cur[2].append((k, why))
++            cur[3] = i
++        elif why:
++            cur = [L, i, [(k, why)], i]
++            runs.append(cur)
++    for L, i0, cells, i1 in runs[:30]:
++        k0 = cells[0][0]
++        x0, y0 = g.pos(k0)
++        x1, y1 = g.pos(cells[-1][0])
++        free_nb = sum(1 for (k, _) in cells if any(not blk[L][k + dj * g.nx + di] for di in (-1, 0, 1)
++                                                    for dj in (-1, 0, 1) if di or dj))
++        who = set()
++        for (k, why) in cells[:3] + cells[-3:]:
++            for i, ex in fx.items():
++                if k in ex.get((L, pc), ()):
++                    it = R.items[i]
++                    who.add("%s:%s(twin)" % (it.net.split("/")[-1], it.what))
++            if "P" in why:
++                for i in range(len(R.items)):
++                    it = R.items[i]
++                    if it.stamp and k in it.stamp.get((L, "pair"), ()):
++                        who.add("%s:%s" % (it.net.split("/")[-1], it.what))
++        print("      E19 probe   L%d (%.2f, %.2f)-(%.2f, %.2f): %d closed cells (%s), %d with a free neighbour; %s" % (
++            L, x0, y0, x1, y1, len(cells), "".join(sorted(set("".join(w for _, w in cells)))), free_nb,
++            " ".join(sorted(who)[:10])), flush=True)
++
++
+ # ---- laying -----------------------------------------------------------------------------------------------------
+ def _unit(a, b):
+     L = math.hypot(b[0] - a[0], b[1] - a[1])

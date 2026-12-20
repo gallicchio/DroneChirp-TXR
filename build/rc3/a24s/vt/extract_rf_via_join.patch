@@ -1,0 +1,10 @@
+--- a/sim/extract_rf.py
++++ b/sim/extract_rf.py
+@@ -505,7 +505,6 @@
+                     if d <= s["w"] / 2 + v["size"] / 2:
+                         near = s["na"] if t < 0.5 else s["nb"]
+                         self.edges.append(dict(kind="short_via", n=(vn, near), at_t=round(float(t), 3)))
+-                        break
+                 for k, pn in self.pad_node.items():
+                     if (P[k]["type"] != "smd" or lay == self._smd_layer(k)) and in_pad(P[k], vx, vy, v["size"] / 2):
+                         self.edges.append(dict(kind="short", n=(vn, pn)))

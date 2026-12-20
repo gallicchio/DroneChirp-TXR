@@ -6990,3 +6990,49 @@ Agent 24.
   after test 5.
 - **Test 5 starts:** box 0 only, the C1437.1 fix, flags on, then seeds 4-6. The pipeline (judge5) was checked on the
   batch's own seeds: 106/161, 105/159 and 103/154, Q2 141.61 mm, and LOOP1, SQ_N and SMP_FBPG all as known.
+
+## 2026-12-19 19:15 - REF_MON lays under the fast gap if laid before OUT0; the tracer's via join fixed; graze repair accepted (narrowed); step 6 part 2 assigned
+
+**REF_MON** (agent 25; E19_DESIGN.md section 11.5).
+- It is refused at every budget (1.2, 2.4 and 4.8 M steps). Its +1-polarity searches empty their heaps, so there is
+  no path, not a budget limit.
+- A tube search round the flag-off centreline stops next to OUT0_N on In5: that line passes 0.540 mm from OUT0_N,
+  but the rasterised grown cells and diagonal steps make the effective gap about 0.57 mm.
+- **Laid before OUT0, REF_MON lays in 9 s:**
+  - 103.9 mm, 3 via pairs, against 104.6 flag-off;
+  - OUT0 lays 77.5 mm, 2 via pairs;
+  - DLY_OUT goes back to exactly its flag-off lane;
+  - 20 laid, pairgap 0.
+- **Ruled:** a "fast_gap_order" in gen/lanes.json, read only with the flag on (E19 v3).
+
+**The tracer** (sim/extract_rf.NetGraph, shared by both repos).
+- **The bug:** a via was joined only to the first track touching it on each layer, a "break" in the via loop. This
+  is the cause of P2C_CLK's "no copper" in the flag-on table.
+- **I fixed it:** build/rc3/a24s/vt/extract_rf_via_join.patch (20153e87).
+- **On the pod's R1 release** (vt/r1_a.txt against r1_b.txt), three legs shorten by 0.25-0.32 mm:
+  - TX clock lane 1 P 228.5 -> 227.0 ps, skew +0.1 -> -1.4 ps (limit 5.3);
+  - loop line lane 1 P 114.3 -> 112.4 ps, skew -1.1 -> -3.0 ps (limit 5.3);
+  - P2C_CLK both legs -1.9 ps;
+  - lane match 0.3 -> 0.4 ps (limit 5.0);
+  - all 26 rows PASS as before.
+- **On batch s6**, four rows move 0.7-4.0 ps (DLY_OUT N -4.0, RX1 N -1.4, P2C_CLK P -0.7). The 9 rows already over
+  their limits stay.
+- **Ruled:**
+  - The fix is correct: the copper does join there.
+  - It installs in both repos at the next ECP5 bundle, with a fresh identity base, because gen/tune.py matches legs
+    with it.
+  - R1's corrected figures are recorded here. The frozen release folder keeps its own.
+
+**Graze repair** (agent 25, step 6 part 1; graze_repair_draft.patch cd85d7d8; DRONECHIRP_GRAZE_REPAIR).
+- It detects grazes by sampling the pad or via outline against the net's track copper, matching KiCad: U412.16
+  0.1146, C1088.1 0.0473.
+- It repairs with a clearance-checked stub of the joint's width.
+- **Flag off:** identical (14149 = 14149).
+- **On p3e:** 87 stubs, and U412.16 goes from 0.1146 to 0.2043. Gate 4 + 4 -> 1 + 4, 0 new, so **test 3's (b)
+  PASSES with the repair.** DRC connection_width 8 -> 5, with unconnected and dangling unchanged per net.
+- **On e13i and s6:** it clears C298 and C1088. It leaves the GND EP-tie neck, a different class (track to track).
+- **Ruled:**
+  - Accepted, but repairing only a neck under 0.15 mm (any net), or under half the joint width (non-fast nets).
+  - It found 84-87 grazes a board, mostly about 0.9 w; stubs on fast pads are unneeded copper.
+- **Step 6 part 2:** U103's EP-tie GND neck (the named one) is to be fixed in the planned ties' geometry, gated
+  (agent 25).
