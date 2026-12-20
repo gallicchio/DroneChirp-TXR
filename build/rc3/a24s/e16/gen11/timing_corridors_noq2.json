@@ -1,0 +1,1359 @@
+{
+ "note": "E17 draft (pod agent 23f, 2026-12-19): timing corridors, each line an obstacle on its own layer (the class grids and local_copper) while routes.py's power and plan stages run (power_stages; the fan-outs through railplan.rail_pass to the fast vias), lifted after; build/rc3/a24s/e14/e17/E17_DESIGN.md  (E16 v11, pod agent 24, 2026-12-19, a copy with a note: agent 23 finished, the table is pod agent 24's to change) \"crossings\": a reserved line for named power nets, held against every other net in the same stages and lifted for the named net's own route_power (railplan.crossing_lift).  (E16 v11, pod agent 24, 2026-12-19; the coordinator's DECISIONS ~22:xx: Q2 option (a)) the corridor 'Q2 lane 1' is retired: Q2 lane 1 is a planned lane in gen/lanes.json (fixed path, e16/lanegeom.py: its lines inside the box, E11 s4's legs outside it, pad to pad), laid in the lanes stage before everything; the lane replaces the corridor.)",
+ "corridors": [
+  {
+   "name": "LOOP1",
+   "for": [
+    "LOOP1_P",
+    "LOOP1_N"
+   ],
+   "why": "+3V3's 0.2 mm B run (railplan.rail_pass -> RS.route_power, pwr at PWR_W) on E11's B path",
+   "passes": [
+    "power",
+    "plan"
+   ],
+   "box": [
+    54.25,
+    58.05,
+    63.9,
+    67.25
+   ],
+   "anchors": [
+    [
+     "U811",
+     "18",
+     55.75,
+     59.55
+    ],
+    [
+     "U811",
+     "19",
+     56.25,
+     59.55
+    ],
+    [
+     "U812",
+     "18",
+     68.83,
+     65.636
+    ],
+    [
+     "U812",
+     "19",
+     68.33,
+     65.636
+    ]
+   ],
+   "lines": [
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.048
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      55.75,
+      59.55
+     ],
+     "b": [
+      55.75,
+      60.35
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      58.2,
+      61.048
+     ],
+     "b": [
+      57.776,
+      60.624
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      57.3,
+      60.4
+     ],
+     "b": [
+      57.6,
+      60.7
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      57.6,
+      60.7
+     ],
+     "b": [
+      57.776,
+      60.624
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      55.75,
+      60.35
+     ],
+     "b": [
+      57.3,
+      60.35
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      58.924,
+      63.773
+     ],
+     "b": [
+      58.924,
+      61.773
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      62.4,
+      65.748
+     ],
+     "b": [
+      60.927,
+      64.275
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      60.927,
+      64.275
+     ],
+     "b": [
+      59.427,
+      64.275
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      59.427,
+      64.275
+     ],
+     "b": [
+      58.924,
+      63.773
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      58.924,
+      61.773
+     ],
+     "b": [
+      58.552,
+      61.4
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      58.552,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      57.9,
+      60.2
+     ],
+     "b": [
+      58.024,
+      60.376
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      57.6,
+      59.9
+     ],
+     "b": [
+      57.9,
+      60.2
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      56.25,
+      59.95
+     ],
+     "b": [
+      57.3,
+      59.95
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      58.448,
+      60.8
+     ],
+     "b": [
+      58.024,
+      60.376
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      57.3,
+      59.9
+     ],
+     "b": [
+      57.6,
+      59.9
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      56.25,
+      59.55
+     ],
+     "b": [
+      56.25,
+      59.95
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.448,
+      60.8
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      59.573,
+      63.924
+     ],
+     "b": [
+      59.275,
+      63.627
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      62.217,
+      65.068
+     ],
+     "b": [
+      62.4,
+      64.885
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.876,
+      64.49
+     ],
+     "b": [
+      61.629,
+      64.242
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      59.275,
+      61.627
+     ],
+     "b": [
+      58.8,
+      61.152
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.757,
+      64.609
+     ],
+     "b": [
+      61.876,
+      64.49
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.629,
+      64.242
+     ],
+     "b": [
+      61.51,
+      64.361
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      62.4,
+      64.616
+     ],
+     "b": [
+      62.287,
+      64.503
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.969,
+      64.821
+     ],
+     "b": [
+      61.757,
+      64.609
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.073,
+      63.924
+     ],
+     "b": [
+      59.573,
+      63.924
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      61.51,
+      64.361
+     ],
+     "b": [
+      61.073,
+      63.924
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      59.275,
+      63.627
+     ],
+     "b": [
+      59.275,
+      61.627
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      58.8,
+      61.152
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      62.287,
+      64.503
+     ],
+     "b": [
+      61.969,
+      64.821
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      62.4,
+      65.252
+     ],
+     "b": [
+      62.217,
+      65.068
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "F.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "In2.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "B.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "In5.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_P",
+     "layer": "In4.Cu",
+     "a": [
+      58.2,
+      61.4
+     ],
+     "b": [
+      58.2,
+      61.4
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "F.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "In2.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "B.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "In5.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.15,
+     "via": true
+    },
+    {
+     "net": "LOOP1_N",
+     "layer": "In4.Cu",
+     "a": [
+      58.8,
+      60.8
+     ],
+     "b": [
+      58.8,
+      60.8
+     ],
+     "hw": 0.15,
+     "via": true
+    }
+   ]
+  },
+  {
+   "name": "SQ_N",
+   "for": [
+    "SQ_N"
+   ],
+   "why": "SQ_N's way from U101.10 to R181.2 (the bypass link, fitted) that clears REF_MON's lane where e13p and e14e lay it and every other plan item of both as laid but +3V3_RF's hop step (the In4-B-In4 jog at y 88.4, power stage): sqpath.py, 9.63 mm, 1 via at [[45.15, 89.75]]; not E11's path, whose F leg ran through REF_MON_P's lane via (44.90, 85.80)",
+   "passes": [
+    "power",
+    "plan"
+   ],
+   "box": [
+    39.85,
+    83.25,
+    46.65,
+    91.25
+   ],
+   "anchors": [
+    [
+     "U101",
+     "10",
+     41.175,
+     84.05
+    ],
+    [
+     "R181",
+     "2",
+     41.975,
+     89.19
+    ],
+    [
+     "C106",
+     "1",
+     42.0,
+     81.474
+    ]
+   ],
+   "lines": [
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      41.35,
+      84.75
+     ],
+     "b": [
+      41.35,
+      84.9
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      41.35,
+      84.9
+     ],
+     "b": [
+      42.7,
+      86.25
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      42.7,
+      86.25
+     ],
+     "b": [
+      42.7,
+      86.6
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      42.7,
+      86.6
+     ],
+     "b": [
+      43.6,
+      87.5
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      43.6,
+      87.5
+     ],
+     "b": [
+      43.6,
+      88.25
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      43.6,
+      88.25
+     ],
+     "b": [
+      44.95,
+      89.6
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      44.95,
+      89.6
+     ],
+     "b": [
+      45.0,
+      89.6
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      45.0,
+      89.6
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "B.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      42.65,
+      89.75
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "B.Cu",
+     "a": [
+      42.65,
+      89.75
+     ],
+     "b": [
+      42.6,
+      89.7
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "B.Cu",
+     "a": [
+      42.6,
+      89.7
+     ],
+     "b": [
+      42.5,
+      89.7
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "B.Cu",
+     "a": [
+      42.5,
+      89.7
+     ],
+     "b": [
+      42.25,
+      89.45
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "SQ_N",
+     "layer": "F.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "SQ_N",
+     "layer": "In2.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "SQ_N",
+     "layer": "B.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "SQ_N",
+     "layer": "In5.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "SQ_N",
+     "layer": "In4.Cu",
+     "a": [
+      45.15,
+      89.75
+     ],
+     "b": [
+      45.15,
+      89.75
+     ],
+     "hw": 0.225,
+     "via": true
+    }
+   ]
+  },
+  {
+   "name": "CLK_SM",
+   "for": [
+    "CLK_SM_P",
+    "SM_CKB",
+    "CLK_SM_N",
+    "SM_CK"
+   ],
+   "why": "HEAT2_S4's In2 run (railplan.rail_pass -> RS.route_power, heat) as E15's re-lay put it (p15c), on the batch's In2 path; not on it in e13p",
+   "passes": [
+    "power",
+    "plan"
+   ],
+   "box": [
+    41.2,
+    98.4,
+    47.72,
+    104.1
+   ],
+   "anchors": [
+    [
+     "C1421",
+     "1",
+     46.22,
+     101.1
+    ],
+    [
+     "C1421",
+     "2",
+     47.18,
+     101.1
+    ],
+    [
+     "U1403",
+     "6",
+     48.344,
+     100.75
+    ],
+    [
+     "U1403",
+     "7",
+     48.344,
+     100.25
+    ],
+    [
+     "C1422",
+     "1",
+     46.22,
+     99.9
+    ],
+    [
+     "C1422",
+     "2",
+     47.18,
+     99.9
+    ]
+   ],
+   "lines": [
+    {
+     "net": "CLK_SM_P",
+     "layer": "B.Cu",
+     "a": [
+      46.22,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.1
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      45.8,
+      100.0
+     ],
+     "b": [
+      46.1,
+      100.3
+     ],
+     "hw": 0.075
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      46.1,
+      100.3
+     ],
+     "b": [
+      46.1,
+      102.6
+     ],
+     "hw": 0.075
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      45.8,
+      100.0
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.075
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      44.2,
+      102.6
+     ],
+     "b": [
+      44.2,
+      102.5
+     ],
+     "hw": 0.075
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      44.2,
+      102.5
+     ],
+     "b": [
+      42.7,
+      101.0
+     ],
+     "hw": 0.075
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "F.Cu",
+     "a": [
+      45.62,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In2.Cu",
+     "a": [
+      45.62,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "B.Cu",
+     "a": [
+      45.62,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In5.Cu",
+     "a": [
+      45.62,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "CLK_SM_P",
+     "layer": "In4.Cu",
+     "a": [
+      45.62,
+      99.9
+     ],
+     "b": [
+      45.62,
+      99.9
+     ],
+     "hw": 0.225,
+     "via": true
+    }
+   ]
+  }
+ ],
+ "crossings": [
+  {
+   "name": "HEAT3_S4 west of Q2 lane 1",
+   "nets": [
+    "/Heaters and sensors/HEAT3_S4"
+   ],
+   "why": "(E16 v11, pod agent 24, 2026-12-19; the coordinator's DECISIONS ~20:xx: HEAT3_S4 must be whole in the plan) the base laid heater string 3 from R533.1 east through Q2 lane 1's box, on In2 at x 47.5 for y 94.9-102.3, on the corridor's west legs and U-turn; with the corridor held its re-lay found no way (test 5, p5a: STAMP HEAT3_S4 walled in; box 1 south of y 87.6 is closed on B, F and In5 by planned vias, U1403's B-side parts and DLY_IN_N's In5 lane, on In2 by the corridor's legs).  E11's routed boards (s4-s6, the same in all three) ran it west of the lane instead: a via on its B run at (41.10, 80.30), In2 down x 44.1 to y 101.5, a via at (44.90, 102.30), B to R532.2.  Against the base plan (ff206d00) with test 5's boxes that path meets no held copper, pad or corridor line at CLEAR 0.16 (chanchk.py); in box 3 it meets the +3V3_RF via (44.10, 87.70) and the GND via (44.60, 87.20), which the plan lays again elsewhere.  0.64 mm centre to centre from a CLK_SM In2 line (44.20, 102.50)-(42.70, 101.00) (0.535 needed); the SQ_N corridor's via (45.15, 89.75) 1.05 mm off.",
+   "passes": [
+    "power",
+    "plan"
+   ],
+   "box": [
+    40.8,
+    80.0,
+    45.8,
+    103.2
+   ],
+   "anchors": [
+    [
+     "R533",
+     "1",
+     40.037,
+     82.0
+    ],
+    [
+     "R532",
+     "2",
+     45.963,
+     104.0
+    ]
+   ],
+   "lines": [
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      81.2
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      41.1,
+      81.2
+     ],
+     "b": [
+      41.9,
+      82.0
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      41.9,
+      82.0
+     ],
+     "b": [
+      41.9,
+      85.3
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      41.9,
+      85.3
+     ],
+     "b": [
+      44.1,
+      87.5
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      44.1,
+      87.5
+     ],
+     "b": [
+      44.1,
+      101.5
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      44.1,
+      101.5
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "B.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      45.5,
+      102.9
+     ],
+     "hw": 0.3
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "F.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      80.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      80.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "B.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      80.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In5.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      80.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In4.Cu",
+     "a": [
+      41.1,
+      80.3
+     ],
+     "b": [
+      41.1,
+      80.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "F.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In2.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "B.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In5.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.225,
+     "via": true
+    },
+    {
+     "net": "/Heaters and sensors/HEAT3_S4",
+     "layer": "In4.Cu",
+     "a": [
+      44.9,
+      102.3
+     ],
+     "b": [
+      44.9,
+      102.3
+     ],
+     "hw": 0.225,
+     "via": true
+    }
+   ]
+  }
+ ]
+}

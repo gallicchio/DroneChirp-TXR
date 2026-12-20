@@ -1,0 +1,2678 @@
+{
+ "rows": [
+  {
+   "net": "+1V0_PHY",
+   "crosses": false,
+   "only_base": 5,
+   "only_new": 1
+  },
+  {
+   "net": "+1V2",
+   "crosses": false,
+   "only_base": 14,
+   "only_new": 9
+  },
+  {
+   "net": "+1V2_HRX",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "+1V2_HTX",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "+1V2_VCCA",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 0
+  },
+  {
+   "net": "+1V8_FTDI",
+   "crosses": false,
+   "only_base": 5,
+   "only_new": 0
+  },
+  {
+   "net": "+2V5",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "+2V5_AUX",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "+2V5_CML",
+   "crosses": true,
+   "only_base": 6,
+   "only_new": 8
+  },
+  {
+   "net": "+2V5_SMP",
+   "crosses": true,
+   "only_base": 3,
+   "only_new": 1
+  },
+  {
+   "net": "+2V8_GNSS",
+   "crosses": false,
+   "only_base": 17,
+   "only_new": 2
+  },
+  {
+   "net": "+3V3",
+   "crosses": true,
+   "only_base": 199,
+   "only_new": 160
+  },
+  {
+   "net": "+3V3_DLY",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "+3V3_ETH",
+   "crosses": false,
+   "only_base": 7,
+   "only_new": 2
+  },
+  {
+   "net": "+3V3_FTPHY",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 0
+  },
+  {
+   "net": "+3V3_PLL",
+   "crosses": true,
+   "only_base": 11,
+   "only_new": 2
+  },
+  {
+   "net": "+3V3_RF",
+   "crosses": true,
+   "only_base": 24,
+   "only_new": 34
+  },
+  {
+   "net": "+5V",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "+5V_BUCK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "+5V_HEAT",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "+VIN_BUCK",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 2
+  },
+  {
+   "net": "/ADC_FTUNE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ATTA_LE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ATTB_LE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/BAND_A_V1",
+   "crosses": false,
+   "only_base": 4,
+   "only_new": 9
+  },
+  {
+   "net": "/BAND_A_V2",
+   "crosses": false,
+   "only_base": 4,
+   "only_new": 9
+  },
+  {
+   "net": "/BAND_B_V1",
+   "crosses": false,
+   "only_base": 4,
+   "only_new": 9
+  },
+  {
+   "net": "/BAND_B_V2",
+   "crosses": false,
+   "only_base": 5,
+   "only_new": 10
+  },
+  {
+   "net": "/BUCK5_PG",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/Bands: the four-band filter banks and their switches/BAND_A_V1N",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/Bands: the four-band filter banks and their switches/BAND_B_V1N",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/Bands: the four-band filter banks and their switches/ROW_BC_IN",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Bands: the four-band filter banks and their switches/ROW_BD_IN",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/CLK_S0_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 4
+  },
+  {
+   "net": "/CML_SNS_A",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/CML_SNS_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/DET_A_ADC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/DET_B_ADC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/ISNS_CML",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/ISNS_PLL",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/ISNS_RF",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/LED_HEAT",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/LED_LOCK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/MON_2V5_CML",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/MON_5V",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/SWCLK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Control: the pMCU, the pod's regulators, PPS/SWDIO",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/DET_A",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/DET_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/DONE",
+   "crosses": false,
+   "only_base": 4,
+   "only_new": 8
+  },
+  {
+   "net": "/EMMC_CLK",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_CMD",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D0",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/EMMC_D2",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D3",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D4",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/EMMC_D5",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D6",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_D7",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/EMMC_RST_N",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/ETH_INT_N",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 7
+  },
+  {
+   "net": "/ETH_MDC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_MDIO",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/ETH_RST_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/ETH_RXC",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_RXD0",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_RXD1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/ETH_RXD2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/ETH_RXD3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_RX_CTL",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_TXC",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/ETH_TXD0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_TXD1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/ETH_TXD2",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/ETH_TXD3",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/ETH_TX_CTL",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI0_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI0_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI1_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI1_P",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI2_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI2_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI3_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/MDI3_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_LED0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_LED1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_LED2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RSET",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RST_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RXC",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RXD0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RXD1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RXD2",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RXD3",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_RX_CTL",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TXC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TXD0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TXD1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TXD2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TXD3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_TX_CTL",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_XI",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Ethernet: RTL8211FI and RJ45/PHY_XO",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/F9PA_3V3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/F9PA_READY",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/F9PA_SCL",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/F9PA_SCL_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/F9PA_SDA",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/F9PA_SDA_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/F9PB_READY",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/F9PB_SCL",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/F9PB_SDA",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/FFQ_A",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/FFQ_B",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/FF_EN_A",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/FF_EN_B",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/FF_NTC_A_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/FF_NTC_A_P",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/FF_NTC_B_N",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG0",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/CFG2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/CLK25",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_CS_N",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO2",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_IO3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/FLASH_SCK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/LED0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/LED1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/LED2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/LED3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/P2C_BIAS",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A10",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A11",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A12",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A4",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A5",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A6",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A7",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A8",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_A9",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA0",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_BA1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CAS_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CKE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CLK",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_CS_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ10",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ11",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ12",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ13",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ14",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ15",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ3",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ4",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ5",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ6",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ7",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ8",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQ9",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQMH",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_DQML",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_RAS_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SDRAM_WE_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE3_1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/SPARE7_1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_KICK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET0",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_SET2",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/FPGA: ECP5-5G, SDRAM, flash, configuration/WDT_WDO",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/FTDI_DTR_N",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/FTDI_RTS_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/F9P_PPS_BUF",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/F9P_PPS_OUT",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_INJN",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_INJP",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/G0_MUX_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/GNSS_LDO_EN",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/LOOP0_N",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/LOOP0_P",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/LOOP1_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/GNSS: front ends, samplers, RX muxes/LOOP1_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/HEAT1_I",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/HEAT1_SET",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/HEAT2_I",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/HEAT2_SET",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/HEAT3_I",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/HEAT3_SET",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/HEAT4_I",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/HEAT4_SET",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Heaters and sensors/HEAT2_S4",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Heaters and sensors/HEAT3_S4",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 0
+  },
+  {
+   "net": "/Heaters and sensors/HEAT4_S4",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/IMU_INT1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/IMU_INT2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/INITN",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 5
+  },
+  {
+   "net": "/INJ0_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/INJ1_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/INJ1_P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/ISNS_3V3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/ISNS_5V",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/ISNS_DLY",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/ISNS_GNSS",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/JTAG_TCK",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/JTAG_TDI",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/JTAG_TDO",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 5
+  },
+  {
+   "net": "/JTAG_TMS",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 6
+  },
+  {
+   "net": "/MON_SEL",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/P2C_CLK_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/P2C_CLK_P",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 0
+  },
+  {
+   "net": "/PLL_CE",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/PLL_CSB",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/PLL_MUXOUT",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/PLL_SYNC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/PLL_SYSREFREQ",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/PLL_VTUNE",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/PMCU_BOOT0",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/PMCU_NRST",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/PMCU_SCL",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 4
+  },
+  {
+   "net": "/PMCU_SDA",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 7
+  },
+  {
+   "net": "/PPS_F9P",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/PPS_F9P_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/PPS_GPSDO",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 3
+  },
+  {
+   "net": "/PROGRAMN",
+   "crosses": false,
+   "only_base": 4,
+   "only_new": 7
+  },
+  {
+   "net": "/PWR_ST",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/B5_VCC",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/H5_VCC",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HEAT_OFF",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/HMUX_PR1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_2V5",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_5V_BUCK",
+   "crosses": false,
+   "only_base": 6,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/ISNS_VCCA",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/MUX_ILM",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/MUX_PR1",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/Q2_G",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VA_FBPG",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VBUS_S",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_CD",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/VIN_EN",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/REFBUF_SEL",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/REF_FILTA",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/REF_MON_N",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/REF_MON_P",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/RX0_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/RX0_P",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/RX1_N",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/RX1_P",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/RX_SEL",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 7
+  },
+  {
+   "net": "/SD_CD_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/SD_CLK",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/SD_CMD",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/SD_D0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/SD_D1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/SD_D2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/SD_D3",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/SD_PWR_EN",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/SNS_SCL",
+   "crosses": false,
+   "only_base": 31,
+   "only_new": 67
+  },
+  {
+   "net": "/SNS_SDA",
+   "crosses": false,
+   "only_base": 29,
+   "only_new": 61
+  },
+  {
+   "net": "/SPI_MOSI",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 7
+  },
+  {
+   "net": "/SPI_SCK",
+   "crosses": true,
+   "only_base": 4,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DETIN_A",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DETIN_B",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_CRMS_A",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_CRMS_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_DECL_A",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_DECL_B",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_VINM_A",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DET_VINM_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D0",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D2",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D3",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D4",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D5",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D6",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D7",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D8",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_D9",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_EXP_RST_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_FTUNE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_IN_N",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_IN_P",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_LEN",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_LEN_E",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_SETMAX",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_SETMAX_E",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_SETMIN",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/DLY_SETMIN_E",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/FFQB_A",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/FFQB_B",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/REF_INM",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_CLK_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_CMD_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D0_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D1_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D2_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D3_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D4_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D5_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D6_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_D7_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_DS",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_RST_N_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/EMMC_VDDI",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PA_EN",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_EN",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_PPS_BUF",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_PPS_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_SCL_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/F9PB_SDA_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_CMD_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_D0_J",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_D1_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_D3_J",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/SD_VDD",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_CTS_B",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_P2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_P3",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_P4",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_P5",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_RTS_D",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_RX_B",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/Storage and links: microSD, eMMC, the ZED-F9Ps' I2C, the Cube Orange's TELEM/TELEM_TX_D",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/TELEM_CTS",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/TELEM_RTS",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/TELEM_RX",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 6
+  },
+  {
+   "net": "/TELEM_TX",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/THERM_N",
+   "crosses": false,
+   "only_base": 8,
+   "only_new": 16
+  },
+  {
+   "net": "/TRIG_OUT",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/TX1_N",
+   "crosses": false,
+   "only_base": 5,
+   "only_new": 1
+  },
+  {
+   "net": "/TX_EN",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 6
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_DECAP",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_SP5",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_SP6",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ADC_SP7",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_CLK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_REF",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_VINM",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/MON_B_T",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/MON_RF1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/MON_RF2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_D",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_DB",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_VT",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TP_FFA_R",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TP_FFB_R",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TRIG_Y1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/TRIG_Y2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/VT_BUF",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/VT_IN",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/UART_RX",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 4
+  },
+  {
+   "net": "/UART_TX",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/EE_CLK",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/EE_CS",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/EE_DATA",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/EE_DO",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_DONE",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_DTR_N",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_INITN",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_OSCI",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_OSCO",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_PROGRAMN",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_RTS_N",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_RXD",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_TCK",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_TDI",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_TDO",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_TMS",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/FT_TXD",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/MON_CC1",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/MON_CC2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_CC1",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 5
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_CC2",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_DM",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_DM_F",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 4
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_DP",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "/USB: FT2232H, USB-C/USB_DP_F",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "/VBUS",
+   "crosses": false,
+   "only_base": 3,
+   "only_new": 0
+  },
+  {
+   "net": "/WDT_EN",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "GND",
+   "crosses": true,
+   "only_base": 47,
+   "only_new": 32
+  },
+  {
+   "net": "Net-(C101-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(C212-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(C312-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(C501-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(C504-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(R204-Pad2)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(R407-Pad2)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(R512-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(R537-Pad1)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(T201-Secondary)",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(T201-Secondary_Dot)",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(T301-Secondary)",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(T301-Secondary_Dot)",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-CPout)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U102-OSCinP)",
+   "crosses": false,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-VbiasVARAC)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-VbiasVCO)",
+   "crosses": false,
+   "only_base": 2,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U102-VbiasVCO2)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-VrefVCO)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-VrefVCO2)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U102-VregIN)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U102-VregVCO)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U103-Q0)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U103-Q0_N)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U104-OUT0_N)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U104-OUT0_P)",
+   "crosses": true,
+   "only_base": 25,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U104-OUT3_N)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U201-R)",
+   "crosses": false,
+   "only_base": 5,
+   "only_new": 11
+  },
+  {
+   "net": "Net-(U201-R_N)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U301-R)",
+   "crosses": true,
+   "only_base": 7,
+   "only_new": 14
+  },
+  {
+   "net": "Net-(U301-R_N)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U406-FB_PG)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U406-NR{slash}SS)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "Net-(U501A-+)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U501B-+)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "Net-(U501C-+)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 1
+  },
+  {
+   "net": "Net-(U501C--)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 2
+  },
+  {
+   "net": "Net-(U501D-+)",
+   "crosses": false,
+   "only_base": 1,
+   "only_new": 3
+  },
+  {
+   "net": "zone:+3V3_RF",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 1
+  }
+ ],
+ "violations": 1851,
+ "cross": [
+  "+2V5_CML",
+  "+2V5_SMP",
+  "+3V3",
+  "+3V3_DLY",
+  "+3V3_PLL",
+  "+3V3_RF",
+  "+5V_HEAT",
+  "/Bands: the four-band filter banks and their switches/ROW_BC_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BD_IN",
+  "/CLK_S0_N",
+  "/GNSS: front ends, samplers, RX muxes/G0_MUX_P",
+  "/GNSS: front ends, samplers, RX muxes/G1_D",
+  "/GNSS: front ends, samplers, RX muxes/G1_VT",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_N",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_P",
+  "/GNSS_EN",
+  "/Heaters and sensors/HEAT3_S4",
+  "/Heaters and sensors/HEAT4_S3",
+  "/PMCU_SCL",
+  "/PMCU_SDA",
+  "/PPS_GPSDO",
+  "/REF_FILTA",
+  "/REF_MON_N",
+  "/REF_MON_P",
+  "/RX2_N",
+  "/RX2_P",
+  "/RX_SEL",
+  "/SPI_SCK",
+  "/SQ_P",
+  "/Signal: clock, retiming, output chains/DLY_IN_N",
+  "/Signal: clock, retiming, output chains/DLY_IN_P",
+  "/Signal: clock, retiming, output chains/DLY_LDO_NR",
+  "/Signal: clock, retiming, output chains/DLY_OUT_N",
+  "/Signal: clock, retiming, output chains/DLY_OUT_P",
+  "/Signal: clock, retiming, output chains/FFQB_B",
+  "/Signal: clock, retiming, output chains/REF_INM",
+  "/Signal: clock, retiming, output chains/RFOUTB_N",
+  "/Signal: clock, retiming, output chains/RFOUTB_P",
+  "/Signal: clock, retiming, output chains/SQ_N",
+  "/TX_EN",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DET_REF",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_CRMS",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_DECL",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_D",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_DB",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_VT",
+  "GND",
+  "Net-(C3401-Pad2)",
+  "Net-(C3403-Pad2)",
+  "Net-(C3405-Pad2)",
+  "Net-(U102-CPout)",
+  "Net-(U102-RFoutAM)",
+  "Net-(U102-RFoutAP)",
+  "Net-(U103-CLK)",
+  "Net-(U103-CLK_N)",
+  "Net-(U103-Q2)",
+  "Net-(U103-Q2_N)",
+  "Net-(U104-OUT0_N)",
+  "Net-(U104-OUT0_P)",
+  "Net-(U104-OUT1_N)",
+  "Net-(U104-OUT1_P)",
+  "Net-(U104-OUT3_N)",
+  "Net-(U104-OUT3_P)",
+  "Net-(U301-R)",
+  "Net-(U501B-+)",
+  "Net-(U501B--)"
+ ],
+ "intended": [
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+   "only_base": 17
+  }
+ ]
+}

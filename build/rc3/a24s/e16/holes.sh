@@ -5,6 +5,7 @@
 # base dump, copper outside the boxes).  Output out/holes_NAME.txt.  Each step's exit status is logged before any $(...).
 E=$(cd "$(dirname "$0")" && pwd); n=$1; C=$(readlink -f $2); c=${3:-24}; R=$E/runs/$n; B=$R/DroneChirp-ECP5.kicad_pcb
 BASE=$E/../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb; O=$E/out/holes_$n.txt; cd $E || exit 2
+grep -q "end $n rc=0" logs/progress.txt || { echo "holes $n: the run has not ended with rc 0 (logs/progress.txt): NOT MEASURED" > $O; exit 2; }
 S="env -u PYTHONHOME -u PYTHONPATH python3"
 BX=$($S -c "import json,sys; print(';'.join(','.join(str(v) for v in b) for b in json.load(open(sys.argv[1]))['boxes']))" $C)
 RL=$($S -c "import json,sys; c=json.load(open(sys.argv[1])); print(','.join(list(c.get('release', [])) + [k for k in c.get('release_drop', {}) if k not in c.get('release', [])]))" $C)

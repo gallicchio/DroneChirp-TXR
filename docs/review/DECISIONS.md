@@ -7317,3 +7317,31 @@ Agent 24.
 - **Running:**
   - p5g, the ruled cfg: the Q2 lane's first check and the hole count.
   - p5h, a diagnosis with ISNS_SMP still released.
+
+## 2026-12-19 22:13 - p5g refused the Q2 lane (it runs into rev B's planned Q2 start); v11b's first router-level count trades holes
+
+Agent 24.
+
+**The Q2 lane is refused** (runs/p5j/log.txt:200). The refusal now names every blocker (routes sd11 b6eb8007,
+logging only).
+- What blocks it is revb_plan.clocks()' planned Q2 start, laid before the lanes stage: Q2's own In2 north start, the
+  Q2_GND via at (42.05, 65.26), and the +3V3_RF corner vias.
+- lanechk had counted these as "in a box". e16/lanepre.py now checks a lane against copper laid before the lanes
+  stage.
+- **Ruled: lane v2.**
+  - When a path lane carries a pair, revb's planned start for that pair is not laid (the lane replaces it).
+  - _lane_path reuses a same-net via at its via spot.
+  - N's stair goes into the drawing for zero skew. P In2 is about 86.3 mm.
+  - Pass: lanepre 0, lanechk in-box only, laid in a dev run.
+
+**v11b at the router level:**
+- **p5g (the ruled cfg):** SQ2_P, ISNS_SMP (held), HEAT3_S4, +3V3_PLL and REF_FILTA are whole; nothing is outside.
+  But +2V5_SMP is newly split, base 3 plan pieces against 4: held ISNS_SMP walls off U1420.8/.9, as in p5a.
+- **p5h** (a diagnosis with ISNS_SMP released): +2V5_SMP is whole, but SMP_FBPG splits.
+- **Ruled:**
+  - The stop rule is decided on the KiCad hole count, because +2V5_SMP is a rail already in 3 plan pieces in the
+    base, and a pour may join U1420.8/.9.
+  - If it is a KiCad-level hole, the stop rule fires: no more order mechanisms. Test 5's combination (site D + E17's
+    releases + the Q2 lane) goes to the full re-plan campaign with E20's four-via pattern. Containment keeps tests
+    1-4's changes.
+  - No new mechanism for +2V5_SMP or SMP_FBPG either way.

@@ -1,0 +1,18 @@
+targets (e16): +3V3 +3V3_RF LOOP0_T_N LOOP0_T_P LOOP1_T_N LOOP1_T_P RX_SEL G0_LDUM_N G0_LDUM_P G1_LDUM_N G1_LDUM_P GND
+base: 417 nets in pieces, 755 links; variant: 427 nets, 788 links
+  target +3V3                 4 ->   6  WORSE
+  target +3V3_RF              2 ->   2  as planned
+  target LOOP0_T_N            0 ->   0  as planned
+  target LOOP0_T_P            0 ->   0  as planned
+  target LOOP1_T_N            0 ->   0  as planned
+  target LOOP1_T_P            0 ->   0  as planned
+  target RX_SEL               3 ->   4  WORSE
+  target G0_LDUM_N            0 ->   0  as planned
+  target G0_LDUM_P            0 ->   0  as planned
+  target G1_LDUM_N            0 ->   0  as planned
+  target G1_LDUM_P            0 ->   0  as planned
+  target GND                 16 ->  19  WORSE
+newly in pieces: 10 +2V5_CML 1, +3V3_PLL 3, ISNS_5V 1, ISNS_PLL 1, Net-(U104-OUT0_N) 1, Net-(U104-OUT0_P) 1, Net-(U104-OUT1_N) 1, Net-(U104-OUT3_N) 1, Net-(U406-FB_PG) 1, Net-(U406-NR{slash}SS) 1
+worse (already in pieces): 13 +2V5_SMP 2->3, +3V3 4->6, GND 16->19, LED_LOCK 1->2, Net-(U103-Q2_N) 1->2, Net-(U301-R) 8->9, PMCU_NRST 1->2, PMCU_SCL 1->4, PMCU_SDA 1->4, PPS_GPSDO 1->3, REFBUF_SEL 1->2, RX_SEL 3->4, SWCLK 2->3
+better: 0 
+(c) FAIL
