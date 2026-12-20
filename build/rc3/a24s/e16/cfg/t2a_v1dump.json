@@ -1,0 +1,5 @@
+{
+ "dump": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1/plan_dump.json",
+ "boxes": [],
+ "_note": "trial of test 2 on p1 v1 dump (format 1, no code md5): needs DRONECHIRP_LOCAL_PLAN_OVERRIDE=1"
+}

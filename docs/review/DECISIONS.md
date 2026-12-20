@@ -6778,3 +6778,21 @@ FEXT stays near -43 dB up to 0.5 mm and grows with length. At 3 mm long and 0.5 
 - a router clearance from fast groups to other nets, with the partner leg exempt, behind a flag that defaults off;
 - the coupling estimate in pairgap.py;
 - a flag-off identity build.
+
+## 2026-12-19 16:09 - E16 test 2 passes (flag on, no boxes: equal to the base); patch v5 adds the release list and the dangling-cut refusal
+
+Agent 24, e16/patches/e16_local_v5.patch (75de746b; gen/localplan.py 904e29ef). Only localplan.py changes.
+- **Test 1 (p1c, v4, flag off):** equal to ff206d00.
+- **Test 2 (p2b, v5, format-3 dump p1c/plan_dump.json 59328653, code beefeca7, no override, no boxes):**
+  - Equal to ff206d00. I checked it myself: cmp_items gives 14149 = 14149, 0 only-in-A, 0 only-in-B.
+  - The log: 12568 held items (0 changed, 0 gone), 0 new, 0 cut, 0 LEFT DANGLING, 30 pours held, 0 STALE.
+  - Guard 1: 2650 match, 1085 MISMATCH. That is the noise floor; tests 3 and 4 are read against it by pass.
+  - The GND fills are refilled from the held copper, not held, and reproduce the base exactly.
+- **v5 adds:**
+  - **A "release" list:** a released net's copper is not imported, and it is laid fresh inside the boxes.
+  - **A dangling-cut refusal:** a net cut at a box edge whose pads all lie inside the boxes stops the import.
+  - Fixes for unnumbered pads (FL21xx) and the 20 pre-plan GND vias' uuids.
+- **Release demo p6a** (U1419's box, SMP_FBPG released) stopped at the import on ISNS_SMP, as designed. p6b
+  releases both.
+- **Next:** tests 3 (dogleg) and 4 (site D), each with pairgap and MISMATCH rows above the floor. Then test 5: site D
+  plus E17 with flags on, under containment. Its json and pass rule are set before it runs.

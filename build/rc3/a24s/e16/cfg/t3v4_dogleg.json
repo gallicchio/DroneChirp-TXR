@@ -1,0 +1,20 @@
+{
+ "_note": "10 mm round the hooks' +3V3 switch tracks U712.6-C737.1 (47.48-48.53, 158.826-160.336) and U812.6-C837.1 (100.33-101.035, 158.826-160.336), KiCad page mm",
+ "boxes": [
+  [
+   37.48,
+   148.826,
+   58.53,
+   170.336
+  ],
+  [
+   90.33,
+   148.826,
+   111.035,
+   170.336
+  ]
+ ],
+ "code_md5": "beefeca70fe0bb4c583b4ef79788a43b",
+ "dump": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json",
+ "dump_md5": "593286532e509d10467b3eceec3f8bb6"
+}

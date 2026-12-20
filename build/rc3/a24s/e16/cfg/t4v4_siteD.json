@@ -1,0 +1,14 @@
+{
+ "_note": "every pad e14_siteD_place changes (38 pads: U1405 group + R122), old and new extents grown by 1.5 mm, merged (e16/padiff.py vs agent 23's e14d board)",
+ "boxes": [
+  [
+   70.885,
+   152.812,
+   84.498,
+   168.739
+  ]
+ ],
+ "code_md5": "beefeca70fe0bb4c583b4ef79788a43b",
+ "dump": "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json",
+ "dump_md5": "593286532e509d10467b3eceec3f8bb6"
+}
