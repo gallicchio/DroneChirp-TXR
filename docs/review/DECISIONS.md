@@ -7447,3 +7447,31 @@ railplan._jumper/_leg search those grids).
 
 **LANE GUARD's "4160 In4 cells already a rail's pour" over the In5 lanes** is E18 seen from the plan side. judge21
 reports it per lane against the batch. E18 stays a release item.
+
+## 2026-12-19 22:47 - The Q2 path lane is laid (p5m); corridor holds are logged; four of judge21's bounds are set before any seed
+
+Agent 24, runs/p5m/log.txt.
+
+**The lane:**
+- Line 218: "lane Q2: fixed path laid exactly: Net-(U103-Q2) B.Cu 0.50 F.Cu 3.52 In2.Cu 86.46, 2 vias;
+  Net-(U103-Q2_N) B.Cu 1.89 F.Cu 3.58 In2.Cu 84.17, 4 vias".
+- Line 219: 1 laid, 0 refused, 20 held whole.
+- Its two vias sit on rev B's planned spots, tested as rev B's (line 217).
+- p5l had been refused by agent 24's own pad-keep helper, which used its own margin. It now applies the grid's own
+  rule.
+- **LANE GUARD:** the carve line reads "nothing barred". "Already a rail's pour" is 4160, against the batch s4's
+  4155 (E18).
+
+**Corridor logging** (railplan 79609f0e): each corridor logs held or not held, with the reason, per pass. In p5m all
+11 corridors and the HEAT3_S4 crossing are held for the power pass.
+
+**Final md5s for tests 1 and 2** (loc11): routes 128caa18, railplan 79609f0e, localplan c366964e, routing cfeb6eab.
+sd11's routes is ceb12afe.
+
+**judge21's bounds, set now:**
+1. **IN4 JUMPER:** +2V5_CML's jumpers laid and +2V5_CML whole, and no jumper NOT LAID that the batch's same seed laid.
+   The batch s4 has 4 NOT LAID.
+2. **epaudit:** no SHORT, except U201/U301 at 1, J1501, and U810/U203/U1204/U1403 at least 2. RULE status passes.
+3. **Counted gate items:** no more than the batch's same seed; 0 in the repaired classes (a neck under 0.15 mm, under
+   w/2 on a non-fast net, U103's EP tie); the rest listed with their causes.
+4. **LANE GUARD:** gates on the carve line. The rail-pour count is reported against the batch (E18).
