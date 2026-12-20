@@ -1,0 +1,17 @@
+2026-12-19 22:30:46 ta: tree = 0207c6e + stack + (a): cd72f695; symlinks 0; pairs.py 9ba22e48
+2026-12-19 22:30:46 ta: start the plan build (pgid 703445)
+2026-12-19 22:35 e21/tree = ECP5 0207c6e (cp of e20/stack reset to its base commit; tracked gen tools sim hardware equal git archive 0207c6e, + build/ small files and the 3 vendored models as e16/mktree.sh); own git root, 0 symlinks, git diff empty.
+2026-12-19 22:35 (a) drafted: patches/e21a_pairs_apart_log.patch 618f0231 (on the stack's pairs.py dbdbb622 -> 9ba22e48; scratch git e21/pa).  _apart(): in the 0-step case, "no start state at end A: ..." or "ends apart on the pair grid: end A's region n cells, end B's m; the walls of end X's, cells: NET n, ..., the In2 rule n, the search box n, keep-outs n, pours n" (once a route_coupled_once call; later tries: end B's region only); ", met the search box" kept (route_coupled_once's margin loop reads it).
+2026-12-19 22:35 site D + tracer on the stack + (a) (scratch git e21/sc): tracer 20153e87, place 1901650e, in4 b0f8bc77, corner 0c3cb901 clean; gen2 1ca43dbe fails at routes.revb_copper against P26 -> merged variant patches/e14_siteD_gen2_on_stack.patch 970b754d (same +/- lines; u1405_vpos after the P26 block, the coordinator's ruling); c1437_via 83ce0742 clean after it.
+2026-12-19 22:35 OSCin out of the coupled pass (ruling): patches/e21_oscin_coupled_skip.patch e587ba56: routes.COUPLED_SKIP, honoured by coupled_pairs only (OSCin stays in ROUTE_PAIRS for the net classes, P29, gndfinal); after site D, not in the identity part
+2026-12-19 23:06:55 ta: end plan build rc=0 2169 s; board 4ef52e895ac4
+2026-12-19 23:06:55 ta: cmp_items vs e13i rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 23:06:55 ta: plan log: 'ends apart' lines 0, 'no start state at end A' 0, '0 steps' 28
+2026-12-19 23:06:55 ta: start the routed build, parks at the coupled pass
+2026-12-19 23:06:55 ta: the routed build ended rc=127 after 0 s (psrv/stop or an error)
+2026-12-19 23:07:42 ta: tree = 0207c6e + stack + (a): cd72f695; symlinks 0; pairs.py 9ba22e48
+2026-12-19 23:07:42 ta: start the routed build, parks at the coupled pass
+2026-12-19 23:08 (a) PLAN IDENTITY PASS: e21/ta (ta_series cd72f695) flag-off plan build vs e13i: 14149 = 14149, 0 / 0 (out/cmp_ta_off_vs_e13i.txt); no coupled 0-step search in the plan stage (the lane pass), so the plan log has no new text.  run_ta.sh's part 2 failed to start (env: -u after an assignment, rc 127): run_ta2.sh (part 2 alone, fixed) started 23:07.
+2026-12-19 23:08 e21/tree: the five applied (git diff = stack_series.patch 98ffa705); agent 24's patches next when handed over
+2026-12-19 23:19 dry run (scratch e21/m24, gen only): agent 24's v11b (e16/patches/v11b, not yet handed over: tests p1j/p2j running) on the stack: series 733b1272 3-way: routes conflict = _lane_path/_via_why.. vs fast_gap_order (kept both, E16's first), lane_q2v2 64df6ba2: lanes.json end (kept E19's keys); merged diff out/m24_v11b_on_stack.patch 4efdaa9b.  Then (a), site D in4 + corner, OSCin skip clean; gen2 needs its revb_copper context re-cut after v11b (u1405_vpos after the P26 block), c1437 clean after it.  Open: E21 table 08b8feac vs the series' own timing_corridors.json (t5) - both new files
+2026-12-19 23:21:34 PAUSE (owner, to Tue 2026-12-22 14:00): run_ta2.sh (PGID 716019) stopped before the park, its run dir removed; the router-stage old/new comparison of (a) is still to do (psrv/n_new.req, o_old.req stay queued)

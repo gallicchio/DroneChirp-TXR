@@ -1,0 +1,129 @@
+diff --git a/gen/pairs.py b/gen/pairs.py
+index d33b543..90fed11 100644
+--- a/gen/pairs.py
++++ b/gen/pairs.py
+@@ -543,6 +543,102 @@ def _field(R, net, ids, layers, radius, centre, cls=None):
+ IN2_SOFT = int(os.environ.get("DRONECHIRP_IN2_SOFT", "6"))    # x SOFT_COST a cell inside the In2 keep on the soft try (0: off)
+ 
+ 
++APART_SAID = set()             # (E21 (a)) the pairs whose walls this route_coupled_once call has named (once a call)
++APART_NETS = 6                 # nets named in the walls
++
++
++def _apart(R, eA, use, blk, togo, inbox, pg, kd, extra, starts, pv_ok, dk, diag, bbox, why0):
++    """(E21 (a), ECP5 layout agent 25, 2026-12-19; the coordinator's ruling on agent 24's Q2 finding) The text for a
++    centreline search that pushed no start state.  Either end A has no start state at all (every direction on the
++    wrong side, without a fan-out or without its straight run), or every start state is "unreached": the cost-to-go
++    field, a flood back from end B over the same cells (blk: the pair class's grid, the grown keep-outs, other nets'
++    pours, the In2 rule on its strict tries, the search box; a layer change where pv_ok), never meets one, so the two
++    ends stand in separate regions of the pair grid.  Then the smaller region's walls are named, the first time in a
++    route_coupled_once call (APART_SAID): the other copper by net (its pair-class stamp's cells on the region's edge),
++    and the cells closed by the In2 rule, the search box, the keep-outs and the pours.  End B's region is the field's
++    reach; end A's a flood from its start states, stopped once it outgrows end B's.  Reads only (pv_ok's memo aside, the
++    search being over); on any error the walls are left out.  On the boards before it (agent 24's Q2 diagnosis, E20
++    task 2): Q2 at U103 walled by many nets' planned copper, LOOP1 by the rail pass's HEAT4_S3, G0_INJ by +2V5_CML's
++    In4 jumper via, OSCin between C105's and C106's pads."""
++    if not why0[3]:
++        return "no start state at end A: %d directions on the wrong side, %d without a fan-out, %d without the %d-cell " \
++               "straight run" % (why0[0], why0[1], why0[2], START_RUN)
++    try:
++        g = R.g
++        nx = g.nx
++        i0, j0, i1, j1 = bbox
++        inff = 3.0e38
++        breg = [(L, k) for L in use for j in range(j0, j1 + 1) for k in range(j * nx + i0, j * nx + i1 + 1)
++                if togo[L][k] < inff]
++        said = eA.get("name") in APART_SAID
++        if said:
++            return "ends apart on the pair grid: end B's region %d cells" % len(breg)
++        APART_SAID.add(eA.get("name"))
++        seen = set(starts)
++        st = list(starts)
++        while st and len(seen) <= len(breg):
++            L, k = st.pop()
++            b = blk[L]
++            for d in range(8):
++                kk = k + dk[d]
++                if b[kk] or (L, kk) in seen:
++                    continue
++                dd = diag[d]
++                if dd and (b[k + dd[0]] or b[k + dd[1]]):
++                    continue
++                seen.add((L, kk))
++                st.append((L, kk))
++            if pv_ok(k):
++                for LL in use:
++                    if LL != L and not blk[LL][k] and (LL, k) not in seen:
++                        seen.add((LL, k))
++                        st.append((LL, k))
++        a_small = not st and len(seen) <= len(breg)
++        reg = seen if a_small else set(breg)
++        kinds = {"the In2 rule": 0, "the search box": 0, "keep-outs": 0, "pours": 0}
++        edge = {L: set() for L in use}
++        cu = {L: set() for L in use}
++        for (L, k) in reg:
++            b = blk[L]
++            for d in range(8):
++                kk = k + dk[d]
++                if b[kk] and kk not in edge[L]:
++                    edge[L].add(kk)
++                    if not inbox[kk]:
++                        kinds["the search box"] += 1      # (outside the box: closed whatever stands there)
++                        continue
++                    if pg[L][kk]:
++                        cu[L].add(kk)
++                    if kd[L][kk]:
++                        kinds["keep-outs"] += 1
++                    if g.zone[L][kk]:
++                        kinds["pours"] += 1
++                    if extra and extra.get(L) is not None and extra[L][kk]:
++                        kinds["the In2 rule"] += 1
++        by = {}
++        for it in R.items:
++            st_ = it.stamp
++            if not st_:
++                continue
++            for L in use:
++                if cu[L]:
++                    cs = st_.get((L, PAIR_CLS))
++                    if cs:
++                        hit = cu[L].intersection(cs)
++                        if hit:
++                            by.setdefault(it.net, set()).update((L, k) for k in hit)
++        nets = sorted(by.items(), key=lambda t: (-len(t[1]), t[0]))
++        walls = ["%s %d" % (n.split("/")[-1], len(c)) for n, c in nets[:APART_NETS]]
++        if len(nets) > APART_NETS:
++            walls.append("%d more nets" % (len(nets) - APART_NETS))
++        walls += ["%s %d" % (w, n) for w, n in kinds.items() if n]
++        return "ends apart on the pair grid: end A's region %s cells, end B's %d; the walls of end %s's, cells: %s" % (
++            len(seen) if a_small else "over %d" % len(breg), len(breg), "A" if a_small else "B",
++            ", ".join(walls) or "-")
++    except Exception as ex:                       # (the log only: never a build's failure)
++        return "ends apart on the pair grid (walls not named: %s)" % type(ex).__name__
++
++
+ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_cost=VIA_COST, need_rv=True,
+                 hard=None, vcls="via", extra=None, extra_soft=None, pc=PAIR_CLS):
+     """The A* over (layer, cell, direction).  eA / eB: the ends ({"cells": the centre cells, "fP"/"fN": the legs'
+@@ -848,6 +944,13 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
+          "side, %d no fan-out, %d no run, %d unreached, %d pushed)" % (pops, time.time() - tc0, h0, first_goal, len(pq),
+                                                                        *why0))
+     if found < 0:
++        if not pops and not late:
++            # (E21 (a), ECP5 layout agent 25, 2026-12-19) no start state pushed ("0 steps, the ends not joined" before):
++            # say why, with the walls by net (_apart).  Text only: the searches, their order and the board are as before
++            return None, "no centreline (%s%s)" % (
++                _apart(R, eA, use, blk, togo, inbox, pg, kd, extra,
++                       {unsid(s_)[:2] for s_ in start_of}, pv_ok, dk, diag, bbox, why0),
++                ", met the search box" if edge[0] else "")
+         return None, "no centreline (%d steps%s%s%s%s)" % (pops, ", budget" if pops > max_pop else "",
+                                                             ", the ends not joined" if not pops else "",
+                                                           ", met the search box" if edge[0] else "",
+@@ -1304,6 +1407,7 @@ def route_coupled_once(R, P, N, layers=(0, 2), layer_cost=None, max_pop=1200000,
+     crosses are ripped up before it is laid and listed in "ripped" (the caller routes them again)."""
+     t0 = time.time()
+     g = R.g
++    APART_SAID.clear()                            # (E21 (a)) a pair's walls are named once a call
+     E, why = ends(R, P, N)
+     if E is None:
+         return dict(ok=False, why=why)

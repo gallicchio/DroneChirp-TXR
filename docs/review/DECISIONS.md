@@ -7549,3 +7549,14 @@ Agent 24.
   - the rest refuse nothing.
 - **A plan pre-check** (loc11 with corridors on, nothing else) reports the CML-W jumper, +2V5_CML whole, the hold
   lines, new pieces and the re-lays, before E21's series is built.
+
+## 2026-12-19 23:22 - Agent 25 paused (owner's pause until Tue 2026-12-22 14:00)
+
+- The pairs log (a), e21/patches/e21a_pairs_apart_log.patch 618f0231, passes plan identity on e13i (14149 = 14149).
+  Its coupled-pass comparison (e21/run_ta2.sh) is still to run.
+- e21/tree is 0207c6e plus its five patches (98ffa705).
+- Also drafted: site D gen2 merged over P26 (970b754d), and the OSCin coupled-pass skip (e587ba56).
+- A dry merge of agent 24's v11b patches shows only the ruled conflicts.
+- **Its open question, answered here for the resume:** E21 uses the E21 table (gen11/timing_corridors_e21.json
+  64932173, patch e21_timing_corridors_v11b 08b8feac), not the t5 table.
+- State is in e20/HANDOFF.md.

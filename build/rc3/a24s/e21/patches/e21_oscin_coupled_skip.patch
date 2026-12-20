@@ -1,0 +1,26 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index 6ceb689..aa68562 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -7083,6 +7083,12 @@ PAIR_GND_LO = 0.75                                # mm: a pair via's ground via
+ # server, Q2 laid first walled CLK_SM in, and TX0/TX1 laid first walled TX2 and G0_MUX in; each alone is laid coupled)
+ PAIR_ORDER = ("CLK_SM_P,Net-(U103-Q0),DLY_IN_P,DLY_OUT_P,Net-(U104-OUT0_P),REFCLK_P,Net-(U104-OUT3_P),REFCLK1_P,"
+               "REF_MON_P,G1_MUX_P,RX1_P,Net-(U103-Q2),Net-(U104-OUT1_P),P2C_CLK_P,G0_MUX_P,RX0_P,TX2_P,RX2_P,TX0_P,TX1_P")
++# (E21, ECP5 layout agent 25, 2026-12-19; the coordinator's ruling on E20 task 2) ROUTE_PAIRS entries the coupled pass
++# skips (P short names; they stay in ROUTE_PAIRS for the net classes, P29 and gndfinal).  OSCin: its F-only entry cannot
++# couple by construction, end A's centre a 27-cell sliver between C105's and C106's pads (each leg's own F field 375 /
++# 332 cells within 7 mm); every search ended at 0 steps on E11 s4, the batch and the t5 seeds, and its legs are whole
++# anyway (3.7 / 3.6 mm on F, skew +0.7 ps).
++COUPLED_SKIP = ("Net-(U102-OSCinP)",)
+ 
+ 
+ def _coupled_geom(widths):
+@@ -7561,7 +7567,7 @@ def coupled_pairs(R, kinds, spec=None, order=None, only=None):
+     t0 = time.time()
+     lead = [x for x in os.environ.get("DRONECHIRP_PAIR_ORDER", PAIR_ORDER).split(",") if x]
+     for p, n, layers, cost, widths in sorted(ROUTE_PAIRS, key=lambda q: lead.index(q[0]) if q[0] in lead else len(lead)):
+-        if p not in full or n not in full or (only and p not in only):
++        if p not in full or n not in full or (only and p not in only) or p in COUPLED_SKIP:
+             continue
+         P_, N_ = full[p], full[n]
+         if not (R.unrouted(P_) and R.unrouted(N_)):
