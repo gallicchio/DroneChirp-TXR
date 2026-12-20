@@ -1,0 +1,25 @@
+calibration (four=0 same=0, ep_vias' own on e13i's state): 50 paddles; 232 of ep_vias' 232 vias on the board, 0 paddles differ
+   the board's other vias in paddles (kept): U1303 21; U1307 1; U1313 21; U1405 1; U405 1
+mode four=0 same=1: new paddle vias against the board's copper
+FL2401/(56.00,182.78) ep_vias 0 -> 1 (+0 other kept)
+   new (56.00, 182.78) [GND pad's ban only] in pad FL2401.3 GND: clear
+   box (54.39, 181.17)-(57.61, 184.39) 3.2 x 3.2 mm: 1 nets with copper in it
+FL2402/(56.00,188.63) ep_vias 0 -> 1 (+0 other kept)
+   new (56.00, 188.63) [GND pad's ban only] in pad FL2402.3 GND: clear
+   box (54.39, 187.02)-(57.61, 190.24) 3.2 x 3.2 mm: 1 nets with copper in it
+FL3401/(84.50,182.78) ep_vias 0 -> 1 (+0 other kept)
+   new (84.50, 182.78) [GND pad's ban only] in pad FL3401.3 GND: clear
+   box (82.89, 181.17)-(86.11, 184.39) 3.2 x 3.2 mm: 2 nets with copper in it
+FL3402/(84.50,188.63) ep_vias 0 -> 1 (+0 other kept)
+   new (84.50, 188.63) [GND pad's ban only] in pad FL3402.3 GND: clear
+   box (82.89, 187.02)-(86.11, 190.24) 3.2 x 3.2 mm: 2 nets with copper in it
+U103    ep_vias 0 -> 1 (+0 other kept)
+   new (70.00, 163.70) [GND pad's ban only] in pad U103. , U103.EP GND: clear
+   box (68.32, 162.02)-(71.68, 165.38) 3.4 x 3.4 mm: 12 nets with copper in it
+U105    ep_vias 7 -> 9 (+0 other kept)
+   new (70.00, 220.50) [GND pad's ban only] in pad U105. , U105.EP GND: clear
+   new (70.00, 219.80) [GND pad's ban only] in pad U105. , U105.EP GND: clear
+   box (67.31, 217.81)-(72.69, 223.19) 5.4 x 5.4 mm: 19 nets with copper in it, lanes DLY_OUT
+total: 7 new paddle vias, 7 clear of the board's copper; meeting 0 tracks, 0 vias, 0 pads, 0 holes
+boxes: 6, 81.8 mm2 in all; 1 hold a lane
+overlapping box pairs: 0 

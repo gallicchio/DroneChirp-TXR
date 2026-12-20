@@ -1,0 +1,156 @@
+calibration (four=0 same=0, ep_vias' own on e13i's state): 50 paddles; 232 of ep_vias' 232 vias on the board, 0 paddles differ
+   the board's other vias in paddles (kept): U1303 21; U1307 1; U1313 21; U1405 1; U405 1
+mode four=1 same=0: new paddle vias against the board's copper
+FL2401/(54.52,182.78) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (54.92, 182.38) in pad FL2401. , FL2401.3 GND: clear
+   new (54.12, 182.38) in pad FL2401.3 GND: clear
+   new (54.92, 183.18) in pad FL2401. , FL2401.3 GND: clear
+   new (54.12, 183.18) in pad FL2401.3 GND: clear
+   box (52.24, 180.49)-(56.81, 185.07) 4.6 x 4.6 mm: 4 nets with copper in it
+FL2401/(57.48,182.78) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (57.88, 182.38) in pad FL2401.3 GND: track +3V3_DLY In4.Cu 0.375
+   new (57.08, 182.38) in pad FL2401. , FL2401.3 GND: clear
+   new (57.88, 183.18) in pad FL2401.3 GND: track +3V3_DLY In4.Cu 0.375
+   new (57.08, 183.18) in pad FL2401. , FL2401.3 GND: clear
+   box (55.19, 180.38)-(59.76, 185.18) 4.6 x 4.8 mm: 6 nets with copper in it
+FL2402/(54.52,188.63) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (54.92, 188.23) in pad FL2402. , FL2402.3 GND: clear
+   new (54.12, 188.23) in pad FL2402.3 GND: clear
+   new (54.92, 189.03) in pad FL2402. , FL2402.3 GND: clear
+   new (54.12, 189.03) in pad FL2402.3 GND: clear
+   box (52.24, 186.34)-(56.81, 190.92) 4.6 x 4.6 mm: 3 nets with copper in it
+FL2402/(57.48,188.63) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (57.88, 188.23) in pad FL2402.3 GND: track +3V3_DLY In4.Cu 0.375
+   new (57.08, 188.23) in pad FL2402. , FL2402.3 GND: clear
+   new (57.88, 189.03) in pad FL2402.3 GND: track +3V3_DLY In4.Cu 0.375
+   new (57.08, 189.03) in pad FL2402. , FL2402.3 GND: clear
+   box (55.19, 186.23)-(59.76, 191.03) 4.6 x 4.8 mm: 5 nets with copper in it
+FL3401/(83.03,182.78) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (83.42, 182.38) in pad FL3401. , FL3401.3 GND: track +2V5_CML B.Cu 0.000
+   new (82.62, 182.38) in pad FL3401.3 GND: track +3V3 In4.Cu 0.278; track +3V3 In4.Cu 0.275
+   new (83.42, 183.18) in pad FL3401. , FL3401.3 GND: track +2V5_CML B.Cu 0.000
+   new (82.62, 183.18) in pad FL3401.3 GND: track +3V3 In4.Cu 0.275
+   box (80.74, 180.38)-(85.31, 185.18) 4.6 x 4.8 mm: 7 nets with copper in it, lanes TX_EN
+FL3401/(85.97,182.78) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (86.38, 182.38) in pad FL3401.3 GND: clear
+   new (85.58, 182.38) in pad FL3401. , FL3401.3 GND: clear
+   new (86.38, 183.18) in pad FL3401.3 GND: clear
+   new (85.58, 183.18) in pad FL3401. , FL3401.3 GND: clear
+   box (83.69, 180.49)-(88.26, 185.07) 4.6 x 4.6 mm: 3 nets with copper in it
+FL3402/(83.03,188.63) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (83.42, 188.23) in pad FL3402. , FL3402.3 GND: track +2V5_CML B.Cu 0.000
+   new (82.62, 188.23) in pad FL3402.3 GND: clear
+   new (83.42, 189.03) in pad FL3402. , FL3402.3 GND: track +2V5_CML B.Cu 0.000; track +2V5_CML B.Cu 0.111
+   new (82.62, 189.03) in pad FL3402.3 GND: clear
+   box (80.74, 186.34)-(85.31, 190.92) 4.6 x 4.6 mm: 7 nets with copper in it, lanes TX_EN
+FL3402/(85.97,188.63) ep_vias 3 -> 4 (+0 other kept); as-built ones not laid: 3
+   new (86.38, 188.23) in pad FL3402.3 GND: clear
+   new (85.58, 188.23) in pad FL3402. , FL3402.3 GND: clear
+   new (86.38, 189.03) in pad FL3402.3 GND: clear
+   new (85.58, 189.03) in pad FL3402. , FL3402.3 GND: clear
+   box (83.69, 186.34)-(88.26, 190.92) 4.6 x 4.6 mm: 5 nets with copper in it
+U103    ep_vias 0 -> 2 (+0 other kept)
+   new (69.60, 164.20) in pad U103. , U103.EP GND: clear
+   new (70.40, 164.20) in pad U103. , U103.EP GND: clear
+   box (68.32, 162.02)-(71.68, 165.38) 3.4 x 3.4 mm: 12 nets with copper in it
+U104    ep_vias 1 -> 3 (+0 other kept); as-built ones not laid: 1
+   new (79.60, 162.40) in pad U104. , U104.EP GND: track RX2_P In2.Cu 0.375 LANE RX2; track RX2_N In2.Cu 0.104 LANE RX2
+   new (80.40, 162.40) in pad U104. , U104.EP GND: track +3V3_RF B.Cu 0.366; track +3V3_RF B.Cu 0.366
+   new (80.40, 163.20) in pad U104. , U104.EP GND: track +3V3_RF B.Cu 0.083; track +3V3_RF B.Cu 0.083; track +3V3_RF B.Cu -0.000; track +3V3_RF B.Cu 0.366
+   box (78.31, 161.11)-(81.69, 164.49) 3.4 x 3.4 mm: 15 nets with copper in it, lanes OUT0 OUT1 RX2
+U106    ep_vias 2 -> 4 (+0 other kept); as-built ones not laid: 2
+   new (66.60, 113.10) in pad U106.EP GND, U106.EP GND: track +2V5_SMP In5.Cu -0.000; track PMCU_SDA In2.Cu 0.225 LANE PMCU_SDA
+   new (66.60, 113.90) in pad U106.EP GND, U106.EP GND: track +2V5_SMP In5.Cu -0.000; track PMCU_SDA In2.Cu 0.225 LANE PMCU_SDA
+   new (67.30, 113.10) in pad U106.EP GND, U106.EP GND: track REF_MON_P In2.Cu 0.204 LANE REF_MON; track REF_MON_P In2.Cu 0.247 LANE REF_MON
+   new (67.40, 113.90) in pad U106.EP GND, U106.EP GND: track REF_MON_P In2.Cu 0.104 LANE REF_MON; track REF_MON_N In2.Cu 0.375 LANE REF_MON
+   box (65.04, 111.20)-(69.06, 115.90) 4.0 x 4.7 mm: 14 nets with copper in it, lanes OUT0 PMCU_SDA REF_MON RX2
+U1204   ep_vias 1 -> 2 (+0 other kept); as-built ones not laid: 1
+   new (61.40, 21.20) in pad U1204. , U1204.EP GND: clear
+   new (62.20, 21.20) in pad U1204. , U1204.EP GND: clear
+   box (60.11, 19.11)-(63.49, 22.49) 3.4 x 3.4 mm: 7 nets with copper in it
+U1307   ep_vias 2 -> 4 (+1 other kept); as-built ones not laid: 2
+   new (85.40, 92.20) in pad U1307.EP GND, U1307.EP GND: track +2V5_AUXA In4.Cu 0.293; track +2V5_AUXA In4.Cu 0.000; track +2V5_AUXA In4.Cu 0.193; track +2V5_AUXA In4.Cu 0.339
+   new (85.40, 93.00) in pad U1307.EP GND, U1307.EP GND: track +2V5_AUXA In4.Cu 0.247; track +2V5_AUXA In4.Cu 0.147; track +2V5_AUXA In4.Cu 0.000
+   new (86.20, 92.20) in pad U1307.EP GND, U1307.EP GND: clear
+   new (86.20, 93.00) in pad U1307.EP GND, U1307.EP GND: hole GND drill 0.066
+   box (83.84, 90.64)-(87.76, 94.56) 3.9 x 3.9 mm: 11 nets with copper in it, lanes PPS_GPSDO REF_MON
+U1308   ep_vias 2 -> 4 (+0 other kept); as-built ones not laid: 2
+   new (93.20, 92.20) in pad U1308.EP GND, U1308.EP GND: track +2V5 In4.Cu 0.200; track +2V5 In4.Cu 0.283
+   new (93.20, 93.00) in pad U1308.EP GND, U1308.EP GND: track +2V5 In4.Cu 0.200
+   new (94.00, 92.20) in pad U1308.EP GND, U1308.EP GND: clear
+   new (94.00, 93.00) in pad U1308.EP GND, U1308.EP GND: clear
+   box (91.64, 90.20)-(95.56, 94.60) 3.9 x 4.4 mm: 11 nets with copper in it
+U1401   ep_vias 1 -> 3 (+0 other kept); as-built ones not laid: 1
+   new (70.20, 158.60) in pad U1401. , U1401.EP GND: clear
+   new (70.10, 159.40) in pad U1401. , U1401.EP GND: clear
+   new (71.00, 158.60) in pad U1401. , U1401.EP GND: track +2V5_SMP In4.Cu 0.200; track +2V5_SMP In4.Cu 0.236
+   box (68.92, 156.60)-(72.28, 160.68) 3.4 x 4.1 mm: 12 nets with copper in it
+U1403   ep_vias 1 -> 3 (+0 other kept); as-built ones not laid: 1
+   new (79.40, 197.90) in pad U1403. , U1403.EP GND: clear
+   new (80.20, 197.90) in pad U1403. , U1403.EP GND: clear
+   new (80.10, 197.10) in pad U1403. , U1403.EP GND: clear
+   box (78.12, 195.82)-(81.48, 199.18) 3.4 x 3.4 mm: 11 nets with copper in it, lanes TX_EN
+U1404   ep_vias 1 -> 4 (+0 other kept); as-built ones not laid: 1
+   new (67.85, 185.35) in pad U1404. , U1404.EP GND: clear
+   new (67.85, 186.15) in pad U1404. , U1404.EP GND: clear
+   new (68.65, 185.35) in pad U1404. , U1404.EP GND: track PMCU_SCL In5.Cu 0.137 LANE PMCU_SCL; track PMCU_SCL In5.Cu -0.075 LANE PMCU_SCL
+   new (68.65, 186.15) in pad U1404. , U1404.EP GND: track PMCU_SCL In5.Cu 0.075 LANE PMCU_SCL
+   box (66.62, 184.12)-(69.88, 188.15) 3.3 x 4.0 mm: 10 nets with copper in it, lanes PMCU_SCL PMCU_SDA
+U1405   ep_vias 1 -> 3 (+1 other kept); as-built ones not laid: 1
+   new (76.60, 160.35) in pad U1405. , U1405.EP GND: hole GND drill 0.070
+   new (77.40, 160.35) in pad U1405. , U1405.EP GND: track RX2_P In2.Cu 0.123 LANE RX2
+   new (77.40, 161.15) in pad U1405. , U1405.EP GND: clear
+   box (75.37, 159.12)-(79.22, 162.38) 3.9 x 3.3 mm: 16 nets with copper in it, lanes OUT0 OUT3 REF_MON RX2 RX_SEL
+U1407   ep_vias 1 -> 4 (+0 other kept); as-built ones not laid: 1
+   new (49.26, 217.70) in pad U1407. , U1407.EP GND: clear
+   new (49.26, 218.50) in pad U1407. , U1407.EP GND: clear
+   new (49.91, 217.55) in pad U1407. , U1407.EP GND: track DETIN_A F.Cu 0.157; track DETIN_A F.Cu 0.154
+   new (49.91, 218.65) in pad U1407. , U1407.EP GND: track DET_DECL_A F.Cu 0.165; track DET_DECL_A F.Cu 0.164
+   box (47.97, 216.41)-(51.35, 219.79) 3.4 x 3.4 mm: 11 nets with copper in it
+U1419   ep_vias 2 -> 4 (+0 other kept); as-built ones not laid: 2
+   new (66.60, 118.60) in pad U1419.EP GND, U1419.EP GND: track ISNS_SMP B.Cu 0.166; track ISNS_SMP B.Cu 0.262; track ISNS_SMP B.Cu 0.133; track PMCU_SDA In2.Cu 0.225 LANE PMCU_SDA
+   new (66.60, 119.40) in pad U1419.EP GND, U1419.EP GND: track PMCU_SDA In2.Cu 0.225 LANE PMCU_SDA
+   new (67.30, 118.60) in pad U1419.EP GND, U1419.EP GND: track REF_MON_P In2.Cu 0.370 LANE REF_MON
+   new (67.40, 119.40) in pad U1419.EP GND, U1419.EP GND: track +3V3_PLL B.Cu 0.224
+   box (65.04, 116.60)-(68.96, 121.40) 3.9 x 4.8 mm: 13 nets with copper in it, lanes PMCU_SDA REF_MON RX2
+U203    ep_vias 1 -> 2 (+0 other kept); as-built ones not laid: 1
+   new (52.56, 217.70) in pad U203. , U203.EP GND: track ADC_DECAP B.Cu -0.068; track ADC_DECAP B.Cu 0.069
+   new (52.56, 218.50) in pad U203. , U203.EP GND: track ADC_DECAP B.Cu -0.075; track ADC_DECAP B.Cu 0.012; track ADC_DECAP B.Cu 0.075
+   box (50.53, 216.47)-(53.79, 219.74) 3.3 x 3.3 mm: 10 nets with copper in it
+U303    ep_vias 1 -> 4 (+0 other kept); as-built ones not laid: 1
+   new (100.87, 211.70) in pad U303. , U303.EP GND: clear
+   new (100.87, 212.50) in pad U303. , U303.EP GND: clear
+   new (101.67, 211.70) in pad U303. , U303.EP GND: clear
+   new (101.67, 212.50) in pad U303. , U303.EP GND: clear
+   box (99.64, 210.47)-(102.90, 213.74) 3.3 x 3.3 mm: 7 nets with copper in it
+U404    ep_vias 2 -> 4 (+0 other kept); as-built ones not laid: 2
+   new (74.60, 113.60) in pad U404.EP GND, U404.EP GND: track G1_MUX_N In2.Cu 0.104 LANE G1_MUX; track G1_MUX_P In2.Cu 0.375 LANE G1_MUX
+   new (74.60, 114.40) in pad U404.EP GND, U404.EP GND: track G1_MUX_N In2.Cu 0.104 LANE G1_MUX; track G1_MUX_P In2.Cu 0.375 LANE G1_MUX
+   new (75.40, 113.60) in pad U404.EP GND, U404.EP GND: track DLY_LDO_NR In5.Cu 0.125
+   new (75.40, 114.40) in pad U404.EP GND, U404.EP GND: track DLY_LDO_NR In5.Cu 0.125
+   box (73.04, 111.60)-(76.96, 116.40) 3.9 x 4.8 mm: 11 nets with copper in it, lanes G1_MUX PPS_GPSDO
+U405    ep_vias 2 -> 4 (+1 other kept); as-built ones not laid: 2
+   new (81.60, 113.60) in pad U405.EP GND, U405.EP GND: track +5V_HEAT B.Cu 0.240
+   new (81.60, 114.40) in pad U405.EP GND, U405.EP GND: clear
+   new (82.40, 113.60) in pad U405.EP GND, U405.EP GND: clear
+   new (82.40, 114.40) in pad U405.EP GND, U405.EP GND: clear
+   box (79.60, 111.60)-(83.96, 115.96) 4.4 x 4.4 mm: 10 nets with copper in it, lanes RX_SEL TX_EN
+U406    ep_vias 2 -> 4 (+0 other kept); as-built ones not laid: 2
+   new (88.60, 113.60) in pad U406.EP GND, U406.EP GND: track +2V5_CML B.Cu 0.050; track +2V5_CML B.Cu 0.240; track +2V5_CML B.Cu 0.327
+   new (88.60, 114.40) in pad U406.EP GND, U406.EP GND: track +2V5_CML B.Cu 0.050; track +2V5_CML B.Cu 0.240
+   new (89.40, 113.60) in pad U406.EP GND, U406.EP GND: clear
+   new (89.40, 114.40) in pad U406.EP GND, U406.EP GND: clear
+   box (87.04, 111.60)-(90.96, 116.40) 3.9 x 4.8 mm: 9 nets with copper in it
+U710    ep_vias 1 -> 4 (+0 other kept); as-built ones not laid: 1
+   new (64.20, 153.60) in pad U710. , U710.EP GND: clear
+   new (64.20, 154.40) in pad U710. , U710.EP GND: clear
+   new (65.00, 153.60) in pad U710. , U710.EP GND: clear
+   new (65.00, 154.40) in pad U710. , U710.EP GND: clear
+   box (62.92, 152.32)-(66.28, 155.68) 3.4 x 3.4 mm: 9 nets with copper in it
+U810    ep_vias 1 -> 2 (+0 other kept); as-built ones not laid: 1
+   new (77.40, 155.20) in pad U810. , U810.EP GND: track RX_SEL In2.Cu -0.075 LANE RX_SEL; track Net-(U104-OUT0_P) In5.Cu 0.375 LANE OUT0; track Net-(U104-OUT0_N) In5.Cu 0.104 LANE OUT0
+   new (77.40, 156.00) in pad U810. , U810.EP GND: track G1_VT B.Cu 0.175; track Net-(U104-OUT0_P) In5.Cu 0.375 LANE OUT0; track Net-(U104-OUT0_P) In5.Cu 0.288 LANE OUT0; track Net-(U104-OUT0_N) In5.Cu 0.357 LANE OUT0; track Net-(U104-OUT0_N) In5.Cu 0.114 LANE OUT0; track Net-(U104-OUT0_N) In5.Cu 0.017 LANE OUT0
+   box (75.32, 153.20)-(79.40, 158.00) 4.1 x 4.8 mm: 18 nets with copper in it, lanes OUT0 OUT1 REF_MON RX2 RX_SEL
+total: 96 new paddle vias, 52 clear of the board's copper; meeting 81 tracks, 0 vias, 0 pads, 2 holes
+boxes: 27, 446.1 mm2 in all; 12 hold a lane
+overlapping box pairs: 6 FL2401/(54.52,182.78)+FL2401/(57.48,182.78) FL2402/(54.52,188.63)+FL2402/(57.48,188.63) FL3401/(83.03,182.78)+FL3401/(85.97,182.78) FL3402/(83.03,188.63)+FL3402/(85.97,188.63) U104+U1405 U1407+U203

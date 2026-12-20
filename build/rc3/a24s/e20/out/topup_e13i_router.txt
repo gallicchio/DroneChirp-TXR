@@ -1,0 +1,33 @@
+  FL2401  3   (54.52, 182.78) had 3, rule 4, a last pass adds 1: (54.98, 181.53)
+  FL2401  3   (56.00, 182.78) had 0, rule 4, a last pass adds 1: (56.00, 182.78)
+  FL2401  3   (57.48, 182.78) had 3, rule 4, a last pass adds 1: (57.02, 181.53)
+  FL2402  3   (54.52, 188.63) had 3, rule 4, a last pass adds 1: (54.07, 187.38)
+  FL2402  3   (56.00, 188.63) had 0, rule 4, a last pass adds 1: (56.00, 188.63)
+  FL2402  3   (57.48, 188.63) had 3, rule 4, a last pass adds 1: (57.02, 187.38)
+  FL3401  3   (83.03, 182.78) had 3, rule 4, a last pass adds 0
+  FL3401  3   (84.50, 182.78) had 0, rule 4, a last pass adds 1: (84.50, 182.78)
+  FL3401  3   (85.97, 182.78) had 3, rule 4, a last pass adds 1: (85.52, 181.53)
+  FL3402  3   (83.03, 188.63) had 3, rule 4, a last pass adds 1: (82.58, 187.38)
+  FL3402  3   (84.50, 188.63) had 0, rule 4, a last pass adds 1: (84.50, 188.63)
+  FL3402  3   (85.97, 188.63) had 3, rule 4, a last pass adds 1: (85.52, 187.38)
+  J1501   SH  (45.27, 76.45) had 0, rule 4, a last pass adds 4: (45.27, 76.45) (44.98, 76.05) (44.98, 76.85) (45.57, 76.05)
+  U103    EP  (70.00, 163.70) had 0, rule 4, a last pass adds 4: (70.00, 163.70) (69.50, 163.70) (70.00, 163.20) (70.00, 164.20)
+  U104    EP  (80.00, 162.80) had 1, rule 4, a last pass adds 1: (80.30, 162.25)
+  U106    EP  (67.00, 113.50) had 2, rule 4, a last pass adds 0
+  U1204   EP  (61.80, 20.80) had 1, rule 4, a last pass adds 2: (61.25, 21.20) (62.35, 21.20)
+  U1307   EP  (85.80, 92.60) had 3, rule 4, a last pass adds 0
+  U1308   EP  (93.60, 92.60) had 2, rule 4, a last pass adds 2: (94.10, 92.60) (94.10, 91.80)
+  U1401   EP  (70.60, 159.00) had 1, rule 4, a last pass adds 3: (70.30, 159.30) (70.10, 158.80) (70.80, 159.50)
+  U1403   EP  (79.80, 197.50) had 1, rule 4, a last pass adds 3: (79.25, 197.80) (80.10, 196.95) (80.10, 198.05)
+  U1404   EP  (68.25, 185.75) had 1, rule 4, a last pass adds 2: (67.80, 185.30) (67.80, 186.20)
+  U1405   EP  (77.00, 160.75) had 2, rule 4, a last pass adds 2: (76.80, 161.25) (77.30, 161.20)
+  U1407   EP  (49.66, 218.10) had 1, rule 4, a last pass adds 2: (49.11, 218.40) (49.26, 217.60)
+  U1419   EP  (67.00, 119.00) had 2, rule 4, a last pass adds 0
+  U203    EP  (52.16, 218.10) had 1, rule 4, a last pass adds 0
+  U303    EP  (101.27, 212.10) had 1, rule 4, a last pass adds 3: (100.82, 211.66) (100.82, 212.55) (101.72, 211.66)
+  U404    EP  (75.00, 114.00) had 2, rule 4, a last pass adds 0
+  U405    EP  (82.00, 114.00) had 3, rule 4, a last pass adds 1: (81.50, 114.00)
+  U406    EP  (89.00, 114.00) had 2, rule 4, a last pass adds 1: (89.50, 114.00)
+  U710    EP  (64.60, 154.00) had 1, rule 4, a last pass adds 3: (64.05, 153.70) (64.05, 154.30) (64.90, 153.45)
+  U810    EP  (77.00, 155.60) had 1, rule 4, a last pass adds 0
+level router: 32 pads under the rule, 76 vias missing, a last pass with the copper held adds 44 (16 pads reach the rule)

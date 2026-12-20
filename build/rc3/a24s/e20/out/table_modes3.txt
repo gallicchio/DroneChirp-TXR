@@ -1,0 +1,46 @@
+paddle                   built +same  four 4+same   (GND-pad-ban vias in the samenet modes)
+FL2401/(54.52,182.78)        3     3     4     4   
+FL2401/(56.00,182.78)        0     1     0     0   four=0,same=1:1
+FL2401/(57.48,182.78)        3     3     4     4   
+FL2402/(54.52,188.63)        3     3     4     4   
+FL2402/(56.00,188.63)        0     1     0     0   four=0,same=1:1
+FL2402/(57.48,188.63)        3     3     4     4   
+FL3401/(83.03,182.78)        3     3     4     4   
+FL3401/(84.50,182.78)        0     1     0     0   four=0,same=1:1
+FL3401/(85.97,182.78)        3     3     4     4   
+FL3402/(83.03,188.63)        3     3     4     4   
+FL3402/(84.50,188.63)        0     1     0     0   four=0,same=1:1
+FL3402/(85.97,188.63)        3     3     4     4   
+J1501                        0     0     0     0   
+U103                         0     1     2     4   four=0,same=1:1 four=1,same=1:2
+U104                         1     1     3     4   four=1,same=1:1
+U105                         7     9     7     9   four=0,same=1:2 four=1,same=1:2
+U106                         2     2     4     4   
+U1204                        1     1     2     2   
+U1303                        0     0     0     0   
+U1307                        2     2     4     4   
+U1308                        2     2     4     4   
+U1313                        0     0     0     0   
+U1401                        1     1     3     4   four=1,same=1:1
+U1403                        1     1     3     3   
+U1404                        1     1     4     4   
+U1405                        1     1     3     4   four=1,same=1:1
+U1407                        1     1     4     4   
+U1419                        2     2     4     4   
+U201                         1     1     1     1   
+U203                         1     1     2     2   
+U301                         1     1     1     1   
+U303                         1     1     4     4   
+U404                         2     2     4     4   
+U405                         2     2     4     4   
+U406                         2     2     4     4   
+U710                         1     1     4     4   
+U810                         1     1     2     2   four=1,same=1:1
+totals: four=0 same=0 232, four=0 same=1 239, four=1 same=0 279, four=1 same=1 286
+under four with four+samenet (not U201/U301 kept, not the bucks' own 21): 9: FL2401/(56.00,182.78) 0 FL2402/(56.00,188.63) 0 FL3401/(84.50,182.78) 0 FL3402/(84.50,188.63) 0 J1501 0 U1204 2 U1403 3 U203 2 U810 2
+cell census for those (cells inside the paddle at 0.1 mm: free, banned, GND-pad-only and clear, GND-pad-only but another net's copper or a keep-out):
+   J1501    442 cells: free 52, banned 390, GND-pad-only clear 0, GND-pad-only blocked 0
+   U1204    289 cells: free 38, banned 251, GND-pad-only clear 0, GND-pad-only blocked 0
+   U1403    289 cells: free 103, banned 186, GND-pad-only clear 0, GND-pad-only blocked 0
+   U203     256 cells: free 107, banned 145, GND-pad-only clear 4, GND-pad-only blocked 0
+   U810     289 cells: free 87, banned 187, GND-pad-only clear 14, GND-pad-only blocked 1

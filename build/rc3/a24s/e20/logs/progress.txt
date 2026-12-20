@@ -1,0 +1,16 @@
+2026-12-19 20:23:19 dump: tree = 0207c6e + diag patch 31e5c674 (includes the draft 0dc68c62); symlinks 0
+2026-12-19 20:23:19 dump: start (pgid 659325)
+2026-12-19 20:25:24 dump: end rc=0 125 s; json 620873 bytes; 8 mode lines
+2026-12-19 20:29:41 dump2: tree = 0207c6e + diag patch c63d8b9f (includes the draft 0dc68c62); symlinks 0
+2026-12-19 20:29:41 dump2: start (pgid 662626)
+2026-12-19 20:31:50 dump2: end rc=0 129 s; json 625063 bytes; 8 mode lines
+2026-12-19 20:33:47 dump3: tree = 0207c6e + diag patch 3c3888af (includes the draft 8f29cfc8); symlinks 0
+2026-12-19 20:33:47 dump3: start (pgid 664042)
+2026-12-19 20:35:55 dump3: end rc=0 128 s; json 625021 bytes; 8 mode lines
+2026-12-19 20:42:22 dump: calibration: four=0 same=0 = e13i's 232 ep_vias vias exactly (ripple.py), SHORT list identical (U1313/U1303 0/10 their 21 buck_ep_vias', U103 0/1, J1501 0/3, FL x4 centre 0/1).
+2026-12-19 20:42:22 dump: four=1 same=0 279; four=1 same=1 287; four=0 same=1 239. dump2 (occupancy): four=1 lays U810's (77.40, 156.00) on G1_VT's B.Cu track, laid before ep_vias (ep_vias tests novia only): EP_VIAS4 alone is unsafe.
+2026-12-19 20:42:22 patch v2 8f29cfc8 (tree): under EP_SAMENET every paddle try also passes _ep_samenet_ok (other nets' via-class stamps less own, rule areas), early exit when no stamp. dump3 (diag 3c3888af): four=1 same=1 286 (U810 2); the others as dump2.
+2026-12-19 20:42:22 still under four with four+samenet: U810 2 (C1437.1 +3V3_RF pad; G1_VT B.Cu), U203 2 (U1407's pins 10/11/12 under it, B side), U1204 2 (D1001.2 / D1002.2), U1403 3 (U504.4), J1501 shield tab 0 (a stage's ban; rules_check skips J); FL centre pads 0 new but 4 footprint holes each (OK by epaudit).
+2026-12-19 20:42:22 samenet frees (four on): U103 2->4, U104 3->4, U1401 3->4, U1405 3->4, U105 7->9 (grid; also with four off), U810 +1 (net 2 after the other-net test). Holes inside passives' GND pads: C127.2, C129.2 (U103), C1409.2 (U1401), R121.2 (U1405): allowed by route_rules_gate (listed, filled and capped).
+2026-12-19 20:42:22 ripple (four+samenet vs e13i's copper, router margin 0.385): 103 new vias in 28 paddles, 57 clear; 10 paddles meet nothing; 11 meet supplies / local signals (In4, B); 7 meet planned lanes (RX2 U104 U1405, REF_MON+PMCU_SDA U106 U1419, G1_MUX U404, PMCU_SCL U1404, OUT0+RX_SEL U810). Boxes 28 (22 merged), 475 mm2. E16 not workable: re-plan campaign.
+2026-12-19 20:42:22 topup.py (copper held, a last pass): of 76 missing, adds 44 at router margin (16 of 32 short pads reach four), 59 at DRC margin (26 pads). epaudit.py: e13i 28 SHORT pads on 24 parts (FL centre pads OK: 4 footprint holes) (out/epaudit_e13i.txt); pod R1 U107 2 and the FL side pads 1 (out/epaudit_podR1.txt).

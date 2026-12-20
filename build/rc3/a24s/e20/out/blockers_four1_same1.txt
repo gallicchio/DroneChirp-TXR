@@ -1,0 +1,36 @@
+U810: 2 of 4 (2x2 at 0.80) in its 1.68 x 1.68 paddle
+   point (76.60, 156.00), 9 tries: pad C1437.1 +3V3_RF x9; as-built paddle via via GND (77.00, 155.60) x1
+   point (77.40, 156.00), 9 tries: as-built paddle via via GND (77.00, 155.60) x1
+U203: 2 of 4 (2x2 at 0.80) in its 1.60 x 1.60 paddle
+   point (51.76, 217.70), 6 tries: pad U1407.10 +3V3 x6; GND pad U1407.9 x3; as-built paddle via via GND (52.16, 218.10) x1
+   point (51.76, 218.50), 6 tries: pad U1407.11 ADC_DECAP x6; pad U1407.12 unconnected-(U1407-ALERT-Pad12) x3; as-built paddle via via GND (52.16, 218.10) x1
+U1403: 3 of 4 (2x2 at 0.80) in its 1.68 x 1.68 paddle
+   point (79.40, 197.10), 9 tries: pad U504.4 Net-(R523-Pad1) x9; as-built paddle via via GND (79.80, 197.50) x1
+U1204: 2 of 4 (2x2 at 0.80) in its 1.68 x 1.68 paddle
+   point (61.40, 20.40), 9 tries: pad D1001.2 DONE_LED_A x9; as-built paddle via via GND (61.80, 20.90) x1
+   point (62.20, 20.40), 9 tries: pad D1002.2 LED0_A x9; as-built paddle via via GND (61.80, 20.90) x1
+J1501: 0 of 4 (2x2 at 0.80) in its 1.70 x 2.60 paddle
+   point (44.88, 76.05), 9 tries: via GND (44.40, 76.30) x3
+   point (44.88, 76.85), 9 tries: nothing on the board (a ban from a stage's band?)
+   point (45.67, 76.05), 9 tries: nothing on the board (a ban from a stage's band?)
+   point (45.67, 76.85), 9 tries: nothing on the board (a ban from a stage's band?)
+FL3402/(84.50,188.63): 0 of 4 (2x2 at 0.80) in its 1.54 x 1.60 paddle
+   point (84.90, 188.23), 5 tries: GND pad FL3402.3 x3
+   point (84.10, 188.23), 5 tries: GND pad FL3402.3 x3
+   point (84.90, 189.03), 5 tries: GND pad FL3402.3 x3
+   point (84.10, 189.03), 5 tries: GND pad FL3402.3 x3
+FL3401/(84.50,182.78): 0 of 4 (2x2 at 0.80) in its 1.54 x 1.60 paddle
+   point (84.90, 182.38), 5 tries: GND pad FL3401.3 x3
+   point (84.10, 182.38), 5 tries: GND pad FL3401.3 x3
+   point (84.90, 183.18), 5 tries: GND pad FL3401.3 x3
+   point (84.10, 183.18), 5 tries: GND pad FL3401.3 x3
+FL2402/(56.00,188.63): 0 of 4 (2x2 at 0.80) in its 1.54 x 1.60 paddle
+   point (56.40, 188.23), 5 tries: GND pad FL2402.3 x3
+   point (55.60, 188.23), 5 tries: GND pad FL2402.3 x3
+   point (56.40, 189.03), 5 tries: GND pad FL2402.3 x3
+   point (55.60, 189.03), 5 tries: GND pad FL2402.3 x3
+FL2401/(56.00,182.78): 0 of 4 (2x2 at 0.80) in its 1.54 x 1.60 paddle
+   point (56.40, 182.38), 5 tries: GND pad FL2401.3 x3
+   point (55.60, 182.38), 5 tries: GND pad FL2401.3 x3
+   point (56.40, 183.18), 5 tries: GND pad FL2401.3 x3
+   point (55.60, 183.18), 5 tries: GND pad FL2401.3 x3

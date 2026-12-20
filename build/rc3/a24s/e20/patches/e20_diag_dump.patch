@@ -1,0 +1,180 @@
+diff --git a/gen/routes.py b/gen/routes.py
+index 02b4ecd..ccb2637 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -3207,6 +3207,41 @@ def bga_keepouts(R, P):
+ BUCK_EP = ("Texas_RNP0030B", 3, 7, 0.6, 0.65)
+ 
+ 
++def _e20_dump(R):
++    """(E20 diagnostic, ECP5 layout agent 25, 2026-12-19) DRONECHIRP_E20_DUMP=<json>: on the state ep_vias meets, the
++    paddle vias it would make with four off / on and samenet off / on (its own code; R.via replaced by a recorder that
++    bans the holes' discs as R.via does), and every paddle cell's ban (0 free, 1, 2 a GND pad's only) and
++    _ep_samenet_ok; then the build exits (nothing saved)."""
++    import json
++    path = os.environ["DRONECHIRP_E20_DUMP"]
++    nv0 = bytes(R.g.novia)
++    out = {"eps": [[ref, list(shape[1:])] for net, shape, ref in R.eps], "modes": {}, "cells": {}}
++    for four in (False, True):
++        for same in (False, True):
++            R.g.novia[:] = nv0
++            placed = []
++
++            def rec(net, x, y, size=RT.VIA, placed=placed):
++                placed.append([round(x, 4), round(y, 4), nv0[R.g.k(x, y)]])
++                for k in R.g._disc(x, y, size[1] / 2 + RT.VIA[1] / 2 + 0.25):
++                    R.g.novia[k] = 1
++            R.via = rec
++            print("E20 MODE four=%d samenet=%d" % (four, same), flush=True)
++            n = R.ep_vias(four=four, keep=("U201", "U301"), samenet=same)
++            del R.via
++            out["modes"]["four=%d same=%d" % (four, same)] = placed
++            print("E20 MODE four=%d samenet=%d: %d vias" % (four, same, n), flush=True)
++    R.g.novia[:] = nv0
++    for net, shape, ref in R.eps:
++        ks = R.g.shape_cells(shape, 0.0)
++        out["cells"][ref] = [[round(R.g.pos(k)[0], 3), round(R.g.pos(k)[1], 3), nv0[k],
++                              int(nv0[k] == 2 and R._ep_samenet_ok(k, net))] for k in ks]
++    json.dump(out, open(path, "w"))
++    print("E20 DUMP written %s" % path, flush=True)
++    sys.stdout.flush()
++    os._exit(0)
++
++
+ def buck_ep_vias(R):
+     fpn, nx, ny, px, py = BUCK_EP
+     n = 0
+@@ -3954,8 +3989,11 @@ def plan_and_route(R, pads, planned_only=False, rework=None):
+         print("   MMCX NECK " + l, flush=True)
+     # (Layout agent 11's long-nets helper) DRONECHIRP_EP_VIAS4=1: four ground vias under every exposed pad that can take
+     # them (routing.Router.ep_vias; the transmit flip-flops keep their one centre via: thermistors go under them)
+-    out["ep_vias"] = buck_ep_vias(R) + R.ep_vias(four=os.environ.get("DRONECHIRP_EP_VIAS4", "0") == "1",
+-                                                 keep=("U201", "U301"))
++    nb_e20 = buck_ep_vias(R)
++    if os.environ.get("DRONECHIRP_E20_DUMP"):
++        _e20_dump(R)                              # (E20 diagnostic) exits
++    out["ep_vias"] = nb_e20 + R.ep_vias(four=os.environ.get("DRONECHIRP_EP_VIAS4", "0") == "1",
++                                        keep=("U201", "U301"))
+     nt, left = ep_ties(R, pads)
+     out["ep_ties"] = nt
+     if left:
+diff --git a/gen/routing.py b/gen/routing.py
+index e2db359..27b92a4 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -32,6 +32,15 @@ VIA = (0.45, 0.25)                 # pad, drill: JLCPCB's standard 4-layer via
+ HOLE_MERGE = os.environ.get("DRONECHIRP_HOLE_MERGE", "1") == "1"   # (layout agent 8: Router.lay)
+ SMALL_VIA = tuple(float(v) for v in __import__("os").environ.get("DRONECHIRP_SVIA", "0.3,0.15").split(","))   # (DRONECHIRP_SVIA) the rules' minimum (gen/project.LIMITS), the BGA's and the fan-outs' (router "svia")
+ TAB_MIN = 0.75                     # a chip's ground pad this wide or more is a paddle or tab (vias inside it)
++# (E20, ECP5 layout agent 25, 2026-12-19; DECISIONS ~21:xx) DRONECHIRP_EP_SAMENET=1: ep_vias may stand a ground via
++# within the via-to-pad distance of a GND pad (a via in or beside its own net's pad: filled and capped; U103's paddle via
++# was kept off by its four inward capacitors' GND pads).  The pads' via ban writes 2, not 1, where only a GND pad bans the
++# cell (every other ban writes 1 over it, and every reader but ep_vias tests the flag's truth, so nothing else sees a
++# difference); ep_vias takes such a cell after the free ones, where no other net's copper stamps it in the via class on
++# any layer (the grids less the net's own stamps) and no rule area keeps it.  The hole-to-hole bans (1) stay as they
++# are.  Default off (0): as before.
++EP_SAMENET = os.environ.get("DRONECHIRP_EP_SAMENET", "0") == "1"
++E20_DUMP = os.environ.get("DRONECHIRP_E20_DUMP", "")   # (E20 diagnostic) the marks on, for routes._e20_dump
+ # Planes: a via or through-hole pad of the net, inside the polygon (board
+ # mm; None = everywhere), is joined through that plane.  GND is In1.Cu, solid;
+ # routes.py adds the In2 supply pours (their real outlines, inset by a margin).
+@@ -308,19 +317,27 @@ class Router:
+                     self.tabs.append((pad, shape, fp.GetReference()))
+                     continue
+                 # no vias inside any other pad (SMD or through hole), nor touching it
+-                self._novia_shape(shape, VIA[0] / 2 + R.CLEAR)
++                if (EP_SAMENET or E20_DUMP) and net == "GND":
++                    self._novia_shape_gnd(shape, VIA[0] / 2 + R.CLEAR)    # (E20) the same ban, marked as a GND pad's
++                else:
++                    self._novia_shape(shape, VIA[0] / 2 + R.CLEAR)
+         self.n_tab_vias = self.tab_vias()          # first, before any fence or fan-out via can stand in a tab
+         print("copper: %d footprint rule areas, %d exposed pads, %d vias in %d smaller paddles and tabs"
+               % (n_rules, len(self.eps), self.n_tab_vias, len(self.tabs)), flush=True)
+ 
+-    def ep_vias(self, pitch=0.8, inset=0.45, four=False, keep=()):
++    def ep_vias(self, pitch=0.8, inset=0.45, four=False, keep=(), samenet=None):
+         """A grid of ground vias inside every exposed pad (CLAUDE_PCB.md section 5: many vias in an
+         RF chip's paddle; they also join the paddle to the plane, so the chip's ground pins can be
+         tied to it with short tracks instead of a via in front of each, which walled its
+         neighbours in).  At 0.8 mm a 2.6 mm paddle takes 3 x 3, the ADL5380's and ADL5375's
+         datasheet pattern (1.0 mm gave 2 x 2: the design review); then the smaller paddles and
+-        tabs (tab_vias, made with the pads).  Returns the number made."""
++        tabs (tab_vias, made with the pads).  Returns the number made.
++
++        (E20) samenet (default EP_SAMENET): a grid point none of whose tries is free takes, in the same order, the first
++        try banned only by a GND pad (novia 2) that _ep_samenet_ok passes."""
++        samenet = EP_SAMENET if samenet is None else samenet
+         n = 0
++        n_same = 0
+         for net, shape, ref in self.eps:
+             _, cx, cy, hw, hh, ang = shape
+             nx = max(1, int((2 * hw - 2 * inset) / pitch) + 1)
+@@ -351,6 +368,7 @@ class Router:
+                 for j in range(ny):
+                     ux = -(nx - 1) * px / 2 + i * px
+                     uy = -(ny - 1) * py / 2 + j * py
++                    placed = False
+                     for ex, ey in ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1), (0.15, 0.15), (-0.15, 0.15),
+                                    (0.15, -0.15), (-0.15, -0.15)):
+                         vx, vy = ux + ex, uy + ey
+@@ -362,12 +380,60 @@ class Router:
+                         self.via(net, x, y)
+                         n += 1
+                         got += 1
++                        placed = True
+                         break
++                    if not placed and samenet:
++                        # (E20) no free try: the first one only a GND pad's ban holds, clear of the other nets
++                        for ex, ey in ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1), (0.15, 0.15), (-0.15, 0.15),
++                                       (0.15, -0.15), (-0.15, -0.15)):
++                            vx, vy = ux + ex, uy + ey
++                            if abs(vx) + VIA[0] / 2 + 0.05 > hw + 1e-9 or abs(vy) + VIA[0] / 2 + 0.05 > hh + 1e-9:
++                                continue
++                            x, y = cx + vx * ca - vy * sa, cy + vx * sa + vy * ca
++                            k = self.g.k(x, y)
++                            if self.g.novia[k] != 2 or not self._ep_samenet_ok(k, net):
++                                continue
++                            self.via(net, x, y)
++                            print("   EP VIA SAMENET %s: (%.2f, %.2f), within a GND pad's via-to-pad distance" % (ref, x, y),
++                                  flush=True)
++                            n += 1
++                            got += 1
++                            n_same += 1
++                            break
+             if got < min(nx * ny, 4 if (four and ref not in keep) else 1):
+                 print("   EP VIAS SHORT %s: %d of %d in its %.2f x %.2f mm paddle" % (ref, got, nx * ny, 2 * hw, 2 * hh),
+                       flush=True)
++        if samenet:
++            print("copper: EP_SAMENET: %d paddle vias within a GND pad's via-to-pad distance" % n_same, flush=True)
+         return n
+ 
++    def _novia_shape_gnd(self, shape, r):
++        """(E20, EP_SAMENET) a GND pad's via ban: 2 on the cells nothing has banned yet (a later ban writes 1 over it)"""
++        nv = self.g.novia
++        for k in self.g.shape_cells(shape, r):
++            if not nv[k]:
++                nv[k] = 2
++
++    def _ep_samenet_ok(self, k, net):
++        """(E20, EP_SAMENET) may a `net` paddle via stand on cell k banned only by `net` pads: no rule area keeps the
++        cell on any layer, and on every layer the via class's count there is no more than `net`'s own stamps"""
++        if any(self.g.keep[L][k] for L in range(R.NL)):
++            return False
++        x, y = self.g.pos(k)
++        own = [0] * R.NL
++        for i in self.by_net.get(net, []):
++            it = self.items[i]
++            if not it.stamp:
++                continue
++            b = self._bbox(it)
++            if b is None or not (b[0] - 1.0 <= x <= b[2] + 1.0 and b[1] - 1.0 <= y <= b[3] + 1.0):
++                continue
++            for L in range(R.NL):
++                c = it.stamp.get((L, "via"))
++                if c and k in c:
++                    own[L] += 1
++        return all(self.g.g[(L, "via")][k] <= own[L] for L in range(R.NL))
++
+     def tab_vias(self, spacing=0.75, margin=0.05):
+         """Vias inside each smaller ground paddle or tab: as many along each axis as fit `spacing`
+         apart (0.5 mm of drill to drill at the least), each wholly inside the pad's copper (its

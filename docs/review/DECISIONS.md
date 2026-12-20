@@ -7153,3 +7153,44 @@ Agent 24, judge5 (e16/out/judge5.txt). Seeds 4-6, judged against the rule set be
 
 **The re-run comes after:** tests 1 and 2 pass on v11's final md5, the generated corridors are in, and the Q2
 diagnosis is reported. The pass rule is unchanged.
+
+## 2026-12-19 20:43 - E20: paddle vias offline. Four + same-net goes to the next full re-plan; a no-ripple top-up (E20b) now
+
+Agent 25. e20/patches/e20_ep_samenet_v2.patch (8f29cfc8, gen/routing.py only, DRONECHIRP_EP_SAMENET, default off;
+flag-off identity by diff). epaudit.py.
+
+**Totals on e13i** (truncated diagnostic plan runs): 232 paddle vias today; 279 with four; 286 with four plus
+same-net.
+
+| Part | today | four + same-net |
+|---|---|---|
+| U103 | 0 | 4 |
+| U104, U1401, U1405 | 1 | 4 |
+| U105 | 7 | 9 |
+| TPS7A94s | 2 | 4 |
+| U1404, U1407, U303, U710 | 1 | 4 |
+
+- **Short of four:**
+  - U810, U203, U1204 and U1403, at 2-3: parts on the other side are in the way.
+  - J1501's shield tab.
+- **A latent defect:** EP_VIAS4 alone lays U810's via onto G1_VT's B.Cu track (a short), because ep_vias only tests
+  the ban grid.
+- **Ripple:**
+  - 103 new vias; 57 meet nothing.
+  - 7 paddles' vias land on planned lanes: RX2, REF_MON, OUT0, PMCU and G1_MUX.
+  - 11 cut supplies or signals.
+  - 22 merged boxes, covering 475 mm2.
+  - So it is not workable under E16, which holds lanes whole. It belongs in a full re-plan, where ep_vias runs before
+    the lanes and rails.
+
+**Ruled:**
+- **Four + same-net** goes in the next full re-plan campaign. The other-net test applies whenever four or samenet is
+  on, which closes the latent short.
+- **E20b, the top-up:** a final pass after routing, beside the graze repair. It adds GND vias inside short paddles
+  at the router's margins and moves no copper.
+  - Flag DRONECHIRP_EP_TOPUP. The offline estimate on e13i adds 44 of the 76 missing.
+  - Reported per part, with DRC and gatecmp no worse.
+- **J1501's shield tab** is exempt (a connector tab).
+- **U810, U203, U1204 and U1403** are accepted at 2-3 for now: above rules_check's minimum of 2, and the NB7V52Ms
+  U201/U301 run on 1 by rule. They go on the next re-plan's placement list.
+- **The pod's R1** (U107 at 2, the FL side pads at 1 plus plated holes) stands on its as-laid EM runs.
