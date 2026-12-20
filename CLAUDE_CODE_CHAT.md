@@ -13168,3 +13168,13 @@ thing to watch, under a stopping rule.
 - Agents 24 and 25 told: finish the jobs already running (p1j test 1, pc21a, p5m), start nothing new, write handoff
   notes, send one short report, then stop.
 - Resume is scheduled for Tuesday 2026-12-22 14:00 PST (a session-only one-shot).
+
+## 2026-12-19 23:43 - Owner prompts
+"Something that would be helpful to do now would be to remove old PCB runs that are no longer worth keeping. I need to free a bit of disk space here on bell and also on the machine that I back all of this up to."
+"Yes, delete those old runs. I use unison for these backups, so it will delete things deleted here."
+- **Deleted:**
+  - 695 superseded pod run, finish and plan folders and old a24s folders;
+  - the ignored files (generated boards and trees) in a23/s6, a23/r11, a23/r10 and a24s/e8, e9, e10, e13.
+- **Freed** about 31 GB on bell (free space 130G -> 162G). 0 tracked files touched.
+- **Kept:** R1 and R2's sources, the frozen release, all active ECP5 work, build/pi and build/podfix.
+- The list is in build/rc3/cleanup_2026-12-19.txt.
