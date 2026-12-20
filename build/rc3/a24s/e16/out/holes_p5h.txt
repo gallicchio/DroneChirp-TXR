@@ -1,0 +1,48 @@
+## holes p5h: board b31075794d20, cfg /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_v11bdevB.json bf42b7f4, boxes 70.885,152.812,84.498,168.739;75.2,169.63,84.0,199.3;84.25,155.05,93.9,164.25;69.85,179.2,76.65,188.25;71.2,195.4,77.72,201.1;59.5,114.5,71.5,126.0;70.0,161.1,71.2,162.5;74.0,168.3,75.95,170.0;83.8,171.65,86.3,175.25;86.1,169.35,88.6,172.95;88.4,167.55,90.4,170.65;90.2,164.0,93.2,169.25;91.75,152.45,92.95,155.35, release SMP_FBPG,ISNS_SMP,SQ2_P,Net-(U103-Q2),Net-(U103-Q2_N)
+outcmp rc=0
+27:INTENDED REMOVALS (a released net's base copper outside the boxes, --release): 17 items of 1 nets
+77:VIOLATIONS (out items of nets that do not cross a box edge): 0
+measure rc=0: 22:22:32 p5h pieces rc=3 22:22:34 p5h four rc=0 
+netcmp rc=1
+targets (e16): +3V3 +3V3_RF LOOP0_T_N LOOP0_T_P LOOP1_T_N LOOP1_T_P RX_SEL G0_LDUM_N G0_LDUM_P G1_LDUM_N G1_LDUM_P GND
+base: 417 nets in pieces, 755 links; variant: 417 nets, 751 links
+  target +3V3                 4 ->   3  better
+  target +3V3_RF              2 ->   0  better
+  target LOOP0_T_N            0 ->   0  as planned
+  target LOOP0_T_P            0 ->   0  as planned
+  target LOOP1_T_N            0 ->   0  as planned
+  target LOOP1_T_P            0 ->   0  as planned
+  target RX_SEL               3 ->   3  as planned
+  target G0_LDUM_N            0 ->   0  as planned
+  target G0_LDUM_P            0 ->   0  as planned
+  target G1_LDUM_N            0 ->   0  as planned
+  target G1_LDUM_P            0 ->   0  as planned
+  target GND                 16 ->  15  better
+newly in pieces: 1 SMP_FBPG 1
+worse (already in pieces): 0 
+better: 4 +3V3 4->3, +3V3_RF 2->0, GND 16->15, REF_FILTA 2->1
+(c) FAIL
+HOLE COUNT p5h (cfg t5_v11bdevB.json)
+  (a) KiCad level (route_kicad_pieces vs the base's): newly in pieces 1: SMP_FBPG 0->1; in more pieces 0; fewer 4: +3V3 4->3, +3V3_RF 2->0, GND 16->15, REF_FILTA 2->1
+  (b) router level (the rejoin): NOT JOINED 1: SMP_FBPG base 1, now 2 (KiCad level: base 0, now 1); joined further 2: +2V5_SMP base 3, before 4, after 3, REF_FILTA base 3, before 4, after 2
+  dangling (held copper with no pad or pour at the plan's end): 2: +3V3 (3 items at (47.48, 160.34)) in base, +3V3 (3 items at (100.33, 160.34)) in base
+  reserve SQ2_P: 4 items (3.20 mm B.Cu, 1.55 mm F.Cu; 0 vias) of its base copper inside the boxes within 1.0 mm of its pads C1425.1 R1419.1 U101.8: track (42.47, 84.05)-(42.47, 
+  reserve ISNS_SMP: 11 items (3.56 mm B.Cu, 3.91 mm F.Cu; 1 vias) of its base copper inside the boxes within 1.0 mm of its pads C1403.1 R1402.1 R1404.2 U1419.10 U1419.8 U1419.9 U14
+  reserve SMP_FBPG: none (release_drop: its base copper is the change's to replace)
+  reserve Net-(U103-Q2): 5 items (0.50 mm B.Cu, 3.02 mm F.Cu, 1.18 mm In2.Cu; 1 vias) of its base copper inside the boxes within 1.0 mm of its pads R114.1 U103.10: track (40.25, 65.24)-
+  reserve Net-(U103-Q2_N): 6 items (0.50 mm B.Cu, 2.48 mm F.Cu, 0.67 mm In2.Cu; 1 vias) of its base copper inside the boxes within 1.0 mm of its pads R113.2 U103.9: track (40.75, 65.24)-(
+  RESERVE ISNS_SMP lifted at its replay (15 lines; held for plan 1 power 1); routed round it while held (other nets' new items within 0.3 mm of its lines): +3V3 1
+  RESERVE SQ2_P lifted at its replay (4 lines; held for plan 1 power 1); routed round it while held (other nets' new items within 0.3 mm of its lines): none
+  RESERVE Net-(U103-Q2) lifted at the replay's end (no call of its own) (9 lines; held for plan 1 power 1); routed round it while held (other nets' new items within 0.3 mm of its lines): none
+  RESERVE Net-(U103-Q2_N) lifted at the replay's end (no call of its own) (10 lines; held for plan 1 power 1); routed round it while held (other nets' new items within 0.3 mm of its lines): none
+  watch HEAT3_S4         KiCad level: base 0, now 0
+  watch +2V5_SMP         KiCad level: base 2, now 2; rail pass LEFT 3: U1420.8,U1420.9 | R816.1 | R716.1
+  watch ISNS_SMP         KiCad level: base 0, now 0
+  watch SQ2_P            KiCad level: base 0, now 0
+  watch +3V3_PLL         KiCad level: base 0, now 0
+  watch SMP_FBPG         KiCad level: base 0, now 1
+  watch Net-(U103-Q2)    KiCad level: base 1, now 1
+  watch Net-(U103-Q2_N)  KiCad level: base 1, now 1
+  copper outside the boxes: 0 new items outside the boxes (none); outcmp violations 0
+  => 1 broken nets: SMP_FBPG; 0 new dangling; 0 outside, 0 violations
+holes rc=1

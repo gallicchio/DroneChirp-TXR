@@ -1,0 +1,2 @@
+Q2 against runs/p5e/local_plan_laid.tsv's pre-lane copper (rows before clu_lines): 269 pre-lane items of other nets, 0 in the way
+  the lane's own nets' pre-lane In2 copper (replaced by the lane, or left as stubs): Net-(U103-Q2) (42.38, 64.35)-(42.38, 60.40) by revb_copper; Net-(U103-Q2) (42.38, 60.40)-(45.00, 60.40) by revb_copper; Net-(U103-Q2_N) (42.83, 64.84)-(42.88, 64.79) by revb_copper; Net-(U103-Q2_N) (42.88, 64.79)-(42.88, 60.90) by revb_copper; Net-(U103-Q2_N) (42.88, 60.90)-(45.00, 60.90) by revb_copper

@@ -1,0 +1,156 @@
+{
+ "rows": [
+  {
+   "net": "+2V5_CML",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 3
+  },
+  {
+   "net": "+2V5_SMP",
+   "crosses": true,
+   "only_base": 4,
+   "only_new": 0
+  },
+  {
+   "net": "+3V3",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "+3V3_PLL",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "+3V3_RF",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 4
+  },
+  {
+   "net": "/CLK_S0_N",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "/Heaters and sensors/HEAT3_S4",
+   "crosses": true,
+   "only_base": 5,
+   "only_new": 0
+  },
+  {
+   "net": "/REF_FILTA",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 2
+  },
+  {
+   "net": "/SPI_SCK",
+   "crosses": true,
+   "only_base": 2,
+   "only_new": 0
+  },
+  {
+   "net": "/Signal: clock, retiming, output chains/REF_INM",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  },
+  {
+   "net": "GND",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 5
+  },
+  {
+   "net": "Net-(U102-CPout)",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 0
+  },
+  {
+   "net": "zone:+3V3_RF",
+   "crosses": true,
+   "only_base": 1,
+   "only_new": 1
+  }
+ ],
+ "violations": 0,
+ "cross": [
+  "+2V5_CML",
+  "+2V5_SMP",
+  "+3V3",
+  "+3V3_DLY",
+  "+3V3_PLL",
+  "+3V3_RF",
+  "+5V_HEAT",
+  "/Bands: the four-band filter banks and their switches/ROW_BC_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BD_IN",
+  "/CLK_S0_N",
+  "/GNSS: front ends, samplers, RX muxes/G0_MUX_P",
+  "/GNSS: front ends, samplers, RX muxes/G1_D",
+  "/GNSS: front ends, samplers, RX muxes/G1_VT",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_N",
+  "/GNSS: front ends, samplers, RX muxes/LOOP0_P",
+  "/GNSS_EN",
+  "/Heaters and sensors/HEAT3_S4",
+  "/Heaters and sensors/HEAT4_S3",
+  "/PMCU_SCL",
+  "/PMCU_SDA",
+  "/PPS_GPSDO",
+  "/REF_FILTA",
+  "/REF_MON_N",
+  "/REF_MON_P",
+  "/RX2_N",
+  "/RX2_P",
+  "/RX_SEL",
+  "/SPI_SCK",
+  "/SQ_P",
+  "/Signal: clock, retiming, output chains/DLY_IN_N",
+  "/Signal: clock, retiming, output chains/DLY_IN_P",
+  "/Signal: clock, retiming, output chains/DLY_LDO_NR",
+  "/Signal: clock, retiming, output chains/DLY_OUT_N",
+  "/Signal: clock, retiming, output chains/DLY_OUT_P",
+  "/Signal: clock, retiming, output chains/FFQB_B",
+  "/Signal: clock, retiming, output chains/REF_INM",
+  "/Signal: clock, retiming, output chains/RFOUTB_N",
+  "/Signal: clock, retiming, output chains/RFOUTB_P",
+  "/Signal: clock, retiming, output chains/SQ_N",
+  "/TX_EN",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_CRMS",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/DREF_DECL",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/ISNS_SMP",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_D",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_DB",
+  "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SM_VT",
+  "GND",
+  "Net-(C3401-Pad2)",
+  "Net-(C3403-Pad2)",
+  "Net-(C3405-Pad2)",
+  "Net-(U102-CPout)",
+  "Net-(U102-RFoutAM)",
+  "Net-(U102-RFoutAP)",
+  "Net-(U103-CLK)",
+  "Net-(U103-CLK_N)",
+  "Net-(U103-Q2)",
+  "Net-(U103-Q2_N)",
+  "Net-(U104-OUT0_N)",
+  "Net-(U104-OUT0_P)",
+  "Net-(U104-OUT1_N)",
+  "Net-(U104-OUT1_P)",
+  "Net-(U104-OUT3_N)",
+  "Net-(U104-OUT3_P)",
+  "Net-(U501B-+)"
+ ],
+ "intended": [
+  {
+   "net": "/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/SMP_FBPG",
+   "only_base": 17
+  }
+ ]
+}

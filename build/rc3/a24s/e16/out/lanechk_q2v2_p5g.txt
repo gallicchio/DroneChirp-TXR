@@ -1,6 +1,8 @@
-runs/p5g/DroneChirp-ECP5.kicad_pcb: lane Q2 (46 tracks pieces, 6 vias): 15 items of other nets in the way (CLEAR 0.16, FAST 0.50 for other fast groups, HOLE 0.25)
+runs/p5g/DroneChirp-ECP5.kicad_pcb: lane Q2 (54 tracks pieces, 6 vias): 17 items of other nets in the way (CLEAR 0.16, FAST 0.50 for other fast groups, HOLE 0.25)
+  +2V5_SMP           via    (48.30,95.40)              in a box                           min -0.110 on In2.Cu
   +3V3               via    (46.60,91.90)              in a box                           min -0.110 on In2.Cu
   +3V3               via    (46.60,92.60)              in a box                           min -0.110 on In2.Cu
+  +3V3               via    (48.30,96.10)              in a box                           min -0.110 on In2.Cu
   +3V3_RF            track  (63.80,61.60)-(62.30,61.60) in a box                           min -0.385 on In2.Cu
   +3V3_RF            track  (62.30,61.60)-(60.30,61.60) in a box                           min -0.385 on In2.Cu
   CLK_SM_P           CORRIDOR GEN CLK_SM box 0 (40.59,64.22)-(41.30,63.50) in a box, FAST CLK_SM              min 0.441 on In2.Cu
@@ -14,4 +16,4 @@ runs/p5g/DroneChirp-ECP5.kicad_pcb: lane Q2 (46 tracks pieces, 6 vias): 15 items
   INJ1_N             CORRIDOR GEN INJ1 box 12 (61.45,55.30)-(63.10,55.30) in a box, FAST INJ1                min 0.340 on In2.Cu
   Net-(U301-R)       via    (62.40,58.40)              in a box                           min -0.310 on F.Cu/In2.Cu/via (62.50,58.
   Net-(U301-R)       track  (62.95,57.99)-(62.40,58.40) in a box                           min -0.119 on F.Cu/via (62.50,58.
-summary: in a box 15
+summary: in a box 17

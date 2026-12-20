@@ -7345,3 +7345,45 @@ logging only).
     releases + the Q2 lane) goes to the full re-plan campaign with E20's four-via pattern. Containment keeps tests
     1-4's changes.
   - No new mechanism for +2V5_SMP or SMP_FBPG either way.
+
+## 2026-12-19 22:24 - The stop rule fires: test 5's combination leaves containment for a full re-plan campaign (E21); the Q2 lane v2 is accepted
+
+Agent 24's KiCad hole counts (e16/out/holes_p5g.txt, holes_p5h.txt; route_kicad_pieces against ff206d00):
+
+| | base | p5g (ruled cfg) | p5h (diagnosis) |
+|---|---|---|---|
+| nets in pieces / links | 417 / 755 | 416 / 752 | 417 / 751 |
+| broken nets | - | 1: +2V5_SMP 2 -> 3 (U1420.8/.9) | 1: SMP_FBPG 0 -> 1 |
+| better than the base | - | +3V3_RF, GND, REF_FILTA | +3V3, +3V3_RF, GND, REF_FILTA |
+| outside the boxes | - | 0 | 0 |
+
+- Both runs end with fewer pieces than the base overall. But each trades the closed holes (SQ2_P, ISNS_SMP) for a
+  new one in the U1419/U1420 corner.
+- **That is the trade the stop rule was set for**, so it fires as written:
+  - no further order mechanisms;
+  - no containment re-run of test 5.
+
+**Ruled:**
+- **E16 containment keeps tests 1-4 as its proof** (identity, the dogleg, site D alone). Its code installs, gated,
+  as the tool for small changes after the next full plan.
+- **The Q2 path lane v2 is accepted:**
+  - revb_copper skips a pair that a path lane carries;
+  - _lane_path reuses same-net vias;
+  - N's stair is drawn in;
+  - pair_skew -0.0 ps; P In2 86.46 mm; lanepre 0;
+  - routes sd11 627d4e10, loc11 6ae9327e; q2lane_v2.json 8b671601.
+  - p5k is its laid check.
+- **E21, a full re-plan campaign:**
+  - 0207c6e plus one full series, with every accepted flag on: site D, E17, the Q2 lane, E19, E20 four + same-net,
+    graze repair, the P26 tie join, the E20b top-up and the tracer fix. Control: batch e12 s4-s6.
+  - The pass rule (judge21) is drafted from judge5 and approved before any seed runs. It covers the plan (lanes,
+    paddle vias), routed quality (gate, medians), timing (LOOP1, Q2, lane match after tune, INJ, SQ_N, SMP_FBPG),
+    E14's targets, pairgap and the E6 legs.
+  - A failure is bisected by flags. The rule is not re-cut.
+- **Order:**
+  1. p5k;
+  2. tests 1 and 2 on the final md5;
+  3. the gated patches;
+  4. agent 25's full series and identity build;
+  5. judge21 approved;
+  6. E21's seeds.
