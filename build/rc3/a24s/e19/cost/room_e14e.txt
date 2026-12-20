@@ -1,0 +1,3 @@
+== ../../e14/e17/out/pgdump_e14e.json  (shift to 0.50 mm)
+  In2.Cu  Net-(U104-OUT0_P)  vs Net-(U104-OUT3_N)         22.85 mm  gap 0.309  shift 0.191  far side 0.82..3.19 (median 2.18)  room after shift: min +0.47 median +1.83  local
+  total: local 22.9 mm

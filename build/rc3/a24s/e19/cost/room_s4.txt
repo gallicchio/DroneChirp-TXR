@@ -1,0 +1,19 @@
+== ../../e14/e17/out/pgdump_s4.json  (shift to 0.50 mm)
+  In2.Cu  CLK_SM_N           vs Net-(U103-Q2)             11.60 mm  gap 0.218  shift 0.282  far side 0.46..1.90 (median 1.30)  room after shift: min +0.02 median +0.85  local
+  In2.Cu  CLK_SM_P           vs Net-(U103-Q2)              0.55 mm  gap 0.491  shift 0.009  far side 0.65..0.85 (median 0.71)  room after shift: min +0.48 median +0.55  local
+  In2.Cu  CLK_SM_P           vs Net-(U103-Q2)              0.55 mm  gap 0.491  shift 0.009  far side 0.78..1.09 (median 0.96)  room after shift: min +0.61 median +0.79  local
+  In2.Cu  CLK_SM_P           vs Net-(U103-Q2)              0.55 mm  gap 0.491  shift 0.009  far side 1.08..1.21 (median 1.12)  room after shift: min +0.91 median +0.95  local
+  In2.Cu  CLK_SM_P           vs Net-(U103-Q2)              0.50 mm  gap 0.491  shift 0.009  far side 1.28..1.40 (median 1.36)  room after shift: min +1.11 median +1.19  local
+  In5.Cu  REF_MON_P          vs G1_INJN                    8.70 mm  gap 0.295  shift 0.205  far side 0.48..1.75 (median 1.01)  room after shift: min +0.12 median +0.65  local
+  In5.Cu  Net-(U104-OUT0_P)  vs G1_INJN                    3.50 mm  gap 0.229  shift 0.271  far side 0.75..1.59 (median 1.28)  room after shift: min +0.32 median +0.85  local
+  F.Cu    RX0_P              vs TX0_N                      2.55 mm  gap 0.200  shift 0.300  far side -0.12..0.76 (median 0.20)  room after shift: min -0.58 median -0.26  TIGHT
+  F.Cu    RX1_P              vs RX0_N                      1.10 mm  gap 0.200  shift 0.300  far side 0.09..1.82 (median 0.63)  room after shift: min -0.37 median +0.17  local
+  F.Cu    RX1_P              vs RX0_N                      0.80 mm  gap 0.200  shift 0.300  far side -0.22..0.25 (median 0.18)  room after shift: min -0.68 median -0.28  TIGHT
+  In2.Cu  Net-(U103-Q2)      vs RX2_N,RX2_P                1.60 mm  gap 0.356  shift 0.144  far side 0.76..3.54 (median 1.01)  room after shift: min +0.45 median +0.71  local
+  F.Cu    LOOP1_P            vs INJ1_P                     1.15 mm  gap 0.200  shift 0.300  far side 0.25..0.92 (median 0.56)  room after shift: min -0.21 median +0.10  local
+  In2.Cu  Net-(U104-OUT1_N)  vs G1_INJP                    0.70 mm  gap 0.165  shift 0.335  far side 2.10..2.41 (median 2.27)  room after shift: min +1.60 median +1.77  local
+  In2.Cu  Net-(U104-OUT1_N)  vs G1_INJP                    0.30 mm  gap 0.240  shift 0.260  far side 1.87..1.95 (median 1.90)  room after shift: min +1.45 median +1.48  local
+  In2.Cu  Net-(U104-OUT1_P)  vs G1_INJP                    0.10 mm  gap 0.478  shift 0.022  far side 2.19..2.23 (median 2.20)  room after shift: min +2.01 median +2.02  local
+  In2.Cu  CLK_SM_P           vs RX2_P                      0.25 mm  gap 0.450  shift 0.050  far side 0.85..0.90 (median 0.87)  room after shift: min +0.64 median +0.66  local
+  B.Cu    G0_INJP            vs LOOP0_P                    0.25 mm  gap 0.339  shift 0.161  far side 1.91..2.15 (median 2.03)  room after shift: min +1.59 median +1.71  local
+  total: TIGHT 3.3 mm, local 31.4 mm

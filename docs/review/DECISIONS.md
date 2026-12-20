@@ -6796,3 +6796,50 @@ Agent 24, e16/patches/e16_local_v5.patch (75de746b; gen/localplan.py 904e29ef). 
   releases both.
 - **Next:** tests 3 (dogleg) and 4 (site D), each with pairgap and MISMATCH rows above the floor. Then test 5: site D
   plus E17 with flags on, under containment. Its json and pass rule are set before it runs.
+
+## 2026-12-19 16:20 - E19 (fast-group spacing in the router) accepted as a design; flag-off identity equal; SerDes ball-field exception
+
+Agent 25. build/rc3/a24s/e19/E19_DESIGN.md (fd0bc183) and patches/e19_fast_gap_draft.patch (15a66026).
+- **What it adds:** gen/fastgap.py, plus changes to router.py, routing.py, pairs.py, routes.py, negotiate.py and
+  walled.py.
+- **The flags:**
+  - DRONECHIRP_FAST_GAP=<mm>, default 0, off;
+  - DRONECHIRP_FAST_GAP_FB, default equal to the gap;
+  - DRONECHIRP_FAST_GAP_ESC, default 2.0 mm.
+
+**How it works:**
+- Each class a fast search uses gets a twin grid. Every item stamps its base cells there.
+- A fast group's track, outside 2 mm of its own pads, stamps cells grown by the gap.
+- Only fast searches read the twins. Round each fast search, the group's own cells are taken out (partner leg, and
+  the same group across its DC blocks), and every cell is put back afterwards.
+- It covers route_net and route_between, the pair router's fields, fan-outs and joins, the coupled centreline, and the
+  negotiation.
+- Router.net_clear could not do this: it widens the partner leg's distance too, to at least 0.84 mm.
+
+**Checks:**
+- **Unit tests with the flag on** (17 checks): grids are restored cell for cell. A coupled TX1 goes round at 0.524 mm
+  instead of through at 0.375 mm.
+- **Flag-off identity** (idt/run.sh, ECP5 0207c6e plus the patch): equal to ff206d00. I checked it myself: 14149 =
+  14149, 0 on either side, and no FAST_GAP lines in the log.
+
+**Room to comply, measured at any run length:**
+
+| board | under 0.5 mm | room to shift locally |
+|---|---|---|
+| s4 | 34.8 mm | 31.4 mm |
+| s6 | 42.0 mm | 38.6 mm |
+
+- The 3.3 mm with no room is F.Cu RX0/TX0/RX1 in the FPGA's SerDes ball field.
+- pairgap.py (e19 copy, 1ddbf013) now estimates each run's coupling. The worst is CLK_SM_N/Q2, -30.9 dB. The worst
+  F/B length-rule break is TX0_N/RX0_P, 3.45 mm at 0.200, -30.0 dB.
+
+**Ruled:**
+- **Scope:** between different fast groups only (rule v2). Fast-to-all is not wanted.
+- **F/B:** the router keeps 0.5 mm on all layers, and pairgap enforces the F/B length rule.
+- **SerDes ball field:** data-on-data between SerDes groups inside the FPGA's courtyard plus 2 mm is exempt down to
+  -30 dB estimated (a BGA breakout).
+  - It is held as data: a region computed from the board, with its groups and reason.
+  - pairgap lists those runs as EXEMPT.
+  - Clocks get no exemption there.
+- **Next:** one flag-on plan build at 0.5 mm. It reports lane refusals, time and memory, pairgap, (b)/(c) against the
+  base, and the lane-match and skew rows. A routed campaign follows under a pass rule set beforehand.

@@ -1,0 +1,5 @@
+2026-12-19 15:34:45 agent 25 start E19: read DECISIONS rule v2, xtalk tables, pairgap, router (routing.py/router.py/pairs.py/routes.py)
+2026-12-19 15:45:29 patch e19_fast_gap_draft.patch md5 15a66026 (unit tests test/fg_unit.py 15 PASS, test/fg_pair.py 2 PASS with the flag on); identity build started PGID 577629 (idt/run.sh)
+2026-12-19 15:48:47 pairgap e19 done (md5 below); runs: e13p 0, e14e 1/22.9mm, s4 7/30.2, s6 8 pairs (9 runs)/36.7; any-length and room estimate in out/ and cost/
+2026-12-19 15:51:30 E19_DESIGN.md written (identity result pending); build at the power stage
+2026-12-19 16:18:54 identity: equal, 14149 / 14149 items, 0 / 0 only (idt/cmp_vs_e13i.txt); logs equal but tmp names; PGID 577629 ended rc 0. E19 deliverables done.

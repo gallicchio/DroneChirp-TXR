@@ -1,0 +1,469 @@
+[
+ {
+  "board": "../e14/e17/out/pgdump_s6.json",
+  "missing": [],
+  "pairs": [
+   {
+    "pair": [
+     "CLK_SM",
+     "Q2"
+    ],
+    "total": 11.6,
+    "runs": 1,
+    "gap": 0.218,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "CLK_SM",
+      "gB": "Q2",
+      "layer": "In2.Cu",
+      "netA": "CLK_SM_N",
+      "netB": [
+       "Net-(U103-Q2)"
+      ],
+      "length": 11.6,
+      "gap": 0.218,
+      "box": [
+       43.7,
+       89.29,
+       44.29,
+       100.59
+      ],
+      "mean_gap": 0.333,
+      "db": -30.9,
+      "db_mark": ""
+     }
+    ],
+    "db": -30.9
+   },
+   {
+    "pair": [
+     "INJ1",
+     "REF_MON"
+    ],
+    "total": 8.7,
+    "runs": 1,
+    "gap": 0.295,
+    "layers": [
+     "In5.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "REF_MON",
+      "gB": "INJ1",
+      "layer": "In5.Cu",
+      "netA": "REF_MON_P",
+      "netB": [
+       "G1_INJN"
+      ],
+      "length": 8.7,
+      "gap": 0.295,
+      "box": [
+       37.86,
+       37.13,
+       43.91,
+       43.3
+      ],
+      "mean_gap": 0.301,
+      "db": -36.4,
+      "db_mark": ""
+     }
+    ],
+    "db": -36.4
+   },
+   {
+    "pair": [
+     "DCLK",
+     "OUT0/REFCLK"
+    ],
+    "total": 5.85,
+    "runs": 2,
+    "gap": 0.229,
+    "layers": [
+     "In5.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "DCLK",
+      "layer": "In5.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "DCLK_DECL"
+      ],
+      "length": 3.5,
+      "gap": 0.229,
+      "box": [
+       47.57,
+       45.28,
+       47.84,
+       48.61
+      ],
+      "mean_gap": 0.261,
+      "db": -33.8,
+      "db_mark": ""
+     },
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "DCLK",
+      "layer": "In5.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "DCLK_DECL"
+      ],
+      "length": 2.35,
+      "gap": 0.329,
+      "box": [
+       47.84,
+       54.6,
+       47.84,
+       56.89
+      ],
+      "mean_gap": 0.35,
+      "db": -42.5,
+      "db_mark": ""
+     }
+    ],
+    "db": -33.8
+   },
+   {
+    "pair": [
+     "INJ1",
+     "RX2"
+    ],
+    "total": 4.15,
+    "runs": 1,
+    "gap": 0.429,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "INJ1",
+      "gB": "RX2",
+      "layer": "In2.Cu",
+      "netA": "G1_INJN",
+      "netB": [
+       "RX2_N"
+      ],
+      "length": 4.15,
+      "gap": 0.429,
+      "box": [
+       50.9,
+       67.18,
+       50.95,
+       71.25
+      ],
+      "mean_gap": 0.432,
+      "db": -46.4,
+      "db_mark": ""
+     }
+    ],
+    "db": -46.4
+   },
+   {
+    "pair": [
+     "RX0",
+     "TX0"
+    ],
+    "total": 2.55,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "RX0",
+      "gB": "TX0",
+      "layer": "F.Cu",
+      "netA": "RX0_P",
+      "netB": [
+       "TX0_N"
+      ],
+      "length": 2.55,
+      "gap": 0.2,
+      "box": [
+       36.4,
+       -4.87,
+       36.67,
+       -2.47
+      ],
+      "mean_gap": 0.262,
+      "db": -32.0,
+      "db_mark": ""
+     }
+    ],
+    "db": -32.0
+   },
+   {
+    "pair": [
+     "Q2",
+     "RX2"
+    ],
+    "total": 1.6,
+    "runs": 1,
+    "gap": 0.356,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "Q2",
+      "gB": "RX2",
+      "layer": "In2.Cu",
+      "netA": "Net-(U103-Q2)",
+      "netB": [
+       "RX2_N",
+       "RX2_P"
+      ],
+      "length": 1.6,
+      "gap": 0.356,
+      "box": [
+       49.42,
+       95.2,
+       50.98,
+       95.2
+      ],
+      "mean_gap": 0.404,
+      "db": -47.3,
+      "db_mark": ""
+     }
+    ],
+    "db": -47.3
+   },
+   {
+    "pair": [
+     "INJ1",
+     "LOOP1"
+    ],
+    "total": 1.15,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "LOOP1",
+      "gB": "INJ1",
+      "layer": "F.Cu",
+      "netA": "LOOP1_P",
+      "netB": [
+       "INJ1_P"
+      ],
+      "length": 1.15,
+      "gap": 0.2,
+      "box": [
+       61.83,
+       59.45,
+       62.58,
+       59.7
+      ],
+      "mean_gap": 0.411,
+      "db": -38.6,
+      "db_mark": ""
+     }
+    ],
+    "db": -38.6
+   },
+   {
+    "pair": [
+     "RX0",
+     "RX1"
+    ],
+    "total": 1.1,
+    "runs": 1,
+    "gap": 0.2,
+    "layers": [
+     "F.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "RX1",
+      "gB": "RX0",
+      "layer": "F.Cu",
+      "netA": "RX1_P",
+      "netB": [
+       "RX0_N"
+      ],
+      "length": 1.1,
+      "gap": 0.2,
+      "box": [
+       38.0,
+       -1.38,
+       38.0,
+       -0.33
+      ],
+      "mean_gap": 0.264,
+      "db": -39.0,
+      "db_mark": ""
+     }
+    ],
+    "db": -39.0
+   }
+  ],
+  "base": {
+   "B.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "LOOP1",
+     "OUT1/P2C_CLK",
+     "Q2",
+     "REF_MON",
+     "RX2",
+     "SQ"
+    ],
+    "mm": 271.47,
+    "samples": 5418,
+    "exempt": 1430
+   },
+   "F.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "LOOP1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT2",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1",
+     "TX2"
+    ],
+    "mm": 673.74,
+    "samples": 13456,
+    "exempt": 4302
+   },
+   "In2.Cu": {
+    "groups": [
+     "CLK_SM",
+     "INJ0",
+     "INJ1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1"
+    ],
+    "mm": 1349.56,
+    "samples": 26977,
+    "exempt": 1208
+   },
+   "In5.Cu": {
+    "groups": [
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "REF_MON"
+    ],
+    "mm": 713.65,
+    "samples": 14268,
+    "exempt": 698
+   }
+  },
+  "group_mm": {
+   "Q0": 88.17,
+   "Q2": 296.56,
+   "CLK_SM": 97.21,
+   "DCLK": 105.47,
+   "REF_MON": 241.59,
+   "DLY_OUT": 121.55,
+   "OUT0/REFCLK": 177.7,
+   "OUT1/P2C_CLK": 228.26,
+   "OUT2": 3.92,
+   "OUT3/REFCLK1": 151.12,
+   "TX0": 140.99,
+   "TX1": 319.86,
+   "TX2": 5.98,
+   "RX0": 125.15,
+   "RX1": 144.56,
+   "RX2": 238.06,
+   "LOOP0": 96.24,
+   "LOOP1": 94.87,
+   "INJ0": 67.45,
+   "INJ1": 233.09,
+   "SQ": 30.61
+  },
+  "absent_ok": [],
+  "absent_bad": [],
+  "coupling": {
+   "runs": 9,
+   "mm": 36.7,
+   "worst_db": -30.9,
+   "over_40": 6,
+   "over_30": 0
+  },
+  "fb_long": [
+   {
+    "gA": "TX0",
+    "gB": "RX0",
+    "layer": "F.Cu",
+    "netA": "TX0_N",
+    "netB": [
+     "RX0_P"
+    ],
+    "length": 3.45,
+    "gap": 0.2,
+    "box": [
+     35.22,
+     -5.38,
+     36.0,
+     -2.27
+    ],
+    "mean_gap": 0.383,
+    "db": -30.0,
+    "db_mark": ""
+   },
+   {
+    "gA": "TX1",
+    "gB": "RX1",
+    "layer": "F.Cu",
+    "netA": "TX1_P",
+    "netB": [
+     "RX1_N"
+    ],
+    "length": 3.35,
+    "gap": 0.725,
+    "box": [
+     40.02,
+     -3.62,
+     40.04,
+     -0.31
+    ],
+    "mean_gap": 0.745,
+    "db": -50.0,
+    "db_mark": ""
+   }
+  ]
+ }
+]

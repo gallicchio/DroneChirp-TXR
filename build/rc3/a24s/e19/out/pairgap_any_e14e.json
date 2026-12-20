@@ -1,0 +1,203 @@
+[
+ {
+  "board": "../e14/e17/out/pgdump_e14e.json",
+  "missing": [],
+  "pairs": [
+   {
+    "pair": [
+     "OUT0/REFCLK",
+     "OUT3/REFCLK1"
+    ],
+    "total": 22.85,
+    "runs": 1,
+    "gap": 0.309,
+    "layers": [
+     "In2.Cu"
+    ],
+    "worst": [
+     {
+      "gA": "OUT0/REFCLK",
+      "gB": "OUT3/REFCLK1",
+      "layer": "In2.Cu",
+      "netA": "Net-(U104-OUT0_P)",
+      "netB": [
+       "Net-(U104-OUT3_N)"
+      ],
+      "length": 22.85,
+      "gap": 0.309,
+      "box": [
+       46.55,
+       6.02,
+       46.74,
+       28.75
+      ],
+      "mean_gap": 0.312,
+      "db": -35.8,
+      "db_mark": ">"
+     }
+    ],
+    "db": -35.8
+   }
+  ],
+  "base": {
+   "B.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "LOOP0",
+     "LOOP1",
+     "OUT1/P2C_CLK",
+     "Q2",
+     "REF_MON",
+     "RX2"
+    ],
+    "mm": 75.34,
+    "samples": 1511,
+    "exempt": 914
+   },
+   "F.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT2",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1",
+     "TX2"
+    ],
+    "mm": 352.46,
+    "samples": 7052,
+    "exempt": 3065
+   },
+   "In2.Cu": {
+    "groups": [
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1"
+    ],
+    "mm": 781.45,
+    "samples": 15630,
+    "exempt": 408
+   },
+   "In5.Cu": {
+    "groups": [
+     "DLY_OUT",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "REF_MON"
+    ],
+    "mm": 564.91,
+    "samples": 11287,
+    "exempt": 617
+   }
+  },
+  "group_mm": {
+   "Q0": 9.03,
+   "Q2": 19.52,
+   "CLK_SM": 9.67,
+   "DCLK": 12.72,
+   "REF_MON": 238.75,
+   "DLY_OUT": 124.87,
+   "OUT0/REFCLK": 172.64,
+   "OUT1/P2C_CLK": 228.26,
+   "OUT2": 4.5,
+   "OUT3/REFCLK1": 151.92,
+   "TX0": 140.99,
+   "TX1": 159.09,
+   "TX2": 5.98,
+   "RX0": 102.47,
+   "RX1": 124.95,
+   "RX2": 237.52,
+   "LOOP0": 3.77,
+   "LOOP1": 1.79,
+   "INJ0": 0.56,
+   "INJ1": 0.91,
+   "SQ": 24.26
+  },
+  "absent_ok": [],
+  "absent_bad": [],
+  "plan_stubs": [
+   "Q0 9.0",
+   "Q2 19.5",
+   "CLK_SM 9.7",
+   "DCLK 12.7",
+   "LOOP0 3.8",
+   "LOOP1 1.8",
+   "INJ0 0.6",
+   "INJ1 0.9",
+   "SQ 24.3"
+  ],
+  "coupling": {
+   "runs": 1,
+   "mm": 22.85,
+   "worst_db": -35.8,
+   "over_40": 1,
+   "over_30": 0
+  },
+  "fb_long": [
+   {
+    "gA": "TX1",
+    "gB": "OUT0/REFCLK",
+    "layer": "F.Cu",
+    "netA": "TX1_N",
+    "netB": [
+     "Net-(U104-OUT0_N)"
+    ],
+    "length": 2.1,
+    "gap": 0.509,
+    "box": [
+     40.38,
+     -0.65,
+     41.7,
+     0.85
+    ],
+    "mean_gap": 0.711,
+    "db": -46.4,
+    "db_mark": ""
+   },
+   {
+    "gA": "TX1",
+    "gB": "OUT0/REFCLK",
+    "layer": "F.Cu",
+    "netA": "TX1_P",
+    "netB": [
+     "Net-(U104-OUT0_N)"
+    ],
+    "length": 1.1,
+    "gap": 0.86,
+    "box": [
+     40.43,
+     0.08,
+     41.17,
+     0.82
+    ],
+    "mean_gap": 0.905,
+    "db": -62.6,
+    "db_mark": ""
+   }
+  ]
+ }
+]
