@@ -7421,3 +7421,29 @@ e20/psrv_diag.py):
 - **Next: agent 25 builds E21's full series.** Its stack, then agent 24's final gated patches (merged 3-way), the
   tracer fix and the log change, all with identity on e13i. Site D's placement patches go last, because they cannot
   be flag-off identical.
+
+## 2026-12-19 22:31 - The Q2 lane v2 is refused at revb's own Q2_N via spot; the via waiver is accepted; a silent skip of a corridor must log
+
+Agent 24.
+
+**p5k refused the lane:** "the via spot (42.83, 64.84): a no-via cell (a drill's or pad's keep)".
+- **Cause:** the grid's pad via keep is net-blind (routing.py:314, 0.385 mm). Rev B's own Q2_N via sits 0.33 mm from
+  its own pad R113.2, as on every batch board. revb_copper checks its planned vias against other nets' copper
+  exactly, never against that grid.
+- **Ruled (accepted):** a lane via on revb's left-out via spot gets revb's exact planned-via test.
+  - The keep is waived only where the lane's own pads alone explain it. Any other keep refuses the via and is named.
+  - The list is empty with no path lane, so flag-off identity rides on tests 1 and 2.
+  - routes sd11 35752053, loc11 43062ba7.
+- **p5l** is running.
+
+**The IN4 JUMPER stage honours timing corridors** (corridors_hold stamps every class grid, the via classes included;
+railplan._jumper/_leg search those grids).
+- But a corridor that fails a condition (flag off, pass not listed, anchors moved) is skipped silently. **Ruled:**
+  corridors_hold logs held or not-held, with the reason, per corridor per pass.
+- **judge21 requires:**
+  - every corridor held on every seed;
+  - no "IN4 JUMPER ... NOT LAID";
+  - the +2V5_CML spine joined, since a G0_INJ corridor can wall in CML-W.
+
+**LANE GUARD's "4160 In4 cells already a rail's pour" over the In5 lanes** is E18 seen from the plan side. judge21
+reports it per lane against the batch. E18 stays a release item.

@@ -141,3 +141,4 @@
 2026-12-19 22:19:26 end p5h rc=0 b31075794d20
 2026-12-19 22:19:26 cmp_items p5g vs ff206d00 rc=1: items: A 14149, B 14255   segment        A   9474  B   9577   via            A   2570  B   2573 
 2026-12-19 22:19:26 cmp_items p5h vs ff206d00 rc=1: items: A 14149, B 14265   segment        A   9474  B   9587   via            A   2570  B   2573 
+2026-12-19 22:30:55 start p5l (pgid 703539, core 23, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd11/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_v11bdev.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0)
