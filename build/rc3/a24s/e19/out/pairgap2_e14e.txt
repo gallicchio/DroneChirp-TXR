@@ -1,0 +1,17 @@
+exempt fields: /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/fastgap_exempt.json (md5 f26382cf): 'serdes field' U1001 courtyard + 2.0 mm, groups TX0 TX1 TX2 RX0 RX1 RX2, floor -30 dB
+== ../e14/e17/out/pgdump_e14e.json (plan-stage board): base
+  base B.Cu       75.34 mm of fast copper,   1511 samples (914 in the 2.0 mm escapes),  9 groups: CLK_SM DCLK DLY_OUT LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2
+  base F.Cu      352.46 mm of fast copper,   7052 samples (3065 in the 2.0 mm escapes), 20 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu    781.45 mm of fast copper,  15630 samples (408 in the 2.0 mm escapes), 11 groups: OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    564.91 mm of fast copper,  11287 samples (617 in the 2.0 mm escapes),  5 groups: DLY_OUT OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON
+  groups: Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 12.7  REF_MON 238.8  DLY_OUT 124.9  OUT0/REFCLK 172.6  OUT1/P2C_CLK 228.3  OUT2 4.5  OUT3/REFCLK1 151.9  TX0 141.0  TX1 159.1  TX2 6.0  RX0 102.5  RX1 125.0  RX2 237.5  LOOP0 3.8  LOOP1 1.8  INJ0 0.6  INJ1 0.9  SQ 24.3
+  not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 12.7  LOOP0 3.8  LOOP1 1.8  INJ0 0.6  INJ1 0.9  SQ 24.3
+  field 'serdes field': U1001 courtyard (31.50,-24.00)-(50.50,-5.00) + 2.0 mm, from out/pgdump_e13i.json (U1001's 381 pads at the same places on both boards)
+== ../e14/e17/out/pgdump_e14e.json: 1 group pairs, 22.9 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  OUT0/REFCLK / OUT3/REFCLK1   22.85 mm   1 runs  min gap 0.309  In2.Cu          est -35.8 dB
+  worst runs:
+    In2.Cu  Net-(U104-OUT0_P)  vs Net-(U104-OUT3_N)               22.85 mm  gap 0.309  box (46.55,6.02)-(46.74,28.75)  est >-35.8 dB
+  coupling (est., in2.json/f.json at 5 GHz): 1 runs, 22.9 mm; worst >-35.8 dB (In2.Cu Net-(U104-OUT0_P) vs Net-(U104-OUT3_N), 22.85 mm at 0.309); 1 runs over -40 dB, 0 over -30 dB
+  EXEMPT (serdes field): 0 runs, 0.0 mm, at or under -30 dB est. (none)
+  F/B LENGTH RULE (rule v2: closer than 1.00 mm only up to 3.0 mm long): 0 runs, 0.0 mm (none)
+  EXEMPT (serdes field) in the F/B length rule's pass: 0 runs, 0.0 mm, at or under -30 dB est. (none)

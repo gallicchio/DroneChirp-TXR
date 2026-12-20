@@ -1,0 +1,239 @@
+diff --git a/gen/fastgap.py b/gen/fastgap.py
+index b3c9dfe..44dfacd 100644
+--- a/gen/fastgap.py
++++ b/gen/fastgap.py
+@@ -20,8 +20,15 @@ How (routing.Router, router.Grid; E19_DESIGN.md):
+ - GAP_FB (DRONECHIRP_FAST_GAP_FB, default GAP): rule v2 asks 0.5 mm on F/B only for parallel runs up to 3 mm and
+   1.0 mm for longer ones; the grid search cannot measure a run's length, so the router keeps GAP_FB on F/B whatever
+   the length and pairgap.py (e19 copy) reports the F/B runs that break the length rule.
++- exempt fields (EXEMPT, from gen/fastgap_exempt.json, or DRONECHIRP_FAST_GAP_EXEMPT=<path>, "none" for none; the
++  coordinator, DECISIONS 2026-12-19 ~17:xx: the SerDes ball field): each a region computed from the board (a footprint's
++  courtyard grown by a margin, routing.Router._fg_fields), the groups it covers and the reason.  Inside it, a search of
++  one listed group does not see another listed group's grown cells (Router.fg_exempt, pairs._fg_counted); every other
++  pairing (a clock group with a listed group, say) keeps the rule there.  A field's floor_db (the coupling it holds
++  down to) is pairgap.py's to check: the router does not know a run's length.
+ """
+ import os
++import json as _json
+ import stack as _ST
+ 
+ GAP = float(os.environ.get("DRONECHIRP_FAST_GAP", "0") or 0)
+@@ -60,6 +67,27 @@ GROUPS = {  # group: nets (short names), as e14/e17/pairgap.py G (the coordinato
+ NET_GROUP = {n: g for g, ns in GROUPS.items() for n in ns}
+ 
+ 
++EXEMPT_PATH = os.environ.get("DRONECHIRP_FAST_GAP_EXEMPT", "") or os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                              "fastgap_exempt.json")
++
++
++def _exempt():
++    """The exempt fields (only read with the flag on): [{name, footprint, margin, groups, floor_db, reason}]."""
++    if not ON or EXEMPT_PATH == "none":
++        return []
++    out = []
++    for e in _json.load(open(EXEMPT_PATH))["exempt"]:
++        bad = [g for g in e["groups"] if g not in GROUPS]
++        if bad or len(e["groups"]) < 2:
++            raise SystemExit("fastgap: exempt field %r: groups %s not fast groups (or fewer than two)" % (e.get("name"), bad))
++        out.append(dict(name=str(e["name"]), footprint=str(e["footprint"]), margin=float(e["margin"]),
++                        groups=tuple(e["groups"]), floor_db=float(e["floor_db"]), reason=str(e["reason"])))
++    return out
++
++
++EXEMPT = _exempt()
++
++
+ def group(net):
+     """The fast group of a net (full or short name), or None."""
+     return NET_GROUP.get(net.split("/")[-1])
+diff --git a/gen/fastgap_exempt.json b/gen/fastgap_exempt.json
+new file mode 100644
+index 0000000..e5cbc5e
+--- /dev/null
++++ b/gen/fastgap_exempt.json
+@@ -0,0 +1,13 @@
++{
++ "note": "The fast-group spacing rule's exempt fields (gen/fastgap.py, DRONECHIRP_FAST_GAP; E19, ECP5 layout agent 25, 2026-12-19). Each field: a region computed from the board (the named footprint's courtyard, F.CrtYd/B.CrtYd as drawn, grown by margin mm with round corners), the fast groups it covers, and the reason. Inside the region, copper of one listed group keeps only the grid's clearance from copper of another listed group (the router: a listed group's search does not see another listed group's grown cells whose centre lies in the region). Every other pairing keeps the rule there. floor_db: the field holds only down to that estimated coupling; the router cannot estimate it (it does not know a run's length) and build/rc3/a24s/e19/pairgap.py checks it (a field run estimated above the floor is counted as a normal run). The same file is read by pairgap.py (--exempt).",
++ "exempt": [
++  {
++   "name": "serdes field",
++   "footprint": "U1001",
++   "margin": 2.0,
++   "groups": ["TX0", "TX1", "TX2", "RX0", "RX1", "RX2"],
++   "floor_db": -30.0,
++   "reason": "the ECP5's DCU balls (gen/bga.SERDES, bga.REF U1001): RX0/TX0/RX1 leave the ball field on F at 0.2 mm, a BGA breakout with no room for 0.5 mm; data on data between the SerDes groups only, clock groups get no exemption (the coordinator, DECISIONS 2026-12-19 ~17:xx)"
++  }
++ ]
++}
+diff --git a/gen/pairs.py b/gen/pairs.py
+index c1b593f..d33b543 100644
+--- a/gen/pairs.py
++++ b/gen/pairs.py
+@@ -38,6 +38,7 @@ from array import array
+ 
+ import router as RR
+ import stack as ST             # (Layout agent 10, 2026-11-27, P31) 8 layers: In3 a solid plane under In2
++import fastgap as FG          # (E19, ECP5 layout agent 25) the fast groups' spacing: exempt fields (_fg_counted)
+ 
+ W = 0.20                       # the legs (sim/rf_lines.DIFF_W); geometry() sets it per pair
+ GAP = 0.151                    # the gap (rf_lines.DIFF_GAP 0.15, and 1 um so nm rounding never makes 0.1499)
+@@ -1143,18 +1144,20 @@ def _length(R, net, ids):
+ 
+ def _fg_counted(R, i, it, pc, fg):
+     """(E19) {layer: cells} item i stamps in the twin grid pc as it reads inside fg_exempt(P, N): its base class's
+-    cells, and its grown cells (Router.fg_extra) outside the pair's escapes unless it is of the pair's own group.
+-    fg: (base class, the escapes' cells, the group's nets)."""
+-    base, esc, grp = fg
++    cells, and its grown cells (Router.fg_extra) outside the pair's escapes unless it is of the pair's own group, and
++    outside an exempt field's cells when its group shares the field with the pair's (Router._fg_field_skip).
++    fg: (base class, the escapes' cells, the group's nets, {group: field cells})."""
++    base, esc, grp, skip = fg
+     out = {}
+     for (L, c), cells in it.stamp.items():
+         if c == base:
+             out[L] = list(cells)
+     ex = R.__dict__.get("fg_extra", {}).get(i)
+     if ex and it.net not in grp:
++        fs = skip.get(FG.group(it.net)) if skip else None
+         for (L, t), ks in ex.items():
+             if t == pc and it.stamp.get((L, t)) is not it.stamp.get((L, base)):
+-                out.setdefault(L, []).extend(k for k in ks if k not in esc)
++                out.setdefault(L, []).extend(k for k in ks if k not in esc and (fs is None or k not in fs))
+     return out
+ 
+ 
+@@ -1332,7 +1335,7 @@ def route_coupled_once(R, P, N, layers=(0, 2), layer_cost=None, max_pop=1200000,
+     pc, pcl, fg = PAIR_CLS, "pair", None
+     if RR.TWIN and R.fg_cls(P, PAIR_CLS) in RR.BASE_OF:
+         pc = pcl = R.fg_cls(P, PAIR_CLS)
+-        fg = (RR.BASE_OF[pc], set(R._fg_esc((P, N))), set(R._fg_group_nets((P, N))))
++        fg = (RR.BASE_OF[pc], set(R._fg_esc((P, N))), set(R._fg_group_nets((P, N))), R._fg_field_skip((P, N)))
+ 
+     def fgw():
+         return R.fg_exempt((P, N), pc) if fg is not None else None
+diff --git a/gen/routes.py b/gen/routes.py
+index bac748b..8bfc5e9 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -8222,6 +8222,11 @@ def build(board, fps, netinfo, P, B, planned_only=False, rework=None):
+         print("copper: FAST_GAP %.2f mm (F/B %.2f mm) between %d fast groups on one layer (%d nets on this board), outside "
+               "%.1f mm of a net's own pads; twin classes %s" % (FGP.GAP, FGP.GAP_FB, len(FGP.GROUPS), len(fg_nets), FGP.ESC,
+                                                                " ".join(sorted(RR.TWIN.values()))), flush=True)
++        for f_ in R._fg_fields():                 # (E19) the exempt fields, from the board (gen/fastgap_exempt.json)
++            print("copper: FAST_GAP exempt field %r: %s courtyard (%.2f, %.2f)-(%.2f, %.2f) + %.1f mm, %d cells; groups %s "
++                  "(data on data among them; the rest keep the rule there); floor %.0f dB (pairgap.py); %s" % (
++                      f_["name"], f_["footprint"], *f_["box"], f_["margin"], len(f_["cells"]), " ".join(f_["groups"]),
++                      f_["floor_db"], f_["reason"]), flush=True)
+     R.load_pads()
+     pads = Pads(board, B)
+     R.pads = pads
+diff --git a/gen/routing.py b/gen/routing.py
+index 9ad830e..aeff1c7 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -236,19 +236,91 @@ class Router:
+             cache[key] = sorted(s)
+         return cache[key]
+ 
++    def _fg_courtyard(self, ref):
++        """A footprint's courtyard as drawn (F.CrtYd / B.CrtYd shapes, less their stroke) in the board frame, as the
++        box (x0, y0, x1, y1); None when the footprint or its courtyard is missing."""
++        fp = self.board.FindFootprintByReference(ref)
++        if fp is None:
++            return None
++        xs, ys = [], []
++        for it in fp.GraphicalItems():
++            if it.GetClass() != "PCB_SHAPE" or it.GetLayer() not in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
++                continue
++            bb, w = it.GetBoundingBox(), it.GetWidth() // 2
++            for v in (pcbnew.VECTOR2I(bb.GetX() + w, bb.GetY() + w), pcbnew.VECTOR2I(bb.GetRight() - w, bb.GetBottom() - w)):
++                x, y = self.B(v)
++                xs.append(x)
++                ys.append(y)
++        return (min(xs), min(ys), max(xs), max(ys)) if xs else None
++
++    def _fg_fields(self):
++        """The exempt fields (fastgap.EXEMPT) on this board: each entry's dict plus its courtyard box and the grid cells
++        within its margin of that box (round corners).  A field whose footprint or courtyard is missing is left out and
++        said so (the rule then holds there)."""
++        fl = self.__dict__.get("_fg_fl")
++        if fl is None:
++            fl = []
++            for e in FG.EXEMPT:
++                box = self._fg_courtyard(e["footprint"])
++                if box is None:
++                    print("copper: FAST_GAP: exempt field %r: no courtyard for %s on this board; not applied" % (
++                        e["name"], e["footprint"]), flush=True)
++                    continue
++                x0, y0, x1, y1 = box
++                m, g = e["margin"], self.g
++                i0, j0 = g.cell(x0 - m, y0 - m)
++                i1, j1 = g.cell(x1 + m, y1 + m)
++                cells = set()
++                for j in range(max(0, j0), min(g.ny - 1, j1) + 1):
++                    py = g.y0 + j * R.PITCH
++                    dy = max(y0 - py, 0.0, py - y1)
++                    for i in range(max(0, i0), min(g.nx - 1, i1) + 1):
++                        px = g.x0 + i * R.PITCH
++                        dx = max(x0 - px, 0.0, px - x1)
++                        if dx * dx + dy * dy <= m * m + 1e-9:
++                            cells.add(j * g.nx + i)
++                fl.append(dict(e, box=box, cells=cells, gset=frozenset(e["groups"])))
++            self._fg_fl = fl
++        return fl
++
++    def _fg_field_skip(self, nets):
++        """{group: cells}: for each other fast group that shares an exempt field with the searching nets' group, the
++        field's cells (the union over fields), where that group's grown cells do not count for this search."""
++        own = {FG.group(n) for n in nets} - {None}
++        out = {}
++        for f in self._fg_fields():
++            if own & f["gset"]:
++                for gname in f["gset"] - own:
++                    out[gname] = (out[gname] | f["cells"]) if gname in out else f["cells"]
++        return out
++
++    def _fg_in_field(self, i, ex, cells):
++        """Item i's grown cells (ex, as fg_extra) inside a field's cells, by (layer, twin) (cached by item and field)."""
++        cache = self.__dict__.setdefault("_fg_inf", {})
++        key = (i, id(cells))
++        if key not in cache:
++            cache[key] = {lt: [k for k in ks if k in cells] for lt, ks in ex.items()}
++        return cache[key]
++
+     def fg_exempt(self, nets, cls, lifted=(), soft=None):
+         """Before a fast search of `nets` in twin class `cls`: take the grown cells of their group's copper (but the
+         lifted nets', already out of the grid) out of the twin, and within fastgap.ESC of the nets' own pads let the
+         twin read as its base class.  Returns the cells' old values, (array, cell, old) as own_via_guard's, for
+         restore_novia; [] for a class that is not a twin.  Nothing may be laid or lifted before they are put back.
+         soft: (counted item ids, their per-layer arrays in cls, the same in the base class), gen/negotiate.py's soft
+-        grids, given the same treatment for the counted items."""
++        grids, given the same treatment for the counted items.
++        Exempt fields (fastgap.EXEMPT, _fg_field_skip): another group of a field the nets' group is in loses its grown
++        cells inside the field the same way."""
+         if cls not in R.BASE_OF:
+             return []
+         saved = []
+         fx = self.__dict__.get("fg_extra", {})
+         gg = self.g.g
+-        for m in self._fg_group_nets(nets):
++        skip = self._fg_field_skip(nets)
++        mates = [(m, None) for m in self._fg_group_nets(nets)]
++        if skip:
++            mates += [(m, skip[FG.group(m)]) for m in sorted(m for m in self.by_net if FG.group(m) in skip)]
++        for m, fcells in mates:
+             if m in lifted:
+                 continue
+             for i in self.by_net.get(m, []):
+@@ -256,8 +328,10 @@ class Router:
+                 st = self.items[i].stamp
+                 if not ex or not st:
+                     continue
++                if fcells is not None:
++                    ex = self._fg_in_field(i, ex, fcells)
+                 for (L, t), ks in ex.items():
+-                    if t != cls or st.get((L, t)) is st.get((L, R.BASE_OF[t])):
++                    if t != cls or not ks or st.get((L, t)) is st.get((L, R.BASE_OF[t])):
+                         continue                  # (re-stamped since, Router.fatten / routes._widen: not grown)
+                     for a in ((gg[(L, t)], soft[1][L]) if (soft is not None and i in soft[0]) else (gg[(L, t)],)):
+                         for k in ks:

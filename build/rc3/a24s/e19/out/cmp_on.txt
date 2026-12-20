@@ -1,0 +1,197 @@
+== FAST_GAP lines (flag on)
+  copper: FAST_GAP 0.50 mm (F/B 0.50 mm) between 21 fast groups on one layer (73 nets on this board), outside 2.0 mm of a net's own pads; twin classes fg:fine fg:mid fg:mid2 fg:pair fg:thin
+  copper: FAST_GAP exempt field 'serdes field': U1001 courtyard (31.50, -24.00)-(50.50, -5.00) + 2.0 mm, 52937 cells; groups TX0 TX1 TX2 RX0 RX1 RX2 (data on data among them; the rest keep the rule there); floor -30 dB (pairgap.py); the ECP5's DCU balls (gen/bga.SERDES, bga.REF U1001): RX0/TX0/RX1 leave the ball field on F at 0.2 mm, a BGA breakout with no room for 0.5 mm; data on data between the S
+  copper: FAST_GAP: 434 fast-group tracks grown in the twin grids (367 still on the board); fast searches in a class with no twin: none
+== lane stage
+  off copper: 20 planned lanes laid, 0 refused (gen/lanes.json)
+  on  LANE REFUSED REF_MON (REF_MON_P / REF_MON_N): no centreline: ends +0.0, margin 8, polarity +1 (In2 rule): no centreline (1200001 steps, budget, met the search box); ends +0.0, margin 8, polarity -1 (In2 rule): no centreline (1200001 steps, budget, met the search box); ends +0.0, margin 8, polarity +
+  on  copper: 19 planned lanes laid, 1 refused: REF_MON (gen/lanes.json)
+  lane TX0        same: centre 65.6 via_pairs 2 legs 41.7+28.7 / 41.9+28.7 leg_vias 2 / 2 gnd 4
+  lane TX1        CHANGED
+      off: coupled TX1_P / TX1_N (In2 rule): centreline 72.9 mm, 1 via pairs, fan-outs TX1_P 0.60 TX1_N 0.60 TX1_P 2.87 TX1_N 2.49; legs 46.1+33.3 / 46.1+32.9 mm (outer+inner), 2 / 2 vias; ground vias 3 added, 1 had one, 0 no spot (2 s)
+      on : coupled TX1_P / TX1_N (In2 rule): centreline 73.0 mm, 1 via pairs, fan-outs TX1_P 0.60 TX1_N 0.60 TX1_P 2.87 TX1_N 2.49; legs 46.3+33.3 / 46.3+32.9 mm (outer+inner), 2 / 2 vias; ground vias 3 added, 1 had one, 0 no spot (3 s)
+  lane G0_MUX     same: centre 44.0 via_pairs 0 legs 5.5+45.6 / 5.0+46.2 leg_vias 2 / 2 gnd 4
+  lane G1_MUX     same: centre 57.9 via_pairs 1 legs 5.0+57.5 / 4.8+57.7 leg_vias 2 / 2 gnd 4
+  lane RX2        same: centre 109.3 via_pairs 1 legs 6.2+110.2 / 7.8+109.0 leg_vias 2 / 2 gnd 4
+  lane OUT3       same: centre 60.3 via_pairs 1 legs 6.1+64.3 / 9.8+61.5 leg_vias 3 / 3 gnd 2
+  lane OUT1       same: centre 77.0 via_pairs 3 legs 3.5+80.6 / 4.7+81.5 leg_vias 5 / 5 gnd 8
+  lane OUT0       same: centre 78.1 via_pairs 2 legs 1.4+81.1 / 4.7+79.9 leg_vias 4 / 4 gnd 5
+  lane REF_MON    CHANGED
+      off: coupled REF_MON_P / REF_MON_N (In2 rule): centreline 104.6 mm, 3 via pairs, fan-outs REF_MON_P 2.83 REF_MON_N 1.22 REF_MON_P 1.24 REF_MON_N 1.41; legs 13.5+104.2 / 6.6+111.1 mm (outer+inner), 5 / 6 vias; ground vias 7 added, 0 had one, 2 no spot (8 s)
+  lane DLY_OUT    CHANGED
+      off: coupled DLY_OUT_P / DLY_OUT_N (In2 rule): centreline 56.3 mm, 0 via pairs, fan-outs DLY_OUT_P 3.15 DLY_OUT_N 0.93 DLY_OUT_P 2.19 DLY_OUT_N 1.63; legs 3.1+59.3 / 2.7+56.4 mm (outer+inner), 2 / 2 vias; ground vias 4 added, 0 had one, 0 no spot (3 s)
+      on : coupled DLY_OUT_P / DLY_OUT_N (In2 rule): centreline 56.6 mm, 1 via pairs, fan-outs DLY_OUT_P 3.15 DLY_OUT_N 0.93 DLY_OUT_P 1.94 DLY_OUT_N 3.77; legs 4.7+57.9 / 6.1+55.4 mm (outer+inner), 2 / 2 vias; ground vias 4 added, 0 had one, 0 no spot (4 s)
+  lane REFCLK     same: centre 0.3 via_pairs 0 legs 4.1+0.0 / 4.3+0.0 leg_vias 0 / 0 gnd 0
+  lane REFCLK1    same: centre 0.3 via_pairs 0 legs 4.1+0.0 / 5.1+0.0 leg_vias 0 / 0 gnd 0
+  lane P2C_CLK    same: centre 13.3 via_pairs 1 legs 27.2+0.0 / 29.7+0.0 leg_vias 3 / 3 gnd 3
+  lane PMCU_NRST  same: joins 3 of 4
+  lane PMCU_SCL   same: joins 3 of 4
+  lane PMCU_SDA   same: joins 3 of 4
+  lane PPS_GPSDO  same: joins 2 of 3
+  lane TX_EN      same: joins 2 of 5
+  lane GNSS_EN    same: joins 1 of 1
+  lane RX_SEL     same: joins 2 of 5
+  lane match      same: 
+  18 lanes the same in their numbers, 3 changed
+== REFUSED lines only in one log (off 23, on 24 in all)
+  off only x1: ROW VIA REFUSED: C503.2 at (42.31, 91.73): track +3V3_RF
+  off only x1: ROW VIA REFUSED: C509.2 at (42.31, 102.53): the via spot
+  on only  x1: LANE REFUSED REF_MON (REF_MON_P / REF_MON_N): no centreline: ends +0.0, margin 8, polarity +1 (In2 rule): no centreline (1200001 steps, budget, met the search box); ends +0.0, margin 8, polarity -1 (In2 rule): no centreline (1200001 steps, budget, me
+  on only  x1: ROW VIA REFUSED: C503.2 at (42.31, 91.73): track +3V3_RF, via +3V3_RF
+  on only  x1: ROW VIA REFUSED: C509.1 at (41.34, 102.53): via +3V3_RF
+== pair skew rows (gen/tune.py, as printed by the plan stage)
+  same   as routed (gen/tune.py) PLL RFoutA to ADCLK944 U103 CLK                      P 25.0 ps (0 v) N 20.6 ps (0 v) skew +4.4 ps, limit 4.0 FAIL
+  same   as routed (gen/tune.py) TX clock, lane 0 (U103 Q0 to U201 CLK)               ERROR Net-(U103-Q0): no copper from ('U103', '15') to ('C203', '1')
+  same   as routed (gen/tune.py) TX clock, lane 1 (U103 Q2 to U301 CLK)               ERROR Net-(U103-Q2): no copper from ('U103', '10') to ('C303', '1')
+  same   as routed (gen/tune.py) CLK_FO2 (U103 Q1 to the second fan-out U1401)        P 40.0 ps (0 v) N 37.6 ps (0 v) skew +2.4 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) sampler clock, lane 0 (U1401 Q0 to U710 CLK)         P 39.5 ps (0 v) N 39.6 ps (0 v) skew -0.0 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) sampler clock, lane 1 (U1401 Q1 to U810 CLK)         P 35.6 ps (0 v) N 35.1 ps (0 v) skew +0.5 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK)   ERROR /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_P: no copper from ('U1401', '10') to ('C1422', '1')
+  same   as routed (gen/tune.py) RFoutB to the delay line U105 IN                     P 428.3 ps (2 v) N 412.8 ps (2 v) skew +15.5 ps, limit 64.0 PASS
+  DIFF   as routed (gen/tune.py) delay line U105 Q to the reference buffer U104 IN0  
+        off: P 460.2 ps (2 v) N 451.4 ps (2 v) skew +8.9 ps, limit 64.0 PASS
+        on : P 457.8 ps (2 v) N 454.3 ps (2 v) skew +3.5 ps, limit 64.0 PASS
+  same   as routed (gen/tune.py) REFCLK (U104 OUT0 to DCU0 REFCLK Y11/Y12)            P 603.4 ps (4 v) N 636.2 ps (4 v) skew -32.8 ps, limit 64.0 PASS
+  same   as routed (gen/tune.py) REFCLK1 (U104 OUT3 to DCU1 REFCLK Y19/W20)           P 525.8 ps (3 v) N 528.4 ps (3 v) skew -2.7 ps, limit 64.0 PASS
+  DIFF   as routed (gen/tune.py) P2C_CLK (U104 OUT1 to PCLKT6_1 G2/F1)               
+        off: P 758.3 ps (7 v) N 769.7 ps (7 v) skew -11.4 ps, limit 64.0 PASS
+        on : ERROR /P2C_CLK_P: no copper from ('C137', '2') to ('U1001', 'G2')
+  same   as routed (gen/tune.py) REFCLK test output (U104 OUT2 into its 100 ohm R123) P 8.9 ps (0 v) N 2.5 ps (0 v) skew +6.4 ps, limit 64.0 PASS
+  same   as routed (gen/tune.py) reference squarer U101 OUT1 to PLL OSCin (200 MHz, t P 27.5 ps (0 v) N 26.8 ps (0 v) skew +0.7 ps, limit 100.0 FAIL
+  DIFF   as routed (gen/tune.py) REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)
+        off: ERROR /SQ2_N: no copper from ('U101', '9') to ('C1426', '1')
+        on : ERROR /REF_MON_N: no copper from ('C1425', '2') to ('U1001', 'M20')
+  same   as routed (gen/tune.py) DCU0 TX0 (U1001 W4/W5 to U201 D)                     P 458.2 ps (2 v) N 459.7 ps (2 v) skew -1.5 ps, limit 4.0 PASS
+  DIFF   as routed (gen/tune.py) DCU0 TX1 (U1001 W8/W9 to U301 D)                    
+        off: P 517.7 ps (2 v) N 514.0 ps (2 v) skew +3.7 ps, limit 4.0 PASS
+        on : P 518.4 ps (2 v) N 514.7 ps (2 v) skew +3.7 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004)         ERROR /FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P: no copper from ('U1001', 'W13') to ('C1002', '1')
+  same   as routed (gen/tune.py) DCU0 RX0 (mux U711 A0 to U1001 Y5/Y6)                ERROR /RX0_P: no copper from ('C734', '2') to ('U1001', 'Y5')
+  same   as routed (gen/tune.py) DCU0 RX1 (mux U811 A0 to U1001 Y7/Y8)                ERROR /RX1_P: no copper from ('C834', '2') to ('U1001', 'Y7')
+  same   as routed (gen/tune.py) DCU1 RX2 (monitor sampler U1403 Q to U1001 Y14/Y15)  P 824.4 ps (2 v) N 822.7 ps (2 v) skew +1.7 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) loopback, lane 0 (U201 Q to tap switch U712)         P 49.1 ps (1 v) N 49.1 ps (1 v) skew +0.0 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) loopback, lane 1 (U301 Q to tap switch U812)         P 54.3 ps (1 v) N 54.1 ps (1 v) skew +0.2 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) loop line, lane 0 (U712 B0 to mux U711 B0)           ERROR /GNSS: front ends, samplers, RX muxes/LOOP0_P: no copper from ('U712', '18') to ('U711', '18')
+  same   as routed (gen/tune.py) loop line, lane 1 (U812 B0 to mux U811 B0)           ERROR /GNSS: front ends, samplers, RX muxes/LOOP1_P: no copper from ('U812', '18') to ('U811', '18')
+  DIFF   as routed (gen/tune.py) sampler 0 output (U710 Q to mux U711 C0)            
+        off: ERROR /GNSS: front ends, samplers, RX muxes/G0_MQ: no copper from ('C730', '2') to ('U711', '14')
+        on : ERROR /GNSS: front ends, samplers, RX muxes/G0_MQB: no copper from ('C731', '2') to ('U711', '15')
+  same   as routed (gen/tune.py) sampler 1 output (U810 Q to mux U811 C0)             P 51.2 ps (0 v) N 47.0 ps (0 v) skew +4.2 ps, limit 4.0 FAIL
+  same   as routed (gen/tune.py) TX flip-flop A legs (U201 Q to the balun T201)       P 56.6 ps (0 v) N 56.6 ps (0 v) skew +0.0 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) TX flip-flop B legs (U301 Q to the balun T301)       P 56.6 ps (0 v) N 57.4 ps (0 v) skew -0.8 ps, limit 4.0 PASS
+  same   as routed (gen/tune.py) injection, lane 0 (U201 Q through INJ0 to sampler U7 ERROR /INJ0_P: no copper from ('R284', '2') to ('C725', '1')
+  same   as routed (gen/tune.py) injection, lane 1 (U301 Q through INJ1 to sampler U8 ERROR /INJ1_P: no copper from ('R384', '2') to ('C825', '1')
+  same   as routed (gen/tune.py) loopback 0 + RX0 (U201 Q to U1001 Y5/Y6 through U712 ERROR a part of the path was not measured
+  same   as routed (gen/tune.py) loopback 1 + RX1 (U301 Q to U1001 Y7/Y8 through U812 ERROR a part of the path was not measured
+  same   as routed (gen/tune.py) sampler 0 + RX0 (U710 Q to U1001 Y5/Y6 through U711) ERROR a part of the path was not measured
+  same   as routed (gen/tune.py) sampler 1 + RX1 (U810 Q to U1001 Y7/Y8 through U811) ERROR a part of the path was not measured
+  same   as routed (gen/tune.py) lane match (data minus clock at the flip-flops, lane ERROR not measured: TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK)
+  DIFF   as routed (gen/tune.py) 35 pairs and sums measured; 20 over the             
+        off: 35 pairs and sums measured; 20 over the limit or not followed: PLL RFoutA to ADCLK944 U103 CLK; TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK); CLK_SM (U1401 Q2 to the 
+        on : -
+  same   as routed (gen/tune.py) lane match: not measured: TX clock, lane             lane match: not measured: TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK)
+  same   matched                 PLL RFoutA to ADCLK944 U103 CLK                      P 25.0 ps (0 v) N 23.4 ps (0 v) skew +1.6 ps, limit 4.0 PASS
+  same   matched                 TX clock, lane 0 (U103 Q0 to U201 CLK)               ERROR Net-(U103-Q0): no copper from ('U103', '15') to ('C203', '1')
+  same   matched                 TX clock, lane 1 (U103 Q2 to U301 CLK)               ERROR Net-(U103-Q2): no copper from ('U103', '10') to ('C303', '1')
+  same   matched                 CLK_FO2 (U103 Q1 to the second fan-out U1401)        P 40.0 ps (0 v) N 37.6 ps (0 v) skew +2.4 ps, limit 4.0 PASS
+  same   matched                 sampler clock, lane 0 (U1401 Q0 to U710 CLK)         P 39.5 ps (0 v) N 39.6 ps (0 v) skew -0.0 ps, limit 4.0 PASS
+  same   matched                 sampler clock, lane 1 (U1401 Q1 to U810 CLK)         P 35.6 ps (0 v) N 35.1 ps (0 v) skew +0.5 ps, limit 4.0 PASS
+  same   matched                 CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK)   ERROR /Telemetry: the fifth sampler, REF_MON, Vtune, detectors, sensors, TRIG OUT, test points/CLK_SM_P: no copper from ('U1401', '10') to ('C1422', '1')
+  same   matched                 RFoutB to the delay line U105 IN                     P 428.3 ps (2 v) N 412.8 ps (2 v) skew +15.5 ps, limit 64.0 PASS
+  DIFF   matched                 delay line U105 Q to the reference buffer U104 IN0  
+        off: P 460.2 ps (2 v) N 451.4 ps (2 v) skew +8.9 ps, limit 64.0 PASS
+        on : P 457.8 ps (2 v) N 454.3 ps (2 v) skew +3.5 ps, limit 64.0 PASS
+  same   matched                 REFCLK (U104 OUT0 to DCU0 REFCLK Y11/Y12)            P 643.5 ps (4 v) N 636.2 ps (4 v) skew +7.2 ps, limit 64.0 PASS
+  same   matched                 REFCLK1 (U104 OUT3 to DCU1 REFCLK Y19/W20)           P 525.8 ps (3 v) N 528.4 ps (3 v) skew -2.7 ps, limit 64.0 PASS
+  DIFF   matched                 P2C_CLK (U104 OUT1 to PCLKT6_1 G2/F1)               
+        off: P 758.2 ps (7 v) N 769.7 ps (7 v) skew -11.5 ps, limit 64.0 PASS
+        on : P 758.8 ps (7 v) N 769.7 ps (7 v) skew -10.9 ps, limit 64.0 PASS
+  same   matched                 REFCLK test output (U104 OUT2 into its 100 ohm R123) P 8.9 ps (0 v) N 2.5 ps (0 v) skew +6.4 ps, limit 64.0 PASS
+  same   matched                 reference squarer U101 OUT1 to PLL OSCin (200 MHz, t P 27.5 ps (0 v) N 26.8 ps (0 v) skew +0.7 ps, limit 100.0 FAIL
+  DIFF   matched                 REF_MON (U101 OUT2 to the FPGA's PCLK pair, 200 MHz)
+        off: ERROR /SQ2_N: no copper from ('U101', '9') to ('C1426', '1')
+        on : ERROR /REF_MON_N: no copper from ('C1425', '2') to ('U1001', 'M20')
+  same   matched                 DCU0 TX0 (U1001 W4/W5 to U201 D)                     P 458.2 ps (2 v) N 459.7 ps (2 v) skew -1.5 ps, limit 4.0 PASS
+  DIFF   matched                 DCU0 TX1 (U1001 W8/W9 to U301 D)                    
+        off: P 517.7 ps (2 v) N 517.7 ps (2 v) skew +0.0 ps, limit 4.0 PASS
+        on : P 518.4 ps (2 v) N 518.4 ps (2 v) skew -0.0 ps, limit 4.0 PASS
+  same   matched                 DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004)         ERROR /FPGA: ECP5-5G, SDRAM, flash, configuration/TX2_P: no copper from ('U1001', 'W13') to ('C1002', '1')
+  same   matched                 DCU0 RX0 (mux U711 A0 to U1001 Y5/Y6)                ERROR /RX0_P: no copper from ('C734', '2') to ('U1001', 'Y5')
+  same   matched                 DCU0 RX1 (mux U811 A0 to U1001 Y7/Y8)                ERROR /RX1_P: no copper from ('C834', '2') to ('U1001', 'Y7')
+  same   matched                 DCU1 RX2 (monitor sampler U1403 Q to U1001 Y14/Y15)  P 824.4 ps (2 v) N 824.4 ps (2 v) skew +0.0 ps, limit 4.0 PASS
+  same   matched                 loopback, lane 0 (U201 Q to tap switch U712)         P 49.1 ps (1 v) N 49.1 ps (1 v) skew +0.0 ps, limit 4.0 PASS
+  same   matched                 loopback, lane 1 (U301 Q to tap switch U812)         P 54.3 ps (1 v) N 54.1 ps (1 v) skew +0.2 ps, limit 4.0 PASS
+  same   matched                 loop line, lane 0 (U712 B0 to mux U711 B0)           ERROR /GNSS: front ends, samplers, RX muxes/LOOP0_P: no copper from ('U712', '18') to ('U711', '18')
+  same   matched                 loop line, lane 1 (U812 B0 to mux U811 B0)           ERROR /GNSS: front ends, samplers, RX muxes/LOOP1_P: no copper from ('U812', '18') to ('U811', '18')
+  DIFF   matched                 sampler 0 output (U710 Q to mux U711 C0)            
+        off: ERROR /GNSS: front ends, samplers, RX muxes/G0_MQ: no copper from ('C730', '2') to ('U711', '14')
+        on : ERROR /GNSS: front ends, samplers, RX muxes/G0_MQB: no copper from ('C731', '2') to ('U711', '15')
+  same   matched                 sampler 1 output (U810 Q to mux U811 C0)             P 51.2 ps (0 v) N 51.2 ps (0 v) skew +0.0 ps, limit 4.0 PASS
+  same   matched                 TX flip-flop A legs (U201 Q to the balun T201)       P 56.6 ps (0 v) N 56.6 ps (0 v) skew +0.0 ps, limit 4.0 PASS
+  same   matched                 TX flip-flop B legs (U301 Q to the balun T301)       P 56.6 ps (0 v) N 57.4 ps (0 v) skew -0.8 ps, limit 4.0 PASS
+  same   matched                 injection, lane 0 (U201 Q through INJ0 to sampler U7 ERROR /INJ0_P: no copper from ('R284', '2') to ('C725', '1')
+  same   matched                 injection, lane 1 (U301 Q through INJ1 to sampler U8 ERROR /INJ1_P: no copper from ('R384', '2') to ('C825', '1')
+  same   matched                 loopback 0 + RX0 (U201 Q to U1001 Y5/Y6 through U712 ERROR a part of the path was not measured
+  same   matched                 loopback 1 + RX1 (U301 Q to U1001 Y7/Y8 through U812 ERROR a part of the path was not measured
+  same   matched                 sampler 0 + RX0 (U710 Q to U1001 Y5/Y6 through U711) ERROR a part of the path was not measured
+  same   matched                 sampler 1 + RX1 (U810 Q to U1001 Y7/Y8 through U811) ERROR a part of the path was not measured
+  same   matched                 lane match (data minus clock at the flip-flops, lane ERROR not measured: TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK)
+  same   matched                 35 pairs and sums measured; 18 over the              35 pairs and sums measured; 18 over the limit or not followed: TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK); CLK_SM (U1401 Q2 to the monitor sampler U1403 CLK); refer
+  DIFF   as routed (gen/tune.py) 35 pairs and sums measured; 21 over the             
+        off: -
+        on : 35 pairs and sums measured; 21 over the limit or not followed: PLL RFoutA to ADCLK944 U103 CLK; TX clock, lane 0 (U103 Q0 to U201 CLK); TX clock, lane 1 (U103 Q2 to U301 CLK); CLK_SM (U1401 Q2 to the 
+== copper: lines only in one log
+  off: copper: 142 crowded passive pads given a via of their own (crowded_pad_vias)
+  off: copper: 181 In2 50 ohm segments: no In3 track within 1.07 mm, no via within 1.2 mm (launch_check --in2)
+  off: copper: 20 companion vias on the power class's layer changes (power_vias: 2 from 0.9 A, 3 from 1.6 A, 4 from 2.4 A); 0 changes short of their count
+  off: copper: 20 planned lanes laid, 0 refused (gen/lanes.json)
+  off: copper: 388 ground vias and 220 rail vias beside the passives
+  off: copper: 77 power-class hops laid at their currents' widths (P25)
+  off: copper: 90 RF nets by plan, 386 fence vias, 22 pair segments, 274 paddle vias, 228 paddle ties, 83 local nets, 469 pins fanned out (724 s)
+  off: copper: 9365 tracks, 3203 vias; 416 nets with unjoined pieces: +1V0_PHY, +1V2_HRX, +2V5_SMP, +3V3, +3V3_DLY, +3V3_RF, +5V, +5V_BUCK, +5V_HEAT_BUCK, /ADC_FTUNE, /ATTA_LE, /ATTB_LE, /BAND_A_V1, /BAND_A_V2, /BAND_B_V1, /BAND_B_V2, /BUCK5_PG, /Bands: the four-band filter banks and their switches/BAND_A_
+  off: copper: LANE GUARD: 38819 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 4155 already a rail's pour (DLY_OUT_N:304 DLY_OUT_P:294 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110 REF_MON_N:1761 REF_MON_P:1351)
+  off: copper: POURS DROPPED, no copper of their net reaches them: +3V3_RF In4.Cu 3 (In4.Cu)
+  off: copper: RAIL PLAN ground vias: 186 SMD ground pads had no ground via within 1.5 mm; 30 given one (0.45/0.25 mm, beside the pad); 156 left with no spot (6 s)
+  off: copper: RAIL PLAN rail pass: 12 nets still in pieces at their kind's widths (211 s)
+  off: copper: RAIL PLAN second fan-out (0.2 mm stubs, 0.45/0.25 mm vias): 103 rail pads
+  off: copper: RAIL PLAN short connections: 97 of 196 within 3.0 mm joined first (66 s)
+  off: copper: RAIL PLAN supply-pin vias: 30 IC supply pins had no via of their rail within 1.0 mm of the pin or of its decoupler; 7 given one beside the capacitor (or the pin); 23 left with no spot (1 s)
+  off: copper: RAIL PLAN taps: 93 of 98 sense-only pads' pieces joined at 0.15 mm (67 s)
+  off: copper: RAIL PLAN trunk vias: 141 changes on 31 rails, 192 at 0.60/0.30, 98 at 0.45/0.25, 57 short of the rule (99 s)
+  off: copper: RAIL PLAN: 378 joins missing on 55 rail nets before the pass, 31 on 12 after it; GND's pads off the planes (the router's count, fills not counted) 185 -> 171; 775 tracks widened (601 s)
+  off: copper: RAIL PLAN: 99 companion vias on the rails' layer changes; 38 short of their count
+  on : copper: 146 crowded passive pads given a via of their own (crowded_pad_vias)
+  on : copper: 16 companion vias on the power class's layer changes (power_vias: 2 from 0.9 A, 3 from 1.6 A, 4 from 2.4 A); 0 changes short of their count
+  on : copper: 165 In2 50 ohm segments: no In3 track within 1.07 mm, no via within 1.2 mm (launch_check --in2)
+  on : copper: 19 planned lanes laid, 1 refused: REF_MON (gen/lanes.json)
+  on : copper: 399 ground vias and 230 rail vias beside the passives
+  on : copper: 78 power-class hops laid at their currents' widths (P25)
+  on : copper: 90 RF nets by plan, 386 fence vias, 22 pair segments, 274 paddle vias, 228 paddle ties, 83 local nets, 467 pins fanned out (919 s)
+  on : copper: 9231 tracks, 3182 vias; 417 nets with unjoined pieces: +1V0_PHY, +2V5_SMP, +3V3, +3V3_DLY, +3V3_RF, +5V, +5V_BUCK, +5V_HEAT_BUCK, /ADC_FTUNE, /ATTA_LE, /ATTB_LE, /BAND_A_V1, /BAND_A_V2, /BAND_B_V1, /BAND_B_V2, /BUCK5_PG, /Bands: the four-band filter banks and their switches/BAND_A_V1N, /Band
+  on : copper: FAST_GAP 0.50 mm (F/B 0.50 mm) between 21 fast groups on one layer (73 nets on this board), outside 2.0 mm of a net's own pads; twin classes fg:fine fg:mid fg:mid2 fg:pair fg:thin
+  on : copper: FAST_GAP exempt field 'serdes field': U1001 courtyard (31.50, -24.00)-(50.50, -5.00) + 2.0 mm, 52937 cells; groups TX0 TX1 TX2 RX0 RX1 RX2 (data on data among them; the rest keep the rule there); floor -30 dB (pairgap.py); the ECP5's DCU balls (gen/bga.SERDES, bga.REF U1001): RX0/TX0/RX1 lea
+  on : copper: FAST_GAP: 434 fast-group tracks grown in the twin grids (367 still on the board); fast searches in a class with no twin: none
+  on : copper: LANE GUARD: 27696 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 475 already a rail's pour (DLY_OUT_N:30 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110)
+  on : copper: POURS DROPPED, no copper of their net reaches them: none
+  on : copper: RAIL PLAN ground vias: 181 SMD ground pads had no ground via within 1.5 mm; 28 given one (0.45/0.25 mm, beside the pad); 153 left with no spot (9 s)
+  on : copper: RAIL PLAN rail pass: 11 nets still in pieces at their kind's widths (200 s)
+  on : copper: RAIL PLAN second fan-out (0.2 mm stubs, 0.45/0.25 mm vias): 106 rail pads
+  on : copper: RAIL PLAN short connections: 97 of 198 within 3.0 mm joined first (78 s)
+  on : copper: RAIL PLAN supply-pin vias: 26 IC supply pins had no via of their rail within 1.0 mm of the pin or of its decoupler; 7 given one beside the capacitor (or the pin); 19 left with no spot (1 s)
+  on : copper: RAIL PLAN taps: 93 of 97 sense-only pads' pieces joined at 0.15 mm (83 s)
+  on : copper: RAIL PLAN trunk vias: 134 changes on 34 rails, 174 at 0.60/0.30, 109 at 0.45/0.25, 53 short of the rule (94 s)
+  on : copper: RAIL PLAN: 373 joins missing on 55 rail nets before the pass, 28 on 11 after it; GND's pads off the planes (the router's count, fills not counted) 176 -> 164; 783 tracks widened (610 s)
+  on : copper: RAIL PLAN: 95 companion vias on the rails' layer changes; 35 short of their count
+== tails
+  off swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  off swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  off swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  off swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  off swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  off board: 1411 footprints placed -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/idt/runs/plan/DroneChirp-ECP5.kicad_pcb (1969 s)
+  on  swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  on  swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  on  swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  on  swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  on  swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+  on  board: 1411 footprints placed -> /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/idt/runs/plan_on/DroneChirp-ECP5.kicad_pcb (2268 s)

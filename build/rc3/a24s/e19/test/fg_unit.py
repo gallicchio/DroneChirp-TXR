@@ -19,6 +19,7 @@ class Board:
     def GetNetsByName(self): return self.n
     def Add(self, o): pass
     def Remove(self, o): pass
+    def FindFootprintByReference(self, ref): return None    # (exempt fields: no footprint here, so none applies)
 NETS = ["TX0_P", "TX0_N", "RX0_P", "RX0_N", "SIG", "GND"]
 rt = RT.Router(Board(NETS), lambda x, y: (x, y), lambda p: p, 12.0, 8.0)
 print("TWIN", R.TWIN, "GAP", FG.GAP, FG.GAP_FB, "ESC", FG.ESC)

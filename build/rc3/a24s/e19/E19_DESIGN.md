@@ -391,3 +391,116 @@ e19/idt/run.sh (PGID 577629, ended rc 0): ECP5 0207c6e + e19_fast_gap_draft.patc
 - The file md5 (3f68d401) differs from ff206d00 only in uuids and item order, which cmp_items blanks and ignores.
 - The two build logs are the same line for line, once times are removed, apart from the pair-skew tuner's temp-file
   names (4 lines). There are no FAST_GAP lines (idt/fast_gap_lines.txt: 0).
+
+## 11. v2: the coordinator's rulings (DECISIONS 2026-12-19 ~17:xx) and the SerDes field
+
+Rulings: E19 accepted as a design (identity checked by the coordinator: 14149 = 14149, patch 15a66026).
+(1) Scope stays rule v2 between different fast groups only. (2) The router keeps 0.5 mm on every layer;
+pairgap enforces the F/B length rule; FAST_GAP_FB stays unset. (3) The SerDes ball field: data on data between
+SerDes groups (RX*/TX*) inside the FPGA's courtyard + 2 mm is exempt down to -30 dB estimated coupling, as data
+(region from the board, groups, reason), pairgap lists the exempted runs as "EXEMPT (serdes field)", clock groups
+get no exemption. (4) One flag-on plan build (DRONECHIRP_FAST_GAP=0.5) on idt/tree with the exemption, then hold.
+
+### 11.1 The exempt list (patch v2, e19/patches/e19_fast_gap_v2.patch, md5 04b6481a)
+
+- **gen/fastgap_exempt.json** (f26382cf): `exempt: [{name: "serdes field", footprint: "U1001", margin: 2.0,
+  groups: [TX0, TX1, TX2, RX0, RX1, RX2], floor_db: -30.0, reason}]`. No coordinates: U1001 is bga.REF.
+- **fastgap.py** reads it only with the flag on (`EXEMPT`; `DRONECHIRP_FAST_GAP_EXEMPT=<path>` or `none`), and
+  refuses a group that is not a fast group.
+- **routing.Router._fg_courtyard(ref)**: the footprint's F/B.CrtYd shapes as drawn, less half their stroke, as a
+  box in the board frame. On e13i's board: U1001 (31.50, -24.00)-(50.50, -5.00), the 19 x 19 mm fp_rect at (41, -14.5).
+- **Router._fg_fields()**: per entry, the grid cells within the margin of that box (round corners); 52,937 cells for
+  the SerDes field. A missing footprint or courtyard leaves the field out and prints so.
+- **Router._fg_field_skip(nets)**: {other group: field cells} for each group that shares a field with the searching
+  nets' group. **fg_exempt** takes those groups' grown cells inside the field out of the twin for the search (as it
+  does the own group's everywhere), and puts them back with the rest. **pairs._fg_counted** leaves the same cells out
+  (the coupled router's hard grids and crossings), via a 4th entry in its `fg` tuple.
+- So, inside the field: a SerDes search does not see another SerDes group's grown cells (only the base clearance);
+  a SerDes search still sees a clock group's grown cells; a clock search still sees the SerDes groups' grown cells.
+  The criterion is the searching copper's centre cell being inside the field.
+- The -30 dB floor is not in the router (it does not know a run's length): pairgap checks it, as with the F/B
+  length rule. Note the SerDes escapes out of the ball field are planned copper (bga.plan), laid without a search:
+  the exemption matters to searched copper near the field, not to those escapes.
+- routes.build prints one line per field ("copper: FAST_GAP exempt field ...").
+- The delta from the draft: e19/patches/e19_fast_gap_v2_delta.patch (0ec3d239); idt/tree = 0207c6e + draft + delta,
+  gen/ equal to ptree/gen (and to a clean 0207c6e + v2).
+
+### 11.2 Tests (test/stub/pcbnew.py now in e19, with F/B.CrtYd)
+
+`DRONECHIRP_FAST_GAP=0.5 DRONECHIRP_PAIR_ROUTER=pairs python3 test/<t> ptree/gen test/stub`:
+fg_unit 15/15, fg_pair 2/2 (their boards have no U1001: field not applied, said so), **fg_field.py 19/19**:
+the list loads; the field box from a stub courtyard; margin and round corners; RX0's search reads TX0's grown cells
+inside the field as base, keeps TX2's outside it and REFCLK's inside it; a REFCLK1 (clock) search keeps TX0's; RX0_P
+routes through a 0.24 mm slot between TX0_N and RX1_P in the field, but keeps 0.83 from REFCLK_P in RX1_P's place;
+the coupled TX1 pair runs straight between TX0 and RX1 (0.375 / 0.375) but keeps 1.716 from REFCLK1; every grid back
+cell for cell after each window and search. Flag off: TWIN {}, EXEMPT [] (no file read). KiCad check
+(test/court_check.py): U1001's courtyard on e13i = (31.5, -24.0, 50.5, -5.0).
+
+### 11.3 pairgap v2 (e19/pairgap.py 7e4a4547; e19/pgdump.py adds courtyards)
+
+- `--exempt JSON|none` (default e19/fastgap_exempt.json, a copy of gen's, md5 printed), `--court-from DUMP`.
+- The field is the dump's courtyard + margin. E17's dumps have no courtyards: `--court-from out/pgdump_e13i.json`
+  borrows e13i's only when U1001's 381 pads sit at the same places on both boards (they do on all four).
+- A close sample of a listed group against another listed group, with side A inside the field, is a field sample.
+  Runs chain as before over all samples, and a run counts by its whole length (MIN, and FB_MAX in the F/B pass): it
+  is not shortened at the field's edge. Its field samples (own length and smallest gap) are "EXEMPT (<field>)" when
+  their estimate is at or below the floor and not read at a table edge; the rest of the run counts, however short,
+  marked "the rest of a L mm run". A field part over the floor makes the whole run count ("over its floor").
+- Exempt parts are listed per pair of groups from the larger side, as counted runs are.
+- Base lines and exit codes unchanged (base lines identical to v1/E17 on all four dumps).
+
+Re-run (out/pairgap2_*.txt; `--court-from out/pgdump_e13i.json` for E17's dumps):
+
+| board | counted runs, mm (v1 -> v2) | EXEMPT (serdes field) | F/B length rule (v1 -> v2) | F/B pass EXEMPT |
+|---|---|---|---|---|
+| e13p | 0 -> 0 | none | 0 -> 0 | none |
+| e14e | 1, 22.9 -> 1, 22.9 | none | 0 -> 0 | none |
+| s4 | 7, 30.2 -> 7, 28.2 | TX0_N/RX0_P 2.15 mm at 0.200, -33.4 dB (of a 2.50 mm run) | 3, 10.4 -> 3, 7.7 | 2, 3.0 mm |
+| s6 | 9, 36.7 -> 9, 34.7 | the same | 2, 6.8 -> 2, 4.0 | 2, 3.0 mm |
+| e13i | 0 | none | 0 | none |
+
+What the field does not cover, on s4/s6 (the "TIGHT" 3.3 mm of section 8.2): the field ends at y -3.0 (courtyard
+edge -5.0 + 2). RX0_P/TX0_N's run reaches y -2.47, so its last 0.55 mm (gap 0.228, -41.1 dB) still counts.
+RX1_P/RX0_N (1.10 mm at 0.200, -39.0 dB, y -1.38..-0.33) lies wholly outside the field and still counts. In the F/B
+pass, RX0_P/TX0_N (1.25 mm of a 3.25 mm run) and RX1_N/TX1_P (2.80 mm of a 3.05 mm run, gap 0.725, -51 dB) count.
+A margin of about 4.7 mm (y edge -0.3) would take in RX1_P/RX0_N; the ruled 2 mm is kept.
+
+### 11.4 The flag-on plan build (idt/run_on.sh, PGID 588425, 16:31:44-17:09:34)
+
+idt/tree = 0207c6e + v2 (04b6481a), `DRONECHIRP_FAST_GAP=0.5` (FB, ESC, EXEMPT unset), e13i's environment, seed 4,
+under `/usr/bin/time -v`. rc 0, board d264c987 (runs/plan_on). Then idt/run_off2.sh, the same tree flag-off, as the
+baseline for time and memory (it also re-proves v2's flag-off identity).
+
+- **FAST_GAP lines (3):** the config; the field (U1001 courtyard (31.50, -24.00)-(50.50, -5.00) + 2 mm, 52,937 cells);
+  "434 fast-group tracks grown in the twin grids (367 still on the board); fast searches in a class with no twin: none".
+- **Lane stage: 19 laid, 1 refused: REF_MON.** "no centreline": every try (margin 8, polarity +1 / -1, with and
+  without ground-via room, In2 rule) ran out of the 1.2 M-step budget (DRONECHIRP_PAIR_ROUTER_POP) and touched the
+  8 mm box, 122 s; the 20 mm margin is not tried after a budget failure. Flag-off: 104.6 mm, 3 via pairs, 8 s.
+- **Changed lanes:** TX1 centreline 72.9 -> 73.0 mm, legs +0.2 mm each, vias the same. DLY_OUT 0 -> 1 centreline via
+  pair, 56.3 -> 56.6 mm, legs 3.1+59.3 / 2.7+56.4 -> 4.7+57.9 / 6.1+55.4 mm, leg vias 2 / 2 the same (it is laid after
+  REF_MON, so the rule and REF_MON's absence are mixed). The other 17 lanes are the same in every number.
+- **REF_MON, room or search?** On e13i the flag-off REF_MON keeps >= 0.540 mm from every other fast group outside the
+  escapes (pairgap --gap 0.8: 0.540 to OUT0_N on In5 over 0.95 mm, then 0.745 and 0.753). The twin closes a pair
+  centre at a leg-edge gap <= 0.5145 mm (0.5 + the 0.0145 mitre margin). The 8 lanes before REF_MON are the same but
+  TX1 (+0.1 mm). So the old path still fits, by 0.025 mm at its tightest; the budget is the likely cause, not proven.
+  A lane-server run (DRONECHIRP_LANES_SERVER, flag on, DRONECHIRP_COUPLED_DEBUG=1, a larger PAIR_ROUTER_POP) would
+  settle it; not run (hold).
+- **Time and memory:** flag-on 2270 s wall, 2338 s user, max RSS 5,870,796 kB; flag-off baseline (17:09:57-17:46:45)
+  2208 s, 2277 s, 5,830,924 kB: +62 s (+2.8 %), +39 MB (+0.7 %). (run.sh's flag-off took 1969 s at 16:18.)
+- **v2 flag-off identity (run_off2):** cmp_items against e13i 14149 = 14149, 0 / 0; 0 FAST_GAP lines; the log the same
+  line for line but timings.
+- **pairgap v2 on the flag-on board** (out/pairgap2_on.txt): 0 runs (0 at any length), F/B rule 0, EXEMPT none, exit 0;
+  e13i 0 too. REF_MON has 9.1 mm (its fan-outs and escapes; 240.9 on e13i).
+- **Check (b), the gate** (chk/gate_on.sh; base e16/boards/base/drc.json, ff206d00): 8 items = 3 counted + 5 zone
+  (base 3 + 4). gatecmp: 1 new counted item, the base's GND B.Cu track neck at (70.50, 163.45) now at (69.50, 163.45),
+  the same item with its positions blanked; no boxes, so no displaced match: **FAIL**. One more zone neck (not counted).
+- **Check (c), the nets** (chk/checks_on.sh; base e16/m/base/pieces.json): 418 nets in pieces, 756 links (base 417,
+  755). Newly in pieces: REF_MON_P 2, REF_MON_N 2, ISNS_GNSS 1, Net-(U406-FB_PG) 1, SMP_FBPG 1, SMP_NR 1. Worse:
+  +2V5_SMP 2 -> 3, +3V3_RF 2 -> 3. Better: +1V2_HRX 2 -> 0, +3V3 4 -> 3, G0_MQ 1 -> 0, GND 16 -> 15, ISNS_DLY 2 -> 0,
+  V25_FBPG 1 -> 0, VA_NR 1 -> 0. **FAIL.** The four new local nets sit at x 33-57, y 18-45, beside REF_MON's old
+  In2/In5 corridor (x 28-56); likely knock-on of its absence (the In4 lane guard fell 38,819 -> 27,696 cells), not proven.
+- **pair skew rows** (gen/tune.py, out/cmp_on.txt): TX0, RX2, REFCLK, REFCLK1, RFoutB the same; TX1 P/N +0.7 ps,
+  skew +3.7 the same (matched 0.0); DLY_OUT skew +8.9 -> +3.5 ps; P2C_CLK matched -11.5 -> -10.9 ps (its as-routed row
+  is "no copper from C137.2 to U1001.G2" flag-on); REF_MON ERROR (no lane). Lane match: not measured in either build
+  (the TX clock lanes come after the plan stage). Over the limit or not followed: as routed 20 -> 21, matched 18 -> 18.
+- Kept for the coordinator: idt/tree, idt/runs/{plan, plan_on, plan_off2}.

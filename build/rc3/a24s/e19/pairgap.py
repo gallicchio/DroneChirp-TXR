@@ -1,5 +1,5 @@
 """pairgap.py DUMP.json [DUMP.json ...] [--plan] [--gap 0.5] [--min 1.0] [--esc 2.0] [--worst 12] [--extended] [--json OUT]
-             [--fb-gap 1.0] [--fb-max 3.0] [--xt DIR]
+             [--fb-gap 1.0] [--fb-max 3.0] [--xt DIR] [--exempt JSON|none] [--court-from DUMP.json]
 (E19 copy, ECP5 layout agent 25, 2026-12-19, of E17's e14/e17/pairgap.py 116e98a3; the E19 additions are listed at the
 end of this note.  E17, agent 23f; system python with numpy; reads only).  DUMP.json comes from pgdump.py (KiCad python), one per board,
 kept under e17/out (out/pgdump_<board>.json) so a report can be re-made from its own inputs.
@@ -40,6 +40,21 @@ E19 additions (the coordinator, DECISIONS 2026-12-19 15:24, rule v2; the base li
 - The F/B length rule: on F/B, 0.5 mm holds only for parallel runs up to FB_MAX (3 mm); longer runs need FB_GAP
   (1.0 mm).  A second pass at FB_GAP on F/B lists every run longer than FB_MAX closer than FB_GAP ("F/B LENGTH RULE").
 - Totals per board: runs, mm, the worst estimate, and how many runs estimate over -40 and over -30 dB.
+
+E19 v2, exempt fields (the coordinator, DECISIONS 2026-12-19 ~17:xx: the SerDes ball field): --exempt JSON (default
+fastgap_exempt.json beside this script, a copy of the patch's gen/fastgap_exempt.json; its md5 is printed; "none" for
+no fields).  Each field is a region computed from the board (the named footprint's courtyard in the dump, as
+gen/routing.Router._fg_courtyard reads it, grown by the margin with round corners), the groups it covers, a floor in dB
+and the reason.  A close sample of a listed group against another listed group whose own position (side A) lies in the
+region is a field sample.  Runs chain as before, over field and other samples alike, and a run counts by its whole
+length (MIN, and FB_MAX in the F/B pass: a run is not shortened at the field's edge).  The field samples of a counted
+run, with their own length and smallest gap, are listed as "EXEMPT (<field>)" with their estimate when it is at or
+below the floor (and not read at a table edge, '>'), and are not counted; the rest of the run is counted, however
+short, marked "the rest of a <L> mm run".  A field part over the floor makes the whole run count (marked "over its
+floor").  Exempt parts are listed per pair of groups from the side with the larger total, as the counted runs are.  The F/B length
+rule's pass gets the same treatment.  A dump without courtyards (E17's pgdump) takes the courtyard from --court-from
+DUMP.json, but only if the footprint's pads sit at the same places on both boards (said so); else the field is not
+applied (said so).  e19/pgdump.py writes the courtyards.
 
 Groups: a group is one signal, both sides of its DC blocks included.  P and N of one group are never checked against each
 other.  --extended adds the other 5 GHz pairs of sim/pair_skew.py's ECP5 list.  Those are not in the coordinator's list:
@@ -146,7 +161,31 @@ def runs_of(pts, link=0.12):
     return list(out.values())
 
 
-def board(path, gap, minlen, esc, groups, only_layers=None):
+def in_field(f, x, y):
+    x0, y0, x1, y1 = f["box"]
+    dx, dy = max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1)
+    return dx * dx + dy * dy <= f["margin"] ** 2 + 1e-9
+
+
+def fields_for(d, path, ex, court_from):
+    """The exempt fields on the board of dump d: each ex entry with its courtyard box and where it came from."""
+    out = []
+    for e in ex:
+        ref, box, src = e["footprint"], (d.get("courtyards") or {}).get(e["footprint"]), "this dump"
+        if box is None and court_from is not None:
+            c = json.load(open(court_from))
+            mine = sorted((p[1], tuple(p[2])) for p in d["pads"] if p[1].startswith(ref + "."))
+            theirs = sorted((p[1], tuple(p[2])) for p in c["pads"] if p[1].startswith(ref + "."))
+            if mine and mine == theirs and (c.get("courtyards") or {}).get(ref):
+                box, src = c["courtyards"][ref], "%s (%s's %d pads at the same places on both boards)" % (court_from, ref, len(mine))
+            else:
+                src = "none: %s's pads differ from %s's or it has no courtyard" % (ref, court_from)
+        out.append(dict(e, box=tuple(box) if box else None, src=src if box else (src if court_from else "none: no courtyard in the dump"),
+                        gset=set(e["groups"])))
+    return out
+
+
+def board(path, gap, minlen, esc, groups, only_layers=None, fields=(), xts=None):
     d = json.load(open(path))
     n2g = {n: g for g, ns in groups.items() for n in ns}
     have = set(d["nets"])
@@ -164,6 +203,7 @@ def board(path, gap, minlen, esc, groups, only_layers=None):
         ln = math.hypot(b[0] - a[0], b[1] - a[1]); gmm[n2g[n]] += ln
         base[l]["groups"].add(n2g[n]); base[l]["mm"] += ln
     hits = collections.defaultdict(list)   # (netA, groupB, layer) -> [(x, y, gap, netB)]
+    flds = [(fi, f) for fi, f in enumerate(fields) if f.get("box")]   # (E19 v2) a hit's 5th entry: its field, or None
     for L, ss in bylayer.items():
         if only_layers is not None and L not in only_layers:
             continue                                       # (E19: the F/B length rule's pass)
@@ -203,16 +243,40 @@ def board(path, gap, minlen, esc, groups, only_layers=None):
                     if nb in padarr:
                         q = (qx[r, cols[j[r]]], qy[r, cols[j[r]]])
                         if np.min(np.hypot(padarr[nb][:, 0] - q[0], padarr[nb][:, 1] - q[1])) <= esc: continue
-                    hits[(n, gB, L)].append((float(px[r]), float(py[r]), float(e[r]), nb))
+                    x_, y_ = float(px[r]), float(py[r])
+                    fi = next((fi for fi, f in flds if n2g[n] in f["gset"] and gB in f["gset"] and in_field(f, x_, y_)), None)
+                    hits[(n, gB, L)].append((x_, y_, float(e[r]), nb, fi))
     runs = []   # (gA, gB, layer, netA, netB-set, length, mingap, bbox)
+    exempt = []  # (E19 v2) the field parts of runs, at or under their field's floor
     for (n, gB, L), hs in hits.items():
+        def mk(idx):
+            xs = [hs[i][0] for i in idx]; ys = [hs[i][1] for i in idx]
+            return dict(gA=n2g[n], gB=gB, layer=L, netA=n, netB=sorted(set(hs[i][3] for i in idx)), length=round(len(idx) * STEP, 2),
+                        gap=round(min(hs[i][2] for i in idx), 3), box=[round(min(xs), 2), round(min(ys), 2), round(max(xs), 2), round(max(ys), 2)],
+                        mean_gap=round(sum(hs[i][2] for i in idx) / len(idx), 3))
         for idx in runs_of([(h[0], h[1]) for h in hs]):
             length = len(idx) * STEP
             if length <= minlen: continue
-            xs = [hs[i][0] for i in idx]; ys = [hs[i][1] for i in idx]
-            runs.append(dict(gA=n2g[n], gB=gB, layer=L, netA=n, netB=sorted(set(hs[i][3] for i in idx)), length=round(length, 2),
-                             gap=round(min(hs[i][2] for i in idx), 3), box=[round(min(xs), 2), round(min(ys), 2), round(max(xs), 2), round(max(ys), 2)],
-                             mean_gap=round(sum(hs[i][2] for i in idx) / len(idx), 3)))
+            # (E19 v2) a run's samples in a field: exempt at or under the field's floor (their own length and gap);
+            # the rest of the run is counted with the run's whole length deciding it counts (no shortening at the edge)
+            fidx = [i for i in idx if hs[i][4] is not None]
+            oidx = [i for i in idx if hs[i][4] is None]
+            if fidx:
+                f = fields[hs[fidx[0]][4]]
+                fr = mk(fidx)
+                fr["db"], fr["db_mark"] = coupling(xts, L, fr["gap"], fr["length"])
+                fr["field"], fr["chain"] = f["name"], round(length, 2)
+                if fr["db"] is not None and fr["db_mark"] != ">" and fr["db"] <= f["floor_db"]:
+                    exempt.append(fr)
+                else:
+                    oidx = idx                     # over the floor: the whole run counts
+            if oidx:
+                run = mk(oidx)
+                if fidx:
+                    run["field"], run["chain"] = fields[hs[fidx[0]][4]]["name"], round(length, 2)
+                    if oidx is idx:
+                        run["over_floor"] = True
+                runs.append(run)
     # per unordered group pair: the side with the larger total
     side = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in runs: side[tuple(sorted((r["gA"], r["gB"])))][r["gA"]].append(r)
@@ -223,18 +287,24 @@ def board(path, gap, minlen, esc, groups, only_layers=None):
                           layers=sorted(set(r["layer"] for r in best)), worst=sorted(best, key=lambda r: -r["length"])))
     pairs.sort(key=lambda p: -p["total"])
     base = {L: dict(groups=sorted(v["groups"]), mm=round(v["mm"], 2), samples=v["samples"], exempt=v["exempt"]) for L, v in sorted(base.items())}
-    return dict(board=path, missing=missing, pairs=pairs, base=base, group_mm={g: round(gmm.get(g, 0.0), 2) for g in groups})
+    eside = collections.defaultdict(lambda: collections.defaultdict(list))   # (E19 v2) the exempt parts: the larger side
+    for r in exempt: eside[tuple(sorted((r["gA"], r["gB"])))][r["gA"]].append(r)
+    exempt = [r for sd in eside.values() for r in max(sd.values(), key=lambda rs: sum(r["length"] for r in rs))]
+    return dict(board=path, missing=missing, pairs=pairs, base=base, group_mm={g: round(gmm.get(g, 0.0), 2) for g in groups},
+                exempt=sorted(exempt, key=lambda r: -r["length"]))
 
 
 def main(argv):
-    opt = dict(gap=0.5, min=1.0, esc=2.0, worst=12, json=None, xt=os.path.join(os.path.dirname(os.path.abspath(__file__)), "xtalk"))
+    here = os.path.dirname(os.path.abspath(__file__))
+    opt = dict(gap=0.5, min=1.0, esc=2.0, worst=12, json=None, xt=os.path.join(here, "xtalk"))
+    opt["exempt"], opt["court-from"] = os.path.join(here, "fastgap_exempt.json"), None
     opt["fb-gap"], opt["fb-max"] = 1.0, 3.0
     files, ext, plan, i = [], False, False, 0
     while i < len(argv):
         a = argv[i]
         if a == "--extended": ext = True
         elif a == "--plan": plan = True
-        elif a.startswith("--"): opt[a[2:]] = argv[i + 1] if a in ("--json", "--xt") else float(argv[i + 1]); i += 1
+        elif a.startswith("--"): opt[a[2:]] = argv[i + 1] if a in ("--json", "--xt", "--exempt", "--court-from") else float(argv[i + 1]); i += 1
         else: files.append(a)
         i += 1
     groups = dict(G, **GX) if ext else G
@@ -242,8 +312,16 @@ def main(argv):
     if not files:
         print("pairgap: no board dumps given: nothing measured, which is a failure"); return 2
     xts = {k: load_xt(os.path.join(opt["xt"], k + ".json")) for k in ("in2", "f")}
+    ex = [] if opt["exempt"] == "none" else json.load(open(opt["exempt"]))["exempt"]
+    if ex:
+        import hashlib
+        print("exempt fields: %s (md5 %s): %s" % (opt["exempt"], hashlib.md5(open(opt["exempt"], "rb").read()).hexdigest()[:8],
+              "; ".join("%r %s courtyard + %.1f mm, groups %s, floor %.0f dB" % (e["name"], e["footprint"], e["margin"],
+                                                                               " ".join(e["groups"]), e["floor_db"]) for e in ex)))
     for f in files:
-        r = board(f, opt["gap"], opt["min"], opt["esc"], groups)
+        flds = fields_for(json.load(open(f)), f, ex, opt["court-from"])
+        r = board(f, opt["gap"], opt["min"], opt["esc"], groups, fields=flds, xts=xts)
+        r["fields"] = [dict(name=fl["name"], footprint=fl["footprint"], box=fl["box"], margin=fl["margin"], src=fl["src"]) for fl in flds]
         out.append(r)
         tot = sum(p["total"] for p in r["pairs"])
         print("== %s%s: base" % (f, " (plan-stage board)" if plan else ""))
@@ -262,6 +340,9 @@ def main(argv):
             if stub: print("  not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): " + "  ".join(stub))
         if bad:
             print("  FAIL: named fast groups with no copper on this board: " + " ".join(bad)); fail.append(f)
+        for fl in flds:
+            print("  field %r: %s" % (fl["name"], ("%s courtyard (%.2f,%.2f)-(%.2f,%.2f) + %.1f mm, from %s" % (
+                fl["footprint"], *fl["box"], fl["margin"], fl["src"])) if fl["box"] else "NOT APPLIED (%s)" % fl["src"]))
         print("== %s: %d group pairs, %.1f mm of runs < %.2f mm gap (>%.1f mm long, outside %.1f mm of own pins)%s" % (
             f, len(r["pairs"]), tot, opt["gap"], opt["min"], opt["esc"], ("; nets not on the board: " + " ".join(r["missing"])) if r["missing"] else ""))
         for p in r["pairs"]:
@@ -273,11 +354,15 @@ def main(argv):
                   ",".join(p["layers"]), "%.1f dB" % p["db"] if p["db"] is not None else "-"))
         allr = sorted((w for p in r["pairs"] for w in p["worst"]), key=lambda w: -w["length"])[:int(opt["worst"])]
         print("  worst runs:")
+        def fnote(w):
+            if not w.get("field"): return ""
+            return "  (in %s, over its floor)" % w["field"] if w.get("over_floor") else \
+                "  (the rest of a %.2f mm run whose part in %s is exempt)" % (w["chain"], w["field"])
         for w in allr:
-            print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f  box (%.2f,%.2f)-(%.2f,%.2f)  est %s%s%s" % (
+            print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f  box (%.2f,%.2f)-(%.2f,%.2f)  est %s%s%s%s" % (
                 w["layer"], w["netA"], ",".join(w["netB"]), w["length"], w["gap"], *w["box"],
                 w["db_mark"] if w["db"] is not None else "", "%.1f dB" % w["db"] if w["db"] is not None else "-",
-                " (%s)" % XT_NOTE[w["layer"]] if w["layer"] in XT_NOTE else ""))
+                " (%s)" % XT_NOTE[w["layer"]] if w["layer"] in XT_NOTE else "", fnote(w)))
         # (E19) every counted run's estimate, then the F/B length rule's pass
         cr = [w for p in r["pairs"] for w in p["worst"]]
         cdb = [w["db"] for w in cr if w["db"] is not None]
@@ -288,17 +373,35 @@ def main(argv):
             "in2.json/f.json", len(cr), r["coupling"]["mm"], ("%s%.1f dB" % (wr["db_mark"], wr["db"])) if cdb else "-",
             (" (%s %s vs %s, %.2f mm at %.3f)" % (wr["layer"], wr["netA"], ",".join(wr["netB"]), wr["length"], wr["gap"])) if cdb else "",
             r["coupling"]["over_40"], r["coupling"]["over_30"]))
-        fb = board(f, opt["fb-gap"], opt["fb-max"], opt["esc"], groups, only_layers=FB_LAYERS)
+        ov = [w for w in cr if w.get("over_floor")]                      # (E19 v2)
+        if ov:
+            print("  (of these, %d field runs over their field's floor, counted: %s)" % (len(ov), "; ".join(
+                "%s %s vs %s %.2f mm at %.3f est %s%.1f dB" % (w["layer"], w["netA"], ",".join(w["netB"]), w["length"], w["gap"],
+                                                             w["db_mark"], w["db"] if w["db"] is not None else 0) for w in ov)))
+        def exempt_lines(rs, what):
+            for fl in flds:
+                er = [w for w in rs if w.get("field") == fl["name"]]
+                if not fl["box"]:
+                    continue
+                print("  EXEMPT (%s)%s: %d runs, %.1f mm, at or under %.0f dB est.%s" % (fl["name"], what, len(er),
+                      sum(w["length"] for w in er), fl["floor_db"], "" if er else " (none)"))
+                for w in er:
+                    print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f (mean %.3f)  box (%.2f,%.2f)-(%.2f,%.2f)  est %s%.1f dB%s" % (
+                        w["layer"], w["netA"], ",".join(w["netB"]), w["length"], w["gap"], w["mean_gap"], *w["box"],
+                        w["db_mark"], w["db"], "  (of a %.2f mm run)" % w["chain"] if w["chain"] > w["length"] + 1e-9 else ""))
+        exempt_lines(r["exempt"], "")
+        fb = board(f, opt["fb-gap"], opt["fb-max"], opt["esc"], groups, only_layers=FB_LAYERS, fields=flds, xts=xts)
         fbr = sorted((w for p in fb["pairs"] for w in p["worst"]), key=lambda w: -w["length"])
         for w in fbr:
             w["db"], w["db_mark"] = coupling(xts, w["layer"], w["gap"], w["length"])
-        r["fb_long"] = fbr
+        r["fb_long"], r["fb_exempt"] = fbr, fb["exempt"]
         print("  F/B LENGTH RULE (rule v2: closer than %.2f mm only up to %.1f mm long): %d runs, %.1f mm%s" % (
             opt["fb-gap"], opt["fb-max"], len(fbr), sum(w["length"] for w in fbr), "" if fbr else " (none)"))
         for w in fbr:
-            print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f (mean %.3f)  box (%.2f,%.2f)-(%.2f,%.2f)  est %s%s" % (
+            print("    %-7s %-18s vs %-30s %6.2f mm  gap %.3f (mean %.3f)  box (%.2f,%.2f)-(%.2f,%.2f)  est %s%s%s" % (
                 w["layer"], w["netA"], ",".join(w["netB"]), w["length"], w["gap"], w["mean_gap"], *w["box"],
-                w["db_mark"] if w["db"] is not None else "", "%.1f dB" % w["db"] if w["db"] is not None else "-"))
+                w["db_mark"] if w["db"] is not None else "", "%.1f dB" % w["db"] if w["db"] is not None else "-", fnote(w)))
+        exempt_lines(fb["exempt"], " in the F/B length rule's pass")
     if opt["json"]: json.dump(out, open(opt["json"], "w"), indent=1)
     if fail:
         print("pairgap: FAIL (exit 2): a named fast group has no copper on %s" % ", ".join(fail)); return 2

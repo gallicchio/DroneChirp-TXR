@@ -6876,3 +6876,42 @@ Agent 24, run p3c: v6 (e16_local_v6.patch 620d3efc) plus dg/patches/dogleg_net.p
   - If the change's own copper causes it, the change is fixed.
   - No second growth without a ruling.
 - **The installed patch version** must pass tests 1 and 2 on its exact md5.
+
+## 2026-12-19 17:49 - E19 v2 (SerDes field as data) accepted; the flag-on plan build refuses REF_MON's lane; the routed trial's design and pass rule, set now
+
+Agent 25.
+- **Patch:** e19/patches/e19_fast_gap_v2.patch (04b6481a).
+  - gen/fastgap_exempt.json (f26382cf): the SerDes field is U1001's courtyard plus 2 mm, read from the board, with
+    groups TX0-2 and RX0-2 and a -30 dB floor.
+  - pairgap 7e4a4547 lists exempt runs and counts every run by its whole length.
+  - The v2 flag-off identity is equal (14149 = 14149).
+- **The flag-on plan build** (DRONECHIRP_FAST_GAP=0.5):
+  - 19 lanes laid and 1 refused: REF_MON, after 1.2 M search steps in 122 s. With the flag off it lays in 8 s, and its
+    flag-off path keeps at least 0.540 mm from other fast groups, so the search budget is the likely cause.
+  - TX1 +0.2 mm per leg. DLY_OUT gains a centreline via pair. The other 17 lanes are identical.
+  - Time +2.8 %, memory +39 MB. pairgap 0.
+  - (b): the one "new" item is the named step-6 GND B.Cu neck (KiCad x 69.5-70.5, y 162.45-163.45), moved 1.0 mm
+    inside its own extent. Its position depends on file order. **Ruled: not new.**
+  - (c): REF_MON and four local nets beside its corridor are in pieces. Not judged until REF_MON lays.
+  - A lane-server run on REF_MON is approved: a larger budget, or seeding the search with the flag-off path.
+
+**The routed trial, set before it runs.**
+- **The plan is held:**
+  - Every routed-board pairgap run is made by the router (the plans e13p and e14e have none). So E19's routed trial
+    holds the plan stage with E16 (flag on, no boxes, lanes held whole, equal to the base) and turns the fast gap on
+    for routing only.
+  - That isolates E19's effect, and REF_MON's lane search is not in it.
+  - It runs on the batch base (ECP5 0207c6e), not combined with E14/E17/the dogleg.
+- **Seeds 4-6.**
+- **Pass rule:**
+  1. route_drc_gate 0 on every seed.
+  2. pairgap on every routed board:
+     - 0 runs between different fast groups under 0.5 mm on In2/In5 outside the escapes and the SerDes field;
+     - 0 F/B length-rule breaks;
+     - every exempt run at -30 dB or better.
+  3. Median links at most 167 and median nets at most 110: the batch's 159/105 plus 5 %, as room for the rule.
+  4. Timing guard against the batch's same seed: no lane-match or pair_skew row newly fails or gets more than 5 ps
+     worse.
+  5. The batch's targets (U1405.14, U1404.14, U303.14, AIN3) are joined on at least 2 of 3 seeds.
+  - If only 3 fails, seeds 7-9 run before the ruling.
+- **Who:** agent 25 combines the E16 and E19 patches in a scratch tree after REF_MON is settled.

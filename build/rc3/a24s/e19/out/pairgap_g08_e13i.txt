@@ -1,0 +1,17 @@
+== out/pgdump_e13i.json (plan-stage board): base
+  base B.Cu      100.39 mm of fast copper,   2010 samples (1023 in the 2.0 mm escapes),  9 groups: CLK_SM DCLK DLY_OUT LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2
+  base F.Cu      351.73 mm of fast copper,   7035 samples (3038 in the 2.0 mm escapes), 20 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu    755.31 mm of fast copper,  15103 samples (359 in the 2.0 mm escapes), 11 groups: OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    592.91 mm of fast copper,  11851 samples (607 in the 2.0 mm escapes),  5 groups: DLY_OUT OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON
+  groups: Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 34.5  REF_MON 240.9  DLY_OUT 121.5  OUT0/REFCLK 178.7  OUT1/P2C_CLK 228.3  OUT2 3.9  OUT3/REFCLK1 151.1  TX0 141.0  TX1 159.1  TX2 6.0  RX0 102.5  RX1 125.0  RX2 238.1  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+  not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 34.5  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+== out/pgdump_e13i.json: 2 group pairs, 3.0 mm of runs < 0.80 mm gap (>0.0 mm long, outside 2.0 mm of own pins)
+  OUT0/REFCLK / REF_MON         1.65 mm   3 runs  min gap 0.540  In2.Cu,In5.Cu   est -62.9 dB
+  OUT0/REFCLK / TX1             1.40 mm   1 runs  min gap 0.509  F.Cu            est -49.8 dB
+  worst runs:
+    F.Cu    TX1_N              vs Net-(U104-OUT0_N)                1.40 mm  gap 0.509  box (40.57,-0.28)-(41.52,0.68)  est -49.8 dB
+    In5.Cu  Net-(U104-OUT0_N)  vs REF_MON_N                        0.95 mm  gap 0.540  box (44.86,42.58)-(45.24,43.33)  est -62.9 dB
+    In5.Cu  Net-(U104-OUT0_P)  vs REF_MON_P                        0.60 mm  gap 0.745  box (38.14,13.82)-(38.14,14.37)  est -76.0 dB
+    In2.Cu  Net-(U104-OUT0_N)  vs REF_MON_N                        0.10 mm  gap 0.753  box (38.33,18.70)-(38.38,18.70)  est -76.5 dB
+  coupling (est., in2.json/f.json at 5 GHz): 4 runs, 3.0 mm; worst -49.8 dB (F.Cu TX1_N vs Net-(U104-OUT0_N), 1.40 mm at 0.509); 0 runs over -40 dB, 0 over -30 dB
+  F/B LENGTH RULE (rule v2: closer than 1.00 mm only up to 3.0 mm long): 0 runs, 0.0 mm (none)

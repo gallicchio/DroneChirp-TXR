@@ -1,0 +1,16 @@
+2026-12-19 15:45:18 patch 15a66026
+2026-12-19 15:45:20 tree  6 files changed, 350 insertions(+), 60 deletions(-); new ?? .gitignore ?? CLAUDE_CODE_CHAT.md ?? LICENSE ?? LICENSE-HARDWARE.txt ?? PLAN.md ?? README.md ?? build.py ?? build/ ?? docs/ ?? firmware/ ?? gateware/ ?? gen/fastgap.py ?? mech/ ?? mfg/ ; symlinks 0; md5 8a8ca41d de26e662 eca00ec5 9110e6cf 6e7623d3 
+2026-12-19 15:45:20 start build
+2026-12-19 16:18:12 end build rc=0 3f68d401dc22
+2026-12-19 16:18:12 cmp_items vs e13i rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 16:18:12 done
+2026-12-19 16:31:44 on: tree = v2 04b6481a; symlinks 0; md5 42b7d6d5 de26e662 dbdbb622 9a776a2c 24896161 f26382cf 
+2026-12-19 16:31:44 on: start build (pgid 588425)
+2026-12-19 17:09:34 on: end build rc=0 2270 s; 	Elapsed (wall clock) time (h:mm:ss or m:ss): 37:50.32 	Maximum resident set size (kbytes): 5870796 ; board d264c987269f
+2026-12-19 17:09:35 on: cmp_items vs e13i rc=1: items: A 14149, B 13868   segment        A   9474  B   9295   via            A   2570  B   2527 
+2026-12-19 17:09:35 on: FAST_GAP lines 3; done
+2026-12-19 17:09:57 off2: tree = v2 04b6481a; symlinks 0; md5 42b7d6d5 de26e662 dbdbb622 9a776a2c 24896161 f26382cf 
+2026-12-19 17:09:57 off2: start build (pgid 598312)
+2026-12-19 17:46:45 off2: end build rc=0 2208 s; 	Elapsed (wall clock) time (h:mm:ss or m:ss): 36:47.75 	Maximum resident set size (kbytes): 5830924 ; board 602dc71281c7
+2026-12-19 17:46:45 off2: cmp_items vs e13i rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 17:46:45 off2: FAST_GAP lines 0; done

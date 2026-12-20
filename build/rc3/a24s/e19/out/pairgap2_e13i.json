@@ -1,0 +1,142 @@
+[
+ {
+  "board": "out/pgdump_e13i.json",
+  "missing": [],
+  "pairs": [],
+  "base": {
+   "B.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "LOOP0",
+     "LOOP1",
+     "OUT1/P2C_CLK",
+     "Q2",
+     "REF_MON",
+     "RX2"
+    ],
+    "mm": 100.39,
+    "samples": 2010,
+    "exempt": 1023
+   },
+   "F.Cu": {
+    "groups": [
+     "CLK_SM",
+     "DCLK",
+     "DLY_OUT",
+     "INJ0",
+     "INJ1",
+     "LOOP0",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT2",
+     "OUT3/REFCLK1",
+     "Q0",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1",
+     "TX2"
+    ],
+    "mm": 351.73,
+    "samples": 7035,
+    "exempt": 3038
+   },
+   "In2.Cu": {
+    "groups": [
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "Q2",
+     "REF_MON",
+     "RX0",
+     "RX1",
+     "RX2",
+     "SQ",
+     "TX0",
+     "TX1"
+    ],
+    "mm": 755.31,
+    "samples": 15103,
+    "exempt": 359
+   },
+   "In5.Cu": {
+    "groups": [
+     "DLY_OUT",
+     "OUT0/REFCLK",
+     "OUT1/P2C_CLK",
+     "OUT3/REFCLK1",
+     "REF_MON"
+    ],
+    "mm": 592.91,
+    "samples": 11851,
+    "exempt": 607
+   }
+  },
+  "group_mm": {
+   "Q0": 9.03,
+   "Q2": 19.52,
+   "CLK_SM": 9.67,
+   "DCLK": 34.55,
+   "REF_MON": 240.89,
+   "DLY_OUT": 121.55,
+   "OUT0/REFCLK": 178.73,
+   "OUT1/P2C_CLK": 228.26,
+   "OUT2": 3.92,
+   "OUT3/REFCLK1": 151.12,
+   "TX0": 140.99,
+   "TX1": 159.09,
+   "TX2": 5.98,
+   "RX0": 102.47,
+   "RX1": 124.95,
+   "RX2": 238.06,
+   "LOOP0": 3.77,
+   "LOOP1": 1.79,
+   "INJ0": 0.81,
+   "INJ1": 0.91,
+   "SQ": 24.26
+  },
+  "exempt": [],
+  "fields": [
+   {
+    "name": "serdes field",
+    "footprint": "U1001",
+    "box": [
+     31.5,
+     -24.0,
+     50.5,
+     -5.0
+    ],
+    "margin": 2.0,
+    "src": "this dump"
+   }
+  ],
+  "absent_ok": [],
+  "absent_bad": [],
+  "plan_stubs": [
+   "Q0 9.0",
+   "Q2 19.5",
+   "CLK_SM 9.7",
+   "DCLK 34.5",
+   "LOOP0 3.8",
+   "LOOP1 1.8",
+   "INJ0 0.8",
+   "INJ1 0.9",
+   "SQ 24.3"
+  ],
+  "coupling": {
+   "runs": 0,
+   "mm": 0,
+   "worst_db": null,
+   "over_40": 0,
+   "over_30": 0
+  },
+  "fb_long": [],
+  "fb_exempt": []
+ }
+]
