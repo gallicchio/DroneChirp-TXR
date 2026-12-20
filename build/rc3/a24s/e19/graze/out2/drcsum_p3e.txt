@@ -1,0 +1,36 @@
+  unconnected_items    unconnected_items              499   499
+  violations           connection_width                 8     5   <-
+  violations           track_dangling                 199   199
+only A: 96, only B: 93
+  A only: connection_width | Pad 16 [+3V3_RF] of U412 on B.Cu (42.19,156.50) ; Track [+3V3_RF] on B.Cu, length 0.9899 mm (41.40,156.30)
+  A only: connection_width | Pad 1 [+3V3] of C1088 on B.Cu (56.49,90.73) ; Track [+3V3] on B.Cu, length 1.1314 mm (56.40,91.50)
+  A only: connection_width | Pad 1 [+2V5_CML] of C298 on F.Cu (55.04,158.13) ; Track [+2V5_CML] on F.Cu, length 1.1927 mm (54.30,158.15)
+  A only: unconnected_items | Pad 14 [GND] of U1402 on F.Cu (69.75,225.79) ; Pad 2 [GND] of R172 on B.Cu (69.55,225.59)
+  A only: unconnected_items | Pad 1 [/HEAT4_SET] of U509 on F.Cu (63.16,187.07) ; Pad 33 [/HEAT4_SET] of U407 on F.Cu (73.44,207.25)
+  A only: unconnected_items | Pad 1 [+3V3] of C833 on B.Cu (84.27,154.25) ; Track [+3V3] on F.Cu, length 0.5500 mm (84.25,154.25)
+  A only: unconnected_items | Pad 16 [/ATTB_LE] of U304 on F.Cu (97.00,227.14) ; Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06)
+  A only: unconnected_items | Pad 2 [/SNS_SCL] of U513 on B.Cu (32.89,247.32) ; Pad 6 [/SNS_SCL] of U513 on B.Cu (37.11,246.68)
+  A only: unconnected_items | Pad 6 [/SNS_SCL] of U513 on B.Cu (37.11,246.68) ; Track [/SNS_SCL] on F.Cu, length 0.5000 mm (37.20,242.31)
+  A only: unconnected_items | Pad 14 [/SNS_SCL] of U412 on B.Cu (42.19,155.50) ; Track [/SNS_SCL] on B.Cu, length 0.6875 mm (42.19,156.00)
+  A only: unconnected_items | Pad 2 [/SNS_SCL] of U1410 on B.Cu (39.89,53.62) ; Pad 6 [/SNS_SCL] of U1410 on B.Cu (44.11,52.98)
+  A only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 0.0754 mm (45.97,52.98) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (45.89,42.33)
+  A only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 1.0625 mm (54.42,157.39) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (55.08,161.61)
+  A only: unconnected_items | Pad 1 [/SNS_SCL] of TP1404 on F.Cu (56.00,211.85) ; Pad 25 [/SNS_SCL] of U407 on F.Cu (73.44,211.25)
+  A only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 0.0507 mm (62.55,22.92) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (45.89,42.33)
+  B only: unconnected_items | Pad 2 [GND] of R172 on B.Cu (69.55,225.59) ; Track [GND] on F.Cu, length 0.3425 mm (69.75,225.79)
+  B only: unconnected_items | Pad 1 [/HEAT4_SET] of U509 on F.Cu (63.16,187.07) ; Track [/HEAT4_SET] on F.Cu, length 0.6875 mm (73.44,207.25)
+  B only: unconnected_items | Pad 1 [+3V3] of C833 on B.Cu (84.27,154.25) ; Pad 6 [+3V3] of U811 on F.Cu (84.25,154.25)
+  B only: unconnected_items | Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06) ; Track [/ATTB_LE] on F.Cu, length 0.6625 mm (97.00,227.14)
+  B only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 1.0625 mm (32.89,247.32) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (37.11,246.68)
+  B only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 1.0625 mm (37.11,246.68) ; Track [/SNS_SCL] on F.Cu, length 0.5000 mm (37.20,242.31)
+  B only: unconnected_items | Pad 14 [/SNS_SCL] of U412 on B.Cu (42.19,155.50) ; Pad 15 [/SNS_SCL] of U412 on B.Cu (42.19,156.00)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U1410 on B.Cu (39.89,53.62) ; Track [/SNS_SCL] on B.Cu, length 1.8625 mm (44.11,52.98)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U1413 on B.Cu (45.89,42.33) ; Track [/SNS_SCL] on B.Cu, length 0.0754 mm (45.97,52.98)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U1414 on B.Cu (55.08,161.61) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (54.42,157.39)
+  B only: unconnected_items | Pad 1 [/SNS_SCL] of TP1404 on F.Cu (56.00,211.85) ; Track [/SNS_SCL] on F.Cu, length 0.6875 mm (73.44,211.25)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U1413 on B.Cu (45.89,42.33) ; Track [/SNS_SCL] on B.Cu, length 0.0507 mm (62.55,22.92)
+  B only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 0.0515 mm (74.33,55.88) ; Track [/SNS_SCL] on B.Cu, length 0.5625 mm (74.00,59.41)
+  B only: unconnected_items | Track [/SNS_SCL] on B.Cu, length 0.0515 mm (85.83,59.33) ; Track [/SNS_SCL] on B.Cu, length 0.5625 mm (74.00,59.41)
+  B only: unconnected_items | Pad 6 [/SNS_SCL] of U1411 on B.Cu (91.11,58.67) ; Track [/SNS_SCL] on B.Cu, length 1.0625 mm (86.89,59.33)
+unconnected_items per net: 220 nets, 0 differ
+track_dangling per net: 58 nets, 0 differ

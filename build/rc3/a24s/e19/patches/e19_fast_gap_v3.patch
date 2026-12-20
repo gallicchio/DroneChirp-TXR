@@ -1,0 +1,958 @@
+diff --git a/gen/fastgap.py b/gen/fastgap.py
+new file mode 100644
+index 0000000..44dfacd
+--- /dev/null
++++ b/gen/fastgap.py
+@@ -0,0 +1,102 @@
++"""The fast groups' spacing rule in the router (E19, ECP5 layout agent 25, 2026-12-19; DECISIONS 2026-12-19 15:24,
++"rule v2"): DRONECHIRP_FAST_GAP=<mm> (default 0: off, and nothing here is used) keeps that much edge to edge, on one
++layer, between the copper of two different fast signal groups.  A group is one signal, both legs and both sides of its
++DC blocks (GROUPS, the coordinator's list as build/rc3/a24s/e14/e17/pairgap.py checks it); P and N of one group, and
++the nets of one group across its blocks, keep only the grid's clearance (router.CLEAR) from each other.
++
++Exempt, as pairgap.py: copper within ESC (2 mm) of a pad of its own net (the escapes), on either side; crossings on
++other layers (the rule is per layer); vias (pairgap measures tracks only, and FAST_VIA_BAN / FAST_HALO already keep
++fast vias off the other nets' In2 lines).
++
++How (routing.Router, router.Grid; E19_DESIGN.md):
++- twin classes: for each track class a fast search uses (TWIN_OF) the grid keeps a second obstacle grid, "fg:<class>",
++  of the same half width.  Every item stamps it with the base class's own cells, so for every net that is not fast it
++  reads exactly as the base grid; a fast group's track stamps it with its cells grown to GAP + the class's half width
++  (GAP_FB on F/B), except along its length within ESC of its own net's pads.  Only fast searches read the twins
++  (Router.fg_cls); every other net's search, and every base grid, are as with the flag off.
++- around each fast search (Router.fg_exempt), the group's own grown cells are taken back out of the twin grid it
++  reads (the partner leg, the nets across the blocks), and within ESC of the searching nets' own pads the twin reads
++  as its base class; both put back, cell for cell, when the search ends.
++- GAP_FB (DRONECHIRP_FAST_GAP_FB, default GAP): rule v2 asks 0.5 mm on F/B only for parallel runs up to 3 mm and
++  1.0 mm for longer ones; the grid search cannot measure a run's length, so the router keeps GAP_FB on F/B whatever
++  the length and pairgap.py (e19 copy) reports the F/B runs that break the length rule.
++- exempt fields (EXEMPT, from gen/fastgap_exempt.json, or DRONECHIRP_FAST_GAP_EXEMPT=<path>, "none" for none; the
++  coordinator, DECISIONS 2026-12-19 ~17:xx: the SerDes ball field): each a region computed from the board (a footprint's
++  courtyard grown by a margin, routing.Router._fg_fields), the groups it covers and the reason.  Inside it, a search of
++  one listed group does not see another listed group's grown cells (Router.fg_exempt, pairs._fg_counted); every other
++  pairing (a clock group with a listed group, say) keeps the rule there.  A field's floor_db (the coupling it holds
++  down to) is pairgap.py's to check: the router does not know a run's length.
++"""
++import os
++import json as _json
++import stack as _ST
++
++GAP = float(os.environ.get("DRONECHIRP_FAST_GAP", "0") or 0)
++GAP_FB = float(os.environ.get("DRONECHIRP_FAST_GAP_FB", "") or GAP)
++ESC = float(os.environ.get("DRONECHIRP_FAST_GAP_ESC", "") or 2.0)
++ON = GAP > 0
++# the track classes a fast search uses (router.width_class of the legs 0.12 / 0.2, the fan-outs' 0.15, the In2 50 ohm
++# 0.17, the pairs' 0.22 / 0.29 on 6 layers) and the coupled router's centreline class; a wider class has no twin and a
++# fast search in it keeps only the grid's clearance (Router.fg_cls: counted in FG_NO_TWIN)
++TWIN_OF = ("fine", "thin", "mid", "mid2", "pair")
++# the "pair" centreline's reach from its centre to a leg's outer edge plus a mitre's 0.0145 mm, by router layer, on 8
++# layers (router.CLASSES["pair"] 0.31 is sized for the 6-layer board's 0.22 / 0.151 In2 legs): the outer 0.20 / 0.151
++# legs (routes.BB_W, PAIR_GAP), 0.1755 + 0.10 + 0.0145; the inner 0.12 / 0.151 (routes.PAIR_W_LAYERS: In2, In5, In4),
++# 0.1355 + 0.06 + 0.0145.  The twin's grown cells reach GAP + this + the track's half width from a fast track's centre
++PAIR_REACH = {0: 0.29, 2: 0.29, 1: 0.21, 3: 0.21, 4: 0.21} if _ST.L8 else {}
++OUTER = ("F.Cu", "B.Cu")
++
++GROUPS = {  # group: nets (short names), as e14/e17/pairgap.py G (the coordinator's fast list, 2026-12-19 ~15:3x)
++    "Q0": ["Net-(U103-Q0)", "Net-(U103-Q0_N)", "Net-(U201-CLK)", "Net-(U201-CLK_N)"],
++    "Q2": ["Net-(U103-Q2)", "Net-(U103-Q2_N)", "Net-(U301-CLK)", "Net-(U301-CLK_N)"],
++    "CLK_SM": ["CLK_SM_P", "CLK_SM_N", "SM_CK", "SM_CKB"],
++    "DCLK": ["DCLK_AC", "DCLK_CRMS", "DCLK_DECL", "DCLK_DECLR", "DCLK_IN", "DCLK_T", "DCLK_VINM"],
++    "REF_MON": ["REF_MON_P", "REF_MON_N", "SQ2_P", "SQ2_N"],
++    "DLY_OUT": ["DLY_OUT_P", "DLY_OUT_N"],
++    "OUT0/REFCLK": ["Net-(U104-OUT0_P)", "Net-(U104-OUT0_N)", "REFCLK_P", "REFCLK_N"],
++    "OUT1/P2C_CLK": ["Net-(U104-OUT1_P)", "Net-(U104-OUT1_N)", "P2C_CLK_P", "P2C_CLK_N"],
++    "OUT2": ["REFBUF_OUT2_P", "Net-(U104-OUT2_N)"],
++    "OUT3/REFCLK1": ["Net-(U104-OUT3_P)", "Net-(U104-OUT3_N)", "REFCLK1_P", "REFCLK1_N"],
++    "TX0": ["TX0_P", "TX0_N"], "TX1": ["TX1_P", "TX1_N"], "TX2": ["TX2_P", "TX2_N", "TX2_MMCX_P", "TX2_MMCX_N"],
++    "RX0": ["G0_MUX_P", "G0_MUX_N", "RX0_P", "RX0_N"], "RX1": ["G1_MUX_P", "G1_MUX_N", "RX1_P", "RX1_N"],
++    "RX2": ["SM_Q", "SM_QB", "RX2_P", "RX2_N"],
++    "LOOP0": ["LOOP0_P", "LOOP0_N"], "LOOP1": ["LOOP1_P", "LOOP1_N"],
++    "INJ0": ["INJ0_P", "INJ0_N", "G0_INJP", "G0_INJN"], "INJ1": ["INJ1_P", "INJ1_N", "G1_INJP", "G1_INJN"],
++    "SQ": ["SQ_P", "SQ_N"],
++}
++NET_GROUP = {n: g for g, ns in GROUPS.items() for n in ns}
++
++
++EXEMPT_PATH = os.environ.get("DRONECHIRP_FAST_GAP_EXEMPT", "") or os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                              "fastgap_exempt.json")
++
++
++def _exempt():
++    """The exempt fields (only read with the flag on): [{name, footprint, margin, groups, floor_db, reason}]."""
++    if not ON or EXEMPT_PATH == "none":
++        return []
++    out = []
++    for e in _json.load(open(EXEMPT_PATH))["exempt"]:
++        bad = [g for g in e["groups"] if g not in GROUPS]
++        if bad or len(e["groups"]) < 2:
++            raise SystemExit("fastgap: exempt field %r: groups %s not fast groups (or fewer than two)" % (e.get("name"), bad))
++        out.append(dict(name=str(e["name"]), footprint=str(e["footprint"]), margin=float(e["margin"]),
++                        groups=tuple(e["groups"]), floor_db=float(e["floor_db"]), reason=str(e["reason"])))
++    return out
++
++
++EXEMPT = _exempt()
++
++
++def group(net):
++    """The fast group of a net (full or short name), or None."""
++    return NET_GROUP.get(net.split("/")[-1])
++
++
++def twin(c):
++    return "fg:" + c
++
++
++def gap_of(layer_name):
++    """The rule's gap on a router layer (its pcbnew name)."""
++    return GAP_FB if layer_name in OUTER else GAP
+diff --git a/gen/fastgap_exempt.json b/gen/fastgap_exempt.json
+new file mode 100644
+index 0000000..e5cbc5e
+--- /dev/null
++++ b/gen/fastgap_exempt.json
+@@ -0,0 +1,13 @@
++{
++ "note": "The fast-group spacing rule's exempt fields (gen/fastgap.py, DRONECHIRP_FAST_GAP; E19, ECP5 layout agent 25, 2026-12-19). Each field: a region computed from the board (the named footprint's courtyard, F.CrtYd/B.CrtYd as drawn, grown by margin mm with round corners), the fast groups it covers, and the reason. Inside the region, copper of one listed group keeps only the grid's clearance from copper of another listed group (the router: a listed group's search does not see another listed group's grown cells whose centre lies in the region). Every other pairing keeps the rule there. floor_db: the field holds only down to that estimated coupling; the router cannot estimate it (it does not know a run's length) and build/rc3/a24s/e19/pairgap.py checks it (a field run estimated above the floor is counted as a normal run). The same file is read by pairgap.py (--exempt).",
++ "exempt": [
++  {
++   "name": "serdes field",
++   "footprint": "U1001",
++   "margin": 2.0,
++   "groups": ["TX0", "TX1", "TX2", "RX0", "RX1", "RX2"],
++   "floor_db": -30.0,
++   "reason": "the ECP5's DCU balls (gen/bga.SERDES, bga.REF U1001): RX0/TX0/RX1 leave the ball field on F at 0.2 mm, a BGA breakout with no room for 0.5 mm; data on data between the SerDes groups only, clock groups get no exemption (the coordinator, DECISIONS 2026-12-19 ~17:xx)"
++  }
++ ]
++}
+diff --git a/gen/lanes.json b/gen/lanes.json
+index bf0014f..8495ffd 100644
+--- a/gen/lanes.json
++++ b/gen/lanes.json
+@@ -881,5 +881,10 @@
+    "ends": 3.0
+   }
+  ],
+- "pre": "all"
++ "pre": "all",
++ "fast_gap_order": [
++  "REF_MON",
++  "OUT0"
++ ],
++ "_fast_gap_order_doc": "(E19 v3, ECP5 layout agent 25, 2026-12-19) read only with DRONECHIRP_FAST_GAP on (routes.fast_gap_order): these lanes in this order, in the places they hold in lanes; REF_MON before OUT0, whose In5 lane closed REF_MON's corridor at (44.2, 43.4) on the twin grid (E19_DESIGN.md 11.5)"
+ }
+\ No newline at end of file
+diff --git a/gen/negotiate.py b/gen/negotiate.py
+index 1489e1d..df4b588 100644
+--- a/gen/negotiate.py
++++ b/gen/negotiate.py
+@@ -393,6 +393,8 @@ def neg_route_net(R, S, net, width, P, hist, layers=RR._ST.ALL, layer_cost=None,
+     """routing.Router.route_net with the soft search: join the net's pieces, smallest first; each join's victims are
+     ripped at once (S.unrip, R.rip) and the join laid.  Returns (whole?, victims ripped)."""
+     cls = R.cls_for(net, width)
++    if RR.TWIN:
++        cls = R.fg_cls(net, cls)                  # (E19, gen/fastgap.py) a fast group's net: the twin grid
+     vcls = R.via_kind.get(net, "via")
+     soft, softv = S.get(cls), S.get(vcls)
+     ripped = set()
+@@ -411,6 +413,8 @@ def neg_route_net(R, S, net, width, P, hist, layers=RR._ST.ALL, layer_cost=None,
+         others = [i for g in groups if g is not src for i in g]
+         own_ids = S.unrip(net)                       # the net's own copper is no obstacle to itself
+         R.lift(net)
++        fgx = R.fg_exempt((net,), cls, (net,), soft=(S.counted, soft, S.get(RR.BASE_OF[cls]))) \
++            if (RR.TWIN and cls in RR.BASE_OF) else None
+         path = None
+         try:
+             starts = R.fit_cells(src, layers, cls)
+@@ -460,6 +464,8 @@ def neg_route_net(R, S, net, width, P, hist, layers=RR._ST.ALL, layer_cost=None,
+                 finally:
+                     R.restore_novia(guard)
+         finally:
++            if fgx:
++                R.restore_novia(fgx)
+             R.drop(net)
+             S.relift(own_ids)
+         key = (net, min(src) if src else -1)
+diff --git a/gen/pairs.py b/gen/pairs.py
+index cbc9522..d33b543 100644
+--- a/gen/pairs.py
++++ b/gen/pairs.py
+@@ -38,6 +38,7 @@ from array import array
+ 
+ import router as RR
+ import stack as ST             # (Layout agent 10, 2026-11-27, P31) 8 layers: In3 a solid plane under In2
++import fastgap as FG          # (E19, ECP5 layout agent 25) the fast groups' spacing: exempt fields (_fg_counted)
+ 
+ W = 0.20                       # the legs (sim/rf_lines.DIFF_W); geometry() sets it per pair
+ GAP = 0.151                    # the gap (rf_lines.DIFF_GAP 0.15, and 1 um so nm rounding never makes 0.1499)
+@@ -481,9 +482,12 @@ def _field(R, net, ids, layers, radius, centre, cls=None):
+     g = R.g
+     nx = g.nx
+     cls = cls or R.cls_for(net, FIELD_W or W)
++    if RR.TWIN:
++        cls = R.fg_cls(net, cls)                   # (E19) a fast group's leg: the twin grid (routing.Router.fg_exempt)
+     vcls = R.via_kind.get(net, "via")
+     me = R.nid(net)
+     R.lift(net)
++    fgx = R.fg_exempt((net,), cls, (net,)) if RR.TWIN else None
+     guard = R.own_via_guard(net)
+     try:
+         src = R.fit_cells(ids, layers, cls)
+@@ -530,6 +534,8 @@ def _field(R, net, ids, layers, radius, centre, cls=None):
+                         heapq.heappush(pq, (nd, LL, k))
+     finally:
+         R.restore_novia(guard)
++        if fgx:
++            R.restore_novia(fgx)
+         R.drop(net)
+     return dist
+ 
+@@ -538,13 +544,14 @@ IN2_SOFT = int(os.environ.get("DRONECHIRP_IN2_SOFT", "6"))    # x SOFT_COST a ce
+ 
+ 
+ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_cost=VIA_COST, need_rv=True,
+-                hard=None, vcls="via", extra=None, extra_soft=None):
++                hard=None, vcls="via", extra=None, extra_soft=None, pc=PAIR_CLS):
+     """The A* over (layer, cell, direction).  eA / eB: the ends ({"cells": the centre cells, "fP"/"fN": the legs'
+     fan-out fields, "s": P's anchor less N's}); a start or goal costs its two legs' fan-outs, each read at the leg's
+     own end (OFF beside the centre, on its side for polarity lam).  Returns (path, total) with path a list of (L, k)
+     states (the start cell first; consecutive states on two layers at one cell are a via), or (None, why).
+     hard: {"pair": {L: grid}, "via": [grid per layer]} without the copper that may be ripped up (soft walls).
+-    extra: {L: bytearray} more cells closed to the centre (the In2 rule, in2_keep)."""
++    extra: {L: bytearray} more cells closed to the centre (the In2 rule, in2_keep).  pc: the centre's class (E19: its
++    twin for a fast group's pair, read inside route_coupled_once's routing.Router.fg_exempt)."""
+     g = R.g
+     tc0 = time.time()
+     sA, sB = eA["s"], eB["s"]
+@@ -567,7 +574,7 @@ def _centreline(R, eA, eB, layers, layer_cost, kd, nv, lam, bbox, max_pop, via_c
+     INF = 3.0e38
+     best = array("d", [INF]) * N                 # (the pod: float32 here made states at g ~150 look stale: 1e-5 ulp)
+     par = array("i", [-1]) * N
+-    full_pg = {L: g.g[(L, PAIR_CLS)] for L in use}
++    full_pg = {L: g.g[(L, pc)] for L in use}
+     full_vg = [g.g[(L, vcls)] for L in range(RR.NL)]
+     pg = hard["pair"] if hard else full_pg
+     vg = hard["via"] if hard else full_vg
+@@ -988,7 +995,10 @@ def _fanout(R, net, piece, end_pt, L, partner_segs, margin=1.5, layers=None, in2
+     g = R.g
+     for w in (wl(L), 0.15):
+         cls = R.cls_for(net, w)
++        if RR.TWIN:
++            cls = R.fg_cls(net, cls)               # (E19)
+         R.lift(net)
++        fgx = R.fg_exempt((net,), cls, (net,)) if RR.TWIN else None
+         guard = R.own_via_guard(net)
+         try:
+             starts = R.fit_cells(piece, layers or [L], cls)
+@@ -1036,6 +1046,8 @@ def _fanout(R, net, piece, end_pt, L, partner_segs, margin=1.5, layers=None, in2
+                         break
+         finally:
+             R.restore_novia(guard)
++            if fgx:
++                R.restore_novia(fgx)
+             R.drop(net)
+         if path:
+             n0 = len(R.items)
+@@ -1055,7 +1067,10 @@ def _join(R, net, ga, gb, layers, margin=2.0):
+     g = R.g
+     for w in (W, 0.15):
+         cls = R.cls_for(net, w)
++        if RR.TWIN:
++            cls = R.fg_cls(net, cls)               # (E19)
+         R.lift(net)
++        fgx = R.fg_exempt((net,), cls, (net,)) if RR.TWIN else None
+         guard = R.own_via_guard(net)
+         try:
+             starts = R.fit_cells(ga, layers, cls)
+@@ -1069,6 +1084,8 @@ def _join(R, net, ga, gb, layers, margin=2.0):
+                                bbox=bbox, own=R.nid(net), via_cls=R.via_kind.get(net, "via"))
+         finally:
+             R.restore_novia(guard)
++            if fgx:
++                R.restore_novia(fgx)
+             R.drop(net)
+         if path:
+             n0 = len(R.items)
+@@ -1125,11 +1142,30 @@ def _length(R, net, ids):
+     return o, i, v
+ 
+ 
+-def _hard_grids(R, P, N, layers, rip_ok, vcls="via"):
++def _fg_counted(R, i, it, pc, fg):
++    """(E19) {layer: cells} item i stamps in the twin grid pc as it reads inside fg_exempt(P, N): its base class's
++    cells, and its grown cells (Router.fg_extra) outside the pair's escapes unless it is of the pair's own group, and
++    outside an exempt field's cells when its group shares the field with the pair's (Router._fg_field_skip).
++    fg: (base class, the escapes' cells, the group's nets, {group: field cells})."""
++    base, esc, grp, skip = fg
++    out = {}
++    for (L, c), cells in it.stamp.items():
++        if c == base:
++            out[L] = list(cells)
++    ex = R.__dict__.get("fg_extra", {}).get(i)
++    if ex and it.net not in grp:
++        fs = skip.get(FG.group(it.net)) if skip else None
++        for (L, t), ks in ex.items():
++            if t == pc and it.stamp.get((L, t)) is not it.stamp.get((L, base)):
++                out.setdefault(L, []).extend(k for k in ks if k not in esc and (fs is None or k not in fs))
++    return out
++
++
++def _hard_grids(R, P, N, layers, rip_ok, vcls="via", pc="pair", fg=None):
+     """The pair and via classes' grids without the router copper of the nets rip_ok allows to be ripped up, and those
+-    items (route_coupled's soft walls)."""
++    items (route_coupled's soft walls).  pc, fg: (E19) the pair's twin class and _fg_counted's (base, escapes, group)."""
+     g = R.g
+-    hp = {L: array("H", g.g[(L, "pair")]) for L in layers}
++    hp = {L: array("H", g.g[(L, pc)]) for L in layers}
+     hv = [array("H", g.g[(L, vcls)]) for L in range(RR.NL)]
+     owners = []
+     for net, ids in R.by_net.items():
+@@ -1140,8 +1176,22 @@ def _hard_grids(R, P, N, layers, rip_ok, vcls="via"):
+             if not it.routed or it.what == "dead" or not it.stamp:
+                 continue
+             owners.append(i)
++            if fg is not None:                     # (E19) the twin: what the item counts in it, and its vias
++                for L, cells in _fg_counted(R, i, it, pc, fg).items():
++                    a = hp.get(L)
++                    if a is not None:
++                        for k in cells:
++                            if a[k]:
++                                a[k] -= 1
++                for (L, c), cells in it.stamp.items():
++                    if c == vcls:
++                        a = hv[L]
++                        for k in cells:
++                            if a[k]:
++                                a[k] -= 1
++                continue
+             for (L, c), cells in it.stamp.items():
+-                a = hp.get(L) if c == "pair" else hv[L] if c == vcls else None
++                a = hp.get(L) if c == pc else hv[L] if c == vcls else None
+                 if a is None:
+                     continue
+                 for k in cells:
+@@ -1150,10 +1200,10 @@ def _hard_grids(R, P, N, layers, rip_ok, vcls="via"):
+     return {"pair": hp, "via": hv}, owners
+ 
+ 
+-def _crossed(R, path, vias, hard, owners, vcls="via"):
+-    """The nets whose router copper the laid pair would cross."""
++def _crossed(R, path, vias, hard, owners, vcls="via", pc="pair", fg=None):
++    """The nets whose router copper the laid pair would cross.  pc, fg: (E19) as _hard_grids."""
+     g = R.g
+-    cells = {(L, k) for (L, k) in path if g.g[(L, "pair")][k] > hard["pair"][L][k]}
++    cells = {(L, k) for (L, k) in path if g.g[(L, pc)][k] > hard["pair"][L][k]}
+     vk = set()
+     for va, vb, _u in vias:
+         for (x, y) in (va, vb):
+@@ -1165,6 +1215,13 @@ def _crossed(R, path, vias, hard, owners, vcls="via"):
+         it = R.items[i]
+         if it.net in nets:
+             continue
++        if fg is not None:                         # (E19) the twin: the cells the item counts in it
++            if cells and any((L, k) in cells for L, ks in _fg_counted(R, i, it, pc, fg).items() for k in ks):
++                nets.add(it.net)
++                continue
++            if vk and any(c == vcls and any(k in vk for k in ks) for (L, c), ks in it.stamp.items()):
++                nets.add(it.net)
++            continue
+         for (L, c), ks in it.stamp.items():
+             if (c == "pair" and cells and any((L, k) in cells for k in ks)) or (c == vcls and vk and
+                                                                                any(k in vk for k in ks)):
+@@ -1274,9 +1331,22 @@ def route_coupled_once(R, P, N, layers=(0, 2), layer_cost=None, max_pop=1200000,
+                 x, y, L, g.g[(L, "pair")][k], g.keep[L][k], g.novia[k], rev.get(g.zone[L][k], "-"),
+                 " ".join(who[:12])), flush=True)
+     vcls = R.via_kind.get(P, "via")
++    # (E19) a fast group's pair: the centre reads the twin of its class, inside fg_exempt(P, N) (fgw: its windows)
++    pc, pcl, fg = PAIR_CLS, "pair", None
++    if RR.TWIN and R.fg_cls(P, PAIR_CLS) in RR.BASE_OF:
++        pc = pcl = R.fg_cls(P, PAIR_CLS)
++        fg = (RR.BASE_OF[pc], set(R._fg_esc((P, N))), set(R._fg_group_nets((P, N))), R._fg_field_skip((P, N)))
++
++    def fgw():
++        return R.fg_exempt((P, N), pc) if fg is not None else None
+     hard = owners = None
+     if rip_ok is not None:
+-        hard, owners = _hard_grids(R, P, N, layers, rip_ok, vcls)
++        fgx = fgw()
++        try:
++            hard, owners = _hard_grids(R, P, N, layers, rip_ok, vcls, pc=pcl, fg=fg)
++        finally:
++            if fgx:
++                R.restore_novia(fgx)
+         _log("soft walls: %d router items may be ripped up" % len(owners))
+     # the vias' bans: the grid's, each net's own vias, its via_ban_of hook (routes.fast_via_cells) and zones
+     nv = bytearray(g.novia)
+@@ -1324,57 +1394,62 @@ def route_coupled_once(R, P, N, layers=(0, 2), layer_cost=None, max_pop=1200000,
+             kd_box = big
+             if corridor:                                       # (a planned lane: the centre stays inside it)
+                 kd = corridor_keep(g, kd, corridor, [e["m"] for e in ep], [e["rad"] for e in ep], layers)
+-        for e in ep:
+-            cells = set()
+-            ex = [(pt, r_) for (ei, pt, r_) in exclude if ei == ep.index(e)]
+-            for (L, k), dp in e["fP"].items():
+-                if (L, k) not in e["fN"] or g.g[(L, PAIR_CLS)][k] or kd[L][k] or (g.zone[L][k]):
+-                    continue
+-                x, y = g.pos(k)
+-                if math.hypot(x - e["m"][0], y - e["m"][1]) <= e["rad"] and \
+-                        not any(math.hypot(x - pt[0], y - pt[1]) < r_ for pt, r_ in ex):
+-                    cells.add((L, k))
+-            e["cells"] = cells
+-            _log("%s end (%.2f, %.2f) on %s, radius %.1f: %d centre cells (P field %d, N field %d)" % (
+-                P.split("/")[-1], e["m"][0], e["m"][1], e["Ls"], e["rad"], len(cells), len(e["fP"]), len(e["fN"])))
+-            if DEBUG and not cells and grow == 0.0 and os.environ.get("DRONECHIRP_COUPLED_MAP"):
+-                _end_map(R, e, kd)
+-        if not ep[0]["cells"] or not ep[1]["cells"]:
+-            tried.append("ends grown %.1f mm: no room for the pair's centre at end %s" % (
+-                grow, "A" if not ep[0]["cells"] else "B"))
+-            continue
+-        xs = [g.pos(k)[0] for e in ep for (_, k) in e["cells"]]
+-        ys = [g.pos(k)[1] for e in ep for (_, k) in e["cells"]]
+-        ab = (ep[1]["m"][0] - ep[0]["m"][0], ep[1]["m"][1] - ep[0]["m"][1])
+-        la, lb = _side(ab, ep[0]["s"]), _side(ab, ep[1]["s"])
+-        lams = (la, -la) if la and la == lb else (lb, -lb) if lb and not la else (+1, -1)
+-        twisted = bool(la and lb and la != lb)
+-        for mg in margins:
+-            b0 = g.box(min(xs) - mg, min(ys) - mg, max(xs) + mg, max(ys) + mg)
+-            bbox = (max(1, b0[0]), max(1, b0[1]), min(g.nx - 2, b0[2]), min(g.ny - 2, b0[3]))
+-            n0 = len(tried)
+-            for strict in ((True, False) if x2 else (False,)):
+-                for need_rv in (True, False):
+-                    for t, lam in enumerate(lams):
+-                        if (t and best and not twisted) or _late():
++        fgx = fgw()                                            # (E19) the twin as the pair reads it, to the grow's end
++        try:
++            for e in ep:
++                cells = set()
++                ex = [(pt, r_) for (ei, pt, r_) in exclude if ei == ep.index(e)]
++                for (L, k), dp in e["fP"].items():
++                    if (L, k) not in e["fN"] or g.g[(L, pc)][k] or kd[L][k] or (g.zone[L][k]):
++                        continue
++                    x, y = g.pos(k)
++                    if math.hypot(x - e["m"][0], y - e["m"][1]) <= e["rad"] and \
++                            not any(math.hypot(x - pt[0], y - pt[1]) < r_ for pt, r_ in ex):
++                        cells.add((L, k))
++                e["cells"] = cells
++                _log("%s end (%.2f, %.2f) on %s, radius %.1f: %d centre cells (P field %d, N field %d)" % (
++                    P.split("/")[-1], e["m"][0], e["m"][1], e["Ls"], e["rad"], len(cells), len(e["fP"]), len(e["fN"])))
++                if DEBUG and not cells and grow == 0.0 and os.environ.get("DRONECHIRP_COUPLED_MAP"):
++                    _end_map(R, e, kd)
++            if not ep[0]["cells"] or not ep[1]["cells"]:
++                tried.append("ends grown %.1f mm: no room for the pair's centre at end %s" % (
++                    grow, "A" if not ep[0]["cells"] else "B"))
++                continue
++            xs = [g.pos(k)[0] for e in ep for (_, k) in e["cells"]]
++            ys = [g.pos(k)[1] for e in ep for (_, k) in e["cells"]]
++            ab = (ep[1]["m"][0] - ep[0]["m"][0], ep[1]["m"][1] - ep[0]["m"][1])
++            la, lb = _side(ab, ep[0]["s"]), _side(ab, ep[1]["s"])
++            lams = (la, -la) if la and la == lb else (lb, -lb) if lb and not la else (+1, -1)
++            twisted = bool(la and lb and la != lb)
++            for mg in margins:
++                b0 = g.box(min(xs) - mg, min(ys) - mg, max(xs) + mg, max(ys) + mg)
++                bbox = (max(1, b0[0]), max(1, b0[1]), min(g.nx - 2, b0[2]), min(g.ny - 2, b0[3]))
++                n0 = len(tried)
++                for strict in ((True, False) if x2 else (False,)):
++                    for need_rv in (True, False):
++                        for t, lam in enumerate(lams):
++                            if (t and best and not twisted) or _late():
++                                break
++                            path, tot = _centreline(R, ep[0], ep[1], layers, layer_cost, kd, nv, lam, bbox, max_pop,
++                                                    need_rv=need_rv, hard=hard, vcls=vcls, extra=x2 if strict else None,
++                                                    extra_soft=x2 if (x2 and not strict and ST.L8) else None, pc=pc)
++                            sc = _self_conflict(R, path, lam) if path else None
++                            if sc:
++                                path, tot = None, "the legs meet themselves: " + sc
++                            tried.append("ends +%.1f, margin %.0f, polarity %+d%s%s: %s" % (
++                                grow, mg, lam, "" if need_rv else " (no ground-via room)",
++                                " (In2 rule)" if strict else "", "%.1f" % tot if path else tot))
++                            if path and (best is None or tot < best[1]):
++                                best = (path, tot, lam, need_rv, strict)
++                        if best:
+                             break
+-                        path, tot = _centreline(R, ep[0], ep[1], layers, layer_cost, kd, nv, lam, bbox, max_pop,
+-                                                need_rv=need_rv, hard=hard, vcls=vcls, extra=x2 if strict else None,
+-                                                extra_soft=x2 if (x2 and not strict and ST.L8) else None)
+-                        sc = _self_conflict(R, path, lam) if path else None
+-                        if sc:
+-                            path, tot = None, "the legs meet themselves: " + sc
+-                        tried.append("ends +%.1f, margin %.0f, polarity %+d%s%s: %s" % (
+-                            grow, mg, lam, "" if need_rv else " (no ground-via room)",
+-                            " (In2 rule)" if strict else "", "%.1f" % tot if path else tot))
+-                        if path and (best is None or tot < best[1]):
+-                            best = (path, tot, lam, need_rv, strict)
+                     if best:
+                         break
+-                if best:
++                if best or not any("met the search box" in t for t in tried[n0:]):
+                     break
+-            if best or not any("met the search box" in t for t in tried[n0:]):
+-                break
++        finally:
++            if fgx:
++                R.restore_novia(fgx)
+         if best or any("budget" in t or "deadline" in t for t in tried):
+             break
+     _log("%s: %s (%.1f s)" % (P.split("/")[-1], "; ".join(tried), time.time() - t0))
+@@ -1390,7 +1465,12 @@ def route_coupled_once(R, P, N, layers=(0, 2), layer_cost=None, max_pop=1200000,
+     legs, vias = _geometry(R, path, lam)
+     ripped = []
+     if hard:
+-        ripped = sorted(_crossed(R, path, vias, hard, owners, vcls))
++        fgx = fgw()
++        try:
++            ripped = sorted(_crossed(R, path, vias, hard, owners, vcls, pc=pcl, fg=fg))
++        finally:
++            if fgx:
++                R.restore_novia(fgx)
+         for net in ripped:
+             R.rip(net)
+     sideP = +1 if lam > 0 else -1
+diff --git a/gen/router.py b/gen/router.py
+index 0cc82bb..a2f1586 100644
+--- a/gen/router.py
++++ b/gen/router.py
+@@ -43,6 +43,17 @@ import os as _os
+ if _os.environ.get("DRONECHIRP_PAIR_ROUTER", "") == "pairs":
+     CLASSES["pair"] = 0.31
+     CLS.append("pair")
++# (E19, ECP5 layout agent 25, 2026-12-19) DRONECHIRP_FAST_GAP=<mm> (gen/fastgap.py): a twin grid "fg:<class>" per class a
++# fast search uses, of the same half width, read only by the fast groups' searches (routing.Router.fg_cls).  Not in CLS:
++# no width_class, neck or pour loop ever picks one.  Empty with the flag off (the default), and then nothing changes.
++import fastgap as _FG
++TWIN = {}                                      # base class -> its twin
++BASE_OF = {}                                   # twin -> its base class
++if _FG.ON:
++    TWIN = {c: _FG.twin(c) for c in _FG.TWIN_OF if c in CLASSES}
++    BASE_OF = {t: c for c, t in TWIN.items()}
++    for c_, t_ in TWIN.items():
++        CLASSES[t_] = CLASSES[c_]
+ VIA_SPACING = _os.environ.get("DRONECHIRP_VIA_SPACING", "1") == "1"   # (layout agent 8: route()'s last-via rule)
+ VIA_DRILL = {"via": 0.25, "svia": SVIA_[1]}       # the via classes' drills (routing.VIA, SMALL_VIA)
+ REGION = 40000                                 # a walled-in search smaller than this keeps its cells (rip-up)
+@@ -91,6 +102,9 @@ class Grid:
+                 a = self.g[(L, c)]
+                 for k in band:
+                     a[k] += 1
++        for c, t in TWIN.items():                 # (E19) a twin starts as its base class's grid: the edge bands
++            for L in range(NL):
++                self.g[(L, t)] = array("H", self.g[(L, c)])
+ 
+     def cell(self, x, y):
+         return (int(round((x - self.x0) / PITCH)), int(round((y - self.y0) / PITCH)))
+@@ -169,6 +183,9 @@ class Grid:
+             cells = self.shape_cells(shape, clear + CLASSES[c])
+             for L in layers:
+                 out[(L, c)] = cells
++        for c, t in TWIN.items():                 # (E19) the twins: the base class's own cells (one list), unless the
++            for L in layers:                      # caller grows them (routing.Router._fg_twin, a fast group's track)
++                out[(L, t)] = out[(L, c)]
+         return out
+ 
+     def add(self, cells):
+diff --git a/gen/routes.py b/gen/routes.py
+index 02b4ecd..079ac6c 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -7346,6 +7346,25 @@ def _lane_server(R, pads, d):
+     os._exit(0)
+ 
+ 
++def fast_gap_order(lanes, order):
++    """(E19 v3, ECP5 layout agent 25, 2026-12-19; DECISIONS ~19:xx) With DRONECHIRP_FAST_GAP on, the lanes `order` names
++    (gen/lanes.json "fast_gap_order") are laid in that order, in the places in "lanes" they hold between them; every other
++    lane keeps its place.  REF_MON before OUT0: OUT0, laid first, closed REF_MON's In5 corridor at (44.2, 43.4), where the
++    flag-off legs pass OUT0_N 0.540 mm apart, too near for the twin grid's rasterised cells (E19_DESIGN.md 11.5).  With the
++    flag off the key is not read: the order is "lanes"' own."""
++    names = [l["name"] for l in lanes]
++    bad = [n for n in order if names.count(n) != 1] + [n for n in order if order.count(n) > 1]
++    if bad:
++        raise SystemExit("copper: lanes.json fast_gap_order names %s: not one lane each" % sorted(set(bad)))
++    slots = sorted(names.index(n) for n in order)
++    out = list(lanes)
++    for i, n in zip(slots, order):
++        out[i] = lanes[names.index(n)]
++    print("copper: FAST_GAP lane order: %s (gen/lanes.json fast_gap_order; was %s)" % (
++        " ".join(order), " ".join(names[i] for i in slots)), flush=True)
++    return out
++
++
+ def planned_lanes(R, pads, table=None):
+     """Lay gen/lanes.json's lanes (or `table`'s).  Returns (laid, refused names)."""
+     if os.environ.get("DRONECHIRP_LANES_SERVER") and table is None:
+@@ -7369,7 +7388,11 @@ def planned_lanes(R, pads, table=None):
+     laid, refused = 0, []
+     if spec.get("pre") and not R.__dict__.get("_lane_pre_done"):
+         _lane_pre(R, pads, None if spec["pre"] == "all" else spec["pre"])
+-    for lane in spec["lanes"]:
++    lanes = spec["lanes"]
++    import fastgap as FGP
++    if FGP.ON and spec.get("fast_gap_order"):
++        lanes = fast_gap_order(lanes, spec["fast_gap_order"])
++    for lane in lanes:
+         name = lane["name"]
+         if only and name not in only:
+             continue
+@@ -8213,6 +8236,20 @@ def build(board, fps, netinfo, P, B, planned_only=False, rework=None):
+             if any(_fn.fnmatchcase(n, p_) for p_ in hs_pats):
+                 R.net_clear[n] = max(R.net_clear.get(n, 0.0), SPACING_HS)
+         print("copper: SPACING_HS %.2f mm on %d HS nets" % (SPACING_HS, sum(1 for n in R.net_clear if R.net_clear[n] == SPACING_HS)), flush=True)
++    if RR.TWIN:
++        # (E19, ECP5 layout agent 25, 2026-12-19; DECISIONS 15:24, rule v2) DRONECHIRP_FAST_GAP=<mm>: the fast groups'
++        # copper keeps that much from another fast group's on one layer, the partner leg and the group across its DC
++        # blocks at the grid's clearance (gen/fastgap.py; router.TWIN, routing.Router.fg_cls / fg_exempt)
++        import fastgap as FGP
++        fg_nets = sorted(n for n in R.nets if FGP.group(n))
++        print("copper: FAST_GAP %.2f mm (F/B %.2f mm) between %d fast groups on one layer (%d nets on this board), outside "
++              "%.1f mm of a net's own pads; twin classes %s" % (FGP.GAP, FGP.GAP_FB, len(FGP.GROUPS), len(fg_nets), FGP.ESC,
++                                                               " ".join(sorted(RR.TWIN.values()))), flush=True)
++        for f_ in R._fg_fields():                 # (E19) the exempt fields, from the board (gen/fastgap_exempt.json)
++            print("copper: FAST_GAP exempt field %r: %s courtyard (%.2f, %.2f)-(%.2f, %.2f) + %.1f mm, %d cells; groups %s "
++                  "(data on data among them; the rest keep the rule there); floor %.0f dB (pairgap.py); %s" % (
++                      f_["name"], f_["footprint"], *f_["box"], f_["margin"], len(f_["cells"]), " ".join(f_["groups"]),
++                      f_["floor_db"], f_["reason"]), flush=True)
+     R.load_pads()
+     pads = Pads(board, B)
+     R.pads = pads
+@@ -8223,6 +8260,11 @@ def build(board, fps, netinfo, P, B, planned_only=False, rework=None):
+         print("copper: RAIL PLAN: %d sense-only pads on %d rail nets keep their fan-out and are tapped thin: %s" % (
+             len(pads.sense), len(_sn), " ".join("%s:%d" % kv for kv in sorted(_sn.items()))), flush=True)
+     out = plan_and_route(R, pads, planned_only=planned_only, rework=rework)
++    if RR.TWIN:                                   # (E19) what the rule's twin grids held
++        fx_ = R.__dict__.get("fg_extra", {})
++        print("copper: FAST_GAP: %d fast-group tracks grown in the twin grids (%d still on the board); fast searches in a "
++              "class with no twin: %s" % (len(fx_), sum(1 for i in fx_ if R.items[i].stamp),
++                                          R.__dict__.get("fg_no_twin") or "none"), flush=True)
+     bridge_width_step(R)                          # (Layout agent 10: 8 layers, In2 50 ohm over the bridges 0.28 mm)
+     drop_orphan_pours(R)
+     ground_fills(R)
+diff --git a/gen/routing.py b/gen/routing.py
+index e2db359..aeff1c7 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -26,6 +26,7 @@ import coarse as CM                 # (Layout agent 11's long-nets helper) the l
+ 
+ # (Layout agent 10, 2026-11-27, P31) gen/stack.py's router layers: 8 layers F, In2, B, In5, In4; 6 layers F, In2, B, In3
+ import stack as ST
++import fastgap as FG               # (E19, ECP5 layout agent 25) DRONECHIRP_FAST_GAP: the fast groups' spacing (router.TWIN)
+ LAYERS = list(ST.pcb_layers(ST.ROUTER))
+ LIDX = {L: i for i, L in enumerate(LAYERS)}
+ VIA = (0.45, 0.25)                 # pad, drill: JLCPCB's standard 4-layer via
+@@ -131,13 +132,224 @@ class Router:
+         c0 = self.g.shape_cells(shape, 0.0)
+         cells = {L: set(c0) for L in layers}
+         stamp = self.g.obstacle(shape, layers, clear)
++        fx = self._fg_twin(net, shape, layers, clear, stamp) if (R.TWIN and what == "track") else None
+         self.g.add(stamp)
+         it = Item(net, cells, stamp, plane, what, {L: set(inner) for L in layers} if inner is not None else None)
+         it.shape = shape
+         self.items.append(it)
+         self.by_net.setdefault(net, []).append(len(self.items) - 1)
++        if fx:
++            self.__dict__.setdefault("fg_extra", {})[len(self.items) - 1] = fx
+         return it
+ 
++    # ---- the fast groups' spacing (E19, ECP5 layout agent 25, 2026-12-19; gen/fastgap.py, DRONECHIRP_FAST_GAP) ------
++    # Used only with the flag on (router.TWIN not empty).  A fast group's track stamps the twin grids with its cells grown
++    # to the rule's gap (_fg_twin; the cells over its base stamp kept in fg_extra by item); each fast search reads the
++    # twin of its class (fg_cls), with its own group's grown cells taken out and its own escapes read as the base class
++    # (fg_exempt, undone by restore_novia when the search ends, before any copper is laid or lifted).
++    def _fg_padxy(self, net):
++        """The net's own pads' positions (routes.Pads, as pairgap.py's dumps give them; else the pad items' centres)."""
++        cache = self.__dict__.setdefault("_fg_pads", {})
++        if net not in cache:
++            pads = self.__dict__.get("pads")
++            if pads is not None and getattr(pads, "of", None) is not None:
++                xy = [tuple(pads.xy[k][:2]) for k in pads.of.get(net, []) if k in pads.xy]
++            else:
++                xy = []
++                for i in self.by_net.get(net, []):
++                    it = self.items[i]
++                    if "." in it.what and it.what not in ("track", "via") and it.shape:
++                        sh = it.shape
++                        xy.append(((sh[1] + sh[3]) / 2, (sh[2] + sh[4]) / 2) if sh[0] == "seg" else (sh[1], sh[2]))
++            cache[net] = xy
++        return cache[net]
++
++    def _fg_twin(self, net, shape, layers, clear, stamp):
++        """A fast group's track: its twin cells grown to the rule's gap (per layer, fastgap.gap_of) plus the class's half
++        width (the layer by its name, stack.ROUTER), along the part of it farther than fastgap.ESC from every pad of its
++        own net; returns {(L, twin): the cells added over the base class's}, or None (not a fast net's, or all of it
++        in its escapes)."""
++        if FG.group(net) is None or shape[0] != "seg":
++            return None
++        _, x0, y0, x1, y1, hw = shape
++        pads = self._fg_padxy(net)
++        e2 = FG.ESC * FG.ESC
++        ln = math.hypot(x1 - x0, y1 - y0)
++        n = max(1, int(ln / (R.PITCH * 0.5)))
++        far = [all((x0 + (x1 - x0) * s / n - px) ** 2 + (y0 + (y1 - y0) * s / n - py) ** 2 > e2 for px, py in pads)
++               for s in range(n + 1)]
++        runs, s0 = [], None                        # the far parts, as (t0, t1) along the track
++        for s in range(n + 2):
++            if s <= n and far[s]:
++                if s0 is None:
++                    s0 = s
++            elif s0 is not None:
++                runs.append((s0 / n, (s - 1) / n))
++                s0 = None
++        if not runs:
++            return None
++        out = {}
++        for L in layers:
++            gap = FG.gap_of(ST.ROUTER[L])
++            if gap <= clear + 1e-9:
++                continue
++            tw = list(R.TWIN.items())
++            radii = [gap + (FG.PAIR_REACH.get(L, R.CLASSES[c]) if c == "pair" else R.CLASSES[c]) + hw for c, _ in tw]
++            grown = [set() for _ in tw]
++            for t0, t1 in runs:
++                for m, ks in enumerate(_capsule_cells(self.g, x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0,
++                                                      x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1, radii)):
++                    grown[m].update(ks)
++            for m, (c, t) in enumerate(tw):
++                base = stamp[(L, c)]
++                add = sorted(grown[m].difference(base))
++                if add:
++                    stamp[(L, t)] = list(base) + add
++                    out[(L, t)] = add
++        return out or None
++
++    def fg_cls(self, net, cls):
++        """The class a search of `net` reads: the twin of `cls` for a fast group's net with the flag on, else `cls` (a
++        fast search in a class with no twin keeps only the grid's clearance: counted by class in fg_no_twin)."""
++        if R.TWIN and FG.group(net) is not None:
++            t = R.TWIN.get(cls)
++            if t is not None:
++                return t
++            if cls not in R.BASE_OF:
++                nt = self.__dict__.setdefault("fg_no_twin", {})
++                nt[cls] = nt.get(cls, 0) + 1
++        return cls
++
++    def _fg_group_nets(self, nets):
++        g_ = {FG.group(n) for n in nets} - {None}
++        return sorted(m for m in self.by_net if FG.group(m) in g_)
++
++    def _fg_esc(self, nets):
++        """The cells within fastgap.ESC of the nets' own pads (sorted; cached)."""
++        cache = self.__dict__.setdefault("_fg_escs", {})
++        key = tuple(sorted(nets))
++        if key not in cache:
++            s = set()
++            for n in key:
++                for px, py in self._fg_padxy(n):
++                    s.update(self.g._disc(px, py, FG.ESC))
++            cache[key] = sorted(s)
++        return cache[key]
++
++    def _fg_courtyard(self, ref):
++        """A footprint's courtyard as drawn (F.CrtYd / B.CrtYd shapes, less their stroke) in the board frame, as the
++        box (x0, y0, x1, y1); None when the footprint or its courtyard is missing."""
++        fp = self.board.FindFootprintByReference(ref)
++        if fp is None:
++            return None
++        xs, ys = [], []
++        for it in fp.GraphicalItems():
++            if it.GetClass() != "PCB_SHAPE" or it.GetLayer() not in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
++                continue
++            bb, w = it.GetBoundingBox(), it.GetWidth() // 2
++            for v in (pcbnew.VECTOR2I(bb.GetX() + w, bb.GetY() + w), pcbnew.VECTOR2I(bb.GetRight() - w, bb.GetBottom() - w)):
++                x, y = self.B(v)
++                xs.append(x)
++                ys.append(y)
++        return (min(xs), min(ys), max(xs), max(ys)) if xs else None
++
++    def _fg_fields(self):
++        """The exempt fields (fastgap.EXEMPT) on this board: each entry's dict plus its courtyard box and the grid cells
++        within its margin of that box (round corners).  A field whose footprint or courtyard is missing is left out and
++        said so (the rule then holds there)."""
++        fl = self.__dict__.get("_fg_fl")
++        if fl is None:
++            fl = []
++            for e in FG.EXEMPT:
++                box = self._fg_courtyard(e["footprint"])
++                if box is None:
++                    print("copper: FAST_GAP: exempt field %r: no courtyard for %s on this board; not applied" % (
++                        e["name"], e["footprint"]), flush=True)
++                    continue
++                x0, y0, x1, y1 = box
++                m, g = e["margin"], self.g
++                i0, j0 = g.cell(x0 - m, y0 - m)
++                i1, j1 = g.cell(x1 + m, y1 + m)
++                cells = set()
++                for j in range(max(0, j0), min(g.ny - 1, j1) + 1):
++                    py = g.y0 + j * R.PITCH
++                    dy = max(y0 - py, 0.0, py - y1)
++                    for i in range(max(0, i0), min(g.nx - 1, i1) + 1):
++                        px = g.x0 + i * R.PITCH
++                        dx = max(x0 - px, 0.0, px - x1)
++                        if dx * dx + dy * dy <= m * m + 1e-9:
++                            cells.add(j * g.nx + i)
++                fl.append(dict(e, box=box, cells=cells, gset=frozenset(e["groups"])))
++            self._fg_fl = fl
++        return fl
++
++    def _fg_field_skip(self, nets):
++        """{group: cells}: for each other fast group that shares an exempt field with the searching nets' group, the
++        field's cells (the union over fields), where that group's grown cells do not count for this search."""
++        own = {FG.group(n) for n in nets} - {None}
++        out = {}
++        for f in self._fg_fields():
++            if own & f["gset"]:
++                for gname in f["gset"] - own:
++                    out[gname] = (out[gname] | f["cells"]) if gname in out else f["cells"]
++        return out
++
++    def _fg_in_field(self, i, ex, cells):
++        """Item i's grown cells (ex, as fg_extra) inside a field's cells, by (layer, twin) (cached by item and field)."""
++        cache = self.__dict__.setdefault("_fg_inf", {})
++        key = (i, id(cells))
++        if key not in cache:
++            cache[key] = {lt: [k for k in ks if k in cells] for lt, ks in ex.items()}
++        return cache[key]
++
++    def fg_exempt(self, nets, cls, lifted=(), soft=None):
++        """Before a fast search of `nets` in twin class `cls`: take the grown cells of their group's copper (but the
++        lifted nets', already out of the grid) out of the twin, and within fastgap.ESC of the nets' own pads let the
++        twin read as its base class.  Returns the cells' old values, (array, cell, old) as own_via_guard's, for
++        restore_novia; [] for a class that is not a twin.  Nothing may be laid or lifted before they are put back.
++        soft: (counted item ids, their per-layer arrays in cls, the same in the base class), gen/negotiate.py's soft
++        grids, given the same treatment for the counted items.
++        Exempt fields (fastgap.EXEMPT, _fg_field_skip): another group of a field the nets' group is in loses its grown
++        cells inside the field the same way."""
++        if cls not in R.BASE_OF:
++            return []
++        saved = []
++        fx = self.__dict__.get("fg_extra", {})
++        gg = self.g.g
++        skip = self._fg_field_skip(nets)
++        mates = [(m, None) for m in self._fg_group_nets(nets)]
++        if skip:
++            mates += [(m, skip[FG.group(m)]) for m in sorted(m for m in self.by_net if FG.group(m) in skip)]
++        for m, fcells in mates:
++            if m in lifted:
++                continue
++            for i in self.by_net.get(m, []):
++                ex = fx.get(i)
++                st = self.items[i].stamp
++                if not ex or not st:
++                    continue
++                if fcells is not None:
++                    ex = self._fg_in_field(i, ex, fcells)
++                for (L, t), ks in ex.items():
++                    if t != cls or not ks or st.get((L, t)) is st.get((L, R.BASE_OF[t])):
++                        continue                  # (re-stamped since, Router.fatten / routes._widen: not grown)
++                    for a in ((gg[(L, t)], soft[1][L]) if (soft is not None and i in soft[0]) else (gg[(L, t)],)):
++                        for k in ks:
++                            v = a[k]
++                            if v:
++                                saved.append((a, k, v))
++                                a[k] = v - 1
++        esc = self._fg_esc(nets)
++        base = R.BASE_OF[cls]
++        for L in range(R.NL):
++            for a, b in (((gg[(L, cls)], gg[(L, base)]), (soft[1][L], soft[2][L])) if soft is not None else
++                         ((gg[(L, cls)], gg[(L, base)]),)):
++                for k in esc:
++                    if a[k] != b[k]:
++                        saved.append((a, k, a[k]))
++                        a[k] = b[k]
++        return saved
++
+     def lift(self, net):
+         for i in self.by_net.get(net, []):
+             self.g.sub(self.items[i].stamp)
+@@ -784,6 +996,8 @@ class Router:
+         blocked pad does not leave the whole net unrouted.  True if it ends in one piece.
+         hug: grid states where a step is cheap (router.HUG; a pair's second leg, routes.pair_hug)."""
+         cls = self.cls_for(net, width)
++        if R.TWIN:
++            cls = self.fg_cls(net, cls)           # (E19) a fast group's net: the twin grid
+         tries = 0
+         stuck = set()                                 # items of pieces that failed as a start
+         shut = set()                                  # items of pieces whose own search was walled in
+@@ -806,6 +1020,7 @@ class Router:
+                 self.failed.append((net, "no cells on the allowed layers"))
+                 return False
+             self.lift(net)
++            fgx = self.fg_exempt((net,), cls, (net,)) if R.TWIN else None
+             try:
+                 starts = self.fit_cells(src, layers, cls)
+                 goals = self.fit_cells(others, layers, cls)
+@@ -866,6 +1081,8 @@ class Router:
+                     finally:
+                         self.restore_novia(guard)
+             finally:
++                if fgx:
++                    self.restore_novia(fgx)
+                 self.drop(net)
+             if not starts or not goals:
+                 what = ",".join(sorted(self.items[i].what for i in src if self.items[i].what not in ("track", "via")))
+@@ -912,7 +1129,10 @@ class Router:
+         """Join two given pieces of a net, searching only round them (margin mm): one short
+         connection, without the rest of the net's pull.  True if laid; a failure is not recorded."""
+         cls = self.cls_for(net, width)
++        if R.TWIN:
++            cls = self.fg_cls(net, cls)           # (E19)
+         self.lift(net)
++        fgx = self.fg_exempt((net,), cls, (net,)) if R.TWIN else None
+         try:
+             starts = self.fit_cells(ga, layers, cls)
+             goals = self.fit_cells(gb, layers, cls)
+@@ -932,6 +1152,8 @@ class Router:
+                 finally:
+                     self.restore_novia(guard)
+         finally:
++            if fgx:
++                self.restore_novia(fgx)
+             self.drop(net)
+         if path is None:
+             return False
+@@ -1534,6 +1756,34 @@ def copper_net(fp, a, b, B):
+     return None
+ 
+ 
++def _capsule_cells(g, ax, ay, bx, by, radii):
++    """(E19) The grid cells within each of `radii` of the segment ab, in one pass over its box: a list of lists,
++    parallel to radii (Router._fg_twin's grown cells)."""
++    import router as RR
++    rmax = max(radii)
++    i0, j0 = g.cell(min(ax, bx) - rmax, min(ay, by) - rmax)
++    i1, j1 = g.cell(max(ax, bx) + rmax, max(ay, by) + rmax)
++    i0, j0, i1, j1 = max(0, i0), max(0, j0), min(g.nx - 1, i1), min(g.ny - 1, j1)
++    dx, dy = bx - ax, by - ay
++    l2 = dx * dx + dy * dy
++    r2 = [r * r + 1e-9 for r in radii]
++    out = [[] for _ in radii]
++    nx, P_ = g.nx, RR.PITCH
++    for j in range(j0, j1 + 1):
++        py = g.y0 + j * P_
++        for i in range(i0, i1 + 1):
++            px = g.x0 + i * P_
++            t = ((px - ax) * dx + (py - ay) * dy) / l2 if l2 > 0 else 0.0
++            t = 0.0 if t < 0 else 1.0 if t > 1 else t
++            qx, qy = ax + t * dx - px, ay + t * dy - py
++            d2 = qx * qx + qy * qy
++            k = j * nx + i
++            for m, rr in enumerate(r2):
++                if d2 <= rr:
++                    out[m].append(k)
++    return out
++
++
+ def stamp(R, net, width, x0, y0, x1, y1):
+     """The router's view of a window, for looking at why a net failed: per
+     layer, 0 free, 1 blocked for this net's track width, 2 the net's own
+diff --git a/gen/walled.py b/gen/walled.py
+index 8f2faa1..e5fa0c5 100644
+--- a/gen/walled.py
++++ b/gen/walled.py
+@@ -39,7 +39,7 @@ class Soft:
+     def __init__(self, R, nets):
+         g = R.g
+         self.R, self.nets = R, set(nets)
+-        self.occ = {(L, c): array("H", bytes(2 * g.n)) for L in range(RR.NL) for c in RR.CLS}
++        self.occ = {(L, c): array("H", bytes(2 * g.n)) for L in range(RR.NL) for c in list(RR.CLS) + list(RR.TWIN.values())}
+         self.vban = array("H", bytes(2 * g.n))
+         self.hist = [array("f", bytes(4 * g.n)) for _ in range(RR.NL)]
+         self.pf = PF0

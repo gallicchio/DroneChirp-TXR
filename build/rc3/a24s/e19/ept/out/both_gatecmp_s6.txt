@@ -1,0 +1,7 @@
+gate items: base 3 counted + 4 zone; variant 0 counted + 4 zone
+second match (displaced, outside the boxes): off (no boxes given)
+  only base [counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Pad 1 [+2V5_CML] of C298 on F.Cu (55.04,158.13) ; Track [+2V5_CML] on F.Cu, length 1.1927 mm (54.30,158.15)
+  only base [counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Pad 1 [+3V3] of C1088 on B.Cu (56.49,90.73) ; Track [+3V3] on B.Cu, length 1.1314 mm (56.40,91.50)
+  only base [counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45)
+matched pairs: 0 (shared-item 0, displaced 0)
+new counted items: 0 -> PASS

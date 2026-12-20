@@ -1,0 +1,88 @@
+diff --git a/gen/revb_plan.py b/gen/revb_plan.py
+index d2283bc..5bfb97c 100644
+--- a/gen/revb_plan.py
++++ b/gen/revb_plan.py
+@@ -1332,6 +1332,10 @@ def return_vias():
+ 
+ P26_BOTTOM = ("U1403",)       # the bottom-side chip among P26's (its capacitors stand beside it on its own side)
+ P26_W = 0.25                  # a supply pin's stub (the pins are 0.25 mm wide at 0.5 mm pitch)
++# (step 6 part 2, ECP5 layout agent 25, 2026-12-19) set only by gen/routes.revb_copper with DRONECHIRP_P26_TIE_JOIN=1:
++# q -> whether routing.Router.ep_vias can stand the paddle's via at grid point q.  None (the default, and every other
++# caller: gen/place_rf's keep-outs): p26_copper as before.
++P26_VIA_OK = None
+ 
+ 
+ def p26_copper(pin, done=None):
+@@ -1386,9 +1390,19 @@ def p26_copper(pin, done=None):
+         big = chip == "U102"
+         grid = [(ep[0] + i * 0.8, ep[1] + j * 0.8) for i in range(-2, 3) for j in range(-2, 3)] if big else [ep]
+         if not bottom and d(ep, g0) < d(ep, r0):            # standing inward: both grounds to the paddle's vias
+-            for g in (g0, g1):
+-                q = min(grid, key=lambda q: d(q, g))
+-                cu.append(("track", "GND", 2, [g, q], P26_W))
++            if P26_VIA_OK is not None and d(g0, g1) < 1.3 and not all(
++                    P26_VIA_OK(min(grid, key=lambda q: d(q, g))) for g in (g0, g1)):
++                # (step 6 part 2, DRONECHIRP_P26_TIE_JOIN=1) no via can stand at the paddle's grid point (U103: the
++                # inward capacitors' own pads keep ep_vias' via 0.385 mm off; "EP VIAS SHORT U103: 0 of 1"), so the
++                # ties to it would meet only each other there, on B.Cu where the chip's paddle is not: four 0.25 mm
++                # ties ending at one bare point, whose cap met the B.Cu fill's thermal cusp by 0.10 mm (KiCad's
++                # connection_width 0.1018 mm, the named GND neck).  The two grounds to each other instead, as the
++                # outward capacitors' are (below): a tie that starts and ends on a pad's centre, its joints whole.
++                cu.append(("track", "GND", 2, [g0, g1], P26_W))
++            else:
++                for g in (g0, g1):
++                    q = min(grid, key=lambda q: d(q, g))
++                    cu.append(("track", "GND", 2, [g, q], P26_W))
+         else:
+             cu.append(("via", "GND", g0))
+             if d(g0, g1) < 1.3:
+diff --git a/gen/routes.py b/gen/routes.py
+index 02b4ecd..eeb5433 100644
+--- a/gen/routes.py
++++ b/gen/routes.py
+@@ -2316,6 +2316,20 @@ def stub_section_fence(R, pads):
+ 
+ import revb_plan as RVB
+ 
++# (step 6 part 2, ECP5 layout agent 25, 2026-12-19) DRONECHIRP_P26_TIE_JOIN=1: P26's inward capacitors' ground ties
++# (revb_plan.p26_copper) go to the paddle's grid point only where ep_vias can stand a via there; else each pin's two
++# grounds are tied to each other.  Default off (0): as before.
++P26_TIE_JOIN = os.environ.get("DRONECHIRP_P26_TIE_JOIN", "0") == "1"
++# routing.Router.ep_vias' tries round a grid point (its pad-frame offsets; the set is the same turned by 90 degrees)
++EP_VIA_TRIES = ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.1), (0, -0.1), (0.15, 0.15), (-0.15, 0.15), (0.15, -0.15),
++                (-0.15, -0.15))
++
++
++def _ep_via_free(R, q):
++    """(step 6 part 2) whether ep_vias can stand a via at the paddle grid point q: one of its tries on a cell no via is
++    banned from (the pads' bans are set when the Router is made, before revb_copper; ep_vias runs after it)"""
++    return any(not R.g.novia[R.g.k(q[0] + ex, q[1] + ey)] for ex, ey in EP_VIA_TRIES)
++
+ 
+ def revb_copper(R, pads):
+     """Rev B's GNSS front ends, the samplers' D feeds and clock legs, and the fanout's Q0/Q2 escapes, as
+@@ -2333,7 +2347,23 @@ def revb_copper(R, pads):
+         cu += c + RVB.sampler_d(lane, exit_, pads.xy[("U%d10" % (7 + lane), "2")])
+     cu += RVB.clocks(lambda r, n: pads.xy[(r, n)])[1]
+     cu += RVB.mux_lines(lambda r, n: pads.xy[(r, n)])
+-    cu += RVB.u104_supply(lambda r, n: pads.xy[(r, n)])
++    if P26_TIE_JOIN:
++        nov = set()
++
++        def via_ok(q):
++            v = _ep_via_free(R, q)
++            if not v:
++                nov.add((round(q[0], 3), round(q[1], 3)))
++            return v
++        RVB.P26_VIA_OK = via_ok
++        cu_ = RVB.u104_supply(lambda r, n: pads.xy[(r, n)])
++        RVB.P26_VIA_OK = None
++        print("copper: P26_TIE_JOIN: %d paddle grid points with no via spot, their inward capacitors' grounds tied to "
++              "each other%s" % (len(nov), (": " + " ".join("(%.2f, %.2f)" % q for q in sorted(nov))) if nov else ""),
++              flush=True)
++        cu += cu_
++    else:
++        cu += RVB.u104_supply(lambda r, n: pads.xy[(r, n)])
+     ns = nv = 0
+     refused = []
+     for c in cu:

@@ -1,0 +1,17 @@
+items: A 14149, B 14147
+  segment        A   9474  B   9472
+only in A: 10 items; only in B: 8 items
+  only A: segment    GND                                      x4
+  only A: segment    Net-(T301-Secondary)                     x1
+  only A: zone       GND In2                                  x1
+  only A: zone       GND In4                                  x1
+  only A: zone       GND In5                                  x1
+  only A: zone       GND bottom                               x1
+  only A: zone       GND top                                  x1
+  only B: segment    GND                                      x2
+  only B: segment    Net-(T301-Secondary)                     x1
+  only B: zone       GND In2                                  x1
+  only B: zone       GND In4                                  x1
+  only B: zone       GND In5                                  x1
+  only B: zone       GND bottom                               x1
+  only B: zone       GND top                                  x1

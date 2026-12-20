@@ -1,0 +1,466 @@
+diff --git a/gen/graze.py b/gen/graze.py
+new file mode 100644
+index 0000000..addb803
+--- /dev/null
++++ b/gen/graze.py
+@@ -0,0 +1,442 @@
++"""Same-net grazes (step 6 part 1, ECP5 layout agent 25, 2026-12-19; DRONECHIRP_GRAZE_REPAIR=1, default off).
++
++A track whose copper meets a pad or via of its own net only by an overlap narrower than the track: KiCad's
++connectivity calls the two joined, so tidy's guard (_undo_splits) lets the joint stand alone, but KiCad's
++connection_width reads the neck (E16 test 3: route_power's +3V3_RF B.Cu (41.40, 156.30)-(42.10, 157.00) w 0.150 met
++U412.16 only by the pad's rounded corner, 0.018 mm from the centreline, once tidy had taken the plan_and_route via it
++had ended 0.224 mm short of off as dangling: connection_width 0.1146 mm).
++
++The neck (scan): the pad's or via's copper outline on the track's layer (pcbnew's own polygon of the pad, a circle for a
++via), sampled every STEP (a point within EDGE of a track's edge counts as on it: coincident edges); each run of it that
++lies inside the net's tracks there is a joint, and its neck is the distance between the two points where the run
++enters and leaves the tracks' copper (on the exact edge): the width of the copper the joint passes through, as KiCad's
++connection_width measures it on the merged copper (U412.16 0.1146 mm and C1088.1 0.0473 mm, as KiCad's; C298.1 0.0849
++against KiCad's 0.0876).  A run is a graze when its neck is under its width less TOL (the width: the narrower track whose
++edge the neck's ends lie on, or the pad's or via's narrow side when that is less) and none of its tracks is joined
++whole to the pad or via elsewhere (the pad's centre on the track's copper, the track wholly on the pad, or a run of the
++outline in that track alone as wide as it: a track ending inside a pad pokes its end out of the far side by a thin
++bump, which is not the joint) and the net's own fill does not hold the pad's centre, the neck and the track's point
++nearest it (KiCad reads the fill with the tracks).  Track-to-track necks (the U103 EP ties' GND neck) are not of this
++kind and are left alone.
++
++Which grazes are repaired (DECISIONS ~19:xx, the coordinator's narrower scope): a joint whose neck is under NECK_MIN
++(0.15 mm: KiCad's 0.127 minimum plus etch margin), on any net, or under HALF of its width on a net that is not fast
++(current capacity; the fast nets: gen/antipads.fast_nets, the board's one fast-net list).  A neck near the width (about
++0.9 w) is fine, and a stub on a fast net's pad is copper the signal does not need: those are counted and left.
++
++The repair (repair): a stub of the joint's width (the track's, or the pad's or via's narrow side when less) from the
++track's point nearest the neck (so the stub covers the neck) toward the pad's or via's centre: to the centre first for
++a via (as snap_to_vias joins), for a pad first one that ends w/2 past where it enters the pad's copper, then to the
++centre; then the same from the track's point nearest the centre.  A stub is taken only if the joint is whole with it
++(no run of the outline left under the width: a stub beside the neck, leaving it, is no repair) and it keeps tidy's
++clearance (tidy._collides at CLEAR: every other net's track, via and pad on the layer, the 0.2 mm hole rule where the
++layer shows only a hole) and stays out of every rule area that keeps tracks out.  Nothing else moves; a graze no stub
++clears is logged and left.  Each repair is logged with its net, place and neck before and after.  Runs at the end of
++tidy.tidy (both its callers: gen/board.py after the route and on the refill), so a repair counts as a join there (the
++callers fill again).
++"""
++import math
++import os
++
++import pcbnew
++
++TOL = 0.005         # mm: a neck this much under the joint's width is a graze
++STEP = 0.005        # mm: the outlines' sampling
++CLEAR = 0.155       # mm: tidy's join clearance (tidy._collides' default; the rules ask 0.15)
++LAST = {}           # the last scan's and repair's counts (for the build's log and the checks)
++MINW = 0.127        # mm: the board's minimum connection width (KiCad's connection_width; 0.1 in BGA_EXITS)
++NECK_MIN = 0.15     # mm: a neck under this is repaired on any net (MINW plus etch margin)
++HALF = 0.5          # a neck under this part of its joint's width is repaired on a net that is not fast (current)
++
++
++def on():
++    return os.environ.get("DRONECHIRP_GRAZE_REPAIR", "0") == "1"
++
++
++def _mm(p):
++    return (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
++
++
++def _seg(p, a, b):
++    """(distance from p to segment ab, the nearest point, its parameter)"""
++    dx, dy = b[0] - a[0], b[1] - a[1]
++    L2 = dx * dx + dy * dy
++    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
++    q = (a[0] + t * dx, a[1] + t * dy)
++    return math.hypot(p[0] - q[0], p[1] - q[1]), q, t
++
++
++def _dense(pts):
++    out = []
++    n = len(pts)
++    for i in range(n):
++        a, b = pts[i], pts[(i + 1) % n]
++        m = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / STEP)))
++        for k in range(m):
++            out.append((a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m))
++    return out
++
++
++def _is_via(it):
++    return it.GetClass() == "PCB_VIA"
++
++
++def outlines(it, layer):
++    """the pad's or via's copper on `layer` as closed outlines of (x, y) mm, sampled every STEP ([] if none there)"""
++    if _is_via(it):
++        if not it.IsOnLayer(layer) or (hasattr(it, "FlashLayer") and not it.FlashLayer(layer)):
++            return []
++        c = _mm(it.GetPosition())
++        r = pcbnew.ToMM(it.GetWidth(layer)) / 2.0
++        n = max(64, int(2 * math.pi * r / STEP))
++        return [[(c[0] + r * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(2 * math.pi * i / n)) for i in range(n)]]
++    if not it.IsOnLayer(layer) or (hasattr(it, "FlashLayer") and not it.FlashLayer(layer)):
++        return []
++    ps = pcbnew.SHAPE_POLY_SET()
++    it.TransformShapeToPolygon(ps, layer, 0, pcbnew.FromMM(0.0005), pcbnew.ERROR_INSIDE)
++    out = []
++    for i in range(ps.OutlineCount()):
++        ch = ps.COutline(i)
++        pts = [_mm(ch.CPoint(j)) for j in range(ch.PointCount())]
++        if len(pts) >= 3:
++            out.append(_dense(pts))
++    return out
++
++
++def _size(it, layer):
++    """the pad's or via's narrow side (mm)"""
++    if _is_via(it):
++        return pcbnew.ToMM(it.GetWidth(layer))
++    bb = it.GetBoundingBox()
++    s = it.GetSize(layer) if hasattr(it, "GetSize") else None
++    try:
++        return min(pcbnew.ToMM(s.x), pcbnew.ToMM(s.y))
++    except Exception:
++        return min(pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight()))
++
++
++EDGE = 0.001        # mm: an outline point this near a track's edge is on its copper (coincident edges, the pad
++                    # polygon's own 0.5 um error): a track ending at a via its own width is whole, not a run of slivers
++
++
++def _inside(p, segs):
++    return [i for i, (a, b, hw) in enumerate(segs) if _seg(p, a, b)[0] < hw + EDGE]
++
++
++def _cross(po, pi, segs):
++    """the point between po (outside every seg) and pi (inside one) where the copper starts (bisection, on the
++    copper's exact edge: EDGE only joins the runs, it does not widen a neck)"""
++    lo, hi = 0.0, 1.0
++    for _ in range(30):
++        m = (lo + hi) / 2
++        q = (po[0] + (pi[0] - po[0]) * m, po[1] + (pi[1] - po[1]) * m)
++        if any(_seg(q, a, b)[0] < hw for a, b, hw in segs):
++            hi = m
++        else:
++            lo = m
++    return (po[0] + (pi[0] - po[0]) * hi, po[1] + (pi[1] - po[1]) * hi)
++
++
++def joints(outl, segs):
++    """the joints of one outline with the tracks segs [(a, b, half width)]: "whole" (the outline inside them), [] (no
++    overlap) or [(neck mm, entry, exit, set of seg indices)] per run of the outline inside them"""
++    ins = [_inside(p, segs) for p in outl]
++    flags = [bool(x) for x in ins]
++    if all(flags):
++        return "whole"
++    if not any(flags):
++        return []
++    n = len(outl)
++    s0 = flags.index(False)
++    runs, cur = [], None
++    for m in range(1, n + 1):
++        i = (s0 + m) % n
++        if flags[i]:
++            if cur is None:
++                cur = [i, i, set()]
++            cur[1] = i
++            cur[2].update(ins[i])
++        elif cur is not None:
++            runs.append(cur)
++            cur = None
++    out = []
++    for i0, i1, who in runs:
++        sub = [segs[k] for k in who]
++        a = _cross(outl[(i0 - 1) % n], outl[i0], sub)
++        b = _cross(outl[(i1 + 1) % n], outl[i1], sub)
++        out.append((math.hypot(a[0] - b[0], a[1] - b[1]), a, b, who))
++    return out
++
++
++def _track_inside(outl, a, b):
++    """a track's both ends inside the outline (the track wholly on the pad: a whole joint)"""
++    def pip(p):
++        c = False
++        n = len(outl)
++        for i in range(n):
++            x1, y1 = outl[i]
++            x2, y2 = outl[(i + 1) % n]
++            if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (x2 - x1) * (p[1] - y1) / (y2 - y1):
++                c = not c
++        return c
++    return pip(a) and pip(b)
++
++
++def _poured(zs, layer, c, a, b, segs):
++    """the net's own fill on `layer` holds the anchor c and the track's point nearest the neck (a, b): the pour
++    joins the two as well (KiCad's connection_width reads the fill with the tracks: no neck there)"""
++    if not zs:
++        return False
++    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
++    q = min((_seg(m, p0, p1)[1] for p0, p1, hw in segs), key=lambda p: math.hypot(p[0] - m[0], p[1] - m[1]))
++    def hit(p):
++        v = pcbnew.VECTOR2I(pcbnew.FromMM(p[0]), pcbnew.FromMM(p[1]))
++        return any(z.HitTestFilledArea(layer, v) for z in zs)
++    return hit(c) and hit(q) and hit(m)
++
++
++def _tracks_by_net_layer(board):
++    by = {}
++    for t in board.GetTracks():
++        if t.GetClass() != "PCB_TRACK":
++            continue
++        by.setdefault((t.GetNetCode(), t.GetLayer()), []).append(t)
++    return by
++
++
++def _targets(board):
++    out = []
++    for fp in board.GetFootprints():
++        for pd in fp.Pads():
++            if pd.GetNetCode() > 0:
++                out.append(pd)
++    for v in board.GetTracks():
++        if _is_via(v) and v.GetNetCode() > 0:
++            out.append(v)
++    return out
++
++
++def _what(it):
++    if _is_via(it):
++        return "via (%.2f, %.2f)" % _mm(it.GetPosition())
++    return "%s.%s" % (it.GetParentFootprint().GetReference(), it.GetNumber())
++
++
++def _fast(board):
++    """the fast nets (short names: routes.IN2_FIRST names some by their short name): gen/antipads.fast_nets, the board's
++    one fast-net list"""
++    import antipads
++    return {n.split("/")[-1] for n in antipads.fast_nets(board)}
++
++
++def is_fast(net, fast):
++    return net.split("/")[-1] in fast
++
++
++def need(g, fast):
++    """the narrower scope: is graze g repaired? (a neck under NECK_MIN on any net, or under HALF its width on a net that
++    is not fast)"""
++    return g["neck"] < NECK_MIN - 1e-9 or (not is_fast(g["net"], fast) and g["neck"] < HALF * g["want"] - 1e-9)
++
++
++def scan(board, layers=None):
++    """every graze on the board: [dict(target, what, net, layer, neck, width, tracks, entry, exit)]"""
++    by = _tracks_by_net_layer(board)
++    lay_of = {}
++    for (n, l) in by:
++        lay_of.setdefault(n, []).append(l)
++    zones = {}
++    for z in board.Zones():
++        if z.GetIsRuleArea() or z.GetNetCode() <= 0:
++            continue
++        for l in lay_of.get(z.GetNetCode(), ()):
++            if z.IsOnLayer(l):
++                zones.setdefault((z.GetNetCode(), l), []).append(z)
++    LAST["poured"] = 0
++    found = []
++    for it in _targets(board):
++        net = it.GetNetCode()
++        bb = it.GetBoundingBox()
++        for layer in sorted(lay_of.get(net, ())):
++            if layers is not None and layer not in layers:
++                continue
++            ts = by[(net, layer)]
++            near = []
++            for t in ts:
++                hw = pcbnew.ToMM(t.GetWidth()) / 2.0
++                tb = t.GetBoundingBox()
++                if tb.GetRight() < bb.GetLeft() or tb.GetLeft() > bb.GetRight() or tb.GetBottom() < bb.GetTop() or \
++                        tb.GetTop() > bb.GetBottom():
++                    continue
++                near.append(t)
++            if not near:
++                continue
++            ols = outlines(it, layer)
++            if not ols:
++                continue
++            segs = [(_mm(t.GetStart()), _mm(t.GetEnd()), pcbnew.ToMM(t.GetWidth()) / 2.0) for t in near]
++            size = _size(it, layer)
++            c = _mm(it.GetPosition())
++            for ol in ols:
++                js = joints(ol, segs)
++                if js == "whole" or not js:
++                    continue
++                held = {}
++
++                def joined(k):
++                    """track k is joined to the pad or via whole somewhere: its anchor on k's copper (a track over a
++                    narrower pad's end, or one ending on its centre), k wholly on it, or a run of the outline in k
++                    alone as wide as k (a track ending inside the pad: a thin run where its end pokes out of the far
++                    side is a bump, not the joint)"""
++                    if k not in held:
++                        a_, b_, hw_ = segs[k]
++                        v = _seg(c, a_, b_)[0] < hw_ or _track_inside(ol, a_, b_)
++                        if not v:
++                            jk = joints(ol, [segs[k]])
++                            v = jk == "whole" or any(n_ >= min(2 * hw_, size) - TOL for n_, _, _, _ in (jk or []))
++                        held[k] = v
++                    return held[k]
++                for neck, a, b, who in js:
++                    if any(joined(k) for k in who):            # (a chain's next segment beside its joined end too)
++                        continue
++                    # the joint's width: the narrower of the tracks whose edges the neck's two ends lie on
++                    edge = [2 * segs[k][2] for k in who for p in (a, b)
++                            if abs(_seg(p, segs[k][0], segs[k][1])[0] - segs[k][2]) < 2 * EDGE]
++                    w = min(edge) if edge else max(2 * segs[k][2] for k in who)
++                    want = min(w, size)
++                    if neck < want - TOL and _poured(zones.get((net, layer), ()), layer, c, a, b, [segs[k] for k in who]):
++                        LAST["poured"] = LAST.get("poured", 0) + 1
++                        continue
++                    if neck < want - TOL:
++                        found.append(dict(target=it, what=_what(it), net=it.GetNetname(), code=net, layer=layer,
++                                          lname=board.GetLayerName(layer), neck=neck, want=want, size=size,
++                                          tracks=[near[k] for k in who], entry=a, exit=b, outline=ol,
++                                          segs=[segs[k] for k in who]))
++    LAST["grazes"] = len(found)
++    return found
++
++
++def _centre(it, layer, ol):
++    c = _mm(it.GetPosition())
++    if _is_via(it) or it.HitTest(pcbnew.VECTOR2I(pcbnew.FromMM(c[0]), pcbnew.FromMM(c[1])), 0):
++        return c
++    xs = [p[0] for p in ol]
++    ys = [p[1] for p in ol]
++    return (sum(xs) / len(xs), sum(ys) / len(ys))
++
++
++def _stub(board, a, b, w, layer, net):
++    s = pcbnew.PCB_TRACK(board)
++    s.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(a[0]), pcbnew.FromMM(a[1])))
++    s.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(b[0]), pcbnew.FromMM(b[1])))
++    s.SetWidth(pcbnew.FromMM(w))
++    s.SetLayer(layer)
++    s.SetNetCode(net)
++    return s
++
++
++def _clears(board, s, layer, net):
++    import tidy
++    near = tidy._near_other(board, s, layer, net, 1.0)
++    if tidy._collides(s, near, layer, CLEAR):
++        return False
++    a, b = _mm(s.GetStart()), _mm(s.GetEnd())
++    hw = pcbnew.ToMM(s.GetWidth()) / 2.0
++    n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.01))
++    for z in board.Zones():
++        if not z.GetIsRuleArea() or not z.IsOnLayer(layer) or not z.GetDoNotAllowTracks():
++            continue
++        ol = z.Outline()
++        for k in range(n + 1):
++            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
++            if ol.Contains(pcbnew.VECTOR2I(pcbnew.FromMM(p[0]), pcbnew.FromMM(p[1])), -1, pcbnew.FromMM(hw)):
++                return False
++    return True
++
++
++def _neck_after(g, extra):
++    """the joint's narrowest neck once the stub (a, b, hw) is copper too: every run of the outline inside the joint's
++    tracks or the stub (None: whole; a run the stub leaves apart keeps its neck, and the stub is no repair)"""
++    js = joints(g["outline"], g["segs"] + [extra])
++    if js == "whole":
++        return None
++    return min(neck for neck, a, b, who in js) if js else None
++
++
++def repair(board, log=print):
++    """Make every graze the scope takes (need) whole by a stub (see the module's notes).  Returns how many stubs it
++    added."""
++    found = scan(board)
++    fast = _fast(board)
++    todo = [g for g in found if need(g, fast)]
++    added = left = 0
++    for g in todo:
++        layer, net, ol = g["layer"], g["code"], g["outline"]
++        c = _centre(g["target"], layer, ol)
++        tries = []
++        mid = ((g["entry"][0] + g["exit"][0]) / 2, (g["entry"][1] + g["exit"][1]) / 2)
++        for t, (a, b, hw) in zip(g["tracks"], g["segs"]):
++            w = min(2 * hw, g["size"])
++            q2 = _seg(mid, a, b)[1]                            # the track's point nearest the joint (covers the neck)
++            q1 = _seg(c, a, b)[1]                              # ... nearest the centre
++            for q in (q2, q1):
++                L = math.hypot(c[0] - q[0], c[1] - q[1])
++                if L < 1e-4:
++                    continue
++                full = (q, c, w)
++                if _is_via(g["target"]):
++                    tries.append(full)                         # a via: to its centre first (as snap_to_vias joins)
++                # the short one: w/2 past where the line q -> c enters the copper (a pad's first: no longer than it
++                # need be on a big pad)
++                n = max(2, int(L / 0.005))
++                for k in range(n + 1):
++                    f = k / float(n)
++                    p = (q[0] + (c[0] - q[0]) * f, q[1] + (c[1] - q[1]) * f)
++                    if g["target"].HitTest(pcbnew.VECTOR2I(pcbnew.FromMM(p[0]), pcbnew.FromMM(p[1])), 0) if not \
++                            _is_via(g["target"]) else math.hypot(p[0] - c[0], p[1] - c[1]) <= _size(g["target"], layer) / 2:
++                        f2 = min(1.0, f + (w / 2.0) / L)
++                        e = (q[0] + (c[0] - q[0]) * f2, q[1] + (c[1] - q[1]) * f2)
++                        if f2 < 1.0:
++                            tries.append((q, e, w))
++                        break
++                if not _is_via(g["target"]):
++                    tries.append(full)
++        done = None
++        why = []
++        for q, e, w in tries:
++            after = _neck_after(g, (q, e, w / 2.0))
++            if after is not None and after < g["want"] - TOL:
++                why.append("neck %.4f" % after)
++                continue
++            s = _stub(board, q, e, w, layer, net)
++            if _clears(board, s, layer, net):
++                board.Add(s)
++                done = (q, e, w)
++                break
++            why.append("clearance")
++            _KEEP.append(s)
++        if done:
++            added += 1
++            log("   graze: %s %s on %s at (%.2f, %.2f): neck %.4f -> %s mm (joint width %.3f%s); stub (%.2f, %.2f)-(%.2f, %.2f) "
++                "w %.3f" % (g["net"], g["what"], g["lname"], (g["entry"][0] + g["exit"][0]) / 2,
++                            (g["entry"][1] + g["exit"][1]) / 2, g["neck"], "whole" if after is None else "%.4f" % after,
++                            g["want"], ", under KiCad's %.3f" % MINW if g["neck"] < MINW else "", done[0][0],
++                            done[0][1], done[1][0], done[1][1], done[2]))
++        else:
++            left += 1
++            log("   graze: NOT repaired %s %s on %s at (%.2f, %.2f): neck %.4f mm (joint width %.3f); no stub clears "
++                "(%d tried: %s)" % (g["net"], g["what"], g["lname"], (g["entry"][0] + g["exit"][0]) / 2,
++                                    (g["entry"][1] + g["exit"][1]) / 2, g["neck"], g["want"], len(tries),
++                                    ", ".join(why)))
++    out = [g for g in found if not need(g, fast)]
++    LAST.update(repaired=added, left=left, todo=len(todo), out=len(out),
++                out_fast=sum(1 for g in out if is_fast(g["net"], fast)))
++    log("graze: %d same-net grazes (a joint's neck under its width; %d under %.3f mm); %d in scope (neck under %.2f mm, "
++        "or under %.0f%% of its width on a net not fast), %d made whole by a stub, %d left; %d out of scope left alone "
++        "(%d on fast nets); %d more under their width joined by their net's pour as well, left alone" % (
++            len(found), sum(1 for g in found if g["neck"] < MINW), MINW, len(todo), NECK_MIN, 100 * HALF, added, left,
++            len(out), LAST["out_fast"], LAST.get("poured", 0)))
++    return added
++
++
++_KEEP = []          # stubs made and not added, kept referenced (KiCad 10's SWIG: gen/tidy.py's _KEEP)
+diff --git a/gen/tidy.py b/gen/tidy.py
+index 8e56d8c..ee79e1a 100644
+--- a/gen/tidy.py
++++ b/gen/tidy.py
+@@ -572,6 +572,13 @@ def tidy(board, log=print):
+             removed -= _undo_splits(board, base, k1, log, "removing dangling vias")
+         if guard and len(_KEEP) == k0:
+             break                                              # nothing more came off (what is left is protected)
++    # (step 6 part 1, ECP5 layout agent 25, 2026-12-19; DRONECHIRP_GRAZE_REPAIR=1, default off) a track that meets a pad
++    # or via of its own net only by a neck narrower than itself (KiCad's connectivity calls it joined, so the guard
++    # above lets it stand alone: E16 test 3's +3V3_RF at U412.16, connection_width 0.1146 mm) gets a stub of its width
++    # into the pad or via (gen/graze.py); a repair counts as a join (the callers fill again)
++    if os.environ.get("DRONECHIRP_GRAZE_REPAIR", "0") == "1":
++        import graze
++        joined += graze.repair(board, log)
+     return joined, removed
+ 
+ 

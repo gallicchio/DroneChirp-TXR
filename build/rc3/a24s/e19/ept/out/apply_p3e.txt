@@ -1,0 +1,11 @@
+no via spot at: [(70.0, 163.7)]; ties deleted 4, added 2
+  delete GND L2 (70.496, 162.450)-(70.000, 163.700) w 0.25: 1 on the board
+  delete GND L2 (70.496, 163.450)-(70.000, 163.700) w 0.25: 1 on the board
+  delete GND L2 (69.504, 162.450)-(70.000, 163.700) w 0.25: 1 on the board
+  delete GND L2 (69.504, 163.450)-(70.000, 163.700) w 0.25: 1 on the board
+  add    GND L2 (70.496, 162.450)-(70.496, 163.450) w 0.25
+  add    GND L2 (69.504, 162.450)-(69.504, 163.450) w 0.25
+saved /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/ept/boards/p3e
+swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+swig/python detected a memory leak of type 'PCB_TRACK *', no destructor found.
+apply_ties p3e exit 0

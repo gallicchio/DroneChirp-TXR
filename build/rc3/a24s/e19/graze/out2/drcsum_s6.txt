@@ -1,0 +1,32 @@
+  unconnected_items    unconnected_items              154   154
+  violations           connection_width                 7     5   <-
+  violations           track_dangling                   4     4
+only A: 14, only B: 12
+  A only: connection_width | Pad 1 [+3V3] of C1088 on B.Cu (56.49,90.73) ; Track [+3V3] on B.Cu, length 1.1314 mm (56.40,91.50)
+  A only: connection_width | Pad 1 [+2V5_CML] of C298 on F.Cu (55.04,158.13) ; Track [+2V5_CML] on F.Cu, length 1.1927 mm (54.30,158.15)
+  A only: unconnected_items | Track [+3V3] on In4.Cu, length 0.9000 mm (62.00,91.90) ; Track [+3V3] on In4.Cu, length 1.5000 mm (64.50,94.90)
+  A only: unconnected_items | Pad 16 [/ATTB_LE] of U304 on F.Cu (97.00,227.14) ; Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06)
+  A only: unconnected_items | Pad 5 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] of  (91.84,93.60) ; Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] on  (90.20,97.00)
+  A only: unconnected_items | Pad 1 [/RX_SEL] of R907 on B.Cu (80.72,100.25) ; Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90)
+  A only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.5000 mm (106.80,62.40)
+  A only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Track [/DET_B] on F.Cu, length 0.6875 mm (102.71,212.35)
+  A only: unconnected_items | Pad 1 [Net-(C504-Pad1)] of R513 on B.Cu (66.81,197.54) ; Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15)
+  A only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9000 mm (86.10,117.10)
+  A only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (69.00,86.90)
+  A only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Via [+1V2_HRX] on F.Cu - B.Cu (72.20,86.90)
+  A only: unconnected_items | Pad 24 [/PLL_CSB] of U102 on F.Cu (70.75,169.06) ; Pad 38 [/PLL_CSB] of U407 on F.Cu (72.25,205.06)
+  A only: unconnected_items | Pad 16 [/ATTA_LE] of U204 on F.Cu (45.00,227.14) ; Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06)
+  B only: unconnected_items | Track [+3V3] on In4.Cu, length 0.2236 mm (62.00,91.90) ; Track [+3V3] on In4.Cu, length 1.5000 mm (64.50,94.90)
+  B only: unconnected_items | Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06) ; Track [/ATTB_LE] on F.Cu, length 0.6625 mm (97.00,227.14)
+  B only: unconnected_items | Pad 5 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] of  (91.84,93.60) ; Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] on  (87.60,97.00)
+  B only: unconnected_items | Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90) ; Track [/RX_SEL] on B.Cu, length 0.8700 mm (80.72,100.25)
+  B only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.1314 mm (107.60,61.60)
+  B only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Pad 10 [/DET_B] of U303 on F.Cu (102.71,212.35)
+  B only: unconnected_items | Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15) ; Track [Net-(C504-Pad1)] on B.Cu, length 0.7200 mm (66.81,197.54)
+  B only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9899 mm (85.40,117.80)
+  B only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Pad T8 [+1V2_HRX] of U1001 on F.Cu (69.00,86.90)
+  B only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (72.20,86.90)
+  B only: unconnected_items | Pad 38 [/PLL_CSB] of U407 on F.Cu (72.25,205.06) ; Track [/PLL_CSB] on F.Cu, length 0.6875 mm (70.75,169.06)
+  B only: unconnected_items | Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06) ; Track [/ATTA_LE] on F.Cu, length 0.6625 mm (45.00,227.14)
+unconnected_items per net: 103 nets, 0 differ
+track_dangling per net: 3 nets, 0 differ

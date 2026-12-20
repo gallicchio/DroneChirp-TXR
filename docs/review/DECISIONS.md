@@ -7084,3 +7084,32 @@ routed seeds' INJ1 timing rows.
 
 Tests 1 and 2 pass on v11's md5 before test 5 re-runs. The routed seeds of this test 5 run are finished and judged as
 written, for E17's effect on Q2, LOOP1 and SQ_N.
+
+## 2026-12-19 20:15 - E19 v3, graze repair v2 and the P26 tie join accepted; the ECP5's paddle vias are short (EP_VIAS4 never switched on): E20
+
+**Agent 25's three patches, each with a flag that defaults off and flag-off identity shown by diff:**
+- **E19 v3** (e19_fast_gap_v3.patch eb0e7a13): fast_gap_order in lanes.json, read only with the flag on.
+- **Graze repair v2** (graze_repair_v2.patch c16e5a54). It repairs a neck under 0.15 mm on any net, or under w/2 on
+  non-fast nets.
+  - In scope: 9, 6 and 6 joints on p3e, e13i and s6.
+  - U412.16, C298 and C1088 are cleared. DRC is no worse.
+- **The P26 tie join** (ept/patches/p26_tie_join_draft.patch 85d28cd1, DRONECHIRP_P26_TIE_JOIN).
+  - The named GND neck is U103's four P26 B.Cu ties meeting at a bare point. U103's EP is F-only and has no via.
+  - With the join, each pin's ground pads are tied pad to pad, and the neck is gone on p3e, e13i and s6.
+  - With graze repair as well, there are 0 counted gate items on all three boards.
+
+**Found: the ECP5's paddle vias are short.**
+- Audited by build/rc3/a24s/e20/epall_coord.py on e13i: every GND exposed pad over 1 mm2 and the vias inside it.
+  - U103 (ADCLK944, the 5 GHz fan-out) has 0 vias.
+  - One via each: U1401, U1403/U201/U301/U710/U810, U104, U1404/U203/U303, U1204/U1407.
+  - The TPS7A94s have 2-3. The LM76005 bucks have 21 (buck_ep_vias).
+- The pod's R1 has 4 under every clock and RF part.
+- **Cause:** routes.py:3957 takes ep_vias(four=) from DRONECHIRP_EP_VIAS4, and no ECP5 build sets it. So the
+  2026-12-01 rule (four ground vias under every exposed pad that can take them; U201/U301 excepted for their
+  thermistors) was never applied there. Its copper-rules check already fails ep_vias (HANDOFF_ROUTING 3659, 3793).
+- **E20 (agent 25), offline first:**
+  - EP_VIAS4 on;
+  - a same-net exemption in ep_vias' via ban (a GND via beside a GND pad, filled and capped);
+  - epaudit.py;
+  - the result on e13i and a ripple estimate (E16 boxes per EP, or a full re-plan campaign).
+- **A release item for the ECP5.** The pod's R1 is unaffected.
