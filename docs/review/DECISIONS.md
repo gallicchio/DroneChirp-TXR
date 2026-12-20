@@ -7113,3 +7113,43 @@ written, for E17's effect on Q2, LOOP1 and SQ_N.
   - epaudit.py;
   - the result on e13i and a ripple estimate (E16 boxes per EP, or a full re-plan campaign).
 - **A release item for the ECP5.** The pod's R1 is unaffected.
+
+## 2026-12-19 20:38 - E16 test 5's routed seeds (on p5a's v10 plan): FAIL as written; E17 fixes LOOP1 and SMP_FBPG, Q2 only partly; timing corridors become general
+
+Agent 24, judge5 (e16/out/judge5.txt). Seeds 4-6, judged against the rule set before they ran.
+
+**Pass:**
+- route_drc_gate 0 on every seed;
+- **LOOP1:** 1/1 vias, pair_skew PASS on all three, where the batch fails at -52 to -73 ps;
+- **SMP_FBPG:** 16.4 mm on all three, against the 98.7 mm ring and the 26.6 mm cap;
+- AIN3 joined 3/3;
+- medians 159/105, equal to the batch;
+- REF_MON, OUT3 and DLY_OUT whole.
+
+**Fail:**
+- **Q2 lane 1:** In2 106.5 mm (batch 141.6, E11 84.2), 4/2 vias, lane match about 100 ps.
+- **SQ_N:** R181.2 joined on s4 only (the batch on none). SQ_P is worse: 28.9 mm with 3 vias, against 19.6 mm with
+  1.
+- **INJ1** newly fails and is unjoined on all three. Site D's +2V5_SMP re-lay in box 0 sits on its path.
+- **INJ0** is 9-20 ps worse.
+- **pairgap:** Q2/RX2 on In2 grows 1.6 -> 7.55 mm. RX1/TX1 on F has a new 2.70 mm run on s6.
+- **The E14 +3V3_RF targets** fail through the plan's split, which v11's bridge rule fixes.
+- **HEAT3_S4** is in pieces, which v11's crossing fixes.
+
+**Ruled:**
+1. **Timing corridors become general:**
+   - Every timing net (Q0/Q2, LOOP0/1, SQ_P/N, CLK_SM, INJ0/1) that crosses a box gets a corridor inside that box,
+     generated automatically from the reference routed path (E11 s4, else the batch's s4).
+   - The four hand-made corridors stay. No hand-picked additions.
+   - This answers INJ1 and the next box alike.
+2. **Q2:** a corridor gives room, not the route. A diagnosis comes first, offline: where and why the routed legs leave
+   the corridor, and why P has 4 vias. If the router ignores free room, Q2 needs a planned lane or a preference
+   cost, which I will choose after the report.
+3. **A released net's base copper must lie inside the boxes.** The import checks this. Box 5 grows to x 59.5 under
+   that rule; it is not a growth for a defect.
+4. **BRIDGE_MAX 2.5 mm** (localplan fa739eeb) is accepted.
+5. **pairgap from now on is e19/pairgap.py** (7e4a4547), with the SerDes field exemption. Q2 hugging RX2 is what
+   E19's router gap is for.
+
+**The re-run comes after:** tests 1 and 2 pass on v11's final md5, the generated corridors are in, and the Q2
+diagnosis is reported. The pass rule is unchanged.

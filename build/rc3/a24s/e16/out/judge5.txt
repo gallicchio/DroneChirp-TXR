@@ -1,0 +1,24 @@
+seed  nets/links  gate  Q2 P/N In2 mm  lane mismatch  LOOP1 vias P/N pass  SQ_N R181.2  SMP_FBPG mm  timing flags  pairgap new  AIN3  +3V3_RF targets
+s4    98/151     0     106.52/113.78    (101.4, False)    1/1 True    y    16.4    2    0    y    U1405.5:n U1405.7:n C1437.1:n U1405.14:n U1404.14:y U303.14:y U712.6:n U812.6:n
+s5    105/159     0     106.52/113.78    (99.6, False)    1/1 True    n    16.4    2    0    y    U1405.5:n U1405.7:n C1437.1:n U1405.14:n U1404.14:y U303.14:y U712.6:n U812.6:n
+s6    108/160     0     106.63/113.78    (98.2, False)    1/1 True    n    16.4    2    1    y    U1405.5:n U1405.7:n C1437.1:n U1405.14:n U1404.14:y U303.14:y U712.6:n U812.6:n
+
+routed criteria:
+  route_drc_gate 0 on every seed                                                               PASS  [0, 0, 0]
+  Q2 lane 1 In2 (P) within 10 mm of E11's 84.2 on >= 2 of 3 (batch 141.6)                      FAIL  [106.52, 106.52, 106.63]
+  lane-match row passes its 5 ps bound on >= 2 of 3                                            FAIL  [(101.4, False), (99.6, False), (98.2, False)]
+  LOOP1 vias <= E11's (1/1) and its pair_skew row passes, on >= 2 of 3                         PASS  [(1, 1, True), (1, 1, True), (1, 1, True)]
+  SQ_N R181.2 joined on >= 2 of 3                                                              FAIL  [True, False, False]
+  no lane-match / pair_skew row newly fails or > 5 ps worse (timing flags 0, every seed)       FAIL  [2, 2, 2]
+  pairgap routed: no new run against the batch's same seed (every seed)                        FAIL  [0, 0, 1]
+  SMP_FBPG routed length <= 26.6 mm on every seed                                              PASS  [16.4, 16.4, 16.4]
+  E14: U1405.5 in +3V3_RF's main piece on every seed                                           FAIL  ['n', 'n', 'n']
+  E14: U1405.7 in +3V3_RF's main piece on every seed                                           FAIL  ['n', 'n', 'n']
+  E14: C1437.1 in +3V3_RF's main piece on every seed                                           FAIL  ['n', 'n', 'n']
+  E14: U1405.14 in +3V3_RF's main piece on every seed                                          FAIL  ['n', 'n', 'n']
+  E14: U1404.14 in +3V3_RF's main piece on every seed                                          PASS  ['y', 'y', 'y']
+  E14: U303.14 in +3V3_RF's main piece on every seed                                           PASS  ['y', 'y', 'y']
+  E14: AIN3 joined on >= 2 of 3                                                                PASS  [True, True, True]
+  median links <= 159 (the batch's)                                                            PASS  159
+  median nets <= 105 (the batch's)                                                             PASS  105
+verdict: FAIL (9 criteria)

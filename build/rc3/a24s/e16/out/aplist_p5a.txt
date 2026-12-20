@@ -1,0 +1,17 @@
+20:02:14: Debug: Adding duplicate image handler for 'PNG file'
+20:02:14: Debug: Adding duplicate image handler for 'JPEG file'
+20:02:14: Debug: Adding duplicate image handler for 'TIFF file'
+20:02:14: Debug: Adding duplicate image handler for 'GIF file'
+20:02:14: Debug: Adding duplicate image handler for 'PNM file'
+20:02:14: Debug: Adding duplicate image handler for 'PCX file'
+20:02:14: Debug: Adding duplicate image handler for 'IFF file'
+20:02:14: Debug: Adding duplicate image handler for 'Windows icon file'
+20:02:14: Debug: Adding duplicate image handler for 'Windows cursor file'
+20:02:14: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+20:02:14: Debug: Adding duplicate image handler for 'TGA file'
+20:02:14: Debug: Adding duplicate image handler for 'XPM file'
+20:02:14: Debug: Adding duplicate image handler for 'WebP file'
+ANTIPAD lines read: base 58, variant 58
+HELD VIA SQ_N at (71.10, 179.40): 
+   In6.Cu 0.80 -> 0.90 (target 0.90): toward the target; OK; base limit: SQ2_P B.Cu (72.40, 182.20)-(72.40, 179.70) w 0.200 limits r to 0.614 [inside a box, released, gone in the variant]; SQ2_P B.Cu (72.40, 179.70)-(72.50, 179.50) w 0.150 limits r to 0.789 [released, gone in the variant]
+held vias with holes: 37 (in a box, not held: 21); held vias whose holes changed: 1; changes not OK: 0

@@ -2513,3 +2513,36 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
   E17: 4 corridors held (plan 1 power 1); no LOCAL DETOUR line (SMP_FBPG's F try walled in from R1402.2 by GNSS_EN's
       lane, as p6c); SMP_FBPG 4.1 mm F (base 98.7 ring).  SQ2_P 5.0 mm B3.4/F1.6 1 via -> 3.2 mm B1.5/F1.7 1 via.
       pairgap --plan 0 pairs; SQ fast copper 24.3 -> 24.7 mm.  Lanes 20 held whole; census 2575; LANE GUARD 4160.
+- Coordinator ~20:xx rulings on test 5: (a) antipads are derived copper (a held via's hole may grow toward its target
+  when its limit was in a box/released; list every change); _widen's sideways shift = FAIL, fix in v11; REF_FILTA
+  dangling until v11's rejoin, then 0.  (b) agent 25's graze repair (accepted, narrowed) offline on p5a.  (c) HEAT3_S4
+  FAIL: must be whole in the plan, crossing via E17 table change (agent 23 finished: table ours, copy with a note);
+  +2V5_SMP 2->3: released nets laid after the power passes; +3V3_RF split: bridge-piece rule.  (e) accepted; INJ1 judged
+  on the routed seeds.  v11 scope: rejoin, bridge pieces, _widen guard, released-after-power, HEAT3_S4 crossing; tests
+  1 and 2 on v11's exact md5 before test 5 re-runs.
+- 20:02 (b) graze repair on p5a (gz/run_gz.sh; apply.py df11f6d7 with test 5's gen on its path): "6 stubs added ...
+  0 in scope" left; pc.sh rc 0 (a2f1f0f1ce18); gatecmp "base 3 counted + 4 zone; variant 1 counted + 4 zone", "new
+  counted items: 0 -> PASS" (the +3V3 item at (81.40,150.20)/(81.50,153.10) gone).  out/gz_p5a.txt.  Coordinator: (b) met.
+- aplist.py (KiCad python: held-via antipad changes, base vs variant, from the ANTIPAD log lines + the base's limiter):
+  p5a "held vias whose holes changed: 1; changes not OK: 0" (SQ_N (71.10,179.40) In6 0.80 -> 0.90, limit SQ2_P B.Cu in a
+  box, released, gone).  out/aplist_p5a.txt.  Coordinator: "changes not OK: 0" is the line for every test from now on.
+- HEAT3_S4 walls in box 1 (stamp HEAT3_S4__0): F = placement.BANK_KEEP channel B's rows rect (routes.py:4110; board
+  (48.4,71.2)-(79.0,104.3), page x >= 78.4, F + via ban, bank_windows reopen); In2 = Q2 corridor's west legs + RX2_P's
+  In2 track x 79.5 + planned vias; B = GND/+3V3 planned vias, U1403's B parts south of y 189; In5 = DLY_IN_N lane x 78.1.
+  Crossing = E11's own path west of the lane (B via (71.1,177.3) -> In2 x 74.1 -> via (74.9,199.3) -> B to R532.2),
+  0.6 mm; chanchk 0 conflicts with held copper/pads/corridor lines.  ISNS_SMP today: power_stages' route_power.
+- heatchk.py (KiCad python: a heater string's widths per layer, Brooks/IPC-2152 dT as sim/pi/dc.py (10 C), A/mm^2 at
+  0.50 A (cases_ecp5 HEATER_A) and 0.60 A (routes' note), fast copper within 0.5 mm of its inner run): base HEAT3_S4
+  In2 10.68 mm at 0.600 (2.4 C / 3.4 C, 54.8 / 65.8 A/mm^2), B 27.57 mm at 0.600 (1.0 / 1.5 C); 0 fast items on In2.
+  Coordinator asks these for the re-lay in test 5's report (E11's width is not automatically the re-lay's).
+- v11 (trees e16/sd11 = sde17 + v11, e16/loc11 = loce17 + v11; routes.py hunks in both): localplan fa739eeb, railplan
+  a1ffed83, routing cfeb6eab, timing_corridors 2fbdcdee (+ "crossings": HEAT3_S4 west of Q2 lane 1), routes sd11/loc11
+  (getattr R._local).  (1) bridge pieces: held cut piece, >= 2 cut ends, no pad/pour, <= BRIDGE_MAX 2.5 mm of track:
+  not held, strip in region (first draft had no cap and freed 39-item +2V5_SMP trunks of 42/62 mm: capped; p5d dev now
+  frees +3V3_RF 0.89 mm and HEAT3_S4 1.99 mm, holds 8 longer); (2) released nets' route_power / local_first / route_net
+  held while deferring, replayed in rail_pass after the small-via retry, before widening (per-net RELEASED lines);
+  (3) rejoin at LP.finish vs dump format 4 "pieces" (rails at spec_of widths, others at their cut width; gnd, lane nets,
+  USB/MDI/loopback legs listed, not tried); (4) _widen guard 1b (move_ok); (5) crossings held like corridor lines,
+  lifted by the net's route_power (crossing_lift), not held again once lifted; strips in region.
+- 20:09 p1g (TEST 1 on v11, loc11, PLAN_DUMP format 4) and p5d (dev run of test 5 on sd11, OVERRIDE with p1c's format-3
+  dump: no rejoin; not the re-run) running.  Then p2g (test 2 on p1g's dump), then p5b (test 5 re-run).

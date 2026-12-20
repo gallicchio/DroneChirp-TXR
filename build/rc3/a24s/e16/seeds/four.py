@@ -3,7 +3,7 @@
 Each leg must be a net on BOARD's pads with two or more pads, and the JSON must have measured the board (nets > 0,
 the same board): otherwise exit 1 (a run that measured nothing must not pass).  LOG: the build's log, for the lane lines."""
 import json, os, re, sys
-T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan", "DroneChirp-ECP5", "tools")
+T = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sde17", "DroneChirp-ECP5", "tools")   # (pod agent 24, 20:4x: seeds/ has no plan/ tree; test 5's tree, read only)
 sys.path.insert(0, T)
 import route_kicad_pieces as K
 LEGS = ["REF_MON_P", "REF_MON_N", "Net-(U104-OUT3_P)", "Net-(U104-OUT3_N)", "DLY_OUT_P", "DLY_OUT_N"]

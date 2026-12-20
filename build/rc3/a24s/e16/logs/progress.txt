@@ -105,3 +105,16 @@
 2026-12-19 19:22:07 cmp_items p5a vs ff206d00 rc=1: items: A 14149, B 14226   segment        A   9474  B   9552   via            A   2570  B   2569 
 2026-12-19 19:24:39 blk5 p5a start (ref 78bd279b)
 2026-12-19 19:28:26 blk5 p5a done
+2026-12-19 19:57:31 gz p5a done
+2026-12-19 20:00:04 start p1g (pgid 652121, core 21, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc11, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1g/plan_dump.json)
+2026-12-19 20:00:04 end p1g rc=2 
+2026-12-19 20:00:06 start p5d (pgid 652149, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd11, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_siteD_e17.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0 DRONECHIRP_LOCAL_PLAN_OVERRIDE=1)
+2026-12-19 20:00:06 end p5d rc=2 
+2026-12-19 20:00:23 start p1g (pgid 652272, core 21, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc11/DroneChirp-ECP5, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1g/plan_dump.json)
+2026-12-19 20:00:25 start p5d (pgid 652303, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd11/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_siteD_e17.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0 DRONECHIRP_LOCAL_PLAN_OVERRIDE=1)
+2026-12-19 20:09:07 start p1g (pgid 654875, core 21, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc11/DroneChirp-ECP5, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1g/plan_dump.json)
+2026-12-19 20:09:09 start p5d (pgid 654903, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd11/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_siteD_e17.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0 DRONECHIRP_LOCAL_PLAN_OVERRIDE=1)
+2026-12-19 20:26:08 t5 s4 measured and collected (collect rc 0)
+2026-12-19 20:29:45 t5 s5 measured and collected (collect rc 0)
+2026-12-19 20:35:05 t5 s6 measured and collected (collect rc 0)
+2026-12-19 20:35:05 t5 judge5 exit 1
