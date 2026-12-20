@@ -1,0 +1,33 @@
+E16 / E21 results at the pause (pod agent 24, 2026-12-19 23:50; DECISIONS: owner's PAUSE until 2026-12-22 14:00 PST)
+
+TEST 1 (p1j, loc11 final code, PLAN_DUMP): PASS.
+  logs/progress.txt: "2026-12-19 23:26:05 end p1j rc=0 484d103f27bf"
+  "cmp_items p1j vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items" (out/cmp_p1j.txt)
+  dump runs/p1j/plan_dump.json md5 f0a2c5a2557f7caa50f2e33603ffd93a, code_md5 4548f94a604b0bd5276190bfc33f40ce (format 4)
+TEST 2: NOT RUN (paused).  Its cfg is written: cfg/t2v11b_noboxes.json 7b801db7 (boxes [], p1j's dump and code md5).
+
+pc21a (E21 plan pre-check; tree e16/pc21 = loc11 + E21 table 64932173; DRONECHIRP_TIMING_CORRIDORS=1 only): end rc=0,
+board d79ab58eeacb; cmp_items vs ff206d00 rc=1 (A 14149, B 14117).  Full record out/pc21a_result.txt.
+  1. "IN4 JUMPER CML-W direct (+2V5_CML): CML-E -> CML-W, 0.8 mm wide, B.Cu 37.4 mm In4.Cu 0.3 mm, 2 vias + 1 companions"
+     (base: B.Cu 36.1 mm).  LAID, not walled in.  Its via moved from (25.10, 53.70) to (23.80, 53.70): the B.Cu run along
+     y 53.70 extended 1.3 mm west (netdiff: run only via (23.80,53.70), B.Cu (29.50,53.70)-(25.30,53.70)-(23.80,53.70)).
+  2. +2V5_CML at the KiCad level: whole (links base 0, run 0).
+  3. Holds: 26 lines, every corridor and the HEAT3_S4 crossing "held for the power pass" and "held for the plan pass"
+     (13 + 13; no NOT HELD for power/plan; the lanes pass is "not listed", as tabled).
+  4. Newly in pieces vs ff206d00: 1, +3V3_PLL (1 link: R418.1's tap walled in; STAMP names DCLK_DECL (routed) 8-12,
+     +3V3_RF (planned via) 5-7, PLL_CSB pad 8).  Fewer: +3V3_RF 2 -> 1.  Links 755 = 755; nets in pieces 417 -> 418.
+  5. The 16 items corrbox found refused on ff206d00 are all gone from their spots (relay.py):
+     LOOP1's +3V3 B.Cu x4 -> re-laid nearby (F.Cu + 6 vias round x 57-59, y 61-65; +3V3 4 -> 4 links);
+     LOOP1's +3V3_RF In2 (56.7-68.5, 61.6) and SQ_N's +3V3_RF via (44.10, 87.70) -> not re-laid within 3 mm, and +3V3_RF
+     improved (2 -> 1);  GEN INJ1's DCLK_DECL B.Cu (44.9-49.5, 56.5) -> nothing new within 3 mm, DCLK_DECL whole (re-laid
+     further off; likely the wall at R418.1 above);  G0_INJ's +3V3 x4 / GND x4 / +2V5_CML via -> re-laid within 3 mm
+     (+3V3 B.Cu round (22.0-22.8, 54.7-55.6); GND 3 new vias), nets whole.
+  6. corrbox of the E21 table on the run: every corridor "refuses nothing".
+
+p5m (Q2 lane v2 dev run, sd11, t5_v11bdev): end rc=0 9d365a6cf5e7.  KiCad hole count (out/holes_p5m.txt, information):
+  "newly in pieces 0; in more pieces 1: +2V5_SMP 2->3; fewer 4: +3V3_RF 2->1, GND 16->15, Net-(U103-Q2) 1->0,
+  Net-(U103-Q2_N) 1->0"; router level NOT JOINED 1: +2V5_SMP; "=> 1 broken nets: +2V5_SMP; 0 new dangling; 0 outside".
+
+NOTE: build/rc3/a24s/e13i/runs/ (the base plan dir with ff206d00 and its log) was gone at 23:43, not removed by my jobs
+(my scripts remove only runs/NAME/*.pkl).  run_plan.sh's cmp, holes.sh and pcres.sh read it.  p1j's board
+(runs/p1j/DroneChirp-ECP5.kicad_pcb, 484d103f) is item-identical to it (test 1).

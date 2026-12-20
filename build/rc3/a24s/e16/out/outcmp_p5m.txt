@@ -1,0 +1,70 @@
+boards: base /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p5m/DroneChirp-ECP5.kicad_pcb (14283 items); 13 boxes: [70.885 152.812 84.498 168.739] [75.200 169.630 84.000 199.300] [84.250 155.050 93.900 164.250] [69.850 179.200 76.650 188.250] [71.200 195.400 77.720 201.100] [59.500 114.500 71.500 126.000] [70.000 161.100 71.200 162.500] [74.000 168.300 75.950 170.000] [83.800 171.650 86.300 175.250] [86.100 169.350 88.600 172.950] [88.400 167.550 90.400 170.650] [90.200 164.000 93.200 169.250] [91.750 152.450 92.950 155.350]
+out items: base 11346, new 11318; only base 37 ({'via': 5, 'segment': 31, 'zone': 1}), only new 9 ({'segment': 8, 'zone': 1})
+footprints and graphics (whole): only base 17 ({'footprint': 17}), only new 17 ({'footprint': 17})
+   only base: footprint R122
+   only base: footprint U1405
+   only base: footprint R1431
+   only base: footprint C1435
+   only base: footprint R1430
+   only base: footprint C1436
+   only base: footprint C132
+   only base: footprint C134
+   only base: footprint C721
+   only base: footprint C1474
+   only new: footprint R122
+   only new: footprint U1405
+   only new: footprint R1431
+   only new: footprint C1435
+   only new: footprint R1430
+   only new: footprint C1436
+   only new: footprint C132
+   only new: footprint C134
+   only new: footprint C721
+   only new: footprint C1474
+out zones with the same outline: 435; of them with a different fill: 1
+   fill differs: +3V3 In4.Cu (net +3V3)
+nets that cross a box edge: +2V5_CML +2V5_SMP +3V3 +3V3_DLY +3V3_PLL +3V3_RF +5V_HEAT CLK_S0_N DLY_IN_N DLY_IN_P DLY_LDO_NR DLY_OUT_N DLY_OUT_P DREF_CRMS DREF_DECL FFQB_B G0_MUX_P G1_D G1_VT GND GNSS_EN HEAT3_S4 HEAT4_S3 LOOP0_N LOOP0_P Net-(C3401-Pad2) Net-(C3403-Pad2) Net-(C3405-Pad2) Net-(U102-CPout) Net-(U102-RFoutAM) Net-(U102-RFoutAP) Net-(U103-CLK) Net-(U103-CLK_N) Net-(U103-Q2) Net-(U103-Q2_N) Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) Net-(U104-OUT3_N) Net-(U104-OUT3_P) Net-(U501B-+) PMCU_SCL PMCU_SDA PPS_GPSDO REF_FILTA REF_INM REF_MON_N REF_MON_P RFOUTB_N RFOUTB_P ROW_BC_IN ROW_BD_IN RX2_N RX2_P RX_SEL SMP_FBPG SM_D SM_DB SM_VT SPI_SCK SQ_N SQ_P TX_EN
+INTENDED REMOVALS (a released net's base copper outside the boxes, --release): 17 items of 1 nets
+  released  SMP_FBPG                           only base  17 ({'segment': 17}; 58.7 mm of track)
+  crossing  +2V5_CML                           only base   4, only new   0
+      base segment B.Cu (85.9393, 165.2607)-(85.5607, 165.6393) w 0.800
+      base segment B.Cu (84.5000, 168.2000)-(84.5000, 170.8000) w 0.800
+      base segment B.Cu (85.5607, 165.6393)-(84.5000, 166.7000) w 0.800
+      base segment B.Cu (84.5000, 166.7000)-(84.5000, 168.2000) w 0.800
+  crossing  +2V5_SMP                           only base   4, only new   0
+      base via (58.9000, 116.1000)
+      base via (80.9000, 152.6000)
+      base segment In2.Cu (63.7000, 113.2000)-(64.7000, 114.2000) w 0.150
+      base segment In4.Cu (70.8393, 200.7393)-(71.9000, 201.8000) w 1.500
+  crossing  +3V3_PLL                           only base   2, only new   0
+      base segment F.Cu (73.6250, 172.2500)-(73.9250, 172.2808) w 0.150
+      base segment F.Cu (74.4250, 174.2500)-(74.4895, 174.2898) w 0.150
+  crossing  +3V3_RF                            only base   0, only new   1
+      new segment B.Cu (72.7000, 194.5000)-(72.9250, 194.5000) w 1.200
+  crossing  CLK_S0_N                           only base   0, only new   1
+      new segment F.Cu (70.8500, 157.0750)-(70.8500, 156.4750) w 0.200
+  crossing  HEAT3_S4                           only base   5, only new   0
+      base via (78.0000, 200.3000)
+      base via (78.0000, 199.6000)
+      base segment B.Cu (78.0000, 199.6000)-(78.0000, 200.3000) w 0.600
+      base segment In2.Cu (78.0000, 199.6000)-(78.0000, 200.3000) w 0.600
+      base segment In2.Cu (77.8000, 199.6000)-(78.0000, 199.6000) w 0.600
+  crossing  SPI_SCK                            only base   2, only new   0
+      base segment F.Cu (73.6250, 171.7500)-(74.5500, 171.7734) w 0.150
+      base segment F.Cu (74.4190, 171.7500)-(74.5368, 171.7021) w 0.150
+  crossing  REF_INM                            only base   0, only new   1
+      new segment F.Cu (75.1000, 190.2000)-(75.0000, 190.2000) w 0.200
+  crossing  GND                                only base   1, only new   5
+      base via (72.2655, 116.2005)
+      new segment F.Cu (70.9000, 199.9000)-(71.1000, 200.1000) w 0.250
+      new segment F.Cu (84.7500, 154.2500)-(84.7500, 154.1980) w 0.150
+      new segment B.Cu (70.8082, 159.4131)-(70.6000, 159.0000) w 0.250
+      new segment B.Cu (70.6000, 157.7350)-(70.6000, 157.8850) w 0.250
+      new segment B.Cu (70.6000, 158.3395)-(70.6000, 159.0000) w 0.250
+  crossing  Net-(U102-CPout)                   only base   1, only new   0
+      base segment F.Cu (74.4250, 173.7500)-(74.6024, 173.8468) w 0.150
+  crossing  zone:+3V3_RF                       only base   1, only new   1
+      base zone +3V3_RF In4.Cu 5
+      new zone +3V3_RF In4.Cu 4
+in items (meeting a box): base {'segment': 965, 'via': 169, 'zone': 172}, new {'segment': 1096, 'via': 176, 'zone': 196}
+VIOLATIONS (out items of nets that do not cross a box edge): 0

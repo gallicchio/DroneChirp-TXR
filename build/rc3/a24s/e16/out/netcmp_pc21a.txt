@@ -1,0 +1,18 @@
+targets (e16): +3V3 +3V3_RF LOOP0_T_N LOOP0_T_P LOOP1_T_N LOOP1_T_P RX_SEL G0_LDUM_N G0_LDUM_P G1_LDUM_N G1_LDUM_P GND
+base: 417 nets in pieces, 755 links; variant: 418 nets, 755 links
+  target +3V3                 4 ->   4  as planned
+  target +3V3_RF              2 ->   1  better
+  target LOOP0_T_N            0 ->   0  as planned
+  target LOOP0_T_P            0 ->   0  as planned
+  target LOOP1_T_N            0 ->   0  as planned
+  target LOOP1_T_P            0 ->   0  as planned
+  target RX_SEL               3 ->   3  as planned
+  target G0_LDUM_N            0 ->   0  as planned
+  target G0_LDUM_P            0 ->   0  as planned
+  target G1_LDUM_N            0 ->   0  as planned
+  target G1_LDUM_P            0 ->   0  as planned
+  target GND                 16 ->  16  as planned
+newly in pieces: 1 +3V3_PLL 1
+worse (already in pieces): 0 
+better: 1 +3V3_RF 2->1
+(c) FAIL

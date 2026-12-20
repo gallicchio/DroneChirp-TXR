@@ -7560,3 +7560,23 @@ Agent 24.
 - **Its open question, answered here for the resume:** E21 uses the E21 table (gen11/timing_corridors_e21.json
   64932173, patch e21_timing_corridors_v11b 08b8feac), not the t5 table.
 - State is in e20/HANDOFF.md.
+
+## 2026-12-19 23:46 - Agent 24 paused; test 1 PASS; E21 pre-check clean except +3V3_PLL; the cleanup deleted e13i/runs by mistake
+
+Agent 24 (e16/out/pause_results.txt, pc21a_result.txt, holes_p5m.txt; E16_HANDOFF.md 07a8d303).
+- **Test 1 (p1j) on v11b's final md5:** "items: A 14149, B 14149 only in A: 0 items; only in B: 0 items". PASS.
+  Test 2 is not run; its cfg is t2v11b_noboxes.json 7b801db7.
+- **E21 pre-check (pc21a, corridors on, nothing else):**
+  - The CML-W jumper is laid; its via moved to (23.80, 53.70). +2V5_CML is whole at the KiCad level.
+  - All 13 corridors and crossings are held for the power and plan passes.
+  - All 16 refused items re-laid. LOOP1's +3V3 and G0_INJ's items stay within 3 mm; +3V3_RF and DCLK_DECL went
+    further, both whole.
+  - **One net newly in pieces: +3V3_PLL** (R418.1's tap walled in, by DCLK_DECL). This is likely a knock-on of GEN
+    INJ1 box 0 refusing DCLK_DECL's base track. To rule on at the resume.
+- **p5m (information only):** 1 broken net, +2V5_SMP (2 -> 3). Q2 and Q2_N are whole.
+- **The coordinator's error.** The disk cleanup's git clean on build/rc3/a24s/e13 also removed build/rc3/a24s/e13i/runs/,
+  because git matched the pathspec by string prefix. That folder held the base plan board ff206d00, on the keep list.
+  - Recovery:
+    - the owner's unison backup, if restored before the next sync;
+    - otherwise p1j's board, which is item-identical to ff206d00 (test 1), or a rebuild with the tracked e13i/run.sh.
+  - e9c's ignored files went the same way.

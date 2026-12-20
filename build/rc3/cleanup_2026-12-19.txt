@@ -702,3 +702,10 @@ build/rc3/a24s/e8
 build/rc3/a24s/e9
 build/rc3/a24s/e10
 build/rc3/a24s/e13
+# ADDENDUM 2026-12-19 23:46 - collateral deletion (the coordinator's error)
+# git clean -ffdX with pathspec "build/rc3/a24s/e13" also removed the ignored build/rc3/a24s/e13i/runs/ (ECP5 base plan
+#   board ff206d00 and its run outputs; e13i was on the KEEP list).
+# "build/rc3/a24s/e9" also removed build/rc3/a24s/e9c's ignored files.
+# Git pathspecs match by string prefix here, not by whole folder name (reproduced in a scratch repo, git 2.53.0).
+# The size totals shown to the owner already included these. Tracked files are untouched.
+# The a23 r10*/r11*/s6* siblings, if any, were old agent-23 work of the approved kind.

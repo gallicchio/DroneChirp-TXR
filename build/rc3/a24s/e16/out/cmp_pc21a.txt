@@ -1,0 +1,84 @@
+items: A 14149, B 14117
+  segment        A   9474  B   9446
+  via            A   2570  B   2566
+only in A: 844 items; only in B: 812 items
+  only A: segment    +1V8_FTDI                                x17
+  only A: segment    +2V5_AUX                                 x5
+  only A: segment    +2V5_CML                                 x5
+  only A: segment    +2V8_GNSS                                x1
+  only A: segment    +3V3                                     x490
+  only A: segment    +3V3_PLL                                 x8
+  only A: segment    +3V3_RF                                  x50
+  only A: segment    +5V                                      x6
+  only A: segment    +5V_HEAT                                 x18
+  only A: segment    /Control: the pMCU, the pod's regulators x1
+  only A: segment    /HEAT1_I                                 x12
+  only A: segment    /HEAT1_SET                               x1
+  only A: segment    /HEAT2_I                                 x10
+  only A: segment    /HEAT3_I                                 x1
+  only A: segment    /Heaters and sensors/HEAT2_S4            x12
+  only A: segment    /Heaters and sensors/HEAT3_S3            x4
+  only A: segment    /Heaters and sensors/HEAT3_S4            x23
+  only A: segment    /SQ2_P                                   x3
+  only A: segment    /Signal: clock, retiming, output chains/ x6
+  only A: segment    /THERM_N                                 x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x12
+  only A: segment    GND                                      x29
+  only A: segment    Net-(C101-Pad1)                          x1
+  only A: via        +2V5_AUX                                 x1
+  only A: via        +2V5_CML                                 x1
+  only A: via        +3V3                                     x54
+  only A: via        +3V3_RF                                  x5
+  only A: via        +5V                                      x3
+  only A: via        +5V_HEAT                                 x3
+  only A: via        /HEAT1_I                                 x2
+  only A: via        /HEAT2_I                                 x2
+  only A: via        /HEAT3_I                                 x2
+  only A: via        /Heaters and sensors/HEAT2_S4            x3
+  only A: via        /Heaters and sensors/HEAT3_S4            x4
+  only A: via        /SQ2_P                                   x1
+  only A: via        /Signal: clock, retiming, output chains/ x1
+  only A: via        GND                                      x16
+  only A: zone       +1V2 In4.Cu                              x1
+  only A: zone       +2V5_CML In4.Cu                          x1
+  only A: zone       +2V5_CML In4.Cu 1                        x1
+  only B: segment    +1V8_FTDI                                x19
+  only B: segment    +2V5_AUX                                 x1
+  only B: segment    +2V5_CML                                 x5
+  only B: segment    +2V8_GNSS                                x3
+  only B: segment    +3V3                                     x440
+  only B: segment    +3V3_PLL                                 x4
+  only B: segment    +3V3_RF                                  x68
+  only B: segment    +5V                                      x6
+  only B: segment    +5V_HEAT                                 x20
+  only B: segment    +VIN_BUCK                                x2
+  only B: segment    /Control: the pMCU, the pod's regulators x1
+  only B: segment    /HEAT1_I                                 x8
+  only B: segment    /HEAT1_SET                               x1
+  only B: segment    /HEAT2_I                                 x7
+  only B: segment    /HEAT3_I                                 x2
+  only B: segment    /HEAT4_I                                 x2
+  only B: segment    /Heaters and sensors/HEAT2_S4            x12
+  only B: segment    /Heaters and sensors/HEAT3_S3            x8
+  only B: segment    /Heaters and sensors/HEAT3_S4            x16
+  only B: segment    /SQ2_P                                   x3
+  only B: segment    /Signal: clock, retiming, output chains/ x5
+  only B: segment    /THERM_N                                 x1
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x24
+  only B: segment    GND                                      x29
+  only B: segment    Net-(U102-VregIN)                        x1
+  only B: via        +2V5_CML                                 x1
+  only B: via        +2V8_GNSS                                x1
+  only B: via        +3V3                                     x46
+  only B: via        +3V3_RF                                  x5
+  only B: via        +5V                                      x3
+  only B: via        +5V_HEAT                                 x3
+  only B: via        +VIN_BUCK                                x1
+  only B: via        /HEAT1_I                                 x3
+  only B: via        /HEAT2_I                                 x2
+  only B: via        /HEAT3_I                                 x2
+  only B: via        /HEAT4_I                                 x1
+  only B: via        /Heaters and sensors/HEAT2_S4            x2
+  only B: via        /Heaters and sensors/HEAT3_S4            x4
+  only B: via        /SQ2_P                                   x1
+  only B: via        /Signal: clock, retiming, output chains/ x1

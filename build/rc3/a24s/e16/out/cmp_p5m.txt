@@ -1,0 +1,85 @@
+items: A 14149, B 14283
+  segment        A   9474  B   9582
+  via            A   2570  B   2572
+  zone           A    608  B    632
+only in A: 566 items; only in B: 700 items
+  only A: footprint  +2V5_SMP                                 x4
+  only A: footprint  +3V3_RF                                  x5
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: footprint  GND                                      x1
+  only A: footprint  Net-(U104-IN1_N)                         x1
+  only A: segment    +2V5_CML                                 x39
+  only A: segment    +2V5_SMP                                 x50
+  only A: segment    +3V3                                     x75
+  only A: segment    +3V3_DLY                                 x7
+  only A: segment    +3V3_PLL                                 x19
+  only A: segment    +3V3_RF                                  x54
+  only A: segment    +5V_HEAT                                 x9
+  only A: segment    /Bands: the four-band filter banks and t x1
+  only A: segment    /Bands: the four-band filter banks and t x2
+  only A: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only A: segment    /Heaters and sensors/HEAT3_S4            x15
+  only A: segment    /Heaters and sensors/HEAT4_S3            x1
+  only A: segment    /REF_FILTA                               x1
+  only A: segment    /SPI_SCK                                 x2
+  only A: segment    /SQ2_P                                   x4
+  only A: segment    /SQ_P                                    x3
+  only A: segment    /Signal: clock, retiming, output chains/ x2
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Signal: clock, retiming, output chains/ x7
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Signal: clock, retiming, output chains/ x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x2
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x14
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x7
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x1
+  only A: segment    /Telemetry: the fifth sampler, REF_MON,  x17
+  only B: footprint  +2V5_SMP                                 x4
+  only B: footprint  +3V3_RF                                  x5
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: footprint  /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: footprint  GND                                      x1
+  only B: footprint  Net-(U104-IN1_N)                         x1
+  only B: segment    +2V5_CML                                 x36
+  only B: segment    +2V5_SMP                                 x52
+  only B: segment    +3V3                                     x93
+  only B: segment    +3V3_DLY                                 x6
+  only B: segment    +3V3_PLL                                 x22
+  only B: segment    +3V3_RF                                  x63
+  only B: segment    +5V_HEAT                                 x10
+  only B: segment    /Bands: the four-band filter banks and t x2
+  only B: segment    /Bands: the four-band filter banks and t x4
+  only B: segment    /CLK_S0_N                                x1
+  only B: segment    /GNSS: front ends, samplers, RX muxes/G1 x1
+  only B: segment    /GNSS: front ends, samplers, RX muxes/G1 x2
+  only B: segment    /Heaters and sensors/HEAT3_S4            x16
+  only B: segment    /Heaters and sensors/HEAT4_S3            x2
+  only B: segment    /REF_FILTA                               x2
+  only B: segment    /SPI_SCK                                 x4
+  only B: segment    /SQ2_P                                   x6
+  only B: segment    /SQ_P                                    x6
+  only B: segment    /Signal: clock, retiming, output chains/ x3
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Signal: clock, retiming, output chains/ x10
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Signal: clock, retiming, output chains/ x2
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x1
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x3
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x9
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x2
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x3
+  only B: segment    /Telemetry: the fifth sampler, REF_MON,  x2

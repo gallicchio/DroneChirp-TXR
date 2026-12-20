@@ -1,0 +1,204 @@
+## pc21a (E21 plan pre-check): board d79ab58eeacb, table 64932173
+2026-12-19 23:40:40 end pc21a rc=0 d79ab58eeacb
+2026-12-19 23:40:41 cmp_items pc21a vs ff206d00 rc=1: items: A 14149, B 14117   segment        A   9474  B   9446   via            A   2570  B   2566 
+## IN4 JUMPER lines (run; then the base plan's)
+   IN4 JUMPER CML-W direct (+2V5_CML): CML-E -> CML-W, 0.8 mm wide, B.Cu 37.4 mm In4.Cu 0.3 mm, 2 vias + 1 companions (3 s)
+   IN4 JUMPER CML-C east (+2V5_CML): CML-E -> CML-C, 0.8 mm wide, B.Cu 32.7 mm In4.Cu 0.3 mm, 1 vias + 1 companions (2 s)
+   IN4 JUMPER SMP-N-3 link (+2V5_SMP): NOT LAID: walled in (10968 steps) (0 s)
+   IN4 JUMPER SMP-N-2 link (+2V5_SMP): NOT LAID: walled in (1607 steps) (0 s)
+   IN4 JUMPER RF-A-3 link (+3V3_RF): NOT LAID: walled in (1912 steps) (0 s)
+   IN4 JUMPER RF-A-2 link (+3V3_RF): NOT LAID: walled in (309 steps) (0 s)
+   IN4 JUMPER RF-B-2 link (+3V3_RF): RF-B -> RF-B-2, 1.2 mm wide, B.Cu 2.7 mm, 2 vias + 0 companions (0 s)
+   IN4 JUMPER CML-W direct (+2V5_CML): CML-E -> CML-W, 0.8 mm wide, B.Cu 36.1 mm In4.Cu 0.3 mm, 2 vias + 1 companions (2 s)
+   IN4 JUMPER CML-C east (+2V5_CML): CML-E -> CML-C, 0.8 mm wide, B.Cu 32.7 mm In4.Cu 0.3 mm, 1 vias + 1 companions (2 s)
+   IN4 JUMPER SMP-N-3 link (+2V5_SMP): NOT LAID: walled in (11015 steps) (0 s)
+   IN4 JUMPER SMP-N-2 link (+2V5_SMP): NOT LAID: walled in (1607 steps) (0 s)
+   IN4 JUMPER RF-A-3 link (+3V3_RF): NOT LAID: walled in (1912 steps) (0 s)
+   IN4 JUMPER RF-A-2 link (+3V3_RF): NOT LAID: walled in (309 steps) (0 s)
+   IN4 JUMPER RF-B-2 link (+3V3_RF): RF-B -> RF-B-2, 1.2 mm wide, B.Cu 2.7 mm, 2 vias + 0 companions (0 s)
+## hold lines for the power and plan passes
+copper: TIMING CORRIDOR LOOP1: held for the power pass (43 lines)
+copper: TIMING CORRIDOR SQ_N: held for the power pass (17 lines)
+copper: TIMING CORRIDOR CLK_SM: held for the power pass (11 lines)
+copper: TIMING CORRIDOR GEN LOOP0 box 0: held for the power pass (16 lines)
+copper: TIMING CORRIDOR GEN LOOP1 box 11: held for the power pass (2 lines)
+copper: TIMING CORRIDOR GEN SQ box 3: held for the power pass (2 lines)
+copper: TIMING CORRIDOR GEN CLK_SM box 0: held for the power pass (10 lines)
+copper: TIMING CORRIDOR GEN CLK_SM box 6: held for the power pass (1 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 0: held for the power pass (45 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 2: held for the power pass (23 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 12: held for the power pass (3 lines)
+copper: TIMING CORRIDOR GEN INJ0 box 0: held for the power pass (58 lines)
+copper: TIMING CROSSING HEAT3_S4 west of Q2 lane 1: held for the power pass (17 lines)
+copper: TIMING CORRIDOR LOOP1: held for the plan pass (43 lines)
+copper: TIMING CORRIDOR SQ_N: held for the plan pass (17 lines)
+copper: TIMING CORRIDOR CLK_SM: held for the plan pass (11 lines)
+copper: TIMING CORRIDOR GEN LOOP0 box 0: held for the plan pass (16 lines)
+copper: TIMING CORRIDOR GEN LOOP1 box 11: held for the plan pass (2 lines)
+copper: TIMING CORRIDOR GEN SQ box 3: held for the plan pass (2 lines)
+copper: TIMING CORRIDOR GEN CLK_SM box 0: held for the plan pass (10 lines)
+copper: TIMING CORRIDOR GEN CLK_SM box 6: held for the plan pass (1 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 0: held for the plan pass (45 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 2: held for the plan pass (23 lines)
+copper: TIMING CORRIDOR GEN INJ1 box 12: held for the plan pass (3 lines)
+copper: TIMING CORRIDOR GEN INJ0 box 0: held for the plan pass (58 lines)
+copper: TIMING CROSSING HEAT3_S4 west of Q2 lane 1: held for the plan pass (17 lines)
+## NOT JOINED / LEFT DANGLING / refused (router level)
+copper: IN4 PLAN in4_plan_v6.json: 17 polygons for 5 rails (+2V5_CML +2V5_SMP +3V3_DLY +3V3_PLL +3V3_RF), 12 spines; 0 refused
+copper: rev B's GNSS chains, D feeds and clock legs: 509 segments, 174 vias; 0 refused
+   PIN VIA REFUSED: U1304.11: no spot within 1.3 mm
+   PIN VIA REFUSED: U1311.11: no spot within 1.3 mm
+   PIN VIA REFUSED: U1202.7: no spot within 1.3 mm
+   PIN VIA REFUSED: R814.1: no spot within 1.3 mm
+   CLU LINE REFUSED: Net-(U104-OUT1_N) on In5.Cu: via GND
+   CLU LINE REFUSED: Net-(U104-OUT1_P) on In5.Cu: via GND
+   CLU GND VIA REFUSED (34.25, 83.00)
+   CLU GND VIA REFUSED (41.12, 81.88)
+copper: 20 planned lanes laid, 0 refused (gen/lanes.json)
+   WALL ESCAPE REFUSED: R119.2 (Net-(U104-VAC_REF0)): the via spot
+   WALL ESCAPE REFUSED: U1303.9 (ISNS_5V_BUCK): the via spot
+   WALL ESCAPE REFUSED: U411.2 (ISNS_GNSS): the via spot
+   WALL ESCAPE REFUSED: R1435.2 (ADC_FTUNE): the via spot
+   WALL ESCAPE REFUSED: R107.1 (SQ_N): the via spot
+   WALL ESCAPE REFUSED: U101.10 (SQ_N): the via spot
+   CLU GND VIA REFUSED (34.25, 83.00)
+   CLU GND VIA REFUSED (41.12, 81.88)
+   ROW VIA REFUSED: C503.2 at (42.31, 91.73): track +3V3_RF, via +3V3_RF
+   ROW VIA REFUSED: C506.1 at (38.66, 102.53): the via spot
+   ROW VIA REFUSED: C506.2 at (37.69, 102.53): the via spot
+   ROW VIA REFUSED: C509.2 at (42.31, 102.53): the via spot
+   ROW VIA REFUSED: C517.1 at (38.66, 91.73): the via spot
+   ROW VIA REFUSED: C517.2 at (37.69, 91.73): via DREF_VINM
+copper: the bridge width step: 0 In2 50 ohm segments over a slot bridge widened to 0.28 mm, 0 refused (BRIDGE WIDTH STEP REFUSED)
+## measure rc=0
+23:42:42 pc21a pieces rc=3
+23:42:44 pc21a four rc=0
+## netcmp rc=1
+targets (e16): +3V3 +3V3_RF LOOP0_T_N LOOP0_T_P LOOP1_T_N LOOP1_T_P RX_SEL G0_LDUM_N G0_LDUM_P G1_LDUM_N G1_LDUM_P GND
+base: 417 nets in pieces, 755 links; variant: 418 nets, 755 links
+  target +3V3                 4 ->   4  as planned
+  target +3V3_RF              2 ->   1  better
+  target LOOP0_T_N            0 ->   0  as planned
+  target LOOP0_T_P            0 ->   0  as planned
+  target LOOP1_T_N            0 ->   0  as planned
+  target LOOP1_T_P            0 ->   0  as planned
+  target RX_SEL               3 ->   3  as planned
+  target G0_LDUM_N            0 ->   0  as planned
+  target G0_LDUM_P            0 ->   0  as planned
+  target G1_LDUM_N            0 ->   0  as planned
+  target G1_LDUM_P            0 ->   0  as planned
+  target GND                 16 ->  16  as planned
+newly in pieces: 1 +3V3_PLL 1
+worse (already in pieces): 0 
+better: 1 +3V3_RF 2->1
+(c) FAIL
+KiCad level: +2V5_CML links base 0 run 0
+newly in pieces (1): +3V3_PLL:1
+in more pieces (0): none
+fewer pieces (1): +3V3_RF:1<2
+links: base 755 run 755; nets in pieces: base 417 run 418
+pieces summary rc=0
+## relay.py (corrbox's refused items on ff206d00, in the run)
+relay: 16 refused items on the base (corrbox_e21b_base.txt), looked up in /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/pc21a/DroneChirp-ECP5.kicad_pcb
+   +3V3       track B.Cu    (56.26,58.96)-(58.44,61.14) [LOOP1]: gone
+   +3V3       track B.Cu    (58.44,61.14)-(59.50,62.20) [LOOP1]: gone
+   +3V3       track B.Cu    (59.50,62.20)-(59.50,64.50) [LOOP1]: gone
+   +3V3       track B.Cu    (59.50,64.50)-(61.40,66.40) [LOOP1]: gone
+   +3V3_RF    track In2.Cu  (68.50,61.60)-(56.70,61.60) [LOOP1]: gone
+   +3V3_RF    via           (44.10,87.70)-(44.10,87.70) [SQ_N]: gone
+   DCLK_DECL  track B.Cu    (44.90,56.50)-(49.50,56.50) [GEN INJ1 box 0]: gone
+   +2V5_CML   via           (25.10,53.70)-(25.10,53.70) [GEN INJ0 box 0]: gone
+   +3V3       track B.Cu    (23.60,56.70)-(23.90,56.40) [GEN INJ0 box 0]: gone
+   +3V3       track B.Cu    (23.60,58.60)-(23.60,56.70) [GEN INJ0 box 0]: gone
+   +3V3       track B.Cu    (23.90,56.40)-(23.90,55.70) [GEN INJ0 box 0]: gone
+   +3V3       via           (22.00,54.80)-(22.00,54.80) [GEN INJ0 box 0]: gone
+   GND        track F.Cu    (23.00,55.70)-(23.40,56.10) [GEN INJ0 box 0]: gone
+   GND        via           (23.40,54.20)-(23.40,54.20) [GEN INJ0 box 0]: gone
+   GND        via           (23.40,56.10)-(23.40,56.10) [GEN INJ0 box 0]: gone
+   GND        via           (24.38,56.77)-(24.38,56.77) [GEN INJ0 box 0]: gone
+== +3V3: 8 refused items gone; within 3.0 mm of them the run has 35 new items (B.Cu 16.18 mm, F.Cu 5.50 mm, In2.Cu 3.12 mm; 6 vias), the base 32 the run lacks (B.Cu 17.51 mm, F.Cu 4.55 mm, In2.Cu 3.10 mm; 1 vias)
+     new  track F.Cu (58.90,64.50)-(59.25,65.11) w0.20
+     new  track F.Cu (57.70,61.60)-(58.90,62.80) w0.20
+     new  track F.Cu (57.70,61.60)-(57.09,61.95) w0.20
+     new  track F.Cu (58.90,64.50)-(58.20,64.50) w0.20
+     new  track F.Cu (58.90,62.80)-(58.90,64.50) w0.20
+     new  via  (58.90,64.50)-(58.90,64.50) w0.45
+     new  via  (57.70,61.60)-(57.70,61.60) w0.45
+     new  via  (57.09,61.95)-(57.09,61.95) w0.45
+     new  via  (58.20,64.50)-(58.20,64.50) w0.45
+     new  via  (59.25,65.11)-(59.25,65.11) w0.45
+     new  via  (58.16,62.06)-(58.16,62.06) w0.45
+     new  track B.Cu (22.10,55.00)-(22.10,54.80) w0.20
+     new  track B.Cu (25.70,60.40)-(25.90,60.40) w0.20
+     new  track B.Cu (22.50,55.50)-(22.10,55.10) w0.25
+     new  track B.Cu (61.10,66.10)-(61.40,66.40) w0.20
+     new  track B.Cu (54.10,57.10)-(53.00,57.10) w0.20
+     new  track B.Cu (57.70,61.60)-(57.09,61.95) w0.20
+     new  track B.Cu (56.26,58.96)-(56.64,59.34) w0.20
+     new  track B.Cu (56.64,59.34)-(57.70,60.40) w0.20
+     new  track B.Cu (22.10,54.80)-(22.00,54.70) w0.25
+     new  track B.Cu (60.50,66.10)-(61.10,66.10) w0.20
+     new  track B.Cu (25.90,60.40)-(26.40,60.40) w0.20
+     new  track B.Cu (58.90,64.50)-(59.25,65.11) w0.20
+     new  track B.Cu (58.90,64.50)-(58.20,64.50) w0.20
+     new  track B.Cu (57.70,61.60)-(58.16,62.06) w0.20
+     new  track B.Cu (22.80,55.60)-(22.50,55.50) w0.25
+     new  track B.Cu (58.90,64.50)-(60.50,66.10) w0.20
+     new  track B.Cu (22.90,58.10)-(22.90,55.70) w0.15
+     new  track B.Cu (57.70,60.40)-(57.70,61.60) w0.20
+     new  track B.Cu (22.10,55.10)-(22.10,54.80) w0.25
+== +3V3_RF: 2 refused items gone; within 3.0 mm of them the run has 2 new items (B.Cu 2.32 mm; 0 vias), the base 15 the run lacks (B.Cu 2.81 mm, In2.Cu 15.53 mm, In4.Cu 5.62 mm; 3 vias)
+     new  track B.Cu (71.00,60.90)-(70.90,61.10) w0.15
+     new  track B.Cu (71.00,60.90)-(71.00,58.80) w0.20
+== DCLK_DECL: 1 refused items gone; within 3.0 mm of them the run has 0 new items (0 vias), the base 6 the run lacks (B.Cu 13.83 mm; 0 vias)
+== +2V5_CML: 1 refused items gone; within 3.0 mm of them the run has 3 new items (B.Cu 5.70 mm; 1 vias), the base 3 the run lacks (B.Cu 4.40 mm; 1 vias)
+     new  via  (23.80,53.70)-(23.80,53.70) w0.45
+     new  track B.Cu (29.50,53.70)-(25.30,53.70) w0.80
+     new  track B.Cu (25.30,53.70)-(23.80,53.70) w0.80
+== GND: 4 refused items gone; within 3.0 mm of them the run has 9 new items (B.Cu 2.15 mm, F.Cu 0.70 mm; 3 vias), the base 11 the run lacks (B.Cu 3.43 mm, F.Cu 1.59 mm; 4 vias)
+     new  track F.Cu (22.80,55.60)-(23.00,55.60) w0.25
+     new  track F.Cu (23.00,55.60)-(23.50,55.60) w0.25
+     new  via  (25.10,59.10)-(25.10,59.10) w0.45
+     new  via  (22.20,54.00)-(22.20,54.00) w0.45
+     new  via  (23.50,55.60)-(23.50,55.60) w0.45
+     new  track B.Cu (25.10,60.40)-(25.10,59.60) w0.25
+     new  track B.Cu (22.80,54.60)-(22.60,54.40) w0.25
+     new  track B.Cu (25.10,59.60)-(25.10,59.10) w0.25
+     new  track B.Cu (22.60,54.40)-(22.20,54.00) w0.25
+relay rc=0
+## netdiff +2V5_CML
++2V5_CML run only: 3 items (1 vias, tracks 5.70 mm)
+   via  (23.80,53.70)-(23.80,53.70) w0.45
+   track B.Cu (29.50,53.70)-(25.30,53.70) w0.80
+   track B.Cu (25.30,53.70)-(23.80,53.70) w0.80
++2V5_CML base only: 3 items (1 vias, tracks 4.40 mm)
+   via  (25.10,53.70)-(25.10,53.70) w0.45
+   track B.Cu (29.50,53.70)-(26.60,53.70) w0.80
+   track B.Cu (26.60,53.70)-(25.10,53.70) w0.80
+netdiff rc=0
+## corrbox of the E21 table on the run (what a held corridor still meets)
+== LOOP1 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: R546.1 0.249
+== SQ_N (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: C101.2 0.180 C501.1 0.169 R181.1 0.216 U101.6 0.175 U101.9 0.175
+== CLK_SM (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN LOOP0 box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN LOOP1 box 11 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN SQ box 3 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN CLK_SM box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN CLK_SM box 6 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ1 box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: C822.2 0.181 R1406.1 0.208 R819.2 0.232
+== GEN INJ1 box 2 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ1 box 12 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+== GEN INJ0 box 0 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: C1451.1 0.240 J702.2 -0.210
+corrbox rc=0
