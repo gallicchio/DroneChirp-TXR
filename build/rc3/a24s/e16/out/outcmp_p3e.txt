@@ -1,0 +1,10 @@
+boards: base /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p3e/DroneChirp-ECP5.kicad_pcb (14188 items); 2 boxes: [37.480 148.826 58.530 170.336] [90.330 148.826 111.035 170.336]
+out items: base 11689, new 11690; only base 0 ({}), only new 1 ({'segment': 1})
+footprints and graphics (whole): only base 0 ({}), only new 0 ({})
+out zones with the same outline: 560; of them with a different fill: 1
+   fill differs: +3V3_PLL In4.Cu (net +3V3_PLL)
+nets that cross a box edge: +2V5_CML +2V5_SMP +3V3 +3V3_DLY +3V3_RF +5V FF_NTC_A_N FF_NTC_B_P GND HEAT1_I HEAT4_I HEAT4_S3 HEAT4_S4 Net-(L390-Pad1) Net-(Q504-D) ROW_AA_IN ROW_AB_IN ROW_AC_IN ROW_AD_IN ROW_BA_IN ROW_BB_IN ROW_BC_IN ROW_BD_IN TX0_N TX0_P TX1_N TX1_P
+  crossing  +3V3_RF                            only base   0, only new   1
+      new segment B.Cu (90.2000, 149.2300)-(90.2000, 149.4000) w 0.600
+in items (meeting a box): base {'segment': 718, 'via': 197, 'zone': 48}, new {'segment': 755, 'via': 198, 'zone': 48}
+VIOLATIONS (out items of nets that do not cross a box edge): 0

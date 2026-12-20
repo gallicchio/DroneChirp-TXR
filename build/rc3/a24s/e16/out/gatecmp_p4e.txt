@@ -1,0 +1,10 @@
+gate items: base 3 counted + 4 zone; variant 4 counted + 4 zone
+second match (displaced, outside the boxes): boxes (70.89,152.81)-(84.50,168.74) grown by 10 mm
+  only variant [NEW, inside the boxes]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [+3V3] on F.Cu, length 2.6120 mm (81.40,150.20) ; Via [+3V3] on F.Cu - B.Cu (81.50,153.10)
+  only variant [MATCHED to a gone base item, shared copper item: Track [GND] on B.Cu, length 0.5554 mm (70.4960,163.4500)]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45)
+  only base [counted, matched (shared)]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+matched pairs: 1 (shared-item 1, displaced 0)
+  PAIR MATCHED variant: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45)
+       base:    connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       shared:  Track [GND] on B.Cu, length 0.5554 mm (70.4960,163.4500)
+new counted items: 1 -> FAIL

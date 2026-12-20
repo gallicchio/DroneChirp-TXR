@@ -1,5 +1,26 @@
 {
- "_note": "TEST 5 DRAFT (not run): site D + E17 (timing corridors + local-detour cap, both on: DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0). Boxes, KiCad page mm (board frame + (30, 97)): [0] site D (every e14_siteD_place pad + 1.5 mm, as test 4); [1] Q2 lane 1, [2] LOOP1, [3] SQ_N, [4] CLK_SM: each corridor's own box from timing_corridors.json c06202ca; [5] U1419 (TPS7A94) with R1402/R1403, SMP_FBPG and ISNS_SMP released (ISNS_SMP's 10 pads all lie in the box: refused as a dangling cut otherwise, p6a)",
+ "_env": {
+  "DRONECHIRP_LOCAL_DETOUR": "4.0",
+  "DRONECHIRP_LOCAL_PLAN": "this file",
+  "DRONECHIRP_TIMING_CORRIDORS": "1",
+  "DRONECHIRP_TIMING_CORRIDOR_FILE": "unset: the tree's gen/timing_corridors.json c06202ca"
+ },
+ "_growth": [
+  {
+   "added": [
+    79.775,
+    148.6,
+    83.225,
+    154.825
+   ],
+   "box": 0,
+   "note": "carried from test 4 (cfg/t4v10_siteD_g1.json); box [6] is box [0]'s growth",
+   "reason": "test 4 p4c/p4e (b): held +3V3 F.Cu cut piece (81.40,150.20)-(81.40,152.812) w0.2, cut at box 0's north edge, ends 0.305 mm from the in-box +3V3 via (81.50,153.10) laid by plan_and_route; the 0.02 mm overlap made the router count them joined, so the base's join (81.40,152.90)-(81.50,153.10) was not laid again: connection width 0.1108 mm.  Growth = the track and the via's extent plus 1.5 mm, as a second rectangle of box 0 (one growth for this defect)",
+   "rule": "(i), coordinator 2026-12-19"
+  }
+ ],
+ "_note": "TEST 5 DRAFT (not run): site D + E17 (timing corridors + local-detour cap, both on: DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0). Boxes, KiCad page mm (board frame + (30, 97)): [0] site D (every e14_siteD_place pad + 1.5 mm, as test 4); [1] Q2 lane 1, [2] LOOP1, [3] SQ_N, [4] CLK_SM: each corridor's own box from timing_corridors.json c06202ca; [5] U1419 (TPS7A94) with R1402/R1403, SMP_FBPG and ISNS_SMP released (ISNS_SMP's 10 pads all lie in the box: refused as a dangling cut otherwise, p6a); [6] box [0]'s one growth from test 4 by rule (i) (see _growth)",
+ "_tree": "v10 (e16_local_v10.patch ada0e294) + e14_siteD_place, e14_siteD_in4, e14_siteD_in4_corner (0c3cb901), e14_siteD_gen2 + e17_corridors_draft_on_e16.patch aa737ef0 (= 914e31c1 rebased past LP.finish, same +/- lines) + e17_local_detour_draft.patch 09c9fffe",
  "boxes": [
   [
    70.885,
@@ -36,6 +57,12 @@
    114.5,
    71.5,
    126.0
+  ],
+  [
+   79.775,
+   148.6,
+   83.225,
+   154.825
   ]
  ],
  "code_md5": "beefeca70fe0bb4c583b4ef79788a43b",

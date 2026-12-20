@@ -1,0 +1,40 @@
+{
+ "rows": [
+  {
+   "net": "+3V3_RF",
+   "crosses": true,
+   "only_base": 0,
+   "only_new": 1
+  }
+ ],
+ "violations": 0,
+ "cross": [
+  "+2V5_CML",
+  "+2V5_SMP",
+  "+3V3",
+  "+3V3_DLY",
+  "+3V3_RF",
+  "+5V",
+  "/Bands: the four-band filter banks and their switches/ROW_AA_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_AB_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_AC_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_AD_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BA_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BB_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BC_IN",
+  "/Bands: the four-band filter banks and their switches/ROW_BD_IN",
+  "/FF_NTC_A_N",
+  "/FF_NTC_B_P",
+  "/HEAT1_I",
+  "/HEAT4_I",
+  "/Heaters and sensors/HEAT4_S3",
+  "/Heaters and sensors/HEAT4_S4",
+  "/TX0_N",
+  "/TX0_P",
+  "/TX1_N",
+  "/TX1_P",
+  "GND",
+  "Net-(L390-Pad1)",
+  "Net-(Q504-D)"
+ ]
+}

@@ -6915,3 +6915,51 @@ Agent 25.
   5. The batch's targets (U1405.14, U1404.14, U303.14, AIN3) are joined on at least 2 of 3 seeds.
   - If only 3 fails, seeds 7-9 run before the ruling.
 - **Who:** agent 25 combines the E16 and E19 patches in a scratch tree after REF_MON is settled.
+
+## 2026-12-19 17:59 - E16 v10: tests 1-2 equal; test 3's neck is a same-net graze (step 6, a general repair); test 4 needs C1437.1; test 5's pass rule
+
+Agent 24. e16_local_v10.patch (ada0e294; localplan 265c8ea2).
+- **Tests 1 and 2:** p1e and p2e: "items: A 14149, B 14149 only in A: 0 items; only in B: 0 items".
+
+**Test 3** (p3e, v10 plus the dogleg). Every result is as p3c:
+- locality 0 violations; (c) PASS; pairgap 0;
+- 475 MISMATCH rows above the floor, 456 of them +3V3 re-lays by rail_pass and plan_and_route that containment
+  stops;
+- **(b):** 1 new item, connection_width 0.1146 mm at U412.16 (+3V3_RF B.Cu).
+- **Cause:** route_power's track ended on a plan_and_route via. gen/tidy.py:569 removed the via as dangling, and
+  the track was left joining U412.16, its own net, by a 0.03 mm graze of the pad's corner. All copper within 1.5 mm
+  is new, so this is rule (ii).
+- **Ruled:** a same-net graze neck, the step-6 class. The fix is general: a gated graze repair after tidy
+  (DRONECHIRP_GRAZE_REPAIR), assigned to agent 25 as step 6 part 1. Test 3's (b) passes once the repair, applied to
+  p3e's board, removes the item and worsens nothing.
+
+**Test 4** (p4e, v10 plus the site D patches):
+- locality 0 violations; (c) PASS (+3V3_RF 2 -> 1, DLY_OUT whole); pairgap 0, with e14e's OUT0/OUT3 run gone;
+- DCLK_DECL 7.16 mm with 0 vias; the 5 GHz path 1.75 mm;
+- **(b):** 1 new item: a held +3V3 F.Cu run cut at box 0's edge, 0.305 mm from a new via. Rule (i): box 0 grows
+  once (cfg t4v10_siteD_g1.json e668a0be); p4f re-runs it.
+- **Missed: C1437.1 is not joined.** Site D's RF-A-2 jumper is walled in by the held DLY_OUT lane's vias. Site D's
+  join assumed re-laid lanes.
+- **Ruled:** lanes stay held whole. The site D patches are now agent 24's to fix in a copy (agent 23 is done). The
+  cause is found first, then a data-only fix with lane_guard and reach checks.
+
+**Test 5** (site D plus E17, flags on, under containment; cfg t5_siteD_e17.json):
+- **Prerequisites:** p1f and p2f (the E17-installed code, flags off) equal to the base, and C1437.1's fix in.
+- **Boxes:** site D, the four corridor boxes, U1419's box, and box 0's growth. SMP_FBPG and ISNS_SMP are released.
+- **Plan rule:**
+  - (a) 0 violations, 0 changed or gone, 0 new outside; LEFT DANGLING only the 2 stale hook +3V3 pieces;
+  - (b) 0 new, with rules (i)/(ii) once each;
+  - (c) 0 newly in pieces, except SMP_FBPG with at most 1 router join;
+  - (d) four.py as the base; (e) no new blocker; no corridor refused by held copper;
+  - pairgap 0; all 20 lanes held whole;
+  - E14's targets including C1437.1, where a miss is a FAIL.
+- **Routed rule, seeds 4-6, against the batch's same seed:**
+  - route_drc_gate 0 on every seed;
+  - Q2 lane 1's In2 within 10 mm of E11's 84.2 mm, and its lane match passing after tuning, on at least 2 of 3;
+  - LOOP1 vias at most E11's and pair_skew passing, on at least 2 of 3;
+  - SQ_N's R181.2 joined on at least 2 of 3;
+  - no timing row newly failing or more than 5 ps worse;
+  - pairgap: no new run;
+  - SMP_FBPG at most 26.6 mm on every seed;
+  - E14's targets joined after routing, and AIN3 on at least 2 of 3;
+  - median links at most 159 and nets at most 105. If only this fails, seeds 7-9 run before the ruling.

@@ -1,0 +1,5 @@
+gate items: base 3 counted + 4 zone; variant 4 counted + 4 zone
+second match (displaced, outside the boxes): boxes (37.48,148.83)-(58.53,170.34) (90.33,148.83)-(111.03,170.34) grown by 10 mm
+  only variant [NEW, inside the boxes]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Pad 16 [+3V3_RF] of U412 on B.Cu (42.19,156.50) ; Track [+3V3_RF] on B.Cu, length 0.9899 mm (41.40,156.30)
+matched pairs: 0 (shared-item 0, displaced 0)
+new counted items: 1 -> FAIL
