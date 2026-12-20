@@ -13162,3 +13162,9 @@ thing to watch, under a stopping rule.
     SWCLK or S_RX_SEL.
   - fr5j (0 stacked vias, plan_drc 0) is the main line, with seeds 509/510 running.
   - The rule is applied to each round's finished boards.
+
+## 2026-12-19 23:21 - Owner prompt
+"When the running processes come back, stop and wait until Tuesday at 2pm. This is to save tokens until my plan resets."
+- Agents 24 and 25 told: finish the jobs already running (p1j test 1, pc21a, p5m), start nothing new, write handoff
+  notes, send one short report, then stop.
+- Resume is scheduled for Tuesday 2026-12-22 14:00 PST (a session-only one-shot).
