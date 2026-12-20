@@ -7475,3 +7475,44 @@ sd11's routes is ceb12afe.
 3. **Counted gate items:** no more than the batch's same seed; 0 in the repaired classes (a neck under 0.15 mm, under
    w/2 on a non-fast net, U103's EP tie); the rest listed with their causes.
 4. **LANE GUARD:** gates on the carve line. The rail-pour count is reported against the batch (E18).
+
+## 2026-12-19 22:54 - judge21, E21's pass rule, is set (with the pairgap clause); E21's corridor table; the G0_INJ corridor
+
+Agent 24. e16/seeds/judge21.py b9c41f50, before the pairgap edit; collect21.sh 23c51866; gateclass.py 601765b4;
+epaudit_e20.py 740e19cb.
+- It exits 0 PASS, 1 FAIL or 2 INCOMPLETE.
+- **Dry run on t5 s4-s6:** INCOMPLETE, because t5 has no corridor hold lines. That is correct: a check with no input
+  refuses.
+- With --show, 17 criteria fail, as expected for contained test 5.
+
+**The rule, judged on seeds 4-6 against the batch's e12 s4-s6:**
+- **Plan:**
+  - 21 lanes laid, 0 refused; the LANE GUARD carve line;
+  - every table corridor "held" for the power and plan passes;
+  - the IN4 jumpers ruled earlier (+2V5_CML laid and whole; none NOT LAID that the batch laid).
+- **Routed:**
+  - gate 0 on every seed; median links <= 159 and nets <= 105;
+  - counted gate items no more than the batch's same seed, with 0 GRAZE-SCOPE and 0 U103-EP-TIE;
+  - epaudit: no SHORT beyond the ruled exemptions.
+- **Timing:**
+  - LOOP1 PASS 3/3;
+  - Q2 PASS, with P In2 within 10 mm of 84.2;
+  - lane match <= 5.0 ps on 2 of 3;
+  - INJ0 and INJ1 joined, and no more than 5 ps worse than the batch;
+  - SQ_N R181.2 joined on 2 of 3;
+  - SMP_FBPG <= 26.6 mm.
+- **E14:** the six +3V3_RF targets 3/3.
+- **The E6 legs:** WHOLE, from the legs' own lines. Missing lines give INCOMPLETE.
+- **Pairgap (ruled now):**
+  - Counted mm below the batch's same seed.
+  - In the counted pass, no run above -35 dB on a pair E19's router gap covers. A run on an uncovered pair is no
+    worse than the batch's same seed.
+  - In the F/B length-rule pass, no worse than the batch's same seed.
+  - (The batch's router-made -33.8/-33.9 runs and the SerDes -35.0 run are why.)
+- **Unchanged:** E14 3/3, the medians and the lane match. A failure is bisected by flags; the rule is not re-cut.
+  judge21's md5 after the pairgap edit is the set rule.
+
+**E21's corridor table:** timing_corridors 8b0215a2 (the hand-made corridors minus Q2, and the 8 GEN corridors kept,
+because site D's placement is in E21), plus a G0_INJ corridor.
+- The G0_INJ corridor is generated from E11 s4's path, with a one-box cfg round the closure at (25.10, 53.70).
+- It gets corrbox on ff206d00 before E21.

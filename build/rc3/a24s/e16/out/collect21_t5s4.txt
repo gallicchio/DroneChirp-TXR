@@ -1,0 +1,278 @@
+######## t5s4 (s4)  dir /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sde17/DroneChirp-ECP5/build/campaign/e16t5/s4  board e5670c8b  20:25:38 t5s4 pieces rc=3 20:25:38 t5s4 four rc=1 
+nets in pieces 98, links 151 (ratsnest 151); signal 88 nets / 103 links; rail+GND 10 nets / 48 links
+against the plan (417 nets, 755 links): 7 nets worse
+  WORSE +2V5_SMP                               2 ->   4
+  WORSE +3V3                                   4 ->   7
+  WORSE +3V3_RF                                2 ->   3
+  WORSE FT_RTS_N                               0 ->   1
+  WORSE GND                                   16 ->  23
+  WORSE HEAT3_S4                               0 ->   1
+  WORSE WDT_SET0                               0 ->   1
+rails in pieces: +1V0_PHY 1, +1V2_HRX 2, +2V5_SMP 4, +3V3 7, +3V3_DLY 4, +3V3_RF 3, +5V 1, +5V_BUCK 1, +5V_HEAT_BUCK 2, GND 23
+e12_worse exit 0
+## summary
+router: 99 in pieces after the pruning
+router: 99 in pieces after the widening
+router: 320 unused vias and 393 loose tracks removed, 101 rail tracks widened, 51 loose ends swept; 99 in pieces
+DRC: 173 items (22 violations, 151 unconnected, 0 parity); 0 copper pads with no net
+route_drc_gate drc.json: 0 copper shorts, crossings or clearance errors (KiCad's DRC): PASS
+route_drc_gate exit 0
+launch_check --in2: 135 failure(s)
+launch_check --return-vias: 137 fast-net vias in build/campaign/e16t5/s4/DroneChirp-ECP5.kicad_pcb
+launch_check --return-vias: GND VIA UNJOINED: 8; no GND fill on the layer (another net's pour, not a failure): 17
+launch_check --return-vias: 61 failure(s)
+launch_check --gnss-keepout: build/campaign/e16t5/s4/DroneChirp-ECP5.kicad_pcb (DroneChirp-ECP5): 114 fast nets, 1988 segments, 137 vias; GNSS input segments 24 (2 more on inner layers), jacks J701/J801, cans SH702/SH801/SH701/SH8
+launch_check --gnss-keepout: 1 violation(s) on 1 net(s)
+   ANTIPAD SHRUNK: 81 below the target (informational); BELOW FLOOR: 6
+pair_skew FAIL or ERROR rows: 6
+pair_skew exit 1
+lane match (data minus clock at the flip-flops, lane to lane) lane 0 156.3 ps (data 459.0, clock 302.6)  lane 1 54.9 ps (data 887.9, clock 833.0)  mismatch 101.4 ps [81.1, 127.2]  limit 5.0 FAIL
+35 pairs and sums measured; 6 over the limit or not followed: DCU1 TX2 (U1001 W13/W14 to MMCX J1003/J1004); sampler 0 output (U710 Q to mux U711 C0); injection, lane 0 (U201 Q through INJ0 to sampler 
+pair_planes (no plane beside a pair for 2 mm or more): pair_planes exit 0
+lane gate (lanes.json): 33 nets of 20 lanes gated, 4 in pieces; 1 pair lanes with unequal via counts -> FAIL
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SCL   PMCU_SCL                     IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+lane gate, vias: 13 pair lanes, 1 with unequal via counts on their two legs -> FAIL
+dc: 11 PASS, 0 FAIL
+thermal, measured bridges:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.43     3.58      78%   lab zone h -25 %, prop wash; passive path -1.70 0.51, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.71     5.20      74%   lab zone h -25 %, prop wash; delay chip -0.51 2.34, REFCLK bu
+P4    transmit monitor                                 1.50     0.77     1.31      87%   lab zone h +25 %, prop wash; monitor sampler +1.06 1.27, seco
+L     level at the jack, A.D, swing at its bound      0.030   0.0616   0.0847     282%   lab zone h -25 %, hot day; swing -1.98 0.0777, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0199   0.0228        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0135   0.0155     120%   flight zone h +10 %, prop wash; swing -0.04 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0052   0.0057     133%   lab zone h +25 %, hot day; detector -1.78 0.0057
+GATE  placed (build/campaign/e16t5/placement.json): P2f 3.58 ps of 4.6 PASS; Ls 0.0155 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0057 of 0.0043 dB; re
+thermal, wb_r1 width step:
+P2f   chirp vs GNSS with the fold, A.A, lane 0         4.60     2.31     3.47      76%   lab zone h -25 %, prop wash; passive path -1.72 0.52, SAWs -1
+P3    eye, channel A (margin +-21 ps)                  7.00     3.36     4.80      69%   lab zone h -25 %, prop wash; delay chip -0.42 1.95, REFCLK bu
+P4    transmit monitor                                 1.50     0.65     1.22      82%   lab zone h +25 %, prop wash; monitor sampler +0.99 1.18, seco
+L     level at the jack, A.A, swing at its bound      0.030   0.0620   0.0848     283%   lab zone h -25 %, hot day; swing -2.00 0.0784, supply: regula
+Lc    level at the jack, A.A, swing corrected             -   0.0189   0.0216        -   flight zone h +10 %, prop wash; swing less its thermometer +0
+Ls    level at the jack, A.A, swing at its sibling    0.013   0.0125   0.0146     112%   flight zone h +10 %, prop wash; swing -0.04 0.0001, supply: r
+LM    level monitor, channel B                        0.004   0.0050   0.0056     129%   lab zone h +25 %, hot day; detector -1.74 0.0056
+GATE  placed (build/campaign/e16t5/placement.json): P2f 3.47 ps of 4.6 PASS; Ls 0.0146 dB of 0.030 PASS (targets: Ls 0.013, LM 0.0056 of 0.0043 dB; re
+   clock column           25  C:DLY_D6 C:DLY_FTUNE_A C:HEAT3_S4 C:Net-(C507-Pad1) C:Net-(U501B--) L:ATTA_LE L:FF_EN_A L:FF_EN_B L:Net-(Q501-G) L:PLL_CSB L:PLL_MUXOUT L:PLL_SYNC L:PLL_SYSREFREQ L:PMCU_BOOT0 L:SPI_MOSI L:WDT_EN P:DL
+   E face power           12  C:ETH_RXD1 C:HEAT_OFF L:ETH_MDIO P:PHY_TXD1 P:PHY_TXD2 P:PHY_TXD3 P:PWR_ST P:V25_FBPG P:VA_NR P:VCCA_PG R:+5V R:+5V_HEAT_BUCK
+   FPGA W / eMMC / TELEM  10  C:FLASH_IO0 C:WDT_SET0 C:WDT_SET2 P:CFG2 P:F9PA_READY P:FLASH_IO1 P:FLASH_IO2 P:P2C_BIAS P:PPS_F9P_B P:SD_D3_J
+   FPGA N / SDRAM river    9  L:FTDI_RTS_N L:SDRAM_DQ1 L:UART_RX L:UART_TX P:IMU_INT1 P:PHY_RXD3 P:PHY_TXD0 P:PHY_TX_CTL P:SDRAM_DQ2
+   zone banks / RF         8  L:ATTB_LE L:BAND_B_V1 L:DET_CLK L:DET_REF L:Net-(C509-Pad2) P:ADC_VTUNE P:BAND_A_V1 P:BAND_A_V2
+   GNSS strip / FF row     6  C:SNS_SCL C:SNS_SDA L:DET_A P:G0_MQ P:G0_MQB P:G1_INJN
+   cold end                6  C:Net-(U404-FB_PG) C:SS) L:LED_HEAT P:ISNS_DLY R:+3V3_DLY R:GND
+   PHY/RJ45                6  P:PHY_RXD1 P:PHY_RXD2 Pr:MDI0_N Pr:MDI1_P Pr:MDI2_N R:+1V0_PHY
+   FPGA under BGA          5  C:PMCU_SCL C:SPARE3_0 L:PMCU_NRST Pr:TX2_N Pr:TX2_P
+   USB                     4  C:FT_RTS_N L:LED1 P:USB_DP_F P:VBUS
+   FPGA S / SerDes         4  P:PMCU_SDA P:RX_SEL R:+1V2_HRX R:+3V3
+   W power chain           3  L:TRIG_OUT L:VBUS_S R:+5V_BUCK
+copper rules (tools/route_rules_gate.py; rows in rules/rules.txt, holes in pads in rules/order_via_in_pad.txt):
+ep_vias       FAIL 17 of 63 exposed pads and tabs have fewer than 2 vias of their net in them (4 have none)
+gnd_pad_via   FAIL 92 of 1446 ground SMD pads have no ground via within 1.5 mm of their copper (C 39, FL 18, R 16, U 14, SH 3, X 1)
+via_size      FAIL power and ground vias by role: (a) 335 trunk vias in 186 layer changes, 185 under class size, 108 changes on one via, 64 short of the rail's current (3
+netclass      PASS 13 classes; nets by class: Default 728, RF 138, DIFF 86, HS 86, Heater 24, Power 22, MDI 8, Power_VIN 6, Power_5V 6, Core 6, USB 4, Power_Heat 3, GND 1
+layer_marks   PASS 8 of 8 copper layers carry their number; stack-up block present (the file's setup holds a stack-up)
+fiducials     PASS fiducials: 9 front, 3 back (SMD parts: 879 front, 504 back); 0 BGAs and parts at 0.4 mm pitch or less, and 35 at 0.5 mm, without two local ones
+launch_void   PASS 18 coax jack launches; 0 other signal or supply nets have copper inside a launch void (ground tracks listed as information)
+edge          PASS 0 pads of parts other than connectors have copper within 0.5 mm of the outline or a slot; 2 connector and hole pads listed
+fast_via_gnd  FAIL 48 of 137 vias on fast nets (classes DIFF/RF) have no ground via within 1.0 mm (0 of them under a BGA); 13 of these 48 fail the auditor's "within 1.5 m
+fast_se_via   FAIL 103 of 265 vias on fast single-ended nets (HS 265) change reference plane with no ground via within 1.5 mm; 102 keep their reference, 60 change it with
+via_in_pad    LIST 374 holes have an edge inside an SMD pad's copper: 325 in the BGA fields, 49 elsewhere (31 on C, 7 on U, 6 on D, 5 on R); 0 of another net than the pad
+rules gate: 5 of 11 gated rules failing: ep_vias gnd_pad_via via_size fast_via_gnd fast_se_via -> FAIL
+label_check: 36 line(s) of 36 checked, 0 failure(s), 39 note(s)
+label_check failures: 0
+## drc classes
+  unconnected_items                151
+  connection_width                 18
+  track_dangling                   4
+DRC: 173 items (22 violations, 151 unconnected, 0 parity); 0 copper pads with no net
+## plan log (seed)
+159:copper: LANE GUARD (carve): nothing barred for the lanes; In4 over them goes to GND after
+184:copper: 0 planned lanes laid, 0 refused (gen/lanes.json); 20 held whole (DRONECHIRP_LOCAL_PLAN)
+185:copper: LANE GUARD: 38816 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 4160 already a rail's pour (DLY_OUT_N:304 DLY_OUT_P:294 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110 REF_MON_N:1763 REF_MON_P:1354)
+204:   IN4 JUMPER CML-W direct (+2V5_CML): NOT LAID: walled in (32631 steps) (1 s)
+205:   IN4 JUMPER CML-C east (+2V5_CML): NOT LAID: walled in (32631 steps) (1 s)
+206:   IN4 JUMPER SMP-N-3 link (+2V5_SMP): NOT LAID: walled in (9796 steps) (1 s)
+207:   IN4 JUMPER SMP-N-2 link (+2V5_SMP): NOT LAID: walled in (1263 steps) (1 s)
+208:   IN4 JUMPER RF-A-2 link (+3V3_RF): NOT LAID: walled in (5011 steps) (1 s)
+209:   IN4 JUMPER RF-B-2 link (+3V3_RF): NOT LAID: walled in (6790 steps) (1 s)
+2599:   lane match: 370.79 ps -> 0.58 ps (target 1.5, the gate's limit 5.0)
+2600:   lane match: 370.8 -> 0.6 ps
+## plan log (batch s4)
+batch: 99:copper: LANE GUARD (carve): nothing barred for the lanes; In4 over them goes to GND after
+batch: 130:copper: 20 planned lanes laid, 0 refused (gen/lanes.json)
+batch: 131:copper: LANE GUARD: 38819 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 4155 already a rail's pour (DLY_OUT_N:304 DLY_OUT_P:294 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110 REF_MON_N:1761 REF_MON_P:1351)
+batch: 167:   IN4 JUMPER CML-W direct (+2V5_CML): CML-E -> CML-W, 0.8 mm wide, B.Cu 36.1 mm In4.Cu 0.3 mm, 2 vias + 1 companions (3 s)
+batch: 168:   IN4 JUMPER CML-C east (+2V5_CML): CML-E -> CML-C, 0.8 mm wide, B.Cu 32.7 mm In4.Cu 0.3 mm, 1 vias + 1 companions (2 s)
+batch: 169:   IN4 JUMPER SMP-N-3 link (+2V5_SMP): NOT LAID: walled in (11015 steps) (0 s)
+batch: 170:   IN4 JUMPER SMP-N-2 link (+2V5_SMP): NOT LAID: walled in (1607 steps) (0 s)
+batch: 171:   IN4 JUMPER RF-A-3 link (+3V3_RF): NOT LAID: walled in (1912 steps) (0 s)
+batch: 172:   IN4 JUMPER RF-A-2 link (+3V3_RF): NOT LAID: walled in (309 steps) (0 s)
+batch: 173:   IN4 JUMPER RF-B-2 link (+3V3_RF): RF-B -> RF-B-2, 1.2 mm wide, B.Cu 2.7 mm, 2 vias + 0 companions (0 s)
+batch: 2719:   lane match: 578.5 ps -> 95.19 ps (target 1.5, the gate's limit 5.0)
+batch: 2720:   lane match: 578.5 -> 95.2 ps
+## lane gate
+lane gate (lanes.json): 33 nets of 20 lanes gated, 4 in pieces; 1 pair lanes with unequal via counts -> FAIL
+   PMCU_NRST  PMCU_NRST                    IN 2 PIECES (5 pads)
+   PMCU_SCL   PMCU_SCL                     IN 2 PIECES (5 pads)
+   PMCU_SDA   PMCU_SDA                     IN 2 PIECES (5 pads)
+   RX_SEL     RX_SEL                       IN 2 PIECES (6 pads)
+   REF_MON    vias 5 / 6  UNEQUAL; layer changes 6 (the aim is 2)
+lane gate, vias: 13 pair lanes, 1 with unequal via counts on their two legs -> FAIL
+## four
+REF_MON_P            pads 3, copper items naming it 52, links 0: WHOLE
+REF_MON_N            pads 3, copper items naming it 50, links 0: WHOLE
+Net-(U104-OUT3_P)    pads 2, copper items naming it 28, links 0: WHOLE
+Net-(U104-OUT3_N)    pads 2, copper items naming it 34, links 0: WHOLE
+DLY_OUT_P            pads 3, copper items naming it 20, links 0: WHOLE
+DLY_OUT_N            pads 3, copper items naming it 17, links 0: WHOLE
+four rc: 20:25:38 t5s4 four rc=1
+## epaudit (e20 740e19cb, routed board)
+== /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sde17/DroneChirp-ECP5/build/campaign/e16t5/s4/DroneChirp-ECP5.kicad_pcb
+  SHORT FL2401  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (54.52, 182.78) F.Cu
+  SHORT FL2401  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (57.48, 182.78) F.Cu
+  SHORT FL2402  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (54.52, 188.63) F.Cu
+  SHORT FL2402  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (57.48, 188.63) F.Cu
+  SHORT FL3401  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (83.03, 182.78) F.Cu
+  SHORT FL3401  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (85.97, 182.78) F.Cu
+  SHORT FL3402  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (83.03, 188.63) F.Cu
+  SHORT FL3402  LFCV-1450+             3.25 x 1.50  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad 3 (85.97, 188.63) F.Cu
+  SHORT U103    ADCLK944               1.68 x 1.68  vias  0 /  4 (rule 4; 2x2 at 0.80)  pad EP (70.00, 163.70) F.Cu
+  SHORT U104    LMK1D1204              1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (80.00, 162.80) F.Cu
+  SHORT U106    TPS7A9401              1.65 x 2.40  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (67.00, 113.50) F.Cu
+  SHORT U1204   ADS7128                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (61.80, 20.80) B.Cu
+  SHORT U1307   TPS7A9401              1.65 x 2.40  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (85.80, 92.60) F.Cu
+  SHORT U1308   TPS7A9401              1.65 x 2.40  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (93.60, 92.60) F.Cu
+  SHORT U1401   ADCLK944               1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (70.60, 159.00) F.Cu
+  SHORT U1403   NB7V52M                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (79.80, 197.50) B.Cu
+  SHORT U1404   ADL5904                1.60 x 1.60  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (68.25, 185.75) B.Cu
+  SHORT U1405   ADL5904                1.60 x 1.60  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (76.50, 163.15) B.Cu
+  SHORT U1407   ADS7128                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (49.66, 218.10) B.Cu
+  SHORT U1419   TPS7A9401              1.65 x 2.40  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (67.00, 119.00) F.Cu
+  SHORT U203    ADL5904                1.60 x 1.60  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (52.16, 218.10) F.Cu
+  SHORT U303    ADL5904                1.60 x 1.60  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (101.27, 212.10) F.Cu
+  SHORT U404    TPS7A9401              1.65 x 2.40  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (75.00, 114.00) F.Cu
+  SHORT U405    TPS7A9401              1.65 x 2.40  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (82.00, 114.00) F.Cu
+  SHORT U406    TPS7A9401              1.65 x 2.40  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (89.00, 114.00) F.Cu
+  SHORT U710    NB7V52M                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (64.60, 154.00) F.Cu
+  SHORT U810    NB7V52M                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (77.00, 155.60) F.Cu
+  RULE  U105    MC100EP196B            3.10 x 3.10  vias  7 /  9 (rule 4; 3x3 grid)  pad EP (70.00, 220.50) B.Cu
+  RULE  U107    TCA6416A               2.60 x 2.60  vias  8 /  9 (rule 4; 3x3 grid)  pad EP (60.50, 218.50) B.Cu
+  RULE  U1101   RTL8211FI-CG           3.60 x 3.60  vias 12 / 16 (rule 4; 4x4 grid)  pad EP (92.00, 46.80) F.Cu
+  RULE  U407    STM32G071CBU6          5.60 x 5.60  vias 32 / 36 (rule 4; 6x6 grid)  pad 49 (70.00, 208.50) F.Cu
+  EXEMPT J1501   microSD                1.70 x 2.60  vias  0 /  4 (rule 4; 2x2 at 0.80)  pad SH (45.27, 76.45) F.Cu
+  summary: 56 exposed pads on 48 parts: 24 OK, 4 RULE (four or more, under the grid), 1 EXEMPT, 27 SHORT (under four, or one where kept) on 23 parts; vias 294, grid targets 364; 8 smaller paddles / tabs
+epaudit grep exit 0
+## gatecmp (counted gate items, against the batch's same seed)
+gate items: base 3 counted + 9 zone; variant 8 counted + 10 zone
+second match (displaced, outside the boxes): off (no boxes given)
+  only variant [zone, not counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Zone 'GND In4' [GND] on In4.Cu, priority 0 (30.00,17.00)
+  only variant [zone, not counted]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Zone 'GND bottom' [GND] on B.Cu, priority 0 (30.00,17.00)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [+3V3] on B.Cu, length 0.1414 mm (42.40,199.40) ; Track [+3V3] on B.Cu, length 0.3000 mm (42.70,199.40)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [+3V3] on F.Cu, length 0.4243 mm (62.80,206.30) ; Track [+3V3] on F.Cu, length 1.8385 mm (64.60,207.20)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [+3V3] on F.Cu, length 2.6120 mm (81.40,150.20) ; Via [+3V3] on F.Cu - B.Cu (81.50,153.10)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [+3V3] on In5.Cu, length 0.9500 mm (65.30,204.60) ; Via [+3V3] on F.Cu - B.Cu (65.30,203.95)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, senso (74.10,160.60) ; Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detectors, senso (74.10,161.40)
+  only base x1 [zone]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Zone 'GND top' [GND] on F.Cu, priority 0 (30.00,17.00)
+matched pairs: 0 (shared-item 0, displaced 0)
+new counted items: 5 -> FAIL
+gatecmp exit 0
+## gate classes (seeds/gateclass.py 601765b4, gen /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen)
+graze scan (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/stack/gen/graze.py, md5 3f3c0153): 89 grazes, 8 in scope
+   GRAZE SCOPE +3V3 C1510.1 on F.Cu at (46.501, 104.296): neck 0.1348 mm (0.90 w)
+   GRAZE SCOPE +2V5_CML C298.1 on F.Cu at (54.794, 158.381): neck 0.0849 mm (0.57 w)
+   GRAZE SCOPE +3V3 C1088.1 on B.Cu at (56.756, 90.968): neck 0.0473 mm (0.19 w)
+   GRAZE SCOPE /Signal: clock, retiming, output chains/DLY_SETMIN U107.13 on B.Cu at (62.838, 217.197): neck 0.1209 mm (0.81 w)
+   GRAZE SCOPE +3V3 via (65.30, 203.95) on In5.Cu at (65.494, 204.062): neck 0.0351 mm (0.18 w)
+   GRAZE SCOPE +3V3 via (81.50, 153.10) on F.Cu at (81.428, 152.893): neck 0.1043 mm (0.52 w)
+   GRAZE SCOPE +3V3 via (101.80, 197.20) on B.Cu at (101.620, 197.086): neck 0.1449 mm (0.97 w)
+   GRAZE SCOPE /ISNS_3V3 via (88.00, 55.40) on F.Cu at (88.170, 55.502): neck 0.2146 mm (0.48 w)
+U103 EP grown by 0.6 mm: (68.56, 162.26)-(71.44, 165.14)
+   ITEM NECK         connection_width   +3V3 actual 0.1115 | Track [+3V3] on B.Cu, length 0.1414 mm (42.40,199.40) ; Track [+3V3] on B.Cu, length 0.3000 mm (42.70,199.40)
+   ITEM NECK         connection_width   +3V3 actual 0.1115 | Track [+3V3] on F.Cu, length 1.8385 mm (64.60,207.20) ; Track [+3V3] on F.Cu, length 0.4243 mm (62.80,206.30)
+   ITEM GRAZE-SCOPE  connection_width   +3V3 actual 0.1108 | Via [+3V3] on F.Cu - B.Cu (81.50,153.10) ; Track [+3V3] on F.Cu, length 2.6120 mm (81.40,150.20)
+   ITEM GRAZE-SCOPE  connection_width   +2V5_CML actual 0.0876 | Pad 1 [+2V5_CML] of C298 on F.Cu (55.04,158.13) ; Track [+2V5_CML] on F.Cu, length 1.1927 mm (54.30,158.15)
+   ITEM NECK         connection_width   DCLK_DECL actual 0.0932 | Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detect (74.10,161.40) ; Track [/Telemetry: the fifth sampler, REF_MON, Vtune, detect (74.10,160.60)
+   ITEM GRAZE-SCOPE  connection_width   +3V3 actual 0.0444 | Track [+3V3] on In5.Cu, length 0.9500 mm (65.30,204.60) ; Via [+3V3] on F.Cu - B.Cu (65.30,203.95)
+   ITEM GRAZE-SCOPE  connection_width   +3V3 actual 0.0473 | Pad 1 [+3V3] of C1088 on B.Cu (56.49,90.73) ; Track [+3V3] on B.Cu, length 1.1314 mm (56.40,91.50)
+   ITEM U103-EP-TIE  connection_width   GND actual 0.1018 | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45)
+   BATCH connection_width   +2V5_CML actual 0.0876
+   BATCH connection_width   +3V3 actual 0.0473
+   BATCH connection_width   GND actual 0.1018
+gate classes: counted 8 (batch 3); targeted 5 (GRAZE-SCOPE 4, U103-EP-TIE 1); rest NECK 3
+gateclass exit 0
+## targets
+nets 1118 in pieces 98
+  +3V3_RF          KiCad links 3; pieces 4; in the main piece: U1405.5:n U1405.7:n C1437.1:n U1405.14:n U1404.14:y U303.14:y U712.6:n U812.6:n
+  SQ_N             KiCad links 0; pieces 1; in the main piece: R181.2:y
+  Net-(U412-AIN3)  KiCad links 0; pieces 1: C442.1 R440.2 U412.4
+  SMP_FBPG         KiCad links 0; pieces 1: R1402.2 R1403.1 U1419.5
+  ISNS_SMP         KiCad links 0; pieces 1: C1403.1 R1402.1 R1404.2 U1419.10 +3
+  +2V5_CML         KiCad links 0; pieces 1: C126.1 C127.1 C128.1 C129.1 +35
+  +2V5_SMP         KiCad links 4; pieces 5: C1408.1 C1409.1 C1410.1 C1411.1 +24 | R1414.1 R1416.1 | R716.1 | R816.1 | U1420.8 U1420.9
+  GND              KiCad links 23; pieces 24; in the main piece: C732.2:y
+## lengths (q2len: Q2 lane 1; netlen: LOOP1_P, LOOP1_N, SMP_FBPG)
+Net-(U103-Q2)      B.Cu   whole   0.50  in span   0.00
+Net-(U103-Q2)      F.Cu   whole  11.12  in span   4.10
+Net-(U103-Q2)      In2.Cu whole 106.52  in span  10.81
+Net-(U103-Q2_N)    B.Cu   whole   0.47  in span   0.00
+Net-(U103-Q2_N)    F.Cu   whole   4.13  in span   0.00
+Net-(U103-Q2_N)    In2.Cu whole 113.78  in span  18.73
+vias in span: {'Net-(U103-Q2)': 1}
+  LOOP1_P 23.1 mm (B.Cu 19.6 F.Cu 3.5), 1 vias, y 59.6..67.8
+  LOOP1_N 23.1 mm (B.Cu 20.8 F.Cu 2.3), 1 vias, y 59.3..66.4
+  SMP_FBPG 16.4 mm (F.Cu 12.4 In5.Cu 4.0), 2 vias, y 23.0..29.3
+## timing (lane match and the timing nets' pair_skew rows, against the batch's same seed)
+timing rows t5s4 vs e12 s4 (variant | batch same seed)
+  Q0       var  skew    -0.0  P  302.6 N  302.6 ps, vias 2/2, P In2 35.8 mm  PASS
+           bat  skew    -0.0  P  302.6 N  302.6 ps, vias 2/2, P In2 35.8 mm  PASS
+  Q2       var  skew    +0.0  P  833.0 N  833.0 ps, vias 4/2, P In2 106.3 mm  PASS
+           bat  skew    +0.0  P 1029.6 N 1029.6 ps, vias 2/2, P In2 141.4 mm  PASS
+  LOOP0    var  skew    +0.0  P  284.5 N  284.5 ps, vias 1/1  PASS
+           bat  skew    +0.0  P  284.7 N  284.7 ps, vias 1/1  PASS
+  LOOP1    var  skew    -0.0  P  141.8 N  141.8 ps, vias 1/1  PASS
+           bat  skew   -61.9  P  300.7 N  362.6 ps, vias 5/5  FAIL
+  LB0+RX0  var  skew    +1.1  PASS
+           bat  skew    -0.0  PASS
+  LB1+RX1  var  skew    +0.2  PASS
+           bat  skew   -61.8  FAIL
+  SQ       var  skew    +0.9  P   27.5 N   26.6 ps, vias 0/0  PASS
+           bat  skew    +0.7  P   27.5 N   26.8 ps, vias 0/0  UNJOINED R181.2  FAIL
+  CLK_SM   var  skew    +0.3  P  346.3 N  346.0 ps, vias 2/2, P In2 45.2 mm  PASS
+           bat  skew    +0.8  P  328.2 N  327.4 ps, vias 2/2, P In2 42.6 mm  PASS
+  INJ0     var  skew   -75.7  P  220.5 N  296.2 ps, vias 2/5, P In2 8.5 mm  FAIL
+           bat  skew   -55.3  P  232.2 N  287.6 ps, vias 4/5, P In2 8.5 mm  FAIL   <== WORSE by 20.4 ps
+  INJ1     var  skew    +1.0  P  418.5 N  417.5 ps, vias 6/6, P In2 19.6 mm  UNJOINED C802.2 C828.1  FAIL
+           bat  skew    +0.0  P  676.4 N  676.3 ps, vias 8/7, P In2 36.0 mm  PASS   <== NEWLY FAIL; NEWLY UNJOINED
+  lanes    var  lane 0 +156.3  lane 1 +54.9  mismatch 101.4 ps FAIL
+           bat  lane 0 +156.3  lane 1 -28.5  mismatch 184.9 ps FAIL
+timing flags: 2
+timing_cmp exit 1
+## pairgap (E19, routed board) against the batch's same seed
+pgdump (e19) exit 0: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sde17/DroneChirp-ECP5/build/campaign/e16t5/s4/DroneChirp-ECP5.kicad_pcb: 15961 track pieces, 3688 vias, 5569 pads, 1407 courtyards
+pairgap (e19 7e4a4547) exit 0
+## pairgap file
+== /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/pg19/pgdump_t5s4.json: base
+== /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/pg19/pgdump_t5s4.json: 4 group pairs, 10.8 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  Q2 / RX2                      7.55 mm   1 runs  min gap 0.319  In2.Cu          est -38.2 dB
+  CLK_SM / Q2                   1.55 mm   1 runs  min gap 0.256  In2.Cu          est -41.2 dB
+  RX0 / RX1                     1.10 mm   1 runs  min gap 0.200  F.Cu            est -39.0 dB
+  RX0 / TX0                     0.55 mm   1 runs  min gap 0.228  F.Cu            est -41.1 dB
+  worst runs:
+    In2.Cu  RX2_N              vs Net-(U103-Q2)                    7.55 mm  gap 0.319  box (50.34,81.81)-(50.34,89.31)  est -38.2 dB
+    In2.Cu  Net-(U103-Q2_N)    vs CLK_SM_N                         1.55 mm  gap 0.256  box (43.40,99.62)-(43.91,100.91)  est -41.2 dB
+    F.Cu    RX1_P              vs RX0_N                            1.10 mm  gap 0.200  box (38.00,-1.38)-(38.00,-0.33)  est -39.0 dB
+    F.Cu    RX0_P              vs TX0_N                            0.55 mm  gap 0.228  box (36.40,-2.97)-(36.40,-2.47)  est -41.1 dB  (the rest of a 2.55 mm run whose part in serdes field is exempt)
+  coupling (est., in2.json/f.json at 5 GHz): 4 runs, 10.8 mm; worst -38.2 dB (In2.Cu RX2_N vs Net-(U103-Q2), 7.55 mm at 0.319); 2 runs over -40 dB, 0 over -30 dB
+  EXEMPT (serdes field): 1 runs, 2.1 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.15 mm  gap 0.200 (mean 0.239)  box (35.96,-5.12)-(36.00,-3.01)  est -33.4 dB  (of a 2.50 mm run)
+  F/B LENGTH RULE (rule v2: closer than 1.00 mm only up to 3.0 mm long): 2 runs, 4.0 mm
+    F.Cu    RX1_N              vs TX1_P                            2.80 mm  gap 0.725 (mean 0.730)  box (39.00,-2.98)-(39.10,-0.33)  est -51.1 dB  (the rest of a 3.05 mm run whose part in serdes field is exempt)
+    F.Cu    RX0_P              vs TX0_N                            1.25 mm  gap 0.228 (mean 0.571)  box (36.40,-2.97)-(36.40,-1.77)  est -39.2 dB  (the rest of a 3.25 mm run whose part in serdes field is exempt)
+  EXEMPT (serdes field) in the F/B length rule's pass: 2 runs, 3.0 mm, at or under -30 dB est.
+    F.Cu    TX0_N              vs RX0_P                            2.40 mm  gap 0.200 (mean 0.275)  box (35.96,-5.38)-(36.00,-3.01)  est -32.5 dB  (of a 3.45 mm run)
+    F.Cu    TX1_P              vs RX1_N                            0.65 mm  gap 0.732 (mean 0.829)  box (40.02,-3.62)-(40.02,-3.02)  est -59.8 dB  (of a 3.35 mm run)
+## pairgap file end
+  batch s4: == pg19/pgdump_b4.json: 7 group pairs, 28.2 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  batch s4:   coupling (est., in2.json/f.json at 5 GHz): 7 runs, 28.2 mm; worst -30.9 dB (In2.Cu CLK_SM_N vs Net-(U103-Q2), 11.60 mm at 0.218); 5 runs over -40 dB, 0 over -30 dB
