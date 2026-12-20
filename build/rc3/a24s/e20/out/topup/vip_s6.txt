@@ -1,0 +1,12 @@
+   U103 (69.50, 163.70): hole in C129.2 GND
+   U103 (69.50, 163.20): hole in C129.2 GND
+   U106 (67.00, 112.60): hole in U106.EP GND, U106.EP GND
+   U1307 (86.10, 92.60): hole in U1307.EP GND, U1307.EP GND
+   U1308 (93.90, 92.60): hole in U1308.EP GND, U1308.EP GND
+   U1401 (70.80, 159.40): hole in C1409.2 GND
+   U1419 (67.30, 119.00): hole in U1419.EP GND, U1419.EP GND
+   U404 (75.00, 113.10): hole in U404.EP GND, U404.EP GND
+   U404 (75.00, 114.90): hole in U404.EP GND, U404.EP GND
+   U405 (81.70, 114.00): hole in U405.EP GND, U405.EP GND
+   U406 (89.30, 114.00): hole in U406.EP GND, U406.EP GND
+vias whose hole enters another pad: 11; of a net not GND: 0

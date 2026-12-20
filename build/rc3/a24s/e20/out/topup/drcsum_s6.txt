@@ -1,0 +1,28 @@
+  unconnected_items    unconnected_items              154   154
+  violations           connection_width                 7     7
+  violations           track_dangling                   4     4
+only A: 11, only B: 11
+  A only: connection_width | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45)
+  A only: unconnected_items | Pad 16 [/ATTB_LE] of U304 on F.Cu (97.00,227.14) ; Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06)
+  A only: unconnected_items | Pad 2 [/SNS_SCL] of U511 on F.Cu (34.69,198.68) ; Track [/SNS_SCL] on B.Cu, length 3.5355 mm (40.20,204.40)
+  A only: unconnected_items | Pad 1 [/RX_SEL] of R907 on B.Cu (80.72,100.25) ; Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90)
+  A only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.5000 mm (106.80,62.40)
+  A only: unconnected_items | Pad 2 [/PWR_ST] of R1336 on F.Cu (82.42,89.65) ; Track [/PWR_ST] on In5.Cu, length 2.4000 mm (83.90,82.50)
+  A only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Track [/DET_B] on F.Cu, length 0.6875 mm (102.71,212.35)
+  A only: unconnected_items | Pad 1 [Net-(C504-Pad1)] of R513 on B.Cu (66.81,197.54) ; Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15)
+  A only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9000 mm (86.10,117.10)
+  A only: unconnected_items | Pad 24 [/PLL_CSB] of U102 on F.Cu (70.75,169.06) ; Pad 38 [/PLL_CSB] of U407 on F.Cu (72.25,205.06)
+  A only: unconnected_items | Pad 16 [/ATTA_LE] of U204 on F.Cu (45.00,227.14) ; Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06)
+  B only: connection_width | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45)
+  B only: unconnected_items | Pad 42 [/ATTB_LE] of U407 on F.Cu (70.25,205.06) ; Track [/ATTB_LE] on F.Cu, length 0.6625 mm (97.00,227.14)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U511 on F.Cu (34.69,198.68) ; Track [/SNS_SCL] on B.Cu, length 0.4000 mm (40.20,204.80)
+  B only: unconnected_items | Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90) ; Track [/RX_SEL] on B.Cu, length 0.8700 mm (80.72,100.25)
+  B only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.1314 mm (107.60,61.60)
+  B only: unconnected_items | Pad 2 [/PWR_ST] of R1336 on F.Cu (82.42,89.65) ; Track [/PWR_ST] on In5.Cu, length 0.1000 mm (81.50,82.50)
+  B only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Pad 10 [/DET_B] of U303 on F.Cu (102.71,212.35)
+  B only: unconnected_items | Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15) ; Track [Net-(C504-Pad1)] on B.Cu, length 0.7200 mm (66.81,197.54)
+  B only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9899 mm (85.40,117.80)
+  B only: unconnected_items | Pad 38 [/PLL_CSB] of U407 on F.Cu (72.25,205.06) ; Track [/PLL_CSB] on F.Cu, length 0.6875 mm (70.75,169.06)
+  B only: unconnected_items | Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06) ; Track [/ATTA_LE] on F.Cu, length 0.6625 mm (45.00,227.14)
+unconnected_items per net: 103 nets, 0 differ
+track_dangling per net: 3 nets, 0 differ

@@ -1,0 +1,256 @@
+diff --git a/gen/eptopup.py b/gen/eptopup.py
+new file mode 100644
+index 0000000..a7c5457
+--- /dev/null
++++ b/gen/eptopup.py
+@@ -0,0 +1,233 @@
++"""Exposed-pad via top-up (E20b, ECP5 layout agent 25, 2026-12-19; the coordinator's DECISIONS ~21:xx).
++
++DRONECHIRP_EP_TOPUP=1 (default off): tidy's last pass (gen/tidy.py, after the graze repair, before the callers' refill)
++adds ground vias inside every exposed pad that has fewer than the rule's four (HANDOFF_ROUTING, 2026-12-01: "four ground
++vias under every exposed pad that can take them"; U201 / U301 one, the thermistors beside them), where they fit with
++every piece of copper held: it moves nothing, it only adds vias.  The plan's own paddle vias (routing.Router.ep_vias)
++are laid before the lanes and rails, so four of them there means a full re-plan (E20, e20_ep_samenet); this pass needs
++none.
++
++An exposed pad is routing.Router's: an SMD pad of GND, not round or oval, its narrow side 1.5 mm or more.  Its vias: the
++GND vias whose centre lies on it and the footprint's own plated GND holes there (the LFCV-1450+'s centre pad has four).
++Not for the parts SKIP names (a connector's shield tab is not a chip's paddle; rules_check's ep_vias skips them too).
++
++A new via (routing.VIA, 0.45 / 0.25, through, no pad on the inner layers it does not use, as Router.via) stands wholly
++inside the pad, INSET in from its edge, at the router's margins (not DRC's):
++  - another net's copper (tracks, vias, pads, copper drawings; a pad with no net counts as another net's) no nearer than
++    the via's radius plus the clearance (router.CLEAR 0.16 mm, Power_VIN's 0.2 as routes.build's net_clear, or the item's
++    own net class clearance if larger) on any copper layer: 0.385 mm from the copper's edge;
++  - a GND pad does not count (a via in or beside its own net's pad: filled and capped, the order's via-in-pad notes),
++    except a can's frame (an SH... part);
++  - any hole, any net: the router's ban, drill / 2 + 0.125 + 0.25 mm (0.25 mm of drill to drill), centre to centre; a
++    bare hole 0.5 mm from its edge (Router's NPTH ban);
++  - no rule area that forbids vias within the via's radius plus 0.2 mm (Router's footprint keep-out margin), and no
++    fast via's antipad (antipads.add's no-fill areas, ANTIPAD:...);
++  - on F and B (where the via has its lands) it either clears a GND pad's or track's copper or enters it by TOUCH or
++    more: a land just grazing a GND pad joins it by a neck narrower than the rules' 0.127 mm connection width (with the
++    P26 tie join's ties, U103's centre-row vias made four such necks).
++Candidates on a STEP grid from the pad's centre outwards (nearest first, ties by position): the centre first, then the
++nearest free spots, each a hole's ban from the others.  Returns the number of vias added; LAST holds the pads' counts."""
++import math
++import os
++import re
++
++import pcbnew
++
++VIA = (0.45, 0.25)              # routing.VIA
++CLEAR = 0.16                    # router.CLEAR
++VIN_CLEAR = 0.2                 # routes.build: R.net_clear for Power_VIN
++VIN_RE = re.compile(r"(^|/)(VIN_(F|CD|DVDT|RAW)|\+VIN)")       # routes.VIN_RE (gen/project.py's Power_VIN class)
++HOLE_GAP = 0.25                 # drill to drill (routing.Router: d / 2 + VIA[1] / 2 + 0.25)
++NPTH_GAP = 0.5                  # a bare hole's ban from its edge (routing.Router)
++RULE_M = VIA[0] / 2 + 0.2       # routing.Router: a footprint rule area forbidding vias, grown by this
++EP_MIN = 1.5                    # routing.Router's exposed pad: its narrow side
++RULE = 4
++KEEP = {"U201": 1, "U301": 1}   # one centre via: the thermistors beside them (HANDOFF_ROUTING's rule)
++SKIP = ("H", "SH", "TP", "J", "FID")   # rules_check r_ep_vias's skip; J1501's shield tab (DECISIONS ~21:xx)
++STEP = 0.05
++INSET = 0.05
++TOUCH = 0.05                    # a GND pad's or track's copper on F / B the via's land enters by less than this: refused
++LAST = {}
++
++
++def _mm(v):
++    return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
++
++
++def _cu_layers(item):
++    return [L for L in item.GetLayerSet().CuStack()]
++
++
++def _clear(item, layer):
++    c = max(CLEAR, pcbnew.ToMM(item.GetOwnClearance(layer)))
++    return max(c, VIN_CLEAR) if VIN_RE.search(item.GetNetname() or "") else c
++
++
++def exposed_pads(board):
++    """[(footprint, pad)] routing.Router takes for exposed pads, less SKIP's parts"""
++    out = []
++    for fp in board.GetFootprints():
++        if fp.GetReference().startswith(SKIP):
++            continue
++        for p in fp.Pads():
++            if p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or p.GetNetname() != "GND":
++                continue
++            sz = p.GetSize(pcbnew.F_Cu)
++            if min(pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)) < EP_MIN:
++                continue
++            kind = p.GetShape(pcbnew.F_Cu)
++            if kind == pcbnew.PAD_SHAPE_CIRCLE or kind == pcbnew.PAD_SHAPE_OVAL:
++                continue
++            out.append((fp, p))
++    return out
++
++
++def count(board, fp, pad, vias=None):
++    """the pad's GND vias (centre on its copper) and its footprint's plated GND holes there"""
++    if vias is None:
++        vias = [v for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
++    n = sum(1 for v in vias if v.GetNetname() == "GND" and pad.HitTest(v.GetPosition(), 0))
++    n += sum(1 for q in fp.Pads() if q is not pad and q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH
++             and q.GetNetname() == "GND" and pad.HitTest(q.GetPosition(), 0))
++    return n
++
++
++def topup(board, log=print):
++    LAST.clear()
++    vias = [v for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
++    eps = exposed_pads(board)
++    short = []
++    for fp, p in eps:
++        want = KEEP.get(fp.GetReference(), RULE)
++        have = count(board, fp, p, vias)
++        LAST[(fp.GetReference(), p.GetNumber(), _mm(p.GetPosition()))] = [have, want, 0, []]
++        if have < want:
++            short.append((fp, p, have, want))
++    if not short:
++        log("ep top-up: %d exposed pads, none under the rule" % len(eps))
++        return 0
++    gnd = board.FindNet("GND")
++    r_via = VIA[0] / 2
++    tracks = [t for t in board.GetTracks() if t.GetClass() != "PCB_VIA"]
++    pads = [(f, q) for f in board.GetFootprints() for q in f.Pads()]
++    draws = [d for d in board.GetDrawings() if d.IsOnCopperLayer()] + \
++            [d for f in board.GetFootprints() for d in f.GraphicalItems() if d.IsOnCopperLayer()]
++    areas = [z for z in list(board.Zones()) + [z for f in board.GetFootprints() for z in f.Zones()] if z.GetIsRuleArea()]
++    no_via = [z for z in areas if z.GetDoNotAllowVias()]
++    antipads = [z for z in areas if z.GetZoneName().startswith("ANTIPAD")]
++    added_all = []
++    for fp, p, have, want in sorted(short, key=lambda s: (s[0].GetReference(), s[1].GetNumber(), _mm(s[1].GetPosition()))):
++        ref = fp.GetReference()
++        cx, cy = _mm(p.GetPosition())
++        bb = p.GetBoundingBox()
++        span = max(pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight())) / 2
++        reach = span + 1.5
++
++        box = pcbnew.BOX2I(pcbnew.VECTOR2I(pcbnew.FromMM(cx - reach), pcbnew.FromMM(cy - reach)),
++                           pcbnew.VECTOR2I(pcbnew.FromMM(2 * reach), pcbnew.FromMM(2 * reach)))
++
++        def near(item):
++            return item.GetBoundingBox().Intersects(box)
++        # the copper and holes round the pad, once
++        n_tr = [(t, t.GetLayer(), pcbnew.FromMM(_clear(t, t.GetLayer())))
++                for t in tracks if t.GetNetname() != "GND" and near(t)]
++        n_vi = [(_mm(v.GetPosition()), pcbnew.ToMM(v.GetWidth(pcbnew.F_Cu)) / 2, _clear(v, pcbnew.F_Cu))
++                for v in vias if v.GetNetname() != "GND" and near(v)]
++        n_pd, g_cu = [], []
++        for f, q in pads:
++            if q is p or not near(q):
++                continue
++            if q.GetNetname() != "GND" or f.GetReference().startswith("SH"):     # a GND pad: exempt (a can's frame not)
++                n_pd.extend((q, L, pcbnew.FromMM(_clear(q, L))) for L in _cu_layers(q))
++            elif not (f is fp and p.HitTest(q.GetPosition(), 0)):           # (a piece of the paddle itself: no neck)
++                g_cu.extend((q, L) for L in _cu_layers(q) if L in (pcbnew.F_Cu, pcbnew.B_Cu))
++        g_cu += [(t, t.GetLayer()) for t in tracks if t.GetNetname() == "GND" and t.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)
++                 and near(t)]
++        n_dr = [(d, L, pcbnew.FromMM(_clear(d, L) if hasattr(d, "GetOwnClearance") else CLEAR))
++                for d in draws if (not hasattr(d, "GetNetname") or d.GetNetname() != "GND") and near(d)
++                for L in _cu_layers(d)]
++        holes = [(_mm(v.GetPosition()), pcbnew.ToMM(v.GetDrillValue()) / 2 + VIA[1] / 2 + HOLE_GAP)
++                 for v in vias if near(v)]
++        for f, q in pads:
++            if not near(q):
++                continue
++            if q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
++                holes.append((_mm(q.GetPosition()), pcbnew.ToMM(q.GetDrillSize().x) / 2 + VIA[1] / 2 + HOLE_GAP))
++            elif q.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
++                holes.append((_mm(q.GetPosition()), pcbnew.ToMM(max(q.GetDrillSize().x, q.GetDrillSize().y)) / 2 + NPTH_GAP))
++        bans = []
++        for z in no_via:
++            zb = z.GetBoundingBox()
++            x0, y0, x1, y1 = (pcbnew.ToMM(zb.GetLeft()) - RULE_M, pcbnew.ToMM(zb.GetTop()) - RULE_M,
++                              pcbnew.ToMM(zb.GetRight()) + RULE_M, pcbnew.ToMM(zb.GetBottom()) + RULE_M)
++            if x0 <= cx + reach and cx - reach <= x1 and y0 <= cy + reach and cy - reach <= y1:
++                bans.append((x0, y0, x1, y1))
++        aps = [z for z in antipads if near(z)]
++
++        def inside(x, y):
++            rr = r_via + INSET
++            ring = [(x, y)] + [(x + rr * math.cos(a * math.pi / 8), y + rr * math.sin(a * math.pi / 8)) for a in range(16)]
++            return all(p.HitTest(pcbnew.VECTOR2I(pcbnew.FromMM(u), pcbnew.FromMM(w)), 0) for u, w in ring)
++
++        def ok(x, y, mine):
++            for (q, hr) in holes + mine:
++                if math.hypot(q[0] - x, q[1] - y) < hr - 1e-6:
++                    return False
++            for (q, r, c) in n_vi:
++                if math.hypot(q[0] - x, q[1] - y) < r + r_via + c - 1e-6:
++                    return False
++            for (x0, y0, x1, y1) in bans:
++                if x0 <= x <= x1 and y0 <= y <= y1:
++                    return False
++            V = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
++            disc = pcbnew.SHAPE_CIRCLE(V, pcbnew.FromMM(r_via))
++            for z in aps:
++                if z.Outline().Contains(V):
++                    return False
++            for (t, L, c) in n_tr:
++                if t.GetEffectiveShape(L).Collide(disc, c - 1):
++                    return False
++            for (q, L, c) in n_pd:
++                if q.GetEffectiveShape(L).Collide(disc, c - 1):
++                    return False
++            for (d, L, c) in n_dr:
++                if d.GetEffectiveShape(L).Collide(disc, c - 1):
++                    return False
++            # the via's land on F / B entering a GND pad or track only a little makes a joint narrower than the rules'
++            # connection width (E20b, the P26 tie join's U103: a land 0.009 mm into C127.2 joined it by 0.126 mm)
++            core = pcbnew.SHAPE_CIRCLE(V, pcbnew.FromMM(r_via - TOUCH))
++            for (q, L) in g_cu:
++                sh = q.GetEffectiveShape(L)
++                if sh.Collide(disc, 0) and not sh.Collide(core, 0):
++                    return False
++            return True
++        n = int(span / STEP) + 1
++        cands = sorted((i * i + j * j, j, i) for i in range(-n, n + 1) for j in range(-n, n + 1))
++        mine, got = [], []
++        for _, j, i in cands:
++            if have + len(got) >= want:
++                break
++            x, y = round(cx + i * STEP, 4), round(cy + j * STEP, 4)
++            if not inside(x, y) or not ok(x, y, mine):
++                continue
++            got.append((x, y))
++            mine.append(((x, y), VIA[1] / 2 + VIA[1] / 2 + HOLE_GAP))
++        for x, y in got:
++            v = pcbnew.PCB_VIA(board)
++            v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
++            v.SetWidth(pcbnew.FromMM(VIA[0]))
++            v.SetDrill(pcbnew.FromMM(VIA[1]))
++            v.SetViaType(pcbnew.VIATYPE_THROUGH)
++            v.Padstack().SetUnconnectedLayerMode(pcbnew.UNCONNECTED_LAYER_MODE_REMOVE_EXCEPT_START_AND_END)
++            v.SetNet(gnd)
++            board.Add(v)
++            vias.append(v)
++        rec = LAST[(ref, p.GetNumber(), (cx, cy))]
++        rec[2], rec[3] = len(got), got
++        added_all += got
++        log("   EP TOPUP %s.%s (%.2f, %.2f): had %d of %d, added %d%s" % (
++            ref, p.GetNumber(), cx, cy, have, want, len(got),
++            (" at " + " ".join("(%.2f, %.2f)" % g for g in got)) if got else " (no spot at the router's margins)"))
++    log("ep top-up: %d exposed pads, %d under the rule; %d ground vias added; %d pads now at it" % (
++        len(eps), len(short), len(added_all), sum(1 for r in LAST.values() if r[0] + r[2] >= r[1])))
++    return len(added_all)
+diff --git a/gen/tidy.py b/gen/tidy.py
+index ee79e1a..206c7eb 100644
+--- a/gen/tidy.py
++++ b/gen/tidy.py
+@@ -579,6 +579,12 @@ def tidy(board, log=print):
+     if os.environ.get("DRONECHIRP_GRAZE_REPAIR", "0") == "1":
+         import graze
+         joined += graze.repair(board, log)
++    # (E20b, ECP5 layout agent 25, 2026-12-19; DRONECHIRP_EP_TOPUP=1, default off) every exposed pad under the rule's four
++    # ground vias (U201 / U301 one) gets the ones that fit at the router's margins, every piece of copper held
++    # (gen/eptopup.py); an added via counts as a join (the callers fill again)
++    if os.environ.get("DRONECHIRP_EP_TOPUP", "0") == "1":
++        import eptopup
++        joined += eptopup.topup(board, log)
+     return joined, removed
+ 
+ 

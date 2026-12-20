@@ -14,3 +14,39 @@
 2026-12-19 20:42:22 samenet frees (four on): U103 2->4, U104 3->4, U1401 3->4, U1405 3->4, U105 7->9 (grid; also with four off), U810 +1 (net 2 after the other-net test). Holes inside passives' GND pads: C127.2, C129.2 (U103), C1409.2 (U1401), R121.2 (U1405): allowed by route_rules_gate (listed, filled and capped).
 2026-12-19 20:42:22 ripple (four+samenet vs e13i's copper, router margin 0.385): 103 new vias in 28 paddles, 57 clear; 10 paddles meet nothing; 11 meet supplies / local signals (In4, B); 7 meet planned lanes (RX2 U104 U1405, REF_MON+PMCU_SDA U106 U1419, G1_MUX U404, PMCU_SCL U1404, OUT0+RX_SEL U810). Boxes 28 (22 merged), 475 mm2. E16 not workable: re-plan campaign.
 2026-12-19 20:42:22 topup.py (copper held, a last pass): of 76 missing, adds 44 at router margin (16 of 32 short pads reach four), 59 at DRC margin (26 pads). epaudit.py: e13i 28 SHORT pads on 24 parts (FL centre pads OK: 4 footprint holes) (out/epaudit_e13i.txt); pod R1 U107 2 and the FL side pads 1 (out/epaudit_podR1.txt).
+2026-12-19 20:51:20 coordinator (E20 rulings): v2 accepted for the re-plan campaign with the other-net test on four OR samenet -> v3 f36ff0f2; E20b top-up accepted (DRONECHIRP_EP_TOPUP, end of tidy); J1501 exempt; U810/U203/U1204/U1403 accepted at 2-3; pod R1 stands. Deleted e20/dtree (kept e20/tree).
+2026-12-19 20:52:07 topup: start (pgid 671904); eptopup.py 26444bfb
+2026-12-19 20:52:16 topup: apply p3e exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 20:53:15 topup: p3e pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 20:53:25 topup: apply e13i exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 20:54:28 topup: e13i pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 20:54:39 topup: apply s6 exit 0; ep top-up: 55 exposed pads, 27 under the rule; 40 ground vias added; 46 pads now at it
+2026-12-19 20:56:13 topup: s6 pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 103 nets, 0 differ track_dangling per net: 3 nets, 0 differ 
+2026-12-19 20:56:22 topup: apply p26on exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 20:57:23 topup: p26on pc.sh exit 0; gatecmp exit 1: new counted items: 4 -> FAIL; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 20:57:23 topup: done
+2026-12-19 20:59:30 topup2: start (pgid 674965); eptopup.py 97d86fed
+2026-12-19 20:59:39 topup2: apply p3e exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 20:59:59 E20 v3: patches/e20_ep_samenet_v3.patch f36ff0f2 (other-net test when four OR samenet). E20b: gen/eptopup.py + tidy hook (DRONECHIRP_EP_TOPUP); patches e20b_ep_topup.patch (0207c6e) and e20b_ep_topup_after_graze.patch (0207c6e + graze v2 c16e5a54; gz/ scratch).
+2026-12-19 20:59:59 topup (run 1, PGID 671904 ENDED): p3e/e13i 44 vias, s6 40; DRC: p3e/e13i/s6 0 new counted (the U103 GND neck gone on p3e and e13i; s6's matched), per-net unconnected/dangling 0 differ; p26on (with the P26 tie join) 4 NEW connection_width at U103: vias' lands grazing C127.2/C129.2 (0.009 mm in) with no star ties.
+2026-12-19 20:59:59 eptopup TOUCH rule: a land on F/B that enters a GND pad or track by less than 0.05 mm is refused. Run 2 (run_topup2.sh) started.
+2026-12-19 21:00:38 topup2: p3e pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 21:00:48 topup2: apply e13i exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 21:01:51 topup2: e13i pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 21:02:04 topup2: apply s6 exit 0; ep top-up: 55 exposed pads, 27 under the rule; 40 ground vias added; 46 pads now at it
+2026-12-19 21:03:40 topup2: s6 pc.sh exit 0; gatecmp exit 1: new counted items: 1 -> FAIL; unconnected_items per net: 103 nets, 0 differ track_dangling per net: 3 nets, 0 differ 
+2026-12-19 21:03:50 topup2: apply p26on exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 21:04:53 topup2: p26on pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 21:04:53 topup2: done
+2026-12-19 21:05:29 topup3: start (pgid 677824); eptopup.py 97d86fed
+2026-12-19 21:05:38 topup3: apply p3e exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 21:06:37 topup3: p3e pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 21:06:46 topup3: apply e13i exit 0; ep top-up: 55 exposed pads, 27 under the rule; 44 ground vias added; 47 pads now at it
+2026-12-19 21:07:50 topup3: e13i pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 220 nets, 0 differ track_dangling per net: 58 nets, 0 differ 
+2026-12-19 21:08:01 topup3: apply s6 exit 0; ep top-up: 55 exposed pads, 27 under the rule; 40 ground vias added; 46 pads now at it
+2026-12-19 21:09:35 topup3: s6 pc.sh exit 0; gatecmp exit 0: new counted items: 0 -> PASS; unconnected_items per net: 103 nets, 0 differ track_dangling per net: 3 nets, 0 differ 
+2026-12-19 21:09:35 topup3: done
+2026-12-19 21:10:12 topup2 (PGID 674965 ENDED, eptopup 97d86fed, TOUCH rule): p3e 44 (4->3 counted, U103 neck gone, 0 new), e13i 44 (3->2, 0 new), s6 40 (1 NEW 'moved': the step-6 U103 neck reported on its mirror pair, x 70.50 for 69.50; the right pair's copper untouched), p26on 44 (2->2, 0 new: PASS); per-net unconnected/dangling 0 differ on all four; zone items 4 -> 4.
+2026-12-19 21:10:12 topup3 (PGID 677824 ENDED): on ept/boards_both (graze v2 + P26 tie join offline) + top-up: p3e / e13i / s6 0 counted + 4 zone, 0 new, per-net 0 differ (vs base / s6_orig 3 -> 0 counted). U103's vias the same with the tie join built (p26on) or applied (boards_both): (70.00,163.75) (69.95,163.25) (70.45,163.50) (69.50,163.70).
+2026-12-19 21:10:12 via-in-pad (vip.py): 3 holes in passives' GND pads a board (C127.2/C129.2 or C129.2 x2, C1409.2) besides the TPS7A94s' own paddle pieces; 0 in another net's pad. Reporting; no build.
+2026-12-19 21:10:19 removed e20/boards (run 1's boards, superseded by boards2; its logs stay in out/topup)

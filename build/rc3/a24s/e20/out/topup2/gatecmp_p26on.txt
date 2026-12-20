@@ -1,0 +1,4 @@
+gate items: base 2 counted + 4 zone; variant 2 counted + 4 zone
+second match (displaced, outside the boxes): off (no boxes given)
+matched pairs: 0 (shared-item 0, displaced 0)
+new counted items: 0 -> PASS

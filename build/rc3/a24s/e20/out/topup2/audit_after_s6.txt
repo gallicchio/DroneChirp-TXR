@@ -1,0 +1,66 @@
+== /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e20/boards2/s6/DroneChirp-ECP5.kicad_pcb
+  SHORT U103    ADCLK944               1.68 x 1.68  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (70.00, 163.70) F.Cu
+  SHORT U104    LMK1D1204              1.68 x 1.68  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (80.00, 162.80) F.Cu
+  SHORT U106    TPS7A9401              1.65 x 2.40  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (67.00, 113.50) F.Cu
+  SHORT U1204   ADS7128                1.68 x 1.68  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (61.80, 20.80) B.Cu
+  SHORT U1404   ADL5904                1.60 x 1.60  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (68.25, 185.75) B.Cu
+  SHORT U1407   ADS7128                1.68 x 1.68  vias  2 /  4 (rule 4; 2x2 at 0.80)  pad EP (49.66, 218.10) B.Cu
+  SHORT U1419   TPS7A9401              1.65 x 2.40  vias  3 /  4 (rule 4; 2x2 at 0.80)  pad EP (67.00, 119.00) F.Cu
+  SHORT U203    ADL5904                1.60 x 1.60  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (52.16, 218.10) F.Cu
+  SHORT U810    NB7V52M                1.68 x 1.68  vias  1 /  4 (rule 4; 2x2 at 0.80)  pad EP (77.00, 155.60) F.Cu
+  RULE  U105    MC100EP196B            3.10 x 3.10  vias  7 /  9 (rule 4; 3x3 grid)  pad EP (70.00, 220.50) B.Cu
+  RULE  U107    TCA6416A               2.60 x 2.60  vias  8 /  9 (rule 4; 3x3 grid)  pad EP (60.50, 218.50) B.Cu
+  RULE  U1101   RTL8211FI-CG           3.60 x 3.60  vias 12 / 16 (rule 4; 4x4 grid)  pad EP (92.00, 46.80) F.Cu
+  RULE  U407    STM32G071CBU6          5.60 x 5.60  vias 32 / 36 (rule 4; 6x6 grid)  pad 49 (70.00, 208.50) F.Cu
+  OK    C1305   47uF 50V               3.50 x 1.60  vias  4 /  4 (rule 4; 4x1 grid)  pad 2 (63.45, 35.80) F.Cu
+  OK    C1318   220uF 16V              3.50 x 1.60  vias  4 /  4 (rule 4; 4x1 grid)  pad 2 (37.20, 39.90) F.Cu
+  OK    C1360   220uF 16V              3.50 x 1.60  vias  4 /  4 (rule 4; 4x1 grid)  pad 2 (100.07, 85.51) F.Cu
+  OK    D1301   SMBJ28CA               2.50 x 2.30  vias  6 /  6 (rule 4; 3x2 grid)  pad 2 (53.85, 36.40) F.Cu
+  OK    FL2401  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (54.52, 182.78) F.Cu
+  OK    FL2401  LFCV-1450+             1.54 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80, 4 the footprint's)  pad 3 (56.00, 182.78) F.Cu
+  OK    FL2401  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (57.48, 182.78) F.Cu
+  OK    FL2402  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (54.52, 188.63) F.Cu
+  OK    FL2402  LFCV-1450+             1.54 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80, 4 the footprint's)  pad 3 (56.00, 188.63) F.Cu
+  OK    FL2402  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (57.48, 188.63) F.Cu
+  OK    FL3401  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (83.03, 182.78) F.Cu
+  OK    FL3401  LFCV-1450+             1.54 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80, 4 the footprint's)  pad 3 (84.50, 182.78) F.Cu
+  OK    FL3401  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (85.97, 182.78) F.Cu
+  OK    FL3402  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (83.03, 188.63) F.Cu
+  OK    FL3402  LFCV-1450+             1.54 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80, 4 the footprint's)  pad 3 (84.50, 188.63) F.Cu
+  OK    FL3402  LFCV-1450+             3.25 x 1.50  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad 3 (85.97, 188.63) F.Cu
+  OK    U102    LMX2572                4.15 x 4.15  vias 25 / 25 (rule 4; 5x5 grid)  pad EP (70.00, 172.00) F.Cu
+  OK    U1303   LM76005                1.80 x 4.50  vias 21 / 21 (rule 4; buck 3x7)  pad EP (52.80, 54.80) F.Cu
+  OK    U1307   TPS7A9401              1.65 x 2.40  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (85.80, 92.60) F.Cu
+  OK    U1308   TPS7A9401              1.65 x 2.40  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (93.60, 92.60) F.Cu
+  OK    U1309   INA3221                2.10 x 2.10  vias  4 /  4 (rule 4; 2x2 grid)  pad EP (100.40, 90.50) F.Cu
+  OK    U1310   INA3221                2.10 x 2.10  vias  4 /  4 (rule 4; 2x2 grid)  pad EP (96.60, 104.40) F.Cu
+  OK    U1313   LM76005                1.80 x 4.50  vias 21 / 21 (rule 4; buck 3x7)  pad EP (101.57, 60.30) F.Cu
+  OK    U1401   ADCLK944               1.68 x 1.68  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (70.60, 159.00) F.Cu
+  OK    U1402   PE42540                3.08 x 3.08  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (70.50, 228.00) F.Cu
+  OK    U1403   NB7V52M                1.68 x 1.68  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (79.80, 197.50) B.Cu
+  OK    U1405   ADL5904                1.60 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (77.00, 160.75) B.Cu
+  OK    U201    NB7V52M                1.68 x 1.68  vias  1 /  1 (rule 1; 1x1 grid, kept)  pad EP (45.27, 153.80) F.Cu
+  OK    U204    PE43711                2.60 x 2.60  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (44.75, 225.20) F.Cu
+  OK    U206    PE42540                3.08 x 3.08  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (44.25, 167.00) F.Cu
+  OK    U207    PE42540                3.08 x 3.08  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (43.75, 204.28) F.Cu
+  OK    U301    NB7V52M                1.68 x 1.68  vias  1 /  1 (rule 1; 1x1 grid, kept)  pad EP (97.27, 153.80) F.Cu
+  OK    U303    ADL5904                1.60 x 1.60  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (101.27, 212.10) F.Cu
+  OK    U304    PE43711                2.60 x 2.60  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (96.75, 225.20) F.Cu
+  OK    U306    PE42540                3.08 x 3.08  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (96.25, 167.00) F.Cu
+  OK    U307    PE42540                3.08 x 3.08  vias  9 /  9 (rule 4; 3x3 grid)  pad EP (95.75, 204.28) F.Cu
+  OK    U404    TPS7A9401              1.65 x 2.40  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (75.00, 114.00) F.Cu
+  OK    U405    TPS7A9401              1.65 x 2.40  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (82.00, 114.00) F.Cu
+  OK    U406    TPS7A9401              1.65 x 2.40  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (89.00, 114.00) F.Cu
+  OK    U410    INA3221                2.10 x 2.10  vias  4 /  4 (rule 4; 2x2 grid)  pad EP (94.40, 114.00) B.Cu
+  OK    U411    INA3221                2.10 x 2.10  vias  4 /  4 (rule 4; 2x2 grid)  pad EP (102.10, 114.00) B.Cu
+  OK    U710    NB7V52M                1.68 x 1.68  vias  4 /  4 (rule 4; 2x2 at 0.80)  pad EP (64.60, 154.00) F.Cu
+  EXEMPT J1501   microSD                1.70 x 2.60  vias  0 /  4 (rule 4; 2x2 at 0.80)  pad SH (45.27, 76.45) F.Cu
+  tab   U205    PGA-103+ (DNP)         1.48 x 0.90  vias  0       pad 2 (51.50, 232.32) F.Cu
+  tab   U305    PGA-103+ (DNP)         1.48 x 0.90  vias  6       pad 2 (88.50, 228.60) F.Cu
+  tab   U412    ADS112C04              0.80 x 0.80  vias  1       pad EP (40.75, 155.75) B.Cu
+  tab   U413    ADS112C04              0.80 x 0.80  vias  1       pad EP (90.75, 145.75) B.Cu
+  tab   U711    HD3SS3212              1.00 x 3.00  vias  3       pad EP (70.60, 151.60) F.Cu
+  tab   U712    HD3SS3212              1.00 x 3.00  vias  3       pad EP (47.23, 161.49) B.Cu
+  tab   U811    HD3SS3212              1.00 x 3.00  vias  3       pad EP (84.50, 155.40) F.Cu
+  tab   U812    HD3SS3212              1.00 x 3.00  vias  3       pad EP (100.08, 161.49) B.Cu
+  summary: 56 exposed pads on 48 parts: 42 OK, 4 RULE (four or more, under the grid), 1 EXEMPT, 9 SHORT (under four, or one where kept) on 9 parts; vias 333, grid targets 364; 8 smaller paddles / tabs

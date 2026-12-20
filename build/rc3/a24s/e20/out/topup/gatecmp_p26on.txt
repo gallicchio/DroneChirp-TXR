@@ -1,0 +1,8 @@
+gate items: base 2 counted + 4 zone; variant 6 counted + 4 zone
+second match (displaced, outside the boxes): off (no boxes given)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Pad 2 [GND] of C127 on B.Cu (70.50,163.45) ; Via [GND] on F.Cu - B.Cu (70.00,163.20)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Pad 2 [GND] of C129 on B.Cu (69.50,163.45) ; Via [GND] on F.Cu - B.Cu (70.00,163.20)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Via [GND] on F.Cu - B.Cu (69.50,163.70) ; Via [GND] on F.Cu - B.Cu (70.00,163.70)
+  only variant [NEW]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Via [GND] on F.Cu - B.Cu (70.00,163.70) ; Via [GND] on F.Cu - B.Cu (70.50,163.70)
+matched pairs: 0 (shared-item 0, displaced 0)
+new counted items: 4 -> FAIL

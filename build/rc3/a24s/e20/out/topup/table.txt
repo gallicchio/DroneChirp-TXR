@@ -1,0 +1,96 @@
+== p3e: 56 exposed pads; vias 293 -> 337; at the rule (OK / RULE / EXEMPT) 29 -> 48
+   clock and RF parts:
+     ADCLK944  U103    0 ->  4 (rule 4)  SHORT -> OK
+     ADCLK944  U1401   1 ->  4 (rule 4)  SHORT -> OK
+     LMK1D1204 U104    1 ->  3 (rule 4)  SHORT -> SHORT
+     NB7V52M   U1403   1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U201    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U301    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U710    1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U810    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U1404   1 ->  3 (rule 4)  SHORT -> SHORT
+     ADL5904   U203    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U303    1 ->  4 (rule 4)  SHORT -> OK
+     ADL5904   U1405   2 ->  4 (rule 4)  SHORT -> OK
+   the others that changed or are short:
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 182.78)
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 182.78)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 188.63)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 188.63)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 182.78)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 182.78)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 188.63)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 188.63)
+     TPS7A9401 U106    2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 113.50)
+     ADS7128   U1204   1 ->  3 (rule 4)  SHORT -> SHORT  (61.80, 20.80)
+     TPS7A9401 U1307   3 ->  4 (rule 4)  SHORT -> OK  (85.80, 92.60)
+     TPS7A9401 U1308   2 ->  4 (rule 4)  SHORT -> OK  (93.60, 92.60)
+     ADS7128   U1407   1 ->  3 (rule 4)  SHORT -> SHORT  (49.66, 218.10)
+     TPS7A9401 U1419   2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 119.00)
+     TPS7A9401 U404    2 ->  4 (rule 4)  SHORT -> OK  (75.00, 114.00)
+     TPS7A9401 U405    3 ->  4 (rule 4)  SHORT -> OK  (82.00, 114.00)
+     TPS7A9401 U406    2 ->  4 (rule 4)  SHORT -> OK  (89.00, 114.00)
+== e13i: 56 exposed pads; vias 293 -> 337; at the rule (OK / RULE / EXEMPT) 29 -> 48
+   clock and RF parts:
+     ADCLK944  U103    0 ->  4 (rule 4)  SHORT -> OK
+     ADCLK944  U1401   1 ->  4 (rule 4)  SHORT -> OK
+     LMK1D1204 U104    1 ->  3 (rule 4)  SHORT -> SHORT
+     NB7V52M   U1403   1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U201    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U301    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U710    1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U810    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U1404   1 ->  3 (rule 4)  SHORT -> SHORT
+     ADL5904   U203    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U303    1 ->  4 (rule 4)  SHORT -> OK
+     ADL5904   U1405   2 ->  4 (rule 4)  SHORT -> OK
+   the others that changed or are short:
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 182.78)
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 182.78)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 188.63)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 188.63)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 182.78)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 182.78)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 188.63)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 188.63)
+     TPS7A9401 U106    2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 113.50)
+     ADS7128   U1204   1 ->  3 (rule 4)  SHORT -> SHORT  (61.80, 20.80)
+     TPS7A9401 U1307   3 ->  4 (rule 4)  SHORT -> OK  (85.80, 92.60)
+     TPS7A9401 U1308   2 ->  4 (rule 4)  SHORT -> OK  (93.60, 92.60)
+     ADS7128   U1407   1 ->  3 (rule 4)  SHORT -> SHORT  (49.66, 218.10)
+     TPS7A9401 U1419   2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 119.00)
+     TPS7A9401 U404    2 ->  4 (rule 4)  SHORT -> OK  (75.00, 114.00)
+     TPS7A9401 U405    3 ->  4 (rule 4)  SHORT -> OK  (82.00, 114.00)
+     TPS7A9401 U406    2 ->  4 (rule 4)  SHORT -> OK  (89.00, 114.00)
+== s6: 56 exposed pads; vias 293 -> 333; at the rule (OK / RULE / EXEMPT) 29 -> 47
+   clock and RF parts:
+     ADCLK944  U103    0 ->  3 (rule 4)  SHORT -> SHORT
+     ADCLK944  U1401   1 ->  4 (rule 4)  SHORT -> OK
+     LMK1D1204 U104    1 ->  2 (rule 4)  SHORT -> SHORT
+     NB7V52M   U1403   1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U201    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U301    1 ->  1 (rule 1)  OK -> OK
+     NB7V52M   U710    1 ->  4 (rule 4)  SHORT -> OK
+     NB7V52M   U810    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U1404   1 ->  3 (rule 4)  SHORT -> SHORT
+     ADL5904   U203    1 ->  1 (rule 4)  SHORT -> SHORT
+     ADL5904   U303    1 ->  4 (rule 4)  SHORT -> OK
+     ADL5904   U1405   2 ->  4 (rule 4)  SHORT -> OK
+   the others that changed or are short:
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 182.78)
+     LFCV-1450 FL2401  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 182.78)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (54.52, 188.63)
+     LFCV-1450 FL2402  3 ->  4 (rule 4)  SHORT -> OK  (57.48, 188.63)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 182.78)
+     LFCV-1450 FL3401  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 182.78)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (83.03, 188.63)
+     LFCV-1450 FL3402  3 ->  4 (rule 4)  SHORT -> OK  (85.97, 188.63)
+     TPS7A9401 U106    2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 113.50)
+     ADS7128   U1204   1 ->  2 (rule 4)  SHORT -> SHORT  (61.80, 20.80)
+     TPS7A9401 U1307   3 ->  4 (rule 4)  SHORT -> OK  (85.80, 92.60)
+     TPS7A9401 U1308   2 ->  4 (rule 4)  SHORT -> OK  (93.60, 92.60)
+     ADS7128   U1407   1 ->  2 (rule 4)  SHORT -> SHORT  (49.66, 218.10)
+     TPS7A9401 U1419   2 ->  3 (rule 4)  SHORT -> SHORT  (67.00, 119.00)
+     TPS7A9401 U404    2 ->  4 (rule 4)  SHORT -> OK  (75.00, 114.00)
+     TPS7A9401 U405    3 ->  4 (rule 4)  SHORT -> OK  (82.00, 114.00)
+     TPS7A9401 U406    2 ->  4 (rule 4)  SHORT -> OK  (89.00, 114.00)

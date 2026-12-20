@@ -1,0 +1,36 @@
+  unconnected_items    unconnected_items              154   154
+  violations           connection_width                 7     7
+  violations           track_dangling                   4     4
+only A: 15, only B: 15
+  A only: connection_width | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (69.50,162.45)
+  A only: unconnected_items | Pad 5 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] of  (91.84,93.60) ; Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] on  (90.20,97.00)
+  A only: unconnected_items | Pad 1 [/RX_SEL] of R907 on B.Cu (80.72,100.25) ; Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90)
+  A only: unconnected_items | Pad 3 [/BAND_A_V2] of U407 on F.Cu (66.56,206.75) ; Track [/BAND_A_V2] on F.Cu, length 0.4925 mm (43.00,202.07)
+  A only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.5000 mm (106.80,62.40)
+  A only: unconnected_items | Pad 2 [/PWR_ST] of R1336 on F.Cu (82.42,89.65) ; Track [/PWR_ST] on In5.Cu, length 2.4000 mm (83.90,82.50)
+  A only: unconnected_items | Pad 1 [/BAND_B_V1] of U308 on B.Cu (99.16,197.72) ; Track [/BAND_B_V1] on In5.Cu, length 1.4000 mm (99.10,195.30)
+  A only: unconnected_items | Pad 10 [/Signal: clock, retiming, output chains/SQ_N] of U101 on F.Cu (71.17,181.05) ; Pad 2 [/Signal: clock, retiming, output chains/SQ_N] of R181 on B.Cu (71.97,186.19)
+  A only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Track [/DET_B] on F.Cu, length 0.6875 mm (102.71,212.35)
+  A only: unconnected_items | Pad 1 [Net-(C504-Pad1)] of R513 on B.Cu (66.81,197.54) ; Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15)
+  A only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9000 mm (86.10,117.10)
+  A only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (69.00,86.90)
+  A only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Via [+1V2_HRX] on F.Cu - B.Cu (72.20,86.90)
+  A only: unconnected_items | Pad 2 [Net-(C501-Pad1)] of R501 on F.Cu (77.59,190.62) ; Track [Net-(C501-Pad1)] on F.Cu, length 2.1000 mm (73.70,186.70)
+  A only: unconnected_items | Pad 2 [/TELEM_TX] of R1561 on F.Cu (80.30,71.08) ; Track [/TELEM_TX] on In5.Cu, length 0.5657 mm (65.80,76.50)
+  B only: connection_width | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+  B only: unconnected_items | Pad 5 [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] of  (91.84,93.60) ; Track [/Power: drone input, 5 V, 3.3 V, the FPGA's rails, monitors/V25_FBPG] on  (87.60,97.00)
+  B only: unconnected_items | Pad T20 [/RX_SEL] of U1001 on F.Cu (78.60,86.90) ; Track [/RX_SEL] on B.Cu, length 0.8700 mm (80.72,100.25)
+  B only: unconnected_items | Pad 3 [/BAND_A_V2] of U407 on F.Cu (66.56,206.75) ; Pad 30 [/BAND_A_V2] of U207 on F.Cu (43.00,202.07)
+  B only: unconnected_items | Pad 9 [+5V_HEAT_BUCK] of U1313 on F.Cu (103.07,62.16) ; Track [+5V_HEAT_BUCK] on B.Cu, length 1.1314 mm (107.60,61.60)
+  B only: unconnected_items | Pad 2 [/PWR_ST] of R1336 on F.Cu (82.42,89.65) ; Track [/PWR_ST] on In5.Cu, length 0.1000 mm (81.50,82.50)
+  B only: unconnected_items | Pad 1 [/BAND_B_V1] of U308 on B.Cu (99.16,197.72) ; Track [/BAND_B_V1] on In5.Cu, length 4.1012 mm (102.00,198.20)
+  B only: unconnected_items | Pad 2 [/Signal: clock, retiming, output chains/SQ_N] of R181 on B.Cu (71.97,186.19) ; Track [/Signal: clock, retiming, output chains/SQ_N] on F.Cu, length 0.6000 mm (71.17,181.05)
+  B only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Pad 10 [/DET_B] of U303 on F.Cu (102.71,212.35)
+  B only: unconnected_items | Pad 2 [Net-(C504-Pad1)] of R512 on F.Cu (77.64,192.15) ; Track [Net-(C504-Pad1)] on B.Cu, length 0.7200 mm (66.81,197.54)
+  B only: unconnected_items | Pad 7 [Net-(U405-NR/SS)] of U405 on F.Cu (83.76,114.50) ; Track [Net-(U405-NR/SS)] on In2.Cu, length 0.9899 mm (85.40,117.80)
+  B only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Pad T8 [+1V2_HRX] of U1001 on F.Cu (69.00,86.90)
+  B only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (72.20,86.90)
+  B only: unconnected_items | Pad 2 [Net-(C501-Pad1)] of R501 on F.Cu (77.59,190.62) ; Track [Net-(C501-Pad1)] on F.Cu, length 1.1314 mm (73.70,188.80)
+  B only: unconnected_items | Pad 2 [/TELEM_TX] of R1561 on F.Cu (80.30,71.08) ; Pad C4 [/TELEM_TX] of U1001 on F.Cu (65.80,76.50)
+unconnected_items per net: 103 nets, 0 differ
+track_dangling per net: 3 nets, 0 differ

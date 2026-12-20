@@ -1,0 +1,24 @@
+  unconnected_items    unconnected_items              154   154
+  violations           connection_width                 4     4
+  violations           track_dangling                   4     4
+only A: 9, only B: 9
+  A only: unconnected_items | Pad 2 [/SNS_SCL] of U511 on F.Cu (34.69,198.68) ; Track [/SNS_SCL] on B.Cu, length 3.5355 mm (40.20,204.40)
+  A only: unconnected_items | Pad 13 [/SNS_SDA] of U413 on B.Cu (89.31,146.50) ; Track [/SNS_SDA] on F.Cu, length 0.4375 mm (104.89,129.35)
+  A only: unconnected_items | Pad 3 [+1V0_PHY] of U1101 on F.Cu (93.00,44.36) ; Track [+1V0_PHY] on B.Cu, length 2.4000 mm (93.50,44.30)
+  A only: unconnected_items | Pad 3 [/BAND_A_V2] of U407 on F.Cu (66.56,206.75) ; Pad 30 [/BAND_A_V2] of U207 on F.Cu (43.00,202.07)
+  A only: unconnected_items | Pad 10 [/Signal: clock, retiming, output chains/SQ_N] of U101 on F.Cu (71.17,181.05) ; Pad 2 [/Signal: clock, retiming, output chains/SQ_N] of R181 on B.Cu (71.97,186.19)
+  A only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Track [/DET_B] on F.Cu, length 0.6875 mm (102.71,212.35)
+  A only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Pad T8 [+1V2_HRX] of U1001 on F.Cu (69.00,86.90)
+  A only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (72.20,86.90)
+  A only: unconnected_items | Pad 16 [/ATTA_LE] of U204 on F.Cu (45.00,227.14) ; Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06)
+  B only: unconnected_items | Pad 2 [/SNS_SCL] of U511 on F.Cu (34.69,198.68) ; Track [/SNS_SCL] on B.Cu, length 0.4000 mm (40.20,204.80)
+  B only: unconnected_items | Pad 13 [/SNS_SDA] of U413 on B.Cu (89.31,146.50) ; Pad 6 [/SNS_SDA] of U505 on F.Cu (104.89,129.35)
+  B only: unconnected_items | Pad 3 [+1V0_PHY] of U1101 on F.Cu (93.00,44.36) ; Track [+1V0_PHY] on B.Cu, length 1.4142 mm (92.50,43.30)
+  B only: unconnected_items | Pad 3 [/BAND_A_V2] of U407 on F.Cu (66.56,206.75) ; Track [/BAND_A_V2] on F.Cu, length 0.4925 mm (43.00,202.07)
+  B only: unconnected_items | Pad 2 [/Signal: clock, retiming, output chains/SQ_N] of R181 on B.Cu (71.97,186.19) ; Track [/Signal: clock, retiming, output chains/SQ_N] on F.Cu, length 0.6000 mm (71.17,181.05)
+  B only: unconnected_items | Pad 1 [/DET_B] of R450 on B.Cu (88.74,142.81) ; Pad 10 [/DET_B] of U303 on F.Cu (102.71,212.35)
+  B only: unconnected_items | Pad 1 [+1V2_HRX] of C1082 on B.Cu (66.32,90.95) ; Track [+1V2_HRX] on In5.Cu, length 0.4000 mm (69.00,86.90)
+  B only: unconnected_items | Pad 2 [+1V2_HRX] of FB1302 on F.Cu (83.80,95.81) ; Via [+1V2_HRX] on F.Cu - B.Cu (72.20,86.90)
+  B only: unconnected_items | Pad 40 [/ATTA_LE] of U407 on F.Cu (71.25,205.06) ; Track [/ATTA_LE] on F.Cu, length 0.6625 mm (45.00,227.14)
+unconnected_items per net: 103 nets, 0 differ
+track_dangling per net: 3 nets, 0 differ

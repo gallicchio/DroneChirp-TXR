@@ -7227,3 +7227,33 @@ Agent 24, e16/q2diag.py (out/q2diag_s4..6.txt).
 - **pairgap (e19) on the t5 seeds:** 10.8-13.4 mm under 0.5 mm, against the batch's 23-35. s6's RX1/TX1 F run (2.70
   mm, -35.0 dB, outside the SerDes field) is new and stays a FAIL.
 - **v11's test 1 on fa739eeb** (p1g): equal to ff206d00. p1h runs on the final localplan.
+
+## 2026-12-19 21:11 - E20b (paddle-via top-up) accepted; graze v2 + P26 tie join + top-up clear every counted gate item offline
+
+Agent 25.
+- **e20_ep_samenet_v3 (f36ff0f2):** the other-net test runs when four or samenet is on.
+- **E20b** (e20b_ep_topup.patch e06c2236; e20b_ep_topup_after_graze.patch f022c9b1; gen/eptopup.py 97d86fed;
+  DRONECHIRP_EP_TOPUP, default off, flag-off identity by diff).
+  - A final pass in tidy adds GND vias inside each short paddle at the router's margins. It moves no copper.
+  - A TOUCH rule keeps a via land off a GND pad's edge, which closed four new necks found against the tie join.
+- **Offline:** e13i and p3e get 44 vias (paddle vias 293 -> 337; pads at the rule 29 -> 48 of 56); s6 gets 40.
+
+| Part | before -> after |
+|---|---|
+| U103 | 0 -> 4 (s6 3) |
+| U1401 | 1 -> 4 |
+| U104 | 1 -> 3 |
+| U1403, U710 | 1 -> 4 |
+| U303, U1405 | -> 4 |
+| U1404 | 1 -> 3 |
+| U810, U203 | stay at 1 (no room at the router's margins) |
+
+- **With graze v2 and the P26 tie join:** 0 counted gate items (only the 4 zone items) on p3e, e13i and s6, and
+  per-net unconnected and dangling unchanged.
+- **Ruled:**
+  - Accepted. The three go on together.
+  - U810 and U203 wait for the re-plan's four + same-net, on the placement list.
+- **Next for agent 25:**
+  1. All its accepted patches stacked as one series on 0207c6e with a flag-off identity build. This is the code half
+     of the next ECP5 install; E16 v11 and E17 join it once final.
+  2. pairs.py's "0 steps" start failure, root-caused.
