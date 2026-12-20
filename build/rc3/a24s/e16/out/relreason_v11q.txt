@@ -1,0 +1,24 @@
+21:35:07: Debug: Adding duplicate image handler for 'PNG file'
+21:35:07: Debug: Adding duplicate image handler for 'JPEG file'
+21:35:07: Debug: Adding duplicate image handler for 'TIFF file'
+21:35:07: Debug: Adding duplicate image handler for 'GIF file'
+21:35:07: Debug: Adding duplicate image handler for 'PNM file'
+21:35:07: Debug: Adding duplicate image handler for 'PCX file'
+21:35:07: Debug: Adding duplicate image handler for 'IFF file'
+21:35:07: Debug: Adding duplicate image handler for 'Windows icon file'
+21:35:07: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:35:07: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:35:07: Debug: Adding duplicate image handler for 'TGA file'
+21:35:07: Debug: Adding duplicate image handler for 'XPM file'
+21:35:07: Debug: Adding duplicate image handler for 'WebP file'
+change: 255 corridor/lane/new-copper pieces (change nets SMP_FBPG), 41 moved pads, targets Net-(U103-Q2) Net-(U103-Q2_N) SMP_FBPG
+SMP_FBPG         base copper against the boxes: 7 of 26 items wholly inside, 19 crossing or outside: F.Cu (30.60, 27.60)-(4.20, 27.60), F.Cu (4.20, 27.60)-(3.00, 28.80), F.Cu (3.00, 28.80)-(3.00, 37.70), F.Cu (3.00, 37.70)-(3.50, 38.20), F.Cu (3.50, 38.20)-(12.10, 38.20), F.Cu (12.10, 38.20)-(14.50, 35.80), F.Cu (14.50, 35.80)-(15.50, 35.80), F.Cu (15.50, 35.80)-(19.90, 40.20), F.Cu (19.90, 40.20)-(19.90, 41.30), F.Cu (19.90, 41.30)-(20.30, 41.70), F.Cu (20.30, 41.70)-(24.40, 41.70), F.Cu (24.40,
+SMP_FBPG         base  26 items: a target: the change's own re-lay (release_drop: E17: the base's 98.7 mm F.Cu ring round U1419 is what E17's ); 
+ISNS_SMP         base copper against the boxes: 20 of 20 items wholly inside, 0 crossing or outside
+ISNS_SMP         base  20 items: meets nothing of the change: NOT NEEDED
+SQ2_P            base copper against the boxes: 5 of 5 items wholly inside, 0 crossing or outside
+SQ2_P            base   5 items: corridor HEAT3_S4 west of Q2 lane 1 (HEAT3_S4): 1 of its items, closest 0.075 mm on via at (42.50, 82.50)
+Net-(U103-Q2)    base copper against the boxes: 6 of 6 items wholly inside, 0 crossing or outside
+Net-(U103-Q2)    base   6 items: a target: a planned lane's net (Q2: laid pad to pad on its fixed path); 
+Net-(U103-Q2_N)  base copper against the boxes: 7 of 7 items wholly inside, 0 crossing or outside
+Net-(U103-Q2_N)  base   7 items: a target: a planned lane's net (Q2: laid pad to pad on its fixed path); 

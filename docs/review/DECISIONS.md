@@ -7297,3 +7297,23 @@ Agent 24.
   - Q2 on E11, the batch and t5; OSCin on all three; CLK_SM on E11; LOOP1 and G0_INJ on the batch; G0_INJ on t5.
   - All log "polarity -1".
   - Root cause goes to agent 25, after the stack identity.
+
+## 2026-12-19 21:47 - v11b's code is in; minimal release drops ISNS_SMP
+
+Agent 24.
+- **v11b** (localplan c366964e, railplan 1140536a, routes sd11 369b2457 / loc11 7b8d78cd; routing unchanged at
+  cfeb6eab):
+  - localplan.reserves() registers each released net's base copper inside the boxes and within 1 mm of its pads as
+    a crossing entry, lifted when that net's replay starts.
+  - **Excluded:** release_drop nets, moved pads, and any piece that meets the change's own new copper (accepted: that
+    meeting is why the net is released).
+  - A reserve lifts where its nets are already whole (accepted).
+- **Minimal release** (e16/relreason.py):
+  - ISNS_SMP meets nothing of the change, and its 20 base items lie inside box 5, so it is held, not released.
+  - SQ2_P stays released: the HEAT3_S4 crossing passes 0.075 mm from its U101.8 fan-out via.
+  - The cfg (t5_v11bdev.json 0af5d602) states a reason for every release.
+- **The two +3V3 dangling pieces** are in the base and connect through the +3V3_RF pour. They are not holes.
+- **p5f** died on a KeyError (lane["corridor"] on the path lane) before any lane check. The fix is in v11b.
+- **Running:**
+  - p5g, the ruled cfg: the Q2 lane's first check and the hole count.
+  - p5h, a diagnosis with ISNS_SMP still released.
