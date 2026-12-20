@@ -543,3 +543,22 @@ tables in ls/tables (copies of gen/lanes.json c11db8b7), logs in ls/srv, analysi
   and the file's item order decides which: on plan_on's board less the joiners it picks the C137 side's end (already on
   the via's centre chain) and finds no path; on e13i's board less the same joiners it picks the G2 side's and finds it.
   A tracer artifact; not a (c) item.
+
+### 11.6 v3: fast_gap_order (DECISIONS ~19:xx: "REF_MON: accepted, as data")
+- **Patch v3** e19/patches/e19_fast_gap_v3.patch, md5 eb0e7a13 (against ECP5 0207c6e; tree e19/ptree3): v2 (04b6481a)
+  plus gen/lanes.json "fast_gap_order": ["REF_MON", "OUT0"] (and a "_fast_gap_order_doc" string) and
+  routes.fast_gap_order(), called in planned_lanes only when fastgap.ON and the key is present: the named lanes are laid
+  in the key's order, in the places they hold in "lanes" between them (REF_MON and OUT0 swap; every other lane keeps its
+  place).  It prints "copper: FAST_GAP lane order: REF_MON OUT0 (... was OUT0 REF_MON)" and refuses (SystemExit) a key
+  that does not name each lane once.  The order it makes is t7's exactly (checked on the real lanes.json).
+- **Flag-off identity, by diff**: the other seven files are v2's byte for byte (checked on a fresh 0207c6e with v3
+  applied).  routes.py adds only the new function and, in planned_lanes, `lanes = spec["lanes"]` (the same list) plus
+  the gated call; fastgap is already imported at module level by routing.py (so the import in planned_lanes runs no new
+  code).  The new lanes.json keys are read by no flag-off reader: routes (planned_lanes: "key", "lanes", "pre"; the rail
+  guard 3980-3989: "pre", "lanes"), rework.py 190 and railplan.py 255 ("lanes") take only named keys, and json.dumps
+  (indent 1) reproduced the old file byte for byte before the two keys were added (no other line moved).  The builds
+  read gen/lanes.json (no DRONECHIRP_LANES_FILE in idt/run.sh or graze/run_off.sh).
+- **Effective gap**: the twin's grown cells are rasterised on the 0.1 mm grid and a diagonal step needs both corner
+  cells free, so on a diagonal the router keeps about 0.07 mm more than the rule: the effective gap is about 0.57 mm at
+  GAP 0.5 (t7's tightest, 0.581 mm, is in line).  Conservative; accepted by the coordinator as it is.
+- **What depends on v3**: E19's routed trial holds the plan (E16's), so it does not; full flag-on re-plans do.

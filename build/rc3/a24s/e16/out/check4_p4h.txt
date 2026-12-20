@@ -1,0 +1,81 @@
+## check4 p4h: board 142fe46f87f0, base ff206d00 ff206d00b311
+nets 1118 in pieces 416
+## E14 targets (+3V3_RF pieces; DCLK nets)
+  +3V3_RF held pieces 1; in the main piece: U1405.5:y U1405.7:y C1437.1:y U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: 
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+  +3V3_RF base pieces 3; in the main piece: U1405.5:n U1405.7:n C1437.1:n U1405.14:y U1404.14:y U303.14:y C1438.1:y R1432.1:y C134.1:y C133.1:y U104.5:y
+     others: C1437.1 | U1405.5 U1405.7
+     DCLK_T     C1434.1 | R1429.2 R1430.1
+     DCLK_IN    C1434.2 U1405.1
+     DCLK_DECL  C1436.1 R1431.1 U1405.4
+     DCLK_CRMS  C1436.2 U1405.9
+     DCLK_VINM  R1432.2 U1405.16
+     DCLK_DECLR C1435.1 | R1431.2
+     DET_CLK    U1405.10 | U1407.1
+## detector nets (e14/dclk.py), held
+  DCLK_AC      0.92 mm (F.Cu 0.92), 0 vias
+  DCLK_T       0.66 mm (F.Cu 0.66), 1 vias
+  DCLK_IN      1.09 mm (B.Cu 1.09), 0 vias
+  DCLK_VINM    1.96 mm (B.Cu 1.96), 0 vias
+  DCLK_DECL    7.16 mm (B.Cu 7.16), 0 vias
+  DCLK_CRMS    1.36 mm (B.Cu 1.36), 0 vias
+  DCLK_DECLR   0.00 mm (), 0 vias
+  DET_CLK      0.72 mm (B.Cu 0.72), 0 vias
+  5 GHz path R1429.2 -> U1405.1 (DCLK_T + DCLK_IN copper): 1.75 mm, 1 vias
+## detector nets (e14/dclk.py), base
+  DCLK_AC      0.92 mm (F.Cu 0.92), 0 vias
+  DCLK_T       0.66 mm (F.Cu 0.66), 1 vias
+  DCLK_IN      2.00 mm (B.Cu 2.00), 0 vias
+  DCLK_VINM    8.05 mm (B.Cu 8.05), 0 vias
+  DCLK_DECL   21.73 mm (B.Cu 21.73), 0 vias
+  DCLK_CRMS    1.18 mm (B.Cu 1.18), 0 vias
+  DCLK_DECLR   0.00 mm (), 0 vias
+  DET_CLK      0.72 mm (B.Cu 0.72), 0 vias
+  5 GHz path R1429.2 -> U1405.1 (DCLK_T + DCLK_IN copper): 2.66 mm, 1 vias
+## E14's planned vias (U1405 paddle (76.50, 163.15) GND, U104 paddle (80.00, 162.80) GND, DCLK_T (75.50, 165.40))
+  p4h:
+    GND     (76.50, 163.15): GND 0.45/0.25 at (76.50, 163.15)
+    GND     (80.00, 162.80): GND 0.45/0.25 at (80.00, 162.80)
+    DCLK_T  (75.50, 165.40): DCLK_T 0.45/0.25 at (75.50, 165.40)
+  plan:
+    GND     (76.50, 163.15): NONE
+    GND     (80.00, 162.80): GND 0.45/0.25 at (80.00, 162.80)
+    DCLK_T  (75.50, 165.40): DCLK_T 0.45/0.25 at (75.50, 165.40)
+## log lines (U1405 fan-out, EP VIAS, local DCLK nets)
+16:copper: IN4 PLAN in4_plan_v6.json: 16 polygons for 5 rails (+2V5_CML +2V5_SMP +3V3_DLY +3V3_PLL +3V3_RF), 11 spines; 0 refused
+89:   EP VIAS SHORT U710: 0 of 1 in its 1.68 x 1.68 mm paddle
+90:   EP VIAS SHORT U411: 0 of 4 in its 2.10 x 2.10 mm paddle
+91:   EP VIAS SHORT U410: 0 of 4 in its 2.10 x 2.10 mm paddle
+92:   EP VIAS SHORT U407: 0 of 36 in its 5.60 x 5.60 mm paddle
+93:   EP VIAS SHORT U406: 0 of 2 in its 1.65 x 2.40 mm paddle
+94:   EP VIAS SHORT U405: 0 of 2 in its 1.65 x 2.40 mm paddle
+95:   EP VIAS SHORT U404: 0 of 2 in its 1.65 x 2.40 mm paddle
+96:   EP VIAS SHORT U307: 0 of 9 in its 3.08 x 3.08 mm paddle
+97:   EP VIAS SHORT U306: 0 of 9 in its 3.08 x 3.08 mm paddle
+98:   EP VIAS SHORT U304: 0 of 9 in its 2.60 x 2.60 mm paddle
+99:   EP VIAS SHORT U303: 0 of 1 in its 1.60 x 1.60 mm paddle
+100:   EP VIAS SHORT U301: 0 of 1 in its 1.68 x 1.68 mm paddle
+101:   EP VIAS SHORT U207: 0 of 9 in its 3.08 x 3.08 mm paddle
+102:   EP VIAS SHORT U206: 0 of 9 in its 3.08 x 3.08 mm paddle
+103:   EP VIAS SHORT U204: 0 of 9 in its 2.60 x 2.60 mm paddle
+104:   EP VIAS SHORT U203: 0 of 1 in its 1.60 x 1.60 mm paddle
+105:   EP VIAS SHORT U201: 0 of 1 in its 1.68 x 1.68 mm paddle
+106:   EP VIAS SHORT U1419: 0 of 2 in its 1.65 x 2.40 mm paddle
+107:   EP VIAS SHORT U1407: 0 of 1 in its 1.68 x 1.68 mm paddle
+108:   EP VIAS SHORT U1404: 0 of 1 in its 1.60 x 1.60 mm paddle
+109:   EP VIAS SHORT U1403: 0 of 1 in its 1.68 x 1.68 mm paddle
+110:   EP VIAS SHORT U1402: 0 of 9 in its 3.08 x 3.08 mm paddle
+111:   EP VIAS SHORT U1401: 0 of 1 in its 1.68 x 1.68 mm paddle
+112:   EP VIAS SHORT U1313: 0 of 10 in its 1.80 x 4.50 mm paddle
+113:   EP VIAS SHORT U1310: 0 of 4 in its 2.10 x 2.10 mm paddle
+114:   EP VIAS SHORT U1309: 0 of 4 in its 2.10 x 2.10 mm paddle
+115:   EP VIAS SHORT U1308: 0 of 2 in its 1.65 x 2.40 mm paddle
+116:   EP VIAS SHORT U1307: 0 of 2 in its 1.65 x 2.40 mm paddle
+117:   EP VIAS SHORT U1303: 0 of 10 in its 1.80 x 4.50 mm paddle

@@ -1,0 +1,9 @@
+== Q2 lane 1 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: L3403.1 0.222 L3403.2 0.206
+== LOOP1 (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: R546.1 0.249
+== SQ_N (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: C101.2 0.180 C501.1 0.169 R181.1 0.216 U101.6 0.175 U101.9 0.175
+== CLK_SM (held for power plan): refuses nothing
+   other nets' pads within CLEAR + 0.10 of a line: none
+exit 0

@@ -42,3 +42,66 @@
 2026-12-19 15:48:18 cmp_items p4 vs ff206d00 rc=1: items: A 14149, B 14068   segment        A   9474  B   9444   via            A   2570  B   2567 
 2026-12-19 15:52:41 end p6b rc=0 1c7d876eb554
 2026-12-19 15:52:41 cmp_items p6b vs ff206d00 rc=1: items: A 14149, B 14026   segment        A   9474  B   9394   via            A   2570  B   2557 
+2026-12-19 16:16:42 start p2c (pgid 584251, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc6/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t2v4_noboxes.json)
+2026-12-19 16:16:44 start p3c (pgid 584283, core 23, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/dg6/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t3v4_dogleg.json)
+2026-12-19 16:16:46 start p4b (pgid 584311, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd6/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v4_siteD.json)
+2026-12-19 16:17:36 start p6c (pgid 584578, core 26, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc6/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t6b_release2.json)
+2026-12-19 16:20:27 start p4c (pgid 585415, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd7/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v4_siteD.json)
+2026-12-19 16:53:33 end p2c rc=0 17d8dd534eda
+2026-12-19 16:53:34 cmp_items p2c vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 16:53:57 end p3c rc=0 b7b24cba8cc0
+2026-12-19 16:53:57 cmp_items p3c vs ff206d00 rc=1: items: A 14149, B 14188   segment        A   9474  B   9512   via            A   2570  B   2571 
+2026-12-19 16:55:05 end p6c rc=0 8bf56ef434c3
+2026-12-19 16:55:05 cmp_items p6c vs ff206d00 rc=1: items: A 14149, B 14147   segment        A   9474  B   9472 only in A: 128 items; only in B: 126 items 
+2026-12-19 16:57:58 end p4c rc=0 728e04193755
+2026-12-19 16:57:58 cmp_items p4c vs ff206d00 rc=1: items: A 14149, B 14195   segment        A   9474  B   9535   via            A   2570  B   2567 
+2026-12-19 17:02:11 start p1d (pgid 596025, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc8/DroneChirp-ECP5, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1d/plan_dump.json)
+2026-12-19 17:02:13 start p2d (pgid 596058, core 23, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc8/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t2v4_noboxes.json)
+2026-12-19 17:02:15 start p3d (pgid 596082, core 24, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/dg8/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t3v4_dogleg.json)
+2026-12-19 17:02:17 start p4d (pgid 596113, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd8/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v4_siteD.json)
+2026-12-19 17:06:31 start p1e (pgid 597542, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc10/DroneChirp-ECP5, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1e/plan_dump.json)
+2026-12-19 17:06:33 start p2e (pgid 597567, core 23, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loc10/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t2v4_noboxes.json)
+2026-12-19 17:06:35 start p3e (pgid 597591, core 24, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/dg10/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t3v4_dogleg.json)
+2026-12-19 17:06:37 start p4e (pgid 597615, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v4_siteD.json)
+2026-12-19 17:43:21 end p3e rc=0 da5f51a819d9
+2026-12-19 17:43:21 cmp_items p3e vs ff206d00 rc=1: items: A 14149, B 14188   segment        A   9474  B   9512   via            A   2570  B   2571 
+2026-12-19 17:43:35 end p4e rc=0 434293ab93f5
+2026-12-19 17:43:35 cmp_items p4e vs ff206d00 rc=1: items: A 14149, B 14189   segment        A   9474  B   9514 only in A: 180 items; only in B: 220 items 
+2026-12-19 17:43:37 end p2e rc=0 08a7025a5bf2
+2026-12-19 17:43:37 cmp_items p2e vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 17:44:44 end p1e rc=0 b4623d2a0db1
+2026-12-19 17:44:44 cmp_items p1e vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 17:51:18 start p4f (pgid 607358, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v10_siteD_g1.json)
+2026-12-19 17:57:22 start p1f (pgid 609353, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loce17/DroneChirp-ECP5, extra: DRONECHIRP_PLAN_DUMP=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1f/plan_dump.json)
+2026-12-19 17:57:23 start p2f (pgid 609375, core 23, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/loce17/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t2v4_noboxes.json)
+2026-12-19 18:02:41 start p4g (pgid 611311, core 26, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10c/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v10_siteD_g1.json)
+2026-12-19 18:28:24 end p4f rc=0 1e0058591fa9
+2026-12-19 18:28:24 cmp_items p4f vs ff206d00 rc=1: items: A 14149, B 14191   segment        A   9474  B   9515   via            A   2570  B   2571 
+2026-12-19 18:33:31 end p2f rc=0 e6b2bbb53675
+2026-12-19 18:33:31 cmp_items p2f vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 18:34:58 end p1f rc=0 8bcde7c2e369
+2026-12-19 18:34:58 cmp_items p1f vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0 items 
+2026-12-19 18:35:14 start p4h (pgid 622898, core 25, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10c/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v4_siteD.json)
+2026-12-19 18:36:53 start p5a (pgid 623487, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sde17/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_siteD_e17.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0)
+2026-12-19 18:36:55 launch e16t5 seeds 4 5 6 in sde17 (pgid 623518, slice 23,24,27, cfg 530dd8c9)
+2026-12-19 18:36:55 route_campaign8 rc=0; seeds: s4 623547 s5 623550 s6 623553  waiter 623577
+2026-12-19 18:38:45 end p5a rc=1 
+2026-12-19 18:39:48 t5 s4 measured and collected (collect rc 0)
+2026-12-19 18:39:50 t5 s5 measured and collected (collect rc 0)
+2026-12-19 18:39:51 t5 s6 measured and collected (collect rc 0)
+2026-12-19 18:39:51 t5 judge5 exit 2
+2026-12-19 18:40:08 end p4g rc=0 f6b4b64ec7c8
+2026-12-19 18:40:08 cmp_items p4g vs ff206d00 rc=1: items: A 14149, B 14192   segment        A   9474  B   9515   via            A   2570  B   2572 
+2026-12-19 18:42:03 start p5a (pgid 625455, core 22, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sde17/DroneChirp-ECP5, extra: DRONECHIRP_LOCAL_PLAN=/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t5_siteD_e17.json DRONECHIRP_TIMING_CORRIDORS=1 DRONECHIRP_LOCAL_DETOUR=4.0)
+2026-12-19 18:44:01 launch e16t5 seeds 4 5 6 in sde17 (pgid 625904, slice 23,24,27, cfg 9ea01c28)
+2026-12-19 18:44:01 route_campaign8 rc=0; seeds: s4 625937 s5 625940 s6 625943  waiter 625968
+2026-12-19 18:44:06 t5 s4 gated with no board: NOT measured (ln: failed to create symbolic link '/tmp/.kicad-wk-helpers': Already exists)
+2026-12-19 18:44:06 t5 s5 gated with no board: NOT measured ()
+2026-12-19 18:44:06 t5 s6 gated with no board: NOT measured ()
+2026-12-19 18:44:06 t5 judge5 exit 2
+2026-12-19 19:14:34 end p4h rc=0 142fe46f87f0
+2026-12-19 19:14:34 cmp_items p4h vs ff206d00 rc=1: items: A 14149, B 14190   segment        A   9474  B   9514   via            A   2570  B   2571 
+2026-12-19 19:22:07 end p5a rc=0 c846a0df4dc1
+2026-12-19 19:22:07 cmp_items p5a vs ff206d00 rc=1: items: A 14149, B 14226   segment        A   9474  B   9552   via            A   2570  B   2569 
+2026-12-19 19:24:39 blk5 p5a start (ref 78bd279b)
+2026-12-19 19:28:26 blk5 p5a done

@@ -105,7 +105,7 @@ nets 1118 in pieces 106
   ETH_RXD1         KiCad links 1; pieces 2: R1110.2 | U1001.D20
   ETH_RXD2         KiCad links 1; pieces 2: R1111.2 | U1001.D19
   GND              KiCad links 24; pieces 25; in the main piece: C732.2:y
-## lengths (q2len: Q2 lane 1; netlen: LOOP1_P, LOOP1_N, SMP_FBPG)
+## lengths (q2len: Q2 lane 1; netlen: LOOP1_P, LOOP1_N, SMP_FBPG, SQ2_P, SQ_P, SQ_N)
 Net-(U103-Q2)      B.Cu   whole   0.50  in span   0.00
 Net-(U103-Q2)      F.Cu   whole   3.52  in span   0.00
 Net-(U103-Q2)      In2.Cu whole 141.61  in span  24.18
@@ -116,6 +116,13 @@ vias in span: {}
   LOOP1_P 43.3 mm (B.Cu 18.3 F.Cu 25.1), 5 vias, y 59.4..67.3
   LOOP1_N 53.3 mm (B.Cu 19.2 F.Cu 34.2), 5 vias, y 53.5..68.4
   SMP_FBPG 22.3 mm (F.Cu 14.2 In2.Cu 8.1), 4 vias, y 23.0..30.4
+  SQ2_P 5.0 mm (B.Cu 3.4 F.Cu 1.6), 1 vias, y 82.5..85.3
+  SQ_P 19.6 mm (B.Cu 6.4 F.Cu 13.2), 1 vias, y 81.5..85.0
+  SQ_N 11.0 mm (F.Cu 4.5 In2.Cu 6.5), 2 vias, y 81.5..84.1
+  -- the batch's same seed:
+  batch SQ2_P 5.0 mm (B.Cu 3.4 F.Cu 1.6), 1 vias, y 82.5..85.3
+  batch SQ_P 19.6 mm (B.Cu 6.4 F.Cu 13.2), 1 vias, y 81.5..85.0
+  batch SQ_N 11.0 mm (F.Cu 4.5 In2.Cu 6.5), 2 vias, y 81.5..84.1
 ## timing (lane match and the timing nets' pair_skew rows, against the batch's same seed)
 timing rows chk4 vs e12 s4 (variant | batch same seed)
   Q0       var  skew    -0.0  P  302.6 N  302.6 ps, vias 2/2, P In2 35.8 mm  PASS
@@ -147,5 +154,7 @@ pgdump exit 0: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/../e12/camp/bu
 pairgap exit 0
 == /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/pg/pgdump_chk4.json: 7 group pairs, 30.2 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
   batch s4: == /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/pg/pgdump_b4.json: 7 group pairs, 30.2 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  SQ in pairgap, batch: group mm 30.61; 0 pairs with SQ: none
+  SQ in pairgap, t5   : group mm 30.61; 0 pairs with SQ: none
   pairgap group pairs by layer: t5 7, batch 7; NEW against the batch: 0 
   longer than the batch's (same pair and layer): none

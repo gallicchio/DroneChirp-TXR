@@ -1,0 +1,70 @@
+removals: baseline 3765 (1085 MISMATCH), test 3653 (1131 MISMATCH); MISMATCH only in test 51, only in baseline 5
+pass                       test baseline  only test  only base
+_arm_via                     64       64          0          0
+_leg_ties_hook                3        3          0          0
+core_1v2                      5        5          0          0
+crowded_pad_vias             48       48          0          0
+digital_copper                8        8          0          0
+ep_ties                       9       10          1          2
+exit_stacks                  49       49          0          0
+gnd_pass                     26       26          0          0
+group                       620      619          2          1
+pair_lines_by_plan            8        7          3          2
+plan_and_route               62       45         17          0
+power_stitch                179      179          0          0
+rail_pass                    24        0         24          0
+revb_copper                   8        4          4          0
+rf_lines_by_plan             16       16          0          0
+tie                           2        2          0          0
+MISMATCH rows only in the test (the change's ripple outside the boxes):
+  ep_ties            clip track GND                      (70.9375, 164.4500)-(70.5375, 164.2375) w 0.200 F.Cu  [0.0 mm from a box]
+  group              clip track +3V3_PLL                 (72.2500, 169.0625)-(72.2500, 168.3750) w 0.150 F.Cu  [0.0 mm from a box]
+  group              out  track +3V3_PLL                 (72.9375, 174.2500)-(73.6250, 174.2500) w 0.150 F.Cu  [5.5 mm from a box]
+  pair_lines_by_plan clip track Net-(U102-RFoutAM)       (71.7500, 169.0625)-(71.7500, 167.6625) w 0.200 F.Cu  [0.0 mm from a box]
+  pair_lines_by_plan clip track Net-(U102-RFoutAP)       (71.2500, 169.0625)-(71.2500, 167.6625) w 0.250 F.Cu  [0.0 mm from a box]
+  pair_lines_by_plan clip track Net-(U103-CLK)           (71.1000, 166.6294)-(69.2500, 166.5563) w 0.290 F.Cu  [0.0 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 147.8000)-(68.6000, 148.1000) w 0.250 F.Cu  [5.2 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 148.1000)-(68.6000, 149.1000) w 0.250 F.Cu  [4.4 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 149.1000)-(68.9000, 149.4000) w 0.250 F.Cu  [3.9 mm from a box]
+  plan_and_route     out  track +3V3                     (68.9000, 142.4000)-(69.5000, 142.4000) w 0.250 F.Cu  [10.5 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.4000) d 0.250  [3.9 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.5000) d 0.250  [3.9 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.7000) d 0.250  [3.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.0000, 149.8000)-(68.9000, 149.7000) w 0.250 F.Cu  [3.6 mm from a box]
+  plan_and_route     out  track +3V3                     (69.3000, 149.5000)-(68.9000, 149.5000) w 0.250 F.Cu  [3.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.5000, 142.4000)-(69.6000, 142.4000) w 0.250 F.Cu  [10.5 mm from a box]
+  plan_and_route     out  track +3V3                     (69.6000, 142.4000)-(70.3000, 143.1000) w 0.250 F.Cu  [9.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.6000, 149.4000)-(69.3000, 149.5000) w 0.250 F.Cu  [3.6 mm from a box]
+  plan_and_route     out  track +3V3                     (70.1000, 149.8000)-(69.0000, 149.8000) w 0.250 F.Cu  [3.1 mm from a box]
+  plan_and_route     out  via   +3V3                     (70.3000, 143.1000) d 0.250  [9.7 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.0000)-(70.1000, 149.8000) w 0.250 F.Cu  [2.9 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.2000)-(70.3000, 150.0000) w 0.250 F.Cu  [2.7 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.4000)-(70.3000, 150.2000) w 0.250 F.Cu  [2.5 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 147.8000)-(68.6000, 148.1000) w 0.200 F.Cu  [5.2 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 148.1000)-(68.6000, 149.1000) w 0.200 F.Cu  [4.4 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 149.1000)-(68.9000, 149.4000) w 0.200 F.Cu  [3.9 mm from a box]
+  rail_pass          out  track +3V3                     (68.9000, 142.4000)-(69.5000, 142.4000) w 0.200 F.Cu  [10.5 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.4000) d 0.250  [3.9 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.5000) d 0.250  [3.9 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.7000) d 0.250  [3.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.1000, 149.9000)-(68.9000, 149.7000) w 0.200 F.Cu  [3.4 mm from a box]
+  rail_pass          out  track +3V3                     (69.2000, 149.8000)-(69.1000, 149.9000) w 0.200 F.Cu  [3.4 mm from a box]
+  rail_pass          out  track +3V3                     (69.3000, 149.5000)-(68.9000, 149.5000) w 0.200 F.Cu  [3.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.5000, 142.4000)-(69.6000, 142.4000) w 0.200 F.Cu  [10.5 mm from a box]
+  rail_pass          out  track +3V3                     (69.5000, 149.8000)-(69.2000, 149.8000) w 0.200 F.Cu  [3.3 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 142.4000)-(70.3000, 143.1000) w 0.200 F.Cu  [9.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 149.4000)-(69.3000, 149.5000) w 0.200 F.Cu  [3.6 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 149.9000)-(69.5000, 149.8000) w 0.200 F.Cu  [3.2 mm from a box]
+  rail_pass          out  track +3V3                     (69.7000, 149.8000)-(69.6000, 149.9000) w 0.200 F.Cu  [3.2 mm from a box]
+  rail_pass          out  track +3V3                     (70.0000, 149.8000)-(69.7000, 149.8000) w 0.200 F.Cu  [3.1 mm from a box]
+  rail_pass          out  via   +3V3                     (70.3000, 143.1000) d 0.250  [9.7 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.1000)-(70.0000, 149.8000) w 0.200 F.Cu  [2.8 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.2000)-(70.3000, 150.1000) w 0.200 F.Cu  [2.7 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.4000)-(70.3000, 150.2000) w 0.200 F.Cu  [2.5 mm from a box]
+  rail_pass          clip track +3V3_PLL                 (78.7000, 168.6000)-(79.2000, 169.1000) w 0.200 F.Cu  [0.0 mm from a box]
+  rail_pass          out  track +3V3_PLL                 (79.2000, 169.1000)-(79.9000, 169.1000) w 0.200 F.Cu  [0.4 mm from a box]
+  rail_pass          out  track +3V3_PLL                 (79.9000, 169.1000)-(80.1000, 168.9000) w 0.200 F.Cu  [0.2 mm from a box]
+  revb_copper        clip track +3V3_PLL                 (72.2500, 169.0625)-(72.2500, 168.2750) w 0.250 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track G1_D                     (73.6038, 152.3160)-(73.6038, 154.3500) w 0.290 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track G1_VT                    (75.8500, 152.8500)-(76.2000, 152.5000) w 0.150 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track Net-(U103-Q2)            (70.2500, 161.3498)-(72.3800, 161.3498) w 0.200 F.Cu  [0.0 mm from a box]

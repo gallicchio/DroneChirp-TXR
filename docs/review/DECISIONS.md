@@ -7036,3 +7036,51 @@ Agent 24.
   - It found 84-87 grazes a board, mostly about 0.9 w; stubs on fast pads are unneeded copper.
 - **Step 6 part 2:** U103's EP-tie GND neck (the named one) is to be fixed in the planned ties' geometry, gated
   (agent 25).
+
+## 2026-12-19 19:37 - E16 test 5's plan (site D + E17 under containment) fails (a), (c) and E14; each cause found; v11's scope
+
+Agent 24, p5a (out/checks_p5a.txt, check4_p5a.txt, out/blk/).
+- **Pass:**
+  - prerequisites (p1f, p2f equal);
+  - (d) four.py; pairgap 0;
+  - 20 lanes held whole;
+  - corrbox: all 4 corridors refuse nothing;
+  - held items 0 changed and 0 gone; STALE 0.
+- **SQ:** SQ2_P 5.0 -> 3.2 mm (1 via). SQ_P 13.2 -> 13.5 mm and SQ_N 11.0 -> 11.1 mm. No SQ pairgap run.
+- **E17:** all 4 corridors held (plan 1, power 1). SMP_FBPG is 4.1 mm in the plan; the base's ring was 98.7 mm.
+
+**(a) FAIL on three items:**
+1. **An In6 antipad of the held SQ_N via grew from 0.8 to its 0.9 target.** Its limiting copper, SQ2_P's B leg, was
+   released.
+   - **Ruled:** antipads are derived from copper like fills. A change is allowed only toward the target, and it is
+     listed.
+2. **_widen's sideways shift (routes.py 4891) moved two new +2V5_CML tracks past box edges, bypassing guard 1.**
+   - **Ruled:** a real gap, fixed in v11.
+3. **REF_FILTA's cut escape stub was left dangling.** The base's tidy trims it the same way. v11's rejoin must bring
+   it to 0.
+
+**(b):** the same +3V3 graze as test 4. It falls under the graze-repair condition.
+
+**(c) FAIL:**
+- **HEAT3_S4 is walled in box 1 by the Q2 corridor hold.**
+  - **Ruled:** a heater string must be whole in the plan, and no router join is accepted.
+  - A crossing on a layer the pair does not use there, as a corridor gap or a planned crossing.
+- **+2V5_SMP 2 -> 3:** the released ISNS_SMP's new route walls U1420.8/.9.
+  - **Ruled:** released nets are laid after the power passes in their box.
+- **The E14 target miss, +3V3_RF in 2 pieces:** a held fragment of the In4 spine in the 0.89 mm gap between boxes 0
+  and 1 was cut at both ends, and no pass could cross it.
+  - **Ruled:** the bridge-piece rule. A held cut piece with at least 2 cut ends and no pad or pour is not held; its
+    strip joins the region.
+
+**(e):** the corridor groups are judged by corrbox (clear). INJ1's new +2V5_SMP blocker in box 0 is judged on the
+routed seeds' INJ1 timing rows.
+
+**v11 =**
+- the rejoin step;
+- the bridge-piece rule;
+- the _widen guard;
+- released nets after power;
+- HEAT3_S4's crossing (an E17 table change; agent 24 now owns E17's table).
+
+Tests 1 and 2 pass on v11's md5 before test 5 re-runs. The routed seeds of this test 5 run are finished and judged as
+written, for E17's effect on Q2, LOOP1 and SQ_N.

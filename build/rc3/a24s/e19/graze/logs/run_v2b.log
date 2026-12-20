@@ -1,0 +1,7 @@
+pc.sh gz2_p3e exit 1; pcb 593579387763 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/graze/boards2/p3e/DroneChirp-ECP5.kicad_pcb); guard refusals 0
+pc.sh gz2_p3e exit 0
+pc.sh gz2_e13i exit 1; pcb 39f63180fbe4 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/graze/boards2/e13i/DroneChirp-ECP5.kicad_pcb); guard refusals 0
+pc.sh gz2_e13i exit 0
+pc.sh gz2_s6 exit 1; pcb 217aaf87faa5 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e19/graze/boards2/s6/DroneChirp-ECP5.kicad_pcb); guard refusals 0
+pc.sh gz2_s6 exit 0
+DONE

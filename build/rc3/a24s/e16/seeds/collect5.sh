@@ -27,15 +27,24 @@ for net, want in (("+3V3_RF", ["U1405.5", "U1405.7", "C1437.1", "U1405.14", "U14
     else:
         print("  %-16s KiCad links %d; pieces %d; in the main piece: %s" % (net, L.get(net, 0), len(pcs), " ".join("%s:%s" % (w, "y" if w in main else "n") for w in want)))
 PY
-echo "## lengths (q2len: Q2 lane 1; netlen: LOOP1_P, LOOP1_N, SMP_FBPG)"
+echo "## lengths (q2len: Q2 lane 1; netlen: LOOP1_P, LOOP1_N, SMP_FBPG, SQ2_P, SQ_P, SQ_N)"
 $K $A/e14/e17/q2len.py $B 2>&1 | grep -v "$F" | grep -v "^$"
-for n in LOOP1_P LOOP1_N SMP_FBPG; do echo -n "  $n "; $K $A/e14/e17/netlen.py $n $B 2>&1 | grep -v "$F" | grep -v "^$" | sed 's/^.*kicad_pcb *//'; done
+for n in LOOP1_P LOOP1_N SMP_FBPG SQ2_P SQ_P SQ_N; do echo -n "  $n "; $K $A/e14/e17/netlen.py $n $B 2>&1 | grep -v "$F" | grep -v "^$" | sed 's/^.*kicad_pcb *//'; done
+echo "  -- the batch's same seed:"; for n in SQ2_P SQ_P SQ_N; do echo -n "  batch $n "; $K $A/e14/e17/netlen.py $n $e/DroneChirp-ECP5.kicad_pcb 2>&1 | grep -v "$F" | grep -v "^$" | sed 's/^.*kicad_pcb *//'; done
 echo "## timing (lane match and the timing nets' pair_skew rows, against the batch's same seed)"
 $S $E/seeds/timing_cmp.py $e/gates/pair_skew.json $g/pair_skew.json "$N vs e12 s$s"; echo "timing_cmp exit $?"
 echo "## pairgap (routed board) against the batch's same seed"
 $K $E/pg/pgdump.py $B $E/pg/pgdump_$N.json > $E/pg/pgdump_$N.log 2>&1; x=$?; echo "pgdump exit $x: $(tail -1 $E/pg/pgdump_$N.log)"
 $S $E/pg/pairgap.py $E/pg/pgdump_$N.json --json $E/pg/pairgap_$N.json > $E/pg/pairgap_$N.txt; x=$?; echo "pairgap exit $x"
 grep "group pairs" $E/pg/pairgap_$N.txt; echo "  batch s$s: $(grep 'group pairs' $E/pg/pairgap_b$s.txt)"
+$S - $E/pg/pairgap_b$s.json $E/pg/pairgap_$N.json <<'PY'
+import json, sys
+for lab, f in (("batch", sys.argv[1]), ("t5", sys.argv[2])):
+    e = json.load(open(f))[0]
+    sq = [p for p in e["pairs"] if "SQ" in p["pair"]]
+    print("  SQ in pairgap, %-5s: group mm %s; %d pairs with SQ: %s" % (lab, e["group_mm"].get("SQ"), len(sq),
+          "; ".join("%s %.2f mm (%d runs, gap %.3f, %s)" % ("/".join(p["pair"]), p["total"], p["runs"], p["gap"], ",".join(p["layers"])) for p in sq) or "none"))
+PY
 $S - $E/pg/pairgap_b$s.json $E/pg/pairgap_$N.json <<'PY'
 import json, sys
 def runs(f):

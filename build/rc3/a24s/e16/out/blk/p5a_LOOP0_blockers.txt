@@ -1,0 +1,20 @@
+19:25:11: Debug: Adding duplicate image handler for 'PNG file'
+19:25:11: Debug: Adding duplicate image handler for 'JPEG file'
+19:25:11: Debug: Adding duplicate image handler for 'TIFF file'
+19:25:11: Debug: Adding duplicate image handler for 'GIF file'
+19:25:11: Debug: Adding duplicate image handler for 'PNM file'
+19:25:11: Debug: Adding duplicate image handler for 'PCX file'
+19:25:11: Debug: Adding duplicate image handler for 'IFF file'
+19:25:11: Debug: Adding duplicate image handler for 'Windows icon file'
+19:25:11: Debug: Adding duplicate image handler for 'Windows cursor file'
+19:25:11: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+19:25:11: Debug: Adding duplicate image handler for 'TGA file'
+19:25:11: Debug: Adding duplicate image handler for 'XPM file'
+19:25:11: Debug: Adding duplicate image handler for 'WebP file'
+old path segments on In2: 0
+Traceback (most recent call last):
+  File "/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e12/blockers.py", line 24, in <module>
+    d = min(segd(c, a, b) - w for _, a, b, w in path) - r
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: min() arg is an empty sequence
+exit 1

@@ -2407,3 +2407,109 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
 - Tools: e16/outcmp.py (locality: out-of-box items vs base; violations = differing out items of nets that do not cross
   a box edge; sanity: base vs base 0, base vs E15b's p15c 306 violations), e16/pc.sh, measure.sh, gatecmp.py (--boxes),
   netcmp.py (e16 targets), cfg/t2_noboxes.json, cfg/t3_dogleg.json.
+- 13:2x-14:3x: p0 (unpatched) = ff206d00, 0 diffs.  Test 1 PASS on v1 (p1) and v2 (p1b, format-2 dump c6a43517, code
+  5956c7a6; same content as p1's).  The coordinator accepted the design (dump = a versioned build input; md5 printed;
+  refused unless the json states the dump's code md5, or DRONECHIRP_LOCAL_PLAN_OVERRIDE=1; MISMATCH counts per pass in
+  every report; the GND-neck file-order note for DECISIONS).
+- Test 2 trial p2a (v2, p1's dump, override): plan stage clean (12568 held, 0 changed/gone/new), guard 1 2650 match /
+  1085 MISMATCH (the passes' own state-dependence on the base's finished copper: the noise floor; later tests read
+  against it with e16/mmdiff.py).  Result 7/7 items: Net-(T201/T301-Secondary) (two 1 nm-apart duplicate lines; tidy
+  keeps the first in file order, and KiCad writes tracks in uuid order) + 5 GND fills.  -> v4: dump format 3 carries
+  every uuid; held items get the base's uuid (SetUuid); KIID reseeded (4881+16) before the import.
+- v3 (lane guard reads held lanes; pour MISMATCH / STALE) and v5 (the coordinator 14:5x: "release" list = nets whose
+  held copper is dropped and laid fresh inside the boxes; the import stops on a cut net whose pads all lie inside the
+  boxes (DANGLING CUTS) unless released / override; LEFT DANGLING count at the plan's end; pad compare per (ref, number)
+  as sorted lists (FL21xx's eight unnumbered pads: v3's dict compare failed p2/p3 at the import); the 20 GND vias made
+  before plan_and_route already carry the dump's uuid (KiCad asserted RebindItemUuid duplicates): held as made, by
+  uuid, not made twice; pre-plan copper the base's plan took away is removed at the import).
+- Patches: v3 d0986f21, v4 91e4bce7 (localplan 06b65c67), v5 75de746b (localplan 904e29ef; routing/router/routes/
+  railplan as v3).  Trees: loc4 (v4: p1c = test 1 + format-3 dump 59328653, code beefeca7), loc5 (v5), dg4 (v5 +
+  dogleg_net), sd4 (v5 + e14 site-D place/in4/in4_corner/gen2); loc3 is scratch (diagnostic edit), plan = unpatched.
+- 15:06 p2b (test 2, loc5, cfg/t2v4_noboxes.json), p3b (test 3, dg4, t3v4_dogleg.json), p4 (test 4, sd4,
+  t4v4_siteD.json; the json states the dump's producer code md5 beefeca7, so gen2's gen change needs no override).
+  Imports: p3b and p4 no dangling cuts; crossing nets listed in their logs.
+- 15:11 p1c = ff206d00 (test 1 on v4).  15:43 p2b = ff206d00, 14149 = 14149, 0 diffs: TEST 2 PASS (v5); the coordinator
+  checked it himself.  Guard 1 per the log line: "2650 matching held copper, 1085 MISMATCH" (the tsv's 3765 rows also
+  hold 30 pour matches: quote counts from the log line).  p3b (test 3, v5): outcmp 0 violations, out items identical.
+  p4 (test 4, v5): six pair lanes (RX2 OUT0 OUT1 OUT3 REF_MON DLY_OUT) refused across the box (the coupled router lays
+  a pair pad to pad; its anchors were held vias far out), the cut lane pieces then trimmed by the refill's tidy;
+  ROW_BD_IN / PLL_CSB laid in the join band (3 violations); two pours STALE by renumbering (RF-A-3 deleted).
+  p6a/p6b release demo (U1419 box): p6a stopped on ISNS_SMP as designed; p6b laid SMP_FBPG locally, 16.2 mm (F + In2,
+  2 vias) vs the base's 98.7 mm ring (but the same lane trouble).
+- v6 (e16_local_v6.patch 620d3efc; localplan e6afe32f, routes 23f90bc0): region = boxes + join squares round cut ends
+  only; lanes.json lanes held whole (inside the boxes too) unless a net of the lane has a changed pad, is released, or a
+  held item near a box comes within 0.2 mm of a changed pad's new place (test 4: DLY_OUT, via (75.90, 167.40) by
+  R1430.2); the lane pass prints "held whole"; pours matched without the name (renamed listed); LEFT DANGLING over every
+  net the boxes touch.  v7 (24dab7a3; pairs.py abd16262): a cut pair's ends anchored inside the region (pairs.ends).
+- 16:16 p2c (test 2, v6, loc6), p3c (test 3, v6, dg6), p6c (release demo, v6); 16:20 p4c (test 4, v7, sd7).
+  checks.sh NAME BOXES TREE CORE = all checks into out/checks_NAME.txt.  pairgap (pg/, agent 23's 116e98a3): base 0,
+  p3b 0, p4 0 group pairs.  pg/corrbox.py (corrcheck 3854b99d + OUT flag): on the base with test 5's boxes, no
+  corridor conflict lies outside the boxes.  patches/e17_corridors_draft_on_e16.patch aa737ef0 = 914e31c1 with the
+  last hunk's context moved past LP.finish (same added lines).  cfg/t5_siteD_e17.json 43cf7edd: the test 5 draft.
+- 16:53 p2c = ff206d00 (test 2 PASS on v6).  p3c (test 3, v6) checks (out/checks_p3c.txt): locality 0 violations, 1 join
+  stub; +3V3_RF rail-plan pieces 5 -> 3; MISMATCH above the floor 475 (rail_pass +3V3 228, plan_and_route +3V3 223);
+  (b) 1 new item in box 1 (U412.16 +3V3_RF 0.1146 mm); (c) PASS; pairgap 0.  The coordinator (~18:xx): locality, target,
+  (c), pairgap PASS; (b) FAIL stays.  Rule from now on: a new gate item in a box -> find the pass (removed/laid tsv),
+  what it narrows against, why the full re-lay has none; (i) held copper just outside the box -> grow that box once
+  to cover the item + 1.5 mm (logged in the cfg); (ii) the change's own copper -> the change owner's defect (dogleg:
+  the coordinator; site D: agent 23's patches, fixable in a copy with a note); no second growth without a ruling.
+  The installed patch version must pass tests 1 and 2 on its own md5.  Keep lanes held whole.
+- p4c (test 4, v7): locality 0 violations; E14 targets all met (check4.sh: +3V3_RF 1 piece, U1405.5/.7 C1437.1 in it;
+  both paddle vias; DCLK_T via; DCLK nets whole; DCLK_DECL 35.48 mm 4 vias vs 21.73); (b) 1 new: +3V3 F.Cu held cut
+  piece (81.40, 150.20)-(81.40, 152.812) ending 0.305 mm from the in-box via (81.50, 153.10): the join segment not laid
+  again (the cut end overlaps the via's edge) -> rule (i) candidate; (c) DLY_OUT cut (v7: 0.2 mm lane clearance) + GND
+  16 -> 17.  p6c (release demo, v6): SMP_FBPG 4.1 mm, R1402.2 walled in by the held GNSS_EN lane (1 join left).
+- v8 77bc3e88 (lane clearance = router.CLEAR 0.16), v9 1e181928 (pours matched without name and pour number; shared
+  pour-number warning), v10 ada0e294 (localplan 265c8ea2: local_plan_laid.tsv, every new track/via by its pass).
+  Trees loc10 (v10), dg10, sd10.  17:1x p1e-p4e (tests 1-4 on v10; v8's p1d-p4d killed).
+
+- 17:43 v10 results.  p1e (test 1) and p2e (test 2) = ff206d00, 0 diffs: TESTS 1 AND 2 PASS on v10 ada0e294 (p1e's
+  dump 0b7f5975 = p1c's content but code_md5/code_files).  p3e (test 3) = p3c in every check (out/checks_p3e.txt).
+  p4e (test 4, out/checks_p4e.txt, check4_p4e.txt): 0 violations; "12268 held items (0 changed, 0 gone), 371 new ...
+  0 outside"; DLY_OUT held whole; (c) PASS (+3V3_RF 2->1 better, GND 16->16); pairgap 0 (e14e's OUT0_P/OUT3_N gone);
+  lane census 2575 (+22 RF-A-2); LEFT DANGLING 2 = hooks 2/3's stale +3V3 switch tracks (base state; the dogleg's
+  defect); DCLK_DECL 7.16 mm 0 vias; (b) 1 new (the +3V3 cut piece vs via (81.50, 153.10)).  E14 target MISSED on
+  v10: C1437.1 not joined (the RF-A-2 B.Cu jumper walled in by the held DLY_OUT vias (75.90, 167.40)/(76.10, 168.10);
+  e14e's via spot (73.80, 166.10) blocked by the held PPS_GPSDO In5 lane x=74.10; plan_and_route's via (72.30, 164.60)
+  0.2 mm outside RF-A-2's west edge, removed by tidy as dangling).  Sent to the coordinator for a ruling.
+- (b) answers sent: test 3 = route_power's +3V3_RF diagonal grazing U412.16's rounded corner (~0.03 mm overlap), all
+  new copper -> rule (ii), the coordinator's (dogleg owner); test 4 = held cut piece vs plan_and_route's via -> rule
+  (i): cfg/t4v10_siteD_g1.json e668a0be (box 0 grown once: [79.775,148.6,83.225,154.825], reason in _growth),
+  17:51 p4f (core 25).  17:57 p1f/p2f: tests 1/2 on loce17 (v10 + E17 patches aa737ef0 + 09c9fffe, flags off).
+  Test 5 tree sde17 (sd10 + both E17 patches) and cfg/t5_siteD_e17.json bb8d9917 (7 boxes incl. the carried growth)
+  drafted with a pass rule and sent; waiting for the coordinator's rule before running.
+- 18:2x-18:4x p4f (growth): (b) PASS but (c) FAIL +3V3 4->5 (the growth cut the +3V3 F.Cu hop at x=79.775; no pass
+  re-laid the leg to the via (81.50,153.10); RAIL PLAN LEFT +3V3 6->7).  p1f/p2f (loce17 = v10 + E17, flags off) =
+  ff206d00, 0 diffs.  C1437.1: revb_copper refused its in-pad via against the held PPS_GPSDO In5 lane (0.30 mm); RF-A-2
+  one island, joined to main by near_pass's In4 link (not the jumper).  Fix e16/patches/e14_siteD_c1437_via.patch
+  83ce0742 (via to C1437.1 + (-0.18, +0.20); clears PPS 0.175, R1440.2 0.174); p4g (fix + growth): 0 refused, C1437.1
+  joined, +3V3_RF 1 piece.  Pipeline seeds/ (run5, measure_seed, collect5, judge5) checked on the batch's own seeds
+  (106/161 105/159 103/154, Q2 141.61, LOOP1 5/5).  Batch routed pairgap: s4 7/30.2, s5 7/25.0, s6 8/36.7.
+- Coordinator ~18:5x: box [6] dropped (test 4's (b) item -> agent 25's graze repair, as test 3's); C1437.1 fix accepted;
+  test 5 now with box 0 only (cfg/t5_siteD_e17.json 530dd8c9, 6 boxes); p4h (fix, box 0 only) = test 4's final; v11
+  design owed with test 5's report: a final rejoin step inside the boxes for box-crossing nets with more pieces than base.
+- 18:37 test 5 launched: p5a (plan, core 22), e16t5 seeds 4-6 (slice 23,24,27, waiter 623577), measure_all5.sh.
+- 18:38 p5a and seeds stopped at the import: DANGLING CUTS /SQ2_P (3 pads all in the boxes).  SQ2_P released (cfg
+  9ea01c28; the coordinator accepted).  18:42 p5a relaunched (625455, core 22), 18:44 seeds 4-6 (625937/40/43, waiter
+  625968), measure_all5 626198 (reads campaign.log only after the last launch; skips seeds with no board).
+- 19:14 p4h (test 4 final, box 0 only + C1437.1 fix): 0 violations, 0 outside, (b) 1 = the +3V3 graze (agent 25),
+  (c) PASS (+3V3_RF 2->0 links), E14 targets all in +3V3_RF's main piece, lanes 20 held whole.
+- 19:22 p5a (TEST 5 plan) done, checks out/checks_p5a.txt, check4_p5a.txt, out/blk/*p5a*, corrbox_p5a.txt:
+  (a) FAIL as written: outcmp VIOLATIONS 1 = SQ_N via (71.1,179.4)'s In6 antipad regrown from the floor 0.8 to its 0.9
+      target (the released SQ2_P's B.Cu leg (72.4,182.2)-(72.4,179.7) that shrank it is gone; bbox now 0.058 mm into
+      box 3); 2 new outside = +2V5_CML tracks moved out of the region by _widen's sideways shift (routes.py 4891, not
+      guarded: (74.9,168.7)->(74.9,169.0) w 1.0 B.Cu; (86.85,164.2)->(86.85,164.4) w 1.0 In4); LEFT DANGLING 3 =
+      hooks' 2 + REF_FILTA (U101.1 escape's held 0.78 mm piece + via; base tidy removes the same items).  0 changed,
+      0 gone, STALE 0, no refusal.  MISMATCH only in test 228 (rail_pass 88, plan_and_route 88: +3V3, 20-25 mm out).
+  (b) 1 new = the same +3V3 graze as test 4 (agent 25).  (c) FAIL: newly HEAT3_S4 1 (box 1's corridor keep-outs
+      wall its re-lay; STAMP HEAT3_S4 walled in, F keep-out 97) and SMP_FBPG 1 (allowed, 1 join); worse +2V5_SMP 2->3
+      (U1420.8/.9 walled by the released ISNS_SMP's new route); better +3V3_RF 2->1 links, GND 16->15.  (d) four same.
+  (e) corrbox: all 4 corridors refuse nothing.  blockers_all on s4 paths, new (all inside the boxes): Q2 GND/+3V3/
+      SQ2_P vias; LOOP1 +3V3 4 tracks 3 vias; INJ1 +2V5_SMP 2+2 (SMP_FBPG's 8 gone); CLK_SM GND, +3V3_RF vias.
+  E14: FAIL: +3V3_RF in 2 pieces; U1405.5/.7, C1437.1, U1405.14, U104.5 ... in the second.  Cause: the box 0 / box 1
+      gap (0.89 mm) holds a cut fragment of the RF spine (77.6,168.739)-(77.6,169.63) with two cut ends; when
+      POWER HOP R495.2 -> U1404 ran it was in no group (box 1's leg came later) -> NOT LAID; tidy then trimmed box 1's
+      dead-end leg back to (77.5,183.2).  DCLK targets and planned vias as p4h.
+  E17: 4 corridors held (plan 1 power 1); no LOCAL DETOUR line (SMP_FBPG's F try walled in from R1402.2 by GNSS_EN's
+      lane, as p6c); SMP_FBPG 4.1 mm F (base 98.7 ring).  SQ2_P 5.0 mm B3.4/F1.6 1 via -> 3.2 mm B1.5/F1.7 1 via.
+      pairgap --plan 0 pairs; SQ fast copper 24.3 -> 24.7 mm.  Lanes 20 held whole; census 2575; LANE GUARD 4160.
