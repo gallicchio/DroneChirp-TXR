@@ -1,0 +1,31 @@
+E16 test 4 fix of agent 23's E14 site D draft (pod agent 24, 2026-12-19, the coordinator's ruling: the site D patches are
+the pod's to fix, in a copy, with a note).  Applies after e14_siteD_gen2.patch (1ca43dbe).  C1437.1's in-pad via moves 0.10 mm
+west, (c1 - 0.18, c1 + 0.20): at (c1 - 0.08, ...) revb_copper refused it against the held PPS_GPSDO In5 lane
+(x 74.10 page, 0.30 mm), so C1437.1 stayed a piece of its own under E16's lanes-held-whole.  Data of RF-A-2 unchanged.
+
+--- a/gen/revb_plan.py
++++ b/gen/revb_plan.py
+@@ -1315,7 +1315,7 @@
+ 
+ 
+ def u1405_vpos(pin):
+-    """U1405.5 / U1405.7's planned via and stubs at the E14 site, and C1437.1's via in its pad; [] if pin 5 stands
++    """U1405.5 / U1405.7's planned via and stubs at the E14 site, and C1437.1's via on its pad; [] if pin 5 stands
+     elsewhere.  pin(ref, num) -> (x, y)."""
+     try:
+         p5, p7 = pin("U1405", "5"), pin("U1405", "7")
+@@ -1333,7 +1333,13 @@
+     except KeyError:
+         return cu
+     if abs(c1[0] - VPOS_C1437[0]) <= 0.05 and abs(c1[1] - VPOS_C1437[1]) <= 0.05:
+-        cu.append(("via", "+3V3_RF", (c1[0] - 0.08, c1[1] + 0.20), SMALL_VIA))
++        # (pod agent 24, E16 test 4, 2026-12-19; fix of agent 23's E14 draft, the coordinator's ruling) 0.18 mm west of the
++        # pad's centre, not 0.08: with the lanes held whole (E16) PPS_GPSDO's In5 lane stands at page x 74.10, 0.30 mm
++        # from the old spot, and revb_copper refused the via ("PLANNED COPPER REFUSED: via +3V3_RF at (43.80, 69.10):
++        # track PPS_GPSDO"), leaving C1437.1 in a piece of its own.  Here it clears that lane by 0.175 mm and R1440.2
++        # (TP_CLK_R, top) by 0.174, still on RF-A-2's fill (0.40 mm inside); its edge stands 0.05 mm past the pad's west
++        # edge (a filled, capped via: VIA_IN_PAD).
++        cu.append(("via", "+3V3_RF", (c1[0] - 0.18, c1[1] + 0.20), SMALL_VIA))
+     return cu
+ 
+ 

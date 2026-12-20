@@ -1,0 +1,235 @@
+## checks p4f: board 1e0058591fa9, base ff206d00 ff206d00b311, boxes 70.885,152.812,84.498,168.739;79.775,148.6,83.225,154.825, tree /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10/DroneChirp-ECP5
+## log: LOCAL PLAN / LANE lines
+copper: LOCAL PLAN: dump /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json md5 593286532e509d10467b3eceec3f8bb6 (format 3), its code md5 beefeca70fe0bb4c583b4ef79788a43b; the json states dump 593286532e509d10467b3eceec3f8bb6, code beefeca70fe0bb4c583b4ef79788a43b
+copper: LOCAL PLAN: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/cfg/t4v10_siteD_g1.json, dump /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p1c/plan_dump.json, 2 boxes (KiCad mm) [70.89 152.81 84.50 168.74] [79.78 148.60 83.22 154.82], join 0.30 mm; 38 pads differ from the dump's: C134.1 C134.2 C1434.1 C1434.2 C1435.1 C1435.2 C1436.1 C1436.2 C1437.1 C1437.2 C1438.1 C1438.2 R122.1 R122.2 R1430.1 R1430.2 R1431.1 R1431.2 R1432.1 R1432.2 U1405. U1405.1 U1405.10 U1405.11 U1405.12 U1405.13 U1405.14 U1405.15 U1405.16 U1405.2
+copper: LOCAL PLAN: box-crossing nets (cut, pads inside/outside the boxes): +2V5_CML(3/36) +2V5_SMP(10/24) +3V3(3/326) +3V3_PLL(3/22) +3V3_RF(9/51) CLK_S0_N(1/2) G1_D(3/1) G1_VT(9/2) LOOP0_N(0/2) LOOP0_P(0/2) GND(35/1653) Net-(U102-RFoutAM)(1/1) Net-(U102-RFoutAP)(1/1) Net-(U103-CLK)(1/1) Net-(U103-CLK_N)(1/1) Net-(U103-Q2)(1/2) Net-(U103-Q2_N)(1/2)
+copper: LOCAL PLAN: region = 2 boxes + 33 join squares (0.30 mm) round the cut ends; lanes held whole: DLY_OUT_N DLY_OUT_P G0_MUX_N G0_MUX_P G1_MUX_N G1_MUX_P GNSS_EN Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) Net-(U104-OUT3_N) Net-(U104-OUT3_P) P2C_CLK_N P2C_CLK_P PMCU_NRST PMCU_SCL PMCU_SDA PPS_GPSDO REFCLK1_N REFCLK1_P REFCLK_N REFCLK_P REF_MON_N REF_MON_P RX2_N RX2_P RX_SEL TX0_N TX0_P TX1_N TX1_P TX_EN
+copper: LOCAL PLAN: held held pieces of cut tracks 33, lane tracks held whole 786, lane vias held whole 113, made before the plan, held as made 18, made before the plan, reaching a box (left to the plan) 2, pours held 21, pours reaching a box (made by code) 9, tracks cut at a box edge 33, tracks held whole 8289, tracks inside a box (not held) 257, uuids kept 12206, vias held 3018, vias inside a box (not held) 52
+copper: LOCAL PLAN: nets cut at a box edge (held pieces): +2V5_CML:2 +2V5_SMP:5 +3V3:2 +3V3_PLL:4 +3V3_RF:4 CLK_S0_N:1 G1_D:1 G1_VT:1 LOOP0_N:1 LOOP0_P:2 GND:4 Net-(U102-RFoutAM):1 Net-(U102-RFoutAP):1 Net-(U103-CLK):1 Net-(U103-CLK_N):1 Net-(U103-Q2):1 Net-(U103-Q2_N):1
+copper: LANE GUARD (carve): nothing barred for the lanes; In4 over them goes to GND after
+   lane TX0: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane TX1: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane G0_MUX: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane G1_MUX: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane RX2: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane OUT3: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane OUT1: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane OUT0: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane REF_MON: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane DLY_OUT: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane REFCLK: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane REFCLK1: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane P2C_CLK: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane PMCU_NRST: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane PMCU_SCL: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane PMCU_SDA: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane PPS_GPSDO: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane TX_EN: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane GNSS_EN: held whole (DRONECHIRP_LOCAL_PLAN)
+   lane RX_SEL: held whole (DRONECHIRP_LOCAL_PLAN)
+copper: 0 planned lanes laid, 0 refused (gen/lanes.json); 20 held whole (DRONECHIRP_LOCAL_PLAN)
+copper: LANE GUARD: 38816 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 4160 already a rail's pour (DLY_OUT_N:304 DLY_OUT_P:294 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110 REF_MON_N:1763 REF_MON_P:1354)
+copper: LOCAL PLAN: held copper LEFT DANGLING after the plan (a piece with no pad or pour, of a net the boxes touch): 2: +3V3 (3 items, at (47.48, 160.34)), +3V3 (3 items, at (100.33, 160.34))
+copper: LOCAL PLAN: the plan stage ends: 12257 held items (0 changed, 0 gone), 382 new tracks and vias inside the boxes, 0 outside (none)
+copper: LOCAL PLAN: taken out as laid (guard 1): 2501 matching held copper, 1131 MISMATCH
+copper: LOCAL PLAN: 3653 removals listed in /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/local_plan_removed.tsv
+copper: LOCAL PLAN: 382 new tracks and vias listed by pass in /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/local_plan_laid.tsv
+copper: LOCAL PLAN: kills refused on held items (guard 2): none; pours not added (guard 5): collector_pours match 4, fet_tabs match 3, supply_pours match 12, tps_pours match 2
+copper: LOCAL PLAN: held pours this code names otherwise (matched by shape; the held name kept): 2: +3V3_RF In4.Cu 5 (pour 6) -> +3V3_RF In4.Cu 4 (pour 5); +3V3_RF In4.Cu 6 (pour 7) -> +3V3_RF In4.Cu 5 (pour 6)
+copper: LOCAL PLAN: held pours no pass made again (STALE: this code makes them otherwise or not at all, outside the boxes): 0
+## (a) outcmp
+outcmp rc=0
+boards: base /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/../e13i/runs/plan/DroneChirp-ECP5.kicad_pcb (14149 items), new /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/DroneChirp-ECP5.kicad_pcb (14191 items); 2 boxes: [70.885 152.812 84.498 168.739] [79.775 148.600 83.225 154.825]
+out items: base 12090, new 12097; only base 0 ({}), only new 7 ({'segment': 7})
+footprints and graphics (whole): only base 17 ({'footprint': 17}), only new 17 ({'footprint': 17})
+   only base: footprint R122
+   only base: footprint U1405
+   only base: footprint R1431
+   only base: footprint C1435
+   only base: footprint R1430
+   only base: footprint C1436
+   only base: footprint C132
+   only base: footprint C134
+   only base: footprint C721
+   only base: footprint C1474
+   only new: footprint R122
+   only new: footprint U1405
+   only new: footprint R1431
+   only new: footprint C1435
+   only new: footprint R1430
+   only new: footprint C1436
+   only new: footprint C132
+   only new: footprint C134
+   only new: footprint C721
+   only new: footprint C1474
+out zones with the same outline: 534; of them with a different fill: 1
+   fill differs: +3V3_DLY In4.Cu (net +3V3_DLY)
+nets that cross a box edge: +2V5_CML +2V5_SMP +3V3 +3V3_PLL +3V3_RF CLK_S0_N DLY_OUT_N DLY_OUT_P G1_D G1_VT GND LOOP0_N LOOP0_P Net-(U102-RFoutAM) Net-(U102-RFoutAP) Net-(U103-CLK) Net-(U103-CLK_N) Net-(U103-Q2) Net-(U103-Q2_N) Net-(U104-OUT0_N) Net-(U104-OUT0_P) Net-(U104-OUT1_N) Net-(U104-OUT1_P) Net-(U104-OUT3_N) Net-(U104-OUT3_P) PPS_GPSDO REF_MON_N REF_MON_P RX2_N RX2_P RX_SEL TX_EN
+  crossing  +3V3_PLL                           only base   0, only new   1
+      new segment F.Cu (72.7000, 168.8000)-(72.3000, 168.8000) w 0.200
+  crossing  CLK_S0_N                           only base   0, only new   1
+      new segment F.Cu (70.8500, 157.0750)-(70.8500, 156.4750) w 0.200
+  crossing  GND                                only base   0, only new   4
+      new segment F.Cu (84.7500, 154.2500)-(84.7500, 154.1980) w 0.150
+      new segment B.Cu (70.8082, 159.4131)-(70.6000, 159.0000) w 0.250
+      new segment B.Cu (70.6000, 158.3395)-(70.6000, 159.0000) w 0.250
+      new segment B.Cu (70.6000, 157.7350)-(70.6000, 157.8850) w 0.250
+  crossing  Net-(U103-Q2_N)                    only base   0, only new   1
+      new segment F.Cu (70.7500, 162.1397)-(70.7500, 161.8398) w 0.200
+in items (meeting a box): base {'segment': 426, 'via': 62, 'zone': 74}, new {'segment': 460, 'via': 63, 'zone': 74}
+VIOLATIONS (out items of nets that do not cross a box edge): 0
+## MISMATCH above the noise floor (mmdiff vs test 2's p2b)
+mmdiff rc=0
+removals: baseline 3765 (1085 MISMATCH), test 3653 (1131 MISMATCH); MISMATCH only in test 51, only in baseline 5
+pass                       test baseline  only test  only base
+_arm_via                     64       64          0          0
+_leg_ties_hook                3        3          0          0
+core_1v2                      5        5          0          0
+crowded_pad_vias             48       48          0          0
+digital_copper                8        8          0          0
+ep_ties                       9       10          1          2
+exit_stacks                  49       49          0          0
+gnd_pass                     26       26          0          0
+group                       620      619          2          1
+pair_lines_by_plan            8        7          3          2
+plan_and_route               62       45         17          0
+power_stitch                179      179          0          0
+rail_pass                    24        0         24          0
+revb_copper                   8        4          4          0
+rf_lines_by_plan             16       16          0          0
+tie                           2        2          0          0
+MISMATCH rows only in the test (the change's ripple outside the boxes):
+  ep_ties            clip track GND                      (70.9375, 164.4500)-(70.5375, 164.2375) w 0.200 F.Cu  [0.0 mm from a box]
+  group              clip track +3V3_PLL                 (72.2500, 169.0625)-(72.2500, 168.3750) w 0.150 F.Cu  [0.0 mm from a box]
+  group              out  track +3V3_PLL                 (72.9375, 174.2500)-(73.6250, 174.2500) w 0.150 F.Cu  [5.5 mm from a box]
+  pair_lines_by_plan clip track Net-(U102-RFoutAM)       (71.7500, 169.0625)-(71.7500, 167.6625) w 0.200 F.Cu  [0.0 mm from a box]
+  pair_lines_by_plan clip track Net-(U102-RFoutAP)       (71.2500, 169.0625)-(71.2500, 167.6625) w 0.250 F.Cu  [0.0 mm from a box]
+  pair_lines_by_plan clip track Net-(U103-CLK)           (71.1000, 166.6294)-(69.2500, 166.5563) w 0.290 F.Cu  [0.0 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 147.8000)-(68.6000, 148.1000) w 0.250 F.Cu  [5.2 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 148.1000)-(68.6000, 149.1000) w 0.250 F.Cu  [4.4 mm from a box]
+  plan_and_route     out  track +3V3                     (68.6000, 149.1000)-(68.9000, 149.4000) w 0.250 F.Cu  [3.9 mm from a box]
+  plan_and_route     out  track +3V3                     (68.9000, 142.4000)-(69.5000, 142.4000) w 0.250 F.Cu  [10.5 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.4000) d 0.250  [3.9 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.5000) d 0.250  [3.9 mm from a box]
+  plan_and_route     out  via   +3V3                     (68.9000, 149.7000) d 0.250  [3.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.0000, 149.8000)-(68.9000, 149.7000) w 0.250 F.Cu  [3.6 mm from a box]
+  plan_and_route     out  track +3V3                     (69.3000, 149.5000)-(68.9000, 149.5000) w 0.250 F.Cu  [3.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.5000, 142.4000)-(69.6000, 142.4000) w 0.250 F.Cu  [10.5 mm from a box]
+  plan_and_route     out  track +3V3                     (69.6000, 142.4000)-(70.3000, 143.1000) w 0.250 F.Cu  [9.7 mm from a box]
+  plan_and_route     out  track +3V3                     (69.6000, 149.4000)-(69.3000, 149.5000) w 0.250 F.Cu  [3.6 mm from a box]
+  plan_and_route     out  track +3V3                     (70.1000, 149.8000)-(69.0000, 149.8000) w 0.250 F.Cu  [3.1 mm from a box]
+  plan_and_route     out  via   +3V3                     (70.3000, 143.1000) d 0.250  [9.7 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.0000)-(70.1000, 149.8000) w 0.250 F.Cu  [2.9 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.2000)-(70.3000, 150.0000) w 0.250 F.Cu  [2.7 mm from a box]
+  plan_and_route     out  track +3V3                     (70.3000, 150.4000)-(70.3000, 150.2000) w 0.250 F.Cu  [2.5 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 147.8000)-(68.6000, 148.1000) w 0.200 F.Cu  [5.2 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 148.1000)-(68.6000, 149.1000) w 0.200 F.Cu  [4.4 mm from a box]
+  rail_pass          out  track +3V3                     (68.6000, 149.1000)-(68.9000, 149.4000) w 0.200 F.Cu  [3.9 mm from a box]
+  rail_pass          out  track +3V3                     (68.9000, 142.4000)-(69.5000, 142.4000) w 0.200 F.Cu  [10.5 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.4000) d 0.250  [3.9 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.5000) d 0.250  [3.9 mm from a box]
+  rail_pass          out  via   +3V3                     (68.9000, 149.7000) d 0.250  [3.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.1000, 149.9000)-(68.9000, 149.7000) w 0.200 F.Cu  [3.4 mm from a box]
+  rail_pass          out  track +3V3                     (69.2000, 149.8000)-(69.1000, 149.9000) w 0.200 F.Cu  [3.4 mm from a box]
+  rail_pass          out  track +3V3                     (69.3000, 149.5000)-(68.9000, 149.5000) w 0.200 F.Cu  [3.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.5000, 142.4000)-(69.6000, 142.4000) w 0.200 F.Cu  [10.5 mm from a box]
+  rail_pass          out  track +3V3                     (69.5000, 149.8000)-(69.2000, 149.8000) w 0.200 F.Cu  [3.3 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 142.4000)-(70.3000, 143.1000) w 0.200 F.Cu  [9.7 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 149.4000)-(69.3000, 149.5000) w 0.200 F.Cu  [3.6 mm from a box]
+  rail_pass          out  track +3V3                     (69.6000, 149.9000)-(69.5000, 149.8000) w 0.200 F.Cu  [3.2 mm from a box]
+  rail_pass          out  track +3V3                     (69.7000, 149.8000)-(69.6000, 149.9000) w 0.200 F.Cu  [3.2 mm from a box]
+  rail_pass          out  track +3V3                     (70.0000, 149.8000)-(69.7000, 149.8000) w 0.200 F.Cu  [3.1 mm from a box]
+  rail_pass          out  via   +3V3                     (70.3000, 143.1000) d 0.250  [9.7 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.1000)-(70.0000, 149.8000) w 0.200 F.Cu  [2.8 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.2000)-(70.3000, 150.1000) w 0.200 F.Cu  [2.7 mm from a box]
+  rail_pass          out  track +3V3                     (70.3000, 150.4000)-(70.3000, 150.2000) w 0.200 F.Cu  [2.5 mm from a box]
+  rail_pass          clip track +3V3_PLL                 (78.7000, 168.6000)-(79.2000, 169.1000) w 0.200 F.Cu  [0.0 mm from a box]
+  rail_pass          out  track +3V3_PLL                 (79.2000, 169.1000)-(79.9000, 169.1000) w 0.200 F.Cu  [0.4 mm from a box]
+  rail_pass          out  track +3V3_PLL                 (79.9000, 169.1000)-(80.1000, 168.9000) w 0.200 F.Cu  [0.2 mm from a box]
+  revb_copper        clip track +3V3_PLL                 (72.2500, 169.0625)-(72.2500, 168.2750) w 0.250 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track G1_D                     (73.6038, 152.3160)-(73.6038, 154.3500) w 0.290 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track G1_VT                    (75.8500, 152.8500)-(76.2000, 152.5000) w 0.150 F.Cu  [0.0 mm from a box]
+  revb_copper        clip track Net-(U103-Q2)            (70.2500, 161.3498)-(72.3800, 161.3498) w 0.200 F.Cu  [0.0 mm from a box]
+## (b) gate (pc.sh) and gatecmp --boxes
+pc.sh rc=0: pc.sh p4f exit 1; pcb 1e0058591fa9 (/home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/DroneChirp-ECP5.kicad_pcb); guard refusals 0
+gatecmp rc=0
+gate items: base 3 counted + 4 zone; variant 3 counted + 4 zone
+second match (displaced, outside the boxes): boxes (70.89,152.81)-(84.50,168.74) (79.78,148.60)-(83.22,154.82) grown by 10 mm
+  only variant [MATCHED to a gone base item, shared copper item: Track [GND] on B.Cu, length 0.5554 mm (70.4960,163.4500)]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45)
+  only base [counted, matched (shared)]: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+matched pairs: 1 (shared-item 1, displaced 0)
+  PAIR MATCHED variant: connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (69.50,163.45) ; Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45)
+       base:    connection_width | Copper connection too narrow (board setup constraints minimum connection width 0.1270 mm;  | Track [GND] on B.Cu, length 0.5554 mm (70.50,163.45) ; Track [GND] on B.Cu, length 1.3448 mm (70.50,162.45)
+       shared:  Track [GND] on B.Cu, length 0.5554 mm (70.4960,163.4500)
+new counted items: 0 -> PASS
+## (c) pieces (measure.sh) and netcmp e16
+measure rc=0: 18:32:41 p4f pieces rc=3 18:32:43 p4f four rc=0 
+netcmp rc=1
+targets (e16): +3V3 +3V3_RF LOOP0_T_N LOOP0_T_P LOOP1_T_N LOOP1_T_P RX_SEL G0_LDUM_N G0_LDUM_P G1_LDUM_N G1_LDUM_P GND
+base: 417 nets in pieces, 755 links; variant: 417 nets, 755 links
+  target +3V3                 4 ->   5  WORSE
+  target +3V3_RF              2 ->   1  better
+  target LOOP0_T_N            0 ->   0  as planned
+  target LOOP0_T_P            0 ->   0  as planned
+  target LOOP1_T_N            0 ->   0  as planned
+  target LOOP1_T_P            0 ->   0  as planned
+  target RX_SEL               3 ->   3  as planned
+  target G0_LDUM_N            0 ->   0  as planned
+  target G0_LDUM_P            0 ->   0  as planned
+  target G1_LDUM_N            0 ->   0  as planned
+  target G1_LDUM_P            0 ->   0  as planned
+  target GND                 16 ->  16  as planned
+newly in pieces: 0 
+worse (already in pieces): 1 +3V3 4->5
+better: 1 +3V3_RF 2->1
+(c) FAIL
+## pairgap --plan (vs the base's report)
+pgdump rc=0: /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/DroneChirp-ECP5.kicad_pcb: 9515 track pieces, 2571 vias, 5569 pads
+pairgap rc=0
+== pg/pgdump_p4f.json (plan-stage board): base
+  base B.Cu       78.99 mm of fast copper,   1584 samples (978 in the 2.0 mm escapes),  9 groups: CLK_SM DCLK DLY_OUT LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2
+  base F.Cu      352.88 mm of fast copper,   7058 samples (3061 in the 2.0 mm escapes), 20 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+  base In2.Cu    755.31 mm of fast copper,  15103 samples (359 in the 2.0 mm escapes), 11 groups: OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1
+  base In5.Cu    592.91 mm of fast copper,  11851 samples (607 in the 2.0 mm escapes),  5 groups: DLY_OUT OUT0/REFCLK OUT1/P2C_CLK OUT3/REFCLK1 REF_MON
+  groups: Q0 9.0  Q2 20.1  CLK_SM 9.7  DCLK 13.2  REF_MON 240.9  DLY_OUT 121.5  OUT0/REFCLK 178.7  OUT1/P2C_CLK 228.3  OUT2 4.5  OUT3/REFCLK1 151.1  TX0 141.0  TX1 159.1  TX2 6.0  RX0 102.5  RX1 125.0  RX2 238.1  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+  not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): Q0 9.0  Q2 20.1  CLK_SM 9.7  DCLK 13.2  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+== pg/pgdump_p4f.json: 0 group pairs, 0.0 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+  worst runs:
+-- diff against the base (ff206d00) report:
+1,2c1,2
+<   base B.Cu      100.39 mm of fast copper,   2010 samples (1023 in the 2.0 mm escapes),  9 groups: CLK_SM DCLK DLY_OUT LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2
+<   base F.Cu      351.73 mm of fast copper,   7035 samples (3038 in the 2.0 mm escapes), 20 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+---
+>   base B.Cu       78.99 mm of fast copper,   1584 samples (978 in the 2.0 mm escapes),  9 groups: CLK_SM DCLK DLY_OUT LOOP0 LOOP1 OUT1/P2C_CLK Q2 REF_MON RX2
+>   base F.Cu      352.88 mm of fast copper,   7058 samples (3061 in the 2.0 mm escapes), 20 groups: CLK_SM DCLK DLY_OUT INJ0 INJ1 LOOP0 OUT0/REFCLK OUT1/P2C_CLK OUT2 OUT3/REFCLK1 Q0 Q2 REF_MON RX0 RX1 RX2 SQ TX0 TX1 TX2
+5,7c5,7
+<   groups: Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 34.5  REF_MON 240.9  DLY_OUT 121.5  OUT0/REFCLK 178.7  OUT1/P2C_CLK 228.3  OUT2 3.9  OUT3/REFCLK1 151.1  TX0 141.0  TX1 159.1  TX2 6.0  RX0 102.5  RX1 125.0  RX2 238.1  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+<   not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): Q0 9.0  Q2 19.5  CLK_SM 9.7  DCLK 34.5  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+< == : 0 group pairs, 0.0 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+---
+>   groups: Q0 9.0  Q2 20.1  CLK_SM 9.7  DCLK 13.2  REF_MON 240.9  DLY_OUT 121.5  OUT0/REFCLK 178.7  OUT1/P2C_CLK 228.3  OUT2 4.5  OUT3/REFCLK1 151.1  TX0 141.0  TX1 159.1  TX2 6.0  RX0 102.5  RX1 125.0  RX2 238.1  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+>   not in the plan (routed later; only their plan-stage copper, e.g. fan-outs, is here): Q0 9.0  Q2 20.1  CLK_SM 9.7  DCLK 13.2  LOOP0 3.8  LOOP1 1.8  INJ0 0.8  INJ1 0.9  SQ 24.3
+> == pg/: 0 group pairs, 0.0 mm of runs < 0.50 mm gap (>1.0 mm long, outside 2.0 mm of own pins)
+## lane-over-pour census (laneover.py)
+laneover rc=0
+board /home/jason/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/runs/p4f/DroneChirp-ECP5.kicad_pcb: 185 In5 lane tracks of 10 fast lane nets; 19 In4 pours other than GND (In4 plan /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/rc3/a24s/e16/sd10/DroneChirp-ECP5/gen/in4_plan_v6.json: 16 named)
+  SMP-N-2 [+2V5_SMP In4.Cu 1]        +2V5_SMP   over lane Net-(U104-OUT0_P)         29 cells (0.29 mm2)
+  PLL [+3V3_PLL In4.Cu]              +3V3_PLL   over lane REF_MON_N                  4 cells (0.04 mm2)
+  PLL [+3V3_PLL In4.Cu]              +3V3_PLL   over lane REF_MON_P                 20 cells (0.20 mm2)
+  +3V3 In4.Cu                        +3V3       over lane Net-(U104-OUT0_N)        110 cells (1.10 mm2)
+  +3V3 In4.Cu                        +3V3       over lane Net-(U104-OUT0_P)        110 cells (1.10 mm2)
+  +3V3 In4.Cu                        +3V3       over lane Net-(U104-OUT1_N)        110 cells (1.10 mm2)
+  +3V3 In4.Cu                        +3V3       over lane Net-(U104-OUT1_P)        110 cells (1.10 mm2)
+  +3V3 In4.Cu                        +3V3       over lane REF_MON_N                178 cells (1.78 mm2)
+  +3V3 In4.Cu                        +3V3       over lane REF_MON_P                202 cells (2.02 mm2)
+  +3V3 In4.Cu 2                      +3V3       over lane Net-(U104-OUT1_N)          5 cells (0.05 mm2)
+  RF-A-2 [+3V3_RF In4.Cu 2]          +3V3_RF    over lane REF_MON_N                442 cells (4.42 mm2)
+  RF-A-2 [+3V3_RF In4.Cu 2]          +3V3_RF    over lane REF_MON_P                471 cells (4.71 mm2)
+  RF-B-2 [+3V3_RF In4.Cu 6]          +3V3_RF    over lane DLY_OUT_N                202 cells (2.02 mm2)
+  RF-B-2 [+3V3_RF In4.Cu 6]          +3V3_RF    over lane DLY_OUT_P                211 cells (2.11 mm2)
+  RF-B-2 [+3V3_RF In4.Cu 6]          +3V3_RF    over lane REF_MON_N                 13 cells (0.13 mm2)
+  RF-B-2 [+3V3_RF In4.Cu 6]          +3V3_RF    over lane REF_MON_P                 22 cells (0.22 mm2)
+  +1V2 In4.Cu                        +1V2       over lane REF_MON_N                336 cells (3.36 mm2)
+by polygon: +1V2 In4.Cu:336 +3V3 In4.Cu:820 +3V3 In4.Cu 2:5 PLL [+3V3_PLL In4.Cu]:24 RF-A-2 [+3V3_RF In4.Cu 2]:913 RF-B-2 [+3V3_RF In4.Cu 6]:448 SMP-N-2 [+2V5_SMP In4.Cu 1]:29; total 2575 cells
+log: copper: LANE GUARD (carve): nothing barred for the lanes; In4 over them goes to GND after
+log: copper: LANE GUARD: 38816 In4 cells over the In5 lanes kept for GND (no rail or other track may cross them); 4160 already a rail's pour (DLY_OUT_N:304 DLY_OUT_P:294 Net-(U104-OUT0_N):110 Net-(U104-OUT0_P):110 Net-(U104-OUT1_N):115 Net-(U104-OUT1_P):110 REF_MON_N:1763 REF_MON_P:1354)

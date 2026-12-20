@@ -6963,3 +6963,30 @@ Agent 24. e16_local_v10.patch (ada0e294; localplan 265c8ea2).
   - SMP_FBPG at most 26.6 mm on every seed;
   - E14's targets joined after routing, and AIN3 on at least 2 of 3;
   - median links at most 159 and nets at most 105. If only this fails, seeds 7-9 run before the ruling.
+
+## 2026-12-19 18:36 - Test 4's box growth dropped ((c) worse); C1437.1's via moved 0.10 mm west; test 5 starts with box 0 only
+
+Agent 24.
+- **The E17-installed code (loce17: v10 + aa737ef0 + 09c9fffe, flags off):** p1f and p2f are both equal to the base
+  (14149, 0 diffs).
+- **p4f (test 4 with box 0 grown once):**
+  - (b) PASS.
+  - (c) FAIL, +3V3 4 -> 5. The growth cut +3V3's F.Cu hop at the new edge (x 79.775), and no pass re-laid the leg
+    from the cut end to the via. The piece C732.1/C733.1/C901.1/U711.6/U901.1 is left on its own.
+- **Ruled:**
+  - The growth is dropped, and there is no second geometry.
+  - Test 4's (b) item is a same-net graze: a cut end overlapping a re-laid via by 0.02 mm. It goes to the graze
+    repair (agent 25) under test 3's condition.
+  - Tests 4 (final run p4h) and 5 use box 0 only.
+- **C1437.1:**
+  - Its in-pad via was refused by the held PPS_GPSDO In5 lane (0.30 mm away; it needs 0.385).
+  - RF-A-2's fill is one island holding both vias, and it reaches the main piece through near_pass's In4 link.
+  - **Fix accepted** (e14_siteD_c1437_via.patch 83ce0742, a copy of gen2 with a note): the via 0.10 mm west.
+    - Clearances: PPS_GPSDO 0.175 mm, TP_CLK_R 0.174 mm, against the 0.16 rule.
+    - The via's edge overhangs the pad by 0.05 mm; it is filled and capped.
+    - p4g shows 0 refused.
+- **The containment limitation p4f found:** a cut net's inside part comes back only if some pass revisits it. A
+  final rejoin step inside the boxes for box-crossing nets left with more pieces than the base is the v11 design,
+  after test 5.
+- **Test 5 starts:** box 0 only, the C1437.1 fix, flags on, then seeds 4-6. The pipeline (judge5) was checked on the
+  batch's own seeds: 106/161, 105/159 and 103/154, Q2 141.61 mm, and LOOP1, SQ_N and SMP_FBPG all as known.
