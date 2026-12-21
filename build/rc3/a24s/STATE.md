@@ -2568,3 +2568,66 @@ trunk -> report, no third box (next would be the general form). No rework; nothi
 - p1g (fa739eeb) 20:45: board = ff206d00 (0/0); format-4 dump 094f0fa9 = p1c's copper/pads/zones + pieces (1118 nets).
   p5d (dev, old boxes): HEAT3_S4 whole, +2V5_SMP U1420.8/.9 joined, 0 outside, ISNS_SMP 2 (box-5 shortfall), DANGLING 3.
   Running: p1h (TEST 1, final code, 20:40), p5e (dev: t5_v11 + GEN corridors on p1g's dump, OVERRIDE, 20:46).
+- 21:0x-21:3x Q2 lane built (coordinator ~22:xx: option (a)): routes.py _lane_path (fixed geometry laid exactly or
+  refused; anchors, clearance via local_copper, region guard); e16/lanegeom.py -> gen11/q2lane.json (P In2 84.75 mm, 2
+  vias; N In2 82.28, 4 vias); sd11 lanes.json 4a84de7e; table 8b0215a2 (Q2 lane 1 retired, 8 GEN); 13 boxes (cfg
+  t5_v11q 64e073b7); pair_skew on t5 s4 with the lane: P 631.7 / N 631.8 ps, skew -0.0, In2 84.57 mm. p1h TEST 1 PASS
+  (0/0, dump 5c99659b). p5e (dev): ISNS_SMP and SQ2_P NOT JOINED (+2V5_SMP / HEAT3_S4 walls after the deferral), 0
+  outside, dangling 2 +3V3 (base has the same items: KiCad +3V3_RF, connected through the pour in base and p5e).
+- Coordinator ~22:xx #2: v11b reserve (reuse crossing_lift), minimal release (a reason per released net), stop rule (hole
+  count per dev run; 0 broken nets, none added), Q2 lane accepted, order v11b -> dev 0 holes -> tests 1/2 -> re-run;
+  "0 steps" list to agent 25.
+- 21:29 p5f FAILED (KeyError lane["corridor"] in planned_lanes for a path lane; fixed in v11b). 21:3x p1i stopped
+  (superseded).  v11b (both trees): localplan c366964e (reserves(): released nets' base copper inside the boxes within
+  1.0 mm of own pads, minus release_drop, moved-pad anchors and pieces that meet the change's new copper; replay lifts
+  each net's reserve as its replay starts, the rest at its end), railplan 1140536a (reserve_add; hold skips a reserve
+  whose nets are whole; crossing_lift logs "routed round it while held"), routes 369b2457 (sd11) / 7b8d78cd (loc11).
+- Minimal release (e16/relreason.py, out/relreason_v11q.txt): ISNS_SMP meets nothing of the change (20/20 items inside
+  the boxes): dropped.  SQ2_P: the HEAT3_S4 crossing passes 0.075 mm from its base fan-out via (42.50, 82.50): kept.
+  Q2/Q2_N: the lane's nets; SMP_FBPG: release_drop.  cfg/t5_v11bdev.json 0af5d602 (release_why per net).
+- 21:41 p5g (dev, minimal release) and p5h (DIAGNOSTIC: ISNS_SMP still released) running; holes.sh/holes.py for the
+  hole count.  "0 steps" lines: E11 s4 (e11/camp/.../e11/s4/log.txt) 760 CLK_SM, 763 Q2, 773 OSCin; batch s4
+  (e12/camp/.../e12/s4/log.txt) 773 Q2, 777 LOOP1, 779 G0_INJ, 783 OSCin; t5 s4 (e16/sde17/.../e16t5/s4/log.txt) 830
+  Q2, 836 G0_INJ, 840 OSCin (s5/s6: 829/835/839).
+- 21:49 p5g/p5h lane: "LANE REFUSED Q2" on rev B's planned Q2 start (revb_copper, laid before the lanes stage): Q2's own
+  vias and In2 north start (42.38/42.88 -> y 60.40/60.90 -> x 45.0), Q2_GND via (42.05, 65.26), +3V3_RF corner vias
+  (44.71, 67.05), (43.70, 69.10).  p5i/p5j (stopped after the lane line) gave the full refusal (routes: blockers named,
+  print cap lifted).  lanepre.py (a lane vs a dev run's pre-lane code copper from local_plan_laid.tsv) reproduces it.
+- Coordinator ~22:xx #3: Q2 lane v2 (rule: a path lane's pair gets no revb start; _lane_path reuses a same-net via;
+  N's stair in the drawing; pass = lanepre 0, lanechk in-box only, laid in a dev run); stop rule on the KiCad count.
+- v2: routes 627d4e10 (sd11) / 6ae9327e (loc11): _path_lane_nets(), revb_copper skips a path lane's pair (and its In2
+  keep-outs), _lane_path via reuse + blocker/via-test detail.  mk_q2v2.py -> gen11/q2lane_v2.json 8b671601 (P west round
+  +2V5_CML's via down x 40.95; N down x 44.2; N trombone in the U bottom at x 47.9-48.7, 1.824 mm): lanepre 0
+  (out/lanepre_q2v2.txt), lanechk 17 items all in boxes (out/lanechk_q2v2_p5g.txt); pair_skew on t5 s4 with v2: P 645.0
+  / N 645.0 ps, skew -0.0, P In2 86.46 mm.  sd11 lanes.json 79cff4e1 (gen11/lanes_q2v2.json); loc11's = loce17's (no
+  path lane).  22:18 p5k (dev, v2) running.
+- p5g (ruled cfg) router level: SQ2_P, ISNS_SMP, HEAT3_S4 whole; +2V5_SMP NOT JOINED (U1420.8/.9; STAMP: ISNS_SMP routed
+  53); 0 outside.  p5h (diag): +2V5_SMP rejoined, SMP_FBPG NOT JOINED.  KiCad hole counts (holes.sh) running 22:20.
+- 22:20-22:39 p5k refused v2 at (42.83, 64.84): the grid's net-blind pad via keep (Q2_N's own R113.2, cell gap 0.370 <
+  0.385).  Ruled: a lane via on rev B's own planned via spot is tested as rev B's (edit_revbvia.py ce57e3e2: exact
+  clearance, hole rule, In2 ban, edge, GND halo; the grid's keep waived only when the lane net's own pads alone explain
+  it; another net's pad keep refuses, named).  p5l refused on my helper's PITCH margin (R117.2 GND): edit_padkeep.py
+  0d77bf4c (the grid's rule at the cell centre).  routes 128caa18 (loc11) / ceb12afe (sd11).
+- 22:39 p5m (sd11, t5_v11bdev, CORRIDORS=1, DETOUR 4.0) LAID v2 (log 218): "Net-(U103-Q2) B.Cu 0.50 F.Cu 3.52 In2.Cu
+  86.46, 2 vias; Net-(U103-Q2_N) B.Cu 1.89 F.Cu 3.58 In2.Cu 84.17, 4 vias"; "1 planned lanes laid, 0 refused; 20 held
+  whole".  Accepted.  edit_corrlog.py d98b06e0: corridors_hold logs one line per corridor per pass (held / NOT HELD +
+  why); railplan 79609f0e (both trees).  IN4 JUMPER honours corridors (railplan 752 -> 508 over the class grids).
+- Patches e16/patches/v11b (all against 0207c6e, verified by git apply on a fresh archive): localplan 9ebf1bf3, hooks
+  16ab163d, railplan 9edeff9c, routes 845612ca (loc11), t5 table 489f20ef, lane q2v2 64df6ba2, series 733b1272; E21
+  table e21_timing_corridors_v11b.patch 08b8feac (gen/timing_corridors.json 64932173, new file).
+- judge21 SET (DECISIONS ~23:xx): seeds/judge21.py db84c45f (collect21.sh 23c51866, gateclass.py 601765b4, epaudit_e20
+  740e19cb).  Pairgap: covered runs (both groups in fastgap.GROUPS, not both an exempt field's groups inside the field)
+  none above -35 dB ('>' fails); uncovered and F/B no worse than the batch's same seed (groups + layer); mm below batch.
+  Missing inputs (E6 legs too) -> INCOMPLETE.  Dry run on t5: INCOMPLETE (hold), out/judge21_dry_t5.txt.
+- G0_INJ corridor (accepted): gencorr.py + cfg/e21_g0inj_box.json 0dda92d8 -> GEN INJ0 box 0 (58 lines, 8 anchors);
+  at E11's hw 0.075 it misses CML-W's via (25.10, 53.70) (0.50 mm off, reach 0.46); corrpair.py 8a39d000 widens its 37
+  G0_INJP/N track lines to fastgap.PAIR_REACH -> refuses the via (corrbox out/corrbox_e21b_base.txt).  E21 table
+  gen11/timing_corridors_e21.json 64932173 (8b0215a2 + GEN INJ0 box 0); 67 anchors stand on ff206d00; none on site D.
+- 23:04 pc21a (PGID 715005, core 21): E21 plan pre-check, tree e16/pc21 (loc11 + E21 table), CORRIDORS=1 only.
+  relay.py e4475869 (corrbox's refused items kept / gone, where re-laid).  p1j (test 1) running; p2j after it.
+- 23:26 TEST 1 p1j PASS: "cmp_items p1j vs ff206d00 rc=0: items: A 14149, B 14149 only in A: 0 items; only in B: 0".
+  23:40 pc21a rc=0: CML-W direct LAID (via (25.10,53.70) -> (23.80,53.70)), +2V5_CML whole, all 13 held power + plan,
+  newly in pieces +3V3_PLL (R418.1 walled in; DCLK_DECL among the walls), corrbox on the run refuses nothing.
+  p5m holes: 1 broken net +2V5_SMP (2->3), Q2/Q2_N whole.  e16/out/pause_results.txt.  e13i/runs/ gone at 23:43 (not
+  mine).  PAUSED (owner) until 2026-12-22 14:00 PST; test 2 (cfg/t2v11b_noboxes.json 7b801db7) next; E16_HANDOFF.md
+  07a8d303 section 0 = resume steps.

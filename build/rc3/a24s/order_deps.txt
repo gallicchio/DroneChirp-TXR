@@ -1,4 +1,4 @@
-# order_deps.txt (pod agent 24, 2026-12-17 14:2x; the coordinator: "another order dependency, so add it to your list of
+# order_deps.txt (pod agent 24, 2026-12-17 14:0x; the coordinator: "another order dependency, so add it to your list of
 # fixed ones").  Results that hung on an item order (file/UUID order, KiCad's DRC report order, an extract's track order)
 # rather than on geometry: where found, the fix, its state.
 1. gen/tidy.snap_ends: of two loose ends, the first in board track order (the saved file's UUID order) moved onto the
@@ -9,7 +9,7 @@
    98c8d74facfd); test: seedfin3 S3/S4 (tickets 7/8).
 3. build/rc3/a24s/post/fanout_moves.py: the breadth-first walk took the first GND via met in the pi extract's track order,
    so two vias at the same depth past a fork swapped board to board (C289.2: s514 vs fr5m 515/516 listed a 0.54 mm move on
-   identical copper).  Fix (14:1x, d8e9242fec2c -> 0db9eb5af7ca): of the vias met at the same depth, the one nearest the
+   identical copper).  Fix (13:5x, d8e9242fec2c -> 0db9eb5af7ca): of the vias met at the same depth, the one nearest the
    pad, then the lower (x, y) (then the fewest pads passed); s514 -> 515/516 now 0 moved.
 4. Whole-finish new copper: random UUIDs, and KiCad's DRC names one of overlapping items by UUID order (ctl_pll's
    widen_net step-downs differed run to run).  Fix: finish_seed (DRONECHIRP_FINISH_SEED: KiCad's UUID generator seeded per

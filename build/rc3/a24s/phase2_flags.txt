@@ -88,11 +88,59 @@ seedpost_l.sh -> seedpost.sh -> tools/rc3/finish.sh (the finish), rc11/release/r
   DRONECHIRP_FEED_SNAP (unset), DRONECHIRP_SLOW_SKIP (empty)
 
 =============================== fr5m additions (not used by fr5l) ===============================
+(2026-12-17 05:1x, agent 24 as fr5m's integrator; gen = 9c6c2d9 + the gated files below + agent 23's package B,
+ build/rc3/a23/s6/pkg_fr5m/new_B (md5_B.txt e9ab919d73c6), built by rc11/fr5m/mk_gen_fr5m.sh gen_fr5m pkg_fr5m B (list
+ 734124ad8980).  fr5m = package B (q2v2c9 refused 6 slow rows): no Q2_SIDE, no LOOP0 pin row.  Plan test a24s_fr5m
+ (04:17-04:54) = b507k = a23f_fr5mB on the standing lines; seeds a24s_r10s515/516.)
   DRONECHIRP_FEED_SNAP=1      gen/routes.py revb_copper's planned-via loop (83bd816d440d, c13b8cf; rc11/feedsnap/feed_snap.patch):
                               a planned via within 0.10 mm of a standing same-net via is one via, the larger drill stands.
                               On fr5l's plan: the +5V PH via at (33.90,5.50) goes, plan_drc 1 -> 0 (fs_go.sh's a24s_fson).
+  DRONECHIRP_NEAR_AUDIT=1     gen/rc3_place.py (70d36e0e01c8 -> 259bf3fb0f40, rc11/fr5m/patches/rc3_place_near_audit.patch):
+                              NEAR's audit rows as fr5l ran them (R506 at U501.9; C436/C442/C541 on F; C413/C416/C419
+                              NR/SS rows).  Flag on = the pre-install gen's NEAR row for row (near_id.py, 118 rows).
+  DRONECHIRP_TRACK_NOSTACK_NM=1  gen/routing.py (9fcdfab2819c -> 7670ecd5a8ad, routing_nostack_nm.patch): TRACK_NOSTACK's
+                              key in board nm (v4) instead of v3's mm.
+  DRONECHIRP_TROM_RESERVE=1   gen/tune.py (e4ae8d5f9f73 -> c3dda96e48fc, agent 23's tune_trom_reserve.patch): TX0's
+                              trombone kept inside its reserve.
+  DRONECHIRP_SILK_FARPAD=1    gen/silk.py (04bc4a1232c6 -> b77729ea9c1e, agent 23's silk_farpad.patch): J406's names on B
+                              past the pad ends.
+  Flag-off identity: a24s_m0fr (TROM_RESERVE, NEAR_AUDIT, TRACK_NOSTACK_NM, SILK_FARPAD unset, s514's env, seed 514)
+                              = a24s_p2ctl by boardcmp 24102/24102, 0/0.
   DRONECHIRP_SILK_FIX=1       the release silk pass (above), named here as fr5m's from the start: run on the un-hugged
                               finished board, before the hug (release_hug.sh)
   DRONECHIRP_RV_REFPLANES=1   a gate's reading, not copper: tools/launch_check.py --return-vias judges each transition's
                               own reference planes (51fac405190d, e82332d; rc11/rvpatch).  For gates.sh's return_vias row.
-  (fr5m items, not flags: TX0_N's In4 edge to its ground via (16.37,30.53); CLK_Q2 at U103, option (b))
+  DRONECHIRP_FINISH_GEN=DIR   tools/rc3's finish scripts (13, rc11/fr5m/fingen/finish_gen.patch) and clean_drc.py
+                              (finish_gen_clean_drc.patch, by the coordinator's word): DIR in place of the live gen/.
+                              DIR = build/rc3/runs/R/gen of a whole launch.sh run tree (gen reads ROOT/sim).  Proof
+                              (the coordinator's bar, since the finish adds items under random KiCad UUIDs): fgab, three
+                              finishes of s514 with the UUID generator seeded (kgo.py) -- A unpatched, B patched with
+                              FINISH_GEN = runs/a24s_r10s514/gen, C patched without it -- equal at every step.
+                              Result (fingen/fgab.txt): PASS, all 16 step md5s equal in A, B and C; gates differ in tree
+                              names and a runtime only.  Installed 65bc7cb (both patches).
+                              Still on the live gen/: tools/*.py gates, sim/, tools/podfix (reports, not copper).
+  (fr5m data, not flags: rc3_lanes.json 9a259321dfa8 = main's + in4_polys[0] south tab y 30.0 -> 30.95 (TX0_N's In4 tab),
+   no pin-row change; rc3_slow.json bc9b73de3d88 (jk3's rows: S_TRIG planned end to end round R455 and off J301's
+   bridge); placement.py 1d0153b291c6, R455 at revb (75.60,139.20) = plan (75.6,145.2); placement_rc3_10f13.json
+   4a5637022ea1 = 10f12 (9502e7f460f8) + R455 only (installed d5e70d2).  FINISH_LINE 10f13.)
+  Note: the In4 tab is a data edit of gen/rc3_lanes.json: an fr5l rebuild needs 9c6c2d9's rc3_lanes.json (acdb2645b069).
+
+(2026-12-17 09:0x, agent 24: fr5n, the finish flags since 65bc7cb, and drafts)
+  fr5n = agent 23's package A2 (md5_A2.txt 52f00acca163; gen list 30e4724e9886; LOOP0/LOOP1 ghost-via pin rows, CLK_Q2 box),
+   placement_rc3_10f14_q2.json 078ebf17fab0 (installed f414280), FINISH_LINE 10f14_q2.  Plan test a24s_fr5n (07:03-07:35)
+   = a23f_fr5mA2 on the standing lines; seeds a24s_r10s517/518.
+  DRONECHIRP_Q2_SIDE=1        gen/revb_plan.py (agent 23's A2): Q2's side as package A2 plans it.  fr5n only.
+  DRONECHIRP_FIX_NECKS=1      tools/rc3/finish.sh 73dfdbc011ff + fix_necks.py/neck_gate.py/neck_lib.py (installed 60db4db;
+                              gates.sh 928c7691175c adds the necks row; gen/project.py min_connection 0.127): the clean
+                              step runs fix_necks after clean_drc.  Every finish from 60db4db sets it (the coordinator).
+                              fr5m 515/516 finished on the old finish.sh: rerun clean,fields from their 14_cav as
+                              f_a24s_r10s51x_necks (finished board = its 2_fields).
+  DRONECHIRP_FINISH_SEED      (gated, not installed) fingen/seed2/finish_seed.patch 9ab3d00c3589: finish.sh 73dfdbc011ff
+                              -> 1dbdc3cd5021, seeded.py 5fa63ccd83c6, seeded_apprun 80576cd1cc0c: the finish's KiCad UUIDs
+                              seeded, fix_necks too (through $KP).  Proof: seedfin (two seeded finishes of s514 in
+                              fgab_S1/S2, equal at every step; flag off = fgab_A).  [result: fingen/seedfin.txt]
+  DRONECHIRP_SNAP_GEOM=1      (gated draft, for the round after fr5n2) gen/tidy.py d9e920b0b999 -> 524e093266da,
+                              rc11/snapgeom/snap_geom.patch 540f0a4aee6f: snap_ends chooses the moved end by geometry
+                              (clearance kept, then the shorter track, then lower (x, y); else neither moves), not by the
+                              file's UUID order (fr5n's LOOP0_P leg took R720.2/R721.2's GND vias).  _AUDIT=1 logs only.
+                              Tests: rc11/snapgeom/out_A (off + audit = p2ctl), out_B (on, fr5n 517), out_C (on, p2ctl's).

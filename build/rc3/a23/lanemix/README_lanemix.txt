@@ -75,3 +75,25 @@ Q3  rough cost
       change can tip it), and a board's lane-to-lane offset sits somewhere in +-4.9 ps of nominal, to be measured on
       the bench (both lanes' data - clock at the flip-flops).
     Recommendation: T2 at 6-7 mm per leg, after LANE_FINE is in; leave A and B.
+
+Addendum 15:15: T2's bumps laid as rows (t2rows.py -> fix_T2.json; broadside2's plan, chunks counted from the In2/F via
+(40.4, 66.6) north: 0 west 0.4, 1 east 1.0, 2 west 1.0 (the jog), 3 west 0.8, 4 east 0.3; N is east of P): +6.89 / +6.77 mm
+per leg; room.py: both legs clear every other net's tracks, vias and pads by 0.15 (nearest SZG_SCL In2 0.20, GND via 0.25,
++2V8_GNSS via 0.27); corridor.py: outline, slots, holes, keep-outs, courtyards clear.  (A first try with the chunks counted
+from the other end hit +2V8_GNSS, SZG_SCL, S_ALERT_N: the sides matter.)  Chunk 0's N bump starts on the via stub in my
+rows (an offset-curve artifact): a real bump should start 0.5 mm or more past the via.
+
+Addendum 15:37 (agent 24's T2 sites, its dry run on n2s517/2_kelvin: E 0.845 @ y 65.15, E 0.845 @ 63.15, W 0.71 @ 59.79,
+W 0.60 @ 57.79, design frame):
+- room.py on them, nested right (t2rows24.py -> fix_T2_24.json, room_T2_24.txt): all 8 legs clear every other net's In2
+  tracks, every via and pad by 0.15; nearest SZG_SCL In2 0.29, SZG_SCL's via (39.00, 57.00) 0.27; nothing of +2V8_GNSS or
+  S_ALERT_N within 0.30; no non-GND pour within 0.15.  (Correction: my own fix_T2.json had the near and far legs' tops
+  swapped: the bump-side leg is the outer U, top 1.3; its footprint is a 0.3 mm corner larger than I checked.)
+- +2V8_GNSS on In3 runs diagonally (38.26, 57.66)-(39.94, 59.34)-(41.00, 60.40) and crosses the south run at y 59.55-59.85,
+  where any second bump on that run must sit (both my chunk 3 and 24's bump 3).  gnss_x.py (In3 under each leg + 0.2):
+  run as laid P 0.78 N 0.78 (balanced); with 24's bumps P 0.78 N 1.14 (|P-N| 0.37, all from bump 3's inner corner); with
+  mine (approximate) balanced, but VIO |P-N| 1.95 and S_REF_MON 0.96.  The other nets crossed are not GNSS paths (R_GA a
+  10k strap, SZG_SDA I2C, SNS_CML the TPS7A94's sense, VIO, S_REF_MON).
+- Self-coupling bias (bumpbias.py, per mm of a: -0.109 ps with In3 GND below, -0.265 without; sections: each bump plus the
+  same-side neighbours 2.0 mm apart, 4.45 mm of a in all): -0.5 to -1.2 ps, about -1.0 at the bands' 32 % In3 GND; lane 0
+  faster than pair_skew says.  (Corrects "well under 1 ps" above.)  Inside the 2.3 ps margin at 6.0 mm (2.70 + 1.0 = 3.7).

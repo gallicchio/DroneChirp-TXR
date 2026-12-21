@@ -1,7 +1,76 @@
-# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights, last 2026-12-17 21:1x by `date`)
+# DroneChirp: the coordinator's hand-off (2026-12-10; updated through the nights; resume point added 2026-12-20, section 0)
 
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
+
+## 0. RESUME HERE (written 2026-12-20 19:59 PST, before bell powered off for an outage)
+
+The previous coordinator session ended here. No job is running, and agents 24 and 25 are gone; start fresh agents from
+their hand-off notes. Both repos are committed and pushed.
+
+**State in one paragraph.**
+- **The pod (RC3):** release candidate R1 is frozen at build/rc3/a24s/rc11/release/n2s517r1_2026-12-18 (hw md5
+  20138fa784f4). Ordering or uploading needs the owner's explicit word. Line 4 uses the LFCG-1800+ if JLC has 8 or
+  more, else the LFCG-1700+.
+- **The ECP5 board** is being improved toward its own release through **E21**: one full re-plan with every accepted
+  change on, judged by a pass rule set in advance.
+- E21 was chosen because local "containment" (E16) kept trading one broken net for another in the U1419/U1420 corner
+  (the stop rule fired on 2026-12-19 22:20; see DECISIONS).
+
+**Read, in order:**
+1. docs/review/DECISIONS.md, from "## 2026-12-19" on. It holds every ruling of the last day.
+2. build/rc3/a24s/e16/E16_HANDOFF.md (agent 24): E16 v11b and its md5s, the Q2 path lane, judge21, the E21 corridor
+   table, and the resume steps (its section 0).
+3. build/rc3/a24s/e20/HANDOFF.md (agent 25): the patch stack, E20/E20b paddle vias, the pairs.py "0 steps" root
+   cause, and the e21/tree state.
+4. Also: build/rc3/a24s/e14/e17/E17_HANDOFF.md (timing corridors) and build/rc3/a24s/e19/E19_DESIGN.md (fast-pair
+   gap).
+
+**Next steps, in order:**
+1. **Restore the ECP5 base plan.** build/rc3/a24s/e13i/runs/ (board ff206d00, 14,149 items) was deleted by mistake in
+   the 2026-12-19 disk cleanup (see build/rc3/cleanup_2026-12-19.txt).
+   - Ask the owner whether they restored it from the unison backup.
+   - If not, rebuild it with the tracked build/rc3/a24s/e13i/run.sh and check it with cmp_items
+     (build/rc3/a24s/e7b/idt/cmp_items.py) against p1j's board (build/rc3/a24s/e16/runs/p1j/), which is
+     item-identical (test 1).
+2. **E16 test 2** (cfg build/rc3/a24s/e16/cfg/t2v11b_noboxes.json 7b801db7) on p1j's dump. Test 1 passed.
+3. **Rule on the E21 pre-check's one new split:** +3V3_PLL (R418.1 walled in by DCLK_DECL), likely because GEN INJ1 box
+   0 refuses DCLK_DECL's base track (e16/out/pc21a_result.txt).
+4. **Build E21's full series** in build/rc3/a24s/e21/tree (ECP5 0207c6e plus agent 25's five patches, 98ffa705):
+   - add agent 24's v11b patches (e16/patches/v11b, merged 3-way per e20/out/ovl);
+   - the E21 table (patch 08b8feac);
+   - the tracer fix (build/rc3/a24s/vt/extract_rf_via_join.patch 20153e87, sim/extract_rf.py, both repos, kept in
+     parity);
+   - the pairs log (e21/patches/e21a_pairs_apart_log.patch 618f0231; run e21/run_ta2.sh);
+   - **last:** site D (e14 patches; the gen2 merge 970b754d) and the OSCin skip (e587ba56).
+   - Every patch except site D must give flag-off identity (14149 = 14149 against the base plan).
+5. **E21 flag-on plan build,** then routed seeds 4-6, judged by build/rc3/a24s/e16/seeds/judge21.py (md5 db84c45f; the
+   set rule; control batch e12 s4-s6). A failure is bisected by flags; the rule is never re-cut.
+6. **If E21 passes:** install the bundle into ~/pcbs/DroneChirp-ECP5 with a fresh identity base. Edit
+   HANDOFF_ROUTING.md line 331's via-in-pad order note.
+7. **Later:**
+   - E18 (In4 pours over In5 lanes, a release item);
+   - the four-chip placement list (U810, U203, U1204, U1403 paddle vias);
+   - steps 7 (silk) and 8 (gateware).
+
+**Standing rules from the owner** (also in CLAUDE_CODE_CHAT.md):
+- **Decisions:** make design calls yourself with your recommendation, verify by a gate, and log them in
+  docs/review/DECISIONS.md (dated with `date`). Only ordering, uploading and other outward or irreversible acts need
+  the owner.
+- **Bell is shared:** DroneChirp yields.
+  - Run everything at nice 19, and run build/rc3/cores_ok.sh N before each launch (cap 26 of 32 cores, 24 GB free).
+  - Record PGIDs in build/rc3/a24s_pgids.txt.
+  - Kill only your own jobs, with `kill -- -PGID`. Never use pkill -f or pgrep -f, and never touch other projects.
+- **Agents** never commit; the coordinator commits and pushes, with the Co-Authored-By trailer.
+- **Prompts** are logged in both repos' CLAUDE_CODE_CHAT.md. Shared files stay byte-identical between the repos
+  (tools/parity_check.py).
+- **Code changes:** gen/ and tools changes are gated patches with identity tests.
+- **Test bounds:** never loosen a bound after seeing results. A check that measured nothing must not pass.
+- **Deleting:** delete only exact paths. Never use git clean with pathspecs: they match by string prefix, which is how
+  e13i/runs was lost.
+- **The owner's question to keep answering:** progress or spinning wheels? Every iteration reports a hole count by
+  name, and a stop rule ends any line of fixes that only trades holes.
+
 
 Read these, in this order:
 1. This file.

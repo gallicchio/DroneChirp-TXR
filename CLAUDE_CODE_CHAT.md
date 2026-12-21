@@ -13178,3 +13178,15 @@ thing to watch, under a stopping rule.
 - **Freed** about 31 GB on bell (free space 130G -> 162G). 0 tracked files touched.
 - **Kept:** R1 and R2's sources, the frozen release, all active ECP5 work, build/pi and build/podfix.
 - The list is in build/rc3/cleanup_2026-12-19.txt.
+
+## 2026-12-20 19:59 - Owner prompt
+"This computer needs to go off for a power outage for a few days. Shut down any agent or process running, commit anything worth committing, and push to github. I'll pick up with a new claude instance in a few days, so make sure that instance will have context and know where to pick things back up again."
+- No DroneChirp process is running; the ledger's old RUNNING lines are dead PGIDs. Agents 24 and 25 are stopped.
+- The Tuesday resume timer is cancelled.
+- **Resume point:** docs/HANDOFF.md section 0 ("RESUME HERE"). A CLAUDE.md in both repos points there.
+- **Committed:**
+  - agent 24's v11b and E21 patches (e16/patches);
+  - e21's patches;
+  - the EM results (sim/em_lib, em_region, em_stubs);
+  - the rc3_10 placement files;
+  - all modified notes.

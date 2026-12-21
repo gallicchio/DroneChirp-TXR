@@ -1,0 +1,202 @@
+diff --git a/gen/pairs.py b/gen/pairs.py
+index cbc9522..d05c236 100644
+--- a/gen/pairs.py
++++ b/gen/pairs.py
+@@ -456,6 +456,11 @@ def ends(R, P, N):
+                     return 0
+                 return 1 if it.seg else 2
+             cand = [(rank(q), math.hypot(q[0] - other[0], q[1] - other[1]), q, p) for p in mine for q in p[2]]
++            lp_ = R.__dict__.get("_local")
++            if lp_ is not None and lp_.active:   # (E16) DRONECHIRP_LOCAL_PLAN: a cut pair joins at its cut ends, inside
++                ins = [c for c in cand if lp_.in_region(c[2][0], c[2][1])]   # the boxes (a via far out is held)
++                if ins:
++                    cand = ins
+             _, _, q, p = min(cand, key=lambda t: (t[0], t[1]))
+             end[net] = ((q[0], q[1]), q[2], p[1], [m[1] for m in mine if m is not p])
+             end.setdefault("_cand", {})[net] = (cand, mine)
+diff --git a/gen/router.py b/gen/router.py
+index 0cc82bb..993a29c 100644
+--- a/gen/router.py
++++ b/gen/router.py
+@@ -75,6 +75,7 @@ class Grid:
+         self.g = {(L, c): array("H", bytes(2 * self.n)) for L in range(NL) for c in CLS}
+         self.keep = {L: bytearray(self.n) for L in range(NL)}    # 1 = no track of any net
+         self.novia = bytearray(self.n)
++        self.region = None                        # (E16) DRONECHIRP_LOCAL_PLAN: the states a plan search keeps to
+         # DroneChirp-ECP5: the pours, as an owner per cell and layer (a net's number, 0 none) rather than obstacle counts
+         # in every class grid: the In3 +3V3 pour is some 600,000 cells, and every lift() and drop() of its net (each
+         # join, each fan-out pad) added and took them all, seven classes over.  A search may not enter another net's
+@@ -211,6 +212,11 @@ class Grid:
+         fails leaves the cells it explored in last_region (for the rip-up) and why in
+         last_why."""
+         nx, n = self.nx, self.n
++        if getattr(self, "region", None) is not None:  # (pod agent 24, E16) the plan made local: its searches keep to the boxes
++            if corridor is None:
++                corridor = self.region
++            elif isinstance(corridor, (set, frozenset)):
++                corridor = corridor & self.region         # (a lane's or a leg's own corridor, within the boxes)
+         if bbox is None:
+             i0, j0, i1, j1 = 0, 0, nx - 1, self.ny - 1
+         else:
+diff --git a/gen/routing.py b/gen/routing.py
+index e2db359..18a905c 100644
+--- a/gen/routing.py
++++ b/gen/routing.py
+@@ -82,7 +82,7 @@ class Item:
+     inside that a track ending there crosses the pad's edge at full width;
+     any cell of a track, via or zone); obj, seg: a track's or via's pcbnew
+     object and (layer, start, end, width) / ("via", x, y, drill); pour: a zone's pour number (plane_group)."""
+-    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner", "obj", "seg", "routed", "shape", "pour")
++    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner", "obj", "seg", "routed", "shape", "pour", "held")
+ 
+     def __init__(self, net, cells, stamp, plane, what, inner=None):
+         self.net, self.cells, self.stamp, self.plane, self.what = net, cells, stamp, plane, what
+@@ -91,6 +91,7 @@ class Item:
+         self.routed = False                       # laid by the router (rip-up may take it back)
+         self.shape = None                         # its copper (router.covers): None for a pour, whose fill backs off
+         self.pour = None
++        self.held = False                         # (E16) a base plan's copper outside the change boxes (gen/localplan.py)
+ 
+ 
+ class Router:
+@@ -112,6 +113,8 @@ class Router:
+         self.net_clear = {}
+         self.net_no = {}                          # net -> its number in the grid's pour map (router.Grid.zone)
+         self.via_kind = {}                        # net -> "svia": its routed vias 0.3/0.15 mm (SMALL_VIA), else VIA
++        # (pod agent 24, 2026-12-19, E16) DRONECHIRP_LOCAL_PLAN's state while the plan stage runs (gen/localplan.py)
++        self._local = None
+ 
+     def nid(self, net):
+         if net not in self.net_no:
+@@ -462,6 +465,9 @@ class Router:
+         if stamp:
+             it = self._item(net, ("seg", a[0], a[1], b[0], b[1], width / 2), [L], what="track")
+             it.obj, it.seg = t, (L, a, b, width)
++            lp = getattr(self, "_local", None)
++            if lp is not None and lp.active:      # (E16, guard 1) nothing laid outside the change boxes
++                t = lp.guard_track(self, len(self.items) - 1) or t
+         return t
+ 
+     def polyline(self, net, L, pts, width):
+@@ -475,6 +481,11 @@ class Router:
+             if abs(x - qx) < 0.5 and abs(y - qy) < 0.5:
+                 import traceback
+                 print("DEBUG_VIA %s at (%.2f, %.2f):" % (net, x, y), " <- ".join("%s:%d" % (f.name, f.lineno) for f in traceback.extract_stack()[-6:-1]))
++        lp = getattr(self, "_local", None)
++        lp = lp if lp is not None and lp.active else None
++        old = None
++        if lp is not None and getattr(self, "_vcount", None) is None and not lp.in_region(x, y):
++            old = [(k, self.g.novia[k]) for k in self.g._disc(x, y, size[1] / 2 + VIA[1] / 2 + 0.25)]
+         v = pcbnew.PCB_VIA(self.board)
+         v.SetPosition(self.P(x, y))
+         v.SetWidth(pcbnew.FromMM(size[0])); v.SetDrill(pcbnew.FromMM(size[1]))
+@@ -492,6 +503,8 @@ class Router:
+         if getattr(self, "_vcount", None) is not None:
+             for k in self.g._disc(x, y, size[1] / 2 + VIA[1] / 2 + 0.25):
+                 self._vcount[k] += 1
++        if lp is not None:                        # (E16, guard 1)
++            lp.guard_via(self, len(self.items) - 1, x, y, old)
+         return v
+ 
+     def void(self, layer, pts, name=None):
+@@ -523,6 +536,14 @@ class Router:
+         join it.  block_vias=False lets other nets' vias pass through it (the
+         fill backs off round them), which a supply pour on an inner layer must
+         allow or nothing can change layer under it."""
++        lp = getattr(self, "_local", None)
++        lp = lp if lp is not None and lp.active else None
++        zrec = None
++        if os.environ.get("DRONECHIRP_PLAN_DUMP") or lp is not None:    # (E16) the plan's pours, as their calls
++            import localplan as LP_
++            zrec = LP_.zone_record(net, layer, pts, dict(priority=priority, clearance=clearance, min_width=min_width,
++                                                         connect=connect, name=name, item=item, spoke=spoke, gap=gap,
++                                                         block_vias=block_vias, pour=pour))
+         z = pcbnew.ZONE(self.board)
+         z.SetLayer(layer)
+         z.SetNet(self.nets[net])
+@@ -546,6 +567,10 @@ class Router:
+             for x, y in h:
+                 v = self.P(x, y)
+                 ol.Append(v.x, v.y, -1, hi)
++        if lp is not None and lp.zone_off(z, pts, zrec):
++            return z                              # (E16, guard 5) wholly outside the boxes: the held pour stands there
++        if os.environ.get("DRONECHIRP_PLAN_DUMP"):
++            self.__dict__.setdefault("_zlog", []).append((z, zrec))
+         self.board.Add(z)
+         if item and layer in LIDX:
+             self._poly_item(net, LIDX[layer], pts, block_vias, pour)
+@@ -783,6 +808,11 @@ class Router:
+         be joined is set aside (the others may still reach it) and the rest go on: one
+         blocked pad does not leave the whole net unrouted.  True if it ends in one piece.
+         hug: grid states where a step is cheap (router.HUG; a pair's second leg, routes.pair_hug)."""
++        lp_ = self._local                         # (E16 v11) a released net: made after the rails (gen/localplan.py)
++        if lp_ is not None and lp_.defer(net, "route_net", lambda a_=(net, width, layers, layer_cost, via_cost, max_pop,
++                                                                      allow_via, bbox_margin, hug, corridor):
++                                         self.route_net(*a_)):
++            return False
+         cls = self.cls_for(net, width)
+         tries = 0
+         stuck = set()                                 # items of pieces that failed as a start
+@@ -939,6 +969,16 @@ class Router:
+         return True
+ 
+     def lay(self, net, path, width):
++        lp = getattr(self, "_local", None)
++        if lp is None or not lp.active:
++            return self._lay(net, path, width)
++        lp.laying += 1                            # (E16) a routed path may end one step past the boxes, on held copper
++        try:
++            return self._lay(net, path, width)
++        finally:
++            lp.laying -= 1
++
++    def _lay(self, net, path, width):
+         merged = self._merge_close_vias(net, path, width) if HOLE_MERGE else None
+         if merged is not None:
+             n0 = len(self.items)
+@@ -1067,13 +1107,13 @@ class Router:
+ 
+     def routed_copper(self, net):
+         """The router's tracks and vias of `net`, to put back exactly (restore())."""
+-        return [it.seg for i in self.by_net.get(net, []) for it in [self.items[i]] if it.routed and it.seg]
++        return [it.seg for i in self.by_net.get(net, []) for it in [self.items[i]] if it.routed and it.seg and not it.held]
+ 
+     def rip(self, net):
+         """Take every track and via the router laid for `net` back out."""
+         for i in self.by_net.get(net, []):
+             it = self.items[i]
+-            if not it.routed or it.what == "dead":
++            if not it.routed or it.what == "dead" or it.held:     # (E16: a held item stays)
+                 continue
+             self._kill(i)
+ 
+@@ -1089,6 +1129,9 @@ class Router:
+     def _kill(self, i):
+         """Take a track or via out of the board and of the router (its item stays, empty)."""
+         it = self.items[i]
++        if it.held:                               # (E16, guard 2) a base plan's copper outside the boxes stays
++            self._local.refuse()
++            return
+         if it.what == "via" and it.seg and getattr(self, "_vcount", None) is not None:
+             _, x, y, d = it.seg
+             for k in self.g._disc(x, y, d / 2 + VIA[1] / 2 + 0.25):
+@@ -1302,7 +1345,7 @@ class Router:
+             L, a, b, w = self.items[i].seg
+             routed = self.items[i].routed
+             n = math.hypot(b[0] - a[0], b[1] - a[1])
+-            if n <= 2 * split + 0.5:
++            if n <= 2 * split + 0.5 or self.items[i].held:      # (E16, guard 3: a held track stays as it is)
+                 continue
+             ux, uy = (b[0] - a[0]) / n, (b[1] - a[1]) / n
+             p1 = (a[0] + ux * split, a[1] + uy * split)
+@@ -1321,8 +1364,8 @@ class Router:
+         try:
+             for i in list(self.by_net.get(net, [])):
+                 it = self.items[i]
+-                if it.what != "track" or not it.seg or not it.routed:
+-                    continue                      # a planned line (a fan-out stub at a pin) stays as drawn
++                if it.what != "track" or not it.seg or not it.routed or it.held:
++                    continue                      # a planned line (a fan-out stub at a pin) stays as drawn (E16: a held one)
+                 total += 1
+                 L, a, b, w = it.seg
+                 if any(math.hypot(a[0] - x, a[1] - y) < 1.0 or math.hypot(b[0] - x, b[1] - y) < 1.0 for x, y in keep_narrow):

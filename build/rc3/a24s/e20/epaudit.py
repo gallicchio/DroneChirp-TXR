@@ -11,12 +11,13 @@ is not kept, the first of 2x2, 1x4, 4x1, 2x3, 3x2 that fits at a pitch from 0.8 
 0.05 mm inside; the LM76005 buck (Texas_RNP0030B, routes.buck_ep_vias) 3 x 7.  Status: OK at that count (the grid
 ep_vias aims at), RULE at four or more (or one, kept) but under the grid, SHORT under the rule.  Smaller GND paddles and tabs (0.75 mm
 to 1.5 mm, a U part: routing.tab_vias) are listed after, with their vias only.
-Prints one line an exposed pad (OK / SHORT) and a summary; exit 0."""
+Prints one line an exposed pad (SHORT / RULE / OK / EXEMPT: SKIP's parts) and a summary; exit 0."""
 import sys, math
 import pcbnew
 
 VIA = (0.45, 0.25)
 KEEP = ("U201", "U301")
+SKIP = ("H", "SH", "TP", "J", "FID")   # exempt: a connector's shield tab and the like (DECISIONS ~21:xx: J1501; rules_check skips them)
 BUCK = ("Texas_RNP0030B", 21)
 TAB_MIN = 0.75
 
@@ -63,12 +64,14 @@ def audit(path):
                 t, how = target(fp.GetReference(), str(fp.GetFPID().GetLibItemName()), w / 2, h / 2)
                 rule = 1 if fp.GetReference() in KEEP else min(4, t)
                 st = "OK" if gnd >= t else ("RULE" if gnd >= rule else "SHORT")
+                if fp.GetReference().startswith(SKIP):
+                    st = "EXEMPT"
                 rows.append((st, fp.GetReference(), fp.GetValue()[:22], w, h, gnd, t, how + (", %d the footprint's" % fpv if fpv else ""), where, other, rule))
             elif min(w, h) >= TAB_MIN and fp.GetReference().startswith("U") and not any(
                     q is not p and q.HitTest(pos, 0) for q in big):
                 tabs.append((fp.GetReference(), fp.GetValue()[:22], w, h, gnd, where))
     print("== %s" % path)
-    order = {"SHORT": 0, "RULE": 1, "OK": 2}
+    order = {"SHORT": 0, "RULE": 1, "OK": 2, "EXEMPT": 3}
     for st, ref, val, w, h, gnd, t, how, where, other, rule in sorted(rows, key=lambda r: (order[r[0]], r[1], r[8])):
         print("  %-5s %-7s %-22s %4.2f x %4.2f  vias %2d / %2d (rule %d; %s)  pad %s%s" % (
             st, ref, val, w, h, gnd, t, rule, how, where,
@@ -76,9 +79,9 @@ def audit(path):
     for ref, val, w, h, gnd, where in sorted(tabs):
         print("  tab   %-7s %-22s %4.2f x %4.2f  vias %2d       pad %s" % (ref, val, w, h, gnd, where))
     n = {k: sum(1 for r in rows if r[0] == k) for k in order}
-    print("  summary: %d exposed pads on %d parts: %d OK, %d RULE (four or more, under the grid), %d SHORT (under four, or "
-          "one where kept) on %d parts; vias %d, grid targets %d; %d smaller paddles / tabs" % (
-              len(rows), len(set(r[1] for r in rows)), n["OK"], n["RULE"], n["SHORT"],
+    print("  summary: %d exposed pads on %d parts: %d OK, %d RULE (four or more, under the grid), %d EXEMPT, %d SHORT (under "
+          "four, or one where kept) on %d parts; vias %d, grid targets %d; %d smaller paddles / tabs" % (
+              len(rows), len(set(r[1] for r in rows)), n["OK"], n["RULE"], n["EXEMPT"], n["SHORT"],
               len(set(r[1] for r in rows if r[0] == "SHORT")), sum(r[5] for r in rows), sum(r[6] for r in rows), len(tabs)))
 
 

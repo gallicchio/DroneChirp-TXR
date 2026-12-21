@@ -1,3 +1,5 @@
+SUPERSEDED 2026-12-16 22:2x by build/rc3/a24s/phase2_flags.txt (fr5l as built + fr5m additions).  fr5h's list below, kept for its history.
+
 phase2_fr5h_flags.txt (pod agent 24, 2026-12-16 09:1x; the coordinator's Phase 2 recipe item): every DRONECHIRP_ flag and
 value the fr5h line uses, so that the release board is reproducible from gen/ plus this list.  Taken from
 build/rc3/runs/a24s_fr5h/run.sh (the plan test's environment, as written by tools/rc3/launch.sh), r10_seeds_i.sh (the
