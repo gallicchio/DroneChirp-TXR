@@ -27,12 +27,13 @@ their hand-off notes. Both repos are committed and pushed.
    gap).
 
 **Next steps, in order:**
-1. **Restore the ECP5 base plan.** build/rc3/a24s/e13i/runs/ (board ff206d00, 14,149 items) was deleted by mistake in
-   the 2026-12-19 disk cleanup (see build/rc3/cleanup_2026-12-19.txt).
-   - Ask the owner whether they restored it from the unison backup.
-   - If not, rebuild it with the tracked build/rc3/a24s/e13i/run.sh and check it with cmp_items
-     (build/rc3/a24s/e7b/idt/cmp_items.py) against p1j's board (build/rc3/a24s/e16/runs/p1j/), which is
-     item-identical (test 1).
+1. **Rebuild the ECP5 base plan; the original is lost.** build/rc3/a24s/e13i/runs/ (board ff206d00, 14,149 items) was
+   deleted by mistake in the 2026-12-19 disk cleanup (build/rc3/cleanup_2026-12-19.txt). The owner confirmed on
+   2026-12-20 that the backup synced the deletion, so it must be recreated.
+   - Rebuild it with the tracked build/rc3/a24s/e13i/run.sh (ECP5 0207c6e, nice 19, cores_ok.sh 2).
+   - Check it with cmp_items (build/rc3/a24s/e7b/idt/cmp_items.py) against p1j's board (build/rc3/a24s/e16/runs/p1j/),
+     which test 1 showed to be item-identical to ff206d00. It must give 14149 = 14149, 0 only in A, 0 only in B.
+   - Until it is rebuilt, p1j's board can stand in as the base for comparisons.
 2. **E16 test 2** (cfg build/rc3/a24s/e16/cfg/t2v11b_noboxes.json 7b801db7) on p1j's dump. Test 1 passed.
 3. **Rule on the E21 pre-check's one new split:** +3V3_PLL (R418.1 walled in by DCLK_DECL), likely because GEN INJ1 box
    0 refuses DCLK_DECL's base track (e16/out/pc21a_result.txt).

@@ -13190,3 +13190,9 @@ thing to watch, under a stopping rule.
   - the EM results (sim/em_lib, em_region, em_stubs);
   - the rc3_10 placement files;
   - all modified notes.
+
+## 2026-12-20 22:52 - Owner prompt
+"DroneChirp-TXR/build/rc3/a24s/e13i/runs/  as probably deleted on the backup, since it's just a sync until I do an explicit time point. That's lost. It'll need to be recreated."
+- HANDOFF section 0, step 1 is now "rebuild the base plan": e13i/run.sh, checked with cmp_items against p1j's
+  item-identical board.
+- It is not started now, because bell is about to power off.
