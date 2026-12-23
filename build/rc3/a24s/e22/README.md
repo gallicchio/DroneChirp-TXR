@@ -1,5 +1,8 @@
 # E22: why the ECP5 leaves 103 nets open now and left 34 open on 2026-11-27 (coordinator, 2026-12-22)
 
+**STOPPED 2026-12-22 23:49, no result: the owner parked the ECP5 before any first pass ended.** To run it again: `rsync -a --exclude
+build/campaign e12/camp/ e22/tree/`, then `bash e22/run.sh NAME VAR=VALUE` per variant (about 45 minutes, 1 core each).
+
 **The regression.** KiCad's own count (each seed's drc.json), nets / links in pieces:
 - la10_k2 (2026-11-27, rp12, no rail plan, no planned lanes): 38/78, 34/74, 39/83.
 - E11 / E12 / E16 test 5 (rp18): 98-112 / 151-169 on nine seeds.

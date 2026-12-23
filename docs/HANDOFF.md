@@ -3,24 +3,21 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (written 2026-12-20 19:59 PST, before bell powered off for an outage)
+## 0. RESUME HERE (updated 2026-12-22 23:52)
 
-The previous coordinator session ended here. No job is running, and agents 24 and 25 are gone; start fresh agents from
-their hand-off notes. Both repos are committed and pushed.
+### 0.0 The state now
 
-### 0.0 Update 2026-12-22 23:34: is it converging? (owner's question at the resume)
+- **The owner's focus is the pod:** whether to order RC3, to be decided in the week after 2026-12-22. It is fully routed
+  (hardware/ re-measured on 2026-12-22: 0 nets, 0 links in pieces). mfg/release/RELEASE_NOTES.md lists what to do before
+  an order. Ordering and uploading need the owner's explicit word.
+- **The ECP5 is parked by the owner (2026-12-22): do not route it.** Start nothing on it without a new word from them.
+  - Its hardware/ is one consistent set: netlist rp18, the frozen placement, and the best board the committed code routed
+    (E12 seed 6, 479c58cb). ERC 0, 0 parity items, 103 nets / 154 links open. It cannot be made.
+  - Its state and how to resume are in DroneChirp-ECP5 docs/HANDOFF_ROUTING.md section 19.d.
+- **No DroneChirp job is running.**
 
-- **The pod: yes, it is fully routed.** hardware/ was re-measured today with kicad_pieces: 0 nets, 0 links. Only the
-  owner's order is left.
-- **The ECP5: not at a useful rate.** Open nets went 109 -> 106 -> 103 on the best seeds of 2026-12-18 and 12-19, and
-  test 5 gave 98 / 105 / 108. But la10_k2 left 34 on 2026-11-27.
-  - 59 nets were whole on all three k2 seeds and are open on all nine rp18 seeds.
-  - k2 isn't releasable (it fails DC and in2), so this is a trade the rail plan and lanes made, not a board to go back to.
-- **E21 (steps 2-6 below) is on hold.** Its rule judge21 asks for medians of at most 159 links and 105 nets, which is the
-  batch's own count: it can pass without closing a net. The rule is not changed; the work before it is.
-- **Active line: E22** (build/rc3/a24s/e22/README.md): five first-pass variants, with the rule set before launch, to
-  find what costs those nets. `python3 build/rc3/a24s/e22/judge.py` reads them. Launched 2026-12-22 23:33.
-- Step 1 (the base plan) is being rebuilt: build/rc3/a24s/e13i/logs/progress.txt.
+**Everything below in section 0 is the ECP5's plan of 2026-12-20, kept as a record.** It is not a to-do list. The standing
+rules from the owner still hold.
 
 **State in one paragraph.**
 - **The pod (RC3):** release candidate R1 is frozen at build/rc3/a24s/rc11/release/n2s517r1_2026-12-18 (hw md5
@@ -848,7 +845,7 @@ build/rc3/a22_pgids.txt was checked.*
      loops, not three (gen/parts.py:95).
    - **Optional:** R1's row in THERMAL.md section 16.
 
-## 4. The ECP5, resuming (2026-12-18: the pod's RC3 is installed, so its pause condition is met)
+## 4. The ECP5 (parked by the owner on 2026-12-22, section 0.0; this is the record of its 2026-12-18 resume)
 
 - **Its newest routed board is a trial of 2026-12-01** (build/trials/la12q_v6h: 8 layers, netlist rp17, the frozen
   placement). hardware/'s .kicad_pcb is older: the 6-layer board of 2026-11-26 (campaign c3 seed 1, 1,322 parts);

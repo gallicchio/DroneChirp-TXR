@@ -7593,3 +7593,18 @@ Agent 24 (e16/out/pause_results.txt, pc21a_result.txt, holes_p5m.txt; E16_HANDOF
   tables and judge21 db84c45f stay as they are.
 - **E22:** five first-pass variants (rails off, lanes off, both, no 1.5 mm ground-via rule, small rail tap vias), the
   rule written before launch in e22/README.md.
+
+## 2026-12-22 23:52 - The ECP5 is parked on a consistent set (the owner); E21 and E22 stop without a result
+
+- **The owner:** stop routing the ECP5, leave it stable, and focus on whether to order the pod.
+- **Installed in DroneChirp-ECP5 hardware/:** the frozen rp18 sheets and netlist, E12 seed 6's board (479c58cb) with its
+  rules, and min_connection 0.127 in the project. Before this, hardware/ mixed a 6-layer board of 2026-11-26 with rp17
+  sheets and the rp18 placement.
+- **Checked there:** ERC 0 on 12 sheets; net_check 273 of 273 paths; pin audit, doc_check and parity PASS; DRC 154
+  unconnected, 11 violations (7 connection_width, 4 track_dangling), 0 parity.
+- **Why E12 s6 and not test 5's s4 (98 nets):** s4 came from uninstalled patches and failed its own rule.
+- **E22 was stopped at 23:49 before any first pass ended: no result.** The base-plan rebuild was stopped too; p1j's board
+  is item-identical to it.
+- **The two added SMAs are the pod's** (2026-12-11, the GNSS splitters; 6 -> 8), not the ECP5's (6 then and now). The
+  ECP5's 60 new parts and 61 moves of 2026-12-01 are not ruled out: 35 of the 59 lost nets have one within about 6 mm.
+- **Open for the owner:** whether the ECP5 ever gets the on-board GNSS splitters.

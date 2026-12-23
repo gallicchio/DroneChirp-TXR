@@ -13203,3 +13203,11 @@ thing to watch, under a stopping rule.
 - The ECP5: not converging. 103 nets open, against 34 on 2026-11-27; 59 nets were lost in between.
 - E21 is on hold. E22 (five first-pass variants) looks for the cause. The base plan is being rebuilt (step 1).
 - Records: docs/HANDOFF.md 0.0, DECISIONS (same time), build/rc3/a24s/e22/README.md.
+
+## 2026-12-22 23:52 - Owner prompts
+"ECP5 might have gone backwards when I added 2 more SMAs."
+- No: the two SMAs went on the pod (2026-12-11, the GNSS splitters). The ECP5 has the same 6 SMAs as in November.
+
+"Just get the ECP5 work into some stable configuration and stop trying to route it. I'll probably focus more on the Pod version, deciding whether or not to order in the next week. I didn't realize how finished that one is."
+- The ECP5 is parked: all its jobs are stopped, and hardware/ is one consistent, checked set (DECISIONS, same time).
+- docs/HANDOFF.md section 0.0 now points to the pod's order decision.
