@@ -7580,3 +7580,16 @@ Agent 24 (e16/out/pause_results.txt, pc21a_result.txt, holes_p5m.txt; E16_HANDOF
     - the owner's unison backup, if restored before the next sync;
     - otherwise p1j's board, which is item-identical to ff206d00 (test 1), or a rebuild with the tracked e13i/run.sh.
   - e9c's ignored files went the same way.
+
+## 2026-12-22 23:34 - The ECP5 is not converging: 59 nets routed on 2026-11-27 are open on every rp18 seed; E21 on hold, E22 finds the cause
+
+- **Measured** (each seed's own drc.json; convergence.tsv has the rows): la10_k2 38/78, 34/74, 39/83 nets/links;
+  E11 106/162, 107/166, 112/169; E12 106/161, 105/159, 103/154; test 5 98/151, 105/159, 108/160.
+- **The loss is in the first pass:** about 70 in pieces on k2, 134-140 on rp18. Negotiation takes 30-40 off either.
+- **Not the parts:** 57 of the 59 nets are walled in at parts that stand where they stood on k2.
+- **A likely cause, not yet proved:** 122 IC pins had a fan-out via on k2 s2 and have none on e12 s6 (39 the other way).
+  U407 went from 32 fan-out vias to 24. The rail plan lays its copper before the fan-out.
+- **Ruling:** E21 waits. It improves timing and spacing, and its rule passes at the batch's own open count. Its patches,
+  tables and judge21 db84c45f stay as they are.
+- **E22:** five first-pass variants (rails off, lanes off, both, no 1.5 mm ground-via rule, small rail tap vias), the
+  rule written before launch in e22/README.md.

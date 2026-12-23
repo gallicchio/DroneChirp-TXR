@@ -13196,3 +13196,10 @@ thing to watch, under a stopping rule.
 - HANDOFF section 0, step 1 is now "rebuild the base plan": e13i/run.sh, checked with cmp_items against p1j's
   item-identical board.
 - It is not started now, because bell is about to power off.
+
+## 2026-12-22 23:34 - Owner prompt
+"Take a step back and evaluate whether both the DroneChirp-TXR and the DroneChirp-ECP5 are making progress toward being fully routed. If progress is being made,  pick up where you left off."
+- The pod: fully routed (0 nets, 0 links, re-measured). Nothing to resume but the owner's order.
+- The ECP5: not converging. 103 nets open, against 34 on 2026-11-27; 59 nets were lost in between.
+- E21 is on hold. E22 (five first-pass variants) looks for the cause. The base plan is being rebuilt (step 1).
+- Records: docs/HANDOFF.md 0.0, DECISIONS (same time), build/rc3/a24s/e22/README.md.

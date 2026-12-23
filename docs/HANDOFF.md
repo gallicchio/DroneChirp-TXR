@@ -8,6 +8,20 @@ so no job from before then is still running. Every time below was read from `dat
 The previous coordinator session ended here. No job is running, and agents 24 and 25 are gone; start fresh agents from
 their hand-off notes. Both repos are committed and pushed.
 
+### 0.0 Update 2026-12-22 23:34: is it converging? (owner's question at the resume)
+
+- **The pod: yes, it is fully routed.** hardware/ was re-measured today with kicad_pieces: 0 nets, 0 links. Only the
+  owner's order is left.
+- **The ECP5: not at a useful rate.** Open nets went 109 -> 106 -> 103 on the best seeds of 2026-12-18 and 12-19, and
+  test 5 gave 98 / 105 / 108. But la10_k2 left 34 on 2026-11-27.
+  - 59 nets were whole on all three k2 seeds and are open on all nine rp18 seeds.
+  - k2 isn't releasable (it fails DC and in2), so this is a trade the rail plan and lanes made, not a board to go back to.
+- **E21 (steps 2-6 below) is on hold.** Its rule judge21 asks for medians of at most 159 links and 105 nets, which is the
+  batch's own count: it can pass without closing a net. The rule is not changed; the work before it is.
+- **Active line: E22** (build/rc3/a24s/e22/README.md): five first-pass variants, with the rule set before launch, to
+  find what costs those nets. `python3 build/rc3/a24s/e22/judge.py` reads them. Launched 2026-12-22 23:33.
+- Step 1 (the base plan) is being rebuilt: build/rc3/a24s/e13i/logs/progress.txt.
+
 **State in one paragraph.**
 - **The pod (RC3):** release candidate R1 is frozen at build/rc3/a24s/rc11/release/n2s517r1_2026-12-18 (hw md5
   20138fa784f4). Ordering or uploading needs the owner's explicit word. Line 4 uses the LFCG-1800+ if JLC has 8 or
