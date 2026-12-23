@@ -112,6 +112,13 @@ not be ordered. Nothing has been ordered, built or measured. First power will be
 | [docs/TO_FETCH.md](docs/TO_FETCH.md) | what only a person can get or confirm |
 | [`gen/`](gen/), [`tools/`](tools/), [`sim/`](sim/), [`mech/`](mech/), [`firmware/`](firmware/), [`gateware/`](gateware/) | the generator that makes the board, its checks, the simulations, the cover, the pMCU firmware and the Brain-1 gateware |
 
+## Design rules
+
+The documents and code here cite `CLAUDE_PCB.md` by section number. That file is now
+[ai-pcb-design](https://github.com/gallicchio/ai-pcb-design), a public guide to the lessons of
+these boards; its [LEGACY.md](https://github.com/gallicchio/ai-pcb-design/blob/main/LEGACY.md)
+says where each old section went.
+
 ## Credits and licence
 
 Designed by Jason Gallicchio and Claude (Anthropic). Every prompt and response is in
