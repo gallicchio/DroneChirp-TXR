@@ -22,7 +22,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
 - **The synthesizer's loop was computed 2 pi too strong; the firmware's pump is set anew** (computed: 80 kHz, 156 fs at the flight's 125 MHz; no part changed).
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. **What to buy, how many and where is one page: [release_shopping_list.md](../mfg/release_shopping_list.md).** Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
-- **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
+- **Price, computed on 2026-12-24 20:40** (5 bare boards): 2 assembled $2018 to $2163, 5 $3691 to $3836; at 18:35 three came to $2582 to $2727. For five
   there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
 - **`BRINGUP.md` was still RC2.1's in a dozen places, found by a fresh reader and corrected** against the netlist. The one that could cost an
   instrument: ANT A and B give out 3.2 V DC all the time, and the steps put a VNA on them with no DC block. Good boards would have failed
