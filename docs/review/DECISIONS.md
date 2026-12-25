@@ -7652,3 +7652,6 @@ has every rule, with its evidence.
   A sensor that answers and has stopped measuring would have held its heater on; one whose EEPROM did not take had 192 C for a limit after
   a restart of its own. The first version gave false alarms in the model: a conversion of 250 ms that ends between the look and the reading,
   every time, is never seen. So the reading after a clear flag is left out. Four planted faults, four caught.
+- **2026-12-24 18:38, the netlist checks hold every pin that matters.** A loop planted 1654 faults: every exchange of two neighbouring pins and
+  every part removed. `net_check` and `pin_audit` missed 204, `doc_check` and `test_netlist.py` hold 29 of those. The rest that change
+  the circuit are now in `net_check_config.PINS`, 489 pins typed from the makers' pin tables; it agreed with the netlist at its first run.

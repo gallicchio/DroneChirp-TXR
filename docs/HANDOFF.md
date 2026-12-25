@@ -29,10 +29,9 @@ papers, the parts list, the checks and the firmware were brought up to the group
    it costs nothing and nothing depends on it.
 
 **Next, without a bench:**
-1. A table of the slow chips' pins that a check reads: 204 of 1654 planted wiring faults still pass both netlist checks.
-2. The compiled firmware on an emulated board (BenchPower's `firmware/emu` has a Cortex-M core that runs M0+ code).
-3. A field solve of two neighbouring jacks in one window.
-4. A fresh reader for `BRINGUP.md`, the order's files and the corrections of this day.
+1. The compiled firmware on an emulated board (BenchPower's `firmware/emu` has a Cortex-M core that runs M0+ code).
+2. A field solve of two neighbouring jacks in one window.
+3. A fresh reader for `BRINGUP.md`, the order's files and the corrections of this day.
 
 **For the next revision** (not worth a change of RC3):
 - the ordered values in the schematic: R153 10 k, FB401 0.05 ohm, the five part numbers;
@@ -44,7 +43,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
 - **The owner's focus is the pod:** whether to order RC3, to be decided in the week after 2026-12-22. It is fully routed
   (hardware/ re-measured on 2026-12-22: 0 nets, 0 links in pieces). mfg/release/RELEASE_NOTES.md lists what to do before
   an order. Ordering and uploading need the owner's explicit word.
-- **The ECP5 is parked by the owner (2026-12-22): do not route it.** Start nothing on it without a new word from them.
+- **The ECP5 was parked by the owner (2026-12-22): do not route it.** They lifted this for the evening of 2026-12-24 (its own hand-off has that evening).
   - Its hardware/ is one consistent set: netlist rp18, the frozen placement, and the best board the committed code routed
     (E12 seed 6, 479c58cb). ERC 0, 0 parity items, 103 nets / 154 links open. It cannot be made.
   - Its state and how to resume are in DroneChirp-ECP5 docs/HANDOFF_ROUTING.md section 19.d.

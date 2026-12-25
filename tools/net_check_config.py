@@ -1,7 +1,7 @@
 """The pod's net check configuration (PARITY item X1: tools/net_check.py is the shared checker, this file is the pod's):
 the signal paths it walks, as (ref, pin) hops (net_check.py's docstring has the hop forms), the paths that may cross a
 DNP part, and the pads with no net that are deliberate.  Moved here from the pod's own net_check.py on 2026-11-25."""
-import os, sys
+import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "gen")]
@@ -262,3 +262,135 @@ def rc3_paths():
 
 
 PATHS.update(rc3_paths())
+
+
+# ---- every pin of the chips that neither PATHS nor pin_audit holds (2026-12-24) --------------------------------------
+# Of 1654 planted wiring faults (every exchange of two neighbouring pins, every part removed) 204 passed both checks:
+# exchanged SDA and SCL, shunt taps, thermistor taps, unused pins, LEDs, connectors.  Here each such pin is written
+# from the maker's pin table (the file and table named) with the net the design wants on it; None = left open.  Strict:
+# the pin itself is on the net, no part in between.  J1's S lines are doc_check's (INTERFACES against the netlist),
+# U407's pins firmware/test/test_netlist.py's.
+def _tmp1075(a2, a1, a0):               # tmp1075.txt table 5-1, VSSOP
+    return {1: "SNS_SDA", 2: "SNS_SCL", 3: None, 4: "GND", 5: a2, 6: a1, 7: a0, 8: "+3V3"}
+
+
+def _ina3221(a0, load1, sup1, load2, sup2, load3, sup3):    # ina3221.txt table 5-1: IN- at the load side, IN+ at the supply's
+    return {1: load3, 2: sup3, 3: "GND", 4: "+3V3", 5: a0, 6: "SNS_SCL", 7: "SNS_SDA", 8: None, 9: None, 10: None, 11: load1,
+            12: sup1, 13: None, 14: load2, 15: sup2, 16: "+3V3"}
+
+
+def _adl5904(rf, stem, out):            # adl5904.txt table 4: VCAL and both Q open, RST and VIN- as the monitor use wants
+    return {1: rf, 2: None, 3: None, 4: "DET_DECL_" + stem if len(stem) == 1 else "DET_%s_DECL" % stem, 5: "+3V3_RF", 6: None,
+            7: "+3V3_RF", 8: None, 9: "DET_CRMS_" + stem if len(stem) == 1 else "DET_%s_CRMS" % stem, 10: out, 11: "GND",
+            12: None, 13: None, 14: "+3V3_RF", 15: "GND",
+            16: "DET_VINM_" + stem if len(stem) == 1 else "DET_%s_VINM" % stem}
+
+
+def _ads112(lane, a0):                  # ads112c04.txt, RTE column: the thermistor AIN0-AIN1, the reference REFP-REFN
+    n = "FF_NTC_%s_" % lane
+    return {1: "+3V3_RF", 2: "GND", 3: "GND", 5: "CML_SNS_" + lane, 6: "GND", 7: n + "N", 8: n + "N", 9: n + "P", 10: "+3V3_RF",
+            11: "+3V3_RF", 12: None, 13: "SNS_SDA", 14: "SNS_SCL", 15: a0, 16: "+3V3_RF"}
+
+
+def _mux(a_p, a_n, b_p, b_n, c_p, c_n, vcc):                # hd3ss3212.txt: A0/B0/C0 used, every second port and RSVD open
+    return {1: None, 2: "GND", 3: a_p, 4: a_n, 5: "GND", 6: vcc, 7: None, 8: None, 9: "S_RX_SEL", 10: None, 11: "GND", 12: None,
+            13: None, 14: c_n, 15: c_p, 16: None, 17: None, 18: b_n, 19: b_p, 20: "GND"}
+
+
+_LDO = lambda u, vin, out: {1: vin, 2: vin, 3: vin, 4: None, 5: "Net-(%s-FB_PG)" % u, 6: "GND", 7: "Net-(%s-NR{slash}SS)" % u,
+                            8: out, 9: out, 10: out}        # tps7a94.txt: SNS at the output, PG open
+_SW = lambda vin, out: {1: vin, 2: vin, 3: "HEAT_EN", 4: "+5V", 5: "GND", 6: None, 7: out, 8: out}      # tps22975.txt: CT open
+_ATT = lambda rf1, le: dict({p: "GND" for p in (1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 19, 20, 21, 22, 23, 24)} |
+                            {2: "+3V3_RF", 3: "+3V3_RF", 5: rf1, 16: le, 17: "SPI_SCK", 18: "SPI_MOSI"})     # pe43711.txt table 9
+_F9P = lambda c, pps: {1: "F9P%s_3V3" % c, 2: "F9P%s_SDA_C" % c, 3: "F9P%s_SCL_C" % c, 4: "GND", 5: pps, 6: "GND"}  # HARNESS
+_LVC14 = lambda i, o: {1: i, 2: "GND", 3: "GND", 4: None, 5: "+3V3", 6: o}      # 74LVC2G14: 1A GND 2A 2Y VCC 1Y
+
+PINS = {
+    "U510": _tmp1075("+3V3", "GND", "GND"), "U511": _tmp1075("+3V3", "GND", "+3V3"), "U512": _tmp1075("+3V3", "+3V3", "GND"),
+    "U513": _tmp1075("+3V3", "+3V3", "+3V3"), "U514": _tmp1075("GND", "SNS_SDA", "SNS_SDA"),
+    "U515": _tmp1075("GND", "SNS_SDA", "SNS_SCL"),
+    "U410": _ina3221("GND", "+3V3_PLL", "ISNS_PLL", "+3V3_RF", "ISNS_RF", "+2V5_CML", "ISNS_CML"),
+    "U411": _ina3221("+3V3", "+5V", "ISNS_5V", "+3V3", "ISNS_3V3", "+2V8_GNSS", "ISNS_GNSS"),
+    "U106": _adl5904("DET_REF_IN", "REF", "DET_REF"), "U107": _adl5904("DET_CLK_IN", "CLK", "DET_CLK"),
+    "U203": _adl5904("DETIN_A", "A", "DET_A"), "U303": _adl5904("DETIN_B", "B", "DET_B"),
+    "U416": _ads112("A", "SNS_SCL"), "U417": _ads112("B", "SNS_SDA"),
+    # ads7128.txt: AIN2-AIN7 1-6, AVDD, DECAP, GND, DVDD, ADDR open (0x10), ALERT open, SCL, SDA, AIN0, AIN1
+    "U412": {1: "DET_CLK", 2: "ADC_AIN3", 3: "ADC_AIN4", 4: None, 5: None, 6: None, 7: "+3V3", 8: "ADC_DECAP", 9: "GND",
+             10: "+3V3", 11: None, 12: None, 13: "SNS_SCL", 14: "SNS_SDA", 15: "VTUNE_MON", 16: "DET_REF"},
+    # bme688.txt: GND, CSB high = I2C, SDI = SDA, SCK = SCL, SDO = address, VDDIO, GND, VDD
+    "U413": {1: "GND", 2: "+3V3", 3: "SNS_SDA", 4: "SNS_SCL", 5: "BME_SDO", 6: "+3V3", 7: "GND", 8: "+3V3"},
+    # LSM6DSO: its sheet is not here; the pins are the path walk's reading of ST's public pin list (2026-12-24)
+    "U414": {1: "IMU_SA0", 2: "IMU_SDX", 3: "GND", 4: None, 5: "+3V3", 6: "GND", 7: "GND", 8: "+3V3", 9: None, 10: None, 11: None,
+             12: "+3V3", 13: "SNS_SCL", 14: "SNS_SDA"},
+    "U711": _mux("RX0_N", "RX0_P", "LOOP0_P", "LOOP0_N", "G0_MQ", "G0_MQB", "+3V3"),
+    "U811": _mux("RX1_N", "RX1_P", "LOOP1_P", "LOOP1_N", "G1_MQ", "G1_MQB", "+3V3"),
+    "U712": _mux("LOOP0_T_N", "LOOP0_T_P", "LOOP0_N", "LOOP0_P", "G0_LDUM_N", "G0_LDUM_P", "+3V3_RF"),
+    "U812": _mux("LOOP1_T_N", "LOOP1_T_P", "LOOP1_N", "LOOP1_P", "G1_LDUM_N", "G1_LDUM_P", "+3V3_RF"),
+    "U404": _LDO("U404", "+5V_SZG", "ISNS_PLL"), "U405": _LDO("U405", "+5V_SZG", "ISNS_RF"),
+    "U516": _SW("+5V", "+5V_HEAT"), "U517": _SW("+3V3_HEAT", "+3V3_HTR"),
+    "U204": _ATT("ATTIN_A", "ATTA_LE"), "U304": _ATT("ATTIN_B", "ATTB_LE"),
+    "U208": _LVC14("BAND_A_V1", "BAND_A_V1N"), "U308": _LVC14("BAND_B_V1", "BAND_B_V1N"),
+    "U401": {1: "VIO", 2: "GND", 3: "S_TX_EN", 4: "TX_EN_3V3", 5: "VIO", 6: "+3V3"},      # sn74lvc1t45.txt: A to B with DIR high
+    # lmk1d1204.txt table 5-1
+    "U104": {1: "GND", 2: "REFBUF_SEL", 3: "Net-(U104-IN1_P)", 4: "Net-(U104-IN1_N)", 5: "+3V3_RF", 6: "Net-(U104-IN0_P)",
+             7: "Net-(U104-IN0_N)", 8: "Net-(U104-VAC_REF0)", 13: "REFCLK2_P", 14: "REFCLK2_N", 15: "Net-(U104-OUT3_P)",
+             16: "Net-(U104-OUT3_N)"},
+    # tlv9064.txt, the 14-pin packages: OUT -IN +IN of A, V+, +IN -IN OUT of B, OUT -IN +IN of C, V-, +IN -IN OUT of D
+    "U501": {2: "Net-(U501A--)", 3: "Net-(U501A-+)", 4: "+5V", 5: "Net-(U501B-+)", 6: "Net-(U501B--)", 9: "Net-(U501C--)",
+             10: "Net-(U501C-+)", 11: "GND", 12: "Net-(U501D-+)", 13: "Net-(U501D--)"},
+    # nb7v52m.txt: Q_N 10, Q 11, VTR 13, R 14, R_N 15, VTR_N 16
+    "U710": {13: "G0_VT", 14: "G0_VT", 15: "G0_RB", 16: None}, "U810": {13: "G1_VT", 14: "G1_VT", 15: "G1_RB", 16: None},
+    "Q502": {1: "Net-(Q502-G)", 2: "Net-(Q502-D)", 3: "HEAT2_I"}, "Q503": {1: "Net-(Q503-G)", 2: "Net-(Q503-D)", 3: "HEAT3_I"},
+    "Q750": {1: "GND", 2: "G0_BP", 3: "G0_CE"}, "Q850": {1: "GND", 2: "G1_BP", 3: "G1_CE"},    # 2N7002DW: S1 G1 D1
+    "J403": {1: "+3V3", 2: "SWDIO", 3: "NRST", 4: "SWCLK", 5: "GND"},     # Tag-Connect TC2030 for SWD
+    "U407": {35: "SWDIO", 36: "SWCLK"},         # stm32g071cb.txt table 12, UFQFPN48: PA13, PA14 (the rest: test_netlist.py)
+    "J901": _F9P("A", "F9P_PPS_IN"), "J902": _F9P("B", "F9PB_PPS_IN"),
+    # LEDs: 1 the cathode
+    "D402": {1: "Net-(D402-K)", 2: "+3V3"}, "D403": {1: "GND", 2: "Net-(D403-A)"}, "D404": {1: "GND", 2: "Net-(D404-A)"},
+    # B8666: 1 antenna, 4 GNSS, 9 cellular, the rest ground; SAFFB1G56AC0F0A: 1 in, 4 out
+    "FL2301": {1: "Net-(FL2301-ANT)", 2: "GND", 4: "Net-(FL2301-GNSS)", 9: "Net-(FL2301-CELL)"},
+    "FL2302": {1: "Net-(FL2301-CELL)", 2: "GND", 4: "Net-(FL2302-GNSS)"}, "FL2303": {2: "GND", 4: "Net-(FL2303-GNSS)"},
+    "FL3301": {1: "Net-(FL3301-ANT)", 2: "GND", 4: "Net-(FL3301-GNSS)", 9: "Net-(FL3301-CELL)"},
+    "FL3302": {1: "Net-(FL3301-CELL)", 2: "GND", 4: "Net-(FL3302-GNSS)"}, "FL3303": {2: "GND", 4: "Net-(FL3303-GNSS)"},
+    "FL701": {1: "G0_N1", 2: "GND", 4: "G0_S0"}, "FL703": {1: "G0_P", 2: "GND", 4: "G0_S2"},
+    "FL801": {1: "G1_N1", 2: "GND", 4: "G1_S0"}, "FL803": {1: "G1_P", 2: "GND", 4: "G1_S2"},
+}
+
+
+def pins_check(path):
+    """The faults of PINS against the netlist at `path`, as lines."""
+    text = open(path, encoding="utf-8").read()
+    at = {}
+    for b in re.split(r"\n\t\t\(net\b", text[text.index("(nets"):])[1:]:
+        n = re.search(r'\(name "([^"]*)"', b).group(1)
+        nodes = re.findall(r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"', b)
+        for r, p in nodes:
+            at[(r, p)] = (n, len(nodes))
+    out, held = [], 0
+    for ref in sorted(PINS):
+        for pin, want in sorted(PINS[ref].items()):
+            net, k = at.get((ref, str(pin)), (None, 0))
+            held += 1
+            if net is None:
+                out.append("PINS %s.%s: no such pin in the netlist" % (ref, pin))
+            elif want is None and not (net.startswith("unconnected-") and k == 1):
+                out.append("PINS %s.%s: should be open, is on %s" % (ref, pin, net))
+            elif want is not None and net.rsplit("/", 1)[-1] != want:
+                out.append("PINS %s.%s: on %s, should be on %s" % (ref, pin, net, want))
+    if held < 300:
+        out.append("PINS: only %d pins held (a table that holds nothing must not pass)" % held)
+    return out, held
+
+
+def _run():
+    path = os.path.join(ROOT, NETLIST)
+    if '"C480"' not in open(path, encoding="utf-8").read():
+        return                                      # RC2.1 and older: other chips on other pins
+    bad, held = pins_check(path)
+    if bad:
+        raise SystemExit("\n".join("  " + x for x in bad) + "\nnet check: %d of %d pins not on their nets (net_check_config.PINS)"
+                         % (len(bad), held))
+    print("  %d pins of %d slow chips, connectors and filters on their nets (net_check_config.PINS)" % (held, len(PINS)))
+
+
+_run()
