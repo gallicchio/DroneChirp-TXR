@@ -7721,3 +7721,11 @@ Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this boa
   the balance of each solve asked. The copper drops at the loads lie 0.5 mV under to 1.5 mV over the reported ones (the worst: 96.5 mV at R533, of 150 allowed). The
   fullest via carries 1.00 A of 1.0 allowed (+5V_HEAT, 0.3 mm), as reported before; the next 0.77 A. A first run at 0.05 mm was worthless: above 300,000 cells the
   old solver gave up without a word (0.66 A in FB401, 0.41 A in R498 in series with it). It is replaced by a direct one that checks itself.
+
+- **2026-12-24 21:25, the coordinator of the pod, the evening's last points.**
+  - *The slow heater tests on the emulated chip:* all of them ran once and passed (the table is in `firmware/emu/README.md`).
+  - *A new lock of the synthesizer moves the pattern by whole bits against PPS* (found by reading after the other board's agent asked): SYSREF is the VCO divided by 32, 15/16 of the
+    reference. No change to the board: a flight is one lock, and the calibration's time reference is taken in it (`gateware/README.md` 9, item 1; BRINGUP 5.6).
+  - *The release was not made again for the new gate `plug_check`:* no order file depends on it, and it passes on the released board file. The eight board gates and the
+    proofs were run together with it at 21:21, all passed.
+  - *ECP5-2ADC-2DAC rev A's microSD* is no longer named as a hardware failure in three documents (that repository's b05b15d).
