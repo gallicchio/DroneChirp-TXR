@@ -395,6 +395,15 @@ BOM_SWAP = {
     "GJM1555C1H4R6WB01D": ("C1855288", "CQ0402BRNPO9BN4R6", "4.6 pF NP0 50 V 0402, YAGEO's high-Q CQ series, +-0.1 pF "
                            "instead of +-0.05 (row C's C5; its neighbours are +-0.1 already)"),
     "RT0402BRD0775RL": ("C705653", "RT0402BRE0775RL", "the same YAGEO thin film 75 ohm 0.1 % 0402 at 50 ppm/C instead of 25"),
+    # (2026-12-24, evening) three lines that JLCPCB's shelf count said were there and others' orders have taken
+    # (canPresaleNumber -970, -4124, -382; tools/jlc_api.free_stock): the stand-ins' data sheets read that evening
+    "RT0402BRD0716K9L": ("C2693057", "PTFR0402B16K9N9", "RESI thin film 16.9 kohm 0.1 % 0402 at 10 ppm/C instead of 25 (the "
+                         "series of the 470 and 220 ohm beside the detectors); 60 mW, and these carry under 1"),
+    "RT0402BRD0722KL": ("C478869", "PTFR0402B22K0P9", "RESI thin film 22 kohm 0.1 % 0402 at 25 ppm/C, the same series; 60 mW, "
+                        "and these carry 0.5"),
+    "TCA4307DGKR": ("C1855780", "TCA9511ADGKR", "TI's hot-swap I2C buffer without the stuck-bus recovery: the same VSSOP-8, "
+                    "pins, 2.3-5.5 V, enable and undervoltage levels, 1 V precharge, 60 mV offset and 400 kHz; if an F9P holds "
+                    "SDA low, the carrier's I2C master clocks SCL nine times or the F9P is power-cycled"),
 }
 # The same by reference, where one value changes and its neighbours of the same part do not: {ref: (JLCPCB code, MPN, value, why)}
 BOM_SWAP_REF = {

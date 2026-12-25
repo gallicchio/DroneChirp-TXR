@@ -1244,7 +1244,7 @@ class Plan:
 # ----------------------------------------------------------------------------------------------
 THROUGH = {"PE43711": ("5", "14")}          # multi-pin parts a line passes through: (in, out)
 # rev B: the rows' integrated parts, by their value (gen/parts.py; docs/research/REVB_PARTS.md): the two-port filters'
-# IN 1 and OUT 2 (their ground pads all 3); the B8666's ANT 1 and CELL 9 (on one edge, 0.65 mm apart: it stands beside
+# IN 1 and OUT 2 (their ground pads all 3); the B8666's ANT 1 and CELL 9 (on one edge, 0.925 mm apart: it stands beside
 # the line, the line broken between them)
 import bank as _BK                                   # no imports there: KiCad's Python has no numpy (CLAUDE_PCB.md)
 THROUGH.update(_BK.INLINE_PARTS)

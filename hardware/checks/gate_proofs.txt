@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 20:46:51)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 22:05:03)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -148,15 +148,15 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 
 == stock_check: PROVED
    command:  python3 mfg/stock_check.py --release mfg/release --out mfg/release/PARTS_STOCK.md
-   checker:  mfg/stock_check.py md5 831c0d2527f6876ae47593710ee86f2a; no config
-   when:     2026-12-24 19:51:07; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
-   control:  exit 0, 3 s: stock_check: ok: 2 boards, asked 2026-12-24 19:51: 161 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)
+   checker:  mfg/stock_check.py md5 ed676ffe987369a246e9c7298f78c4f2; no config
+   when:     2026-12-24 22:04:50; board hardware/DroneChirp-TXR.kicad_pcb md5 2ff563d1fea3e4a2cf7f0f886edbbc6f
+   control:  exit 0, 4 s: stock_check: ok: 2 boards, asked 2026-12-24 22:04: 161 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)
    fault:    the BOM line of C101,C102,C103,C105 asks for C3283682, of which JLCPCB has none
    file:     mfg/release/DroneChirp-TXR_revB_bom.csv
    change:   C1525 -> C3283682
-   broken:   exit 1, 5 s: stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
-   names it: SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 298 needed
-   context:  stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
+   broken:   exit 1, 3 s: stock_check: FAILED: 2 boards, asked 2026-12-24 22:04: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
+   names it: SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 296 needed
+   context:  stock_check: FAILED: 2 boards, asked 2026-12-24 22:04: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
    restored: md5 matches the original; control again exit 0
 
 == pair_skew: PROVED

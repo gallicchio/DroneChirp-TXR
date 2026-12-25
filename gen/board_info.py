@@ -49,7 +49,7 @@ if _REV.RC3:                            # (gen/rev.py: an RC3 build names itself
     # (pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8, at the install) RC3's sheet is the hug's: 140 x 235 mm with the
     # corner at (25, 15), where release_hug.sh's translate_board.py --hug puts the board; the date is the release's
     # (release_hug.sh DATE, the title block's and the silk's stamp)
-    SHEET = dict(SHEET, size=(140.0, 235.0), origin=(25.0, 15.0), rev=REV + " RC3.1", date="2026-12-18",
+    SHEET = dict(SHEET, size=(140.0, 235.0), origin=(25.0, 15.0), rev=REV + " RC3.2", date="2026-12-18",
                  comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers"] + SHEET["comments"][1:])
 ORIGIN = SHEET["origin"]                # the board's top-left corner on KiCad's page
 BUDGET = os.path.join(ROOT, "build", "budget.json")
@@ -148,5 +148,5 @@ if _REV.RC3:
         ("H1", "ISNS_5V"): _H, ("H1", "FC_RTS_OUT"): _H, ("H1", "S_FC_CTS"): _H, ("H1", "SNS_CML"): _H,
         ("H2", "SNS_SCL"): _H, ("H2", "+3V3_PLL"): _H, ("H2", "ISNS_PLL"): _H,
         ("J202", "R_GA"): _C, ("J202", "SNS_SDA"): _C, ("J302", "Net-(Q501-G)"): _C,
-        ("J302", "+5V"): "beside the body by 0.07 mm or more: two vias (RC3's third, 0.125 mm under the rim, is out of RC3.1)",
+        ("J302", "+5V"): "beside the body by 0.07 mm or more: two vias (RC3's third, 0.125 mm under the rim, is out since RC3.1)",
     }

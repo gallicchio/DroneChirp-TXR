@@ -2426,9 +2426,8 @@ def revb_copper(R, pads):
                 continue
             R.track(net, L, p, q, w)
             ns += 1
-    # each B8666's GNSS port (pad 4) to its 49.9 ohm termination, straight out along the pad's row: the pad sits 0.1025 mm
-    # from the part's ground bar, so the grid router (0.16 mm) can never leave it (every route since rev B failed these
-    # four nets in 0 steps).  The part's own pads at the rules' 0.10 mm (gen/project.py "B8666 necks"), the rest at 0.15.
+    # each B8666's GNSS port (pad 4) to its 49.9 ohm termination, straight out along the pad's row: the grid router failed
+    # these nets while the pad sat 0.1025 mm from the part's ground bar (0.2 mm since the land was corrected on 2026-12-24).
     for (ref, num), net in sorted(pads.net.items()):
         if num != "4" or pads.fp.get(ref, "") != "RF360_SMD1713-10P_1.7x1.3mm":
             continue
@@ -2441,28 +2440,28 @@ def revb_copper(R, pads):
         own = [c for c in cop if c[4].startswith(ref + ".")]
         rest = [c for c in cop if not c[4].startswith(ref + ".")]
         why = []
-        if _clear_of(rest, net, p, q, 0.125 + 0.1499, why) and _clear_of(own, net, p, q, 0.125 + 0.0999, why):
+        if _clear_of(rest, net, p, q, 0.125 + 0.1499, why) and _clear_of(own, net, p, q, 0.125 + 0.1499, why):
             R.track(net, 0, p, q, 0.25)
             ns += 1
         else:
             refused.append("%s GNSS port tie: %s" % (ref, ", ".join(sorted(set(why))[:4])))
-    # (Pod layout agent 17, 2026-12-09) each B8666's ground web: the part has seven ground lands, all numbered 2, 0.1025 mm
+    # (Pod layout agent 17, 2026-12-09) each B8666's ground web: the part has seven ground lands, all numbered 2, 0.2 mm
     # from each other's rows and from ANT 1, GNSS 4 and CELL 9 (gen/footprints.b8666).  KiCad joins pads of one number
     # only by copper, and neither the router's 0.15 mm grid nor the F.Cu fill (its clearance to pads 1, 4, 9) can enter
     # those gaps, so six of the seven stayed islands in every campaign since c9 (agent 16's diagnosis, docs/LAYOUT.md).
-    # Four 0.15 mm F.Cu tracks under the body, in the part's own frame (x right, y down, pad 1 at (-0.675, +0.3375)):
+    # Four 0.15 mm F.Cu tracks under the body, in the part's own frame (x right, y down, pad 1 at (-0.675, +0.4625)):
     # the middle line between the two bars, a column through each inner pair of row lands, and pad 6 down into bar 5.
     # Each keeps 0.1975 mm or more from pads 1, 4 and 9 (checked here at the rules' 0.15); every other land it touches
     # is ground.  The frame comes from pads 1, 4 and 9 themselves, so any rotation or face is handled.
-    WEB = [((-0.25, 0.0), (0.35, 0.0)), ((-0.225, -0.3375), (-0.225, 0.3375)), ((0.225, -0.3375), (0.225, 0.3375)),
-           ((0.675, -0.3375), (0.675, -0.06))]
+    WEB = [((-0.25, 0.0), (0.35, 0.0)), ((-0.225, -0.4625), (-0.225, 0.4625)), ((0.225, -0.4625), (0.225, 0.4625)),
+           ((0.675, -0.4625), (0.675, -0.06))]
     for ref in sorted(r for r, f in pads.fp.items() if f == "RF360_SMD1713-10P_1.7x1.3mm"):
         if not all((ref, n) in pads.xy for n in ("1", "2", "4", "9")):
             continue
         p1, p4, p9 = pads.xy[(ref, "1")], pads.xy[(ref, "4")], pads.xy[(ref, "9")]
         ex = ((p4[0] - p1[0]) / 1.35, (p4[1] - p1[1]) / 1.35)          # the part's +x, in board mm
-        ey = ((p1[0] - p9[0]) / 0.675, (p1[1] - p9[1]) / 0.675)        # the part's +y (pad 9's row is -y)
-        o = (p1[0] + 0.675 * ex[0] - 0.3375 * ey[0], p1[1] + 0.675 * ex[1] - 0.3375 * ey[1])
+        ey = ((p1[0] - p9[0]) / 0.925, (p1[1] - p9[1]) / 0.925)        # the part's +y (pad 9's row is -y)
+        o = (p1[0] + 0.675 * ex[0] - 0.4625 * ey[0], p1[1] + 0.675 * ex[1] - 0.4625 * ey[1])
         gnd = pads.net[(ref, "2")]
         L = pads.layer.get(ref, 0)
         for (u0, v0), (u1, v1) in WEB:

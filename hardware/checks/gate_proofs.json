@@ -370,16 +370,16 @@
    "gate": "stock_check",
    "command": "mfg/stock_check.py --release mfg/release --out mfg/release/PARTS_STOCK.md",
    "checker": "mfg/stock_check.py",
-   "checker_md5": "831c0d2527f6876ae47593710ee86f2a",
+   "checker_md5": "ed676ffe987369a246e9c7298f78c4f2",
    "inputs_md5": {},
-   "when": "2026-12-24 19:51:07",
+   "when": "2026-12-24 22:04:50",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "20138fa784f407a031dec5df69910537",
+   "board_md5": "2ff563d1fea3e4a2cf7f0f886edbbc6f",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "stock_check: ok: 2 boards, asked 2026-12-24 19:51: 161 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)",
-    "seconds": 3.4
+    "last": "stock_check: ok: 2 boards, asked 2026-12-24 22:04: 161 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)",
+    "seconds": 4.1
    },
    "build_inputs": [],
    "fault": "the BOM line of C101,C102,C103,C105 asks for C3283682, of which JLCPCB has none",
@@ -387,13 +387,13 @@
    "change": "C1525 -> C3283682",
    "broken": {
     "exit": 1,
-    "last": "stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)",
-    "seconds": 5.3,
+    "last": "stock_check: FAILED: 2 boards, asked 2026-12-24 22:04: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)",
+    "seconds": 2.8,
     "named": [
-     "  SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 298 needed"
+     "  SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 296 needed"
     ],
     "context": [
-     "stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)"
+     "stock_check: FAILED: 2 boards, asked 2026-12-24 22:04: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)"
     ]
    },
    "restored": {
@@ -494,5 +494,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-24 20:46:51"
+ "updated": "2026-12-24 22:05:03"
 }
