@@ -117,7 +117,3 @@ footprint this board uses):
 
 No orientation to get wrong (two pads, or symmetric): C_0402_1005Metric, C_0603_1608Metric, C_0805_2012Metric, C_1206_3216Metric, Fuse_1206_3216Metric, L_0402_1005Metric, L_0603_1608Metric, L_Murata_LQH2MCNxxxx02_2.0x1.6mm, R_0402_1005Metric, R_0603_1608Metric, R_0805_2012Metric, R_1206_3216Metric, R_2512_6332Metric
 
-CONSIGNED UNDER NO JLCPCB CODE, computed against a stand-in's drawing (mfg/footprint_check.MODEL_CODE):
-JLCPCB's library entry for the consigned reel is theirs to choose, so confirm these in the preview:
-  NB7V52MMNTXG   U201 U301 U710 U810: as C603398 (NB7V52MMNHTBG, the same QFN-16 3 x 3 mm part (another suffix), which JLCPCB lists (docs/research/REVB_PARTS.md))
-

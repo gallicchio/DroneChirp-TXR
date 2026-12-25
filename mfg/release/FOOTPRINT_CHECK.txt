@@ -3,7 +3,7 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../hardware/DroneChirp-TXR.kicad_pcb
 BOM    release/DroneChirp-TXR_revB_bom.csv
-run    2026-12-18T08:57:13-08:00
+run    2026-12-24T19:35:17-08:00
 995 footprint(s) placed, 3175 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              92 placement(s)
@@ -22,8 +22,7 @@ run    2026-12-18T08:57:13-08:00
   ok C22400107   C_0402_1005Metric                            C0402              6 placement(s)
   ok C22400107   C_0402_1005Metric                            C0402              6 placement(s) bottom
   ok C1547       C_0402_1005Metric                            C0402              1 placement(s) bottom
-  !! C237511     C_0402_1005Metric                            ?                  2 placement(s)
-       nofp  no land pattern published for C237511: confirm in the preview
+  ok C913510     C_0402_1005Metric                            C0402              2 placement(s)
   ok C162095     C_0402_1005Metric                            C0402              2 placement(s)
   ok C22075527   C_0402_1005Metric                            C0402              2 placement(s)
   ok C88892      C_0402_1005Metric                            C0402              2 placement(s)
@@ -43,8 +42,7 @@ run    2026-12-18T08:57:13-08:00
        nofp  no land pattern published for C710851: confirm in the preview
   ok C161313     C_0402_1005Metric                            C0402              2 placement(s)
   ok C161329     C_0402_1005Metric                            C0402              4 placement(s)
-  !! C2220908    C_0402_1005Metric                            ?                  2 placement(s)
-       nofp  no land pattern published for C2220908: confirm in the preview
+  ok C1855288    C_0402_1005Metric                            C0402              2 placement(s)
   ok C76951      C_0402_1005Metric                            C0402              2 placement(s)
   ok C415393     C_0402_1005Metric                            C0402              2 placement(s)
   ok C162114     C_0402_1005Metric                            C0402              4 placement(s)
@@ -68,7 +66,8 @@ run    2026-12-18T08:57:13-08:00
   ok C2286       LED_0603_1608Metric                          LED-SMD_L1.6-W0.8- 3 placement(s)
   ok C535146     Infineon_TSLP-2-20                           TSLP-2-20_L1.0-W0. 4 placement(s)
   ok C135342     Fuse_1206_3216Metric                         F1206              1 placement(s)
-  ok C85833      L_0603_1608Metric                            L0603              11 placement(s)
+  ok C88980      L_0603_1608Metric                            L0603              1 placement(s)
+  ok C85833      L_0603_1608Metric                            L0603              10 placement(s)
   !! C29788849   MiniCircuits_GE0805C_PL-429                  FILTER-SMD_8P-L2.0 2 placement(s)
        land  worst pad-centre miss 0.184 mm (pad 1) at 0 deg, 8 pad(s) matched by position
        names the land pattern fits to 0.184 mm but the two libraries number the pins differently -- by name the worst miss is 1.03 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
@@ -131,14 +130,14 @@ run    2026-12-18T08:57:13-08:00
   ok C22808      R_0603_1608Metric                            R0603              1 placement(s)
   ok C2933212    R_0603_1608Metric                            R0603              2 placement(s)
   ok C25744      R_0402_1005Metric                            R0402              25 placement(s)
-  ok C25744      R_0402_1005Metric                            R0402              18 placement(s) bottom
+  ok C25744      R_0402_1005Metric                            R0402              19 placement(s) bottom
   ok C25082      R_0402_1005Metric                            R0402              8 placement(s)
   ok C25076      R_0402_1005Metric                            R0402              11 placement(s)
   ok C25076      R_0402_1005Metric                            R0402              6 placement(s) bottom
   ok C25120      R_0402_1005Metric                            R0402              8 placement(s)
   ok C25120      R_0402_1005Metric                            R0402              5 placement(s) bottom
   ok C11702      R_0402_1005Metric                            R0402              24 placement(s)
-  ok C11702      R_0402_1005Metric                            R0402              8 placement(s) bottom
+  ok C11702      R_0402_1005Metric                            R0402              7 placement(s) bottom
   ok C25741      R_0402_1005Metric                            R0402              17 placement(s)
   ok C25741      R_0402_1005Metric                            R0402              12 placement(s) bottom
   ok C25104      R_0402_1005Metric                            R0402              5 placement(s)
@@ -179,7 +178,7 @@ run    2026-12-18T08:57:13-08:00
   ok C185419     R_0402_1005Metric                            R0402              3 placement(s) bottom
   ok C2934054    R_2512_6332Metric                            R2512              15 placement(s) bottom
   ok C25879      R_0402_1005Metric                            R0402              2 placement(s)
-  ok C705639     R_0402_1005Metric                            R0402              2 placement(s)
+  ok C705653     R_0402_1005Metric                            R0402              2 placement(s)
   ok C25871      R_0402_1005Metric                            R0402              4 placement(s)
   ok C25079      R_0402_1005Metric                            R0402              2 placement(s)
   ok C25099      R_0402_1005Metric                            R0402              2 placement(s)
@@ -200,7 +199,6 @@ run    2026-12-18T08:57:13-08:00
   ok C206813     LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm        QFN-16_L3.0-W3.0-P 2 placement(s)
   ok C206813     LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm        QFN-16_L3.0-W3.0-P 2 placement(s) bottom
   ok C398358     SOT-23-5                                     SOT-23-5_L3.0-W1.7 1 placement(s) bottom
-  --  NB7V52MMNTXG U201,U301,U710,U810: no JLCPCB code; checked against C603398 (NB7V52MMNHTBG, the same QFN-16 3 x 3 mm part (another suffix), which JLCPCB lists (docs/research/REVB_PARTS.md))
   !! C603398     QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm      QFN-16_L3.0-W3.0-P 4 placement(s)
        land  worst pad-centre miss 0.195 mm (pad 2) at 90 deg, 16 pad(s) matched by name
   !! C7832       SOT-353_SC-70-5                              SC-70-5_L2.1-W1.3- 6 placement(s)
@@ -239,7 +237,7 @@ run    2026-12-18T08:57:13-08:00
   ok C880333     VSSOP-8_3x3mm_P0.65mm                        VSSOP-8_L3.0-W3.0- 2 placement(s) bottom
   ok C50714      SOT-363_SC-70-6                              SOT-363_L2.0-W1.3- 2 placement(s) bottom
 
-worth a look: land x11, names x7, nofp x11, pads x1, shape x2
+worth a look: land x11, names x7, nofp x9, pads x1, shape x2
   land  a pad centre out by less than half a millimetre
   datum the two libraries measure from different zeroes, and
         JLCPCB places THEIR zero where the CPL says: the JLCPCB
