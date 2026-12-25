@@ -9,7 +9,7 @@ Solder mask is a coat of paint, thinnest on a via's rim, and jacks and cans are 
 solid models, in the footprint's own axes; NEAR is how far a hand-fitted or reflowed body may sit off its place.  A body that stands
 clear of the board on legs is not here (Samtec's MMCX-J-P-X-ST-SM1: 0.7 mm of air).  A line that leaves a jack's own pin has to pass
 under the body's rim: it is listed ("its own line") and does not fail.  UNDER_METAL = {(ref, net's last part): why it is no danger}; an
-entry that matches nothing fails too.  Shared with the other board.
+entry that matches nothing fails too, and one that begins with "beside" accepts nothing that reaches under the metal.  Shared with the other board.
 """
 import os, sys, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -130,8 +130,10 @@ def main():
     for r in sorted(rows):
         key = (r[0], r[2].split("/")[-1])
         why = "its own line" if r[9] and not r[8] else "accepted: " + ok[key] if key in ok else "NOT ACCEPTED"
+        if why.startswith("accepted: beside") and r[6] > 0.0005:
+            why = "NOT ACCEPTED: its entry allows it beside the metal only"
         used.add(key)
-        bad += [r] if why == "NOT ACCEPTED" else []
+        bad += [r] if why.startswith("NOT ACCEPTED") else []
         print("%-5s %-5s %-14s %-12s at (%.2f, %.2f)  %.3f mm2 under it, %.3f within %.1f mm%s  %s" % (
             r[0], r[1], key[1], *r[3:8], NEAR, "  BARE" if r[8] else "", why))
     stale = sorted(k for k in ok if k not in used)

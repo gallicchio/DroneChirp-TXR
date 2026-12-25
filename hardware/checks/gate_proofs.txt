@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 19:52:03)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 20:04:01)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -82,12 +82,12 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 
 == under_metal: PROVED
    command:  python3 tools/under_metal.py
-   checker:  tools/under_metal.py md5 f6d596c1c380c1a6362b6ed274d53aa8; no config
-   when:     2026-12-24 19:51:56; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
+   checker:  tools/under_metal.py md5 77c7db4d35e19d19f6bd8ca8ecaf30c3; no config
+   when:     2026-12-24 20:03:54; board hardware/DroneChirp-TXR.kicad_pcb md5 290ac15d4d004a05742a03d847dbe301
    control:  exit 0, 2 s: under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 0 not: ok
    fault:    a track of PLL_CE under J202's metal rim
    file:     hardware/DroneChirp-TXR.kicad_pcb
-   change:   added (segment (start 32 86.3) (end 32 86.7) (width 0.15) (layer "F.Cu") (net "/Control: connector, power, pMCU/PLL_CE") (uuid "225fda8d-dac4-4b98-a541-0ad79e133c7f") )
+   change:   added (segment (start 32 86.3) (end 32 86.7) (width 0.15) (layer "F.Cu") (net "/Control: connector, power, pMCU/PLL_CE") (uuid "0ef5cb52-d2b1-4b7b-a199-90aff88454e4") )
    broken:   exit 1, 2 s: under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
    names it: J202  F.Cu  PLL_CE         track        at (32.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED
    context:  under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
