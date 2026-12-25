@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import podi2c  # noqa: E402
 
+SENSORS_H = os.path.join(HERE, "..", "..", "firmware", "src", "sensors.h")
+TMP117_H = os.path.join(HERE, "..", "..", "firmware", "src", "tmp117.h")
 REGS_H = os.path.join(HERE, "..", "..", "firmware", "src", "regs.h")
 
 
@@ -30,10 +32,13 @@ class FakePod(podi2c.Pod):
     """A Pod whose I2C is a 256-byte register file with the firmware's rules that the helpers depend on."""
     def __init__(self):                                 # no device opened
         self.mem = bytearray(256)
+        self.sens = bytearray(podi2c.SENS_SIZE)
         self.addr, self.path = 0x31, "fake"
 
     def read_sub(self, sub, n):
         off = ((sub[0] << 8) | sub[1]) - podi2c.POD_BASE
+        if off >= 0x200:
+            return bytes(self.sens[off - 0x200:off - 0x200 + n])
         return bytes(self.mem[off:off + n])
 
     def write_sub(self, sub, payload):
@@ -90,6 +95,53 @@ class T(unittest.TestCase):
         self.assertIn("parked", text)
         self.assertIn("ready grade 3e-4", text)
         self.assertIn("STUCK-LOOP TRIP, group 3", text)
+
+    def test_sensor_block_matches_the_firmware(self):
+        text = open(SENSORS_H).read()
+        h = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^#define\s+(SENS_\w+)\s+(0x[0-9A-Fa-f]+)u?\s*$", text, re.M)}
+        self.assertEqual((podi2c.SENS_BASE, podi2c.SENS_SIZE), (h["SENS_SUB_BASE"], h["SENS_SIZE"]))
+        theirs = {"ENV_T_C100": "SENS_ENV_T", "ENV_RH_C100": "SENS_ENV_RH", "IMU_T_C100": "SENS_IMU_T", "VIB_RMS_MG": "SENS_VIB_RMS",
+                  "TEMPX2_0": "SENS_TEMPX2"}
+        for name, (off, n) in podi2c.SENS.items():
+            if name == "TEMPX2_1":
+                self.assertEqual(off, h["SENS_TEMPX2"] + 2)
+                continue
+            key = theirs.get(name, name if name.startswith("SENS_") else "SENS_" + name)
+            self.assertEqual((off, n), (h[key], 2), name)
+        bits = {m.group(1): int(m.group(2)) for m in re.finditer(r"^#define\s+(S[AF]_\w+)\s+\(1u << (\d+)\)", text, re.M)}
+        self.assertEqual(bits, {"SA_VTUNE": 0, "SA_DET_REF": 1, "SA_DET_CLK": 2, "SA_ADC16": 3, "SF_ADC": 0, "SF_ENV": 1, "SF_IMU": 2})
+        self.assertIn("#define SF_ADC16(k) (1u << (4 + (k)))", text)
+        self.assertIn("#define SF_TMPX(k)  (1u << (8 + (k)))", text)
+        ee = re.findall(r"TMP117_EE_(\w+) = (\d)", open(TMP117_H).read())
+        self.assertEqual(ee, [("UNCHECKED", "0"), ("OK", "1"), ("PROGRAMMED", "2"), ("FAILED", "3"), ("ABSENT", "4")])
+
+    def test_sensor_block_printed(self):
+        p = FakePod()
+        put = lambda off, v: p.sens.__setitem__(slice(off, off + 2), podi2c.le_bytes(v & 0xFFFF, 2))   # noqa: E731
+        put(0x02, 0x0210), put(0x00, 0x0002), put(0x04, 0x0206)
+        put(0x20, 1423), put(0x22, -1790), put(0x24, 0x8000), put(0x28, 7230), put(0x2A, 0x8000)
+        text = "\n".join(podi2c.format_sens(p.sensors()))
+        for want in ("SENS_FAULTS   : 0x0210: U416 (16-bit ADC), U515", "SENS_ALARM    : 0x0002: DET_REF outside", "ADC ADS7128, BME688 found",
+                     "1423 mV", "-17.90 dBm, no reading", "U514 72.30 C, U515 no reading"):
+            self.assertIn(want, text)
+
+    def test_cut_off_printed(self):
+        p = FakePod()
+        for v, ok in ((0x1212, True), (0x1111, True), (0x1112, True), (0, False), (0x1411, False), (0x1131, False)):
+            p.mem[0x58:0x5A] = podi2c.le_bytes(v, 2)
+            self.assertEqual(podi2c.ee_text(v)[1], ok)
+            text = "\n".join(podi2c.format_telemetry(p.telemetry()))
+            self.assertEqual("the 85 C cut-off is in every sensor" in text, ok, hex(v))
+            self.assertEqual("TREAT THE CUT-OFF AS NOT ARMED" in text, not ok, hex(v))
+
+    def test_attenuators(self):
+        p = FakePod()
+        self.assertEqual(p.set_atten("AB", 31.75), 31.75)
+        self.assertEqual((p.read("ATTEN_A"), p.read("ATTEN_B")), (127, 127))
+        p.set_atten("B", 0)
+        self.assertEqual((p.read("ATTEN_A"), p.read("ATTEN_B")), (127, 0))
+        for bad in (-0.25, 32.0, 0.1):
+            self.assertRaises(ValueError, p.set_atten, "A", bad)
 
     def test_park_heaters_setpoint_autostart(self):
         p = FakePod()

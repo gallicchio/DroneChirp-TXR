@@ -62,6 +62,18 @@ REGS = {
     "CAL_HEAT_AUTO": (0xA2, 2), "CAL_SETPOINT": (0xA4, 2), "CAL_AT_SETPOINT": (0xA6, 2),
     "CAL_REF_MHZ": (0xAA, 2),  # the reference tried first at power-up (125 MHz, the drone's GPSDO, if unset)
 }
+# the sensors' block at sub-address 0x4200 (INTERFACES.md 3.6, "the round-seven sensors"; firmware/src/sensors.h), read-only
+SENS_BASE, SENS_SIZE = 0x4200, 0x60
+SENS = {
+    "SENS_ALARM": (0x00, 2), "SENS_FAULTS": (0x02, 2), "SENS_INFO": (0x04, 2), "SENS_CYCLES": (0x08, 2),
+    "VTUNE_MV": (0x20, 2), "DET_REF_CDBM": (0x22, 2), "DET_CLK_CDBM": (0x24, 2),
+    "TEMPX2_0": (0x28, 2), "TEMPX2_1": (0x2A, 2),             # U514, U515
+    "ENV_T_C100": (0x38, 2), "ENV_RH_C100": (0x3A, 2), "IMU_T_C100": (0x4C, 2), "VIB_RMS_MG": (0x4E, 2),
+}
+SENS_ALARM_BITS = ["Vtune outside 0.4-2.8 V", "DET_REF outside its window", "DET_CLK outside its window", "a 16-bit ADC reading"]
+SENS_FAULT_BITS = ["U412 (slow ADC)", "U413 (BME688)", "U414 (LSM6DSO)", "bit 3", "U416 (16-bit ADC)", "U417 (16-bit ADC)", "bit 6", "bit 7",
+                   "U514", "U515"]
+EE_NAMES = ("NOT YET CHECKED", "already right", "programmed and verified", "PROGRAMMING FAILED", "NO ANSWER")   # tmp117.h
 NA = 0x8000                    # a telemetry reading whose chip is missing or failed
 RAIL_NAMES = ("+5V", "+3V3_PLL", "+3V3_RF", "+2V5_CML", "+3V3", "VIO")     # RAIL[0..5]; RAIL_MA[0..4]
 TEMP_NAMES = ("loop 1", "loop 2", "loop 3", "loop 4")                     # TEMP[0..3]: U505-U508
@@ -159,6 +171,44 @@ def bits_text(value, names):
     return ", ".join(n for i, n in enumerate(names) if (value >> i) & 1) or "none"
 
 
+def ee_text(value):
+    """TMP117_EEPROM, four bits a sensor: (text, True if the 85 C cut-off is in all four)."""
+    codes = [(value >> (4 * k)) & 15 for k in range(4)]
+    names = [EE_NAMES[c] if c < len(EE_NAMES) else "?" for c in codes]
+    ok = all(c in (1, 2) for c in codes)
+    return "0x%04x: %s -> %s" % (value, ", ".join("U%d %s" % (505 + k, n) for k, n in enumerate(names)),
+                                 "the 85 C cut-off is in every sensor" if ok else "TREAT THE CUT-OFF AS NOT ARMED"), ok
+
+
+def decode_sens(snap):
+    """The sensors' block (sub-address 0x4200 + 0x00..0x5F, as Pod.snapshot_sens() reads it) as a dict."""
+    def u16(off):
+        return snap[off] | (snap[off + 1] << 8)
+
+    def one(name, scale=1.0):
+        return na(u16(SENS[name][0]), scale)
+    return {"alarm": u16(SENS["SENS_ALARM"][0]), "faults": u16(SENS["SENS_FAULTS"][0]), "info": u16(SENS["SENS_INFO"][0]),
+            "cycles": u16(SENS["SENS_CYCLES"][0]), "vtune_mv": one("VTUNE_MV"), "det_ref_dbm": one("DET_REF_CDBM", 0.01),
+            "det_clk_dbm": one("DET_CLK_CDBM", 0.01), "tempx2_c": [one("TEMPX2_0", 0.01), one("TEMPX2_1", 0.01)],
+            "env_t_c": one("ENV_T_C100", 0.01), "env_rh": one("ENV_RH_C100", 0.01), "imu_t_c": one("IMU_T_C100", 0.01),
+            "vib_mg": one("VIB_RMS_MG")}
+
+
+def format_sens(d):
+    """Lines for a person: the sensors' block (bring-up steps 3.2, 4.1, 4.3, 4.4 and 8.6)."""
+    def f(v, fmt):
+        return "no reading" if v is None else fmt % v
+    return ["SENS_FAULTS   : 0x%04x: %s" % (d["faults"], bits_text(d["faults"], SENS_FAULT_BITS)),
+            "SENS_ALARM    : 0x%04x: %s" % (d["alarm"], bits_text(d["alarm"], SENS_ALARM_BITS)),
+            "SENS_INFO     : 0x%04x: ADC %s, BME688 %s, %d slow cycles" % (
+                d["info"], ("none", "TLA2528", "ADS7128", "?")[d["info"] & 3], "found" if d["info"] & 4 else "not found", d["cycles"]),
+            "Vtune         : %s" % f(d["vtune_mv"], "%d mV (0.4-2.8 V)"),
+            "DET_REF, CLK  : %s, %s" % (f(d["det_ref_dbm"], "%.2f dBm"), f(d["det_clk_dbm"], "%.2f dBm")),
+            "more sensors  : U514 %s, U515 %s, U413 %s, U414 %s, vibration %s" % (
+                f(d["tempx2_c"][0], "%.2f C"), f(d["tempx2_c"][1], "%.2f C"), f(d["env_t_c"], "%.2f C"),
+                f(d["imu_t_c"], "%.2f C"), f(d["vib_mg"], "%d mg"))]
+
+
 def decode(snap):
     """The pod's register block (sub-address 0x4000 + 0x00..0x7F, as Pod.snapshot() reads it) as a dict."""
     def u16(off):
@@ -180,7 +230,7 @@ def decode(snap):
          "temps_x_c": [na(u16(0x6E + 2 * k), 0.01) for k in range(4)],
          "uptime_s": u32(0x40), "pps_count": u32(0x44), "lock_losses": u16(0x48),
          "faults": u16(0x50), "bad_writes": u16(0x52), "pll_state": u16(0x54), "band_driven": u16(0x5C),
-         "heat_state": u16(0x7A)}
+         "heat_state": u16(0x7A), "tmp117_ee": u16(0x58)}
     d["bands"] = band_names(d["band_driven"])
     return d
 
@@ -210,6 +260,7 @@ def format_telemetry(d):
     out.append("heat state    : 0x%04x: %s; ready grade %s%s" % (
         hs, bits_text(hs & 0xFF, HS_BITS), READY_GRADES[hs >> 8 & 3],
         ("; STUCK-LOOP TRIP, group " + " ".join(stuck) + " (heaters off until a reset)") if stuck else ""))
+    out.append("cut-off       : TMP117_EEPROM %s" % ee_text(d["tmp117_ee"])[0])
     out.append("heaters       : %s  (limit %d mW)" % (", ".join(
         "%d: %d mW %d mA" % (k + 1, d["heater_mw"][k], d["heater_ma"][k]) for k in range(4)), d["heater_max_mw"]))
     out.append("detectors     : A %.2f dBm, B %.2f dBm;  attenuators A %.2f dB, B %.2f dB" % (
@@ -361,8 +412,31 @@ class Pod(object):
             data += bytearray(self.read_sub(sub_address(off), MAX_XFER))
         return data
 
+    def snapshot_sens(self):
+        """The sensors' block, 0x4200 + 0x00..0x5F, in three aligned 32-byte reads."""
+        data = bytearray()
+        for off in range(0, SENS_SIZE, MAX_XFER):
+            a = SENS_BASE + off
+            data += bytearray(self.read_sub(bytes(bytearray([a >> 8, a & 0xFF])), MAX_XFER))
+        return data
+
     def telemetry(self):
         return decode(self.snapshot())
+
+    def sensors(self):
+        return decode_sens(self.snapshot_sens())
+
+    def set_atten(self, channels, db):
+        """Channel "A", "B" or both ("AB") at `db` (0-31.75 dB in 0.25 dB steps); returns what the registers then read, in dB."""
+        code = int(round(db * 4))
+        if not 0 <= code <= ATTEN_MAX or abs(code / 4.0 - db) > 1e-9:
+            raise ValueError("the attenuators take 0 to 31.75 dB in steps of 0.25 dB, not %r" % db)
+        for ch in channels:
+            self.write("ATTEN_" + ch, code)
+        got = [self.read("ATTEN_" + ch) for ch in channels]
+        if any(g != code for g in got):
+            raise IOError("ATTEN reads %s after writing %d" % (got, code))
+        return code / 4.0
 
     def band(self):
         """{"A": name, "B": name} as the BAND register asks for."""

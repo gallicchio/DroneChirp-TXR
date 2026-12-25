@@ -332,8 +332,8 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
 
 | Offset | Name | Meaning |
 |---|---|---|
-| 0x00 | `SENS_ALARM` | [0] Vtune outside 0.4-2.8 V, [1] DET_REF, [2] DET_CLK outside -30..+15 dBm (the ADL5904's specified range, until the levels are measured); held two readings either way |
-| 0x02 | `SENS_FAULTS` | missing or failed: [0] the slow ADC (U412), [1] the BME688, [2] the LSM6DSO, [8] U514, [9] U515 |
+| 0x00 | `SENS_ALARM` | [0] Vtune outside 0.4-2.8 V, [1] DET_REF, [2] DET_CLK outside -30..+15 dBm (the ADL5904's specified range, until the levels are measured); held two readings either way; [3] a channel of a 16-bit converter outside its window (RC3) |
+| 0x02 | `SENS_FAULTS` | missing or failed: [0] the slow ADC (U412), [1] the BME688, [2] the LSM6DSO, [4] U416, [5] U417 (RC3's 16-bit converters), [8] U514, [9] U515 |
 | 0x04 | `SENS_INFO` | [1:0] the ADC found (1 TLA2528, 2 ADS7128), [2] a BME688, [11:8] 2 (the extra TMP1075s) |
 | 0x06 | `IMU_SAMPLES` | acceleration samples in the last vibration window (about 50) |
 | 0x08 | `SENS_CYCLES` | slow cycles (1 s), wrapping |

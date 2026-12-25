@@ -316,11 +316,16 @@ class FakeImagePod(podi2c.Pod):
     def __init__(self, image):
         self.addr, self.path, self.repeated_start = 0x31, "fake", True
         self.mem = image
+        self.sens = bytearray(podi2c.SENS_SIZE)         # the block at 0x4200, chips answering, Vtune 1423 mV
+        self.sens[0x04:0x06] = podi2c.le_bytes(0x0206, 2)
+        self.sens[0x20:0x22] = podi2c.le_bytes(1423, 2)
         self.reads = []
 
     def read_sub(self, sub, n):
         off = ((bytearray(sub)[0] << 8) | bytearray(sub)[1]) - podi2c.POD_BASE
         self.reads.append((off, n))
+        if off >= 0x200:
+            return bytes(self.sens[off - 0x200:off - 0x200 + n])
         return bytes(self.mem[off:off + n])
 
     def write_sub(self, sub, payload):
@@ -397,6 +402,9 @@ class Telemetry(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("rail +5V      :  5000 mV    1622 mA", text)
         self.assertIn("TMP1075s", text)
+        self.assertIn("SENS_FAULTS   : 0x0000: none", text)
+        self.assertIn("Vtune         : 1423 mV", text)
+        self.assertIn("cut-off       : TMP117_EEPROM", text)
         self.assertIn("117.1875", info)                       # the FPGA's part
         self.assertIn("input power   : 9266 mW", info)        # and the pod's
 

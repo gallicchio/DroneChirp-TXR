@@ -477,6 +477,8 @@ python3 dctx.py band                # the pod's filters: A on row C, B on row D 
 python3 dctx.py band A A            # channel A on row A, 10-350 MHz
 python3 dctx.py band both C         # A, B or both; rows A, B, C or D
 python3 dctx.py pod                 # the pod's telemetry (I2C only)
+python3 dctx.py pod atten both 0    # both attenuators at 0 dB (0-31.75 dB in 0.25 dB steps)
+python3 dctx.py pod heaters on      # the heaters, at the set point (pod setpoint 65, with the outputs off); off again: heaters off
 python3 dctx.py info --pod          # the FPGA's status, then the pod's
 python3 dctx.py gnss on --pod       # S_GNSS_EN (S7) high: +2V8_GNSS on; reads the rail back over I2C
 python3 dctx.py rxsel gnss          # S7 high if it is not, S9 (RX_SEL) high, RX soft reset: the receivers take the samplers
@@ -503,7 +505,10 @@ commands stop with a message.
 every rail's voltage and current (+5V, +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V input; VIO),
 +2V8_GNSS, the pod's input power, the four loop sensors and the four TMP1075s, the heaters'
 powers and currents, the detectors and attenuators, the PLL's state, the bands, and STATUS,
-FAULTS and ALERT_LATCH decoded (INTERFACES.md 3.2 and 3.6). A reading whose chip is missing or
+FAULTS and ALERT_LATCH decoded (INTERFACES.md 3.2 and 3.6); then whether the 85 C cut-off is in every
+sensor (`TMP117_EEPROM`) and the sensors' block at 0x4200 (SENS_FAULTS, SENS_INFO, SENS_ALARM, Vtune, DET_REF,
+DET_CLK, U514, U515). `pod heaters`, `setpoint`, `atten`, `autostart`, `identify`, `fire-watchdog` and `park-pod` act
+first and print the same afterwards. A reading whose chip is missing or
 failed prints as "no reading" (the register holds 8000h).
 
 The four filter rows per channel (rev B, `gen/bank.py`; INTERFACES.md 3.6) are row A 10-350 MHz,

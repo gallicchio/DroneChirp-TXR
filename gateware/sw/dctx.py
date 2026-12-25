@@ -15,6 +15,8 @@
     python3 dctx.py band A A                   # the pod's channel A on row A, 10-350 MHz (I2C only)
     python3 dctx.py band both D                # rows A 10-350, B 200-1100, C 900-1875, D 200-1875 MHz (rev B)
     python3 dctx.py pod                        # the pod's telemetry: rails, currents, +2V8_GNSS, power, temperatures
+    python3 dctx.py pod heaters on             # the heaters (pod setpoint 65 first; off again: pod heaters off)
+    python3 dctx.py pod atten both 0           # the attenuators, 0-31.75 dB in 0.25 dB steps (A, B or both)
     python3 dctx.py info --pod                 # the FPGA's status and the pod's
 
 Runs on the stock Opal Kelly image (Python 3.5, numpy), so no f-strings. It
@@ -781,10 +783,11 @@ def cmd_gnss(regs, lanes, args):
 
 def cmd_pod(regs, lanes, args):
     """Everything the pMCU reports (INTERFACES.md 3.2 and 3.6), from one snapshot of its registers over I2C: every
-    rail's voltage and current, +2V8_GNSS, the input power, the eight temperatures, the heaters and their state, the
-    detectors, the PLL, the bands, and STATUS, FAULTS and ALERT_LATCH decoded.  Needs no FPGA design.  With an action
-    first: heaters on|off, setpoint C (outputs off), autostart on|off [C] (stored in the CAL block), identify (the LEDs
-    flash 10 s), fire-watchdog (bring-up 3.9: the pMCU resets 500 ms later), park-pod (the pMCU's half of parked:
+    rail's voltage and current, +2V8_GNSS, the input power, the temperatures, the 85 C cut-off's state (TMP117_EEPROM), the
+    heaters and their state, the detectors, the PLL, the bands, and STATUS, FAULTS and ALERT_LATCH decoded; then the
+    sensors' block (SENS_FAULTS, SENS_INFO, SENS_ALARM, Vtune, DET_REF, DET_CLK, U514, U515).  Needs no FPGA design.  With
+    an action first: heaters on|off, setpoint C (outputs off), atten A|B|both dB, autostart on|off [C] (stored in the CAL
+    block), identify (RC3: the LOCK LED flashes 10 s), fire-watchdog (bring-up 3.9: the pMCU resets 500 ms later), park-pod (the pMCU's half of parked:
     CONTROL[0] and [1] clear, both attenuators at 31.75 dB; `dctx.py park` does the FPGA's half as well)."""
     pod = podi2c.Pod(bus=args.bus, addr=args.addr)
     pod.check_id()
@@ -795,6 +798,11 @@ def cmd_pod(regs, lanes, args):
         pod.set_heaters(arg == "on")
     elif act == "setpoint":
         pod.set_setpoint(float(arg))
+    elif act == "atten":
+        ch = {"a": "A", "b": "B", "both": "AB"}.get((arg or "").lower())
+        if ch is None or arg2 is None:
+            raise SystemExit("pod atten A|B|both dB (0 to 31.75 in steps of 0.25)")
+        pod.set_atten(ch, float(arg2))
     elif act == "autostart":
         if arg not in ("on", "off"):
             raise SystemExit("pod autostart on|off [set point C]")
@@ -808,7 +816,7 @@ def cmd_pod(regs, lanes, args):
         return 0
     elif act == "park-pod":
         pod.park()
-    for line in podi2c.format_telemetry(pod.telemetry()):
+    for line in podi2c.format_telemetry(pod.telemetry()) + podi2c.format_sens(pod.sensors()):
         print(line)
     pod.close()
     return 0
@@ -1063,9 +1071,9 @@ def main():
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_info)
     p = sub.add_parser("pod", help="the pod's telemetry: rails, currents, power, temperatures, heaters, status; "
-                                   "or heaters on|off, setpoint C, autostart on|off [C], identify, fire-watchdog, "
+                                   "or heaters on|off, setpoint C, atten A|B|both dB, autostart on|off [C], identify, fire-watchdog, "
                                    "park-pod (I2C only, no FPGA needed)")
-    p.add_argument("action", nargs="?", choices=["heaters", "setpoint", "autostart", "identify", "fire-watchdog",
+    p.add_argument("action", nargs="?", choices=["heaters", "setpoint", "atten", "autostart", "identify", "fire-watchdog",
                                                  "park-pod"])
     p.add_argument("arg", nargs="?")
     p.add_argument("arg2", nargs="?")
