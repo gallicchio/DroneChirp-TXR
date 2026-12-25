@@ -106,14 +106,13 @@ def main():
         check(f(r, "VCO_SEL") == 2 and f(r, "VCO_SEL_FORCE") == 0, name + ": VCO_SEL = VCO2, not forced")
         check(f(r, "VCO_CAPCTRL_STRT") == round(143 - 100 * 118 / 550), name + ": VCO_CAPCTRL_STRT (eq. 5)")
         check(f(r, "VCO_DACISET_STRT") == round(162 - 100 * 20 / 550), name + ": VCO_DACISET_STRT (eq. 6)")
-        # charge pump: Table 2, scaled with N' = 2N
+        # charge pump: by hand, apart from sim/pll_loop.py: with a large C2 the filter is R2 at the crossover, so
+        # fc = Icp R2 KVCO / (2 pi N') with R2 = 150 ohm (R110) and KVCO = 35 + (54 - 35) x 100 / 550 = 38.5 MHz/V (equation 4)
         ua = L.CPG_UA[f(r, "CPG")]
-        target = 6875 * (2 * n) / 375
+        fc = ua * 1e-6 * 150 * 38.5e6 / (2 * n) / (2 * math.pi)
         check(f(r, "CPG") == p["cpg"], name + ": CPG matches the plan table")
-        if target <= 6875:
-            check(abs(math.log(ua / target)) < 0.15, name + ": Icp %d uA within 15 %% of %g uA" % (ua, target))
-        else:
-            check(ua == 6875, name + ": Icp at its maximum (the loop gain falls short by %.1f x)" % (target / ua))
+        check(70e3 <= fc <= 130e3 or (fc < 70e3 and ua == max(L.CPG_UA.values())),
+              name + ": the pump gives a loop of 70-130 kHz, or is at its maximum (%.0f kHz)" % (fc / 1e3))
         # outputs (Tables 52-54)
         check(f(r, "OUTA_MUX") == 1, name + ": RFoutA = VCO")
         check(f(r, "OUTB_MUX") == 2, name + ": RFoutB = SYSREF")

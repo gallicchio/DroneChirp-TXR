@@ -28,8 +28,8 @@ typedef struct {
     const uint32_t *seq;  /* LMX2572_SEQ_LEN 24-bit words, sent in order */
 } lmx2572_plan_t;
 
-/* 10 MHz reference: fPD 5 MHz (Pre-R 1, R 2), N' 750, PLL_N 375, CPG 15 = 6875 uA (target 13750 uA);
- * loop (sim/pll_loop.py, fitted filter): bandwidth 55.9 kHz, phase margin 65.5 deg, jitter 180 fs rms 1 kHz-20 MHz */
+/* 10 MHz reference: fPD 5 MHz (Pre-R 1, R 2), N' 750, PLL_N 375, CPG 15 = 6875 uA;
+ * loop (sim/pll_loop.py, fitted filter): bandwidth 11.2 kHz, phase margin 43.9 deg, jitter 370 fs rms 1 kHz-20 MHz */
 static const uint32_t lmx2572_seq_10mhz[LMX2572_SEQ_LEN] = {
     0x00221E, 0x7D2288, 0x7C0000, 0x7B0000, 0x7A0000, 0x790000, 0x780000, 0x770000,
     0x760000, 0x750000, 0x740000, 0x730000, 0x727800, 0x6A0007, 0x694440, 0x680000,
@@ -48,8 +48,8 @@ static const uint32_t lmx2572_seq_10mhz[LMX2572_SEQ_LEN] = {
     0x0700B2, 0x06C802, 0x0520C8, 0x040A43, 0x030782, 0x020500, 0x010808, 0x00623C,
 };
 
-/* 25 MHz reference: fPD 25 MHz (Pre-R 1, R 1), N' 150, PLL_N 75, CPG 4 = 2500 uA (target 2750 uA);
- * loop (sim/pll_loop.py, fitted filter): bandwidth 95.4 kHz, phase margin 61.0 deg, jitter 162 fs rms 1 kHz-20 MHz */
+/* 25 MHz reference: fPD 25 MHz (Pre-R 1, R 1), N' 150, PLL_N 75, CPG 15 = 6875 uA;
+ * loop (sim/pll_loop.py, fitted filter): bandwidth 41.7 kHz, phase margin 65.4 deg, jitter 172 fs rms 1 kHz-20 MHz */
 static const uint32_t lmx2572_seq_25mhz[LMX2572_SEQ_LEN] = {
     0x00221E, 0x7D2288, 0x7C0000, 0x7B0000, 0x7A0000, 0x790000, 0x780000, 0x770000,
     0x760000, 0x750000, 0x740000, 0x730000, 0x727800, 0x6A0007, 0x694440, 0x680000,
@@ -64,12 +64,12 @@ static const uint32_t lmx2572_seq_25mhz[LMX2572_SEQ_LEN] = {
     0x27FFFF, 0x26FFFF, 0x250005, 0x24004B, 0x230004, 0x220010, 0x211E01, 0x2005BF,
     0x1FC3E6, 0x1E18A6, 0x1D0000, 0x1C0488, 0x1B0002, 0x1A0808, 0x190624, 0x18071A,
     0x17007C, 0x160001, 0x150409, 0x145048, 0x1327B7, 0x120064, 0x11009E, 0x100080,
-    0x0F060E, 0x0E1820, 0x0D4000, 0x0C5001, 0x0BB018, 0x0A10F8, 0x090004, 0x082000,
+    0x0F060E, 0x0E1878, 0x0D4000, 0x0C5001, 0x0BB018, 0x0A10F8, 0x090004, 0x082000,
     0x0700B2, 0x06C802, 0x0520C8, 0x040A43, 0x030782, 0x020500, 0x010808, 0x00621C,
 };
 
-/* 50 MHz reference: fPD 25 MHz (Pre-R 1, R 2), N' 150, PLL_N 75, CPG 4 = 2500 uA (target 2750 uA);
- * loop (sim/pll_loop.py, fitted filter): bandwidth 95.4 kHz, phase margin 61.0 deg, jitter 162 fs rms 1 kHz-20 MHz */
+/* 50 MHz reference: fPD 25 MHz (Pre-R 1, R 2), N' 150, PLL_N 75, CPG 15 = 6875 uA;
+ * loop (sim/pll_loop.py, fitted filter): bandwidth 41.7 kHz, phase margin 65.4 deg, jitter 172 fs rms 1 kHz-20 MHz */
 static const uint32_t lmx2572_seq_50mhz[LMX2572_SEQ_LEN] = {
     0x00221E, 0x7D2288, 0x7C0000, 0x7B0000, 0x7A0000, 0x790000, 0x780000, 0x770000,
     0x760000, 0x750000, 0x740000, 0x730000, 0x727800, 0x6A0007, 0x694440, 0x680000,
@@ -84,12 +84,12 @@ static const uint32_t lmx2572_seq_50mhz[LMX2572_SEQ_LEN] = {
     0x27FFFF, 0x26FFFF, 0x250005, 0x24004B, 0x230004, 0x220010, 0x211E01, 0x2005BF,
     0x1FC3E6, 0x1E18A6, 0x1D0000, 0x1C0488, 0x1B0002, 0x1A0808, 0x190624, 0x18071A,
     0x17007C, 0x160001, 0x150409, 0x145048, 0x1327B7, 0x120064, 0x11009E, 0x100080,
-    0x0F060E, 0x0E1820, 0x0D4000, 0x0C5001, 0x0BB028, 0x0A10F8, 0x090004, 0x082000,
+    0x0F060E, 0x0E1878, 0x0D4000, 0x0C5001, 0x0BB028, 0x0A10F8, 0x090004, 0x082000,
     0x0700B2, 0x06C802, 0x0520C8, 0x040A43, 0x030782, 0x020500, 0x010808, 0x00621C,
 };
 
-/* 100 MHz reference: fPD 25 MHz (Pre-R 1, R 4), N' 150, PLL_N 75, CPG 4 = 2500 uA (target 2750 uA);
- * loop (sim/pll_loop.py, fitted filter): bandwidth 95.4 kHz, phase margin 61.0 deg, jitter 162 fs rms 1 kHz-20 MHz */
+/* 100 MHz reference: fPD 25 MHz (Pre-R 1, R 4), N' 150, PLL_N 75, CPG 15 = 6875 uA;
+ * loop (sim/pll_loop.py, fitted filter): bandwidth 41.7 kHz, phase margin 65.4 deg, jitter 172 fs rms 1 kHz-20 MHz */
 static const uint32_t lmx2572_seq_100mhz[LMX2572_SEQ_LEN] = {
     0x00221E, 0x7D2288, 0x7C0000, 0x7B0000, 0x7A0000, 0x790000, 0x780000, 0x770000,
     0x760000, 0x750000, 0x740000, 0x730000, 0x727800, 0x6A0007, 0x694440, 0x680000,
@@ -104,12 +104,12 @@ static const uint32_t lmx2572_seq_100mhz[LMX2572_SEQ_LEN] = {
     0x27FFFF, 0x26FFFF, 0x250005, 0x24004B, 0x230004, 0x220010, 0x211E01, 0x2005BF,
     0x1FC3E6, 0x1E18A6, 0x1D0000, 0x1C0488, 0x1B0002, 0x1A0808, 0x190624, 0x18071A,
     0x17007C, 0x160001, 0x150409, 0x145048, 0x1327B7, 0x120064, 0x11009E, 0x100080,
-    0x0F060E, 0x0E1820, 0x0D4000, 0x0C5001, 0x0BB048, 0x0A10F8, 0x090004, 0x082000,
+    0x0F060E, 0x0E1878, 0x0D4000, 0x0C5001, 0x0BB048, 0x0A10F8, 0x090004, 0x082000,
     0x0700B2, 0x06C802, 0x0520C8, 0x040A43, 0x030782, 0x020500, 0x010808, 0x00621C,
 };
 
-/* 125 MHz reference: fPD 62.5 MHz (Pre-R 1, R 2), N' 60, PLL_N 30, CPG 2 = 1250 uA (target 1100 uA);
- * loop (sim/pll_loop.py, fitted filter): bandwidth 115.4 kHz, phase margin 57.9 deg, jitter 161 fs rms 1 kHz-20 MHz */
+/* 125 MHz reference: fPD 62.5 MHz (Pre-R 1, R 2), N' 60, PLL_N 30, CPG 13 = 5625 uA;
+ * loop (sim/pll_loop.py, fitted filter): bandwidth 80.3 kHz, phase margin 63.1 deg, jitter 156 fs rms 1 kHz-20 MHz */
 static const uint32_t lmx2572_seq_125mhz[LMX2572_SEQ_LEN] = {
     0x00221E, 0x7D2288, 0x7C0000, 0x7B0000, 0x7A0000, 0x790000, 0x780000, 0x770000,
     0x760000, 0x750000, 0x740000, 0x730000, 0x727800, 0x6A0007, 0x694440, 0x680000,
@@ -124,16 +124,16 @@ static const uint32_t lmx2572_seq_125mhz[LMX2572_SEQ_LEN] = {
     0x27FFFF, 0x26FFFF, 0x250005, 0x24001E, 0x230004, 0x220010, 0x211E01, 0x2005BF,
     0x1FC3E6, 0x1E18A6, 0x1D0000, 0x1C0488, 0x1B0002, 0x1A0808, 0x190624, 0x18071A,
     0x17007C, 0x160001, 0x150409, 0x145048, 0x1327B7, 0x120064, 0x11009E, 0x100080,
-    0x0F060E, 0x0E1810, 0x0D4000, 0x0C5001, 0x0BB028, 0x0A10F8, 0x090004, 0x082000,
+    0x0F060E, 0x0E1868, 0x0D4000, 0x0C5001, 0x0BB028, 0x0A10F8, 0x090004, 0x082000,
     0x0700B2, 0x06C802, 0x0520C8, 0x040A43, 0x030782, 0x020500, 0x010808, 0x00629C,
 };
 
 static const lmx2572_plan_t lmx2572_plans[LMX2572_NUM_PLANS] = {
     { 10000000u, 5000000u, 375, 2, 15, lmx2572_seq_10mhz },
-    { 25000000u, 25000000u, 75, 1, 4, lmx2572_seq_25mhz },
-    { 50000000u, 25000000u, 75, 2, 4, lmx2572_seq_50mhz },
-    { 100000000u, 25000000u, 75, 4, 4, lmx2572_seq_100mhz },
-    { 125000000u, 62500000u, 30, 2, 2, lmx2572_seq_125mhz },
+    { 25000000u, 25000000u, 75, 1, 15, lmx2572_seq_25mhz },
+    { 50000000u, 25000000u, 75, 2, 15, lmx2572_seq_50mhz },
+    { 100000000u, 25000000u, 75, 4, 15, lmx2572_seq_100mhz },
+    { 125000000u, 62500000u, 30, 2, 13, lmx2572_seq_125mhz },
 };
 
 #endif

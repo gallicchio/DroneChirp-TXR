@@ -49,7 +49,7 @@ if _REV.RC3:                            # (gen/rev.py: an RC3 build names itself
     # (pod agent 24, 2026-12-18; docs/HANDOFF.md 3.8, at the install) RC3's sheet is the hug's: 140 x 235 mm with the
     # corner at (25, 15), where release_hug.sh's translate_board.py --hug puts the board; the date is the release's
     # (release_hug.sh DATE, the title block's and the silk's stamp)
-    SHEET = dict(SHEET, size=(140.0, 235.0), origin=(25.0, 15.0), rev=REV + " RC3", date="2026-12-18",
+    SHEET = dict(SHEET, size=(140.0, 235.0), origin=(25.0, 15.0), rev=REV + " RC3.1", date="2026-12-18",
                  comments=["SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers"] + SHEET["comments"][1:])
 ORIGIN = SHEET["origin"]                # the board's top-left corner on KiCad's page
 BUDGET = os.path.join(ROOT, "build", "budget.json")

@@ -267,10 +267,10 @@ def box(x, y, w, h):
     S.rect(x, y, w, h, style="dash", width=0.2)
 
 
-def decouple(xpin, ypin, caps, refs, rail, gnd_net="GND", side=+1, dy=7.62, pitch=10.16, fsize=1.0):
+def decouple(xpin, ypin, caps, refs, rail, gnd_net="GND", side=+1, dy=7.62, pitch=10.16, fsize=1.0, dnp=()):
     """Decoupling at a supply pin that points UP: a short riser to a junction, the rail's
     flag above, and each capacitor hanging to one side of the riser to its own ground.
-    caps: part keys, nearest first; refs: their references; side: +1 right, -1 left."""
+    caps: part keys, nearest first; refs: their references; side: +1 right, -1 left; dnp: the references not fitted."""
     yj = ypin - dy
     W((xpin, ypin), (xpin, yj))
     flag(rail, xpin, yj - 2.54)
@@ -280,7 +280,8 @@ def decouple(xpin, ypin, caps, refs, rail, gnd_net="GND", side=+1, dy=7.62, pitc
         x2 = xpin + side * (k + 1) * pitch
         W((x, yj), (x2, yj))
         x = x2
-        t, b = vpart(key, ref, x2, yj + 3.81, fsize=fsize, text="right" if side > 0 else "left")
+        t, b = vpart(key, ref, x2, yj + 3.81, fsize=fsize, text="right" if side > 0 else "left",
+                     **(dict(dnp=True) if ref in dnp else {}))
         gnd(*b, net=gnd_net)
     J(xpin, yj)
     return yj

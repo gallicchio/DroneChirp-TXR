@@ -145,10 +145,10 @@ def bank(ch, h, y0):
          "row on the throw whose code has V1 inverted: BAND_%s_V1N from the 74LVC2G14 (Schmitt inverter, one gate used) "
          "and BAND_%s_V2 itself.  The pMCU's "
          "lines are pulled %s, so channel %s powers up on row %s.  100 pF on each control line.  VDD and the control lines "
-         "share +3V3.  VSS_EXT grounded: the internal negative generator (spurs -159 dBm/Hz typical).  Every RF port "
-         "sits at 0 V dc (the data sheet's note 1): each row starts on a capacitor, and the detector tap holds "
-         "BANK_%s_OUT." % (ch, ch, codes, ch, ch, "up" if BK.PULL[ch] == "+3V3" else "down", ch,
-                           "C" if BK.PULL[ch] == "+3V3" else "D", ch), cols=64, size=1.27)
+         "share +3V3.  VSS_EXT grounded: the internal negative generator (spurs -159 dBm/Hz typical).  At dc: each "
+         "row starts on a capacitor, the detector tap holds BANK_%s_OUT at 0 V, and nothing holds BANK_%s_IN (docs/BRINGUP.md "
+         "5.10a)." % (ch, ch, codes, ch, ch, "up" if BK.PULL[ch] == "+3V3" else "down", ch,
+                      "C" if BK.PULL[ch] == "+3V3" else "D", ch, ch), cols=64, size=1.27)
 
 
 def build(S):

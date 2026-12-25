@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.7*%
-%TF.CreationDate,2026-12-24T20:14:36-08:00*%
-%TF.ProjectId,DroneChirp-TXR,44726f6e-6543-4686-9972-702d5458522e,B RC3*%
+%TF.CreationDate,2026-12-24T20:36:20-08:00*%
+%TF.ProjectId,DroneChirp-TXR,44726f6e-6543-4686-9972-702d5458522e,B RC3.1*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Copper,L5,Inr*%
 %TF.FilePolarity,Positive*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.7) date 2026-12-24 20:14:36*
+G04 Created by KiCad (PCBNEW 10.0.7) date 2026-12-24 20:36:20*
 %MOMM*%
 %LPD*%
 G01*

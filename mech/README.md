@@ -6,6 +6,7 @@ check and figures in [docs/images/rc3/mech/](../docs/images/rc3/mech/)):
 - the zone's shells moved with the board: the bottom shell spans y 30.3-150.0, the top shell with its lugs y 2.5-160.3;
 - `mech/check_cover.py` passes against RC3's 916 parts (smallest clearance to the shells 0.17 mm, to the foams 0.60,
   to the caps 0.55; smallest mating clearance 0.53 mm): docs/images/rc3/mech/check_cover_rc3.txt;
+- `mech/plug_check.py` tests every plug's body against the board's own parts (22 connectors: ok since C424 is left off, 2026-12-24);
 - **67.6 g** in PETG with its foams (top 32.7, bottom 27.0, caps 4.3, foams 3.6 g; 57.6 g in ASA);
 - first bending mode **131-175 Hz as built**, with the far-end lugs fixed; without the lugs 54-92 Hz
   (`mech/modes.py` on RC3's board and cover: docs/images/rc3/mech/modes_rc3.txt, 2026-12-09).

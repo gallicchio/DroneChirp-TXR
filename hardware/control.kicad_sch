@@ -9459,7 +9459,7 @@
 		(property "Description" "" (at 134.6200 355.6000 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "9ac0cbb0-f00f-c711-157f-a7e739737004"))
 		(instances (project "DroneChirp-TXR" (path "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/d2d9e9cf-4e79-a73f-dc8d-0eb829768b7c" (reference "#PWR") (unit 1)))))
-	(symbol (lib_id "DroneChirp:C") (at 142.2400 361.9500 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+	(symbol (lib_id "DroneChirp:C") (at 142.2400 361.9500 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes)
 		(uuid "3c3b72f7-70ec-27d9-2117-677945032237")
 		(property "Reference" "C424" (at 144.7800 360.6800 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
 		(property "Value" "100nF" (at 144.7800 361.9500 0) (effects (font (size 1.00 1.00)) (justify left top)))

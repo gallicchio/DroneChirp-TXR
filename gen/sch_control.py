@@ -494,7 +494,9 @@ def telem_port(j):
         J(xn, y)
         pu("R 10k", rpu, xn, y, "+3V3")
         U.name(xn + 1.9, y, nm + "_B")
-    U.decouple(*b4.pin("5"), ["C 100nF"], ["C424"], "VIO", side=+1, pitch=7.62, dy=5.08)
+    # C424 is not fitted since RC3.1: it stands under the front of the mated TELEM plug (mech/plug_check.py)
+    U.decouple(*b4.pin("5"), ["C 100nF"], ["C424"], "VIO", side=+1, pitch=7.62, dy=5.08,
+               dnp=("C424",))
     gnd(*b4.pin("2"))
     for (ox, oy), rref, xt, n, nm, above in ((y1, "R444", 172.72, "23", "FC_TX", True), (y2, "R447", 170.18, "25", "FC_RTS", False)):
         a, b = rs("R 33", rref, 160.02, oy, above=above)
@@ -1287,7 +1289,9 @@ def telem9(j):
         J(xn, y)
         pu("R 10k", rpu, xn, y, "+3V3")
         U.name(xn + 1.9, y, nm + "_B")
-    U.decouple(*b4.pin("5"), ["C 100nF"], ["C424"], "VIO", side=+1, pitch=7.62, dy=5.08)
+    # C424 is not fitted since RC3.1: it stands under the front of the mated TELEM plug (mech/plug_check.py)
+    U.decouple(*b4.pin("5"), ["C 100nF"], ["C424"], "VIO", side=+1, pitch=7.62, dy=5.08,
+               dnp=("C424",))
     gnd(*b4.pin("2"))
     for (ox, oy), rref, xt, nm, above in ((y1, "R444", 172.72, "FC_TX", True), (y2, "R447", 170.18, "FC_RTS", False)):
         a, b = rs("R 33", rref, 160.02, oy, above=above)

@@ -10,7 +10,7 @@
 	(title_block
 		(title "DroneChirp-TXR")
 		(date "2026-12-18")
-		(rev "B RC3")
+		(rev "B RC3.1")
 		(company "Jason Gallicchio and Claude")
 		(comment 1 "SYZYGY TXR-2 pod for the Opal Kelly Brain-1; 80 x 161.5 mm, 6 layers")
 		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
@@ -87887,7 +87887,7 @@
 				)
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.107836 -0.36)

@@ -175,10 +175,12 @@ def loop_key(name):
     return key
 
 
-LOOP_NOTE = ("Loop filter (sim/pll_loop.py): 10 MHz reference, N 375, charge pump 6.875 mA, Kvco 42 MHz/V: bandwidth %.0f kHz, "
-             "phase margin %.0f deg; %.0f fs rms of jitter at 3.75 GHz (1 kHz-20 MHz).  C3 >= 1.5 nF at Vtune, as the "
-             "LMX2572's data sheet asks.  The pMCU scales the charge pump with N for faster references." % (
-                 PLL["bw_hz"] / 1e3, PLL["pm_deg"], PLL["cases"]["10 MHz reference"]["jitter_fs"]))
+_LOOP = PLL["cases"]
+LOOP_NOTE = ("Loop filter (sim/pll_loop.py), KVCO %.1f MHz/V.  Flight reference 125 MHz: fPD 62.5 MHz, pump %.3f mA: bandwidth %.0f kHz, "
+             "phase margin %.0f deg, %.0f fs rms of jitter at 3.75 GHz (1 kHz-20 MHz).  10 MHz, in the laboratory only: "
+             "%.0f kHz, %.0f deg, %.0f fs.  C3 >= 1.5 nF at Vtune, as the LMX2572's data sheet asks." % ((
+                 PLL["kvco_hz_per_v"] / 1e6, _LOOP["125 MHz"]["icp_ma"]) + tuple(
+                     _LOOP[k][x] for k in ("125 MHz", "10 MHz") for x in ("bw_khz", "pm_deg", "jitter_fs"))))
 
 
 # ---- rev B: the four rows A-D (build/filter_rows_revb.json, tools/make_rows_revb.py; docs/REVB.md) ------------------

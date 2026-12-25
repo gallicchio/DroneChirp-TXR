@@ -399,8 +399,8 @@ to 0x0B06 (0x0306 before round seven).  REF_HZ
 accepts 10, 25, 50, 100 and 125 MHz; **125 MHz is the default, the drone's LBE-1421** (the owner, 2026-12-01).  At
 power-up the PLL tries 125 MHz, then 10 MHz; 25, 50 and 100 MHz need a host write to REF_HZ or a stored `CAL_REF_MHZ`
 (a 100 MHz lab reference must be stored: autodetect would not find it).  The PLL in SYSREF (SYNC) mode halves N:
-125 MHz compares at 62.5 MHz (N = 30; 115 kHz, 58 deg, ~161 fs); a 10 MHz reference compares at 5 MHz (N = 375 at
-the doubled rate; the loop narrows to 56 kHz, 65 deg, ~180 fs); 25-100 MHz references compare at 25 MHz
+125 MHz compares at 62.5 MHz (N = 30; 80 kHz, 63 deg, ~156 fs computed); a 10 MHz reference compares at 5 MHz (N = 375 at
+the doubled rate; the loop narrows to 11 kHz, 44 deg, ~370 fs); 25-100 MHz references compare at 25 MHz (42 kHz, 65 deg, ~172 fs)
 (firmware/README.md).
 
 **The detectors (rev B: ADL5904).**  Specified from DC to 6 GHz with a 10 MHz column, so row A's 10 MHz content is

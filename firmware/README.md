@@ -285,29 +285,34 @@ Three of the requested constraints conflict for two of the references:
 At fPD 10 MHz N' = 375, and at fPD 50 MHz N' = 75, so N would be 187.5 or 37.5: fractional-N, with a MASH spur at
 fPD/2. The plans therefore keep N an integer and change fPD:
 
-| Reference | fPD | N' | PLL_N | CPG (Table 2) | Loop (`sim/pll_loop.py`, fitted filter) |
+| Reference | fPD | N' | PLL_N | CPG (Table 2) | Loop (`sim/pll_loop.py`, fitted filter; computed) |
 |---|---|---|---|---|---|
-| 10 MHz | **5 MHz** (R = 2) | 750 | 375 | 15 = 6.875 mA (13.75 wanted) | 55.9 kHz, 65.5° margin, 180 fs rms |
-| 25 MHz | 25 MHz | 150 | 75 | 4 = 2.5 mA (2.75 wanted) | 95.4 kHz, 61.0°, 162 fs |
-| 50 MHz | **25 MHz** (R = 2) | 150 | 75 | 4 | 95.4 kHz, 61.0°, 162 fs |
-| 100 MHz | **25 MHz** (R = 4) | 150 | 75 | 4 | 95.4 kHz, 61.0°, 162 fs |
-| **125 MHz, the default** (the drone's LBE-1421) | **62.5 MHz** (R = 2) | 60 | 30 | 2 = 1.25 mA (1.10 wanted) | 115 kHz, 57.9°, 161 fs |
+| 10 MHz (lab) | **5 MHz** (R = 2) | 750 | 375 | 15 = 6.875 mA, the maximum | 11.2 kHz, 43.9° margin, 370 fs rms |
+| 25 MHz (lab) | 25 MHz | 150 | 75 | 15 | 41.7 kHz, 65.4°, 172 fs |
+| 50 MHz (lab) | **25 MHz** (R = 2) | 150 | 75 | 15 | 41.7 kHz, 65.4°, 172 fs |
+| 100 MHz (lab) | **25 MHz** (R = 4) | 150 | 75 | 15 | 41.7 kHz, 65.4°, 172 fs |
+| **125 MHz, the default** (the drone's LBE-1421) | **62.5 MHz** (R = 2) | 60 | 30 | 13 = 5.625 mA | 80.3 kHz, 63.1°, 156 fs |
+
+**The loop's numbers were wrong until 2026-12-24.** `sim/pll_loop.py` took the loop's gain 2 pi too high (the detector gives
+Icp / 2 pi a radian). A reviewer found it. The pump had been set by that model, so the firmware until then would have run the
+flight's loop at 21 kHz and 231 fs where this table said 115 kHz and 161 fs, and a 10 MHz reference at 11 kHz where it said 56.
+Only the pump's code changes, no part. The script now computes two worked examples of TI's data sheets at every run (LMX2492 and
+LMX2491: 377 and 372 kHz, where TI states 380) and fails if they do not come out. No board has run this loop.
 
 **125 MHz, the flight reference** (the owner, 2026-12-01; sim/PATH_MODEL.md 11.17.9). fPD 62.5 MHz is inside the
 integer channel's 250 MHz (Table 1), and N = 30 is above Table 3's minimum. The PLL's in-band floor,
 -232 + 20 log N' + 10 log fPD, is -118.5 dBc/Hz at 3.75 GHz, against -107.5 for the 10 MHz plan (fPD 5 MHz): 11 dB
-lower. The jitter column is the model's: it scales the LBE-1421's measured 10 MHz phase noise to the carrier, so a
-reference-dominated figure barely moves; the LBE-1421's own noise at 125 MHz is not measured. The plan is last in
-`PLANS` so the other plans keep their indices. This row's loop figures come from `sim/pll_loop.py`'s `margins()`,
-`phase_noise()` and `jitter()` with the fitted filter (2026-12-01); its `main()` prints only the 10 and 100 MHz cases.
+lower. Codes 12 to 14 give the same jitter within 1 fs; 13 is the middle one. Over the VCO core's whole spread of gain (35 to
+54 MHz/V) the margin stays above 59°. The jitter column is the model's: it scales the LBE-1421's measured 10 MHz phase noise to the
+carrier; the LBE-1421's own noise at 125 MHz is not measured. The plan is last in `PLANS` so the other plans keep their indices.
 
-**10 MHz at fPD 5 MHz.** The charge pump would need twice its maximum to keep the designed loop gain. The loop
-narrows from 104 to 56 kHz, but jitter barely moves (177 to 180 fs, reference-dominated), so this is acceptable.
-The alternative is fPD 10 MHz with fractional N = 187.5, which keeps the designed loop at the price of a fractional
-spur at 5 MHz. To switch to it, change `PLANS` in `tools/lmx2572_regs.py`.
+**10 MHz at fPD 5 MHz.** The pump is at its maximum and the loop is still narrow: 11 kHz with 44° (42° at the worst VCO gain). It
+is stable, and it is for the laboratory only. The alternative, fPD 10 MHz with fractional N = 187.5, would double the loop's gain at
+the price of a fractional spur at 5 MHz. With R110 = 470 ohm in place of 150 the 10 MHz loop would have 25 kHz, 69° and 223 fs, and
+the flight's 73 kHz, 53° and 164 fs at its own best pump: worse where it counts, so R110 stays.
 
-**CPG.** Table 2 is not linear in the code: 15 is 6.875 mA, not 9.375. So "CPG = 15 × N/375" would be wrong.
-The script picks the code whose current is nearest in ratio.
+**CPG.** Each plan names its code in `PLANS`, with the reason beside it. Table 2 is not linear in the code: 15 is 6.875 mA, not 9.375.
+`test/test_lmx2572_words.py` checks each code against a sum by hand (Icp x R2 x KVCO / N').
 
 Not determined from the data sheet text (also printed by `test/test_lmx2572_words.py`):
 

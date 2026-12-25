@@ -327,37 +327,32 @@ F_VCO = 3_750_000_000
 SYSREF_DIV_PRE = 2            # R71 code 2 = divide by 2 (Table 79)
 SYSREF_DIV_VALUE = 4          # Post-SR division (Table 141: 4, 6, 8, ...)
 SYSREF_DELAY_DEFAULT = 100    # the middle of 0..200 until the eye search sets it
-ICP_DESIGN_UA = 6875          # sim/pll_loop.py: CPG 15 at N' = 375 (fPD 10 MHz)
-N_DESIGN = 375
 
 # For each reference: Pre-R and Post-R so that fVCO / fPD = N' is even (SYNC mode needs N = N'/2, section 8.1.8,
 # and the plan keeps N an integer).  fPD 10 MHz (N' 375) and fPD 50 MHz (N' 75) would need N = 187.5 and 37.5, i.e.
 # fractional N, so 10 MHz runs at fPD 5 MHz and 50/100 MHz at fPD 25 MHz.  See the README.
+#
+# cpg: the charge pump's code, chosen with sim/pll_loop.py for the parts on the board (2026-12-24).  Until then the code was scaled
+# from a design whose loop gain was taken 2 pi too high, and the loop came out at 12 to 22 kHz.  At 125 MHz codes 12 to 14 give the same
+# jitter (156 fs); 13 is the middle one, 80 kHz with 63 degrees.  At fPD 25 and 5 MHz the pump's maximum is the best there is.
 PLANS = [
-    dict(ref_hz=10_000_000, r_pre=1, r=2),
-    dict(ref_hz=25_000_000, r_pre=1, r=1),
-    dict(ref_hz=50_000_000, r_pre=1, r=2),
-    dict(ref_hz=100_000_000, r_pre=1, r=4),
+    dict(ref_hz=10_000_000, r_pre=1, r=2, cpg=15),
+    dict(ref_hz=25_000_000, r_pre=1, r=1, cpg=15),
+    dict(ref_hz=50_000_000, r_pre=1, r=2, cpg=15),
+    dict(ref_hz=100_000_000, r_pre=1, r=4, cpg=15),
     # 125 MHz, the drone's LBE-1421 (the owner, 2026-12-01; sim/PATH_MODEL.md 11.17.9: the in-band floor 6-11 dB lower
     # and the reference's harmonics out of L1), last so the other plans keep their indices: fPD 62.5 MHz (R 2; the
     # integer channel allows 250 MHz, Table 1), N' even, N = N'/2 = 30 at 3.75 GHz and 40 at 5 GHz (Table 3's minimum
     # is under 30 at both)
-    dict(ref_hz=125_000_000, r_pre=1, r=2),
+    dict(ref_hz=125_000_000, r_pre=1, r=2, cpg=13),
 ]
-
-
-def choose_cpg(n_prime):
-    """Charge pump scaled with N' so Icp * Kvco / N' stays at the pll_loop.py design (6.875 mA at N' = 375); Table 2
-    is not linear in the code, so pick the code whose current is nearest in ratio (codes 1-7 and 12-15 only)."""
-    target = ICP_DESIGN_UA * n_prime / N_DESIGN
-    best = None
-    for code, ua in CPG_UA.items():
-        if code == 0 or 8 <= code <= 11:     # 8-11 duplicate 4-7
-            continue
-        err = abs(math.log(ua / target))
-        if best is None or err < best[0]:
-            best = (err, code, ua)
-    return best[1], best[2], target
+# the plans whose loop is outside sim/pll_loop.py's target (70-130 kHz, 50-70 degrees), and why each is accepted
+LOOP_ACCEPTED = {
+    "10 MHz": "a laboratory reference; the pump is at its maximum",
+    "25 MHz": "a laboratory reference; the pump is at its maximum",
+    "50 MHz": "a laboratory reference; the pump is at its maximum",
+    "100 MHz": "a laboratory reference; the pump is at its maximum",
+}
 
 
 def fcal_hpfd_adj(fpd):     # Table 8, R0[8:7]
@@ -402,7 +397,7 @@ def make_plan(p):
     n_prime = int(round(n_prime))
     assert n_prime % 2 == 0, "SYNC mode: N = N'/2 must be an integer (ref %d)" % ref
     n = n_prime // 2
-    cpg, icp_ua, target_ua = choose_cpg(n_prime)
+    cpg, icp_ua = p["cpg"], CPG_UA[p["cpg"]]
     core, capctrl, daciset = vco_start(F_VCO / 1e6)
     regs = programmed_defaults()
     # R0 (Table 8)
@@ -473,7 +468,7 @@ def make_plan(p):
     seq += [word(r, regs[r]) for r in range(125, 0, -1) if r not in READ_ONLY]
     seq += [word(0, regs[0])]                                     # R0 last, FCAL_EN = 1
     return dict(ref_hz=ref, fpd_hz=fpd, n_prime=n_prime, pll_n=n, r_pre=p["r_pre"], r=p["r"], cpg=cpg,
-                icp_ua=icp_ua, icp_target_ua=target_ua, vco_core=core, capctrl_strt=capctrl, daciset_strt=daciset,
+                icp_ua=icp_ua, vco_core=core, capctrl_strt=capctrl, daciset_strt=daciset,
                 f_sysref=f_sysref, regs=regs, seq=seq)
 
 
@@ -481,15 +476,11 @@ def loop_check(plan):
     """Bandwidth, phase margin and jitter from sim/pll_loop.py with the fitted filter, if it can be imported."""
     try:
         sys.path.insert(0, os.path.join(ROOT, "sim"))
-        import numpy as np
         import pll_loop
-        fitted = json.load(open(os.path.join(ROOT, "build", "pll_loop.json")))["fitted"]
-    except Exception as e:                      # noqa: BLE001  (the plan does not depend on it)
+    except Exception as e:                      # noqa: BLE001  (the registers do not depend on it)
         return dict(note="sim/pll_loop.py not run: %s" % e)
-    fc, pm = pll_loop.margins(fitted, plan["icp_ua"] * 1e-6, plan["n_prime"])
-    f = np.logspace(0, 7.5, 3000)
-    tot = pll_loop.phase_noise(fitted, f, plan["icp_ua"] * 1e-6, plan["n_prime"], plan["fpd_hz"])
-    return dict(bw_khz=round(fc / 1e3, 1), pm_deg=round(pm, 1), jitter_fs=round(pll_loop.jitter(tot, f) * 1e15))
+    fc, pm, j, _ = pll_loop.case(plan["icp_ua"] * 1e-6, plan["n_prime"], plan["fpd_hz"], float(F_VCO))
+    return dict(bw_khz=round(fc / 1e3, 1), pm_deg=round(pm, 1), jitter_fs=round(j * 1e15))
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -529,9 +520,9 @@ def render_header(plans):
     L.append("")
     for p in plans:
         lc = p.get("loop", {})
-        L.append("/* %g MHz reference: fPD %g MHz (Pre-R %d, R %d), N' %d, PLL_N %d, CPG %d = %d uA (target %.0f uA);"
+        L.append("/* %g MHz reference: fPD %g MHz (Pre-R %d, R %d), N' %d, PLL_N %d, CPG %d = %d uA;"
                  % (p["ref_hz"] / 1e6, p["fpd_hz"] / 1e6, p["r_pre"], p["r"], p["n_prime"], p["pll_n"], p["cpg"],
-                    p["icp_ua"], p["icp_target_ua"]))
+                    p["icp_ua"]))
         if "bw_khz" in lc:
             L.append(" * loop (sim/pll_loop.py, fitted filter): bandwidth %.1f kHz, phase margin %.1f deg, jitter %d fs"
                      " rms 1 kHz-20 MHz */" % (lc["bw_khz"], lc["pm_deg"], lc["jitter_fs"]))
@@ -584,9 +575,9 @@ def main():
     plans = [make_plan(p) for p in PLANS]
     for p in plans:
         p["loop"] = loop_check(p)
-        print("%5.0f MHz ref: fPD %5.1f MHz, R %d, N' %3d, PLL_N %3d, CPG %2d (%4d uA, target %4.0f), %s" % (
+        print("%5.0f MHz ref: fPD %5.1f MHz, R %d, N' %3d, PLL_N %3d, CPG %2d (%4d uA), %s" % (
             p["ref_hz"] / 1e6, p["fpd_hz"] / 1e6, p["r"], p["n_prime"], p["pll_n"], p["cpg"], p["icp_ua"],
-            p["icp_target_ua"], p["loop"]))
+            p["loop"]))
     hdr = render_header(plans)
     vec = render_vectors(plans)
     dly = render_delay_table()

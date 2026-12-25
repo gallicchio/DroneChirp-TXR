@@ -3,10 +3,10 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../hardware/DroneChirp-TXR.kicad_pcb
 BOM    release/DroneChirp-TXR_revB_bom.csv
-run    2026-12-24T20:17:32-08:00
+run    2026-12-24T20:39:35-08:00
 995 footprint(s) placed, 3174 drill(s) on the board
 
-  ok C1525       C_0402_1005Metric                            C0402              92 placement(s)
+  ok C1525       C_0402_1005Metric                            C0402              91 placement(s)
   ok C1525       C_0402_1005Metric                            C0402              57 placement(s) bottom
   ok C52923      C_0402_1005Metric                            C0402              16 placement(s)
   ok C52923      C_0402_1005Metric                            C0402              11 placement(s) bottom

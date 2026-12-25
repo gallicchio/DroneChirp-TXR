@@ -7696,3 +7696,26 @@ has every rule, with its evidence.
   the six loads is as before, but for +0.09 mV at the heaters' gate drive (36.8 mV of the 150 allowed; computed). The release passed parity and
   its 11 gates at 20:18. Against the same papers made with the via in place, the files differ in the via's drill hit, the ground fill within 2 mm of
   it (elsewhere under 0.000001 mm2 a layer, rounding), and the counts and hashes that follow.
+
+## 2026-12-24 20:41 - RC3.1's papers made again without C424; the synthesizer's loop; two points for the bench
+
+Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this board through the session that coordinates the evening. Each point was checked here first.
+
+- **C424 is not fitted.** This 100 nF at U904 on VIO stands 1.25 to 1.75 mm in front of the TELEM header J406. JST's drawing of the GH series ("Assembly
+  layout", scaled from its 4.35 and 7.15 mm) leaves 0.39 mm between the mated plug and the board there; a 0402 capacitor is 0.5 mm high. VIO keeps
+  eight other 100 nF, the nearest 8.6 mm away, and U904 is a slow buffer (74LVC2G17). So it leaves the BOM, the placement file and the paste. **The
+  copper is the same**; the board file changes in one attribute and in the title block's revision, now "B RC3.1" (md5 d4d0d71b4683b4d394d508367e73f618). Reversible until the order.
+- **The check that was missing: `mech/plug_check.py`,** every plug's body against the board's own parts, from the released board file. 22 connectors: ok
+  without C424, FAIL with it. The Tag-Connect's head is judged by its footprint's outline, not by a drawing of the maker: R435 stands 0.8 mm beside it.
+  Not a gate of `make_release.py` yet, because that file is shared and the other board has no such table.
+- **The synthesizer's loop was computed with 2 pi too much gain** (`sim/pll_loop.py`), and the firmware's charge pump had been set by it. Right: the flight's
+  125 MHz would have run at 21 kHz with 231 fs, not 115 kHz and 161 fs. **Decided: no part changes.** The pump goes to 5.625 mA for 125 MHz (80 kHz, 63 deg,
+  156 fs) and to its maximum for the laboratory's references (25-100 MHz: 42 kHz, 172 fs; 10 MHz: 11 kHz, 44 deg, 370 fs, stable). R110 at 470 ohm would bring 10 MHz to
+  223 fs and cost the flight 8 fs and 10 degrees. All computed. Nothing else was found that rests on the old width: the lock's time-out is 100 ms, and
+  `sim/pi/jitter.py` has no term for the synthesizer's supply.
+- **BANK_A_IN and BANK_B_IN float at DC** (confirmed in the netlist and in MACOM's drawing of the ETC1-1-13). Whether it matters is not known. BRINGUP 5.10a
+  measures it; a 50 ohm load on J202 and J302 is the cure on this board, 10 k to ground on the next. It does not hold the order.
+- **A receiver that feeds 5 V reaches the antenna jack** through U751's and U851's body diode, the pod on or off. The receivers of the plan feed 3.2-3.3 V. The texts
+  are corrected; no part changes.
+- **The copper sums were repeated on finer cells** (0.1, 0.05 and 0.025 mm, separate pieces of one net kept apart, the currents' balance asked). At 0.05 mm no drop at a load is
+  more than 0.8 mV from the 0.1 mm one; the drops reported before are up to 3.2 mV higher, 0.2 mV lower at worst. The fullest via carries 1.00 A of 1.0 allowed (+5V_HEAT, 0.3 mm), as reported before.

@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
-"""pll_loop.py - the LMX2572's loop filter, and the 3.75 GHz clock's phase noise and jitter.
+"""pll_loop.py - the LMX2572's loop as fitted: bandwidth, phase margin, the clock's phase noise and jitter.
 
-Third-order passive filter in TI's figure 179 (LMX2572 data sheet section 8.1.11): C1 at CPout, R2 + C2 from
-CPout to ground, R3 from CPout to Vtune, C3 at Vtune (">= 1.5 nF ... the VCO phase noise will be close to the
-best it can be").  Designed for the worst reference, 10 MHz (N = 375), loop bandwidth 100 kHz, phase margin
-60 degrees (Banerjee's method, gamma = 1, T31 = 0.4); snapped to stocked values and checked as fitted.  With a
-faster reference the firmware scales the charge pump with N, so the loop's gain, bandwidth and margin stay put.
+One file for both boards.  The board's own numbers come from its firmware: firmware/tools/lmx2572_regs.py has the VCO frequency and,
+for each reference, the plan (phase detector rate, N', charge pump current) that the pMCU programs.
+
+The filter is TI's figure 179 (LMX2572 data sheet, section 8.1.11): C1 at CPout, R2 + C2 from CPout to ground, R3 from CPout to
+Vtune, C3 at Vtune (at least 1.5 nF, or the VCO's noise suffers).  FITTED is what stands on the board; gen/levels.py asserts it.
+
+The loop gain.  The detector gives Icp / (2 pi) per radian, the VCO 2 pi KVCO radians a second per volt, so the 2 pi cancel:
+    G(s) = Icp Z(s) KVCO / (s N')
+Until 2026-12-24 this file had 2 pi KVCO and no 1 / (2 pi): the gain was 6.28 times too high, and the filter, designed with it for
+100 kHz, gave 22 kHz with the pump currents of then.  A reviewer found it.  ti_examples() now puts this file's own functions through two worked
+examples of TI's data sheets at every run, and the run fails if they do not come out.
+
+KVCO is the data sheet's equation 4 with Table 135 (38.5 MHz/V at 3.75 GHz, 64.6 at 5 GHz).
 
 Noise, from the data sheet (section 6.5) and the GPSDO's figures (DroneSDR/GPSDO-comparison; docs/PRIOR_WORK.md):
-  reference  LBE-1421 at 10 MHz: -72/-101/-128/-147/-156/-159/-164 dBc/Hz at 1 Hz ... 1 MHz, scaled by 20 log N
+  reference  LBE-1421 at 10 MHz: -72/-101/-128/-147/-156/-159/-164 dBc/Hz at 1 Hz ... 1 MHz, scaled by 20 log N; also for the
+             flight's 125 MHz (docs/review/DECISIONS.md, 2026-12-01), whose own noise is not measured
   PLL        flat -232 + 20 log N + 10 log fPD; flicker -123.5 at 10 kHz, 20 log(fOUT / 1 GHz), falling 10 dB/decade
-  VCO        open loop at 3.75 GHz: -87.5 / -111 / -131 / -150 dBc/Hz at 10 k / 100 k / 1 M / 10 MHz
-Integrated from 1 kHz to 20 MHz (the band a 1.6 us window and its 5 ms average care about is far narrower:
-lower offsets are the GPSDO's and common to every line).  The flight reference is 125 MHz (docs/review/DECISIONS.md,
-2026-12-01); its noise is the LBE-1421's measured 10 MHz figures scaled to the carrier, as for every case, since its
-own 125 MHz noise is not measured (firmware/README.md).
+  VCO        open loop, the table's rows interpolated to the board's frequency
+Integrated from 1 kHz to 20 MHz (a 1.6 us window and its 5 ms average care about a far narrower band: lower offsets are the
+GPSDO's and common to every line).  Not in the model: the resistors' noise, the pump's extra noise at small currents, spurs.
+
+The target is the design's: 70 to 130 kHz with 50 to 70 degrees.  A plan outside it must be named in the firmware tool's LOOP_ACCEPTED,
+with the reason, and be stable (30 degrees or more) at every KVCO of its VCO core.
 
     python3 sim/pll_loop.py [--json build/pll_loop.json]
 """
@@ -22,138 +32,136 @@ import argparse
 import json
 import math
 import os
+import sys
 
 import numpy as np
 
-KVCO = 42e6          # Hz/V at 3.75 GHz (interpolated between 39 at 3.4 GHz and 44 at 3.9 GHz)
-ICP = 6.875e-3       # A, CPG = 15 (the largest), for N = 375
-F_VCO = 3.75e9
-F_PD = 10e6
-N = F_VCO / F_PD
-BW = 100e3
-PM = 60.0
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+FITTED = dict(C1=330e-12, C2=100e-9, C3=2.2e-9, R2=150.0, R3=150.0)
 C3_MIN = 1.5e-9
-STOCKED = dict(C2=100e-9)
-
-# stocked C0G / film values to snap to (0402/0603 C0G up to 10 nF; the big C2 is a 0805 C0G or a film part)
-E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]
-
-
-def e12(x):
-    d = 10 ** math.floor(math.log10(x))
-    return min((v * d for v in E12 + [10.0]), key=lambda v: abs(math.log(v / x)))
+BW_TARGET, PM_TARGET, PM_STABLE = (70e3, 130e3), (50.0, 70.0), 30.0
+# Table 135: VCO core: from, to (MHz), KVCO at both ends (MHz/V)
+VCO_GAIN = [(3200, 3650, 32, 47), (3650, 4200, 35, 54), (4200, 4650, 47, 64), (4650, 5200, 50, 73), (5200, 5750, 61, 82), (5750, 6400, 57, 79)]
+# section 6.5: open-loop VCO noise, dBc/Hz at 10 kHz, 100 kHz, 1 MHz, 10 MHz
+VCO_NOISE = {3.4e9: (-88, -111, -131, -150), 3.9e9: (-87.5, -111, -131.5, -150), 4.4e9: (-86.5, -111, -131, -150),
+             4.9e9: (-85, -110, -130.5, -149.5), 5.4e9: (-84.5, -109, -129.5, -149), 5.9e9: (-84, -108.5, -129, -148)}
 
 
-def design(bw=BW, pm=PM, c3=2.2e-9, t3_ratio=4.0):
-    """Numerical design: C3 fixed at or above the data sheet's 1.5 nF, the third pole t3_ratio times the
-    bandwidth (rejecting the 10 MHz reference's spurs), and C1, C2, R2, R3 chosen for the bandwidth and the
-    phase margin.  Phase margin is read from the unwrapped open-loop phase."""
-    from scipy import optimize
+def core(f_vco):
+    return next(c for c in VCO_GAIN if c[0] * 1e6 <= f_vco < c[1] * 1e6)
 
-    def unpack(x):
-        c1, c2, r2, r3 = np.exp(x)
-        return dict(C1=c1, C2=c2, C3=c3, R2=r2, R3=r3)
 
-    def cost(x):
-        v = unpack(x)
-        fc, pmv = margins(v)
-        t3 = v["R3"] * v["C3"]
-        f3 = 1 / (2 * math.pi * t3)
-        return [(fc - bw) / bw * 10, (pmv - pm) / 5, math.log(f3 / (t3_ratio * bw))]
-    x0 = np.log([220e-12, 6.8e-9, 820.0, 200.0])
-    r = optimize.least_squares(cost, x0, bounds=(np.log([10e-12, 0.5e-9, 50, 10]), np.log([10e-9, 1e-6, 20e3, 20e3])))
-    return unpack(r.x)
+def kvco(f_vco):
+    f0, f1, k0, k1 = core(f_vco)
+    return 1e6 * (k0 + (k1 - k0) * (f_vco / 1e6 - f0) / (f1 - f0))
 
 
 def z_filter(f, v):
-    """Transimpedance of the filter, Vtune / Icp, and the loop's open-loop gain."""
+    """Transimpedance of the filter, Vtune / Icp."""
     s = 2j * math.pi * f
     zc = lambda c: 1 / (s * c)
-    z2 = v["R2"] + zc(v["C2"])
     # node A (CPout): C1 || (R2 + C2) || (R3 + C3); Vtune = V_A * zc(C3) / (R3 + zc(C3))
-    za = 1 / (1 / zc(v["C1"]) + 1 / z2 + 1 / (v["R3"] + zc(v["C3"])))
+    za = 1 / (1 / zc(v["C1"]) + 1 / (v["R2"] + zc(v["C2"])) + 1 / (v["R3"] + zc(v["C3"])))
     return za * zc(v["C3"]) / (v["R3"] + zc(v["C3"]))
 
 
-def loop(f, v, icp=ICP, n=N):
-    g = icp * z_filter(f, v) * 2 * math.pi * KVCO / (2j * math.pi * f) / n
-    return g
+def loop(f, v, icp, n, kv):
+    """The open loop's gain: Icp / (2 pi) a radian, times Z, times 2 pi KVCO / s, over N'."""
+    return icp / (2 * math.pi) * z_filter(f, v) * 2 * math.pi * kv / (2j * math.pi * f) / n
 
 
-def margins(v, icp=ICP, n=N):
+def margins(v, icp, n, kv):
     f = np.logspace(2, 8, 4000)
-    g = loop(f, v, icp, n)
+    g = loop(f, v, icp, n, kv)
     i = int(np.argmin(np.abs(np.abs(g) - 1)))
     ph = np.degrees(np.unwrap(np.angle(g)))
     return float(f[i]), float(180 + ph[i])
 
 
-def phase_noise(v, f, icp=ICP, n=N, f_pd=F_PD):
-    g = loop(f, v, icp, n)
-    h_cl = g / (1 + g)                    # reference, PLL: low-pass
-    h_vco = 1 / (1 + g)                   # VCO: high-pass
-    ref_f = np.array([1, 10, 100, 1e3, 1e4, 1e5, 1e6])
-    ref_l = np.array([-72, -101, -128, -147, -156, -159, -164]) + 20 * math.log10(F_VCO / 10e6)
-    ref = np.interp(np.log10(f), np.log10(ref_f), ref_l)
+def phase_noise(v, f, icp, n, f_pd, f_vco, kv=None):
+    g = loop(f, v, icp, n, kv or kvco(f_vco))
+    h_cl, h_vco = g / (1 + g), 1 / (1 + g)            # reference and PLL: low-pass; VCO: high-pass
+    ref = np.interp(np.log10(f), range(7), np.array([-72, -101, -128, -147, -156, -159, -164]) + 20 * math.log10(f_vco / 10e6))
     pll = 10 * np.log10(10 ** ((-232 + 20 * math.log10(n) + 10 * math.log10(f_pd)) / 10)
-                        + 10 ** ((-123.5 + 20 * math.log10(F_VCO / 1e9) - 10 * np.log10(f / 1e4)) / 10))
-    vco_f = np.array([1e4, 1e5, 1e6, 1e7, 1e8])
-    vco_l = np.array([-87.5, -111, -131, -150, -160])
-    vco = np.interp(np.log10(f), np.log10(vco_f), vco_l, left=-87.5 + 30 * math.log10(1e4 / max(f.min(), 1)))
-    vco = np.where(f < 1e4, -87.5 + 30 * np.log10(1e4 / f), vco)
-    tot = 10 * np.log10(10 ** ((ref + 20 * np.log10(np.abs(h_cl))) / 10) + 10 ** ((pll + 20 * np.log10(np.abs(h_cl))) / 10)
-                        + 10 ** ((vco + 20 * np.log10(np.abs(h_vco))) / 10))
-    return tot
+                        + 10 ** ((-123.5 + 20 * math.log10(f_vco / 1e9) - 10 * np.log10(f / 1e4)) / 10))
+    ks = sorted(VCO_NOISE)
+    row = [float(np.interp(f_vco, ks, [VCO_NOISE[k][j] for k in ks])) for j in range(4)]
+    vco = np.where(f < 1e4, row[0] + 30 * np.log10(1e4 / f), np.interp(np.log10(f), [4, 5, 6, 7, 8], row + [row[3] - 10]))
+    part = [ref + 20 * np.log10(np.abs(h_cl)), pll + 20 * np.log10(np.abs(h_cl)), vco + 20 * np.log10(np.abs(h_vco))]
+    return 10 * np.log10(sum(10 ** (p / 10) for p in part))
 
 
-def jitter(tot, f, lo=1e3, hi=20e6):
+def jitter(tot, f, f_vco, lo=1e3, hi=20e6):
     sel = (f >= lo) & (f <= hi)
     p = np.trapezoid(10 ** (tot[sel] / 10), f[sel]) * 2
-    return math.sqrt(p) / (2 * math.pi * F_VCO)
+    return math.sqrt(p) / (2 * math.pi * f_vco)
+
+
+F_GRID = np.logspace(0, 7.5, 3000)
+
+
+def case(icp, n, f_pd, f_vco, v=FITTED, kv=None):
+    """One plan: bandwidth (Hz), phase margin (deg), jitter (s), phase noise at 100 Hz ... 10 MHz."""
+    fc, pm = margins(v, icp, n, kv or kvco(f_vco))
+    tot = phase_noise(v, F_GRID, icp, n, f_pd, f_vco, kv)
+    return fc, pm, jitter(tot, F_GRID, f_vco), [float(np.interp(k, np.log10(F_GRID), tot)) for k in range(2, 8)]
+
+
+def ti_examples():
+    """Two filters that TI's data sheets give in full, with the bandwidth that TI states: LMX2492 section 9.2.2 and LMX2491
+    section 8.2.2 (N = 1510 MHz / 50 MHz; the VCO's own 120 pF beside C3).  This file must give it within 5 %."""
+    out = []
+    for name, said, icp, kv, n, v in (
+            ("LMX2492", 380e3, 3.1e-3, 200e6, 96, dict(C1=68e-12, C2=3.9e-9, C3=150e-12, R2=390.0, R3=390.0)),
+            ("LMX2491", 380e3, 3.1e-3, 65e6, 30.2, dict(C1=68e-12, C2=3.9e-9, C3=270e-12, R2=390.0, R3=150.0))):
+        fc, _ = margins(v, icp, n, kv)
+        out.append((name, said, fc, abs(fc / said - 1) <= 0.05))
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     a = ap.parse_args()
-    v = design()
-    fitted = {k: e12(x) for k, x in v.items()}
-    # the stocked C0G parts (gen/parts.py): C2 is a 100 nF C0G 1206 (82 nF C0G is not stocked), C3 a 2.2 nF C0G 0402
-    fitted.update(STOCKED)
-    fc0, pm0 = margins(v)
-    fc1, pm1 = margins(fitted)
-    print("design (10 MHz reference, N = %.0f, Icp %.3f mA, Kvco %.0f MHz/V): %s" % (
-        N, ICP * 1e3, KVCO / 1e6, ", ".join("%s %s" % (k, ("%.3g pF" % (x * 1e12)) if k[0] == "C" else ("%.3g ohm" % x)) for k, x in v.items())))
-    print("  as designed: bandwidth %.1f kHz, phase margin %.1f deg" % (fc0 / 1e3, pm0))
-    print("fitted (E12): %s" % ", ".join("%s %s" % (k, ("%.3g pF" % (x * 1e12)) if k[0] == "C" else ("%.3g ohm" % x)) for k, x in fitted.items()))
-    print("  as fitted:   bandwidth %.1f kHz, phase margin %.1f deg; C3 %s 1.5 nF" % (fc1 / 1e3, pm1, ">=" if fitted["C3"] >= C3_MIN else "<"))
-    f = np.logspace(0, 7.5, 3000)
+    sys.path.insert(0, os.path.join(ROOT, "firmware", "tools"))
+    import lmx2572_regs as R
+    bad = []
+    for name, said, got, ok in ti_examples():
+        print("TI's worked example, %s: %.0f kHz stated, %.0f kHz here: %s" % (name, said / 1e3, got / 1e3, "ok" if ok else "WRONG"))
+        if not ok:
+            bad.append("TI's %s example" % name)
+    fv = float(R.F_VCO)
+    c = core(fv)
+    if FITTED["C3"] < C3_MIN:
+        bad.append("C3")
+    print("%.2f GHz, KVCO %.1f MHz/V (%d to %d over the core); fitted: %s" % (fv / 1e9, kvco(fv) / 1e6, c[2], c[3], ", ".join(
+        "%s %s" % (k, "%g nF" % round(x * 1e9, 4) if k[0] == "C" else "%g ohm" % x) for k, x in FITTED.items())))
     out = {}
-    # The first two cases are the design's, with the charge pump scaled exactly with N (gen/levels.py prints the first
-    # on the schematic).  The rest are the plans the firmware programs (firmware/tools/lmx2572_regs.py PLANS: SYNC mode
-    # needs N = N'/2 an integer, and Table 2's charge-pump steps are coarse), the 125 MHz flight reference first (the
-    # owner, 2026-12-01; docs/review/DECISIONS.md).  N' = fVCO / fPD, as the loop sees it.
-    for name, fpd, icp_fixed in (
-            ("10 MHz reference", 10e6, None),
-            ("100 MHz reference (fPD 125 MHz via the doubler is not used; fPD 50 MHz)", 50e6, None),
-            ("firmware: 125 MHz flight reference, fPD 62.5 MHz (R 2), N' 60, PLL_N 30, CPG 2 = 1.25 mA", 62.5e6, 1.25e-3),
-            ("firmware: 10 MHz lab reference, fPD 5 MHz (R 2), N' 750, PLL_N 375, CPG 15 = 6.875 mA", 5e6, 6.875e-3),
-            ("firmware: 25, 50 or 100 MHz reference, fPD 25 MHz, N' 150, PLL_N 75, CPG 4 = 2.5 mA", 25e6, 2.5e-3)):
-        n = F_VCO / fpd
-        icp = ICP * n / N if icp_fixed is None else icp_fixed
-        fc, pm = margins(fitted, icp, n)
-        tot = phase_noise(fitted, f, icp, n, fpd)
-        j = jitter(tot, f)
-        out[name] = dict(n=n, icp_ma=icp * 1e3, bw_khz=fc / 1e3, pm_deg=pm, jitter_fs=j * 1e15,
-                         pn={"%g" % x: float(np.interp(math.log10(x), np.log10(f), tot)) for x in (1e2, 1e3, 1e4, 1e5, 1e6, 1e7)})
-        print("%s: N %.1f, Icp %.2f mA, bandwidth %.0f kHz, margin %.0f deg; 3.75 GHz phase noise %s dBc/Hz at 100 Hz..10 MHz; "
-              "jitter %.0f fs rms (1 kHz-20 MHz)" % (name, n, icp * 1e3, fc / 1e3, pm, "/".join("%.0f" % x for x in out[name]["pn"].values()), j * 1e15))
-    ok = 50 <= pm1 <= 70 and 70e3 <= fc1 <= 130e3 and fitted["C3"] >= C3_MIN
+    accepted = getattr(R, "LOOP_ACCEPTED", {})
+    for p in R.PLANS:
+        q = R.make_plan(p)
+        ref = "%g MHz" % (q["ref_hz"] / 1e6)
+        fc, pm, j, pn = case(q["icp_ua"] * 1e-6, q["n_prime"], q["fpd_hz"], fv)
+        edge = min(margins(FITTED, q["icp_ua"] * 1e-6, q["n_prime"], k * 1e6)[1] for k in c[2:])
+        in_target = BW_TARGET[0] <= fc <= BW_TARGET[1] and PM_TARGET[0] <= pm <= PM_TARGET[1]
+        verdict = "in the target" if in_target else "OUTSIDE THE TARGET, accepted: %s" % accepted[ref] if ref in accepted else "OUTSIDE THE TARGET"
+        if edge < PM_STABLE or not (in_target or ref in accepted):
+            bad.append("the %s plan" % ref)
+        if in_target and ref in accepted:
+            bad.append("LOOP_ACCEPTED names %s, which is in the target" % ref)
+        out[ref] = dict(n=q["n_prime"], f_pd_hz=q["fpd_hz"], icp_ma=q["icp_ua"] / 1e3, bw_khz=fc / 1e3, pm_deg=pm, pm_worst_kvco_deg=edge,
+                        jitter_fs=j * 1e15, pn=dict(zip(("100", "1000", "10000", "100000", "1e+06", "1e+07"), pn)), in_target=in_target)
+        print("%s reference: fPD %g MHz, N' %d, pump %.3f mA: %.1f kHz, %.1f deg (%.0f at the worst KVCO); %s dBc/Hz at 100 Hz..10 MHz; "
+              "%.0f fs rms (1 kHz-20 MHz); %s" % (ref, q["fpd_hz"] / 1e6, q["n_prime"], q["icp_ua"] / 1e3, fc / 1e3, pm, edge,
+                                                  "/".join("%.0f" % x for x in pn), j * 1e15, verdict))
+    if not out:
+        bad.append("no plan")
     if a.json:
         os.makedirs(os.path.dirname(os.path.abspath(a.json)), exist_ok=True)
-        json.dump(dict(designed=v, fitted=fitted, bw_hz=fc1, pm_deg=pm1, cases=out, ok=ok), open(a.json, "w"), indent=1)
-    if not ok:
-        raise SystemExit("pll_loop: the fitted filter is outside its targets")
+        json.dump(dict(fitted=FITTED, f_vco_hz=fv, kvco_hz_per_v=kvco(fv), cases=out, ok=not bad), open(a.json, "w"), indent=1)
+    if bad:
+        raise SystemExit("pll_loop: FAIL: " + "; ".join(bad))
+    print("pll_loop: ok")
 
 
 if __name__ == "__main__":

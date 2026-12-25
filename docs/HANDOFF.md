@@ -3,12 +3,12 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 20:18)
+## 0. RESUME HERE (updated 2026-12-24 20:41)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
 **RC3.1 is the one to order; the owner decides when.** It is RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
-yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)). `hardware/DroneChirp-TXR.kicad_pcb` has md5 **0041c4f7fab6dc9178ed0e6877ee4bbf**. RC3
+yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)), and less the capacitor C424, left off the order. `hardware/DroneChirp-TXR.kicad_pcb` has md5 **d4d0d71b4683b4d394d508367e73f618**. RC3
 itself (20138fa784f4) stays in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw`. On 2026-12-24 the order
 papers, the parts list, the checks and the firmware were brought up to the group's new rules.
 [NEW_RULES_2026-12-24.md](NEW_RULES_2026-12-24.md) has a row for each of the 509 rules, with what was wrong at its top.
@@ -17,9 +17,9 @@ papers, the parts list, the checks and the firmware were brought up to the group
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
   run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
-- **`mfg/release/` is RC3.1's release of 2026-12-24 20:18,** every gate passed, parity included. Against RC3's papers of 19:36 (kept in
-  `build/rc3/release_copies/`): one drill hit less, the ground fill closed over it, and new counts and hashes. Mask, silkscreen, paste and
-  placement are the same but for their dates.
+- **`mfg/release/` is RC3.1's release of 2026-12-24 20:41,** every gate passed, parity included. Against its first release of 20:18 (kept, with RC3's papers of 19:36, in
+  `build/rc3/release_copies/`): C424 is off the BOM, the placement file and the paste, because it stands under the mated TELEM plug. The copper is the same.
+- **The synthesizer's loop was computed 2 pi too strong; the firmware's pump is set anew** (computed: 80 kHz, 156 fs at the flight's 125 MHz; no part changed).
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. **What to buy, how many and where is one page: [release_shopping_list.md](../mfg/release_shopping_list.md).** Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
 - **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
@@ -43,11 +43,15 @@ papers, the parts list, the checks and the firmware were brought up to the group
 3. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):
+- 10 k to ground on BANK_A_IN and BANK_B_IN, which float at DC (BRINGUP 5.10a says whether it matters on this board);
+- C424 out from under the TELEM plug (then it can be fitted again), and `mech/plug_check.py` as a release gate for both boards;
+- the revision in the silkscreen: RC3 and RC3.1 look alike, told apart only by the missing via beside J302;
 - the print at ANT A and ANT B: "3V DC OUT, USE DC BLOCK" in place of `3V OUT`, if there is room (not looked at);
 - a wider ground ring round H1 and H2 (7.5 mm), so that an M3 washer may go there. Until then: **no metal washer at H1 and H2**;
 - a second coat of ink under the flat jacks, as CostasLink-FMC does it;
 - a pin 1 mark at U505; a series resistor in SPI SCK and MOSI;
-- relief under the GNSS jacks' ESD diodes.
+- relief under the GNSS jacks' ESD diodes;
+- the tap TP_FF_B runs under the balun T301 (harmless: R139, 1 k, isolates it); J1's 3D model stands 3 mm off its pads (pictures only); on the schematic's page 3 the names H1-H4 lie over the holes' symbols.
 
 ### 0.0 The state on 2026-12-22
 

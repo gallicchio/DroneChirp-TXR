@@ -1,11 +1,11 @@
 # DroneChirp-TXR: what an order costs
 
-5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 20:17); `python3 mfg/cost_estimate.py`.
+5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 20:40); `python3 mfg/cost_estimate.py`.
 
 | | low | high |
 |---|---:|---:|
 | bare boards (6 layers, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1), 126 cm2, model) | $45 | $142 |
-| assembly fees (two sides, 136 Extended codes at $2.70, 2960 SMD pads and 65 through-hole joints a board) | $477 | $477 |
+| assembly fees (two sides, 136 Extended codes at $2.70, 2958 SMD pads and 65 through-hole joints a board) | $477 | $477 |
 | parts at JLCPCB (167 lines, attrition and minimum buys included) | $757 | $757 |
 | consigned parts (Digi-Key, one spare a line; 4 lines) and JLCPCB's consignment fee (2 %, at least $10) | $188 | $188 |
 | parts fitted by hand (the GNSS shield cans) | $8 | $8 |
@@ -21,7 +21,7 @@
 | C17553633 | PE42540G-Z | PE42540 | 4 | 8 | $7.252 | Extended | 27 |
 | C3174373 | MMCX-J-P-H-ST-SM1 | REF SQ | 5 | 10 | $4.622 | Extended | 401 |
 | C4989717 | LFCG-1800+ | LFCG-1800+ | 4 | 8 | $3.893 | Extended | 47 |
-| C2670434 | ADS112C04IRTER | ADS112C04 | 2 | 4 | $6.701 | Extended | 843 |
+| C2670434 | ADS112C04IRTER | ADS112C04 | 2 | 4 | $6.701 | Extended | 833 |
 | C29788849 | LFCG-360+ | LFCG-360+ | 2 | 4 | $6.327 | Extended | 28 |
 | C514318 | ADCLK944BCPZ-R7 | ADCLK944 | 1 | 2 | $12.625 | Extended | 129 |
 | C3664478 | BME688 | BME688 | 1 | 2 | $11.486 | Extended | 2204 |
@@ -29,8 +29,8 @@
 | C2683448 | LFCG-1200+ | LFCG-1200+ | 2 | 4 | $4.803 | Extended | 399 |
 | C3654517 | QTH-020-01-F-D-DP-A-K-TR | SYZYGY TXR-2 (Brain-1 Port B) | 1 | 2 | $8.978 | Extended | 45 |
 | C470929 | PE43711B-Z | PE43711 | 2 | 4 | $4.109 | Extended | 1024 |
-| C544517 | HD3SS3212IRKSR | HD3SS3212 | 4 | 8 | $1.883 | Extended | 5821 |
-| C5220127 | TPS7A9401DSCR | TPS7A9401 | 3 | 6 | $2.367 | Extended | 5945 |
+| C544517 | HD3SS3212IRKSR | HD3SS3212 | 4 | 8 | $1.883 | Extended | 5823 |
+| C5220127 | TPS7A9401DSCR | TPS7A9401 | 3 | 6 | $2.367 | Extended | 5953 |
 | C2985730 | LMK1D1204RGTR | LMK1D1204 | 1 | 2 | $6.144 | Extended | 356 |
 
 **Holes:** 3,174 drilled in 126 cm2, 253,000 a square metre: JLCPCB charges extra above 150,000, an amount that only its quotation shows and that the bare boards' line above does not hold.
@@ -57,7 +57,7 @@ Each column is ordered as JLCPCB takes it: at least 2 assembled, the bare boards
 | consigned parts and fee | $188 | $188 | $415 | $1601 |
 | parts fitted by hand | $8 | $8 | $21 | $82 |
 | duty (35 %) and shipping | $542-590 | $542-590 | $976-1024 | $3073-3161 |
-| **total** | **$2018-2163** | **$2018-2163** | **$3691-3837** | **$11780-12078** |
+| **total** | **$2018-2163** | **$2018-2163** | **$3691-3836** | **$11780-12077** |
 | per assembled board | $1009-1081 | $1009-1081 | $738-767 | $589-604 |
 
 - short at JLCPCB for 5 wanted: C603398 NB7V52MMNHTBG (U201,U301,U710,U810): 17 in stock, 20 needed

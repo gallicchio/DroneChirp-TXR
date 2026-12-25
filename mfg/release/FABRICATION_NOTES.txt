@@ -1,5 +1,6 @@
-DroneChirp-TXR rev B -- FABRICATION NOTES (rev B RC3.1 release candidate, 2026-12-24: RC3 without one +5 V via under J302; awaiting the owner's order)
-Written 2026-12-24 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 0041c4f7fab6) and this folder's files.
+DroneChirp-TXR rev B -- FABRICATION NOTES (rev B RC3.1 release candidate, 2026-12-24: RC3 without one +5 V via under J302 and without C424; awaiting the owner's
+  order)
+Written 2026-12-24 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 d4d0d71b4683) and this folder's files.
 Nothing is ordered or uploaded.
 
 JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as it was on 2026-12-24).
@@ -25,7 +26,7 @@ An indented field is a dialog the form raises there.
   >> Material Type ...............................  FR4 TG170                     NOT the default FR4 TG135.  High-Tg: two lead-free reflow passes on a
                                                                                   multilayer board (JLCPCB's multilayer design guidelines, 2026-11-24)
   >> Surface Finish ..............................  ENIG                          NOT the default OSP.  flat pads for the 0.5 mm-pitch QFNs and the 0402 RF
-                                                                                  parts; 932 placements on two sides, 13 of them through-hole: OSP is used up by
+                                                                                  parts; 931 placements on two sides, 13 of them through-hole: OSP is used up by
                                                                                   each reflow and by the hand soldering
      Gold Thickness ..............................  1 U"                          appears under ENIG; 2 U" is for gold fingers and wearing contacts
   High-spec Options
@@ -101,7 +102,7 @@ An indented field is a dialog the form raises there.
   >> PCB Assembly ................................  On                            NOT the default Off.
   >> PCBA Type ...................................  Standard                      NOT the default Economic.  Economic takes neither a special stack-up nor parts
                                                                                   on two sides
-  >> Assembly Side ...............................  Both Sides                    NOT the default Top Side.  the upload CPL places 664 on the top and 268 on the
+  >> Assembly Side ...............................  Both Sides                    NOT the default Top Side.  the upload CPL places 663 on the top and 268 on the
                                                                                   bottom
   >> PCBA Qty ....................................  2                             NOT the default 5.
      Edge Rails/Fiducials ........................  Added by JLCPCB               two 5 mm rails for the line, round an outline that is not a rectangle.  Parts
@@ -137,7 +138,7 @@ An indented field is a dialog the form raises there.
      Function test ...............................  No
   >> Assembly remark .............................  "Pin 1 is at the silkscreen mark (no drawing at JLCPCB): U206 U207 U306 U307. Connectors overhang the bottom, left, right edges: rails and tabs as in PANEL_REQUEST.txt."
                                                                                   NOT the default none.  167 characters of the box's 200; paste the text between
-                                                                                  the quotes, on one line.  The BOM and the CPL already leave out the 17 parts
+                                                                                  the quotes, on one line.  The BOM and the CPL already leave out the 18 parts
                                                                                   of excluded_from_assembly.csv
   Stencil
      Stencil .....................................  Off                           the assembly makes its own
@@ -259,7 +260,7 @@ THE BOARD AS READ (DroneChirp-TXR.kicad_pcb)
 IMPEDANCE TABLE (IMPEDANCE_TABLE.txt, the same text, is in DroneChirp-TXR_revB_gerbers.zip)
 
   Order: stack-up JLC06161H-7628, Impedance Control +-10%.  Written 2026-12-24 by mfg/fab_notes.py from
-    DroneChirp-TXR.kicad_pcb (md5 0041c4f7fab6), the design's stack table (sim/em_lib/stacks.py) and the released
+    DroneChirp-TXR.kicad_pcb (md5 d4d0d71b4683), the design's stack table (sim/em_lib/stacks.py) and the released
     project's net classes.  Lengths and widths in mm.
   
   Layers, top to bottom (1.5544 mm):
@@ -378,11 +379,12 @@ PANEL REQUEST (PANEL_REQUEST.txt, the same text, is in DroneChirp-TXR_revB_gerbe
   JLCPCB's rule for the rails and tabs (jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-01): "For SMT assembly at JLCPCB, use 5 mm tooling edges";
      mouse bites: "Panel board spacing: 1.6 or 2 mm", "The minimum width of breakaway tab is 4mm".
 
-PARTS EXCLUDED FROM ASSEMBLY (excluded_from_assembly.csv): 17.  Their pads are on the board and stay bare; they are on neither the BOM nor the CPL.
+PARTS EXCLUDED FROM ASSEMBLY (excluded_from_assembly.csv): 18.  Their pads are on the board and stay bare; they are on neither the BOM nor the CPL.
   C218    100nF            C_0402_1005Metric            C1525      Top     DNP in the schematic
   C219    100nF            C_0402_1005Metric            C1525      Top     DNP in the schematic
   C318    100nF            C_0402_1005Metric            C1525      Top     DNP in the schematic
   C319    100nF            C_0402_1005Metric            C1525      Top     DNP in the schematic
+  C424    100nF            C_0402_1005Metric            C1525      Top     DNP in the schematic
   L201    100nH            L_0603_1608Metric            C98088     Top     DNP in the schematic
   L301    100nH            L_0603_1608Metric            C98088     Top     DNP in the schematic
   R124    150              R_0402_1005Metric            C25082     Top     DNP in the schematic
@@ -402,7 +404,7 @@ PARTS EXCLUDED FROM ASSEMBLY (excluded_from_assembly.csv): 17.  Their pads are o
 
 FILES IN THIS FOLDER
   upload: DroneChirp-TXR_revB_gerbers.zip (18 files, IMPEDANCE_TABLE.txt and PANEL_REQUEST.txt among them); DroneChirp-TXR_revB_bom.csv (171 lines);
-    DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv (932 placements: 664 top, 268 bottom)
+    DroneChirp-TXR_revB_cpl_jlcpcb_upload.csv (931 placements: 663 top, 268 bottom)
   read with the order: RELEASE_NOTES.md (what is still open), PLACEMENT_CHECKS.txt (the preview, both sides), excluded_from_assembly.csv, PANEL_REQUEST.png (the
     panel)
   for reference, not uploaded: DroneChirp-TXR_revB_cpl_kicad_native.csv, FOOTPRINT_CHECK.txt, PREVIEW_CHECK.txt, the gerbers/ folder
