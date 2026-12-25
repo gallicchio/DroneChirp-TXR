@@ -7753,3 +7753,7 @@ A fresh reader of the order's files, sent by the session that coordinates the ev
   board; and TI's TCA9511A for the TCA4307 at U903 and U906. Pins, supply, enable levels, undervoltage lock-out, precharge, offset and speed are the same in both sheets. It has no stuck-bus recovery, which this board does not need
   to work: the FPGA's I2C master can clock SCL nine times.
 - **RC3 and RC3.1 stay as they were:** RC3 frozen in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18`; RC3.1's release in `build/rc3/release_copies/release_rc31_2026-12-24_2133` and at the git commit bfe0d38.
+
+- **2026-12-24 22:18, the release of RC3.2.** All twelve gates passed, parity too. Read back from the Gerber zip: at each of the 48 row terminals of the six B8666 a pad, a mask opening and a paste
+  opening of 0.25 x 0.275 mm stands on the terminal's centre. Against RC3.1's papers: the inner layers, the bottom, the drills and the silkscreen are the same but for dates and the
+  revision's name; the BOM differs in three lines, the upload placement file in J406, J901 and J902. A copy is in `build/rc3/release_copies/release_rc32_2026-12-24_2218`.

@@ -2,6 +2,14 @@ DroneChirp-TXR rev B: PLACEMENT CHECKS for JLCPCB's preview
 
 Bottom-side convention: the board file stores its back-side pads mirrored top-bottom (checked on LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm), as jlc_rotation.BOTTOM_STORED_X_MIRRORED = False assumes.
 
+MOVED in the upload CPL to where JLCPCB's library puts the part's origin (their drawing's zero is not ours;
+FOOTPRINT_CHECK.txt's 'datum').  In the preview each should sit squarely on its pads.  If one sits off them
+by about the same distance the other way, their library has changed: say so.
+
+  J406   top    C133065    JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon moved (-0.000, -0.176) mm (x right, y up)
+  J901   top    C133065    JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon moved (-0.176, +0.000) mm (x right, y up)
+  J902   top    C133065    JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon moved (-0.000, -0.176) mm (x right, y up)
+
 NO LAND DRAWING at JLCPCB (EasyEDA holds none for the code): nothing here can compute these; the preview
 decides their rotation and position.  Check each against the board's silkscreen and pin-1 mark:
 
@@ -50,8 +58,8 @@ Not yet seen right in a preview:
       value HD3SS3212; predicted correction 270, from the top-side fit at 90 deg, 20 pads by number, worst 0.01 mm; the other side's fit says the same
   U751, U851, U752, U852         C2869734     SOT-363_SC-70-6
       value LM66100; predicted correction 270, from the top-side fit at 90 deg, 6 pads by number, worst 0.26 mm; the other side's fit says the same
-  U903, U906                     C880333      VSSOP-8_3x3mm_P0.65mm
-      value TCA4307; predicted correction 270, from the bottom-side fit at 90 deg, 8 pads by number, worst 0.09 mm
+  U903, U906                     C1855780     VSSOP-8_3x3mm_P0.65mm
+      value TCA9511A; predicted correction 270, from the bottom-side fit at 90 deg, 8 pads by number, worst 0.09 mm
   U904, U905                     C50714       SOT-363_SC-70-6
       value 74LVC2G17; predicted correction 180, from the bottom-side fit at 180 deg, 6 pads by number, worst 0.06 mm
   U907, U402, U415, U902         C19829631    SOT-353_SC-70-5
@@ -65,7 +73,7 @@ Not yet seen right in a preview:
   FL2201, FL3201                 C2683448     MiniCircuits_GE0805C_PL-429
       value LFCG-1200+; correction 0 (predicted): LFCG-1200+ on MiniCircuits_GE0805C_PL-429 (DroneChirp-TXR): JLCPCB's FILTER-SMD_8P drawing numbers the lands as the data sheet does (RF IN 8, RF OUT 4
   FL2301, FL2302, FL2303, FL3301 C3283682     RF360_SMD1713-10P_1.7x1.3mm
-      value B8666; predicted correction 0, from the top-side fit at 0 deg, 4 pads by number, worst 0.22 mm
+      value B8666; predicted correction 0, from the top-side fit at 0 deg, 4 pads by number, worst 0.04 mm
   FL2304, FL2403, FL3304, FL3403 C4989717     MiniCircuits_GE0805C_PL-429
       value LFCG-1800+; correction 0 (predicted): LFCG-1800+ on MiniCircuits_GE0805C_PL-429 (DroneChirp-TXR): JLCPCB's FILTER-SMD_8P drawing numbers the lands as the data sheet does (RF IN 8, RF OUT 4
   FL2401, FL2402, FL3401, FL3402 C4989879     MiniCircuits_JV1210C_PL-307

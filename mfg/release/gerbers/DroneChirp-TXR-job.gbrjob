@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "10.0.7"
     },
-    "CreationDate": "2026-12-24T21:28:44-08:00"
+    "CreationDate": "2026-12-24T22:14:13-08:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "DroneChirp-TXR",
       "GUID": "44726f6e-6543-4686-9972-702d5458522e",
-      "Revision": "B RC3.1"
+      "Revision": "B RC3.2"
     },
     "Size": {
       "X": 80.1,

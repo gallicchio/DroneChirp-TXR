@@ -3,7 +3,7 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../hardware/DroneChirp-TXR.kicad_pcb
 BOM    release/DroneChirp-TXR_revB_bom.csv
-run    2026-12-24T21:32:38-08:00
+run    2026-12-24T22:17:51-08:00
 995 footprint(s) placed, 3174 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              91 placement(s)
@@ -69,15 +69,14 @@ run    2026-12-24T21:32:38-08:00
   ok C88980      L_0603_1608Metric                            L0603              1 placement(s)
   ok C85833      L_0603_1608Metric                            L0603              10 placement(s)
   !! C29788849   MiniCircuits_GE0805C_PL-429                  FILTER-SMD_8P-L2.0 2 placement(s)
-       land  worst pad-centre miss 0.184 mm (pad 1) at 0 deg, 8 pad(s) matched by position
+       land  worst pad-centre miss 0.184 mm (pad 7) at 0 deg, 8 pad(s) matched by position: Mini-Circuits' PL-429 has ground lands 0.98 mm long (0.40-1.38 out), JLCPCB's drawing 0.70 (0.35-1.05); terminal 0.33-0.63
        names the land pattern fits to 0.184 mm but the two libraries number the pins differently -- by name the worst miss is 1.03 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
   !! C2683448    MiniCircuits_GE0805C_PL-429                  FILTER-SMD_8P-L2.0 2 placement(s)
-       land  worst pad-centre miss 0.184 mm (pad 1) at 0 deg, 8 pad(s) matched by position
+       land  worst pad-centre miss 0.184 mm (pad 7) at 0 deg, 8 pad(s) matched by position: Mini-Circuits' PL-429 has ground lands 0.98 mm long (0.40-1.38 out), JLCPCB's drawing 0.70 (0.35-1.05); terminal 0.33-0.63
        names the land pattern fits to 0.184 mm but the two libraries number the pins differently -- by name the worst miss is 1.03 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
-  !! C3283682    RF360_SMD1713-10P_1.7x1.3mm                  FILTER-SMD_10P-L1. 6 placement(s)
-       land  worst pad-centre miss 0.222 mm (pad 9) at 0 deg, 4 pad(s) matched by name
+  ok C3283682    RF360_SMD1713-10P_1.7x1.3mm                  FILTER-SMD_10P-L1. 6 placement(s)
   !! C4989717    MiniCircuits_GE0805C_PL-429                  FILTER-SMD_8P-L2.0 4 placement(s)
-       land  worst pad-centre miss 0.184 mm (pad 1) at 0 deg, 8 pad(s) matched by position
+       land  worst pad-centre miss 0.184 mm (pad 7) at 0 deg, 8 pad(s) matched by position: Mini-Circuits' PL-429 has ground lands 0.98 mm long (0.40-1.38 out), JLCPCB's drawing 0.70 (0.35-1.05); terminal 0.33-0.63
        names the land pattern fits to 0.184 mm but the two libraries number the pins differently -- by name the worst miss is 1.03 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
   !! C4989879    MiniCircuits_JV1210C_PL-307                  FILTER-SMD_4P-L3.2 4 placement(s)
        names the land pattern fits to 0.025 mm but the two libraries number the pins differently -- by name the worst miss is 2.00 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
@@ -87,12 +86,13 @@ run    2026-12-24T21:32:38-08:00
   !! C496551     SMA_BWSMA-KWE-Z001                           SMA-TH_BWSMA-KWE-Z 8 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
   !! C3174373    MMCX_Samtec_MMCX-J-P-H-ST-SM1_Vertical       CONN-SMD_L3.5-W3.5 5 placement(s) bottom
-       land  worst pad-centre miss 0.283 mm (pad 3) at 0 deg, 5 pad(s) matched by position
+       land  worst pad-centre miss 0.284 mm (pad 1) at 0 deg, 5 pad(s) matched by position: our corner lands are polygons and this is their anchor, not their middle: Samtec's land is 0.68-1.98 mm out, JLCPCB's 0.85-1.95, the leg 0.93-1.73
        names the land pattern fits to 0.283 mm but the two libraries number the pins differently -- by name the worst miss is 1.00 mm at pad 2.  Placement is fine; the NET on each pin is the thing to look at
   !! C5137198    MMCX_BWMMCX-KE_Vertical                      SMA-TH_BWMMCX-KE   5 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 0.88 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
   !! C133065     JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizon CONN-TH_SM06B-GHS- 3 placement(s)
-       shape the fit puts their origin (+0.000, -0.176) mm from ours, but on part of the pads only: with all of them a land is 0.15 mm off, so the two drawings differ in shape and the CPL is NOT moved (each library's origin taken as the body's centre)
+       land  worst pad-centre miss 0.150 mm (pad 7) at 0 deg, 6 pad(s) matched by name: the six leads fit to 0.001 mm; the two tabs' lands are 2.7 mm long here and 2.8 in their drawing, 0.15 mm apart along the tab
+       datum their origin sits at (+0.000, -0.176) mm in our footprint; the JLCPCB CPL is moved there
   ok C91630      L_0603_1608Metric                            IND-SMD_L1.6-W0.8- 2 placement(s)
   ok C6584860    L_0603_1608Metric                            IND-SMD_L1.6-W0.8- 2 placement(s)
   ok C5788432    L_0603_1608Metric                            IND-SMD_L1.7-W1.0- 2 placement(s)
@@ -125,6 +125,7 @@ run    2026-12-24T21:32:38-08:00
   ok C2048575    L_0402_1005Metric                            IND-SMD_L1.0-W0.6  4 placement(s)
   ok C2042966    L_0603_1608Metric                            IND-SMD_L1.7-W1.0  4 placement(s)
   !! C458219     SOT-223-3_TabPin2                            SOT-223-3_L6.5-W3. 4 placement(s) bottom
+       land  worst pad-centre miss 0.180 mm (pad 4) at 180 deg, 3 pad(s) matched by name: their tab's land is 0.36 mm nearer the leads than KiCad's: with the body centred, leads and tab share it, 0.18 mm each along 2 mm lands
        shape the fit puts their origin (-0.179, -0.001) mm from ours, but on part of the pads only: with all of them a land is 0.36 mm off, so the two drawings differ in shape and the CPL is NOT moved (each library's origin taken as the body's centre)
   ok C83571      SOT-363_SC-70-6                              SOT-363_L2.0-W1.3- 2 placement(s) bottom
   ok C22808      R_0603_1608Metric                            R0603              1 placement(s)
@@ -160,9 +161,9 @@ run    2026-12-24T21:32:38-08:00
   ok C2998146    R_0402_1005Metric                            R0402              2 placement(s)
   ok C25130      R_0402_1005Metric                            R0402              2 placement(s)
   ok C25130      R_0402_1005Metric                            R0402              6 placement(s) bottom
-  ok C852560     R_0402_1005Metric                            R0402              4 placement(s)
-  ok C852560     R_0402_1005Metric                            R0402              8 placement(s) bottom
-  ok C326601     R_0402_1005Metric                            R0402              2 placement(s)
+  ok C2693057    R_0402_1005Metric                            R0402              4 placement(s)
+  ok C2693057    R_0402_1005Metric                            R0402              8 placement(s) bottom
+  ok C478869     R_0402_1005Metric                            R0402              2 placement(s)
   ok C861155     R_0603_1608Metric                            R0603              1 placement(s) bottom
   ok C25105      R_0402_1005Metric                            R0402              2 placement(s)
   ok C137210     R_1206_3216Metric                            R1206              1 placement(s)
@@ -195,14 +196,14 @@ run    2026-12-24T21:32:38-08:00
   ok C514318     QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm      LFCSP-16_L3.0-W3.0 1 placement(s)
   ok C2985730    VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm       VQFN-16_L3.0-W3.0- 1 placement(s)
   !! C38204      SOT-23-5                                     SOT-23-5_L3.0-W1.7 1 placement(s) bottom
-       land  worst pad-centre miss 0.196 mm (pad 4) at 180 deg, 5 pad(s) matched by name
+       land  worst pad-centre miss 0.196 mm (pad 4) at 180 deg, 5 pad(s) matched by name: their land 0.75-1.85 mm out, KiCad's 0.48-1.80, the lead's foot about 0.9-1.4: on both
   ok C206813     LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm        QFN-16_L3.0-W3.0-P 2 placement(s)
   ok C206813     LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm        QFN-16_L3.0-W3.0-P 2 placement(s) bottom
   ok C398358     SOT-23-5                                     SOT-23-5_L3.0-W1.7 1 placement(s) bottom
   !! C603398     QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm      QFN-16_L3.0-W3.0-P 4 placement(s)
-       land  worst pad-centre miss 0.195 mm (pad 2) at 90 deg, 16 pad(s) matched by name
+       land  worst pad-centre miss 0.195 mm (pad 7) at 90 deg, 16 pad(s) matched by name: their land is 1.23-2.08 mm out, KiCad's 1.04-1.88, the terminal 1.1-1.5: on both
   !! C7832       SOT-353_SC-70-5                              SC-70-5_L2.1-W1.3- 6 placement(s)
-       land  worst pad-centre miss 0.316 mm (pad 4) at 180 deg, 5 pad(s) matched by name
+       land  worst pad-centre miss 0.316 mm (pad 4) at 180 deg, 5 pad(s) matched by name: their land 0.65-1.55 mm out, KiCad's 0.33-1.35, the lead's foot about 0.7-1.05: on both
   ok C470929     QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm          VQFN-24_L4.0-W4.0- 2 placement(s)
   !! C17553633   pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm      ?                  4 placement(s)
        nofp  no land pattern published for C17553633: confirm in the preview
@@ -228,17 +229,17 @@ run    2026-12-24T21:32:38-08:00
   ok C544517     Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_ DHVQFN-20_L4.5-W2. 2 placement(s)
   ok C544517     Texas_RKS0020A_VQFN-20-1EP_2.5x4.5mm_P0.5mm_ DHVQFN-20_L4.5-W2. 2 placement(s) bottom
   !! C55266      SOT-23-6                                     SOT-23-6_L2.9-W1.6 2 placement(s)
-       land  worst pad-centre miss 0.213 mm (pad 1) at 180 deg, 6 pad(s) matched by name
+       land  worst pad-centre miss 0.214 mm (pad 1) at 180 deg, 6 pad(s) matched by name: their land 0.80-1.90 mm out, KiCad's 0.48-1.80, the lead's foot about 0.9-1.4: on both
   !! C2869734    SOT-363_SC-70-6                              SC-70-6_L2.0-W1.3- 2 placement(s)
-       land  worst pad-centre miss 0.262 mm (pad 1) at 90 deg, 6 pad(s) matched by name
+       land  worst pad-centre miss 0.262 mm (pad 6) at 90 deg, 6 pad(s) matched by name: their land 0.68-1.53 mm out, KiCad's 0.33-1.35, the lead's foot about 0.7-1.05: on both
   !! C2869734    SOT-363_SC-70-6                              SC-70-6_L2.0-W1.3- 2 placement(s) bottom
-       land  worst pad-centre miss 0.262 mm (pad 1) at 90 deg, 6 pad(s) matched by name
+       land  worst pad-centre miss 0.262 mm (pad 6) at 90 deg, 6 pad(s) matched by name: their land 0.68-1.53 mm out, KiCad's 0.33-1.35, the lead's foot about 0.7-1.05: on both
   ok C186700     SOT-23-5                                     TSOT-23-5_L2.9-W1. 1 placement(s)
-  ok C880333     VSSOP-8_3x3mm_P0.65mm                        VSSOP-8_L3.0-W3.0- 2 placement(s) bottom
+  ok C1855780    VSSOP-8_3x3mm_P0.65mm                        VSSOP-8_L3.0-W3.0- 2 placement(s) bottom
   ok C50714      SOT-363_SC-70-6                              SOT-363_L2.0-W1.3- 2 placement(s) bottom
 
-worth a look: land x11, names x7, nofp x9, pads x1, shape x2
-  land  a pad centre out by less than half a millimetre
+worth a look: datum x1, land x12, names x7, nofp x9, pads x1, shape x1
+  land  a pad centre more than 0.15 mm from JLCPCB's drawing, explained (LAND_BY_DESIGN)
   datum the two libraries measure from different zeroes, and
         JLCPCB places THEIR zero where the CPL says: the JLCPCB
         CPL is moved by it (make_fab.py), the native one not
