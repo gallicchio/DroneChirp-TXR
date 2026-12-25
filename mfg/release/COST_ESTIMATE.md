@@ -1,17 +1,17 @@
 # DroneChirp-TXR: what an order costs
 
-5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 19:36); `python3 mfg/cost_estimate.py`.
+5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 20:17); `python3 mfg/cost_estimate.py`.
 
 | | low | high |
 |---|---:|---:|
 | bare boards (6 layers, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1), 126 cm2, model) | $45 | $142 |
-| assembly fees (two sides, 136 Extended codes at $2.70, 2960 SMD pads and 169 through-hole joints a board) | $480 | $480 |
+| assembly fees (two sides, 136 Extended codes at $2.70, 2960 SMD pads and 65 through-hole joints a board) | $477 | $477 |
 | parts at JLCPCB (167 lines, attrition and minimum buys included) | $757 | $757 |
-| consigned parts (Digi-Key, one spare a line; 4 lines) and JLCPCB's consignment fee (2 %, at least $10) | $182 | $182 |
+| consigned parts (Digi-Key, one spare a line; 4 lines) and JLCPCB's consignment fee (2 %, at least $10) | $188 | $188 |
 | parts fitted by hand (the GNSS shield cans) | $8 | $8 |
-| duty (35 %) and shipping | $540 | $589 |
-| **total** | **$2013** | **$2158** |
-| per assembled board | $1007 | $1079 |
+| duty (35 %) and shipping | $542 | $590 |
+| **total** | **$2018** | **$2163** |
+| per assembled board | $1009 | $1081 |
 
 ## The parts that cost the most
 
@@ -33,14 +33,14 @@
 | C5220127 | TPS7A9401DSCR | TPS7A9401 | 3 | 6 | $2.367 | Extended | 5945 |
 | C2985730 | LMK1D1204RGTR | LMK1D1204 | 1 | 2 | $6.144 | Extended | 356 |
 
-**Holes:** 3,175 drilled in 126 cm2, 253,000 a square metre: JLCPCB charges extra above 150,000, an amount that only its quotation shows and that the bare boards' line above does not hold.
+**Holes:** 3,174 drilled in 126 cm2, 253,000 a square metre: JLCPCB charges extra above 150,000, an amount that only its quotation shows and that the bare boards' line above does not hold.
 
 ## Consigned parts (Digi-Key, to JLCPCB's warehouse)
 
 | MPN | a board | bought | unit | line | Digi-Key | seen |
 |---|---:|---:|---:|---:|---|---|
 | LFCV-1450+ | 4 | 9 | $7.81 | $70 | 3157-LFCV-1450+CT-ND | Digi-Key 4,902 at $7.81 (1; $7.49 at 50), its search page 2026-12-24.  Mini-Circuits direct about $6.25 |
-| ADL5904ACPZN-R7 | 4 | 9 | $6.58 | $59 | 505-ADL5904ACPZN-R7CT-ND | Digi-Key 25,049 at $6.58 (10-; $8.49 for 1-9), its search page 2026-12-24 |
+| ADL5904ACPZN-R7 | 4 | 10 | $6.58 | $66 | 505-ADL5904ACPZN-R7CT-ND | Digi-Key 25,049 at $6.58 (10-; $8.49 for 1-9), its search page 2026-12-24 |
 | B39162B8666L210 | 6 | 13 | $1.74 | $23 | B39162B8666L210CT-ND | Digi-Key 108 at $1.742 (10-; $2.14 for 1-9), its search page 2026-12-24 |
 | S0911-46R | 24 | 49 | $0.40 | $20 | 952-4312-1-ND | Digi-Key 59,165 at $0.402 (25; $0.368 at 100), its product page 2026-12-24 |
 
@@ -52,13 +52,13 @@ Each column is ordered as JLCPCB takes it: at least 2 assembled, the bare boards
 |---|---:|---:|---:|---:|
 | bare boards ordered / assembled | 5 / 2 | 5 / 2 | 5 / 5 | 20 / 20 |
 | bare boards (model) | $45-142 | $45-142 | $45-142 | $102-311 |
-| assembly fees | $480 | $480 | $508 | $646 |
+| assembly fees | $477 | $477 | $500 | $613 |
 | parts at JLCPCB | $757 | $757 | $1736 | $6309 |
-| consigned parts and fee | $182 | $182 | $415 | $1601 |
+| consigned parts and fee | $188 | $188 | $415 | $1601 |
 | parts fitted by hand | $8 | $8 | $21 | $82 |
-| duty (35 %) and shipping | $540-589 | $540-589 | $978-1027 | $3084-3172 |
-| **total** | **$2013-2158** | **$2013-2158** | **$3703-3848** | **$11824-12122** |
-| per assembled board | $1007-1079 | $1007-1079 | $741-770 | $591-606 |
+| duty (35 %) and shipping | $542-590 | $542-590 | $976-1024 | $3073-3161 |
+| **total** | **$2018-2163** | **$2018-2163** | **$3691-3837** | **$11780-12078** |
+| per assembled board | $1009-1081 | $1009-1081 | $738-767 | $589-604 |
 
 - short at JLCPCB for 5 wanted: C603398 NB7V52MMNHTBG (U201,U301,U710,U810): 17 in stock, 20 needed
 - short at JLCPCB for 20 wanted: C603398 NB7V52MMNHTBG (U201,U301,U710,U810): 17 in stock, 80 needed; C29788849 LFCG-360+ (FL2101,FL3101): 28 in stock, 40 needed; C4989717 LFCG-1800+ (FL2304,FL2403,FL3304,FL3403): 47 in stock, 80 needed; C17553633 PE42540G-Z (U206,U207,U306,U307): 27 in stock, 80 needed

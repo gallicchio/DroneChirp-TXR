@@ -5,7 +5,9 @@ linker script are not in them, and on 2026-12-24 two faults were found there by 
 itself, `build/firmware.elf`, instruction by instruction.
 
     make emu                (from firmware/) the group "hw", then most groups of ../test: about 40 s
-    make -C emu long        the other three groups: up to hours
+    make -C emu long        the other three groups, one after the other: hours
+    python3 emu/long.py EMU ELF JOBS_DIR -j 4 heater:t_limits heater:t_robustness:1 ...
+                            single tests or parts of one, side by side: closed_loop has 4 parts, robustness 6
     make -C emu faults      planted faults in the hardware layer, each to be caught
 
 | File | What it is |

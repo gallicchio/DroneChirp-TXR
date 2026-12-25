@@ -8,6 +8,10 @@ Rev B, 2026-11-23 (rev A 2026-11-22; docs/REVB.md lists what changed). A change 
 Pin numbers and directions are the SYZYGY specification's (Table 4, TXR-2); FPGA pins are Opal Kelly's pin list
 for the Brain-1 (`docs/research/SYZYGY_TXR_FACTS.md` section 2).
 
+**What the pod leaves of the port.** With the heaters at their cap it draws 1.81 A of the 2 A that SYZYGY allows on the 5 V pin (computed, not
+measured). The Brain-1's one transceiver port is Port B, so **a second transceiver pod, such as an SFP adapter, cannot share a Brain-1 with
+this one:** use a second Brain-1 or another host.
+
 | Pin | SYZYGY name | FPGA pin | Pod net (RC3) | Direction | Use | RC2.1's net on this pin |
 |---|---|---|---|---|---|---|
 | 1 | SCL | (SmartVIO controller, PS I2C) | `SZG_SCL` | carrier to pod | I2C: the pMCU's DNA and registers (pull-ups on the carrier) | the same |

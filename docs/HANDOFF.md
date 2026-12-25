@@ -3,21 +3,24 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 19:39)
+## 0. RESUME HERE (updated 2026-12-24 20:18)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
-**RC3 could be ordered; the owner decides.** Its copper is the frozen R1 (md5 20138fa784f4), not touched. On 2026-12-24 the order
+**RC3.1 is the one to order; the owner decides when.** It is RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
+yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)). `hardware/DroneChirp-TXR.kicad_pcb` has md5 **0041c4f7fab6dc9178ed0e6877ee4bbf**. RC3
+itself (20138fa784f4) stays in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw`. On 2026-12-24 the order
 papers, the parts list, the checks and the firmware were brought up to the group's new rules.
 [NEW_RULES_2026-12-24.md](NEW_RULES_2026-12-24.md) has a row for each of the 509 rules, with what was wrong at its top.
 
 - **Order papers:** remarks fit the form's 200 characters, no paste on unfitted parts, live stock asked at every release. Three new
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
-  (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); **the schematic still shows the old ones.**
-- **`mfg/release/` is the release of 2026-12-24 19:36,** every gate passed, parity included. Against the set of 2026-12-18 (kept in
-  `build/rc3/release_copies/`): the copper, mask, silkscreen, drill and placement files are the same but for their dates; the paste, the
-  BOM and the papers are new.
-- **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. Two to five
+  (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
+  run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
+- **`mfg/release/` is RC3.1's release of 2026-12-24 20:18,** every gate passed, parity included. Against RC3's papers of 19:36 (kept in
+  `build/rc3/release_copies/`): one drill hit less, the ground fill closed over it, and new counts and hashes. Mask, silkscreen, paste and
+  placement are the same but for their dates.
+- **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. **What to buy, how many and where is one page: [release_shopping_list.md](../mfg/release_shopping_list.md).** Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
 - **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
   there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
@@ -31,11 +34,8 @@ papers, the parts list, the checks and the firmware were brought up to the group
   and the unchanged host tests on top. Its limits are in its README: nothing analog, and the registers are as the manual describes them.
 
 **For the owner to decide** (also in the release notes, "Not ready to order"):
-1. *Order RC3?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.csv`).
-2. *Take the +5 V via under J302 out first?* It reaches 0.125 mm under the jack's grounded body, with solder mask between. A short there
-   would open F401: no heaters, the rest works. `build/rc3/viafix_2026-12-24/` holds the board without it: DRC 0/0/0, every release gate passes,
-   the +5 V drop grows by 0.1 mV at one load, no other net's copper changes except the ground pour that fills the hole. Recommendation: yes,
-   it costs nothing and nothing depends on it.
+1. *Order RC3.1?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
+2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 17 flip-flops are left at JLCPCB where two boards take 8.
 
 **Next, without a bench:**
 1. The three slow groups of tests on the emulated chip (`make -C firmware/emu long`: sensors and adc16 passed on 2026-12-24, heater takes hours).
@@ -43,7 +43,9 @@ papers, the parts list, the checks and the firmware were brought up to the group
 3. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):
-- the ordered values in the schematic: R153 10 k, FB401 0.05 ohm, the five part numbers;
+- the print at ANT A and ANT B: "3V DC OUT, USE DC BLOCK" in place of `3V OUT`, if there is room (not looked at);
+- a wider ground ring round H1 and H2 (7.5 mm), so that an M3 washer may go there. Until then: **no metal washer at H1 and H2**;
+- a second coat of ink under the flat jacks, as CostasLink-FMC does it;
 - a pin 1 mark at U505; a series resistor in SPI SCK and MOSI;
 - relief under the GNSS jacks' ESD diodes.
 

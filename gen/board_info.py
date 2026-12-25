@@ -148,6 +148,5 @@ if _REV.RC3:
         ("H1", "ISNS_5V"): _H, ("H1", "FC_RTS_OUT"): _H, ("H1", "S_FC_CTS"): _H, ("H1", "SNS_CML"): _H,
         ("H2", "SNS_SCL"): _H, ("H2", "+3V3_PLL"): _H, ("H2", "ISNS_PLL"): _H,
         ("J202", "R_GA"): _C, ("J202", "SNS_SDA"): _C, ("J302", "Net-(Q501-G)"): _C,
-        ("J302", "+5V"): "the via at (100.80, 78.50) lies 0.125 mm under the jack's rim: the owner decides (mfg/release_blockers.md); "
-                         "the two others stand 0.07 mm or more beside it",
+        ("J302", "+5V"): "beside the body by 0.07 mm or more: two vias (RC3's third, 0.125 mm under the rim, is out of RC3.1)",
     }

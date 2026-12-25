@@ -1,10 +1,10 @@
-DroneChirp-TXR rev B -- FABRICATION NOTES (rev B RC3 release candidate, 2026-12-18; order papers of 2026-12-24; awaiting Jason's review)
-Written 2026-12-24 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 20138fa784f4) and this folder's files.
+DroneChirp-TXR rev B -- FABRICATION NOTES (rev B RC3.1 release candidate, 2026-12-24: RC3 without one +5 V via under J302; awaiting the owner's order)
+Written 2026-12-24 by mfg/fab_notes.py from hardware/DroneChirp-TXR.kicad_pcb (md5 0041c4f7fab6) and this folder's files.
 Nothing is ordered or uploaded.
 
 JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as it was on 2026-12-24).
 A line marked >> is NOT JLCPCB's default: change it, and do not leave the default named on its right.
-A line marked !! waits on a person: see the end of these notes.  An indented field is a dialog the form raises there.
+An indented field is a dialog the form raises there.
 15 fields differ from JLCPCB's defaults.
 
   Upload
@@ -25,7 +25,7 @@ A line marked !! waits on a person: see the end of these notes.  An indented fie
   >> Material Type ...............................  FR4 TG170                     NOT the default FR4 TG135.  High-Tg: two lead-free reflow passes on a
                                                                                   multilayer board (JLCPCB's multilayer design guidelines, 2026-11-24)
   >> Surface Finish ..............................  ENIG                          NOT the default OSP.  flat pads for the 0.5 mm-pitch QFNs and the 0402 RF
-                                                                                  parts; 932 placements on two sides, 25 of them through-hole: OSP is used up by
+                                                                                  parts; 932 placements on two sides, 13 of them through-hole: OSP is used up by
                                                                                   each reflow and by the hand soldering
      Gold Thickness ..............................  1 U"                          appears under ENIG; 2 U" is for gold fingers and wearing contacts
   High-spec Options
@@ -72,7 +72,7 @@ A line marked !! waits on a person: see the end of these notes.  An indented fie
                                                                                   mm")
      Via Plating Method (only if the form shows it) .. Not Specified                 left as the form opens
   >> Min via hole size/diameter ..................  0.25mm/(0.35/0.4mm)           NOT the default 0.3mm/(0.4/0.45mm).  the board's smallest via is 0.25 mm drill
-                                                                                  in a 0.45 mm pad (2965 vias, 2 sizes).  Price: 0.25 mm hole in a 0.45 mm pad
+                                                                                  in a 0.45 mm pad (2964 vias, 2 sizes).  Price: 0.25 mm hole in a 0.45 mm pad
                                                                                   on 6 layers: no extra charge by JLCPCB's published rule (cart.jlcpcb.com/quote
                                                                                   and jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-01: "Additional
                                                                                   charges will apply when the via hole<0.3mm and the via diameter<=0.4mm"; "For
@@ -94,7 +94,7 @@ A line marked !! waits on a person: see the end of these notes.  An indented fie
      UL Marking ..................................  No
      Backdrill ...................................  No
      Humidity Indicator Card .....................  No
-  >> PCB Remark ..................................  "Fill and cap ALL 3069 plated holes of 0.25/0.3 mm, in pads too. Rails on top and bottom edges only: see PANEL_REQUEST.txt in the zip. Keep pads and mask of FL2301-FL2303, FL3301-FL3303 as drawn."
+  >> PCB Remark ..................................  "Fill and cap ALL 3068 plated holes of 0.25/0.3 mm, in pads too. Rails on top and bottom edges only: see PANEL_REQUEST.txt in the zip. Keep pads and mask of FL2301-FL2303, FL3301-FL3303 as drawn."
                                                                                   NOT the default none.  194 characters of the box's 200; paste the text between
                                                                                   the quotes, on one line
   PCB Assembly
@@ -114,7 +114,14 @@ A line marked !! waits on a person: see the end of these notes.  An indented fie
                                                                                   sides (the back has 268 parts)
      Stencil Storage .............................  No
      Fixture Storage .............................  No
-     Parts Selection .............................  By Customer (Self-Service)    the BOM is 171 lines, one per LCSC code
+     Parts Selection .............................  By Customer (Self-Service)    the BOM is 171 lines, one per LCSC code.  4 of the lines are SENT IN BY US
+                                                                                  (consigned: C3283682 B39162B8666L210, 6 a board, C4989879 LFCV-1450+, 4 a
+                                                                                  board, C3308714 S0911-46R, 24 a board, C206813 ADL5904ACPZN-R7, 4 a board).
+                                                                                  On the BOM page, after the upload, choose our own consigned stock for each of
+                                                                                  them, not JLCPCB's shelf: for one part JLCPCB does not mix the two (its
+                                                                                  consignment terms, read 2026-12-24).  The parts must have arrived and been
+                                                                                  booked in before the order is placed.  Accept no "do not place": all 171 lines
+                                                                                  must show as placed
   Advanced Options
      Bake Components .............................  No
      Photo Confirmation ..........................  No
@@ -142,7 +149,7 @@ THE BOARD AS READ (DroneChirp-TXR.kicad_pcb)
   outline: 80 x 161.5 mm (6 arcs, 9 cut-outs, 8 lines; not a plain rectangle).  The 9 cut-outs are drawn on Edge.Cuts, the narrowest 3 mm across: routed through
     the board, not plated
   copper layers: 6 (F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu); the file's nominal thickness 1.6 mm
-  vias: 2965: 2696 of 0.25 mm drill in a 0.45 mm pad; 269 of 0.3 mm drill in a 0.6 mm pad.  Smallest plated hole on the board: 0.25 mm.  Form option:
+  vias: 2964: 2695 of 0.25 mm drill in a 0.45 mm pad; 269 of 0.3 mm drill in a 0.6 mm pad.  Smallest plated hole on the board: 0.25 mm.  Form option:
     0.25mm/(0.35/0.4mm)
   via tenting in the file: front yes, back yes; vias with their own setting: 0
   via holes that cut a component pad's copper (pad shape against the drilled hole, either face, any net): 93 in ordinary pads,
@@ -252,7 +259,7 @@ THE BOARD AS READ (DroneChirp-TXR.kicad_pcb)
 IMPEDANCE TABLE (IMPEDANCE_TABLE.txt, the same text, is in DroneChirp-TXR_revB_gerbers.zip)
 
   Order: stack-up JLC06161H-7628, Impedance Control +-10%.  Written 2026-12-24 by mfg/fab_notes.py from
-    DroneChirp-TXR.kicad_pcb (md5 20138fa784f4), the design's stack table (sim/em_lib/stacks.py) and the released
+    DroneChirp-TXR.kicad_pcb (md5 0041c4f7fab6), the design's stack table (sim/em_lib/stacks.py) and the released
     project's net classes.  Lengths and widths in mm.
   
   Layers, top to bottom (1.5544 mm):
@@ -349,8 +356,8 @@ IMPEDANCE TABLE (IMPEDANCE_TABLE.txt, the same text, is in DroneChirp-TXR_revB_g
 
 PANEL REQUEST (PANEL_REQUEST.txt, the same text, is in DroneChirp-TXR_revB_gerbers.zip; the drawing is PANEL_REQUEST.png)
 
-  Board 80 x 161.5 mm, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1).  Positions in mm from the outline's top-left corner, x across, y down; the
-     drawing is PANEL_REQUEST.png.
+  Board 80 x 161.5 mm, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1).  Positions in mm from the outline's top-left corner, x across, y down.  A drawing
+     of the same is kept with the order papers.
 
   1. Process rails (5 mm) on the top edge (y = 0) and the bottom edge (y = 161.5) ONLY.  No rail on the other two edges.  Why: the top and bottom edges need a
      5.6 mm gap at most, the left and right edges 7.2 mm.
@@ -411,8 +418,10 @@ ACCEPTED FOR THIS RELEASE (stated here, not open; gen/board_info.ORDER["accepted
     coordinator, 2026-11-27); only the two 50 ohm rows are controlled;
 
 FOR A PERSON TO DECIDE OR CHECK BEFORE ORDERING (RELEASE_NOTES.md lists these with the rest)
-  - 3,175 holes in 126 cm2 are about 253,000 a square metre, and JLCPCB charges extra above 150,000: read the charge off its quotation;
-  - vias outside JLCPCB's filled-and-capped range (0.15-0.55 mm diameter, 0.2-0.5 mm hole): 0.3/0.6 mm;
+  - 3,174 holes in 126 cm2 are about 253,000 a square metre, and JLCPCB charges extra above 150,000: read the charge off its quotation;
+  - vias outside JLCPCB's filled-and-capped range (0.15-0.55 mm diameter, 0.2-0.5 mm hole): 269 of 0.3/0.6 mm.  The order asks for every via filled.  If
+    JLCPCB's engineer says that these cannot be, tented is good enough for them, but not for the 12 in component pads (C109.1 C134.1 C281.1 C482.1 C541.1
+    R201.1 R435.1 R459.1 R498.1 R516.1 R522.1 TP411.1): those must be filled, so do not agree to an open or a tented hole there;
   - 93 via holes cut component pads (THE BOARD AS READ lists them): the order fills and caps every via; look at those pads in JLCPCB's production file before
     confirming;
   - JLCPCB's production file shows the panel: check its rails are on the top and bottom edges only, the routed gaps (top 2 mm, bottom 5.6 mm) and no tab at a

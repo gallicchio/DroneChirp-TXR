@@ -1,6 +1,6 @@
 # DroneChirp-TXR rev B: is every part there? (2 assembled boards)
 
-JLCPCB's parts search, asked 2026-12-24 19:36 for all 171 lines (`python3 mfg/stock_check.py`; 164 answers were new).  "Needed" is with JLCPCB's attrition or its smallest purchase.  Thin: under 25 times what the boards use.
+JLCPCB's parts search, asked 2026-12-24 20:17 for all 171 lines (`python3 mfg/stock_check.py`; 0 answers were new).  "Needed" is with JLCPCB's attrition or its smallest purchase.  Thin: under 25 times what the boards use.
 
 | state | code | part | references | needed | in stock | what is done |
 |---|---|---|---|---:|---:|---|

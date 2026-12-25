@@ -1,6 +1,6 @@
 DroneChirp-TXR rev B -- PANEL REQUEST for JLCPCB (Edge Rails/Fiducials: Added by JLCPCB)
 
-Board 80 x 161.5 mm, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1).  Positions in mm from the outline's top-left corner, x across, y down; the drawing is PANEL_REQUEST.png.
+Board 80 x 161.5 mm, an 80 x 161.5 mm T (a 50 mm tongue over the Brain-1).  Positions in mm from the outline's top-left corner, x across, y down.  A drawing of the same is kept with the order papers.
 
 1. Process rails (5 mm) on the top edge (y = 0) and the bottom edge (y = 161.5) ONLY.  No rail on the other two edges.  Why: the top and bottom edges need a 5.6 mm gap at most, the left and right edges 7.2 mm.
 2. Routed gap between the board and the rail on the top edge (y = 0): at least 2 mm over the whole edge (nothing overhangs it).

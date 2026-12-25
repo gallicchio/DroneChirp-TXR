@@ -7675,3 +7675,24 @@ has every rule, with its evidence.
 - **2026-12-24 19:20, RC3's order does not wait for the Brain-1's lane skew** (BENCH_LANE_SKEW.md; A1 had said "before ordering", for RC2.1, whose lanes stood
   45 ps apart). RC3 is matched for zero, no result of the test changes its copper, and beyond +-73 ps the remedy is in the transceiver core.
   Reversible: the owner can still have it measured first.
+
+## 2026-12-24 20:18 - RC3.1: RC3 without the +5 V via under J302's grounded body (the owner's yes)
+
+- **The question,** put to the owner by the session that coordinates tonight's boards, 2026-12-24 at about 19:45: "Pod: may the agent take out the
+  +5 V via under the grounded body of jack J302, making a new release that replaces RC3 as the one to order?" **His answer:** "Yes and yes."
+  (the first yes is about the ECP5 board). It reached this repository through that session.
+- **What it covers:** this one via. Nothing is ordered, uploaded or pushed by it.
+- **The change:** the +5 V via at (100.80, 78.50) is gone, and the ground fills closed over the place. Compared item by item (every track, via, pad,
+  drawing and fill), nothing else in the copper differs. A control with the fills made again and nothing taken out changed nothing.
+- **The name is RC3.1,** as RC2.1 followed RC2. The silkscreen is not changed.
+- **The search for more such places** (`tools/under_metal.py`, now a gate): 25 metal faces of jacks, cans, clips and screw heads, against all copper of
+  other nets within 0.2 mm. No other via or track is as dangerous. One rule came out of it: **no metal washer at H1 and H2.** A plain M3 washer
+  is 7 mm wide, the ground ring 6.4 mm, and beyond it lie `ISNS_5V`, `+3V3_PLL` and five signals under solder mask only.
+- **RC3 stays as it was:** the frozen board in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw` (20138fa784f4), its papers of 2026-12-18 and of
+  2026-12-24 19:36 in `build/rc3/release_copies/`.
+- **2026-12-24 20:02, the schematic and the board file carry the ordered values** (text fields of 16 parts, `tools/fields_in_step.py`). Before, the BOM had
+  them and the schematic did not. After a redraw by `gen/schematic.py` run `python3 tools/fields_in_step.py --write` again.
+- **Installed at 20:13 and read back.** Rule check 0 violations, 0 open, 0 parity; board file 0041c4f7fab6dc9178ed0e6877ee4bbf. The +5 V copper drop at
+  the six loads is as before, but for +0.09 mV at the heaters' gate drive (36.8 mV of the 150 allowed; computed). The release passed parity and
+  its 11 gates at 20:18. Against the same papers made with the via in place, the files differ in the via's drill hit, the ground fill within 2 mm of
+  it (elsewhere under 0.000001 mm2 a layer, rounding), and the counts and hashes that follow.

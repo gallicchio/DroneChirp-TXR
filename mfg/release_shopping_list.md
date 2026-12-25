@@ -44,8 +44,12 @@ They are ours as soon as they are paid, and are used only for our assembly order
 |---|---|---|---:|---:|---:|---:|
 | S03-15100300R, Harwin, shield can 15 x 10 mm | SH701, SH702, SH801, SH802, clipped on by hand | 952-S03-15100300RCT-ND | 8 | **10** | $1.033 from 10 | 101,551 |
 
-Not to JLCPCB. For the first tests also: two DC blocks that fit the antenna jacks (MMCX), because about 3.2 V DC comes out of them. Whether
-the lab has them was not checked.
+Not to JLCPCB. For the first tests also (the whole list is in [BRINGUP](../docs/BRINGUP.md), "What to buy"):
+
+- **SMA DC blocks, at least six.** The antenna jacks ANT A and ANT B (J701, J801) are SMA, and about 3.2 V DC comes out of them;
+- MMCX plug to SMA leads for the ten test jacks, which are MMCX.
+
+Whether the lab has them was not checked.
 
 ## 4. When
 
