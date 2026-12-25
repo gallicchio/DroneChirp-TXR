@@ -102,7 +102,7 @@ def _in_own_pad(board, objs, out=print):
     """(Pod layout agent 15, 2026-12-08) A track whose two ends both lie on one pad of its own net joins nothing that
     pad does not, so when it meets another net it is removed: rt10's ground fan-out laid a 0.25 mm GND step from grid
     point (48.8, 106.4) to (48.6, 106.3), both on FL2301's 0.22 mm ground bar, whose round end overhung the bar 0.07 mm
-    from the B8666's pad 9 (the rule's 0.10).  Returns 1 if it removed one."""
+    from the B8666's pad 9 (the rule's 0.10 then; the land was redrawn for RC3.2).  Returns 1 if it removed one."""
     for a, b in (objs, objs[::-1]):
         if a.GetClass() != "PCB_TRACK":
             continue

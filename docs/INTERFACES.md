@@ -65,7 +65,7 @@ Prompts 41-42, docs/research/STORAGE_AND_F9P_LINK.md 3-4), all 3.3 V.**  The Bra
 
 - **The ZED-F9Ps:** their UART1 belongs to the Cube Orange and their UART2 to the RTK yaw link, so the pod reads each
   F9P on its unused Qwiic I2C port, one bus each, both F9Ps at their default 0x42 (nothing written to their flash),
-  100 kHz.  Each bus goes through a TI TCA4307 hot-swap buffer with stuck-bus recovery (TCA4307DGKR, C880333):
+  100 kHz.  Each bus goes through a TI hot-swap buffer (drawn as TCA4307; ordered as TCA9511ADGKR, C1855780, since RC3.2: the same pins and levels, but no stuck-bus recovery of its own, so if an F9P holds SDA low the FPGA's I2C master must clock SCL nine times, or the F9P is power-cycled):
   - VCC = VIO, which the DNA holds at 3.3 V, so no level-translating buffer is needed;
   - its IN side on the S lines (4.7 k up to VIO), its OUT side on the cable (4.7 k pull-ups footprinted, DNP: the
     SparkFun board's own and the F9P's do it); the recovery clocks OUT, the F9P's side;

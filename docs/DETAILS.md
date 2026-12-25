@@ -335,7 +335,7 @@ the stub section's dielectric loss the post-layout models added on 2026-11-26: 0
 | Holes | two M3 at the connector (SYZYGY), two M3 at the far end for a bracket |
 | pMCU | STM32G071: SYZYGY DNA, PLL and attenuator setup, band select, heater loops, telemetry on the SYZYGY I2C bus |
 | Recording | the Brain-1's own microSD (J4, on its underside at the edge opposite Port B) is its boot card too, so each card in the pile carries the boot image plus a recording partition (docs/research/STORAGE_AND_F9P_LINK.md 4).  The pod and its thermal cover sit at Port B, the Brain-1's other end, so they cannot block the slot (Opal Kelly's Brain-1 mechanical drawing); keep the slot reachable in the drone's mounting |
-| GNSS and autopilot links | round seven: each ZED-F9P's unused Qwiic I2C port on its own JST-GH 6 (J901, J902) through a TCA4307 hot-swap buffer, both F9Ps at 0x42, plus both TIMEPULSEs (S11, and S10 on RC3, S16 on RC2.1); the Cube Orange's TELEM2 on a Pixhawk-standard JST-GH 6 (J406, MAVLink 2) (docs/INTERFACES.md 1) |
+| GNSS and autopilot links | round seven: each ZED-F9P's unused Qwiic I2C port on its own JST-GH 6 (J901, J902) through a hot-swap buffer (TCA4307, ordered as TCA9511A), both F9Ps at 0x42, plus both TIMEPULSEs (S11, and S10 on RC3, S16 on RC2.1); the Cube Orange's TELEM2 on a Pixhawk-standard JST-GH 6 (J406, MAVLink 2) (docs/INTERFACES.md 1) |
 | Cost | **rev B, RC2:** $1,844-1,989 for 5 boards with 2 assembled, $922-994 an assembled board (`mfg/cost_estimate.py`, build/COST_ESTIMATE.md, 2026-11-27, six layers: bare boards $43-139 by the 6-layer model; R418 not yet priced, its LCSC number unconfirmed). Rev A was $680-710 an assembled board |
 
 ### Layout of this repository

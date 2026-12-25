@@ -866,8 +866,8 @@ def build(S):
              "/".join(sorted((sname(n_) for n_ in ("S_F9PA_SDA", "S_F9PA_SCL", "S_F9PB_SDA", "S_F9PB_SCL")),
                              key=lambda s_: int(s_[1:]))),
              sname("S_F9PA_SDA"), sname("S_F9PA_SCL"), sname("S_F9PB_SDA"), sname("S_F9PB_SCL")), cols=66, size=1.27)
-    note(X_SHARED + 215.0, 245.0, "TCA4307: TI hot-swappable I2C bus buffer with stuck-bus recovery, at VIO: IN to the S "
-         "lines, OUT to the cable (its recovery clocks OUT), enabled by the cable's 3.3 V through 10 k / 100 k, so it "
+    note(X_SHARED + 215.0, 245.0, "TCA4307, ordered as TCA9511ADGKR (the same pins, without its stuck-bus recovery): TI hot-swappable I2C bus buffer at VIO: IN to the S "
+         "lines, OUT to the cable, enabled by the cable's 3.3 V through 10 k / 100 k, so it "
          "joins the bus only while that F9P is powered; 4.7 k up to VIO on the S lines, 4.7 k DNP on the cable side "
          "(the SparkFun board's own pull-ups and the F9P's do it).  The READY pins are pulled up and not taken to the "
          "carrier (S17 stays free).", cols=66, size=1.27)

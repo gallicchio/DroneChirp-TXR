@@ -3,18 +3,20 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 21:35)
+## 0. RESUME HERE (updated 2026-12-24 22:06)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
-**RC3.1 is the one to order; the owner decides when.** It is RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
-yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)), and less the capacitor C424, left off the order. `hardware/DroneChirp-TXR.kicad_pcb` has md5 **d4d0d71b4683b4d394d508367e73f618**. RC3
+**RC3.2 is the one to order; the owner decides when. RC3 and RC3.1 must not be ordered:** their six B8666 filters (FL2301-FL2303, FL3301-FL3303) stand half
+off their pads, because the maker's 0.4625 mm to the rows' centres had been drawn as the distance to their outer edges. RC3.2 is RC3.1 with that land corrected and three oversold parts
+replaced ([DECISIONS](review/DECISIONS.md), the last entry); `hardware/DroneChirp-TXR.kicad_pcb` has md5 **2ff563d1fea3e4a2cf7f0f886edbbc6f**. RC3.1 was RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
+yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)), and less the capacitor C424, left off the order. Its md5 was d4d0d71b4683b4d394d508367e73f618. RC3
 itself (20138fa784f4) stays in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw`. On 2026-12-24 the order
 papers, the parts list, the checks and the firmware were brought up to the group's new rules.
 [NEW_RULES_2026-12-24.md](NEW_RULES_2026-12-24.md) has a row for each of the 509 rules, with what was wrong at its top.
 
 - **Order papers:** remarks fit the form's 200 characters, no paste on unfitted parts, live stock asked at every release. Three new
-  gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
+  gates hold this (`paste_check`, `order_notes`, `stock_check`). Ten part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
   run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
 - **`mfg/release/` is RC3.1's release of 2026-12-24 21:33,** all twelve gates passed, parity included (that of 20:41 again, with `plug_check` as a gate; the same order files but for dates). Against its first release of 20:18 (kept, with RC3's papers of 19:36, in
@@ -35,8 +37,8 @@ papers, the parts list, the checks and the firmware were brought up to the group
 - **After each new lock of the synthesizer the pattern may sit at another whole bit (267 ps) against PPS** (found by reading; [gateware](../gateware/README.md) 9, item 1). Do not re-lock between a calibration and the flight.
 
 **For the owner to decide** (also in the release notes, "Not ready to order"):
-1. *Order RC3.1?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
-2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 17 flip-flops are left at JLCPCB where two boards take 8.
+1. *Order RC3.2?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
+2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 16 flip-flops are left at JLCPCB where two boards take 8.
 
 **Next, without a bench:**
 1. Before the order: make the release again if it is older than a day (`python3 mfg/make_release.py`, 5 minutes). It asks the stock anew. Parity must hold first (`python3 tools/parity_check.py`).
@@ -45,7 +47,8 @@ papers, the parts list, the checks and the firmware were brought up to the group
 **For the next revision** (not worth a change of RC3):
 - 10 k to ground on BANK_A_IN and BANK_B_IN, which float at DC (BRINGUP 5.10a says whether it matters on this board);
 - C424 out from under the TELEM plug (then it can be fitted again);
-- the revision in the silkscreen: RC3 and RC3.1 look alike, told apart only by the missing via beside J302;
+- the revision in the silkscreen: RC3 to RC3.2 look alike, told apart by the via beside J302 and the pads of the six B8666;
+- the paste of D701, D702, D801, D802 at Infineon's 0.28 x 0.45 mm (ours is 0.28 x 0.38);
 - the print at ANT A and ANT B: "3V DC OUT, USE DC BLOCK" in place of `3V OUT`, if there is room (not looked at);
 - a wider ground ring round H1 and H2 (7.5 mm), so that an M3 washer may go there. Until then: **no metal washer at H1 and H2**;
 - a second coat of ink under the flat jacks, as CostasLink-FMC does it;

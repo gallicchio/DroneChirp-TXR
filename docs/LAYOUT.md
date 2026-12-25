@@ -1379,7 +1379,7 @@ is agent 23's. For the zt line:
   on In2 or In3 under them, fixed or listed; (c) a mask-dam sweep of every pad pair of different nets on each face
   (copper distance less both mask expansions), fail under 0.10 mm.
 - **Finish tools (15:30):** tools/rc3/mask_dams.py (item c): on x3's board 20 pairs under 0.10 mm, all J1's (Samtec QTH,
-  0.2 mm copper gaps, 0.0508 mm mask each side: 0.098 mm); the B8666s read 0.125 (agent 17's solder-mask-defined lands).
+  0.2 mm copper gaps, 0.0508 mm mask each side: 0.098 mm); the B8666s read 0.125 (agent 17's solder-mask-defined lands; 0.2 mm since RC3.2).
   **gen/board.py now sets J1's SMD pads' mask expansion to 0.04 mm (RC3): 0.12 mm dams, 0 under 0.10 on a test copy.**
   tools/rc3/analog_ref.py (item b): the coordinator's nets (REF_MON_AC, U416/U417's inputs Net-(U41x-AIN3), CML_SNS_A/B,
   FF_NTC_*; HEATn_I; VTUNE, Net-(U102-CPout), Net-(C122-Pad1)) on In2/In3 against rail copper on the facing layer.
@@ -1739,6 +1739,8 @@ is agent 23's. For the zt line:
   - What the "GND in pieces" was: the router's own view (it does not count fills). On a16_w1's finished board KiCad's
     DRC already had the FL lands joined (the F.Cu fill reaches them); KiCad's GND unconnected items on w1 are fill
     islands elsewhere: R202.2, C440.2, J802.2 with C837.2, C132.1 (for closure and the stitch step).
+- **(Corrected 2026-12-24, RC3.2: this whole item rests on a land drawn wrong. RF360's 0.4625 mm goes to the rows' centres, not to their outer edges; the gap
+  to the bars is 0.2 mm, and the pads, mask and paste are RF360's own again. docs/research/REVB_PARTS.md, section 4. The y values 0.3375 below are 0.4625.)**
 - **The B8666's mask dams, checked (the coordinator's question; 04:25):** can a solder bridge short ANT, CELL or GNSS
   to a ground bar at assembly?
   - **Measured on the plotted gerbers** (a17_web0, rc3_9's footprint; kicad-cli F.Cu/F.Mask/F.Paste, every flash at
@@ -2162,7 +2164,7 @@ is agent 23's. For the zt line:
     islands.
   - Fix: a planned GND web inside each B8666, six 0.15 mm F.Cu tracks under the mask. In footprint coordinates:
     - the middle line y 0 from x -0.25 to 0.35 (inside both bars);
-    - x -0.225 and x 0.225, each from y -0.3375 to 0.3375 (four lands onto the middle line);
+    - x -0.225 and x 0.225, each from y -0.3375 to 0.3375 (four lands onto the middle line; +-0.4625 since RC3.2);
     - x 0.675 from y -0.3375 to -0.06 (into bar 5).
     Each track clears pads 1, 4 and 9 by 0.20-0.25 mm (checked by hand against 0.15), and every other land it touches
     is GND.
@@ -4041,7 +4043,7 @@ after the repair. Seed 11 left THERM_N, U501A-+ (structural, below) and G1_INJP.
 
   The router had taken MQ round three sides of the mux and walled LOOP1_P in at pin 19, in every route.
 - LOOP1_P and LOOP1_N leave pins 19 and 18 as a pair, P turning east first and N below it;
-- each B8666's GNSS port to its termination, the part's own pads at 0.10 mm ("B8666 necks" in the rules);
+- each B8666's GNSS port to its termination, the part's own pads at 0.15 mm (0.10 until RC3.2, whose land needs no exception);
 - the reference buffer's VDD (U104 pin 5, +3V3_RF) to its 100 nF under it: a via 0.74 mm below the pin and a B.Cu
   stub into C133 (`revb_plan.u104_supply`). Its fan-out found no via spot there. The router's VAC_REF line then ran
   under the stub's end, and +3V3_RF was walled in at pin 5, even with nothing else routed.

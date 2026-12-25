@@ -7729,3 +7729,27 @@ Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this boa
   - *The release was made again at 21:33 with `plug_check` as its twelfth gate:* all passed, parity too. BOM, placements, copper, mask, paste and drills are the 20:41 ones but for
     their dates (compared file by file; the earlier one is in `build/rc3/release_copies/`).
   - *ECP5-2ADC-2DAC rev A's microSD* is no longer named as a hardware failure in three documents (that repository's b05b15d).
+
+## 2026-12-24 22:06 - RC3.2: the land under the six B8666 filters, and three oversold parts
+
+A fresh reader of the order's files, sent by the session that coordinates the evening, found that FL2301-FL2303 and FL3301-FL3303 stand half off their pads. It is so.
+**RC3.1 must not be ordered.**
+
+- **The fault.** RF360's drawing gives 0.4625 mm from the part's middle to the CENTRE of each row, in the package's view and in the land's. Since rev B our footprint had it as
+  the rows' outer edge: centres at 0.3375. The 0.0625 mm to the ground bars that followed looked like a tight land, and was mended with trimmed pads, smaller mask
+  openings, two DRC exceptions and a remark to JLCPCB. `footprint_check.py` had printed the miss against JLCPCB's own drawing, 0.222 mm, and passed.
+- **The change.** The land as drawn: rows 0.25 x 0.275 mm at +-0.4625, bars 0.6 and 0.5 x 0.25, 0.2 mm between them. No trimmed bar, mask or paste is kept: each was there for
+  the gap that did not exist. On the board 60 pads and the 73 track ends on them moved, and the zones were refilled: the ground on the top changed within 2.2 mm of the six
+  parts, elsewhere by under 0.001 mm2. Rule check 0 violations, 0 open, 0 parity, without the two exceptions. Board file md5 2ff563d1fea3e4a2cf7f0f886edbbc6f.
+- **What it does to row C** (`sim/as_laid_rows.py`, old land against new, 60 boards each; computed): the lines between neighbours are 0.25 mm shorter, the row's total line 30.8 mm in place of
+  31.5. Loss at worst -4.33 dB in place of -4.36 (1750-1875 MHz), -4.10 in place of -4.11 (650-1450 MHz); GNSS stop 23.64 dB in place of 23.66; 2.5-3.7 GHz 46.76 in place of 46.69. The EM-verified
+  bank was not solved again: the change is under a hundredth of a wavelength.
+- **Every other footprint drawn by hand was held against its maker's drawing as a picture** (PE42540, LFCG, LFCV-1450+, SAFFB1G56, HD3SS3212, ETC1-1-13, TMP117, ESD103, the Samtec plug and MMCX, the
+  Harwin clip and can): no centre is taken for an edge anywhere else. The SMA and the other MMCX meet JLCPCB's drawing to 0.000 mm. One small miss: the paste of the ESD103 is
+  0.28 x 0.38 mm where Infineon has 0.28 x 0.45; left for the next revision (the opening's area is 84 % of theirs).
+- **A miss over 0.15 mm now stops the release** unless a line in `LAND_BY_DESIGN` says why. Eleven pairs have a line. Proof that it can fail: RC3.1's board fails it, at C3283682.
+- **The JST GH plugs J406, J901, J902 are placed 0.176 mm further in** (the placement file only): JLCPCB's origin is there, and a limit of 0.15 mm had kept a tab's 0.1502 mm from being accepted.
+- **Three lines had more sold than there are.** Decided on their data sheets: RESI PTFR 16.9 k and 22 k 0.1 % (10 and 25 ppm/C against 25; 60 mW, under 1 mW used), a series already on this
+  board; and TI's TCA9511A for the TCA4307 at U903 and U906. Pins, supply, enable levels, undervoltage lock-out, precharge, offset and speed are the same in both sheets. It has no stuck-bus recovery, which this board does not need
+  to work: the FPGA's I2C master can clock SCL nine times.
+- **RC3 and RC3.1 stay as they were:** RC3 frozen in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18`; RC3.1's release in `build/rc3/release_copies/release_rc31_2026-12-24_2133` and at the git commit bfe0d38.
