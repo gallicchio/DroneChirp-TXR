@@ -73,6 +73,16 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 | ![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png) | ![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png) |
 | *Three ways to design a one-bit pattern, judged by what each telescope's front end and sampling fold into its band. For CHIME (row B, top), the design weighted by CHIME's own filter and sampling cuts the aliased power from -20 to -49 dB. For CHORD (row D, bottom), all three are near -70 dB.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
 
+## Before you connect a cable
+
+- **The antenna jacks are power supplies.** ANT A and ANT B (J701 and J801, printed `3V OUT`) give out about 3.2 V DC, up to 110-150 mA,
+  whenever the pod has 3.3 V, whatever the software does. They do so with the pod switched off too, if a powered GNSS receiver is on the
+  UBLOX jack beside them. **Put a DC block on the jack first,** before a generator, an analyzer, a network analyzer, an amplifier or a
+  load. Only an antenna made for 3 V goes on without one.
+- **The two transmit outputs and the test jacks take no power in,** and each input has a limit: rules 4 to 6 of
+  [docs/BRINGUP.md](docs/BRINGUP.md) and the tables of [docs/HARNESS.md](docs/HARNESS.md).
+- **The HEAT light means that the heaters may run, not that they do.** The underside can be at 100 C.
+
 ## Status
 
 **RC3 is routed, frozen and could be ordered (2026-12-24). Nothing has been ordered, built or measured.** It is a pass
