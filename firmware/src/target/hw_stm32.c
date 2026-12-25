@@ -220,6 +220,10 @@ static void pwm_init(void)
     TIM1->BDTR = TIM_BDTR_MOE;                     /* advanced timer: outputs need the main output enable */
     TIM1->EGR = TIM_EGR_UG;
     TIM1->CR1 = TIM_CR1_ARPE | TIM_CR1_CEN;
+    pin_speed(GPIOA, 8, 1);                        /* into 74LVC1G08s: 10 ns/V at most (speed 0: up to 38) */
+    pin_speed(GPIOA, 9, 1);
+    pin_speed(GPIOA, 10, 1);
+    pin_speed(GPIOA, 11, 1);
     pin_af(GPIOA, 8, 2);
     pin_af(GPIOA, 9, 2);
     pin_af(GPIOA, 10, 2);
@@ -467,8 +471,9 @@ void hw_init(void)
         if (i == PIN_PLL_CSB)
             continue;                              /* stays analog (released) until hw_spi_enable(1) */
         pin_mode(p->port, p->pin, MODE_OUT);
-        if (led || i == PIN_REF_FILTA || band)
-            pin_speed(p->port, p->pin, 0);         /* static lines; PC13-15 (3 mA RTC-domain pins): 2 MHz maximum */
+        /* speed 0 (2 MHz, edges up to 100 ns) for the static lines and PC13-15 (3 mA RTC-domain pins, 2 MHz maximum);
+         * speed 1 (15-30 ns, DS12232 table 53) for the rest: FF_EN and the latches go to inputs that want 10 ns/V */
+        pin_speed(p->port, p->pin, (led || i == PIN_REF_FILTA || band) ? 0 : 1);
     }
     hw_refbuf_sel(REFBUF_HIZ);
     pin_mode(GPIOD, 3, MODE_IN);                   /* MUXout: pull-down so an unpowered PLL reads unlocked */
@@ -476,7 +481,12 @@ void hw_init(void)
     pin_mode(GPIOA, 12, MODE_IN);                  /* TX_EN_3V3 (10 k pull-down on the board) */
     pin_mode(GPIOB, 11, MODE_IN);                  /* THERM_N (RC2.1: 10 k pull-up to +3V3; RC3: 2.2 k to HEAT_ARM) */
 
-    SPI2->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI;    /* mode 0, MSB first, PCLK / 2 = 8 MHz */
+    /* mode 0, MSB first, PCLK / 4 = 4 MHz.  About 134 mm of line and three inputs, near 30 pF: at OSPEEDR's reset
+     * value the clock's edges may take longer than its half period (found 2026-12-24); speed 1 gives 15-30 ns, slow
+     * against the line's 1 ns, so nothing rings and no series resistor is needed */
+    pin_speed(GPIOD, 1, 1);
+    pin_speed(GPIOB, 15, 1);
+    SPI2->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | (1u << SPI_CR1_BR_Pos);
     SPI2->CR2 = (7u << SPI_CR2_DS_Pos) | SPI_CR2_FRXTH;      /* 8-bit frames */
     hw_spi_enable(0);
 

@@ -28,8 +28,7 @@ The first target is CHORD, then CHIME, the low-frequency arrays and DSA-2000. A 
 | ![The pod's top side](docs/images/readme/pod_top.png) | ![The pod's bottom side](docs/images/readme/pod_bottom.png) |
 
 *Release candidate 2.1, the last fully routed board: 80 x 155.5 mm, six layers, 824 parts. It will not be ordered.
-RC3, 6 mm longer at the cold end (80 x 161.5 mm, the same six layers), replaces it, and these renders will be replaced
-once RC3 is routed. The tongue on the left plugs into the Brain-1. The two outputs, REF IN and PPS IN are on the far
+RC3, 6 mm longer at the cold end (80 x 161.5 mm, the same six layers), replaces it; these renders are not of it yet. The tongue on the left plugs into the Brain-1. The two outputs, REF IN and PPS IN are on the far
 edge, and the two GNSS inputs are on the long edges. Parts with no 3D model (the shield-can clips, the SAW and ceramic
 filters, the band switches) show as bare pads.*
 
@@ -59,7 +58,7 @@ Every number is a simulation or an estimate. No board has been built, so the mea
 | Power | within SYZYGY's 2 A a pin; the 3.3 V pin 1.6 A or less at full heat | at most 13.9 W: 5 V 1.81 A with 7.5 W of heater, 3.3 V 1.45 A with 2.48 W of heater (RC3; build/budget.json, 2026-12-09) | TBD |
 | First bending mode, cover on | 100 Hz or more (DECISIONS B7) | 131-175 Hz as built on RC3's 161.5 mm board and cover (`mech/modes.py`, docs/images/rc3/mech/modes_rc3.txt, 2026-12-09), **if the far-end lugs are fixed to the airframe with a stiffness of at least 100 kN/m per hole** (metal standoffs on a 3 mm aluminium bracket, for example: [HARNESS](docs/HARNESS.md), "Mounting"); without the lugs tied down, 54-92 Hz | TBD (the tap test, bring-up phase 7) |
 | Mass | none set | the board about 87 g ([BOARD_COMPARISON](docs/BOARD_COMPARISON.md), an estimate); RC3's cover and foam 67.6 g (`mech/check_cover.py`: docs/images/rc3/mech/check_cover_rc3.txt); about 220 g flying with the Brain-1 | TBD |
-| Cost | none set | $2,033-2,178 at JLCPCB for five boards with two assembled; $3,649-3,794 for five assembled, $11,300-11,598 for twenty (RC3's netlist rc3_11, JLCPCB's prices of 2026-12-18: build/COST_ESTIMATE.md) | n/a |
+| Cost | none set | $2,013-2,158 at JLCPCB for five boards with two assembled; $2,582-2,727 with three, $3,703-3,848 with five (computed 2026-12-24 from JLCPCB's prices of that day, the ordered parts of `gen/parts.py`) |
 
 Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
@@ -76,25 +75,16 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Status
 
-**RC3 is the board to be ordered, and it is being routed (2026-12-10).** It is a pass through the generator with a
-full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)).
-- Its plan (supply rails, transceiver lanes and hand-planned rows) is g9.2, installed 2026-12-10. Its plan test lays
-  every planned item with none refused and every supply rail whole, and passes the heater-temperature and
-  thermal-timing gates. Its voltage-drop gate fails only on +3V3_PLL (1.47 % against 1 % on the planned board); the
-  finish's widening step brings that rail to 0.777 % (the rehearsal finish, 2026-12-10).
-- The routing is being closed by rip-and-rework. The best board so far has 3 nets left in pieces by KiCad's count
-  (2026-12-10). A rehearsal of the finish on it is ahead of RC2.1 on most checks, and the release bar for the rest is
-  in [docs/review/DECISIONS.md](docs/review/DECISIONS.md).
-- RC3's timing drift on a hot day trails RC2.1's (4.17 against 3.42 ps, both within the 4.6 ps gate). The cause is one
-  heater transistor placed close to its loop's sensor. The next round moves it and re-routes, which the thermal model
-  puts at about 2.9 ps. [docs/HANDOFF.md](docs/HANDOFF.md) and [docs/LAYOUT.md](docs/LAYOUT.md) have the state and
-  the next steps.
-- Still to do: close the routing, then the finish (ground stitching, the lane match, silk, the cover) and the gates
-  RC3 must pass. Progress is in [docs/LAYOUT.md](docs/LAYOUT.md).
+**RC3 is routed, frozen and could be ordered (2026-12-24). Nothing has been ordered, built or measured.** It is a pass
+through the generator with a full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)): 995 parts, 662 nets, none open.
+- Its JLCPCB package is in [mfg/release/](mfg/release/). Every gate that must pass before a release passes, and for each gate a
+  planted fault shows that it can fail ([RELEASE_NOTES.md](mfg/release/RELEASE_NOTES.md)).
+- [docs/NEW_RULES_2026-12-24.md](docs/NEW_RULES_2026-12-24.md) holds the board against the 509 rules that our other boards taught
+  between 2026-12-22 and 2026-12-24. The order's papers, the parts list and the firmware were changed after it; the copper was not.
+- The firmware and the gateware have run in simulations only.
+- What is open, and what only the owner can decide, is at the top of [docs/HANDOFF.md](docs/HANDOFF.md).
 
-Release candidate 2.1's JLCPCB package is in [mfg/release/](mfg/release/) and passes every release gate, but it will
-not be ordered. Nothing has been ordered, built or measured. First power will be 3.3 V alone with the cover off
-([docs/BRINGUP.md](docs/BRINGUP.md)).
+First power will be 3.3 V alone with the cover off ([docs/BRINGUP.md](docs/BRINGUP.md)).
 
 ## Read more
 

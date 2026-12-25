@@ -3,9 +3,42 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-22 23:52)
+## 0. RESUME HERE (updated 2026-12-24 18:34)
 
-### 0.0 The state now
+### 0.00 The pod on 2026-12-24: read this first
+
+**RC3 could be ordered; the owner decides.** Its copper is the frozen R1 (md5 20138fa784f4), not touched. On 2026-12-24 the order
+papers, the parts list, the checks and the firmware were brought up to the group's new rules.
+[NEW_RULES_2026-12-24.md](NEW_RULES_2026-12-24.md) has a row for each of the 509 rules, with what was wrong at its top.
+
+- **Order papers:** remarks fit the form's 200 characters, no paste on unfitted parts, live stock asked at every release. Three new
+  gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
+  (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); **the schematic still shows the old ones.**
+- **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. Two to five
+  weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
+- **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848.
+- **Firmware: four faults fixed** (never run on a chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
+  measuring, the fuse F401 against decision A11. Build it anew before loading: an older `firmware.bin` has them.
+
+**For the owner to decide:**
+1. *Order RC3?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.csv`).
+2. *Take the +5 V via under J302 out first?* It reaches 0.125 mm under the jack's grounded body, with solder mask between. A short there
+   would open F401: no heaters, the rest works. `build/rc3/viafix_2026-12-24/` holds the board without it: DRC 0/0/0, every release gate passes,
+   the +5 V drop grows by 0.1 mV at one load, no other net's copper changes except the ground pour that fills the hole. Recommendation: yes,
+   it costs nothing and nothing depends on it.
+
+**Next, without a bench:**
+1. A table of the slow chips' pins that a check reads: 204 of 1654 planted wiring faults still pass both netlist checks.
+2. The compiled firmware on an emulated board (BenchPower's `firmware/emu` has a Cortex-M core that runs M0+ code).
+3. A field solve of two neighbouring jacks in one window.
+4. A fresh reader for `BRINGUP.md`, the order's files and the corrections of this day.
+
+**For the next revision** (not worth a change of RC3):
+- the ordered values in the schematic: R153 10 k, FB401 0.05 ohm, the five part numbers;
+- a pin 1 mark at U505; a series resistor in SPI SCK and MOSI;
+- relief under the GNSS jacks' ESD diodes.
+
+### 0.0 The state on 2026-12-22
 
 - **The owner's focus is the pod:** whether to order RC3, to be decided in the week after 2026-12-22. It is fully routed
   (hardware/ re-measured on 2026-12-22: 0 nets, 0 links in pieces). mfg/release/RELEASE_NOTES.md lists what to do before
@@ -687,6 +720,8 @@ build/rc3/a22_pgids.txt was checked.*
       default build.
 
 ## 3. What is left before RC3 can be ordered, in order
+
+**Done by 2026-12-18:** the board is routed, finished and frozen. This section is the record of how; section 0.00 has what is left.
 
 1. **Close the routing** to 0 nets and 0 links in pieces by KiCad's count (`tools/rc3/kicad_pieces.py BOARD`).
    - Work only on the release line, zt (section 2).

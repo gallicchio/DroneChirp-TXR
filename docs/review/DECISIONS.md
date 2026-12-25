@@ -7644,3 +7644,11 @@ has every rule, with its evidence.
   land). With the real loads in the pin audit (+3V3 0.83 A at most beside the heaters) a carrier at SYZYGY's 3.135 V left
   the PE42540s 2.97 V, under the 3.0 V of their data sheet; the audit had reckoned with 0.35 A and no bead. Now 3.05 V. The
   audit's rails are RC3's since today: +5V from 4.35 V, +3V3 from 3.05 V.
+- **2026-12-24 18:34, firmware: the pins' speed.** `hw_stm32.c` never set OSPEEDR for SPI2 and TIM1, so SCK, MOSI and the heaters' PWM ran at
+  the reset value: 2 MHz at most, edges of up to 75 ns (10 pF) to 100 ns (50 pF) (DS12232 table 53), with SCK at 8 MHz, a half period of
+  62.5 ns. At the worst the LMX2572 and the PE43711s are never programmed. Now speed 1 (15-30 ns), SPI at 4 MHz, and every output that is
+  not a static line. `test_pin_modes.py` holds it: 14 failures on the old file, 0 on the new. DroneChirp-ECP5's copy has the same fault.
+- **2026-12-24 18:34, firmware: a TMP117 is watched while it runs.** Each of its three registers is read back every 3 s, and its Data_Ready flag.
+  A sensor that answers and has stopped measuring would have held its heater on; one whose EEPROM did not take had 192 C for a limit after
+  a restart of its own. The first version gave false alarms in the model: a conversion of 250 ms that ends between the look and the reading,
+  every time, is never seen. So the reading after a clear flag is left out. Four planted faults, four caught.
