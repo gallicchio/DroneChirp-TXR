@@ -185,6 +185,32 @@ static void t_restarted_wrong(void)
     CHECK(tmp117_valid(2));
 }
 
+static void t_one_bad_read(void)
+{
+    /* one register read back wrong, once: the sensor and its heater go on; the same bit wrong for good is acted on */
+    static const uint16_t bit[4] = { 0, 0x0400, 0x0100, 0x0020 };
+    sim_boot();
+    sim_run_ms(3000);
+    for (int ri = 1; ri < 4; ri++) {
+        tmp117m[1].flip_once[ri] = bit[ri];
+        int failed = 0;
+        for (int ms = 0; ms < 4000; ms += 10) {
+            sim_run_ms(10);
+            failed |= tmp117_failed(1);
+        }
+        CHECK_EQ(tmp117m[1].flip_once[ri], 0);      /* it was read */
+        CHECK(!failed);
+    }
+    tmp117m[1].tlow ^= 0x0020;
+    int failed = 0;
+    for (int ms = 0; ms < 4000; ms += 10) {
+        sim_run_ms(10);
+        failed |= tmp117_failed(1);
+    }
+    CHECK(failed);
+    CHECK_EQ(tmp117m[1].tlow, WANT_TLOW);
+}
+
 static void t_therm_n(void)
 {
     sim_boot();
@@ -269,6 +295,6 @@ static void t_cutoff_without_the_pmcu(void)
 }
 
 TESTS(tmp117_tests) = {
-    T(t_constants), T(t_fresh_sensors_programmed), T(t_partial_and_slow), T(t_absent_and_stuck), T(t_stopped), T(t_restarted_wrong), T(t_therm_n),
+    T(t_constants), T(t_fresh_sensors_programmed), T(t_partial_and_slow), T(t_absent_and_stuck), T(t_stopped), T(t_restarted_wrong), T(t_one_bad_read), T(t_therm_n),
     T(t_cutoff_without_the_pmcu), { 0, 0 },
 };
