@@ -3,7 +3,7 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 19:10)
+## 0. RESUME HERE (updated 2026-12-24 19:32)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
@@ -14,6 +14,10 @@ papers, the parts list, the checks and the firmware were brought up to the group
 - **Order papers:** remarks fit the form's 200 characters, no paste on unfitted parts, live stock asked at every release. Three new
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); **the schematic still shows the old ones.**
+- **`mfg/release/` is still the set of 2026-12-18 until its `RELEASE_NOTES.md` says "order papers of 2026-12-24". Do not order from the old
+  one:** it has paste on unfitted parts, remarks that do not fit the form, and the older part numbers. The release of today waits for the
+  parity gate (three shared files that DroneChirp-ECP5 has asked for and not yet copied). A dry run without that gate, 19:28: every
+  other gate passes.
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
 - **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five

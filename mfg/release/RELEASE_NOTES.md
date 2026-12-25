@@ -1,5 +1,8 @@
 # DroneChirp-TXR rev B release notes (rev B RC3 release candidate, 2026-12-18, awaiting Jason's review)
 
+**SUPERSEDED, do not order from this folder as it is (2026-12-24).** The order papers were corrected on 2026-12-24 and this folder is the set of
+2026-12-18: paste on 17 unfitted parts, remarks too long for the form, older part numbers. `python3 mfg/make_release.py` writes the new set over it.
+
 **Status: rev B RC3 release candidate, 2026-12-18, awaiting Jason's review.**  Nothing is ordered or uploaded.
 
 Made by `python3 mfg/make_release.py`.  **Not ready to order** until every item below is done:
