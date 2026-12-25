@@ -88,7 +88,7 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
 **RC3.1 is routed and could be ordered once its parts are bought (2026-12-24). Nothing has been ordered, built or measured.** RC3 was a pass
 through the generator with a full re-route ([docs/RC3_PLAN.md](docs/RC3_PLAN.md)): 995 parts, 662 nets, none open. RC3.1 is RC3 without one
-+5 V via that lay under a jack's grounded body.
++5 V via that lay under a jack's grounded body, and without one capacitor that stood under a cable's plug.
 - Its JLCPCB package is in [mfg/release/](mfg/release/). Every gate that must pass before a release passes, and for each gate a
   planted fault shows that it can fail ([RELEASE_NOTES.md](mfg/release/RELEASE_NOTES.md)).
 - [docs/NEW_RULES_2026-12-24.md](docs/NEW_RULES_2026-12-24.md) holds the board against the 509 rules that our other boards taught
