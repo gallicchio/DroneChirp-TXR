@@ -9,7 +9,7 @@ so no job from before then is still running. Every time below was read from `dat
 
 **RC3.2 is the one to order; the owner decides when. RC3 and RC3.1 must not be ordered:** their six B8666 filters (FL2301-FL2303, FL3301-FL3303) stand half
 off their pads, because the maker's 0.4625 mm to the rows' centres had been drawn as the distance to their outer edges. RC3.2 is RC3.1 with that land corrected and three oversold parts
-replaced ([DECISIONS](review/DECISIONS.md), the last entry); `hardware/DroneChirp-TXR.kicad_pcb` has md5 **2ff563d1fea3e4a2cf7f0f886edbbc6f**. RC3.1 was RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
+replaced ([DECISIONS](review/DECISIONS.md), the last entry); `hardware/DroneChirp-TXR.kicad_pcb` has md5 **a66364d76c1b31091885fb3f4e812636**. RC3.1 was RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
 yes, 2026-12-24; [DECISIONS](review/DECISIONS.md)), and less the capacitor C424, left off the order. Its md5 was d4d0d71b4683b4d394d508367e73f618. RC3
 itself (20138fa784f4) stays in `build/rc3/a24s/rc11/release/n2s517r1_2026-12-18/hw`. On 2026-12-24 the order
 papers, the parts list, the checks and the firmware were brought up to the group's new rules.
@@ -19,13 +19,14 @@ papers, the parts list, the checks and the firmware were brought up to the group
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Ten part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
   run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
-- **`mfg/release/` is RC3.1's release of 2026-12-24 21:33,** all twelve gates passed, parity included (that of 20:41 again, with `plug_check` as a gate; the same order files but for dates). Against its first release of 20:18 (kept, with RC3's papers of 19:36, in
-  `build/rc3/release_copies/`): C424 is off the BOM, the placement file and the paste, because it stands under the mated TELEM plug. The copper is the same.
+- **`mfg/release/` is RC3.2's release of 2026-12-24 (its own notes have the minute),** all twelve gates passed, parity included. Against RC3.1's of 21:33 (kept in
+  `build/rc3/release_copies/release_rc31_2026-12-24_2133`, with the earlier ones) it differs in: the top copper, mask and paste at the six B8666; three part codes on the BOM; the places of J406, J901 and
+  J902 in the upload placement file, 0.176 mm; dates. C424 stays off the BOM, the placement file and the paste, because it stands under the mated TELEM plug.
 - **The synthesizer's loop was computed 2 pi too strong; the firmware's pump is set anew** (computed: 80 kHz, 156 fs at the flight's 125 MHz; no part changed).
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. **What to buy, how many and where is one page: [release_shopping_list.md](../mfg/release_shopping_list.md).** Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
-- **Price, computed on 2026-12-24 20:40** (5 bare boards): 2 assembled $2018 to $2163, 5 $3691 to $3836; at 18:35 three came to $2582 to $2727. For five
-  there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
+- **Price, computed on 2026-12-24 22:16** (5 bare boards): 2 assembled $1994 to $2139, 3 $2553 to $2698, 5 $3669 to $3814. For five
+  there are too few flip-flops at JLCPCB (C603398: 16 free, 4 a board): four boards at most, and none left for the ECP5.
 - **`BRINGUP.md` was still RC2.1's in a dozen places, found by a fresh reader and corrected** against the netlist. The one that could cost an
   instrument: ANT A and B give out 3.2 V DC all the time, and the steps put a VNA on them with no DC block. Good boards would have failed
   6.5 (gain 59.1 dB, not 62.5), 1.1 (lane match), 2.2a, 2.6 and 4.1.

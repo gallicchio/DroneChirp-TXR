@@ -7740,7 +7740,7 @@ A fresh reader of the order's files, sent by the session that coordinates the ev
   openings, two DRC exceptions and a remark to JLCPCB. `footprint_check.py` had printed the miss against JLCPCB's own drawing, 0.222 mm, and passed.
 - **The change.** The land as drawn: rows 0.25 x 0.275 mm at +-0.4625, bars 0.6 and 0.5 x 0.25, 0.2 mm between them. No trimmed bar, mask or paste is kept: each was there for
   the gap that did not exist. On the board 60 pads and the 73 track ends on them moved, and the zones were refilled: the ground on the top changed within 2.2 mm of the six
-  parts, elsewhere by under 0.001 mm2. Rule check 0 violations, 0 open, 0 parity, without the two exceptions. Board file md5 2ff563d1fea3e4a2cf7f0f886edbbc6f.
+  parts, elsewhere by under 0.001 mm2. Rule check 0 violations, 0 open, 0 parity, without the two exceptions. Board file md5 a66364d76c1b31091885fb3f4e812636.
 - **What it does to row C** (`sim/as_laid_rows.py`, old land against new, 60 boards each; computed): the lines between neighbours are 0.25 mm shorter, the row's total line 30.8 mm in place of
   31.5. Loss at worst -4.33 dB in place of -4.36 (1750-1875 MHz), -4.10 in place of -4.11 (650-1450 MHz); GNSS stop 23.64 dB in place of 23.66; 2.5-3.7 GHz 46.76 in place of 46.69. The EM-verified
   bank was not solved again: the change is under a hundredth of a wavelength.

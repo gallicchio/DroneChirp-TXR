@@ -139817,7 +139817,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TCA4307"
+		(property "Value" "TCA9511A"
 			(at 0 -2.45 180)
 			(layer "B.Fab")
 			(uuid "e3de49ef-2cf5-4220-9b0e-6a84eb26a0bf")
@@ -163759,7 +163759,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TCA4307"
+		(property "Value" "TCA9511A"
 			(at 0 -2.45 180)
 			(layer "B.Fab")
 			(uuid "d6b384d8-71f0-4c1e-b1c3-a13915f1858a")
