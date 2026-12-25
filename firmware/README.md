@@ -404,9 +404,9 @@ and puts the 3.9 kHz ripple at 12 µA. The closed-loop test's plant runs the sam
 | Test | What | Result |
 |---|---|---|
 | `tools/band_table.py --check` | `test/gen/band_table.h` still matches `gen/bank.py`, and `gen/bank.py` agrees with the PE42540 data sheet | passes |
-| `test/unit_tests` (C, ASan + UBSan) | the firmware's portable sources on `test/sim.c` (fake `board.h` with chip models) and `test/i2c_slave_model.c` (the STM32 I2C slave peripheral, driving the real `szg_i2c_isr()`) | 15,992 checks, 0 failures |
-| `test_lmx2572_words.py` | parses `src/gen/lmx2572_regs.h`, replays the words on a register model, decodes the fields | 1,430 checks, 0 failures |
-| `emu/` ([README](emu/README.md)) | **the compiled `firmware.elf`, instruction by instruction, on an emulated STM32G071** whose pins stand on KiCad's nets: resets, the watchdog, the bootloader, the flash, the bus, and the same test files as `test/unit_tests` | 80 checks of its own and 36,017 of the host tests, 0 failures; 41 planted faults caught (2026-12-24) |
+| `test/unit_tests` (C, ASan + UBSan) | the firmware's portable sources on `test/sim.c` (fake `board.h` with chip models) and `test/i2c_slave_model.c` (the STM32 I2C slave peripheral, driving the real `szg_i2c_isr()`) | 44,316 checks, 0 failures (2026-12-24) |
+| `test_lmx2572_words.py` | parses `src/gen/lmx2572_regs.h`, replays the words on a register model, decodes the fields | 1,584 checks, 0 failures (2026-12-24) |
+| `emu/` ([README](emu/README.md)) | **the compiled `firmware.elf`, instruction by instruction, on an emulated STM32G071** whose pins stand on KiCad's nets: resets, the watchdog, the bootloader, the flash, the bus, and the same test files as `test/unit_tests` | 80 checks of its own and 36,017 of the host tests, 0 failures; 41 planted faults caught; the three slow groups (heater, sensors, adc16) passed too, once (2026-12-24, [emu/README](emu/README.md)) |
 | `run_smartvio.py` | **Opal Kelly's `smartvio-brain.cpp` and `syzygy.c`, unmodified** (`test/vendor/brain-tools`, MIT), linked with `test/smartvio_shim.c` | all 24 checks pass |
 
 The `smartvio_shim.c` link wraps `open`/`ioctl`/`read`/`write`, so the Brain-1's own SmartVIO code talks i2c-dev

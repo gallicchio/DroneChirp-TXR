@@ -37,4 +37,17 @@ switched off and on, and TXDR keeps its byte after a NACK.
 **What the first run found (2026-12-24):** the LOCK LED flickered during "identify" (written twice in each round of the main loop;
 fixed). A round of the main loop takes up to 3.4 ms (64-bit divisions in the ADC's arithmetic), not about 1 ms as `app.h` said; one scan
 of the ADC takes 3.8 ms, so nothing is lost. While the calibration is saved, everything stops for 24 ms, and the SYZYGY
-bus is held for as long if the host asks then. The stack uses 552 bytes.
+bus is held for as long if the host asks then. The stack uses 552 bytes
+in the chip's own tests and in the heater's, 648 at most in the others.
+
+**What has run (2026-12-24).** `make emu` on the committed firmware of 21:00: 80 checks of its own and 36,017 of the host tests, 0 failures. The slow groups, once
+each, all passed: sensors, adc16, and every test of heater.
+
+| Test of heater | Checks | The program |
+|---|---:|---|
+| t_power_up_default, t_setpoint, t_ready_to_map | 28, 53, 2401 | the build of 19:23 |
+| t_closed_loop, parts 1 to 4 | 10, 10, 10, 17 | the build of 19:23 |
+| t_robustness, parts 1 to 6 | 5 each | the build of 19:23 |
+| t_limits, t_fuse_cap | 2408, 23 | the committed one of 21:00 (before that also the build of 19:23) |
+
+Between the two builds only the synthesizer's table of register words changed (its pump current). Running all of heater takes about 6 hours of one core.

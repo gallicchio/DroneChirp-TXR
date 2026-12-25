@@ -3,7 +3,7 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 20:41)
+## 0. RESUME HERE (updated 2026-12-24 21:20)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
@@ -31,16 +31,16 @@ papers, the parts list, the checks and the firmware were brought up to the group
   measuring, one misread sensor register that put a heater out for 2 s, the fuse F401 against decision A11, a byte left over after a refused I2C transfer, the ADC's DMA request, the LOCK LED in
   "identify". Build it anew before loading: an older `firmware.bin` has them.
 - **The compiled firmware runs on an emulated STM32G071** (`firmware/emu/`, in `make test`), with its pins on the nets of KiCad's netlist
-  and the unchanged host tests on top. Its limits are in its README: nothing analog, and the registers are as the manual describes them.
+  and the unchanged host tests on top. All of them passed there, the slow heater tests too, once ([table](../firmware/emu/README.md)). Its limits are in its README: nothing analog, and the registers are as the manual describes them.
+- **After each new lock of the synthesizer the pattern may sit at another whole bit (267 ps) against PPS** (found by reading; [gateware](../gateware/README.md) 9, item 1). Do not re-lock between a calibration and the flight.
 
 **For the owner to decide** (also in the release notes, "Not ready to order"):
 1. *Order RC3.1?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
 2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 17 flip-flops are left at JLCPCB where two boards take 8.
 
 **Next, without a bench:**
-1. The three slow groups of tests on the emulated chip (`make -C firmware/emu long`: sensors and adc16 passed on 2026-12-24, heater takes hours).
-2. A fresh reader for `BRINGUP.md` as corrected, and for the released order files (the reader of 19:07 saw a trial copy).
-3. The FPGA's transceivers in simulation (they need the vendor's models).
+1. Before the order: make the release again if it is older than a day (`python3 mfg/make_release.py`, 5 minutes). It asks the stock anew, and `plug_check` is a gate since 20:47. Parity must hold first.
+2. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):
 - 10 k to ground on BANK_A_IN and BANK_B_IN, which float at DC (BRINGUP 5.10a says whether it matters on this board);
