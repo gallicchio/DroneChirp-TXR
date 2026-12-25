@@ -16,7 +16,8 @@ papers, the parts list, the checks and the firmware were brought up to the group
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); **the schematic still shows the old ones.**
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. Two to five
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
-- **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848.
+- **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
+  there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
 - **Firmware: four faults fixed** (never run on a chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
   measuring, the fuse F401 against decision A11. Build it anew before loading: an older `firmware.bin` has them.
 

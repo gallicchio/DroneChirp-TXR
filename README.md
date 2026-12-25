@@ -58,7 +58,7 @@ Every number is a simulation or an estimate. No board has been built, so the mea
 | Power | within SYZYGY's 2 A a pin; the 3.3 V pin 1.6 A or less at full heat | at most 13.9 W: 5 V 1.81 A with 7.5 W of heater, 3.3 V 1.45 A with 2.48 W of heater (RC3; build/budget.json, 2026-12-09) | TBD |
 | First bending mode, cover on | 100 Hz or more (DECISIONS B7) | 131-175 Hz as built on RC3's 161.5 mm board and cover (`mech/modes.py`, docs/images/rc3/mech/modes_rc3.txt, 2026-12-09), **if the far-end lugs are fixed to the airframe with a stiffness of at least 100 kN/m per hole** (metal standoffs on a 3 mm aluminium bracket, for example: [HARNESS](docs/HARNESS.md), "Mounting"); without the lugs tied down, 54-92 Hz | TBD (the tap test, bring-up phase 7) |
 | Mass | none set | the board about 87 g ([BOARD_COMPARISON](docs/BOARD_COMPARISON.md), an estimate); RC3's cover and foam 67.6 g (`mech/check_cover.py`: docs/images/rc3/mech/check_cover_rc3.txt); about 220 g flying with the Brain-1 | TBD |
-| Cost | none set | $2,013-2,158 at JLCPCB for five boards with two assembled; $2,582-2,727 with three, $3,703-3,848 with five (computed 2026-12-24 from JLCPCB's prices of that day, the ordered parts of `gen/parts.py`) |
+| Cost | none set | $2,013-2,158 at JLCPCB for five boards with two assembled; $3,703-3,848 for five assembled, $11,824-12,122 for twenty (computed from JLCPCB's prices of 2026-12-24 with the parts as ordered: build/COST_ESTIMATE.md) |
 
 Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 
