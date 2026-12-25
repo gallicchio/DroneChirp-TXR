@@ -95,6 +95,9 @@ def swap(p, ref):
     s = bom_swap().get(p["mpn"])
     if s:
         p["lcsc"], p["mpn"], p["swapped"] = s[0], s[1], p["mpn"]
+        return p
+    # the netlist carries the ordered part already (tools/fields_in_step.py): still named in the release notes
+    p["swapped"] = next((old for old, (code, new, _w) in bom_swap().items() if (code, new) == (p["lcsc"], p["mpn"])), None)
     return p
 
 
@@ -546,7 +549,7 @@ def write_parts(outdir):
     lines, consigned, by_hand = bom_lines(parts)
     with open(os.path.join(outdir, "%s_rev%s_consigned.csv" % (BI.NAME, BI.REV)), "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["MPN", "Designators", "Qty per board", "Digi-Key", "JLCPCB code (stock 0)", "Unit price seen", "Seen"])
+        w.writerow(["MPN", "Designators", "Qty per board", "Digi-Key", "JLCPCB code", "Unit price seen", "Seen"])
         for mpn, refs in consigned.items():
             c = cons[mpn]
             w.writerow([mpn, ",".join(refs), len(refs), c.get("digikey"), c.get("lcsc") or "", c.get("dk_unit"), c.get("seen")])
@@ -695,8 +698,8 @@ def main():
              "remark field carries it (FABRICATION_NOTES.txt)." % (" and ".join(fab["panel"]["rails"]), ", ".join(
                  "%s mm on the %s edge" % (fab_notes.g(v), k) for k, v in fab["panel"]["gap"].items()))] if fab.get("panel") else []) + [
              "", "Stock: PARTS_STOCK.md (mfg/stock_check.py asks JLCPCB again for every code when the release is made)."] + ([
-             "", "**Ordered in place of the netlist's part** (gen/parts.BOM_SWAP; the same pads, so no copper and no drawing "
-             "changes):", ""] + ["- %s: %s %s for %s: %s;" % (", ".join(r for r in sorted(parts) if parts[r].get("swapped") == old
+             "", "**Ordered in place of the part first chosen** (gen/parts.BOM_SWAP; the same pads, so no copper and no drawing "
+             "changes; tools/fields_in_step.py writes them into the schematic):", ""] + ["- %s: %s %s for %s: %s;" % (", ".join(r for r in sorted(parts) if parts[r].get("swapped") == old
                                                                         and not parts[r]["dnp"]), code, new, old, why)
                                  for old, (code, new, why) in bom_swap().items()] + [
                                  "- %s: %s %s, %s: %s;" % (r, code, mpn, v, why)
@@ -705,7 +708,7 @@ def main():
              "of assembled boards wanted:", ""] + cost_cols + ([
              "", "## Known limits of this release (not order blockers; mfg/release_blockers.md)", ""] + blockers(limits=True)
              if blockers(limits=True) else []) + ([
-             "", "## Changes since the freeze (the copper unchanged; mfg/release_blockers.md)", ""] + blockers(limits="changes")
+             "", "## Changes since the freeze (mfg/release_blockers.md)", ""] + blockers(limits="changes")
              if blockers(limits="changes") else []) + [
              "", "Planted-fault proofs, on record (mfg/gate_proofs.py; hardware/checks/gate_proofs.txt): each gate above "
              "failed on a scratch copy with a fault of its kind planted, and passed unbroken:", ""] + ["- " + t for t in proofs]

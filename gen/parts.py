@@ -150,7 +150,7 @@ PARTS = {
                  "RMS detector DC-6 GHz, specified from 10 MHz, -30 to +15 dBm, 36.5 mV/dB: replaces the LTC5582; 4 a board since "
                  "round seven (the outputs, the reference, the bit clock).  "
                  "Consigned (JLCPCB C206813: 2)",
-                 consign=dict(digikey="505-ADL5904ACPZN-R7CT-ND", mouser=None, lcsc="C206813", dk_unit=6.58,
+                 consign=dict(digikey="505-ADL5904ACPZN-R7CT-ND", mouser=None, lcsc="C206813", dk_unit=6.58, dk_from=10,
                               seen="Digi-Key 25,049 at $6.58 (10-; $8.49 for 1-9), its search page 2026-12-24")),
     "LTC6957_1": P("LTC6957-1", "MSOP-12_3x4.039mm_P0.65mm", SO, "C689884", "LTC6957IMS-1#TRPBF", "LTC6957-1", ["LTC6957IMS-1"],
                    "clock squarer with LVPECL outputs, 0.10-0.15 ps/C (the -2: up to 1.8): replaces the LTC6957-2, same pins.  OUT1+ "
