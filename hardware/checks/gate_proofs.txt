@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-18 08:38:24)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 17:44:09)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -92,6 +92,45 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    names it: - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back
    context:  launch_check: 1 failure(s)
    restored: md5 matches the original
+
+== paste_check: PROVED
+   command:  python3 tools/paste_check.py mfg/release/gerbers
+   checker:  tools/paste_check.py md5 65962c02aff44ef66e1889b73505dd4d; no config
+   when:     2026-12-24 17:43:40; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
+   control:  exit 0, 1 s: paste_check: ok: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 0 wrong
+   fault:    paste flashed on pad 1 of C318, a part that is not fitted
+   file:     mfg/release/gerbers/DroneChirp-TXR-F_Paste.gtp
+   change:   before M02*: D10* X60670000Y88290000D03*
+   broken:   exit 1, 1 s: paste_check: FAILED: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 1 wrong
+   names it: C318 pad 1 (F): the part is not fitted, and paste is plotted on it
+   context:  paste_check: FAILED: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 1 wrong
+   restored: md5 matches the original; control again exit 0
+
+== order_notes: PROVED
+   command:  python3 tools/check_order_notes.py mfg/release/FABRICATION_NOTES.txt
+   checker:  tools/check_order_notes.py md5 d61c0c666c064f7d0784a9946c6a2cfa; no config
+   when:     2026-12-24 17:43:42; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
+   control:  exit 0, 0 s: /tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: ok, JLCPCB's form of 2026-12-24 line by line
+   fault:    a PCB Remark of 201 characters
+   file:     mfg/release/FABRICATION_NOTES.txt
+   change:   PCB Remark: "Fill and cap ALL 3069 plated holes of 0... replaced by 201 letters
+   broken:   exit 1, 0 s: /tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24
+   names it: FAIL  PCB Remark has 201 characters, the box takes 200: it would be cut after "...xxxxxxxxxxxxxxxxxxxxxxxxx"
+   context:  /tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24
+   restored: md5 matches the original; control again exit 0
+
+== stock_check: PROVED
+   command:  python3 mfg/stock_check.py --release mfg/release --out mfg/release/PARTS_STOCK.md
+   checker:  mfg/stock_check.py md5 831c0d2527f6876ae47593710ee86f2a; no config
+   when:     2026-12-24 17:43:43; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
+   control:  exit 0, 6 s: stock_check: ok: 2 boards, asked 2026-12-24 17:43: 160 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)
+   fault:    the BOM line of C101,C102,C103,C105 asks for C3283682, of which JLCPCB has none
+   file:     mfg/release/DroneChirp-TXR_revB_bom.csv
+   change:   C1525 -> C3283682
+   broken:   exit 1, 7 s: stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
+   names it: SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 298 needed
+   context:  stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)
+   restored: md5 matches the original; control again exit 0
 
 == pair_skew: PROVED
    command:  python3 sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate

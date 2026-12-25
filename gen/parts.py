@@ -151,7 +151,7 @@ PARTS = {
                  "round seven (the outputs, the reference, the bit clock).  "
                  "Consigned (JLCPCB C206813: 2)",
                  consign=dict(digikey="505-ADL5904ACPZN-R7CT-ND", mouser=None, lcsc="C206813", dk_unit=6.58,
-                              seen="Digi-Key 26,898 at $6.58 (10-; $8.49 for 1-9), its product page 2026-11-23")),
+                              seen="Digi-Key 25,049 at $6.58 (10-; $8.49 for 1-9), its search page 2026-12-24")),
     "LTC6957_1": P("LTC6957-1", "MSOP-12_3x4.039mm_P0.65mm", SO, "C689884", "LTC6957IMS-1#TRPBF", "LTC6957-1", ["LTC6957IMS-1"],
                    "clock squarer with LVPECL outputs, 0.10-0.15 ps/C (the -2: up to 1.8): replaces the LTC6957-2, same pins.  OUT1+ "
                    "and OUT1- each need 150 ohm to GND; 100 nF in each leg; 100 ohm across OSCinP/M.  Discontinued: JLCPCB's 54 are the last"),
@@ -165,8 +165,7 @@ PARTS = {
                     "Mini-Circuits LTCC low-pass DC-1450 MHz (3 dB 1500 MHz; 30 dB at 1650, 59 at 2000, 21 at 3000): row D's top "
                     "edge for CHORD (chain D-6), 2 a board.  Consigned (JLCPCB C4989879: 0)",
                     consign=dict(digikey="3157-LFCV-1450+CT-ND", mouser=None, lcsc="C4989879", dk_unit=7.81,
-                                 seen="Digi-Key 4,902 at $7.81 (1; $7.49 at 50), its search page 2026-11-25, read through a "
-                                      "summary: check before ordering.  Mini-Circuits direct about $6.25")),
+                                 seen="Digi-Key 4,902 at $7.81 (1; $7.49 at 50), its search page 2026-12-24.  Mini-Circuits direct about $6.25")),
     "N016MD9S": P("Filter2", "Knowles_DLI_N016MD9S_6.35x6.35mm", "gen", None, "N016MD9S", "N016MD9S", [],
                   "Knowles DLI ceramic notch at 1575 MHz (20 dB at 1570-1580): the GNSS stop in throws C and D, 3 a channel.  "
                   "Consigned; Digi-Key lists it at $170.48 (break 10, bulk, 16 weeks, none stocked)",
@@ -182,7 +181,7 @@ PARTS = {
                "RF360 SAW extractor, ANT to CELL with GNSS terminated in 49.9 ohm: the GNSS stop's absorptive half in throw C, "
                "2 a channel.  Consigned (JLCPCB C3283682: 0)",
                consign=dict(digikey="B39162B8666L210CT-ND", mouser=None, lcsc="C3283682", dk_unit=1.742,
-                            seen="Digi-Key 120 at $1.742 (10-; $2.14 for 1-9), its search page 2026-11-23")),
+                            seen="Digi-Key 108 at $1.742 (10-; $2.14 for 1-9), its search page 2026-12-24")),
     "SAFFB1G56AC0F0A": P("SAFFB1G56AC0F0A", "Murata_SAW_1109-5_1.1x0.9mm", "gen", "C910729", "SAFFB1G56AC0F0AR1X", "SAFFB1G56AC0F0A",
                          ["SAFFB1G56AC0F0AR1X"], "GNSS L1 SAW (1559-1606 MHz, 45-55 dB out of band): 4 a lane, 8 a board"),
     "BGA524N6": P("BGA524N6", "Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm", STOCK + "Package_LGA", "C6752883", "BGA524N6E6329XTSA1",
@@ -197,6 +196,9 @@ PARTS = {
                      "Harwin shield can 15 x 10 x 3 mm (0.15 mm nickel silver), one a compartment, 4 a board: clipped by hand onto "
                      "six SHIELD_CLIPs after assembly, no solder.  Digi-Key 952-S03-15100300RCT-ND (102,690, $1.03 at 10, 2026-11-23)"),
     "SHIELD_CLIP": P("ShieldClip", "Harwin_S0911-46R", "gen", "C3308714", "S0911-46R", "S0911-46R", ["S0911-46R"],
+                     # (2026-12-24) JLCPCB has 45 and two boards take 48: sent in with the other consigned parts
+                     consign=dict(digikey="952-4312-1-ND", mouser=None, lcsc="C3308714", dk_unit=0.402,
+                                  seen="Digi-Key 59,165 at $0.402 (25; $0.368 at 100), its product page 2026-12-24"), note=
                      "Harwin SMT shield clip for 0.15-0.20 mm walls: six per S03-15100300 can (gen/footprints.SHIELD['clips']), "
                      "24 a board.  JLCPCB had 328"),
     "UFL": P("UFL", "U.FL_Hirose_U.FL-R-SMT-1_Vertical", STOCK + "Connector_Coaxial", "C88374", "U.FL-R-SMT-1(80)", "U.FL",
@@ -378,6 +380,32 @@ LCSC_ALT = {
                              "tape and reel), 22 in stock 2026-11-25"),
     "C77124": ("C521747", "LQW18AN20NG00D (20 nH, 2 %), JLCPCB's other listing of the same part: 2290 in stock against "
                           "C77124's 97 (232 needed for 5 boards' L2106/L3106 at its minimum order)"),
+}
+
+
+# (2026-12-24) What the ORDER takes in place of the netlist's part: {the netlist's MPN: (JLCPCB code, MPN ordered, why)}.
+# The schematic, the netlist and the board are RC3's as frozen; mfg/make_release.py, mfg/cost_estimate.py and
+# mfg/fab_notes.py write these on the BOM instead, and the release notes list them.  Same pads, same function, checked
+# against the data sheet (and, for a filter part, sim/as_laid_rows.py).  The next netlist revision takes them into PARTS.
+BOM_SWAP = {
+    "NB7V52MMNTXG": ("C603398", "NB7V52MMNHTBG", "the same chip in the same QFN-16 on a reel of 100 instead of 3000 (the data "
+                     "sheet's ordering table): on JLCPCB's shelf, so not consigned"),
+    "PE42540G-Z": ("C17553633", "PE42540G-Z", "the same part: on JLCPCB's shelf again, so not consigned"),
+    "GRM1555C1H821GA01D": ("C913510", "GRM1555C1H821FA01D", "the same Murata 820 pF C0G 50 V 0402 at 1 % instead of 2 %"),
+    "GJM1555C1H4R6WB01D": ("C1855288", "CQ0402BRNPO9BN4R6", "4.6 pF NP0 50 V 0402, YAGEO's high-Q CQ series, +-0.1 pF "
+                           "instead of +-0.05 (row C's C5; its neighbours are +-0.1 already)"),
+    "RT0402BRD0775RL": ("C705653", "RT0402BRE0775RL", "the same YAGEO thin film 75 ohm 0.1 % 0402 at 50 ppm/C instead of 25"),
+}
+# The same by reference, where one value changes and its neighbours of the same part do not: {ref: (JLCPCB code, MPN, value, why)}
+BOM_SWAP_REF = {
+    "R153": ("C25744", "0402WGF1002TCE", "10k", "10 k in place of 1 k: U105's own input current (1.2-20 uA out of each pin, "
+             "sn65lvds2 6.6) through R150's 10 k and R153's 1 k set A 66 mV above B (104 mV at worst), against a swing at A of "
+             "+-187 mV from the LBE-1421 or +-143 mV at +6 dBm and a guaranteed threshold of -100 mV; with two 10 k the offset "
+             "is within +-20 mV (REF_MON, the reference's counter)"),
+}
+# What is done about a line of the BOM that JLCPCB is short of and that is not consigned (mfg/stock_check.py; a short line
+# with no entry stops the release): {JLCPCB code: what}
+STOCK_PLAN = {
 }
 
 

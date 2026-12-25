@@ -36,6 +36,10 @@ S1. Rev B's consigned parts at Mouser and at Mini-Circuits direct.
   priced from Mini-Circuits' list ($6.25).
 - **Needed before ordering.**
 
+- **2026-12-24: superseded.** What is consigned now, with that day's stock and prices, is `mfg/release/PARTS_STOCK.md`
+  and the consigned list beside it: ADL5904, LFCV-1450+, B8666 and the S0911-46R clips, all at Digi-Key.
+  S1d and S1e below are answered there too: every line they name was in stock that day.
+
 S1d. **The MMCX test jack's stock at JLCPCB, for RC3** (the consistency audit, 2026-12-09). C3174373
 (Samtec MMCX-J-P-H-ST-SM1; J102, J103, J104, J702, J802: five a board) read 11 in stock in JLCPCB's parts API on
 2026-12-09 20:55, against 10 for two assembled boards and 25 for five (it read 56 on 2026-12-01). `mfg/cost_estimate.py`

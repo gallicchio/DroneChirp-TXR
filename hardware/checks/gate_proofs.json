@@ -293,6 +293,114 @@
     "control_exit": 0
    },
    "ok": true
+  },
+  "paste_check": {
+   "gate": "paste_check",
+   "command": "tools/paste_check.py mfg/release/gerbers",
+   "checker": "tools/paste_check.py",
+   "checker_md5": "65962c02aff44ef66e1889b73505dd4d",
+   "inputs_md5": {},
+   "when": "2026-12-24 17:43:40",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "20138fa784f407a031dec5df69910537",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "paste_check: ok: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 0 wrong",
+    "seconds": 0.6
+   },
+   "build_inputs": [],
+   "fault": "paste flashed on pad 1 of C318, a part that is not fitted",
+   "file": "mfg/release/gerbers/DroneChirp-TXR-F_Paste.gtp",
+   "change": "before M02*: D10* X60670000Y88290000D03*",
+   "broken": {
+    "exit": 1,
+    "last": "paste_check: FAILED: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 1 wrong",
+    "seconds": 0.7,
+    "named": [
+     "  C318 pad 1 (F): the part is not fitted, and paste is plotted on it"
+    ],
+    "context": [
+     "paste_check: FAILED: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 1 wrong"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "order_notes": {
+   "gate": "order_notes",
+   "command": "tools/check_order_notes.py mfg/release/FABRICATION_NOTES.txt",
+   "checker": "tools/check_order_notes.py",
+   "checker_md5": "d61c0c666c064f7d0784a9946c6a2cfa",
+   "inputs_md5": {},
+   "when": "2026-12-24 17:43:42",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "20138fa784f407a031dec5df69910537",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: ok, JLCPCB's form of 2026-12-24 line by line",
+    "seconds": 0.1
+   },
+   "build_inputs": [],
+   "fault": "a PCB Remark of 201 characters",
+   "file": "mfg/release/FABRICATION_NOTES.txt",
+   "change": "PCB Remark: \"Fill and cap ALL 3069 plated holes of 0... replaced by 201 letters",
+   "broken": {
+    "exit": 1,
+    "last": "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24",
+    "seconds": 0.1,
+    "named": [
+     "FAIL  PCB Remark has 201 characters, the box takes 200: it would be cut after \"...xxxxxxxxxxxxxxxxxxxxxxxxx\""
+    ],
+    "context": [
+     "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "stock_check": {
+   "gate": "stock_check",
+   "command": "mfg/stock_check.py --release mfg/release --out mfg/release/PARTS_STOCK.md",
+   "checker": "mfg/stock_check.py",
+   "checker_md5": "831c0d2527f6876ae47593710ee86f2a",
+   "inputs_md5": {},
+   "when": "2026-12-24 17:43:43",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "20138fa784f407a031dec5df69910537",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "stock_check: ok: 2 boards, asked 2026-12-24 17:43: 160 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)",
+    "seconds": 5.9
+   },
+   "build_inputs": [],
+   "fault": "the BOM line of C101,C102,C103,C105 asks for C3283682, of which JLCPCB has none",
+   "file": "mfg/release/DroneChirp-TXR_revB_bom.csv",
+   "change": "C1525 -> C3283682",
+   "broken": {
+    "exit": 1,
+    "last": "stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)",
+    "seconds": 6.9,
+    "named": [
+     "  SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 298 needed"
+    ],
+    "context": [
+     "stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -305,8 +413,11 @@
   "doc_check",
   "detour_check",
   "launch_check",
+  "paste_check",
+  "order_notes",
+  "stock_check",
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-18 08:38:24"
+ "updated": "2026-12-24 17:44:09"
 }
