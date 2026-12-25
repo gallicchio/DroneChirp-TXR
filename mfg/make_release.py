@@ -558,6 +558,19 @@ def write_parts(outdir):
     return parts, lines, consigned, by_hand, bom
 
 
+def private_paths(folder):
+    """The repository is public: stop if a text file of the release names a folder of this computer (2026-12-24: a gate's
+    last line had carried one into RELEASE_NOTES.md)."""
+    bad, seen = [], 0
+    for d, _dirs, files in os.walk(folder):
+        for f in files:
+            if f.endswith((".md", ".txt", ".csv", ".gbrjob", ".drl")):
+                seen += 1
+                bad += ["%s: %s" % (f, m) for m in re.findall(r"/(?:home|tmp|Users|root)/\S*", open(os.path.join(d, f), encoding="utf-8", errors="replace").read())]
+    if bad or not seen:
+        raise SystemExit("FAILED: private_paths: " + ("; ".join(bad) if bad else "no text file in %s" % folder))
+
+
 def main():
     parity_gate()
     proofs = proof_check()                     # every gate below has been shown to fail on a planted fault
@@ -695,6 +708,7 @@ def main():
              "", "Planted-fault proofs, on record (mfg/gate_proofs.py; hardware/checks/gate_proofs.txt): each gate above "
              "failed on a scratch copy with a fault of its kind planted, and passed unbroken:", ""] + ["- " + t for t in proofs]
     open(os.path.join(OUT, "RELEASE_NOTES.md"), "w").write("\n".join(notes) + "\n")
+    private_paths(OUT)
     print("release: %s, %d BOM lines; CPL: %d placements moved to JLCPCB's origin, %d predicted, %d part numbers with no "
           "JLCPCB drawing (confirm in preview) -> %s" % (os.path.basename(zpath), len(lines), len(moved), n_pred,
                                                          len(nowhere), os.path.relpath(OUT, ROOT)))
