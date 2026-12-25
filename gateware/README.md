@@ -592,6 +592,13 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
    or 16 bits earlier or later against the pod's clock and PPS, and the lanes can move by
    different amounts. The flip-flop's sampling phase within a bit should not change, so the
    eye search result should survive. To check: reset repeatedly and watch `dctx.py pps`.
+   **A new lock of the synthesizer moves the pattern too, by any whole number of bits** (267 ps each; found by reading,
+   2026-12-24, not measured). The 3.75 GHz itself comes back in the same phase, being 30 times the reference. The
+   117.1875 MHz is the 3.75 GHz divided by 32, by a divider that starts when the pMCU raises SysRefReq, and nothing ties that
+   moment to PPS. The PPS tag has steps of 4 bits, so it does not show which bit. What can, with no change to the
+   board: step SYSREF_DELAY (5 ps a step, P2C_CLK moves with it) and note at which step the PPS edge changes its eighth.
+   Within one lock, nothing of this moves: do not reset, re-lock or write REF_HZ between a calibration and the flight, or
+   treat the delay as unknown by whole bits. A lost lock is latched in the pod's alert register.
    The way out, if it matters for the calibration: a 16-bit datapath (234.375 MHz = 2 x
    117.1875, an integer ratio; 6000 bits = 375 words; the bench's `lowlat16` build met
    timing at that clock), or one TXUSRCLK for both lanes with the wizard's multi-lane
