@@ -83,7 +83,9 @@ This applies to both boards; the pod's side is in §4.
 - **A soldered 128 GB eMMC is the second target, for three things:**
   - B1I mode at 12.5 MB/s;
   - a day without swapping (5.7 h at the default rate);
-  - insurance against whatever killed rev A's microSD, which nobody explained.
+  - insurance against a card that fails in flight. (Until 2026-12-24 this line named ECP5-2ADC-2DAC rev A's microSD as an unexplained failure.
+    It was never dead: its circuit works, two cards read on four lines at 25 and 50 MHz with every CRC right. Its own gateware had tied DAT0 to
+    DAT2 to 0, a yosys trap with input-only bits of an `inout` port.)
 - **One LiteSDCard core** drives either target through a pin multiplexer (a register picks it). A second core, to mirror
   both, waits until the 45F has room.
 - **Every card is qualified on the bench first:** a firmware command writes at 2x the recording rate for 10 minutes and
