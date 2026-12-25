@@ -300,14 +300,14 @@
    "checker": "tools/paste_check.py",
    "checker_md5": "65962c02aff44ef66e1889b73505dd4d",
    "inputs_md5": {},
-   "when": "2026-12-24 17:43:40",
+   "when": "2026-12-24 19:51:05",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
    "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
     "last": "paste_check: ok: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 0 wrong",
-    "seconds": 0.6
+    "seconds": 0.5
    },
    "build_inputs": [],
    "fault": "paste flashed on pad 1 of C318, a part that is not fitted",
@@ -316,7 +316,7 @@
    "broken": {
     "exit": 1,
     "last": "paste_check: FAILED: 3006 openings of fitted parts plotted once each; 17 parts not fitted (C218 C219 C318 C319 L201 L301 R124 R125 R126 R407 R912 R913 R919 R920 U101 U205 U305); 1 wrong",
-    "seconds": 0.7,
+    "seconds": 0.4,
     "named": [
      "  C318 pad 1 (F): the part is not fitted, and paste is plotted on it"
     ],
@@ -334,16 +334,16 @@
    "gate": "order_notes",
    "command": "tools/check_order_notes.py mfg/release/FABRICATION_NOTES.txt",
    "checker": "tools/check_order_notes.py",
-   "checker_md5": "d61c0c666c064f7d0784a9946c6a2cfa",
+   "checker_md5": "c718d8596a14b2228e3e6f66bb32e1cc",
    "inputs_md5": {},
-   "when": "2026-12-24 17:43:42",
+   "when": "2026-12-24 19:51:07",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
    "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: ok, JLCPCB's form of 2026-12-24 line by line",
-    "seconds": 0.1
+    "last": "FABRICATION_NOTES.txt: ok, JLCPCB's form of 2026-12-24 line by line",
+    "seconds": 0.0
    },
    "build_inputs": [],
    "fault": "a PCB Remark of 201 characters",
@@ -351,13 +351,13 @@
    "change": "PCB Remark: \"Fill and cap ALL 3069 plated holes of 0... replaced by 201 letters",
    "broken": {
     "exit": 1,
-    "last": "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24",
-    "seconds": 0.1,
+    "last": "FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24",
+    "seconds": 0.0,
     "named": [
      "FAIL  PCB Remark has 201 characters, the box takes 200: it would be cut after \"...xxxxxxxxxxxxxxxxxxxxxxxxx\""
     ],
     "context": [
-     "/tmp/claude-1000/s/659486622333/scratchpad/boards-2026-12-24/pod/proofs/DroneChirp-TXR/mfg/release/FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24"
+     "FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24"
     ]
    },
    "restored": {
@@ -372,14 +372,14 @@
    "checker": "mfg/stock_check.py",
    "checker_md5": "831c0d2527f6876ae47593710ee86f2a",
    "inputs_md5": {},
-   "when": "2026-12-24 17:43:43",
+   "when": "2026-12-24 19:51:07",
    "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
    "board_md5": "20138fa784f407a031dec5df69910537",
    "env_dropped": [],
    "control": {
     "exit": 0,
-    "last": "stock_check: ok: 2 boards, asked 2026-12-24 17:43: 160 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)",
-    "seconds": 5.9
+    "last": "stock_check: ok: 2 boards, asked 2026-12-24 19:51: 161 lines enough, 6 thin, 4 short (4 of them consigned, 0 with a plan, 0 with none)",
+    "seconds": 3.4
    },
    "build_inputs": [],
    "fault": "the BOM line of C101,C102,C103,C105 asks for C3283682, of which JLCPCB has none",
@@ -387,13 +387,49 @@
    "change": "C1525 -> C3283682",
    "broken": {
     "exit": 1,
-    "last": "stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)",
-    "seconds": 6.9,
+    "last": "stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)",
+    "seconds": 5.3,
     "named": [
      "  SHORT C3283682 B39162B8666L210 (C101,C102,C103,C105,C106,C107): 0 in stock, 298 needed"
     ],
     "context": [
-     "stock_check: FAILED: 2 boards, asked 2026-12-24 17:43: 159 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)"
+     "stock_check: FAILED: 2 boards, asked 2026-12-24 19:51: 160 lines enough, 6 thin, 5 short (4 of them consigned, 0 with a plan, 1 with none)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
+  },
+  "under_metal": {
+   "gate": "under_metal",
+   "command": "tools/under_metal.py",
+   "checker": "tools/under_metal.py",
+   "checker_md5": "f6d596c1c380c1a6362b6ed274d53aa8",
+   "inputs_md5": {},
+   "when": "2026-12-24 19:51:56",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "20138fa784f407a031dec5df69910537",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 0 not: ok",
+    "seconds": 2.2
+   },
+   "build_inputs": [],
+   "fault": "a track of PLL_CE under J202's metal rim",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "added (segment (start 32 86.3) (end 32 86.7) (width 0.15) (layer \"F.Cu\") (net \"/Control: connector, power, pMCU/PLL_CE\") (uuid \"225fda8d-dac4-4b98-a541-0ad79e133c7f\") )",
+   "broken": {
+    "exit": 1,
+    "last": "under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED",
+    "seconds": 2.3,
+    "named": [
+     "J202  F.Cu  PLL_CE         track        at (32.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED"
+    ],
+    "context": [
+     "under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED"
     ]
    },
    "restored": {
@@ -412,6 +448,7 @@
   "pin_audit",
   "doc_check",
   "detour_check",
+  "under_metal",
   "launch_check",
   "paste_check",
   "order_notes",
@@ -419,5 +456,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-24 17:44:09"
+ "updated": "2026-12-24 19:52:03"
 }

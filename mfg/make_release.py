@@ -383,6 +383,8 @@ GATES = [
      "every supply pin's rail inside its data-sheet range, pair polarity, rails joined, diodes"),
     ("doc_check", "board", ["tools/doc_check.py"], "every number the documents quote is the build's"),
     ("detour_check", "board", ["tools/detour_check.py"], "no RF net routed far round its shortest tree"),
+    ("under_metal", "board", ["tools/under_metal.py"],
+     "no copper of another net under a jack's, a can's or a screw's metal, but for what gen/board_info.UNDER_METAL explains"),
     ("launch_check", "gerbers", ["tools/launch_check.py", "<gerbers>"],
      "every RF launch and relieved pad as designed in the plotted copper; about 2.5 minutes"),
     ("paste_check", "gerbers", ["tools/paste_check.py", "<gerbers>"],

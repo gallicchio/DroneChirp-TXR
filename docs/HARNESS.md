@@ -152,6 +152,8 @@ about 50-200 Hz). `mech/modes.py` gives it with the cover as built (`mech/modes.
 docs/images/rc3/mech/modes_rc3.txt, 2026-12-09; RC2.1 137-182 Hz).
 - **The cold end:** J1 mated to the Brain-1, and an M3 x 12 through each cold-end lug (H1, H2) into the Brain-1's
   standoffs.
+  **No metal washer on the board there, and no head or standoff over 6.4 mm:** the ground pad ends at 6.4 mm, and a 7 mm M3 washer
+  would lie on the 5 V behind the fuse and on six signals, with only solder mask between (`tools/under_metal.py`, 2026-12-24).
 - **The far end: fix the far-end lugs to the airframe with a stiffness of at least 100 kN/m per hole,** normal to the
   board: an M2 x 10 through each far lug (H3, H4) into a standoff on the airframe.
 - **What meets it** (k = E A / L for a standoff, 3 E I / L^3 for a bracket arm; hand figures):
