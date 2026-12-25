@@ -210,7 +210,7 @@ Ground is TP415 or TP416. With 3.3 V alone (step 2.3) TP408, TP410 and TP411 rea
 | Pad | Net | Parked | Running | Source |
 |---|---|---|---|---|
 | TP408 | +5V, behind F401 | 4.35-5.5 V (4.5 V at J1, less F401 and R497 at full load; the firmware's limit is 4.3 V) | the same; it sags as the heaters draw (2 A holds down to 4.52 V) | [INTERFACES][INTERFACES] 3.6; [THERMAL][THERMAL] 10.2 |
-| TP409 | +3V3 | 2.99-3.465 V (3.135 V at J1, less FB401 and R498 at full load; the firmware's limit is 2.96 V) | the same | [INTERFACES][INTERFACES] 3.6 |
+| TP409 | +3V3 | 3.05-3.465 V (3.135 V at J1, less FB401 and R498 at full load; the firmware's limit is 3.02 V) | the same | [INTERFACES][INTERFACES] 3.6 |
 | TP410 | +3V3_PLL | 3.257-3.342 V at the regulator; limits 3.135-3.465 V | the same | [SIM_PLAN][SIM_PLAN] 5, rule (b) |
 | TP411 | +3V3_RF | 3.135-3.465 V | the same | [INTERFACES][INTERFACES] 3.6 |
 | TP412 | +2V5_CML | 2.546-2.614 V at the regulator, less the drop in R496 and the copper to the pad; limits 2.375-2.625 V | the same; R496 takes 31 mV at the static 0.6 A | [SIM_PLAN][SIM_PLAN] 5, rule (b) |

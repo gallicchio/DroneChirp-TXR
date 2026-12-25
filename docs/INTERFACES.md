@@ -361,7 +361,7 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
 - **Present.** INA3221 Manufacturer ID (FEh) 5449h and Die ID (FFh) 3220h; TMP1075 Device ID (0Fh) 7500h.
 - **Limits** (STATUS[6] and the alert latch, two cycles in a row either way, beside the ADC's 5 ms check of +5V,
   +2V5_CML and +3V3): +3V3_PLL and +3V3_RF 3.135-3.465 V, +2V5_CML 2.375-2.625 V (+-5 %), the 3.3 V input
-  2.96-3.465 V, the 5 V input 4.3-5.5 V. The inputs are read behind their fuse, ferrite and shunt, so their low limits
+  3.02-3.465 V, the 5 V input 4.3-5.5 V. The inputs are read behind their fuse, ferrite and shunt, so their low limits
   are SYZYGY's at J1 less that path at full load (2026-12-24; 3.135 and 4.5 V before: `firmware/src/config.h` has the sum).
 - **F401 open (RC3).** U404 and U405 are fed ahead of it, so an LMX2572 that reports lock keeps running: STATUS[6] and
   the alert latch say it, the heaters stop, nothing else does (2026-12-24; the firmware parked the synthesizer before).

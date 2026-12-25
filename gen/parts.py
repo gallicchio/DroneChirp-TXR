@@ -402,6 +402,9 @@ BOM_SWAP_REF = {
              "sn65lvds2 6.6) through R150's 10 k and R153's 1 k set A 66 mV above B (104 mV at worst), against a swing at A of "
              "+-187 mV from the LBE-1421 or +-143 mV at +6 dBm and a guaranteed threshold of -100 mV; with two 10 k the offset "
              "is within +-20 mV (REF_MON, the reference's counter)"),
+    "FB401": ("C88980", "BLM18KG221SN1D", "220R@100MHz", "0.05 ohm in place of BLM18KG601SN1D's 0.15 (both at most): at the 0.83 A "
+              "that +3V3 may draw, a carrier at SYZYGY's 3.135 V left the PE42540s 2.97 V of their 3.0; now 3.05.  The same series and "
+              "land; 220 ohm at 100 MHz in front of 40 uF and U406 is enough"),
 }
 # What is done about a line of the BOM that JLCPCB is short of and that is not consigned (mfg/stock_check.py; a short line
 # with no entry stops the release): {JLCPCB code: what}

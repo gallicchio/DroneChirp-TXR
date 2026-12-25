@@ -97,9 +97,9 @@ RAILS = {
     # rev B: the GNSS LNAs' LP5907-2.8, +-2 % (lp5907.txt:21)
     '+2V8_GNSS': (2.744, 2.856),
     '+5V_SZG': (4.50, 5.50),
-    '+5V': (4.468, 5.50),
+    '+5V': (4.35, 5.50),
     '+3V3_SZG': (3.135, 3.465),
-    '+3V3': (3.117, 3.465),
+    '+3V3': (3.052, 3.465),
     'VIO': (3.135, 3.465),
     # the regulators' output nodes (their SNS is local) and the rails after each 50 mohm telemetry shunt: down by
     # I x R at most, 0.20 A (PLL), 0.15 A (RF), 0.20 A (CML) -> 10 / 8 / 10 mV
@@ -118,10 +118,11 @@ RAILS = {
     'Net-(U601-VOUT)': (-3.465, -3.11),
     # the -3V3 monitor's divider (10 k to +3V3, 20 k to -3V3): +3V3 - (+3V3 - V-) / 3
     C + 'VNEG_MON': (0.92, 1.29),
-    # the inputs' telemetry shunts: ISNS_5V is +5V_SZG after the PTC; +5V after 20 mohm at 1.6 A (32 mV); ISNS_3V3 is
-    # +3V3_SZG after the ferrite; +3V3 after 50 mohm at 0.35 A (18 mV)
-    C + 'ISNS_5V': (4.50, 5.50),
-    C + 'ISNS_3V3': (3.135, 3.465),
+    # the inputs' telemetry shunts (2026-12-24, RC3's loads and the series parts at their data sheets' maximum): ISNS_5V is
+    # +5V_SZG after the PTC (0.08 ohm, 1.5 A of heaters), +5V after 20 mohm more; ISNS_3V3 is +3V3_SZG after FB401 (0.05 ohm
+    # as ordered, gen/parts.py BOM_SWAP_REF; 0.83 A), +3V3 after 50 mohm more
+    C + 'ISNS_5V': (4.38, 5.50),
+    C + 'ISNS_3V3': (3.093, 3.465),
     # I2C to the TMP117s (open drain, 4.7 k to +3V3): listed so the TMP117 ADD0 straps on SDA/SCL can be checked
     C + 'SNS_SCL': (0.0, 3.465),
     C + 'SNS_SDA': (0.0, 3.465),

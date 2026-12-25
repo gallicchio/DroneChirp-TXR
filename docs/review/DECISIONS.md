@@ -7626,7 +7626,7 @@ has every rule, with its evidence.
 - **Remarks:** at most 200 characters each. What did not fit is in PANEL_REQUEST.txt and in the questions of the
   production-file check. `tools/check_order_notes.py`, `tools/paste_check.py` and `mfg/stock_check.py` are gates now.
 - **The firmware's limits for the two inputs** are SYZYGY's at J1 less the pod's own fuse, ferrite and shunt at full load:
-  4.30 V and 2.96 V, not 4.50 and 3.135 V. A carrier at its legal low corner raised a rail fault and, on 5 V, parked the
+  4.30 V and 3.02 V, not 4.50 and 3.135 V. A carrier at its legal low corner raised a rail fault and, on 5 V, parked the
   synthesizer.
 - **A tripped F401 no longer parks the synthesizer.** A11 put U404 and U405 ahead of the fuse so that a trip drops only the
   heaters; the firmware still read +5V behind the fuse as the LDOs' input. On RC3 a lock report from the LMX2572 now
@@ -7640,3 +7640,7 @@ has every rule, with its evidence.
 - **`tools/plotted_copper.py`** lays the release's gerbers over the copper that every field solve read from the board
   file: 0 places differ by more than 0.02 mm on six layers. One thing to know: 5420 unused via rings on inner layers are
   not plotted, and the solver's windows draw them. The solves therefore see a little more capacitance at a via than the board has.
+- **2026-12-24 18:15, FB401 is ordered as BLM18KG221SN1D (C88980, 0.05 ohm), not BLM18KG601SN1D (0.15 ohm)** (BOM_SWAP_REF, the same
+  land). With the real loads in the pin audit (+3V3 0.83 A at most beside the heaters) a carrier at SYZYGY's 3.135 V left
+  the PE42540s 2.97 V, under the 3.0 V of their data sheet; the audit had reckoned with 0.35 A and no bead. Now 3.05 V. The
+  audit's rails are RC3's since today: +5V from 4.35 V, +3V3 from 3.05 V.

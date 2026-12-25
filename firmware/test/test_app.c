@@ -254,7 +254,7 @@ static void t_rails(void)
 }
 
 /* 2026-12-24: a carrier at SYZYGY's low corner (4.50 and 3.135 V at J1), less the pod's own fuse, ferrite and shunts at full
- * load, is legal: 4.35 V and 2.994 V where the pod reads them.  No rail fault, and the synthesizer runs. */
+ * load, is legal: 4.35 V and 3.052 V where the pod reads them.  No rail fault, and the synthesizer runs. */
 static void t_rails_low_corner(void)
 {
     sim_boot();
@@ -262,12 +262,12 @@ static void t_rails_low_corner(void)
     sim_run_ms(600);
     CHECK_EQ(pll_locked(), 1);
     env.v5_mv = 4350;
-    env.vdda_mv = 2994;
+    env.vdda_mv = 3052;
     sim_run_ms(4 * MON_PERIOD_MS);
-    CHECK_NEAR(pod_reg16(REG_RAIL + 8), 2994, 8);
+    CHECK_NEAR(pod_reg16(REG_RAIL + 8), 3052, 8);
     CHECK_EQ(pod_reg16(REG_STATUS) & ST_RAIL_BAD, 0);
     CHECK_EQ(pll_locked(), 1);
-    env.vdda_mv = 2900;                             /* under it: said */
+    env.vdda_mv = 2985;                             /* under the PE42540s' 3.0 V: said */
     sim_run_ms(4 * MON_PERIOD_MS);
     CHECK(pod_reg16(REG_STATUS) & ST_RAIL_BAD);
 }
