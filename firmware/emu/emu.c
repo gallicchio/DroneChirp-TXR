@@ -2,6 +2,7 @@
  * ../test/ compiles for the PC.
  *
  *     emu firmware.elf [group ...]        the groups of ../test/ (their unchanged test files) and this directory's "hw"
+ *     emu firmware.elf group:test[:part]  one test, or one part of a long one (PART() in its source), to run several at once
  *
  * The tests ask for time (sim_run_ms) and look at the board's models and at the SYZYGY bus; the processor runs through
  * the time they ask for, instruction by instruction.  Where a test calls a function of the firmware, that function is
@@ -352,32 +353,53 @@ static void coverage(void)
     printf("\n  (listed: under 60 %%)  all: %u of %u half words\n", ran, total);
 }
 
+static int part_want, part_next;            /* 0: every part */
+int emu_part(void) { part_next++; return !part_want || part_want == part_next; }
+
+/* is this test asked for by "group", "group:test" or "group:test:part"? */
+static int wanted(const char *arg, const char *group, const char *test)
+{
+    size_t n = strlen(group), m = strlen(test);
+    part_want = 0;
+    if (strncmp(arg, group, n)) return 0;
+    if (!arg[n]) return 1;
+    if (arg[n] != ':' || strncmp(arg + n + 1, test, m)) return 0;
+    arg += n + 1 + m;
+    if (!*arg) return 1;
+    return *arg == ':' && (part_want = atoi(arg + 1)) > 0;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc < 2) { fprintf(stderr, "usage: emu firmware.elf [group ...]\n"); return 2; }
+    if (argc < 2) { fprintf(stderr, "usage: emu firmware.elf [group | group:test | group:test:part ...]\n"); return 2; }
     setvbuf(stdout, NULL, _IOLBF, 0);
     load_elf(argv[1]);
     poll_at = addr_of("app_poll");
     if (!poll_at) { fprintf(stderr, "no app_poll in the program\n"); return 2; }
-    unsigned bad = 0, ran = 0;
+    unsigned bad = 0, ran = 0, named = 0;
     for (unsigned g = 0; g < sizeof groups / sizeof groups[0]; g++) {
-        int want = argc == 2;
-        for (int i = 2; i < argc; i++) want |= !strcmp(argv[i], groups[g].name);
-        if (!want) continue;
-        printf("%s\n", groups[g].name);
         for (const t_case *c = groups[g].cases; c->name; c++) {
+            int want = argc == 2;
+            for (int i = 2; i < argc && !want; i++) want = wanted(argv[i], groups[g].name, c->name);
+            if (!want) continue;
+            if (named != g + 1) printf("%s\n", groups[g].name);
+            named = g + 1;
+            part_next = 0;
+            if (!ran && c != groups[g].cases && strcmp(groups[g].name, "hw")) sim_boot();   /* as after the test before it: a chip that runs */
             int f0 = t_failures, c0 = t_checks;
             uint64_t t0 = cyc;
             t_current = c->name;
             chip_faults_clear();
             c->fn();
             if (chip_faults) bad++;
+            if (part_next) printf("  part %d of %d\n", part_want, part_next);      /* (0: all; long.py counts them) */
+            if (t_checks == c0) { printf("  %s measured nothing\n", c->name); bad++; }
             ran++;
             printf("  %-28s %s (%d checks, %.1f s of the chip's time)%s\n", c->name, t_failures == f0 ? "ok" : "FAILED",
                    t_checks - c0, (cyc - t0) / 16e6, chip_faults ? " with faults of the hardware layer" : "");
         }
     }
-    if (!ran) { fprintf(stderr, "no such group\n"); return 2; }
+    if (!ran) { fprintf(stderr, "no such group, test or part\n"); return 2; }
     coverage();
     profile();
     printf("stack: %u bytes used at most, %u free above the variables; SYZYGY bus held for %u us at most; round of the main "

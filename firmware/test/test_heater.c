@@ -247,6 +247,8 @@ static result_t run_case(int c, double lag_x, double c_x, int verbose)
 static void t_closed_loop(void)
 {
     for (int c = 0; c < TM_NCASES; c++) {
+        if (!PART())
+            continue;
         int hot = strstr(tm_cases[c].name, "hot day") != NULL;
         result_t r = run_case(c, 1.0, 1.0, 1);
         /* on the hot day the zone starts 7-12 C below the set point and the loops' warm-up overshoots ~1.2 C */
@@ -265,6 +267,8 @@ static void t_closed_loop(void)
         if (none_regulate(tm_cases[c].reg_drop))
             CHECK(pl.last_total_mw > TM_P_TOTAL_MAX_MW * 0.97 && pl.last_total_mw <= TM_P_TOTAL_MAX_MW * 1.01);
     }
+    if (!PART())
+        return;
     /* every loop runs: each group's heater, PWM channel 4 included, carries current at the set point */
     setup(case_named("prop wash"), 1.0, 1.0);
     sim_run_ms(90 * 60 * 1000);
@@ -284,6 +288,8 @@ static void t_robustness(void)
     static const char *const cases[2] = { "prop wash", "lab" };
     for (int n = 0; n < 2; n++) {
         for (int i = 0; i < 3; i++) {
+            if (!PART())
+                continue;
             result_t r = run_case(case_named(cases[n]), v[i][0], v[i][1], 1);
             CHECK(r.settled_err < 0.05);
             CHECK(r.final_err < 0.05);

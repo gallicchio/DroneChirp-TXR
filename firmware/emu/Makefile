@@ -8,6 +8,8 @@ B       := ../build/emu
 ELF     ?= ../build/firmware.elf
 # the groups of ../test that ask only for what the bus and the pins show, or call functions that the program has
 # (all but heater, sensors and adc16, which take minutes to hours: make -C emu long)
+# how many of the long jobs run at once
+JOBS    ?= 4
 GROUPS  ?= dna regs lmx2572 tmp117 app band monitor boot
 T       := ../test
 TESTS   := $(addprefix $(T)/test_,dna.c regs.c lmx2572.c tmp117.c app.c band.c monitor.c sensors.c adc16.c boot.c heater.c)
@@ -30,7 +32,7 @@ run: $(B)/emu $(ELF) $(FULL)
 	./$(B)/emu $(FULL) $(GROUPS)
 
 long: $(B)/emu $(FULL)
-	./$(B)/emu $(FULL) sensors adc16 heater
+	$(PYTHON) long.py $(B)/emu $(FULL) $(B)/long -j $(JOBS)
 
 $(FULL): $(ELF) Makefile
 	$(CROSS)gcc -mcpu=cortex-m0plus -mthumb -T ../src/target/stm32g071cb.ld -nostartfiles -Wl,--gc-sections \

@@ -17,6 +17,8 @@ extern const char *t_current;
 
 typedef void (*t_fn)(void);
 typedef struct { const char *name; t_fn fn; } t_case;
+/* a long test's independent parts: all of them here; the emulated chip can run one alone (emu/emu.c, "heater:t_x:2") */
+#define PART() 1
 #define TESTS(group) const t_case group[]
 #define T(fn) { #fn, fn }
 

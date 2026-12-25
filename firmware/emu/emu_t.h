@@ -17,6 +17,8 @@ int emu_excused(const char *what);
     "  FAIL %s:%d [%s] %s ~ %s (%g vs %g, tol %g)\n", __FILE__, __LINE__, t_current, #a, #b, _a, _b, (double)(tol)); } } while (0)
 typedef void (*t_fn)(void);
 typedef struct { const char *name; t_fn fn; } t_case;
+int emu_part(void);                 /* is the next part of this test wanted? */
+#define PART() emu_part()
 #define TESTS(group) const t_case group[]
 #define T(fn) { #fn, fn }
 #endif
