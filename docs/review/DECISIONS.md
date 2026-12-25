@@ -7726,6 +7726,6 @@ Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this boa
   - *The slow heater tests on the emulated chip:* all of them ran once and passed (the table is in `firmware/emu/README.md`).
   - *A new lock of the synthesizer moves the pattern by whole bits against PPS* (found by reading after the other board's agent asked): SYSREF is the VCO divided by 32, 15/16 of the
     reference. No change to the board: a flight is one lock, and the calibration's time reference is taken in it (`gateware/README.md` 9, item 1; BRINGUP 5.6).
-  - *The release was not made again for the new gate `plug_check`:* no order file depends on it, and it passes on the released board file. The eight board gates and the
-    proofs were run together with it at 21:21, all passed.
+  - *The release was made again at 21:33 with `plug_check` as its twelfth gate:* all passed, parity too. BOM, placements, copper, mask, paste and drills are the 20:41 ones but for
+    their dates (compared file by file; the earlier one is in `build/rc3/release_copies/`).
   - *ECP5-2ADC-2DAC rev A's microSD* is no longer named as a hardware failure in three documents (that repository's b05b15d).

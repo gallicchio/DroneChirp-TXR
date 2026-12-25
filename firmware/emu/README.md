@@ -41,7 +41,7 @@ bus is held for as long if the host asks then. The stack uses 552 bytes
 in the chip's own tests and in the heater's, 648 at most in the others.
 
 **What has run (2026-12-24).** `make emu` on the committed firmware of 21:00: 80 checks of its own and 36,017 of the host tests, 0 failures. The slow groups, once
-each, all passed: sensors, adc16, and every test of heater.
+each, all passed: sensors (227 checks) and adc16 (2303), on the committed firmware, and every test of heater.
 
 | Test of heater | Checks | The program |
 |---|---:|---|

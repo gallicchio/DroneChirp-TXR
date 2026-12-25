@@ -3,7 +3,7 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 21:20)
+## 0. RESUME HERE (updated 2026-12-24 21:35)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
@@ -17,7 +17,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Seven part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
   run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
-- **`mfg/release/` is RC3.1's release of 2026-12-24 20:41,** every gate passed, parity included. Against its first release of 20:18 (kept, with RC3's papers of 19:36, in
+- **`mfg/release/` is RC3.1's release of 2026-12-24 21:33,** all twelve gates passed, parity included (that of 20:41 again, with `plug_check` as a gate; the same order files but for dates). Against its first release of 20:18 (kept, with RC3's papers of 19:36, in
   `build/rc3/release_copies/`): C424 is off the BOM, the placement file and the paste, because it stands under the mated TELEM plug. The copper is the same.
 - **The synthesizer's loop was computed 2 pi too strong; the firmware's pump is set anew** (computed: 80 kHz, 156 fs at the flight's 125 MHz; no part changed).
 - **Must be bought and sent in (consigned):** B39162B8666L210, LFCV-1450+, ADL5904ACPZN-R7 and the shield clips S0911-46R. **What to buy, how many and where is one page: [release_shopping_list.md](../mfg/release_shopping_list.md).** Two to five
@@ -39,7 +39,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
 2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 17 flip-flops are left at JLCPCB where two boards take 8.
 
 **Next, without a bench:**
-1. Before the order: make the release again if it is older than a day (`python3 mfg/make_release.py`, 5 minutes). It asks the stock anew, and `plug_check` is a gate since 20:47. Parity must hold first.
+1. Before the order: make the release again if it is older than a day (`python3 mfg/make_release.py`, 5 minutes). It asks the stock anew. Parity must hold first (`python3 tools/parity_check.py`).
 2. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):

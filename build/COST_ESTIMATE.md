@@ -1,6 +1,6 @@
 # DroneChirp-TXR: what an order costs
 
-5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 20:40); `python3 mfg/cost_estimate.py`.
+5 boards, 2 assembled; prices from JLCPCB's parts API (2026-12-24 21:33); `python3 mfg/cost_estimate.py`.
 
 | | low | high |
 |---|---:|---:|
