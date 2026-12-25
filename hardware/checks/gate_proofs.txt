@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 20:04:01)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 20:46:51)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -91,6 +91,20 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    broken:   exit 1, 2 s: under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
    names it: J202  F.Cu  PLL_CE         track        at (32.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED
    context:  under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
+   restored: md5 matches the original; control again exit 0
+
+== plug_check: PROVED
+   command:  python3 mech/plug_check.py
+   checker:  mech/plug_check.py md5 ca582c863ea2a1a405008d6ef88f31e8; no config
+   when:     2026-12-24 20:46:51; board hardware/DroneChirp-TXR.kicad_pcb md5 d4d0d71b4683b4d394d508367e73f618
+   control:  exit 0, 0 s: plug_check: ok
+   fault:    C215 put under the plug of J901
+   file:     hardware/DroneChirp-TXR.kicad_pcb
+   change:   C215: (at 105.35 33.15)
+   broken:   exit 1, 0 s: plug_check: FAIL: J901
+   names it: J901  BAD  nearest -0.16 mm: C215 (C_0402_1005Metric, top at 0.55 mm) and GHR-06V-S housing (0.39 mm up)
+   context:  plug_check: 22 connectors, 41224 pairs of boxes; tallest on the carrier's side (the boards stand 5.0 mm apart): J802 3.50 mm, J702 3.50 mm, Q504 1.75 mm, Q503 1.75 mm
+   context:  plug_check: FAIL: J901
    restored: md5 matches the original; control again exit 0
 
 == launch_check: PROVED

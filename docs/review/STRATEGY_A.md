@@ -219,7 +219,7 @@ None needs a full re-route of the pod. Changes 3, 7 and 8 fit the ECP5's present
 - **Sampler A over sampler B,** L1-only lanes, and the injection fold with its constant term. The fold's RC and its
   20 mm line drift under 0.1 ps over the zone's swing (computed).
 - **The one-bit loss,** 0.56 dB at 40 times oversampling, by two methods in FRONTEND.md 2.5.
-- **The PLL:** integer-N, 175 fs, its 10 MHz spurs landing on comb lines as a fixed, calibrated term.
+- **The PLL:** integer-N, 175 fs (corrected on 2026-12-24: 156 fs from the flight's 125 MHz, 370 fs from 10 MHz), its 10 MHz spurs landing on comb lines as a fixed, calibrated term.
 - **The NB7V52M's connections** against its data sheet: VT bias 1.88 V inside VCMR, R-bar's divider, VTR-bar open.
 - **The filter rows' method,** and the switch from the $170 ceramic notches to SAW extractors and LTCC parts.
 - **The self-interference analysis** of the drone's own F9Ps, and the L2-group pattern notch that answers it.

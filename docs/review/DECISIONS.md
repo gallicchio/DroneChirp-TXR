@@ -7707,7 +7707,7 @@ Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this boa
   copper is the same**; the board file changes in one attribute and in the title block's revision, now "B RC3.1" (md5 d4d0d71b4683b4d394d508367e73f618). Reversible until the order.
 - **The check that was missing: `mech/plug_check.py`,** every plug's body against the board's own parts, from the released board file. 22 connectors: ok
   without C424, FAIL with it. The Tag-Connect's head is judged by its footprint's outline, not by a drawing of the maker: R435 stands 0.8 mm beside it.
-  Not a gate of `make_release.py` yet, because that file is shared and the other board has no such table.
+  A gate of `make_release.py` since 20:47, with a planted fault as its proof; the release of 20:41 was made before that, on the same board file.
 - **The synthesizer's loop was computed with 2 pi too much gain** (`sim/pll_loop.py`), and the firmware's charge pump had been set by it. Right: the flight's
   125 MHz would have run at 21 kHz with 231 fs, not 115 kHz and 161 fs. **Decided: no part changes.** The pump goes to 5.625 mA for 125 MHz (80 kHz, 63 deg,
   156 fs) and to its maximum for the laboratory's references (25-100 MHz: 42 kHz, 172 fs; 10 MHz: 11 kHz, 44 deg, 370 fs, stable). R110 at 470 ohm would bring 10 MHz to
@@ -7717,5 +7717,7 @@ Two reviews of 2026-12-24 (one of the signal chain, one by eye) reached this boa
   measures it; a 50 ohm load on J202 and J302 is the cure on this board, 10 k to ground on the next. It does not hold the order.
 - **A receiver that feeds 5 V reaches the antenna jack** through U751's and U851's body diode, the pod on or off. The receivers of the plan feed 3.2-3.3 V. The texts
   are corrected; no part changes.
-- **The copper sums were repeated on finer cells** (0.1, 0.05 and 0.025 mm, separate pieces of one net kept apart, the currents' balance asked). At 0.05 mm no drop at a load is
-  more than 0.8 mV from the 0.1 mm one; the drops reported before are up to 3.2 mV higher, 0.2 mV lower at worst. The fullest via carries 1.00 A of 1.0 allowed (+5V_HEAT, 0.3 mm), as reported before.
+- **The copper sums were repeated on finer cells,** with separate pieces of one net kept apart (`sim/pi/dc.py --apart --h 0.05`; +5V and +3V3 at 0.025 mm too) and
+  the balance of each solve asked. The copper drops at the loads lie 0.5 mV under to 1.5 mV over the reported ones (the worst: 96.5 mV at R533, of 150 allowed). The
+  fullest via carries 1.00 A of 1.0 allowed (+5V_HEAT, 0.3 mm), as reported before; the next 0.77 A. A first run at 0.05 mm was worthless: above 300,000 cells the
+  old solver gave up without a word (0.66 A in FB401, 0.41 A in R498 in series with it). It is replaced by a direct one that checks itself.

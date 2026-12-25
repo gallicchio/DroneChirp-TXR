@@ -437,6 +437,43 @@
     "control_exit": 0
    },
    "ok": true
+  },
+  "plug_check": {
+   "gate": "plug_check",
+   "command": "mech/plug_check.py",
+   "checker": "mech/plug_check.py",
+   "checker_md5": "ca582c863ea2a1a405008d6ef88f31e8",
+   "inputs_md5": {},
+   "when": "2026-12-24 20:46:51",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "d4d0d71b4683b4d394d508367e73f618",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "plug_check: ok",
+    "seconds": 0.2
+   },
+   "build_inputs": [],
+   "fault": "C215 put under the plug of J901",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "C215: (at 105.35 33.15)",
+   "broken": {
+    "exit": 1,
+    "last": "plug_check: FAIL: J901",
+    "seconds": 0.1,
+    "named": [
+     "J901  BAD  nearest -0.16 mm: C215 (C_0402_1005Metric, top at 0.55 mm) and GHR-06V-S housing (0.39 mm up)"
+    ],
+    "context": [
+     "plug_check: 22 connectors, 41224 pairs of boxes; tallest on the carrier's side (the boards stand 5.0 mm apart): J802 3.50 mm, J702 3.50 mm, Q504 1.75 mm, Q503 1.75 mm",
+     "plug_check: FAIL: J901"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -449,6 +486,7 @@
   "doc_check",
   "detour_check",
   "under_metal",
+  "plug_check",
   "launch_check",
   "paste_check",
   "order_notes",
@@ -456,5 +494,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-24 20:04:01"
+ "updated": "2026-12-24 20:46:51"
 }

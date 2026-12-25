@@ -44,7 +44,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
 
 **For the next revision** (not worth a change of RC3):
 - 10 k to ground on BANK_A_IN and BANK_B_IN, which float at DC (BRINGUP 5.10a says whether it matters on this board);
-- C424 out from under the TELEM plug (then it can be fitted again), and `mech/plug_check.py` as a release gate for both boards;
+- C424 out from under the TELEM plug (then it can be fitted again);
 - the revision in the silkscreen: RC3 and RC3.1 look alike, told apart only by the missing via beside J302;
 - the print at ANT A and ANT B: "3V DC OUT, USE DC BLOCK" in place of `3V OUT`, if there is room (not looked at);
 - a wider ground ring round H1 and H2 (7.5 mm), so that an M3 washer may go there. Until then: **no metal washer at H1 and H2**;
