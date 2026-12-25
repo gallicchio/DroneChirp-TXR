@@ -12,7 +12,7 @@ The contract it implements is [`docs/INTERFACES.md`](../docs/INTERFACES.md) (pin
 ```
 make              # RC3's build/firmware.elf, .bin, .hex, and the size (RC3, the board to order, is the default)
 make POD_RC=2     # RC2.1's, in build_rc21/
-make test         # every host test (about 15 s)
+make test         # every test (about 7 min; the emulated chip alone: make emu, 1 min)
 make gen          # regenerate src/gen/ and test/gen/ (needs python3, numpy, scipy; see below)
 make check-gen    # fail if a committed generated file is stale
 make flash        # SWD, see below
@@ -394,13 +394,14 @@ and puts the 3.9 kHz ripple at 12 µA. The closed-loop test's plant runs the sam
    the ramp runs past. In prop wash a further 10 °C drop cannot be held (the 6.5 W are already spent), and the
    groups sit at the limit.
 
-## Tests (`make test`, all on the PC)
+## Tests (`make test`: on the PC, and the compiled program on an emulated chip)
 
 | Test | What | Result |
 |---|---|---|
 | `tools/band_table.py --check` | `test/gen/band_table.h` still matches `gen/bank.py`, and `gen/bank.py` agrees with the PE42540 data sheet | passes |
 | `test/unit_tests` (C, ASan + UBSan) | the firmware's portable sources on `test/sim.c` (fake `board.h` with chip models) and `test/i2c_slave_model.c` (the STM32 I2C slave peripheral, driving the real `szg_i2c_isr()`) | 15,992 checks, 0 failures |
 | `test_lmx2572_words.py` | parses `src/gen/lmx2572_regs.h`, replays the words on a register model, decodes the fields | 1,430 checks, 0 failures |
+| `emu/` ([README](emu/README.md)) | **the compiled `firmware.elf`, instruction by instruction, on an emulated STM32G071** whose pins stand on KiCad's nets: resets, the watchdog, the bootloader, the flash, the bus, and the same test files as `test/unit_tests` | 80 checks of its own and 36,009 of the host tests, 0 failures; 41 planted faults caught (2026-12-24) |
 | `run_smartvio.py` | **Opal Kelly's `smartvio-brain.cpp` and `syzygy.c`, unmodified** (`test/vendor/brain-tools`, MIT), linked with `test/smartvio_shim.c` | all 24 checks pass |
 
 The `smartvio_shim.c` link wraps `open`/`ioctl`/`read`/`write`, so the Brain-1's own SmartVIO code talks i2c-dev
@@ -624,4 +625,5 @@ symbol and reads it with openocd without halting the chip (docs/BRINGUP.md 2.5).
 | `src/gen/` | generated headers (committed) |
 | `tools/` | the generators and `pod_dna.json` |
 | `test/` | host tests, models, the SmartVIO harness, `test/gen/` (generated test data) |
+| `emu/` | the emulated STM32G071 and what runs on it |
 | `vendor/` | CMSIS headers (Apache-2.0) |

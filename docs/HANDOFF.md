@@ -3,7 +3,7 @@
 *This is for the next agent coordinating both DroneChirp boards. Bell was rebooted at about 10:00 PST on 2026-12-10,
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
-## 0. RESUME HERE (updated 2026-12-24 18:34)
+## 0. RESUME HERE (updated 2026-12-24 19:10)
 
 ### 0.00 The pod on 2026-12-24: read this first
 
@@ -18,8 +18,11 @@ papers, the parts list, the checks and the firmware were brought up to the group
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
 - **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
   there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
-- **Firmware: four faults fixed** (never run on a chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
-  measuring, the fuse F401 against decision A11. Build it anew before loading: an older `firmware.bin` has them.
+- **Firmware: seven faults fixed** (never run on a real chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
+  measuring, the fuse F401 against decision A11, a byte left over after a refused I2C transfer, the ADC's DMA request, the LOCK LED in
+  "identify". Build it anew before loading: an older `firmware.bin` has them.
+- **The compiled firmware runs on an emulated STM32G071** (`firmware/emu/`, in `make test`), with its pins on the nets of KiCad's netlist
+  and the unchanged host tests on top. Its limits are in its README: nothing analog, and the registers are as the manual describes them.
 
 **For the owner to decide:**
 1. *Order RC3?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.csv`).
@@ -29,9 +32,9 @@ papers, the parts list, the checks and the firmware were brought up to the group
    it costs nothing and nothing depends on it.
 
 **Next, without a bench:**
-1. The compiled firmware on an emulated board (BenchPower's `firmware/emu` has a Cortex-M core that runs M0+ code).
-2. A field solve of two neighbouring jacks in one window.
-3. A fresh reader for `BRINGUP.md`, the order's files and the corrections of this day.
+1. The three slow groups of tests on the emulated chip (`make -C firmware/emu long`: sensors and adc16 passed on 2026-12-24, heater takes hours).
+2. What a fresh reader finds in `BRINGUP.md`, the order's files and the corrections of this day (a reader was started at 19:07).
+3. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):
 - the ordered values in the schematic: R153 10 k, FB401 0.05 ohm, the five part numbers;

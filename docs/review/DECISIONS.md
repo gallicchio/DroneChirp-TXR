@@ -7655,3 +7655,14 @@ has every rule, with its evidence.
 - **2026-12-24 18:38, the netlist checks hold every pin that matters.** A loop planted 1654 faults: every exchange of two neighbouring pins and
   every part removed. `net_check` and `pin_audit` missed 204, `doc_check` and `test_netlist.py` hold 29 of those. The rest that change
   the circuit are now in `net_check_config.PINS`, 489 pins typed from the makers' pin tables; it agreed with the netlist at its first run.
+- **2026-12-24 19:10, the compiled firmware runs on an emulated chip** (`firmware/emu/`, written today: a Cortex-M0+ and the G071's
+  peripherals as the manual describes them, the pins on KiCad's nets). Until now the tests ran the portable sources on the PC and
+  never `src/target/`, where today's worst fault sat. The unchanged host tests run on the program. Three faults, all fixed:
+  the LOCK LED was written twice a round during "identify" (found by the emulator); after a refused data byte the next one
+  stayed in TXDR and would have gone out as the next transfer's register number, and the ADC's one-shot DMA request was taken to come back by itself
+  (both found by reading the manual's rules for the model). 41 faults planted in the hardware layer, 41 caught, six of them only after the
+  model or a test was made sharper. It is part of `make test`.
+- **What it measured:** main loop 1.7 ms after a reset; a round takes up to 3.4 ms (one ADC scan is 3.8 ms, so none is lost); REFCLK is off 11 ms after VIO
+  fails; saving the calibration stops everything for 24 ms; the stack takes 552 bytes of 34 kB. Emulated, not measured on a chip.
+- **2026-12-24 19:10, two neighbouring jacks are not solved in one window** (rule 476). ANT and UBLOX, 14 mm apart, are two ports of one splitter, and
+  OUT A into REF IN, 19 mm, is some 65 dB under the reference by BenchRF's solve of a like pair. No number of ours rests on it.

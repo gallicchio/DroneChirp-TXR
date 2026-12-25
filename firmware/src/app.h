@@ -5,8 +5,9 @@
 #include "telemetry.h"
 
 void app_init(void);
-void app_poll(void);                /* the main loop's body: never blocks for more than the PLL's ~1 ms SPI burst
-                                     * (a band change adds BAND_EDGE_GAP_US + BAND_SETTLE_US, 140 us at most) */
+void app_poll(void);                /* the main loop's body: a round takes up to 3.4 ms (the ADCs' arithmetic, then
+                                     * the PLL's SPI burst; measured in ../emu), under one ADC scan (3.8 ms); saving
+                                     * the calibration stops everything for 24 ms */
 
 /* for the tests */
 typedef struct {

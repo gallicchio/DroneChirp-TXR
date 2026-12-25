@@ -50,7 +50,7 @@ int      hw_therm_n(void);          /* PB11: the TMP117s' ALERT pins wire-ORed, 
 /* SPI2: mode 0, MSB first, 8-bit frames.  hw_spi_enable(0) parks SCK/MOSI low and CSB as an input (the LMX2572's
  * 10 k pull-up), so nothing drives the PLL's logic pins before its rail is up. */
 void     hw_spi_enable(int on);
-void     hw_spi_write(const uint8_t *buf, unsigned n);   /* blocking, ~1 us a byte */
+void     hw_spi_write(const uint8_t *buf, unsigned n);   /* blocking, 2 us a byte (SCK 4 MHz) */
 
 /* ADC: one scan of ADC_NCH channels, 16x oversampled to 16 bits.  Returns 1 and fills `codes` when a new scan is
  * ready (and starts the next one), else 0. */

@@ -3,6 +3,7 @@
 #   make            RC3's firmware.elf / .bin / .hex in build/, and the size (RC3, the board to order, is the default
 #                   since 2026-12-09: config.h POD_RC3)
 #   make test       the host tests (gcc on this PC), for RC3 and then RC2.1's unit tests
+#   make emu        RC3's compiled program on an emulated STM32G071 (part of make test; emu/README.md)
 #   make POD_RC=2   the firmware for RC2.1 (POD_RC3 0), in build_rc21/; unset or 3: RC3, in build/
 #   make gen        regenerate src/gen/ and test/gen/ from the data-sheet transcriptions, the thermal model and
 #                   the filter bank's table (gen/bank.py)
@@ -45,7 +46,7 @@ LDFLAGS  := -mcpu=cortex-m0plus -mthumb -T src/target/stm32g071cb.ld -nostartfil
 
 OBJS     := $(patsubst src/%.c,$(BUILD)/obj/%.o,$(PORTABLE) $(TGTSRC))
 
-.PHONY: all test gen check-gen flash clean
+.PHONY: all test emu gen check-gen flash clean
 all: $(TARGET).elf $(TARGET).bin $(TARGET).hex
 	@$(SIZE) $(TARGET).elf
 
@@ -82,6 +83,11 @@ test:
 	$(PYTHON) test/test_swd_regs.py
 	$(PYTHON) test/test_pin_modes.py
 	$(PYTHON) test/test_netlist.py
+	$(MAKE) emu
+
+# the compiled program on an emulated STM32G071, on the nets of KiCad's netlist (emu/README.md)
+emu: all
+	$(MAKE) -C emu PYTHON=$(PYTHON) HOSTCC=$(HOSTCC)
 
 flash: $(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32g0x.cfg -c "program $(TARGET).elf verify reset exit"
