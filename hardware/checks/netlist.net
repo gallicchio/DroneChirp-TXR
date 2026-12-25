@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-12-16T00:49:33")
+		(date "2026-12-24T20:02:16")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -13899,13 +13899,13 @@
 		)
 		(comp
 			(ref "R153")
-			(value "1k")
+			(value "10k")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C11702")
+					(name "LCSC") "C25744")
 				(field
-					(name "MPN") "0402WGF1001TCE")
+					(name "MPN") "0402WGF1002TCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -13922,11 +13922,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C11702")
+				(value "C25744")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1001TCE")
+				(value "0402WGF1002TCE")
 			)
 			(property
 				(name "Sheetname")
@@ -18233,7 +18233,9 @@
 			(footprint "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 			(fields
 				(field
-					(name "MPN") "NB7V52MMNTXG")
+					(name "LCSC") "C603398")
+				(field
+					(name "MPN") "NB7V52MMNHTBG")
 				(field
 					(name "Footprint") "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 				(field
@@ -18249,8 +18251,12 @@
 				(description "onsemi NB7V52M 10 GHz differential D flip-flop with reset, CML outputs, QFN-16")
 			)
 			(property
+				(name "LCSC")
+				(value "C603398")
+			)
+			(property
 				(name "MPN")
-				(value "NB7V52MMNTXG")
+				(value "NB7V52MMNHTBG")
 			)
 			(property
 				(name "Sheetname")
@@ -18693,7 +18699,9 @@
 			(footprint "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 			(fields
 				(field
-					(name "MPN") "NB7V52MMNTXG")
+					(name "LCSC") "C603398")
+				(field
+					(name "MPN") "NB7V52MMNHTBG")
 				(field
 					(name "Footprint") "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 				(field
@@ -18709,8 +18717,12 @@
 				(description "onsemi NB7V52M 10 GHz differential D flip-flop with reset, CML outputs, QFN-16")
 			)
 			(property
+				(name "LCSC")
+				(value "C603398")
+			)
+			(property
 				(name "MPN")
-				(value "NB7V52MMNTXG")
+				(value "NB7V52MMNHTBG")
 			)
 			(property
 				(name "Sheetname")
@@ -23109,13 +23121,13 @@
 		)
 		(comp
 			(ref "FB401")
-			(value "600R@100MHz")
+			(value "220R@100MHz")
 			(footprint "DroneChirp:L_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C85833")
+					(name "LCSC") "C88980")
 				(field
-					(name "MPN") "BLM18KG601SN1D")
+					(name "MPN") "BLM18KG221SN1D")
 				(field
 					(name "Footprint") "DroneChirp:L_0603_1608Metric")
 				(field
@@ -23132,11 +23144,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C85833")
+				(value "C88980")
 			)
 			(property
 				(name "MPN")
-				(value "BLM18KG601SN1D")
+				(value "BLM18KG221SN1D")
 			)
 			(property
 				(name "Sheetname")
@@ -39355,9 +39367,9 @@
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C237511")
+					(name "LCSC") "C913510")
 				(field
-					(name "MPN") "GRM1555C1H821GA01D")
+					(name "MPN") "GRM1555C1H821FA01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -39374,11 +39386,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237511")
+				(value "C913510")
 			)
 			(property
 				(name "MPN")
-				(value "GRM1555C1H821GA01D")
+				(value "GRM1555C1H821FA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -40609,9 +40621,9 @@
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C2220908")
+					(name "LCSC") "C1855288")
 				(field
-					(name "MPN") "GJM1555C1H4R6WB01D")
+					(name "MPN") "CQ0402BRNPO9BN4R6")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -40628,11 +40640,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2220908")
+				(value "C1855288")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H4R6WB01D")
+				(value "CQ0402BRNPO9BN4R6")
 			)
 			(property
 				(name "Sheetname")
@@ -41269,9 +41281,9 @@
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C237511")
+					(name "LCSC") "C913510")
 				(field
-					(name "MPN") "GRM1555C1H821GA01D")
+					(name "MPN") "GRM1555C1H821FA01D")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -41288,11 +41300,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C237511")
+				(value "C913510")
 			)
 			(property
 				(name "MPN")
-				(value "GRM1555C1H821GA01D")
+				(value "GRM1555C1H821FA01D")
 			)
 			(property
 				(name "Sheetname")
@@ -42523,9 +42535,9 @@
 			(footprint "DroneChirp:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C2220908")
+					(name "LCSC") "C1855288")
 				(field
-					(name "MPN") "GJM1555C1H4R6WB01D")
+					(name "MPN") "CQ0402BRNPO9BN4R6")
 				(field
 					(name "Footprint") "DroneChirp:C_0402_1005Metric")
 				(field
@@ -42542,11 +42554,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C2220908")
+				(value "C1855288")
 			)
 			(property
 				(name "MPN")
-				(value "GJM1555C1H4R6WB01D")
+				(value "CQ0402BRNPO9BN4R6")
 			)
 			(property
 				(name "Sheetname")
@@ -47671,6 +47683,8 @@
 			(footprint "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
 			(fields
 				(field
+					(name "LCSC") "C17553633")
+				(field
 					(name "MPN") "PE42540G-Z")
 				(field
 					(name "Footprint") "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
@@ -47685,6 +47699,10 @@
 				(lib "DroneChirp")
 				(part "PE42540")
 				(description "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5")
+			)
+			(property
+				(name "LCSC")
+				(value "C17553633")
 			)
 			(property
 				(name "MPN")
@@ -47816,6 +47834,8 @@
 			(footprint "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
 			(fields
 				(field
+					(name "LCSC") "C17553633")
+				(field
 					(name "MPN") "PE42540G-Z")
 				(field
 					(name "Footprint") "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
@@ -47830,6 +47850,10 @@
 				(lib "DroneChirp")
 				(part "PE42540")
 				(description "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5")
+			)
+			(property
+				(name "LCSC")
+				(value "C17553633")
 			)
 			(property
 				(name "MPN")
@@ -48031,6 +48055,8 @@
 			(footprint "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
 			(fields
 				(field
+					(name "LCSC") "C17553633")
+				(field
 					(name "MPN") "PE42540G-Z")
 				(field
 					(name "Footprint") "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
@@ -48045,6 +48071,10 @@
 				(lib "DroneChirp")
 				(part "PE42540")
 				(description "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5")
+			)
+			(property
+				(name "LCSC")
+				(value "C17553633")
 			)
 			(property
 				(name "MPN")
@@ -48176,6 +48206,8 @@
 			(footprint "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
 			(fields
 				(field
+					(name "LCSC") "C17553633")
+				(field
 					(name "MPN") "PE42540G-Z")
 				(field
 					(name "Footprint") "DroneChirp:pSemi_LGA-32_5x5mm_P0.5mm_EP3.08x3.08mm")
@@ -48190,6 +48222,10 @@
 				(lib "DroneChirp")
 				(part "PE42540")
 				(description "pSemi PE42540 SP4T absorptive RF switch, 10 Hz-8 GHz, no negative supply, LGA-32 5x5")
+			)
+			(property
+				(name "LCSC")
+				(value "C17553633")
 			)
 			(property
 				(name "MPN")
@@ -58747,9 +58783,9 @@
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C705639")
+					(name "LCSC") "C705653")
 				(field
-					(name "MPN") "RT0402BRD0775RL")
+					(name "MPN") "RT0402BRE0775RL")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -58766,11 +58802,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C705639")
+				(value "C705653")
 			)
 			(property
 				(name "MPN")
-				(value "RT0402BRD0775RL")
+				(value "RT0402BRE0775RL")
 			)
 			(property
 				(name "Sheetname")
@@ -60199,9 +60235,9 @@
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C705639")
+					(name "LCSC") "C705653")
 				(field
-					(name "MPN") "RT0402BRD0775RL")
+					(name "MPN") "RT0402BRE0775RL")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -60218,11 +60254,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C705639")
+				(value "C705653")
 			)
 			(property
 				(name "MPN")
-				(value "RT0402BRD0775RL")
+				(value "RT0402BRE0775RL")
 			)
 			(property
 				(name "Sheetname")
@@ -65313,7 +65349,9 @@
 			(footprint "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 			(fields
 				(field
-					(name "MPN") "NB7V52MMNTXG")
+					(name "LCSC") "C603398")
+				(field
+					(name "MPN") "NB7V52MMNHTBG")
 				(field
 					(name "Footprint") "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 				(field
@@ -65329,8 +65367,12 @@
 				(description "onsemi NB7V52M 10 GHz differential D flip-flop with reset, CML outputs, QFN-16")
 			)
 			(property
+				(name "LCSC")
+				(value "C603398")
+			)
+			(property
 				(name "MPN")
-				(value "NB7V52MMNTXG")
+				(value "NB7V52MMNHTBG")
 			)
 			(property
 				(name "Sheetname")
@@ -66130,7 +66172,9 @@
 			(footprint "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 			(fields
 				(field
-					(name "MPN") "NB7V52MMNTXG")
+					(name "LCSC") "C603398")
+				(field
+					(name "MPN") "NB7V52MMNHTBG")
 				(field
 					(name "Footprint") "DroneChirp:QFN-16-1EP_3x3mm_P0.5mm_EP1.675x1.675mm")
 				(field
@@ -66146,8 +66190,12 @@
 				(description "onsemi NB7V52M 10 GHz differential D flip-flop with reset, CML outputs, QFN-16")
 			)
 			(property
+				(name "LCSC")
+				(value "C603398")
+			)
+			(property
 				(name "MPN")
-				(value "NB7V52MMNTXG")
+				(value "NB7V52MMNHTBG")
 			)
 			(property
 				(name "Sheetname")
@@ -71531,7 +71579,7 @@
 		(net
 			(code "2")
 			(name "+2V8_GNSS")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C903")
 				(pin "1")
@@ -74738,7 +74786,7 @@
 		(net
 			(code "90")
 			(name "/Control: connector, power, pMCU/P2C_CLK_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C138")
 				(pin "2")
@@ -74759,7 +74807,7 @@
 		(net
 			(code "91")
 			(name "/Control: connector, power, pMCU/P2C_CLK_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C137")
 				(pin "2")
@@ -74930,7 +74978,7 @@
 		(net
 			(code "99")
 			(name "/Control: connector, power, pMCU/REFCLK_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C136")
 				(pin "2")
@@ -74946,7 +74994,7 @@
 		(net
 			(code "100")
 			(name "/Control: connector, power, pMCU/REFCLK_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C135")
 				(pin "2")
@@ -75676,7 +75724,7 @@
 		(net
 			(code "123")
 			(name "/Control: connector, power, pMCU/TX0_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C201")
 				(pin "1")
@@ -75692,7 +75740,7 @@
 		(net
 			(code "124")
 			(name "/Control: connector, power, pMCU/TX0_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C202")
 				(pin "1")
@@ -75708,7 +75756,7 @@
 		(net
 			(code "125")
 			(name "/Control: connector, power, pMCU/TX1_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C301")
 				(pin "1")
@@ -75724,7 +75772,7 @@
 		(net
 			(code "126")
 			(name "/Control: connector, power, pMCU/TX1_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C302")
 				(pin "1")
@@ -76903,7 +76951,7 @@
 		(net
 			(code "183")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SM1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C751")
 				(pin "1")
@@ -76930,7 +76978,7 @@
 		(net
 			(code "184")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SM2")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C752")
 				(pin "1")
@@ -76957,7 +77005,7 @@
 		(net
 			(code "185")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SP")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C701")
 				(pin "1")
@@ -76983,7 +77031,7 @@
 		(net
 			(code "186")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_SU")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C754")
 				(pin "1")
@@ -77024,7 +77072,7 @@
 		(net
 			(code "188")
 			(name "/GNSS: front ends, samplers, RX muxes/G0_UB")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C755")
 				(pin "2")
@@ -77997,7 +78045,7 @@
 		(net
 			(code "232")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SM1")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C851")
 				(pin "1")
@@ -78024,7 +78072,7 @@
 		(net
 			(code "233")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SM2")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C852")
 				(pin "1")
@@ -78051,7 +78099,7 @@
 		(net
 			(code "234")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SP")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C801")
 				(pin "1")
@@ -78077,7 +78125,7 @@
 		(net
 			(code "235")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_SU")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C854")
 				(pin "1")
@@ -78118,7 +78166,7 @@
 		(net
 			(code "237")
 			(name "/GNSS: front ends, samplers, RX muxes/G1_UB")
-			(class "Default")
+			(class "RF")
 			(node
 				(ref "C855")
 				(pin "2")
@@ -78351,7 +78399,7 @@
 		(net
 			(code "244")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP0_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "U711")
 				(pin "18")
@@ -78368,7 +78416,7 @@
 		(net
 			(code "245")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP0_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "U711")
 				(pin "19")
@@ -78385,7 +78433,7 @@
 		(net
 			(code "246")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP1_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "U811")
 				(pin "18")
@@ -78402,7 +78450,7 @@
 		(net
 			(code "247")
 			(name "/GNSS: front ends, samplers, RX muxes/LOOP1_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "U811")
 				(pin "19")
@@ -78694,7 +78742,7 @@
 		(net
 			(code "261")
 			(name "/RX0_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "J1")
 				(pin "7")
@@ -78711,7 +78759,7 @@
 		(net
 			(code "262")
 			(name "/RX0_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "J1")
 				(pin "5")
@@ -78728,7 +78776,7 @@
 		(net
 			(code "263")
 			(name "/RX1_N")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "J1")
 				(pin "11")
@@ -78745,7 +78793,7 @@
 		(net
 			(code "264")
 			(name "/RX1_P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "J1")
 				(pin "9")
@@ -79036,7 +79084,7 @@
 		(net
 			(code "277")
 			(name "/Signal: clock, retiming, output chains/CLK_Q0P")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C203")
 				(pin "1")
@@ -87962,7 +88010,7 @@
 		(net
 			(code "510")
 			(name "Net-(U103-Q0_N)")
-			(class "Default")
+			(class "DIFF")
 			(node
 				(ref "C204")
 				(pin "1")
