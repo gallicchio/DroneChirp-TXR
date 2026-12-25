@@ -7608,3 +7608,27 @@ Agent 24 (e16/out/pause_results.txt, pc21a_result.txt, holes_p5m.txt; E16_HANDOF
 - **The two added SMAs are the pod's** (2026-12-11, the GNSS splitters; 6 -> 8), not the ECP5's (6 then and now). The
   ECP5's 60 new parts and 61 moves of 2026-12-01 are not ruled out: 35 of the 59 lost nets have one within about 6 mm.
 - **Open for the owner:** whether the ECP5 ever gets the on-board GNSS splitters.
+
+## 2026-12-24 17:54 - The rules of 2026-12-22 to 12-24 applied to RC3: order papers, five part numbers, R153, the firmware's rail limits (Claude Opus 5.6)
+
+No copper and no net changed: the board file is the frozen candidate's (md5 20138fa784f4). `docs/NEW_RULES_2026-12-24.md`
+has every rule, with its evidence.
+
+- **R153 is ordered as 10 k (C25744), not 1 k** (`gen/parts.py` BOM_SWAP_REF; the sheet still prints 1 k until the next
+  netlist). With 10 k against 1 k the bias current of the reference monitor's comparator makes 66 mV of offset (104 mV at
+  the data sheet's limit) against a signal of 143-187 mV: too little left. With 10 k on both sides the offset is 0 +-20 mV.
+  With no reference the output may chatter: it was not defined before either, and the firmware's count of edges must not
+  be read as "present" without the frequency.
+- **Five part numbers swapped for the same part or a pin-compatible one that is in stock** (BOM_SWAP): each checked against
+  its data sheet and, for the filters, by the as-laid simulation. Row C's stop at p2.5 goes from 50.03 to 49.91 dB, all else moves 0.05 dB or less.
+- **Four lines are to be bought and sent in** (B8666, LFCV-1450+, ADL5904, the S0911-46R clips): JLCPCB holds too few.
+  `mfg/release_blockers.md` item 1 has the count, the price and the dates.
+- **Remarks:** at most 200 characters each. What did not fit is in PANEL_REQUEST.txt and in the questions of the
+  production-file check. `tools/check_order_notes.py`, `tools/paste_check.py` and `mfg/stock_check.py` are gates now.
+- **The firmware's limits for the two inputs** are SYZYGY's at J1 less the pod's own fuse, ferrite and shunt at full load:
+  4.30 V and 2.96 V, not 4.50 and 3.135 V. A carrier at its legal low corner raised a rail fault and, on 5 V, parked the
+  synthesizer.
+- **A tripped F401 no longer parks the synthesizer.** A11 put U404 and U405 ahead of the fuse so that a trip drops only the
+  heaters; the firmware still read +5V behind the fuse as the LDOs' input. On RC3 a lock report from the LMX2572 now
+  counts as "its rail is there". Two host tests cover both; the firmware of 2026-12-18 fails them, this one passes all 21173 checks.
+- **Not changed, for the next netlist:** U505 has no pin 1 mark on the silk; R153's value on the sheet.

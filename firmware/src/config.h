@@ -65,9 +65,16 @@ enum {
 #define VIO_BAD_SCANS 2                 /* out of the window on this many consecutive scans = VIO lost */
 
 /* ---- rails (mV), out of range -> STATUS[6]: +5V, +2V5_CML and +3V3 (VDDA, from VREFINT) ---------------------------- */
-#define RAIL_5V_MIN 4500
+/* The two inputs are read on the pod's side of their fuse, ferrite and shunt, so their low limits are SYZYGY's (4.50 and
+ * 3.135 V at J1) less that path at full load, and not the connector's own (2026-12-24: a carrier at its legal low corner
+ * raised STATUS[6], and with +5V parked the LMX2572 too):
+ *   +5V   4.50 V  - 1.50 A (heater groups 2-4) x (F401 0.080 max + R497 0.020 ohm)   = 4.35 V
+ *   +3V3  3.135 V - 0.705 A (budget.json)      x (FB401 0.150 max + R498 0.050 ohm)  = 2.994 V
+ * each less a reading error of about 1 %.  U406 still has 2.537 + 0.24 V there. */
+#define RAIL_5V_MIN 4300
 #define RAIL_5V_MAX 5500                /* SYZYGY 5 V +-10 % */
-#define RAIL_3V3_MIN 3135
+#define RAIL_3V3_IN_MIN 2960            /* the +3V3 input */
+#define RAIL_3V3_MIN 3135               /* the pod's own +3V3_PLL and +3V3_RF */
 #define RAIL_3V3_MAX 3465               /* +-5 % */
 #define RAIL_2V5_MIN 2375
 #define RAIL_2V5_MAX 2625

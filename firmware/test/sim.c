@@ -54,6 +54,8 @@ static const uint16_t lmx_por[126] = {
     [58] = 0x8001, [59] = 0x0001, [71] = 0x0080, [72] = 0x0001, [73] = 0x003F, [75] = 0x0800,
 };
 
+/* +5V on the pod's side of F401 (the net the ADC, U411 and the heaters see) */
+static double v5_pod(void) { return env.f401_open ? 0.0 : env.v5_mv; }
 static int lmx_rail_ok(void) { return env.v3v3_pll_mv >= 3000.0; }
 static uint64_t rail_off_at_us;     /* when 3V3_PLL last fell */
 static int rail_was_ok;
@@ -449,7 +451,7 @@ double sim_heater_ma(int k)
 double sim_heater_mw(int k)
 {
     /* RC3's 3.3 V group is fed from the connector's 3.3 V, the pMCU's own rail (VDDA here) */
-    return sim_heater_ma(k) * (group_supply[k] == HEATER_ON_3V3 ? env.vdda_mv : env.v5_mv) / 1000.0;
+    return sim_heater_ma(k) * (group_supply[k] == HEATER_ON_3V3 ? env.vdda_mv : v5_pod()) / 1000.0;
 }
 
 int hw_adc_poll(uint16_t c[ADC_NCH])
@@ -462,7 +464,7 @@ int hw_adc_poll(uint16_t c[ADC_NCH])
     c[ADC_VIO] = code_of(vio / 2);
     c[ADC_DET_A] = code_of(env.det_mv[0]);
     c[ADC_DET_B] = code_of(env.det_mv[1]);
-    c[ADC_MON_5V] = code_of(env.v5_mv / 3);
+    c[ADC_MON_5V] = code_of(v5_pod() / 3);
     c[ADC_MON_2V5_CML] = code_of(env.v2v5_mv / 2);
     static const int heat_ch[4] = { ADC_HEAT1_I, ADC_HEAT2_I, ADC_HEAT3_I, ADC_HEAT4_I };   /* schematic: IN8-10, IN5 */
     for (int k = 0; k < 4; k++)
@@ -531,7 +533,7 @@ static uint16_t ina_read(int i, uint8_t reg)
             i_ma = 0.0;                                     /* a dead rail draws nothing */
         shunt_ohm = z;
     } else {                                                /* U411: 5 V (20 mohm), 3.3 V (50 mohm), +2V8_GNSS (50) */
-        if (ch == 0) { bus_mv = env.v5_mv; i_ma = sim_i5_ma(); shunt_ohm = 0.02; }
+        if (ch == 0) { bus_mv = v5_pod(); i_ma = sim_i5_ma(); shunt_ohm = 0.02; }
         else if (ch == 1) { bus_mv = env.vdda_mv; i_ma = sim_i3v3_ma(); shunt_ohm = 0.05; }
         else { bus_mv = env.gnss_mv; i_ma = env.i_gnss_ma; shunt_ohm = 0.05; }
     }
@@ -670,7 +672,7 @@ double tps_vio_mv(int ch) { return tps_vout[ch]; }
 /* the two TPS7A9401s from +5V (EN_UV tied to IN): each ramps up over its soft start once +5V is above dropout */
 static void ldo_tick(void)
 {
-    int in_ok = env.v5_mv >= LDO_IN_MIN_MV;
+    int in_ok = (POD_RC3 ? env.v5_mv : v5_pod()) >= LDO_IN_MIN_MV;     /* gen/sch_control.py: RC3's on +5V_SZG */
     if (in_ok && !ldo_in_ok)
         ldo_start_us = sim_us;
     ldo_in_ok = in_ok;

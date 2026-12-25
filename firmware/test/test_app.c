@@ -253,6 +253,57 @@ static void t_rails(void)
     CHECK_NEAR(pod_reg16(REG_RAIL + 10), 3300, 10);
 }
 
+/* 2026-12-24: a carrier at SYZYGY's low corner (4.50 and 3.135 V at J1), less the pod's own fuse, ferrite and shunts at full
+ * load, is legal: 4.35 V and 2.994 V where the pod reads them.  No rail fault, and the synthesizer runs. */
+static void t_rails_low_corner(void)
+{
+    sim_boot();
+    env.vio_mv = 3300;
+    sim_run_ms(600);
+    CHECK_EQ(pll_locked(), 1);
+    env.v5_mv = 4350;
+    env.vdda_mv = 2994;
+    sim_run_ms(4 * MON_PERIOD_MS);
+    CHECK_NEAR(pod_reg16(REG_RAIL + 8), 2994, 8);
+    CHECK_EQ(pod_reg16(REG_STATUS) & ST_RAIL_BAD, 0);
+    CHECK_EQ(pll_locked(), 1);
+    env.vdda_mv = 2900;                             /* under it: said */
+    sim_run_ms(4 * MON_PERIOD_MS);
+    CHECK(pod_reg16(REG_STATUS) & ST_RAIL_BAD);
+}
+
+#if POD_RC3
+/* DECISIONS A11: U404 and U405 are fed ahead of F401 so that "a trip drops only the heaters" */
+static void t_fuse_trip_keeps_pll(void)
+{
+    sim_boot();
+    env.vio_mv = 3300;
+    sim_run_ms(600);
+    CHECK_EQ(pll_locked(), 1);
+    int words = lmx.words;
+    env.f401_open = 1;
+    sim_run_ms(20);
+    CHECK_EQ(pll_locked(), 1);
+    CHECK_EQ(sim_pin(PIN_PLL_CE), 1);
+    sim_run_ms(4 * MON_PERIOD_MS);
+    CHECK(pod_reg16(REG_STATUS) & ST_RAIL_BAD);     /* said */
+    CHECK_EQ(pll_locked(), 1);                      /* and nothing but the heaters stops */
+    CHECK_EQ(app_view()->rf_rail_ok, 1);
+    CHECK_EQ(lmx.words, words);                     /* it was not programmed again */
+    /* the whole 5 V input gone: the LMX2572 loses its supply, and its logic pins go low with it */
+    env.v5_mv = 0;
+    sim_run_ms(20);
+    CHECK_EQ(sim_pin(PIN_PLL_CE), 0);
+    CHECK_EQ(sim_spi_enabled(), 0);
+    CHECK_EQ(lmx.abs_max_violations, 0);
+    env.v5_mv = 5000;
+    env.f401_open = 0;
+    sim_run_ms(MON_INA_FRESH_MS + 3 * MON_PERIOD_MS);
+    CHECK_EQ(pll_locked(), 1);
+    CHECK_EQ(lmx.abs_max_violations, 0);
+}
+#endif
+
 static void t_zone_alert(void)
 {
     sim_boot();
@@ -282,5 +333,9 @@ static void t_watchdog(void)
 
 TESTS(app_tests) = {
     T(t_no_host), T(t_vio_good_and_lost), T(t_outputs), T(t_overtemp), T(t_sensor_failure), T(t_heater_fault),
-    T(t_rails), T(t_zone_alert), T(t_watchdog), { 0, 0 },
+    T(t_rails), T(t_rails_low_corner),
+#if POD_RC3
+    T(t_fuse_trip_keeps_pll),
+#endif
+    T(t_zone_alert), T(t_watchdog), { 0, 0 },
 };

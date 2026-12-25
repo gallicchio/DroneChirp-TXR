@@ -193,13 +193,14 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 43 | PB4 | GPIO out | `PLL_CE` | the LMX2572's chip enable: 100 k pull-down, so it stays powered down until the pMCU runs |
 | 44 | PB5 | GPIO out | `PLL_SYNC` | the LMX2572's SYNC pin (phase synchronisation) |
 | 47 | PB8 | GPIO out | `PLL_SYSREFREQ` | the LMX2572's SysRefReq pin (starts the continuous SYSREF) |
-| 48 | PB9 | GPIO, three-state | `REFBUF_SEL` | the LMK1D1204's IN_SEL: **left high-impedance (input mode, the reset state) its outputs are static**; driven, it selects the input.  So `REFCLK` and `P2C_CLK` stay off until the pMCU sees VIO good |
+| 2 | PC14 | GPIO, three-state (RC3; PB9, pin 48, on RC2.1) | `REFBUF_SEL` | the LMK1D1204's IN_SEL: **left high-impedance (input mode, the reset state) its outputs are static**; driven, it selects the input.  So `REFCLK` and `P2C_CLK` stay off until the pMCU sees VIO good |
+| 48 | PB9 | GPIO out (RC3) | `HEAT_ARM` | the heaters' arm line: feeds THERM_N's pull-up R536; low from reset until the firmware has checked the sensors' limits |
 | 8 | PF0 | GPIO out | `FF_EN_A` | the pMCU's half of channel A's enable (AND with `TX_EN`: both high = run), 100 k pull-down |
 | 9 | PF1 | GPIO out | `FF_EN_B` | channel B's |
 | 28, 29, 32, 33 | PA8, PA9, PA10, PA11 | TIM1 CH1-CH4 PWM (AF2) | `HEAT1_SET`, `HEAT2_SET`, `HEAT3_SET`, `HEAT4_SET` | the four heater groups' current set points, each through a 74LVC1G08 gated by THERM_N (U509 for group 4) and a 2-pole RC filter (group 4: U501 unit D, Q504).  PA11 was S_ALERT_N |
 | 34 | PA12 | GPIO in | `TX_EN_3V3` | the FPGA's `TX_EN`, translated; 10 k pull-down |
 | 37 | PA15 | TIM2 CH1 input capture (AF2) | `PPS_3V3` | the buffered PPS |
-| 1, 2 | PC13, PC14 | GPIO out (3 mA RTC-domain pins) | `LED_LOCK`, `LED_HEAT` | 1 k to each LED.  The TX LED is not the pMCU's: `TX_EN_3V3` drives it through its 1 k, so it shows TX_EN directly |
+| 1 | PC13 | GPIO out (3 mA RTC-domain pin) | `LED_LOCK` | 1 k to its LED.  RC2.1's second pMCU LED, `LED_HEAT` on PC14, is gone from RC3.  The TX LED is not the pMCU's: `TX_EN_3V3` drives it through its 1 k, so it shows TX_EN directly |
 | 3 | PC15 | GPIO out (3 mA RTC-domain pin) | `BAND_A_V2` | channel A's V2, to both of its PE42540s (V2 is not inverted for the second); drives CMOS inputs only; **100 k pull-up** (with `BAND_A_V1`: H H, channel A's row C, until the pMCU runs).  Was LED_TX |
 | 11 | PA0 | ADC IN0 | `R_GA` | the geographical address (10 k pull-up on the pod, the carrier's R_GA down) |
 | 12 | PA1 | ADC IN1 | `VIO_MON` | VIO through 10 k / 10 k |
@@ -215,7 +216,7 @@ and re-acquires: clear its counters after a band change (3.7).  The PE42540's VD
 | 10 | PF2 | NRST | `NRST` | Tag-Connect; 100 nF to ground |
 | 30 | PC6 | GPIO out | `REF_FILTA` | the LTC6957-1's FILTA (10 k pull-up: high at reset; the -1, LVPECL out, replaced rev A's -2 with the same filter pins).  FILTB is strapped high by its own 10 k, so FILTB/FILTA H/H = 50 MHz input bandwidth (10 MHz sine), H/L = 160 MHz (FILTA low, for 100 MHz and up).  RC3: U101 is DNP, so FILTA drives nothing (the firmware keeps the rule; at 125 MHz it reads low) |
 | 31 | PC7 | GPIO out | `BAND_B_V2` | channel B's V2, to both of its PE42540s; **100 k pull-down**, as `BAND_B_V1`.  Was REF_FILTB |
-| 23 | PB11 | GPIO in | `THERM_N` | the four TMP117 ALERTs wired together (10 k up): low = a sensor over its EEPROM limit (85 C).  It also gates all four heater PWMs in hardware |
+| 23 | PB11 | GPIO in | `THERM_N` | the four TMP117 ALERTs wired together (R536, 2.2 k, to `HEAT_ARM`; 10 k to +3V3 on RC2.1): low = a sensor over its EEPROM limit (85 C).  It also gates all four heater PWMs in hardware |
 | 24 | PB12 | GPIO out | `BAND_A_V1` | channel A's first PE42540's V1 (its second's inverted, `BAND_A_V1N`); **100 k pull-up**, as `BAND_A_V2` |
 | 4, 5, 6 | VBAT, VREF+, VDD/VDDA | | `+3V3` | 100 nF at each, 1 uF at VDD |
 | 7, EP | VSS | | `GND` | |
@@ -359,8 +360,11 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
   (7527h), checked every cycle and rewritten if a chip has lost it. TMP1075: its power-up configuration.
 - **Present.** INA3221 Manufacturer ID (FEh) 5449h and Die ID (FFh) 3220h; TMP1075 Device ID (0Fh) 7500h.
 - **Limits** (STATUS[6] and the alert latch, two cycles in a row either way, beside the ADC's 5 ms check of +5V,
-  +2V5_CML and +3V3): +3V3_PLL, +3V3_RF and the 3.3 V input 3.135-3.465 V, +2V5_CML 2.375-2.625 V (+-5 %), the
-  5 V input 4.5-5.5 V.
+  +2V5_CML and +3V3): +3V3_PLL and +3V3_RF 3.135-3.465 V, +2V5_CML 2.375-2.625 V (+-5 %), the 3.3 V input
+  2.96-3.465 V, the 5 V input 4.3-5.5 V. The inputs are read behind their fuse, ferrite and shunt, so their low limits
+  are SYZYGY's at J1 less that path at full load (2026-12-24; 3.135 and 4.5 V before: `firmware/src/config.h` has the sum).
+- **F401 open (RC3).** U404 and U405 are fed ahead of it, so an LMX2572 that reports lock keeps running: STATUS[6] and
+  the alert latch say it, the heaters stop, nothing else does (2026-12-24; the firmware parked the synthesizer before).
 - **+2V8_GNSS** (rev B): bad when it carries more than 5 mA (the LNAs on, or a fault) and reads outside 2.7-2.9 V,
   two cycles in a row either way: STATUS[15] and the alert latch.  The carrier switches the rail with `S_GNSS_EN`,
   which the pMCU cannot see, so 0 V at 0 mA is "off", not a fault; a dead LDO with it high looks the same, and only
@@ -379,7 +383,7 @@ pulls leave channel A on row C and channel B on row D with no firmware running; 
 |---|---|---|---|---|
 | 0 | A | 10-350 MHz (LC + LFCG-360+) | L, L (RF1 / RF2) | H, L (RF2 / RF1) |
 | 1 | B | 200-1100 MHz (LC + LFCG-1200+) | L, H (RF3 / RF4) | H, H (RF4 / RF3) |
-| 2 | C | 900-1875 MHz, GNSS L1 stopped (LC + B8666 + N016MD9S + B8666 + LFCG-1800+) | H, H (RF4 / RF3) | L, H (RF3 / RF4) |
+| 2 | C | 900-1875 MHz, GNSS L1 stopped (LC + three B8666 + LFCG-1800+) | H, H (RF4 / RF3) | L, H (RF3 / RF4) |
 | 3 | D | 200-1500 MHz (LC high-pass + LFCV-1450+ x 2 + LFCG-1800+: chain D-7, round seven; GNSS L1 20 dB down or more, the patterns notch it) | H, L (RF2 / RF1) | L, L (RF1 / RF2) |
 | pulls | | | 100 k up (PB12, PC15): row C | 100 k down (PB10, PC7): row D |
 

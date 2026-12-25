@@ -209,8 +209,8 @@ Ground is TP415 or TP416. With 3.3 V alone (step 2.3) TP408, TP410 and TP411 rea
 
 | Pad | Net | Parked | Running | Source |
 |---|---|---|---|---|
-| TP408 | +5V, behind F401 | 4.5-5.5 V | the same; it sags as the heaters draw (2 A holds down to 4.52 V) | [INTERFACES][INTERFACES] 3.6; [THERMAL][THERMAL] 10.2 |
-| TP409 | +3V3 | 3.135-3.465 V | the same | [INTERFACES][INTERFACES] 3.6 |
+| TP408 | +5V, behind F401 | 4.35-5.5 V (4.5 V at J1, less F401 and R497 at full load; the firmware's limit is 4.3 V) | the same; it sags as the heaters draw (2 A holds down to 4.52 V) | [INTERFACES][INTERFACES] 3.6; [THERMAL][THERMAL] 10.2 |
+| TP409 | +3V3 | 2.99-3.465 V (3.135 V at J1, less FB401 and R498 at full load; the firmware's limit is 2.96 V) | the same | [INTERFACES][INTERFACES] 3.6 |
 | TP410 | +3V3_PLL | 3.257-3.342 V at the regulator; limits 3.135-3.465 V | the same | [SIM_PLAN][SIM_PLAN] 5, rule (b) |
 | TP411 | +3V3_RF | 3.135-3.465 V | the same | [INTERFACES][INTERFACES] 3.6 |
 | TP412 | +2V5_CML | 2.546-2.614 V at the regulator, less the drop in R496 and the copper to the pad; limits 2.375-2.625 V | the same; R496 takes 31 mV at the static 0.6 A | [SIM_PLAN][SIM_PLAN] 5, rule (b) |
@@ -665,6 +665,6 @@ Every step has its pass number in its row (7.2 and 7.4 set by the coordinator on
 | The drone's own F9Ps are jammed in rows C and D | [FRONTEND][FRONTEND] 3.5 | 1.7, 11.1 | Attenuate. L1 only on the F9Ps |
 | A bending mode in the motor band | [review B][review B] B7 | Phase 7 | A mid-span support in the cover |
 | The cover's h off the design's, so the zone runs out of heater power | [THERMAL][THERMAL] 6 | 8.1, 8.2, 8.4 | Change the foam |
-| F401 trips in a warm-up and takes the PLL and RF rails down | [THERMAL][THERMAL] 7.1; [review A][review A] A11 | 8.3 | The ASMD1206-260 on the same footprint |
+| F401 trips in a warm-up (RC3: only the heaters stop, U404 and U405 are fed ahead of it; RC2.1: the PLL and RF rails go too) | [THERMAL][THERMAL] 7.1; [review A][review A] A11 | 8.3 | The ASMD1206-260 on the same footprint |
 | Q501 hotter than its model | [THERMAL][THERMAL] 11 | 8.5 | Stop at a tab of 125 C. Re-site at RC3 |
 | The level drifts lab to flight by more than the gate | [review A][review A] A3 | 9.1, 9.6, 10.1 | A loop sensor at each transmit flip-flop. Field ties |

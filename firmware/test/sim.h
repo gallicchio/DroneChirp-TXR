@@ -29,6 +29,7 @@ typedef struct {
      * LDO_IN_MIN_MV), not inputs; ldo_fail[] kills one (the pMCU no longer measures them) */
     double v3v3_pll_mv, v3v3_rf_mv;
     int ldo_fail[2];
+    int f401_open;                  /* the 5 V fuse has tripped: +5V behind it is 0; RC3's LDOs are ahead of it (A11) */
     double det_mv[2];
     double ref_hz;                  /* what the GPSDO puts on REF IN (0: none) */
     int tx_en;

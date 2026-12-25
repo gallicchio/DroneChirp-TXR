@@ -59,6 +59,7 @@ static uint32_t vio_in_since;
 static uint8_t vio_in_valid, vio_bad_scans;
 static uint8_t rail_bad_scans, rail_good_scans;
 static uint8_t adc_rail_bad;            /* the ADC's check (every 5 ms): +5V, +2V5_CML, +3V3 */
+static uint8_t ldo_in_ok;               /* the LDOs' input: +5V, or on RC3 a synthesizer that still reports lock */
 static uint8_t v5_ok, v5_settled, v5_in_valid;  /* the ADC's +5V: in range now; in range for LDO_SETTLE_MS */
 static uint32_t v5_in_since;
 static uint8_t pll_rail_ok, rf_rail_ok, rf_was_ok;     /* +3V3_PLL, +3V3_RF up (rail_gates()) */
@@ -229,7 +230,7 @@ void app_init(void)
     rga_cand = rga_count = 0;
     vio_in_valid = vio_bad_scans = 0;
     rail_bad_scans = rail_good_scans = 0;
-    adc_rail_bad = v5_ok = v5_settled = v5_in_valid = 0;
+    adc_rail_bad = v5_ok = ldo_in_ok = v5_settled = v5_in_valid = 0;
     pll_rail_ok = rf_rail_ok = rf_was_ok = 0;
     mon_rail_bad = gnss_bad = (flag_t){ 0, 0 };
     monitor_init();
@@ -314,7 +315,7 @@ static void monitor_cycle(void)
     static const struct { int32_t lo, hi; } lim[MRAIL_N] = {
         [MRAIL_5V] = { RAIL_5V_MIN, RAIL_5V_MAX }, [MRAIL_3V3_PLL] = { RAIL_3V3_MIN, RAIL_3V3_MAX },
         [MRAIL_3V3_RF] = { RAIL_3V3_MIN, RAIL_3V3_MAX }, [MRAIL_2V5_CML] = { RAIL_2V5_MIN, RAIL_2V5_MAX },
-        [MRAIL_3V3] = { RAIL_3V3_MIN, RAIL_3V3_MAX },
+        [MRAIL_3V3] = { RAIL_3V3_IN_MIN, RAIL_3V3_MAX },
     };
     int bad = 0;
     for (int r = 0; r < MRAIL_N; r++) {
@@ -374,10 +375,10 @@ static void rail_gates(void)
 {
     int u410 = monitor_ok(MON_U410);
     int fresh = v5_in_valid && (int32_t)(monitor_read_ms(MON_U410) - (v5_in_since + MON_INA_FRESH_MS)) >= 0;
-    pll_rail_ok = (uint8_t)(v5_ok && (u410 ? fresh && in((uint32_t)monitor_rail_mv(MRAIL_3V3_PLL), RAIL_3V3_MIN,
+    pll_rail_ok = (uint8_t)(ldo_in_ok && (u410 ? fresh && in((uint32_t)monitor_rail_mv(MRAIL_3V3_PLL), RAIL_3V3_MIN,
                                                          RAIL_3V3_MAX)
                                            : v5_settled));
-    rf_rail_ok = (uint8_t)(v5_ok && (u410 ? fresh && in((uint32_t)monitor_rail_mv(MRAIL_3V3_RF), RAIL_3V3_MIN,
+    rf_rail_ok = (uint8_t)(ldo_in_ok && (u410 ? fresh && in((uint32_t)monitor_rail_mv(MRAIL_3V3_RF), RAIL_3V3_MIN,
                                                         RAIL_3V3_MAX)
                                           : v5_settled));
     v.pll_rail_ok = pll_rail_ok;
@@ -424,7 +425,10 @@ static void on_scan(uint32_t now)
 
     const uint32_t *r = v.tm.rail_mv;
     v5_ok = (uint8_t)in(r[RAIL_5V], RAIL_5V_MIN, RAIL_5V_MAX);
-    if (!v5_ok) {
+    /* RC3 feeds U404 and U405 from J1 ahead of F401 (DECISIONS A11), so +5V, behind the fuse, falls without them when the
+     * fuse trips.  An LMX2572 that still drives lock detect high has its supply: it runs on, and only the heaters stop. */
+    ldo_in_ok = (uint8_t)(v5_ok || (POD_RC3 && pll_locked() && hw_pll_muxout()));
+    if (!ldo_in_ok) {
         v5_in_valid = 0;
         v5_settled = 0;                         /* at once: the LMX2572's logic pins must not outlive its rail */
     } else if (!v5_in_valid) {
@@ -433,7 +437,8 @@ static void on_scan(uint32_t now)
     } else if (now - v5_in_since >= LDO_SETTLE_MS) {
         v5_settled = 1;
     }
-    int all_ok = v5_ok && in(r[RAIL_2V5_CML], RAIL_2V5_MIN, RAIL_2V5_MAX) && in(r[RAIL_3V3], RAIL_3V3_MIN, RAIL_3V3_MAX);
+    int all_ok = v5_ok && in(r[RAIL_2V5_CML], RAIL_2V5_MIN, RAIL_2V5_MAX) && in(r[RAIL_3V3], RAIL_3V3_IN_MIN,
+                                                                                       RAIL_3V3_MAX);
     if (all_ok) {
         rail_bad_scans = 0;
         if (++rail_good_scans >= RAIL_BAD_SCANS) {
