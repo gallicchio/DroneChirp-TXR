@@ -5,6 +5,7 @@
 #include <string.h>
 #include "stm32g0xx.h"
 #include "board.h"
+#include "i2c_clear.h"
 #include "i2c_slave_hw.h"
 
 /* the handler's bit definitions must be ST's */
@@ -266,20 +267,30 @@ uint32_t hw_pps_count(void) { return pps_count; }
 /* ---- I2C2 master (TMP117s) -------------------------------------------------------------------------------------- */
 static struct { const uint8_t *w; uint8_t *r; uint8_t addr, wn, rn, wi, ri, state; } m2;
 
+/* the bus by hand, for i2c_clear.h: PB13 SCL, PB14 SDA, open drain, pulled up to +3V3 on the board */
+static void bus_scl(int level) { pin_set(GPIOB, 13, level); }
+static void bus_sda(int level) { pin_set(GPIOB, 14, level); }
+static int bus_sda_in(void) { return (GPIOB->IDR >> 14) & 1; }
+static void bus_half_bit(void) { hw_delay_us(5); }
+static const i2c_lines_t bus_lines = { bus_scl, bus_sda, bus_sda_in, bus_half_bit };
+
 static void i2c2_reset(void)
 {
     I2C2->CR1 &= ~I2C_CR1_PE;
     (void)I2C2->CR1; (void)I2C2->CR1; (void)I2C2->CR1;
+    pin_set(GPIOB, 13, 1); pin_set(GPIOB, 14, 1);
+    pin_od(GPIOB, 13); pin_od(GPIOB, 14);
+    pin_mode(GPIOB, 13, MODE_OUT); pin_mode(GPIOB, 14, MODE_OUT);
+    i2c_clear(&bus_lines);                          /* a part that was cut off in the middle of a read lets go of SDA */
+    pin_af(GPIOB, 13, 6); pin_af(GPIOB, 14, 6);
     I2C2->CR1 |= I2C_CR1_PE;
 }
 
 static void i2c2_init(void)
 {
     RCC->APBENR1 |= RCC_APBENR1_I2C2EN;
-    pin_od(GPIOB, 13); pin_od(GPIOB, 14);
-    pin_af(GPIOB, 13, 6); pin_af(GPIOB, 14, 6);
     I2C2->TIMINGR = I2C_TIMING_100K;
-    I2C2->CR1 = I2C_CR1_PE;
+    i2c2_reset();
 }
 
 int hw_i2c2_start(uint8_t addr7, const uint8_t *w, uint8_t wn, uint8_t *r, uint8_t rn)
@@ -471,9 +482,9 @@ void hw_init(void)
 
     pwm_init();
     adc_init();
-    i2c2_init();
     pps_init();
     SysTick_Config(16000u);                        /* 1 ms */
     NVIC_SetPriority(SysTick_IRQn, 3);
+    i2c2_init();                                   /* after SysTick: i2c_clear's waits are hw_delay_us */
     watchdog_start();
 }

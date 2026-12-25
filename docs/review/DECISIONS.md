@@ -7632,3 +7632,11 @@ has every rule, with its evidence.
   heaters; the firmware still read +5V behind the fuse as the LDOs' input. On RC3 a lock report from the LMX2572 now
   counts as "its rail is there". Two host tests cover both; the firmware of 2026-12-18 fails them, this one passes all 21173 checks.
 - **Not changed, for the next netlist:** U505 has no pin 1 mark on the silk; R153's value on the sheet.
+- **2026-12-24 18:12, firmware: a sensor that is cut off in the middle of a read no longer takes the bus with it.** A reset of the
+  pMCU alone (watchdog, debugger, a new program) can leave a part holding SDA low; the firmware then only restarted its
+  own I2C block, which cannot free the line, and every sensor stayed lost until the power went (the heaters off, which is
+  safe). `firmware/src/i2c_clear.h` clocks SCL while SDA is held, nine times at most, then sends START and STOP. Tested on
+  a model of a stuck part at every bit of every byte, with three planted faults; not on a chip.
+- **`tools/plotted_copper.py`** lays the release's gerbers over the copper that every field solve read from the board
+  file: 0 places differ by more than 0.02 mm on six layers. One thing to know: 5420 unused via rings on inner layers are
+  not plotted, and the solver's windows draw them. The solves therefore see a little more capacitance at a via than the board has.
