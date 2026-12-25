@@ -215,6 +215,7 @@ Ground is TP415 or TP416. With 3.3 V alone (step 2.3) TP408, TP410 and TP411 rea
 | TP411 | +3V3_RF | 3.135-3.465 V | the same | [INTERFACES][INTERFACES] 3.6 |
 | TP412 | +2V5_CML | 2.546-2.614 V at the regulator, less the drop in R496 and the copper to the pad; limits 2.375-2.625 V | the same; R496 takes 31 mV at the static 0.6 A | [SIM_PLAN][SIM_PLAN] 5, rule (b) |
 | TP413 | +2V8_GNSS | 0 V (S_GNSS_EN low) | 2.7-2.9 V with S_GNSS_EN high | [INTERFACES][INTERFACES] 3.6 |
+| R701, R801 (the pads towards U703, U803) | the GNSS amplifiers' outputs | 0 V | **0 V DC with S_GNSS_EN high.** The data sheet does not say that the output is blocked inside; the maker's application note AN420 implies it. A voltage here means that 95.3 ohm to ground loads the amplifier's bias | [review][REVIEW_PATHS] |
 | TP414 | VIO | 0 V until SmartVIO sets it | 3.3 V: good inside 3.102-3.498 V; the Brain-1 makes 3.296 V | [firmware][firmware] |
 | TP407 | PPS_3V3 | 0 V with nothing on J402 | 3.3 V pulses, one a second, with a GPSDO's PPS | [HARNESS][HARNESS] |
 | TP403, TP404 | SNS_SCL, SNS_SDA | 3.3 V at rest (4.7 k pull-ups to +3V3) | bus traffic every 250 ms | [INTERFACES][INTERFACES] 3.3, 3.6 |
@@ -668,3 +669,5 @@ Every step has its pass number in its row (7.2 and 7.4 set by the coordinator on
 | F401 trips in a warm-up (RC3: only the heaters stop, U404 and U405 are fed ahead of it; RC2.1: the PLL and RF rails go too) | [THERMAL][THERMAL] 7.1; [review A][review A] A11 | 8.3 | The ASMD1206-260 on the same footprint |
 | Q501 hotter than its model | [THERMAL][THERMAL] 11 | 8.5 | Stop at a tab of 125 C. Re-site at RC3 |
 | The level drifts lab to flight by more than the gate | [review A][review A] A3 | 9.1, 9.6, 10.1 | A loop sensor at each transmit flip-flop. Field ties |
+
+[REVIEW_PATHS]: ../design_reviews/2026-12-24_Claude-Opus-5.5_signal-paths/REPORT.md

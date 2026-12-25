@@ -10,6 +10,7 @@ chat is kept.
 | 2026-12-01 | review B (an independent, read-only agent), on RC2.1 and the whole strategy | the floorplan, size, layers, routing method, remote use and first-run assembly: findings B1-B17 | [../docs/review/STRATEGY_B.md](../docs/review/STRATEGY_B.md) |
 | 2026-12-01 | the coordinator | the decision on every finding, and the list for RC3 | [../docs/review/DECISIONS.md](../docs/review/DECISIONS.md) |
 | 2026-12-01 | Pod agent 8 with three readers | RC2.1 against every rule and past failure in the group's rule book | [../docs/CLAUDE_PCB_AUDIT.md](../docs/CLAUDE_PCB_AUDIT.md) |
+| 2026-12-24 | an agent of model Opus 5.5, unanchored: the netlist and the data sheets, not the design notes | every signal path and every IC port of RC3: no fault that kills the board, a channel or a rail; seven findings, all settled the same day | [2026-12-24_Claude-Opus-5.5_signal-paths/REPORT.md](2026-12-24_Claude-Opus-5.5_signal-paths/REPORT.md) |
 
 **The briefs.**
 - [DESIGN_REVIEW_PROMPT.md](DESIGN_REVIEW_PROMPT.md) is the brief for one outside reviewer. It was written for rev A
