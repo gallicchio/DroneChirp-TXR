@@ -81,6 +81,7 @@ test:
 	$(MAKE) -C test HOSTCC=$(HOSTCC) HOSTCXX=$(HOSTCXX) PYTHON=$(PYTHON) POD_RC=2 unit smartvio
 	$(PYTHON) test/test_swd_regs.py
 	$(PYTHON) test/test_pin_modes.py
+	$(PYTHON) test/test_netlist.py
 
 flash: $(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32g0x.cfg -c "program $(TARGET).elf verify reset exit"
