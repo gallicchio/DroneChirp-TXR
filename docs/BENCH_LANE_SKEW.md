@@ -1,8 +1,8 @@
 # Bench test: the Brain-1 GTP's lane-to-lane skew and its drift with temperature
 
 2026-12-01, the coordinator, for the owner's bench. This file is the procedure behind [BRINGUP](BRINGUP.md) steps 1.1
-and 1.2; their pass numbers are in those rows. It needs no pod, so it can run now on the two bench Brain-1s and settle
-two numbers before ordering:
+and 1.2; their pass numbers are in those rows. It needs no pod, so it can run now on the two bench Brain-1s. RC3's lanes are
+matched for a skew of zero, so its order does not have to wait for this; what it finds is taken up afterwards (see the end):
 - **The lane skew:** how far lane 1's bits sit from lane 0's at the pod's connector, and whether that moves over GTP
   resets and power cycles. One SYSREF_DELAY serves both flip-flops, so the skew eats the shared eye
   ([DECISIONS](review/DECISIONS.md) A1).
@@ -91,3 +91,13 @@ when it is next working on the bench tools.
 - **The slope is above about 0.4 ps/°C:** the in-flight dither (BRINGUP 10.4) is required, not optional.
 - **The measured skew is large and stable:** the RC3 board can absorb part of it in the lane match (its trombones),
   aiming the shared window at the measured value rather than at zero.
+
+## If the skew is not near zero (2026-12-24)
+
+RC3's board is matched to 0.3 ps (2.7 ps at worst). Within +-73 ps the typical eyes still share a window of 30 ps, and within +-18 ps
+the worst-case eyes do (BRINGUP 1.1). Beyond that the board is not wasted: one lane alone always has its full window, and the transceiver's
+own transmit phase can move one lane against the other (a patch of the generated core: not written). So no result of this test changes
+RC3's copper; a constant skew found on both Brain-1s would be a reason to aim a later board at it.
+
+**The pod's own lane match** needs the pod, not this test: with the pod on a measured Brain-1, step 5.4's two single-lane windows
+(`eye_search.py --csv`) give the difference of the lanes' centres, and this test's skew is taken off.

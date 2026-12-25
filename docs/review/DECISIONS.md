@@ -7666,3 +7666,12 @@ has every rule, with its evidence.
   fails; saving the calibration stops everything for 24 ms; the stack takes 552 bytes of 34 kB. Emulated, not measured on a chip.
 - **2026-12-24 19:10, two neighbouring jacks are not solved in one window** (rule 476). ANT and UBLOX, 14 mm apart, are two ports of one splitter, and
   OUT A into REF IN, 19 mm, is some 65 dB under the reference by BenchRF's solve of a like pair. No number of ours rests on it.
+- **2026-12-24 19:20, a fresh reader's findings on `BRINGUP.md`, the order's papers and today's firmware** (23 points; each one checked against the netlist
+  before it was taken). **Taken:** the 3.2 V DC on ANT A and B and a DC block in every step that uses them; RC3's numbers in 1.1, 2.1, 2.2a, 2.3,
+  2.6, 2.7, 3.6a, 4.1, 5.4, 6.5, 8.3 and 10.3; the command `dctx.py park`; wires on the test pads; the open via and the lane skew in the order's
+  open items; how many parts to buy. **4.1 went further than the reader:** with the detector's own 127 ohm the offset is -28.9 dB, not -26.3.
+  **Firmware:** a sensor register read back wrong is read again before the sensor is called failed (a TMP117 sends no checksum, and one lost bit
+  put a heater out for 2 s; `t_one_bad_read` failed before and passes now). **Not taken:** a "superseded" line in the old release: the new one replaces it tonight.
+- **2026-12-24 19:20, RC3's order does not wait for the Brain-1's lane skew** (BENCH_LANE_SKEW.md; A1 had said "before ordering", for RC2.1, whose lanes stood
+  45 ps apart). RC3 is matched for zero, no result of the test changes its copper, and beyond +-73 ps the remedy is in the transceiver core.
+  Reversible: the owner can still have it measured first.

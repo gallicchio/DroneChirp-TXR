@@ -18,13 +18,16 @@ papers, the parts list, the checks and the firmware were brought up to the group
   weeks before assembly, 2 % and at least $10. For boards in February the order goes in by about 2027-01-14.
 - **Price, computed on 2026-12-24** (5 bare boards): 2 assembled $2013 to $2158, 3 $2582 to $2727, 5 $3703 to $3848. For five
   there are too few flip-flops at JLCPCB (C603398: 17 in stock, 4 a board): four boards at most, and none left for the ECP5.
-- **Firmware: seven faults fixed** (never run on a real chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
-  measuring, the fuse F401 against decision A11, a byte left over after a refused I2C transfer, the ADC's DMA request, the LOCK LED in
+- **`BRINGUP.md` was still RC2.1's in a dozen places, found by a fresh reader and corrected** against the netlist. The one that could cost an
+  instrument: ANT A and B give out 3.2 V DC all the time, and the steps put a VNA on them with no DC block. Good boards would have failed
+  6.5 (gain 59.1 dB, not 62.5), 1.1 (lane match), 2.2a, 2.6 and 4.1.
+- **Firmware: eight faults fixed** (never run on a real chip): the SPI pins' speed, the bus after a pMCU-only reset, a sensor that stops
+  measuring, one misread sensor register that put a heater out for 2 s, the fuse F401 against decision A11, a byte left over after a refused I2C transfer, the ADC's DMA request, the LOCK LED in
   "identify". Build it anew before loading: an older `firmware.bin` has them.
 - **The compiled firmware runs on an emulated STM32G071** (`firmware/emu/`, in `make test`), with its pins on the nets of KiCad's netlist
   and the unchanged host tests on top. Its limits are in its README: nothing analog, and the registers are as the manual describes them.
 
-**For the owner to decide:**
+**For the owner to decide** (also in the release notes, "Not ready to order"):
 1. *Order RC3?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.csv`).
 2. *Take the +5 V via under J302 out first?* It reaches 0.125 mm under the jack's grounded body, with solder mask between. A short there
    would open F401: no heaters, the rest works. `build/rc3/viafix_2026-12-24/` holds the board without it: DRC 0/0/0, every release gate passes,
@@ -33,7 +36,7 @@ papers, the parts list, the checks and the firmware were brought up to the group
 
 **Next, without a bench:**
 1. The three slow groups of tests on the emulated chip (`make -C firmware/emu long`: sensors and adc16 passed on 2026-12-24, heater takes hours).
-2. What a fresh reader finds in `BRINGUP.md`, the order's files and the corrections of this day (a reader was started at 19:07).
+2. A fresh reader for `BRINGUP.md` as corrected, and for the released order files (the reader of 19:07 saw a trial copy).
 3. The FPGA's transceivers in simulation (they need the vendor's models).
 
 **For the next revision** (not worth a change of RC3):
@@ -1014,7 +1017,7 @@ KiCad's Python is found by tools/kienv.py, and the EM and PI Python is ~/.local/
   corners at 2.7 of 5.0 ps, after T2 moved 6 mm a leg of TX0's lane length into In2 bumps and LANE_FINE trimmed both
   lanes. The bumps' self-coupling (agent 23's 2-D estimate) makes lane 0 about 0.94 ps (0.5-1.2) faster than
   pair_skew counts, which puts the physical worst corner at about 3.6 ps. No aim offset was taken. Measure lane-to-lane
-  skew on the built board through the LOOP paths (docs/BENCH_LANE_SKEW.md), and compare it with the pair_skew
+  skew on the built board on a Brain-1 of known skew (docs/BENCH_LANE_SKEW.md, the end; BRINGUP 5.4), and compare it with the pair_skew
   nominal (+0.33 ps on ticket 9) less about 0.9 ps.
 - **GNSS injection, per board (2026-12-16):** G1_INJP's In3 row crosses under G1_D (0.034 pF, 3-D solve), which raises
   G1's injection by about 1.4 dB, with a static phase shift, against the schematic's R813/C827 values. Measure G0's and G1's

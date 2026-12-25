@@ -289,7 +289,7 @@ cut-off works with the pMCU crashed, in reset or in its bootloader, **once the f
 | 0x5A | `BAND` | [1:0] channel A's row, [3:2] channel B's: 0-3 = rows A-D (table below); power-on **0x000E**, A on row C and B on row D (the pulls' state: A's up, B's down; row C stops GNSS L1, row D takes it 20 dB or more down).  [15:4] read 0; a write that sets them still takes [3:0] and counts in `BAD_WRITES`, as `CONTROL` does.  Applied as in 3.1 |
 | 0x5C | `BAND_DRIVEN` | read-only, `BAND`'s layout: the rows the V1/V2 lines now select (equal to `BAND` within a main-loop pass) |
 | 0x5E | `HEATER_MA3` | group 4's measured current, mA (HEAT4_I) |
-| 0x60-0x69 | `RAIL_MA[0..4]` | signed mA, `RAIL`'s order: the 5 V input (heaters included), +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V input |
+| 0x60-0x69 | `RAIL_MA[0..4]` | signed mA, `RAIL`'s order: the 5 V behind the fuse F401 (heater groups 2-4; on RC3 without the 0.31 A of U404 and U405, which hang ahead of it), +3V3_PLL, +3V3_RF, +2V5_CML, the 3.3 V behind FB401 (RC3: without heater group 1's 0.75 A) |
 | 0x6A | `GNSS_MV` | **rev B:** signed mV, +2V8_GNSS (the GNSS LNAs' LP5907, U901), U411 channel 3's bus voltage.  0 while `S_GNSS_EN` holds the LNAs off.  Rev A had `NEG3V3_MV` here (the -3V3 rail, gone) |
 | 0x6C | `POWER_IN_MW` | mW: the pod's input power, 5 V and 3.3 V, V x I |
 | 0x6E-0x75 | `TEMP_X[0..3]` | signed 0.01 C, the TMP1075s: [0] U510 the cold end by the regulators, [1] U511 under channel A's filter bank, [2] U512 under channel B's, [3] U513 the far end beside OUT A.  Monitoring only |
@@ -350,7 +350,7 @@ checked every second and rewritten after a reset).  The BME688's gas heater is o
 - **STATUS[13]** (`ST_SENS_ALARM`; reserved since rev A's -3V3 went) is set while SENS_ALARM is not 0, and the alert
   latch takes it (ALERT_LATCH[13]).  DroneChirp-ECP5 has it at STATUS[2].
 - **ALERT_N** follows it unless **CONTROL[11]** (`CTL_ALERT_SENS`, new, default 1) is cleared.  **CONTROL's default
-  is now 0x0B06.**
+  is 0x0B04, heaters off (0x0B06 with the stored autostart flag).**
 - **STATUS[14]** and its latch bit also cover SENS_FAULTS.
 - **CAL + 0x1A-0x21:** the two detectors' intercepts (int16, 0.01 dBm) and slopes (uV/dB), DET_REF's then DET_CLK's;
   by default the ADL5904's 36.5 mV/dB and -35.2 dBm.  An erased word (FFFFh) means the default, so a CAL block saved
