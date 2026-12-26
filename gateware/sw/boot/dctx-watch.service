@@ -10,6 +10,7 @@ WorkingDirectory=/opt/dctx
 ExecStartPre=/bin/sh -c 'cat dctx_3g75.bit > /dev/xdevcfg && sleep 1'
 ExecStartPre=/bin/sh -c 'n=0; until python3 dctx.py start; do n=$$((n + 1)); [ $$n -ge 60 ] && exit 1; sleep 5; done'
 ExecStartPre=/bin/sh -c 'python3 dctx.py pattern load pattern_A.txt -p 0 && python3 dctx.py pattern load pattern_B.txt -p 1'
+# add `--reload pattern_A.txt pattern_B.txt` to have a pattern that a loss damaged written again; without it watch gives up then
 ExecStart=/bin/sh -c 'exec python3 dctx.py watch --log watch.log'
 # SIGTERM ends it cleanly after the try that has begun.  Exit code 3: it gave up, and a restart would not help
 KillSignal=SIGTERM

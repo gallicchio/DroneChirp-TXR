@@ -24,9 +24,11 @@ import dctx_pattern as dp  # noqa: E402
 T_ID, T_CTL, T_PINS, T_PERIOD, T_INJ, T_TE, T_TH, T_GATES = 0x400, 0x404, 0x408, 0x40C, 0x410, 0x414, 0x418, 0x41C
 T_H0, T_H1, T_HB, T_WINS, T_INJN = 0x420, 0x424, 0x428, 0x42C, 0x430
 OE, ALERT_LOW, F9P, PPS_RUN, STATIC, L_PPS, L_REF, L_TRIG = 1, 2, 4, 8, 16, 32, 64, 128
-BARE = (0x42415245, 0x42415232, 0x42415233, 0x42415234, 0x42415235)      # the bench builds
+BARE = (0x42415245, 0x42415232, 0x42415233, 0x42415234, 0x42415235, 0x42415236)      # the bench builds
 T_AWAY, T_SIGNS = 0x46C, 0x470          # from "BAR4" on: how soon each sign of a lost clock came
-T_SHUT, T_SHUTS = 0x480, 0x484          # "BAR5": for how long the memories were shut by it, how often
+T_SHUT, T_SHUTS = 0x480, 0x484          # from "BAR5" on: for how long the memories were shut by it, how often
+T_FELL, T_MUTE, T_LOUD = 0x488, 0x48C, 0x490    # "BAR6": how soon TX_EN fell, for how long it was held, cycles driven high meanwhile
+TX_ON_TRIG = 1 << 14                    # 0x404: the TRIG pad carries TX_EN; 0x408[17] reads the pad
 SFP = ["S0 SDA1", "S1 RS1", "S2 TX_FAULT1", "S3 TX_DISABLE2", "S4 TX_DISABLE1", "S5 SDA2", "S6 SCL1", "S7 SCL2",
        "S8 MOD_ABS1", "S9 MOD_ABS2", "S10 LOS1", "S11 RS2", "S12 TX_FAULT2", "S13 LOS2"]
 results = []

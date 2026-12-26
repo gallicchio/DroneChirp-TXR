@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""try_places.py [resets] - run/places.py, its analysis, run/word_hold.py, loss_by_hand.py and watch_silence.py against the bench build's whole top level in simulation
+"""try_places.py [resets] - run/places.py, its analysis, run/word_hold.py, loss_by_hand.py, tx_en.py and watch_silence.py against the bench build's whole top level in simulation
 (gateware/tb/cosim.py), before a board sees them.  The beat log is left out: it needs two real oscillators."""
 import glob
 import io
@@ -19,6 +19,7 @@ import places           # noqa: E402
 import word_hold        # noqa: E402
 import loss_by_hand     # noqa: E402
 import watch_silence    # noqa: E402
+import tx_en            # noqa: E402
 import analyse_places   # noqa: E402
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 6
@@ -137,6 +138,11 @@ dctx.PLACES_FILE = b.out + "/loss.json"
 loss_by_hand.run, loss_by_hand.time = command, b
 bad += loss_by_hand.main()
 
+# TX_EN at the TRIG pad
+tx_en.time = b
+sys.argv = ["tx_en.py", b.out + "/t.json", "6"]
+bad += tx_en.main()
+
 
 # dctx.py watch at work while clocks are taken away.  Here it is a thread, on the board a program; both speak to the same simulation
 class Clock(object):
@@ -176,8 +182,9 @@ clock = Clock()
 
 
 class Watcher(object):
-    def __init__(self):
-        self.w, self.rc = dctx.Watch(r, lanes, log=watch_silence.LOG), None
+    def __init__(self, reload):
+        files = [(os.path.basename(f), x) for f, x in watch_silence.FILES] if reload else None
+        self.w, self.rc = dctx.Watch(r, lanes, log=watch_silence.LOG, reload=files), None
         self.t = threading.Thread(target=self.run)
         self.t.start()
 
@@ -203,6 +210,9 @@ dctx.time = watch_silence.time = clock
 watch_silence.Watcher, watch_silence.LOG, watch_silence.FCLK = Watcher, b.out + "/watch.log", 125e6 / cosim.SCALE
 sys.argv = ["watch_silence.py", b.out + "/w.json", "8"]
 bad += watch_silence.main()
+watch_silence.FILES = [(b.out + "/" + os.path.basename(f), x) for f, x in watch_silence.FILES]
+sys.argv = ["watch_silence.py", b.out + "/w2.json", "4", "reload"]
+bad += watch_silence.main()
 one, hurt = watch_silence.one, []
 
 
@@ -215,7 +225,7 @@ def damage(regs, lns, w, ctl, away, tx_en):     # the second loss damages a chec
 
 
 watch_silence.one = damage
-sys.argv[2] = "4"
+sys.argv = ["watch_silence.py", b.out + "/w3.json", "4"]
 rc = watch_silence.main()
 n = sum("GAVE UP after 1 try" in x for x in watch_silence.lines())
 print("ok   a damaged pattern: the watcher gives up, all is written again" if not rc and n == 1 else "FAIL a damaged pattern")

@@ -423,7 +423,7 @@ and reaches no pMCU pin.
   `start`; the shipped bitstream is version 2 (gateware/README.md section 2, "Where the patterns start").  One SYSREF_DELAY serves both
   flip-flops: the eye search takes the window where both lanes are clean.
 - **If P2C_CLK's synthesizer or the pod's supply drops out while the design runs**, the gateware's source of 2026-12-25 shuts the pattern memories, and each lane then
-  sends one 20-bit word over and over (lines at multiples of 187.5 MHz while TX_EN is on) until `dctx.py start`, or until `dctx.py watch` has done that by itself, about a second after the clock is
+  sends one 20-bit word over and over, with TX_EN held low from then on (S4; the override `IO_CTRL[1]` excepted), until `dctx.py start`, or until `dctx.py watch` has done that by itself, about a second after the clock is
   back (gateware/README.md section 2, "When a clock is lost", and section 6; simulated, not in the shipped bitstream).  Anything on the pod that stops or re-locks that clock on purpose must be followed by
   one of the two.  Neither restores the pod's own registers after a loss of its supply (output enable, SYSREF_DELAY, bands, attenuators).
 - The eye search is Linux software through the pMCU (the fabric cannot reach the SYZYGY I2C bus): a start-up script.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """places.py - does `dctx.py start` put both patterns in the same place after every reset?  On the board, beside bare_run.py; the
-third bench build or a later one (0x400 reads "BAR3" to "BAR5"), `five` form.
+third bench build or a later one (0x400 reads "BAR3" to "BAR6"), `five` form.
 
     python3 places.py OUT.json RESETS [nolog]
 

@@ -254,21 +254,89 @@ if not args.resets_only:
         pin = bool(regs.rd(dctx.STATUS) & 0x10)
         return rc, text.splitlines(), dctx.IO_CTRL not in wrote and pin == tx_en
 
+    real_echo, checking = dctx.echo_starts, []
+
+    def echo_starts(r_, l_):                                # TX_EN while the places are checked: before and after
+        checking.append(regs.rd(dctx.STATUS) & 0x10)
+        try:
+            return real_echo(r_, l_)
+        finally:
+            checking.append(regs.rd(dctx.STATUS) & 0x10)
+
+    def air():
+        return [float(v) for v in b.ask("x").split()]
+
+    dctx.echo_starts = echo_starts
+    # what each lane sends meanwhile, with TX_EN requested, by hand first
+    dctx.fpga_tx_en(regs, True)
+    b.sleep(0.01)
+    air()
+    lose(0, 3)
+    st, fell = regs.rd(dctx.STATUS), air()
+    rc, text = run(dctx.cmd_info)
+    check(st & (dctx.ST_MUTE | 0x10) == dctx.ST_MUTE and 0 < fell[0] < 1000 and fell[1] == 0 and regs.rd(dctx.IO_CTRL) & 3 == 1,
+          "TX_EN requested, a reference lost: the pin falls %d ns later in this model and stays low, the request stays" % fell[0])
+    check("pin low; requested on" in text and "MUTED since a clock was lost" in text, "  info says so")
+    rc, text = run(dctx.cmd_txen, state="on", force=True, pod=False)
+    check(regs.rd(dctx.STATUS) & 0x10, "  the override raises it all the same")
+    rc, text = run(dctx.cmd_txen, state="on", force=False, pod=False)
+    check("MUTED" in text and not regs.rd(dctx.STATUS) & 0x10, "  without it: low, and txen says why")
+    air()
+    del checking[:]
+    rc, text = run(dctx.cmd_start)
+    up = air()
+    check(rc == 0 and checking == [0, 0] and up[1:] == [1, 0] and regs.rd(dctx.STATUS) & (0x10 | dctx.ST_MUTE) == 0x10,
+          "  start: low while the places are checked, up once, with both patterns in their place")
+
+    def off_place(r_, l_):
+        at, echo = real_echo(r_, l_)
+        return at, [echo[0] + 2, echo[1]]
+    lose(1, 3)
+    air()
+    dctx.echo_starts = off_place
+    rc, text = run(dctx.cmd_start)
+    dctx.echo_starts = echo_starts
+    up = air()
+    check("come back" in str(rc) and up[1] == 0 and not regs.rd(dctx.STATUS) & 0x10, "  a check that fails: it never rises: %s" % rc)
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and air()[1:] == [1, 0], "  a good one: up")
+
     away = [(0.5, lambda: (b.ask("p 4 3"), b.ask("l 1"))), (0.9, lambda: b.ask("l 0"))]
     rc, out, kept = watched(away, 4.0, False)
     check(rc == 0 and len(out) == 3 and (leaves(0, x), leaves(1, y)) == home and "THE REFERENCE WENT AWAY: no pattern for" in out[1],
           "watch: a reference away for 0.4 s, and both patterns are back in their place by themselves: %s" % out[1:2])
-    check(kept, "  TX_EN was off, was never written and stays off")
+    up = air()
+    check(kept and up[1] == 0, "  TX_EN was off, was never written and stays off")
+    del checking[:]
     rc, out, kept = watched([(0.5, lambda: (b.ask("p 2 2"), b.ask("k 1"))), (2.5, lambda: (b.ask("p 1 0"), b.ask("l 1"))), (2.51, lambda: b.ask("l 0"))], 5.0, True)
     check(rc == 0 and len(out) == 4 and (leaves(0, x), leaves(1, y)) == home and "A TRANSMIT CLOCK LOST ITS LOCK: no" in out[1] and "THE REFERENCE WENT AWAY: no" in out[2],
           "watch: a transmit clock, then a reference away for 10 ms: told apart, both mended")
-    check(kept, "  TX_EN was on, was never written and is on")
+    up = air()
+    check(kept and checking == [0] * 4 and up[1:] == [3, 0] and 0 < up[0] < 1000,
+          "  TX_EN was on, was never written and is on; it fell within %d ns of each loss and rose once after each, both patterns in their place" % up[0])
     now = dctx.pat_setting(regs)["bank0"]
     rc, out, kept = watched([(0.5, lambda: (b.ask("l 1"), damage(2, now))), (0.6, lambda: b.ask("l 0"))], 5.0, False)
     check(rc == 3 and "GAVE UP after 1 try" in out[-1] and "copies of pattern 0" in out[-1] and silent(), "watch: a damaged copy: it gives up and says so, no pattern leaves: %s" % out[-1:])
     dctx.load_pattern(regs, 0, x)
     rc, text = run(dctx.cmd_start)
     check(rc == 0 and (leaves(0, x), leaves(1, y)) == home, "loaded again and started: back")
+
+    # --reload: the same damage, and one word of what lane 0 sends as well
+    files, now = [("pattern_A.txt", x), ("pattern_B.txt", y)], dctx.pat_setting(regs)["bank0"]
+    hurt = [(0.5, lambda: (b.ask("p 0 1"), b.ask("l 1"), damage(2, now), damage(0, now))), (0.6, lambda: b.ask("l 0"))]
+    rc, out, kept = watched(hurt, 5.0, True, reload=files)
+    check(rc == 0 and kept and len(out) == 3 and "THE LOSS DAMAGED A PATTERN: pattern 0, bank %d, in 2 of its 4 copies, WRITTEN AGAIN from pattern_A.txt" % now in out[1]
+          and (leaves(0, x), leaves(1, y)) == home, "watch --reload: written again, back in place, and the line says it: %s" % out[1:2])
+    check(air()[1:] == [2, 0], "  TX_EN rose once after it, with both patterns in their place")
+    hurt = [(0.5, lambda: (b.ask("l 1"), damage(2, now))), (0.6, lambda: b.ask("l 0"))]
+    rc, out, kept = watched(hurt, 5.0, True, reload=[("other.txt", y), files[1]])
+    check(rc == 3 and "none of them holds what other.txt holds, so it was not loaded" in out[-1] and silent() and air()[1] <= 1 and not regs.rd(dctx.STATUS) & 0x10,
+          "watch --reload with a file that is not the pattern: not written, it gives up, TX_EN low")
+    dctx.fpga_tx_en(regs, False)
+    dctx.load_pattern(regs, 0, x)
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home, "loaded again and started: back")
+    dctx.echo_starts = real_echo
     for f in (dctx.PLACES_FILE,):
         os.remove(f)
     dctx.PLACES_FILE = b.out + "/nowhere/places.json"

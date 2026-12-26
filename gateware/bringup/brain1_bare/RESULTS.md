@@ -236,26 +236,27 @@ was the word test's arithmetic of section 4. (The first run on the `five` build 
 test compared it with a frequency read while an earlier step's reset stopped the clock. It now reads both together.) The beat of the oscillators, recorded once more on it: 4910 edges, tag less beat 0.298
 eighths rms, 0.69 at most.
 
-## 7. The next session: runs for the bench build "BAR5"
+## 7. The next session: runs for the bench build "BAR6"
 
-Not run. The build is `five`, made on 2026-12-25 at 22:02 from the changed gate (0x400 reads "BAR5"; md5 `0139df8ab4c8579c58d6d4f327d4543a`; WNS +0.113 ns, WHS +0.033 ns;
-its pins equal those of the `five` build that ran before: all 14 SFP lines inputs, three pads off). The simulated board has run each of these programs (`tb/try_places.py`; line 8's `bare_run.py` not in this round).
-"BAR4", an hour older, was never loaded and is replaced by it. Times: from the speeds of that evening's runs, loading included; lines 3 and 7 are computed. `ADDRESS` is the board's.
+Not run. The build is `five`, made on 2026-12-25 at 23:02 (0x400 reads "BAR6"; md5 `37d2ea103b3a15ecdc1a0f629ff14108`; WNS +0.259 ns, WHS +0.029 ns;
+its pins equal those of the `five` build that ran before: all 14 SFP lines inputs, three pads off). The simulated board has run each of these programs (`tb/try_places.py`; line 9's `bare_run.py` not in this round).
+It replaces "BAR5", made at 22:02 and never loaded, in which a lost clock did not lower TX_EN. Times: from the speeds of that evening's runs, loading included; lines 3, 7 and 8 are computed. `ADDRESS` is the board's.
 
 | | Command (`run/run_from_pc.sh ADDRESS ...`) | What it answers | Time |
 |---|---|---|---|
 | 1 | `look` | supplies, FCLK0, who uses the board; loads nothing | seconds |
 | 2 | `N=50 ... places five` | `dctx.py start` still puts both patterns in place, 50 of 50; no loss noted falsely | 1.5 min |
-| 3 | `loss five` | one lost reference and one lost transmit clock, and what `dctx.py` says and refuses, command by command | 1.5 min |
+| 3 | `loss five` | one lost reference and one lost transmit clock, and what `dctx.py` says and refuses, command by command, TX_EN's state among it | 1.5 min |
 | 4 | `N=96 BURST=1 ... hold five` | the hold test's four rows, 96 looks each, the checkers locked before every look: damage must return without gate and hold (70 of 96 before), and be 0 of 96 in the three others | 4.5 min |
 | 5 | `N=48 BURST=20 ... hold five` | the same with 960 resets a row | 2.5 min |
 | 6 | `N=800 ... losses five` | 800 lost references with the gate and 800 without: how many do damage; how soon "reference lost", the MMCMs' locks and the mark come after the loss | 19 min, perhaps less |
-| 7 | **`N=40 ... silence five`** | **`dctx.py watch` at work as its own program while 40 clocks are lost: the reference for 1 ms, 100 ms and 1 s, lane 1's transmit clock for 1 ms, ten each. For how long no pattern was sent, by a counter in the FPGA (computed: 1.1 to 1.3 s for the short ones, 1.2 and 2.1 s for the others); whether the log's times agree; both checkers without an error afterwards; TX_EN as it was; the watcher ended by SIGTERM** | 2.5 min |
-| 8 | `SOAK=300 ... run five` | every step of the first run again, a soak of 5 min, and that neither mark ever came by itself | 6.5 min |
-| 9 | `back` | clears up | seconds |
+| 7 | **`N=40 ... txen five`** | **TX_EN carried to the TRIG pad (P6; S4 stays an input) and read back there, 40 lost clocks: how soon after the loss it falls, that the request stays, that it is low while the places are checked, that it returns; then the override, and a request taken back under the mute** | 1.5 min |
+| 8 | `N=40 ... silence five` | `dctx.py watch` at work as its own program while 40 clocks are lost: the reference for 1 ms, 100 ms and 1 s, lane 1's transmit clock for 1 ms, ten each. For how long no pattern was on the air, by a counter in the FPGA (computed: 1.1 to 1.4 s for the short ones, 1.3 and 2.2 s for the others); whether the log's times agree; both checkers without an error afterwards; TX_EN as it was; the watcher ended by SIGTERM. Then 8 losses with a damaged word planted in each and `watch --reload`: written again and said so, 8 of 8 (about 0.6 s more each) | 3.5 min |
+| 9 | `SOAK=300 ... run five` | every step of the first run again, a soak of 5 min, and that neither mark ever came by itself | 6.5 min |
+| 10 | `back` | clears up | seconds |
 
-About 39 min, or 20 without line 6. Lines 2 to 5, 7 and 8 are needed before a bitstream for the pod; line 6 decides what the new gate is worth.
-In line 7 a loss may damage a pattern (1 in 100 did without the gate, 1 in 416 with the older one): then the watcher gives up, as it should, the program writes the patterns again and says "info", not "FAIL".
+About 42 min, or 23 without line 6. Lines 2 to 5 and 7 to 9 are needed before a bitstream for the pod; line 6 decides what the new gate is worth.
+In lines 7 and 8 a loss may damage a pattern by itself (1 in 100 did without the gate, 1 in 416 with the older one): then the watcher gives up, as it should without `--reload`, the program writes the patterns again and says "info", not "FAIL".
 
 **How to read line 6** (computed, binomial). Before, 7 of 416 without the gate and 1 of 416 with the old one.
 
@@ -268,6 +269,6 @@ In line 7 a loss may damage a pattern (1 in 100 did without the gate, 1 in 416 w
 
 - Anything with a pod: a 117.1875 MHz reference at the transceivers' own pins; a real flip-flop in the loop; the eye search; P2C_CLK at its pins; the S lines' wiring; I2C with the pMCU; a real PPS.
 - The shipped bitstream `bitstreams/dctx_3g75.bit`, on any board. It is older than the two repairs and the turned patterns.
-- The gate that shuts all memories before a transmitter reset, at "reference lost" and at a transmit clock's lost lock, and what `dctx.py` does about it, `watch` above all: simulated only (section 7 has the runs).
+- The gate that shuts all memories before a transmitter reset, at "reference lost" and at a transmit clock's lost lock, the mute of TX_EN that goes with it, and what `dctx.py` does about it, `watch` above all: simulated only (section 7 has the runs).
 - A pod's synthesizer that re-locks or loses power while the design runs. The bench only stopped and started its own reference (section 2).
 - Other Brain-1s, other temperatures.

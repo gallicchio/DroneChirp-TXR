@@ -85,7 +85,7 @@ rep("    // ---------------------------------------------------------------- PS 
     wire [7:0]  trig_samp;
     wire [31:0] tt_seq, s_tt_seq;
     wire [63:0] tt_tag, s_tt_tag;
-    wire        tt_clr, tt_clr_p, ungate, word_hold, ref_off, mmcm_off;
+    wire        tt_clr, tt_clr_p, ungate, word_hold, ref_off, mmcm_off, tx_on_pad;
     wire [1:0]  trig_from, piece_hit;
     wire [39:0] piece;
     wire [31:0] found;
@@ -127,14 +127,14 @@ rep("        default: rd_data = 32'd0;\n        endcase\n    end\n\n    // -----
         content_tag u_find (.clk(rx_clk[g]), .rxdata(rxdata[g]), .piece(piece), .hit(piece_hit[g]), .rot(found[16*g +: 5]), .n(found[16*g + 5 +: 11]));
     end endgenerate
     always @(posedge tx_clk[1]) tx1_word0 <= (tx_idx[1] < 9'd32);
-    wire trig_pick = (trig_from == 2'd0) ? s_trig : (trig_from == 2'd1) ? piece_hit[0] : (trig_from == 2'd2) ? piece_hit[1] : tx1_word0;
+    wire trig_pick = tx_on_pad ? s_tx_en : (trig_from == 2'd0) ? s_trig : (trig_from == 2'd1) ? piece_hit[0] : (trig_from == 2'd2) ? piece_hit[1] : tx1_word0;
 
     bare_test u_bare (
         .clk(clk), .wr_en(wr_en), .wr_addr(wr_addr), .wr_data(wr_data), .rd_word(rd_addr[7:2]), .rd_data(bare_rd),
         .sfp_s(sfp_s), .pll_locked(p2c_pll_lock),
         .pad_oe(pad_oe), .pps_o(pps_out), .ref_d1(ref_d1), .ref_d2(ref_d2), .trig_static(trig_static),
         .trig_level(trig_level), .ref_i(s_ref_mon), .trig_i(trig_in), .alert_n(s_alert_n), .pps_f9p(s_pps_f9p),
-        .ungate(ungate), .hold(word_hold), .ref_off(ref_off), .mmcm_off(mmcm_off), .signs({mem_lost_ref | mem_lost_tx, !pll_st[0], !(&pll_st[3:2]), pll_st[1]}), .trig_from(trig_from), .piece(piece), .found(found), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
+        .ungate(ungate), .hold(word_hold), .ref_off(ref_off), .mmcm_off(mmcm_off), .signs({mem_lost_ref | mem_lost_tx, !pll_st[0], !(&pll_st[3:2]), pll_st[1]}), .mute(mem_mute), .tx_en(s_tx_en), .tx_on_pad(tx_on_pad), .trig_from(trig_from), .piece(piece), .found(found), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
         .tx_clk(tx_clk), .inject(inject));
     ODDR #(.DDR_CLK_EDGE("SAME_EDGE")) u_ref_oddr (.C(clk), .CE(1'b1), .D1(ref_d1), .D2(ref_d2), .R(1'b0), .S(1'b0), .Q(ref_out));
     OBUFT u_ob_pps  (.I(pps_out), .T(~pad_oe), .O(pad_pps));      // its input buffer is in pps_frontend

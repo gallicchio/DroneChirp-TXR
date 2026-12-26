@@ -19,7 +19,7 @@ module tb_bare_top;
         for (i = 0; i < 8; i = i + 1) hist[i] = 0;
         #1000000;
         dut.u_ps.rd(32'h43C00000, v); chk("ID", v == 32'h44435458, v);
-        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415235, v);
+        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415236, v);
         dut.u_ps.rd(32'h43C00404, v); chk("pads off at the start", v == 0 && pp === 1'b0 && pr === 1'b0 && pt === 1'b0, v);
         dut.u_ps.rd(32'h43C00408, v); chk("SFP pins: 0x3CFF, both MOD_ABS low", v[13:0] == 14'h3CFF, v[13:0]);
         dut.u_ps.rd(32'h43C00100, v); chk("lowest swing, both polarities", v == 32'h1800, v);
@@ -43,7 +43,25 @@ module tb_bare_top;
         dut.u_ps.wr(32'h43C00010, 32'h00030001); #1000000;
         dut.u_ps.rd(32'h43C0000C, v); chk("TX_EN granted inside", v[4], v);
         dut.u_ps.rd(32'h43C00408, v); chk("SFP pins unchanged with TX_EN, RX_SEL, GNSS_EN set", v[13:0] == 14'h3CFF, v[13:0]);
-        dut.u_ps.wr(32'h43C00010, 0);
+        // a lost clock lowers it, at the pad that shows it too, and software's second word raises it (the first here comes too early: no reset)
+        #12000000;      // the memories' gate waits 1024 clocks after the transceivers are ready, and only then takes a lock that falls for a loss
+        dut.u_ps.wr(32'h43C00404, 32'h4001); #1000000; dut.u_ps.rd(32'h43C00408, v); chk("TX_EN on the TRIG pad: high", v[17] && pt === 1'b1, v);
+        dut.u_ps.wr(32'h43C00404, 32'h6001); #2000000;
+        dut.u_ps.rd(32'h43C00408, v); chk("a transmit clock lost: the pad low", !v[17] && pt === 1'b0, v);
+        dut.u_ps.rd(32'h43C0000C, v); chk("STATUS: muted, a transmit clock's mark, TX_EN low", v[14:11] == 4'b1110 && !v[4], v);
+        dut.u_ps.rd(32'h43C00010, v); chk("the request still on", v[0], v);
+        dut.u_ps.rd(32'h43C00488, v); chk("the pad low within 0.5 us, FCLK0 cycles", v > 2 && v < 62, v);
+        dut.u_ps.wr(32'h43C00404, 32'h4001); #3000000;
+        dut.u_ps.wr(32'h43C00008, 32'h300); #1000000; dut.u_ps.rd(32'h43C00408, v); chk("both words without a reset: still low", !v[17], v);
+        dut.u_ps.wr(32'h43C00008, 32'h003); #1000000; dut.u_ps.wr(32'h43C00008, 32'h000); #40000000;
+        dut.u_ps.wr(32'h43C00008, 32'h100); #1000000;
+        dut.u_ps.rd(32'h43C0000C, v); chk("the first word: marks gone, still muted", v[14:11] == 4'b1000 && !v[4], v);
+        dut.u_ps.wr(32'h43C00008, 32'h200); #1000000;
+        dut.u_ps.rd(32'h43C0000C, v); chk("the second word: TX_EN up again", v[14:11] == 0 && v[4], v);
+        dut.u_ps.rd(32'h43C00408, v); chk("  and at the pad", v[17] && pt === 1'b1, v);
+        dut.u_ps.rd(32'h43C00490, v); chk("never driven under the mute", v == 0, v);
+        dut.u_ps.rd(32'h43C00408, v); chk("SFP pins unchanged", v[13:0] == 14'h3CFF, v[13:0]);
+        dut.u_ps.wr(32'h43C00404, 0);  dut.u_ps.wr(32'h43C00010, 0);
         // ALERT_N
         dut.u_ps.wr(32'h43C00404, 32'h2); #500000; dut.u_ps.rd(32'h43C0000C, v); chk("ALERT_N low seen", !v[5] && v[6], v);
         dut.u_ps.wr(32'h43C00404, 32'h0); dut.u_ps.wr(32'h43C00010, 32'h100); #500000;

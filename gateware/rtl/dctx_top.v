@@ -125,7 +125,8 @@ module dctx_top #(
 
     reg  [1:0]  r_soft_reset = 2'b00;      // [0] TX, [1] RX, both lanes
     reg         r_mmcm_rst   = 1'b0;       // P2C_CLK MMCM, by hand
-    reg         p_lost_clr   = 1'b0;       // software has compared the pattern memories after a lost reference
+    reg         p_lost_clr   = 1'b0;       // software has compared the pattern memories after a lost clock
+    reg         p_let_out    = 1'b0;       // ... and has seen the patterns at their place: TX_EN may go up again
     reg         r_tx_en      = 1'b0;       // TX_EN request: low after configuration
     reg         r_tx_force   = 1'b0;       // drive TX_EN without the TX-ready interlock
     reg         r_rx_sel     = 1'b0;       // rev B: S_RX_SEL (S9), RX muxes to the GNSS samplers (0: loopback)
@@ -166,12 +167,12 @@ module dctx_top #(
     integer n;
     always @(posedge clk) begin
         p_drp <= 2'b00; p_lb_relock <= 2'b00; p_lb_clear <= 2'b00;
-        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0; p_restart <= 1'b0; p_meter <= 1'b0; p_lost_clr <= 1'b0;
+        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0; p_restart <= 1'b0; p_meter <= 1'b0; p_lost_clr <= 1'b0; p_let_out <= 1'b0;
         if (places_lost) r_turn_ok <= 1'b0;
         if (pat_wr || (rd_en && rd_addr == 12'h050)) r_pat_addr <= r_pat_addr + 1'b1;
         if (wr_en && wr_addr[11:8] == 4'h0) begin
             case (wr_addr[7:0])
-                8'h08: begin r_soft_reset <= wr_data[1:0]; r_mmcm_rst <= wr_data[4]; p_lost_clr <= wr_data[8]; end
+                8'h08: begin r_soft_reset <= wr_data[1:0]; r_mmcm_rst <= wr_data[4]; p_lost_clr <= wr_data[8]; p_let_out <= wr_data[9]; end
                 8'h10: begin
                     r_tx_en     <= wr_data[0];
                     r_tx_force  <= wr_data[1];
@@ -242,10 +243,10 @@ module dctx_top #(
     endgenerate
 
     // the pattern memories are shut before a reset disturbs their read clocks, and when the reference or a transmit clock goes away (mem_gate.v)
-    wire       gt_rst_tx, gt_rst_rx, all_tx_ok, all_rx_ok, ref_away, mem_lost_ref, mem_lost_tx, mem_stale;
+    wire       gt_rst_tx, gt_rst_rx, all_tx_ok, all_rx_ok, ref_away, mem_lost_ref, mem_lost_tx, mem_stale, mem_mute;
     wire [1:0] mem_tx_ren, mem_rx_ren;
-    mem_gates u_gates (.clk(clk), .req(r_soft_reset), .tx_ready(all_tx_ok), .rx_ready(all_rx_ok), .ref_lost(ref_away), .clear(p_lost_clr),
-        .always_on(1'b0), .rst({gt_rst_rx, gt_rst_tx}), .lost_ref(mem_lost_ref), .lost_tx(mem_lost_tx), .stale(mem_stale),
+    mem_gates u_gates (.clk(clk), .req(r_soft_reset), .tx_ready(all_tx_ok), .rx_ready(all_rx_ok), .ref_lost(ref_away), .clear(p_lost_clr), .let_out(p_let_out),
+        .always_on(1'b0), .rst({gt_rst_rx, gt_rst_tx}), .lost_ref(mem_lost_ref), .lost_tx(mem_lost_tx), .stale(mem_stale), .mute(mem_mute),
         .tx_clk(tx_clk), .rx_clk(rx_clk), .tx_ren(mem_tx_ren), .rx_ren(mem_rx_ren));
 
     gtp_core u_gtp (
@@ -606,7 +607,8 @@ module dctx_top #(
     cdc_sync  u_sl (.clk(clk), .d(s_pps_f9p), .q(spare_s));   // the F9P's PPS level
     alert_mon u_alert (.clk(clk), .alert_n(s_alert_n), .clear(p_alert_clr), .level(alert_s), .sticky(alert_sticky), .count(alert_count));
     reg        tx_en_q = 1'b0;
-    always @(posedge clk) tx_en_q <= r_tx_en & (r_tx_force | tx_ready);
+    // low as well from a lost clock until software has seen the patterns at their place again (mem_gate.v): one clock after the mark
+    always @(posedge clk) tx_en_q <= r_tx_en & (r_tx_force | (tx_ready & ~mem_mute));
     assign s_tx_en = tx_en_q;
     assign s_rx_sel  = r_rx_sel;
     assign s_gnss_en = r_gnss_en;
@@ -623,7 +625,7 @@ module dctx_top #(
             8'h04: rd_data = {VERSION, USE_ISERDES[0], 1'b0, RXBUF_BYPASSED, TXBUF_BYPASSED,
                               RXOUT_DIV[3:0], LINE_RATE_MBPS[15:0]};
             8'h08: rd_data = {27'd0, r_mmcm_rst, 2'd0, r_soft_reset};
-            8'h0C: rd_data = {18'd0, mem_lost_tx, mem_stale, mem_lost_ref, refmon_present, pll_st[3:2], spare_s, alert_sticky, alert_s, s_tx_en, tx_ready,
+            8'h0C: rd_data = {17'd0, mem_mute, mem_lost_tx, mem_stale, mem_lost_ref, refmon_present, pll_st[3:2], spare_s, alert_sticky, alert_s, s_tx_en, tx_ready,
                               mmcm_st[0], pll_st[1:0]};
             8'h10: rd_data = {14'd0, r_gnss_en, r_rx_sel, 14'd0, r_tx_force, r_tx_en};
             8'h14: rd_data = {16'd0, alert_count};

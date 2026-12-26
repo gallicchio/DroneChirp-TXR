@@ -18,6 +18,9 @@
 //   has followed (`stale` low) and software has written `clear`, which it does after it has compared the copies.  This shuts the
 //   memories AFTER the clocks went wrong: what they did until then is not undone and not known, so a mark means "compare", never
 //   "nothing happened".  A loss that shows in neither sign is not seen.
+// - `mute` rises with either mark and holds TX_EN low (dctx_top.v).  Software's second word, `let_out`, takes it away, and only
+//   when both marks are gone.  It is not the marks themselves because the memories must be open again before software can see
+//   whether the pattern leaves at its place: until it has seen that, nothing of it should be on the air.
 // - Both signs count from WAIT clocks after a transmitter reset has finished: during the reset, and before the first clock
 //   ever, both sides are shut anyway.  Another loss before software's `clear` makes `stale` again.
 `default_nettype none
@@ -83,11 +86,13 @@ module mem_gates #(
     input  wire       rx_ready,
     input  wire       ref_lost,         // clk domain: the transceivers' PLL misses its reference
     input  wire       clear,            // software has compared the copies: forget both marks
+    input  wire       let_out,          // software has seen the patterns at their place: forget `mute`
     input  wire       always_on,        // 0.  The bench build can hold the memories open, as they were before this file
     output wire [1:0] rst,              // to the transceiver core, in the order of req
     output reg        lost_ref = 1'b0,  // the reference went away; the memories are shut
     output reg        lost_tx  = 1'b0,  // a transmit clock lost its lock; the memories are shut
     output reg        stale = 1'b0,     // ... and no transmitter reset has followed yet
+    output reg        mute  = 1'b0,     // either was lost, and software has not said `let_out` since
     input  wire [1:0] tx_clk,           // the read clocks of the copies that are sent ...
     input  wire [1:0] rx_clk,           // ... and of those the checkers compare with
     output wire [1:0] tx_ren,           // each in its own clock's domain
@@ -105,8 +110,9 @@ module mem_gates #(
         if (tx_busy) up <= 1'b0; else if (tx_settled) up <= 1'b1;
         if (rst[0]) stale <= 1'b0;
         if (clear && !stale && up) begin lost_ref <= 1'b0; lost_tx <= 1'b0; end
-        if (watch && ref_lost)  begin lost_ref <= 1'b1; stale <= 1'b1; end
-        if (watch && !tx_ready) begin lost_tx  <= 1'b1; stale <= 1'b1; end
+        if (let_out && !lost && up) mute <= 1'b0;
+        if (watch && ref_lost)  begin lost_ref <= 1'b1; stale <= 1'b1; mute <= 1'b1; end
+        if (watch && !tx_ready) begin lost_tx  <= 1'b1; stale <= 1'b1; mute <= 1'b1; end
     end
 
     (* DONT_TOUCH = "TRUE" *) reg tx_on = 1'b0, rx_on = 1'b0, tx_clr = 1'b1, rx_clr = 1'b1;     // registers, so that no clear has a short pulse

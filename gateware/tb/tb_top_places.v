@@ -3,6 +3,8 @@
 //   r ADDR | w ADDR DATA | t NS (wait) | p A B (places after the next transmitter reset) | l 0/1 (the reference is there / away) | q (end)
 //   k N      the transmit MMCMs in N (bit 0, 1: lane 0, 1) lose their lock for a moment and come back in the places of p
 //   n        the simulated time, ns
+//   x        TX_EN since the last x: the longest time from a clock's loss to the pin's fall, ns (-1: no loss found it high); how often it
+//            rose; how often it rose while the design did not know the patterns' places
 //   m        transmitter resets so far, and how many found a memory's read enable on: of the copies that are sent, of the checkers'
 //   c LANE   the lane's next 6000 bits as they leave the transceiver, after the number of the P2C_CLK cycle, in the PPS tagger's
 //            count, at whose edge they begin (inverted: the pod swaps P and N).  This looks at the line, not at anything the design says of itself
@@ -27,6 +29,11 @@ module tb_top_places;
     wire [3:0] en = {dut.g_lane[1].rx_ren, dut.g_lane[0].rx_ren, dut.g_lane[1].tx_ren, dut.g_lane[0].tx_ren};
     integer n_rst = 0, n_tx = 0, n_rx = 0;
     always @(posedge dut.gt_rst_tx) begin n_rst = n_rst + 1; n_tx = n_tx + |en[1:0]; n_rx = n_rx + |en[3:2]; end
+    wire gone = dut.u_gtp.away | (|dut.u_gtp.kick);
+    integer n_up = 0, n_lost_up = 0;  real t_gone = 0, t_fall = -1;  reg wait_fall = 0;
+    always @(posedge gone) if (dut.s_tx_en) begin t_gone = $realtime; wait_fall = 1; end
+    always @(negedge dut.s_tx_en) if (wait_fall) begin wait_fall = 0; if ($realtime - t_gone > t_fall) t_fall = $realtime - t_gone; end
+    always @(posedge dut.s_tx_en) begin n_up = n_up + 1; n_lost_up = n_lost_up + !dut.r_turn_ok; end
     integer fi, fo, k, a, b;  reg [31:0] v;  reg [7:0] c;  string name, line;  reg [5999:0] bits;  reg [60:0] cyc;
     initial begin
         if (!$value$plusargs("in=%s", name)) $finish;
@@ -46,6 +53,8 @@ module tb_top_places;
                 "l": begin dut.u_gtp.away = a[0]; $fdisplay(fo, "ok"); end
                 "k": begin dut.u_gtp.kick = a[1:0]; #24000.0 dut.u_gtp.kick = 0; $fdisplay(fo, "ok"); end
                 "m": $fdisplay(fo, "%0d %0d %0d", n_rst, n_tx, n_rx);
+                "x": begin $fdisplay(fo, "%0.0f %0d %0d", wait_fall ? 1e9 : t_fall < 0 ? -1.0 : t_fall / 1000.0, n_up, n_lost_up);
+                    n_up = 0; n_lost_up = 0; t_fall = -1; wait_fall = 0; end
                 "n": $fdisplay(fo, "%0.3f", $realtime / 1000.0);
                 "c": begin
                     @(posedge dut.pclk); cyc = dut.u_pps.now;

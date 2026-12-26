@@ -118,6 +118,8 @@ def main():
         pod.set_output_enable(True)
         time.sleep(0.05)
         st = pod.read("STATUS")
+    if regs.rd(dctx.STATUS) & (0x10 | dctx.ST_MUTE) == dctx.ST_MUTE:
+        raise SystemExit("TX_EN is low, muted since a clock was lost: `dctx.py start` first")
     if not regs.rd(dctx.STATUS) & 0x10:
         raise SystemExit("TX_EN is low: the flip-flops are held in reset. Use --enable or "
                          "`dctx.py txen on --pod`")

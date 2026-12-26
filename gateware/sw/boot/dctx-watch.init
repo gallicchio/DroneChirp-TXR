@@ -28,6 +28,7 @@ work() {
         sleep 5
     done
     python3 dctx.py pattern load pattern_A.txt -p 0 && python3 dctx.py pattern load pattern_B.txt -p 1 || exit 1
+    # add `--reload pattern_A.txt pattern_B.txt` to have a pattern that a loss damaged written again; without it watch gives up then
     exec python3 dctx.py watch --log "$LOG"
 }
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }

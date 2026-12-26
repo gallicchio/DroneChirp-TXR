@@ -801,17 +801,20 @@ class Places(unittest.TestCase):
 
 class FakeLoss(FakeMeter):
     """rtl/mem_gate.v's marks: STATUS[11] a lost reference, [13] a lost transmit clock, [12] no transmitter reset since, [1] still
-    away; CTRL[8] the word that opens."""
+    away; CTRL[8] the word that opens. STATUS[14] rises with either mark and holds TX_EN, [4], low until CTRL[9]."""
+    asked = False                       # TX_EN's request
 
     def __init__(self, st=0, **k):
         FakeMeter.__init__(self, [0, 0, 0, 0], **k)
-        self.st, self.words = st, 0
+        self.st, self.words, self.outs = st | (dctx.ST_MUTE if st & dctx.ST_LOST else 0), 0, 0
         for p, x in ((0, 0x7FFF), (1, 0x1234)):
             for bank in (0, 1):
                 dctx.write_copies(self, p, bank, 0, dp.pack(dp.prbs15_bits(x)))
 
     def rd(self, off):
-        return self.st if off == dctx.STATUS else FakeMeter.rd(self, off)
+        if off == dctx.STATUS:
+            return self.st | (0x10 if self.asked and not self.st & dctx.ST_MUTE else 0)
+        return FakeMeter.rd(self, off)
 
     def wr(self, off, val):
         if off == dctx.CTRL:
@@ -821,6 +824,10 @@ class FakeLoss(FakeMeter):
                 self.words += 1
                 if not self.st & (dctx.ST_LOST_NO_RESET | dctx.ST_REF_AWAY):
                     self.st &= ~dctx.ST_LOST
+            elif val & dctx.CTRL_LET_OUT:           # in the write that also opens it would come too early
+                self.outs += 1
+                if not self.st & dctx.ST_LOST:
+                    self.st &= ~dctx.ST_MUTE
         else:
             FakeMeter.wr(self, off, val)
 
@@ -843,12 +850,14 @@ class LostReference(unittest.TestCase):
         with open(os.path.join(HERE, "..", "rtl", "dctx_top.v")) as fh:
             src = fh.read()
         fields = [x.strip() for x in re.search(r"8'h0C: rd_data = \{(.*?)\};", src, re.S).group(1).split(",")]
-        self.assertEqual(fields[:4], ["18'd0", "mem_lost_tx", "mem_stale", "mem_lost_ref"])
-        self.assertEqual((dctx.ST_LOST_TX, dctx.ST_LOST_NO_RESET, dctx.ST_LOST_REF), (1 << 13, 1 << 12, 1 << 11))
+        self.assertEqual(fields[:4], ["17'd0", "mem_mute", "mem_lost_tx", "mem_stale"])
+        self.assertEqual((dctx.ST_MUTE, dctx.ST_LOST_TX, dctx.ST_LOST_NO_RESET, dctx.ST_LOST_REF), (1 << 14, 1 << 13, 1 << 12, 1 << 11))
         self.assertEqual(fields[-2:], ["mmcm_st[0]", "pll_st[1:0]"])
         self.assertEqual((dctx.ST_P2C, dctx.ST_REF_AWAY), (1 << 2, 1 << 1))
         self.assertIn("p_lost_clr <= wr_data[8]", re.search(r"8'h08: begin(.*?)end", src).group(1))
-        self.assertEqual(dctx.CTRL_COMPARED, 1 << 8)
+        self.assertIn("p_let_out <= wr_data[9]", re.search(r"8'h08: begin(.*?)end", src).group(1))
+        self.assertEqual((dctx.CTRL_COMPARED, dctx.CTRL_LET_OUT), (1 << 8, 1 << 9))
+        self.assertIn("tx_en_q <= r_tx_en & (r_tx_force | (tx_ready & ~mem_mute));", src)
 
     def test_nothing_lost_nothing_said_nothing_written(self):
         r = self.regs(0x32D)
@@ -875,6 +884,38 @@ class LostReference(unittest.TestCase):
         r.wr(dctx.CTRL, 1)
         dctx.open_after_loss(r)
         self.assertIsNone(dctx.loss_text(r))
+
+    def test_tx_en_stays_low_until_the_second_word(self):
+        r = self.regs(self.LOST)
+        r.asked = True
+        self.assertFalse(r.rd(dctx.STATUS) & 0x10)
+        with self.assertRaisesRegex(dctx.PlaceError, "lost again: TX_EN stays low"):
+            dctx.let_out(r)                         # a mark stands
+        r.wr(dctx.CTRL, 1)
+        dctx.open_after_loss(r)
+        self.assertFalse(r.rd(dctx.STATUS) & 0x10)
+        dctx.let_out(r)
+        self.assertTrue(r.rd(dctx.STATUS) & 0x10)
+        dctx.let_out(r)                             # nothing muted, nothing written
+        self.assertEqual(r.outs, 2)
+
+    def test_unplaced_lets_it_out_too(self):
+        for st in (dctx.ST_LOST, dctx.ST_MUTE):     # after a loss; and when an earlier try had opened the memories
+            r = self.regs(st)
+            dctx.restart_unplaced(r)
+            self.assertEqual(r.rd(dctx.STATUS) & (dctx.ST_MUTE | dctx.ST_LOST), 0)
+
+    def test_txen_says_why_the_pin_is_low(self):
+        import contextlib
+        import io
+
+        class A(object):
+            state, force, pod = "on", False, False
+        r, out = self.regs(self.LOST), io.StringIO()
+        r.asked = True
+        with contextlib.redirect_stdout(out):
+            dctx.cmd_txen(r, [], A())
+        self.assertIn("pin low (MUTED since a clock was lost", out.getvalue())
 
     def test_no_reset_no_word(self):
         r = self.regs(self.LOST)
@@ -934,11 +975,11 @@ class FakeFlight(FakeLoss):
         self.t = end
 
     def lose(self, *_):
-        self.st |= dctx.ST_LOST_REF | dctx.ST_LOST_TX | dctx.ST_LOST_NO_RESET | dctx.ST_REF_AWAY
+        self.st |= dctx.ST_LOST_REF | dctx.ST_LOST_TX | dctx.ST_LOST_NO_RESET | dctx.ST_REF_AWAY | dctx.ST_MUTE
         self.place = 0
 
     def lose_tx(self, *_):
-        self.st |= dctx.ST_LOST_TX | dctx.ST_LOST_NO_RESET
+        self.st |= dctx.ST_LOST_TX | dctx.ST_LOST_NO_RESET | dctx.ST_MUTE
         self.place = 0
 
     def back(self, *_):
@@ -1001,12 +1042,136 @@ class Watcher(unittest.TestCase):
         self.assertRegex(out[1], r"^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ  up [\d.?]+ s  THE REFERENCE WENT AWAY: no pattern for .*; in its place on both lanes: .*"
                                  r"every pattern that plays compared equal, and the memories are open again.*; try 1$")
         a, b = [float(x) for x in re.search(r"for ([\d.]+) to ([\d.]+) s;", out[1]).groups()]
-        true = self.r.opened - 10.03
+        true = self.r.heard - 10.03
         self.assertTrue(a <= true + 0.006 and true <= b + 0.006 and b - a < 0.25, (a, true, b))
         self.assertEqual(self.r.st & (dctx.ST_LOST | dctx.ST_LOST_NO_RESET), 0)
         self.assertIsNotNone(dctx.known_turns(self.r))
         with open(log) as fh:
             self.assertEqual(fh.read().splitlines(), out)
+
+    def test_tx_en_is_low_until_the_place_is_checked(self):
+        good, seen = dctx.echo_starts, []
+
+        def check(regs, lanes):
+            seen.append(regs.rd(dctx.STATUS) & (0x10 | dctx.ST_LOST))
+            return good(regs, lanes)
+        dctx.echo_starts = check
+        for asked in (True, False):
+            rc, out = self.watch([(4.9, lambda r: setattr(r, "asked", asked)), (5.0, "lose"), (5.5, "back")], 20)
+            self.assertEqual((rc, seen.pop(), seen), (0, 0, []))            # during the check: memories open, TX_EN low
+            self.assertEqual(self.r.rd(dctx.STATUS) & (0x10 | dctx.ST_MUTE), 0x10 if asked else 0)
+            self.assertGreater(self.r.heard, self.r.opened)
+
+    def test_a_place_that_does_not_check_is_never_let_out(self):
+        good, n = dctx.echo_starts, [0]
+
+        def second(regs, lanes):
+            n[0] += 1
+            self.assertFalse(regs.rd(dctx.STATUS) & 0x10)
+            if n[0] == 1:
+                raise dctx.PlaceError("lane 0's checker does not find it")
+            return good(regs, lanes)
+        dctx.echo_starts = second
+        rc, out = self.watch([(4.9, lambda r: setattr(r, "asked", True)), (5.0, "lose"), (5.5, "back")], 20)
+        self.assertEqual((rc, n[0], self.r.outs), (0, 2, 1))
+        self.assertTrue(self.r.rd(dctx.STATUS) & 0x10)
+        self.assertIn("try 2", out[1])
+
+    # ---- --reload
+    A, B = dp.prbs15_bits(0x7FFF), dp.prbs15_bits(0x1234)
+    FILES = [("a.txt", A), ("b.txt", B)]
+
+    @staticmethod
+    def hurt(*where):
+        def f(r):
+            r.lose()
+            for copy, pattern, bank in where:
+                r.copies[copy][(pattern << 10) | (bank << 9) | 20] ^= 0x4000
+        return f
+
+    def whole(self, r):
+        return all(dctx.copies_that_hold(r, p, bank, x)[0] == ([2, 3, 0, 1] if p == 0 else [3, 1]) for p, x in ((0, self.A), (1, self.B)) for bank in (0, 1))
+
+    def test_a_damaged_pattern_is_written_again_and_the_line_says_so(self):
+        for where, says in (([(2, 0, 0)], "THE LOSS DAMAGED A PATTERN: pattern 0, bank 0, in 1 of its 4 copies, WRITTEN AGAIN from a.txt; in its place"),
+                            ([(1, 1, 0)], "THE LOSS DAMAGED A PATTERN: pattern 1, bank 0, in 1 of its 2 copies, WRITTEN AGAIN from b.txt; in its place"),
+                            ([(0, 0, 0), (1, 0, 0), (3, 1, 0)], "in 2 of its 4 copies, WRITTEN AGAIN from a.txt, and pattern 1, bank 0, in 1 of its 2 copies")):
+            rc, out = self.watch([(5.0, self.hurt(*where)), (5.5, "back")], 20, reload=self.FILES)
+            self.assertEqual((rc, len(self.r.resets)), (0, 1))
+            self.assertIn(says, out[-2])
+            self.assertTrue(out[-2].endswith("try 1"), out[-2])
+            self.assertTrue(self.whole(self.r))
+            self.assertIsNotNone(dctx.known_turns(self.r))
+
+    def test_without_the_option_nothing_is_written(self):
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 0))), (5.5, "back")], 20)
+        self.assertEqual((rc, self.whole(self.r)), (3, False))
+
+    def test_an_undamaged_loss_reloads_nothing(self):
+        rc, out = self.watch([(5.0, "lose"), (5.5, "back")], 20, reload=self.FILES)
+        self.assertEqual(rc, 0)
+        self.assertNotIn("DAMAGED", out[1])
+
+    def test_a_pattern_that_does_not_play_is_named_and_left(self):
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 1))), (5.5, "back")], 20, reload=self.FILES)
+        self.assertEqual((rc, self.whole(self.r)), (0, False))
+        self.assertIn("The copies of pattern 0, bank 1, which does not play, differ", out[1])
+
+    def test_once_a_loss(self):
+        def again(regs, lanes):                                 # lost again during the check, and damaged again
+            if not regs.outs and not again.n:
+                again.n = 1
+                self.hurt((3, 0, 0))(regs)
+                regs.script.insert(0, (regs.t + 0.1, FakeFlight.back))
+                raise dctx.PlaceError("lost")
+            return good(regs, lanes)
+        good, again.n = dctx.echo_starts, 0
+        dctx.echo_starts = again
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 0))), (5.5, "back")], 50, reload=self.FILES)
+        self.assertEqual(rc, 3)
+        self.assertRegex(out[-1], "GAVE UP after 1 try: the reference went away; the loss damaged a pattern: pattern 0, bank 0, .* WRITTEN AGAIN from a.txt; "
+                                  "and then: the copies of pattern 0, bank 0, differ")
+        dctx.echo_starts = good                                 # another loss, another damage: mended again
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 0))), (5.5, "back"), (15, self.hurt((0, 0, 0))), (15.5, "back")], 30, reload=self.FILES)
+        self.assertEqual((rc, sum("WRITTEN AGAIN" in x for x in out[-3:])), (0, 2))
+
+    def test_a_file_that_is_not_the_pattern_is_not_written(self):
+        other = [("c.txt", dp.prbs15_bits(0x0777)), ("b.txt", self.B)]
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 0))), (5.5, "back")], 20, reload=other)
+        self.assertEqual((rc, self.r.words), (3, 0))
+        self.assertIn("none of them holds what c.txt holds, so it was not loaded", out[-1])
+        self.assertEqual(dctx.copies_that_hold(self.r, 0, 0, self.A)[0], [3, 0, 1])
+
+    def test_reload_unplaced(self):
+        rc, out = self.watch([(5.0, self.hurt((2, 0, 0))), (5.5, "back")], 20, reload=self.FILES, unplaced=True)
+        self.assertEqual((rc, self.whole(self.r)), (0, True))
+        self.assertIn("WRITTEN AGAIN from a.txt; before, the reference went away", out[1])
+
+    def test_the_files_are_looked_at_before_it_begins(self):
+        import signal
+        names = [self.dir + "/" + x for x in ("a", "b", "short")]
+        for name, x in zip(names, (self.A, self.B, self.A[:3000])):
+            with open(name, "w") as fh:
+                fh.write(x)
+        keep = [(s, signal.getsignal(s)) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)]
+
+        class A(object):
+            every, steady, tries, unplaced, log = 0.2, 0.25, 5, False, None
+        r = self.r = dctx.time = FakeFlight([(5.0, self.hurt((2, 0, 0))), (5.5, FakeFlight.back), (9, lambda r: os.kill(os.getpid(), signal.SIGTERM))])
+        try:
+            for files, why in (((names[1], names[0]), "b is not what pattern 0 plays now .bank 0."), ((names[0], names[2]), "holds 3000 bits"),
+                               ((names[0], self.dir + "/none"), "No such file")):
+                A.reload = files
+                with self.assertRaisesRegex(SystemExit, "--reload: .*" + why):
+                    dctx.cmd_watch(r, [], A())
+            A.reload = names[:2]
+            self.assertEqual(dctx.cmd_watch(r, [self.Lane(r), self.Lane(r)], A()), 0)
+        finally:
+            for s, h in keep:
+                signal.signal(s, h)
+        out = self.out.getvalue().splitlines()
+        self.assertIn("a damaged pattern will be written again from a or b", out[0])
+        self.assertIn("WRITTEN AGAIN from a;", out[1])
 
     def test_no_reset_before_the_reference_is_back_and_steady(self):
         flaps = [(10.0, "lose"), (11.0, "back"), (11.1, "lose"), (11.3, "back"), (11.5, "lose"), (12.0, "back")]
@@ -1111,7 +1276,7 @@ class Watcher(unittest.TestCase):
         keep = [(s, signal.getsignal(s)) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)]
 
         class A(object):
-            every, steady, tries, unplaced, log = 0.2, 0.25, 5, False, None
+            every, steady, tries, unplaced, log, reload = 0.2, 0.25, 5, False, None, None
         try:
             for sig, name in ((signal.SIGINT, "SIGINT"), (signal.SIGTERM, "SIGTERM")):
                 good = dctx.echo_starts
@@ -1137,7 +1302,7 @@ class Watcher(unittest.TestCase):
         r = self.r = dctx.time = FakeFlight()
 
         class A(object):
-            every, steady, tries, unplaced, log = 0.2, 0.25, 5, False, None
+            every, steady, tries, unplaced, log, reload = 0.2, 0.25, 5, False, None, None
         import signal
         keep = [(s, signal.getsignal(s)) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)]
         try:

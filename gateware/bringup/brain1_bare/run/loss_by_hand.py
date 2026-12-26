@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""loss_by_hand.py - one lost reference as dctx.py shows it to its user.  On the board; the bench build "BAR5", `five` form.
+"""loss_by_hand.py - one lost reference as dctx.py shows it to its user.  On the board; the bench build "BAR6", `five` form.
 Every command is dctx.py's own, one process each, as somebody at the keyboard would type it."""
 import os
 import subprocess
@@ -35,10 +35,11 @@ def main():
         os.remove(os.path.join(HERE, "places_loss.json"))
     do("gtloop pma", "in its place")
     do("start", "in its place")
-    do("info", "in its place")
+    do("txen on", "pin HIGH")
+    do("info", "in its place", "pin HIGH; requested on")
     do("wr 0x404 0x1000")
     time.sleep(0.5)
-    do("info", "REFCLK LOST", "WENT AWAY and is still away")
+    do("info", "REFCLK LOST", "WENT AWAY and is still away", "pin low; requested on", "MUTED since a clock was lost")
     do("wr 0x404 0")
     time.sleep(0.5)
     do("info", "WENT AWAY and came back", "NO PATTERN IS SENT", "`dctx.py start` resets")
@@ -46,7 +47,10 @@ def main():
     do("wr 8 1")
     do("wr 8 0")
     do("info", "The transmitters were reset since: `dctx.py place`")
+    do("txen on", "pin low (MUTED since a clock was lost")
     do("place", "in its place", "Before, the reference went away")
+    do("info", "pin HIGH; requested on")
+    do("txen off", "pin low")
     do("loopback -t 2")
     do("wr 0x404 0x1000")
     do("wr 0x404 0")

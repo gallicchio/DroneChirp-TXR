@@ -13,13 +13,13 @@
 module tb_mem_gate;
     localparam GOOD = 0, BAD = 1, SLOW = 2, STOP = 3;
     reg clk = 0; always #4 clk = ~clk;
-    reg [1:0] req = 0;  reg tx_ready = 0, rx_ready = 0, ref_lost = 0, clear = 0, always_on = 0;
-    wire [1:0] rst, tx_ren, rx_ren;  wire lost_ref, lost_tx, stale;  wire lost = lost_ref | lost_tx;
+    reg [1:0] req = 0;  reg tx_ready = 0, rx_ready = 0, ref_lost = 0, clear = 0, let_out = 0, always_on = 0;
+    wire [1:0] rst, tx_ren, rx_ren;  wire lost_ref, lost_tx, stale, mute;  wire lost = lost_ref | lost_tx;
     integer how [0:3];                          // the clocks: sent copies' 0, 1; reference copies' 2, 3
     reg [3:0] ck = 4'b0000;
     wire [3:0] en = {rx_ren, tx_ren};
-    mem_gates #(.WAIT(64)) dut (.clk(clk), .req(req), .tx_ready(tx_ready), .rx_ready(rx_ready), .ref_lost(ref_lost), .clear(clear),
-        .always_on(always_on), .rst(rst), .lost_ref(lost_ref), .lost_tx(lost_tx), .stale(stale), .tx_clk(ck[1:0]), .rx_clk(ck[3:2]), .tx_ren(tx_ren), .rx_ren(rx_ren));
+    mem_gates #(.WAIT(64)) dut (.clk(clk), .req(req), .tx_ready(tx_ready), .rx_ready(rx_ready), .ref_lost(ref_lost), .clear(clear), .let_out(let_out),
+        .always_on(always_on), .rst(rst), .lost_ref(lost_ref), .lost_tx(lost_tx), .stale(stale), .mute(mute), .tx_clk(ck[1:0]), .rx_clk(ck[3:2]), .tx_ren(tx_ren), .rx_ren(rx_ren));
 
     integer seed = 7, hurt [0:3], open_hurt = 0, reads [0:3], late = 0, i;
     realtime last [0:3], shut_at [0:3];
@@ -76,11 +76,19 @@ module tb_mem_gate;
         begin @(posedge clk) req <= which; repeat (len) @(posedge clk); req <= 0; end
     endtask
     task pulse_clear; begin @(posedge clk) clear <= 1; @(posedge clk) clear <= 0; #40; end endtask
+    task pulse_out; begin @(posedge clk) let_out <= 1; @(posedge clk) let_out <= 0; #40; end endtask
+    // `mute`: with either mark in the same clock, and until its own word, which counts only when no mark is left
+    integer m_late = 0, m_kept = 0, m_gone = 0, m_rose = 0;  reg lost_d = 0;
+    always @(posedge clk) begin lost_d <= lost; if (lost && !mute) m_late = m_late + 1; end
+    always @(posedge mute) m_rose = m_rose + 1;
+    task heard; begin                       // the memories are open again: still mute, then not
+        m_kept = m_kept + !mute;  pulse_out;  m_gone = m_gone + mute; end endtask
     reg ok;
     initial begin
         #500 chk(en == 0 && rst == 0, "after configuration: shut, no reset by itself");
         ref_lost <= 1; #500 ref_lost <= 0; #100 chk(!lost, "no reference yet, before the first opening: not taken for a loss");
         ref_lost <= 1; @(posedge clk) tx_ready <= 1; rx_ready <= 1; #3000 chk(en == 0 && !lost, "ready, but no reference: shut");
+        chk(!mute, "  and no mute: TX_EN's own interlock covers the time before the first opening");
         ref_lost <= 0; opened(ok); chk(ok && !lost, "open when ready and with a reference");
 
         // ---- resets of the transmitters, with the recovered clocks right, slow or standing still when they are asked for
@@ -123,16 +131,16 @@ module tb_mem_gate;
             #(k * 5) ref_lost <= 1;                                     // 0 to 0.5 us late
             #300 before = before + (sum(0, 3) - h0); h0 = sum(0, 3);
             n_open = n_open + (en != 0);  n_flag = n_flag + (lost_ref && !lost_tx && stale);
-            pulse_clear;  n_clr = n_clr + (en != 0 || !lost);           // too early: still away, no reset
+            pulse_clear;  pulse_out;  n_clr = n_clr + (en != 0 || !lost || !mute);  // too early: still away, no reset
             #(500 + 10 * k);
             for (i = 0; i < 4; i = i + 1) how[i] = BAD;                 // it comes back, and all clocks pull in
             #200 ref_lost <= 0;  #1500 for (i = 0; i < 4; i = i + 1) how[i] = GOOD;
             #3000 n_again = n_again + (en != 0);
-            pulse_clear;  n_noclr = n_noclr + (en != 0 || !lost);       // the reference is back, but no reset has followed
+            pulse_clear;  pulse_out;  n_noclr = n_noclr + (en != 0 || !lost || !mute);  // the reference is back, but no reset has followed
             ask(2'b11, 20);  wait (rst == 0 && !tx_ready);  wait (tx_ready);  #3000;
-            n_stale = n_stale + (stale || !lost || en != 0);            // reset, not compared
+            pulse_out;  n_stale = n_stale + (stale || !lost || !mute || en != 0);   // reset, not compared
             h1 = h1 + (sum(0, 3) - h0);
-            pulse_clear;  opened(ok);  if (!ok || lost) stuck = stuck + 1;
+            pulse_clear;  opened(ok);  if (!ok || lost) stuck = stuck + 1;  heard;
         end
         $display("     100 lost references: %0d early edges with an enable on BEFORE the flag had shut the memories.  Nothing here prevents those", before);
         chk(n_open == 0, "300 ns after `reference lost` all four are shut");
@@ -142,6 +150,9 @@ module tb_mem_gate;
         chk(n_clr == 0 && n_noclr == 0, "  software's word without a transmitter reset changes nothing");
         chk(n_stale == 0, "  a reset without software's word opens nothing");
         chk(stuck == 0, "  a reset and the word: open again, the mark gone");
+        chk(m_rose == 100 && m_late == 0, "  each loss mutes TX_EN in the clock of its mark");
+        chk(m_kept == 0, "  the memories are open again: still mute");
+        chk(m_gone == 0, "  software's second word takes the mute away");
 
         // ---- one transmit clock loses its lock, the reference is there: the same treatment, a mark of its own
         n_open = 0; n_again = 0; n_flag = 0; n_stale = 0; n_clr = 0; n_noclr = 0; before = 0; stuck = 0; h1 = 0;
@@ -155,17 +166,17 @@ module tb_mem_gate;
             n_open = n_open + (en != 0);  n_flag = n_flag + (lost_tx && !lost_ref && stale);
             #500 how[k % 2] = GOOD;  tx_ready <= 1;
             #3000 n_again = n_again + (en != 0);
-            pulse_clear;  n_noclr = n_noclr + (en != 0 || !lost_tx);
+            pulse_clear;  pulse_out;  n_noclr = n_noclr + (en != 0 || !lost_tx || !mute);
             ask(2'b11, 20);  wait (rst == 0 && !tx_ready);  wait (tx_ready);  #3000;
-            n_stale = n_stale + (stale || !lost || en != 0);
+            pulse_out;  n_stale = n_stale + (stale || !lost || !mute || en != 0);
             if (k % 4 == 0) begin                                       // and again, after the reset and before software's word
                 @(posedge clk) if (k % 8 == 0) ref_lost <= 1; else tx_ready <= 0;
                 @(posedge clk) ref_lost <= 0;  tx_ready <= 1;  #3000;
-                pulse_clear;  n_clr = n_clr + (en != 0 || !lost || !stale);
+                pulse_clear;  pulse_out;  n_clr = n_clr + (en != 0 || !lost || !stale || !mute);
                 ask(2'b11, 20);  wait (rst == 0 && !tx_ready);  wait (tx_ready);  #3000;
             end
             h1 = h1 + (sum(0, 3) - h0);
-            pulse_clear;  opened(ok);  if (!ok || lost) stuck = stuck + 1;
+            pulse_clear;  opened(ok);  if (!ok || lost) stuck = stuck + 1;  heard;
         end
         $display("     100 transmit clocks that lost their lock: %0d early edges with an enable on before the lock line had shut the memories", before);
         chk(n_open == 0, "300 ns after a transmit clock's lock fell all four are shut, also when it fell for one clock");
@@ -176,10 +187,22 @@ module tb_mem_gate;
         chk(n_stale == 0, "  a reset without software's word opens nothing");
         chk(n_clr == 0, "  another loss between the reset and the word asks for another reset");
         chk(stuck == 0, "  a reset and the word: open again, the marks gone");
+        chk(m_rose == 200 && m_late == 0 && m_kept == 0 && m_gone == 0, "  and muted like the others, until the second word");
+        // a loss between the two words
+        ref_lost <= 1; #2000 ref_lost <= 0; #3000 ask(2'b11, 20); wait (rst == 0 && !tx_ready); wait (tx_ready); #3000 pulse_clear; opened(ok);
+        // ... in the very clock of the second word, and gone in the next: nothing sets the mute a second time
+        @(posedge clk) begin ref_lost <= 1; let_out <= 1; end  @(posedge clk) begin ref_lost <= 0; let_out <= 0; end  #200 ok = ok & mute & lost_ref & !lost_tx;
+        #3000 ask(2'b11, 20); wait (rst == 0 && !tx_ready); wait (tx_ready); #3000 pulse_clear;  ok = ok & !lost & mute;
+        @(posedge clk) begin tx_ready <= 0; let_out <= 1; end  @(posedge clk) begin tx_ready <= 1; let_out <= 0; end  #200 ok = ok & mute & lost_tx & !lost_ref;
+        #3000 ask(2'b11, 20); wait (rst == 0 && !tx_ready); wait (tx_ready); #3000;
+        chk(ok && mute, "a loss of either kind, one clock long, in the clock of the second word: mute");
+        pulse_clear; ask(2'b01, 20); wait (rst == 0 && !tx_ready); wait (tx_ready); #3000;
+        chk(!lost && mute, "a reset between the two words: no mark, still mute");
+        pulse_out; chk(!mute, "  until the second word");
         how[0] = STOP; how[1] = STOP; tx_ready <= 0; #100 ref_lost <= 1; #300;
         chk(lost_ref && lost_tx && en == 0, "a lost reference that takes the lock with it leaves both marks");
         #500 how[0] = GOOD; how[1] = GOOD; tx_ready <= 1; ref_lost <= 0; #3000 ask(2'b11, 20); wait (rst == 0 && !tx_ready); wait (tx_ready); #3000 pulse_clear; opened(ok);
-        chk(ok && !lost, "  a reset and one word take both away");
+        chk(ok && !lost, "  a reset and one word take both away");  pulse_out;
         chk(late == 0, "no enable ever fell beside its running clock");
 
         always_on = 1;  h0 = sum(0, 3);  lag = 3;  d = 5;  ask(2'b01, 5);  wait (rst == 0 && !tx_ready);  opened(ok);
