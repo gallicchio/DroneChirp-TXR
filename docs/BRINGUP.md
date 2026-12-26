@@ -61,7 +61,7 @@ The pMCU firmware's default build (`make`) is RC3's since 2026-12-09; RC2.1's is
 - **Some steps need gateware that is not written yet:** the fold, the GNSS capture and the delay dither. Each such
   step says so. S_RX_SEL (S9; RC2.1's S2) and S_GNSS_EN (S7; RC2.1's S3) are driven from the Brain-1:
   IO_CTRL[16:17], `dctx.py rxsel` and `dctx.py gnss`, with the pod bitstream `gateware/bitstreams/dctx_3g75.bit`
-  (Vivado 2024.1; FG2, 2026-12-01; rebuilt for RC3's S-line pins 2026-12-08, so it suits RC3, not RC2.1).
+  (Vivado 2024.1; version 3, 2026-12-26; since 2026-12-08 built for RC3's S-line pins, so it suits RC3, not RC2.1).
 - **Short names for the sources** used in the tables:
   - the reviews: [review A][review A], [review B][review B], [DECISIONS][DECISIONS];
   - GNSS timing: [FRONTEND][FRONTEND], [GATEWARE][GATEWARE], [GPSDO_LESSONS][GPSDO_LESSONS], [ISOLATION][ISOLATION];
