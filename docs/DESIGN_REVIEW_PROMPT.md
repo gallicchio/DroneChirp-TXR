@@ -56,7 +56,7 @@ ordered.
 
 **The ECP5 board, DroneChirp-ECP5,** does the same on one board.
 - A Lattice LFE5UM5G-45F drives the same filter rows at 5 Gb/s.
-- It adds SDRAM, microSD, eMMC, Ethernet and USB-C.
+- It adds SDRAM, a microSD card (the recorder's store), Ethernet and USB-C. The place for an eMMC is on the board; the chip is not fitted.
 - Its pMCU (STM32G071) runs the heaters and housekeeping.
 - 8 layers (JLC08161H-7628), 80 x 236 mm, 1,411 parts (netlist rp17 in `hardware/`); `docs/STACK_8LAYER_PLAN.md`. The
   same 125 MHz reference (its PLL: fPD 62.5 MHz, PLL_N 40), the LTC6957-1 DNP, and the same heater decisions.
@@ -284,7 +284,7 @@ Re-run `tools/pin_audit.py` and read its config: are its ranges the data sheet's
   - the pMCU and its I2C expanders, the ADS7128s, the INA monitors, the ADS112C04 converters with the flip-flop NTCs
     and the +2V5_CML Kelvin taps;
   - ESD on every external connector;
-  - the ECP5's SDRAM, eMMC, microSD, Ethernet PHY and USB-C (CC handling) against their data sheets.
+  - the ECP5's SDRAM, microSD, Ethernet PHY and USB-C (CC handling) against their data sheets.
 
 ## Stage 3: gateware, firmware and the system's software
 

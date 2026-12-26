@@ -77,6 +77,10 @@ This applies to both boards; the pod's side is in §4.
 
 ### The decision: fit both, one recorder core
 
+**No longer so. The owner, 2026-12-26: "microSD card for DroneChirp-ECP5."** The eMMC has not been fitted since 2026-12-25 (its price is $126 and a real card took the
+B1I rate for 2 h 45 min). What is built, and how the card is written, is in `../../gateware/RECORDER_PLAN.md` sections 3 and 4: this board's own host, not LiteSDCard, and
+no file system on the card. The text below is the decision of 2026-11-25.
+
 - **The microSD in a hinged-lid socket (DM3CS-SF) is the field medium:** one card a flight, swapped in 30 seconds. At the
   default 6.25 MB/s it is within Class 10's guarantee with 1.6x margin, about 3x on real cards, and the SDRAM ring
   absorbs 1.3 s of card busy time.

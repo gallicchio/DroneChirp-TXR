@@ -13250,3 +13250,14 @@ fifteen releases. big-plans, which holds the two DroneChirp boards, gave the che
 - **A slip mended in `mfg/footprint_check.py`:** it took the P from the pad names P1 to P20 of a ball grid, as it must for one Ethernet jack, and so read a right ball grid as wrong. It is
   the same file on both boards; of this board's 227 cached drawings none reads differently.
 - RC3.2 stays the release to order; its files are as they were. RC3 was not touched. No release was remade, nothing was ordered, and the board stays on hold.
+
+## 2026-12-26 13:44 - Owner prompt (logged from ECP5-2ADC-2DAC, relayed by the coordinating session)
+> microSD card for DroneChirp-ECP5.
+
+This is about the other board; here only the shared files follow it. Nothing of the pod's board or of its frozen release changed.
+- **Shared documents copied from DroneChirp-ECP5:** docs/DESIGN_REVIEW_PROMPT.md and docs/research/STORAGE_AND_F9P_LINK.md (the eMMC is not fitted; the card is the
+  recorder's store), docs/RECORDING_FORMAT.md (no file system on the ECP5 board's card; a tool makes the files) and docs/TELEMETRY.md item 11 (6.35 and 12.70 MB/s on
+  the card, 5.6 h). The last two say that the owner has not yet confirmed "no file system". `tools/parity_check.py` finds no shared file that differs.
+- **A check of the solder mask, new here too** (`tools/mask_dams.py`, from DroneChirp-ECP5, after BenchPower's finding). **RC3.2 passes it:** the narrowest strip of
+  mask between two nets is 0.120 mm (J1.30 to J1.32; 0.10 asked) and the nearest other copper to an opening is 0.110 mm (J1.38 to +3V3_SZG; 0.09 asked). 4 of 4
+  planted faults are found. It is not yet a gate of `mfg/make_release.py`; when it becomes one it needs its proof in `mfg/gate_proofs.py`.

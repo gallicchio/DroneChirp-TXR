@@ -24,8 +24,9 @@ Everything recorded between one record start and one record stop. A session dire
   - `<board>` is `E` for the ECP5 board and `P` for the pod.
   - The time is from the F9P (NAV-PVT) at record start. Before the F9P has a fix, the name is
     `DCR_<board>_BOOT<n>_<s>`: the boot count, and seconds since boot.
-- **The filesystem:** FAT32 on the ECP5 board's microSD (or on an eMMC, if one was added). On the pod, a recording partition on the Brain-1's
-  card.
+- **The filesystem:** none on the ECP5 board's microSD. The recorder writes one stream, and `gateware/tools/reccard.py` (DroneChirp-ECP5) makes these
+  files from it on a computer (gateware/RECORDER_PLAN.md 3.3 and 4; the plan of 2026-12-26, which the owner has not yet confirmed). FAT32, the plan before,
+  ends a file at 4 GiB, which is 22.9 minutes of one channel. On the pod, a recording partition on the Brain-1's card.
 
 ## 2. The sample files
 
