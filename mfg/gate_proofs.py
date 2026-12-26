@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Proof that each release gate can fail (CLAUDE_PCB.md: "Plant a bug or two to prove the test can fail").
 
-    python3 mfg/gate_proofs.py [GATE ...] [--scratch DIR] [--keep]
+    python3 mfg/gate_proofs.py [GATE ...] [--scratch DIR] [--keep]      several at once: other gates, another DIR
 
 For every gate in mfg/make_release.GATES (or the ones named), on ONE scratch copy of this repository:
   (a) the control: the gate, run as the release runs it (python3 <its command>, from the copy's root, with the copy's
@@ -148,6 +148,26 @@ def check(gate_names, record=None):
             name, p["when"], p.get("board_md5", "?")[:8], p["fault"], p["broken"]["exit"],
             p["broken"]["named"][0].strip()[:140]))
     return missing, lines
+
+
+def record_one(rec, name, proof):
+    """(2026-12-25) One gate's proof into the record as it is on disk now, under a lock: several runs of this tool, each on
+    some of the gates and with its own --scratch, then share one record.  rec's own head and list of gates count."""
+    import fcntl
+    js, _ = record_paths()
+    os.makedirs(os.path.dirname(js), exist_ok=True)
+    lock = os.open(os.path.dirname(js), os.O_RDONLY)            # (the folder itself: no lock file to leave behind)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        cur = load_record()
+        gates = {g: p for g, p in cur.get("gates", {}).items() if g in rec["gate_order"]}
+        gates.pop(name, None)
+        if proof is not None:
+            gates[name] = proof
+        rec["gates"] = gates
+        write_record(rec)
+    finally:
+        os.close(lock)
 
 
 def write_record(rec):
@@ -954,8 +974,20 @@ def main(argv):
         if any(st == "notes" for n, st, _ in gates if n in want):
             say("writing the parts lists and the order notes in the copy")      # today's parts, not the last release's
             in_copy(copy, """
-                import make_release as M, fab_notes
-                M.write_parts(M.OUT)
+                import csv, glob, os, zipfile, make_release as M, fab_notes, board_info as BI
+                bom = M.write_parts(M.OUT)[4]
+                stem = os.path.join(M.OUT, "%s_rev%s" % (BI.NAME, BI.REV))
+                if not os.path.exists(stem + "_cpl_jlcpcb_upload.csv"):
+                    # before a board's first release there is no placement list and no zip: the notes take only the
+                    # designators, their sides and the zip's file names, so stand-ins with those do (2026-12-25)
+                    back = {f["ref"]: f["back"] for f in fab_notes.read_board(BI.PCB)["fps"]}
+                    refs = [r.strip() for row in csv.DictReader(open(bom, encoding="utf-8")) for r in row["Designator"].split(",") if r.strip()]
+                    with open(stem + "_cpl_jlcpcb_upload.csv", "w", newline="") as fh:
+                        csv.writer(fh).writerows([["Designator", "Layer"]] + [[r, "bottom" if back[r] else "top"] for r in refs])
+                if not os.path.exists(stem + "_gerbers.zip"):
+                    with zipfile.ZipFile(stem + "_gerbers.zip", "w") as z:
+                        for f in sorted(glob.glob(os.path.join(M.OUT, "gerbers", "*"))):
+                            z.write(f, os.path.basename(f))
                 fab_notes.write()
                 emit("ok")
             """)
@@ -964,11 +996,9 @@ def main(argv):
                 continue
             if n not in FAULTS:
                 say("%s: NO FAULT DEFINED: no proof" % n)
-                rec["gates"].pop(n, None)
+                record_one(rec, n, None)
                 continue
-            rec["gates"][n] = prove(copy, backup, n, cmd, ctx, gdir)
-            write_record(rec)
-        write_record(rec)
+            record_one(rec, n, prove(copy, backup, n, cmd, ctx, gdir))
     finally:
         if not keep:
             shutil.rmtree(scratch, ignore_errors=True)

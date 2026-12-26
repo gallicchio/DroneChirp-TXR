@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-24 22:05:03)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-25 16:22:12)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -109,13 +109,13 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 
 == launch_check: PROVED
    command:  python3 tools/launch_check.py mfg/release/gerbers
-   checker:  tools/launch_check.py md5 6b9aa79790cb8a941321664003896603; no config
-   when:     2026-12-18 08:32:57; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
-   control:  exit 0, 141 s: launch_check: 6 SMA launches and 0 relieved pads as designed, 1 accepted item(s) listed above (gen/board_info.ACCEPTED) -> hardware/checks/launches.json
+   checker:  tools/launch_check.py md5 c4e3542cfa41b39a89080ad5a0c2c44e; no config
+   when:     2026-12-25 16:12:23; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 301 s: launch_check: 6 SMA launches and 0 relieved pads as designed, 1 accepted item(s) listed above (gen/board_info.ACCEPTED) -> hardware/checks/launches.json
    fault:    copper flashed at the SMA J201's centre pin (14.000, 7.000) on the plotted In1 Gerber, with its aperture D10 (0.200000): a pad ring inside the launch's antipad
    file:     mfg/release/gerbers/DroneChirp-TXR-In1_Cu.g1
    change:   before M02*: %LPD*% D10* X14000000Y7000000D03*
-   broken:   exit 1, 142 s: - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back
+   broken:   exit 1, 284 s: - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back
    names it: - J201 centre pin: a pad flash on In1_Cu (('C', [0.2])): the ring is back
    context:  launch_check: 1 failure(s)
    restored: md5 matches the original
@@ -161,13 +161,13 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 
 == pair_skew: PROVED
    command:  python3 sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate
-   checker:  sim/pair_skew.py md5 30c3acc1ad76c17b7216f953c926addb; no config
-   when:     2026-12-18 08:37:41; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
-   control:  exit 0, 12 s: wrote build/PAIR_SKEW.json
+   checker:  sim/pair_skew.py md5 600e6f112f6041c4f5ed0284aeeea3d2; no config
+   when:     2026-12-25 16:12:07; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 19 s: wrote build/PAIR_SKEW.json
    fault:    the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 1.81 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 16.82 mm) bent 4 mm out at its middle
    file:     hardware/DroneChirp-TXR.kicad_pcb
-   change:   line 252438: (segment (start 53.2623 76.3495) (end 36.4377 76.3495) ...) replaced by (start 53.2623 76.3495) (end 44.85 72.3495) and (start 44.85 72.3495) (end 36.4377 76.3495), width 0.15, layer In2.Cu, (net "/Signal: clock, retiming, output chains/CLK_Q0P")
-   broken:   exit 1, 12 s: wrote build/PAIR_SKEW.json
+   change:   line 252414: (segment (start 53.2623 76.3495) (end 36.4377 76.3495) ...) replaced by (start 53.2623 76.3495) (end 44.85 72.3495) and (start 44.85 72.3495) (end 36.4377 76.3495), width 0.15, layer In2.Cu, (net "/Signal: clock, retiming, output chains/CLK_Q0P")
+   broken:   exit 1, 37 s: wrote build/PAIR_SKEW.json
    names it: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  287.5 ps ({'F.Cu': 5.1, 'B.Cu': 6.21, 'In2.Cu': 27.93}, 3 vias)  N  275.5 ps ({'F.Cu': 5.19, 'B.Cu': 4.7, 'In2.Cu': 27.42}, 3 vias)  skew  +12.0 ps [+11.7, +12.3]  limit 5.3 FAIL; diff -0.09 dB, CM/diff 0.07  uncoupled P 27.4 mm (longest 18.9), N 25.4 mm (longest 18.1)
    context:  26 pairs and sums measured; 2 over the limit or not followed: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK); lane match (data minus clock at the flip-flops, lane to lane)
    restored: md5 matches the original; control again exit 0
