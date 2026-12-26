@@ -5,6 +5,9 @@ so no job from before then is still running. Every time below was read from `dat
 
 ## 0. RESUME HERE (updated 2026-12-24 22:06)
 
+**2026-12-26: both DroneChirp boards are on hold by the owner's word, and he leans toward dropping the pod for an ECP5 rev B with a link radio on it.**
+Nothing below is to be ordered or bought until he says so. The reasons, the plan and what was checked are in [TIMING_LINK_OPTIONS.md](TIMING_LINK_OPTIONS.md), section 8.
+
 ### 0.00 The pod on 2026-12-24: read this first
 
 **RC3.2 is the one to order; the owner decides when. RC3 and RC3.1 must not be ordered:** their six B8666 filters (FL2301-FL2303, FL3301-FL3303) stand half

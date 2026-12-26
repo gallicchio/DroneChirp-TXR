@@ -13219,3 +13219,12 @@ thing to watch, under a stopping rule.
 - The pod: it does not fit RC3.2. Both lanes of the Brain-1's one transceiver port are used, 5 V and 3.3 V are at their limits, and the radio's filters do not suit 3.75 Gb/s. It would be an RC4, or a small host of its own flown beside the pod.
 - What a link buys is the path, not the clock; antennas near the array that only listen bring the map to 7 to 12 ps; answers from four to six stations out at the drone's range give the BicoLOG's place to about 5 mm.
 - No file of the design was changed. docs/EXTENSIONS.md points to the answer.
+
+## 2026-12-26 08:50 - Owner prompt (logged from big-plans)
+> Make sure the DroneChirp projects know about your plan to measure the RabbitEars first. There is no rush on the DroneChirp. At the moment, I'd lean toward dropping the pod and adding things to the ECP5 version -- either an SFP cage for a RabbitEars module or just the RabbitEars chips and layout almost directly copied and pasted onto the DroneChirp-ECP5 for weight and vibration tolerance reasons. I would not order this until the RabbitEars are tested. It seems that the quality and known response of the reference antennas is the most important thing. Check the 85F footprint. To see how the BicoLog is currently mounted, look at [a photograph of the present payload in flight]
+
+- Written down in docs/TIMING_LINK_OPTIONS.md, section 8, with a note at the top of CLAUDE.md and of docs/HANDOFF.md section 0. Both boards are on hold: nothing ordered, no parts bought, no more work on the pod unless he asks.
+- The 85F fits: Lattice's pin tables for the 45 and the 85 agree on 379 of the 381 balls; K16 and K17 are no-connects on the 45F and an I/O pair on the 85F, and the ECP5 board leaves both pads open. Its configuration memory and 1.2 V converter have room. Buying the chip is the hard part: none at JLCPCB.
+- A cage or the chips: weight differs by some 15 g and does not decide; spring contacts in vibration do. Advice: the chips on the board as a section that can be left unfitted, chosen after the test.
+- The mount, from the photograph: the BicoLOG hangs under a plywood box at the airframe's centre with its cones on a horizontal axis; the lever arm to the GNSS antennas is mostly vertical, roughly 0.4 to 0.6 m (a guess). The simulated numbers hardly move (34.0 to 32.5 or 33.6 ps).
+- No file of either design was changed.

@@ -204,7 +204,7 @@ software, not new hardware.
 4. The cheapest large gain stays the reference antenna that listens to the chirp. It needs no link.
 5. A first flight with the link would carry a module and a small host beside the board, measuring only, with the
    recorded GNSS as the check: the two clocks must agree to about 12 ps.
-6. If that earns its place: ECP5 rev B with the cage and the 85F, or a pod RC4.
+6. If that earns its place: ECP5 rev B with the 85F and the radio, in a cage or as chips on the board (section 8, the owner's direction).
 
 ## 7. What these numbers rest on, and what is not known
 
@@ -213,13 +213,116 @@ software, not new hardware.
   nearly everything. Not measured.
 - The module has not run. Its noise is far below these errors on paper (0.1 ps at 1 km between small antennas).
 - Attitude to 0.5 degrees (0.3 in yaw), GNSS antennas 0.65 m from the BicoLOG, each station surveyed to 2 mm.
-- The BicoLOG's mount, orientation and lever arms on the airframe are not written down anywhere in this repository.
-- The 85F in the 381-ball package, and how an SFP adapter on a Brain-1 takes its reference, are not checked.
+- The BicoLOG's mount is known from one photograph only (8.4): the lever arms are not measured.
+- The 85F fits the 381-ball footprint (8.3). How an SFP adapter on a Brain-1 takes its reference is not checked.
 - RabbitEars has no 2.4 GHz form. The 2.4 GHz rows assume the same radio there, and a BicoLOG 30100 that radiates
   smoothly above its 1 GHz rating.
 - 5890 to 5941 MHz folds onto GNSS L1 in the boards' samplers (docs/gnss_timing/FRONTEND.md). The carrier at
   5812.5 MHz keeps clear of it; its side lobes meet four SAW filters.
 - The radio rules for 5.8 GHz from a drone are not looked at here.
+
+## 8. The owner's direction of 2026-12-26, and what was checked for it
+
+His words, after reading the answer above: "Make sure the DroneChirp projects know about your plan to measure the RabbitEars first. There is no rush on the
+DroneChirp. At the moment, I'd lean toward dropping the pod and adding things to the ECP5 version -- either an SFP cage for a RabbitEars module or just the
+RabbitEars chips and layout almost directly copied and pasted onto the DroneChirp-ECP5 for weight and vibration tolerance reasons. I would not order this until
+the RabbitEars are tested. It seems that the quality and known response of the reference antennas is the most important thing. Check the 85F footprint."
+He also sent a photograph of the present payload in flight (8.4).
+
+### 8.1 What it means for the two boards
+
+- **Nothing of DroneChirp is ordered now, and no part is bought for it.** The pod's RC3.2 and the ECP5 board's rev A RC1.1 stay as releases that could be
+  ordered. Neither is deleted or changed.
+- **The pod: he leans toward dropping it.** That is a leaning, not a decision. No more work goes into the pod's board or gateware unless he asks. The open
+  gateware item (the mute at every transmitter reset) waits with it.
+- **The ECP5 board is the one that goes on,** as a rev B with the link radio on it. Rev B is not drawn before RabbitEars has been measured over the air: that
+  test decides which parts and which copper are worth copying.
+- **The order of work:** (1) the RabbitEars modules arrive and are measured as in section 6, step 3; (2) the reference antennas (8.5); (3) rev B of the ECP5
+  board is drawn; (4) his order.
+
+### 8.2 A cage, or the radio's chips on the board
+
+| | An SFP cage and a module | The radio's circuit on the board |
+|---|---|---|
+| What is proven when rev B is drawn | the module itself, as measured | the circuit, but in a new place: its copper is laid again |
+| Weight | about 15 to 20 g for module, shell and cage (a guess) | a few grams of parts and a shield can |
+| Vibration | 20 spring contacts on thin gold, which the module's notes rate for tens of insertions, a latch, and an SMA jack with a cable on a 1 mm board | soldered throughout |
+| Heat | 1.4 W inside a cage | 1.4 W into an 8-layer board |
+| If the radio fails or changes | another module | a new board, unless the section can be left unfitted |
+| Parts | the module's | the same 20 or so chips and filters. TI is discontinuing the limiter and TDK marks two filter types as not for new designs, so a copy needs replacements, and those are then untested |
+| Copper | the host's two pairs and a few control lines | the 5.8 GHz lines too. The module is 6 layers and 1.0 mm, the ECP5 board 8 layers and 1.6 mm. Both stacks are named for the same glass weave under the top layer, so line widths may carry over; a field solver has to say so before anything is copied |
+
+- **Weight does not decide:** the difference is some 15 g on a payload of kilograms. **Vibration does:** spring contacts that rub are the weak point of a
+  pluggable module in flight.
+- **Advice:** the chips on the board, as a section that can be left unfitted, with the test port kept. Choose after the test, and take the copper from the
+  module as it then is, mended parts included.
+- **Two checks for that section, both computed here and unmeasured:** the radio's carrier, 5812.5 MHz, folds to 812.5 MHz in samplers that run at 5 GS/s, inside
+  the chirp's band, so the samplers' inputs must reject it; and the power amplifier draws its current in slots of 128 us, a ripple near 3.9 kHz that the
+  synthesizer's supply must not see.
+- The module needs its returned signal on an LVDS input of the FPGA as well as on the transceiver lane. The pair K16/K17 would do (8.3).
+
+### 8.3 The 85F fits the 45F's footprint: checked
+
+- **Lattice's own pin tables** ("Pin Out For ECP5-5G-45" and "-85", both revised 2016-02-23), 381-ball package: all 381 balls compared by function, bank,
+  special function, pair and DQS group. **379 are the same. K16 and K17 are no-connects on the 45F and a pair of I/O on the 85F** (PR29A and PR29B, bank 2).
+- On the ECP5 board both pads are unconnected (its board file), so an 85F can be soldered onto rev A's copper as it is.
+- Project Trellis's open pin database says the same for all 203 I/O balls. Same counts of every supply, ground and transceiver ball.
+- K16/K17 is a true differential pair on a side bank: two more pins for a rev B.
+- The configuration memory holds 128 Mbit; the 85F's largest bitstream is 18.35 Mbit (Lattice TN-02039). The 1.2 V converter gives 2 A and is budgeted at 0.6 A
+  typical, 1.0 A at most; the 85F idles at 212 mA against the 45F's 116 mA (data sheet, table 3.8, typical).
+- **Not checked:** a build for the 85F (another device name for the tools, and timing), and the extra heat of about 0.1 W.
+- **Where to buy it is the hard part.** JLCPCB has none of either grade (asked 2026-12-26 08:57). Two distributors had none on 2026-11-25, with 630 on order for
+  March and June 2027. The White Rabbit node wants three of the same chip. It must be sent in to the assembler.
+
+### 8.4 The BicoLOG's mount, from the photograph
+
+The photograph is the owner's and stays with his planning notes. What it shows:
+
+- A six-arm airframe. Under its centre hangs a box of two laser-cut plywood plates with the electronics.
+- The BicoLOG hangs under the lower plate by its middle, near the airframe's axis. **Its cones lie on a horizontal axis,** so the chirp is horizontally
+  polarised, and its polarisation turns with the drone's heading.
+- It is the lowest part in flight; the landing legs look swung up and outward.
+- Antennas stand on short masts on top of the airframe, near its centre.
+- **So the lever arm from a GNSS antenna to the BicoLOG's centre is mostly vertical, roughly 0.4 to 0.6 m.** That is a guess from one oblique picture, scaled by
+  the BicoLOG's length (350 mm from memory of its sheet). A tape measure replaces it.
+
+Against what the analysis had taken (a GNSS antenna 0.35 m out on an arm and 0.55 m above, 0.65 m in all): with the antenna 0.05 m off the axis and 0.45 or
+0.60 m above, scheme 1 moves from 34.0 ps to 32.5 or 33.6 ps (RTK as budgeted), and from 116.3 to 115.9 or 116.2 ps (RTK as one flight found). The link's rows
+do not move. The conclusions stand (simulated, the same model).
+
+What follows for a link antenna:
+
+- A small 5.8 GHz antenna "just under the BicoLOG" would be the lowest thing on the drone and inside the cones' near field. The place that disturbs least should be
+  the plane of symmetry between the cones, with its cable leaving in that plane as the BicoLOG's own feed does. To try on the bench: the BicoLOG's match and
+  pattern with and without it.
+- A ground antenna that sees the drone end-on along the cones' axis is in the chirp's null. A station that listens to the chirp needs both polarisations, and
+  hears little at low elevation along that axis. The 5.8 GHz antenna has no such direction.
+- Arms, legs and the box stand within a cone's length of the antenna. What radiates is the BicoLOG on this airframe, and the phase pattern that matters is the
+  mounted one.
+
+Three things to measure with a tape, once: each GNSS antenna's centre to the BicoLOG's centre (forward, right, down); the cones' axis against the airframe's
+forward; the BicoLOG's centre against the autopilot.
+
+### 8.5 The reference antennas
+
+His remark: "the quality and known response of the reference antennas is the most important thing." The tables agree:
+
+- The antennas' terms set every result, not the electronics: 1.6 mm (5.3 ps) for one range with patterns and reflections unknown, 0.9 mm (3.0 ps) with the
+  patterns measured once. The electronics hold 0.3 ps on cables (measured there).
+- Six answering stations give 4.7 mm with patterns unknown, 4.1 mm with them measured, and 2.1 mm at the floor.
+- Stations known to 0.5, 2 and 5 mm give 3.4, 4.7 and 9.0 mm.
+
+What "known response" has to mean for a station's antenna:
+
+1. Its phase centre's place, surveyed to a millimetre or two, and how it moves with direction over the upper hemisphere: at the link's frequency, and across
+   the chirp's band for an antenna that listens to the chirp.
+2. Both polarisations, since the BicoLOG's turns with heading.
+3. Little response to ground and mast: a ground plane or choke under it, the same at every station.
+4. One type at all stations, so that what is left is common and falls out of differences.
+5. Its cable's and receiver's delay, by the weak fixed beacon or by swapping two stations.
+
+For a station that listens to the chirp, a spare telescope feed on a metal plane is the first choice (the planning notes, 2026-12-23). For 5.8 GHz no
+survey-grade antenna is known to us: a patch on a plane, its pattern measured once on a turntable, is bench work that can start before any module arrives.
 
 ## Where the facts come from
 
