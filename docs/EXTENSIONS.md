@@ -172,3 +172,12 @@ section 1 splitter and bias) and one JST-GH to the Cube Orange. Everything else 
 **Recommendation (the coordinator):** RC4, not RC3. RC3's splitter and bias already remove the external splitters and
 two cables. RC3 can then host the near-field experiment (item 4), which decides whether the modules can live beside the
 transmitter.
+
+## A two-way timing link (looked at 2026-12-26; not scheduled)
+
+The owner asked how hard it would be to put a version of the RabbitEars radio (5.8 GHz, one carrier, one antenna,
+the two ends sending in turn) onto the DroneChirp boards. The answer, with the schemes compared and several ground
+stations computed, is [TIMING_LINK_OPTIONS.md](TIMING_LINK_OPTIONS.md). For this pod: it does not fit RC3.2 (no free
+lane, no spare power, and the radio's filters do not suit 3.75 Gb/s). It would be an RC4, or a small host of its
+own beside the pod.
+
