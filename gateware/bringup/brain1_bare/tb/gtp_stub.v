@@ -1,6 +1,9 @@
 // gtp_stub.v - a stand-in for the transceivers, bit by bit on one time base: not the GTP, but its places.  After each transmitter
 // reset a lane's word clock comes back in the place that next0 / next1 say (0 to 4, 4 bits apart against P2C_CLK), and its bits
-// leave in step with it.  Each receiver reset gives another word boundary and now and then a word more of delay.
+// leave in step with it.  Each receiver reset gives another word boundary and now and then a word more of delay.  With `away` the
+// reference stands still, as seen on a Brain-1: no transmit clocks, recovered clocks at 30 MHz, the lock and ready lines stay up;
+// "reference lost" follows 20 clocks later (that delay is made up), and each word clock comes back in the place that next0 / next1 say.
+// `kick` does the same to one lane's word clock alone, with the reference there; in the bench build gt1_data_valid_in low is lane 1's.
 `timescale 1ps/1fs
 `default_nettype none
 module gtp_core (
@@ -122,15 +125,19 @@ module gtp_core (
     integer n = 0;                                  // bits since the start
     integer next0 = 0, next1 = 2;                   // places after the next transmitter reset
     reg     p2c = 0, ref125 = 0;                    // P2C_CLK (32 bits) and, for the bench build, 125 MHz (30 bits)
+    reg     away = 0;
+    reg [1:0] kick = 0;
     always begin
-        #(UI) n = n + 1;
-        if (n % 16 == 0) p2c = ~p2c;
-        if (n % 15 == 0) ref125 = ~ref125;
+        #(UI) if (!away) begin
+            n = n + 1;
+            if (n % 16 == 0) p2c = ~p2c;
+            if (n % 15 == 0) ref125 = ~ref125;
+        end
     end
     wire tx0, tx1;
-    gtp_lane #(.SEED(1)) l0 (.n(n), .place(next0), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt0_loopback_in != 0),
+    gtp_lane #(.SEED(1)) l0 (.n(n), .away(away), .kick(kick[0]), .place(next0), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt0_loopback_in != 0),
         .txd(gt0_txdata_in ^ {20{gt0_txpolarity_in}}), .rxpin(gt0_gtprxp_in), .txpin(tx0));
-    gtp_lane #(.SEED(2)) l1 (.n(n), .place(next1), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt1_loopback_in != 0),
+    gtp_lane #(.SEED(2)) l1 (.n(n), .away(away), .kick(kick[1] | !gt1_data_valid_in), .place(next1), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt1_loopback_in != 0),
         .txd(gt1_txdata_in ^ {20{gt1_txpolarity_in}}), .rxpin(gt1_gtprxp_in), .txpin(tx1));
 
     reg [15:0] drpm0 [0:511];
@@ -159,28 +166,31 @@ module gtp_core (
         if (gt1_drpen_in) begin if (gt1_drpwe_in) drpm1[gt1_drpaddr_in] <= gt1_drpdi_in; gt1_drpdo_out <= drpm1[gt1_drpaddr_in]; end
     end
 
+    reg [19:0] lost = 0;
     initial gt0_pll0refclklost_out = 0;
+    always @(posedge sysclk_in) {gt0_pll0refclklost_out, lost} <= {lost, away};
     always @(*) gt0_pll0reset_out = ref125;         // the bench build has the reference clock here
     always @(posedge sysclk_in) gt0_pll0lock_out <= 1;
 endmodule
 
 module gtp_lane #(parameter SEED = 1) (
-    input wire [31:0] n, input wire [31:0] place, input wire clk, rtx, rrx, loop, input wire [19:0] txd, input wire rxpin, output wire txpin);
+    input wire [31:0] n, input wire away, kick, input wire [31:0] place, input wire clk, rtx, rrx, loop, input wire [19:0] txd, input wire rxpin, output wire txpin);
     integer sd = SEED, r = 0, q = 0, off = 0, roff = 0, rword = 0, at;
     reg ctx = 0, crx = 0, run = 0, txok = 0, txlock = 0, rxok = 0;
     reg [19:0] sr = 0, rxd = 0, w;
     reg [63:0] hist = 0;                            // [0] the bit received last
     assign txpin = hist[7];                         // some bits through the serializer
     always @(posedge clk) begin
-        if (rtx) begin r <= 0; run <= 0; end else if (r != 250) r <= r + 1;
+        if (rtx) begin r <= 0; run <= 0; txok <= 0; end else if ((away || kick) && r > 29) begin r <= 29; run <= 0; end else if (r != 250) r <= r + 1;
         if (r == 30) begin off <= 4 * place + 1; run <= 1; end
-        txlock <= r > 60;  txok <= r > 200;
+        txlock <= r > 60;  if (!rtx && r > 200) txok <= 1;
         if (rtx || rrx) begin
             if (q != 0) begin roff <= 2 * ($unsigned($random(sd)) % 10); rword <= $unsigned($random(sd)) % 4 == 0; end
             q <= 0;
         end else if (q != 200) q <= q + 1;
-        rxok <= q > 150 && r > 200;
+        if (rtx || rrx) rxok <= 0; else if (q > 150 && r > 200) rxok <= 1;
     end
+    always #16667 if (away) crx = ~crx;
     reg [63:0] back = 0;                            // what the receiver hears, [0] last
     always @(n) begin
         if (run) begin

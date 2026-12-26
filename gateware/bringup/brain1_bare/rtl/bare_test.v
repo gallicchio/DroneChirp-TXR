@@ -1,14 +1,17 @@
 // bare_test.v - the pod's part, played inside the FPGA: test logic of the bench build for a Brain-1 WITHOUT the
 // DroneChirp-TXR pod (an SZG-DUALSFP pod may sit on Port B).  Registers at 0x400-0x45F of the same register file.
 //
-//   0x400 R  "BAR3" (the first bench build, 2026-12-25 17:18, had "BARE" and no 0x440 to 0x458; the second, "BAR2", no 0x404[11:9]
-//            and no 0x460 to 0x468, and version 2 of the design)
+//   0x400 R  "BAR5".  Before it, all on 2026-12-25: "BARE" (17:18) without 0x440 to 0x458; "BAR2" without 0x404[11:9] and 0x460 to 0x468, on
+//            version 2 of the design; "BAR3" without 0x404[12] and 0x46C to 0x47C, with the gate of commit 6f353aa; "BAR4", never
+//            loaded, without 0x404[13], 0x480 and 0x484, and with one mark for both losses
 //   0x404 RW [0] the three pads' output enable (0 after configuration)   [1] pull ALERT_N low inside
 //            [2] the F9P PPS line's level inside   [3] PPS source running
 //            [4] pads static, at the levels [5] PPS pad, [6] REF pad, [7] TRIG pad
 //            [8] the pattern memories always enabled, as before mem_gate.v
-//            [9] each transmit word clock's buffer held off until its MMCM reports lock (`five` build; `slow`: the receive ones too, until
-//            the PLL reports lock)
+//            [9] each word clock's buffer held off (`five` build): the transmit ones until their MMCMs report lock, the receive ones
+//            until the transceivers' PLL does
+//            [12] the 117.1875 MHz stops, unannounced (the PLL that makes it in reset); in the `five` build that is the transceivers' reference
+//            [13] lane 1's transmit MMCM held in reset (`five` build): a transmit clock goes away while the reference stays
 //            [11:10] what drives the TRIG pad: 0 the design's TRIG OUT, 1 or 2 the piece found in lane 0's or 1's received
 //            bits (content_tag.v), 3 lane 1's word 0
 //   0x408 R  [13:0] Port B's S13..S0 as the inputs read them   [16] REF pad   [17] TRIG pad   [24] P2C stand-in PLL locked
@@ -22,6 +25,11 @@
 //            0x448 high   0x44C W [0] forget them
 //   0x460 0x464 W the piece looked for, bits 0-19 and 20-39
 //   0x468 R  lane 0: [4:0] bit of the word where it began, [15:5] times found; lane 1 the same in [31:16]
+//   0x46C R  FCLK0 cycles from setting 0x404[12] or [13] to clearing it, and, from the same start, to the first sign of it:
+//            0x470 "reference lost"   0x474 a transmit MMCM's lock gone   0x478 the PLL's lock gone   0x47C the pattern memories' mark
+//            (STATUS[11] or [13]; they are shut).  All as FCLK0's logic sees them; 0xFFFFFF: not yet
+//   0x480 R  FCLK0 cycles that the memories were shut by the last loss, or have been by this one: from the mark until software takes it away
+//   0x484 R  how often that mark has risen
 //   0x450 W  [6:0] channels: arm the beat log with these   R entries   0x454 RW entry to read   0x458 R that entry (beat_log.v)
 `default_nettype none
 module bare_test #(
@@ -48,6 +56,9 @@ module bare_test #(
     // the pattern starts' tags
     output wire        ungate,          // the pattern memories always enabled, as before mem_gate.v
     output wire        hold,            // the word clocks' buffers wait for their MMCMs' lock
+    output wire        ref_off,         // the 117.1875 MHz stops
+    output wire        mmcm_off,        // lane 1's transmit MMCM in reset
+    input  wire [3:0]  signs,           // {memories' mark, the PLL's lock gone, a transmit MMCM's lock gone, reference lost}, clk domain
     output wire [1:0]  trig_from,
     output reg  [39:0] piece = 40'd0, input wire [31:0] found,
     input  wire [31:0] tt_seq, input wire [63:0] tt_tag, output reg tt_clr = 1'b0,
@@ -56,11 +67,39 @@ module bare_test #(
     input  wire [1:0]  tx_clk,
     output wire [1:0]  inject           // tx_clk[n]: high for one word
 );
-    reg [11:0] ctl    = 12'h000;
+    reg [13:0] ctl    = 14'h0000;
     reg [31:0] period = 32'd125000000;
     reg [1:0]  inj_p  = 2'b00;
     assign ungate = ctl[8];
     assign hold = ctl[9];
+    assign ref_off = ctl[12];
+    assign mmcm_off = ctl[13];
+    wire gone = ctl[12] | ctl[13];
+    // how soon each sign of a lost reference comes
+    reg         off_d = 1'b0;
+    reg  [23:0] off_t = 24'hFFFFFF;
+    reg  [23:0] sign_t [0:4];
+    integer     q;
+    initial for (q = 0; q < 5; q = q + 1) sign_t[q] = 24'hFFFFFF;
+    always @(posedge clk) begin
+        off_d <= gone;
+        if (gone && !off_d) begin
+            off_t <= 24'd1;
+            for (q = 0; q < 5; q = q + 1) sign_t[q] <= 24'hFFFFFF;
+        end else if (off_t != 24'hFFFFFF) begin
+            off_t <= off_t + 1'b1;
+            for (q = 0; q < 4; q = q + 1) if (signs[q] && (&sign_t[q])) sign_t[q] <= off_t;
+            if (!gone && (&sign_t[4])) sign_t[4] <= off_t;
+        end
+    end
+    // how long the memories were shut
+    reg         mark_d = 1'b0;
+    reg  [31:0] shut_t = 32'd0, shut_n = 32'd0;
+    always @(posedge clk) begin
+        mark_d <= signs[3];
+        if (signs[3]) shut_t <= mark_d ? shut_t + 1'b1 : 32'd1;
+        if (signs[3] && !mark_d) shut_n <= shut_n + 1'b1;
+    end
     assign trig_from = ctl[11:10];
     reg        l_arm = 1'b0;
     reg [6:0]  l_mask = 7'd0;
@@ -73,7 +112,7 @@ module bare_test #(
         if (wr_en && wr_addr == 12'h44C) tt_clr <= wr_data[0];
         if (wr_en && wr_addr == 12'h450) begin l_arm <= 1'b1; l_mask <= wr_data[6:0]; end
         if (wr_en && wr_addr == 12'h454) l_addr <= wr_data[13:0];
-        if (wr_en && wr_addr == 12'h404) ctl    <= wr_data[11:0];
+        if (wr_en && wr_addr == 12'h404) ctl    <= wr_data[13:0];
         if (wr_en && wr_addr == 12'h460) piece[19:0]  <= wr_data[19:0];
         if (wr_en && wr_addr == 12'h464) piece[39:20] <= wr_data[19:0];
         if (wr_en && wr_addr == 12'h40C) period <= wr_data;
@@ -148,8 +187,8 @@ module bare_test #(
     end
 
     always @(*) case (rd_word)
-        6'd0:  rd_data = 32'h42415233;
-        6'd1:  rd_data = {20'd0, ctl};
+        6'd0:  rd_data = 32'h42415235;
+        6'd1:  rd_data = {18'd0, ctl};
         6'd2:  rd_data = {7'd0, lock_q, 6'd0, trig_s, ref_s, 2'd0, sfp_q};
         6'd3:  rd_data = period;
         6'd5:  rd_data = te_q;
@@ -169,6 +208,10 @@ module bare_test #(
         6'd24: rd_data = {12'd0, piece[19:0]};
         6'd25: rd_data = {12'd0, piece[39:20]};
         6'd26: rd_data = found_s;
+        6'd27: rd_data = {8'd0, sign_t[4]};
+        6'd28, 6'd29, 6'd30, 6'd31: rd_data = {8'd0, sign_t[rd_word[1:0]]};
+        6'd32: rd_data = shut_t;
+        6'd33: rd_data = shut_n;
         default: rd_data = 32'd0;
     endcase
 endmodule

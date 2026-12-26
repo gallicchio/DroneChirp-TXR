@@ -35,6 +35,7 @@ dctx.time = b
 dctx.METER_SLIPS = dctx.METER_SLIPS_MIN = 150          # 400 frames here: 0.15 bit rms, at most 0.35 (computed)
 dctx.METER_PPM = 1000                                   # FCLK0 in stubs.v is 950 ppm off, to make the measurements short
 dctx.PLACES_FILE = b.out + "/places.json"
+dctx.LOCK_FILE = b.out + "/lock"
 regs = dctx.Regs(mmio=b)
 regs.check_id()
 lanes = [dctx.Lane(regs, 0), dctx.Lane(regs, 1)]
@@ -159,10 +160,122 @@ if not args.resets_only:
     dctx.write_places_file(book)
     rc, text = run(dctx.cmd_start)
     check(rc == 0 and leaves(1, y) == home[1] + 7 and leaves(0, x) == home[0], "a trim of 7 bits moves lane 1 by 7 bits")
-    os.remove(dctx.PLACES_FILE)
+    # ------------------------------------------------------------ the reference goes away for 1 ms, and comes back with other places
+    book[k]["trim"][1] = 0
+    dctx.write_places_file(book)
+
+    def lose(pa, pb):
+        b.ask("p %x %x" % (pa, pb))
+        b.ask("l 1")
+        b.sleep(0.001)
+        away = dctx.loss_text(regs) or "-"
+        b.ask("l 0")
+        b.sleep(0.02)
+        return away
+
+    def silent():
+        return leaves(0, x) is None and leaves(1, y) is None
+
+    dctx.set_pattern_ctrl(regs, dctx.pat_setting(regs)["bank0"], 1, 0)
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home and dctx.loss_text(regs) is None, "before it: both in their place, no loss noted")
+    away = lose(2, 0)
+    check("is still away" in away and "came back" in (dctx.loss_text(regs) or ""), "the loss is noted, and that it is over: %s" % dctx.loss_text(regs))
+    check(silent(), "the memories stay shut although the reference is back: neither pattern leaves")
+    rc, text = run(dctx.cmd_info)
+    check("clock loss    : the reference WENT AWAY" in text and "NO PATTERN IS SENT" in text, "info says it in plain words")
+    regs.wr(dctx.CTRL, dctx.CTRL_COMPARED)
+    b.sleep(0.02)
+    rc, text = run(dctx.cmd_place)
+    check("have not been reset since" in str(rc) and silent(), "place refuses without a reset, the bare word opens nothing: %s" % rc)
+    regs.wr(dctx.CTRL, 1); b.sleep(0.01); regs.wr(dctx.CTRL, 0); b.sleep(0.02)
+    check(silent() and "`dctx.py place`" in (dctx.loss_text(regs) or ""), "a reset by hand alone opens nothing, and it says what is missing")
+    rc, text = run(dctx.cmd_place)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home and dctx.loss_text(regs) is None, "then place: compared, open, in their place %s" % line(text))
+    lose(4, 1)
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home and "Before, the reference went away" in text and dctx.loss_text(regs) is None, "start alone does all of it")
+    lose(1, 1)
+    damage(2, dctx.pat_setting(regs)["bank0"])              # a checker's copy, as on the Brain-1
+    rc, text = run(dctx.cmd_start)
+    check("copies of pattern 0" in str(rc) and silent() and dctx.loss_text(regs), "a damaged copy: they stay shut: %s" % rc)
+    dctx.load_pattern(regs, 0, x)
+    rc, text = run(dctx.cmd_place)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home, "loaded again and placed: back")
+    lose(3, 2)
+    rc, text = run(dctx.cmd_reset, unplaced=True)
+    b.sleep(0.02)                                           # 40 us here: they open 16 us after the word
+    check(rc == 0 and leaves(0, x) is not None and leaves(1, y) is not None and dctx.loss_text(regs) is None, "with --unplaced they are compared and opened too")
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home, "start: back in their place")
+
+    # one transmit clock loses its lock, the reference stays
+    def unlock(pa, pb, which):
+        b.ask("p %x %x" % (pa, pb))
+        b.ask("k %x" % which)
+        b.sleep(0.02)
+
+    for which, pa, pb in ((2, 3, 1), (1, 0, 4)):
+        unlock(pa, pb, which)
+        text = dctx.loss_text(regs) or ""
+        check("a transmit clock LOST ITS LOCK while the reference was there" in text and silent(), "lane %d's transmit clock lost its lock: a mark of its own, both lanes silent" % (which - 1))
+        rc, text = run(dctx.cmd_start)
+        check(rc == 0 and (leaves(0, x), leaves(1, y)) == home and "Before, a transmit clock lost its lock" in text, "  start: back in their place")
+
+    # ------------------------------------------------------------ dctx.py watch, on both
+    class Flight(object):                                   # dctx.py's clock, with a script of things that happen at a time
+        time = b.time
+
+        def __init__(self, script):
+            self.t0, self.script = b.time(), list(script)
+
+        def sleep(self, s):
+            end = b.time() + s
+            while self.script and self.t0 + self.script[0][0] <= end:
+                t, what = self.script.pop(0)
+                b.sleep(max(0, self.t0 + t - b.time()))
+                what()
+            b.sleep(max(0, end - b.time()))
+
+    def watched(script, until, tx_en, **k):
+        """`watch` on a script of losses: (exit code, its lines, whether TX_EN's request or pin was ever anything but tx_en when well)"""
+        dctx.fpga_tx_en(regs, tx_en)
+        b.sleep(0.01)
+        wrote, write, old = [], b.write, sys.stdout
+        b.write = lambda off, v: (wrote.append(off), write(off, v))[1]
+        w = dctx.Watch(regs, lanes, **k)
+        dctx.time = Flight(script + [(until, lambda: setattr(w, "stop", "SIGTERM"))])
+        sys.stdout = io.StringIO()
+        try:
+            rc = w.run()
+        finally:
+            text, sys.stdout = sys.stdout.getvalue(), old
+            b.write, dctx.time = write, b
+        pin = bool(regs.rd(dctx.STATUS) & 0x10)
+        return rc, text.splitlines(), dctx.IO_CTRL not in wrote and pin == tx_en
+
+    away = [(0.5, lambda: (b.ask("p 4 3"), b.ask("l 1"))), (0.9, lambda: b.ask("l 0"))]
+    rc, out, kept = watched(away, 4.0, False)
+    check(rc == 0 and len(out) == 3 and (leaves(0, x), leaves(1, y)) == home and "THE REFERENCE WENT AWAY: no pattern for" in out[1],
+          "watch: a reference away for 0.4 s, and both patterns are back in their place by themselves: %s" % out[1:2])
+    check(kept, "  TX_EN was off, was never written and stays off")
+    rc, out, kept = watched([(0.5, lambda: (b.ask("p 2 2"), b.ask("k 1"))), (2.5, lambda: (b.ask("p 1 0"), b.ask("l 1"))), (2.51, lambda: b.ask("l 0"))], 5.0, True)
+    check(rc == 0 and len(out) == 4 and (leaves(0, x), leaves(1, y)) == home and "A TRANSMIT CLOCK LOST ITS LOCK: no" in out[1] and "THE REFERENCE WENT AWAY: no" in out[2],
+          "watch: a transmit clock, then a reference away for 10 ms: told apart, both mended")
+    check(kept, "  TX_EN was on, was never written and is on")
+    now = dctx.pat_setting(regs)["bank0"]
+    rc, out, kept = watched([(0.5, lambda: (b.ask("l 1"), damage(2, now))), (0.6, lambda: b.ask("l 0"))], 5.0, False)
+    check(rc == 3 and "GAVE UP after 1 try" in out[-1] and "copies of pattern 0" in out[-1] and silent(), "watch: a damaged copy: it gives up and says so, no pattern leaves: %s" % out[-1:])
+    dctx.load_pattern(regs, 0, x)
+    rc, text = run(dctx.cmd_start)
+    check(rc == 0 and (leaves(0, x), leaves(1, y)) == home, "loaded again and started: back")
+    for f in (dctx.PLACES_FILE,):
+        os.remove(f)
     dctx.PLACES_FILE = b.out + "/nowhere/places.json"
     rc, text = run(dctx.cmd_start)
     check("cannot be kept" in str(rc), "no place to keep the zero: %s" % str(rc)[:100])
+n_rst, n_tx, n_rx = [int(x) for x in b.ask("m").split()]
+check(n_tx == 0 and n_rx == 0, "%d transmitter resets: %d found a sent copy's memory open, %d a checker's" % (n_rst, n_tx, n_rx))
 b.end()
 print("ALL TESTS PASSED" if not fails else "%d FAILED" % fails)
 sys.exit(1 if fails else 0)

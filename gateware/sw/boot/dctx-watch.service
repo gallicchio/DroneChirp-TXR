@@ -1,0 +1,21 @@
+# dctx-watch.service - the same as dctx-watch.init, for a Linux with systemd.  An EXAMPLE: nothing installs it and nothing has run it.  The
+# Brain-1's stock image has no systemd (seen 2026-12-25), so there the .init file is the one to use.  It never turns TX_EN on.
+[Unit]
+Description=The pod's design, its patterns, and dctx.py watch
+After=local-fs.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dctx
+ExecStartPre=/bin/sh -c 'cat dctx_3g75.bit > /dev/xdevcfg && sleep 1'
+ExecStartPre=/bin/sh -c 'n=0; until python3 dctx.py start; do n=$$((n + 1)); [ $$n -ge 60 ] && exit 1; sleep 5; done'
+ExecStartPre=/bin/sh -c 'python3 dctx.py pattern load pattern_A.txt -p 0 && python3 dctx.py pattern load pattern_B.txt -p 1'
+ExecStart=/bin/sh -c 'exec python3 dctx.py watch --log watch.log'
+# SIGTERM ends it cleanly after the try that has begun.  Exit code 3: it gave up, and a restart would not help
+KillSignal=SIGTERM
+TimeoutStartSec=infinity
+TimeoutStopSec=20
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

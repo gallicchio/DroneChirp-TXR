@@ -19,7 +19,7 @@ module tb_bare_top;
         for (i = 0; i < 8; i = i + 1) hist[i] = 0;
         #1000000;
         dut.u_ps.rd(32'h43C00000, v); chk("ID", v == 32'h44435458, v);
-        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415233, v);
+        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415235, v);
         dut.u_ps.rd(32'h43C00404, v); chk("pads off at the start", v == 0 && pp === 1'b0 && pr === 1'b0 && pt === 1'b0, v);
         dut.u_ps.rd(32'h43C00408, v); chk("SFP pins: 0x3CFF, both MOD_ABS low", v[13:0] == 14'h3CFF, v[13:0]);
         dut.u_ps.rd(32'h43C00100, v); chk("lowest swing, both polarities", v == 32'h1800, v);

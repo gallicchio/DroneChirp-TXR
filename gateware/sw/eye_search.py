@@ -102,6 +102,8 @@ def main():
     if regs.rd(dctx.IO_CTRL) & dctx.IO_RX_SEL:
         raise SystemExit("the pod's RX muxes are on the GNSS samplers (S_RX_SEL high), so the checkers see no "
                          "loopback: `dctx.py rxsel loopback` first")
+    if dctx.loss_text(regs):
+        raise SystemExit("clock loss: " + dctx.loss_text(regs))
     lanes = [all_lanes[int(x)] for x in args.lanes.split(",")]
     pod = podi2c.Pod(bus=args.bus, addr=args.addr)
     pod.check_id()
@@ -137,6 +139,9 @@ def main():
                 raise IOError("the pod did not take SYSREF_DELAY = %d" % d)
             time.sleep(args.settle)
             res = measure(lanes, args.settle, args.dwell, args.lock_timeout)
+            if dctx.loss_text(regs):                # then no later step locks either, and the window found would be too narrow
+                pod.write("SYSREF_DELAY", d0)
+                raise SystemExit("\nby SYSREF_DELAY %d (set back to %d) %s" % (d, d0, dctx.loss_text(regs)))
             rows.append((d, res))
             for k, c in enumerate(res):
                 marks[k].append(c["mark"])
@@ -192,4 +197,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with dctx.OnlyOne(wait=10.0):
+        rc = main()
+    sys.exit(rc)

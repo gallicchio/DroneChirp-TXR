@@ -158,7 +158,7 @@ def main():
     r = dctx.Regs()
     r.check_id()
     if r.rd(b.T_ID) not in b.BARE[1:]:
-        raise SystemExit("needs the second or third bench build: 0x400 reads 0x%08x" % r.rd(b.T_ID))
+        raise SystemExit("needs the second bench build or a later one: 0x400 reads 0x%08x" % r.rd(b.T_ID))
     lanes = [dctx.Lane(r, 0), dctx.Lane(r, 1)]
     r.wr(dctx.CTRL, 0)
     dctx.soft_reset(r, lanes)

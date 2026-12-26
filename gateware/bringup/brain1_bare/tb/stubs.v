@@ -18,12 +18,14 @@ endmodule
 // clock makers: period from the parameters, phase from the input at lock
 module PLLE2_BASE #(parameter real CLKIN1_PERIOD = 5.333, parameter integer DIVCLK_DIVIDE = 1, CLKFBOUT_MULT = 5, CLKOUT0_DIVIDE = 8)
    (input wire CLKIN1, CLKFBIN, PWRDWN, RST, output wire CLKFBOUT, output reg CLKOUT0, output wire CLKOUT1, CLKOUT2, CLKOUT3, CLKOUT4, CLKOUT5, output reg LOCKED);
-    // out = in x M / (D x O0): made from the measured input period, once locked
-    realtime t0, per; integer n = 0;
+    // out = in x M / (D x O0): made from the measured input period, once locked.  It locks at every 16th input clock only, so that it always
+    // comes back with the same phase against gtp_stub.v's time base: on the board the transceivers' reference IS this clock
+    realtime t0, per; integer n = 0; reg [3:0] m = 0;
     initial begin CLKOUT0 = 0; LOCKED = 0; end
+    always @(posedge CLKIN1) m <= m + 1;
     always @(posedge CLKIN1 or posedge RST)
         if (RST) begin n = 0; LOCKED <= 0; end
-        else if (n < 100) begin n = n + 1; if (n == 1) t0 = $realtime; if (n == 100) per = ($realtime - t0) / 99.0; end
+        else if (n < 100 && (n > 0 || m == 0)) begin n = n + 1; if (n == 1) t0 = $realtime; if (n == 100) per = ($realtime - t0) / 99.0; end
     always begin wait (n == 100 && !RST); #(per * DIVCLK_DIVIDE * CLKOUT0_DIVIDE / (2.0 * CLKFBOUT_MULT)) CLKOUT0 = ~CLKOUT0; LOCKED = 1; end
 endmodule
 module MMCME2_BASE #(parameter BANDWIDTH = "OPTIMIZED", parameter real CLKIN1_PERIOD = 8.533, CLKFBOUT_MULT_F = 8.0, CLKOUT0_DIVIDE_F = 2.0,

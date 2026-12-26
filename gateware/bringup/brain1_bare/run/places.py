@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """places.py - does `dctx.py start` put both patterns in the same place after every reset?  On the board, beside bare_run.py; the
-third bench build (0x400 reads "BAR3"), `five` form.
+third bench build or a later one (0x400 reads "BAR3" to "BAR5"), `five` form.
 
     python3 places.py OUT.json RESETS [nolog]
 
@@ -116,6 +116,8 @@ def run(r, lanes, n, log=True, note=print):
         out.append(x)
         if i < 3 or i % 20 == 0:
             note("reset %d: %s" % (i, x["said"]))
+    n_lost = sum("Before, " in x["said"] for x in out)
+    note("resets after which a lost clock was noted, and none was taken away: %d of %d" % (n_lost, n))
     return out
 
 
@@ -124,8 +126,8 @@ def main():
         raise SystemExit("another program has /dev/mem open: %s" % b.users_of_devmem())
     r = dctx.Regs()
     r.check_id()
-    if r.rd(b.T_ID) != 0x42415233:
-        raise SystemExit("needs the third bench build: 0x400 reads 0x%08x" % r.rd(b.T_ID))
+    if r.rd(b.T_ID) not in b.BARE[2:]:
+        raise SystemExit("needs the third bench build or a later one: 0x400 reads 0x%08x" % r.rd(b.T_ID))
     dctx.PLACES_FILE = os.path.join(b.HERE, "places.json")
     lanes = [dctx.Lane(r, 0), dctx.Lane(r, 1)]
     t0 = time.time()

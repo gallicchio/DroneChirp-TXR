@@ -1,0 +1,50 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          dctx-watch
+# Required-Start:    $local_fs
+# Required-Stop:     $local_fs
+# Default-Start:     5
+# Default-Stop:      0 1 6
+# Short-Description: loads the pod's design and its patterns, then keeps `dctx.py watch` running
+### END INIT INFO
+# An EXAMPLE for the Brain-1's stock Linux, which starts things from /etc/init.d.  Nothing installs it, and no Brain-1 has run it.
+# To use it: copy it to /etc/init.d/dctx-watch, make it executable, set DIR, then `update-rc.d dctx-watch defaults` (or a link
+# S95dctx-watch in /etc/rc5.d).  README.md section 6 says what has to be true first.
+# It never turns TX_EN on: that stays `dctx.py txen on --pod`, by somebody who wants it.
+DIR=${DIR:-/opt/dctx}                       # the bitstream (version 3 or later), sw/*.py, the patterns; must survive a power cycle
+BIT=${BIT:-dctx_3g75.bit}
+PORT=${PORT:-/dev/xdevcfg}
+PIDFILE=${PIDFILE:-/var/run/dctx-watch.pid}
+LOG=$DIR/watch.log
+
+work() {
+    trap '' HUP
+    cd "$DIR" || exit 1
+    cat "$BIT" > "$PORT" || exit 1
+    sleep 1
+    n=0                                     # the pod's clock may come later than Linux does
+    until python3 dctx.py start; do
+        n=$((n + 1)); [ $n -ge 60 ] && { echo "dctx-watch: no start in 60 tries"; exit 1; }
+        sleep 5
+    done
+    python3 dctx.py pattern load pattern_A.txt -p 0 && python3 dctx.py pattern load pattern_B.txt -p 1 || exit 1
+    exec python3 dctx.py watch --log "$LOG"
+}
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+case "$1" in
+start)
+    running && { echo "dctx-watch runs already"; exit 0; }
+    work > "$DIR/boot.log" 2>&1 < /dev/null &
+    echo $! > "$PIDFILE" ;;
+stop)
+    running || { echo "dctx-watch does not run"; exit 0; }
+    kill -TERM "$(cat "$PIDFILE")"          # a try that has begun is finished first
+    n=0
+    while running && [ $n -lt 20 ]; do sleep 1; n=$((n + 1)); done
+    running && { echo "dctx-watch does not end"; exit 1; }
+    exit 0 ;;
+restart) "$0" stop && "$0" start ;;
+status) if running; then echo "dctx-watch runs"; tail -n 1 "$LOG"; else echo "dctx-watch does not run"; exit 3; fi ;;
+*) echo "usage: $0 start|stop|restart|status"; exit 2 ;;
+esac

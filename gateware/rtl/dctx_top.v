@@ -125,6 +125,7 @@ module dctx_top #(
 
     reg  [1:0]  r_soft_reset = 2'b00;      // [0] TX, [1] RX, both lanes
     reg         r_mmcm_rst   = 1'b0;       // P2C_CLK MMCM, by hand
+    reg         p_lost_clr   = 1'b0;       // software has compared the pattern memories after a lost reference
     reg         r_tx_en      = 1'b0;       // TX_EN request: low after configuration
     reg         r_tx_force   = 1'b0;       // drive TX_EN without the TX-ready interlock
     reg         r_rx_sel     = 1'b0;       // rev B: S_RX_SEL (S9), RX muxes to the GNSS samplers (0: loopback)
@@ -157,7 +158,7 @@ module dctx_top #(
     // pattern memory writes
     wire pat_wr = wr_en && (wr_addr == 12'h050);
     wire we_p0  = pat_wr && !r_pat_addr[10];  // pattern 0: every copy; pattern 1: lane 1's only
-    wire places_lost;                         // a transmitter was reset, or P2C_CLK's MMCM lost its lock
+    wire places_lost;                         // a transmitter was reset, P2C_CLK's MMCM lost its lock, or the memories were shut by a loss
 
     wire [1:0] wl_is_lane;
     assign wl_is_lane[0] = (wr_addr[11:8] == 4'h1);
@@ -165,12 +166,12 @@ module dctx_top #(
     integer n;
     always @(posedge clk) begin
         p_drp <= 2'b00; p_lb_relock <= 2'b00; p_lb_clear <= 2'b00;
-        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0; p_restart <= 1'b0; p_meter <= 1'b0;
+        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0; p_restart <= 1'b0; p_meter <= 1'b0; p_lost_clr <= 1'b0;
         if (places_lost) r_turn_ok <= 1'b0;
         if (pat_wr || (rd_en && rd_addr == 12'h050)) r_pat_addr <= r_pat_addr + 1'b1;
         if (wr_en && wr_addr[11:8] == 4'h0) begin
             case (wr_addr[7:0])
-                8'h08: begin r_soft_reset <= wr_data[1:0]; r_mmcm_rst <= wr_data[4]; end
+                8'h08: begin r_soft_reset <= wr_data[1:0]; r_mmcm_rst <= wr_data[4]; p_lost_clr <= wr_data[8]; end
                 8'h10: begin
                     r_tx_en     <= wr_data[0];
                     r_tx_force  <= wr_data[1];
@@ -240,11 +241,12 @@ module dctx_top #(
         end
     endgenerate
 
-    // a reset shuts its side's pattern memories before it takes their read clocks away (mem_gate.v).  A reset of the transmitters
-    // alone shuts the receive side's by all_rx_ok, when PLL0's lock falls: a few clocks after the reset, not before
-    wire gt_rst_tx, gt_rst_rx, mem_tx_ok, mem_rx_ok, all_tx_ok, all_rx_ok;
-    mem_gate u_gate_tx (.clk(clk), .req(r_soft_reset[0]), .ready(all_tx_ok), .rst(gt_rst_tx), .allow(mem_tx_ok));
-    mem_gate u_gate_rx (.clk(clk), .req(r_soft_reset[1]), .ready(all_rx_ok), .rst(gt_rst_rx), .allow(mem_rx_ok));
+    // the pattern memories are shut before a reset disturbs their read clocks, and when the reference or a transmit clock goes away (mem_gate.v)
+    wire       gt_rst_tx, gt_rst_rx, all_tx_ok, all_rx_ok, ref_away, mem_lost_ref, mem_lost_tx, mem_stale;
+    wire [1:0] mem_tx_ren, mem_rx_ren;
+    mem_gates u_gates (.clk(clk), .req(r_soft_reset), .tx_ready(all_tx_ok), .rx_ready(all_rx_ok), .ref_lost(ref_away), .clear(p_lost_clr),
+        .always_on(1'b0), .rst({gt_rst_rx, gt_rst_tx}), .lost_ref(mem_lost_ref), .lost_tx(mem_lost_tx), .stale(mem_stale),
+        .tx_clk(tx_clk), .rx_clk(rx_clk), .tx_ren(mem_tx_ren), .rx_ren(mem_rx_ren));
 
     gtp_core u_gtp (
         .sysclk_in                   (clk),
@@ -486,9 +488,7 @@ module dctx_top #(
             always @(posedge rx_clk[g]) rx_cfg_d <= rx_cfg;
             wire cfg_changed = (rx_cfg != rx_cfg_d);
 
-            wire tx_ren, rx_ren;
-            cdc_sync u_txren (.clk(tx_clk[g]), .d(mem_tx_ok), .q(tx_ren));
-            cdc_sync u_rxren (.clk(rx_clk[g]), .d(mem_rx_ok), .q(rx_ren));
+            wire tx_ren = mem_tx_ren[g], rx_ren = mem_rx_ren[g];        // each in its own read clock's domain
             if (g == 0) begin : g_mem0
                 pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (
                     .wclk(clk), .we(we_p0 & ~r_pat_skip[0]), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]), .wq(pat_q[0]),
@@ -583,10 +583,11 @@ module dctx_top #(
     wire tx_ready = pll_st[0] & st_gt[0][0] & st_gt[1][0];
     assign all_tx_ok = tx_ready & pll_st[2] & pll_st[3];                    // and both TX MMCMs locked
     assign all_rx_ok = pll_st[0] & st_gt[0][1] & st_gt[1][1];
+    assign ref_away  = pll_st[1];                                           // the lock bit stays up without a reference (seen on a Brain-1)
 
     // ---------------------------------------------------------------- where the patterns start (start_meter.v)
     // what each lane sends (its word 0) and what comes back (the receive counter's 0, to be read with LB_STAT's alignment)
-    assign places_lost = !all_tx_ok | gt_rst_tx | !mmcm_st[0];
+    assign places_lost = !all_tx_ok | gt_rst_tx | !mmcm_st[0] | mem_lost_ref | mem_lost_tx;
     wire         meter_busy;
     wire [31:0]  meter_frames, meter_t;
     wire [127:0] meter_r, meter_f, meter_e;
@@ -622,7 +623,7 @@ module dctx_top #(
             8'h04: rd_data = {VERSION, USE_ISERDES[0], 1'b0, RXBUF_BYPASSED, TXBUF_BYPASSED,
                               RXOUT_DIV[3:0], LINE_RATE_MBPS[15:0]};
             8'h08: rd_data = {27'd0, r_mmcm_rst, 2'd0, r_soft_reset};
-            8'h0C: rd_data = {21'd0, refmon_present, pll_st[3:2], spare_s, alert_sticky, alert_s, s_tx_en, tx_ready,
+            8'h0C: rd_data = {18'd0, mem_lost_tx, mem_stale, mem_lost_ref, refmon_present, pll_st[3:2], spare_s, alert_sticky, alert_s, s_tx_en, tx_ready,
                               mmcm_st[0], pll_st[1:0]};
             8'h10: rd_data = {14'd0, r_gnss_en, r_rx_sel, 14'd0, r_tx_force, r_tx_en};
             8'h14: rd_data = {16'd0, alert_count};

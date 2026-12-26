@@ -23,14 +23,16 @@ damage the pattern memories (`rtl/mem_gate.v`; section 9, item 11), ALERT_N's fl
 load (`rtl/alert_mon.v`), and each transmitter reset put each lane's pattern in one of five places, 4 bits apart
 (`rtl/start_meter.v`; section 2, "Where the patterns start"). `bitstreams/dctx_3g75.bit` (version 2) still has all three: **load
 the patterns after `start`, and again after every later transmitter reset**, and take the places as unknown; `dctx.py` works with
-it and says so. The source is version 3. A rebuild is proposed before the first pod: a check build of version 3 met timing that
-day (WNS +0.309 ns, WHS +0.040 ns, Vivado 2024.1; 13.6 % of LUTs, 12.9 % of registers, 5 BRAM tiles; the same pins) and was not kept as a
-release.
+it and says so. The source is version 3. Since that evening it also shuts the pattern memories when the reference or a transmit clock is lost, and keeps them
+shut until software has compared them (section 2, "When a clock is lost"); `dctx.py watch` does that part unattended (section 6): **simulated only, never on a board**. A rebuild is proposed before the first pod: a check build of it met timing that
+evening (WNS +0.273 ns, WHS +0.034 ns, Vivado 2024.1; 13.6 % of LUTs, 13.0 % of registers, 5 BRAM tiles) and was not kept as a
+release. All 160 ports have the pins, standards, drives and pulls of the shipped design: read from both routed designs, the shipped one built again from its commit
+(014b29f), which gave the shipped bitstream byte for byte apart from the date in its header.
 
 | | |
 |---|---|
-| Testbenches (Icarus Verilog 14) | 8 of 8 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5), REF_MON and TRIG OUT (10), the memory gate (200 resets), ALERT_N's flag (8), the meter of the patterns' starts (16), and the real `dctx.py` against the whole top level (25) |
-| Host tests of the Linux tools | 55 of 55 pass (`sw/test_sw.py`, with fake register file and fake pod) |
+| Testbenches (Icarus Verilog 14) | 8 of 8 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5), REF_MON and TRIG OUT (10), the memory gate (600 transmitter resets, 100 resets with the receivers', 100 lost references), ALERT_N's flag (8), the meter of the patterns' starts (16), and the real `dctx.py` against the whole top level (37) |
+| Host tests of the Linux tools | 80 of 80 pass (`sw/test_sw.py`, with fake register file and fake pod), 8 of 8 (`sw/test_podi2c.py`) |
 | Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-08 22:15 **for RC3's S-line pins** (netlist rc3_9: section 2, "S lines"; on an RC2.1 pod its S lines would land on the wrong pins), Vivado 2024.1, timing met: WNS **+0.314 ns**, WHS **+0.025 ns**; REF_MON's clock constrained at 200 MHz, +1.354 ns (section 4). Version 2 as before (lane polarity, S_RX_SEL and S_GNSS_EN driven, TRIG OUT, and REF_MON counted in its own clock for the 125 MHz reference: rtl/refmon_trig.v); only the pins and comments changed. The 2026-12-01 22:07 build (RC2.1's pins) had +0.378 / +0.037 ns, its 19:49 build (REF_MON sampled in FCLK0) +0.295 / +0.020 ns |
 | Resources | 12.1 % of LUTs, 11.4 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 9 of 32 BUFGs |
 | On hardware | the bench build on a bare Brain-1, 2026-12-25 (section 8); this bitstream itself: nothing yet |
@@ -54,7 +56,7 @@ release.
 |---|---|
 | [`rtl/dctx_top.v`](rtl/dctx_top.v) | Top level: register file, the wizard core, both lanes, PPS, S lines, LEDs |
 | [`rtl/pat_player.v`](rtl/pat_player.v) | Plays a lane's 300-word pattern into TXDATA; switches only on a pattern boundary; keeps the two lanes' switches together; captures the pattern position at PPS |
-| [`rtl/mem_gate.v`](rtl/mem_gate.v) | Shuts the pattern memories of the side that is reset before the reset disturbs their read clocks, and delays that reset by 32 clocks for it; the checkers' memories shut when the PLL's lock falls, if only the transmitters are reset |
+| [`rtl/mem_gate.v`](rtl/mem_gate.v) | Shuts the pattern memories before a reset disturbs their read clocks, and delays that reset by 32 clocks for it: all four for the transmitters', the checkers' two for the receivers'. Shuts all four when the reference or a transmit clock is lost, until software has compared them; one mark for each kind of loss |
 | [`rtl/alert_mon.v`](rtl/alert_mon.v) | ALERT_N's level, flag and count |
 | [`rtl/pat_ram.v`](rtl/pat_ram.v) | One copy of the pattern memory (AXI-clock write and readback, transceiver-clock read, two banks per pattern), power-up contents a PRBS-15 stretch |
 | [`rtl/start_meter.v`](rtl/start_meter.v) | When each lane's pattern starts, and when it comes back, in the PPS tagger's frame: counted by FCLK0, no pad and no MMCM |
@@ -63,15 +65,16 @@ release.
 | [`rtl/pps_frontend.v`](rtl/pps_frontend.v) | P2C_CLK input, its MMCM, and the 8x ISERDES on the PPS pin (Xilinx primitives; not simulated) |
 | [`rtl/cdc.v`](rtl/cdc.v), [`rtl/axil_bridge.v`](rtl/axil_bridge.v), [`rtl/drp_bridge.v`](rtl/drp_bridge.v), [`rtl/freq_counter.v`](rtl/freq_counter.v) | Copied unchanged from the bench design |
 | [`bringup/brain1_bare/`](bringup/brain1_bare/) | A bench build of this design for a Brain-1 without the pod: the script that makes it from `rtl/`, its test logic, the programs that ran, and what they measured |
-| [`tb/`](tb/) | `tb_lb_checker.v`, `tb_pattern_switch.v`, `tb_pps_tagger.v`, `tb_refmon_trig.v`, `tb_mem_gate.v`, `tb_alert_mon.v`, `tb_start_meter.v`, `gen_mem.py` (pattern files to `$readmemh`), `run_tests.sh`; `top_places.py` with `cosim.py` and `tb_top_places.v`: the real `sw/dctx.py` against the whole top level |
+| [`tb/`](tb/) | `tb_lb_checker.v`, `tb_pattern_switch.v`, `tb_pps_tagger.v`, `tb_refmon_trig.v`, `tb_mem_gate.v`, `tb_alert_mon.v`, `tb_start_meter.v`, `gen_mem.py` (pattern files to `$readmemh`), `run_tests.sh`; `old_gate.sh` with `mem_gates_6f353aa.v`: the gate of commit 6f353aa under today's `tb_mem_gate.v`, which must fail; `top_places.py` with `cosim.py` and `tb_top_places.v`: the real `sw/dctx.py` against the whole top level |
 | [`constraints/dctx_pins.xdc`](constraints/dctx_pins.xdc) | Port B pins from INTERFACES.md (RC3's S lines; `tools/doc_check.py` checks them against its table); **`S_IOSTANDARD` is the one setting that follows VIO** |
 | [`constraints/dctx_impl.xdc`](constraints/dctx_impl.xdc) | Clock groups, the P2C_CLK MMCM's site, eye-scan enable |
 | [`tcl/build.tcl`](tcl/build.tcl), [`tcl/build.sh`](tcl/build.sh), [`tcl/gtp_core.tcl`](tcl/gtp_core.tcl), [`tcl/ps7_brain1.tcl`](tcl/ps7_brain1.tcl) | Scripted Vivado 2024.1 build (the last copied from the bench design) |
-| [`sw/dctx.py`](sw/dctx.py) | Runs on the Brain-1: status, patterns, TX_EN, the RX mode (`rxsel`, S_RX_SEL) and the GNSS LNAs (`gnss`, S_GNSS_EN), loopback, PPS, TX controls, DRP, eye scan, the pod's band select (`band`) and its telemetry (`pod`, `info --pod`), both I2C only |
+| [`sw/dctx.py`](sw/dctx.py) | Runs on the Brain-1: status, patterns, TX_EN, the RX mode (`rxsel`, S_RX_SEL) and the GNSS LNAs (`gnss`, S_GNSS_EN), loopback, PPS, TX controls, DRP, eye scan, the pod's band select (`band`) and its telemetry (`pod`, `info --pod`), both I2C only; `watch`: stays, and mends a lost clock |
 | [`sw/eye_search.py`](sw/eye_search.py) | Runs on the Brain-1: steps the pod's `SYSREF_DELAY`, sets the middle of the widest error-free window |
 | [`sw/podi2c.py`](sw/podi2c.py), [`sw/dctx_pattern.py`](sw/dctx_pattern.py) | The pod's I2C registers (with `BAND`, `BAND_DRIVEN` and the telemetry), a snapshot and its decoding; the pattern file format, and what a pattern looks like to the checker and the receiver (`window_report`) |
 | [`sw/memio.c`](sw/memio.c) | Register access for a Python without `mmap` (not needed on the stock image) |
 | [`sw/test_sw.py`](sw/test_sw.py) | Tests of the tools that need no hardware |
+| [`sw/boot/`](sw/boot/) | Examples to run `dctx.py watch` from power-up: `dctx-watch.init` for the Brain-1's stock Linux, `dctx-watch.service` for one with systemd. Nothing installs them |
 | [`bitstreams/`](bitstreams/) | The built bitstream and its `.hwh` (for PYNQ's `Overlay`) |
 
 ## 2. How it works
@@ -182,6 +185,27 @@ Things to know:
 - If FCLK0 and P2C_CLK stand within about 0.05 ppm of their nominal ratio (16:15), nothing slips and nothing can be measured:
   `dctx.py` says so and stops; try again, or `start --unplaced` goes on without. On the bench the two were 29 ppm apart. More than
   150 ppm is refused as a wrong clock.
+
+### When a clock is lost
+
+If the pod's clock stops without notice (power, a synthesizer that locks again), the pattern memories' read clocks go bad while they are read,
+and that can damage a pattern (section 9, item 11). A transmit clock whose MMCM loses its lock is as bad: when it comes back, the wizard does not align the
+lane again (read from its source), so the pattern would leave at an unknown place. Since 2026-12-25 the source treats both alike:
+
+1. All four memories shut, and a mark stays: `STATUS[11]` when the transceivers' PLL reported "reference lost" (`STATUS[1]`), `STATUS[13]` when a transmit clock's lock
+   fell (either MMCM, or the PLL). A lost reference usually sets both; `[13]` alone means that the reference was there, or away too briefly to be reported.
+   **From then on each lane sends one 20-bit word over and over, not its pattern, also after the clock is back.** Nothing in the gateware opens the memories again by itself:
+   no pattern is an honest failure, a pattern at an unknown place is not.
+2. `dctx.py info` says what happened and what to do (`clock loss : the reference WENT AWAY and came back ...`), and `PLACES UNKNOWN, AND NO PATTERN IS SENT`.
+   The eye search stops with the same words. `pattern load` still writes: the write side is never shut.
+3. **`dctx.py start`** resets, compares all copies, and opens the memories if those that play are equal. `place` does the same without the reset, and
+   refuses until the transmitters have been reset (`STATUS[12]`). If a copy differs they stay shut: load that pattern again, then `place`.
+4. **`dctx.py watch`** does that by itself, whenever it is needed (section 6).
+
+**"No pattern" is not "no power".** With TX_EN on, a lane that repeats one 20-bit word radiates lines at multiples of 187.5 MHz, with all its power in them, until the
+pattern is back. The gateware does not lower TX_EN then; only the reset does, for some 11 ms (computed: 10 ms of reset and the wizard's 0.5).
+
+The marks come *after* the loss, so this is a warning, not a cure: what it cannot catch is in section 9, item 11.
 
 **What stays unknown on the pod**
 
@@ -330,8 +354,8 @@ writing 1 acts once, they read back as 0.
 |---|---|---|---|
 | `0x000` | `ID` | R | `0x44435458` ("DCTX") |
 | `0x004` | `INFO` | R | `[15:0]` line rate in Mb/s (3750), `[19:16]` RX output divider (1), `[20]` TX buffer bypassed, `[21]` RX buffer bypassed (0), `[23]` PPS ISERDES built in, `[31:24]` version (3; 2 before `PLACE`, `BUILD`, `METER` and the readback of the patterns; 1 before REF_MON, TRIG OUT, S_RX_SEL and S_GNSS_EN) |
-| `0x008` | `CTRL` | RW | `[0]` TX soft reset, `[1]` RX soft reset (both lanes, the wizard's), `[4]` reset the P2C_CLK MMCM (it also resets itself every 8 ms while unlocked) |
-| `0x00C` | `STATUS` | R | `[0]` GTP PLL0 locked, `[1]` PLL0 reference lost, `[2]` P2C_CLK MMCM locked, `[3]` TX ready (PLL0 locked, both TX reset FSMs done), `[4]` TX_EN pin as driven, `[5]` ALERT_N pin (1 = no alert), `[6]` ALERT_N seen low since cleared, `[7]` S11 (`S_PPS_F9P`), `[8]` `[9]` lane 0 / lane 1 TX MMCM locked, `[10]` REF_MON present (more than 1000 edges in the last gate; version 2) |
+| `0x008` | `CTRL` | RW | `[0]` TX soft reset, `[1]` RX soft reset (both lanes, the wizard's), `[4]` reset the P2C_CLK MMCM (it also resets itself every 8 ms while unlocked). W1 `[8]` (reads 0): "the copies are compared, forget the loss": clears `STATUS[11]` and `[13]` and opens the memories, but only once a transmitter reset has followed and the clocks have been well since |
+| `0x00C` | `STATUS` | R | `[0]` GTP PLL0 locked, `[1]` PLL0 reference lost, `[2]` P2C_CLK MMCM locked, `[3]` TX ready (PLL0 locked, both TX reset FSMs done), `[4]` TX_EN pin as driven, `[5]` ALERT_N pin (1 = no alert), `[6]` ALERT_N seen low since cleared, `[7]` S11 (`S_PPS_F9P`), `[8]` `[9]` lane 0 / lane 1 TX MMCM locked, `[10]` REF_MON present (more than 1000 edges in the last gate; version 2), `[11]` the reference went away, `[13]` a transmit clock (either MMCM, or the PLL) lost its lock, while the memories were in use: with either mark they are shut until `CTRL[8]`; `[12]` and no transmitter reset has followed yet (all three since 2026-12-25; 0 in earlier bitstreams) |
 | `0x010` | `IO_CTRL` | RW | `[0]` TX_EN request (S4); `[1]` drive TX_EN without the TX-ready interlock; W1 `[8]` clear the ALERT_N flag (reads 0); `[16]` `S_RX_SEL` (S9): 1 = the pod's RX muxes on the GNSS samplers, 0 = on the loopback taps; `[17]` `S_GNSS_EN` (S7): 1 = +2V8_GNSS (the LNAs) on. `[7:2]`, `[15:9]`, `[31:18]` read 0. All 0 after configuration. **Write it only by read-modify-write of your own bits** (`dctx.io_ctrl_update`): a whole-register write turns off the bits it does not mean to touch. The gateware does not reset the receivers when `[16]` changes: `dctx.py rxsel` does (`CTRL[1]`) |
 | `0x014` | `ALERT_COUNT` | R | `[15:0]` ALERT_N falling edges since configuration (one too many, and the flag set after a load, in bitstreams before `rtl/alert_mon.v`) |
 | `0x018`, `0x01C` | `FREQ_TX0`, `FREQ_TX1` | R | transmit word clock cycles in one gate |
@@ -345,7 +369,7 @@ writing 1 acts once, they read back as 0.
 | `0x048` | `PAT_INFO` | R | `[9:0]` words per pattern (300), `[15:10]` bits per word (20) |
 | `0x04C` | `PAT_ADDR` | RW | `[8:0]` word, `[9]` bank, `[10]` pattern: where the next `PAT_DATA` goes. Version 3: `[15:12]` copies that a write leaves alone (bit 0 lane 0's sent, 1 lane 1's sent, 2 lane 0's reference, 3 lane 1's reference; 0 writes all), `[17:16]` the copy that a read shows, in the same order |
 | `0x050` | `PAT_DATA` | RW | `[19:0]` one word (bit 0 first on the wire); `PAT_ADDR` then increments. Readable since version 3 |
-| `0x054` | `PLACE` | RW | version 3, software's note of the turns: `[12:0]` lane 0's in bits, `[28:16]` lane 1's, `[31]` they hold; the gateware clears `[31]` at a transmitter reset or restart and while P2C_CLK's MMCM is not locked |
+| `0x054` | `PLACE` | RW | version 3, software's note of the turns: `[12:0]` lane 0's in bits, `[28:16]` lane 1's, `[31]` they hold; the gateware clears `[31]` at a transmitter reset or restart, while P2C_CLK's MMCM is not locked, and while `STATUS[11]` or `[13]` is set |
 | `0x058` | `BUILD` | R | version 3: the bitstream's own time stamp (USR_ACCESS) |
 | `0x060` | `METER` | RW | version 3: a write copies the counts below at the PPS tagger's next frame; `[0]` reads 1 until then |
 | `0x064`, `0x068` | `METER_FRAMES`, `METER_T` | R | frames, and FCLK0 cycles, up to that copy; all these counts run from configuration modulo 2^32: take differences |
@@ -481,8 +505,8 @@ tb_alert_mon: PASS
 tb_start_meter: PASS
 top_places: PASS
 $ python3 sw/test_sw.py
-.......................................................
-Ran 55 tests in 0.41s
+................................................................
+Ran 80 tests in 0.84s
 OK
 ```
 
@@ -520,12 +544,24 @@ alone (lane 0 unaffected), shares, switches while shared (both lanes at the same
 makes twelve switches at random moments (all coherent, shared lanes identical in every
 chunk), unshares, and restarts both lanes with SYNC (3.4 ns apart, under a word).
 
+**`tb_mem_gate.v`** puts four memories behind the gate, two on transmit clocks and two on recovered clocks, and makes the clocks go bad 1 to 6
+clocks after a reset goes out. 600 transmitter resets, 150 for each way the recovered clock can behave meanwhile: right, at 30 MHz, standing low,
+standing high. Every enable must be off before the reset goes out (the margin was 245, 189, 56 and 56 ns), must never fall beside a running clock, and must come back
+in order: the copies that are sent first. Then resets of the receivers alone and of both, 100 references that go away, 100 transmit clocks that lose their lock (some for one clock only), another loss between the reset and
+software's word, and that word at the wrong moment. 21 faults planted in `mem_gate.v` are each seen. **The gate of commit 6f353aa fails 24 of these checks** (`tb/old_gate.sh`): it left the checkers' memories open at
+every one of the 600 resets, because it shut them only when the PLL's lock fell, and it did nothing about a lost reference.
+The model lets the clocks go bad before that lock falls, which is harsher than the chip was: there the old gate let nothing through in 48576 resets.
+In the 100 lost references 2651 bad edges met an enable that was still on, all before the flag had risen (the model's flag comes up to 0.5 us late), and 252 in the 100 lost locks: the gate cannot prevent those.
+
 **`top_places.py`** runs the real `sw/dctx.py` against the pod's whole top level (Verilator; the wizard core, the MMCMs and the ISERDES
 are stand-ins, `bringup/brain1_bare/tb/`). The transceivers' stand-in works bit by bit and brings each lane's word clock back in a
 chosen one of the five places. Judged is the serial line. On version 2 it fails: the patterns leave somewhere else after every
 reset, and the lanes up to 16 bits apart. On version 3 six resets with all five places on each lane leave both patterns at one bit.
 Then: new patterns, `share`, the banks, `gtloop`, a pattern of 3000 bits, the eye search's step with TX_EN on, a reset that
-`dctx.py` did not make (it says UNKNOWN), one damaged word in each of the four copies (it stops), another build's zero, a trim.
+`dctx.py` did not make (it says UNKNOWN), one damaged word in each of the four copies (it stops), another build's zero, a trim. And a reference that goes away: noted, both lanes without
+a pattern until `start`, what `info` says, `place` refused before a reset, a damaged copy that keeps them shut; the same for one transmit clock that loses its lock.
+Then **`dctx.py watch`** at work: a reference away for 0.4 s and one for 10 ms, a transmit clock, each mended and both patterns back at their bit; TX_EN off stays off and on stays on; a
+damaged copy, at which it gives up. The source of 6f353aa fails there too.
 
 **`tb_pps_tagger.v`** uses a behavioural 8x sampler, P2C_CLK at 32 bit times a cycle and
 two transmit clocks at 20 (8 words per 5 cycles, as on the board). 24 edges a scaled-down
@@ -619,6 +655,42 @@ statistical eye over the DRP, as in the bench design; the bench's `plot_eye.py` 
 CSV), `drp`, `rd`, `wr`. Each takes `-h`. A PYNQ notebook can use the same classes with
 `dctx.Regs(mmio=pynq.MMIO(0x43C00000, 0x1000))`; that was not tried.
 
+### `dctx.py watch`: a lost clock mended without anybody there
+
+`python3 dctx.py watch --log watch.log` stays and looks at `STATUS` five times a second (`--every`). When a clock was lost (section 2, "When a clock is lost") it waits until
+the reference has been back for 0.25 s without a break (`--steady`), does what `start` does with the banks, sharing, loopback, polarity and swing as they are, and writes one line:
+
+    2026-12-26T05:46:43Z  up 16860.41 s  THE REFERENCE WENT AWAY: no pattern for 1.46 to 1.66 s; in its place on both lanes: turned by 8 and -8 bits; ...
+    Before, the reference went away: every pattern that plays compared equal, and the memories are open again; try 1
+
+(one line in the log; from the simulation.) The two times are the least and the most, because the loss came somewhere between two looks. The other kind reads `A TRANSMIT CLOCK LOST ITS LOCK`.
+
+- **It never writes TX_EN's register.** Off stays off. If TX_EN was requested it stays so: the interlock lowers the pin during the reset, some 11 ms, and raises it again.
+- **It gives up** after five failed tries (`--tries`), says why, and ends with code 3. At a damaged pattern it does so at once, since no reset mends that: load the pattern, `start`, `watch`.
+  1 loss in 416 left damage on the bench with the older gate, so an unattended channel can stay without its pattern for good. If the last try had opened the memories
+  but the pattern was not found in its place, it leaves the transmitters in reset: no pattern rather than one at an unknown place. A clock lost again during a try does not count as a failure.
+- SIGINT and SIGTERM end it (code 0) after the try that has begun, a few seconds at most. A loss that lasts is reported after 10 s, 100 s and so on.
+- `start`, `reset`, `place`, `pattern`, `gtloop`, `rxsel`, `eyescan` and `eye_search.py` take a lock (`/tmp/dctx.lock`) that `watch` takes for each try, so the two never reset the transceivers
+  at once: `watch` waits for them, they wait up to 10 s for it. `rd` and `wr` take none.
+- If the places are lost with no clock loss noted (P2C_CLK's MMCM alone, or a reset by hand) it says so once and does nothing: the patterns play on.
+- **"In its place" is the place in P2C_CLK's frame, not against PPS.** If the pod's synthesizer locked again, the pattern stands any whole number of bits (267 ps each) from where it was against PPS
+  (section 9, item 1). After such a loss a timing calibration no longer holds, and the log line is the only sign of it on the FPGA's side; the pMCU latches a lost lock too.
+- **It mends the FPGA's side only.** A pod that lost its power comes back with its own defaults (output enable, SYSREF_DELAY, bands, attenuators), and nothing here sets those again.
+- It cannot see what the marks cannot see (section 9, item 11), and it does nothing before the first good `start` after a load.
+
+**What a loss costs** (computed, not measured): the time without a pattern is the loss itself, plus 0.25 s for `--steady`, plus about 0.8 s from the reset to the open memories; a loss shorter than
+0.2 s also waits up to that long to be noticed. So **1.1 to 1.3 s for a short loss, and its own length plus 1.1 s for a longer one**. The 0.8 s come from the 0.94 s that a whole `start` took on a Brain-1
+(median of 200, measured 2026-12-25), split where the memories open; nearly all of it is Python that reads and compares twelve copies. `bringup/brain1_bare/run/watch_silence.py`
+measures the time on the board with a counter in the FPGA.
+
+**At boot.** The Brain-1's stock Linux starts things from `/etc/init.d` and has no systemd (its process list, seen 2026-12-25), so [`sw/boot/dctx-watch.init`](sw/boot/dctx-watch.init) is the example for it;
+[`sw/boot/dctx-watch.service`](sw/boot/dctx-watch.service) is a unit file for a system that has it. Both load the bitstream, repeat `start` until the pod's clock is there, load the two patterns and
+go over to `watch`. Neither turns TX_EN on. Nothing installs them, and no Brain-1 has run them; the first was tried on a PC with a stand-in for `dctx.py`. Before use:
+
+- The bitstream must be a new one: `watch` refuses version 2, which is what `bitstreams/` holds. SmartVIO must have set VIO2 to 3.3 V before it is loaded.
+- The folder must survive a power cycle: it holds `dctx_places.json`, the zero of this build. Whether the stock image keeps `/opt` was not looked at.
+- **Set the clock first.** The board's clock was hours off on 2026-12-25 and nothing sets it. The lines carry the time since power-up beside UTC for that reason.
+
 ## 7. The eye search
 
 The pod's LMX2572 delays the 117.1875 MHz reference against the 3.75 GHz bit clock in about
@@ -655,7 +727,7 @@ switches.
 
 | | |
 |---|---|
-| Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures |
+| Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures; **the memories shut before a transmitter reset on both sides, and by a lost reference or transmit clock, with `dctx.py`'s part in it and `watch` (these only here: no board has run them)** |
 | Verified by the build | the wizard's PLL settings for 117.1875 MHz; each lane's receiver on its own recovered clock; the P2C_CLK clocking (MMCM in the CMT beside bank 34, BUFIO and BUFR in its region, the ISERDES at P3 since RC3's pins, L5 before); timing met in every domain; the RAMs mapped to block RAM with the power-up contents |
 | Verified on the PC | the tools' packing, window choice, I2C byte layout and command code paths against fakes |
 | **Measured on a bare Brain-1** (2026-12-25; reference 125 MHz with other dividers, the same 1.875 GHz PLL and 3.75 Gb/s; at the end also the design's own dividers from 117.1875 MHz made in the chip; loopback inside the GTP; no pod) | no wrong bit in 1.13e12 bits a lane; 100 bank switches; the low-band pattern with the clock recovery not held; the eye inside the chip; TX_EN's interlock; REF_MON and TRIG OUT; the ISERDES's bit order; the PPS tags against a second path (0.30 eighths rms); the places of both lanes after hundreds of resets, and their cure by `dctx.py` itself: 200 resets, both patterns at one place each time, lane 1 after lane 0 within 32 ps rms and 87 ps at most; damage of the pattern memories by resets, the clock that does it, and its cure. [`RESULTS.md`](bringup/brain1_bare/RESULTS.md) |
@@ -802,15 +874,27 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
     two builds, 1 in 84 in a third and 1 in 2400 in a fourth, always until the pattern was written again. It looks
     like a poor eye: a constant error rate, or no lock. `rtl/mem_gate.v` now shuts the memories around a reset and
     opens them 8 us after the lane is ready: 0 of 8300 resets did damage in the bitstream where, with the gate switched off,
-    47 of 3960 did ([`RESULTS.md`](bringup/brain1_bare/RESULTS.md) section 2).
+    47 of 3960 did ([`RESULTS.md`](bringup/brain1_bare/RESULTS.md) section 2). The gate that was measured shut the checkers' copies only when the PLL's lock
+    fell; since that evening it shuts them 32 clocks before the reset too, and opens them after the ones that are sent. That change is simulated, not measured.
     In later builds, where each copy can be read back, all the damage was in the copy a checker compares with, read on the recovered
     clock, and only while the checker ran: in one build after 70 of 96 resets, and after none of 96 when that clock was made to wait for the PLL. The gate
     alone ends it too (0 of 48576), so that wait is not in the design. A copy that is sent was never hit there.
     - With the shipped bitstream: load the patterns after `dctx.py start`, and again after every transmitter reset.
-    - With any bitstream: load them again after the pod's clock has gone away (power, a new lock), which no gate foresees: on the bench
-      a reference stopped for 1 ms did damage 8 times in 832, once with the gate on. Since
-      version 3 `PAT_DATA` reads back, and `start` and `place` first compare the copies of each pattern: a playing one
-      that differs stops them with a message, an idle one is named.
+    - **After the pod's clock has gone away unannounced (power, a new lock) take the patterns as damaged until they are compared.** On the bench a
+      reference stopped for 1 ms did damage 8 times in 832: 7 of 416 without the gate and 1 of 416 with it. The source now shuts all four memories at "reference
+      lost" or a transmit clock's lost lock and holds them shut until `start` or `place` has compared the copies (section 2, "When a clock is lost"). What that can do and what it cannot:
+      - It can stop damage that comes later than the flag, it can keep a damaged pattern from being used unnoticed, and it tells the user.
+      - **It cannot undo or prevent damage done before the flag rises.** How long that takes is not known: the bench saw the flag set once, 1.2 s after a loss. The next
+        bench build measures it. If the flag is late, 1 in 416 may stay as it is.
+      - **It cannot see a loss that the flag does not report:** perhaps a short one, or a reference that slips in frequency. The PLL's lock bit is no help: it stayed at 1
+        in all 832. After any known trouble with the pod's clock: `dctx.py start`, whatever `info` says.
+      - A transmit clock that loses its lock without "reference lost" is treated the same, with a mark of its own (`STATUS[13]`). A loss so short that only an MMCM notices is caught by that too.
+    - Since version 3 `PAT_DATA` reads back, and `start` and `place` first compare the copies of each pattern: a playing one
+      that differs stops them with a message, an idle one is named. With the shipped bitstream load them again after such a loss.
+    - Vivado warns about the enables (DRC REQP-1839, REQP-1840, six warnings since this change): each comes from a flip-flop with an asynchronous clear, and a clear beside a
+      running clock could itself damage the memory. It comes 24 clocks (192 ns) after the enable was told to fall, so any read clock above about 12 MHz
+      has dropped it by itself before; only for a clock that stands still or crawls does the clear do anything, and it is there for that one. A recovered clock between a standstill
+      and 12 MHz is not covered.
     - These four memories are the only ones in the design: no table, no ROM, no coefficients.
 
 ## 10. Notes for INTERFACES.md

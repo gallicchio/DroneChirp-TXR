@@ -7,9 +7,9 @@ or it stops.
         # share: both lanes on one transmit word clock (one MMCM, one phase aligner)
         # five:  the design's own dividers.  The 117.1875 MHz that stands in for P2C_CLK is the transceivers' reference too,
         #        through GTGREFCLK0, an input that UG482 keeps for tests: x16, and five places for each word clock
+        #        0x404[9] holds the word clocks' buffers: the transmit ones until their MMCMs lock, the receive ones until the PLL does
         # slow:  as five, to find what damages the pattern memories: the read addresses of the copies that are sent go through three
-        #        look-up tables, so that they arrive as late in the cycle as those of the reference copies, and 0x404[9] holds the receive word
-        #        clocks' buffers too, until the transceivers' PLL has locked
+        #        look-up tables, so that they arrive as late in the cycle as those of the reference copies
 """
 import os, shutil, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -85,7 +85,7 @@ rep("    // ---------------------------------------------------------------- PS 
     wire [7:0]  trig_samp;
     wire [31:0] tt_seq, s_tt_seq;
     wire [63:0] tt_tag, s_tt_tag;
-    wire        tt_clr, tt_clr_p, ungate, word_hold;
+    wire        tt_clr, tt_clr_p, ungate, word_hold, ref_off, mmcm_off;
     wire [1:0]  trig_from, piece_hit;
     wire [39:0] piece;
     wire [31:0] found;
@@ -94,8 +94,8 @@ rep("    // ---------------------------------------------------------------- PS 
     // ---------------------------------------------------------------- PS + AXI
 """)
 rep(".pps_pad(s_pps),", ".pps_pad(pad_pps), .trig_pad(pad_trig), .trig_o(trig_in), .samp_t(trig_samp),")
-rep("cdc_sync u_txren (.clk(tx_clk[g]), .d(mem_tx_ok),", "cdc_sync u_txren (.clk(tx_clk[g]), .d(mem_tx_ok | ungate),")      # 0x404[8]: as before mem_gate.v
-rep("cdc_sync u_rxren (.clk(rx_clk[g]), .d(mem_rx_ok),", "cdc_sync u_rxren (.clk(rx_clk[g]), .d(mem_rx_ok | ungate),")
+rep(".always_on(1'b0),", ".always_on(ungate),")      # 0x404[8]: as before mem_gate.v
+rep(".gt1_data_valid_in         (1'b1),", ".gt1_data_valid_in         (~mmcm_off),")      # an input the design does not use; 0x404[13]
 rep(".gt0_pll0reset_out      (),", ".gt0_pll0reset_out      (ref_raw),")      # build.tcl puts the reference clock on this unused output
 rep(".p2c_clk_p(p2c_clk_p), .p2c_clk_n(p2c_clk_n),", ".p2c_clk_p(p2c_net), .p2c_clk_n(1'b0),")
 rep(".gt0_txdata_in             (txdata[0]),", ".gt0_txdata_in             (txdata[0] ^ {12'd0, inject[0], 7'd0}),")
@@ -112,7 +112,7 @@ rep("        default: rd_data = 32'd0;\n        endcase\n    end\n\n    // -----
     PLLE2_BASE #(.CLKIN1_PERIOD(8.000), .DIVCLK_DIVIDE(2), .CLKFBOUT_MULT(15), .CLKOUT0_DIVIDE(8)) u_p2c_pll (
         .CLKIN1(ref_net), .CLKFBIN(p2c_pll_fb), .CLKFBOUT(p2c_pll_fb), .CLKOUT0(p2c_pll_o),
         .CLKOUT1(), .CLKOUT2(), .CLKOUT3(), .CLKOUT4(), .CLKOUT5(), .LOCKED(p2c_pll_lock), .PWRDWN(1'b0),
-        .RST(1'b0));
+        .RST(ref_off));
     BUFG u_p2c_bufg (.I(p2c_pll_o), .O(p2c_net));
 
     // the pattern's starts (TRIG OUT) tagged in the PPS tagger's frame: this tagger counts from the same moment
@@ -134,7 +134,7 @@ rep("        default: rd_data = 32'd0;\n        endcase\n    end\n\n    // -----
         .sfp_s(sfp_s), .pll_locked(p2c_pll_lock),
         .pad_oe(pad_oe), .pps_o(pps_out), .ref_d1(ref_d1), .ref_d2(ref_d2), .trig_static(trig_static),
         .trig_level(trig_level), .ref_i(s_ref_mon), .trig_i(trig_in), .alert_n(s_alert_n), .pps_f9p(s_pps_f9p),
-        .ungate(ungate), .hold(word_hold), .trig_from(trig_from), .piece(piece), .found(found), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
+        .ungate(ungate), .hold(word_hold), .ref_off(ref_off), .mmcm_off(mmcm_off), .signs({mem_lost_ref | mem_lost_tx, !pll_st[0], !(&pll_st[3:2]), pll_st[1]}), .trig_from(trig_from), .piece(piece), .found(found), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
         .tx_clk(tx_clk), .inject(inject));
     ODDR #(.DDR_CLK_EDGE("SAME_EDGE")) u_ref_oddr (.C(clk), .CE(1'b1), .D1(ref_d1), .D2(ref_d2), .R(1'b0), .S(1'b0), .Q(ref_out));
     OBUFT u_ob_pps  (.I(pps_out), .T(~pad_oe), .O(pad_pps));      // its input buffer is in pps_frontend
@@ -221,8 +221,7 @@ if five:
         f.write("# Vivado stops at GTGREFCLK because it is 'reserved for test purposes only'; this is a test\n"
                 "set_property SEVERITY {Warning} [get_drc_checks REQP-49]\n"
                 "set_false_path -to [get_pins -hierarchical -filter {NAME =~ *clkout0_buf/S0}]\n")
-        if slow:
-            f.write("set_false_path -to [get_pins -hierarchical -filter {NAME =~ *rxoutclk_bufg*_i/S0}]\n")
+        f.write("set_false_path -to [get_pins -hierarchical -filter {NAME =~ *rxoutclk_bufg*_i/S0}]\n")
 
 PATCH_IP = """
 proc patch_ip {f reps} {
@@ -274,10 +273,15 @@ patch_ip $ip/gtp_core_common.v {
     {    input           GTREFCLK1_IN,} {    input           GTREFCLK1_IN,     // bench build: goes to GTGREFCLK0}
 }
 """
-if slow:
+if five:
     G = "#(.INIT_OUT(0), .PRESELECT_I0(\"FALSE\"), .PRESELECT_I1(\"FALSE\"))"
     P = ".I1 (1'b0), .S0 (Q0_CLK1_GTREFCLK_PAD_P_IN | ~Q0_CLK1_GTREFCLK_PAD_N_IN), .S1 (1'b0), .CE0 (1'b1), .CE1 (1'b0), .IGNORE0 (1'b0), .IGNORE1 (1'b0),"
     PATCH_IP += """
+# 0x404[13] holds lane 1's transmit MMCM in reset; it comes in on the core's data-valid input, whose own use is off in this design
+patch_ip $ip/gtp_core_support.v {
+    {.GT1_TX_MMCM_RESET_IN  (gt1_txmmcm_reset_i),} {.GT1_TX_MMCM_RESET_IN  (gt1_txmmcm_reset_i | ~gt1_data_valid_in),}
+    {        .gt1_data_valid_in              (gt1_data_valid_in),} {        .gt1_data_valid_in              (1'b1),}
+}
 patch_ip $ip/gtp_core_support.v { {.Q0_CLK1_GTREFCLK_PAD_P_IN  (1'b0),} {.Q0_CLK1_GTREFCLK_PAD_P_IN  (gt0_pll0lock_i),} }
 patch_ip $ip/gtp_core_gt_usrclk_source.v {
     {.I               (Q0_CLK1_GTREFCLK_PAD_P_IN),} {.I               (1'b0),}
@@ -329,7 +333,7 @@ patch("tcl/build.tcl", "build.tcl", [
     ("add_files -norecurse [glob $root/rtl/*.v]\n", PATCH_IP + "add_files -norecurse [glob $here/*.v]\n"),
     ("$root/constraints/dctx_pins.xdc $root/constraints/dctx_impl.xdc", "$here/pins.xdc $here/impl.xdc"),
     ("[get_files dctx_impl.xdc]", "[get_files impl.xdc]"),
-    ("[get_pins $bufg/I]]]", "[get_pins -quiet \"$bufg/I $bufg/I0\"]]]"),       # `slow` has a BUFGCTRL there
+    ("[get_pins $bufg/I]]]", "[get_pins -quiet \"$bufg/I $bufg/I0\"]]]"),       # `five` has a BUFGCTRL there
     ("file mkdir $root/bitstreams\n", "foreach c [get_cells -hierarchical -filter {REF_NAME == GTPE2_CHANNEL}] { puts \"BUILD $c TXUSRCLK <- [get_cells -of_objects [get_pins -leaf -filter {DIRECTION == OUT} -of_objects [get_nets -of_objects [get_pins $c/TXUSRCLK]]]]\" }\nreport_io -file $bdir/io.rpt\nreport_drc -file $bdir/drc.rpt\nwrite_checkpoint -force $bdir/routed.dcp\nfile mkdir $root/out\n"),
     ("$root/bitstreams/$tag.bit\nfile copy", "$root/out/$tag.bit\nfile copy"),
     ("$root/bitstreams/$tag.hwh", "$root/out/$tag.hwh"),

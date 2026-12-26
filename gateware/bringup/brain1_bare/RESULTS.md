@@ -99,7 +99,7 @@ compares every copy bit for bit. Looks that found damage, of all looks:
 - **Against resets the gate alone suffices, and it is what the design has.** The hold would be a second cure for the same fault, in the wizard's own clock file. It is not in the design.
 - **How the gate gets there in time:** these resets are of the transmitters only. Such a request shuts the transmit memories 32 clocks before the
   reset, but the checkers' memories only when the PLL's lock falls, a few clocks after it (read from the source). That was soon enough in all
-  48576 resets. To shut both before the reset would be a small change and is not made.
+  48576 resets. Since that evening the source shuts both before the reset (`rtl/mem_gate.v`); that is simulated, not yet measured.
 
 **A reference that goes away unannounced does damage too, and the gate does not prevent it.** (`eco_reference.tcl`; the reference stopped for
 1 ms and started again, the checkers running, then a look at every copy.)
@@ -114,6 +114,8 @@ compares every copy bit for bit. Looks that found damage, of all looks:
   "reference lost", did show it, in the one time all of `STATUS` was read. The recovered clocks then ran on at about 30 MHz.
 - In that one time lane 1's receiver came back 0.3 % off frequency and stayed so until a reset.
 - So after any loss of the pod's clock: reset, and compare or load the patterns. `dctx.py start` and `place` compare them.
+- Since that evening the source shuts all four memories at "reference lost", or when a transmit clock loses its lock, and holds them shut until software has compared the copies. **Not measured.** It
+  helps only against what comes after the flag, and how soon the flag comes is not known. Section 7 has the runs that would tell.
 - This was the bench's own way of stopping a clock, not a synthesizer that re-locks.
 
 ## 3. Where a lane stands after a reset
@@ -234,9 +236,38 @@ was the word test's arithmetic of section 4. (The first run on the `five` build 
 test compared it with a frequency read while an earlier step's reset stopped the clock. It now reads both together.) The beat of the oscillators, recorded once more on it: 4910 edges, tag less beat 0.298
 eighths rms, 0.69 at most.
 
+## 7. The next session: runs for the bench build "BAR5"
+
+Not run. The build is `five`, made on 2026-12-25 at 22:02 from the changed gate (0x400 reads "BAR5"; md5 `0139df8ab4c8579c58d6d4f327d4543a`; WNS +0.113 ns, WHS +0.033 ns;
+its pins equal those of the `five` build that ran before: all 14 SFP lines inputs, three pads off). The simulated board has run each of these programs (`tb/try_places.py`; line 8's `bare_run.py` not in this round).
+"BAR4", an hour older, was never loaded and is replaced by it. Times: from the speeds of that evening's runs, loading included; lines 3 and 7 are computed. `ADDRESS` is the board's.
+
+| | Command (`run/run_from_pc.sh ADDRESS ...`) | What it answers | Time |
+|---|---|---|---|
+| 1 | `look` | supplies, FCLK0, who uses the board; loads nothing | seconds |
+| 2 | `N=50 ... places five` | `dctx.py start` still puts both patterns in place, 50 of 50; no loss noted falsely | 1.5 min |
+| 3 | `loss five` | one lost reference and one lost transmit clock, and what `dctx.py` says and refuses, command by command | 1.5 min |
+| 4 | `N=96 BURST=1 ... hold five` | the hold test's four rows, 96 looks each, the checkers locked before every look: damage must return without gate and hold (70 of 96 before), and be 0 of 96 in the three others | 4.5 min |
+| 5 | `N=48 BURST=20 ... hold five` | the same with 960 resets a row | 2.5 min |
+| 6 | `N=800 ... losses five` | 800 lost references with the gate and 800 without: how many do damage; how soon "reference lost", the MMCMs' locks and the mark come after the loss | 19 min, perhaps less |
+| 7 | **`N=40 ... silence five`** | **`dctx.py watch` at work as its own program while 40 clocks are lost: the reference for 1 ms, 100 ms and 1 s, lane 1's transmit clock for 1 ms, ten each. For how long no pattern was sent, by a counter in the FPGA (computed: 1.1 to 1.3 s for the short ones, 1.2 and 2.1 s for the others); whether the log's times agree; both checkers without an error afterwards; TX_EN as it was; the watcher ended by SIGTERM** | 2.5 min |
+| 8 | `SOAK=300 ... run five` | every step of the first run again, a soak of 5 min, and that neither mark ever came by itself | 6.5 min |
+| 9 | `back` | clears up | seconds |
+
+About 39 min, or 20 without line 6. Lines 2 to 5, 7 and 8 are needed before a bitstream for the pod; line 6 decides what the new gate is worth.
+In line 7 a loss may damage a pattern (1 in 100 did without the gate, 1 in 416 with the older one): then the watcher gives up, as it should, the program writes the patterns again and says "info", not "FAIL".
+
+**How to read line 6** (computed, binomial). Before, 7 of 416 without the gate and 1 of 416 with the old one.
+
+- With the gate, 3 or fewer of 800 rule out 1 in 100 (chance below 5 in 100 at that rate); 1 or none rule it out at 99 %. None of 800 means below 0.37 % (95 %).
+- If the true rate is 1 in 416, as the one case suggests, 800 losses give 3 or fewer in 87 of 100 such runs. With 400 only 0 would do, which comes in 38 of 100.
+- Without the gate about 13 of 800 are expected. If fewer than 5 come, this build is too tame to judge the gate by it.
+- The mark follows the first of "reference lost" and a transmit MMCM's lost lock. If it comes later than some microseconds after the loss, the gate can stop little, and what remains is the comparison in `start`.
+
 ## Never tested
 
 - Anything with a pod: a 117.1875 MHz reference at the transceivers' own pins; a real flip-flop in the loop; the eye search; P2C_CLK at its pins; the S lines' wiring; I2C with the pMCU; a real PPS.
 - The shipped bitstream `bitstreams/dctx_3g75.bit`, on any board. It is older than the two repairs and the turned patterns.
+- The gate that shuts all memories before a transmitter reset, at "reference lost" and at a transmit clock's lost lock, and what `dctx.py` does about it, `watch` above all: simulated only (section 7 has the runs).
 - A pod's synthesizer that re-locks or loses power while the design runs. The bench only stopped and started its own reference (section 2).
 - Other Brain-1s, other temperatures.

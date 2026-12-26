@@ -19,6 +19,7 @@
     python3 dctx.py pod heaters on             # the heaters (pod setpoint 65 first; off again: pod heaters off)
     python3 dctx.py pod atten both 0           # the attenuators, 0-31.75 dB in 0.25 dB steps (A, B or both)
     python3 dctx.py info --pod                 # the FPGA's status and the pod's
+    python3 dctx.py watch --log watch.log      # stays: does what `start` does whenever a clock was lost, and logs it
 
 Runs on the stock Opal Kelly image (Python 3.5, numpy), so no f-strings. It
 talks to the register file through /dev/mem at 0x43C0_0000. The register map
@@ -31,9 +32,11 @@ register offsets.
 from __future__ import print_function
 
 import argparse
+import datetime
 import glob
 import json
 import os
+import signal
 import struct
 import sys
 import time
@@ -46,6 +49,10 @@ try:
     import numpy as np
 except ImportError:
     np = None
+try:
+    import fcntl
+except ImportError:            # then nothing keeps two of these programs apart (OnlyOne)
+    fcntl = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -60,6 +67,15 @@ WORD_HZ = 187500000.0          # transmit word clock at 3.75 Gb/s / 20
 
 # ---- global registers
 ID, INFO, CTRL, STATUS, IO_CTRL, ALERT_COUNT = 0x000, 0x004, 0x008, 0x00C, 0x010, 0x014
+# the pattern memories after a clock that was lost (rtl/mem_gate.v): shut until a transmitter reset and this program's word that it has
+# compared the copies
+ST_REF_AWAY = 1 << 1           # STATUS: the transceivers' PLL misses its reference now
+ST_P2C = 1 << 2                # P2C_CLK's MMCM is locked
+ST_LOST_REF = 1 << 11          # the reference went away while the memories were in use; they are shut
+ST_LOST_NO_RESET = 1 << 12     # ... and the transmitters have not been reset since
+ST_LOST_TX = 1 << 13           # a transmit clock lost its lock while they were in use; alone: the reference did not go away
+ST_LOST = ST_LOST_REF | ST_LOST_TX
+CTRL_COMPARED = 1 << 8         # CTRL, W1 (reads 0): forget ST_LOST; without that reset it does nothing
 # IO_CTRL's bits (rtl/dctx_top.v). Every writer changes only its own bits (io_ctrl_update, a read-modify-write), so
 # `txen` and eye_search.py keep the RX mode and the LNAs, and `rxsel` and `gnss` keep TX_EN.  The S lines named here
 # are RC3's (netlist rc3_9; RC2.1 had TX_EN on S0, RX_SEL on S2, GNSS_EN on S3: docs/INTERFACES.md section 1).
@@ -91,6 +107,7 @@ METER_PPM = 150                # further off their ratio, FCLK0 or P2C_CLK is no
 METER_SLIPS = 64               # FCLK0 samples slipped in one measurement: error about 2 ns / 64
 METER_SLIPS_MIN = 16           # accepted when the time is over: 0.13 ns, half a bit
 PLACES_FILE = os.environ.get("DCTX_PLACES", os.path.join(HERE, "dctx_places.json"))
+LOCK_FILE = os.environ.get("DCTX_LOCK", "/tmp/dctx.lock")
 REFMON_HZ = 125e6              # the drone's LBE-1421 (2026-12-01); a lab reference may be 10 MHz: refmon_nominal()
 REFMON_NOMINALS = (125e6, 10e6)
 
@@ -473,6 +490,10 @@ class PlaceError(Exception):
     """The patterns could not be put in their place, or the check says that they are not there."""
 
 
+class CopiesDiffer(PlaceError):
+    """A pattern that plays is damaged. No reset mends that."""
+
+
 def can_place(regs):
     return regs.rd(INFO) >> 24 >= 3
 
@@ -487,9 +508,67 @@ def places_text(regs):
     if not can_place(regs):
         return "places unknown (this bitstream cannot measure them; they change at every transmitter reset)"
     t = known_turns(regs)
+    if loss_text(regs):
+        return "PLACES UNKNOWN, AND NO PATTERN IS SENT: %s (`dctx.py info`)" % loss_name(regs.rd(STATUS))
     if t is None:
         return "PLACES UNKNOWN since the last transmitter reset: `dctx.py start`, or `place`"
     return "in its place on both lanes (turned by %d and %d bits)" % tuple(signed(x, dp.BITS) for x in t)
+
+
+def loss_name(st):
+    """The two marks apart. A reference that goes away usually takes the transmit clocks' locks with it, so it is named first."""
+    return "the reference went away" if st & ST_LOST_REF else "a transmit clock lost its lock"
+
+
+def loss_text(regs):
+    """None, or what is known of a clock that was lost. Whether that damaged a pattern is not known: only a comparison tells."""
+    st = regs.rd(STATUS)
+    if not st & ST_LOST:
+        return None
+    return "%s. A pattern may be damaged. %s" % (
+        "the reference WENT AWAY and is still away. All pattern memories are shut" if st & ST_REF_AWAY else
+        "%s. All pattern memories are shut, and each lane sends one word over and over"
+        % ("the reference WENT AWAY and came back" if st & ST_LOST_REF else "a transmit clock LOST ITS LOCK while the reference was there"),
+        "`dctx.py start` resets, compares the patterns and opens the memories" if st & ST_LOST_NO_RESET else
+        "The transmitters were reset since: `dctx.py place` compares the patterns and opens the memories")
+
+
+def compare_copies(regs):
+    """Read every copy of every pattern and compare: turned or not, they must hold the same. Returns the patterns as they were loaded,
+    {(pattern, bank): bits}, and the names of those that differ and do not play; PlaceError when one that plays differs.
+    It is not known which copy is wrong."""
+    pats, bad = {}, []
+    s = pat_setting(regs)
+    for pattern, bank, ref_copy, others in ((0, 0, 2, (3, 0, 1)), (0, 1, 2, (3, 0, 1)), (1, 0, 3, (1,)), (1, 1, 3, (1,))):
+        p = read_copy(regs, ref_copy, pattern, bank)
+        if any((p + p).find(read_copy(regs, c, pattern, bank)) < 0 for c in others):
+            if bank == s["bank%d" % pattern]:
+                raise CopiesDiffer("the copies of pattern %d, bank %d, differ: load that pattern again%s"
+                                 % (pattern, bank, ", then `dctx.py place`" if loss_text(regs) else ""))
+            bad.append("pattern %d, bank %d" % (pattern, bank))
+            continue
+        pats[pattern, bank] = p
+    return pats, bad
+
+
+def open_after_loss(regs):
+    """To be called when the copies have been compared: the memories that a lost clock shut open again. Nothing to do without one.
+    regs.opened is when that was (now())."""
+    st = regs.rd(STATUS)
+    if not st & ST_LOST:
+        return
+    if st & ST_LOST_NO_RESET:
+        raise PlaceError("%s and the transmitters have not been reset since: `dctx.py start`" % loss_name(st))
+    regs.wr(CTRL, (regs.rd(CTRL) & ~3) | CTRL_COMPARED)
+    regs.opened = now()
+    time.sleep(0.001)
+    if regs.rd(STATUS) & (ST_LOST | ST_REF_AWAY):
+        raise PlaceError("the reference is away, or a transmit clock is not ready: the pattern memories stay shut")
+
+
+def now():
+    """Seconds that no correction of the system's clock moves."""
+    return getattr(time, "monotonic", time.time)()
 
 
 def signed(x, mod):
@@ -597,6 +676,8 @@ def place_patterns(regs, lanes, restart=True):
     was loaded. Returns the line that says what was done; PlaceError when anything is not as it should be."""
     if not can_place(regs):
         raise PlaceError("this bitstream is version %d and cannot measure the lanes' places (3 can)" % (regs.rd(INFO) >> 24))
+    if regs.rd(STATUS) & ST_LOST_NO_RESET:
+        raise PlaceError("%s and the transmitters have not been reset since: `dctx.py start`" % loss_name(regs.rd(STATUS)))
     if restart:
         regs.wr(PAT_CTRL, (regs.rd(PAT_CTRL) & 7) | PAT_RESTART_FRAME)
         time.sleep(0.01)
@@ -619,21 +700,16 @@ def place_patterns(regs, lanes, restart=True):
             raise PlaceError("lane %d starts %.1f bits off every one of its places as %s has them for this build: another "
                              "board, or a line of that file to be taken out" % (n, abs(off - steps * STEP_BITS), PLACES_FILE))
         turns.append((ref["trim"][n] - steps * STEP_BITS) % dp.BITS)
-    pats, bad = {}, []
     s = pat_setting(regs)
-    for pattern, bank, ref_copy, others in ((0, 0, 2, (3, 0, 1)), (0, 1, 2, (3, 0, 1)), (1, 0, 3, (1,)), (1, 1, 3, (1,))):
-        p = pats[pattern, bank] = read_copy(regs, ref_copy, pattern, bank)
-        # every copy must hold the same pattern, turned or not: else one is damaged, and it is not known which
-        if any((p + p).find(read_copy(regs, c, pattern, bank)) < 0 for c in others):
-            if bank == s["bank%d" % pattern]:
-                raise PlaceError("the copies of pattern %d, bank %d, differ: load that pattern again" % (pattern, bank))
-            bad.append("pattern %d, bank %d" % (pattern, bank))
-            continue
+    pats, bad = compare_copies(regs)
+    for (pattern, bank), p in sorted(pats.items()):
         for n in ((0, 1) if pattern == 0 else (1,)):
             want = dp.turn(p, turns[n])
             write_copies(regs, pattern, bank, 15 & ~(1 << n), dp.pack(want))
             if read_copy(regs, n, pattern, bank) != want:
                 raise PlaceError("lane %d's copy of pattern %d, bank %d, does not read back as written" % (n, pattern, bank))
+    lost = regs.rd(STATUS)
+    open_after_loss(regs)
     regs.wr(PLACE, PLACE_OK | (turns[1] << 16) | turns[0])
     try:
         now, echo = echo_starts(regs, lanes)
@@ -661,6 +737,8 @@ def place_patterns(regs, lanes, restart=True):
         % (tuple(signed(t, dp.BITS) for t in turns) + tuple(off))
     if bad:
         line += ". The copies of %s, which does not play, differ: load it before you switch to it" % " and of ".join(bad)
+    if lost & ST_LOST:
+        line += ". Before, %s: every pattern that plays compared equal, and the memories are open again" % loss_name(lost)
     if new:
         book[key] = ref
         try:
@@ -672,14 +750,32 @@ def place_patterns(regs, lanes, restart=True):
     return line
 
 
+def restart_unplaced(regs):
+    """Both patterns from word 0, wherever the reset left the word clocks; after a lost clock the copies are compared first. Returns
+    what the comparison said, or None when none was needed."""
+    st = regs.rd(STATUS)
+    regs.wr(PAT_CTRL, (regs.rd(PAT_CTRL) & 7) | PAT_RESTART)
+    time.sleep(0.01)
+    if not st & ST_LOST:
+        return None
+    bad = compare_copies(regs)[1]
+    open_after_loss(regs)
+    return "before, %s: every pattern that plays compared equal, and the memories are open again%s" % (
+        loss_name(st), ". The copies of %s differ" % " and of ".join(bad) if bad else "")
+
+
 def after_tx_reset(regs, lanes, ok, unplaced=False):
     """What every command does that has reset the transmitters. Ends the program when the patterns are not in their place."""
     if not ok:
         print("pattern start : PLACES UNKNOWN: the transceivers' reset did not finish")
         return False
     if unplaced or not can_place(regs):
-        regs.wr(PAT_CTRL, (regs.rd(PAT_CTRL) & 7) | PAT_RESTART)       # both lanes at word 0
-        time.sleep(0.01)
+        try:
+            line = restart_unplaced(regs)
+        except PlaceError as e:
+            raise SystemExit("patterns      : THE MEMORIES STAY SHUT: %s" % e)
+        if line:
+            print("patterns      : " + line)
         print("pattern start : " + places_text(regs))
         return True
     try:
@@ -767,6 +863,8 @@ def cmd_info(regs, lanes, args):
     print("GTP PLL0      : %s%s;  TX MMCMs locked: lane 0 %d, lane 1 %d"
           % ("LOCKED" if st & 1 else "not locked", ", REFCLK LOST" if st & 2 else "",
              (st >> 8) & 1, (st >> 9) & 1))
+    if loss_text(regs):
+        print("clock loss    : " + loss_text(regs))
     p2c = regs.freq(FREQ_P2C)
     print("P2C_CLK       : %s, %.4f MHz [expect 117.1875]"
           % ("MMCM locked" if st & 4 else "MMCM NOT LOCKED (no P2C_CLK?)", p2c / 1e6))
@@ -877,18 +975,206 @@ def set_pod_polarity(lanes):
         l.gt(**POD_POLARITY)
 
 
-def cmd_start(regs, lanes, args):
-    set_pod_polarity(lanes)
-    ok = soft_reset(regs, lanes)
-    print("soft reset    : %s" % ("transceivers ready" if ok else "TIMEOUT waiting for the reset FSMs"))
-    after_tx_reset(regs, lanes, ok, getattr(args, "unplaced", False))
+def checkers_anew(lanes):
     for l in lanes:
         l.lb_relock()
     time.sleep(0.05)
     for l in lanes:
         l.lb_clear()
+
+
+def cmd_start(regs, lanes, args):
+    set_pod_polarity(lanes)
+    ok = soft_reset(regs, lanes)
+    print("soft reset    : %s" % ("transceivers ready" if ok else "TIMEOUT waiting for the reset FSMs"))
+    after_tx_reset(regs, lanes, ok, getattr(args, "unplaced", False))
+    checkers_anew(lanes)
     cmd_info(regs, lanes, args)
     return 0 if ok else 1
+
+
+# --------------------------------------------------------------------- one program at a time, and the one that watches
+class OnlyOne(object):
+    """Held by every command that resets a transceiver or writes a pattern (LOCK_FILE), so that `watch` and a command by hand never do
+    it at the same time. wait: seconds to wait for another program, which then is told to stop first."""
+
+    def __init__(self, wait=0.0, name=""):
+        self.wait, self.path, self.fh = wait, LOCK_FILE + name, None
+
+    def take(self):
+        if fcntl is None:
+            return True
+        fh, t0 = open(self.path, "a"), now()
+        while True:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.fh = fh
+                return True
+            except (IOError, OSError):
+                if now() - t0 >= self.wait:
+                    fh.close()
+                    return False
+                time.sleep(0.05)
+
+    def give(self):
+        if self.fh:
+            self.fh.close()             # and the lock with it
+        self.fh = None
+
+    def __enter__(self):
+        if not self.take():
+            raise SystemExit("another program (dctx.py or eye_search.py) has had the transceivers for %.0f s: let it finish, or end it" % self.wait)
+        return self
+
+    def __exit__(self, *exc):
+        self.give()
+
+
+class Watch(object):
+    """`dctx.py watch`: looks at STATUS every `every` seconds. After a lost clock the memories are shut and no pattern is sent. This waits
+    until the reference has been back for `steady` seconds, does what `start` does, with the banks, the loopback, the polarity, and
+    the swing as they are in the registers, and writes one line. It never writes IO_CTRL: TX_EN's request stays what it was.
+    After `tries` failures it gives up (run() returns 3). A loss during a try is not a failure of it."""
+
+    def __init__(self, regs, lanes, every=0.2, steady=0.25, tries=5, unplaced=False, log=None):
+        self.regs, self.lanes, self.every, self.steady, self.tries = regs, lanes, every, steady, tries
+        self.unplaced, self.log, self.stop = unplaced, log, None
+
+    def say(self, text):
+        """One line: UTC as this system has it, and the time since its start, for a board whose clock nobody has set."""
+        try:
+            with open("/proc/uptime") as fh:
+                up = fh.read().split()[0]
+        except (IOError, OSError):
+            up = "?"
+        line = "%s  up %s s  %s" % (datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), up, text)
+        for write in (lambda: print(line), sys.stdout.flush, self.keep(line)):
+            try:
+                write()
+            except (IOError, OSError, ValueError):      # a full disk or a closed terminal must not end the watch
+                pass
+
+    def keep(self, line):
+        def write():
+            if self.log:
+                with open(self.log, "a") as fh:
+                    fh.write(line + "\n")
+        return write
+
+    def run(self):
+        io = self.regs.rd(IO_CTRL)
+        self.say("watching, every %g s; TX_EN is requested %s and stays so; pattern start: %s" % (
+            self.every, "on" if io & IO_TX_EN else "off", places_text(self.regs)))
+        well, known, since = None, known_turns(self.regs) is not None, None        # when all was last seen well
+        while not self.stop:
+            t = now()
+            if self.regs.rd(STATUS) & ST_LOST:
+                if not self.recover(well, t):
+                    return 3
+                well, known, since = None, known_turns(self.regs) is not None, None
+                continue
+            well = t
+            # the places can go without a loss: P2C_CLK's MMCM alone, or somebody's reset. The patterns play on, so nothing is done
+            if known_turns(self.regs) is not None:
+                known, since = True, None
+            elif known:
+                since = t if since is None else since
+                if t - since > 2:
+                    self.say("PLACES UNKNOWN, and no clock loss is noted: P2C_CLK's MMCM lost its lock, or somebody reset a transmitter. The patterns "
+                             "play on, where is not known. Nothing done: `dctx.py start`")
+                    known = False
+            time.sleep(self.every)
+        self.say("stopped by %s%s" % (self.stop, "; NO PATTERN IS SENT: `dctx.py start`" if self.regs.rd(STATUS) & ST_LOST else ""))
+        return 0
+
+    def ready(self, st):
+        return not st & ST_REF_AWAY and (self.unplaced or bool(st & ST_P2C))
+
+    def recover(self, well, seen):
+        """From a loss seen at `seen` until the patterns play again (True, also when somebody else did it or a signal came) or the last try
+        failed (False). `well`: when all was last seen well, None when this program found the loss as it began."""
+        regs, failed, again, tell, since, first = self.regs, 0, 0, 10.0, None, True
+        name = loss_name(regs.rd(STATUS))
+        while not self.stop:
+            t, st = now(), regs.rd(STATUS)
+            if st & ST_LOST_REF:
+                name = loss_name(st)
+            if not st & ST_LOST and (first or known_turns(regs) is not None):
+                self.say("%s: somebody else has started the patterns again; no pattern for %s" % (name.upper(), self.span(well, seen, t)))
+                return True
+            since = (t if since is None else since) if self.ready(st) else None
+            if since is None or t - since < self.steady:
+                if t - seen > tell:
+                    self.say("%s: %s, no pattern for %.0f s so far" % (name.upper(), "it is there now" if since is not None else "still waiting for %s" % (
+                        "the reference" if st & ST_REF_AWAY else "P2C_CLK"), t - seen))
+                    tell *= 10
+                time.sleep(min(self.every, 0.02))
+                continue
+            only = OnlyOne()
+            if not only.take():                         # a command by hand is at work: it may do all of this itself
+                time.sleep(min(self.every, 0.05))
+                continue
+            first, since = False, None
+            try:
+                line = self.once()
+            except PlaceError as e:
+                st = regs.rd(STATUS)
+                if st & (ST_REF_AWAY | ST_LOST_NO_RESET):
+                    again += 1                          # lost again meanwhile: wait anew
+                    continue
+                failed += 1
+                if failed >= self.tries or isinstance(e, CopiesDiffer):
+                    self.give_up(name, failed, seen, e)
+                    return False
+                continue
+            finally:
+                only.give()
+            self.say("%s: no pattern for %s; %s; try %d%s" % (name.upper(), self.span(well, seen, regs.opened), line, failed + 1,
+                                                             ", and lost %d more times meanwhile" % again if again else ""))
+            return True
+        return True
+
+    def once(self):
+        if not soft_reset(self.regs, self.lanes):
+            raise PlaceError("the transceivers' reset did not finish")
+        self.regs.opened = now()
+        line = restart_unplaced(self.regs) if self.unplaced else place_patterns(self.regs, self.lanes)
+        checkers_anew(self.lanes)
+        return line
+
+    @staticmethod
+    def span(well, seen, end):
+        """How long no pattern was sent: the loss came between the last good look and the one that saw it."""
+        return "more than %.2f s" % (end - seen) if well is None else "%.2f to %.2f s" % (end - seen, end - well)
+
+    def give_up(self, name, failed, seen, e):
+        """No pattern is better than one at an unknown place: if the last try had opened the memories, the transmitters are held in reset."""
+        held = ""
+        if not self.unplaced and not self.regs.rd(STATUS) & ST_LOST:
+            self.regs.wr(CTRL, self.regs.rd(CTRL) & ~3 | 1)
+            held = ", the transmitters are held in reset"
+        self.say("GAVE UP after %d tr%s: %s; %s. NO PATTERN IS SENT since %.1f s%s. `dctx.py start` when that is mended, then `watch` again"
+                 % (failed, "y" if failed == 1 else "ies", name, e, now() - seen, held))
+
+
+def cmd_watch(regs, lanes, args):
+    if not can_place(regs):
+        raise SystemExit("this bitstream is version %d: it does not notice a lost clock (3 does)" % (regs.rd(INFO) >> 24))
+    w = Watch(regs, lanes, args.every, args.steady, args.tries, args.unplaced, args.log)
+
+    def end(number, frame):
+        w.stop = {signal.SIGINT: "SIGINT", signal.SIGTERM: "SIGTERM"}.get(number, "signal %d" % number)
+    signal.signal(signal.SIGINT, end)               # a try that has begun is finished first: a few seconds at most
+    signal.signal(signal.SIGTERM, end)
+    if hasattr(signal, "SIGHUP") and signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:
+        signal.signal(signal.SIGHUP, end)
+    one = OnlyOne(name=".watch")
+    if not one.take():
+        raise SystemExit("another `dctx.py watch` is running")
+    try:
+        return w.run()
+    finally:
+        one.give()
 
 
 def cmd_reset(regs, lanes, args):
@@ -1373,6 +1659,14 @@ def main():
     p.add_argument("--show", action="store_true", help="only say where they are")
     p.set_defaults(fn=cmd_place)
 
+    p = sub.add_parser("watch", help="stays, and after every lost clock does what `start` does; one line an event; SIGINT or SIGTERM ends it")
+    p.add_argument("--every", type=float, default=0.2, help="s between two looks at STATUS")
+    p.add_argument("--steady", type=float, default=0.25, help="s that the reference must have been back")
+    p.add_argument("--tries", type=int, default=5, help="failed tries after which it gives up (exit code 3)")
+    p.add_argument("--unplaced", action="store_true", help="leave the patterns wherever the reset put them")
+    p.add_argument("--log", help="append the lines to this file too")
+    p.set_defaults(fn=cmd_watch)
+
     p = sub.add_parser("pattern", help="load FILE | prbs | share on|off | status")
     p.add_argument("action", choices=["load", "prbs", "share", "status"])
     p.add_argument("arg", nargs="?", help="pattern file (load) or on/off (share)")
@@ -1477,7 +1771,12 @@ def main():
         regs, lanes = open_design(args)
     else:                              # the pod's I2C only: no access to the fabric, no preflight
         regs, lanes = None, None
-    sys.exit(args.fn(regs, lanes, args) or 0)
+    if args.fn in (cmd_start, cmd_reset, cmd_place, cmd_pattern, cmd_loopmode, cmd_rxsel, cmd_eyescan):
+        with OnlyOne(wait=10.0):
+            rc = args.fn(regs, lanes, args)
+    else:
+        rc = args.fn(regs, lanes, args)
+    sys.exit(rc or 0)
 
 
 if __name__ == "__main__":
