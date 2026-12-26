@@ -42,6 +42,7 @@ Each fault is chosen from the board's own data, so the tool runs unchanged on bo
                 SMA in gen/rf_launch.LAUNCH_SMAS ("the ring is back");
   paste_check   (2026-12-24) paste is flashed on the first front pad of the first part that is not fitted;
   order_notes   (2026-12-24) the PCB Remark of the notes in mfg/release/ is made 201 characters long;
+  lands_check   (2026-12-26) the pad of the first shield clip gets its width and height exchanged, the fault that the gate was made for;
   stock_check   (2026-12-24) a BOM line gets the code of a part of which JLCPCB has none;
   pair_skew     (make_release's skew_gate, sim/pair_skew.py --gate, proved beside GATES under this name) the longest
                 segment of the P leg's first net of the first pair in PAIRS_BY_BOARD is bent ZIG_MM out at its middle;
@@ -810,6 +811,27 @@ def fault_order_notes(copy, ov, ctx):
                 change="PCB Remark: %s... replaced by 201 letters" % m.group(1)[:40])
 
 
+def fault_lands_check(copy, ov, ctx):
+    """The pad of one shield clip with its width and height exchanged: the pads of an oscillator stood so on another board through fifteen releases,
+    because JLCPCB has no drawing of the part (2026-12-26)."""
+    path = os.path.join(copy, ctx["pcb"])
+    text = open(path, encoding="utf-8").read()
+    m = re.search(r'\n\t\(footprint "[^"]*Harwin_S0911-46R"(.*?)\n\t\)', text, re.S)
+    if not m:
+        raise RuntimeError("no Harwin_S0911-46R clip on the board")
+    ref = re.search(r'\(property "Reference" "([^"]+)"', m.group(1)).group(1)
+    pad = re.search(r'\(pad "1".*?\(size ([\d.]+) ([\d.]+)\)', m.group(1), re.S)
+    if pad.group(1) == pad.group(2):
+        raise RuntimeError("the clip's pad is square: turning it is no fault")
+    new = text[:m.start(1) + pad.start(1)] + "%s %s" % (pad.group(2), pad.group(1)) + text[m.start(1) + pad.end(2):]
+
+    def named(out):
+        return [l for l in out.splitlines() if l.startswith("FAIL") and ref in l and "TURNED BY 90 DEGREES" in l], \
+               [l for l in out.splitlines() if l.startswith("lands_check:")]
+    return dict(file=ctx["pcb"], new=new, named=named, fault="the pad of clip %s turned by 90 degrees" % ref,
+                change="%s pad 1: size %s x %s written as %s x %s" % (ref, pad.group(1), pad.group(2), pad.group(2), pad.group(1)))
+
+
 def fault_stock_check(copy, ov, ctx):
     """A line of the BOM under a code JLCPCB has none of (a consigned part's, whose stock is 0)."""
     got = in_copy(copy, """
@@ -880,7 +902,7 @@ def fault_pair_skew(copy, ov, ctx):
 FAULTS = {"pcb_check": fault_pcb_check, "label_check": fault_label_check, "net_check": fault_net_check,
           "pin_audit": fault_pin_audit, "doc_check": fault_doc_check, "detour_check": fault_detour_check,
           "launch_check": fault_launch_check, "pair_skew": fault_pair_skew, "paste_check": fault_paste_check,
-          "order_notes": fault_order_notes, "stock_check": fault_stock_check,
+          "order_notes": fault_order_notes, "stock_check": fault_stock_check, "lands_check": fault_lands_check,
           "under_metal": fault_under_metal, "plug_check": fault_plug_check}
 
 

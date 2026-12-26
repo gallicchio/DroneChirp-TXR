@@ -474,6 +474,42 @@
     "control_exit": 0
    },
    "ok": true
+  },
+  "lands_check": {
+   "gate": "lands_check",
+   "command": "mfg/lands_check.py mfg/release/FOOTPRINT_CHECK.txt",
+   "checker": "mfg/lands_check.py",
+   "checker_md5": "c3f04f8a4c3ec5059895f1a6a099fe0a",
+   "inputs_md5": {},
+   "when": "2026-12-26 11:35:07",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "a66364d76c1b31091885fb3f4e812636",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "lands_check: every footprint compared with its part; 995 footprints placed, compared by: maker's terminals 38, JLCPCB's drawing 916, nothing soldered 41",
+    "seconds": 2.4
+   },
+   "build_inputs": [],
+   "fault": "the pad of clip SH725 turned by 90 degrees",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "SH725 pad 1: size 2.3 x 1.2 written as 1.2 x 2.3",
+   "broken": {
+    "exit": 1,
+    "last": "lands_check: 1 faults",
+    "seconds": 1.8,
+    "named": [
+     "FAIL  Harwin_S0911-46R (SH725): on its pad lies only 52 % of terminal 1; with every pad's width and height exchanged it would fit: the pads are TURNED BY 90 DEGREES [Harwin S0911-46R sheet 2: a T-shaped base inside 2.30 x 1.20; the whole rectangle is asked ...]"
+    ],
+    "context": [
+     "lands_check: 1 faults"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -490,9 +526,10 @@
   "launch_check",
   "paste_check",
   "order_notes",
+  "lands_check",
   "stock_check",
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-25 16:27:30"
+ "updated": "2026-12-26 11:35:12"
 }

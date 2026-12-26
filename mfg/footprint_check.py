@@ -393,8 +393,7 @@ def land_pattern(code, refresh=False):
         # A pad.  c_padhole gives the drill; r="0" means there is not one.
         h = re.search(r"<circle[^>]*c_padhole=\"1\"[^>]*r=\"([\d.]+)\"",
                       body[m.end():m.end() + 800])
-        # some of their connectors number the pins P1, P2 ... where KiCad has 1, 2 (the RJ45 C54408, 2026-12-24)
-        pads.append(dict(number=re.sub(r"^P(?=\d+$)", "", a.get("number", "")),
+        pads.append(dict(number=a.get("number", ""),
                          layer=int(a.get("layerid") or 0),
                          plated=a.get("plated", "Y") == "Y",
                          x=x, y=y,
@@ -403,6 +402,11 @@ def land_pattern(code, refresh=False):
                          rot=float(a.get("c_rotation") or 0),
                          shape=a.get("c_shape", "?"),
                          drill=2 * float(h.group(1)) * UNIT if h else 0.0))
+    # some of their connectors number the pins P1, P2 ... where KiCad has 1, 2 (the RJ45 C54408, 2026-12-24); but P1 to P20 is also a
+    # row of a ball grid, which has other rows of one letter: its 20 balls lost their P until 2026-12-26 (the FPGA, C1552161)
+    if not any(re.fullmatch(r"[A-OQ-Z]\d+", p["number"]) for p in pads):
+        for p in pads:
+            p["number"] = re.sub(r"^P(?=\d+$)", "", p["number"])
     return dict(package=pkg.group(1) if pkg else "?", origin=(ox, oy),
                 pads=pads, holes=holes), ts
 

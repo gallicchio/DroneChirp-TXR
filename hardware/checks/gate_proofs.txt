@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-25 16:27:30)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-26 11:35:12)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -144,6 +144,19 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    broken:   exit 1, 0 s: FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24
    names it: FAIL  PCB Remark has 201 characters, the box takes 200: it would be cut after "...xxxxxxxxxxxxxxxxxxxxxxxxx"
    context:  FABRICATION_NOTES.txt: 1 faults against JLCPCB's form of 2026-12-24
+   restored: md5 matches the original; control again exit 0
+
+== lands_check: PROVED
+   command:  python3 mfg/lands_check.py mfg/release/FOOTPRINT_CHECK.txt
+   checker:  mfg/lands_check.py md5 c3f04f8a4c3ec5059895f1a6a099fe0a; no config
+   when:     2026-12-26 11:35:07; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 2 s: lands_check: every footprint compared with its part; 995 footprints placed, compared by: maker's terminals 38, JLCPCB's drawing 916, nothing soldered 41
+   fault:    the pad of clip SH725 turned by 90 degrees
+   file:     hardware/DroneChirp-TXR.kicad_pcb
+   change:   SH725 pad 1: size 2.3 x 1.2 written as 1.2 x 2.3
+   broken:   exit 1, 2 s: lands_check: 1 faults
+   names it: FAIL  Harwin_S0911-46R (SH725): on its pad lies only 52 % of terminal 1; with every pad's width and height exchanged it would fit: the pads are TURNED BY 90 DEGREES [Harwin S0911-46R sheet 2: a T-shaped base inside 2.30 x 1.20; the whole rectangle is asked ...]
+   context:  lands_check: 1 faults
    restored: md5 matches the original; control again exit 0
 
 == stock_check: PROVED

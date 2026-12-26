@@ -396,6 +396,8 @@ GATES = [
      "solder paste is plotted once on every opening of a fitted part and on nothing else"),
     ("order_notes", "notes", ["tools/check_order_notes.py", "<release>/FABRICATION_NOTES.txt"],
      "FABRICATION_NOTES.txt follows JLCPCB's order form line by line, and each remark fits its box"),
+    ("lands_check", "notes", ["mfg/lands_check.py", "<release>/FOOTPRINT_CHECK.txt"],
+     "every footprint on the board was compared with its part: with JLCPCB's drawing, or with its maker's outline where they have none"),
     ("stock_check", "notes", ["mfg/stock_check.py", "--release", "<release>", "--out", "<release>/PARTS_STOCK.md"],
      "every BOM line is on JLCPCB's shelf now, asked within the hour, or is consigned, or has a plan"),
 ]

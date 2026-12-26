@@ -13233,3 +13233,20 @@ thing to watch, under a stopping rule.
 > "I would not order this" was more like I'm holding off on ordering any DroneChirp stuff until I've tested the RabbitEars and maybe even the ECP5-white-rabbit board.
 
 - Recorded in CLAUDE.md and docs/TIMING_LINK_OPTIONS.md 8.1: no DroneChirp order of any kind, rev A of the ECP5 board included, until RabbitEars is tested, and perhaps the White Rabbit node too.
+
+## 2026-12-26 11:18 - Owner prompt (logged from ECP5-white-rabbit)
+> If there is another agent working on these, that agent should do this check. Otherwise you do this check. You can modify the projects that no other agent claims.
+
+"This check": every footprint that nothing had yet compared with its part. On ECP5-white-rabbit an oscillator that JLCPCB has no drawing of had its pads turned by 90 degrees through
+fifteen releases. big-plans, which holds the two DroneChirp boards, gave the check to the ECP5-white-rabbit session.
+
+- **No land is wrong.** 995 footprints are placed: 916 compared with JLCPCB's drawing, 38 with their maker's outline drawing, 41 have nothing soldered to them (test points, stubs, screws).
+- Held against the maker's outline: the PE42540 switches, the LTC6957 (MSOP-12), the PGA-103+ (SOT-89-3), the Samtec QTH-020 on the back, the Harwin clips and cans, the 1206 fuse and the Tag-Connect.
+- **A new gate, `mfg/lands_check.py`,** asks this at every release, from every footprint on the board, so none is passed over; it also asks that each shield clip stands on its can's wall and along it.
+  Its proof turns a clip's pad by 90 degrees, and the gate names it. `tools/check_lands.py` is ai-pcb-design's tool.
+- Weaker than the rest: Mini-Circuits' own outline of the PGA-103+ (DF782) could not be had, so the common SOT-89 outline stands for it; those amplifiers are not fitted.
+- **Parts that JLCPCB's library numbers unlike ours** (the report says to look at the nets) were laid beside their sheets: the coaxial jacks have the signal on the centre and ground on the legs, the
+  LFCG filters their signals at the package's two ends (Mini-Circuits' 8 and 4), the LFCV-1450+ on 1 and 3. All are right.
+- **A slip mended in `mfg/footprint_check.py`:** it took the P from the pad names P1 to P20 of a ball grid, as it must for one Ethernet jack, and so read a right ball grid as wrong. It is
+  the same file on both boards; of this board's 227 cached drawings none reads differently.
+- RC3.2 stays the release to order; its files are as they were. RC3 was not touched. No release was remade, nothing was ordered, and the board stays on hold.
