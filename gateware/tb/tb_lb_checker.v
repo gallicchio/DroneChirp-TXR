@@ -41,7 +41,7 @@ module tb_lb_checker;
     pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (.ren(1'b1), .wclk(cfg_clk), .we(we), .waddr(waddr), .wdata(wdata),
         .rclk(tx_clk), .raddr(raddr[9:0]), .rdata(rdata));
     pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(0), .MASTER(1)) u_play (
-        .clk(tx_clk), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog),
+        .clk(tx_clk), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog), .frame_tog(1'b0),
         .arm_cfg(), .arm_tog(), .m_arm_cfg(3'b000), .m_arm_tog(1'b0),
         .raddr(raddr), .rdata(rdata), .txdata(txdata),
         .act_cfg(act_cfg), .tx_idx(tx_idx), .tx_bank(tx_bank), .tx_pat(tx_pat), .tx_cnt(tx_cnt),

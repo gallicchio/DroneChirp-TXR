@@ -48,6 +48,20 @@ def pack(bits):
     return words
 
 
+def turn(bits, n):
+    """The same endless pattern with its bit 0 at place n of the memory instead of place 0."""
+    n %= len(bits)
+    return bits[-n:] + bits[:-n] if n else bits
+
+
+def period(bits):
+    """After how many bits a pattern repeats: BITS, or a divisor of it."""
+    for p in range(1, len(bits)):
+        if len(bits) % p == 0 and bits == bits[p:] + bits[:p]:
+            return p
+    return len(bits)
+
+
 def unpack(words):
     return "".join("1" if (words[w] >> j) & 1 else "0"
                    for w in range(len(words)) for j in range(WORD_BITS))

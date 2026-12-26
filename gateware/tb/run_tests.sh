@@ -25,4 +25,12 @@ run tb_pps_tagger     tb/tb_pps_tagger.v     rtl/pps_tagger.v rtl/pat_player.v r
 run tb_refmon_trig    tb/tb_refmon_trig.v    rtl/refmon_trig.v rtl/cdc.v
 run tb_mem_gate       tb/tb_mem_gate.v       rtl/mem_gate.v rtl/cdc.v
 run tb_alert_mon      tb/tb_alert_mon.v      rtl/alert_mon.v rtl/cdc.v
+run tb_start_meter    tb/tb_start_meter.v    rtl/start_meter.v rtl/cdc.v
+# the real sw/dctx.py against the pod's whole top level, with all five places on each lane (about 2 minutes)
+if command -v verilator > /dev/null; then
+    if python3 tb/top_places.py > "$OUT/top_places.log" 2>&1; then echo "top_places: PASS"
+    else echo "top_places: FAIL (see $OUT/top_places.log)"; status=1; fi
+else
+    echo "top_places: NOT RUN (no Verilator; python3 tb/top_places.py --icarus takes much longer)"
+fi
 exit $status

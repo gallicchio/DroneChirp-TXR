@@ -67,7 +67,7 @@ module tb_pps_tagger;
         pat_ram #(.W(W), .NW(NW), .NPAT(g + 1)) u_ram (.ren(1'b1), .wclk(cfg_clk), .we(1'b0), .waddr({(g + 10){1'b0}}),
             .wdata({W{1'b0}}), .rclk(tx_clk[g]), .raddr(raddr[g][g + 9:0]), .rdata(rdata[g]));
         pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(g), .MASTER(g == 0)) u_play (
-            .clk(tx_clk[g]), .cfg(3'b000), .cfg_tog(1'b0), .sync_tog(1'b0),
+            .clk(tx_clk[g]), .cfg(3'b000), .cfg_tog(1'b0), .sync_tog(1'b0), .frame_tog(1'b0),
             .arm_cfg(), .arm_tog(), .m_arm_cfg(3'b000), .m_arm_tog(1'b0),
             .raddr(raddr[g]), .rdata(rdata[g]), .txdata(), .act_cfg(), .tx_idx(tx_idx[g]),
             .tx_bank(), .tx_pat(), .tx_cnt(tx_cnt[g]), .pending(),

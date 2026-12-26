@@ -6,6 +6,9 @@
 // two banks of 512 words, of which words 0..NW-1 are played. Software writes
 // the bank that is not playing and then asks for a switch (pat_player.v).
 //
+// The write port reads too (`wq`, one wclk after waddr): software reads a pattern back, the reference copy to turn it into the
+// copies that are sent and those to check what it wrote (dctx_top.v, PAT_ADDR).
+//
 // Read latency is two clocks: the address is registered inside the block RAM
 // and so is its output (DOB_REG), which keeps the 187.5 MHz paths short.
 //
@@ -25,6 +28,7 @@ module pat_ram #(
     input  wire          we,
     input  wire [AW-1:0] waddr,
     input  wire [W-1:0]  wdata,
+    output reg  [W-1:0]  wq = {W{1'b0}},      // the word at waddr
     input  wire          rclk,
     input  wire          ren,                 // rclk domain; off while rclk may misbehave (mem_gate.v)
     input  wire [AW-1:0] raddr,
@@ -51,7 +55,10 @@ module pat_ram #(
         end
     end
 
-    always @(posedge wclk) if (we) mem[waddr] <= wdata;
+    always @(posedge wclk) begin
+        if (we) mem[waddr] <= wdata;
+        wq <= mem[waddr];
+    end
     always @(posedge rclk) begin
         if (ren) r1 <= mem[raddr];
         rdata <= r1;

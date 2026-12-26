@@ -17,7 +17,11 @@
 // against the words):
 //   ctrl[2:0] source: 0 the level ctrl[4]; 1 lane 0's pattern start (the word with index 0, every 300 words);
 //                     2 the GPSDO PPS (the tagger's edge, synchronised: +-1 word, 5.3 ns); 3 the eye-search level
-//                     ctrl[6] (sw/eye_search.py holds it high while it counts at each step)
+//                     ctrl[6] (sw/eye_search.py holds it high while it counts at each step);
+//                     4 the PPS tagger's frame, high for 188 of every 375 cycles of P2C_CLK (two patterns), straight from
+//                     that clock.  sw/dctx.py turns the patterns so that they stand still against the frame, and lane 0's
+//                     word 0 (source 1) then moves against the pattern from one transmitter reset to the next: use 4 to
+//                     compare one start with another
 //   ctrl[5] invert; ctrl[31:16] pulse width in transmit words (0 = 1)
 `default_nettype none
 module refmon_trig #(
@@ -34,7 +38,8 @@ module refmon_trig #(
     input  wire        tx_clk,         // lane 0's TXUSRCLK2
     input  wire        tx_start,       // tx_clk: lane 0's word index is 0
     input  wire [31:0] ctrl,           // clk domain register (quasi-static)
-    output reg         trig = 1'b0     // S12 (S_TRIG)
+    input  wire        frame,          // the tagger's frame (pclk)
+    output wire        trig            // S12 (S_TRIG)
 );
     // ---- REF_MON: a Gray count in its own clock, sampled in clk
     reg [31:0] rbin = 32'd0;
@@ -83,7 +88,8 @@ module refmon_trig #(
     cdc_sync u_ppst (.clk(tx_clk), .d(pps_tog), .q(pps_t));
     reg        pps_td = 1'b0;
     reg [15:0] left = 16'd0;
-    reg        pulse = 1'b0, level = 1'b0;
+    reg        pulse = 1'b0, level = 1'b0, trig_t = 1'b0, by_frame = 1'b0;
+    assign trig = by_frame ? frame ^ inv : trig_t;
     always @(posedge tx_clk) begin
         pps_td <= pps_t;
         case (src)
@@ -98,7 +104,8 @@ module refmon_trig #(
             3'd3: level <= es;
             default: level <= (left != 0);
         endcase
-        trig <= level ^ inv;
+        trig_t   <= level ^ inv;
+        by_frame <= (src == 3'd4);
     end
 endmodule
 `default_nettype wire

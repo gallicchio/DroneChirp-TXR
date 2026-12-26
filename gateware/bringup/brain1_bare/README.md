@@ -18,20 +18,24 @@ differences are all in that one script:
 | S lines | to the pod | all 14 SFP lines are inputs; ALERT_N and the F9P's PPS are registers |
 | PPS, REF_MON, TRIG OUT | pins | three pads (P5, R7, P6) driven and read at the same pad, off until `0x404[0]` |
 | TX swing | 743 mVppd | 253 mVppd, the lowest |
-| Added | | `rtl/bare_test.v` (registers `0x400` to `0x458`), `rtl/beat_log.v`, a second ISERDES and tagger on the TRIG pad, a switch that leaves the pattern memories always enabled (`0x404[8]`) |
-| `five` variant | x16 from the pod's reference | x16 too, the design's own dividers: the 117.1875 MHz made in the chip also feeds the transceivers' PLL, through GTGREFCLK0, an input that UG482 keeps for tests. Five places, as with the pod |
+| Added | | `rtl/bare_test.v` (registers `0x400` to `0x468`), `rtl/beat_log.v`, a second ISERDES and tagger on the TRIG pad, a switch that leaves the pattern memories always enabled (`0x404[8]`), a finder of 40 chosen bits in the raw received stream (`rtl/content_tag.v`, `0x460` to `0x468`; the TRIG pad can carry its moment, `0x404[11:10]`) |
+| `five` variant | x16 from the pod's reference | x16 too, the design's own dividers: the 117.1875 MHz made in the chip also feeds the transceivers' PLL, through GTGREFCLK0, an input that UG482 keeps for tests. Five places, as with the pod. Each lane's word clock buffer can wait for its MMCM's lock (`0x404[9]`, off at the start) |
+| `slow` variant | | as `five`, to look for the cause of the memories' damage: longer paths to the read addresses of the copies that are sent, and `0x404[9]` makes the receive clocks' buffers wait too, for the PLL |
 | `share` variant | each lane has its own MMCM | both lanes on lane 0's TXUSRCLK, the wizard's phase aligner in its two-lane mode |
 
 ## Files
 
 | File | |
 |---|---|
-| `make_bare.py`, `build_bare.sh` (alone, or with `share` or `five`) | the sources and the bitstream, in `gateware/build/brain1_bare/` (git ignores it); Vivado 2024.1, 9 to 12 minutes |
+| `make_bare.py`, `build_bare.sh` (alone, or with `share`, `five` or `slow`) | the sources and the bitstream, in `gateware/build/brain1_bare/` (git ignores it); Vivado 2024.1, 9 to 12 minutes |
+| `eco_rx_hold.tcl`, `eco_reference.tcl` | small changes to a routed `five` build that move nothing else: receive clocks that wait for the PLL; a reference that a register stops |
 | `pins_readback.tcl` | every pin of the routed build: direction, buffer, standard, pull, enable. **Read it before each load** |
-| `tb/` | the whole top level with stand-ins for the processor, the transceivers and the clock primitives: `iverilog -g2012 -DTXBUF_BYPASS -o top.vvp tb/*.v <sources>/*.v`, then `vvp top.vvp` (3 minutes; `+quick` 1.5) |
+| `tb/` | the whole top level with stand-ins for the processor, the transceivers and the clock primitives: `iverilog -g2012 -DTXBUF_BYPASS -o top.vvp tb/*.v <sources>/*.v`, then `vvp top.vvp` (3 minutes; `+quick` 1.5). `try_places.py` runs `places.py` and `word_hold.py` on the same stand-ins (Verilator, 3 minutes) |
 | `run/bare_run.py` | every step with a limit: clocks, loopback, resets, patterns, eye, S lines, PPS, ISERDES, a soak. `--fake` runs it on a simulated board (`fake_board.py`) |
 | `run/lanes_and_clocks.py`, `run/analyse_beats.py` | the two oscillators against each other, and where each lane stands after a reset |
 | `run/ram_damage.py` | whether resets damage the pattern memories |
+| `run/places.py`, `run/analyse_places.py` | `five` build: N resets by `dctx.py`'s own code; after each, where both patterns start, by paths it does not use: 40 bits of the pattern found in the raw received bits and tagged through the TRIG pad's ISERDES, the sent word 0 at the same pad, and the beat log |
+| `run/word_hold.py` | `five`, `slow` and the changed builds: damage of the pattern memories with the gate and the buffers' wait each on and off, every copy read back bit for bit; by resets, or by a reference that goes away |
 | `run/run_from_pc.sh ADDRESS STEP` | all of it over ssh |
 
 ## Rules on a shared board

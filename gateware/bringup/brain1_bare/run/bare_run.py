@@ -24,7 +24,7 @@ import dctx_pattern as dp  # noqa: E402
 T_ID, T_CTL, T_PINS, T_PERIOD, T_INJ, T_TE, T_TH, T_GATES = 0x400, 0x404, 0x408, 0x40C, 0x410, 0x414, 0x418, 0x41C
 T_H0, T_H1, T_HB, T_WINS, T_INJN = 0x420, 0x424, 0x428, 0x42C, 0x430
 OE, ALERT_LOW, F9P, PPS_RUN, STATIC, L_PPS, L_REF, L_TRIG = 1, 2, 4, 8, 16, 32, 64, 128
-BARE = (0x42415245, 0x42415232)      # the first and the second bench build
+BARE = (0x42415245, 0x42415232, 0x42415233)      # the three bench builds
 SFP = ["S0 SDA1", "S1 RS1", "S2 TX_FAULT1", "S3 TX_DISABLE2", "S4 TX_DISABLE1", "S5 SDA2", "S6 SCL1", "S7 SCL2",
        "S8 MOD_ABS1", "S9 MOD_ABS2", "S10 LOS1", "S11 RS2", "S12 TX_FAULT2", "S13 LOS2"]
 results = []
@@ -91,7 +91,7 @@ def step_ident(r, lanes):
     if r.rd(T_ID) not in BARE:
         raise SystemExit("this is not the bench build (0x400 reads 0x%08x): stop" % r.rd(T_ID))
     info = r.rd(dctx.INFO)
-    note("ident", (info & 0xFFFF) == 3750 and info >> 24 == 2, "INFO 0x%08x: version 2, 3.75 Gb/s" % info)
+    note("ident", (info & 0xFFFF) == 3750 and info >> 24 in (2, 3), "INFO 0x%08x: version %d, 3.75 Gb/s" % (info, info >> 24))
     rnd, bad = random.Random(1), 0
     old = r.rd(T_PERIOD)
     for _ in range(2000):

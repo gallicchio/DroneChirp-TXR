@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """lanes_and_clocks.py - two questions the first run on a Brain-1 left open.  On the board, beside bare_run.py; needs the
-second bench build (0x400 reads "BAR2").  Raw data to a JSON file; analyse_beats.py reads it on the PC.
+second or third bench build (0x400 reads "BAR2", "BAR3").  Raw data to a JSON file; analyse_beats.py reads it on the PC.
 
     python3 lanes_and_clocks.py clocks OUT.json    # PPS tags and the beat of the two oscillators over the same second, 8 times
     python3 lanes_and_clocks.py lanes OUT.json [resets] [both|tx|none]
@@ -157,8 +157,8 @@ def main():
         raise SystemExit("another program has /dev/mem open: %s" % b.users_of_devmem())
     r = dctx.Regs()
     r.check_id()
-    if r.rd(b.T_ID) != 0x42415232:
-        raise SystemExit("needs the second bench build: 0x400 reads 0x%08x" % r.rd(b.T_ID))
+    if r.rd(b.T_ID) not in b.BARE[1:]:
+        raise SystemExit("needs the second or third bench build: 0x400 reads 0x%08x" % r.rd(b.T_ID))
     lanes = [dctx.Lane(r, 0), dctx.Lane(r, 1)]
     r.wr(dctx.CTRL, 0)
     dctx.soft_reset(r, lanes)

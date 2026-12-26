@@ -1,11 +1,14 @@
 // stubs.v - simple stand-ins for the Xilinx cells and the two generated blocks, to run the bench build's whole top level
 // in Icarus Verilog.  They show the register map, the test logic and the data path; nothing about the real GTP or timing.
-`timescale 1ps/1ps
+`timescale 1ps/1fs
 `default_nettype none
 module BUFG (input wire I, output wire O);  assign O = I; endmodule
 module BUFIO (input wire I, output wire O); assign O = I; endmodule
 module BUFR #(parameter BUFR_DIVIDE = "BYPASS", SIM_DEVICE = "7SERIES") (input wire I, CE, CLR, output wire O); assign O = I; endmodule
+module IBUFDS (input wire I, IB, output wire O); assign O = I; endmodule
+module USR_ACCESSE2 (output wire CFGCLK, output wire [31:0] DATA, output wire DATAVALID); assign DATA = 32'h5EED0001; endmodule
 module IBUF (input wire I, output wire O);  assign O = I; endmodule
+module LUT1 #(parameter [1:0] INIT = 2'b10) (input wire I0, output wire O); assign O = INIT[I0]; endmodule
 module OBUFT (input wire I, T, output wire O); assign O = T ? 1'bz : I; endmodule
 module ODDR #(parameter DDR_CLK_EDGE = "SAME_EDGE") (input wire C, CE, D1, D2, R, S, output reg Q);
     reg d2 = 0;
@@ -59,7 +62,8 @@ module ps_wrapper (inout wire [14:0] DDR_addr, inout wire [2:0] DDR_ba, inout wi
     input wire [31:0] M_AXI_REG_rdata, input wire [1:0] M_AXI_REG_rresp, input wire M_AXI_REG_rvalid, output reg M_AXI_REG_rready);
     initial begin fclk = 0; aresetn = 0; M_AXI_REG_awvalid = 0; M_AXI_REG_wvalid = 0; M_AXI_REG_bready = 1; M_AXI_REG_arvalid = 0; M_AXI_REG_rready = 1;
                   #200000 aresetn = 1; end
-    always #4000 fclk = ~fclk;                     // the word clocks' period rounds to 5334 ps, so the two drift
+    parameter real HALF = 3996.2;                  // no whole ratio to P2C_CLK: 400.38 samples in two patterns
+    always #(HALF) fclk = ~fclk;
     task wr(input [31:0] a, input [31:0] d); begin
         @(posedge fclk); M_AXI_REG_awaddr <= a; M_AXI_REG_awvalid <= 1; M_AXI_REG_wdata <= d; M_AXI_REG_wvalid <= 1;
         fork begin : aw forever begin @(posedge fclk); if (M_AXI_REG_awready) begin M_AXI_REG_awvalid <= 0; disable aw; end end end

@@ -1,6 +1,6 @@
 #!/bin/bash
-# build_bare.sh [share|five] - make the bench build's sources (make_bare.py) and its bitstream in Vivado 2024.1, the design's
-# version.  Everything goes to gateware/build/brain1_bare/<lanes2|share|five>/, which git ignores.  CPUS=8-13, VIVADO_SETTINGS.
+# build_bare.sh [share|five|slow] - make the bench build's sources (make_bare.py) and its bitstream in Vivado 2024.1, the design's
+# version.  Everything goes to gateware/build/brain1_bare/<lanes2|share|five|slow>/, which git ignores.  CPUS=8-13, VIVADO_SETTINGS.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 v=${1:-lanes2}

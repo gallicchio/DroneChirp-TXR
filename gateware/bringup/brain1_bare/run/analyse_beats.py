@@ -156,5 +156,6 @@ def lanes(d):
     print("lane 0's pattern start in the PPS tagger's frame, eighths modulo one word (5): %s" % ", ".join("%g x%d" % z for z in zip(v, n)))
 
 
-d = json.load(open(sys.argv[2]))
-{"clocks": clocks, "lanes": lanes}[sys.argv[1]](d)
+if __name__ == "__main__":
+    d = json.load(open(sys.argv[2]))
+    {"clocks": clocks, "lanes": lanes}[sys.argv[1]](d)

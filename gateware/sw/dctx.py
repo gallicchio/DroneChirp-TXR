@@ -2,7 +2,8 @@
 """dctx.py - drive the DroneChirp-TXR gateware from Linux on the Brain-1.
 
     python3 dctx.py info                       # everything at a glance
-    python3 dctx.py start                      # reset the transceivers, restart both patterns
+    python3 dctx.py start                      # reset the transceivers, restart both patterns, put them in their place
+    python3 dctx.py place                      # the last part of `start` alone: measure, turn, check (--show: measure only)
     python3 dctx.py pattern load sim/pattern_A.txt -p 0    # load and switch at a pattern boundary
     python3 dctx.py pattern share on           # lane 1 plays pattern 0 too
     python3 dctx.py txen on --pod              # TX_EN high, and the pod's own output enable
@@ -31,6 +32,7 @@ from __future__ import print_function
 
 import argparse
 import glob
+import json
 import os
 import struct
 import sys
@@ -75,7 +77,20 @@ FREQ_TX0, FREQ_TX1, FREQ_RX0, FREQ_RX1, FREQ_P2C, FREQ_GATE, FCLK_HZ = \
 PAT_CTRL, PAT_STAT, PAT_INFO, PAT_ADDR, PAT_DATA = 0x040, 0x044, 0x048, 0x04C, 0x050
 # version 2 (round seven): TRIG OUT on S12, REF_MON on S8 (RC2.1: S5, S4; rtl/refmon_trig.v)
 TRIG_CTRL, FREQ_REFMON = 0x034, 0x038
-TRIG_SOURCES = {"level": 0, "start": 1, "pps": 2, "eyescan": 3}
+TRIG_SOURCES = {"level": 0, "start": 1, "pps": 2, "eyescan": 3, "frame": 4}
+# version 3: where each lane's pattern starts (rtl/start_meter.v; README section 5)
+PLACE, BUILD, METER, METER_FRAMES, METER_T, METER_CH = 0x054, 0x058, 0x060, 0x064, 0x068, 0x070
+PLACE_OK = 1 << 31             # PLACE: the turns hold; the gateware clears it at any reset or restart of a transmitter
+PAT_RESTART = 1 << 8           # PAT_CTRL: both patterns from word 0, now
+PAT_RESTART_FRAME = 1 << 9     # ... or at the PPS tagger's next frame
+FRAME_BITS = 12000             # that frame: two patterns, 375 cycles of P2C_CLK
+STEP_BITS = 4                  # the places are this far apart
+SKIP_SENT, SKIP_REF = 3, 12    # PAT_ADDR[15:12]: copies that a write leaves alone (bit n: copy n)
+FRAME_SAMPLES = 400            # nominal FCLK0 samples in it
+METER_PPM = 150                # further off their ratio, FCLK0 or P2C_CLK is not the right clock, and the meter can err by 3.2 ps a ppm
+METER_SLIPS = 64               # FCLK0 samples slipped in one measurement: error about 2 ns / 64
+METER_SLIPS_MIN = 16           # accepted when the time is over: 0.13 ns, half a bit
+PLACES_FILE = os.environ.get("DCTX_PLACES", os.path.join(HERE, "dctx_places.json"))
 REFMON_HZ = 125e6              # the drone's LBE-1421 (2026-12-01); a lab reference may be 10 MHz: refmon_nominal()
 REFMON_NOMINALS = (125e6, 10e6)
 
@@ -412,21 +427,266 @@ def set_pattern_ctrl(regs, bank0, bank1, shared):
 
 def load_pattern(regs, pattern, bits, switch=True):
     """Write a 6000-bit pattern into the bank that is not playing and, if
-    switch, play it from the next pattern boundary. Returns the new bank."""
+    switch, play it from the next pattern boundary. Returns the new bank.
+    What the lanes send is turned as PLACE says (place_patterns); what the
+    checkers compare with is not. With the places unknown nothing is turned."""
     words = dp.pack(bits)
+    turns = known_turns(regs)
     if not wait_setting(regs):
         raise IOError("a pattern switch is still pending")
     s = pat_setting(regs)
     cur = s["bank%d" % pattern]
     new = 1 - cur
-    regs.wr(PAT_ADDR, (pattern << 10) | (new << 9))
-    for v in words:
-        regs.wr(PAT_DATA, v)
+    if turns is None:
+        write_copies(regs, pattern, new, 0, words)
+    else:
+        write_copies(regs, pattern, new, SKIP_SENT, words)
+        for n in ((0, 1) if pattern == 0 else (1,)):
+            write_copies(regs, pattern, new, 15 & ~(1 << n), dp.pack(dp.turn(bits, turns[n])))
+        if known_turns(regs) != turns:
+            raise IOError("a transmitter was reset meanwhile: `dctx.py start`, then load the pattern again")
     if switch:
         s["bank%d" % pattern] = new
         if not set_pattern_ctrl(regs, s["bank0"], s["bank1"], s["shared"]):
             raise IOError("the switch to bank %d was not applied within 100 ms" % new)
     return new
+
+
+def write_copies(regs, pattern, bank, skip, words):
+    regs.wr(PAT_ADDR, (skip << 12) | (pattern << 10) | (bank << 9))
+    for v in words:
+        regs.wr(PAT_DATA, v)
+    if skip:
+        regs.wr(PAT_ADDR, 0)                # a write by hand goes to every copy, as ever
+
+
+def read_copy(regs, copy, pattern, bank):
+    """One copy as the FPGA holds it: 0, 1 what lane 0, 1 sends; 2, 3 what lane 0's, 1's checker compares with."""
+    regs.wr(PAT_ADDR, (copy << 16) | (15 << 12) | (pattern << 10) | (bank << 9))
+    words = [regs.rd(PAT_DATA) & 0xFFFFF for _ in range(dp.WORDS)]
+    regs.wr(PAT_ADDR, 0)
+    return dp.unpack(words)
+
+
+# --------------------------------------------------------------------- where the patterns start
+class PlaceError(Exception):
+    """The patterns could not be put in their place, or the check says that they are not there."""
+
+
+def can_place(regs):
+    return regs.rd(INFO) >> 24 >= 3
+
+
+def known_turns(regs):
+    """Bits by which each lane's sent copies are turned, or None: never placed, or a transmitter was reset since."""
+    v = regs.rd(PLACE) if can_place(regs) else 0
+    return (v & 0x1FFF, (v >> 16) & 0x1FFF) if v & PLACE_OK else None
+
+
+def places_text(regs):
+    if not can_place(regs):
+        return "places unknown (this bitstream cannot measure them; they change at every transmitter reset)"
+    t = known_turns(regs)
+    if t is None:
+        return "PLACES UNKNOWN since the last transmitter reset: `dctx.py start`, or `place`"
+    return "in its place on both lanes (turned by %d and %d bits)" % tuple(signed(x, dp.BITS) for x in t)
+
+
+def signed(x, mod):
+    """x on a circle of length mod, -mod/2 to mod/2."""
+    return (x + mod / 2.0) % mod - mod / 2.0
+
+
+def meter_latch(regs):
+    regs.wr(METER, 1)
+    t0 = time.time()
+    while regs.rd(METER) & 1:
+        if time.time() - t0 > 0.1:
+            raise PlaceError("the PPS tagger's frame stands still: is there a P2C_CLK?")
+    return [regs.rd(METER_FRAMES), regs.rd(METER_T)] + [regs.rd(METER_CH + 0x10 * c + o) for c in range(4) for o in (0, 4, 8)]
+
+
+def read_starts(regs, timeout=3.0):
+    """When, in bits after a frame of the PPS tagger begins and modulo one pattern: lane 0's and lane 1's word 0, and the 0 of
+    lane 0's and lane 1's receive counter. None for a clock that does not run. FCLK0 counts, and only its slip against the
+    frame makes the mean finer than its 8 ns, so this waits for METER_SLIPS samples of slip."""
+    a, t0 = meter_latch(regs), time.time()
+    while True:
+        time.sleep(0.02)
+        late = time.time() - t0 > timeout
+        d = [(y - x) & 0xFFFFFFFF for x, y in zip(a, meter_latch(regs))]
+        frames, t = d[0], d[1]
+        ppm = 1e6 * (t / float(frames) / FRAME_SAMPLES - 1) if frames else 0
+        if abs(ppm) > METER_PPM:
+            raise PlaceError("FCLK0 and P2C_CLK are %.0f ppm off their ratio, %d at most: one of them is not the clock it should be" % (ppm, METER_PPM))
+        slip = abs(t - frames * FRAME_SAMPLES)
+        if slip >= METER_SLIPS or (late and slip >= METER_SLIPS_MIN):
+            break
+        if late:
+            raise PlaceError("FCLK0 slipped by %d samples against P2C_CLK in %.1f s, %d are needed: the two are within %.2f ppm of a "
+                             "whole ratio. Try again when the board is warmer" % (slip, timeout, METER_SLIPS_MIN, 1e6 * slip / max(1, t)))
+    samples, out = t / float(frames), []
+    for c in range(4):
+        up, down, edges = d[2 + 3 * c:5 + 3 * c]
+        if abs(edges - 2 * frames) > 2:
+            out.append(None)
+            continue
+        k = min((up / float(frames), down / float(frames)), key=lambda v: abs(v - samples / 2))    # far from the frame's own edge
+        out.append(k / samples * FRAME_BITS % dp.BITS)
+    return out
+
+
+def read_places_file():
+    try:
+        with open(PLACES_FILE) as fh:
+            return json.load(fh)
+    except (IOError, OSError, ValueError):
+        return {}
+
+
+def write_places_file(d):
+    with open(PLACES_FILE + ".new", "w") as fh:
+        json.dump(d, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.rename(PLACES_FILE + ".new", PLACES_FILE)
+
+
+def loop_state(regs, lanes, fields):
+    """Loopback mode of each lane, an RX reset and a new search."""
+    for l, f in zip(lanes, fields):
+        l.gt(loopback=f)
+    ok = rx_soft_reset(regs, lanes)
+    for l in lanes:
+        l.lb_relock()
+    return ok
+
+
+def echo_starts(regs, lanes):
+    """When each pattern's bit 0 comes back, in bits of the frame: every bit through the serializer, the GTP's own loopback, the
+    receiver and the checker, whose copy of the pattern is not turned. TX_EN may be off. Resets the receivers twice."""
+    was = [l.gt_get("loopback") for l in lanes]
+    on = [l.rd(LB_CTRL) & 1 for l in lanes]
+    try:
+        for l in lanes:
+            l.lb_enable(True)
+        if not loop_state(regs, lanes, [LOOPBACK["pma"]] * 2):
+            raise PlaceError("the receivers' reset did not finish")
+        for l in lanes:
+            if not l.wait_lock(0.5):
+                raise PlaceError("lane %d's checker does not find the lane's own pattern in what the lane sends" % l.n)
+        first = [l.lb() for l in lanes]
+        at = read_starts(regs)
+        for l, c in zip(lanes, first):
+            now = l.lb()
+            if not now["locked"] or now["align"] != c["align"] or now["losses"] != c["losses"] or at[2 + l.n] is None:
+                raise PlaceError("lane %d's checker lost the pattern during the check" % l.n)
+        return at, [(at[2 + l.n] - c["align"]) % dp.BITS for l, c in zip(lanes, first)]
+    finally:
+        loop_state(regs, lanes, was)
+        for l, e in zip(lanes, on):
+            l.lb_enable(e)
+
+
+def place_patterns(regs, lanes, restart=True):
+    """Put both lanes' patterns where they stood after every earlier start of this build, and check it. A transmitter reset
+    leaves each word clock in one of five places, 4 bits apart. So: restart both patterns at the PPS tagger's frame, measure
+    where each one's word 0 leaves, turn what each lane sends so that the pattern's bit 0 leaves at the frame's beginning, and
+    then see where the bits really are (echo_starts). What the checkers compare with is never turned: it is the pattern as it
+    was loaded. Returns the line that says what was done; PlaceError when anything is not as it should be."""
+    if not can_place(regs):
+        raise PlaceError("this bitstream is version %d and cannot measure the lanes' places (3 can)" % (regs.rd(INFO) >> 24))
+    if restart:
+        regs.wr(PAT_CTRL, (regs.rd(PAT_CTRL) & 7) | PAT_RESTART_FRAME)
+        time.sleep(0.01)
+    at = read_starts(regs)
+    for n in (0, 1):
+        if at[n] is None:
+            raise PlaceError("lane %d's transmit word clock does not run" % n)
+    book, key = read_places_file(), "%08x" % regs.rd(BUILD)
+    ref = book.get(key)
+    new = ref is None
+    if new:
+        # the wiring of the meter gives each lane a fraction of a step, the same for a build: from now on it is the zero
+        z0 = signed(at[0], STEP_BITS)
+        ref = {"zero": [z0, z0 + signed(at[1] - z0, STEP_BITS)], "trim": [0, 0]}
+    turns = []
+    for n in (0, 1):
+        off = signed(at[n] - ref["zero"][n], dp.BITS)
+        steps = int(round(off / STEP_BITS))
+        if abs(off - steps * STEP_BITS) > 0.35 * STEP_BITS:
+            raise PlaceError("lane %d starts %.1f bits off every one of its places as %s has them for this build: another "
+                             "board, or a line of that file to be taken out" % (n, abs(off - steps * STEP_BITS), PLACES_FILE))
+        turns.append((ref["trim"][n] - steps * STEP_BITS) % dp.BITS)
+    pats, bad = {}, []
+    s = pat_setting(regs)
+    for pattern, bank, ref_copy, others in ((0, 0, 2, (3, 0, 1)), (0, 1, 2, (3, 0, 1)), (1, 0, 3, (1,)), (1, 1, 3, (1,))):
+        p = pats[pattern, bank] = read_copy(regs, ref_copy, pattern, bank)
+        # every copy must hold the same pattern, turned or not: else one is damaged, and it is not known which
+        if any((p + p).find(read_copy(regs, c, pattern, bank)) < 0 for c in others):
+            if bank == s["bank%d" % pattern]:
+                raise PlaceError("the copies of pattern %d, bank %d, differ: load that pattern again" % (pattern, bank))
+            bad.append("pattern %d, bank %d" % (pattern, bank))
+            continue
+        for n in ((0, 1) if pattern == 0 else (1,)):
+            want = dp.turn(p, turns[n])
+            write_copies(regs, pattern, bank, 15 & ~(1 << n), dp.pack(want))
+            if read_copy(regs, n, pattern, bank) != want:
+                raise PlaceError("lane %d's copy of pattern %d, bank %d, does not read back as written" % (n, pattern, bank))
+    regs.wr(PLACE, PLACE_OK | (turns[1] << 16) | turns[0])
+    try:
+        now, echo = echo_starts(regs, lanes)
+        off = []
+        for n in (0, 1):
+            t = signed(now[n] + turns[n] - ref["trim"][n] - ref["zero"][n], dp.BITS) if now[n] is not None else 9999
+            if abs(t) > 0.35 * STEP_BITS:
+                raise PlaceError("lane %d's pattern starts %.1f bits from its place after turning" % (n, t))
+            off.append(t)
+        if new:
+            ref["echo"] = [signed(echo[n] - ref["trim"][n] - ref["zero"][n], dp.BITS) for n in (0, 1)]
+        for n in (0, 1):
+            pattern = 0 if n == 0 or s["shared"] else 1
+            e = signed(echo[n] - ref["trim"][n] - ref["zero"][n] - ref["echo"][n], dp.period(pats[pattern, s["bank%d" % pattern]]))
+            words = int(round(e / dp.WORD_BITS))                # the receiver's buffer may give a word more or less
+            if abs(e - words * dp.WORD_BITS) > 0.35 * STEP_BITS or abs(words) > 2:
+                raise PlaceError("lane %d's bits come back %.1f bits from where they should" % (n, e))
+            off.append(e - words * dp.WORD_BITS)
+        if known_turns(regs) != tuple(turns):
+            raise PlaceError("a transmitter lost its clock during the check")
+    except PlaceError:
+        regs.wr(PLACE, 0)
+        raise
+    line = "in its place on both lanes: turned by %d and %d bits; measured %+.1f and %+.1f bits from it, the bits themselves %+.1f and %+.1f" \
+        % (tuple(signed(t, dp.BITS) for t in turns) + tuple(off))
+    if bad:
+        line += ". The copies of %s, which does not play, differ: load it before you switch to it" % " and of ".join(bad)
+    if new:
+        book[key] = ref
+        try:
+            write_places_file(book)
+            line += ". FIRST START OF THIS BUILD (%s): this place is its zero from now on, kept in %s" % (key, PLACES_FILE)
+        except (IOError, OSError) as e:
+            regs.wr(PLACE, 0)
+            raise PlaceError("the zero of this build cannot be kept (%s): the next start would not know this place" % e)
+    return line
+
+
+def after_tx_reset(regs, lanes, ok, unplaced=False):
+    """What every command does that has reset the transmitters. Ends the program when the patterns are not in their place."""
+    if not ok:
+        print("pattern start : PLACES UNKNOWN: the transceivers' reset did not finish")
+        return False
+    if unplaced or not can_place(regs):
+        regs.wr(PAT_CTRL, (regs.rd(PAT_CTRL) & 7) | PAT_RESTART)       # both lanes at word 0
+        time.sleep(0.01)
+        print("pattern start : " + places_text(regs))
+        return True
+    try:
+        print("pattern start : " + place_patterns(regs, lanes))
+    except PlaceError as e:
+        raise SystemExit("pattern start : NOT IN ITS PLACE: %s" % e)
+    return True
 
 
 def io_ctrl_update(regs, mask, value):
@@ -588,10 +848,10 @@ def cmd_trig(regs, lanes, args):
 
 def cmd_pattern_status(regs, lanes, args=None):
     s = pat_setting(regs)
-    ps = regs.rd(PAT_STAT)
     print("patterns      : requested pattern 0 bank %d, pattern 1 bank %d, lane 1 %s%s"
           % (s["bank0"], s["bank1"], "SHARES pattern 0" if s["shared"] else "plays pattern 1",
-             "  (switch pending)" if ps & 0x100 else ""))
+             "" if wait_setting(regs) else "  (switch pending)"))       # bit 8 is also set in half of every pattern, with nothing to switch
+    print("pattern start : " + places_text(regs))
     for l in lanes:
         t = l.tx_stat()
         print("lane %d TX     : playing pattern %d bank %d, word %3d now, %d words sent"
@@ -621,8 +881,7 @@ def cmd_start(regs, lanes, args):
     set_pod_polarity(lanes)
     ok = soft_reset(regs, lanes)
     print("soft reset    : %s" % ("transceivers ready" if ok else "TIMEOUT waiting for the reset FSMs"))
-    regs.wr(PAT_CTRL, regs.rd(PAT_CTRL) | 0x100)        # restart both lanes at word 0
-    time.sleep(0.01)
+    after_tx_reset(regs, lanes, ok, getattr(args, "unplaced", False))
     for l in lanes:
         l.lb_relock()
     time.sleep(0.05)
@@ -635,7 +894,29 @@ def cmd_start(regs, lanes, args):
 def cmd_reset(regs, lanes, args):
     ok = soft_reset(regs, lanes)
     print("soft reset: %s" % ("done" if ok else "TIMEOUT"))
+    after_tx_reset(regs, lanes, ok, getattr(args, "unplaced", False))
     return 0 if ok else 1
+
+
+def cmd_place(regs, lanes, args):
+    """Measure, turn and check without a reset; with --show only measure."""
+    if args.show:
+        print("pattern start : " + places_text(regs))
+        if can_place(regs):
+            try:
+                at = read_starts(regs)
+            except PlaceError as e:
+                raise SystemExit("not measured  : %s" % e)
+            t = known_turns(regs) or (0, 0)
+            print("measured      : word 0 of what is sent leaves %s bits after the PPS tagger's frame begins, the pattern's bit 0 %s"
+                  % (" and ".join("-" if x is None else "%+.2f" % signed(x, dp.BITS) for x in at[:2]),
+                     " and ".join("-" if x is None else "%+.2f" % signed(x + n, dp.BITS) for x, n in zip(at, t))))
+        return 0
+    after_tx_reset(regs, lanes, True)
+    for l in lanes:
+        l.wait_lock(0.1)
+        l.lb_clear()
+    return 0
 
 
 def cmd_pattern(regs, lanes, args):
@@ -661,6 +942,7 @@ def cmd_pattern(regs, lanes, args):
     print("pattern %d: %d bits (%d ones) written to bank %d in %.2f s%s"
           % (args.pattern, len(bits), bits.count("1"), bank, time.time() - t0,
              "" if args.no_switch else "; playing from the next pattern boundary"))
+    print("  start: " + places_text(regs))
     for line in pattern_notes(r):
         print("  note: " + line)
     return 0
@@ -887,7 +1169,7 @@ def cmd_pps(regs, lanes, args):
         regs.wr(PPS_CTRL, 1 if args.falling else 0)
     if args.clear:
         regs.wr(PPS_CTRL, (regs.rd(PPS_CTRL) & 1) | 0x100)
-    last = pps_read(regs)
+    last, turns = pps_read(regs), known_turns(regs) or (0, 0)
     print("PPS: %d edges so far; waiting for %d more (Ctrl-C to stop)" % (last["seq"], args.count))
     got = 0
     t0 = time.time()
@@ -913,7 +1195,7 @@ def cmd_pps(regs, lanes, args):
             at_edge = (c["word"] - PPS_CAPTURE_WORDS) % dp.WORDS
             dcount = (c["count"] - last["tx%d" % n]["count"]) & 0xFFFFFFFF
             line += "; lane %d word %3d (~%3d at the edge, bit ~%4d)%s" % (
-                n, c["word"], at_edge, at_edge * dp.WORD_BITS,
+                n, c["word"], at_edge, (at_edge * dp.WORD_BITS - turns[n]) % dp.BITS,
                 (", %d words since the last edge" % dcount) if v["seq"] == last["seq"] + 1 else "")
         print(line)
         last = v
@@ -948,6 +1230,7 @@ def cmd_loopmode(regs, lanes, args):
     time.sleep(0.05)
     ok = soft_reset(regs, lanes)
     print("GTP loopback %s, reset %s" % (args.mode, "done" if ok else "TIMEOUT"))
+    after_tx_reset(regs, lanes, ok, getattr(args, "unplaced", False))
     return 0 if ok else 1
 
 
@@ -1080,8 +1363,15 @@ def main():
     p.add_argument("--bus", type=int, default=1)
     p.add_argument("--addr", type=lambda x: int(x, 0), default=0x31)
     p.set_defaults(fn=cmd_pod, fabric=False)
-    sub.add_parser("start").set_defaults(fn=cmd_start)
-    sub.add_parser("reset").set_defaults(fn=cmd_reset)
+    p = sub.add_parser("start", help="reset the transceivers, restart both patterns and put them in their place")
+    p.add_argument("--unplaced", action="store_true", help="leave the patterns wherever the reset put them")
+    p.set_defaults(fn=cmd_start)
+    p = sub.add_parser("reset", help="as start, without the report")
+    p.add_argument("--unplaced", action="store_true")
+    p.set_defaults(fn=cmd_reset)
+    p = sub.add_parser("place", help="put both patterns in their place without a reset")
+    p.add_argument("--show", action="store_true", help="only say where they are")
+    p.set_defaults(fn=cmd_place)
 
     p = sub.add_parser("pattern", help="load FILE | prbs | share on|off | status")
     p.add_argument("action", choices=["load", "prbs", "share", "status"])
@@ -1151,6 +1441,7 @@ def main():
 
     p = sub.add_parser("gtloop", help="the GTP's internal loopback modes (resets the transceivers)")
     p.add_argument("mode", choices=sorted(LOOPBACK))
+    p.add_argument("--unplaced", action="store_true", help="leave the patterns wherever the reset put them")
     p.set_defaults(fn=cmd_loopmode)
 
     p = sub.add_parser("eyescan")
@@ -1166,7 +1457,8 @@ def main():
     p.add_argument("addr")
     p.add_argument("value", nargs="?")
     p.set_defaults(fn=cmd_drp)
-    p = sub.add_parser("trig", help="TRIG OUT on S12: level | start (lane 0's pattern start) | pps | eyescan")
+    p = sub.add_parser("trig", help="TRIG OUT on S12: level | start (word 0 of lane 0's memory) | pps | eyescan | frame (stands still "
+                                    "against the pattern from one start to the next)")
     p.add_argument("source", choices=list(TRIG_SOURCES))
     p.add_argument("--level", type=int, default=0)
     p.add_argument("--invert", action="store_true")

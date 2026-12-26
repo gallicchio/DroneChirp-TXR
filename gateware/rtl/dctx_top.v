@@ -66,11 +66,13 @@ module dctx_top #(
     output wire [7:0]  led
 );
     localparam [31:0] ID       = 32'h44435458;   // "DCTX"
-    localparam [7:0]  VERSION  = 8'd2;          // 2: REF_MON counter (S_REF_MON), TRIG OUT (S_TRIG)
+    localparam [7:0]  VERSION  = 8'd3;          // 2: REF_MON counter (S_REF_MON), TRIG OUT (S_TRIG); 3: the lanes' places
     localparam        GATE_LOG2 = 26;
     localparam        W  = 20;                   // bits per word
     localparam        NW = 300;                  // words per pattern (6000 bits)
     localparam        IW = 9;
+    localparam        FRAME = NW * 10 / 8;       // P2C_CLK cycles in two patterns: 375
+    localparam        RESTART_AT = 371;          // PAT_CTRL[9]: the cycle of the frame that puts the patterns' start nearest its beginning
 
     // ---------------------------------------------------------------- PS + AXI
     wire        clk;                 // PS FCLK_CLK0, 125 MHz: AXI, DRP, reset FSMs
@@ -132,7 +134,13 @@ module dctx_top #(
     reg  [2:0]  r_pat_cfg    = 3'b000;     // {shared, pattern 1 bank, pattern 0 bank}
     reg         pat_cfg_tog  = 1'b0;
     reg         pat_sync_tog = 1'b0;
+    reg         p_restart    = 1'b0;       // restart both patterns at the PPS tagger's next frame
     reg  [10:0] r_pat_addr   = 11'd0;      // {pattern, bank, word}
+    reg  [3:0]  r_pat_skip   = 4'd0;       // copies that a write leaves alone: {lane 1's reference, lane 0's, lane 1's sent, lane 0's sent}
+    reg  [1:0]  r_pat_rsel   = 2'd0;       // the copy that a read shows, in the same order from 0
+    reg  [12:0] r_turn [0:1];              // software's note: bits by which each lane's sent copies are turned ...
+    reg         r_turn_ok    = 1'b0;       // ... and whether that still holds: any reset or restart of a transmitter clears it
+    reg         p_meter      = 1'b0;
     reg         r_pps_fall   = 1'b0;
     reg         p_pps_clr    = 1'b0;
     reg  [31:0] r_gt_ctrl [0:1];
@@ -143,11 +151,13 @@ module dctx_top #(
     initial begin
         r_gt_ctrl[0] = GT_CTRL_RESET;  r_gt_ctrl[1] = GT_CTRL_RESET;
         r_drp_cmd[0] = 26'd0;          r_drp_cmd[1] = 26'd0;
+        r_turn[0] = 13'd0;             r_turn[1] = 13'd0;
     end
 
     // pattern memory writes
     wire pat_wr = wr_en && (wr_addr == 12'h050);
     wire we_p0  = pat_wr && !r_pat_addr[10];  // pattern 0: every copy; pattern 1: lane 1's only
+    wire places_lost;                         // a transmitter was reset, or P2C_CLK's MMCM lost its lock
 
     wire [1:0] wl_is_lane;
     assign wl_is_lane[0] = (wr_addr[11:8] == 4'h1);
@@ -155,8 +165,9 @@ module dctx_top #(
     integer n;
     always @(posedge clk) begin
         p_drp <= 2'b00; p_lb_relock <= 2'b00; p_lb_clear <= 2'b00;
-        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0;
-        if (pat_wr) r_pat_addr <= r_pat_addr + 1'b1;
+        p_alert_clr <= 1'b0; p_pps_clr <= 1'b0; p_restart <= 1'b0; p_meter <= 1'b0;
+        if (places_lost) r_turn_ok <= 1'b0;
+        if (pat_wr || (rd_en && rd_addr == 12'h050)) r_pat_addr <= r_pat_addr + 1'b1;
         if (wr_en && wr_addr[11:8] == 4'h0) begin
             case (wr_addr[7:0])
                 8'h08: begin r_soft_reset <= wr_data[1:0]; r_mmcm_rst <= wr_data[4]; end
@@ -171,9 +182,13 @@ module dctx_top #(
                     r_pat_cfg   <= wr_data[2:0];
                     pat_cfg_tog <= ~pat_cfg_tog;
                     if (wr_data[8]) pat_sync_tog <= ~pat_sync_tog;
+                    p_restart   <= wr_data[9];
+                    if (|wr_data[9:8]) r_turn_ok <= 1'b0;
                 end
                 8'h34: r_trig_ctrl <= wr_data;
-                8'h4C: r_pat_addr <= wr_data[10:0];
+                8'h4C: begin r_pat_addr <= wr_data[10:0]; r_pat_skip <= wr_data[15:12]; r_pat_rsel <= wr_data[17:16]; end
+                8'h54: begin r_turn[0] <= wr_data[12:0]; r_turn[1] <= wr_data[28:16]; r_turn_ok <= wr_data[31] & ~places_lost; end
+                8'h60: p_meter <= 1'b1;
                 default: ;
             endcase
         end
@@ -225,7 +240,8 @@ module dctx_top #(
         end
     endgenerate
 
-    // a reset shuts the pattern memories before it takes their read clocks away (mem_gate.v)
+    // a reset shuts its side's pattern memories before it takes their read clocks away (mem_gate.v).  A reset of the transmitters
+    // alone shuts the receive side's by all_rx_ok, when PLL0's lock falls: a few clocks after the reset, not before
     wire gt_rst_tx, gt_rst_rx, mem_tx_ok, mem_rx_ok, all_tx_ok, all_rx_ok;
     mem_gate u_gate_tx (.clk(clk), .req(r_soft_reset[0]), .ready(all_tx_ok), .rst(gt_rst_tx), .allow(mem_tx_ok));
     mem_gate u_gate_rx (.clk(clk), .req(r_soft_reset[1]), .ready(all_rx_ok), .rst(gt_rst_rx), .allow(mem_rx_ok));
@@ -360,10 +376,22 @@ module dctx_top #(
     wire        pps_level, pps_tog;
     cdc_sync  u_pps_fall (.clk(pclk), .d(r_pps_fall), .q(pps_fall_p));
     cdc_pulse u_pps_clr  (.src_clk(clk), .src_pulse(p_pps_clr), .dst_clk(pclk), .dst_pulse(pps_clr_p));
-    pps_tagger #(.HOLDOFF(PPS_HOLDOFF)) u_pps (
+    wire [8:0]  frame_n;
+    wire        frame;
+    pps_tagger #(.HOLDOFF(PPS_HOLDOFF), .FRAME(FRAME)) u_pps (
         .clk(pclk), .samp(pps_samp), .falling(pps_fall_p), .clear(pps_clr_p),
         .seq(pps_seq), .tag(pps_tag), .delta(pps_delta), .now(pps_now),
-        .level(pps_level), .edge_tog(pps_tog));
+        .level(pps_level), .edge_tog(pps_tog), .frame_n(frame_n), .frame(frame));
+
+    // PAT_CTRL[9]: both patterns restart at one cycle of the tagger's frame, so that they start near its beginning and need
+    // turning by a few bits only
+    wire        restart_p;
+    reg         restart_due = 1'b0, pat_frame_tog = 1'b0;
+    cdc_pulse u_restart (.src_clk(clk), .src_pulse(p_restart), .dst_clk(pclk), .dst_pulse(restart_p));
+    always @(posedge pclk) begin
+        if (restart_p) restart_due <= 1'b1;
+        else if (restart_due && frame_n == RESTART_AT) begin restart_due <= 1'b0; pat_frame_tog <= ~pat_frame_tog; end
+    end
 
     wire [31:0] s_pps_seq, s_pps_delta;
     wire [63:0] s_pps_tag;
@@ -375,8 +403,8 @@ module dctx_top #(
 
     // ---------------------------------------------------------------- per lane
     // Lane 0 plays pattern 0 from a one-pattern memory; lane 1 plays pattern 1,
-    // or pattern 0 when shared, from a two-pattern memory. Every pattern write
-    // goes to each copy that holds that pattern (transmit and reference).
+    // or pattern 0 when shared, from a two-pattern memory. A pattern write goes
+    // to each copy that holds that pattern (transmit and reference), except those that PAT_ADDR[15:12] skips.
     wire [IW+1:0] tx_raddr [0:1];
     wire [W-1:0]  tx_rdata [0:1];
     wire [2:0]    arm_cfg [0:1];        // lane 0 (master) -> lane 1
@@ -412,13 +440,16 @@ module dctx_top #(
     wire [15:0]   drp_rdata [0:1];
     wire [1:0]    drp_busy, drp_timeout;
     wire [8:0]    st_gt [0:1];
+    reg  [1:0]    tx_mark = 2'b00;      // each in its lane's transmit clock: changes at each start of its pattern
+    wire [1:0]    rx_mark;              // each in its lane's receive clock (lb_checker.v)
+    wire [W-1:0]  pat_q [0:3];          // the four copies of the pattern memory, at PAT_ADDR
 
     generate
         for (g = 0; g < 2; g = g + 1) begin : g_lane
             // ---- transmit
             pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(g), .MASTER(g == 0)) u_play (
                 .clk(tx_clk[g]),
-                .cfg(r_pat_cfg), .cfg_tog(pat_cfg_tog), .sync_tog(pat_sync_tog),
+                .cfg(r_pat_cfg), .cfg_tog(pat_cfg_tog), .sync_tog(pat_sync_tog), .frame_tog(pat_frame_tog),
                 .arm_cfg(arm_cfg[g]), .arm_tog(arm_tog[g]),
                 .m_arm_cfg(arm_cfg[0]), .m_arm_tog(arm_tog[0]),
                 .raddr(tx_raddr[g]), .rdata(tx_rdata[g]), .txdata(txdata[g]),
@@ -427,6 +458,7 @@ module dctx_top #(
                 .pps_tog(pps_tog),
                 .cap_idx(cap_idx[g]), .cap_bank(cap_bank[g]), .cap_pat(cap_pat[g]),
                 .cap_cnt(cap_cnt[g]), .cap_n(cap_n[g]));
+            always @(posedge tx_clk[g]) if (tx_idx[g] == {IW{1'b0}}) tx_mark[g] <= ~tx_mark[g];
 
             cdc_snapshot #(.W(3 + 1 + IW + 1 + 1 + 32 + IW + 1 + 1 + 32 + 4)) u_tx_snap (
                 .src_clk(tx_clk[g]),
@@ -459,17 +491,17 @@ module dctx_top #(
             cdc_sync u_rxren (.clk(rx_clk[g]), .d(mem_rx_ok), .q(rx_ren));
             if (g == 0) begin : g_mem0
                 pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (
-                    .wclk(clk), .we(we_p0), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]),
+                    .wclk(clk), .we(we_p0 & ~r_pat_skip[0]), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]), .wq(pat_q[0]),
                     .rclk(tx_clk[g]), .ren(tx_ren), .raddr(tx_raddr[g][9:0]), .rdata(tx_rdata[g]));
                 pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_rxram (
-                    .wclk(clk), .we(we_p0), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]),
+                    .wclk(clk), .we(we_p0 & ~r_pat_skip[2]), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]), .wq(pat_q[2]),
                     .rclk(rx_clk[g]), .ren(rx_ren), .raddr({ref_bank, ref_addr}), .rdata(ref_data));
             end else begin : g_mem1
                 pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_txram (
-                    .wclk(clk), .we(pat_wr), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]),
+                    .wclk(clk), .we(pat_wr & ~r_pat_skip[1]), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]), .wq(pat_q[1]),
                     .rclk(tx_clk[g]), .ren(tx_ren), .raddr(tx_raddr[g]), .rdata(tx_rdata[g]));
                 pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_rxram (
-                    .wclk(clk), .we(pat_wr), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]),
+                    .wclk(clk), .we(pat_wr & ~r_pat_skip[3]), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]), .wq(pat_q[3]),
                     .rclk(rx_clk[g]), .ren(rx_ren), .raddr({ref_sel, ref_bank, ref_addr}), .rdata(ref_data));
             end
 
@@ -488,7 +520,7 @@ module dctx_top #(
                 .st_state(lb_state), .st_locked(lb_locked), .st_inv(lb_inv), .st_unlocked(lb_unlocked),
                 .st_align(lb_align), .st_matches(lb_matches), .st_err_bits(lb_err),
                 .st_words(lb_words), .st_err_words(lb_errw), .st_losses(lb_losses),
-                .st_attempts(lb_attempts), .st_rx_live(rx_live));
+                .st_attempts(lb_attempts), .st_rx_live(rx_live), .mark(rx_mark[g]));
 
             // the GTP's own PRBS checker (GT_CTRL RXPRBSSEL): words flagged
             reg [31:0] prbserr_words = 32'd0;
@@ -544,13 +576,28 @@ module dctx_top #(
     refmon_trig #(.GATE_LOG2(GATE_LOG2)) u_refmon (
         .clk(clk), .ref_clk(refmon_clk), .pps_tog(pps_tog),
         .gate_count(refmon_gate), .pps_count(refmon_pps), .pps_total(refmon_total), .present(refmon_present),
-        .tx_clk(tx_clk[0]), .tx_start(tx0_start), .ctrl(r_trig_ctrl), .trig(s_trig));
+        .tx_clk(tx_clk[0]), .tx_start(tx0_start), .ctrl(r_trig_ctrl), .frame(frame), .trig(s_trig));
 
     wire [3:0] pll_st;
     cdc_sync #(.W(4)) u_pll_st (.clk(clk), .d({tx_mmcm_lock, pll0refclklost, pll0lock}), .q(pll_st));
     wire tx_ready = pll_st[0] & st_gt[0][0] & st_gt[1][0];
     assign all_tx_ok = tx_ready & pll_st[2] & pll_st[3];                    // and both TX MMCMs locked
     assign all_rx_ok = pll_st[0] & st_gt[0][1] & st_gt[1][1];
+
+    // ---------------------------------------------------------------- where the patterns start (start_meter.v)
+    // what each lane sends (its word 0) and what comes back (the receive counter's 0, to be read with LB_STAT's alignment)
+    assign places_lost = !all_tx_ok | gt_rst_tx | !mmcm_st[0];
+    wire         meter_busy;
+    wire [31:0]  meter_frames, meter_t;
+    wire [127:0] meter_r, meter_f, meter_e;
+    start_meter #(.N(4)) u_meter (
+        .clk(clk), .frame(frame), .mark({rx_mark, tx_mark}), .latch(p_meter), .busy(meter_busy),
+        .frames(meter_frames), .t(meter_t), .sum_r(meter_r), .sum_f(meter_f), .edges(meter_e));
+
+    // which build this is: the time of its bitstream (constraints/dctx_impl.xdc).  The wiring inside decides by how much the
+    // meter's readings are off, so sw/dctx.py keeps one reference a build
+    wire [31:0]  build;
+    USR_ACCESSE2 u_build (.CFGCLK(), .DATA(build), .DATAVALID());
 
     // ---------------------------------------------------------------- S lines
     wire alert_s, spare_s, alert_sticky;
@@ -591,7 +638,16 @@ module dctx_top #(
             8'h40: rd_data = {29'd0, r_pat_cfg};
             8'h44: rd_data = {23'd0, pat_stat};
             8'h48: rd_data = {16'd0, 6'd20, 10'd300};
-            8'h4C: rd_data = {21'd0, r_pat_addr};
+            8'h4C: rd_data = {14'd0, r_pat_rsel, r_pat_skip, 1'b0, r_pat_addr};
+            8'h50: rd_data = {12'd0, pat_q[r_pat_rsel]};
+            8'h54: rd_data = {r_turn_ok, 2'd0, r_turn[1], 3'd0, r_turn[0]};
+            8'h58: rd_data = build;
+            8'h60: rd_data = {31'd0, meter_busy};
+            8'h64: rd_data = meter_frames;
+            8'h68: rd_data = meter_t;
+            8'h70, 8'h80, 8'h90, 8'hA0: rd_data = meter_r[32*(rd_addr[7:4] - 4'd7) +: 32];
+            8'h74, 8'h84, 8'h94, 8'hA4: rd_data = meter_f[32*(rd_addr[7:4] - 4'd7) +: 32];
+            8'h78, 8'h88, 8'h98, 8'hA8: rd_data = meter_e[32*(rd_addr[7:4] - 4'd7) +: 32];
             default: rd_data = 32'd0;
             endcase
         4'h1, 4'h2: case (rd_addr[7:0])

@@ -17,7 +17,8 @@
 //
 // sync_tog restarts the pattern at word 0 at once (both lanes, each within a
 // word of its synchronizer). Use it once after reset; it truncates the
-// pattern that is playing.
+// pattern that is playing.  frame_tog does the same, from the PPS clock: dctx_top.v toggles it at one place of the PPS tagger's
+// frame, so the patterns start within a word or so of that place.
 //
 // PPS: each toggle of pps_tog (P2C_CLK domain) is synchronised here and
 // captures the index of the word on TXDATA, its bank and pattern, and the
@@ -35,6 +36,7 @@ module pat_player #(
     input  wire [2:0]    cfg,                  // register file (AXI clock), stable when cfg_tog toggles
     input  wire          cfg_tog,
     input  wire          sync_tog,             // AXI clock
+    input  wire          frame_tog,            // PPS clock
     output reg  [2:0]    arm_cfg = 3'b000,     // master: setting for the next boundary
     output reg           arm_tog = 1'b0,
     input  wire [2:0]    m_arm_cfg,            // slave: the master's arm_cfg / arm_tog
@@ -56,14 +58,15 @@ module pat_player #(
     output reg  [3:0]    cap_n = 4'd0
 );
     // ---- synchronisers (toggle -> edge)
-    wire cfg_s, sync_s, marm_s, pps_s;
-    reg  cfg_d = 1'b0, sync_d = 1'b0, marm_d = 1'b0, pps_d = 1'b0;
+    wire cfg_s, sync_s, frame_s, marm_s, pps_s;
+    reg  cfg_d = 1'b0, sync_d = 1'b0, frame_d = 1'b0, marm_d = 1'b0, pps_d = 1'b0;
     cdc_sync u_cfg  (.clk(clk), .d(cfg_tog),   .q(cfg_s));
     cdc_sync u_sync (.clk(clk), .d(sync_tog),  .q(sync_s));
+    cdc_sync u_frame(.clk(clk), .d(frame_tog), .q(frame_s));
     cdc_sync u_marm (.clk(clk), .d(m_arm_tog), .q(marm_s));
     cdc_sync u_pps  (.clk(clk), .d(pps_tog),   .q(pps_s));
     wire cfg_e  = cfg_s  ^ cfg_d;
-    wire sync_e = sync_s ^ sync_d;
+    wire sync_e = (sync_s ^ sync_d) | (frame_s ^ frame_d);
     wire marm_e = marm_s ^ marm_d;
     wire pps_e  = pps_s  ^ pps_d;
 
@@ -79,7 +82,7 @@ module pat_player #(
     reg [IW+1:0] p1 = 0, p2 = 0;          // {pattern, bank, word} following the read
 
     always @(posedge clk) begin
-        cfg_d <= cfg_s; sync_d <= sync_s; marm_d <= marm_s; pps_d <= pps_s;
+        cfg_d <= cfg_s; sync_d <= sync_s; frame_d <= frame_s; marm_d <= marm_s; pps_d <= pps_s;
 
         // word counter
         if (sync_e || idx == NW - 1) idx <= {IW{1'b0}};

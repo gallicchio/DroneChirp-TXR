@@ -9,10 +9,12 @@ here are measured unless a line says otherwise.
 
 1. **Links, patterns, checkers, eye, interlock, pads:** no wrong bit in 1.13e12 bits a lane.
 2. **A transmitter reset can damage the pattern memories.** In four builds 1 in 20, 1 in 20, 1 in 84 and 1 in
-   2400 resets left wrong bits in a lane's pattern until it was written again. Mended in the design's source, and the repair tested here: 0 in 8300.
+   2400 resets left wrong bits in a lane's pattern until it was written again. Mended in the design's source, and the repair tested here: 0 in 8300, and
+   0 in 48576 more that evening. The clock that does it was found: the receiver's recovered clock while the transceivers' PLL locks again. In the
+   builds that can tell the copies apart it was always the copy the checker compares with, never the one that is sent (section 2, "What does the damage").
 3. **A lane's word clock starts on any of its possible places after each transmitter reset**, and the pattern moves with it.
-   Nothing in the design or `dctx.py` shows it. The place can be read, and resetting until both lanes stand right works;
-   one clock for both lanes does not do.
+   **Cured in version 3 of the design and measured here:** 200 resets, all 25 pairs of places seen, both patterns at one place each time
+   (section 3, "The cure on the board"). One clock for both lanes does not do.
 4. **The PPS tagger is right.** Two tests failed at first because the two oscillators of the bench wander by 1 ppm from second
    to second. Against a second path the tags are good to 0.30 eighths rms, a perfect sampler's 0.29.
 5. **ALERT_N's flag was set after every load.** Mended.
@@ -35,9 +37,9 @@ here are measured unless a line says otherwise.
 
 ## 2. The pattern memories and the resets
 
-The pattern memories are block RAMs whose read port was always enabled. A transmitter reset stops that port's clock and
-brings it back through an MMCM that is still locking. A block RAM can be changed for good by a read whose clock or address
-breaks its timing while the port is enabled (Xilinx's memory guide warns of it; from memory, not looked up here).
+The pattern memories are block RAMs whose read port was always enabled. A transmitter reset disturbs those ports' clocks. A block
+RAM can be changed for good by a read whose clock or address breaks its timing while the port is enabled (Xilinx's memory guide
+warns of it; from memory, not looked up here).
 
 It showed as a lane that suddenly had the same few wrong bits in every pass of the pattern, or no lock at all, through every
 later reset. Writing the pattern again ended it, and it was one to three groups of ten words that had to be written
@@ -53,16 +55,66 @@ later reset. Writing the pattern again ended it, and it was one to three groups 
 
 - Mostly 1 to 5 wrong bits in 6000. Which lane is hit, and how often, depends on the build's wiring: lane 0 in builds 1, 3
   and 4, lane 1 in build 2. The first run's 30 resets showed none. The shipped bitstream's own rate is not known.
-- **What it means for the pod:** up to one transmitter reset in twenty leaves a channel sending a pattern with a few wrong
-  bits (or its checker comparing with one; the two copies cannot be told apart from outside). The loopback count shows it, as
-  a constant error rate that looks like a poor eye.
-- **The cure:** `mem_gate.v` takes the enable away 32 clocks before the reset and gives it back 8 us after the lane reports
+- **What it means for the pod:** a transmitter reset can leave a checker comparing with a pattern that has a few wrong bits, or a
+  channel sending one. Builds 1 to 4 could not tell which. The loopback count shows either, as a constant error rate that looks
+  like a poor eye.
+- **The cure:** `mem_gate.v` takes the enable away 32 clocks before the reset (see below for the checkers' memories) and gives it back 8 us after the lane reports
   ready. In build 4 the same bitstream was run with the gate off
   and on; at the rate without it, 8300 resets would have done about 98 times damage. `tb/tb_mem_gate.v` checks the order of things
   with a clock that goes bad at each reset. Both gated builds met timing (the memories' enable pins were read back from the routed
   design: each comes from the gate's synchronizer).
-- **What it does not cure:** a clock that goes away unannounced, as when the pod is switched off or its synthesizer is
-  re-locked. After that, write the patterns again.
+- **What it does not foresee:** a clock that goes away unannounced, as when the pod is switched off or its synthesizer is
+  re-locked. After that, compare or write the patterns again (tried below: damage in 1 of 100).
+
+### What does the damage, 19:46 to 20:45
+
+There are four copies: what each lane sends, read on its transmit word clock (from an MMCM), and what each checker compares with, read on
+the lane's recovered clock (straight from the transceiver, no MMCM). Since version 3 each can be read back. `run/word_hold.py` resets the
+transmitters with the gate on and off (`0x404[8]`), and with the word clocks' buffers waiting for a lock or not (`0x404[9]`, "hold"), and
+compares every copy bit for bit. Looks that found damage, of all looks:
+
+| Build, what the hold waits for | Resets a look | No gate, no hold | No gate, hold | Gate, no hold | Gate and hold |
+|---|---|---|---|---|---|
+| `five`: transmit clocks, for their MMCMs | 1 | 12 of 96 | 14 of 96 | 0 of 96 | 0 of 96 |
+| the same | 20 | 7 of 96 | 3 of 96 | 0 of 96 | 0 of 96 |
+| the same | 200 | 6 of 96 | 8 of 96 | 0 of 96 | 0 of 96 |
+| **`five`, routed the same, and receive clocks too, for the PLL** (`eco_rx_hold.tcl`) | 1 | **70 of 96** | **0 of 96** | 0 of 96 | 0 of 96 |
+| the same | 20 | **37 of 48** | **0 of 48** | 0 of 48 | 0 of 48 |
+| `slow`: as the last, longer paths to the copies that are sent | 1 | 5 of 96 | 0 of 96 | 0 of 96 | 0 of 96 |
+| the same, by the older script | 20 | 0 of 96 | 0 of 96 | 0 of 96 | 0 of 96 |
+
+48576 resets with the gate and as many without it: 0 and 662 wrong words. **All 662 were in the checkers' copies, none in a copy that is sent.**
+
+- **It needs a checker that is running.** Its read address moves only while it is locked. In the runs with many resets a look, all the damage came in
+  looks that began with fresh locks. The first three rows and the last locked the checkers once in twelve looks, the others before
+  every look; that is why 70 of 96 stands beside 12 of 96. **In that build three resets in four do damage.**
+- **It is the recovered clock.** Making only the transmit clocks wait changes nothing. Making the receive clocks wait for the PLL as well, in the
+  same routed build, ends it: 0 of 96 where 70 were hit without (at that rate chance gives 0 of 96 once in 10^54). A transmitter
+  reset also resets the PLL that both directions share.
+- **Inferred, not measured:** while the PLL pulls in, the recovered clock runs too fast for the read address, which needs 3.5 to 4.7 ns of the
+  5.3 ns in the `five` build (computed by Vivado), and several rows open at once. It fits that nearly always the same words are hit
+  (16, 20, 256, 260, 272, 276, 288, 292), whose addresses differ in few bits.
+- Long paths alone are not enough: in `slow` the copies that are sent have paths of 3.2 to 4.6 ns and took no damage either. Their clock comes from an MMCM.
+- The hold costs nothing seen: every reset finished, 0.53 ms each in all four settings.
+- **Against resets the gate alone suffices, and it is what the design has.** The hold would be a second cure for the same fault, in the wizard's own clock file. It is not in the design.
+- **How the gate gets there in time:** these resets are of the transmitters only. Such a request shuts the transmit memories 32 clocks before the
+  reset, but the checkers' memories only when the PLL's lock falls, a few clocks after it (read from the source). That was soon enough in all
+  48576 resets. To shut both before the reset would be a small change and is not made.
+
+**A reference that goes away unannounced does damage too, and the gate does not prevent it.** (`eco_reference.tcl`; the reference stopped for
+1 ms and started again, the checkers running, then a look at every copy.)
+
+| | No gate, no hold | No gate, hold | Gate, no hold | Gate and hold |
+|---|---|---|---|---|
+| Times it did damage | 3 of 208 | 4 of 208 | 0 of 208 | 1 of 208 |
+
+- 8 of 832, 1 in 100, again only in the checkers' copies: 1 to 4 words each. With the gate 1 of 416, without it 7 of 416: too few to say that it helps
+  (chance alone gives so uneven a split about 1 time in 15). The hold does not: 5 with it, 3 without.
+- The PLL's lock bit stayed at 1 in all 832, with no reference at all, so neither the gate nor the hold hears of it from there. `STATUS[1]`,
+  "reference lost", did show it, in the one time all of `STATUS` was read. The recovered clocks then ran on at about 30 MHz.
+- In that one time lane 1's receiver came back 0.3 % off frequency and stayed so until a reset.
+- So after any loss of the pod's clock: reset, and compare or load the patterns. `dctx.py start` and `place` compare them.
+- This was the bench's own way of stopping a clock, not a synthesizer that re-locks.
 
 ## 3. Where a lane stands after a reset
 
@@ -108,14 +160,34 @@ where the bits lie. A second ISERDES tags the pattern's start in the PPS tagger'
   step is known.
 - Between two resets nothing moves.
 
-**The smallest cure proposed** (not in the design yet; needs a rebuild, no change to the board):
-1. the two-clock phase meter of `rtl/bare_test.v` (`0x420` to `0x42C`) for lane 1 against lane 0, and
-2. TRIG OUT read back at its own pad through a second ISERDES and tagger, as here, for lane 0 against the PPS;
-3. `dctx.py start` resets once, reads both places, and loads each pattern turned by that many bits. A pattern of 6000 bits
-   repeats, so this is exact and needs no second reset; it was not tried. Resetting until it is right is the other way, tried
-   above.
+### The cure on the board, 19:42 to 20:06
 
-Either needs the memories gated: in a first try without the gate a pattern was damaged in the fourth of 40 trials and
+Version 3 of the design, `five` build (WNS +0.250 ns, WHS +0.037 ns), near-end PMA loopback. `dctx.py start` resets
+once, measures where each lane's pattern starts in the PPS tagger's frame, and sends each pattern turned by that many bits
+([`../../README.md`](../../README.md) section 2, "Where the patterns start"). It needs neither TRIG OUT nor a pad: FCLK0 samples
+each lane's word-0 mark against the tagger's frame. `run/places.py`: 200 such resets, new patterns after every second one, each
+lane's start looked for on paths that `dctx.py` does not use.
+
+| Measured, 200 resets | Lane 0 | Lane 1 |
+|---|---|---|
+| Resets that ended well; both checkers locked, 0 errors | 200 | 200 |
+| Its word clock's places before the turn (five, 4 bits apart) | 38, 36, 39, 43, 44 times | 40, 43, 37, 37, 43 times |
+| Word 0 at the TRIG pad, tagged by an ISERDES, with the turn added | one place, no exception | one place, no exception |
+| The pattern's first 40 bits, found in the raw received bits and tagged, modulo the tags' 4 bits | one place, no exception | one place; 10 resets had the edge on a tag's border and read up to 1.7 bits off |
+| The bits against P2C_CLK, by the beat of the oscillators, modulo 4 bits | 19 ps rms, 66 at most | 25 ps rms, 75 at most |
+| Lane 1's bits after lane 0's, by the same, modulo a word | | **32 ps rms, 87 at most** (a step is 1067) |
+| `dctx.py`'s own reading after the turn: sent; received | 0.09; 0.14 bits rms | 0.11; 0.14 bits rms |
+
+- All 25 pairs of places came up, and 181 of 199 resets gave another pair than the one before. `start` takes 0.94 s.
+- **Loaded again it finds the same place:** the bitstream was loaded three times more, with the zero of an earlier load kept in
+  `dctx_places.json`; six resets measured within 0.4 bits of it.
+- As a user calls it: `start` twice, `gtloop pma`, `pattern load` of patterns A and B (0 wrong in 7.5e9 bits a lane), `place`. A reset by hand
+  (`wr 8 1`, `wr 8 0`) clears the note: `info` says `PLACES UNKNOWN`, and `pattern prbs` says it too.
+- **Not shown by this:** the P2C_CLK here is made in the chip. The zero is a place, not a known delay to a jack
+  ([`../../README.md`](../../README.md) section 2 lists what the first pod must measure).
+- Every step of `bare_run.py` on this build, 19:58: 30 passed, 0 failed; 300 s with 1.13e12 bits a lane, 0 wrong.
+
+Resetting or turning, either needs the memories gated: in a first try without the gate a pattern was damaged in the fourth of 40 trials and
 stayed so to the end.
 
 ## 4. The PPS tags and the two oscillators
@@ -165,7 +237,6 @@ eighths rms, 0.69 at most.
 ## Never tested
 
 - Anything with a pod: a 117.1875 MHz reference at the transceivers' own pins; a real flip-flop in the loop; the eye search; P2C_CLK at its pins; the S lines' wiring; I2C with the pMCU; a real PPS.
-- The shipped bitstream `bitstreams/dctx_3g75.bit`, on any board. It is older than the two repairs.
-- A pattern turned to fit the lane's place (section 3).
-- A reference that goes away while the design runs.
+- The shipped bitstream `bitstreams/dctx_3g75.bit`, on any board. It is older than the two repairs and the turned patterns.
+- A pod's synthesizer that re-locks or loses power while the design runs. The bench only stopped and started its own reference (section 2).
 - Other Brain-1s, other temperatures.

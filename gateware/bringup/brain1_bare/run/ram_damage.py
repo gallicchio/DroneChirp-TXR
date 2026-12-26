@@ -69,7 +69,7 @@ def main():
     r = dctx.Regs()
     r.check_id()
     lanes = [dctx.Lane(r, 0), dctx.Lane(r, 1)]
-    if r.rd(b.T_ID) == 0x42415232 and len(sys.argv) > 3:
+    if r.rd(b.T_ID) in b.BARE[1:] and len(sys.argv) > 3:
         r.wr(b.T_CTL, 0x100 if sys.argv[3] == "ungated" else 0)          # the second bench build with mem_gate.v
     for l in lanes:
         l.gt(loopback=dctx.LOOPBACK["pma"])

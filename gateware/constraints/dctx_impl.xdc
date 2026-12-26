@@ -21,6 +21,9 @@ set_clock_groups -asynchronous \
 # its clock-capable pins and its outputs reach the bank's BUFIO and BUFR.
 set_property LOC MMCME2_ADV_X1Y1 [get_cells -hierarchical -filter {NAME =~ *u_ppsfe/u_mmcm* && REF_NAME =~ MMCME2*}]
 
+# ---- The time of the bitstream in USR_ACCESS: BUILD (0x058), by which sw/dctx.py tells one build from another.
+set_property BITSTREAM.CONFIG.USR_ACCESS TIMESTAMP [current_design]
+
 # ---- Eye scan: the wizard leaves the eye-scan circuit powered down
 # (ES_EYE_SCAN_EN = FALSE). Turn it on, in error-detection (statistical eye)
 # mode, as the bench design does (its README section 10).

@@ -671,6 +671,133 @@ class LanePolarity(unittest.TestCase):
             self.assertEqual(l.f, {"txpolarity": 1, "rxpolarity": 1})
 
 
+class FakeMeter(FakePatternRegs):
+    """rtl/start_meter.v and the four copies of the pattern memories as rtl/dctx_top.v has them; no lanes behind them (the whole
+    of it, on the real gateware, is tb/top_places.py)."""
+
+    def __init__(self, at, ppm=20.0, dead=(), frame=True):
+        FakePatternRegs.__init__(self)
+        self.at, self.per, self.dead, self.frame = at, 400 * (1 + ppm * 1e-6), dead, frame       # places in bits, samples a frame
+        self.t, self.n0, self.lat, self.place, self.sel = 0.0, 4294960000, None, 0, 0
+        self.copies = [{} for _ in range(4)]
+
+    def sleep(self, s):
+        self.t += s
+
+    def time(self):
+        return self.t
+
+    def rd(self, off):
+        if off == dctx.INFO:
+            return 3 << 24
+        if off == dctx.PLACE:
+            return self.place
+        if off == dctx.METER:
+            self.t += 1e-3
+            return 0 if self.frame else 1
+        if off == dctx.PAT_DATA:
+            v = self.copies[self.sel >> 16 & 3].get(self.sel & 0x7FF, 0)
+            self.sel = self.sel & ~0x7FF | (self.sel + 1) & 0x7FF
+            return v
+        if dctx.METER_FRAMES <= off < dctx.METER_CH + 0x40:
+            n = int(self.t * 125e6 / self.per)
+            if off == dctx.METER_FRAMES:
+                return (self.n0 + n) & 0xFFFFFFFF
+            if off == dctx.METER_T:
+                return (self.n0 * 400 + int(n * self.per)) & 0xFFFFFFFF
+            c, what = (off - dctx.METER_CH) >> 4, off & 0xF
+            if c in self.dead:
+                return 5
+            k = [(self.at[c] / 12000.0 * self.per + h * self.per) % self.per for h in (0, 0.5)]    # the rise and the fall
+            return int({0: k[0] * n, 4: k[1] * n, 8: 2 * n}[what] + 4294900000) & 0xFFFFFFFF
+        return FakePatternRegs.rd(self, off)
+
+    def wr(self, off, val):
+        if off == dctx.PAT_ADDR:
+            self.sel = val
+        elif off == dctx.PLACE:
+            self.place = val
+        elif off == dctx.PAT_DATA:
+            for c in range(4):
+                if not self.sel >> (12 + c) & 1:
+                    self.copies[c][self.sel & 0x7FF] = val
+            self.sel = self.sel & ~0x7FF | (self.sel + 1) & 0x7FF
+        else:
+            FakePatternRegs.wr(self, off, val)
+
+
+class Places(unittest.TestCase):
+    def setUp(self):
+        self.time = dctx.time
+
+    def tearDown(self):
+        dctx.time = self.time
+
+    def starts(self, *a, **k):
+        r = dctx.time = FakeMeter(*a, **k)
+        return dctx.read_starts(r)
+
+    def test_a_place_anywhere_reads_right(self):
+        # near the frame's beginning, its middle and its end, across the counters' turn at 2^32
+        for x in (0.0, 0.3, 5999.7, 1500.0, 3000.0, 4500.4, 2999.9):
+            for y in self.starts([x, x + 6000, x, x]):
+                self.assertLess(abs(dctx.signed(y - x, dp.BITS)), 0.05)
+
+    def test_it_waits_for_the_slip(self):
+        r = dctx.time = FakeMeter([0, 0, 0, 0], ppm=20.0)
+        dctx.read_starts(r)
+        quick = r.t
+        r = dctx.time = FakeMeter([0, 0, 0, 0], ppm=0.5)
+        dctx.read_starts(r)
+        self.assertLess(quick, 0.1)
+        self.assertGreater(r.t, 0.9)
+
+    def test_clocks_too_close_to_a_whole_ratio_are_refused(self):
+        with self.assertRaisesRegex(dctx.PlaceError, "whole ratio"):
+            self.starts([0, 0, 0, 0], ppm=0.02)
+
+    def test_a_wrong_clock_is_refused(self):
+        for ppm in (500.0, -500.0, -62500.0):
+            with self.assertRaisesRegex(dctx.PlaceError, "off their ratio"):
+                self.starts([0, 0, 0, 0], ppm=ppm)
+
+    def test_a_dead_clock(self):
+        self.assertEqual([x is None for x in self.starts([0, 8, 0, 0], dead=(1,))], [False, True, False, False])
+        with self.assertRaisesRegex(dctx.PlaceError, "P2C_CLK"):
+            self.starts([0, 0, 0, 0], frame=False)
+
+    def test_turn(self):
+        bits = dp.prbs15_bits(0x2222)
+        self.assertEqual(dp.turn(bits, 4)[4:], bits[:-4])
+        self.assertEqual(dp.turn(dp.turn(bits, 4), dp.BITS - 4), bits)
+        self.assertEqual(dp.turn(bits, 0), bits)
+        self.assertEqual(dp.period(bits), dp.BITS)
+        self.assertEqual(dp.period(dp.prbs15_bits(0x0F0F, 3000) * 2), 3000)
+
+    def test_load_turns_what_is_sent_only(self):
+        r = FakeMeter([0, 0, 0, 0])
+        r.place = dctx.PLACE_OK | (8 << 16) | (dp.BITS - 4)
+        bits = dp.prbs15_bits(0x2222)
+        self.assertEqual(dctx.load_pattern(r, 0, bits), 1)
+        self.assertEqual([dctx.read_copy(r, c, 0, 1) for c in range(4)], [dp.turn(bits, -4), dp.turn(bits, 8), bits, bits])
+        dctx.load_pattern(r, 1, bits)
+        self.assertEqual([dctx.read_copy(r, c, 1, 1) for c in (1, 3)], [dp.turn(bits, 8), bits])
+        self.assertEqual(r.sel, 0)                      # a write by hand goes to every copy again
+
+    def test_load_with_the_places_unknown_turns_nothing(self):
+        r = FakeMeter([0, 0, 0, 0])
+        bits = dp.prbs15_bits(0x2222)
+        dctx.load_pattern(r, 0, bits)
+        self.assertEqual([dctx.read_copy(r, c, 0, 1) for c in range(4)], [bits] * 4)
+        self.assertIn("UNKNOWN", dctx.places_text(r))
+
+    def test_an_older_bitstream_says_so_and_goes_on(self):
+        r = FakeDesign()                                # version 1
+        self.assertIn("cannot measure", dctx.places_text(r))
+        with self.assertRaisesRegex(dctx.PlaceError, "version 1"):
+            dctx.place_patterns(r, [])
+
+
 class IoCtrl(unittest.TestCase):
     """IO_CTRL holds TX_EN [0], its override [1], S_RX_SEL [16] and S_GNSS_EN [17]. Every writer must change only its
     own bits: `txen` and eye_search.py once wrote the whole register and cleared S_RX_SEL and S_GNSS_EN (2026-12-01)."""

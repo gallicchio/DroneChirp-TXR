@@ -13,9 +13,13 @@
 // edge_tog toggles in the clock cycle the edge is taken, two cycles after
 // cycle n; pat_player.v synchronises it into each transmit clock and records
 // where the pattern is.
+//
+// `frame` is high for the first 188 cycles of every FRAME = 375, counted with `now`: two patterns' length (187.5 cycles each).
+// start_meter.v times each lane's pattern starts against it, and a restart waits for its beginning (dctx_top.v).
 `default_nettype none
 module pps_tagger #(
-    parameter HOLDOFF = 117187           // cycles (1 ms at 117.1875 MHz)
+    parameter HOLDOFF = 117187,          // cycles (1 ms at 117.1875 MHz)
+    parameter FRAME   = 375              // cycles in two patterns
 ) (
     input  wire        clk,
     input  wire [7:0]  samp,
@@ -26,7 +30,9 @@ module pps_tagger #(
     output reg  [31:0] delta = 32'd0,    // tag difference between the last two edges (0 until two)
     output reg  [60:0] now = 61'd0,      // free-running cycle counter
     output reg         level = 1'b0,     // the line now (last sample)
-    output reg         edge_tog = 1'b0
+    output reg         edge_tog = 1'b0,
+    output reg  [8:0]  frame_n = 9'd0,   // now modulo FRAME
+    output reg         frame = 1'b0
 );
     reg  [7:0]  x0 = 8'd0, x1 = 8'd0, xp = 8'd0;     // cycles n+1, n, n-1
     reg  [60:0] c0 = 61'd0, c1 = 61'd0;              // their cycle numbers (x0, x1)
@@ -47,6 +53,8 @@ module pps_tagger #(
 
     always @(posedge clk) begin
         now   <= now + 1'b1;
+        frame_n <= (frame_n == FRAME - 1) ? 9'd0 : frame_n + 1'b1;
+        frame   <= (frame_n < (FRAME + 1) / 2);
         x0    <= falling ? ~samp : samp;
         c0    <= now;
         x1    <= x0;  c1 <= c0;

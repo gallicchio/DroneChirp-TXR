@@ -1,5 +1,7 @@
-// made from the port list of the top level's instance; a stand-in, not the GTP
-`timescale 1ps/1ps
+// gtp_stub.v - a stand-in for the transceivers, bit by bit on one time base: not the GTP, but its places.  After each transmitter
+// reset a lane's word clock comes back in the place that next0 / next1 say (0 to 4, 4 bits apart against P2C_CLK), and its bits
+// leave in step with it.  Each receiver reset gives another word boundary and now and then a word more of delay.
+`timescale 1ps/1fs
 `default_nettype none
 module gtp_core (
     input wire sysclk_in,
@@ -116,46 +118,82 @@ module gtp_core (
     output reg gt0_pll1outclk_out,
     output reg gt0_pll1outrefclk_out);
 
-    // lane 0: word clock from the reference x 3/2; receive data = the sent words, 137 bits later, when the PMA or PCS loopback is on
-    reg [15:0] drpm0 [0:511];
-    reg c0 = 0; real ph0;
-    initial begin gt0_drprdy_out = 0; gt0_drpdo_out = 0; gt0_rxprbserr_out = 0; gt0_rxbufstatus_out = 0; #1000 forever #2666.6667 c0 = ~c0; end
-    always @(*) begin gt0_txusrclk2_out = c0; gt0_rxusrclk2_out = c0; end
-    reg [399:0] line0 = 0;
-    reg [19:0] o0;
-    always @(posedge c0) begin
-        line0 = {gt0_txdata_in ^ {20{gt0_txpolarity_in}}, line0[399:20]};
-        o0 = gt0_loopback_in != 0 ? line0[137 +: 20] : 20'd0;
-        gt0_rxdata_out <= o0 ^ {20{gt0_rxpolarity_in}};
+    parameter real UI = 266.667;                    // 3.75 Gb/s
+    integer n = 0;                                  // bits since the start
+    integer next0 = 0, next1 = 2;                   // places after the next transmitter reset
+    reg     p2c = 0, ref125 = 0;                    // P2C_CLK (32 bits) and, for the bench build, 125 MHz (30 bits)
+    always begin
+        #(UI) n = n + 1;
+        if (n % 16 == 0) p2c = ~p2c;
+        if (n % 15 == 0) ref125 = ~ref125;
     end
-    reg [7:0] r0 = 0;
+    wire tx0, tx1;
+    gtp_lane #(.SEED(1)) l0 (.n(n), .place(next0), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt0_loopback_in != 0),
+        .txd(gt0_txdata_in ^ {20{gt0_txpolarity_in}}), .rxpin(gt0_gtprxp_in), .txpin(tx0));
+    gtp_lane #(.SEED(2)) l1 (.n(n), .place(next1), .clk(sysclk_in), .rtx(soft_reset_tx_in), .rrx(soft_reset_rx_in), .loop(gt1_loopback_in != 0),
+        .txd(gt1_txdata_in ^ {20{gt1_txpolarity_in}}), .rxpin(gt1_gtprxp_in), .txpin(tx1));
+
+    reg [15:0] drpm0 [0:511];
+    initial begin gt0_drprdy_out = 0; gt0_drpdo_out = 0; gt0_rxprbserr_out = 0; gt0_rxbufstatus_out = 0; end
+    always @(*) begin
+        gt0_txusrclk2_out = l0.ctx;  gt0_rxusrclk2_out = l0.crx;  gt0_rxdata_out = l0.rxd ^ {20{gt0_rxpolarity_in}};
+        gt0_gtptxp_out = tx0;  gt0_gtptxn_out = ~tx0;
+        gt0_tx_fsm_reset_done_out = l0.txok;  gt0_txresetdone_out = l0.txok;  gt0_tx_mmcm_lock_out = l0.txlock;
+        gt0_rx_fsm_reset_done_out = l0.rxok;  gt0_rxresetdone_out = l0.rxok;
+    end
     always @(posedge sysclk_in) begin
-        if (soft_reset_tx_in) r0 <= 0; else if (r0 != 8'hFF) r0 <= r0 + 1;
-        gt0_tx_fsm_reset_done_out <= &r0; gt0_rx_fsm_reset_done_out <= &r0 & ~soft_reset_rx_in;
-        gt0_txresetdone_out <= &r0; gt0_rxresetdone_out <= &r0 & ~soft_reset_rx_in; gt0_tx_mmcm_lock_out <= r0 > 40;
-        gt0_drprdy_out <= gt0_drpen_in; if (gt0_drpen_in) begin if (gt0_drpwe_in) drpm0[gt0_drpaddr_in] <= gt0_drpdi_in; gt0_drpdo_out <= drpm0[gt0_drpaddr_in]; end
+        gt0_drprdy_out <= gt0_drpen_in;
+        if (gt0_drpen_in) begin if (gt0_drpwe_in) drpm0[gt0_drpaddr_in] <= gt0_drpdi_in; gt0_drpdo_out <= drpm0[gt0_drpaddr_in]; end
     end
 
-    // lane 1: word clock from the reference x 3/2; receive data = the sent words, 137 bits later, when the PMA or PCS loopback is on
     reg [15:0] drpm1 [0:511];
-    reg c1 = 0; real ph1;
-    initial begin gt1_drprdy_out = 0; gt1_drpdo_out = 0; gt1_rxprbserr_out = 0; gt1_rxbufstatus_out = 0; #3667 forever #2666.6667 c1 = ~c1; end
-    always @(*) begin gt1_txusrclk2_out = c1; gt1_rxusrclk2_out = c1; end
-    reg [399:0] line1 = 0;
-    reg [19:0] o1;
-    always @(posedge c1) begin
-        line1 = {gt1_txdata_in ^ {20{gt1_txpolarity_in}}, line1[399:20]};
-        o1 = gt1_loopback_in != 0 ? line1[137 +: 20] : 20'd0;
-        gt1_rxdata_out <= o1 ^ {20{gt1_rxpolarity_in}};
+    initial begin gt1_drprdy_out = 0; gt1_drpdo_out = 0; gt1_rxprbserr_out = 0; gt1_rxbufstatus_out = 0; end
+    always @(*) begin
+        gt1_txusrclk2_out = l1.ctx;  gt1_rxusrclk2_out = l1.crx;  gt1_rxdata_out = l1.rxd ^ {20{gt1_rxpolarity_in}};
+        gt1_gtptxp_out = tx1;  gt1_gtptxn_out = ~tx1;
+        gt1_tx_fsm_reset_done_out = l1.txok;  gt1_txresetdone_out = l1.txok;  gt1_tx_mmcm_lock_out = l1.txlock;
+        gt1_rx_fsm_reset_done_out = l1.rxok;  gt1_rxresetdone_out = l1.rxok;
     end
-    reg [7:0] r1 = 0;
     always @(posedge sysclk_in) begin
-        if (soft_reset_tx_in) r1 <= 0; else if (r1 != 8'hFF) r1 <= r1 + 1;
-        gt1_tx_fsm_reset_done_out <= &r1; gt1_rx_fsm_reset_done_out <= &r1 & ~soft_reset_rx_in;
-        gt1_txresetdone_out <= &r1; gt1_rxresetdone_out <= &r1 & ~soft_reset_rx_in; gt1_tx_mmcm_lock_out <= r1 > 40;
-        gt1_drprdy_out <= gt1_drpen_in; if (gt1_drpen_in) begin if (gt1_drpwe_in) drpm1[gt1_drpaddr_in] <= gt1_drpdi_in; gt1_drpdo_out <= drpm1[gt1_drpaddr_in]; end
+        gt1_drprdy_out <= gt1_drpen_in;
+        if (gt1_drpen_in) begin if (gt1_drpwe_in) drpm1[gt1_drpaddr_in] <= gt1_drpdi_in; gt1_drpdo_out <= drpm1[gt1_drpaddr_in]; end
     end
+
     initial gt0_pll0refclklost_out = 0;
-    initial begin gt0_pll0reset_out = 0; #500 forever #4001 gt0_pll0reset_out = ~gt0_pll0reset_out; end      // the bench build has the reference clock here
+    always @(*) gt0_pll0reset_out = ref125;         // the bench build has the reference clock here
     always @(posedge sysclk_in) gt0_pll0lock_out <= 1;
+endmodule
+
+module gtp_lane #(parameter SEED = 1) (
+    input wire [31:0] n, input wire [31:0] place, input wire clk, rtx, rrx, loop, input wire [19:0] txd, input wire rxpin, output wire txpin);
+    integer sd = SEED, r = 0, q = 0, off = 0, roff = 0, rword = 0, at;
+    reg ctx = 0, crx = 0, run = 0, txok = 0, txlock = 0, rxok = 0;
+    reg [19:0] sr = 0, rxd = 0, w;
+    reg [63:0] hist = 0;                            // [0] the bit received last
+    assign txpin = hist[7];                         // some bits through the serializer
+    always @(posedge clk) begin
+        if (rtx) begin r <= 0; run <= 0; end else if (r != 250) r <= r + 1;
+        if (r == 30) begin off <= 4 * place + 1; run <= 1; end
+        txlock <= r > 60;  txok <= r > 200;
+        if (rtx || rrx) begin
+            if (q != 0) begin roff <= 2 * ($unsigned($random(sd)) % 10); rword <= $unsigned($random(sd)) % 4 == 0; end
+            q <= 0;
+        end else if (q != 200) q <= q + 1;
+        rxok <= q > 150 && r > 200;
+    end
+    reg [63:0] back = 0;                            // what the receiver hears, [0] last
+    always @(n) begin
+        if (run) begin
+            at = (n + 20 - off % 20) % 20;
+            if (at == 0) begin sr = txd; ctx = 1; end
+            if (at == 10) ctx = 0;
+            hist = {hist[62:0], sr[at]};
+        end else hist = {hist[62:0], 1'b0};
+        back = {back[62:0], loop ? hist[7] : rxpin};
+        at = (n + 20 - roff) % 20;
+        if (at == 0) begin
+            for (at = 0; at < 20; at = at + 1) w[19 - at] = back[at + 20 * rword];
+            rxd <= #50 w;  crx = 1;
+        end else if (at == 10) crx = 0;
+    end
 endmodule

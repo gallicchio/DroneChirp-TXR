@@ -34,6 +34,8 @@
 // while the loop is undisturbed, and it moves by one when the flip-flop
 // starts sampling the neighbouring bit (crossing an eye edge).
 //
+// `mark` changes when that counter becomes 0: with the alignment it says when the pattern's bit 0 arrived (start_meter.v).
+//
 // Reference memory: the caller supplies the pattern/bank address bits; this
 // module drives the word index and expects the word two clocks later.
 `default_nettype none
@@ -68,7 +70,8 @@ module lb_checker #(
     output reg  [31:0]   st_err_words = 32'd0,
     output reg  [15:0]   st_losses = 16'd0,
     output reg  [15:0]   st_attempts = 16'd0,
-    output reg  [W-1:0]  st_rx_live = {W{1'b0}}
+    output reg  [W-1:0]  st_rx_live = {W{1'b0}},
+    output reg           mark = 1'b0
 );
     localparam [2:0] S_IDLE = 3'd0, S_HOLD = 3'd1, S_CAPT = 3'd2, S_SEARCH = 3'd3,
                      S_ALIGN = 3'd4, S_VERIFY = 3'd5, S_LOCKED = 3'd6;
@@ -84,6 +87,7 @@ module lb_checker #(
         rx_raw     <= rxdata;
         st_rx_live <= rx_raw;
         rq         <= (rq == NW - 1) ? {IW{1'b0}} : rq + 1'b1;
+        if (rq == NW - 1) mark <= ~mark;
     end
 
     // ------------------------------------------------------------ helpers

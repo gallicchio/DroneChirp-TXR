@@ -45,13 +45,13 @@ module tb_pattern_switch;
     pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_ram1 (.ren(1'b1), .wclk(cfg_clk), .we(pat_wr), .waddr(waddr),
         .wdata(wdata), .rclk(tx_clk[1]), .raddr(raddr[1]), .rdata(rdata[1]));
     pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(0), .MASTER(1)) u_p0 (
-        .clk(tx_clk[0]), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog),
+        .clk(tx_clk[0]), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog), .frame_tog(1'b0),
         .arm_cfg(arm_cfg0), .arm_tog(arm_tog0), .m_arm_cfg(3'b000), .m_arm_tog(1'b0),
         .raddr(raddr[0]), .rdata(rdata[0]), .txdata(txdata[0]), .act_cfg(act_cfg[0]),
         .tx_idx(tx_idx[0]), .tx_bank(tx_bank[0]), .tx_pat(tx_pat[0]), .tx_cnt(tx_cnt[0]), .pending(pend[0]),
         .pps_tog(1'b0), .cap_idx(), .cap_bank(), .cap_pat(), .cap_cnt(), .cap_n());
     pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(1), .MASTER(0)) u_p1 (
-        .clk(tx_clk[1]), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog),
+        .clk(tx_clk[1]), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog), .frame_tog(1'b0),
         .arm_cfg(), .arm_tog(), .m_arm_cfg(arm_cfg0), .m_arm_tog(arm_tog0),
         .raddr(raddr[1]), .rdata(rdata[1]), .txdata(txdata[1]), .act_cfg(act_cfg[1]),
         .tx_idx(tx_idx[1]), .tx_bank(tx_bank[1]), .tx_pat(tx_pat[1]), .tx_cnt(tx_cnt[1]), .pending(pend[1]),

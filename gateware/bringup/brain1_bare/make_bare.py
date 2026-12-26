@@ -3,16 +3,20 @@
 difference is one of the replacements below, or one of the two files in rtl/ here.  Each text must occur exactly once,
 or it stops.
 
-    python3 make_bare.py OUTDIR [share|five]
+    python3 make_bare.py OUTDIR [share|five|slow]
         # share: both lanes on one transmit word clock (one MMCM, one phase aligner)
         # five:  the design's own dividers.  The 117.1875 MHz that stands in for P2C_CLK is the transceivers' reference too,
         #        through GTGREFCLK0, an input that UG482 keeps for tests: x16, and five places for each word clock
+        # slow:  as five, to find what damages the pattern memories: the read addresses of the copies that are sent go through three
+        #        look-up tables, so that they arrive as late in the cycle as those of the reference copies, and 0x404[9] holds the receive word
+        #        clocks' buffers too, until the transceivers' PLL has locked
 """
 import os, shutil, sys
 here = os.path.dirname(os.path.abspath(__file__))
 gw = os.path.normpath(os.path.join(here, "..", ".."))
 src = os.path.abspath(sys.argv[1])
-share, five = "share" in sys.argv[2:], "five" in sys.argv[2:]
+share, slow = "share" in sys.argv[2:], "slow" in sys.argv[2:]
+five = slow or "five" in sys.argv[2:]
 os.makedirs(src, exist_ok=True)
 
 
@@ -24,10 +28,10 @@ def patch(path, out, reps):
     open(os.path.join(src, out), "w").write(s)
 
 
-for f in "alert_mon axil_bridge cdc drp_bridge freq_counter lb_checker mem_gate pat_player pat_ram pps_tagger refmon_trig".split():
+for f in "alert_mon axil_bridge cdc drp_bridge freq_counter lb_checker mem_gate pat_player pat_ram pps_tagger refmon_trig start_meter".split():
     shutil.copy(os.path.join(gw, "rtl", f + ".v"), src)
 shutil.copy(os.path.join(gw, "tcl", "ps7_brain1.tcl"), src)
-for f in "bare_test beat_log".split():
+for f in "bare_test beat_log content_tag".split():
     shutil.copy(os.path.join(here, "rtl", f + ".v"), src)
 
 # the PPS front end: its clock comes from a net and not from the pins U2/U1 (the SFP pod gives none that is known)
@@ -81,7 +85,11 @@ rep("    // ---------------------------------------------------------------- PS 
     wire [7:0]  trig_samp;
     wire [31:0] tt_seq, s_tt_seq;
     wire [63:0] tt_tag, s_tt_tag;
-    wire        tt_clr, tt_clr_p, ungate;
+    wire        tt_clr, tt_clr_p, ungate, word_hold;
+    wire [1:0]  trig_from, piece_hit;
+    wire [39:0] piece;
+    wire [31:0] found;
+    reg         tx1_word0 = 1'b0;
 
     // ---------------------------------------------------------------- PS + AXI
 """)
@@ -114,17 +122,24 @@ rep("        default: rd_data = 32'd0;\n        endcase\n    end\n\n    // -----
         .seq(tt_seq), .tag(tt_tag), .delta(), .now(), .level(), .edge_tog());
     cdc_snapshot #(.W(96)) u_tt_snap (.src_clk(pclk), .src_d({tt_tag, tt_seq}), .dst_clk(clk), .dst_q({s_tt_tag, s_tt_seq}));
 
+    // the pattern's bits found again in what comes back, without the checkers and their memories
+    generate for (g = 0; g < 2; g = g + 1) begin : g_find
+        content_tag u_find (.clk(rx_clk[g]), .rxdata(rxdata[g]), .piece(piece), .hit(piece_hit[g]), .rot(found[16*g +: 5]), .n(found[16*g + 5 +: 11]));
+    end endgenerate
+    always @(posedge tx_clk[1]) tx1_word0 <= (tx_idx[1] < 9'd32);
+    wire trig_pick = (trig_from == 2'd0) ? s_trig : (trig_from == 2'd1) ? piece_hit[0] : (trig_from == 2'd2) ? piece_hit[1] : tx1_word0;
+
     bare_test u_bare (
         .clk(clk), .wr_en(wr_en), .wr_addr(wr_addr), .wr_data(wr_data), .rd_word(rd_addr[7:2]), .rd_data(bare_rd),
         .sfp_s(sfp_s), .pll_locked(p2c_pll_lock),
         .pad_oe(pad_oe), .pps_o(pps_out), .ref_d1(ref_d1), .ref_d2(ref_d2), .trig_static(trig_static),
         .trig_level(trig_level), .ref_i(s_ref_mon), .trig_i(trig_in), .alert_n(s_alert_n), .pps_f9p(s_pps_f9p),
-        .ungate(ungate), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
+        .ungate(ungate), .hold(word_hold), .trig_from(trig_from), .piece(piece), .found(found), .tt_seq(s_tt_seq), .tt_tag(s_tt_tag), .tt_clr(tt_clr), .beat_ck({p2c_net, rx_clk[1], rx_clk[0], tx_clk[1], tx_clk[0], ref_net}),
         .tx_clk(tx_clk), .inject(inject));
     ODDR #(.DDR_CLK_EDGE("SAME_EDGE")) u_ref_oddr (.C(clk), .CE(1'b1), .D1(ref_d1), .D2(ref_d2), .R(1'b0), .S(1'b0), .Q(ref_out));
     OBUFT u_ob_pps  (.I(pps_out), .T(~pad_oe), .O(pad_pps));      // its input buffer is in pps_frontend
     OBUFT u_ob_ref  (.I(ref_out), .T(~pad_oe), .O(pad_ref));
-    OBUFT u_ob_trig (.I(trig_static ? trig_level : s_trig), .T(~pad_oe), .O(pad_trig));
+    OBUFT u_ob_trig (.I(trig_static ? trig_level : trig_pick), .T(~pad_oe), .O(pad_trig));
     IBUF  u_ib_ref  (.I(pad_ref),  .O(s_ref_mon));             // TRIG's input buffer is in pps_frontend too
 
     // ---------------------------------------------------------------- LEDs""")
@@ -136,6 +151,29 @@ open(os.path.join(src, "dctx_top.v"), "w").write("// MADE BY make_bare.py from g
 if five:
     top = top.replace(".q0_clk1_gtrefclk_pad_p_in   (refclk1_p),", ".q0_clk1_gtrefclk_pad_p_in   (p2c_net),     // a clock of the fabric, build.tcl leads it to GTGREFCLK0")
     assert "(p2c_net),     // a clock" in top
+    # ... and the other half of that unused pair carries 0x404[9] to the word clocks' buffers
+    top = top.replace(".q0_clk1_gtrefclk_pad_n_in   (refclk1_n),", ".q0_clk1_gtrefclk_pad_n_in   (word_hold),")
+    assert "(word_hold)," in top
+    if slow:
+        for old, new in ((".raddr(tx_raddr[g][9:0]), .rdata(tx_rdata[g]));", ".raddr(slow_a[9:0]), .rdata(tx_rdata[g]));"),
+                         (".raddr(tx_raddr[g]), .rdata(tx_rdata[g]));", ".raddr(slow_a), .rdata(tx_rdata[g]));"),
+                         ("            wire tx_ren, rx_ren;\n", "            wire tx_ren, rx_ren;\n            wire [10:0] slow_a;\n"
+                          "            slow_path #(.W(11)) u_slow (.i(tx_raddr[g]), .o(slow_a));       // bench build: on purpose\n")):
+            assert top.count(old) == 1, old
+            top = top.replace(old, new)
+        open(os.path.join(src, "slow_path.v"), "w").write('''// MADE BY make_bare.py: three look-up tables in a row that do nothing but take time
+`default_nettype none
+module slow_path #(parameter W = 11) (input wire [W-1:0] i, output wire [W-1:0] o);
+    (* DONT_TOUCH = "TRUE" *) wire [W-1:0] a, b;
+    genvar g;
+    generate for (g = 0; g < W; g = g + 1) begin : l
+        (* DONT_TOUCH = "TRUE" *) LUT1 #(.INIT(2'b10)) u0 (.I0(i[g]), .O(a[g]));
+        (* DONT_TOUCH = "TRUE" *) LUT1 #(.INIT(2'b10)) u1 (.I0(a[g]), .O(b[g]));
+        (* DONT_TOUCH = "TRUE" *) LUT1 #(.INIT(2'b10)) u2 (.I0(b[g]), .O(o[g]));
+    end endgenerate
+endmodule
+`default_nettype wire
+''')
     open(os.path.join(src, "dctx_top.v"), "w").write("// MADE BY make_bare.py from gateware/rtl/dctx_top.v: the bench build, not the pod's\n" + top)
 patch("tcl/gtp_core.tcl", "gtp_core.tcl", [] if five else [
     ("foreach f {117.188 117.1875}", "foreach f {125.000 125}"),
@@ -181,7 +219,10 @@ shutil.copy(os.path.join(gw, "constraints", "dctx_impl.xdc"), os.path.join(src, 
 if five:
     with open(os.path.join(src, "impl.xdc"), "a") as f:
         f.write("# Vivado stops at GTGREFCLK because it is 'reserved for test purposes only'; this is a test\n"
-                "set_property SEVERITY {Warning} [get_drc_checks REQP-49]\n")
+                "set_property SEVERITY {Warning} [get_drc_checks REQP-49]\n"
+                "set_false_path -to [get_pins -hierarchical -filter {NAME =~ *clkout0_buf/S0}]\n")
+        if slow:
+            f.write("set_false_path -to [get_pins -hierarchical -filter {NAME =~ *rxoutclk_bufg*_i/S0}]\n")
 
 PATCH_IP = """
 proc patch_ip {f reps} {
@@ -200,6 +241,28 @@ patch_ip $ip/gtp_core_support.v {{assign gt0_pll0reset_out = commonreset_i | gt0
 """
 if five:
     PATCH_IP += """
+# the word clocks' buffers: with 0x404[9] each waits for its MMCM's LOCKED.  The select pin of a BUFGCTRL, not the enable: the
+# select may change at any moment without a short pulse at the output
+patch_ip $ip/gtp_core_gt_usrclk_source.v {
+    {.IB              (Q0_CLK1_GTREFCLK_PAD_N_IN)} {.IB              (1'b1)}
+    {    txoutclk_mmcm0_i
+    (} {    txoutclk_mmcm0_i
+    (
+        .HOLD                           (Q0_CLK1_GTREFCLK_PAD_N_IN),}
+    {    txoutclk_mmcm2_i
+    (} {    txoutclk_mmcm2_i
+    (
+        .HOLD                           (Q0_CLK1_GTREFCLK_PAD_N_IN),}
+}
+patch_ip $ip/gtp_core/example_design/support/gtp_core_clock_module.v {
+    {  input         CLK_IN,} {  input         CLK_IN,
+  input         HOLD,}
+    {  BUFG clkout0_buf
+   (.O   (CLK0_OUT),
+    .I   (clkout0));} {  (* DONT_TOUCH = "TRUE" *) BUFGCTRL #(.INIT_OUT(0), .PRESELECT_I0("FALSE"), .PRESELECT_I1("FALSE")) clkout0_buf
+   (.O (CLK0_OUT), .I0 (clkout0), .I1 (1'b0), .S0 (MMCM_LOCKED_OUT | ~HOLD), .S1 (1'b0), .CE0 (1'b1), .CE1 (1'b0),
+    .IGNORE0 (1'b0), .IGNORE1 (1'b0));}
+}
 patch_ip $ip/gtp_core_support.v {
     {.Q0_CLK1_GTREFCLK_PAD_P_IN  (q0_clk1_gtrefclk_pad_p_in),} {.Q0_CLK1_GTREFCLK_PAD_P_IN  (1'b0),}
     {.PLL0REFCLKSEL_IN(3'b001),} {.PLL0REFCLKSEL_IN(3'b111),}
@@ -211,6 +274,19 @@ patch_ip $ip/gtp_core_common.v {
     {    input           GTREFCLK1_IN,} {    input           GTREFCLK1_IN,     // bench build: goes to GTGREFCLK0}
 }
 """
+if slow:
+    G = "#(.INIT_OUT(0), .PRESELECT_I0(\"FALSE\"), .PRESELECT_I1(\"FALSE\"))"
+    P = ".I1 (1'b0), .S0 (Q0_CLK1_GTREFCLK_PAD_P_IN | ~Q0_CLK1_GTREFCLK_PAD_N_IN), .S1 (1'b0), .CE0 (1'b1), .CE1 (1'b0), .IGNORE0 (1'b0), .IGNORE1 (1'b0),"
+    PATCH_IP += """
+patch_ip $ip/gtp_core_support.v { {.Q0_CLK1_GTREFCLK_PAD_P_IN  (1'b0),} {.Q0_CLK1_GTREFCLK_PAD_P_IN  (gt0_pll0lock_i),} }
+patch_ip $ip/gtp_core_gt_usrclk_source.v {
+    {.I               (Q0_CLK1_GTREFCLK_PAD_P_IN),} {.I               (1'b0),}
+    {BUFG rxoutclk_bufg1_i} {(* DONT_TOUCH = "TRUE" *) BUFGCTRL %s rxoutclk_bufg1_i}
+    {BUFG rxoutclk_bufg3_i} {(* DONT_TOUCH = "TRUE" *) BUFGCTRL %s rxoutclk_bufg3_i}
+    {.I                              (gt0_rxoutclk_i),} {.I0 (gt0_rxoutclk_i), %s}
+    {.I                              (gt1_rxoutclk_i),} {.I0 (gt1_rxoutclk_i), %s}
+}
+""" % (G, G, P, P)
 if share:
     PATCH_IP += """
 # ONE transmit word clock for both lanes: lane 1 takes lane 0's (its own MMCM is left without a load and goes away) ...
@@ -253,6 +329,7 @@ patch("tcl/build.tcl", "build.tcl", [
     ("add_files -norecurse [glob $root/rtl/*.v]\n", PATCH_IP + "add_files -norecurse [glob $here/*.v]\n"),
     ("$root/constraints/dctx_pins.xdc $root/constraints/dctx_impl.xdc", "$here/pins.xdc $here/impl.xdc"),
     ("[get_files dctx_impl.xdc]", "[get_files impl.xdc]"),
+    ("[get_pins $bufg/I]]]", "[get_pins -quiet \"$bufg/I $bufg/I0\"]]]"),       # `slow` has a BUFGCTRL there
     ("file mkdir $root/bitstreams\n", "foreach c [get_cells -hierarchical -filter {REF_NAME == GTPE2_CHANNEL}] { puts \"BUILD $c TXUSRCLK <- [get_cells -of_objects [get_pins -leaf -filter {DIRECTION == OUT} -of_objects [get_nets -of_objects [get_pins $c/TXUSRCLK]]]]\" }\nreport_io -file $bdir/io.rpt\nreport_drc -file $bdir/drc.rpt\nwrite_checkpoint -force $bdir/routed.dcp\nfile mkdir $root/out\n"),
     ("$root/bitstreams/$tag.bit\nfile copy", "$root/out/$tag.bit\nfile copy"),
     ("$root/bitstreams/$tag.hwh", "$root/out/$tag.hwh"),

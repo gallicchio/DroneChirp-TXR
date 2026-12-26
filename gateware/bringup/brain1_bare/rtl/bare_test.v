@@ -1,11 +1,16 @@
 // bare_test.v - the pod's part, played inside the FPGA: test logic of the bench build for a Brain-1 WITHOUT the
 // DroneChirp-TXR pod (an SZG-DUALSFP pod may sit on Port B).  Registers at 0x400-0x45F of the same register file.
 //
-//   0x400 R  "BAR2" (the first bench build, 2026-12-25 17:18, had "BARE" and no 0x440 to 0x458)
+//   0x400 R  "BAR3" (the first bench build, 2026-12-25 17:18, had "BARE" and no 0x440 to 0x458; the second, "BAR2", no 0x404[11:9]
+//            and no 0x460 to 0x468, and version 2 of the design)
 //   0x404 RW [0] the three pads' output enable (0 after configuration)   [1] pull ALERT_N low inside
 //            [2] the F9P PPS line's level inside   [3] PPS source running
 //            [4] pads static, at the levels [5] PPS pad, [6] REF pad, [7] TRIG pad
 //            [8] the pattern memories always enabled, as before mem_gate.v
+//            [9] each transmit word clock's buffer held off until its MMCM reports lock (`five` build; `slow`: the receive ones too, until
+//            the PLL reports lock)
+//            [11:10] what drives the TRIG pad: 0 the design's TRIG OUT, 1 or 2 the piece found in lane 0's or 1's received
+//            bits (content_tag.v), 3 lane 1's word 0
 //   0x408 R  [13:0] Port B's S13..S0 as the inputs read them   [16] REF pad   [17] TRIG pad   [24] P2C stand-in PLL locked
 //   0x40C RW PPS period in FCLK0 cycles (125,000,000)
 //   0x410 W  [0] [1]: one wrong bit into lane 0's / lane 1's transmit word, once a write
@@ -15,6 +20,8 @@
 //   0x430 R  wrong bits asked for, {lane 1 [31:16], lane 0 [15:0]}
 //   0x440 R  pattern starts tagged in the PPS tagger's own frame (TRIG pad, a second ISERDES)   0x444 the last tag, low
 //            0x448 high   0x44C W [0] forget them
+//   0x460 0x464 W the piece looked for, bits 0-19 and 20-39
+//   0x468 R  lane 0: [4:0] bit of the word where it began, [15:5] times found; lane 1 the same in [31:16]
 //   0x450 W  [6:0] channels: arm the beat log with these   R entries   0x454 RW entry to read   0x458 R that entry (beat_log.v)
 `default_nettype none
 module bare_test #(
@@ -40,16 +47,21 @@ module bare_test #(
     output wire        alert_n, pps_f9p,
     // the pattern starts' tags
     output wire        ungate,          // the pattern memories always enabled, as before mem_gate.v
+    output wire        hold,            // the word clocks' buffers wait for their MMCMs' lock
+    output wire [1:0]  trig_from,
+    output reg  [39:0] piece = 40'd0, input wire [31:0] found,
     input  wire [31:0] tt_seq, input wire [63:0] tt_tag, output reg tt_clr = 1'b0,
     input  wire [5:0]  beat_ck,
     // lanes
     input  wire [1:0]  tx_clk,
     output wire [1:0]  inject           // tx_clk[n]: high for one word
 );
-    reg [8:0]  ctl    = 9'h000;
+    reg [11:0] ctl    = 12'h000;
     reg [31:0] period = 32'd125000000;
     reg [1:0]  inj_p  = 2'b00;
     assign ungate = ctl[8];
+    assign hold = ctl[9];
+    assign trig_from = ctl[11:10];
     reg        l_arm = 1'b0;
     reg [6:0]  l_mask = 7'd0;
     reg [13:0] l_addr = 14'd0;
@@ -61,7 +73,9 @@ module bare_test #(
         if (wr_en && wr_addr == 12'h44C) tt_clr <= wr_data[0];
         if (wr_en && wr_addr == 12'h450) begin l_arm <= 1'b1; l_mask <= wr_data[6:0]; end
         if (wr_en && wr_addr == 12'h454) l_addr <= wr_data[13:0];
-        if (wr_en && wr_addr == 12'h404) ctl    <= wr_data[8:0];
+        if (wr_en && wr_addr == 12'h404) ctl    <= wr_data[11:0];
+        if (wr_en && wr_addr == 12'h460) piece[19:0]  <= wr_data[19:0];
+        if (wr_en && wr_addr == 12'h464) piece[39:20] <= wr_data[19:0];
         if (wr_en && wr_addr == 12'h40C) period <= wr_data;
         if (wr_en && wr_addr == 12'h410) begin
             inj_p  <= wr_data[1:0];
@@ -94,6 +108,9 @@ module bare_test #(
     generate for (g = 0; g < 2; g = g + 1) begin : g_inj
         cdc_pulse u_inj (.src_clk(clk), .src_pulse(inj_p[g]), .dst_clk(tx_clk[g]), .dst_pulse(inject[g]));
     end endgenerate
+
+    wire [31:0] found_s;
+    cdc_sync #(.W(32)) u_found (.clk(clk), .d(found), .q(found_s));      // read while the piece stands still
 
     // ---- TRIG pad
     wire ref_s, trig_s;
@@ -131,8 +148,8 @@ module bare_test #(
     end
 
     always @(*) case (rd_word)
-        6'd0:  rd_data = 32'h42415232;
-        6'd1:  rd_data = {23'd0, ctl};
+        6'd0:  rd_data = 32'h42415233;
+        6'd1:  rd_data = {20'd0, ctl};
         6'd2:  rd_data = {7'd0, lock_q, 6'd0, trig_s, ref_s, 2'd0, sfp_q};
         6'd3:  rd_data = period;
         6'd5:  rd_data = te_q;
@@ -149,6 +166,9 @@ module bare_test #(
         6'd20: rd_data = {17'd0, l_count};
         6'd21: rd_data = {18'd0, l_addr};
         6'd22: rd_data = l_data;
+        6'd24: rd_data = {12'd0, piece[19:0]};
+        6'd25: rd_data = {12'd0, piece[39:20]};
+        6'd26: rd_data = found_s;
         default: rd_data = 32'd0;
     endcase
 endmodule

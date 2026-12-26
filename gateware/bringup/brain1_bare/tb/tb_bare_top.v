@@ -19,7 +19,7 @@ module tb_bare_top;
         for (i = 0; i < 8; i = i + 1) hist[i] = 0;
         #1000000;
         dut.u_ps.rd(32'h43C00000, v); chk("ID", v == 32'h44435458, v);
-        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415232, v);
+        dut.u_ps.rd(32'h43C00400, v); chk("bench build's mark", v == 32'h42415233, v);
         dut.u_ps.rd(32'h43C00404, v); chk("pads off at the start", v == 0 && pp === 1'b0 && pr === 1'b0 && pt === 1'b0, v);
         dut.u_ps.rd(32'h43C00408, v); chk("SFP pins: 0x3CFF, both MOD_ABS low", v[13:0] == 14'h3CFF, v[13:0]);
         dut.u_ps.rd(32'h43C00100, v); chk("lowest swing, both polarities", v == 32'h1800, v);
@@ -53,15 +53,14 @@ module tb_bare_top;
         dut.u_ps.wr(32'h43C00404, 32'hF1); #2000000; dut.u_ps.rd(32'h43C00408, v); chk("REF, TRIG pads read high", v[17:16] == 2'b11, v);
         dut.u_ps.rd(32'h43C00304, v); chk("PPS pad reads high", v[0], v);
         dut.u_ps.wr(32'h43C00404, 32'h11); #2000000; dut.u_ps.rd(32'h43C00408, v); chk("REF, TRIG pads read low", v[17:16] == 2'b00, v);
-        // running: PPS every 5000 cycles, hold-off 3000 here.  Delays are whole ps: FCLK0 8000, P2C 8534: P2C from the reference 8002: half period 4268, so
-        // 8536 and an eighth 1067: 40 us = 37488.3 eighths
+        // running: PPS every 5000 cycles of FCLK0 (7992.4 ps in stubs.v), hold-off 3000 here: 39.962 us = 37464.4 eighths of 1066.67 ps
         dut.u_ps.wr(32'h43C0040C, 32'd5000); dut.u_ps.wr(32'h43C00300, 32'h100);
         dut.u_ps.wr(32'h43C00404, 32'h9);
         #60000000;
         for (i = 0; i < ($test$plusargs("quick") ? 5 : 16); i = i + 1) begin
-            #40004000; dut.u_ps.rd(32'h43C00308, a); dut.u_ps.rd(32'h43C0030C, b); dut.u_ps.rd(32'h43C00314, v);
+            #39966000; dut.u_ps.rd(32'h43C00308, a); dut.u_ps.rd(32'h43C0030C, b); dut.u_ps.rd(32'h43C00314, v);
             hist[b[2:0]] = hist[b[2:0]] + 1;
-            if (i > 1) chk("interval, 37488.3 eighths +-1", v >= 32'd37487 && v <= 32'd37489, v);
+            if (i > 1) chk("interval, 37464.4 eighths +-1", v >= 32'd37463 && v <= 32'd37466, v);
             if (i > 1) begin dut.u_ps.rd(32'h43C00330, v); chk("REF counted in one PPS: 5000 +-1", v >= 4999 && v <= 5001, v); end
         end
         $display("eighths seen: %0d %0d %0d %0d %0d %0d %0d %0d", hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6], hist[7]);
@@ -69,8 +68,8 @@ module tb_bare_top;
         dut.u_ps.rd(32'h43C00418, v); chk("TRIG high samples: 32/300 of 8192 = 873.8", v >= 840 && v <= 910, v);
         dut.u_ps.rd(32'h43C00420, a); chk("lane 0's clock high: half", a > 3900 && a < 4300, a);
         dut.u_ps.rd(32'h43C00424, b); chk("lane 1's clock high: half", b > 3900 && b < 4300, b);
-        dut.u_ps.rd(32'h43C00428, v); chk("both high: 0 (stub: half a period apart)", v < 200, v);
-        // the pattern's starts tagged in the PPS's frame: 1500 eighths apart here to one (300 x 5334 ps over 1067)
+        dut.u_ps.rd(32'h43C00428, v); chk("both high: a tenth, 819 (the stand-in's lanes are 2 places apart)", v > 740 && v < 900, v);
+        // the pattern's starts tagged in the PPS's frame: 1500 eighths apart here to one
         dut.u_ps.rd(32'h43C00440, v); chk("pattern starts tagged", v > 100, v);
         // the beat log: the reference, both word clocks and the PPS
         dut.u_ps.wr(32'h43C00450, 32'h47); #150000000;
