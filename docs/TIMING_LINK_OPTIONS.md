@@ -251,7 +251,7 @@ He also sent a photograph of the present payload in flight (8.4).
 | Vibration | 20 spring contacts on thin gold, which the module's notes rate for tens of insertions, a latch, and an SMA jack with a cable on a 1 mm board | soldered throughout |
 | Heat | 1.4 W inside a cage | 1.4 W into an 8-layer board |
 | If the radio fails or changes | another module | a new board, unless the section can be left unfitted |
-| Parts | the module's | the same 20 or so chips and filters. TI is discontinuing the limiter and TDK marks two filter types as not for new designs, so a copy needs replacements, and those are then untested |
+| Parts | the module's | the same 20 or so chips and filters. TI is discontinuing the limiter, so a copy needs another (untried). TDK marks one filter type and the mixer's balun as not for new designs; both can still be bought |
 | Copper | the host's two pairs and a few control lines | the 5.8 GHz lines too. The module is 6 layers and 1.0 mm, the ECP5 board 8 layers and 1.6 mm. Both stacks are named for the same glass weave under the top layer, so line widths may carry over; a field solver has to say so before anything is copied |
 
 - **Weight does not decide:** the difference is some 15 g on a payload of kilograms. **Vibration does:** spring contacts that rub are the weak point of a
@@ -261,7 +261,16 @@ He also sent a photograph of the present payload in flight (8.4).
 - **Two checks for that section, both computed here and unmeasured:** the radio's carrier, 5812.5 MHz, folds to 812.5 MHz in samplers that run at 5 GS/s, inside
   the chirp's band, so the samplers' inputs must reject it; and the power amplifier draws its current in slots of 128 us, a ripple near 3.9 kHz that the
   synthesizer's supply must not see.
-- The module needs its returned signal on an LVDS input of the FPGA as well as on the transceiver lane. The pair K16/K17 would do (8.3).
+- **RabbitEars' own answer on a copy (2026-12-26; its `docs/COPY_ONTO_A_BOARD.md`; computed or from data sheets, nothing measured):**
+  - The top lines and every footprint carry over: its widths of 0.22 to 0.32 mm come out 0.2 ohm higher on the ECP5 board's stack (2D solver), if the first
+    inner layer is unbroken ground under them and part spacing, top ground, vias and mask are copied too. To solve again: the antenna jack's launch, the loops
+    under a shield can, the power amplifier's heat.
+  - The limiter must change: TI's ONET1151P in the same package, with slower edges and 7 dB less gain. Untried. The filter (three on the board) and the
+    balun stay, bought with the order; no replacement filter is known that holds back 20 dB at 4187.5 and 4375 MHz.
+  - **On a board of our own the returned signal needs no transceiver receiver.** Its ECP5 gateware reads an LVDS input only (500 Mb/s, sampled from the
+    transmitting lane's oscillator). So the radio takes the transmitting half of one lane and one true pair on a side bank; K16/K17 will do (8.3).
+  - Several stations answering in turn do not fit its gateware yet: a lane follows one other end today. Its four modules would make one moving end and three
+    stations.
 
 ### 8.3 The 85F fits the 45F's footprint: checked
 
