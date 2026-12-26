@@ -14,28 +14,28 @@ This file is shared (docs/PARITY.md) and is a snapshot: redo it at release.
 ## Cost: 5 bare PCBs, 2 assembled, at JLCPCB
 
 From `mfg/cost_estimate.py --boards 5 --assembled 2` in each repo: the pod's RC3.2 (its mfg/release/COST_ESTIMATE.md, prices of
-2026-12-24) and the ECP5's rev A RC1 without the eMMC (prices of 2026-12-25), consigned parts at Digi-Key or Mouser, 35 % duty and
+2026-12-24) and the ECP5's rev A RC1.1 without the eMMC (prices of 2026-12-26), consigned parts at Digi-Key or Mouser, 35 % duty and
 shipping included.
 
 | | the pod | the ECP5 board |
 |---|---:|---:|
 | bare boards | $45-142 (6 layers, 126 cm2; 80 x 161.5 mm) | $68-210 (8 layers, 188 cm2, via-in-pad; a model: JLCPCB's 8-layer price is still to read) |
-| assembly fees | $477 (136 Extended codes, 2,958 SMD pads and 65 through-hole joints a board) | $517 (148 Extended codes, 4,721 SMD pads and 112 through-hole joints a board) |
-| parts at JLCPCB | $740 (167 lines) | $934 (197 lines) |
-| consigned parts + fee | $188 (4 lines) | $490 (6 lines, the FPGA 3 x $101.75 of it) |
+| assembly fees | $477 (136 Extended codes, 2,958 SMD pads and 65 through-hole joints a board) | $514 (147 Extended codes, 4,721 SMD pads and 112 through-hole joints a board) |
+| parts at JLCPCB | $740 (167 lines) | $930 (196 lines) |
+| consigned parts + fee | $188 (4 lines) | $512 (7 lines, the FPGA 3 x $101.75 of it) |
 | GNSS shield cans | $8 | $8 |
-| duty (35 %) and shipping | $536-584 | $731-795 |
-| **total, 5 PCBs with 2 assembled** | **$1,994-2,139** (+ 2 Brain-1s: **$880**) | **$2,746-2,953** |
-| per assembled board | $997-1,070 (+ Brain-1 $439.95) | $1,373-1,477 |
-| **a working unit, per board** | **about $1,437-1,510 with its Brain-1** | **about $1,370-1,480** |
+| duty (35 %) and shipping | $536-584 | $736-801 |
+| **total, 5 PCBs with 2 assembled** | **$1,994-2,139** (+ 2 Brain-1s: **$880**) | **$2,768-2,974** |
+| per assembled board | $997-1,070 (+ Brain-1 $439.95) | $1,384-1,487 |
+| **a working unit, per board** | **about $1,437-1,510 with its Brain-1** | **about $1,380-1,490** |
 
 - **The ECP5 board alone costs more** because:
   - it has 1,401 fitted parts against the pod's 977, and 60 % more pads;
   - the FPGA is its own, about $102, where the pod's is on the Brain-1;
   - duty applies to all of it.
 - **As a working unit the two cost about the same.** Leaving the eMMC off (2026-12-25) saves $347 on two assembled ECP5 boards.
-- Five assembled: the pod $3,669-3,814 and five Brain-1s $2,200, the ECP5 $5,240-5,446. Twenty: $11,766-12,063 and $8,799 of
-  Brain-1s, against $17,322-17,756 (each repo's cost estimate; JLCPCB's stock does not hold all parts for twenty).
+- Five assembled: the pod $3,669-3,814 and five Brain-1s $2,200, the ECP5 $5,295-5,502. Twenty: $11,766-12,063 and $8,799 of
+  Brain-1s, against $17,547-17,982 (each repo's cost estimate; JLCPCB's stock does not hold all parts for twenty).
 - The Brain-1 is $439.95 (Digi-Key Marketplace, 18 in stock, 5 a month) or $449.95 from Opal Kelly.
 - **Order notes:** on 2026-11-27 the pod's U412 became an ADS7128IRTER (C2867992) in place of the TLA2528IRTER, which
   had 1 in stock against 4; the two share a package and footprint. RC3's R418 is 16.7 k 0.1 % (C861155). The pod's
