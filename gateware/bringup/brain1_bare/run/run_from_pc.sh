@@ -12,7 +12,7 @@
 #   txen    the same load, then N=40 lost clocks with TX_EN carried to the TRIG pad and read back there: it falls, and returns (tx_en.py)
 #   silence the same load, then `dctx.py watch` at work and N=40 lost clocks: for how long no pattern is sent; then 8 more with a damaged
 #           pattern each and `watch --reload` (watch_silence.py)
-#   back    transceivers in reset, pads off, /tmp/dctx_bare deleted; nothing else is touched
+#   back    transceivers in reset, pads off, /tmp/dctx_bare and dctx.py's two lock files deleted; nothing else is touched
 # The logs go to gateware/build/brain1_bare/log/.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -45,7 +45,7 @@ losses) load "python3 -u word_hold.py result.json $n reference"; get || true ;;
 loss) load "python3 -u loss_by_hand.py" ;;
 txen) load "python3 -u tx_en.py result.json ${N:-40}"; get || true ;;
 silence) load "python3 -u watch_silence.py result.json ${N:-40} && python3 -u watch_silence.py result2.json 8 reload"; get || true; get result2 _reload || true ;;
-back) $S 'cd /tmp/dctx_bare && python3 bare_run.py quiet; cd /; rm -r /tmp/dctx_bare; ls /tmp' ;;
+back) $S 'cd /tmp/dctx_bare && python3 bare_run.py quiet; cd /; rm -r /tmp/dctx_bare; rm -f /tmp/dctx.lock /tmp/dctx.lock.watch; ls /tmp' ;;
 *) echo "look, run, clocks, lanes, wanted, memory, places, hold, losses, loss, txen, silence or back"; exit 2 ;;
 esac
 } 2>&1 | tee "$log"

@@ -13,29 +13,27 @@ design is adapted from the bench design in `Quantum-FPGA/Brain-1_Jason` (its REA
 sections 3, 4, 8, 10 and 13), whose transceiver settings, clock-domain helpers, register
 style and Linux access layer it reuses.
 
-**Status (2026-12-25): built for RC3's S lines; its transceivers, patterns, checkers and PPS logic have run on a bare Brain-1,
+**Status (2026-12-26): built for RC3's S lines; its transceivers, patterns, checkers, PPS logic and what it does about a lost clock have run on a bare Brain-1,
 in bench builds: with a 125 MHz reference and other dividers, and with its own dividers from 117.1875 MHz made inside the
-chip. Version 3's cure for the five places worked there in 200 of 200 resets. It has never run with a pod: none exists yet.**
+chip. The shipped bitstream has not yet run on a pod, nor on any board: no pod exists yet.**
 Measured numbers: [`bringup/brain1_bare/RESULTS.md`](bringup/brain1_bare/RESULTS.md).
 
-**The source is ahead of the shipped bitstream since 2026-12-25** (three faults that run found): a transmitter reset could
+**The shipped bitstream is version 3 since 2026-12-26**, built from the source of commit 859ae1a. It mends three faults of version 2 that the bench found: a transmitter reset could
 damage the pattern memories (`rtl/mem_gate.v`; section 9, item 11), ALERT_N's flag was set and its count 1 after every
 load (`rtl/alert_mon.v`), and each transmitter reset put each lane's pattern in one of five places, 4 bits apart
-(`rtl/start_meter.v`; section 2, "Where the patterns start"). `bitstreams/dctx_3g75.bit` (version 2) still has all three: **load
-the patterns after `start`, and again after every later transmitter reset**, and take the places as unknown; `dctx.py` works with
-it and says so. The source is version 3. Since that evening it also shuts the pattern memories when the reference or a transmit clock is lost, and keeps them
-shut until software has compared them, with TX_EN held low until it has seen the patterns at their place (section 2, "When a clock is lost"); `dctx.py watch` does that part unattended (section 6): **simulated only, never on a board**. A rebuild is proposed before the first pod: a check build of it met timing that
-evening (WNS +0.181 ns, WHS +0.033 ns, Vivado 2024.1; 13.6 % of LUTs, 13.0 % of registers, 5 BRAM tiles) and was not kept as a
-release. All 160 ports have the pins, standards, drives and pulls of the shipped design: read from both routed designs, the shipped one built again from its commit
-(014b29f), which gave the shipped bitstream byte for byte apart from the date in its header.
+(`rtl/start_meter.v`; section 2, "Where the patterns start"). It also shuts the pattern memories when the reference or a transmit clock is lost, and keeps them
+shut until software has compared them, with TX_EN held low until it has seen the patterns at their place (section 2, "When a clock is lost"); `dctx.py watch` does that part unattended (section 6).
+**All of this passed on a bare Brain-1 in the bench builds** ([`RESULTS.md`](bringup/brain1_bare/RESULTS.md) sections 2, 3 and 7), which share these sources but not the clock input, the pins and the routing.
+**With a version 2 bitstream** (in `bitstreams/` until commit b44ec15; `dctx.py info` names the version) load the patterns after `start`, and again after every later transmitter reset,
+and take the places as unknown; `dctx.py` works with it and says so.
 
 | | |
 |---|---|
 | Testbenches (Icarus Verilog 14) | 8 of 8 pass: loopback checker (12 tests), pattern switching (9), PPS tagger (5), REF_MON and TRIG OUT (10), the memory gate and TX_EN's mute (600 transmitter resets, 100 resets with the receivers', 100 lost references, 100 lost locks), ALERT_N's flag (8), the meter of the patterns' starts (16), and the real `dctx.py` against the whole top level (59) |
 | Host tests of the Linux tools | 93 of 93 pass (`sw/test_sw.py`, with fake register file and fake pod), 8 of 8 (`sw/test_podi2c.py`) |
-| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), built 2026-12-08 22:15 **for RC3's S-line pins** (netlist rc3_9: section 2, "S lines"; on an RC2.1 pod its S lines would land on the wrong pins), Vivado 2024.1, timing met: WNS **+0.314 ns**, WHS **+0.025 ns**; REF_MON's clock constrained at 200 MHz, +1.354 ns (section 4). Version 2 as before (lane polarity, S_RX_SEL and S_GNSS_EN driven, TRIG OUT, and REF_MON counted in its own clock for the 125 MHz reference: rtl/refmon_trig.v); only the pins and comments changed. The 2026-12-01 22:07 build (RC2.1's pins) had +0.378 / +0.037 ns, its 19:49 build (REF_MON sampled in FCLK0) +0.295 / +0.020 ns |
-| Resources | 12.1 % of LUTs, 11.4 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 9 of 32 BUFGs |
-| On hardware | the bench build on a bare Brain-1, 2026-12-25 (section 8); this bitstream itself: nothing yet |
+| Bitstream | `bitstreams/dctx_3g75.bit` (+ `.hwh`), version 3, built 2026-12-26 06:40 **for RC3's S-line pins** (section 2, "S lines"; on an RC2.1 pod its S lines would land on the wrong pins), md5 `03bc67928c43df3306defc1c16dad769`, Vivado 2024.1, timing met: WNS **+0.181 ns**, WHS **+0.033 ns** (section 4). All 160 ports have the pins, standards, drives and pulls of the version 2 bitstream before it, read back from both routed designs. **Not yet run on a pod** |
+| Resources | 13.6 % of LUTs, 13.0 % of registers, 5 of 72 BRAM tiles, **all 3 MMCMs**, 9 of 32 BUFGs |
+| On hardware | the bench builds on a bare Brain-1, 2026-12-25 and 26 (section 8); this bitstream itself: nothing yet, **not yet run on a pod** |
 
 ## Contents
 
@@ -207,11 +205,12 @@ The marks come *after* the loss, so this is a warning, not a cure: what it canno
 **TX_EN goes low with the mark, and stays low until the patterns have been seen at their place** (since 2026-12-25). A lane that repeats one 20-bit word would else radiate lines at
 multiples of 187.5 MHz, with all its power in them.
 
-- `STATUS[14]`, "muted", rises with either mark, and the pin (S4) falls one FCLK0 cycle, 8 ns, later. **The mute follows the mark, so it comes some time after the loss**: as long as the
-  transceivers take to report it. Until then the pod sends whatever the disturbed clocks make. How long that is has not been measured; the bench build times it (`run/tx_en.py`).
+- `STATUS[14]`, "muted", rises with either mark, and the pin (S4) falls one FCLK0 cycle, 8 ns, later. **The mute follows the mark, so it comes some time after the loss.** Until then the pod sends whatever the disturbed clocks make.
+  Measured on the bench, where the reference stops within one cycle: TX_EN low 0.12 to 0.16 us after it. What tells is a transmit MMCM's lock, 0.08 to 0.12 us after the loss; "reference lost"
+  comes only after 2.1 to 4.2 us. A reference that drifts or slips, as when a synthesizer locks again, may take much longer to be seen: not measured.
 - The request, `IO_CTRL[0]`, never changes. `STATUS[4]` is the level that the FPGA drives. The pMCU's own `STATUS[8]` shows what arrived at the pod.
 - The pin rises again by itself, and only if the request is still on, when software writes `CTRL[9]`. The end of the marks alone does not raise it: the memories must be open again before
-  the pattern can be checked, and for that time, some 0.1 s, nobody knows yet whether it leaves at its place. `start`, `place` and `watch` write `CTRL[9]` after the check has
+  the pattern can be checked, and for that time, 0.10 s (measured), nobody knows yet whether it leaves at its place. `start`, `place` and `watch` write `CTRL[9]` after the check has
   passed (with `--unplaced`: after the comparison). If the check fails, TX_EN stays low.
 - **`IO_CTRL[1]`, `txen on --force`, overrides the mute** as it overrides the TX-ready interlock: with it the pod radiates through all of this.
 - A `start` by hand with TX_EN on and *no* loss is not muted: the pin is low during the reset only, some 11 ms (computed), and the pattern is on the air at an unknown place until
@@ -461,26 +460,26 @@ A build takes about 3 minutes. The script:
    copying the bitstream if timing is not met**;
 5. copies `dctx_3g75.bit` and `.hwh` into `bitstreams/`.
 
-The result of the build in `bitstreams/` (2026-12-08 22:12-22:15, Vivado 2024.1, for RC3's S lines, netlist rc3_9;
-the RTL of 2026-12-01 22:07 with only comments changed; reports, log and shim kept in `build/dctx_3g75_rc3_9/`, the
-project in `/tmp/dctx_build_rc3_9`):
+The result of the build in `bitstreams/` (2026-12-26 06:37-06:40, Vivado 2024.1, for RC3's S lines; the sources of commit 859ae1a; reports in `build/dctx_3g75_v3/`). A build of the same
+sources the evening before gave the same bitstream but for the date, the time stamp inside (`BUILD`) and the checksum:
 
 | | |
 |---|---|
-| Worst setup slack (WNS) | **+0.314 ns**, in lane 0's receive clock (187.5 MHz, 5.333 ns) |
-| Worst hold slack (WHS) | **+0.025 ns**, in lane 0's receive clock |
-| Per clock (setup / hold slack) | FCLK0 +0.703 / +0.055; lane 0 TX +1.135 / +0.058; lane 1 TX +1.744 / +0.055; lane 0 RX +0.314 / +0.025; lane 1 RX +0.567 / +0.042; P2C_CLK (`pclk`) +2.416 / +0.116; ISERDES CLKDIV (BUFR) to `pclk` +5.725 / +0.242; REF_MON (200 MHz) +1.354 / +0.263, its Gray count into FCLK0 (4 ns datapath limit) +2.683 |
+| Worst setup slack (WNS) | **+0.181 ns**, in lane 1's receive clock (187.5 MHz, 5.333 ns) |
+| Worst hold slack (WHS) | **+0.033 ns**, in lane 0's receive clock |
+| Per clock (setup / hold slack) | FCLK0 +0.403 / +0.040; lane 0 TX +0.644 / +0.083; lane 1 TX +0.722 / +0.068; lane 0 RX +0.197 / +0.033; lane 1 RX +0.181 / +0.041; P2C_CLK (`pclk`) +2.956 / +0.119; ISERDES CLKDIV (BUFR) to `pclk` +5.849 / +0.195; REF_MON (200 MHz) +1.376 / +0.248, its Gray count into FCLK0 (4 ns datapath limit) +2.648 |
 | Pins (read back from the routed design) | `s_tx_en` P2 (S4), `s_alert_n` N1 (S2), `s_pps_f9p` L4 (S11), `s_rx_sel` N6 (S9), `s_gnss_en` N5 (S7, IO_L19N_T3_VREF_34), `s_ref_mon` N4 (S8), `s_trig` M4 (S12), `s_pps` P3 (S6): all bank 34, LVCMOS33, clock region X1Y1 |
-| PPS ISERDES | at P3's ILOGIC (ILOGIC_X1Y64), its BUFIO at BUFIO_X1Y5 and BUFR at BUFR_X1Y5, the P2C_CLK MMCM at MMCME2_ADV_X1Y1 (the same buffers as with L5, ILOGIC_X1Y76) |
-| REF_MON | N4's IBUF (IOB_X1Y58) through the fabric to its BUFG at BUFGCTRL_X0Y3 (DRC PLCK-12, the expected warning for `CLOCK_DEDICATED_ROUTE FALSE`) |
-| LUTs | 4159 of 34400 (12.1 %) |
-| Registers | 7863 of 68800 (11.4 %) |
-| Block RAM | 5 of 72 tiles |
+| PPS ISERDES | at P3's ILOGIC (ILOGIC_X1Y64), its BUFIO at BUFIO_X1Y5 and BUFR at BUFR_X1Y5, the P2C_CLK MMCM at MMCME2_ADV_X1Y1 |
+| REF_MON | N4's IBUF through the fabric to its BUFG at BUFGCTRL_X0Y3 (DRC PLCK-12, the expected warning for `CLOCK_DEDICATED_ROUTE FALSE`) |
+| LUTs | 4686 of 34400 (13.6 %) |
+| Registers | 8919 of 68800 (13.0 %) |
+| Block RAM | 5 of 72 tiles; the read enable of each pattern memory comes from the gate's flip-flop (read back) |
 | Clocking | 3 of 3 MMCMs (two the wizard's, at X1Y2 and X0Y0; P2C_CLK's at X1Y1), 9 of 32 BUFGs, 1 BUFIO, 1 BUFR |
 | I/O | 18 bonded pins, 1 ILOGIC (the ISERDES at P3), 2 GTPE2_CHANNELs (X0Y0, X0Y1) |
-| Checks | no critical warnings; routed DRC: PLCK-12 (above) and REQP-1577 (below), warnings only |
-| Build time | 3 minutes on the lab PC (`nice -n 15`, `general.maxThreads` 8) |
+| Checks | no critical warnings; routed DRC: PLCK-12 (above), 2 REQP-1577 (below), 4 REQP-1839 and 2 REQP-1840 (section 9, item 11), warnings only |
+| Build time | 3.5 minutes on the lab PC (`nice -n 15`, `general.maxThreads` 4, 4 jobs) |
 
+The build before it: 2026-12-08 22:15, version 2, for RC3's S lines (WNS +0.314 ns, WHS +0.025 ns, REF_MON +1.354 ns, 4159 LUTs, 7863 registers; `build/dctx_3g75_rc3_9/`).
 Earlier builds, for RC2.1's S lines: 2026-12-01 22:07 (REF_MON in its own clock; WNS +0.378 ns, WHS +0.037 ns,
 REF_MON +1.171 ns; ISERDES at L5; reports in `build/dctx_3g75_refmon125/`) and 2026-12-01 19:49 (REF_MON sampled
 in FCLK0; WNS +0.295 ns in lane 1's receive clock, WHS +0.020 ns in FCLK0, 4110 LUTs, 7738 registers, 8 BUFGs;
@@ -704,16 +703,15 @@ the reference has been back for 0.25 s without a break (`--steady`), does what `
 - **It mends the FPGA's side only.** A pod that lost its power comes back with its own defaults (output enable, SYSREF_DELAY, bands, attenuators), and nothing here sets those again.
 - It cannot see what the marks cannot see (section 9, item 11), and it does nothing before the first good `start` after a load.
 
-**What a loss costs** (computed, not measured): the time without a pattern on the air is the loss itself, plus 0.25 s for `--steady`, plus about 0.9 s from the reset until the patterns are checked and TX_EN may rise; a loss shorter than
-0.2 s also waits up to that long to be noticed. So **1.1 to 1.4 s for a short loss, and its own length plus 1.2 s for a longer one**; with a pattern to write again about 0.6 s more. The 0.9 s come from the 0.94 s that a whole `start` took on a Brain-1
-(median of 200, measured 2026-12-25), split by the same steps' times on a PC; nearly all of it is Python that reads and compares twelve copies. `bringup/brain1_bare/run/watch_silence.py`
-measures the time on the board with counters in the FPGA.
+**What a loss costs** (measured on a Brain-1 on 2026-12-26, 40 losses, with counters in the FPGA; [`RESULTS.md`](bringup/brain1_bare/RESULTS.md) section 7): 1.15 to 1.35 s without a pattern on the air for a loss of 1 ms, 1.25 to 1.34 s for
+100 ms, 2.15 to 2.17 s for 1 s; 0.5 to 0.6 s more when a pattern had to be written again. Why so long: the time without a pattern on the air is the loss itself, plus 0.25 s for `--steady`, plus about 0.9 s from the reset until the patterns are checked and TX_EN may rise; a loss shorter than
+0.2 s also waits up to that long to be noticed. So **1.1 to 1.4 s for a short loss, and its own length plus 1.2 s for a longer one**. Nearly all of the 0.9 s is Python that reads and compares twelve copies.
 
 **At boot.** The Brain-1's stock Linux starts things from `/etc/init.d` and has no systemd (its process list, seen 2026-12-25), so [`sw/boot/dctx-watch.init`](sw/boot/dctx-watch.init) is the example for it;
 [`sw/boot/dctx-watch.service`](sw/boot/dctx-watch.service) is a unit file for a system that has it. Both load the bitstream, repeat `start` until the pod's clock is there, load the two patterns and
 go over to `watch`, without `--reload` unless you add it. Neither turns TX_EN on. Nothing installs them, and no Brain-1 has run them; the first was tried on a PC with a stand-in for `dctx.py`. Before use:
 
-- The bitstream must be a new one: `watch` refuses version 2, which is what `bitstreams/` holds. SmartVIO must have set VIO2 to 3.3 V before it is loaded.
+- The bitstream must be version 3, as `bitstreams/` holds since 2026-12-26: `watch` refuses version 2. SmartVIO must have set VIO2 to 3.3 V before it is loaded.
 - The folder must survive a power cycle: it holds `dctx_places.json`, the zero of this build. Whether the stock image keeps `/opt` was not looked at.
 - **Set the clock first.** The board's clock was hours off on 2026-12-25 and nothing sets it. The lines carry the time since power-up beside UTC for that reason.
 
@@ -753,10 +751,10 @@ switches.
 
 | | |
 |---|---|
-| Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures; **the memories shut before a transmitter reset on both sides, and by a lost reference or transmit clock, with `dctx.py`'s part in it and `watch` (these only here: no board has run them)** |
+| Verified in simulation | the loopback checker (lock on any rotation and word slip, through noise, inversion, slips, exact error counts, and on the low-band pattern through an ideal channel); pattern switching on boundaries on both lanes with unrelated clocks; PPS tags, interval, hold-off, glitch rejection, and the TX-side captures; **the memories shut before a transmitter reset on both sides, and by a lost reference or transmit clock, with `dctx.py`'s part in it and `watch`** (since 2026-12-26 on the bench too: see its row below) |
 | Verified by the build | the wizard's PLL settings for 117.1875 MHz; each lane's receiver on its own recovered clock; the P2C_CLK clocking (MMCM in the CMT beside bank 34, BUFIO and BUFR in its region, the ISERDES at P3 since RC3's pins, L5 before); timing met in every domain; the RAMs mapped to block RAM with the power-up contents |
 | Verified on the PC | the tools' packing, window choice, I2C byte layout and command code paths against fakes |
-| **Measured on a bare Brain-1** (2026-12-25; reference 125 MHz with other dividers, the same 1.875 GHz PLL and 3.75 Gb/s; at the end also the design's own dividers from 117.1875 MHz made in the chip; loopback inside the GTP; no pod) | no wrong bit in 1.13e12 bits a lane; 100 bank switches; the low-band pattern with the clock recovery not held; the eye inside the chip; TX_EN's interlock; REF_MON and TRIG OUT; the ISERDES's bit order; the PPS tags against a second path (0.30 eighths rms); the places of both lanes after hundreds of resets, and their cure by `dctx.py` itself: 200 resets, both patterns at one place each time, lane 1 after lane 0 within 32 ps rms and 87 ps at most; damage of the pattern memories by resets, the clock that does it, and its cure. [`RESULTS.md`](bringup/brain1_bare/RESULTS.md) |
+| **Measured on a bare Brain-1** (2026-12-25; reference 125 MHz with other dividers, the same 1.875 GHz PLL and 3.75 Gb/s; at the end also the design's own dividers from 117.1875 MHz made in the chip; loopback inside the GTP; no pod) | no wrong bit in 1.13e12 bits a lane; 100 bank switches; the low-band pattern with the clock recovery not held; the eye inside the chip; TX_EN's interlock; REF_MON and TRIG OUT; the ISERDES's bit order; the PPS tags against a second path (0.30 eighths rms); the places of both lanes after hundreds of resets, and their cure by `dctx.py` itself: 200 resets, both patterns at one place each time, lane 1 after lane 0 within 32 ps rms and 87 ps at most; damage of the pattern memories by resets, the clock that does it, and its cure. **On 2026-12-26 a lost clock:** the memories shut 0.09 to 0.13 us and TX_EN low 0.12 to 0.16 us after the reference stops, no damage in 4800 losses (23 times in 4800 without the gate), and `dctx.py watch` back at work in 1.15 to 1.35 s. [`RESULTS.md`](bringup/brain1_bare/RESULTS.md) |
 | **Not verified at all** | anything with a pod: the GTP on a 117.1875 MHz reference at its own pins, the loopback through a real flip-flop, P2C_CLK at its pins (its quality without termination at the FPGA; the bench made it inside the FPGA), the S lines with something on them, the I2C protocol against the real pMCU firmware, `dctx.py`'s own FCLK0 check, the PPS path against real GPS |
 
 First things to check on hardware, in order: `dctx.py info` with the pod's clocks (both MMCMs
@@ -790,7 +788,7 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
    board: step SYSREF_DELAY (5 ps a step, P2C_CLK moves with it) and note at which step the PPS edge changes its eighth.
    Within one lock, nothing of this moves: do not reset, re-lock or write REF_HZ between a calibration and the flight, or
    treat the delay as unknown by whole bits. A lost lock is latched in the pod's alert register.
-   **Cured in the source since 2026-12-25 (version 3; the shipped bitstream is version 2 and is not).** The design measures where
+   **Cured since version 3 (source 2026-12-25, shipped bitstream 2026-12-26).** The design measures where
    each lane's pattern starts in the PPS tagger's frame (`rtl/start_meter.v`), and `dctx.py` turns what each lane sends by the
    bits it read, so that the pattern leaves at the same place after every reset (section 2, "Where the patterns start").
    Simulated on the whole top level with the real `dctx.py`, and **measured in the bench build: 200 resets, all 25 pairs of places seen, the
@@ -894,29 +892,29 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
     `build/pattern_lb_6000.txt` is a build product that `.gitignore` excludes, so a fresh
     checkout lacks it; copying it to `sim/` (as `pattern_A.txt` is) would keep it.
 
-11. **A transmitter reset could damage the pattern memories. Mended in the source on 2026-12-25; the shipped bitstream has the
-    fault.** The block RAMs' read ports were always enabled, and a transmitter reset also resets the PLL that both directions share,
+11. **A transmitter reset could damage the pattern memories. Mended in version 3 (source 2026-12-25, shipped bitstream 2026-12-26);
+    version 2 has the fault.** The block RAMs' read ports were always enabled, and a transmitter reset also resets the PLL that both directions share,
     which disturbs the clocks of all of them. On a bare Brain-1 1 in 20 transmitter resets left a few wrong bits in one lane's pattern in
     two builds, 1 in 84 in a third and 1 in 2400 in a fourth, always until the pattern was written again. It looks
     like a poor eye: a constant error rate, or no lock. `rtl/mem_gate.v` now shuts the memories around a reset and
     opens them 8 us after the lane is ready: 0 of 8300 resets did damage in the bitstream where, with the gate switched off,
     47 of 3960 did ([`RESULTS.md`](bringup/brain1_bare/RESULTS.md) section 2). The gate that was measured shut the checkers' copies only when the PLL's lock
-    fell; since that evening it shuts them 32 clocks before the reset too, and opens them after the ones that are sent. That change is simulated, not measured.
+    fell; since that evening it shuts them 32 clocks before the reset too, and opens them after the ones that are sent. Measured on 2026-12-26: damage at 0 of 944 looks with it, at 80 of 944 without.
     In later builds, where each copy can be read back, all the damage was in the copy a checker compares with, read on the recovered
     clock, and only while the checker ran: in one build after 70 of 96 resets, and after none of 96 when that clock was made to wait for the PLL. The gate
     alone ends it too (0 of 48576), so that wait is not in the design. A copy that is sent was never hit there.
-    - With the shipped bitstream: load the patterns after `dctx.py start`, and again after every transmitter reset.
+    - With a version 2 bitstream: load the patterns after `dctx.py start`, and again after every transmitter reset.
     - **After the pod's clock has gone away unannounced (power, a new lock) take the patterns as damaged until they are compared.** On the bench a
-      reference stopped for 1 ms did damage 8 times in 832: 7 of 416 without the gate and 1 of 416 with it. The source now shuts all four memories at "reference
+      reference stopped for 1 ms did damage 8 times in 832: 7 of 416 without the gate and 1 of 416 with it. The source since that evening shuts all four memories at "reference
       lost" or a transmit clock's lost lock and holds them shut until `start` or `place` has compared the copies (section 2, "When a clock is lost"). What that can do and what it cannot:
       - It can stop damage that comes later than the flag, it can keep a damaged pattern from being used unnoticed, and it tells the user.
-      - **It cannot undo or prevent damage done before the flag rises.** How long that takes is not known: the bench saw the flag set once, 1.2 s after a loss. The next
-        bench build measures it. If the flag is late, 1 in 416 may stay as it is.
+      - **It cannot undo or prevent damage done before the mark rises.** On the bench, where the reference stops within one cycle, the mark rose 0.09 to 0.13 us after the loss (9600 of 9600, by a
+        transmit MMCM's lock; "reference lost" takes 2.1 to 4.2 us), and damage came 0 times in 4800 losses with the gate, 23 times in 4800 without. A slower loss was not tried.
       - **It cannot see a loss that the flag does not report:** perhaps a short one, or a reference that slips in frequency. The PLL's lock bit is no help: it stayed at 1
-        in all 832. After any known trouble with the pod's clock: `dctx.py start`, whatever `info` says.
+        in all 10432 on the bench. After any known trouble with the pod's clock: `dctx.py start`, whatever `info` says.
       - A transmit clock that loses its lock without "reference lost" is treated the same, with a mark of its own (`STATUS[13]`). A loss so short that only an MMCM notices is caught by that too.
     - Since version 3 `PAT_DATA` reads back, and `start` and `place` first compare the copies of each pattern: a playing one
-      that differs stops them with a message, an idle one is named. With the shipped bitstream load them again after such a loss.
+      that differs stops them with a message, an idle one is named. With a version 2 bitstream load them again after such a loss.
     - Vivado warns about the enables (DRC REQP-1839, REQP-1840, six warnings since this change): each comes from a flip-flop with an asynchronous clear, and a clear beside a
       running clock could itself damage the memory. It comes 24 clocks (192 ns) after the enable was told to fall, so any read clock above about 12 MHz
       has dropped it by itself before; only for a clock that stands still or crawls does the clear do anything, and it is there for that one. A recovered clock between a standstill

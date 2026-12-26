@@ -420,11 +420,11 @@ and reaches no pMCU pin.
   phases, 4 bits apart (a 16-bit datapath would remove it; all five seen on a bare Brain-1 on
   2026-12-25, without the pod: gateware/README.md section 9, item 1).  Since version 3 the gateware measures the place and
   `dctx.py` turns the pattern sent by as many bits, so it starts at one place of the PPS tagger's frame after every
-  `start`; the shipped bitstream is version 2 (gateware/README.md section 2, "Where the patterns start").  One SYSREF_DELAY serves both
+  `start`; the shipped bitstream is version 3 since 2026-12-26 (gateware/README.md section 2, "Where the patterns start").  One SYSREF_DELAY serves both
   flip-flops: the eye search takes the window where both lanes are clean.
-- **If P2C_CLK's synthesizer or the pod's supply drops out while the design runs**, the gateware's source of 2026-12-25 shuts the pattern memories, and each lane then
+- **If P2C_CLK's synthesizer or the pod's supply drops out while the design runs**, the gateware (version 3) shuts the pattern memories, and each lane then
   sends one 20-bit word over and over, with TX_EN held low from then on (S4; the override `IO_CTRL[1]` excepted), until `dctx.py start`, or until `dctx.py watch` has done that by itself, about a second after the clock is
-  back (gateware/README.md section 2, "When a clock is lost", and section 6; simulated, not in the shipped bitstream).  Anything on the pod that stops or re-locks that clock on purpose must be followed by
+  back (gateware/README.md section 2, "When a clock is lost", and section 6; measured on a bare Brain-1, not yet with a pod).  Anything on the pod that stops or re-locks that clock on purpose must be followed by
   one of the two.  Neither restores the pod's own registers after a loss of its supply (output enable, SYSREF_DELAY, bands, attenuators).
 - The eye search is Linux software through the pMCU (the fabric cannot reach the SYZYGY I2C bus): a start-up script.
 - A muted flip-flop returns all zeros to its lane's checker: read "not locked" as "muted?" first.
