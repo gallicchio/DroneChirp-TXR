@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-25 16:22:12)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-25 16:27:30)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -83,14 +83,14 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 == under_metal: PROVED
    command:  python3 tools/under_metal.py
    checker:  tools/under_metal.py md5 77c7db4d35e19d19f6bd8ca8ecaf30c3; no config
-   when:     2026-12-24 20:03:54; board hardware/DroneChirp-TXR.kicad_pcb md5 290ac15d4d004a05742a03d847dbe301
-   control:  exit 0, 2 s: under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 0 not: ok
+   when:     2026-12-25 16:27:20; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 4 s: under_metal: 25 metal faces, 39 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 0 not: ok
    fault:    a track of PLL_CE under J202's metal rim
    file:     hardware/DroneChirp-TXR.kicad_pcb
-   change:   added (segment (start 32 86.3) (end 32 86.7) (width 0.15) (layer "F.Cu") (net "/Control: connector, power, pMCU/PLL_CE") (uuid "0ef5cb52-d2b1-4b7b-a199-90aff88454e4") )
-   broken:   exit 1, 2 s: under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
-   names it: J202  F.Cu  PLL_CE         track        at (32.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED
-   context:  under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED
+   change:   added (segment (start 29 86.3) (end 29 86.7) (width 0.15) (layer "F.Cu") (net "/Control: connector, power, pMCU/PLL_CE") (uuid "dddc1aec-a172-4c33-a79f-ebaace1794ff") )
+   broken:   exit 1, 2 s: under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 1 not: FAILED
+   names it: J202  F.Cu  PLL_CE         track        at (29.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED
+   context:  under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 1 not: FAILED
    restored: md5 matches the original; control again exit 0
 
 == plug_check: PROVED

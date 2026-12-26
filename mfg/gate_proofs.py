@@ -17,7 +17,7 @@ lines, the time and the board file's md5.  A gate with no fault here is listed a
 
 The copy (default <tmp>/gate_proofs/<repository name>, or --scratch DIR/<repository name>) holds everything but build/,
 .git, datasheets/ and archive/; a file over 100 MB (tools/jlc_cache.json) is a symlink to the original.  A gate that
-stops on a missing build/ input in its control has that one file copied from build/ and runs again (the list goes into
+stops on a missing file of build/ or datasheets/ in its control has that one file copied and runs again (the list goes into
 the record).  The Gerbers are plotted into the copy's mfg/release/gerbers as mfg/make_release.main plots them.  Every
 file a gate writes (hardware/checks/drc.json, labels.json, launches.json) lands in the copy.  The environment
 variables that point a gate at another netlist or config are removed for the runs (ENV_DROP).  The copy is deleted at
@@ -298,12 +298,12 @@ def run_gate(copy, cmd):
 
 
 def fetch_build_inputs(copy, text):
-    """A gate that stopped on a missing build/ file: copy that file in from the original's build/."""
+    """A gate that stopped on a missing file of build/ or datasheets/ (not copied): copy that file in from the original."""
     got = []
     for p in set(re.findall(r"No such file or directory: '([^']+)'", text)):
         p = os.path.normpath(os.path.join(copy, p))
         rel = os.path.relpath(p, copy)
-        if not rel.startswith("build" + os.sep) or os.path.exists(p):
+        if not rel.startswith(("build" + os.sep, "datasheets" + os.sep)) or os.path.exists(p):
             continue
         src = os.path.join(ROOT, rel)
         if os.path.isfile(src) and os.path.getsize(src) < LINK_OVER:
@@ -700,19 +700,38 @@ def fault_launch_check(copy, ov, ctx, gdir):
 
 
 def fault_under_metal(copy, ov, ctx):
-    """A short track under the rim of a jack, 1.5 mm beside its pin: on the metal (1.15 to 1.8 mm) and between the legs' pads.
-    (Not a via: KiCad gives what touches a pad or a track of any layer that one's net when it loads the board.)"""
+    """A short track under the rim of a jack, 1.5 mm beside its pin: on the metal (1.15 to 1.8 mm) and between the legs' pads,
+    on a side where no track or via is near.  (KiCad gives what touches a pad or a track that one's net when it loads the
+    board: beside the jack's own line the planted track became that line, and the gate rightly let it pass, 2026-12-25.)"""
     path = os.path.join(copy, ctx["pcb"])
     text = open(path, encoding="utf-8").read()
+    num = r"([-\d.]+)"
+    lines = [tuple(map(float, g)) for g in re.findall(r"\n\t\((?:segment|arc)\n\t\t\(start " + num + " " + num +
+             r"\)(?:\n\t\t\(mid [^)]*\))?\n\t\t\(end " + num + " " + num + r"\)", text)]
+    lines += [(float(a), float(b)) * 2 for a, b in re.findall(r"\n\t\(via(?: \w+)?\n\t\t\(at " + num + " " + num + r"\)", text)]
+
+    def near(px, py):
+        def d(x0, y0, x1, y1):
+            L = (x1 - x0) ** 2 + (y1 - y0) ** 2
+            u = 0 if not L else max(0, min(1, ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / L))
+            return math.hypot(px - x0 - u * (x1 - x0), py - y0 - u * (y1 - y0))
+        return min((d(*l) for l in lines if min(l[0], l[2]) - 1 < px < max(l[0], l[2]) + 1
+                    and min(l[1], l[3]) - 1 < py < max(l[1], l[3]) + 1), default=9)
+
     for m in re.finditer(r'\n\t\(footprint "[^"]*MMCX_BWMMCX-KE[^"]*"(.*?)\n\t\)', text, re.S):
         body = m.group(1)
         at = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)", body)
         ref = re.search(r'\(property "Reference" "([^"]+)"', body).group(1)
         layer = re.search(r'\n\t\t\(layer "([^"]+)"\)', body).group(1)
-        x, y = float(at.group(1)) + 1.5, float(at.group(2))
+        side = next(((dx, dy) for dx, dy in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))
+                     if near(float(at.group(1)) + dx, float(at.group(2)) + dy) > 0.6), None)      # (0.2 of it is the plant's half length)
+        if side is None:
+            continue
+        x, y = float(at.group(1)) + side[0], float(at.group(2)) + side[1]
+        ex, ey = (0, 0.2) if side[0] else (0.2, 0)                                                # along the rim
         net = next(n for n in re.findall(r'\(net "([^"]+)"\)', text) if n != "GND")
         new = ('\n\t(segment\n\t\t(start %g %g)\n\t\t(end %g %g)\n\t\t(width 0.15)\n\t\t(layer "%s")\n\t\t(net "%s")\n'
-               '\t\t(uuid "%s")\n\t)' % (x, y - 0.2, x, y + 0.2, layer, net, uuid.uuid4()))
+               '\t\t(uuid "%s")\n\t)' % (x - ex, y - ey, x + ex, y + ey, layer, net, uuid.uuid4()))
         last = net.split("/")[-1]
 
         def named(out, ref=ref, last=last):
@@ -720,7 +739,7 @@ def fault_under_metal(copy, ov, ctx):
                    [l for l in out.splitlines() if l.startswith("under_metal:")]
         return dict(file=ctx["pcb"], new=text[:m.start()] + new + text[m.start():], named=named,
                     fault="a track of %s under %s's metal rim" % (last, ref), change="added " + " ".join(new.split()))
-    raise RuntimeError("no BWMMCX-KE jack on the board")
+    raise RuntimeError("no BWMMCX-KE jack on the board with a free side")
 
 
 def fault_plug_check(copy, ov, ctx):

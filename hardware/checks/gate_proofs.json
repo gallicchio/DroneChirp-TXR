@@ -330,42 +330,6 @@
    },
    "ok": true
   },
-  "under_metal": {
-   "gate": "under_metal",
-   "command": "tools/under_metal.py",
-   "checker": "tools/under_metal.py",
-   "checker_md5": "77c7db4d35e19d19f6bd8ca8ecaf30c3",
-   "inputs_md5": {},
-   "when": "2026-12-24 20:03:54",
-   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "board_md5": "290ac15d4d004a05742a03d847dbe301",
-   "env_dropped": [],
-   "control": {
-    "exit": 0,
-    "last": "under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 0 not: ok",
-    "seconds": 2.5
-   },
-   "build_inputs": [],
-   "fault": "a track of PLL_CE under J202's metal rim",
-   "file": "hardware/DroneChirp-TXR.kicad_pcb",
-   "change": "added (segment (start 32 86.3) (end 32 86.7) (width 0.15) (layer \"F.Cu\") (net \"/Control: connector, power, pMCU/PLL_CE\") (uuid \"0ef5cb52-d2b1-4b7b-a199-90aff88454e4\") )",
-   "broken": {
-    "exit": 1,
-    "last": "under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED",
-    "seconds": 2.0,
-    "named": [
-     "J202  F.Cu  PLL_CE         track        at (32.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED"
-    ],
-    "context": [
-     "under_metal: 25 metal faces, 41 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 29 accepted, 1 not: FAILED"
-    ]
-   },
-   "restored": {
-    "md5_ok": true,
-    "control_exit": 0
-   },
-   "ok": true
-  },
   "plug_check": {
    "gate": "plug_check",
    "command": "mech/plug_check.py",
@@ -474,6 +438,42 @@
     "control_exit": null
    },
    "ok": true
+  },
+  "under_metal": {
+   "gate": "under_metal",
+   "command": "tools/under_metal.py",
+   "checker": "tools/under_metal.py",
+   "checker_md5": "77c7db4d35e19d19f6bd8ca8ecaf30c3",
+   "inputs_md5": {},
+   "when": "2026-12-25 16:27:20",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "a66364d76c1b31091885fb3f4e812636",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "under_metal: 25 metal faces, 39 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 0 not: ok",
+    "seconds": 3.5
+   },
+   "build_inputs": [],
+   "fault": "a track of PLL_CE under J202's metal rim",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "added (segment (start 29 86.3) (end 29 86.7) (width 0.15) (layer \"F.Cu\") (net \"/Control: connector, power, pMCU/PLL_CE\") (uuid \"dddc1aec-a172-4c33-a79f-ebaace1794ff\") )",
+   "broken": {
+    "exit": 1,
+    "last": "under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 1 not: FAILED",
+    "seconds": 2.5,
+    "named": [
+     "J202  F.Cu  PLL_CE         track        at (29.00, 86.30)  0.078 mm2 under it, 0.078 within 0.2 mm  NOT ACCEPTED"
+    ],
+    "context": [
+     "under_metal: 25 metal faces, 40 pieces of other copper under or within 0.2 mm of them: 11 jacks' own lines, 28 accepted, 1 not: FAILED"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -494,5 +494,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-25 16:22:12"
+ "updated": "2026-12-25 16:27:30"
 }
