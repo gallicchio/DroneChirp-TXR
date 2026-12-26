@@ -231,6 +231,8 @@ He also sent a photograph of the present payload in flight (8.4).
 
 ### 8.1 What it means for the two boards
 
+- **His own reading of "I would not order this", given later that day:** "I'm holding off on ordering any DroneChirp stuff until I've tested the RabbitEars and maybe even the ECP5-white-rabbit board."
+  So the hold covers rev A of the ECP5 board and the pod alike, and may last until the White Rabbit node has run too.
 - **Nothing of DroneChirp is ordered now, and no part is bought for it.** The pod's RC3.2 and the ECP5 board's rev A RC1.1 stay as releases that could be
   ordered. Neither is deleted or changed.
 - **The pod: he leans toward dropping it.** That is a leaning, not a decision. No more work goes into the pod's board or gateware unless he asks. The open

@@ -13228,3 +13228,8 @@ thing to watch, under a stopping rule.
 - A cage or the chips: weight differs by some 15 g and does not decide; spring contacts in vibration do. Advice: the chips on the board as a section that can be left unfitted, chosen after the test.
 - The mount, from the photograph: the BicoLOG hangs under a plywood box at the airframe's centre with its cones on a horizontal axis; the lever arm to the GNSS antennas is mostly vertical, roughly 0.4 to 0.6 m (a guess). The simulated numbers hardly move (34.0 to 32.5 or 33.6 ps).
 - No file of either design was changed.
+
+## 2026-12-26 09:12 - Owner prompt (logged from big-plans)
+> "I would not order this" was more like I'm holding off on ordering any DroneChirp stuff until I've tested the RabbitEars and maybe even the ECP5-white-rabbit board.
+
+- Recorded in CLAUDE.md and docs/TIMING_LINK_OPTIONS.md 8.1: no DroneChirp order of any kind, rev A of the ECP5 board included, until RabbitEars is tested, and perhaps the White Rabbit node too.
