@@ -23,4 +23,6 @@ run tb_lb_checker     tb/tb_lb_checker.v     rtl/lb_checker.v rtl/pat_player.v r
 run tb_pattern_switch tb/tb_pattern_switch.v rtl/pat_player.v rtl/pat_ram.v rtl/cdc.v
 run tb_pps_tagger     tb/tb_pps_tagger.v     rtl/pps_tagger.v rtl/pat_player.v rtl/pat_ram.v rtl/cdc.v
 run tb_refmon_trig    tb/tb_refmon_trig.v    rtl/refmon_trig.v rtl/cdc.v
+run tb_mem_gate       tb/tb_mem_gate.v       rtl/mem_gate.v rtl/cdc.v
+run tb_alert_mon      tb/tb_alert_mon.v      rtl/alert_mon.v rtl/cdc.v
 exit $status

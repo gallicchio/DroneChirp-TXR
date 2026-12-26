@@ -64,7 +64,7 @@ module tb_pps_tagger;
     wire arm_tog0;
     genvar g;
     generate for (g = 0; g < 2; g = g + 1) begin : g_lane
-        pat_ram #(.W(W), .NW(NW), .NPAT(g + 1)) u_ram (.wclk(cfg_clk), .we(1'b0), .waddr({(g + 10){1'b0}}),
+        pat_ram #(.W(W), .NW(NW), .NPAT(g + 1)) u_ram (.ren(1'b1), .wclk(cfg_clk), .we(1'b0), .waddr({(g + 10){1'b0}}),
             .wdata({W{1'b0}}), .rclk(tx_clk[g]), .raddr(raddr[g][g + 9:0]), .rdata(rdata[g]));
         pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(g), .MASTER(g == 0)) u_play (
             .clk(tx_clk[g]), .cfg(3'b000), .cfg_tog(1'b0), .sync_tog(1'b0),

@@ -40,9 +40,9 @@ module tb_pattern_switch;
     wire [2:0]   arm_cfg0;
     wire         arm_tog0;
 
-    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_ram0 (.wclk(cfg_clk), .we(pat_wr && !waddr[10]), .waddr(waddr[9:0]),
+    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_ram0 (.ren(1'b1), .wclk(cfg_clk), .we(pat_wr && !waddr[10]), .waddr(waddr[9:0]),
         .wdata(wdata), .rclk(tx_clk[0]), .raddr(raddr[0][9:0]), .rdata(rdata[0]));
-    pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_ram1 (.wclk(cfg_clk), .we(pat_wr), .waddr(waddr),
+    pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_ram1 (.ren(1'b1), .wclk(cfg_clk), .we(pat_wr), .waddr(waddr),
         .wdata(wdata), .rclk(tx_clk[1]), .raddr(raddr[1]), .rdata(rdata[1]));
     pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(0), .MASTER(1)) u_p0 (
         .clk(tx_clk[0]), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog),

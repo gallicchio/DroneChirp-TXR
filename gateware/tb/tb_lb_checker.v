@@ -38,7 +38,7 @@ module tb_lb_checker;
     wire         tx_bank, tx_pat, pending;
     wire [31:0]  tx_cnt;
 
-    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (.wclk(cfg_clk), .we(we), .waddr(waddr), .wdata(wdata),
+    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (.ren(1'b1), .wclk(cfg_clk), .we(we), .waddr(waddr), .wdata(wdata),
         .rclk(tx_clk), .raddr(raddr[9:0]), .rdata(rdata));
     pat_player #(.W(W), .NW(NW), .IW(IW), .OWN(0), .MASTER(1)) u_play (
         .clk(tx_clk), .cfg(cfg), .cfg_tog(cfg_tog), .sync_tog(sync_tog),
@@ -58,7 +58,7 @@ module tb_lb_checker;
     always @(posedge rx_clk) rx_cfg_d <= rx_cfg;
     wire cfg_changed = rx_cfg != rx_cfg_d;
 
-    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_rxram (.wclk(cfg_clk), .we(we), .waddr(waddr), .wdata(wdata),
+    pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_rxram (.ren(1'b1), .wclk(cfg_clk), .we(we), .waddr(waddr), .wdata(wdata),
         .rclk(rx_clk), .raddr({rx_cfg[0], ref_addr}), .rdata(ref_data));
 
     wire [2:0]  st_state;

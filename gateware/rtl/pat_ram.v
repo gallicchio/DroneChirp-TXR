@@ -26,6 +26,7 @@ module pat_ram #(
     input  wire [AW-1:0] waddr,
     input  wire [W-1:0]  wdata,
     input  wire          rclk,
+    input  wire          ren,                 // rclk domain; off while rclk may misbehave (mem_gate.v)
     input  wire [AW-1:0] raddr,
     output reg  [W-1:0]  rdata = {W{1'b0}}    // two rclk cycles after raddr
 );
@@ -52,7 +53,7 @@ module pat_ram #(
 
     always @(posedge wclk) if (we) mem[waddr] <= wdata;
     always @(posedge rclk) begin
-        r1    <= mem[raddr];
+        if (ren) r1 <= mem[raddr];
         rdata <= r1;
     end
 endmodule

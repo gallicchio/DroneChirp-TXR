@@ -1,0 +1,46 @@
+# The pod's gateware on a Brain-1 without the pod
+
+A bench build of [`../../rtl/`](../../rtl/) that runs on a Brain-1 (XC7Z012S) with nothing of ours plugged in: an SZG-DUALSFP
+pod on Port B supplies a 125 MHz reference, the transceivers loop back inside the chip, and pads that no socket carries
+stand in for PPS, REF_MON and TRIG OUT. It exists to find faults in the gateware before the first pod does.
+**What it measured is in [`RESULTS.md`](RESULTS.md).**
+
+## What differs from the design
+
+`make_bare.py` makes the sources from the design's own files by exact replacements and stops if one no longer fits, so the
+differences are all in that one script:
+
+| | The design | Here |
+|---|---|---|
+| Reference | the pod's 117.1875 MHz, x16 | the SFP pod's 125 MHz oscillator, x15: the same 1.875 GHz and 3.75 Gb/s, TXUSRCLK 187.5 MHz |
+| A lane's word clock against the reference | 8:5, so five places 1.067 ns (4 bits) apart | 3:2, so two places 2.667 ns (10 bits) apart |
+| P2C_CLK, 117.1875 MHz | from the pod, at its pins | made in the chip from the same reference by a PLL (x15 / 16) |
+| S lines | to the pod | all 14 SFP lines are inputs; ALERT_N and the F9P's PPS are registers |
+| PPS, REF_MON, TRIG OUT | pins | three pads (P5, R7, P6) driven and read at the same pad, off until `0x404[0]` |
+| TX swing | 743 mVppd | 253 mVppd, the lowest |
+| Added | | `rtl/bare_test.v` (registers `0x400` to `0x458`), `rtl/beat_log.v`, a second ISERDES and tagger on the TRIG pad, a switch that leaves the pattern memories always enabled (`0x404[8]`) |
+| `five` variant | x16 from the pod's reference | x16 too, the design's own dividers: the 117.1875 MHz made in the chip also feeds the transceivers' PLL, through GTGREFCLK0, an input that UG482 keeps for tests. Five places, as with the pod |
+| `share` variant | each lane has its own MMCM | both lanes on lane 0's TXUSRCLK, the wizard's phase aligner in its two-lane mode |
+
+## Files
+
+| File | |
+|---|---|
+| `make_bare.py`, `build_bare.sh` (alone, or with `share` or `five`) | the sources and the bitstream, in `gateware/build/brain1_bare/` (git ignores it); Vivado 2024.1, 9 to 12 minutes |
+| `pins_readback.tcl` | every pin of the routed build: direction, buffer, standard, pull, enable. **Read it before each load** |
+| `tb/` | the whole top level with stand-ins for the processor, the transceivers and the clock primitives: `iverilog -g2012 -DTXBUF_BYPASS -o top.vvp tb/*.v <sources>/*.v`, then `vvp top.vvp` (3 minutes; `+quick` 1.5) |
+| `run/bare_run.py` | every step with a limit: clocks, loopback, resets, patterns, eye, S lines, PPS, ISERDES, a soak. `--fake` runs it on a simulated board (`fake_board.py`) |
+| `run/lanes_and_clocks.py`, `run/analyse_beats.py` | the two oscillators against each other, and where each lane stands after a reset |
+| `run/ram_damage.py` | whether resets damage the pattern memories |
+| `run/run_from_pc.sh ADDRESS STEP` | all of it over ssh |
+
+## Rules on a shared board
+
+- Ask whoever looks after the board first, and tell the people at the far ends of its cables.
+- The pins file must show all 14 `sfp_s` lines as inputs without an output buffer.
+- Bank 34 must be at 3.3 V and FCLK0 at 125 MHz; `bare_run.py pre` checks both and never changes them (`dctx.py`'s own check
+  may write to FCLK0's settings: give it `--no-preflight` here).
+- End every program that has `/dev/mem` open before a load, and run one program at a time: two of them reset each other's
+  transceivers, and the errors look like a bad link.
+- Never read an address that the loaded design does not answer: the processor hangs.
+- Everything is volatile: configuration by `/dev/xdevcfg`, files in `/tmp/dctx_bare`. `run_from_pc.sh ADDRESS back` clears up.

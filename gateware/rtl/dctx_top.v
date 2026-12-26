@@ -225,10 +225,15 @@ module dctx_top #(
         end
     endgenerate
 
+    // a reset shuts the pattern memories before it takes their read clocks away (mem_gate.v)
+    wire gt_rst_tx, gt_rst_rx, mem_tx_ok, mem_rx_ok, all_tx_ok, all_rx_ok;
+    mem_gate u_gate_tx (.clk(clk), .req(r_soft_reset[0]), .ready(all_tx_ok), .rst(gt_rst_tx), .allow(mem_tx_ok));
+    mem_gate u_gate_rx (.clk(clk), .req(r_soft_reset[1]), .ready(all_rx_ok), .rst(gt_rst_rx), .allow(mem_rx_ok));
+
     gtp_core u_gtp (
         .sysclk_in                   (clk),
-        .soft_reset_tx_in            (r_soft_reset[0]),
-        .soft_reset_rx_in            (r_soft_reset[1]),
+        .soft_reset_tx_in            (gt_rst_tx),
+        .soft_reset_rx_in            (gt_rst_rx),
         .dont_reset_on_data_error_in (1'b1),
         .q0_clk0_gtrefclk_pad_p_in   (refclk0_p),
         .q0_clk0_gtrefclk_pad_n_in   (refclk0_n),
@@ -449,20 +454,23 @@ module dctx_top #(
             always @(posedge rx_clk[g]) rx_cfg_d <= rx_cfg;
             wire cfg_changed = (rx_cfg != rx_cfg_d);
 
+            wire tx_ren, rx_ren;
+            cdc_sync u_txren (.clk(tx_clk[g]), .d(mem_tx_ok), .q(tx_ren));
+            cdc_sync u_rxren (.clk(rx_clk[g]), .d(mem_rx_ok), .q(rx_ren));
             if (g == 0) begin : g_mem0
                 pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_txram (
                     .wclk(clk), .we(we_p0), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]),
-                    .rclk(tx_clk[g]), .raddr(tx_raddr[g][9:0]), .rdata(tx_rdata[g]));
+                    .rclk(tx_clk[g]), .ren(tx_ren), .raddr(tx_raddr[g][9:0]), .rdata(tx_rdata[g]));
                 pat_ram #(.W(W), .NW(NW), .NPAT(1)) u_rxram (
                     .wclk(clk), .we(we_p0), .waddr(r_pat_addr[9:0]), .wdata(wr_data[W-1:0]),
-                    .rclk(rx_clk[g]), .raddr({ref_bank, ref_addr}), .rdata(ref_data));
+                    .rclk(rx_clk[g]), .ren(rx_ren), .raddr({ref_bank, ref_addr}), .rdata(ref_data));
             end else begin : g_mem1
                 pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_txram (
                     .wclk(clk), .we(pat_wr), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]),
-                    .rclk(tx_clk[g]), .raddr(tx_raddr[g]), .rdata(tx_rdata[g]));
+                    .rclk(tx_clk[g]), .ren(tx_ren), .raddr(tx_raddr[g]), .rdata(tx_rdata[g]));
                 pat_ram #(.W(W), .NW(NW), .NPAT(2)) u_rxram (
                     .wclk(clk), .we(pat_wr), .waddr(r_pat_addr), .wdata(wr_data[W-1:0]),
-                    .rclk(rx_clk[g]), .raddr({ref_sel, ref_bank, ref_addr}), .rdata(ref_data));
+                    .rclk(rx_clk[g]), .ren(rx_ren), .raddr({ref_sel, ref_bank, ref_addr}), .rdata(ref_data));
             end
 
             wire [2:0]  lb_state;
@@ -541,21 +549,16 @@ module dctx_top #(
     wire [3:0] pll_st;
     cdc_sync #(.W(4)) u_pll_st (.clk(clk), .d({tx_mmcm_lock, pll0refclklost, pll0lock}), .q(pll_st));
     wire tx_ready = pll_st[0] & st_gt[0][0] & st_gt[1][0];
+    assign all_tx_ok = tx_ready & pll_st[2] & pll_st[3];                    // and both TX MMCMs locked
+    assign all_rx_ok = pll_st[0] & st_gt[0][1] & st_gt[1][1];
 
     // ---------------------------------------------------------------- S lines
-    wire alert_s, spare_s;
-    cdc_sync #(.W(2)) u_sl (.clk(clk), .d({s_pps_f9p, s_alert_n}), .q({spare_s, alert_s}));   // spare_s: the F9P's PPS level
-    reg        alert_sticky = 1'b0;
-    reg        alert_d = 1'b1;
-    reg [15:0] alert_count = 16'd0;
+    wire alert_s, spare_s, alert_sticky;
+    wire [15:0] alert_count;
+    cdc_sync  u_sl (.clk(clk), .d(s_pps_f9p), .q(spare_s));   // the F9P's PPS level
+    alert_mon u_alert (.clk(clk), .alert_n(s_alert_n), .clear(p_alert_clr), .level(alert_s), .sticky(alert_sticky), .count(alert_count));
     reg        tx_en_q = 1'b0;
-    always @(posedge clk) begin
-        alert_d <= alert_s;
-        if (alert_d && !alert_s && alert_count != 16'hFFFF) alert_count <= alert_count + 1'b1;
-        if (p_alert_clr)   alert_sticky <= 1'b0;
-        if (!alert_s)      alert_sticky <= 1'b1;
-        tx_en_q <= r_tx_en & (r_tx_force | tx_ready);
-    end
+    always @(posedge clk) tx_en_q <= r_tx_en & (r_tx_force | tx_ready);
     assign s_tx_en = tx_en_q;
     assign s_rx_sel  = r_rx_sel;
     assign s_gnss_en = r_gnss_en;

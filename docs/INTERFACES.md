@@ -417,7 +417,8 @@ and reaches no pMCU pin.
 
 - P2C_CLK's 2 x 49.9 ohm at the pod is a source termination; the FPGA end is unterminated (DIFF_TERM FALSE).
 - Each lane's TXUSRCLK comes from its own MMCM at 8:5 to the reference: each reset may land a lane in one of five
-  phases, 4 bits apart (to measure on the bench; a 16-bit datapath would remove it).  One SYSREF_DELAY serves both
+  phases, 4 bits apart (a 16-bit datapath would remove it; all five seen on a bare Brain-1 on
+  2026-12-25, without the pod: gateware/README.md section 9, item 1).  One SYSREF_DELAY serves both
   flip-flops: the eye search takes the window where both lanes are clean.
 - The eye search is Linux software through the pMCU (the fabric cannot reach the SYZYGY I2C bus): a start-up script.
 - A muted flip-flop returns all zeros to its lane's checker: read "not locked" as "muted?" first.
