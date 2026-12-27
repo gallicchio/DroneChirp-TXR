@@ -510,6 +510,45 @@
     "control_exit": 0
    },
    "ok": true
+  },
+  "mask_dams": {
+   "gate": "mask_dams",
+   "command": "tools/mask_dams.py mfg/release/gerbers",
+   "checker": "tools/mask_dams.py",
+   "checker_md5": "cacb533ee084c2044e3c8c362e7b1c6b",
+   "inputs_md5": {},
+   "when": "2026-12-26 16:01:11",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "a66364d76c1b31091885fb3f4e812636",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "mask_dams: ok: green mask, 2262 and 962 openings; narrowest web between different nets 0.120 mm (limit 0.10), nearest other copper to an opening 0.110 mm (limit 0.09); 0 faults",
+    "seconds": 6.4
+   },
+   "build_inputs": [],
+   "fault": "the mask opening of J1.38 unconnected-(J1-RSVD-Pad38), 0.110 mm from other copper, opened 0.075 mm wider all round",
+   "file": "mfg/release/gerbers/DroneChirp-TXR-B_Mask.gbs",
+   "change": "before M02*: %ADD78RoundRect,0.115000X0.150000X0.725000X-0.150000X0.725000X-0.150000X-0.725000X0.150000X-0.725000X0.000000*% D78* X46250000Y157580001D03*",
+   "broken": {
+    "exit": 1,
+    "last": "mask_dams: FAIL: green mask, 2262 and 963 openings; narrowest web between different nets 0.045 mm (limit 0.10), nearest other copper to an opening 0.035 mm (limit 0.09); 5 faults",
+    "seconds": 7.4,
+    "named": [
+     "FAIL bottom: copper 0.035 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour +3V3_SZG at (46.25, 157.58)",
+     "FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour +3V3_SZG at (46.25, 157.58)",
+     "FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | J1.40 +3V3_SZG at (46.25, 157.58)",
+     "FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour GND at (46.25, 157.58)"
+    ],
+    "context": [
+     "mask_dams: FAIL: green mask, 2262 and 963 openings; narrowest web between different nets 0.045 mm (limit 0.10), nearest other copper to an opening 0.035 mm (limit 0.09); 5 faults"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -527,9 +566,10 @@
   "paste_check",
   "order_notes",
   "lands_check",
+  "mask_dams",
   "stock_check",
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-26 11:35:12"
+ "updated": "2026-12-26 16:01:40"
 }

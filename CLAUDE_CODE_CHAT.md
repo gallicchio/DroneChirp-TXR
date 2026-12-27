@@ -13261,3 +13261,12 @@ This is about the other board; here only the shared files follow it. Nothing of 
 - **A check of the solder mask, new here too** (`tools/mask_dams.py`, from DroneChirp-ECP5, after BenchPower's finding). **RC3.2 passes it:** the narrowest strip of
   mask between two nets is 0.120 mm (J1.30 to J1.32; 0.10 asked) and the nearest other copper to an opening is 0.110 mm (J1.38 to +3V3_SZG; 0.09 asked). 4 of 4
   planted faults are found. It is not yet a gate of `mfg/make_release.py`; when it becomes one it needs its proof in `mfg/gate_proofs.py`.
+
+## 2026-12-26 15:57 - Owner prompt (typed to the coordinating session, logged from there)
+> Merge into main. Tell the other bell agents that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at.
+
+It answered a question about DroneChirp-ECP5's solder-mask cure, which is now on that repository's `main`. Here only the shared files follow. This repository has no side branch.
+- **The solder-mask check is a gate of the release here too:** `mfg/make_release.py`, `mfg/gate_proofs.py`, `tools/mask_dams.py` and `tools/parity_manifest.json` came from DroneChirp-ECP5
+  with `tools/parity_check.py --push`. The pod's copies were the same as that repository's before, so nothing of the pod's own was written over.
+- **Its proof on this board** (`python3 mfg/gate_proofs.py mask_dams`, 159 s, 1 GiB): the opening of J1.38 made 0.075 mm wider leaves 0.035 mm, and the gate stops and names it. 0 of 15 gates are without a valid proof.
+- **RC3.2 is untouched** (no file of `mfg/release` changed) and passes the check as before: 0.120 mm and 0.110 mm. `tools/parity_check.py` now passes, for the first time since the two new documents.

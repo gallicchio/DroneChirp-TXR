@@ -398,6 +398,8 @@ GATES = [
      "FABRICATION_NOTES.txt follows JLCPCB's order form line by line, and each remark fits its box"),
     ("lands_check", "notes", ["mfg/lands_check.py", "<release>/FOOTPRINT_CHECK.txt"],
      "every footprint on the board was compared with its part: with JLCPCB's drawing, or with its maker's outline where they have none"),
+    ("mask_dams", "notes", ["tools/mask_dams.py", "<release>/gerbers"],
+     "in the plots, the mask between two nets is as wide as JLCPCB keeps in this colour, and no opening comes nearer than 0.09 mm to other copper"),
     ("stock_check", "notes", ["mfg/stock_check.py", "--release", "<release>", "--out", "<release>/PARTS_STOCK.md"],
      "every BOM line is on JLCPCB's shelf now, asked within the hour, or is consigned, or has a plan"),
 ]

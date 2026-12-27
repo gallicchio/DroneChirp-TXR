@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-26 11:35:12)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-26 16:01:40)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -157,6 +157,22 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    broken:   exit 1, 2 s: lands_check: 1 faults
    names it: FAIL  Harwin_S0911-46R (SH725): on its pad lies only 52 % of terminal 1; with every pad's width and height exchanged it would fit: the pads are TURNED BY 90 DEGREES [Harwin S0911-46R sheet 2: a T-shaped base inside 2.30 x 1.20; the whole rectangle is asked ...]
    context:  lands_check: 1 faults
+   restored: md5 matches the original; control again exit 0
+
+== mask_dams: PROVED
+   command:  python3 tools/mask_dams.py mfg/release/gerbers
+   checker:  tools/mask_dams.py md5 cacb533ee084c2044e3c8c362e7b1c6b; no config
+   when:     2026-12-26 16:01:11; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 6 s: mask_dams: ok: green mask, 2262 and 962 openings; narrowest web between different nets 0.120 mm (limit 0.10), nearest other copper to an opening 0.110 mm (limit 0.09); 0 faults
+   fault:    the mask opening of J1.38 unconnected-(J1-RSVD-Pad38), 0.110 mm from other copper, opened 0.075 mm wider all round
+   file:     mfg/release/gerbers/DroneChirp-TXR-B_Mask.gbs
+   change:   before M02*: %ADD78RoundRect,0.115000X0.150000X0.725000X-0.150000X0.725000X-0.150000X-0.725000X0.150000X-0.725000X0.000000*% D78* X46250000Y157580001D03*
+   broken:   exit 1, 7 s: mask_dams: FAIL: green mask, 2262 and 963 openings; narrowest web between different nets 0.045 mm (limit 0.10), nearest other copper to an opening 0.035 mm (limit 0.09); 5 faults
+   names it: FAIL bottom: copper 0.035 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour +3V3_SZG at (46.25, 157.58)
+   names it: FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour +3V3_SZG at (46.25, 157.58)
+   names it: FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | J1.40 +3V3_SZG at (46.25, 157.58)
+   names it: FAIL bottom: copper 0.085 mm from an opening (limit 0.09): J1.38 unconnected-(J1-RSVD-Pad38) | track or pour GND at (46.25, 157.58)
+   context:  mask_dams: FAIL: green mask, 2262 and 963 openings; narrowest web between different nets 0.045 mm (limit 0.10), nearest other copper to an opening 0.035 mm (limit 0.09); 5 faults
    restored: md5 matches the original; control again exit 0
 
 == stock_check: PROVED

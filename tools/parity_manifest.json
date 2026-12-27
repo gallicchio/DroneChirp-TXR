@@ -172,6 +172,16 @@
   ],
   [
    "home",
+   "docs/TIMING_LINK_OPTIONS.md",
+   "home=DroneChirp-TXR: the timing link's options for both boards; one copy (2026-12-26)"
+  ],
+  [
+   "home",
+   "docs/REVB_LINK_RADIO.md",
+   "home=DroneChirp-ECP5: this board's rev B with the link radio (2026-12-26)"
+  ],
+  [
+   "home",
    "sim/gnss_splitter.py",
    "home=DroneChirp-TXR: the pod's RC3 GNSS splitter (netlist revision 10); shared when the ECP5 takes the splitter (the coordinator, 2026-12-11)"
   ],

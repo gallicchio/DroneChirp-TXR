@@ -43,6 +43,8 @@ Each fault is chosen from the board's own data, so the tool runs unchanged on bo
   paste_check   (2026-12-24) paste is flashed on the first front pad of the first part that is not fitted;
   order_notes   (2026-12-24) the PCB Remark of the notes in mfg/release/ is made 201 characters long;
   lands_check   (2026-12-26) the pad of the first shield clip gets its width and height exchanged, the fault that the gate was made for;
+  mask_dams     (2026-12-26) the mask opening that other copper comes nearest to is flashed again 0.075 mm wider all round, as KiCad's
+                FPGA footprint opened it: the copper beside it must be named with the new distance;
   stock_check   (2026-12-24) a BOM line gets the code of a part of which JLCPCB has none;
   pair_skew     (make_release's skew_gate, sim/pair_skew.py --gate, proved beside GATES under this name) the longest
                 segment of the P leg's first net of the first pair in PAIRS_BY_BOARD is bent ZIG_MM out at its middle;
@@ -832,6 +834,48 @@ def fault_lands_check(copy, ov, ctx):
                 change="%s pad 1: size %s x %s written as %s x %s" % (ref, pad.group(1), pad.group(2), pad.group(2), pad.group(1)))
 
 
+def fault_mask_dams(copy, ov, ctx, gdir):
+    """One opening of the solder mask 0.075 mm wider all round, the margin of KiCad's caBGA-381, which stood 0.025 mm from the pour on
+    DroneChirp-ECP5 rev A RC1.1: the opening that the gate itself, on the unbroken plots, says other copper is nearest to."""
+    r = subprocess.run([sys.executable, "tools/mask_dams.py", gdir], cwd=copy, env=gate_env(), capture_output=True, text=True)
+    rows = re.findall(r"^  (top|bottom) +copper beside an opening ([\d.]+) mm: (.+?) \| (.+) at \(([-\d.]+), ([-\d.]+)\)$", r.stdout, re.M)
+    if not rows:
+        raise RuntimeError("the gate names no copper beside an opening")
+    side, far, who, _other, x, y = min(rows, key=lambda w: float(w[1]))
+    names = [f for f in sorted(os.listdir(gdir)) if "-%s_Mask." % side[0].upper().replace("T", "F") in f]
+    path = os.path.join(gdir, names[0])
+    text = open(path, encoding="utf-8").read()
+    sc = 10 ** int(re.search(r"%FSLAX(\d)(\d)Y", text).group(2))
+    tool, best = None, None                                       # the flash nearest to the place the gate gave (two decimals)
+    for m in re.finditer(r"^(?:D(\d\d+)|X(-?\d+)Y(-?\d+)D0?3)\*$", text, re.M):
+        if m.group(1):
+            tool = m.group(1)
+        else:
+            d = math.hypot(int(m.group(2)) / sc - float(x), int(m.group(3)) / sc - float(y))
+            if best is None or d < best[0]:
+                best = (d, tool, m.group(0))
+    if best is None or best[0] > 0.05:
+        raise RuntimeError("no flash at the opening of %s" % who)
+    kind, par = re.search(r"%%ADD%s([A-Za-z_]\w*),([^*]+)\*%%" % best[1], text).groups()
+    v, wide = [float(q) for q in par.split("X")], 0.075
+    if kind in ("C", "R", "O"):
+        v = [q + 2 * wide for q in v]
+    elif kind == "RoundRect":                                    # KiCad's macro: its first number is the corners' radius, the rest their centres
+        v[0] += wide
+    else:
+        raise RuntimeError("the opening of %s has the aperture %s, which this does not widen" % (who, kind))
+    new = max(int(n) for n in re.findall(r"%ADD(\d+)", text)) + 1
+    add = "%%ADD%d%s,%s*%%\nD%d*\n%s\n" % (new, kind, "X".join("%.6f" % q for q in v), new, best[2])
+    end = text.rindex("M02*")
+
+    def named(out):
+        return [l for l in out.splitlines() if l.startswith("FAIL %s: copper " % side) and "(limit" in l and ": %s | " % who in l], \
+               [l for l in out.splitlines() if l.startswith("mask_dams:")]
+    return dict(file=os.path.relpath(path, copy), new=text[:end] + add + text[end:], named=named,
+                fault="the mask opening of %s, %s mm from other copper, opened %.3f mm wider all round" % (who, far, wide),
+                change="before M02*: " + add.strip().replace("\n", " "))
+
+
 def fault_stock_check(copy, ov, ctx):
     """A line of the BOM under a code JLCPCB has none of (a consigned part's, whose stock is 0)."""
     got = in_copy(copy, """
@@ -903,6 +947,7 @@ FAULTS = {"pcb_check": fault_pcb_check, "label_check": fault_label_check, "net_c
           "pin_audit": fault_pin_audit, "doc_check": fault_doc_check, "detour_check": fault_detour_check,
           "launch_check": fault_launch_check, "pair_skew": fault_pair_skew, "paste_check": fault_paste_check,
           "order_notes": fault_order_notes, "stock_check": fault_stock_check, "lands_check": fault_lands_check,
+          "mask_dams": fault_mask_dams,
           "under_metal": fault_under_metal, "plug_check": fault_plug_check}
 
 
@@ -925,7 +970,7 @@ def prove(copy, backup, name, cmd, ctx, gdir):
     try:
         if name == "pin_audit":
             plan = fault_pin_audit(copy, ov, ctx, cmd)
-        elif name in ("launch_check", "paste_check"):
+        elif name in ("launch_check", "paste_check", "mask_dams"):
             plan = FAULTS[name](copy, ov, ctx, gdir)
         else:
             plan = FAULTS[name](copy, ov, ctx)
@@ -1009,7 +1054,7 @@ def main(argv):
             if g not in order:
                 rec["gates"].pop(g)
         gdir = None
-        if any(st == "gerbers" for n, st, _ in gates if n in want):
+        if any(st == "gerbers" or any(a.endswith("release/gerbers") for a in cmd) for n, st, cmd in gates if n in want):
             say("plotting the Gerbers in the copy")
             gdir = plot_gerbers(copy)["gerbers"]
         if any(st == "notes" for n, st, _ in gates if n in want):

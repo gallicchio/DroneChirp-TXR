@@ -6,9 +6,11 @@
 
 JLCPCB keeps a strip of mask ("dam", "web") only where it is wide enough: 0.10 mm in green, 0.13 mm in black or white, on 1 oz.  A
 narrower one it takes away, and the two pads stand in one opening with nothing to hold the solder apart.  And it asks 0.09 mm from an
-opening to the next track, or the track may be bared.  (Its capabilities page and its page on solder mask, as read for BenchPower on
+opening to the next track ("Keep at least 0.09 mm clearance between soldermask openings and neighboring traces": it names no pour; the
+same is asked of a pour here, because a bared pour takes solder from a ball or shorts to it as a bared track does).  (Its capabilities page and its page on solder mask, as read for BenchPower on
 2026-12-26; ai-pcb-design, guide/manufacturing, "Measure the mask dam".)  KiCad's rule check sees neither here: the board sets no
-least width.  The limit for the web follows the colour in FABRICATION_NOTES.txt beside the gerbers.
+least width.  The limit for the web follows the colour in FABRICATION_NOTES.txt beside the gerbers; without that line it stops, unless
+--web says the limit (2026-12-26: it took green for granted).  A gate of mfg/make_release.py since 2026-12-26, run when the notes stand.
 
 An opening's nets are those of the copper it bares, from the net names in the copper plots.  Faults: a web under the limit between
 openings of different nets; copper of another net nearer than the limit to an opening; one opening over two nets, unless the copper
@@ -172,8 +174,13 @@ def read(src):
                 raise SystemExit("mask_dams: FAIL: %s has something plotted in clear, which is not read" % name[0])
             both.append([t for _, t in things])
         out[side] = both
+    return out, colour_in(notes)
+
+
+def colour_in(notes):
+    """The mask's colour in the first order notes that exist and name one, lower case, or None."""
     m = [re.search(r"PCB Color \.+\s+(\w+)", open(n, encoding="utf-8").read()) for n in notes if os.path.exists(n)]
-    return out, (m[0][1].lower() if m and m[0] else "green")
+    return next((x[1].lower() for x in m if x), None)
 
 
 def side_of(mask, copper, web, bare):
@@ -273,13 +280,16 @@ def main(argv):
         return float(argv[argv.index(name) + 1]) if name in argv else default
     src = next((a for i, a in enumerate(argv) if not a.startswith("-") and argv[i - 1] not in ("--web", "--bare")), os.path.join(ROOT, "mfg", "release", "gerbers"))
     d, colour = read(src)
+    if colour is None and "--web" not in argv:
+        print("mask_dams: FAIL: no FABRICATION_NOTES.txt with a PCB Color beside %s, so the least web is not known (--web MM says it)" % os.path.basename(os.path.normpath(src)))
+        return 1
     web, bare = opt("--web", WEB.get(colour, 0.13)), opt("--bare", BARE)
     if "--planted" in argv:
         return planted(d, web, bare)
     n, least = report(measure(d, web, bare), "-v" in argv)
     say = ["%.3f mm" % x if x is not None else "none within %.1f mm" % LOOK for x in least]
     print("mask_dams: %s: %s mask, %d and %d openings; narrowest web between different nets %s (limit %.2f), nearest other copper to an opening %s (limit %.2f); %d faults"
-          % ("FAIL" if n else "ok", colour, len(d["top"][0]), len(d["bottom"][0]), say[0], web, say[1], bare, n))
+          % ("FAIL" if n else "ok", colour or "unnamed", len(d["top"][0]), len(d["bottom"][0]), say[0], web, say[1], bare, n))
     return 1 if n else 0
 
 
