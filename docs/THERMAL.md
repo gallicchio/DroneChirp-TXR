@@ -1029,3 +1029,33 @@ The earlier 4.82 ps was a run without the copper map (a22h's "tset55"). With it,
   once the placement that ships is known, with the closed board's copper rerun (patch air.py, the jobs in
   build/rc3/a22h/jobs_camp*.json).
 - **9f needs no rule change:** 2.85 ps at the band's top. RC2.1 needs none either.
+
+## 17. The side jacks inside the zone: the gate passed on a model without them (2026-12-29; computed, nothing measured)
+
+The audit of DroneChirp-ECP5 found that its thermal model had left out two antenna jacks inside the heated zone. The pod has
+four: J701 and J801 (the GNSS antennas) and J703 and J803 (to and from a receiver) stand on the side edges, 37 and 51 mm along the board, where the
+zone runs from 33 to 147 mm. `sim/thermal.py` here counts only the four at the far end. Each plug and cable leaves the cover
+into the air stream, and loses about 0.0067 W/K in still air and 0.028 W/K in flight (an estimate from correlations, 0.6 to 1.5
+times; DroneChirp-ECP5 `docs/audit_2026-12-28/thermal_power/jack_sleeve.py`). A foam sleeve brings the flight's to about 0.010.
+
+`pod_jacks.py` in the same folder runs this repository's own model on the release's placement, bridges and limits, and adds the
+jacks and the cover's side walls. With nothing added it repeats the release's gate (P2f 2.53 ps).
+
+| the pod's case (0 C flight; worst of five cover variants) | flight window, C above the air | P2f at 55 C, of 4.6 ps | P2f at 45 / 35 / 30 C | the gate at 65 C |
+|---|---|---:|---|---|
+| as released: no side jack in the model | 24.8 to 64.3 | 2.20 | 2.17 / 1.72 / 1.18 | 2.53 ps, pass |
+| the cover's side walls alone | 21.9 to 58.1 | 1.63 | 3.11 / 2.52 / 1.92 | 2.71 ps, pass |
+| J701 and J801 bare | 18.0 to 32.0 | **9.55** | **6.59 / 12.70 / 11.68** | **18.82 ps, fail** |
+| all four bare | none | **26.16** | **12.53 / 9.83 / 13.60** | **38.39 ps, fail** |
+| all four in foam sleeves | 16.9 to 35.6 | **12.15** | **4.91 / 8.39 / 7.58** | **21.30 ps, fail** |
+| J701 and J801 sleeved, J703 and J803 closed in without a cable | 18.3 to 43.7 | 4.11, loop 1 at its limit | **6.13 / 5.69 / 4.84** | **9.12 ps, fail** |
+
+- **Why sleeves are not enough here.** Two of the four loops' thermometers stand beside a side jack: U508 5.6 mm and U505 6.1 mm
+  from the nearest one's centre. The jack cools its thermometer more than the rest of the zone, and the loop answers by warming the rest.
+  So a lower set point, which cures the ECP5, does not cure the pod.
+- **The one case inside the allowance** closes J703 and J803 in under the cover, without cables, and sleeves the other two. It has 0.5 ps
+  to spare on an estimate that could be 1.5 times worse, and loop 1 sits at its limit. It is not a margin to order on.
+- **What would cure it is a change of copper:** the four jacks out of the zone or behind a thermal break, or U505 and U508
+  moved away from them. Nothing was changed.
+- **What could be wrong.** The jacks' loss is not measured. The sleeve and a jack's loss can be measured on any board with an edge SMA, a heater and a
+  fan (DroneChirp-ECP5 `docs/BRINGUP.md` 3f.2).

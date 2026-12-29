@@ -50,7 +50,9 @@ papers, the parts list, the checks and the firmware were brought up to the group
 - **After each new lock of the synthesizer the pattern may sit at another whole bit (267 ps) against PPS** (found by reading; [gateware](../gateware/README.md) 9, item 1). Do not re-lock between a calibration and the flight.
 
 **For the owner to decide** (also in the release notes, "Not ready to order"):
-1. *Order RC3.2?* Recommendation: yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
+0. **2026-12-29: do not order RC3.2 before this is settled (computed; [THERMAL.md](THERMAL.md) 17).** The thermal model behind its gate left out four SMA jacks that stand inside the heated
+   zone (J701, J703, J801, J803). With them the pod misses its timing allowance in flight, and foam sleeves alone do not cure it. The two answers below are older than this.
+1. *Order RC3.2?* Recommendation (2026-12-24, before item 0): yes, two assembled, after the preview's angles are looked at (`mfg/release/PREVIEW_CHECK.txt`).
 2. *Buy the parts first?* Recommendation: yes, now. The four consigned parts take weeks, and 16 flip-flops are left at JLCPCB where two boards take 8.
 
 **Next, without a bench:**

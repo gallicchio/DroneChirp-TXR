@@ -64,7 +64,9 @@ In flight, with the cover on (hover and transit, the cover's h 10 % either way, 
 with the foam sleeves on the two plugs, the window is 23.6 to 51.4 C at the nominal supply, and about 47 C at the top at the
 low corner (an estimate). At +55 C one loop is at 96 % of its limit in a nominal hover, so "loop at floor or limit" would set.
 With the plugs bare the window ends at 37.2 C. **Recommended for the ECP5: the sleeves always, and +45 C;** a 0 C flight is then
-calibrated in air of -8 to +18 C. The table above still gives +55 C. The pod's rows were not looked at again.
+calibrated in air of -8 to +18 C. The table above still gives +55 C.
+**The pod's rows are out of date too:** four side jacks stand in its zone, and with them no offset tried (+30 to +55 C) keeps its
+timing inside the allowance with sleeves alone (DroneChirp-TXR `docs/THERMAL.md` 17). Do not plan a pod campaign from this table.
 
 The cold side is the low-corner cold end less about 2 C, so the rule holds with any supply inside its tolerance.
 
