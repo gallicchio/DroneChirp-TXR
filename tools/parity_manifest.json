@@ -207,6 +207,7 @@
   ],
   ["home", "docs/audit_2026-12-28/*", "home=DroneChirp-ECP5: the audit of 2026-12-28 (the shared design, checked on the ECP5's routed board); one copy, the pod links to it"],
   ["home", "tutorial/*", "home=DroneChirp-ECP5: the README tutorials' figure scripts; one copy, the pod's README links to the tutorials"],
+  ["home", "docs/TUTORIAL_NOTES.md", "home=DroneChirp-ECP5: the margins and assumptions behind the README's tutorials; one copy, beside the tutorials"],
   [
    "home",
    "docs/HANDOFF_AUDIT.md",
