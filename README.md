@@ -76,9 +76,13 @@ boxes: **blue** says why the section is there or is made this way, **yellow** wh
 **green** the level to expect, **pink** what to take care of.
 All six pages are in [one PDF](docs/images/sch/DroneChirp-TXR_schematic.pdf). They show the circuit of RC3.2 (netlist revision 11).
 
-The boxes say what each circuit is *for*. Two of those functions have no code yet: reading the two satellite receivers over
-I2C ([`docs/gnss_timing/GATEWARE.md`](docs/gnss_timing/GATEWARE.md)) and talking to the autopilot
-([`docs/MAVLINK.md`](docs/MAVLINK.md) is a specification).
+The boxes say what each circuit is *for*. Three of those functions have no finished code:
+
+- **recording the satellites' samples in flight:** the logic that reduces them is written and simulated bit for bit, but it is
+  not in the gateware yet, and the program that stores them is not written
+  ([`docs/gnss_timing/GATEWARE.md`](docs/gnss_timing/GATEWARE.md));
+- reading the two satellite receivers over I2C (the same document);
+- talking to the autopilot ([`docs/MAVLINK.md`](docs/MAVLINK.md) is a specification).
 
 | Sheet | What it does | Questions its boxes answer |
 |---|---|---|
