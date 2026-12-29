@@ -13281,3 +13281,16 @@ Read as: work on both DroneChirp boards until about 14:00 on 2026-12-29, which l
 
 So the README's tutorial has two layers: the method as such, then how this board is built to carry it out, each step with a diagram made for a lecture hall.
 
+
+## 2026-12-28 19:49 - Owner prompt (typed to `bell-DroneChirp` while it worked)
+> Keep going. I want some animations and explanations of the basic processes that the PCB implements, from concept to what's happening with bits and poverty the air.
+
+## 2026-12-28 19:50 - Owner prompt (typed to `bell-DroneChirp`, a correction of the last)
+> Sorry,  Over the air
+
+Read as: animations, each with a plain explanation, of what the board does, in the order of the tutorials: the method, the bits, and the signal over the air. They go in the repository beside the tutorial's slides, as GIF for the README and MP4 for a lecture, drawn by scripts from the same models and numbers. The response follows when the work is done.
+
+## 2026-12-28 20:05 - Owner prompt (typed to `bell-DroneChirp` while it worked)
+> Maybe less in the way of detailed stimulated results, and more in the way of Tutorial educational explanations for people learning about these techniques for the first time. This PCB can serve there mostly to give those tutorials specific numbers and a specific destination.
+
+Read as: the tutorials and their animations teach the techniques themselves from the start (what a repeating pattern's spectrum is, how one bit carries a shaped spectrum, what a flip-flop and an eye diagram are, how a delay shows as phase, how averaging and correlation find a signal under noise), for someone meeting them for the first time. The board gives each one its numbers and its purpose. The detailed simulated results and the audit's margins move out of the tutorials to a page of their own, linked.

@@ -22,7 +22,7 @@ notes, outside this repository.
 - **On the ECP5 board it is a rev B job of moderate size; on the pod it does not fit.** The ECP5 board has a free
   lane at the radio's own 5 Gb/s and power to spare, but the lane is not routed out and the FPGA is full. The pod
   has no free lane and no spare power. Neither release needs to wait for it.
-- **What a link buys is the path, not the clock.** Recorded GNSS already gives the clock to about 12 ps (computed).
+- **What a link buys is the path, not the clock.** Recorded GNSS already gives the clock to about 14 ps (computed; 12 ps until the audit of 2026-12-28, FRONTEND.md 4.2).
   The beam map's error is the BicoLOG's position: 34 ps with RTK as budgeted, 116 ps with RTK as one flight found.
   A perfect clock with the path still from RTK would be worse than today (53 ps).
 - **Antennas near the array that only listen bring the map to 7 to 12 ps**, whatever they listen to: the chirp

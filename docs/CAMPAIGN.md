@@ -11,11 +11,19 @@ It answers five questions:
 4. How to handle the board on the ground on a hot day.
 5. What to log.
 
-**Nothing here is measured.** Every number comes from the plate model: `sim/thermal_window.py` (the set points) and
+Since the audit of 2026-12-28 it answers three more, in sections 7 to 9:
+
+6. What attenuation to fly a beam map at.
+7. What to do in the low band, where the link is weak.
+8. Whose permission a flight needs.
+
+**Nothing here is measured.** Every number of sections 1 to 6 comes from the plate model: `sim/thermal_window.py` (the set points) and
 `sim/thermal_transient.py` (the times), written up in [THERMAL.md](THERMAL.md) sections 12-15 (each board's own copy). The first board's
 bring-up (the pod's [docs/BRINGUP.md](https://github.com/gallicchio/DroneChirp-TXR/blob/main/docs/BRINGUP.md), phase 8;
 the ECP5's bring-up will follow its pattern) replaces them. The rule and the limits were adopted by the
-coordinator on 2026-12-01.
+coordinator on 2026-12-01. Sections 7 to 9 come from a link budget with estimated system temperatures (the audit of
+2026-12-28, topic concept, in DroneChirp-ECP5 `docs/audit_2026-12-28/concept/`); each telescope's own figures replace
+them.
 
 ## 1. The set point for the campaign's air
 
@@ -131,7 +139,7 @@ tighter criterion is 18 mW over the last 180 s.
 
 **Within a map,** a change between hover and transit shifts the level by 0.001 to 0.004 dB when the set point follows
 the rule (10^-3 is 0.0043 dB). Fly a map in one regime where the plan allows, and keep one attenuator state through
-it.
+it. A dish's whole beam takes three states, each flown as a map of its own and tied to the next (section 7).
 
 **Change the set point only on the ground, or with the outputs muted.** A new set point invalidates the calibration
 and restarts the warm-up.
@@ -186,3 +194,127 @@ rest is decimated.
 
 Assumed, and to be measured: the cover's h (THERMAL.md section 6), the transit state (30 % more outside convection
 than hover), the carrier's lag (180 s), and the board's heat capacity (4.0 kJ/m2 K).
+
+## 7. The level at the telescope: a pad and three attenuator states for a beam map
+
+**The comb is too strong on a dish's axis, and must still be seen 60 dB down.** One attenuator state cannot do both.
+
+Computed, not measured (`link.py`, `link_table.txt` and `link_results.json` in DroneChirp-ECP5
+`docs/audit_2026-12-28/concept/`). The level is one comb line over the receiver's noise in one line spacing, on the
+axis, 100 m away:
+
+| Telescope (system temperature, an estimate) | Pattern | Attenuator 0 dB | Attenuator 31.75 dB |
+|---|---|---|---|
+| CHORD, one 6 m dish (30 K), 400-1500 MHz | CHORD_5g | +38 dB | +6 dB |
+| DSA-2000, one 5 m dish (25 K), 700-2000 MHz | C_5 | +38 dB | +6 dB |
+| CHIME, one feed on its cylinder (50 K), 400-800 MHz | CHIME_5g | +24 to +27 dB | -4 to -7 dB |
+| A low-band dipole, 50-200 MHz | A_5 | -13 dB at 50 MHz to +10 dB at 200 MHz (section 8) | not needed at 100 m |
+
+- **A receiver driven far over its noise is not linear.** Its intermodulation products fall on the comb's own lines,
+  where nothing tells them from the signal, and they change with the beam.
+- **With the attenuator alone a dish is never under its noise on the axis** closer than 204 to 220 m.
+- **The usable window is about 24 dB wide.** Its top is the comb at the receiver's noise level. Its bottom is a line
+  24 dB under the noise, where 0.1 s over 1.2 GHz still gives 10^-3 on a delay mode.
+  - A receiver that stays linear to 13 dB over its noise has 37 dB. That 13 dB is an estimate of where a quantiser
+    of a few bits starts to clip. Ask the telescope's people for theirs.
+
+**The schedule for a dish at 100 m: a fixed 10 dB pad at the jack, and three states.**
+
+| Map | Attenuator | Total with the pad | Serves the beam from | to |
+|---|---|---|---|---|
+| 1, the main lobe | 28.5 dB | 38.5 dB | the axis | -24 dB |
+| 2, the near sidelobes | 8.5 dB | 18.5 dB | -20 dB | -44 dB |
+| 3, the far sidelobes | 0 dB | 10 dB | -28 dB | -52 dB |
+
+- A total attenuation of A dB serves the beam from -(38.5 - A) dB to -(62.3 - A) dB. Shift the three states by the
+  same amount for another distance: at 300 m the level is 9 dB lower at every frequency.
+- **Closer is not simply stronger for a dish.** At 30 m the level is 9.4 dB higher at 600 MHz but only 2.6 dB higher
+  at 1.5 GHz, where a 6 m dish is deep in its near field.
+- **From -52 to -62 dB** takes the pad off, or 1 s a point in place of 0.1 s.
+- **Hover where two states overlap** (-20 to -24 dB between maps 1 and 2; -28 to -44 dB between 2 and 3), at the
+  start and the end of each map, in both states. That ties each state to the next on the telescope itself.
+- **Calibrate each state used, per comb line, with the pad and the flight cable on** (in the lab, at the set point,
+  as section 2 says). The attenuator's states differ by tenths of a dB and by degrees, smoothly in frequency; the pad
+  is part of the source from then on.
+- **Change the state only between maps,** never inside one (section 3).
+- **One CHIME feed needs no pad:** 27.5 dB of the attenuator brings the comb to its noise on the axis, and 0 dB
+  serves the beam from -27 dB to -48 dB. Its -60 dB sidelobes at 100 to 300 m take 2 to 5 s for 10^-3 on a delay mode,
+  and 24 to 55 s for 1 % on each line.
+- **The telescope must record fast.** Channelised voltages, or visibilities every 10 ms or so, each line turned back
+  by the logged path before anything is added up: at 10 m/s along the line of sight the phase turns by half a turn in
+  10 ms at 1.5 GHz ([JACOBS_2026_REQUIREMENTS.md](research/JACOBS_2026_REQUIREMENTS.md) 4.4).
+
+## 8. The low band's weak link
+
+**Below about 100 MHz the comb is under the sky's noise at 100 m. Fly close, fit no pad, and attenuate no more than
+the top of the band needs.**
+
+The cause is the antenna, not the board. The BicoLOG 30100's gain by its data sheet (page 3, ±2 dB):
+
+| Frequency | 30 MHz | 50 MHz | 80 MHz | 100 MHz | 150 MHz | 200 MHz | 300 MHz | 460 MHz to 1 GHz |
+|---|---|---|---|---|---|---|---|---|
+| Gain | -39 dBi | -30.5 dBi | -22 dBi | -18.5 dBi | -11 dBi | -7 dBi | -2 dBi | +1.3 dBi |
+
+One line of row A's pattern (A_5) over the noise in one line spacing, for one dipole of 6 dBi looking up, the sky at
+60 K x (wavelength in metres)^2.55 plus 300 K (an estimate), attenuator at 0 dB (`link_table.txt`, as section 7):
+
+| Distance | 50 MHz | 80 MHz | 100 MHz | 150 MHz | 200 MHz |
+|---|---|---|---|---|---|
+| 30 m | -2.2 dB | +6.9 dB | +10.5 dB | +17.1 dB | +20.4 dB |
+| 100 m | -12.7 dB | -3.5 dB | 0.0 dB | +6.6 dB | +9.9 dB |
+| 300 m | -22.2 dB | -13.1 dB | -9.5 dB | -2.9 dB | +0.4 dB |
+
+- **Fly the low band at 30 m:** 10.5 dB more than at 100 m.
+- **The slope across the band is 23 dB,** from 50 to 200 MHz at any one distance. That is nearly the whole window of
+  section 7 before any beam is mapped. The top of the band sets the receiver's level; the bottom sets the time.
+- **Fit no pad.** At 100 m the strongest line under 200 MHz is 10 dB over the noise, inside noise + 13 dB. At 30 m it
+  is 20 dB over: attenuate only as far as the receiver's people ask for the top of the band, and pay for it in time
+  at 50 MHz.
+- **Count the time.** Toward the horizon, 20 dB down the dipole's pattern, at 50 MHz: 10^-3 on a delay mode takes 6 s
+  a point at 100 m and 0.6 s at 30 m; 1 % on each line takes 15 s and 1.3 s.
+- **Row A's pattern fills 10 to 350 MHz.** Its lines from 200 to 350 MHz carry 0.8 dB less power than those from 50 to
+  200 MHz, and leave through an antenna gain that is 15 to 30 dB higher than at 50 to 100 MHz. A low-band receiver
+  that passes them has its linearity set by lines it does not want (`comb_regions.txt`, same folder). Ask what the
+  array's front end passes above 200 MHz.
+- **A pattern shaped for one low-band array would give much of this back:** only its band, and more of the power at
+  the low end, against the antenna's slope. None exists yet. It is a pattern, not copper.
+- Below 30 MHz and above 1 GHz the BicoLOG is outside its rating.
+
+## 9. Permission to radiate
+
+**This is not legal advice, and it is incomplete.** One evening's reading of the United States' rules, on
+2026-12-28, for the audit (its `REPORT.md` 3.8, and the last table of `link_table.txt`). Canada's rules were not read.
+
+- **The comb is an intentional emission across bands where unlicensed devices may not transmit on purpose.** 47 CFR
+  15.205 allows only spurious emissions in its restricted bands, and the comb covers 240-285, 322-335.4, 399.9-410,
+  608-614, 960-1240, 1300-1427 and 1435-1626.5 MHz of them. The patterns notch the GNSS bands by 21 to 25 dB and
+  nothing else.
+- **So a flight needs a licence, not Part 15:** in the United States an experimental licence that names the site, the
+  bands, the power and the dates. How long one takes was not looked up: ask early.
+- **It needs the host observatory's consent as well,** and its schedule: the drone radiates into every antenna on the
+  site, not only the one under test.
+- **CHIME and CHORD stand in Canada.** ISED's rules apply there, not the FCC's, and nobody on this project has read
+  them yet.
+- **1400-1427 MHz and 608-614 MHz are passive bands, closed to all transmitters** (the United States' footnote US246
+  and the Radio Regulations' 5.340, from NRAO's summaries; the primary text was not read). Rows C and D and CHORD's
+  pattern radiate through 1400-1427 MHz, which holds the hydrogen line. Raise that band by name in the application
+  and with the observatory. Do not assume that a licence covers it.
+- **As a yardstick only,** the strongest line at 0 dB of attenuation against the general limit of 47 CFR 15.209
+  (the line's power in 120 kHz below 1 GHz, in 1 MHz above):
+
+  | Pattern | Where | Against the limit |
+  |---|---|---|
+  | A_5 | 50 and 100 MHz | under by 17 and 9 dB |
+  | A_5 | 200 to 350 MHz | over by 2.7 to 7.5 dB |
+  | B_5 | 300 to 950 MHz | over by 4.2 to 7.5 dB |
+  | CHIME_5g | 400 to 800 MHz | over by 4.7 to 5.0 dB |
+  | C_5 | 700 to 950 MHz | over by 6.3 dB |
+  | D_5 | 300 to 950 MHz | over by 1.9 to 5.2 dB |
+  | CHORD_5g | 600 to 950 MHz | over by 1.8 dB (under by 1.5 dB at 300 MHz) |
+  | all | above 960 MHz | under by 4 to 6 dB |
+
+  With section 7's 10 dB pad on, every line is under it by 2.5 dB or more. That is a level, not a permission.
+- **Fly at the highest attenuation the map allows** (section 7), and mute the outputs on the ground and in transit.
+- **The aircraft has its own rules:** flights above 122 m need an authorisation in both countries (from memory, not
+  read for this guide).
+- A notch at 1400-1427 MHz, for flights near other observatories, is a pattern nobody has designed yet.

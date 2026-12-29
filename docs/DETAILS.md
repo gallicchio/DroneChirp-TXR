@@ -197,9 +197,11 @@ both boards now follow: a ground via within 1 mm of every fast via ([docs/SIMULA
 
 ![The timing budget](images/gnss_timing/timing_budget.png)
 
-*Why GNSS sampling on the transmit clock is worth it. The GNSS clock terms (blue) and the whole front end's budget
-(green, 12 ps RSS and 30 ps worst case) sit under the RTK position error (orange; the grey band, 33-67 ps) that the
-chirp's time has to beat ([docs/gnss_timing/FRONTEND.md](gnss_timing/FRONTEND.md) 4).*
+*Why GNSS sampling on the transmit clock is worth it. The GNSS clock terms (blue) and the whole budget (green: 14 ps
+RSS and 38 ps worst case for the clock, 22 ps RSS with the lever arm between the antennas) against the RTK position
+error (orange; the grey band, 33-67 ps) that the chirp's time has to beat. The RSS sits under the band; the worst-case
+sum is at its lower edge ([docs/gnss_timing/FRONTEND.md](gnss_timing/FRONTEND.md) 4; 12 and 30 ps until the audit of
+2026-12-28).*
 
 ## How it was made
 

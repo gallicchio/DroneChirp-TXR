@@ -244,6 +244,26 @@ def duty_cycle(curves):
 
 
 # ---------------------------------------------------------------------------------------------------- 5 figures
+def gnss_clock():
+    """The time of sending after the GNSS carrier-phase correction (drone minus ground, smoothed), from the terms of
+    sim/gnss_timing/timing_budget.py: the clock's terms alone, and with the lever arm from the GNSS antenna to the
+    transmit antenna.  Until 2026-12-28 the figure and section 2.3 carried '3-17 ps', a range older than
+    docs/gnss_timing/FRONTEND.md (audit of 2026-12-28, concept, finding 20).  A model: nothing here is measured."""
+    sys.path.insert(0, os.path.join(HERE, "gnss_timing"))
+    import timing_budget as tb
+    use = [t for t in tb.terms() if "unmeasured bound" not in t[1]]
+    clk = [t for t in use if "lever arm" not in t[1]]
+    r = {"rss_clock_ps": float(np.sqrt(sum(t[3] ** 2 for t in clk))), "rss_all_ps": float(np.sqrt(sum(t[3] ** 2 for t in use))),
+         "sum_clock_ps": float(sum(t[3] for t in clk)), "sum_all_ps": float(sum(t[3] for t in use))}
+    r["phase_deg"] = {"%g MHz" % (f / 1e6): [round(360 * f * r[k] * 1e-12, 3) for k in ("rss_clock_ps", "rss_all_ps")]
+                      for f in (50e6, 150e6, 400e6, 800e6, 1420e6, 1875e6)}
+    r["margin_to_22p5_deg"] = {"%g MHz" % (f / 1e6): [round(22.5 / (360 * f * r[k] * 1e-12), 2)
+                                                      for k in ("rss_all_ps", "rss_clock_ps")] for f in (150e6, 1420e6, 1875e6)}
+    r["f_at_22p5_deg_MHz"] = {k: round(22.5 / 360 / (r[k] * 1e-12) / 1e6) for k in
+                              ("rss_clock_ps", "rss_all_ps", "sum_clock_ps", "sum_all_ps")}
+    return r
+
+
 def figures(curves):
     import matplotlib
     matplotlib.use("Agg")
@@ -342,8 +362,10 @@ def figures(curves):
     fig, ax = plt.subplots(figsize=(10.5, 7))
     ax.loglog(f / 1e6, deg(66.7e-12), color=S[0], lw=2, label="RTK position 2 cm (66.7 ps)")
     ax.loglog(f / 1e6, deg(33.4e-12), color=S[0], lw=2, ls="--", label="RTK position 1 cm (33.4 ps)")
-    ax.fill_between(f / 1e6, deg(3e-12), deg(17e-12), color=S[1], alpha=0.35, lw=0,
-                    label="GNSS carrier-phase clock residual, 3-17 ps (predicted)")
+    g = gnss_clock()
+    ax.fill_between(f / 1e6, deg(g["rss_clock_ps"] * 1e-12), deg(g["rss_all_ps"] * 1e-12), color=S[1], alpha=0.35, lw=0,
+                    label="time of sending by GNSS carrier phase: %.0f ps RSS for the clock, %.0f ps with the lever arm "
+                          "between the antennas (model)" % (g["rss_clock_ps"], g["rss_all_ps"]))
     ax.fill_between(f / 1e6, deg(2.6e-12), deg(7.0e-12), color=S[2], alpha=0.45, lw=0,
                     label="this pod, lab to flight, whole chain: RSS 1.4 to worst-case sum 3.8 deg at 1.5 GHz (2.6-7.0 ps)")
     ax.loglog(f / 1e6, np.full_like(f, 0.05), color=S[3], lw=2,
@@ -372,7 +394,7 @@ def figures(curves):
 def main():
     curves = {}
     out = {"cosmology": cosmology(), "chains": chains_by_delay(curves), "impulse": impulse_tails(),
-           "duty_cycle": duty_cycle(curves)}
+           "duty_cycle": duty_cycle(curves), "gnss_clock": gnss_clock()}
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     json.dump(out, open(OUT_JSON, "w"), indent=1)
     if "--no-plots" not in sys.argv:

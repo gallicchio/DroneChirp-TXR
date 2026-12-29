@@ -95,7 +95,7 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 | ![The heater sheet of the schematic](docs/images/sch/rc3/rc3_9m_heat.png) | ![The stub section in a 3D field solve](docs/images/sim/section_12g_pod.png) |
 | *One of RC3's six schematic sheets (netlist rc3_9m): the four heater loops, each a string of five 2512s, a BUK98150-55A and a 0.5 ohm sense; group 1 runs from 3.3 V.* | *The output's stub section in a 3D field solve (openEMS), against its circuit model.* |
 | ![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png) | ![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png) |
-| *Three ways to design a one-bit pattern, judged by what each telescope's front end and sampling fold into its band. For CHIME (row B, top), the design weighted by CHIME's own filter and sampling cuts the aliased power from -20 to -49 dB. For CHORD (row D, bottom), all three are near -70 dB.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
+| *Three ways to design a one-bit pattern, judged by what each telescope's front end and sampling fold into its band. For CHIME (row B, top), the design weighted by CHIME's own filter and sampling cuts the aliased power from -20 to -49 dB. For CHORD (row D, bottom), all three are near -70 dB. The two telescope-weighted patterns are 9,600 and 19,200 bits long, and the pod's gateware plays 6,000-bit patterns only (`gateware/rtl/dctx_top.v`, `NW = 300` words): they are designs that wait for the pattern length to become a register, as it is on the sister board.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
 
 ## Before you connect a cable
 

@@ -27,7 +27,7 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 | **DDC** | per lane: **L1/E1 at 1575.42 MHz (6.25 MS/s), B1I at 1561.098 (6.25 MS/s), G1 at 1602 (12.5 MS/s)**, 2-bit I/Q. One-bit input, 20 samples a clock: a distributed-arithmetic window (no multipliers), one complex rotation per word, a CIC and a FIR. The fixed point costs 0.01 dB, the 2-bit output 0.44-0.50 dB |
 | **Resources, measured** | one lane, the injection fold plus three channels: **3,515 LUTs, 4,949 FFs, 8 BRAM tiles, 23 DSP48s**, timing met at 187.5 MHz (WNS +0.19 ns, WHS +0.07 ns). The whole recording tier with both lanes, a DMA writer and the extras: **46 % of LUTs, 35 % of FFs, 39 % of BRAM, 43 % of DSPs**, today's gateware included |
 | **Recommended tier** | **build (a), snapshots to DDR with the fold, first** (2-4 weeks), then **(b), continuous 2-bit baseband to storage for offline GNSS-SDR and RTKLIB** (6-10 weeks). Tier (c), real-time tracking in the PL with loops on the Brain-1's **one** Cortex-A9, fits (81 % of LUTs) but adds nothing to the data product |
-| **Data product** | the GPS-time of TX word 0 of every chirp, as the drone chirp clock minus the ground RFSoC's ADC clock, from carrier-phase single differences in common view (Scheme 4, extended). Absolute: about 1-3 ns (code). **Drift: 4-7 ps (1 sigma) for the GNSS clock measurement with 15-25 satellites; about 12 ps RSS and 30 ps worst-case sum with every term of FRONTEND.md 4.2** |
+| **Data product** | the GPS-time of TX word 0 of every chirp, as the drone chirp clock minus the ground RFSoC's ADC clock, from carrier-phase single differences in common view (Scheme 4, extended). Absolute: about 1-3 ns (code). **Drift: 4-7 ps (1 sigma) for the GNSS clock measurement with 15-25 satellites; about 14 ps RSS and 38 ps worst-case sum with every term of FRONTEND.md 4.2's clock (12 and 30 ps until 2026-12-28), and 22 ps RSS with the lever arm to the transmit antenna** |
 | **Against the target** | the RTK error enters the NF2FF's arrival time as (e - u) . dr, not as dr: **15-25 ps** for 1 cm / 2 cm RTK, against 33-67 ps for the position alone (both documents agree) |
 
 **The main risks:**
@@ -913,8 +913,10 @@ output:
 
 All are above the 30-35 dB-Hz a drone's carrier loop needs. With a 4-bit output, add about 0.45 dB.
 
-**With every term** (FRONTEND.md 4.2: the pod 2 ps, the antennas and cables 6 ps, the troposphere 8 ps, the PCV
-3 ps, the ground 4 ps, multipath, thermal, interpolation): **about 12 ps RSS, 30 ps as a worst-case sum.** The one
+**With every term** (FRONTEND.md 4.2: the pod 2 ps, the antennas and cables 9 ps, the troposphere 8 ps, the
+ionosphere 3 ps, the PCV 3 ps, the ground 4 ps, multipath, thermal, interpolation, and the carrier's wind-up with yaw
+as corrected by the logged heading, 0.5 ps): **about 14 ps RSS, 38 ps as a worst-case sum** for the clock, and 22 ps
+and 55 ps with the lever arm from the GNSS antenna to the transmit antenna (17 ps, assumed). These were 12 ps and 30 ps until the audit of 2026-12-28 (`sim/gnss_timing/timing_budget.py`). The one
 bit's 0.6 + 0.5 dB adds 14 % to a thermal term of under 1 ps, which is nothing at that level.
 
 ### 5.3 The RTK error, and the one-position rule
@@ -936,7 +938,8 @@ telescope. FRONTEND.md 4.3 has 25 ps overhead, with a flatter sky. Two condition
 
 ![timing budget](../images/gnss_timing/timing_budget.png)
 
-*Figure 5. The GNSS clock terms (blue) against the RTK terms (orange) and the 30-70 ps band of the RTK error itself.*
+*Figure 5. The GNSS clock terms (blue) against the RTK terms (orange) and the 30-70 ps band of the RTK error itself.
+Green: every term of FRONTEND.md 4.2, for the clock alone and with the lever arm to the transmit antenna.*
 
 ### 5.4 Validation tests for the chain
 
@@ -954,6 +957,8 @@ telescope. FRONTEND.md 4.3 has 25 ps overhead, with a flatter sky. Two condition
    Δt from GNSS minus the truth, smoothed to 0.1 Hz and its mean removed, must stay within ±30 ps over 30 minutes
    (the worst-case sum, FRONTEND.md 4.2: the gate). Its rms should be about 12 ps (the RSS); over 15 ps is
    investigated, not failed. (This read "under 15-30 ps" until 2026-12-01; FG2 settled it with FRONTEND.md 6.)
+   The 30 ps and the 12 ps are FRONTEND.md 4.2's totals as they stood until 2026-12-28; they are 38 ps and 14 ps now.
+   The limits stand as set, since this test has fixed antennas and no lever arm, until the owner resets them.
 4. **The F9P zero baseline,** per satellite, as 4.2.
 
 ---

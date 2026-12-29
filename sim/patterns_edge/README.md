@@ -8,6 +8,49 @@ where in band.
   sim/patterns_edge/D_3g75.txt -p 0`.
 - `<band>_5.txt`: 8000 bits; `<band>_12g5.txt`: 20000 bits. These are for a faster platform (docs/research/LINE_RATE.md).
 
+## Four cautions from the audit of 2026-12-28
+
+From the topic concept, DroneChirp-ECP5 `docs/audit_2026-12-28/concept/` (`REPORT.md` findings 4, 6 and 21; `comb.py`,
+`comb_regions.py` and their `.txt`). Computed, not measured. No new pattern was designed there.
+
+**1. Row A's pattern puts as much power above 200 MHz as in a 50-200 MHz array's band.**
+- `A_5.txt` fills 10 to 350 MHz. Of the wave's power 36.1 % is in 50-200 MHz. The lines from 200 to 350 MHz carry
+  0.8 dB less than that band, and those from 10 to 50 MHz 5.6 dB less.
+- The BicoLOG's gain from 200 to 350 MHz (-7 to +0.5 dBi) is 15 to 30 dB above its gain from 50 to 100 MHz (-30.5 to
+  -18.5 dBi, its data sheet). So what a low-band array receives is mostly the lines above 200 MHz.
+- **If the array's front end passes them, they set its linearity and add nothing.** docs/CAMPAIGN.md section 8 has
+  the levels.
+- A pattern for one low-band array (its band, its channel grid, more of the power at the low end) does not exist.
+  `A_3g75.txt` is designed the same way; it was not computed.
+
+**2. These patterns are on CHIME's and CHORD's sampling grids too, and are not on their channel centres.**
+- 625 kHz goes 1280 times into CHIME's 800 MS/s and 5120 times into CHORD's 3.2 GS/s. So every alias and every
+  converter-interleaving image of a line falls exactly on another line, as for the instrument patterns
+  (sim/patterns_instrument/README.md has the numbers and the off-grid remedy).
+- `B_5.txt` at CHIME's digitiser: -18.6 dB folds into the band in all, and at the worst line (799 MHz) the folded
+  power is 4.3 dB over the line itself. `CHIME_5g.txt` gives -51.8 dB and -34.7 dB. Row B's pattern is not CHIME's.
+- A line falls every 1.6 CHIME channels and every 3.2 CHORD channels, at varying offsets. A line half a channel off
+  centre is 6.1 dB down in a 4-tap filter bank.
+
+**3. The notch depths in the table below are older than the shipped files, and name no definition.**
+- The shipped files give, as the mean of the lines within ±12 MHz of the carrier over the mean in-band line:
+
+  | file | L1 | L2 | L5 |
+  |---|---|---|---|
+  | `C_5.txt` | -24.1 dB | -23.3 dB | -25.0 dB |
+  | `D_5.txt` | -23.2 dB | -22.6 dB | -23.7 dB |
+  | `C_3g75.txt` | -20.9 dB | -22.3 dB | -22.0 dB |
+  | `D_3g75.txt` | -22.1 dB | -22.3 dB | -23.6 dB |
+
+- The one-bit topic of the same audit (DroneChirp-ECP5 `docs/audit_2026-12-28/onebit/`, `REPORT.md` finding 10, `pattern_metrics.py`)
+  found the cause: the 5 Gb/s files of rows B, C and D were written five hours after this table. The files have five
+  notches on C and D and two on B, and -34.2, -19.0 and -34.8 dB out of band where the table says -34.6, -22.5 and
+  -39.5 dB. Row A's line agrees.
+- **State the definition beside any notch depth:** which lines, over what.
+
+**4. All twelve repeat every 1.6 µs,** short of the 4 µs that docs/research/JACOBS_2026_REQUIREMENTS.md asks for (H1:
+20,000 bits at 5 Gb/s, 15,000 at 3.75 Gb/s). A reflector more than 240 m away folds back into the delays measured.
+
 ![after the filter](../../docs/images/patterns_edge/post_filter.png)
 
 ## The two techniques

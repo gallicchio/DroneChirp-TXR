@@ -13,6 +13,65 @@ Both run at 3.75 Gb/s, first bit on the wire first. The gateware plays 6000-bit 
 pattern length made a parameter (the loopback checker's rotation search and the PPS/P2C phase register both count
 modulo 6000: Prompt 12).
 
+## Three cautions from the audit of 2026-12-28
+
+From the topic concept, DroneChirp-ECP5 `docs/audit_2026-12-28/concept/` (`REPORT.md` findings 4, 7 and 21; `comb.py` and
+`comb_table.txt`). Computed, not measured. No new pattern was designed there.
+
+**1. A line on every channel centre has a price: the telescope's own sampling products land exactly on the lines.**
+- These patterns' periods are a whole number of the telescope's samples: f_s over the line spacing is 16,384 for
+  CHORD and 2048 for CHIME. So every alias K f_s ± f of a line, and every image K f_s / 8 ± f of CHORD's 8-way
+  interleaved converter, is itself a line.
+- **CHORD_5g, interleaving:** on average 10 images of other lines (at most 12) fall on each line. Their summed power
+  is 10.3 dB over one spur (median; 14.0 dB at the 90th percentile, 21 dB at the worst line). At -56 dBc a spur that
+  is **-45.7 dBc, 0.5 % of a line's amplitude**. At the converter's data-sheet level, calibrated (-84 to -92 dBc a
+  spur), it is -74 to -82 dBc. The spur levels are docs/research/TELESCOPE_FRONT_ENDS.md's.
+- **CHORD_5g, folded images of the transmitter:** -71.0 dB in all and -55.8 dB at the worst line (1490 MHz), with a
+  65 dB floor on row D and no filter in CHORD. The "aliased into the band" columns below are this term.
+- **It does not divide out of a beam map.** The image on a line comes from a line hundreds of MHz away, whose beam is
+  different. The error changes with direction and is largest where the beam at that line has a null.
+- **A period that is not a whole number of samples moves every product off the lines.** Tried with the shipped bits
+  less or plus one bit, as a stand-in only (it spoils the notches):
+
+  | | CHORD_5g, 25,600 bits | 25,601 or 25,599 bits |
+  |---|---|---|
+  | Interleaving images on a line | 10 (mean), 12 (most) | none; the nearest is 15.6 kHz away |
+  | Folded transmitter images on a line | -71.0 dB of the wanted | none |
+  | A line's offset from its channel centre | 0 | up to 0.30 channel: 1.3 dB less, and known |
+  | Leak into the next channel | -50 dB | -17.5 dB |
+
+  At 3.75 Gb/s 19,201 bits do the same (the nearest product 20.8 kHz away, lines up to 0.40 channel off centre). For
+  CHIME, 12,801 bits at 5 Gb/s.
+- **No such pattern exists.** One has to be designed, and the telescope must then demodulate each line at its own
+  frequency. DroneChirp-ECP5's monitor needs a length that is a multiple of 400 bits, and every multiple of 25 bits
+  is on CHORD's grid at 5 Gb/s, so the monitor's rule would have to give. Flying both kinds over one dish measures
+  CHORD's spur level directly.
+- **Sending a pattern and then its inverse does not cure this one.** That puts the comb on the odd multiples of half
+  the line spacing (the one-bit topic's candidate, DroneChirp-ECP5 `docs/audit_2026-12-28/onebit/` `REPORT.md` 4.1). If the doubled
+  period is still a whole number of samples, the images of odd lines are odd lines again: for CHORD f_s / 8 is 4096
+  times 97.66 kHz, an even multiple. By arithmetic; not simulated.
+
+**2. The pod plays 6000 bits only,** so it cannot play `CHIME_3g75.txt` (9600) or `CHORD_3g75.txt` (19,200) as built:
+`gateware/rtl/dctx_top.v` has `localparam NW = 300` words. DroneChirp-ECP5 holds the length in a register and plays
+the 5 Gb/s files.
+
+**3. The notch depths below are those of earlier designs, and by another definition.**
+- The shipped files give, as the mean of the lines within ±12 MHz of the carrier over the mean in-band line:
+
+  | file | L1 | L2 | L5 |
+  |---|---|---|---|
+  | `CHORD_5g.txt` | -23.8 dB | -24.7 dB | -25.3 dB |
+  | `CHORD_3g75.txt` | -23.8 dB | -23.4 dB | -23.2 dB |
+
+- The one-bit topic of the same audit has the same figures for `CHORD_5g.txt`, and found why the text below says
+  -26 to -28 dB: this README is older than the file. Its paragraph on CHORD at 5 Gb/s describes an earlier candidate;
+  the stored entry that matches the file gives -68.8 dB aliased into the band and -44.8 dB at the worst line
+  (its `REPORT.md` finding 10b, `pattern_metrics.py`).
+- **State the definition beside any notch depth:** which lines, over what.
+
+**And the period:** CHIME's patterns repeat every 2.56 µs, short of the 4 µs that
+docs/research/JACOBS_2026_REQUIREMENTS.md asks for (H1). CHORD's have 5.12 µs.
+
 ![telescope-weighted](../../docs/images/patterns_instrument/telescope_weighted.png)
 
 ## Results

@@ -302,7 +302,8 @@ publishes a sign for its bound, so nothing may cancel.
 ### 8.2 The paths and their budgets
 
 FRONTEND.md states no thermal-drift budget (a line for it is proposed below). It states the terms at its +-0.92 C (1.4) and a timing budget against the
-system's target: 12 ps RSS and **30 ps worst-case sum against the RTK target's 33-67 ps** (4.2), so 3 ps of slack at
+system's target: 12 ps RSS and **30 ps worst-case sum against the RTK target's 33-67 ps** (4.2, as it stood on
+2026-11-26), so 3 ps of slack at
 the lower edge. The pod's in-zone share there is 1.4 (front end) + 0.1 (passive) + 0.1 (fan-out) ps, with the fold;
 the flip-flop against the sampler is 2.2 ps of thermal bound without it. Proposed budgets, lab to flight, worst case:
 
@@ -323,6 +324,12 @@ the flip-flop against the sampler is 2.2 ps of thermal bound without it. Propose
   0.1 ps (the fan-out): 1.6 ps. Its worst-case sum is 30 ps against the RTK target's 33 ps lower edge (1 cm; 4.2-4.3),
   3 ps of slack. Giving the zone that slack: 1.6 + 3.0 = 4.6 ps. P2's 6.8 ps adds FRONTEND 1.4's 2.2 ps thermal bound
   on the flip-flop against the sampler.
+- **That slack is gone since the audit of 2026-12-28** (`sim/gnss_timing/timing_budget.py`; FRONTEND.md 4.2): with
+  the GNSS antenna's filter at 35 ppm/C and the ionosphere's gradient over the baseline the clock's terms sum to
+  38 ps (14 ps RSS), and with the lever arm from the GNSS antenna to the transmit antenna to 55 ps (22 ps RSS). The
+  zone's own 1.6 ps has not changed. The gate stays at 4.6 ps as it was set: it is not derived again after the
+  result, and it is a twelfth of the sum. Whether to keep, tighten or re-derive it is the owner's to decide;
+  `sim/thermal_timing.py` still words P2f's basis as above.
 - **A line proposed for docs/gnss_timing/FRONTEND.md 4.2** (shared; the coordinator pushes it): "The heated zone's
   lab-to-flight drift on the non-common path, with the fold running (P2f: the passive path, the four SAWs and four
   LNAs of the lane, the fan-out's skew), is held to 4.6 ps worst case over the cover's h variants: this table's

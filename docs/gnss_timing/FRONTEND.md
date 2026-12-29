@@ -50,8 +50,13 @@ lists what to measure first.
      and add the integrated-filter study's L2/L5 ceramic notches (about 21-23 dB above their pass-band loss). With
      both, the loss is at most 1.2 dB at poor isolation. Band B needs only the pattern's notch. With typical isolation,
      19 dB (D) to 24 dB (C) of attenuation is an interim alternative.
-5. **The timing budget meets the target.** The terms total 12 ps RSS after smoothing, 30 ps summed worst case, against
-   the RTK position target of 33-67 ps (section 4).
+5. **The timing budget meets the target in RSS.** The clock's terms total 14 ps RSS after smoothing and 38 ps summed
+   worst case; with the lever arm from the GNSS antenna to the transmit antenna, 22 ps and 55 ps. The RTK position
+   target is 33-67 ps (section 4). Until the audit of 2026-12-28 this read 12 ps and 30 ps: the antenna's filter took
+   20 ppm/C, the ionosphere was put at zero, and neither the lever arm nor the carrier's wind-up with yaw was in the
+   table.
+   - **The heading must be logged and subtracted:** a turn of yaw reads as 635 ps of clock (1.76 ps a degree). The
+     totals take it corrected to 0.3 degrees.
    - **The largest terms are outside the pod:** the troposphere between ground and drone (it must be modelled with
      altitude), carrier multipath on the airframe, and the GNSS antenna's and cables' delay drift.
    - **The pod's own share is under 2 ps**, provided the front end sits in the heated zone. Outside it, its four SAWs
@@ -226,7 +231,8 @@ The drone's chirp start against GNSS time alone, from L1 on a drone, is limited 
 - the ionosphere's single-frequency residual (metres, changing by 0.1-1 m an hour: 0.3-3 ns of drift).
 
 **What reaches tens of picoseconds is the drone minus the ground**, in common view: single differences per satellite
-cancel the satellites' clocks and orbits (under 1 fs at 300 m), and the ionosphere (under 0.01 mm). That difference is
+cancel the satellites' clocks and orbits (under 1 fs at 300 m), and all of the ionosphere but its gradient over the
+baseline (about 1 mm at 300 m: 4.2). That difference is
 what the NF2FF phase needs, so the ground station must record GNSS against its own sample clock: the ground RFSoC, as in
 Scheme 4.
 
@@ -409,10 +415,18 @@ At 3.75 GS/s the L1 group (1559-1610 MHz) receives three other ranges below 8 GH
     Its harmonics fall at 1500 and 1625 MHz, outside L1 and outside the SAWs' pass band (1559-1606 MHz). Each is
     stronger than a 10 MHz harmonic near L1 was, by about 22 dB (a square's 13th harmonic against its 157th), so the
     SAWs' rejection at 1625 MHz, 19 MHz past their pass band, sets what reaches the samplers.
-  - The phase detector runs at 62.5 MHz on the pod (31.25 MHz on the ECP5). Both have a harmonic at 1562.5 MHz,
-    inside BeiDou B1I (1561.098 MHz), 1.40 MHz from its centre; the ECP5's also at 1593.75 MHz, between L1 and G1.
-    The 10 MHz plan's detector line (below) was judged weak; this one is a lower harmonic (the pod's 25th against the
+  - The phase detector runs at 62.5 MHz on both boards (the ECP5's 125 MHz plan is R 2, N' 80 since 2026-12-24; at
+    31.25 MHz before, it also had a line at 1593.75 MHz, which is gone). Its 25th harmonic is at 1562.5 MHz, inside
+    BeiDou B1I (1561.098 MHz), 1.40 MHz from its centre.
+    The 10 MHz plan's detector line (below) was judged weak; this one is a lower harmonic (the 25th against the
     315th), so it is not assumed weak: look for it.
+  - **On the ECP5 two more clocks land at 1562.5 MHz:** the REFCLK's 5th harmonic (312.5 MHz x 5, an LVDS pair
+    from the heated zone to the FPGA), locked to the reference like the detector's line, and the FPGA's 62.5 MHz
+    system clock (x 25), which is free-running and so lies beside that line, not on it. And its two free-running
+    25 MHz sources, the FPGA's oscillator X1001 and the Ethernet PHY's crystal Y1101, have their 63rd harmonic at
+    1575.000 MHz, 0.42 MHz from L1's centre and inside its main lobe (computed from the frequencies alone, no
+    level: the ECP5's docs/audit_2026-12-28/clock/REPORT.md, rows 15 and 15a; its docs/BRINGUP.md 3c has the
+    capture that looks for them).
   - **A lab 10 MHz reference's harmonics fall in band**, at 1560, 1570, 1580, 1590 and 1600 MHz. On the REF IN trace
     the LBE-1421's square wave at 10 MHz carries about -50 dBm at 1570 MHz. That plan's 5 MHz phase detector has a
     harmonic at 1575.000 MHz, 420 kHz from L1, but it is weak.
@@ -656,19 +670,27 @@ GPSDO's measured wander model.
 | pod | TX flip-flop vs sampler aperture | 0.1 (3.8 unmeasured bound) | 0.1 | fold | section 1.5 |
 | pod | ADCLK944 skew drift | 0.1 | 0.1 | data sheet | 75 fs/C bound |
 | pod | sampler and clock jitter | 0 | 0 | data sheet | NB7V52M 0.2 typ / 0.8 max ps rms, the clock about 0.1 ps: random per sample, it averages over each 1 ms correlation's 3.75 M samples; as aperture jitter it limits SNR to 42-50 dB, far above the GNSS signals |
-| pod | front end (4 SAWs, 4 LNAs) in the zone | 1.4 | 1.4 | assumed | section 2.8 |
+| pod | front end (4 SAWs, 4 LNAs) in the zone | 1.4 | 1.4 | **assumed** | section 2.8: 4 x 10 ns x 35 ppm/C x 0.92 C, and the LNAs' 0.035 ps/C each. Neither a delay nor a coefficient is in the SAW's or the LNA's data sheet (the audit of 2026-12-28, gnss); 3.3 ps if the filters are 25 ns |
 | pod | transmit chain after the flip-flop | 1.0 | 1.0 | model | sim/PATH_MODEL.md |
-| drone RF | GNSS antenna LNA and filters | 5.0 | 5.0 | **assumed** | 25 ns x 20 ppm/C x 10 C over a flight; no vendor publishes it |
+| drone RF | GNSS antenna LNA and filters | 8.7 | 8.7 | **assumed** | 25 ns x 35 ppm/C x 10 C over a flight; no vendor publishes it. 35 ppm/C is a LiTaO3 SAW's, as section 2.8 takes for the pod's own (20 ppm/C, 5.0 ps, until 2026-12-28); a ceramic or compensated filter would be 10-20 |
 | drone RF | 0.8 m of cable and the splitter | 3.4 | 3.4 | published | -0.42 ps/C/m (Powers et al., USNO, [PTTI 1998](https://apps.dtic.mil/sti/pdfs/ADA509470.pdf)) x 10 C |
+| drone RF | **the lever arm, GNSS antenna to transmit antenna, under an attitude error** | 17.5 | 17.5 | **assumed** | 0.6 m, mostly vertical (the upper end of TIMING_LINK_OPTIONS.md 8.4's guess from one photograph, 0.4-0.6 m) x 1 deg of roll or pitch error = 10.5 mm sideways (35 ps); a telescope that sees the drone at 60 deg elevation has cos(60 deg) of that along its line of sight, 5.2 mm. The same as 0.3 m of arm across the line of sight x 1 deg, which is how the concept audit's report words it. Overhead 0; at 30 deg elevation 30 ps. Geometry, not the clock: see below |
+| drone RF | **the carrier's wind-up with yaw, corrected by the logged heading** | 0.5 | 0.5 | **assumed** | one turn of the antenna about its axis is one L1 cycle on every satellite: 634.8 ps a turn, 1.76 ps a degree, and the clock solution takes it for the clock. **The total uses the corrected case:** the logged heading subtracted, known to 0.3 deg. Not corrected: 8.8 ps for +-5 deg of yaw, 317 ps for a half turn at the end of a raster line |
 | GNSS | carrier thermal noise, after the one-bit loss | 0.7 | 0.1 | calc | drone 42 dB-Hz 15 Hz, ground 45 dB-Hz 5 Hz, 25 satellites |
 | GNSS | carrier multipath (drone 10 mm, ground 5 mm a satellite) | 7.5 | 3.0 | **assumed** | the drone's decorrelates in 10-60 s, the ground's in ~10 min |
 | GNSS | **troposphere between ground and drone, after a model** | 8.0 | 8.0 | calc | see below |
-| GNSS | ionosphere | 0 | 0 | calc | under 0.01 mm at 300 m |
+| GNSS | ionosphere | 3.2 | 3.2 | **assumed** | single frequency: 0.162 m of L1 delay a TECU x a gradient of 2 TECU per 100 km x 300 m = 0.97 mm at the zenith. A quiet 0.5 TECU per 100 km gives 0.8 ps, a disturbed 10 gives 16 ps, low satellites up to 1.5 times these. ("Under 0.01 mm" until 2026-12-28) |
 | GNSS | satellite orbits and clocks | 0 | 0 | calc | cancel in single differences |
 | GNSS | antenna phase-centre variation with attitude | 3.0 | 3.0 | assumed | about 1 mm for 15 deg of tilt, using the RTK phase-centre position consistently (otherwise a PCO of 3-5 cm tilted 15 deg leaks up to about 15 ps) |
 | GNSS | interpolation between epochs | 5.0 | 1.0 | measured | LBE-1421 pair: 8.3 ps over 1 s; 10 Hz epochs or a smoother make it about 1 ps |
 | ground | the ground station's antenna, cable and front end | 4.0 | 4.0 | assumed | shaded and insulated; 10-20 ps in the sun |
-| | **RSS** | **14.5** | **11.8** | | worst-case sum, smoothed: **30 ps** |
+| | **RSS** | **24.0** | **22.5** | | worst-case sum, smoothed: **55.0 ps** |
+| | RSS without the lever arm (the clock alone) | 16.5 | 14.2 | | worst-case sum, smoothed: 37.6 ps |
+| | the same two, smoothed, if the wind-up is not corrected (+-5 deg of yaw, 8.8 ps) | | 24.1 and 16.7 | | with the lever arm, and the clock alone |
+
+Until the audit of 2026-12-28 (docs/audit_2026-12-28/ in DroneChirp-ECP5: concept, findings 10 and 20; gnss, section
+3.7) the table had no lever arm and no wind-up, 5.0 ps for the antenna and 0 for the ionosphere, and totalled 14.5 and
+11.8 ps RSS and 30 ps summed.
 
 **The troposphere.** The zenith delay falls about 4-5 cm (130-170 ps) between the ground and 120 m: 3.3 cm hydrostatic
 (1.2 hPa per 10 m) plus 0.6-1.8 cm wet. The clock solution absorbs it times the mean mapping, about 1.6: up to
@@ -686,19 +708,33 @@ GPSDO's measured wander model.
 - **Their mean** halves the airframe multipath's variance where the two antennas' multipath is independent (they are
   0.3-1 m apart on different arms).
 - **The lever arm** from either antenna to the transmit antenna's phase centre needs the attitude; that is the NF2FF's
-  geometry (Phase_Coherence_Schemes.md, Step 6), not the clock.
+  geometry (Phase_Coherence_Schemes.md, Step 6), not the clock. It is in the table all the same since 2026-12-28,
+  because no other table carried it and the NF2FF phase sees it as it sees a clock error.
+  - The arm and the attitude error are assumed: 0.6 m and 1 degree. A tape measure and the autopilot's own figure
+    replace them. A 0.3 m arm halves the term; 2 degrees doubles it.
+  - It needs the attitude log on the samples' time base, and the antenna's phase centre against frequency.
+- **The wind-up** needs the yaw from the same log. The satellites' waves are circularly polarised, so turning the
+  antenna about its axis shifts every satellite's carrier alike, and the clock solution cannot tell that from the
+  clock. Positioning does not see it for the same reason.
+  - Subtract the logged heading, and fly each scan at a fixed heading.
+  - A ground test: turn the drone by hand through a full turn and see 635 ps.
 
 **The pod's share is under 2 ps** (1.4 + 1.0 + 0.1 + 0.1). Without the fold it is still within 4 ps.
-- **The budget is set off the pod:** the troposphere, multipath, and the antennas' and cables' thermal delays on both
-  ends.
-- **The assumed terms** (antenna, multipath, PCV) carry the uncertainty. The worst-case sum of 30 ps sits at the
-  target's lower edge, the RSS of 12 ps well inside it.
+- **The budget is set off the pod:** the lever arm, the troposphere, multipath, and the antennas' and cables' thermal
+  delays on both ends.
+- **The assumed terms** (lever arm, antenna, ionosphere, multipath, PCV, the ground station, the pod's own filters)
+  carry the uncertainty: 85 % of the variance, and 61 % of the clock's alone (`build/gnss_timing/timing_budget.json`).
+  The RSS of 22 ps (14 ps for the clock alone) is under the target's lower edge of 33 ps. The worst-case sum is not:
+  38 ps for the clock alone and 55 ps with the lever arm, both inside the 33-67 ps band.
 
 **The heated zone's thermal drift budget (added 2026-11-26, from thermal agent 2; docs/THERMAL.md 8).** The
 zone's lab-to-flight drift on the non-common path with the fold running is held to **4.6 ps** worst case over the
 cover's h variants. P2f covers the passive path, the four SAWs and four LNAs of the lane, and the fan-out's skew. The
-4.6 ps is this table's 1.6 ps of in-zone terms at ±0.92 C, plus the 3 ps between the 30 ps worst-case sum and the 33 ps
-target. It is the thermal acceptance of both boards (sim/thermal_timing.py).
+4.6 ps is this table's 1.6 ps of in-zone terms at ±0.92 C, plus the 3 ps that then lay between the table's worst-case
+sum (30 ps) and the 33 ps target. It is the thermal acceptance of both boards (sim/thermal_timing.py).
+- **That slack is gone since 2026-12-28:** the table now sums to 38 ps for the clock alone and 55 ps with the lever
+  arm. The gate stays at 4.6 ps as it was set; it is not derived again after the result. The zone's own terms have
+  not changed, and 4.6 ps is a twelfth of the sum. Whether to keep, tighten or re-derive it is the owner's to decide.
 - The other paths are reported against proposed targets: P3, the eye; P4, the ECP5's monitor (1.5 ps).
 - P1 and P2 aren't gated until the LMX2572's and NB7V52M's delay tempcos are measured at bring-up (THERMAL.md 6).
 
@@ -731,8 +767,8 @@ quadrature to that, not to the full 33-67 ps.
 
 *Blue: the measured phase wander between the two LBE-1421s (sky day 2026-09-01, Phase_Coherence_Schemes.md). Orange:
 the GNSS carrier-phase estimate's error, a model: the 1 s white terms averaging down to the slow floor of 4.2. Green:
-the GPSDO pair holds for 1-2 s, GNSS takes over beyond. The crossover is at about 10 ps, and the curve stays near
-12 ps to an hour.*
+the GPSDO pair holds for 2-3 s, GNSS takes over beyond. The crossover is at about 15 ps, and the curve stays near
+14 ps to an hour. The figure is of the clock: the lever arm is not in it.*
 
 ### 4.5 Which data products meet the target
 
@@ -740,9 +776,9 @@ the GPSDO pair holds for 1-2 s, GNSS takes over beyond. The crossover is at abou
 |---|---|---|
 | drone chirp start against GNSS time, drone alone, L1 code | 1-10 ns | no; it is the absolute anchor ("tens of ns is fine") |
 | drone chirp start against GNSS time, drone alone, L1 carrier | drifts with the ionosphere: 0.3-3 ns an hour | no |
-| **drone minus ground clock, L1 carrier, common view, 1 Hz epochs, smoothed over 10-100 s, GPSDO in between** | **12 ps RSS, 30 ps worst-case sum**, from 1 s to the whole flight | **yes** |
+| **drone minus ground clock, L1 carrier, common view, 1 Hz epochs, smoothed over 10-100 s, GPSDO in between** | **14 ps RSS, 38 ps worst-case sum**, from 1 s to the whole flight; 22 ps and 55 ps with the lever arm to the transmit antenna; the heading logged and subtracted | **yes in RSS**; the worst-case sum is inside the band, not under it |
 | the same at 10 Hz epochs | about the same; removes the interpolation term | yes |
-| the same with dual frequency (rev B) | about sqrt(2) less multipath; faster integer fixing; nothing for drift at 300 m | yes, with margin |
+| the same with dual frequency (rev B) | about sqrt(2) less multipath; faster integer fixing; removes the ionosphere's 3 ps (16 ps on a disturbed day) | yes in RSS |
 | F9P RXM-RAWX instead of the pod (measures the F9P's own TCXO) | ns: the wrong clock (Phase_Coherence_Schemes.md, "F9P RAWX vs GNSS-SDR") | no: a cross-check only |
 
 ---

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """make_figures.py - the figures of docs/gnss_timing/GATEWARE.md from sim/gnss_timing/out/.
 
-Run sim_onebit_gnss.py and budget_gnss_timing.py first.
+Run sim_onebit_gnss.py, budget_gnss_timing.py and timing_budget.py first (fig_budget reads the last one's totals
+from build/gnss_timing/timing_budget.json; until 2026-12-28 they were written here by hand, 11.8 and 30 ps).
 """
 import os
 import sys
@@ -159,6 +160,7 @@ def fig_acquisition():
 
 def fig_budget():
     b = json.load(open(os.path.join(OUT, "budget.json")))
+    tb = json.load(open(os.path.join(HERE, "..", "..", "build", "gnss_timing", "timing_budget.json")))
     prec = b["precision"]
     rtk = b["rtk"]
     items = [
@@ -166,16 +168,17 @@ def fig_budget():
         ("GNSS clock, L1 group, one lane (25 sats, 7 mm multipath)", prec[0][2], 0),
         ("GNSS clock, both lanes averaged", prec[1][2], 0),
         ("GNSS clock, poor sky (10 sats, 10 mm)", prec[3][2], 0),
-        ("all terms of FRONTEND.md 4.2, RSS, smoothed", 11.8, 1),
-        ("all terms of FRONTEND.md 4.2, worst-case sum", 30.0, 1),
+        ("the clock's terms of FRONTEND.md 4.2, RSS, smoothed", tb["rss_smoothed_clock_ps"], 1),
+        ("the same, worst-case sum", tb["sum_smoothed_clock_ps"], 1),
+        ("with the lever arm to the transmit antenna, RSS", tb["rss_smoothed_ps"], 1),
         ("RTK error in the clock estimate alone (1.8 cm up)", rtk[0][1], 2),
         ("RTK error in the arrival time at the telescope, overhead", rtk[0][2], 2),
         ("RTK error in the arrival time, 60 deg off zenith", rtk[2][2], 2),
     ]
-    fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    fig, ax = plt.subplots(figsize=(8.6, 4.2))
     y = np.arange(len(items))[::-1]
-    cols = [S[c] for c in (0, 0, 0, 0, 2, 2, 1, 1, 1)]
-    ax.barh(y, [v for _, v, _ in items], color=[S[c] for _, _, c in [(0, 0, k) for k in (0, 0, 0, 0, 2, 2, 1, 1, 1)]],
+    cols = [S[c] for c in (0, 0, 0, 0, 2, 2, 2, 1, 1, 1)]
+    ax.barh(y, [v for _, v, _ in items], color=[S[c] for _, _, c in [(0, 0, k) for k in (0, 0, 0, 0, 2, 2, 2, 1, 1, 1)]],
             height=0.55)
     for yi, (lab, v, _) in zip(y, items):
         ax.text(v + 0.8, yi, f"{v:.0f} ps", va="center", fontsize=8.5, color=INK)
@@ -187,7 +190,7 @@ def fig_budget():
     ax.set_xlim(0, 75)
     ax.set_axisbelow(True)
     ax.set_xlabel("1-sigma timing error (ps), drone chirp clock against the ground ADC clock")
-    ax.set_title("Timing budget: the clock measurement sits under the RTK error it has to beat")
+    ax.set_title("Timing budget: the clock measurement against the RTK error it has to beat")
     ax.grid(axis="y", visible=False)
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=S[0], label="this document's GNSS clock terms"),

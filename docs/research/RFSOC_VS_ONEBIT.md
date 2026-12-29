@@ -64,6 +64,10 @@ temperature behaviour never have been.
    - A DAC-to-ADC loopback measures the phase in flight to 1-4 ps; it does nothing for the magnitude.
 3. **Timing against GNSS: a tie once both are done right**: about 12 ps RSS and 30 ps worst-case sum, under the RTK
    error of 33-67 ps.
+   - *Since the audit of 2026-12-28* FRONTEND.md 4.2 gives 14 ps RSS and 38 ps summed for the clock, and 22 ps and
+     55 ps with the lever arm from the GNSS antenna to the transmit antenna. The four changes (the antenna's filter,
+     the ionosphere, the lever arm, the wind-up with yaw) are to terms off the board that both systems share, so the tie stands; this
+     study's figures, and `sim/research/rfsoc_vs_onebit.py`, are as they were written.
    - The budget is set by terms off the board that the two systems share: troposphere, multipath, the GNSS antennas
      and cables, the ground station.
    - **The RFSoC as Scheme 4 is written is about 25 ps (14-65) (E).** Its GNSS clock bias measures the ADC's clock,
@@ -438,7 +442,7 @@ flight. Neither 0.01-0.03 dB nor 1-3° is good enough to stitch flights at 10^-3
 
 | | RSS | Worst-case sum | 22.5° rule passes up to | Basis |
 |---|---|---|---|---|
-| Pod, sampler A | **11.8 ps** | 30 ps | 1.875 GHz (8°) | S, FRONTEND.md 4.2 |
+| Pod, sampler A | **11.8 ps** | 30 ps | 1.875 GHz (8°) | S, FRONTEND.md 4.2 as it stood until 2026-12-28 (now 14.2 ps and 38 ps for the clock, 22.5 ps and 55 ps with the lever arm; the same terms would be added to both rows below) |
 | RFSoC, Scheme 4 as written | **24.7 ps** (14-65) | 62 ps | about 2.5 GHz at 25 ps; 0.96 GHz at 65 ps | E |
 | RFSoC, best version | **11.7 ps** | 31 ps | 1.875 GHz | E |
 
