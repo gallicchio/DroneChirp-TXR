@@ -13342,7 +13342,7 @@ Read as: the same work goes on under Claude Opus 5.6 (this session was on Claude
 - **The machine:** the core check still says no, so no 3D solve, no place-and-route and no thermal gate has run. The renders ran at nice 19, one core each, a minute or two each.
 - Commits are on `main` of both repositories, not pushed.
 
-## 2026-12-28 22:05 to 2026-12-29 07:15 - Response so far, continued (the work goes on until about 14:00 on 2026-12-29)
+## 2026-12-28 22:05 to 2026-12-29 07:08 - Response so far, continued (the work goes on until about 14:00 on 2026-12-29)
 
 - **The heated zone's release gate now runs on the model that counts the two GNSS jacks, and fails** (DroneChirp-ECP5, `docs/THERMAL.md` 17.3). As written it flies its 0 °C case at 65 °C, which the zone cannot reach. At the campaign rule's 55 °C the board passes with a foam sleeve on each GNSS plug (0.8 ps nominal, 1.7 ps on the worst of five cases, of 4.6 allowed) and fails without (8.0 ps). With the sleeves, +45 °C over the flight's air leaves the heaters more room: recommended. The gate's set point was not changed; that is the owner's decision. The run of the old model repeats every number the README had.
 - **The pod has the same gap, and worse** (DroneChirp-TXR, `docs/THERMAL.md` 17): four side jacks stand in its heated zone, none was in its model, and two are beside a loop's thermometer. With all four sleeved the timing moves 12 ps at the 55 °C set point. The recommendation is not to order RC3.2 as it is. Its cure is a change of copper, which was not made.
