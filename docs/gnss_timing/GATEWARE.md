@@ -237,7 +237,8 @@ when and by how much, and the processing must not smooth it (section 5).
   - the polarity (its sign);
   - the injection's amplitude (a gain monitor for the front end);
   - the sub-bit position of the transmit transitions against the sampler's aperture: 0.04-0.07 ps in 1 s,
-    FRONTEND.md's `injection_tdc.py`;
+    FRONTEND.md's `injection_tdc.py` (the network as designed; 0.11-0.32 ps with the injection lines as routed, and
+    what the fit must do about a leak: the end of this section);
   - the bit balance, for free.
 - **The software's fit carries a constant term** (FRONTEND.md 1.5): c x the pulse shape + b. Without b, a sampler
   offset of 0.1 sigma reads as -3.1 ps with today's pattern. b, less the pattern's own DC (c times its mean), is a
@@ -280,6 +281,28 @@ when and by how much, and the processing must not smooth it (section 5).
    the TX stream at a few lags").
 
 Cost: about 300 LUTs and 2 BRAM tiles a lane in place of the fold.
+
+**What the audit of 2026-12-28 asks of the fold's software** (FRONTEND.md 1.7 has the numbers and their scripts, all
+in DroneChirp-ECP5 `docs/audit_2026-12-28/gnss/`; simulated, no board exists):
+- **Fit only the pattern's lines outside 1500-1660 MHz.** A transmit leak that comes in through the GNSS antenna and
+  the SAWs repeats with the pattern, and a fit over every bin or every line takes it for the injection: 7-15 ps of
+  bias here at a leak 10 dB under the noise, moving with the coupling. Without those lines it is 0.5 ps or less,
+  and the scatter is smaller as well. The RTL does not change: the fold's 6,000 bins go through one FFT on the
+  processor.
+- **The estimator is written:** `fold_fit(fold, bits, fs, tau=130e-12, rise=30e-12, notch=(1500e6, 1660e6),
+  echo=False, fit_tau=False)` in `fold_fit.py` there, plain numpy, with `fold_mean(ones, total)` for the counters
+  and a test of 31 cases. It returns the lag (λ), the sub-bit time, the polarity, the injection's size, the mean
+  (the offset) and its own sigma. It uses no DC line, so it needs no constant term.
+- **The time constant in the model sets the scale:** 30 % wrong and a change of 2 ps reads 1.6 or 2.8 ps. Learn it
+  with `fit_tau=True` over a long fold on the bench and hold it in flight.
+- **The precision is that of the copper:** 0.05-0.15 ps in 1 s for the network as designed, 0.11-0.32 ps for the
+  lines as routed (lane 1's are 60 and 36 mm).
+- **A decision memory in the sampler** would read as 10-46 ps of delay at a hysteresis of 0.02-0.1 sigma and cannot
+  be told from delay by the fold alone. The fit's `echo` term is a detector for it (0.29 at 0.05 sigma against
+  +-0.01 at none), not a correction.
+- **The correlator of "long or non-repeating patterns" above cannot leave the GNSS band out:** a few lags have no
+  lines. Its time measurement carries the leak's bias in full. For the sub-bit time use a repeating pattern and
+  the fold.
 
 ### 1.6 Slip detection, all paths
 

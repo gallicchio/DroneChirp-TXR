@@ -133,3 +133,47 @@ One JSON object, written at record start and rewritten at record stop.
 
 A change to this file is a parity item. Bump `version` in the START record and in `SESSION.TXT`, and keep readers
 accepting every earlier version.
+
+## 6. What a recorder and a reader must do to keep section 2's promise (audit of 2026-12-28, topic gnss)
+
+Section 2 says that sample k of a file is instant k, with filler where samples are missing. An audit found that the only reader there
+was broke that promise in silence: a frame that the ECP5 board's recorder could not store made each file 129,024 samples (20.644 ms)
+short and moved everything behind it (DroneChirp-ECP5 `docs/audit_2026-12-28/gnss/REPORT.md` 3.1; `gateware/RECORDER_PLAN.md` 10).
+The reader is mended. These rules hold for both boards; none changes a file's layout, so `version` stays 1.
+
+**The recorder** (the ECP5 board's gateware and firmware, the pod's gateware and daemon; neither is written):
+
+1. **One counter of lattice samples, in gateware.** It counts every sample the down-converter puts out from sample 0 of the session,
+   whether or not the sample is stored, and nothing resets it during a session: not a full ring, not a receiver reset, not a CDR relock.
+2. **Every sample number that is stored is that counter, latched in gateware:** `first_sample` of a BLOCK and of a GAP record, and the
+   first sample in the header of a frame on the ECP5 board's card. It is never worked out from how much was written, in gateware or in
+   software: such a number cannot see what was not written, and then nothing can mend the file.
+3. **An overflow flag.** When the store cannot take samples the recorder drops whole pieces (on the card, whole frames), never a part of
+   one. Gateware holds a sticky flag, a count of what was dropped, and the first sample and length of the run being dropped. The software
+   reads them and writes a GAP record (reason 3) as soon as it stores again, sets flags bits 0 and 2 of the next BLOCK record, and counts
+   `gaps` and `overflow_bytes` for END and `SESSION.TXT`.
+4. **The filler.** I = Q = +1 for the gap's first sample, then -1, +1 and so on. A gap starts and ends on an even sample (rounded
+   outwards if need be), so the filler is whole bytes of 0xF0 (codes `00`, `00` for the first sample, `11`, `11` for the second).
+   - Where the recorder still has room (a receiver reset, a CDR relock, a change of mode), it writes the filler into the stream itself.
+   - Where it has none (the ring is full), the ECP5 board's card holds no filler: the frames follow one another on the card, the next
+     header's first sample is further on, and the reader writes the filler from the difference. The pod's daemon, which writes the
+     files directly, writes the filler when it can store again.
+5. **The count at the end.** END's `samples_written`, `SESSION.TXT`'s `samples_written` and, on the card, the last frame's header all hold
+   the counter's value at the stop, so samples lost just before the stop are filled too.
+6. **Metadata that cannot be stored is counted and reported,** not dropped in silence. On the ECP5 board's card the BLOCK records alone
+   (56 bytes every 0.8 ms: 70.0 kB/s) take 94 % of the default layout's room (74.4 kB/s; computed, `recording_calc.txt` in that audit's
+   folder). The cure is that board's (`gateware/RECORDER_PLAN.md` 10.2); if it becomes one BLOCK record a frame in place of one every
+   0.8 ms, the BLOCK row of section 3 changes and `version` goes up.
+
+**A reader that makes the files** (`gateware/tools/reccard.py` on the ECP5 board does all of this since 2026-12-28; its `selftest` holds the cases):
+
+1. It writes the filler for every sample that the headers show to be missing, says on the screen how many and where, and lists them in
+   `SESSION.TXT` under `"reader"`: `{"filled": [[first_sample, n_samples, "why"], ...], "filled_samples": n, "unproven": null, "error": null}`.
+2. It ends with an error, and writes the reason into `"error"`, if sample numbers contradict one another, if a file does not hold exactly
+   the count, or if the recorder's own count is not what was read. A file with a wrong time axis must not look like a good one.
+3. A session without an end: the last piece is not proven whole (on the card, old data may lie behind a good header). The reader names
+   it in `"unproven": [first_sample, n_samples]`; a program that uses the files stops there.
+
+**A program that uses the files** does not track through filler: the GAP records and `"reader"` say where it is. The carrier's phase
+before and after a gap is on one time axis, which is what the filler is for.
+

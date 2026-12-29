@@ -20,6 +20,8 @@ lists what to measure first.
      3.8 ps over the zone's temperature and supply.
    - **A new measurement covers it.** The transmit bits are injected 20 dB under the noise at the sampler. Folding the
      received bits measures this difference to 0.04-0.07 ps in 1 s, at a cost of 0.04 dB to GNSS (section 1.5).
+     That is the network as designed, in simulation. With the injection lines as routed it is 0.11-0.32 ps here
+     and 0.10-0.77 ps on the ECP5 board, and three things can bias it (section 1.7, the audit of 2026-12-28).
    - **Sampler B (the GTP sampling the analog signal) does not tie the measurement to the chirp.** Its sampling clock
      runs through the transceiver reference path and the FPGA's PLL, which are outside the zone and reset to a new
      phase each time. Rejected.
@@ -82,7 +84,7 @@ lists what to measure first.
 | I4 | **What a bit is** | RX bit n = 1 when the RF voltage at the sampler's D input is above its threshold at clock edge E(n + K). The GNSS signal is on D; D-bar is at AC ground. As built (RC2.1) the sampler's Q reaches `RX_N`: Q goes through a DC block to the RX mux's C0p (U710 pin 11, C730, U711 pin 15), and the pod swaps P and N at the mux's common pins for both sources alike (INTERFACES.md rows 21-22). The gateware's `RXPOLARITY` = 1, its reset value since 2026-11-26, turns it back. Confirm the polarity from the injection fold (I7) |
 | I5 | **When a bit is taken** | E(k) are the ADCLK944's edges: **the same edges that clock the transmit flip-flops**, period 1/3.75 GHz exactly (REF IN x 30 from the flight's 125 MHz; x 375 from a lab 10 MHz). The transmit flip-flop launches TX bit m at E(m + K_tx). The gateware measures the integer K - K_tx (I7 or loopback) and reports it with every data block. Any change in it is a multiple of 266.67 ps, and must be flagged, never smoothed |
 | I6 | **What the bits contain** | The L1 group, 1559-1606 MHz (a four-SAW chain, 42 MHz noise bandwidth), in the first Nyquist zone with no spectral inversion. Noise dominated: the satellites are 30-40 dB under the noise in band. Threshold offset typically under 0.1 sigma (harmless up to 0.3 sigma, section 2.4); transitions on about 84 % of bits. Also: the limiter's spread noise (figure in 2.5) and the injected transmit pattern (I7). DDC targets: GPS L1 C/A, Galileo E1 and QZSS at 1575.42, BeiDou B1I at 1561.098, GLONASS G1 at 1598-1606 (FDMA) MHz. **Option (rev B population only):** a tri-band lane adding 1197-1257 (L2C, E5b, B2I, G2) and 1164-1191 (L5/E5a); only once the band plan protects them (section 3.5) |
-| I7 | **The injection** | Each sampler's input also carries its own channel's transmit flip-flop output, through a resistor network and a one-pole low-pass (tau 130 ps), at about -20 dB of the GNSS noise power. It repeats with the TX pattern. The gateware folds each lane's bits modulo the pattern length, or correlates them against the TX stream at a few lags if the pattern is long, over about 1 s. From the fold it reports: K - K_tx; the polarity; the injection's amplitude (a gain monitor); and the sub-bit time of the TX transitions against the sampler, to 0.04-0.07 ps in 1 s (sim/gnss_timing/injection_tdc.py). That time is the only part of the clock path the chirp and the GNSS samples do not share |
+| I7 | **The injection** | Each sampler's input also carries its own channel's transmit flip-flop output, through a resistor network and a one-pole low-pass (tau 130 ps), at about -20 dB of the GNSS noise power. It repeats with the TX pattern. The gateware folds each lane's bits modulo the pattern length, or correlates them against the TX stream at a few lags if the pattern is long, over about 1 s. From the fold it reports: K - K_tx; the polarity; the injection's amplitude (a gain monitor); and the sub-bit time of the TX transitions against the sampler, to 0.04-0.07 ps in 1 s (sim/gnss_timing/injection_tdc.py; the network as designed. As routed, and on the ECP5 board with its 200 ps bits and 8000-bit patterns: section 1.7). That time is the only part of the clock path the chirp and the GNSS samples do not share |
 | I8 | **PPS** | `S_PPS` stays the GPSDO's PPS (S6, P3 on RC3; S13, L5 on RC2.1). S11 (L4, MRCC; rev A's test pad) gets the ZED-F9P's TIMEPULSE: 3.3 V, rising edge on the GPS second, 30 ns rms (F9P data sheet). It comes from a new 2-pin input and a 74LVC1G17 buffer (as built: pin 5 of F9P A's Qwiic connector J901, through U902; F9P B's on S10 through U907, S16 on RC2.1). It labels GPS seconds on the sample counter; no picosecond use |
 | I9 | **ZED-F9P data** | **Each F9P's Qwiic I2C port** (the owner's decision): two buses, one a F9P, each through a TI TCA4307 hot-swap buffer on the pod, F9P A's (J901, U903) on S13/S15 and F9P B's (J902, U906) on S16/S14 (SDA/SCL; RC2.1: S7/S14 and S6/S15), both F9Ps at their default 0x42 (INTERFACES.md rows 33-36, TELEMETRY.md item 12, docs/research/STORAGE_AND_F9P_LINK.md 3). Never their UARTs, and no USB. (This row said USB through a hub, "not I2C", until 2026-12-01.) Messages at 1-10 Hz (RXM-RAWX at 1 Hz on a 100 kHz bus): UBX-RXM-RAWX, RXM-SFRBX, NAV-PVT, NAV-HPPOSLLH, NAV-RELPOSNED, TIM-TP, NAV-SAT, MON-RF, SEC-SIG. UART1 (flight controller) and UART2 (RTCM between the F9Ps) stay as ArduPilot sets them |
 | I10 | **Logged with the data** | The pod's four zone TMP117s, `+2V5_CML` (INA3221 U410), `BAND`, `ATTEN_A/B`, `SYSREF_DELAY` and `LOCK_LOSSES`, at 1 Hz or more. They feed the residual model (section 4) |
@@ -171,7 +173,7 @@ Sampler A; the zone holds the critical parts to +-0.92 C of the lab (sim/THERMAL
 | clock traces, as routed (rev B, 2026-11-25): each TX flip-flop's leg (ADCLK944 Q0/Q2, 100 pF, CLK) 38.8 / 34.9 mm, about 31 / 25 mm of it on In2 (stripline, about 7.0 ps/mm) with two vias; each sampler's (Q1/Q3, 100 pF, CLK) 8.5 / 9.5 mm on F.Cu (microstrip, about 6.0 ps/mm), no via. Not the equal 25 mm side-by-side lines first assumed. Each pair's two legs matched to 0.25 mm (gen/tune.py) | 0.03 ps | a fixed offset, TX clock later than the sampler's by about 215 ps (lane 0) and 180 ps (lane 1), calibrated out. Its drift is negligible: FR4's delay moves about +75 ppm/C, so 215 ps over the zone's +-1.5 C is 0.025 ps |
 | **TX flip-flop clock-to-Q against the sampler's aperture** | **2.2 ps (temperature) + 1.6 ps (supply) = 3.8 ps** | [NB7V52M](https://www.onsemi.com/pdf/datasheet/nb7v52m-d.pdf) tPD 200 typ / 350 max ps over -40..85 C: 1.2 ps/C as a bound, two parts, 0.92 C. Supply: 164 ps/V bound times 4.9 mV of `+2V5_CML` drift (thin-film set resistors, sim/consigned_parts/README.md row 2). The NB7V52M's sibling NBSG53A publishes 0.09 ps/C, 13 times less |
 | transmit chain after the flip-flop | about 1 ps | sim/PATH_MODEL.md: passive path 0.05 deg, jack 0.2-0.5 deg at 1.5 GHz. Common to the lab calibration; GNSS cannot see it |
-| GNSS front end on the pod | 1.4 ps | section 2.8 |
+| GNSS front end on the pod | 1.4 ps, **assumed** | section 2.8: a delay of 10 ns a filter and its coefficient are assumed, neither is in a data sheet (1.7, item 6) |
 | GNSS antenna, its LNA, cables and splitter | 3-14 ps over a flight | section 4; outside the pod and the zone |
 | the integer K - K_tx | exact, or an error of n x 266.67 ps | measured continuously by the fold |
 
@@ -239,6 +241,95 @@ Scheme 4.
 The data product is therefore the chirp start against GNSS time with:
 - tens of ns absolute;
 - the drift known to picoseconds only after differencing with the ground (section 4.5).
+
+### 1.7 The fold and the sampler as audited on 2026-12-28
+
+From the GNSS audit of both boards (DroneChirp-ECP5 `docs/audit_2026-12-28/gnss/REPORT.md`; every script and output
+named here is in that folder). All of it is computed or simulated: no board exists. Sections 1.4, 1.5 and 2.4 stand
+as they were written; this section says what they leave out.
+
+**1. The precision, as designed and as routed.** Scatter of the fold's sub-bit time in 1 s, from the arcsine law with
+the exact network in the fit (`fold_asrouted.py`, output `fold_asrouted.txt`; a Monte Carlo of real one-bit decisions
+agrees for the ECP5's designed network, 0.024 ps against 0.023: `fold_fit_test.txt` 5c). The injection is the
+resistors' 6.83 mV settled on 72 mV of noise; the range is over the four band patterns.
+
+| | pod, 3.75 GS/s | ECP5, 5 GS/s |
+|---|---|---|
+| as designed: one pole of 130 ps | 0.05-0.15 ps (section 1.5 says 0.04-0.07 for one pattern: reproduced, 0.040) | 0.03-0.10 ps |
+| lane 0 as routed | 0.12-0.19 ps (lines of 21 and 27 mm) | 0.12-0.25 ps (21 and 22 mm) |
+| lane 1 as routed | 0.21-0.32 ps (60 and 36 mm) | 0.50-0.77 ps (92 and 141 mm) |
+| the same with the fit of item 2 | 0.11-0.21 ps | 0.10-0.23 and 0.40-0.71 ps |
+
+- **Why.** The node between the 330 ohm and the 1.8 kohm resistors was designed as a point with 0.3 pF on it. As
+  routed it is a track of 21-60 mm here and 21-141 mm on the ECP5 (`layout_gnss.txt`): 3-8 pF and 4-20 pF. The edge
+  that reaches the sampler is slower and smaller, 0.01-0.07 of sigma rms in place of 0.06-0.09.
+- **The lines as lumped capacitance** give the scale only: the ECP5's lane 1 lines are 0.6-1.0 ns long.
+- **It matters little to the budget,** which takes 0.1 ps against a bound of 3.8 ps without the fold. It matters to
+  the claim.
+
+**2. A transmit leak through the GNSS front end biases the fold; fit only the lines outside 1500-1660 MHz.**
+Whatever repeats with the pattern is taken for the injection, and the transmitter's own signal arriving through the
+antenna and the SAWs does.
+- **Size** (simulated, `fold_opt.py`, `out/foldopt_*.json`; a second filter shape in `fold_fit_test.txt` 2b): with a
+  fit over every line, a leak 10 dB under the noise moves the delay by up to 7-15 ps here and by 3-24 ps on the
+  ECP5, by pattern, by the filter's shape and by the leak path's delay. At -20 dB it is 2 ps, at 0 dB 45 ps (here,
+  pattern D).
+- **It is not a constant.** It moves when the coupling moves: attitude, the propellers, a hand near the antenna.
+- **The cure is in the fit.** The leak can only arrive inside the filters' passband, so leave the pattern's lines
+  between 1500 and 1660 MHz out. At -10 dB the bias falls to 0.5 ps or less (0.9 ps for the ECP5's pattern A), and
+  the scatter falls too, because the GNSS noise is in the same lines.
+- **The estimator** is `fold_fit.py` in that folder (`fold_fit(fold, bits, fs, ...)`, plain numpy), with its test
+  (`fold_fit_test.py`, 31 cases, the fit over every line as the planted fault).
+- **The first board can measure its own leak in minutes:** the fold with the injection resistors not fitted shows
+  the leak alone.
+
+**3. The fold is only as good as the pulse shape in its model.** It turns a size on a slowed edge into a time.
+With a network of 90 or 170 ps and a model of 130 ps the delay is off by a constant of +35 to +44 ps or -18 to
+-22 ps, and a change of 2 ps reads 2.7-2.8 or 1.6 ps (`fold_fit_test.txt` 3a). The time constant can be fitted
+from the fold itself (3b: the constant and the scale error go, the scatter is four times larger), so learn it on
+the bench over a long fold and hold it in flight. Section 6's bench test against a delay line with a known 2 ps
+step checks exactly this. The routed lines are not one pole; no model of them has been tested.
+
+**4. The sampler's decision memory is an open unknown.** If a decision with a small input keeps the bit before it
+(hysteresis h, or a decision not yet settled when it is read), both the GNSS carrier and the fold read late, and
+by different amounts, so the fold does not calibrate the GNSS shift.
+
+| h, in sigma | GNSS carrier, 3.75 / 5 GS/s | the fold, pod / ECP5 |
+|---|---|---|
+| 0.02 | | -9.8 / -3.5 ps |
+| 0.05 | -4.2 / -4.0 ps | -26 / -9.3 ps |
+| 0.1 | -8.0 / -8.2 ps | -46 / -18 ps |
+| 0.3 | -17 / -23 ps | |
+
+(Simulated: `gps_onebit_sim.py`, `out/gps_sampler_*.json`; `fold_memory.py`, `fold_memory.txt`.)
+- **Its size is not known.** The data sheet has no hysteresis, offset, noise or metastability figure. An estimate
+  from a regeneration time constant of 10-30 ps is 4 uV to 3 mV, under 0.05 sigma: an estimate, not data.
+- **A fixed h is a constant and calibrates out.** It moves with the level: 0.1-0.9 ps a dB on the carrier for h
+  of 0.01-0.1 sigma.
+- **A detector, not a correction:** the fit's `echo` term (the bin before as a regressor) reads 0.28-0.29 at h =
+  0.05 sigma against +-0.01 at none. The bench test is in the ECP5's `docs/BRINGUP.md` (3e.2, "The sampler's memory
+  of its last decision") and belongs in phase 1 here as well.
+
+**5. Most decisions are below the data sheet's smallest input.** Section 2.4 gives the NB7V52M's limit: 100 mV
+differential (nb7v52m.pdf page 4, VID). With 71-85 mV rms at the sampler, 76-84 % of the decisions are taken on
+less than that. The part is used outside what its data sheet promises, by design: 2.4's "logic-level test limits,
+not resolution" is an inference, and items 4 and 6 of this list are what it leaves open. The gain plan's corners
+put the noise at 23-412 mV rms (`gain_corners.txt`), so the pad is chosen at bring-up from the noise read at the
+tap (60-90 mV rms).
+
+**6. The front end's delay terms are assumed.** Section 2.8's 4 x 10 ns and -35 ppm/C for the SAWs and 0.035 ps/C
+for an LNA are not in either data sheet (murata_SAFFB1G56AC0F0A.pdf page 4 gives insertion loss and a delay ripple
+of 5 ns typical and 15 ns at most at the GLONASS edge; bga524n6.pdf pages 10-11 give 25 C only). With filters of
+25 ns the 1.4 ps becomes 3.3 ps. The S21 phase of the chain against temperature on the first board replaces both.
+
+**7. What differs on the ECP5 board** (the interface table above has the pod's numbers).
+
+| | pod | ECP5 |
+|---|---|---|
+| I5: the bit period, and so the size of a slip | 266.67 ps (3.75 GHz) | 200 ps (5 GHz) |
+| I7: the band patterns' length, and one period | 6000 bits, 1.6 us | 8000 bits, 1.6 us (and CHORD_5g, 25,600 bits) |
+| the clock fan-out (1.4) | one ADCLK944: flip-flops on Q0/Q2, samplers on Q1/Q3, so the row is a skew within one part | **two:** U103 feeds the flip-flops, and a second ADCLK944 (U1401, on its own supply +2V5_SMP) feeds the samplers. A whole part's delay is not common: 75 fs/C x 0.92 C = 0.07 ps, and -3 ps/V of supply. The fold measures through it |
+| one-bit loss against an ideal receiver, with the 2-bit recorder | 0.90 dB, 1.20 dB | 0.90 dB, 1.22 dB (`gps_onebit_sim.py`) |
 
 ---
 
