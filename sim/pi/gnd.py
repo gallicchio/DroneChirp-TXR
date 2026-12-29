@@ -26,6 +26,10 @@ def main():
     ap.add_argument("--board", default="pod")
     ap.add_argument("--h", type=float, default=0.25)
     a = ap.parse_args()
+    if a.board not in RETURNS:                    # (audit 2026-12-28: --board ecp5 ended in KeyError)
+        raise SystemExit("gnd.py: no table of return currents for board %r (it has: %s).  DroneChirp-ECP5's heater "
+                         "returns were solved in its docs/audit_2026-12-28/thermal_power/supplies/gnd_heater.py; a "
+                         "whole-board case is still to be written" % (a.board, ", ".join(sorted(RETURNS))))
     root = os.path.dirname(os.path.dirname(HERE))
     B = Board(os.path.join(root, "build", "pi", "%s.json" % a.board))
     C = Circuit(B, ["GND"], h=a.h, temp_c=70.0)

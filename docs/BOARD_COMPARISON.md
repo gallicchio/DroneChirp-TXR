@@ -78,7 +78,7 @@ shipping included.
 | flight controller | MAVLink on the Cube's TELEM2 (Pixhawk GH-6) | the same (docs/MAVLINK.md) |
 | drone harness | 9 connectors: SMA (REF in, 2 RF out, 2 GNSS in), MMCX TRIG OUT, 3 x GH-6 | **identical** (parity check: 0 differences) |
 | power input | through the Brain-1: 4.5-18 V (2S-4S only) | 7-26 V (2S-6S) on an XT30, or USB-C on the bench |
-| power drawn | pod at most 13.9 W (5 V 1.81 A with 7.5 W of heaters, 3.3 V 1.45 A with 2.48 W; RC3, sim/budget.py) + Brain-1 about 3-4 W: about 18 W maximum | 14.0 W typical, 26.3 W with every load at its maximum and the 9 W heater cap (rp17's loads, build/power_budget.json, 2026-12-09) |
+| power drawn | pod at most 13.9 W (5 V 1.81 A with 7.5 W of heaters, 3.3 V 1.45 A with 2.48 W; RC3, sim/budget.py) + Brain-1 about 3-4 W: about 18 W maximum | 14.7 W typical, 27.3 W with every load at its maximum and the 9 W heater cap (rp17's loads and, since 2026-12-28, the TPS7A9401s' own ground current; build/power_budget.json) |
 | Ethernet | gigabit (the Brain-1's, Linux) | gigabit (RTL8211, LiteEth; 858 Mbit/s on ECP5-2ADC-2DAC rev A) |
 | telemetry | the full TELEMETRY.md set | the same, plus the 0x4100 power block |
 | heated zone | set point per campaign (flight air + 55 C, between 25 and 65 C; docs/CAMPAIGN.md); on RC3's planned board the timing gate P2f 4.15 ps worst against 4.6, the level gate Ls 0.0167 dB against 0.030; four BUK98150-55A loops, 9.98 W (7.5 W from 5 V, 2.48 W from 3.3 V) | the same rule; on the frozen 8-layer placement P2f 3.47 ps worst against 4.6, Ls 0.0146 dB against 0.030; four BUK98150-55A loops, a 9 W cap |

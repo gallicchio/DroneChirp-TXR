@@ -17,6 +17,9 @@ network over ideal ground planes:
 Ground is ideal: its own spreading and the loads' ground-pin inductance are left out (README: model gaps).
 
     python3 sim/pi/pdn.py --board pod [--h 0.15] [--only +2V5_CML]   (0.15 mm: every rail joined; 0.3 mm breaks thin links)
+    python3 sim/pi/pdn.py --board ecp5 --h 0.1   (audit 2026-12-28: at 0.15 mm DroneChirp-ECP5's VCCHTX, VCCHRX and
+        VCCAUXA lose a link and read 220 to 460 ohm at 1 kHz, one capacitor on an island; at 0.1 mm they are joined.  A
+        port over about 1 ohm at the lowest frequency is a rail in pieces, not a result.)
 """
 import argparse
 import json

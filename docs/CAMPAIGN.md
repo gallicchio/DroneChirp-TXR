@@ -89,6 +89,22 @@ difference of more than 0.10 C. A whole-zone shift of 0.1 C is 0.001 dB of level
 makes the cover's outside as it is in prop wash, so only the air temperature differs between the calibration and
 the flight.
 
+**The air stream must reach the whole board, not the cover alone** (the audit of 2026-12-28, topic thermal_power, computed
+for the ECP5 on the audit's own plate model; DroneChirp-ECP5 `docs/audit_2026-12-28/thermal_power/REPORT.md` B2 and C6):
+- The model's calibration has the fan's air on the part of the board outside the cover as well, as prop wash has. If
+  the fan cools the cover only and the ECP5's FPGA end stands in nearly still air, that end runs warmer, its heat comes
+  into the zone over the bridges, and the calibration's band starts 36.4 C below the set point and not 26.2 C. A
+  calibration for a 0 C flight (55 C in a 22 C room) then leaves two loops at 0 W. One 120 mm fan does not cover a
+  235 mm board: use two, or one large enough, and check with a hand or an anemometer that air moves over the far end.
+- Run the flight's bitstream and pattern during the calibration: 30 % more or less power at the FPGA end moves the
+  band's warm end by 3.5 C.
+- **Never take a calibration or a map of the zone in still air.** On a stand in still air at 25 C the ECP5's board
+  beside the cold slot is at 66 C with every heater off, so the loop there sits at 0 W at any set point up to 70 C:
+  still air regulates only from 64 C above the air. The fan is for the zone's map as well as for the FPGA
+  (THERMAL.md section 16).
+- On the ECP5 the two GNSS plugs carry their foam sleeves during the calibration as in flight (its
+  `mech/README.md`, item 13).
+
 **Calibrate in air below the set point by** 31.4 to 58.7 C (pod RC2.1), 30.6 to 60.0 C (pod RC3) or 28.1 to 58.2 C
 (ECP5). The loops must regulate during the calibration too.
 
@@ -136,6 +152,13 @@ tighter criterion is 18 mW over the last 180 s.
   running (section 4), not in the air.
 - The firmware's warm-up timeout is 20 minutes. From cold at 0 C in still air the loops reach the band in 7 minutes
   at 65 C and 8.3 minutes at 70 C.
+- **Warm up on the ground, out of the wind, and wait until the heaters' total has stopped falling** (the audit of
+  2026-12-28, computed for the ECP5; REPORT.md C7). The loop sensors are in their band after 6 to 9 minutes in still
+  air, but 20 minutes after switching on the heaters still give 2.3 W where the steady state takes 1.6 W: the board
+  between the sensors is still filling. "Ready to map" asks for the total to change by less than 30 mW in 120 s, and
+  that is the criterion; before a calibration, watch the total itself (a log at 1 Hz) and start when it is flat. In a
+  10 m/s wind at 0 C the zone needs most of its 9 W to hold its set point, so a warm-up from cold in that wind is
+  still 1.9 C low after 20 minutes: warm up sheltered, then take off.
 
 **Within a map,** a change between hover and transit shifts the level by 0.001 to 0.004 dB when the set point follows
 the rule (10^-3 is 0.0043 dB). Fly a map in one regime where the plan allows, and keep one attenuator state through
@@ -154,7 +177,10 @@ with every heater at 0 W:
 So:
 - **Pre-condition with the props turning or a fan on the cover** before take-off. "Ready to map" will not set in
   still hot air.
-- **Keep the board shaded.** Sun on the cover is not in the model, and it adds to the same problem.
+- **Keep the board shaded.** Sun on the cover is not in the model, and it adds to the same problem. An estimate
+  (the audit of 2026-12-28, for the ECP5; REPORT.md B3): full sun on a dark cover in prop wash acts as air 26 C warmer
+  over the roof and takes 4 C from the warm end of the flight band; on a white cover, 9 C and 1.4 C. On a 40 C day in
+  the sun a dark cover leaves two loops at 0 W at the rule's +29 C. The ECP5's cover is to be printed white.
 - **Do not leave the ECP5 powered and parked in still air near 49 C or above.** Its loop sensors then reach the 85 C
   over-temperature level with no heater on, and the firmware mutes the outputs. The pod reaches it near 51 C.
 - The over-temperature levels stay at 85 C (trip) and 80 C (clear) on both boards.

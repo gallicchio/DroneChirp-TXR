@@ -72,17 +72,19 @@ def main():
                 continue
             kt, kb, src = SENS[pt]
             row = dict(rail=r["rail"], port=nm, part=pt, sens_typ_ps_per_v=kt, sens_bound_ps_per_v=kb, sens_source=src)
-            for lab, k in (("typ", kt), ("bound", kb)):
+            # (audit 2026-12-28) "kind", not "lab": the loop took the name of the output's label above, and every
+            # board's result went to build/pi/jitter_bound.json
+            for kind, k in (("typ", kt), ("bound", kb)):
                 if k is None:
                     continue
                 kk = k * 1e-12
-                row["ldo_noise_jitter_fs_%s" % lab] = round(kk * LDO_NOISE_VRMS * 1e15, 3)
+                row["ldo_noise_jitter_fs_%s" % kind] = round(kk * LDO_NOISE_VRMS * 1e15, 3)
                 spur = []
                 for fr in RIPPLE_F:
                     vpk = RIPPLE_VPP / 2 * 10 ** (-P.psrr_db(fr) / 20)
                     beta = 2 * math.pi * F_LINE * kk * vpk
                     spur.append(round(20 * math.log10(beta / 2), 1))
-                row["ripple_spur_dbc_%s" % lab] = dict(zip(["%g MHz" % (x / 1e6) for x in RIPPLE_F], spur))
+                row["ripple_spur_dbc_%s" % kind] = dict(zip(["%g MHz" % (x / 1e6) for x in RIPPLE_F], spur))
                 xt = {}
                 for j, other in enumerate(names):
                     if j == i:
@@ -90,18 +92,18 @@ def main():
                     z21 = np.array(r["z"][i][j])
                     xt[other] = {"%g MHz" % (fq / 1e6): round(kk * I_AGG * float(np.interp(fq, f, z21)) * 1e15, 2)
                                  for fq in (1e6, 1e7, 1e8, 1e9)}
-                row["crosstalk_fs_per_mA_%s" % lab] = xt
+                row["crosstalk_fs_per_mA_%s" % kind] = xt
             out.append(row)
     dst = os.path.join(root, "build", "pi", "jitter_%s.json" % lab)
     json.dump(out, open(dst, "w"), indent=1)
     for row in out:
         print("%-9s %-28s typ %s / bound %s ps/V" % (row["rail"], row["port"], row["sens_typ_ps_per_v"], row["sens_bound_ps_per_v"]))
-        for lab in ("typ", "bound"):
-            if "ldo_noise_jitter_fs_%s" % lab in row:
-                xt = row["crosstalk_fs_per_mA_%s" % lab]
+        for kind in ("typ", "bound"):
+            if "ldo_noise_jitter_fs_%s" % kind in row:
+                xt = row["crosstalk_fs_per_mA_%s" % kind]
                 worst = max(((v2, o, fq) for o, d in xt.items() for fq, v2 in d.items()), default=(0, "", ""))
                 print("   %-5s LDO noise %.3f fs rms; ripple spurs %s dBc; worst neighbour %.2f fs/mA (%s at %s)" % (
-                    lab, row["ldo_noise_jitter_fs_%s" % lab], row["ripple_spur_dbc_%s" % lab], worst[0], worst[1], worst[2]))
+                    kind, row["ldo_noise_jitter_fs_%s" % kind], row["ripple_spur_dbc_%s" % kind], worst[0], worst[1], worst[2]))
     print("->", dst)
 
 
