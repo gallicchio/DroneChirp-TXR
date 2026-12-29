@@ -1052,7 +1052,7 @@ jacks and the cover's side walls. With nothing added it repeats the release's ga
 
 - **Why sleeves are not enough here.** Two of the four loops' thermometers stand beside a side jack: U508 5.6 mm and U505 6.1 mm
   from the nearest one's centre. The jack cools its thermometer more than the rest of the zone, and the loop answers by warming the rest.
-  So a lower set point, which cures the ECP5, does not cure the pod.
+  So a lower set point, which gives the sleeved ECP5 its room, does not cure the pod.
 - **The one case inside the allowance** closes J703 and J803 in under the cover, without cables, and sleeves the other two. It has 0.5 ps
   to spare on an estimate that could be 1.5 times worse, and loop 1 sits at its limit. It is not a margin to order on.
 - **What would cure it is a change of copper:** the four jacks out of the zone or behind a thermal break, or U505 and U508
