@@ -59,6 +59,14 @@ ADL5904 output detectors, LMX2572 lock on MUXout, heater currents, and every rai
 - **The pMCU (both boards):** drivers for the slow ADC, the extra TMP1075s, the BME280 and the IMU, all on the sensors
   bus. Registers for each reading, in the telemetry block; limits and ALERT where a range makes sense (Vtune within
   0.4-2.8 V; detector levels).
+- **The LMX2572's VCO codes at each lock (E since 2026-12-28; not yet in the pod's firmware):**
+  - Each calibration chooses a core, a band and an amplitude, and another band may be another delay of the synthesizer
+    (its sibling's data sheet says about 10 ps; this part's says nothing). So each lock's choice is telemetry.
+  - The pMCU reads the three codes back over SPI after each lock (MUXout answers the read, then goes back to lock
+    detect), holds them, and reports them: `VCO_STATE`, `VCO_SEL`, `VCO_CAPCTRL`, `VCO_DACISET`, `VCO_CHANGES` and
+    `VCO_LOCKS` at 0x4152-0x415D (the ECP5's docs/INTERFACES.md 3.1). The lab's codes are stored in the CAL block
+    (CAL + 0x2C to 0x33, free at the same offsets on the pod); a flight either forces them or flags a difference.
+  - **Log them with each calibration record and at each lock in flight.** The FPGA's 1 Hz poll does not read them yet.
 - **The ECP5 gateware:**
   - frequency counters on every clock it sees: CLK25, REF_MON, P2C_CLK, the DCU recovered clocks, and each PPS
     interval;

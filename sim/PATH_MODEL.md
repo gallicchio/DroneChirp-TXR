@@ -3693,6 +3693,19 @@ the sweep on the adopted set (BUK98150, 0.5 ohm sense, full scale raised), SYZYG
   loaded by R106 150 ohm || R136 1 k; OSCinM is AC-grounded through R144 and C102. About 0.42 x the jack's voltage at
   OSCinP: the LBE-1421's square gives about 0.7 Vpp with ns edges (inside OSCin's range, the high-slew case); a sine
   needs about +4 dBm or more at the jack to clear OSCin's 0.3 V (+16 dBm gives 1.7 Vpp).
+  - **Added 2026-12-28 (the ECP5's audit, docs/audit_2026-12-28/clock/ref_input.py and its ref_input.txt, computed
+    from the ECP5's netlist): the figures above are the pod's network; the ECP5's differs, and so does the range to
+    hold them against.** On the ECP5 two taps load the node too (DREF's, R1425 220 ohm into R1426 49.9, and the
+    reference monitor's, R182 into R1420 1 k), beside R106 150 and the 100 ohm R108 across OSCin to the AC-grounded
+    OSCinM: 46.8 ohm in all behind the pad. OSCinP - OSCinM is **0.357** of the jack's voltage, the jack presents
+    41.9 ohm (return loss 21 dB), the LBE-1421's square gives **0.54 V p-p** (0.30 V in its Low Power Mode, if that
+    is 5 dB down), and a sine of +16 dBm gives **1.30 V p-p**. Both boards' firmware selects the differential buffer
+    (IPBUF_TYPE = 0; R5 = 20C8h in each firmware/src/gen/lmx2572_regs.h), whose range is **0.15-1 V** (SNAS740B p.6),
+    not the single-ended buffer's 0.3-3.6 V taken above. On the ECP5 a sine passes 1 V at +13.7 dBm, 0.15 V at
+    -2.8 dBm and 0.3 V at +3.3 dBm: **the top of its sine range is +13 dBm, not +16.** The pod's 0.42 above was
+    corrected to 0.37 on 2026-12-24 (docs/HARNESS.md's label table: R106's divider into R108 had been left out);
+    0.37 against the ECP5's 0.357 puts the pod's 1 V near +13 dBm as well (scaled, not recomputed from the pod's
+    netlist).
 - **Recommendation (sent 20:40):** no squarer: U101 DNP and the links fitted on both boards as the build, REF IN restated
   for a square (or a sine of +6 to +16 dBm, slow-sine noise unspecified); the ADCLKs not adopted (no slow-input benefit
   shown, effectively out of stock, a new footprint). Optional: run the LBE-1421 at 25-125 MHz (integer N) for 6-11 dB less
