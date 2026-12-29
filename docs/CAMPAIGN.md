@@ -59,6 +59,13 @@ In flight, with the cover on (hover and transit, the cover's h 10 % either way, 
 | Pod RC3 | 26.5 to 63.0 C | to 56.6 C (SYZYGY 5 V at 4.50 V, 3.3 V at -5 %) | +55 C |
 | ECP5 | 26.1 to 61.5 C | to 57.0 C (+5V_HEAT at its 4.67 V drone minimum) | +55 C |
 
+**The ECP5's row is out of date: its offset waits for the owner** (the audit of 2026-12-28; DroneChirp-ECP5 `docs/THERMAL.md`
+17.3, computed). The model behind it left out the two GNSS jacks inside the zone and the cover's side walls. With them, and
+with the foam sleeves on the two plugs, the window is 23.6 to 51.4 C at the nominal supply, and about 47 C at the top at the
+low corner (an estimate). At +55 C one loop is at 96 % of its limit in a nominal hover, so "loop at floor or limit" would set.
+With the plugs bare the window ends at 37.2 C. **Recommended for the ECP5: the sleeves always, and +45 C;** a 0 C flight is then
+calibrated in air of -8 to +18 C. The table above still gives +55 C. The pod's rows were not looked at again.
+
 The cold side is the low-corner cold end less about 2 C, so the rule holds with any supply inside its tolerance.
 
 **RC2.1's offset from its measured +5V.** RC2.1's BCP56 loops need about 4.9 V of +5V for full current, and its +5V
