@@ -13326,3 +13326,8 @@ Read as: the tutorials and their animations teach the techniques themselves from
 - **Still running:** the thermal follow-up (waiting for cores), the last three animations, and a new piece of work on the one gap the README still admits at the level of the concept: how "sent" is measured in the lab to the level the method needs.
 - **The machine:** the core check still says no. Renders and slide redraws went on at nice 19, one core each; the digital auditor ran the gateware's test suite (28 minutes) and the RF follow-up three dry mesh runs of 8 to 17 s. Nothing heavier ran.
 - Commits are on `main` of both repositories, not pushed.
+
+## 2026-12-28 21:36 - Owner prompt (typed to `bell-DroneChirp`, after the Fable model reached its spend limit)
+> Continue as Opus 5.6
+
+Read as: the same work goes on under Claude Opus 5.6 (this session was on Claude Fable 5.2 until here). Three helper sessions had stopped at the same limit; their unfinished work is taken over by this session, without new helpers.
