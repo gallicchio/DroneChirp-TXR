@@ -13400,3 +13400,16 @@ Both boards' schematics are drawn again, every sheet, after the manner of GPSDO-
 > Why does it not go all the way to 1500 MHz when CHORD does? CHORD is our primary target.
 
 **Read as:** why row D is 6 dB down at 1500 MHz, and what to do about it: from the design's records and a simulation, not from memory.
+
+### Second question while this work ran (2026-12-29, 13:19 PST, typed by Jason)
+
+> What, if anything, is standing between now and an order?
+
+**Read as:** a list of what is open before an order, each with whose it is, from the release's own files, the lists of parts to send in and to buy, and today's checks. Not a word to order: that stays his.
+
+### Response (12:33 to 13:42, 2026-12-29)
+- **Every box and note on both boards' sheets was held against netlist, board, data sheets and README.** On the pod two sentences were wrong (the thermometers' place, "within a millimetre") and are mended; the satellite lanes are 0 and 1
+  everywhere, REF IN is +6 to +13 dBm on the silk, the sheets and the documents.
+- **On the pod's board:** no track moved. The planes keep 0.35 mm from the pins of J101 and J402 (0.20 before; JLCPCB asks 0.3), and nine jacks' own lines have a coat of ink under the grounded base. KiCad with parity: 0, 0, 0 (13:27).
+- `mech/parts.py` knows the 0603 resistor's height. The cover files in `mech/` are RC2.1's, as `mech/README.md` says, and do not fit this board; RC3's own cover passed on 2026-12-09.
+- The rest of the work was on the other board: its log has it, with the answers on CHORD's top edge and on what stands before an order. Nothing was ordered, bought or pushed.

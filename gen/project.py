@@ -89,6 +89,12 @@ DRU = '''(version 1)
 (rule "Pair to pour"
     (constraint clearance (min %.2fmm))
     (condition "A.NetClass == 'DIFF' && B.Type == 'Zone'"))
+# The planes stay 0.35 mm from the hole of any part's pin: JLCPCB's least is 0.3 mm from an inner layer to a plated part hole (its capability page,
+# "Inner layer PTH pad hole to copper clearance", 2026-12-29), and a pin without rings on the inner layers left them at the 0.2 mm of a via (J101, J402).
+(rule "Part holes to the planes"
+    (constraint hole_clearance (min 0.35mm))
+    (condition "A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.6mm && B.Type == 'Zone'")
+    (layer inner))
 # The SMA launches (review B, Prompt 31): the centre pin keeps no copper ring on the inner and back layers
 # (gen/footprints.sma), and the planes there stay 1.35 mm from its 1.3 mm hole, a 4 mm antipad, so the
 # pin's capacitance to ground through the board is a small fraction of what a 2.5 mm antipad allowed.

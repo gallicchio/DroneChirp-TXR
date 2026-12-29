@@ -40,7 +40,7 @@ ordered.
 - The Brain-1's two GTP lanes play designed one-bit patterns at 3.75 Gb/s.
 - Every bit is retimed in an NB7V52M flip-flop, clocked by a 3.75 GHz LMX2572 PLL locked to a GPSDO. The flight
   reference is 125 MHz (an LBE-1421; fPD 62.5 MHz, PLL_N 30); REF IN takes 10-200 MHz, square or a sine of +6 to
-  +16 dBm. There is no squarer: the LTC6957-1 is DNP and two links take REF IN to the PLL's OSCin.
+  +13 dBm. There is no squarer: the LTC6957-1 is DNP and two links take REF IN to the PLL's OSCin.
 - Each channel then runs through:
   - one of four switched filter rows (10 MHz to 1.875 GHz);
   - a stub section;

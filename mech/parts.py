@@ -158,6 +158,7 @@ def model_boxes(model):
 # ---- parts with no model, or one that misplaces them (footprint frame u, v; z up from the part's own board face) -------
 # height above the board, over the footprint's F.Fab box (its courtyard if it has no Fab), from the data sheet
 HEIGHTS = {
+    "R_0603_1608Metric": (0.60, "an 0603 chip resistor, 0.45 mm and at most 0.55 as usually made; 0.60 taken (an estimate, no data sheet read; R101-R103, R418)"),
     "Balun_MACOM_ETC1-1-13": (2.95, "MACOM ETC1-1-13 outline: 2.75 +-0.2"),
     "Harwin_S03-15100300_Ring0.6mm": (3.15, "Harwin S03-15100300 can, 3.15 mm (gen/outline.py FRAMES)"),
     "Harwin_S0911-46R": (1.0, "Harwin S0911-46R clip, under the can"),

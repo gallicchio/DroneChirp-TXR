@@ -2,7 +2,7 @@
  "board": "hardware/DroneChirp-TXR.kicad_pcb",
  "jacks": {
   "J101": {
-   "value": "10-200 MHz: square, or sine +6 to +16 dBm",
+   "value": "10-200 MHz: square, or sine +6 to +13 dBm",
    "face": "F",
    "lines": [
     {
@@ -22,7 +22,7 @@
      ]
     },
     {
-     "text": "SQR, SINE +6..+16dBm",
+     "text": "SQR, SINE +6..+13dBm",
      "found": true,
      "face": "F",
      "height": 0.8,
@@ -689,7 +689,7 @@
  "failures": [],
  "notes": [
   "J101: 'REF IN 10-200MHz' is under the cover",
-  "J101: 'SQR, SINE +6..+16dBm' is under the cover",
+  "J101: 'SQR, SINE +6..+13dBm' is under the cover",
   "J102: 'REF SQ TP' is under the cover",
   "J102: '1k -26dB R/O' is under the cover",
   "J103: 'CLK 3G75 TP' is under the cover",

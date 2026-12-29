@@ -10,6 +10,8 @@ solid models, in the footprint's own axes; NEAR is how far a hand-fitted or refl
 clear of the board on legs is not here (Samtec's MMCX-J-P-X-ST-SM1: 0.7 mm of air).  A line that leaves a jack's own pin has to pass
 under the body's rim: it is listed ("its own line") and does not fail.  UNDER_METAL = {(ref, net's last part): why it is no danger}; an
 entry that matches nothing fails too, and one that begins with "beside" accepts nothing that reaches under the metal.  Shared with the other board.
+
+A shell that stands a hair over the board (gen/jack_coat.SHELL: the Ethernet and USB-C jacks) may have lines under it, but only with a coat of ink on them.
 """
 import os, sys, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -20,6 +22,7 @@ if __name__ == "__main__" and "--inside" not in sys.argv:
 import math
 import pcbnew
 import board_info as BI
+import jack_coat
 
 NEAR = 0.20         # mm
 # kind, face ("own": the part's side; "both"), what it is, and the metal: ("square", side, hole radius), ("frame", x, y, wall) or ("disc", radius, hole)
@@ -36,8 +39,8 @@ MM = pcbnew.FromMM
 def poly(points, c, ang):
     s = pcbnew.SHAPE_POLY_SET(); s.NewOutline()
     for x, y in points:
-        p = pcbnew.VECTOR2I(MM(x), MM(y)); p = p.Rotate(ang) if hasattr(p, "Rotate") else p
-        s.Append(int(c.x + p.x), int(c.y + p.y))
+        x, y, t = MM(x), MM(y), ang.AsRadians()         # KiCad 10's VECTOR2I has no Rotate: until 2026-12-29 a turned body was read unturned
+        s.Append(int(c.x + x * math.cos(t) + y * math.sin(t)), int(c.y - x * math.sin(t) + y * math.cos(t)))
     return s
 
 
@@ -123,6 +126,15 @@ def main():
                 if not [r for r in find(b)[0] if r[0] == kinds[name].GetReference() and r[2] == net.GetNetname() and r[3] == "via"]:
                     missed.append(name)
                 b.Delete(v)
+        for name in jack_coat.SHELL:                     # a bare via under the middle of its first piece
+            if name in kinds:
+                f, (x0, y0, x1, y1) = kinds[name], jack_coat.SHELL[name][0]; c, t = f.GetPosition(), f.GetOrientation().AsRadians()
+                x, y = MM((x0 + x1) / 2), MM((y0 + y1) / 2 + 0.7)
+                v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(int(c.x + x * math.cos(t) + y * math.sin(t)), int(c.y - x * math.sin(t) + y * math.cos(t))))
+                v.SetDrill(MM(0.25)); v.SetWidth(MM(0.45)); v.SetNet(net); b.Add(v); n += 1
+                if not [r for r in jack_coat.bare(b) if r[:2] == (f.GetReference(), net.GetNetname().split("/")[-1])]:
+                    missed.append(name)
+                b.Delete(v)
         print("under_metal --plant: %d kinds of body, a via of another net under each: %s" % (n, "MISSED " + " ".join(missed) if missed else "all found" if n else "NOTHING PLANTED"))
         return 1 if missed or not n else 0
     rows, n = find(b)
@@ -136,13 +148,16 @@ def main():
         bad += [r] if why.startswith("NOT ACCEPTED") else []
         print("%-5s %-5s %-14s %-12s at (%.2f, %.2f)  %.3f mm2 under it, %.3f within %.1f mm%s  %s" % (
             r[0], r[1], key[1], *r[3:8], NEAR, "  BARE" if r[8] else "", why))
+    shell = jack_coat.bare(b)
+    for ref, net, mm2 in shell:
+        print("%-5s a line of %s under its shell, %.3f mm2 of it without ink: NOT ACCEPTED (gen/jack_coat.py lays the ink)" % (ref, net, mm2))
     stale = sorted(k for k in ok if k not in used)
     if stale and not a:
         print("UNDER_METAL names what is not there: %s" % stale)
     print("under_metal: %d metal faces, %d pieces of other copper under or within %.1f mm of them: %d jacks' own lines, %d accepted, %d not: %s" % (
         n, len(rows), NEAR, sum(1 for r in rows if r[9] and not r[8]), len(rows) - len(bad) - sum(1 for r in rows if r[9] and not r[8]), len(bad),
-        "FAILED" if bad or not n or (stale and not a) else "ok"))
-    return 1 if bad or not n or (stale and not a) else 0
+        "FAILED" if bad or shell or not n or (stale and not a) else "ok"))
+    return 1 if bad or shell or not n or (stale and not a) else 0
 
 
 if __name__ == "__main__":
