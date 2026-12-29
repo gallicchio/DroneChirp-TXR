@@ -58,8 +58,10 @@ and the programming header be reached with the cover on ([mech/README.md](mech/R
    by the satellites and the moment the pattern left, with no cable, mixer or second clock between the two.
 5. **A heated zone** holds every part between the clock and the jack at one set point, in the lab and in flight.
 
-Each of these is one step of the tutorials in the sister board's README, with a picture for each:
+Each of these is one step of the tutorials in the sister board's README:
 [the method, the transmitter, and knowing when](https://github.com/gallicchio/DroneChirp-ECP5#how-it-works-three-tutorials).
+Each step there starts from the idea, with a short animation for someone who meets it for the first time (what a comb
+is, how two levels make a spectrum, a flip-flop, a phase-locked loop, a correlation), and then gives that board's numbers.
 They are worked at that board's 5 Gb/s, where a bit lasts 200 ps; here it lasts 267 ps, and the comb's period and
 spacing are the same. The picture is drawn by `tutorial/fig_overview.py` in that repository.
 
