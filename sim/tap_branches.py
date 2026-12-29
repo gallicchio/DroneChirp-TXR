@@ -37,6 +37,13 @@ as 1 k || 0.5 pF; MMCX test jacks open in flight (AL.TAP_FAR_PF); the sampler's 
 
     ~/.local/micromamba/envs/em/bin/python sim/tap_branches.py [--board ecp5|pod] [--geom FILE] [--tag T]
 Writes <board repo>/build/tap_branches<T>.json and its figure (ECP5 docs/images/ecp5/sim/, pod docs/images/sim/).
+
+Note of 2026-12-28 (the audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.5, finding 21; nothing in
+the code below was changed): the legs here are typed by hand (all taps at one node 2.2 mm from the flip-flop, the balun 0.5 mm on).  On the ECP5's routed copper the taps
+lie 2.6 to 5.5 mm from the flip-flop and the balun 5.6 mm further (docs/audit_2026-12-28/rf_em/clock_coupling/
+ff_legs.py): the drive into the balun is 0.15 dB lower at 1 GHz, 0.5 dB at 2 GHz and 1.0 dB at 3 GHz than this
+model's, and LOOP1 goes through two vias without plane holes where this model takes rule8 vias (finding 27).  The
+eyes were not rerun on the routed legs.
 """
 import argparse
 import copy

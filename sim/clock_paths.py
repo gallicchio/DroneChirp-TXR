@@ -20,6 +20,17 @@ Models (data sheets; what is assumed is marked):
 
     ~/.local/micromamba/envs/em/bin/python sim/clock_paths.py [--board PATH]
 Writes build/clock_paths.json and docs/images/sim/clock_paths.png.
+
+Notes of 2026-12-28 (the audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.5, findings 19 and 22;
+nothing in the code below was changed):
+- The driver's minimum here is 349 mV single-ended at 5 GHz (600 mV static times the one pole).  The ADCLK944 data
+  sheet's two guaranteed points give 465 mV at 5 GHz (datasheets/adclk944.pdf p.3 and Fig. 4): 2.5 dB more.  The
+  minimum-corner margins this script prints are with the lower figure.
+- No margin is printed for a leg that ends at an ADCLK944 (margin_db is null): the first fan-out's link to the second,
+  on which all three samplers hang, has the smallest of all (2.2 dB over 0.4 V p-p by this script's own voltages).
+- crosstalk() uses a microstrip rule.  Between two planes it overstates: for the monitor sampler's N leg beside
+  channel B's P leg on In2 (12.4 mm within 0.5 mm, least 0.22 mm at (73.7, 195.9) on the ECP5 board) it prints
+  -6.9 dB and 14.39 ps, where a stripline solve bounds the coupling at -20.7 dB and 2.9 ps.
 """
 import argparse
 import json

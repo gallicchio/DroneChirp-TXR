@@ -136,7 +136,12 @@ def _iso(f, table, extra_db=0.0):
 def sw_s5(f, on, p=None, temp=T_ZONE):
     """5-port S-matrix (F, 5, 5) of one ADRF5040 at its pins [RFC, RF1, RF2, RF3, RF4] with RF`on` selected.
     The isolations carry the phase of the on path plus 90 degrees (a coupling capacitance); their magnitudes are the
-    worst curves of the data sheet, whatever the pair."""
+    worst curves of the data sheet, whatever the pair.
+
+    The ADRF5040 was rev A's switch.  Since rev B (2026-11-23, docs/REVB.md) both boards carry the pSemi PE42540
+    (gen/bank.py), whose 5-port is sim/tx_path_12g.pe42540_s5; the as-laid path (sim/as_laid_rows.py,
+    sim/tx_path_12g.py) uses that one.  This function stands for this module's own rev A figures only (noted by the
+    audit of 2026-12-28, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md finding 16)."""
     p = p or SW
     onp = fit_on_path()
     s11, s21, s12, s22 = rp.s_params(_onpath_abcd(f, onp, temp))

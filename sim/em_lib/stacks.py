@@ -63,6 +63,10 @@ STACKS = {
         },
         eeff_outer=3.15, eeff_inner=4.40,
     ),
+    # (audit of 2026-12-28, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md finding 11) the thicknesses below
+    # are JLCPCB's own dialog's (the owner's screenshot, docs/images/jlc/jlc_8layer_JLC08161H-7628_2026-12-01.png).
+    # The cores' er is now stated by JLCPCB: 4.6 (jlcpcb.com/impedance, read 2026-12-28), 0.04 outside the
+    # 4.36 +-0.2 carried.  The models keep 4.36 (xsec.MATERIALS); In2/In5 eeff would be 4.50 for 4.38 (estimate)
     "JLC08161H-7628": dict(
         name="JLC08161H-7628", n_cu=8, total_mm=1.6028,
         source=("JLCPCB's impedance calculator via github.com/kornilovvp/jlcpcb-altium-stackup, "

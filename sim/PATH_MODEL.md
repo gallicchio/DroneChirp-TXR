@@ -1540,6 +1540,15 @@ fan-out check and item 6 are still open.
   - Pad-to-pad gap capacitance across the inductors is ruled out: it deepens 9.5-11 GHz.
   - Not explained: the EM peaks are 13 dB higher than the circuit's, and a broad floor rises from -80 dB at 6 GHz to
     -50 dB at 8.5-9.6 GHz (circuit -70 to -108). That is a bypass.
+    - **Note of 2026-12-28 (the ECP5's audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.2, findings 1 and 10; computed from the solves'
+      own files, no new solve): it is not a bypass.** One plain ladder fitted to three of the field solves at once
+      (built, ideal inductors, no stubs; `docs/audit_2026-12-28/rf_em/stub/fit_window.py`), with a capacitance across
+      every inductor as a free parameter, sets that capacitance to zero and has peaks of -29.9 dB at 9.91 GHz and
+      -31.6 dB at 10.34 GHz, against the solve's -29.7 dB at 9.92 and -29.5 dB at 10.37 GHz. The peaks are the two
+      equal 6.82 GHz stubs resonating with their nodes' pad capacitance (0.18 pF by the fit): the section's second
+      pass window. The circuit of this entry falls too fast above 9 GHz because its nodes (0.25 pF) and ends
+      (0.136 pF) are too large: fitted to the no-stubs solve they are 0.179 and 0.022 pF (`stub/fit_bypass.py`). What
+      stays unexplained is a residue near -55 dB at 8.5-9.5 GHz (the ladders are 3 to 17 dB below the solve there).
   - S2-1 holds regardless (11.9.5: at least 81 dB at 8-12 GHz on the ECP5 estimate).
 - **The diagnostic set (approved; queued):** build/em_runs/s2d_queue.sh, on the frozen copper
   build/s2d_ecp5_board_0715.kicad_pcb (the copper S2c's built run read, 55 vias), port 1, 12 GHz, E-field dumps at
@@ -2265,6 +2274,16 @@ static, coherent offset that the injection fold measures. No re-pin.
   - It isn't the pads: D2, with no pads, keeps a 16-36 dB excess.
   - With an ideal L (D1), the EM and circuit agree above 10.2 GHz but keep an 11-17 dB excess at 6-9.6 GHz. The
     SRF capacitance accounts for the agreement at the peaks; the floor below 9.6 GHz is the bypass.
+- **Note of 2026-12-28 (the ECP5's audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.2, finding 10; computed): the "excess" of this
+  table is measured against a circuit whose nodes are too capacitive, and the reading above does not hold.** That
+  counterpart gives each node 0.25 pF and each end 0.136 pF beside the line pieces; a ladder fitted to D5 itself (no
+  stubs) wants 0.179 pF and 0.022 pF and then follows D5 (solve / ladder -41.6 / -42.2 dB at 9 GHz, -54.2 / -54.5 at
+  9.5 GHz; `docs/audit_2026-12-28/rf_em/stub/fit_bypass.py`). With too much capacitance the counterpart's low-pass
+  corner is too low, and it is 11 to 40 dB deeper than the solve above 9 GHz even with no stubs: that gap is the
+  "12-36 dB". No capacitance across the inductors is needed (the fit sets it to zero), the two solves driven from
+  either end agree to -64...-72 dB (`stub/recip.py`), and the kept field map at 9.9 GHz shows nothing at the output
+  that has not come along the line (`figs/fig_field.py`). The rule below for job 3 (the field-solved two-port as the
+  nominal, |S21| + |B| on each drawn board) stays right as a bound: only its name, "bypass", is wrong.
 - What it means for S2-1 on the ECP5 board is for its bank_path, once the ECP5 board's EM columns exist (job 3).
   The section as built gives -57.5 dB at 6-8 GHz, -47.1 at 8-9.6 and -29.7 at the 9.9 / 10.4 GHz peaks, against
   the circuit's -83.6 / -67.7 / -40.2.
@@ -2364,6 +2383,19 @@ static, coherent offset that the injection fold measures. No re-pin.
   - It's local to each gap: line end to line end across the 0.38 mm between the pads, through the mask and the air
     just above. No GND copper can reach that without changing the footprint.
   - 90-degree exits wouldn't help either: the pads would still face each other across the same gap.
+  - **Note of 2026-12-28 (the ECP5's audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.2 and 3.8, findings 1, 9 and 10; computed).**
+    The septum changes nothing because nothing goes round the inductors: the -30 dB peaks are the section's second
+    pass window (the two 6.82 GHz stubs against their pads; the notes in 11.10.1 and 11.13.11), and removing the pads
+    removes the peaks (D2: -51...-45 dB there). So the two cures below would not act on a gap capacitance. (An
+    inference, not solved: a 0603 inductor would change the pads' capacitance to ground and so move the window.)
+    **And the section that all these runs solved is the planned copper**, with an unbroken ground pour between the
+    stubs. The routed ECP5 board has the same inductors and stubs, but four slow nets on F.Cu inside the stubs'
+    ground: DLY_SETMIN (1.9 mm beside TL203 at 0.32 mm, 1.1 mm beside TL204 at 0.24 mm), ADC_SP7 (1.6 mm beside TL204
+    at 0.32 mm), Net-(C509-Pad2) and Net-(D402-A) (1.4 and 0.65 mm beside TL201 at 0.20-0.24 mm). One stub alone was
+    solved both ways (`docs/audit_2026-12-28/rf_em/stub/em_one_stub.py`): TL204's zero is 0.9 % lower with the routed
+    copper round it (8.063 against 8.133 GHz), against the +-4 % that the laminate's Dk moves it. The whole section on
+    the routed copper is `stub/em_section.py`, queued on 2026-12-28 (`docs/audit_2026-12-28/rf_em/DONE.md` has its
+    state and, when it has run, its result).
 - **What would help, untested (not run; it needs an EM job of its own):**
   - a longer gap: a 0603 inductor (pads about 0.8 mm apart) or a part with its terminals at the ends;
   - or two inductors in series per element, which splits the bypass C between two gaps in series.
@@ -3018,6 +3050,28 @@ The F.Cu geometry of each jack is the six-layer one; the planes under it are eig
 | six layers, `gnss_ecp5_void_f` | for reference | | -24.6 / -22.5 | 0.80 / 1.27 / 0.29 | | |
 | `e8_gnss_v13_c` | GNSS, voids on In1-In3 and B only (In4-In6 0.2 mm off the hole) | | -10.9 / -10.6 | - / 0.24 / 2.15 | | **FAIL**: the void must go through all six inner layers |
 
+- **Note of 2026-12-28 on `e8_out_c` (the ECP5's audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.7, findings 28 and 29; computed unless
+  marked).**
+  - **The three elements of the table do not give the table's -22.2 dB.** 0.78 pF, 1.30 nH and 0.29 pF are the fit
+    over 0.1-12 GHz; as a circuit they give -16.2 dB at 1.875 GHz. Fitted over 0.4-2 GHz the solve is 0.564 pF,
+    1.190 nH and 0.166 pF, which give -22.26 dB (`docs/audit_2026-12-28/rf_em/launch_via/clc_scale.py`). Nothing
+    downstream uses the elements (output_match.py and tx_path_12g.py read the .s2p), and the .s2p does have
+    -22.20 dB at 1.87 GHz. The other rows' elements were not checked.
+  - **The margin is about 1.5 dB before tolerance, not 2.2.** The preset was solved with the prepreg's Dk as at 6 GHz
+    (4.30; 4.365 in the band): 0.33 dB. JLCPCB's page gives the cores Dk 4.6 where the model has 4.36: 0.45 dB.
+    Both: -21.5 dB; Dk +10 % on top: -19.6 dB (estimates, from the three in-band elements). Thickness +-10 % moves
+    it 0.14 dB. And in the preset's raw port data the two powers sum to 1.0074 at 1.875 GHz, an excess as large as
+    the reflected power itself (0.0060): the number carries a port error that only a new solve bounds.
+  - **The preset is not quite the routed ECP5 board's launch.** Its voids (1.896 mm on F, 2.195 mm below), the pin's
+    pads, the fence and the 7.72 mm feed are the board's within 0.005 mm (`launch_via/launch_geom.py`). Three things
+    are not in it: the six planes below In1 are cut away in a channel about 4 mm wide under the whole feed; In1, the
+    only plane under the line, is a bridge +-1.7 mm wide between two slots; and the line is 0.15 mm wide from the
+    pad's edge, where the preset's is 0.29 mm. Each takes capacitance from a launch that is capacitive, so the
+    as-laid reflection should be lower (estimate: -23.5 to -30 dB). In the whole path +-0.10 pF at the launch moves
+    the worst nominal S22 at the jack from -25.5 dB to -23.7 dB at most (`rows/sens_launch.py`): the -20 dB asked
+    holds either way. The launch as laid is `launch_via/launch_em.py`, queued on 2026-12-28
+    (`docs/audit_2026-12-28/rf_em/DONE.md`).
+
 - **The void depth, re-derived:** the planes below In3 carry as much of the pin's capacitance as those above it; with
   In4-In6 unvoided the jack is 2.1 pF and -10.9 dB at L1 (0.36 dB mismatch loss). gen/rf_launch.LAUNCH_R on every
   inner layer and B, as Layout agent 10 lays it (la10_p1: In1-In6 and B at 2.2 mm, F 1.9), is what passes.
@@ -3090,6 +3144,16 @@ The F.Cu geometry of each jack is the six-layer one; the planes under it are eig
   via passes it in a 0.325 mm clearance, so the via's stub couples into the In3-In4 and In4-In5 cavities that no
   ground via shorts). Planes 0.2 mm off the hole (0.325) as built, 0.425 where the via has a pad. Spec: -20 dB to
   6 GHz, -15 dB at 6-12 GHz (S1); the coordinator's -21 dB at 3.75 and 5 GHz. Worst of S11/S22, ports +-0.6 mm.
+- **Note of 2026-12-28 (the ECP5's audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.7, findings 27 and 30; the planes' edges read
+  from the routed board's filled zones): which of the table's rows the routed ECP5 board's vias are.** Of its 146
+  fast vias 82 are holed as rule8 asks (0.8 mm) and 20 at its floor (0.7 mm); 44 are at neither, and 14 of those are
+  on 5 Gb/s paths with the planes 0.33 to 0.42 mm from the axis: the eight of G0_MUX and G1_MUX (the GNSS samplers'
+  streams to the FPGA), four on the MMCX test lane TX2 and two on channel B's loop-back LOOP1. The eight are the
+  table's first row, "none (as built)": -12.5 dB at 5 GHz, -10.8 dB to 6 GHz; for TX2 and LOOP1 (a smaller via, pads
+  kept on the layers not joined) no row matches. No 8-layer solve exists either for the three F+In2+B branch vias on
+  the 5 GHz clock, the two TX0 vias at the launch bridge's edge, the 46 vias of 0.30 / 0.15 mm, or the ten whose
+  ground via is beyond 1.0 mm (to 1.75 mm). (`docs/audit_2026-12-28/rf_em/launch_via/via_audit.py`,
+  `via_predict.py`.)
 
   | case | holes | 3.75 GHz | 5 GHz | to 6 GHz | 6-12 GHz | L / C (nH / pF) | verdict |
   |---|---|---|---|---|---|---|---|

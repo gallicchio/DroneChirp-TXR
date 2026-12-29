@@ -39,6 +39,9 @@ SIGMA_CU = 5.8e7                         # S/m (the project's value, sim/filters
 # taken at 1 GHz; loss tangent 0.02 (the project's 7628 value; JLCPCB publishes none: 0.0168 in third-party tables of
 # its calculator).  Mask: JLCPCB's calculator, er 3.8, 1.2 mil (30.5 um) on the laminate and between traces, 0.6 mil
 # (15.2 um) over copper; tan d 0.02 (a guess, as everyone's).  Trapezoid: the etched face 0.7 mil (17.8 um) narrower.
+# (audit of 2026-12-28) JLCPCB's impedance page (jlcpcb.com/impedance, read 2026-12-28) gives one "core dielectric
+# constant", 4.6, for 7628 prepreg 4.4 and mask 3.8.  The 4.36 below is kept: every inner-line result was made with it
+# (DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md finding 11; docs/STACK_8LAYER_PLAN.md 1.4).
 MATERIALS = {
     "prepreg": dict(er=4.40, tand=0.020, f_ref=1e9),
     "core": dict(er=4.36, tand=0.020, f_ref=1e9),

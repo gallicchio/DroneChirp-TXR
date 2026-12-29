@@ -25,6 +25,13 @@ leg), or nothing was measured: mfg/make_release.py runs it on the board it relea
 by the same measurement (one tool, so the two cannot disagree).  The eps_eff figures are sim/rf_lines.py's
 (EEFF_OUTER, EEFF_INNER and their ranges).  The pair lists are per board (PAIRS_BY_BOARD, keyed by the repository's
 name); a board with none fails the gate.
+
+Note of 2026-12-28 (the audit, DroneChirp-ECP5 docs/audit_2026-12-28/rf_em/REPORT.md 3.5, finding 22; nothing in
+the code below was changed): on the ECP5's routed board this script gives the monitor sampler's clock pair +0.8 ps, and the copper walked leg by leg gives -3.4 to
+-3.7 ps (docs/audit_2026-12-28/rf_em/clock_coupling/legs_walk.py): the script follows the N leg to the pull-down's
+via and loses 0.70 mm of it.  The 4 ps limit still holds, by 0.3 to 0.6 ps.  And the "lane match" row is as good as
+the ratio of the outer and inner layers' permittivities is known: 8 ps for each 0.1 of either (the two lanes differ
+by 195.9 ps at the nominal constants, 167.6 to 231.8 ps over outer 3.00-3.30 and inner 4.20-4.70).
 """
 import argparse
 import json
