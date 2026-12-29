@@ -223,12 +223,14 @@ def start(S, lam_o, lam_n, rng, iters=200):
     return best_x
 
 
-def measure(x, band, fb):
-    """Line powers out to ALIASES fb: in band, notches, edges, and after the filter."""
+def measure(x, band, fb, lines=1):
+    """Line powers out to ALIASES fb: in band, notches, edges, and after the filter.
+    lines=2 takes the odd lines only: a pattern followed by its own inverse (sim/patterns_antiperiodic) has no
+    others, and the even ones would count as lines of zero power.  The default, every line, is as before."""
     lo, hi, _ = BANDS[band]
     n = len(x)
     X = np.fft.fft(x)
-    k = np.arange(1, (ALIASES + 1) * n)
+    k = np.arange(1, (ALIASES + 1) * n, lines)
     f = k * fb / n
     p = 2 * np.abs(X[k % n]) ** 2 / n ** 2 * shape2(f, fb)
     base = np.minimum(k % n, n - k % n) * fb / n                 # the baseband line each one copies

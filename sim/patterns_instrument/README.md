@@ -74,6 +74,51 @@ docs/research/JACOBS_2026_REQUIREMENTS.md asks for (H1). CHORD's have 5.12 µs.
 
 ![telescope-weighted](../../docs/images/patterns_instrument/telescope_weighted.png)
 
+## What the files are now (2026-12-28)
+
+From the audit's topic one-bit (DroneChirp-ECP5 `docs/audit_2026-12-28/onebit/`, `instrument_files_check.py` ->
+`results/instrument_files_check.json`). Computed, nothing measured: `sim/pattern_inst.py` `measure()` on each shipped
+file, at the telescope's digitiser, with the rows as they are modelled today (row D is D-7, 200-1500 MHz).
+
+| file | Gb/s | bits | period | CHORD's anti-alias filter | power per line (effective fraction) | aliased into the band | worst line | L2 / L5 notch | which stored design it is |
+|---|---|---|---|---|---|---|---|---|---|
+| `CHIME_3g75.txt` | 3.75 | 9,600 | 2.56 µs | - | 0.682 | -49.4 dB | -32.6 dB at 403.5 MHz | - | the stored design CHIME/telescope_weighted, lambda_o 1000.0, kicks 99 |
+| `CHIME_5g.txt` | 5 | 12,800 | 2.56 µs | - | 0.716 | -51.8 dB | -34.7 dB at 787.5 MHz | - | the stored design CHIME@5g, lambda_o 1000.0, kicks 427 |
+| `CHORD_3g75.txt` | 3.75 | 19,200 | 5.12 µs | as modelled | 0.481 | -69.5 dB | -46.1 dB at 1496 MHz | -23.4 / -23.2 | the stored design CHORD/telescope_weighted, lambda_o 100.0, kicks 17 |
+| `CHORD_5g.txt` | 5 | 25,600 | 5.12 µs | as modelled | 0.500 | -68.8 dB | -44.8 dB at 1490 MHz | -24.7 / -25.3 | the stored design CHORD@5g, lambda_o 0.0, kicks 54 |
+| `CHORD_6g.txt` | 6 | 30,720 | 5.12 µs | as modelled | 0.572 | -74.8 dB | -54.8 dB at 1487 MHz | -29.8 / -29.3 | none: a design for the row of before 2026-11-25 |
+| `CHORD_10g.txt` | 10 | 51,200 | 5.12 µs | as modelled | 0.627 | -77.6 dB | -58.4 dB at 1492 MHz | -33.8 / -33.8 | none: a design for the row of before 2026-11-25 |
+| `CHORD_3g75_LFCV-1450.txt` | 3.75 | 19,200 | 5.12 µs | as modelled | 0.502 | -69.7 dB | -45.3 dB at 1497 MHz | -25.5 / -26.2 | none: a design for the row of before 2026-11-25 |
+| `CHORD_5g_LFCV-1450.txt` | 5 | 25,600 | 5.12 µs | as modelled | 0.540 | -69.5 dB | -45.7 dB at 1485 MHz | -28.2 / -28.0 | none: a design for the row of before 2026-11-25 |
+| `CHORD-noAA_3g75.txt` | 3.75 | 19,200 | 5.12 µs | none (the worst case) | 0.496 | -56.9 dB | -39.0 dB at 1494 MHz | -25.4 / -26.7 | none: a design for the row of before 2026-11-25 |
+| `CHORD-noAA_3g75_LFCV-1450.txt` | 3.75 | 19,200 | 5.12 µs | none (the worst case) | 0.496 | -56.9 dB | -39.0 dB at 1494 MHz | -25.4 / -26.7 | none: a design for the row of before 2026-11-25 |
+| `CHORD-noAA_6g.txt` | 6 | 30,720 | 5.12 µs | none (the worst case) | 0.560 | -56.8 dB | -38.3 dB at 1457 MHz | -28.8 / -30.0 | none: a design for the row of before 2026-11-25 |
+| `CHORD-noAA_6g_LFCV-1450.txt` | 6 | 30,720 | 5.12 µs | none (the worst case) | 0.560 | -56.8 dB | -38.3 dB at 1457 MHz | -28.8 / -30.0 | none: a design for the row of before 2026-11-25 |
+
+- **Four files are stored designs, to the last digit:** the two of CHIME and `CHORD_3g75.txt`, `CHORD_5g.txt`. The
+  stored entries are in DroneChirp-TXR's `build/pattern_inst.json` and `build/pattern_inst_rate_*.json`.
+- **`CHORD_5g.txt` and `CHORD_3g75.txt` were written again on 2026-11-25 at 14:00 and 13:45,** for row D-7 and the
+  notches' new rule, after the text below. Where the sections below give -61.2 dB and -34.1 dB for `CHORD_5g.txt`,
+  and -61.5 dB and -33.7 dB with notches of -25.9 / -26.3 dB for `CHORD_3g75.txt`, they describe earlier candidates.
+  The numbers in this table are the files'.
+- **The other eight files are the rate study's,** made for row D-5 on 2026-11-24 and 25. The tables below give them
+  on that row, and stand as that study's record. On today's row D they measure as in this table: the row's own
+  filter now does most of the work. The `_LFCV-1450` files are measured on the row as it is, which has that
+  low-pass in it; none is added a second time.
+- **The two shipped CHORD files give up line power for three more notches.** Against the older
+  `CHORD_5g_LFCV-1450.txt`, `CHORD_5g.txt` has 0.3 dB less power per line and L2 and L5 notches 3 dB shallower. It
+  has notches at L1, B1 and G1, just above CHORD's band where row D stops little: -23.8, -24.7 and -24.8 dB, where
+  the older file has -6 dB (the audit's `ob.py`; `measure()` here lists L2 and L5 only). `CHORD_3g75.txt` likewise:
+  -23.8, -23.2 and -23.0 dB against -6 dB.
+- **`CHORD-noAA_3g75.txt` and `CHORD-noAA_3g75_LFCV-1450.txt` are the same file, bit for bit,** and so are the two
+  `CHORD-noAA_6g` files. Both stored designs have lambda_o 0, where the extra low-pass does not enter the search.
+- **A notch depth here is** the mean power of the lines within 12 MHz of the carrier, over the mean power of the
+  used in-band lines (`pattern_inst.py` `measure()`). **The worst line** is named by its radio frequency; for CHIME
+  `measure()` gives the frequency after the digitiser (396.5 and 12.5 MHz).
+- **Only `CHORD_5g.txt` and `CHIME_5g.txt` are for DroneChirp-ECP5's 5 Gb/s.** Neither has the form of a pattern
+  followed by its inverse (`sim/patterns_antiperiodic/` has the row patterns of that form; none was designed for a
+  telescope's channel grid).
+
 ## Results
 
 At the telescope's digitiser:
@@ -181,9 +226,11 @@ pattern_inst.py was rerun for CHORD at 3.75 Gb/s on it (the D-5 version is kept 
 
 **CHORD at 5 Gb/s on D-6, for DroneChirp-ECP5** (2026-11-25; `CHORD_5g.txt` now holds this design, and the D-5 one is
 in build/pattern_inst_rate_CHORD.json):
-- 25,600 bits; -61.2 dB aliased into the band; worst line -34.1 dB at 1479 MHz;
-- power per line 0.541, +0.4 dB against 3.75 Gb/s;
-- L2/L5 -28 dB.
+- 25,600 bits; **-68.8 dB aliased into the band; worst line -44.8 dB at 1490 MHz;**
+- **power per line 0.500, +0.2 dB against 3.75 Gb/s** (`CHORD_3g75.txt`: 0.481);
+- **L2 -24.7 dB, L5 -25.3 dB.**
+- (Corrected on 2026-12-28 to the file as shipped, which was written on 2026-11-25 at 14:00; see "What the files
+  are now". This paragraph said -61.2 dB, -34.1 dB at 1479 MHz, 0.541 and -28 dB, of an earlier candidate.)
 - Copied to ~/pcbs/DroneChirp-ECP5/sim/patterns_instrument/.
 
 
