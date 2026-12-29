@@ -205,6 +205,8 @@
    "tools/sch_tree.sh",
    "home=DroneChirp-ECP5: it hard-codes the ECP5's tree, the sibling-pod link and before_rp12 (Schematic agent 4, 2026-12-01)"
   ],
+  ["home", "docs/audit_2026-12-28/*", "home=DroneChirp-ECP5: the audit of 2026-12-28 (the shared design, checked on the ECP5's routed board); one copy, the pod links to it"],
+  ["home", "tutorial/*", "home=DroneChirp-ECP5: the README tutorials' figure scripts; one copy, the pod's README links to the tutorials"],
   [
    "home",
    "docs/HANDOFF_AUDIT.md",

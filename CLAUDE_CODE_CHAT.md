@@ -13270,3 +13270,14 @@ It answered a question about DroneChirp-ECP5's solder-mask cure, which is now on
   with `tools/parity_check.py --push`. The pod's copies were the same as that repository's before, so nothing of the pod's own was written over.
 - **Its proof on this board** (`python3 mfg/gate_proofs.py mask_dams`, 159 s, 1 GiB): the opening of J1.38 made 0.075 mm wider leaves 0.035 mm, and the gate stops and names it. 0 of 15 gates are without a valid proof.
 - **RC3.2 is untouched** (no file of `mfg/release` changed) and passes the check as before: 0.120 mm and 0.110 mm. `tools/parity_check.py` now passes, for the first time since the two new documents.
+
+## 2026-12-28 18:29 - Owner prompt (typed to the session that had been Happy B-Field Day's, renamed `bell-DroneChirp`; Claude Fable 5.2)
+> Switch gears now.  Push on the DtoneChirp designs as much you you can until around 2pm pacific time tomorrow. Do simulations and optimizations and checks of all assumptions, from the conceptual level, through the circuit and component choices, down to the layout and 3D electromagnetic simulation. Make sure that the way the circuit accomplishes is goal is clear in the README.md. I'll use three tutorials in the README.md and things linked from it in a presentation to quantum physicists and radio astronomers interested in the problem that this solves, along with building interesting electronics for radio astronomy and quantum physics in general. This is especially true of the diagrams, so make those clear and presentation quality.
+
+Read as: work on both DroneChirp boards until about 14:00 on 2026-12-29, which lifts the hold of 2026-12-26 for work, not for orders. Nothing is ordered or bought, and the releases in `mfg/release` stay as they are. The response follows when the work is done.
+
+## 2026-12-28 18:37 - Owner prompt (typed to `bell-DroneChirp` while it worked)
+> I want to use the diagrams to walk people through the method in general, and how this PCB is optimized to implement it in particular.
+
+So the README's tutorial has two layers: the method as such, then how this board is built to carry it out, each step with a diagram made for a lecture hall.
+

@@ -39,6 +39,30 @@ filters, the band switches) show as bare pads.*
 *RC3's cover: two printed PETG shells with foam inside close over the heated zone. Capped ports let the test points
 and the programming header be reached with the cover on ([mech/README.md](mech/README.md)).*
 
+## How it works
+
+![The pod in one picture: the Brain-1's FPGA, the transmit flip-flop, filters, the clock, the GNSS flip-flop, the heated zone](docs/images/tutorial/overview.png)
+
+**The FPGA decides which bit. One clock decides when.**
+
+1. **The pattern** sits in the FPGA's memory on the Brain-1: 6,000 bits, played round and round at 3.75 Gb/s. A
+   waveform that repeats exactly every 1.6 µs has power only at multiples of 625 kHz, so the pod radiates a comb of
+   exact lines, all at once. The bits are chosen so that the lines in the wanted band are equal and the error lies
+   outside it.
+2. **A flip-flop** on the pod takes each bit again on an edge of a 3.750 GHz clock, which a synthesizer makes from the
+   drone's GPS-steered oscillator (30 x 125 MHz). From here on the signal's timing is the clock's, not the FPGA's.
+3. **One of four filter rows** keeps the band a telescope wants and removes the copies that a one-bit signal has near
+   the bit rate and its multiples.
+4. **A second flip-flop of the same kind, on the same clock edges,** samples the sky's navigation satellites in one
+   bit. A faint copy of the transmit bits goes into that same sampler. One stream of samples then gives both the time
+   by the satellites and the moment the pattern left, with no cable, mixer or second clock between the two.
+5. **A heated zone** holds every part between the clock and the jack at one set point, in the lab and in flight.
+
+Each of these is one step of the tutorials in the sister board's README, with a picture for each:
+[the method, the transmitter, and knowing when](https://github.com/gallicchio/DroneChirp-ECP5#how-it-works-three-tutorials).
+They are worked at that board's 5 Gb/s, where a bit lasts 200 ps; here it lasts 267 ps, and the comb's period and
+spacing are the same. The picture is drawn by `tutorial/fig_overview.py` in that repository.
+
 ## Specifications
 
 Every number is a simulation or an estimate. No board has been built, so the measured column is empty.
