@@ -375,13 +375,15 @@ def write_bom(lines, path):
 # whatever drc.json lay in hardware/checks/, and added a line to the notes.)  Each passes on exit status 0 and its last
 # line goes into the release notes.  "board": before anything is written into mfg/release/.  "gerbers": on the Gerbers
 # just plotted, before they are zipped (<gerbers> is their folder).  "notes": on the order notes just written.  Not here: tools/sch_check.py, which rewrites the
-# netlist (run it with tools/sch_gates.sh before a release); tools/parity_check.py and sim/pair_skew.py --gate have
+# netlist (run it with tools/sch_gates.sh before a release; netlist_fresh fails if that was not done); tools/parity_check.py and sim/pair_skew.py --gate have
 # their own functions above and below.
 GATES = [
     ("pcb_check", "board", ["tools/pcb_check.py"],
      "KiCad's DRC at every severity with schematic parity, run now: no violation, unconnected item or parity item, no "
      "copper pad without a net, the board on its sheet"),
     ("label_check", "board", ["tools/label_check.py"], "every RF jack's two silkscreen lines printed, by its own jack"),
+    ("netlist_fresh", "board", ["tools/netlist_fresh.py"],
+     "the netlist file that the checks and the simulations read is the schematic's own, exported again now"),
     ("net_check", "board", ["tools/net_check.py"], "every signal path walked end to end in the netlist, no one-pin net"),
     ("pin_audit", "board", ["tools/pin_audit.py", "tools/pin_audit_config.py"],
      "every supply pin's rail inside its data-sheet range, pair polarity, rails joined, diodes"),

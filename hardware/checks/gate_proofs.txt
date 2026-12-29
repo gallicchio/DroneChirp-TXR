@@ -1,4 +1,4 @@
-Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-26 16:01:40)
+Release gate proofs for DroneChirp-TXR (mfg/gate_proofs.py; updated 2026-12-29 09:10:09)
 Each gate: its control on an unbroken scratch copy must pass; one planted fault must fail it, by name.
 
 == pcb_check: PROVED
@@ -27,6 +27,19 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    names it: FAIL: J201: its line 1, 'OUT A -17dBm', is not printed on the board
    restored: md5 matches the original; control again exit 0
 
+== netlist_fresh: PROVED
+   command:  python3 tools/netlist_fresh.py
+   checker:  tools/netlist_fresh.py md5 40a7466ffe2433c5e79084716a4b7449; no config
+   when:     2026-12-29 09:08:41; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 1 s: netlist_fresh: hardware/checks/netlist.net, 995 components and 662 nets: the schematic's own
+   fault:    U101's value LTC6957-1 in the netlist file made LTC6957-1-OLD: the file is not the schematic's
+   file:     hardware/checks/netlist.net
+   change:   (comp (ref "U101") (value "LTC6957-1") -> (value "LTC6957-1-OLD")
+   broken:   exit 1, 1 s: netlist_fresh: hardware/checks/netlist.net, 995 components and 662 nets: NOT THE SCHEMATIC'S, 1 differences: run tools/sch_check.py, then the audits again
+   names it: component U101: value 'LTC6957-1-OLD' -> 'LTC6957-1'
+   context:  netlist_fresh: hardware/checks/netlist.net, 995 components and 662 nets: NOT THE SCHEMATIC'S, 1 differences: run tools/sch_check.py, then the audits again
+   restored: md5 matches the original; control again exit 0
+
 == net_check: PROVED
    command:  python3 tools/net_check.py
    checker:  tools/net_check.py md5 84432f2bb141c164ef159ab53e5b8f5e; no config
@@ -42,14 +55,14 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
 
 == pin_audit: PROVED
    command:  python3 tools/pin_audit.py tools/pin_audit_config.py
-   checker:  tools/pin_audit.py md5 322456423d2a917cda80afbbac7865bb; tools/pin_audit_config.py md5 aee9ee0767e6755be4bc9d0352931bcf
-   when:     2026-12-18 08:32:41; board hardware/DroneChirp-TXR.kicad_pcb md5 20138fa784f407a031dec5df69910537
+   checker:  tools/pin_audit.py md5 322456423d2a917cda80afbbac7865bb; tools/pin_audit_config.py md5 b14b861eb3e82531682915b72dca7229
+   when:     2026-12-29 09:08:44; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
    control:  exit 0, 4 s: RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)
-   fault:    U102 (LMX2572) pin 7, VccDIG (3.0-3.5 V by its data sheet), moved from +3V3_PLL onto +5V (4.468-5.5 V) in the netlist
+   fault:    U102 (LMX2572) pin 7, VccDIG (3.0-3.5 V by its data sheet), moved from +3V3_PLL onto +5V (4.35-5.5 V) in the netlist
    file:     hardware/checks/netlist.net
    change:   (node (ref "U102") (pin "7") ...) moved out of (net (name "+3V3_PLL")) into (net (name "+5V"))
    broken:   exit 1, 4 s: RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)
-   names it: FAIL U102    LMX2572          7    VccDIG       +5V                          3.0..3.5 V on a 4.468..5.5 V rail; DroneChirp-TXR/datasheets/txt/lmx2572.txt:390 "VCC Supply voltage 3 3.3 3.5 V" (6.5 EC; the ROC table has no supply row); pin DroneChirp-TXR/datasheets/txt/lmx2572.txt:315 "VccDIG 7 Supply"
+   names it: FAIL U102    LMX2572          7    VccDIG       +5V                          3.0..3.5 V on a 4.35..5.5 V rail; DroneChirp-TXR/datasheets/txt/lmx2572.txt:390 "VCC Supply voltage 3 3.3 3.5 V" (6.5 EC; the ROC table has no supply row); pin DroneChirp-TXR/datasheets/txt/lmx2572.txt:315 "VccDIG 7 Supply"
    context:  RESULT: FAIL (as built: 1 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)
    restored: md5 matches the original; control again exit 0
 
@@ -189,14 +202,14 @@ Each gate: its control on an unbroken scratch copy must pass; one planted fault 
    restored: md5 matches the original; control again exit 0
 
 == pair_skew: PROVED
-   command:  python3 sim/pair_skew.py --board hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out build/PAIR_SKEW.json --gate
-   checker:  sim/pair_skew.py md5 600e6f112f6041c4f5ed0284aeeea3d2; no config
-   when:     2026-12-25 16:12:07; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
-   control:  exit 0, 19 s: wrote build/PAIR_SKEW.json
+   command:  python3 sim/pair_skew.py --board /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/gp_fresh/DroneChirp-TXR/hardware/DroneChirp-TXR.kicad_pcb --name DroneChirp-TXR --out /home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/DroneChirp-TXR/build/gp_fresh/DroneChirp-TXR/build/PAIR_SKEW.json --gate
+   checker:  sim/pair_skew.py md5 c61142369999070074c27669b3f18580; no config
+   when:     2026-12-29 09:09:10; board hardware/DroneChirp-TXR.kicad_pcb md5 a66364d76c1b31091885fb3f4e812636
+   control:  exit 0, 12 s: wrote build/PAIR_SKEW.json
    fault:    the P leg of 'TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)' made 1.81 mm longer: its longest segment on /Signal: clock, retiming, output chains/CLK_Q0P (In2.Cu, 16.82 mm) bent 4 mm out at its middle
    file:     hardware/DroneChirp-TXR.kicad_pcb
    change:   line 252414: (segment (start 53.2623 76.3495) (end 36.4377 76.3495) ...) replaced by (start 53.2623 76.3495) (end 44.85 72.3495) and (start 44.85 72.3495) (end 36.4377 76.3495), width 0.15, layer In2.Cu, (net "/Signal: clock, retiming, output chains/CLK_Q0P")
-   broken:   exit 1, 37 s: wrote build/PAIR_SKEW.json
+   broken:   exit 1, 18 s: wrote build/PAIR_SKEW.json
    names it: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK)       P  287.5 ps ({'F.Cu': 5.1, 'B.Cu': 6.21, 'In2.Cu': 27.93}, 3 vias)  N  275.5 ps ({'F.Cu': 5.19, 'B.Cu': 4.7, 'In2.Cu': 27.42}, 3 vias)  skew  +12.0 ps [+11.7, +12.3]  limit 5.3 FAIL; diff -0.09 dB, CM/diff 0.07  uncoupled P 27.4 mm (longest 18.9), N 25.4 mm (longest 18.1)
    context:  26 pairs and sums measured; 2 over the limit or not followed: TX clock, lane 0 (ADCLK944 Q0 to U201 CLK); lane match (data minus clock at the flip-flops, lane to lane)
    restored: md5 matches the original; control again exit 0

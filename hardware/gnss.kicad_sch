@@ -9546,7 +9546,7 @@
 		(instances (project "DroneChirp-TXR" (path "/b40f91e9-316a-8ef9-d4f1-2acc37b56c03/b0e701c3-d78d-cc0d-71ad-37e0a5f08152" (reference "#PWR") (unit 1)))))
 	(text "3.2 V: the antenna's supply" (exclude_from_sim no) (at 104.1400 462.2800 0) (effects (font (size 1.27 1.27) (italic yes)) (justify left bottom)) (uuid "13fd568a-b615-07ea-863c-146abae1aa74"))
 	(text "1160-1615 MHz" (exclude_from_sim no) (at 36.8300 382.2700 0) (effects (font (size 1.27 1.27) (italic yes)) (justify left bottom)) (uuid "53bb7b9c-f063-67ff-538b-6a6c1fb2f8da"))
-	(text_box "WHY A SPLITTER ON THE BOARD\nThe drone's own RTK receiver needs the\nsame antenna.  Splitting here saves a box\nand two cables, and the delay between the\ntwo branches is copper that never moves." (exclude_from_sim no) (at 228.6000 373.3800 0) (size 87.6300 22.8600)
+	(text_box "WHY A SPLITTER ON THE BOARD\nThe drone's own RTK receiver needs the\nsame antenna.  Splitting here saves a box\nand two cables, and the delay between the\ntwo branches is short, fixed copper." (exclude_from_sim no) (at 228.6000 373.3800 0) (size 87.6300 22.8600)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 219 234 254 1)) (effects (font (size 2.30 2.30)) (justify left top)) (uuid "1068a71c-2cf5-14da-be0f-a17756c1a98f"))
 	(text_box "TWO-STAGE WILKINSON\nIt halves the power, 3 dB, with 0.8 dB of\nloss at most, and keeps each output from\nhearing the other (26 dB, computed).  That\nmatters: outside its band the SAW filter\nbehind C701 reflects everything.  Two\nstages reach from 1160 to 1615 MHz, all\nbands of the RTK receiver." (exclude_from_sim no) (at 228.6000 400.0500 0) (size 87.6300 34.2900)

@@ -28,6 +28,7 @@ Each fault is chosen from the board's own data, so the tool runs unchanged on bo
                 in the drc.json the gate writes must name the net;
   label_check   one line of the first RF jack in gen/silk.py's LABELS whose line is its own is taken off the board's
                 silkscreen text;
+  netlist_fresh (2026-12-29) one fitted IC of the netlist file gets another part number, as if the sheets had been edited after it;
   net_check     the second hop of the first path in tools/net_check_config.PATHS that crosses from one part to
                 another is moved onto GND in the netlist; the path must read BROKEN;
   pin_audit     the first IC supply pin on a 3.3 V-class rail in tools/pin_audit_config.RAILS is moved onto a rail
@@ -483,6 +484,24 @@ def move_node(text, ref, pin, to):
     if not tgt:
         raise RuntimeError("no net %s in the netlist" % to)
     return t[:tgt.end()] + nodetext + t[tgt.end():], left
+
+
+def fault_netlist_fresh(copy, ov, ctx):
+    path = os.path.join("hardware", "checks", "netlist.net")
+    text = open(os.path.join(copy, path), encoding="utf-8").read()
+    for m in re.finditer(r'\(comp\s+\(ref "(U\d+)"\)\s+\(value "([^"]+)"\)', text):
+        ref, value = m.groups()
+        if ov.get("ref") in (None, ref):
+            break
+    else:
+        raise RuntimeError("no IC in the netlist")
+    new = text[:m.start(2)] + value + "-OLD" + text[m.end(2):]
+
+    def named(out):
+        return [l for l in out.splitlines() if "component %s: value" % ref in l], \
+               [l for l in out.splitlines() if l.startswith("netlist_fresh")]
+    return dict(file=path, new=new, named=named, fault="%s's value %s in the netlist file made %s-OLD: the file is not the schematic's" % (ref, value, value),
+                change='(comp (ref "%s") (value "%s") -> (value "%s-OLD")' % (ref, value, value))
 
 
 def fault_net_check(copy, ov, ctx):
@@ -943,7 +962,7 @@ def fault_pair_skew(copy, ov, ctx):
     raise RuntimeError("no pair of sim/pair_skew.PAIRS_BY_BOARD with a routed P leg")
 
 
-FAULTS = {"pcb_check": fault_pcb_check, "label_check": fault_label_check, "net_check": fault_net_check,
+FAULTS = {"netlist_fresh": fault_netlist_fresh, "pcb_check": fault_pcb_check, "label_check": fault_label_check, "net_check": fault_net_check,
           "pin_audit": fault_pin_audit, "doc_check": fault_doc_check, "detour_check": fault_detour_check,
           "launch_check": fault_launch_check, "pair_skew": fault_pair_skew, "paste_check": fault_paste_check,
           "order_notes": fault_order_notes, "stock_check": fault_stock_check, "lands_check": fault_lands_check,

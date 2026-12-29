@@ -593,7 +593,7 @@ def antenna(L, x0, y0, w, h_):
         boxes = [
             ("why", "WHY A SPLITTER ON THE BOARD",
              "The drone's own RTK receiver needs the same antenna.  Splitting here saves a box and two cables, and the delay "
-             "between the two branches is copper that never moves."),
+             "between the two branches is short, fixed copper."),
             ("part", "TWO-STAGE WILKINSON",
              "It halves the power, 3 dB, with 0.8 dB of loss at most, and keeps each output from hearing the other (26 dB, "
              "computed).  That matters: outside its band the SAW filter behind C701 reflects everything.  Two stages reach "

@@ -11,6 +11,7 @@ M=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd); cd $M
 N=$(python3 -c "import sys; sys.path.insert(0, 'gen'); import board_info as BI; print(BI.NAME)")
 mkdir -p build
 python3 gen/schematic.py | grep -v '^  note moved' | tail -${GEN_TAIL:-16} || true
+python3 tools/fields_in_step.py --write | tail -1        # the parts as ordered: the generator draws gen/parts.PARTS
 python3 tools/sch_check.py | tail -4
 python3 tools/netlist_same.py ${BASE_NET:-} | tail -12
 python3 tools/pin_audit.py tools/pin_audit_config.py > build/pin_audit_sch.out 2>&1; tail -1 build/pin_audit_sch.out
