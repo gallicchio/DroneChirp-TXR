@@ -99,7 +99,7 @@ Every number is a simulation or an estimate. No board has been built, so the mea
 
 | | Target | Simulated (where it comes from) | Measured |
 |---|---|---|---|
-| Bands, two channels | 10 MHz to 1.875 GHz | A 10-350, B 200-1100, C 650-1875, D 200-1500 MHz (`sim/integrated_filters/`) | TBD |
+| Bands, two channels | 10 MHz to 1.875 GHz | A 10-350, B 200-1100, C 650-1875, D 200-1500 MHz, its last 50 MHz 3 to 6 dB weaker (`sim/integrated_filters/`) | TBD |
 | Output at the jack | none set | -16.7 dBm typical; attenuator 0-31.75 dB in 0.25 dB steps (`sim/budget.py`) | TBD |
 | Emission above the band, 3.7-12 GHz | 40 dB below the in-band level | at least 66.7 dB below, worst of 300 boards, on bank A's EM-solved copper of 2026-11-26, which RC3 keeps unchanged (RC3_PLAN D8; [PATH_MODEL](sim/PATH_MODEL.md) 11.12) | TBD |
 | Chirp time against the GNSS samples, lab to flight | 4.6 ps, a gate that ranks layouts | **Computed without the four side jacks inside the zone; with them it is 12.2 ps worst even in foam sleeves, at the campaign rule's set point ([THERMAL](docs/THERMAL.md) 17, 2026-12-29).** simulated on the release candidate as laid, 2026-12-17: 2.19 ps nominal, 2.53 ps worst ([DETAILS](docs/DETAILS.md), "Timing drift"); the campaign's seven air temperatures, -20 to +40 C, give 0.82 to 2.07 ps. The planned board of 2026-12-10 had read 3.36 and 4.15 ps | TBD |

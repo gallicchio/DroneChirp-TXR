@@ -409,7 +409,7 @@ def output(ch, x0, y0, w, h):
 def reference(x0, y0, w, h):
     fr = F.frame(x0, y0, w, h, "REFERENCE IN", "the GPSDO's 125 MHz -> 6 dB pad -> straight on to the PLL")
     y = y0 + 27.94
-    j = part("SMA", "J101", x0 + 12.7, y, value="10-200 MHz: square, or sine +6 to +16 dBm", mirror="y",
+    j = part("SMA", "J101", x0 + 12.7, y, value="10-200 MHz: square, or sine +6 to +13 dBm", mirror="y",
              ref_at=(x0 + 7.62, y - 5.08), val_at=(x0 + 7.62, y - 10.16))
     gnd(*j.pin("2"))
     s = j.pin("1")

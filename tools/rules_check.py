@@ -211,7 +211,7 @@ def dump_board(src, dst):
             if sh == pcbnew.SHAPE_T_CIRCLE and ln != "Edge.Cuts":
                 c = d.GetCenter()
                 if ln.endswith((".Cu", ".Mask")):
-                    out["circles"].append([ln, round(mm(c.x) - ox, 3), round(mm(c.y) - oy, 3), round(mm(d.GetRadius()), 3), bool(d.IsFilled()) if hasattr(d, "IsFilled") else True, ref])
+                    out["circles"].append([ln, round(mm(c.x) - ox, 3), round(mm(c.y) - oy, 3), round(mm(d.GetRadius()), 3), bool(d.IsFilled()) if hasattr(d, "IsFilled") else False, ref])
             elif ln == "Edge.Cuts":
                 s, e = d.GetStart(), d.GetEnd()
                 rec = {"t": int(sh), "a": [round(mm(s.x) - ox, 3), round(mm(s.y) - oy, 3)], "b": [round(mm(e.x) - ox, 3), round(mm(e.y) - oy, 3)]}

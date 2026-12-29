@@ -116,7 +116,7 @@ def shields(L, x0, y):
     pins = []
     x = x0
     for k in range(2):
-        f = part(key("FRAME"), "SH%d%02d" % (h, k + 1), x + 3.81, y, value="GNSS %d can %s" % (L + 1, "in" if k == 0 else "out"),
+        f = part(key("FRAME"), "SH%d%02d" % (h, k + 1), x + 3.81, y, value="GNSS %d can %s" % (L, "in" if k == 0 else "out"),
                  fsize=1.0, ref_at=(x, y - 5.08), val_at=(x, y - 3.81))
         pins.append(f.pin(pn("FRAME", "GND")))
         x += 19.05
@@ -134,7 +134,7 @@ def lane(L, y0):
     n = lambda s: "G%d_%s" % (L, s)
     ch = "AB"[L]
     y = y0 + YL
-    F.frame(FX, y0, WL, FH, "GNSS LANE %d, beside channel %s" % (L + 1, ch),
+    F.frame(FX, y0, WL, FH, "GNSS LANE %d, beside channel %s" % (L, ch),
             "splitter -> filter and amplify x 4 -> one-bit sampler on the transmit clock -> receive switch -> FPGA")
     # --- from the splitter: the DC block ------------------------------------------------------------------------------
     xj = FX + 5.08
@@ -377,7 +377,7 @@ def lane(L, y0):
              "straight, without a crossing.  The FPGA's receiver turns the lane's sign back (RXPOLARITY)."),
             ("why", "WHY EVERY PULL-UP HAS ITS CAPACITOR",
              "The sampler ends D, D-bar and the clock in 50 ohm to its VT pins, and Q and Q-bar in 49.9 ohm to its supply: "
-             "the signals' return currents flow there.  A capacitor within a millimetre closes each loop."),
+             "the signals' return currents flow there.  At each output a capacitor within 2 mm closes the loop."),
         ], weights=[1.0, 1.0, 1.0], size=TXT)
         F.whys(FX + 3.81, y + 41.91, wb, [
             ("level", "LEVELS",

@@ -355,7 +355,7 @@ UNIT = {"1": 3, "2": 1, "3": 2, "4": 4}
 def build(S):
     U.begin(S, ref_base=500)
     F.head("Heat: hold the timing parts at one temperature", "Eight thermometers, four heaters, and a cut-off that needs no firmware.")
-    F.frame(15.24, 27.94, 320.04, 80.01, "FOUR THERMOMETERS FOR THE LOOPS", "one in each heater's middle; any of them can cut all heat", tx=44.45)
+    F.frame(15.24, 27.94, 320.04, 80.01, "FOUR THERMOMETERS FOR THE LOOPS", "one in the area each heater warms; any of them can cut all heat", tx=44.45)
     F.frame(337.82, 27.94, 241.3, 80.01, "FOUR WHERE NO LOOP LOOKS", "")
     fl = F.frame(15.24, 110.49, 378.46, 261.62, "FOUR HEATERS", "set point -> gate -> smooth voltage -> steady current -> heat", tx=8.89)
     fr = F.frame(396.24, 110.49, 182.88, 261.62, "THE CUT", "THERM_N low -> both feeds open")
@@ -407,7 +407,8 @@ def boxes(fl, fr):
          "The TPS22975N counts 0.5 V as low, and in the controller's loader THERM_N may stand at 0.46 V.  Halved it is 0.23 V: off for certain.  "
          "Armed it is 1.6 V, and on needs 1.2."),
         ("part", "WHY FOUR LOOPS",
-         "Wind cools one side of the zone more than the other.  Four thermometers and four heaters can answer that; one could only hold the average."),
+         "The heat is more than one transistor should carry.  Each group's five resistors are spread out, so the zone warms evenly, and four "
+         "thermometers show where the wind cools it."),
         ("part", "TMP117 AND TMP1075",
          "The TMP117 is good to 0.1 C and steers.  The TMP1075, cheaper, only reports: both filter banks and the two ends outside the zone."),
     ], size=2.0)

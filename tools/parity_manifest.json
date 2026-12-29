@@ -447,6 +447,11 @@
    "the schematic's section frames and its boxes (why, part, level, take care): one look on both boards"
   ],
   [
+   "shared",
+   "gen/jack_coat.py",
+   "ink over the coaxial jacks' own lines under their grounded bases: the same jacks on both boards"
+  ],
+  [
    "forked",
    "gen/*",
    "each board's generator (the ECP5 board forked the pod's)"

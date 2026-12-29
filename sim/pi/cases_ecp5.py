@@ -83,7 +83,7 @@ def cases(root):
                                  (sh, "2" if rail not in ("+3V3_DLY", "+2V5_SMP") else "1"), 0.05, sh + " shunt")],
                         sinks=sinks))
     # (S3b) fault_a: the limiter's maximum current on the rail's path (SIMULATION_PLAN 5: 40 C at it): U1311's 31.6 k
-    # ILIM 3.0-4.0 A, U1304's 18.7 k 4.6-5.8 A (gen/sch_power.py)
+    # ILIM 2.9-3.8 A, U1304's 18.7 k 4.6-5.8 A (gen/sch_power.py)
     out.append(dict(rail="+5V_HEAT", v=5.0, limit_pct=3.0, precision=False, fault_a=4.0, nets=["ISNS_HEAT", "+5V_HEAT"],
                     source=("U1311", ["1", "8"]), lumped=[(("R1344", "2"), ("R1344", "1"), 0.02, "R1344 shunt")],
                     sinks=[(r, ["2"], HEATER_A, "heater string " + r) for r in ("R511", "R522", "R533", "R547")]))

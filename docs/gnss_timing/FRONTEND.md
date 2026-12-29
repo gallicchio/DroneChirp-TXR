@@ -257,13 +257,13 @@ resistors' 6.83 mV settled on 72 mV of noise; the range is over the four band pa
 |---|---|---|
 | as designed: one pole of 130 ps | 0.05-0.15 ps (section 1.5 says 0.04-0.07 for one pattern: reproduced, 0.040) | 0.03-0.10 ps |
 | lane 0 as routed | 0.12-0.19 ps (lines of 21 and 27 mm) | 0.12-0.25 ps (21 and 22 mm) |
-| lane 1 as routed | 0.21-0.32 ps (60 and 36 mm) | 0.50-0.77 ps (92 and 141 mm) |
-| the same with the fit of item 2 | 0.11-0.21 ps | 0.10-0.23 and 0.40-0.71 ps |
+| lane 1 as routed | 0.21-0.32 ps (60 and 36 mm) | 0.20-0.37 ps (44 and 41 mm; until 2026-12-29 0.50-0.77 ps, 92 and 141 mm) |
+| the same with the fit of item 2 | 0.11-0.21 ps | 0.10-0.23 and 0.16-0.33 ps |
 
 - **Why.** The node between the 330 ohm and the 1.8 kohm resistors was designed as a point with 0.3 pF on it. As
-  routed it is a track of 21-60 mm here and 21-141 mm on the ECP5 (`layout_gnss.txt`): 3-8 pF and 4-20 pF. The edge
+  routed it is a track of 21-60 mm here and 21-44 mm on the ECP5 (`layout_gnss.txt`): 3-8 pF and 4-7 pF. The edge
   that reaches the sampler is slower and smaller, 0.01-0.07 of sigma rms in place of 0.06-0.09.
-- **The lines as lumped capacitance** give the scale only: the ECP5's lane 1 lines are 0.6-1.0 ns long.
+- **The lines as lumped capacitance** give the scale only: the ECP5's lane 1 lines are 0.3 ns long.
 - **It matters little to the budget,** which takes 0.1 ps against a bound of 3.8 ps without the fold. It matters to
   the claim.
 

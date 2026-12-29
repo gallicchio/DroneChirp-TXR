@@ -48,7 +48,7 @@ def cases(root):
     lmk = _load_ma(b, "LMK1D1204")
     # (2026-12-09, DECISIONS "The audit's phase 2") each ADL5904 at its operating input, from the data sheet (Rev. B):
     # 3.5 mA quiescent with no signal (p.7), rising with input level (p.16, Figure 40, its +85 C curve): U203/U303 at
-    # about -18 dBm 4.5 mA, U106 at REF IN's +16 dBm top (-7.6 dBm at the detector) 5.5 mA, U107 at the bit clock's
+    # about -18 dBm 4.5 mA, U106 at +16 dBm into REF IN, 3 dB over its label (-7.6 dBm at the detector) 5.5 mA, U107 at the bit clock's
     # -1.6 dBm top 6.5 mA (sim/budget.py section 7 takes the same figures)
     adl = {"U106": 0.0055, "U107": 0.0065, "U203": 0.0045, "U303": 0.0045}
     pe = 0.00015

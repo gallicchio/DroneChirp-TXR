@@ -661,7 +661,7 @@ def levels(x0, y0, w, h):
          "the detector then checks the sum.  All three are recorded with every flight."),
         ("why", "WHY NOT THE MICROCONTROLLER'S OWN CONVERTER",
          "Its 12 bits step by 0.022 dB.  The ADS112C04 steps by 0.0017 dB, has its own reference (5 ppm/C typical), "
-         "and stands in the heated zone beside its flip-flop."),
+         "and stands in the heated zone, like its flip-flop."),
         ("part", "A RATIO, NOT A VOLTAGE",
          "Thermistor and a 200 k thin-film resistor carry the same 10.9 uA, and the converter compares the two: the supply falls out.  "
          "1.2 mK a step.  The 2.5 V is halved by two equal resistors, one of them at the flip-flop's own pin."),
@@ -922,7 +922,7 @@ def temperatures(x0, y0, w, h):
         F.at_node(x + 13.97, y + 27.94, "%s   %s" % (where, adr), size=1.4)
     F.foot(fr, [
         ("part", "TMP1075",
-         "Good to 1 C.  Its address pins, tied to ground, SDA or SCL, give each its own address.  Eight more stand on the heat sheet."),
+         "Good to 1 C.  Its address pins, tied to ground, SDA or SCL, give each its own address.  Four more stand on the heat sheet, beside four TMP117."),
     ], size=TXT)
 
 

@@ -82,7 +82,7 @@ def KEEP(ref):
 # ---- the connector labels (docs/HARNESS.md "Connector labels" has each one's source) -----------------------------------
 # ref: (line 1: what it is, and IN / OUT / TP; line 2: the limit to respect).  R/O: a test point, read only (probe it,
 # never drive it).  The limits: RF OUT, the 10 dB pad's shunt by the jack (62.5 mW: +20 dBm) and the PE43711's 0 V DC;
-# REF IN, RC2.1: the 6 dB pad and the LTC6957-1's 0.2-2 Vpp; RC3 (no squarer): 10-200 MHz, square or sine +6 to +16 dBm;
+# REF IN, RC2.1: the 6 dB pad and the LTC6957-1's 0.2-2 Vpp; RC3 (no squarer): 10-200 MHz, square or sine +6 to +13 dBm;
 # PPS IN, the ESD part's 5 V continuous;
 # GNSS IN, LNA4's 0 dBm absolute maximum 43 dB of gain in, and no antenna bias (the 33 pF); TRIG OUT, the 74LVC1G17's
 # 50 mA through 33 ohm.
@@ -118,7 +118,7 @@ R10_LABELS = {
 }
 import rev as _rev_labels
 if _rev_labels.RC3:      # (RC3: no squarer, so REF IN is the LMX2572's OSCin through the bypass links; docs/HARNESS.md)
-    LABELS["J101"] = ("REF IN 10-200MHz", "SQR, SINE +6..+16dBm")
+    LABELS["J101"] = ("REF IN 10-200MHz", "SQR, SINE +6..+13dBm")
 # where the board can be read with the cover on (mech/cover.scad), both faces, in the board's frame (mm): the cover's
 # two shells close over y 24.3-144.0, so the jack end (y 144.0 on, past the jack-end wall) and the tongue
 import outline as _O_vis   # (agent 15, RC3 phase B: the cover's shells move with the zone, outline.gy)
@@ -1504,4 +1504,6 @@ def tidy_silk(board, out=print):
         out("silk: (SILK_FIX) of the hidden, %d had room only nearer another part than their own; %d placed within "
             "%.1f mm of owned (no spot owned outright); %d mounting holes' references hidden" % (
                 not_own, slack, REF_SLACK, holes))
+    import jack_coat                                # (2026-12-29) ink over the jacks' own lines under their grounded bases
+    jack_coat.coat(board, out)
     return placed, hidden, trimmed

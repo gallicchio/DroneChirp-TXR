@@ -13388,3 +13388,15 @@ Both boards' schematics are drawn again, every sheet, after the manner of GPSDO-
 - **The queue of field solves ended at 11:03 with nothing waiting.** Of its runs, one mesh check was skipped (what it needed had not passed). Two late results were not in the report and are now (`docs/audit_2026-12-28/rf_em/DONE.md` section 8): filling the slots in the planes changes the output jack's reflection by 0.00 dB, and a ground via moved nearer to a via without plane holes changes nothing (-12.5 dB at 5 GHz), so only the holes help. The sentence that said the slots run got no cores was wrong and is corrected.
 - **Final checks, both boards:** netlist the sheets' own, net check 275 of 275 and 170 of 170, pin audit PASS, documents 0 stale, the tutorials' 72 sentences and 64 pictures 0 wrong, talk 39 entries complete, shared files identical, board files unchanged since before the redraw. DRC with parity 0 on both at 09:26. **Not passing: the ECP5's release gate for the heated zone**, as found by the audit; it waits on the owner's choice of set point.
 - Not pushed: what was committed after 07:12 (the schematics among it). Nothing ordered; no copper and no release file changed.
+
+## Prompt (2026-12-29 12:33 PST, typed by Jason)
+
+> Go through all of the comments in the schematics. Fix any problems with the schematic or PCB and fix any inconsistencies between the schematic, PCB, and comments and README.md.
+
+**Read as:** every text on the sheets of both boards (boxes and small notes) is held against the netlist, the routed board, the data sheets and the README; what a comment admits to be wrong with the circuit or the copper (R1012 beside its line, for one) is now to be mended in the schematic and the PCB, not only described. This is the owner's word for copper changes, which were held back until now. Ordering stays his; `mfg/release/` is rebuilt only if the gates allow it.
+
+### Question while this work ran (2026-12-29, about 12:40 PST, typed by Jason)
+
+> Why does it not go all the way to 1500 MHz when CHORD does? CHORD is our primary target.
+
+**Read as:** why row D is 6 dB down at 1500 MHz, and what to do about it: from the design's records and a simulation, not from memory.

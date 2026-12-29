@@ -5810,7 +5810,7 @@
 	(symbol (lib_id "DroneChirp:Conn_Coaxial") (at 27.9400 55.8800 0) (mirror y) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "e5345ba9-fcd4-d9d2-83cd-053453943f82")
 		(property "Reference" "J101" (at 22.8600 50.8000 0) (effects (font (size 1.27 1.27)) (justify right top)))
-		(property "Value" "10-200 MHz: square, or sine +6 to +16 dBm" (at 22.8600 45.7200 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "10-200 MHz: square, or sine +6 to +13 dBm" (at 22.8600 45.7200 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
 		(property "Footprint" "DroneChirp:SMA_BWSMA-KWE-Z001" (at 27.9400 55.8800 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 27.9400 55.8800 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 27.9400 55.8800 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))

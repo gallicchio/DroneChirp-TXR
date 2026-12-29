@@ -517,7 +517,7 @@ PARTS = {
     # ---- the GNSS shield cans and their clips (round seven's audit): their one pin is a ground land, mechanical ----
     **{v: {'1': gnd('GND (land)', 'mechanical: a shield ' + w + ' tied to ground, no supply (gen/footprints.shield_can; '
                     'Harwin S03-15100300 / S0911-46R drawings)')}
-       for v, w in (('GNSS 1 can in', 'can'), ('GNSS 1 can out', 'can'), ('GNSS 2 can in', 'can'), ('GNSS 2 can out', 'can'),
+       for v, w in (('GNSS 0 can in', 'can'), ('GNSS 0 can out', 'can'), ('GNSS 1 can in', 'can'), ('GNSS 1 can out', 'can'),
                     ('S0911-46R', 'clip'))},
     # ---- round seven (2026-11-25, docs/TELEMETRY.md): the telemetry parts ----
     'SN65LVDS2': {       # TI SN65LVDS2DBVR, SOT-23-5 (U105, REF_MON's receiver), at VIO

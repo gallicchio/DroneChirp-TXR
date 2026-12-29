@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-12-29T09:22:13")
+		(date "2026-12-29T13:12:59")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -8166,7 +8166,7 @@
 		)
 		(comp
 			(ref "J101")
-			(value "10-200 MHz: square, or sine +6 to +16 dBm")
+			(value "10-200 MHz: square, or sine +6 to +13 dBm")
 			(footprint "DroneChirp:SMA_BWSMA-KWE-Z001")
 			(fields
 				(field
@@ -63348,7 +63348,7 @@
 		)
 		(comp
 			(ref "SH701")
-			(value "GNSS 1 can in")
+			(value "GNSS 0 can in")
 			(footprint "DroneChirp:Harwin_S03-15100300_Ring0.6mm")
 			(fields
 				(field
@@ -63397,7 +63397,7 @@
 		)
 		(comp
 			(ref "SH702")
-			(value "GNSS 1 can out")
+			(value "GNSS 0 can out")
 			(footprint "DroneChirp:Harwin_S03-15100300_Ring0.6mm")
 			(fields
 				(field
@@ -64106,7 +64106,7 @@
 		)
 		(comp
 			(ref "SH801")
-			(value "GNSS 2 can in")
+			(value "GNSS 1 can in")
 			(footprint "DroneChirp:Harwin_S03-15100300_Ring0.6mm")
 			(fields
 				(field
@@ -64155,7 +64155,7 @@
 		)
 		(comp
 			(ref "SH802")
-			(value "GNSS 2 can out")
+			(value "GNSS 1 can out")
 			(footprint "DroneChirp:Harwin_S03-15100300_Ring0.6mm")
 			(fields
 				(field

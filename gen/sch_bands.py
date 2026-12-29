@@ -75,10 +75,11 @@ def boxes(ch, fr):
             ("part", "ROW B, 200-1100 MHz: HYDROGEN FAR AWAY",
              "Intensity mapping: CHIME, HIRAX, MeerKAT UHF.  2.4 dB lost; 40.6 dB off from 1300 to 3700 MHz."),
             ("part", "ROW C, 650-1875 MHz: THE 21 cm LINE",
-             "DSA-2000, MeerKAT L, ASKAP, FAST.  4.3 dB lost.  The satellites' band at 1559-1610 MHz lies inside it and is taken out: 22.7 dB, where "
-             "25 were asked."),
+             "DSA-2000, MeerKAT L, ASKAP, FAST.  4.3 dB lost.  The satellites' band at 1559-1610 MHz lies inside it and is taken out: 50 dB "
+             "at its lower edge, 22.7 dB at its upper one, where 25 were asked."),
             ("part", "ROW D, 200-1500 MHz: WIDE",
-             "CHORD and arrays up to 1.5 GHz.  3.1 dB lost; 22 dB off the satellites' band, and the pattern itself is made with a hole there."),
+             "CHORD, 300-1500 MHz, and arrays like it.  3.1 dB lost.  The satellites' band begins 59 MHz above CHORD's edge and must be 22 dB down, so the "
+             "last 50 MHz are already 3 to 6 dB weaker."),
             ("why", "WHY A SWITCH AT BOTH ENDS",
              "A filter that is not in use must hang on neither end, or its reflections would ripple the level.  The PE42540 closes the "
              "ends it does not use in 50 ohm."),
