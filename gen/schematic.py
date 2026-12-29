@@ -281,7 +281,8 @@ def draw():
          "differences are times."),
         ("part", "HOW IT IS DRAWN",
          "A dashed frame is one section; the line after its name is the signal's way through it.  A name in an arrow's outline leaves for another "
-         "sheet.  A red cross: the part is not fitted.  gen/schematic.py makes the drawings."),
+         "sheet.  A red cross: the part is not fitted.  The boxes say what a circuit is for; what has no code yet stands in README.md.  "
+         "gen/schematic.py makes the drawings."),
     ], size=1.7)
     F.whys(20.32, yf + h1 + 3.81, 430.53, [
         ("why", "BLUE: WHY", "The reason a section is there, or is made this way."),

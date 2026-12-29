@@ -359,7 +359,7 @@
 	(text_box "ONE CLOCK FOR ALL\n125 MHz comes in on the signal sheet and is made 3.75 GHz there.  What is sent and what\nthe satellites say are both timed by it, so their differences are times."
 		(exclude_from_sim no)
 		(at 297.18 328.93 0)
-		(size 134.62 13.97)
+		(size 134.62 17.78)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -376,27 +376,6 @@
 			(justify left top)
 		)
 		(uuid "0c4ce839-6b79-55e9-f2ea-fc11d8880746")
-	)
-	(text_box "GREEN: A LEVEL\nWhat you should measure, or what was simulated."
-		(exclude_from_sim no)
-		(at 236.22 346.71 0)
-		(size 104.14 8.89)
-		(margins 0.9525 0.9525 0.9525 0.9525)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(fill
-			(type color)
-			(color 225 243 225 1)
-		)
-		(effects
-			(font
-				(size 1.7 1.7)
-			)
-			(justify left top)
-		)
-		(uuid "0f30a5ed-0802-d3e1-f7e0-73fcf335c2eb")
 	)
 	(text_box "SHAPES\nOne of four filters a channel: only the telescope's band goes\nout."
 		(exclude_from_sim no)
@@ -419,9 +398,9 @@
 		)
 		(uuid "23f6863c-7d3b-b4fd-0275-be8aad12e8b6")
 	)
-	(text_box "BLUE: WHY\nThe reason a section is there, or is made this way."
+	(text_box "YELLOW: THE PART, THE CHOICE\nWhat was chosen, its values, what it can do."
 		(exclude_from_sim no)
-		(at 20.32 346.71 0)
+		(at 128.27 350.52 0)
 		(size 104.14 8.89)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
@@ -430,7 +409,7 @@
 		)
 		(fill
 			(type color)
-			(color 219 234 254 1)
+			(color 255 243 205 1)
 		)
 		(effects
 			(font
@@ -438,12 +417,12 @@
 			)
 			(justify left top)
 		)
-		(uuid "478425c6-fd0b-9fe1-017f-43a6d28b9e4e")
+		(uuid "3334d870-cdc1-5df2-112c-5c2c68997d2d")
 	)
 	(text_box "FOLLOW ONE BIT\nControl: it comes from the Brain-1's FPGA on TX0.  Signal: a flip-flop lets it go on the\nclock's edge.  Bands: a filter turns bits into a smooth wave.  Signal again: stubs, level,\noutput jack."
 		(exclude_from_sim no)
 		(at 158.75 328.93 0)
-		(size 134.62 13.97)
+		(size 134.62 17.78)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -461,10 +440,31 @@
 		)
 		(uuid "5c3eff2b-9ed4-8ade-c87e-fab5ae316fd2")
 	)
+	(text_box "GREEN: A LEVEL\nWhat you should measure, or what was simulated."
+		(exclude_from_sim no)
+		(at 236.22 350.52 0)
+		(size 104.14 8.89)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 225 243 225 1)
+		)
+		(effects
+			(font
+				(size 1.7 1.7)
+			)
+			(justify left top)
+		)
+		(uuid "5dc329a7-375a-d68a-5070-c71342c7b957")
+	)
 	(text_box "WHAT THE BOARD DOES\nA drone carries it through a telescope's beam.  It sends a pattern whose every line is\nknown, and it knows when each bit left.  What the telescope receives, divided by what was\nsent, is the telescope itself."
 		(exclude_from_sim no)
 		(at 20.32 328.93 0)
-		(size 134.62 13.97)
+		(size 134.62 17.78)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -482,9 +482,9 @@
 		)
 		(uuid "759e9d77-84af-9aeb-d9f2-5a21891bd21a")
 	)
-	(text_box "PINK: TAKE CARE\nWhat has gone wrong before, or could."
+	(text_box "BLUE: WHY\nThe reason a section is there, or is made this way."
 		(exclude_from_sim no)
-		(at 344.17 346.71 0)
+		(at 20.32 350.52 0)
 		(size 104.14 8.89)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
@@ -493,7 +493,7 @@
 		)
 		(fill
 			(type color)
-			(color 255 221 221 1)
+			(color 219 234 254 1)
 		)
 		(effects
 			(font
@@ -501,7 +501,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "90d232b8-d48d-6418-962c-c302ae450105")
+		(uuid "7c6ec536-dcfb-a44c-7b43-25c648c5c211")
 	)
 	(text_box "LISTENS\nTwo satellite antennas,\nsampled on the same\nclock: where the board\nwas, and when.  In\nbetween, the way back\nfor our own bits: the\nloopback, by which the\nFPGA finds the middle of\nthe data eye."
 		(exclude_from_sim no)
@@ -524,10 +524,10 @@
 		)
 		(uuid "9d8e08f8-b5cf-03f5-dcd1-a5fe145a0a2b")
 	)
-	(text_box "HOW IT IS DRAWN\nA dashed frame is one section; the line after its name is the signal's way through it.  A\nname in an arrow's outline leaves for another sheet.  A red cross: the part is not fitted.\ngen/schematic.py makes the drawings."
+	(text_box "HOW IT IS DRAWN\nA dashed frame is one section; the line after its name is the signal's way through it.  A\nname in an arrow's outline leaves for another sheet.  A red cross: the part is not fitted.\nThe boxes say what a circuit is for; what has no code yet stands in README.md.\ngen/schematic.py makes the drawings."
 		(exclude_from_sim no)
 		(at 435.61 328.93 0)
-		(size 134.62 13.97)
+		(size 134.62 17.78)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -544,27 +544,6 @@
 			(justify left top)
 		)
 		(uuid "a427a0c5-8910-7f34-e66f-73cd205028b4")
-	)
-	(text_box "YELLOW: THE PART, THE CHOICE\nWhat was chosen, its values, what it can do."
-		(exclude_from_sim no)
-		(at 128.27 346.71 0)
-		(size 104.14 8.89)
-		(margins 0.9525 0.9525 0.9525 0.9525)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(fill
-			(type color)
-			(color 255 243 205 1)
-		)
-		(effects
-			(font
-				(size 1.7 1.7)
-			)
-			(justify left top)
-		)
-		(uuid "b59ca6b2-3e59-15a8-3005-1dc94f199a1d")
 	)
 	(text_box "KEEPS HOUSE\nThe plug to the\nBrain-1, the power,\nand a small\nprocessor that sets\nclock, level, filter\nand heat and holds\nthe transmitter\nsilent until it is\ntold.  It meters\nevery rail, and\nbrings the pulse per\nsecond, the\nautopilot's words\nand the weather."
 		(exclude_from_sim no)
@@ -586,6 +565,27 @@
 			(justify left top)
 		)
 		(uuid "c38a9335-fe6c-4ee4-2340-ea4778ab1298")
+	)
+	(text_box "PINK: TAKE CARE\nWhat has gone wrong before, or could."
+		(exclude_from_sim no)
+		(at 344.17 350.52 0)
+		(size 104.14 8.89)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 255 221 221 1)
+		)
+		(effects
+			(font
+				(size 1.7 1.7)
+			)
+			(justify left top)
+		)
+		(uuid "c5b8c941-b793-388c-3fa8-4f4ebfb534a6")
 	)
 	(text_box "HOLDS STILL\nThe parts that time the bits\nstay at the temperature of\ntheir calibration."
 		(exclude_from_sim no)

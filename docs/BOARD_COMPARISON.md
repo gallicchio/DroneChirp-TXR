@@ -74,7 +74,7 @@ shipping included.
 | GNSS samplers | 2 lanes | 2 lanes |
 | GNSS recording | the Brain-1's microSD (boot card + a recording partition), via a Linux daemon | a hinged microSD (Hirose DM3CS-SF): 5.7 h at the default rate on a 128 GB card; the place for an eMMC, not fitted |
 | default recording | L1/E1 window, both antennas, 6.25 MB/s | the same files (docs/RECORDING_FORMAT.md) |
-| F9P link | two Qwiic I2C buses (TCA4307), both TIMEPULSEs | the same |
+| F9P link | two Qwiic I2C buses (TCA9511A), both TIMEPULSEs | the same |
 | flight controller | MAVLink on the Cube's TELEM2 (Pixhawk GH-6) | the same (docs/MAVLINK.md) |
 | drone harness | 9 connectors: SMA (REF in, 2 RF out, 2 GNSS in), MMCX TRIG OUT, 3 x GH-6 | **identical** (parity check: 0 differences) |
 | power input | through the Brain-1: 4.5-18 V (2S-4S only) | 7-26 V (2S-6S) on an XT30, or USB-C on the bench |

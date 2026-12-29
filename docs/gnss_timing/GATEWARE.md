@@ -66,7 +66,7 @@ it has to beat. The precision is set by multipath, the troposphere and the anten
 | I6 what the bits contain | the L1 group 1559-1606 MHz: channels L1/E1, B1I, G1 (2.1); the tri-band lane is Appendix A | 2 |
 | I7 the injection | **the fold**: 6000 counters a lane, BRAM, read out each second (1 s: K - K_tx, polarity, gain, sub-bit TDC); a three-lag tracker every 10 ms; a correlator for long patterns | 1.5 |
 | I8 PPS | `S_PPS` (S6, FPGA pin P3; RC2.1: S13, L5) stays the GPSDO's PPS; **a second tagger on S11 (pin L4)** for the ZED-F9P's TIMEPULSE, sharing the P2C_CLK MMCM's BUFIO/BUFR region | 4.2, 6 |
-| I9 ZED-F9P data | **each F9P's Qwiic I2C port**, never its UARTs and no USB: two buses, each through a TCA4307 hot-swap buffer on the pod (F9P A on S13/S15, F9P B on S16/S14, SDA/SCL; RC2.1: S7/S14, S6/S15; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md item 12). The gateware needs two I2C masters on those pins: not written yet | 6 |
+| I9 ZED-F9P data | **each F9P's Qwiic I2C port**, never its UARTs and no USB: two buses, each through a TCA9511A hot-swap buffer on the pod (F9P A on S13/S15, F9P B on S16/S14, SDA/SCL; RC2.1: S7/S14, S6/S15; docs/INTERFACES.md rows 33-36, docs/TELEMETRY.md item 12). The gateware needs two I2C masters on those pins: not written yet, and they must free a stuck bus themselves (nine SCL clocks): the TCA9511A does not | 6 |
 | I10 logged telemetry | the pod's registers at 4 Hz with the data, plus the Zynq's XADC die temperature | 4.2 |
 | I11 per-board constants | carried in the session file; the data product applies them | 4.1 |
 
@@ -995,7 +995,7 @@ F9P a bus of its own instead.
 
 | | Qwiic I2C (the link) |
 |---|---|
-| Wiring on the pod (RC3, netlist rc3_9) | two buses, one a F9P, each through a TI TCA4307 hot-swap buffer at VIO: F9P A's JST-GH J901 through U903 to S13 (SDA, FPGA pin L5) and S15 (SCL, R7); F9P B's J902 through U906 to S16 (SDA, P6) and S14 (SCL, P5). (RC2.1: A on S7/N5 and S14/P5, B on S6/P3 and S15/R7.) Each buffer's EN follows its cable's 3.3 V, so an unpowered F9P is never back-fed. Not the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU) |
+| Wiring on the pod (RC3, netlist rc3_9) | two buses, one a F9P, each through a TI TCA9511A hot-swap buffer at VIO (the TCA4307 until RC3.2): F9P A's JST-GH J901 through U903 to S13 (SDA, FPGA pin L5) and S15 (SCL, R7); F9P B's J902 through U906 to S16 (SDA, P6) and S14 (SCL, P5). (RC2.1: A on S7/N5 and S14/P5, B on S6/P3 and S15/R7.) Each buffer's EN follows its cable's 3.3 V, so an unpowered F9P is never back-fed. Not the SYZYGY bus (`/dev/i2c-1`: SmartVIO, the pod's pMCU) |
 | Addresses | both F9Ps stay at their default 0x42, each on its own bus; nothing is written to their flash |
 | Rate | 100 kHz on each bus (about 8 kB/s): RXM-RAWX is about 1.9 kB an epoch with 50-60 signals, 2 kB/s at 1 Hz; 5 Hz needs 400 kHz |
 | In the gateware | two I2C masters, open drain, on those four pins (the F9P may stretch the clock): **not written yet**. Polled at 10-20 Hz, under the F9P's 1.5 s I2C timeout |
