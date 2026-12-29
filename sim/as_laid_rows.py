@@ -697,7 +697,10 @@ def main():
     ap.add_argument("--mc", type=int, default=200)
     ap.add_argument("--pads", choices=("em", "design"), default="em",
                     help="em: S1b's openEMS pad capacitance (use_em_pads); design: C_NODE / 2 an 0402 pad")
-    ap.add_argument("--board", default=os.path.join(ROOT, "hardware", "DroneChirp-TXR.kicad_pcb"))
+    board = os.path.join(ROOT, "hardware", "DroneChirp-TXR.kicad_pcb")
+    if not os.path.exists(board):   # this file is shared: in DroneChirp-ECP5 the board is that repository's own
+        board = os.path.join(ROOT, "hardware", os.path.basename(ROOT) + ".kicad_pcb")
+    ap.add_argument("--board", default=board)
     ap.add_argument("--rows-file", default=ROWS_FILE, help="the rows' values (default: tools/make_rows_revb.py's)")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--copy", default=None, help="(S4) the working copy of --board (default build/as_laid_board."
@@ -712,6 +715,16 @@ def main():
         use_built_line()
     if a.pads == "em":
         use_em_pads()
+    # (audit of 2026-12-28, rf_em) the stub section's inductors follow the board here too, as in sim/tx_path_12g.py:
+    # Ends.tail takes the stubs' lengths off the board but the inductors from FB.STUB_PARTS, so a run on the ECP5
+    # board's copper had the pod's 1.3 / 2.2 nH between its own 5 Gb/s stubs.  The pod's board: nothing changes.
+    try:
+        which = stub_set_of(a.board)
+    except ValueError as e:
+        which = None
+        print("as_laid_rows: %s; the stub section's inductors stay the %s set" % (e, STUBS["set"]), flush=True)
+    if which and which != STUBS["set"]:
+        use_stub_parts(which)
     global COPY
     if a.copy:
         COPY = os.path.abspath(a.copy)
@@ -731,6 +744,8 @@ def main():
                note=__doc__.split("\n\n")[0],
                line=dict(LINE), pads=dict(PADS),
                ends={ch: e.geometry() for ch, e in ends.items()}, rows={})
+    if STUBS["set"] != "pod":                       # the pod's output keeps its keys
+        out["stubs"] = dict(STUBS)
     for row in BK.ORDER:
         entry = {}
         for ch in ("A", "B"):

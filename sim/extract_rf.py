@@ -6,10 +6,10 @@ because a router may rewrite the original while this runs) with tools/sexp.py, s
 every path is laid by plan (gen/routes.rf_lines_by_plan); the shunt parts' connections are the router's, so they can
 change from build to build: re-run this after every build.
 
-For each channel (A, B) and band (high, low, L, broad) it walks the copper:
+For each channel (A, B) and row (A-D since rev B; high, low, L, broad before it) it walks the copper:
 
     flip-flop Q (pin 11) / Q-bar (pin 10) -> the feed and loopback junctions -> the 10 nF blocks -> balun pins 3 / 5
-    balun pin 1 -> SW1 (U?06) RFC ... the band's throw -> its jog -> the row's ladder -> the jog -> SW2 (U?07) throw
+    balun pin 1 -> SW1 (U?06) RFC ... the row's throw -> its jog -> the row's ladder -> the jog -> SW2 (U?07) throw
     ... SW2 RFC -> LS1 ... LS5 with the four printed stubs between them -> the 470 ohm tap -> PE43711 (U?04) RF1/RF2
     -> the 0 ohm amplifier bypass -> the 10 dB pad -> the ESD diode -> the SMA's centre pin
 
@@ -52,6 +52,8 @@ import rf_lines  # noqa: E402
 
 BUILD = os.path.join(ROOT, "build")
 SRC = os.path.join(ROOT, "hardware", "DroneChirp-TXR.kicad_pcb")
+if not os.path.exists(SRC):         # this file is shared: in DroneChirp-ECP5 the board is that repository's own
+    SRC = os.path.join(ROOT, "hardware", os.path.basename(ROOT) + ".kicad_pcb")
 COPY = os.path.join(BUILD, "rf_extract_board.kicad_pcb")
 OUT = os.path.join(BUILD, "rf_extract.json")
 TOL = 0.002                         # mm: two copper ends this close are one point
@@ -59,6 +61,29 @@ REACH = 2.0                         # mm: a ground fill further than this from a
 CH_REF = {"A": "2", "B": "3"}
 BAND_OF = {"hb": "hband", "lb": "lowband", "lband": "lband", "bb": "broad"}
 SW_PORT = {"23": 1, "20": 2, "11": 3, "8": 4}             # ADRF5040 pins: RF1 23, RF2 20, RF3 11, RF4 8; RFC 3
+
+
+def sw_pins():
+    """(the SP4Ts' RFC pin, {throw pin: RF number}).  Rev B (2026-11-23) changed the switch to the PE42540, whose pins
+    gen/bank.py holds (SW_RFC 13; SW_THROWS RF1 18, RF2 7, RF3 23, RF4 2).  A gen/bank.py without them is the
+    ADRF5040's board: RFC 3 and SW_PORT, as before.  (Audit of 2026-12-28, rf_em finding 2: main() still asked for the
+    ADRF5040's pin 3, which is a ground pin of the PE42540, and stopped with "walk from ('T201', '1') stuck".)"""
+    rfc = getattr(BK, "SW_RFC", None)
+    if rfc is None:
+        return "3", SW_PORT
+    return rfc, {pin: int(name[2:]) for name, pin in BK.SW_THROWS.items()}
+
+
+def inline_through(bd):
+    """The rows' integrated parts as pads a walk passes through, in and out (gen/bank.INLINE_PARTS, as
+    sim/as_laid_rows.py's and sim/tx_path_12g.py's main give Board.walk): rev B's rows have LTCC and SAW filters in
+    series, which are not two-pin parts.  {} where gen/bank.py has none."""
+    out = {}
+    for ref, fp in bd.B["fps"].items():
+        if fp["value"] in getattr(BK, "INLINE_PARTS", {}):
+            i, o = BK.INLINE_PARTS[fp["value"]]
+            out[ref] = {i: o, o: i}
+    return out
 
 
 # =====================================================================================================================
@@ -798,13 +823,15 @@ def channel_paths(bd, ch):
     h = CH_REF[ch]
     U = lambda n: "U%s%s" % (h, n)
     th_att = {U("04"): {"5": "14", "14": "5"}}
+    rfc, _ = sw_pins()
+    th_row = inline_through(bd)
     seg = {}
     seg["head Q"] = bd.walk((U("01"), "11"), ("T%s01" % h, "3"), {})
     seg["head Qb"] = bd.walk((U("01"), "10"), ("T%s01" % h, "5"), {})
-    seg["in"] = bd.walk(("T%s01" % h, "1"), (U("06"), "3"), {})
-    seg["tail"] = bd.walk((U("07"), "3"), ("J%s01" % h, "1"), th_att)
+    seg["in"] = bd.walk(("T%s01" % h, "1"), (U("06"), rfc), {})
+    seg["tail"] = bd.walk((U("07"), rfc), ("J%s01" % h, "1"), th_att)
     for key, (p1, p2, dx) in BK.CHANNELS[ch].items():
-        seg["row " + BAND_OF[key]] = bd.walk((U("06"), p1), (U("07"), p2), {})
+        seg["row " + BAND_OF.get(key, key)] = bd.walk((U("06"), p1), (U("07"), p2), th_row)
     return seg
 
 
@@ -902,13 +929,14 @@ def main():
                 steps=[dict(net=s["net"], entry=["%s.%s" % k for k in s["entry"]], exit=["%s.%s" % k for k in s["exit"]],
                             group=[["%s.%s" % x, "%s.%s" % y] for x, y in (s["group"] or [])]) for s in steps],
                 summary=summarize(els))
+        rfc, sw_port = sw_pins()
         for key in BK.ORDER:
-            b = BAND_OF[key]
+            b = BAND_OF.get(key, key)
             p1, p2, dx = BK.CHANNELS[ch][key]
             h = CH_REF[ch]
             path = (desc["head Q"], desc["head Qb"], desc["in"],
-                    [dict(kind="chip", ref="U%s06" % h, pins=["3", p1], role="SW1 RFC to RF%d" % SW_PORT[p1])],
-                    desc["row " + b], [dict(kind="chip", ref="U%s07" % h, pins=[p2, "3"], role="SW2 RF%d to RFC" % SW_PORT[p2])],
+                    [dict(kind="chip", ref="U%s06" % h, pins=[rfc, p1], role="SW1 RFC to RF%d" % sw_port[p1])],
+                    desc["row " + b], [dict(kind="chip", ref="U%s07" % h, pins=[p2, rfc], role="SW2 RF%d to RFC" % sw_port[p2])],
                     desc["tail"])
             name = "%s %s" % (ch, b)
             out["paths"][name] = dict(order=["head Q", "head Qb", "in", "SW1", "row " + b, "SW2", "tail"],
@@ -963,8 +991,9 @@ def print_summary(out):
                                                           r["ladder_to_sw2_mm"], r["line_mm"], r["bends"],
                                                           r.get("filters_bank_line_each_end_mm", "-")))
     print("\nthe flip-flop's legs (pin to balun):")
+    first = BAND_OF.get(BK.ORDER[0], BK.ORDER[0])           # the legs are the same for every row: printed once a channel
     for name, s in out["summary"].items():
-        if name.endswith("hband"):
+        if name.endswith("hband") or name.split(" ", 1)[1] == first:
             print("  %s: Q %.2f mm line + %.2f mm of branches, Q-bar %.2f mm + %.2f mm; skew %.2f mm" % (
                 name[0], s["head_Q"]["line_mm"], s["head_Q"]["branch_copper_mm"], s["head_Qb"]["line_mm"],
                 s["head_Qb"]["branch_copper_mm"], s["head_Q"]["line_mm"] - s["head_Qb"]["line_mm"]))
