@@ -13331,3 +13331,13 @@ Read as: the tutorials and their animations teach the techniques themselves from
 > Continue as Opus 5.6
 
 Read as: the same work goes on under Claude Opus 5.6 (this session was on Claude Fable 5.2 until here). Three helper sessions had stopped at the same limit; their unfinished work is taken over by this session, without new helpers.
+
+## 2026-12-28 21:25 to 22:05 - Response so far, continued (the work goes on until about 14:00 on 2026-12-29)
+
+- **Four more animations** (DroneChirp-ECP5), for the steps that had none, and for "over the air": `path` (a hovering drone turns the phase at the dish, and its logged place turns it back), `loud` (spreading, decibels, and one line of the comb against a receiver's noise), `walk` (each signal lights up along the copper that was routed for it, then the heated zone) and `rightangle` (how independent errors add, up to this method's timing budget). Every one of the fifteen steps now has an animation: 21 in all. For `walk` a small tool, `tutorial/copper.py`, follows each signal through the board file part by part.
+- **How "sent" is measured in the lab** was the one gap at the level of the concept that the README still admitted. `docs/CALIBRATION.md` now has the procedure, what each question needs, and what a bench cannot give; `sim/cal_lab/` simulates the oscilloscope that does it, on the board's own pattern with faults planted. With 1 m of cable the error at the delays that matter is 1.4 parts in 10,000 (2 in a million with two levels); with 15 m the cable's own echo is over the goal of 1 in 1000. Simulated, not measured. It ends in four questions about the lab's instruments.
+- **The thermal follow-up is in** (`docs/audit_2026-12-28/thermal_power/DONE.md`): with foam sleeves on the two GNSS plugs the audit's plate model has the timing 0.9 ps off from lab to flight, of 4.6 allowed; with bare plugs 5.5 ps, which is more than allowed, and the heaters would need 9.9 W of the 9 W they have. README step 15, the specification rows and the power budget (14.7 W typical, 27.3 W at every maximum) are changed to match. **The repository's own thermal gate has not run on the new model:** it waits for free cores.
+- **Bring-up** has sections 3c to 3i now: what the audit asks of the first board.
+- **Checks:** `tutorial/check_numbers.py` also holds the words beside three of the new animations against the board file and the link budget; a planted wrong length is noticed.
+- **The machine:** the core check still says no, so no 3D solve, no place-and-route and no thermal gate has run. The renders ran at nice 19, one core each, a minute or two each.
+- Commits are on `main` of both repositories, not pushed.
