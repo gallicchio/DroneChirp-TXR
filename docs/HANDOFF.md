@@ -5,6 +5,12 @@ so no job from before then is still running. Every time below was read from `dat
 
 ## 0. RESUME HERE (updated 2026-12-24 22:06)
 
+**2026-12-28: an audit of every assumption of the ECP5 board, and tutorials for a talk; no copper changed on either board, and nothing is ordered.**
+The owner asked for a push on the DroneChirp designs until 2026-12-29 14:00: the hold of 2026-12-26 is lifted for work, not for orders. The audit, its lists of what stands before an order, and
+the state of the tutorials are in the sister repository: `../DroneChirp-ECP5/docs/HANDOFF.md` (the paragraph of 2026-12-28) and `../DroneChirp-ECP5/docs/audit_2026-12-28/README.md`.
+Much of it holds for the pod too, because the two boards share their RF, clock and GNSS circuits: the timing budget, the flip-flop's eye budget, the GNSS pad's values, the two GNSS jacks in the
+heated zone. The shared files it changed are the same in both repositories (`tools/parity_check.py`). The pod's own copper was not audited by this pass.
+
 **2026-12-26: both DroneChirp boards are on hold by the owner's word, and he leans toward dropping the pod for an ECP5 rev B with a link radio on it.**
 Nothing below is to be ordered or bought until he says so. The reasons, the plan and what was checked are in [TIMING_LINK_OPTIONS.md](TIMING_LINK_OPTIONS.md), section 8.
 
