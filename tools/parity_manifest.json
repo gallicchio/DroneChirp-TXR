@@ -442,6 +442,11 @@
    "the ECP5 port (firmware/CHANGES-ecp5.md). MERGE PENDING (PARITY item X2): move common modules to shared files"
   ],
   [
+   "shared",
+   "gen/sch_frames.py",
+   "the schematic's section frames and its boxes (why, part, level, take care): one look on both boards"
+  ],
+  [
    "forked",
    "gen/*",
    "each board's generator (the ECP5 board forked the pod's)"

@@ -103,7 +103,7 @@ def flipflop(ch, xff, y):
     W(b, (xff - 22.86, yn), (xff - 22.86, ckn[1]), ckn)
     # --- supply, the Kelvin tap, the thermometer
     v = ff.pin("12")
-    dec(v, "+2V5_CML", [("C 100pF", C(5), 8.89), ("C 100nF", C(6), 19.05)])
+    dec(v, "+2V5_CML", [("C 100pF", C(5), 7.62), ("C 100nF", C(6), 19.05)])
     yj = v[1] - 7.62
     a, b = lie("R 16.9k TF", R(95), xff - 24.13, yj, pin1="r")
     W(b, (xff - 10.16, yj), (xff, yj))
@@ -132,7 +132,7 @@ def flipflop(ch, xff, y):
         px, py = g.pin(pn)
         W((px - 5.08, py), (px, py))
         port(px - 5.08, py, net, "input")
-    dec(g.pin("5"), "+2V5_CML", [("C 100nF", C(16), -10.16)], dy=2.54)
+    dec(g.pin("5"), "+2V5_CML", [("C 100nF", C(16), 7.62)], dy=2.54)
     gnd(*g.pin("3"))
     # --- the two outputs: Q along the row with its feed and taps above, Q-bar along a lower row with its own below
     yq = y + 10.16

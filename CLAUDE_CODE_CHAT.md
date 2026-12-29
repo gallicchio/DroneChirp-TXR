@@ -13357,7 +13357,7 @@ Read as: the same work goes on under Claude Opus 5.6 (this session was on Claude
 
 Read as: redraw the schematic sheets of both DroneChirp boards in the manner of those two boards: parts drawn as circuits a reader can follow, and beside each section a box that says what it does and why it is done this way. The drawing and its notes change; the circuit (netlist, values, copper, `mfg/release/`) does not.
 
-### Response (07:27 to 08:59, 2026-12-29)
+### Response (07:27 to 08:57, 2026-12-29)
 Both boards' schematics are drawn again, every sheet, after the manner of GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC. The circuits are the same.
 - **How a sheet reads now:** each section stands in a dashed frame whose heading gives the signal's way through it ("125 MHz -> phase-locked loop -> 5.000 GHz"), the parts are drawn as circuits with wires instead of name to name, and beside them stand boxes: blue says why, yellow which part and what it can do, green the level to expect, pink what to take care of. The top sheet is a block diagram with one box of purpose per sheet, the way of one bit through the board, and the key of the colours.
 - **The circuit is the same, checked by `tools/netlist_same.py`:** the ECP5 board 1418 components, 1118 nets, 4625 pins; the pod 995 components, 662 nets, 2869 pins; both IDENTICAL. ERC 0 on both; KiCad's DRC with parity against the drawing 0 violations, 0 unconnected, 0 parity on both; neither board file changed (md5), and `mfg/release/` was not touched.
@@ -13366,3 +13366,8 @@ Both boards' schematics are drawn again, every sheet, after the manner of GPSDO-
 - **Found while drawing (pod):** (1) `gen/schematic.py` without an argument would have overwritten `hardware/` with RC2.1's circuit; it draws netlist revision 11 now, the one the board has, and refuses any other. (2) The pod's committed netlist file was 90 minutes older than its schematic, so the pin audit had passed on the TCA4307 and never seen the TCA9511A that is ordered in its place. The netlist is exported again, the audit has the new part's supply pins from its data sheet, and passes.
 - **The machine:** the generators, the checks, the DRCs and the page renders ran without asking the core check, each under a minute, one to six cores for some seconds; most were not niced.
 - Commits are on `main` of both repositories, not pushed. KiCad must load the project afresh (all sheets, and the symbol library) if it was open.
+
+### Response, continued (08:57 to 09:03, 2026-12-29)
+- **A slide from the schematic** for the talk, `docs/images/tutorial/board_schematic.png`: channel A's launch with six numbered places, beside the walk over the board in tutorial step 11 and in `docs/TALK.md`, `talk.html` and `talk.pdf` (39 entries).
+- At lecture size three tight spots showed in the drawing (a label on a capacitor's plate, a ground on a pin's number, a value touching its neighbour); they are loosened on both boards. The gates were run again on both: netlists IDENTICAL, ERC 0, DRC with parity 0 violations, 0 unconnected, 0 parity, both board files unchanged (md5).
+- The drawing helper `gen/sch_frames.py` is now on the list of files that must be the same in both repositories.
