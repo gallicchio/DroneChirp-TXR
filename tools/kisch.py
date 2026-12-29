@@ -491,12 +491,12 @@ class Sch:
         self._note_text(x, y, s, rot, justify, size)
         return self
 
-    def note(self, x, y, s, size=1.27, cols=52, color=(255, 255, 194), w=None):
+    def note(self, x, y, s, size=1.27, cols=52, color=(255, 255, 194), w=None, h=None):
         """A filled comment box, wrapped to a readable column, placed by its
-        top-left corner.  Returns its (w, h)."""
+        top-left corner (w, h: its size, where a row of boxes shares one).  Returns its (w, h)."""
         s = wrap(s, cols)
         ww = w or (text_w(s, size) * 1.15 + 2.5)
-        h = text_h(s, size) * 1.05 + 2.4
+        h = max(h or 0.0, text_h(s, size) * 1.05 + 2.4)
         ww, h = math.ceil(ww / GRID) * GRID, math.ceil(h / GRID) * GRID
         self.body.append(
             '\t(text_box %s (exclude_from_sim no) (at %s %s 0) (size %s %s)\n'

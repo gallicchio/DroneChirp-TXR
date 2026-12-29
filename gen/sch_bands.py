@@ -7,8 +7,8 @@ rows, top to bottom on this sheet:
     row A  10-350 MHz            the LC low-pass (lpA) and a Mini-Circuits LFCG-360+
     row B  200-1100 MHz          an LC elliptic high-pass (hp200), an LC elliptic low-pass (lp1300), an LFCG-1200+
     row C  650-1875 MHz          an LC high-pass (hp650), three B8666, LFCG-1800+ (chain C-7)
-    row D  200-1500 MHz          the LC high-pass (hp200), an LC elliptic low-pass with four GNSS arms (lpg4), a
-                                 Mini-Circuits LFCV-1450+, LFCG-1800+ (chain D-6: CHORD's top edge)
+    row D  200-1500 MHz          the LC high-pass (hp200), two Mini-Circuits LFCV-1450+, an LFCG-1800+ (chain D-7,
+                                 2026-11-25: the LTCC-only row; D-6's LC GNSS arms, lpg4, detuned as laid on the pod)
     (until 2026-11-24 C had B8666, N016MD9S, B8666 and D two N016MD9S; until 2026-11-25 C's high-pass was hp900 and D had
     no LFCV-1450+: docs/REVB.md)
     (the L2 and L5 notches of the study's "+L2L5" chains are not fitted: docs/REVB.md)
@@ -29,6 +29,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sch_util as U
+import sch_frames as F
 from sch_util import G, part, gnd, flag, W, J, label, note, title, box, series, down, up, chain, hier
 import levels as LV
 import bank as BK
@@ -60,9 +61,54 @@ def switch(ref, x, y, throws, cref, mirror=None):
     return sw
 
 
+def boxes(ch, fr):
+    """The boxes to the right of a channel's circuit."""
+    x, y, w = 584.2, fr[1] + 11.43, fr[2] - 584.2 - 3.81
+    if ch == "A":
+        F.stack(x, y, w, [
+            ("why", "WHY FILTERS AT ALL",
+             "One bit at a time is a crude copy of a smooth wave.  What it gets wrong lies outside the band, with copies of the band near 3.75 "
+             "and 7.5 GHz.  Unfiltered, that would load the telescope's receiver, fold into its band and trouble other people's.  Each row passes "
+             "what one family of telescopes hears and stops the rest."),
+            ("part", "ROW A, 10-350 MHz: THE EARLY UNIVERSE",
+             "Cosmic dawn and the low arrays: HERA, LOFAR, MWA, SKA-Low, OVRO-LWA.  2.0 dB lost in the band; 46.8 dB taken off from 420 to 3700 MHz."),
+            ("part", "ROW B, 200-1100 MHz: HYDROGEN FAR AWAY",
+             "Intensity mapping: CHIME, HIRAX, MeerKAT UHF.  2.4 dB lost; 40.6 dB off from 1300 to 3700 MHz."),
+            ("part", "ROW C, 650-1875 MHz: THE 21 cm LINE",
+             "DSA-2000, MeerKAT L, ASKAP, FAST.  4.3 dB lost.  The satellites' band at 1559-1610 MHz lies inside it and is taken out: 22.7 dB, where "
+             "25 were asked."),
+            ("part", "ROW D, 200-1500 MHz: WIDE",
+             "CHORD and arrays up to 1.5 GHz.  3.1 dB lost; 22 dB off the satellites' band, and the pattern itself is made with a hole there."),
+            ("why", "WHY A SWITCH AT BOTH ENDS",
+             "A filter that is not in use must hang on neither end, or its reflections would ripple the level.  The PE42540 closes the "
+             "ends it does not use in 50 ohm."),
+            ("level", "WHERE THE NUMBERS COME FROM",
+             "Simulated from balun to stubs with the parts' models: sim/integrated_filters/README.md."),
+        ], size=2.7)
+    else:
+        F.stack(x, y, w, [
+            ("why", "THE SAME CIRCUIT AGAIN",
+             "Numbers that begin with 3 where channel A's begin with 2.  Both channels can send at once, each through a filter of its own."),
+            ("why", "WHY COILS AND CERAMICS TOGETHER",
+             "Coils and capacitors shape the band's edges.  But above a few GHz a coil is no longer a coil, and its filter leaks again.  A "
+             "small ceramic filter (LFCG, LFCV) at the row's end holds the stop band up there."),
+            ("why", "WHY THREE B8666 IN ROW C",
+             "A phone part that takes the satellites' band out of the antenna line and hands it to a pin of its own.  Here that pin ends in "
+             "49.9 ohm: the band is burnt, not reflected, and our own satellite receivers are not deafened."),
+            ("why", "WHY AN INVERTER (U208, U308)",
+             "The second switch lies on the board so that the rows run straight, and each row meets a throw whose code has V1 turned over.  "
+             "One gate does it, so no firmware can set the two switches to different rows."),
+            ("part", "EVERY ROW STARTS ON A CAPACITOR",
+             "The switch wants 0 V on its RF pins (data sheet, note 1).  Its own generator makes the negative voltage it needs."),
+            ("level", "AT REST",
+             "With the controller silent, resistors on the control sheet leave channel A on row C and channel B on row D."),
+        ], size=2.2)
+
+
 def bank(ch, h, y0):
     """One channel's bank; y0 is row A's row."""
-    title(20, y0 - 33, "Channel %s: the filter bank (rows A-D between two PE42540 switches)" % ch, size=2.5)
+    boxes(ch, F.frame(15.24, y0 - 33.02, *((810.26, 269.24) if ch == "A" else (701.04, 271.78)), "CHANNEL %s" % ch,
+                      "bits -> switch -> one of four filters -> switch -> output"))
     thr = BK.CHANNELS[ch]
     yc = y0 + 1.5 * ROW_PITCH
     rows_y = [y0 + k * ROW_PITCH for k in range(4)]
@@ -98,8 +144,7 @@ def bank(ch, h, y0):
     rx, ry = sw2.pin(BK.SW_RFC)
     W((rx, ry), (rx + 25.4, ry))
     hier(rx + 25.4, ry, "BANK_%s_OUT" % ch, "output", 0)
-    for k, r in enumerate(BK.ORDER):
-        note(rx + 50.8, rows_y[k] - 12.7, LV.row_note(r), cols=70, size=1.27)
+    # (what each row does, in full: levels.row_note())
     # --- the control, from below.  Three lines, none crossing another:
     #   BAND_x_V1  along the top row of the band from the left edge, up into SW1's V1; a branch down to the inverter
     #   BAND_x_V1N from the inverter along the bottom row, up into SW2's V1
@@ -139,20 +184,18 @@ def bank(ch, h, y0):
     J(xc94, yv2)
     down("C 100pF", xc94, yv2, ref="C%d94" % h, fsize=1.27)
     codes = ", ".join("row %s %s%s" % (r, *BK.BAND_CODE[ch][r]) for r in BK.ORDER)
-    note(xc94 + 60, yinv - 12, "PE42540: SP4T absorptive RF switch, 10 Hz to 8 GHz.  Band select (its Table 5, V1 V2: RF1 L L, "
-         "RF2 H L, RF3 L H, RF4 H H).  SW1 takes BAND_%s_V1 "
-         "/ V2 from the pMCU (channel %s: %s); SW2, not turned on the board where SW1 is turned 180 degrees, meets each "
-         "row on the throw whose code has V1 inverted: BAND_%s_V1N from the 74LVC2G14 (Schmitt inverter, one gate used) "
-         "and BAND_%s_V2 itself.  The pMCU's "
-         "lines are pulled %s, so channel %s powers up on row %s.  100 pF on each control line.  VDD and the control lines "
-         "share +3V3.  VSS_EXT grounded: the internal negative generator (spurs -159 dBm/Hz typical).  At dc: each "
-         "row starts on a capacitor, the detector tap holds BANK_%s_OUT at 0 V, and nothing holds BANK_%s_IN (docs/BRINGUP.md "
-         "5.10a)." % (ch, ch, codes, ch, ch, "up" if BK.PULL[ch] == "+3V3" else "down", ch,
-                      "C" if BK.PULL[ch] == "+3V3" else "D", ch, ch), cols=64, size=1.27)
+    # PE42540: SP4T absorptive RF switch, 10 Hz to 8 GHz.  Band select (its Table 5, V1 V2: RF1 L L,  RF2 H L, RF3 L H,
+    # RF4 H H).  SW1 takes BAND_%s_V1  / V2 from the pMCU (channel %s: %s); SW2, not turned on the board where SW1 is
+    # turned 180 degrees, meets each  row on the throw whose code has V1 inverted: BAND_%s_V1N from the 74LVC2G14
+    # (Schmitt inverter, one gate used)  and BAND_%s_V2 itself.  The pMCU's  lines are pulled %s, so channel %s powers
+    # up on row %s.  100 pF on each control line.  VDD and the control lines  share +3V3.  VSS_EXT grounded: the
+    # internal negative generator (spurs -159 dBm/Hz typical).  At dc: each row starts on a capacitor, the detector tap
+    # holds BANK_x_OUT at 0 V, and nothing holds BANK_x_IN (docs/BRINGUP.md 5.10a).
 
 
 def build(S):
     U.begin(S, 600)
-    U.S.text(20, 20, "Bands: each channel's four filter rows A-D and their switches", size=3.0, bold=True)
-    bank("A", 2, 68.58)
-    bank("B", 3, 68.58 + 345.44)
+    F.head("Bands: what may leave the board", "Four filters a channel, one at a time, between two switches.")
+    # (A1: the two channels a page's half each; the switch's note beside the row notes, at the right)
+    bank("A", 2, 60.96)
+    bank("B", 3, 60.96 + 271.78)

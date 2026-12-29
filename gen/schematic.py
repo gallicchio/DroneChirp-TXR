@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draw the schematic: a root sheet that is the block diagram, and the sheets.
 
-    python3 gen/schematic.py            writes hardware/DroneChirp-TXR.kicad_sch and the sheets (RC2.1's circuit)
+    python3 gen/schematic.py            writes hardware/DroneChirp-TXR.kicad_sch and the sheets: RC3's circuit, netlist
+                                        revision NETLIST (then tools/fields_in_step.py --write)
     python3 gen/schematic.py --rc3 N    RC3's netlist revision N: a frozen set in build/rc3/frozen_hw_rc3_N/ (the
                                         sheets, a copy of the library and tables, checks/erc.json and checks/netlist.net);
                                         hardware/ is not touched.  The sheets' RC3 changes test sch_util.RC3.
@@ -22,18 +23,35 @@ import board_info as BI
 import sch_util as U
 import sch_signal
 import sch_control
+import sch_frames
 import sch_heat
 import sch_bands
 import sch_gnss
 
 HW = BI.HW
+SHORT = {"signal": "signal", "control": "control", "heat": "heat", "bands": "filter bands", "gnss": "satellite receivers"}    # the title blocks' names
+NETLIST = 11             # the netlist revision hardware/ holds (RC3 to RC3.2: build/rc3/frozen_hw_rc3_11), and the only one these
+#                          sheets draw.  Older ones (RC2.1, rc3_1 to rc3_10) are drawn by gen/ as it stood at commit c9bd78d.
+
+# what each sheet is for, in its box on the top sheet
+SAY = {
+    "ctl": ("KEEPS HOUSE", "The plug to the Brain-1, the power, and a small processor that sets clock, level, filter and heat and holds the transmitter "
+            "silent until it is told.  It meters every rail, and brings the pulse per second, the autopilot's words and the weather."),
+    "sig": ("MAKES IT EXACT", "One clean 3.75 GHz clock from the 125 MHz reference.  On its edge a flip-flop lets each bit go.  After the filter: stubs, "
+            "level, jack."),
+    "gn": ("LISTENS", "Two satellite antennas, sampled on the same clock: where the board was, and when.  In between, the way back for our own bits: the "
+           "loopback, by which the FPGA finds the middle of the data eye."),
+    "bands": ("SHAPES", "One of four filters a channel: only the telescope's band goes out."),
+    "heat": ("HOLDS STILL", "The parts that time the bits stay at the temperature of their calibration."),
+}
 
 
 def rc3_arg():
-    """The RC3 netlist revision asked for (--rc3 N, or DRONECHIRP_RC3=N); 0 for RC2.1."""
+    """The RC3 netlist revision asked for as a frozen set (--rc3 N, or DRONECHIRP_RC3=N); None: hardware/ itself."""
     if "--rc3" in sys.argv:
         return int(sys.argv[sys.argv.index("--rc3") + 1])
-    return int(os.environ.get("DRONECHIRP_RC3", "0"))
+    n = os.environ.get("DRONECHIRP_RC3")
+    return int(n) if n else None
 
 
 def rc3_dir(n):
@@ -57,11 +75,11 @@ def sheet_pins(s):
 
 
 SHEETS = [
-    ("Signal: clock, retiming, output chains", "signal.kicad_sch", "A0", sch_signal.build),
-    ("Control: connector, power, pMCU", "control.kicad_sch", "A0", sch_control.build),
+    ("Signal: clock, retiming, output chains", "signal.kicad_sch", "A1", sch_signal.build),
+    ("Control: connector, power, pMCU", "control.kicad_sch", "A1", sch_control.build),
     ("Heaters and sensors", "heat.kicad_sch", "A2", sch_heat.build),
-    ("Bands: the four-band filter banks and their switches", "bands.kicad_sch", "A0", sch_bands.build),
-    ("GNSS: front ends, samplers, RX muxes", "gnss.kicad_sch", "A0", sch_gnss.build),
+    ("Bands: the four-band filter banks and their switches", "bands.kicad_sch", "A1", sch_bands.build),
+    ("GNSS: front ends, samplers, RX muxes", "gnss.kicad_sch", "A1", sch_gnss.build),
 ]
 
 
@@ -77,7 +95,9 @@ BUNDLES = {
         ("reference: the squarer's filter, the buffer's select, the clocks back to the FPGA",
          ["REF_FILTA", "REFBUF_SEL", "REFCLK_P", "REFCLK_N", "P2C_CLK_P", "P2C_CLK_N"]),
         ("telemetry: the reference squared, Vtune, the four level monitors",
-         ["S_REF_MON", "VTUNE_MON", "DET_REF", "DET_CLK", "DET_A", "DET_B"])],
+         ["S_REF_MON", "VTUNE_MON", "DET_REF", "DET_CLK", "DET_A", "DET_B"]),
+        ("each flip-flop's thermometer and its supply, to the 16-bit converters",
+         ["FF_NTC_A_P", "FF_NTC_A_N", "CML_SNS_A", "FF_NTC_B_P", "FF_NTC_B_N", "CML_SNS_B"])],
     ("ctl", "bands"): [("band select: two bits a channel", ["BAND_A_V1", "BAND_A_V2", "BAND_B_V1", "BAND_B_V2"])],
     ("ctl", "gn"): [
         ("the receive lanes, back to the Brain-1", ["RX0_P", "RX0_N", "RX1_P", "RX1_N"]),
@@ -86,7 +106,7 @@ BUNDLES = {
     ("ctl", "heat"): [
         ("heater set points (PWM) out, heater currents back",
          ["HEAT1_SET", "HEAT1_I", "HEAT2_SET", "HEAT2_I", "HEAT3_SET", "HEAT3_I", "HEAT4_SET", "HEAT4_I"]),
-        ("the sensors' I2C bus; the over-temperature interlock and (RC3) its arm line",
+        ("the sensors' I2C bus; the thermostat's word; the heaters' arm line",
          ["SNS_SDA", "SNS_SCL", "THERM_N", "HEAT_ARM"])],
     ("sig", "gn"): [
         ("the samplers' clocks: the fanout's spare outputs", ["CLK_S0_P", "CLK_S0_N", "CLK_S1_P", "CLK_S1_N"]),
@@ -129,13 +149,13 @@ def draw():
     on the right, the heater sheet at the bottom.  Every net that crosses sheets is one straight wire between facing
     pins; the receive lanes return from the GNSS sheet to the connector along the rows under the band sheet."""
     kisch.SYMS.load_library(os.path.join(LIBSRC or os.path.join(HW, "lib"), LIB + ".kicad_sym"), LIB)
-    rc3 = ["RC3 netlist revision %d (not the released RC2.1)" % U.RC3] if U.RC3 else []
+    rc3 = ["Netlist revision %d, a frozen set" % U.RC3] if rc3_arg() else []
     root = kisch.Sch(BI.NAME, BI.NAME + ".kicad_sch", paper="A2", title=BI.TITLE, rev=BI.REV, date=BI.DATE,
                      company=company(), comments=["Made by gen/schematic.py from gen/parts.py and the sim/ scripts", BI.LICENCE, "https://" + BI.URL] + rc3)
     root.text(20.32, 21.59, "%s: %s" % (BI.TITLE, BI.TAGLINE), size=3.0, bold=True)
     sheets = []
     for i, (name, fn, paper, build) in enumerate(SHEETS):
-        s = kisch.Sch(BI.NAME, fn, paper=paper, title="%s: %s" % (BI.TITLE, name.lower()), rev=BI.REV, date=BI.DATE,
+        s = kisch.Sch(BI.NAME, fn, paper=paper, title="%s: %s" % (BI.TITLE, SHORT[fn[:-10]]), rev=BI.REV, date=BI.DATE,
                       company=company(), comments=["Made by gen/%s.py" % build.__module__, BI.LICENCE, "https://" + BI.URL] + rc3,
                       root=root.uuid, sheet_box_uuid=kisch.uuid_for(BI.NAME, "sheetbox", fn))
         build(s)
@@ -214,13 +234,13 @@ def draw():
     for k, n in enumerate(bank):
         xcol = xs + ws + 7.62 + PITCH * (len(bank) - k)
         root.wires((xs + ws, ys_bank[n]), (xcol, ys_bank[n]), (xcol, yb_bank[n]), (xs + ws, yb_bank[n]))
-    root.text(xs + ws + 22.86, (top + h_sig + yb) / 2 + 0.6, "to each channel's filter bank and back", size=1.0)
+    root.text(xs + ws + 22.86, (top + h_sig + yb) / 2 + 0.6, "to each channel's filter bank and back", size=1.27)
     # each bundle's caption on the free row above it
     for caps, x in ((c_cs, xc + wc + 30.48), (c_cb, xc + wc + 30.48), (c_cg, xc + wc + 30.48), (c_ch, xc + wc + 30.48),
                     (c_sg, xs + ws + 30.48)):
         for text, y in caps:
             if text:
-                root.text(x, y + 0.6, text, size=1.0)
+                root.text(x, y + 0.6, text, size=1.27)
     # what each sheet holds, beside its box
     T = lambda x, y, lines: [root.text(x, y + 2.54 * k, ln, size=1.27) for k, ln in enumerate(lines)]
     T(xc, top - 12.7, ["The SYZYGY connector to the Brain-1, the 5 V and 3.3 V entry,",
@@ -233,14 +253,42 @@ def draw():
     T(xg, top - 12.7, ["Two GNSS L1 front ends, their samplers on the",
                        "transmit clock, the RX muxes (loopback or GNSS),",
                        "the LNAs' 2.8 V, the two ZED-F9P connectors"])
-    T(xs + ws + 27.94, yb + 7.62, ["Each channel's four filter rows A-D",
-                                   "between two PE42540 switches"])
-    T(xs + ws + 7.62, yh + 7.62, ["The regulated zone: four linear heater loops,",
+    T(xs + ws + 27.94, yb + 26.67, ["Each channel's four filter rows A-D between two PE42540 switches"])
+    T(xs + ws + 7.62, yh + 7.62, ["The heated zone: four linear heater loops,",
                                   "four TMP117 (the interlock), four TMP1075"])
     root.text(20.32, 30.48, "The block diagram.  Each box is a sheet; every signal that crosses between sheets is drawn here as a "
               "wire.  The signal runs left to right: connector, flip-flops, filter bank, jacks.", size=1.5)
     root.text(20.32, 34.29, "The receive lanes return from the GNSS sheet to the connector.  Supply rails "
               "(+5V, +3V3, +3V3_PLL, +3V3_RF, +2V5_CML, +2V8_GNSS, VIO) are power symbols on every sheet.", size=1.5)
+    # what each sheet is for, inside its box where no pin's name stands; and how to read the drawings, along the foot
+    U.S = root
+    F = sch_frames
+    F.why(xc + 3.81, top + 7.62, 33.02, *SAY["ctl"], size=1.7)
+    F.why(xs + 27.94, y_sg[max(y_sg, key=y_sg.get)] + 6.35, ws - 31.75, *SAY["sig"], size=1.6)
+    F.why(xg + 26.67, top + 7.62, wg - 30.48, *SAY["gn"], size=1.6)
+    F.why(xs + ws + 27.94, yb + 5.08, 88.9, *SAY["bands"], size=1.7)
+    F.why(xs + 27.94, yh + 7.62, ws - 31.75, *SAY["heat"], size=1.6)
+    yf = kisch.snap(top + h_ctl + 6.35)
+    h1 = F.whys(20.32, yf, 551.18, [
+        ("why", "WHAT THE BOARD DOES",
+         "A drone carries it through a telescope's beam.  It sends a pattern whose every line is known, and it knows when each bit left.  What the "
+         "telescope receives, divided by what was sent, is the telescope itself."),
+        ("why", "FOLLOW ONE BIT",
+         "Control: it comes from the Brain-1's FPGA on TX0.  Signal: a flip-flop lets it go on the clock's edge.  Bands: a filter turns bits into a "
+         "smooth wave.  Signal again: stubs, level, output jack."),
+        ("why", "ONE CLOCK FOR ALL",
+         "125 MHz comes in on the signal sheet and is made 3.75 GHz there.  What is sent and what the satellites say are both timed by it, so their "
+         "differences are times."),
+        ("part", "HOW IT IS DRAWN",
+         "A dashed frame is one section; the line after its name is the signal's way through it.  A name in an arrow's outline leaves for another "
+         "sheet.  A red cross: the part is not fitted.  gen/schematic.py makes the drawings."),
+    ], size=1.7)
+    F.whys(20.32, yf + h1 + 3.81, 430.53, [
+        ("why", "BLUE: WHY", "The reason a section is there, or is made this way."),
+        ("part", "YELLOW: THE PART, THE CHOICE", "What was chosen, its values, what it can do."),
+        ("level", "GREEN: A LEVEL", "What you should measure, or what was simulated."),
+        ("warn", "PINK: TAKE CARE", "What has gone wrong before, or could."),
+    ], size=1.7)
     return root, sheets
 
 
@@ -317,26 +365,33 @@ def rc3_set(out):
 
 def main():
     global HW, LIBSRC
-    U.RC3 = rc3_arg()
+    asked = rc3_arg()
+    if asked not in (None, NETLIST):
+        raise SystemExit("these sheets draw netlist revision %d; revision %d: gen/ at commit c9bd78d" % (NETLIST, asked))
+    U.RC3 = NETLIST if asked is None else asked
     lib_hw = HW                                          # the library is hardware/'s, or (RC3 revision 2 on) the set's own
     if U.RC3 >= 2:
         import parts, symbols, footprints
         parts.use_rc3(U.RC3)
         symbols.use_rc3(U.RC3)
         footprints.use_rc3(U.RC3)
+    if asked is not None and U.RC3 >= 2:
         out = rc3_dir(U.RC3)
         os.makedirs(out, exist_ok=True)
         LIBSRC = rc3_lib(out)
     root, sheets = draw()
     import json
-    if U.RC3:
+    if asked:
         HW = rc3_dir(U.RC3)
     os.makedirs(os.path.join(HW, "checks"), exist_ok=True)
     json.dump(dict(sorted(U.ROLES.items())), open(os.path.join(HW, "checks", "roles.json"), "w"), indent=1)
     bad = 0
     for s in [root] + sheets:
         touches, nets, over = s.touches(), s.nets(), s.overlaps()
-        over += U.wire_faults(s)
+        over += U.wire_faults(s)                     # a wire through a symbol or through text fails
+        over += sch_frames.faults(s)                 # nothing may stand across a section's frame
+        if s is not root:                            # (the top sheet's wires end on its boxes' pins, which these do not know)
+            over += sch_frames.loose(s)              # no wire may end on nothing
         named = U.joined_by_name(s)
         n_lab = sum(1 for l in s.labelpts if l[3] == "label")
         n_wire = len(s._segs)
@@ -356,7 +411,7 @@ def main():
                         break
             print("    ", m + origin)
         bad += len(touches) + len(nets) + len(over)
-    if U.RC3:
+    if asked:
         out, HW = HW, lib_hw
         bad += rc3_set(out)
     return 1 if bad else 0

@@ -60,14 +60,35 @@ Three things move a netlist without moving a part, and the comparer catches each
 - **KiCad's justify has no "center"**: `justify="bottom"` centres. A sheet with "center" in it does not load, and
   kicad-cli says only "Failed to load schematic": then every pin on the sheet reads as unconnected.
 
-## 5. The top sheet
+## 5. Frames and boxes: what each section does, and why
+
+The models are `~/pcbs/GPSDO-PYNQ-Z2` and `~/pcbs/ECP5-2ADC-2DAC`. The helpers are in `gen/sch_frames.py`, the same
+file in both DroneChirp boards.
+
+- **A title and one line** at the top of every sheet (`F.head`): what the sheet is for, in words a visitor reads.
+- **A dashed frame round each section** (`F.frame`): its name in capitals, then its path ("+3V3 -> 2.8 V -> current
+  shunt -> eight LNAs"). Every part stands inside one frame, and the frames fill the page in the signal's order.
+- **Two to five boxes in each frame** (`F.why`, `F.whys` for a row, `F.stack` for a column), each with a headline in
+  capitals and at most five short lines. The colour says what kind of box it is, the same on every sheet and in the
+  key on the top sheet: **blue** why it is done this way; **yellow** the part and its values; **green** a level or a
+  number to expect; **pink** a warning, or something that looks wrong and is meant.
+- **Say why this way and not the obvious other way** ("Two diodes would each eat 0.4 V and get hot"). A box that only
+  names the parts repeats the drawing.
+- **A remark at a node** (`F.at_node`), small and in italics: a level, an address, what high and low mean.
+- **Every sentence is checked** against the netlist, a script's output or a data sheet before it goes in. History, tests
+  and reports stay in `docs/`: a box says what is true of the board, not how it came to be.
+- `F.faults` (text over text, text over a wire, a box outside its frame) and `F.loose` (a wire's end that meets
+  nothing) stop the build like the other checks.
+
+## 6. The top sheet
 
 A block diagram (`gen/schematic.draw`): sheet symbols in signal-flow order, every net between sheets one straight wire
 between facing pins at the same height, in captioned bundles (`BUNDLES`); a net no bundle lists is drawn in a last one,
 so nothing drops off. Pins sit on the side their wires leave by; a pin on a box's top or bottom runs its name through
-the sheet's own name. A root label only where the root named the net before (section 1).
+the sheet's own name. A root label only where the root named the net before (section 1). Each sheet's box says in two or
+three lines what the sheet does (`SAY`), and a column at the side tells the whole board's story and the colours' key.
 
-## 6. Working loop
+## 7. Working loop
 
 1. Read the sheet's old render and its part list by net (`tools/netlist_same.py --parts`: ref, value, pin=net); lay
    the blocks out as a block diagram; pick the rails; write constants for rows and columns.
@@ -75,6 +96,9 @@ the sheet's own name. A root label only where the root named the net before (sec
    `tools/sch_gates.sh` (ERC 0, IDENTICAL, pin_audit PASS, net_check with every path ok).
 3. `tools/sch_pages.sh` writes `docs/images/sch/<sheet>.png` and the PDF. Crop to 150 dpi and look: the checks do not
    see a value hidden behind a pin number or a flag crowding a wire. Fix, repeat.
-4. `tools/sch_gates.sh --parity` before reporting. Say which `hardware/*.kicad_sch` changed: KiCad must reload them.
-5. Several sheets at once: each in a private copy of `gen/`, `tools/`, `hardware/` with no `.git` (`BASE_NET=` names
+4. `python3 tools/fields_in_step.py --write` after the last `gen/schematic.py`: the generator writes the parts as first
+   chosen, and this puts back the ones that are ordered (it must leave the `.kicad_pcb` as it was). Then `python3
+   tools/sch_check.py` and `tools/netlist_same.py` once more, since `sch_gates.sh` draws the sheets anew.
+5. `tools/sch_gates.sh --parity` before reporting. Say which `hardware/*.kicad_sch` changed: KiCad must reload them.
+6. Several sheets at once: each in a private copy of `gen/`, `tools/`, `hardware/` with no `.git` (`BASE_NET=` names
    the baseline), one sheet module an agent, the shared helpers frozen; merge by copying the module back.

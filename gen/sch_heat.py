@@ -23,6 +23,7 @@ _BUD = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspa
 # reads it (the BCP56 loop) is RC2.1's drawing
 POW = _BUD.get("power_rc21", _BUD["power"])
 import sch_util as U
+import sch_frames as F
 from sch_util import G, part, hpart, vpart, gnd, flag, W, J, label, note, title, box, series, down, up, hier, tap
 
 GROUPS = [("1", "its sites and sensor from sim/thermal_layout.py (sim/THERMAL_LAYOUT.md)"),
@@ -47,7 +48,7 @@ Y_SDA, Y_SCL = 45.72, 50.8                     # the sensors' I2C bus: two rails
 Y_CHIP = 81.28                                 # the row of thermometers
 Y_TH = 104.14                                  # THERM_N's rail under the TMP117s
 X_117 = [76.2 + 55.88 * k for k in range(4)]
-X_1075 = [345.44 + 55.88 * k for k in range(4)]
+X_1075 = [363.22 + 55.88 * k for k in range(4)]
 X_GATE = 55.88                                 # each gate's pin 1
 Y_LOOP = [149.86 + 62.23 * k for k in range(4)]
 
@@ -57,8 +58,7 @@ def loop(n, yc, unit, where, gate=None):
     `gate` (loop 4's is U509: U505-U508 are the TMP117s).  Left to right: the set point in, the gate (THERM_N comes
     in from the rail at the left), the two-pole filter and divider, the amplifier, the transistor, the heater string
     up to +5V; HEATn_I leaves at the right."""
-    title(X_TH + 7.62, yc - 25, "Heater group %s: %s" % (n, where) + (" (from 3.3 V: +3V3_HTR)" if U.RC3 >= 4 and
-                                                                     HTR[n]["rail"] == "+3V3_HTR" else ""), size=1.6)
+    U.S.text(X_TH + 7.62, yc - 20.32, "LOOP %s" % n + ("   from 3.3 V" if U.RC3 >= 4 and HTR[n]["rail"] == "+3V3_HTR" else ""), size=1.6, bold=True)
     h4 = HTR[n] if U.RC3 >= 4 else None
     ys = yc - G
     # the gate: HEATn_SET AND THERM_N
@@ -149,7 +149,7 @@ def loop(n, yc, unit, where, gate=None):
     W((ex, yf), (xout, yf))
     hier(xout, yf, "HEAT%s_I" % n, "output", 0)
     # what is on each node
-    T = U.S.text
+    T = lambda x, y, t, size=1.0: F.at_node(x, y, t, size=size)
     T(ox + 1.0, oy + 3.6, "PWM, 3.3 V", size=1.0)
     if h4:
         T(n3 + 4.5, oy - 1.0, "0-%s V" % h4["vfs"], size=1.0)
@@ -177,7 +177,6 @@ def bus():
 
 def sensors():
     """The four TMP117s (the loops' own thermometers): on the bus, their ALERT outputs joined on THERM_N's rail."""
-    title(X_117[0] - 7.62, 31.5, "Temperature: four TMP117 (+-0.1 C), one in each heater group, on the sensors' I2C bus", size=1.6)
     where = [("0x48", "GND", "loop 1's sensor"), ("0x49", "+3V3", "loop 2's sensor"),
              ("0x4A", "SNS_SDA", "loop 3's sensor"), ("0x4B", "SNS_SCL", "loop 4's sensor")]
     caps = U.take("C C C C")
@@ -222,7 +221,7 @@ def arm(r_th, xa):
     high-impedance, THERM_N sits low and every gate holds its heater off, whatever the set lines do.  The values beat
     the bootloader's own pull-up on PB11 (THERM_N's pMCU pin; 25 k at least): 3.3 V x 3.2 k / 28.2 k = 0.37 V against the
     gate's 0.8 V.  The HEAT LED hangs on HEAT_ARM too (it was on PC14, a pin that may not source current)."""
-    ya = Y_TH - 15.24
+    ya = Y_TH - 20.32
     t, b = vpart("R 2.2k", r_th, xa, Y_TH - G - 3.81, text="right", fsize=1.27)
     W(b, (xa, Y_TH))
     xr, xl, xh = xa + 22.86, xa + 35.56, xa + 45.72
@@ -243,7 +242,6 @@ def arm(r_th, xa):
 def monitors():
     """Four more thermometers for telemetry, not control: TMP1075 (+-1 C max, 0.0625 C steps) at 0x4C-0x4F (A2 high), on
     the same bus.  They show the gradients the loops do not regulate: the cold end, each filter bank, the far end."""
-    title(X_1075[0] - 22.86, 31.5, "Temperature telemetry: four TMP1075 (0x4C-0x4F) where the loops do not look", size=1.6)
     where = [("0x4C", ("GND", "GND"), "the cold end, by the regulators", "(outside the zone)"),
              ("0x4D", ("GND", "+3V3"), "channel A's filter bank", ""),
              ("0x4E", ("+3V3", "GND"), "channel B's filter bank", ""),
@@ -287,20 +285,19 @@ def feeds(xj):
     (HEAT_ARM) and no TMP117 alerts.  Halved because the switch's VIL is 0.5 V and THERM_N may sit at 0.46 V in the ROM
     bootloader (PB11's pull-up against 2.2 k and 1 k): 0.23 V; armed, about 3.2 V gives 1.6 V against VIH 1.2 V.  The
     divider draws 16 uA through R536's 2.2 k (35 mV).  xj: where THERM_N's rail is tapped."""
-    x0, y0 = 430.0, 160.02
-    title(x0 - 17.78, y0 - 50.8, "Heater feeds (RC3): high-side switches, on only while THERM_N is high", size=1.6)
-    yr = 118.11                                             # THERM_N's branch from its rail, right to the divider
+    x0, y0 = 424.18, 165.1
+    yr = 128.27                                             # THERM_N's branch from its rail, right to the divider
     J(xj, Y_TH)
     W((xj, Y_TH), (xj, yr), (x0, yr))
     U.S.text(x0 - 20.0, yr - 1.0, "THERM_N", size=1.0)
     xs = [x0 + 45.72, x0 + 109.22]
     # the switches first, so that HEAT_EN's row is the ON pins' row
     pins_on = []
-    for k, (ref, vin, vout, cin, cb, what) in enumerate((("U516", "+5V", "+5V_HEAT", "C538", "C539", "groups 2-4, 1.5 A"),
-                                                       ("U517", "+3V3_HEAT", "+3V3_HTR", "C540", "C541", "group 1, 0.75 A"))):
+    for k, (ref, vin, vout, cin, cb, what) in enumerate((("U516", "+5V", "+5V_HEAT", "C538", "C539", "loops 2 to 4, 1.5 A"),
+                                                       ("U517", "+3V3_HEAT", "+3V3_HTR", "C540", "C541", "loop 1, 0.75 A"))):
         xu = xs[k]
         u = part("TPS22975N", ref, xu, y0, ref_at=(xu + 10.16, y0 + 12.7), val_at=(xu + 10.16, y0 + 13.97))
-        U.S.text(xu - 12.7, y0 - 33.02, "%s: %s to %s, %s" % (ref, vin, vout, what), size=1.0)
+        F.at_node(xu - 12.7, y0 - 33.02, what, size=1.27)
         p1, p2 = u.pin("1"), u.pin("2")
         xi = p1[0] - 5.08
         W(p1, (xi, p1[1]))
@@ -343,9 +340,7 @@ def opamp_rest():
     U.decouple(*p.pin("4"), ["C 100nF"] + (["C 1uF X7R 16V 0603"] if U.RC3 >= 7 else []), [U.nref("C"), "C542"],
                "+5V" if U.RC3 >= 4 else "+3V3", pitch=12.7 if U.RC3 >= 7 else 7.62)   # (RC3: the gates' drive; rc3_7 the 1 uF)
     gnd(*p.pin("11"))
-    U.S.text(x - 12.7, y - 27.5, "U501, TLV9064: quad rail-to-rail op amp.  Its supply" + (" (+5V)" if U.RC3 >= 4 else "") + ";",
-             size=1.27)
-    U.S.text(x - 12.7, y - 25.0, "units A-D are the four loops' amplifiers.", size=1.27)
+    F.at_node(x - 17.78, y - 27.94, "U501 (TLV9064): four amplifiers in one chip, and its supply", size=1.27)
 
 
 # each loop's TLV9064 section (1 A, 2 B, 3 C, 4 D), by where the loop's lines go on the board (2026-11-25, approved:
@@ -359,7 +354,11 @@ UNIT = {"1": 3, "2": 1, "3": 2, "4": 4}
 
 def build(S):
     U.begin(S, ref_base=500)
-    title(20, 18, "Heaters and sensors: the regulated zone's four loops and eight thermometers", size=3.0)
+    F.head("Heat: hold the timing parts at one temperature", "Eight thermometers, four heaters, and a cut-off that needs no firmware.")
+    F.frame(15.24, 27.94, 320.04, 80.01, "FOUR THERMOMETERS FOR THE LOOPS", "one in each heater's middle; any of them can cut all heat", tx=44.45)
+    F.frame(337.82, 27.94, 241.3, 80.01, "FOUR WHERE NO LOOP LOOKS", "")
+    fl = F.frame(15.24, 110.49, 378.46, 261.62, "FOUR HEATERS", "set point -> gate -> smooth voltage -> steady current -> heat", tx=8.89)
+    fr = F.frame(396.24, 110.49, 182.88, 261.62, "THE CUT", "THERM_N low -> both feeds open")
     # (the order of these calls is the order the references were first numbered in: loops 1-3, the TMP117s and the
     # pulls, U501's supply, loop 4, the TMP1075s.  Keep it; where each lands on the sheet is free)
     gates = [loop(n, Y_LOOP[k], UNIT[n], where) for k, (n, where) in enumerate(GROUPS[:3])]    # (gate, THERM_N's row)
@@ -375,49 +374,40 @@ def build(S):
     W((X_TH, Y_TH), (X_TH, rows[-1]))
     for y in rows[:-1]:
         J(X_TH, y)
-    xn = 300.0
-    if U.RC3 >= 4:
-        note(xn, 185, "The loop, left to right (RC3).  74LVC1G08 AND gate: the pMCU's PWM (HEATn_SET) passes only while "
-             "THERM_N is high.  Two RC poles near 10 Hz and the ladder's foot (3.09 k; 4.87 k on group 1) turn the gate's "
-             "PWM into the set point: full scale 0.276 V (0.416 V) at a 3.3 V high level, so the design current, 0.50 A "
-             "(0.75 A), is reached with +3V3 at 3.0 V.  One section of the TLV9064 (on +5V) drives a BUK98150-55A "
-             "(N-MOSFET, SOT-223) through 220 ohm so that the 0.5 ohm source resistor sits at the set point; the drain "
-             "pulls that current through five 2512s: 1.5 ohm from +5V_HEAT on groups 2-4, 0.56 ohm from +3V3_HTR on "
-             "group 1.  Those are the heater.  Linear, not switched: no heater edges near the RF.  1 nF and 1 k close "
-             "the loop round the op amp (S6: 72.5-76.6 degrees of phase margin; sim/spice/heater_pm.py).", cols=64, size=1.27)
-        note(xn, 235, "Each loop holds HEATn_I (0.5 V/A) at its set point; the pMCU closes the temperature loop (65 C) "
-             "by moving the set points and caps each group (2.5 W on groups 2-4, 2.48 W on group 1; firmware's "
-             "constants).  With the gate's output low the ladder holds the set point at 0 V and the heater is off.  "
-             "100 k holds each set line low at its gate.  THERM_N's pull-up comes from HEAT_ARM (the pMCU's PB9, 1 k to "
-             "ground): blank, in reset or in the bootloader the pin is high-impedance, THERM_N stays under 0.4 V and "
-             "every gate is shut.  THERM_N also enables the two heater feeds' high-side switches, so a shorted pass "
-             "device is cut too: the 5 V heater bus (+5V to +5V_HEAT) and group 1's 3.3 V branch (+3V3_HEAT to "
-             "+3V3_HTR, from J1 pin 40 through its own net tie).", cols=64, size=1.27)
-    else:
-     note(xn, 185, "The loop, left to right.  74LVC1G08 AND gate: the pMCU's PWM (HEATn_SET) passes only while THERM_N is "
-         "high.  Two RC poles near 10 Hz and the 4.7 k divider turn 3.3 V of PWM into a 0-0.40 V set point.  One "
-         "section of the TLV9064 drives a BCP56 (NPN, SOT-223) so that the 1 ohm emitter resistor sits at the set "
-         "point: 0-0.40 A, which the collector pulls from +5V through five 2 ohm 2512 resistors.  Those are the "
-         "heater: 0-1.6 W a group.  Linear, not switched: no heater edges near the RF.  47 ohm limits the base drive; "
-         "1 nF and 1 k close the loop round the op amp (tools/podfix/heater_loop.py).", cols=64, size=1.27)
-     note(xn, 235, "Each loop holds HEATn_I (V across 1 ohm) at its set point.  The pMCU closes the temperature loop "
-         "(65 C, firmware/heater.c) by moving the set points; "
-         "HEATER_MAX_MW caps the sum (%g W, at most %g W a group: the four groups' prop-wash need, "
-         "sim/THERMAL_LAYOUT.md; about %.2f A of the SYZYGY 5 V in all, sim/budget.py).  " % (POW["heater_max_w"], POW["heater_group_max_w"], POW["from_5v_a"]) + "The BCP56 dissipates up to 0.6 W at 0.23 A.  "
-         "With the gate's output low the 4.7 k holds the set point at 0 V and the heater is off.  " + (
-             "100 k holds each set line low at its gate.  The pMCU's ROM bootloader drives PA9 (HEAT2_SET) and pulls "
-             "PA10 (HEAT3_SET) high (AN2606 Table 108), so the set lines are not the protection: the arm line is.  "
-             "THERM_N's pull-up comes from HEAT_ARM (the pMCU's PB9, 1 k to ground): blank, in reset or in the "
-             "bootloader the pin is high-impedance, THERM_N stays under 0.4 V and every gate is shut.  The firmware "
-             "drives HEAT_ARM high once it has checked the sensors' limits; THERM_N low while disarmed is not a trip."
-             if U.RC3 >= 1 else
-             "HEATn_SET itself has "
-             "no pull-down: it is only the pMCU's pin and the gate's input, so with the pMCU in reset the line floats, "
-             "the gate's output is undefined and a loop can turn on.  In the pMCU's ROM bootloader PA9 and PA10, which "
-             "carry HEAT2_SET and HEAT3_SET, may be driven high (docs/INTERFACES.md 3.5).  The set lines are safe only "
-             "once the firmware drives them (first power: docs/BRINGUP.md)."), cols=64, size=1.27)
-    note(xn, 280 if not U.RC3 else 290, "THERM_N: the four TMP117 ALERT outputs (open drain) wired together, " +
-         ("2.2 k up to HEAT_ARM" if U.RC3 >= 1 else "10 k up") + ".  The pMCU writes each "
-         "TMP117's limits into its EEPROM once (therm mode, 85 C / 80 C), so from then on any sensor over 85 C cuts "
-         "every heater's PWM at the gates, with no firmware running (a crashed pMCU, the bootloader).  The pMCU reads "
-         "THERM_N too.", cols=64, size=1.27)
+    boxes(fl, fr)
+
+
+def boxes(fl, fr):
+    """What the sheet says beside its circuit (RC3's values; the loops in full: docs/THERMAL.md, docs/INTERFACES.md 3.5)."""
+    x, w = 289.56, fl[2] - 289.56 - 3.81
+    F.stack(x, 185.42, w, [
+        ("why", "WHY HEAT IT",
+         "The delay of cables, filters and flip-flops moves with temperature, and a drone climbs through cold wind.  Parts that sit in a zone "
+         "held at the temperature of the lab's calibration keep the lab's delay."),
+        ("why", "WHY A STEADY CURRENT",
+         "Switched heaters would write their edges into the clock and the level.  Here the switching stops at the gate: two RC poles near 10 Hz "
+         "smooth it, and the transistor passes plain direct current."),
+        ("part", "HOW ONE LOOP WORKS",
+         "The amplifier turns the transistor up until the 0.5 ohm resistor shows the set voltage: half a volt an ampere.  The heat falls in five "
+         "resistors of 1.5 ohm (0.56 in loop 1) and in the transistor, whose copper is heater too."),
+        ("part", "WHO CLOSES THE LOOP",
+         "The microcontroller reads the thermometer and moves the set point.  It caps each loop at 2.5 W: 0.50 A from 5 V, or 0.75 A from 3.3 V "
+         "in loop 1."),
+        ("why", "WHY LOOP 1 RUNS FROM 3.3 V",
+         "Three loops already take 1.5 A of the carrier's 5 V.  The fourth draws on its other rail, so neither is pressed."),
+    ], size=1.6)
+    F.stack(fr[0] + 3.81, 201.93, fr[2] - fr[0] - 7.62, [
+        ("why", "SAFE WITHOUT FIRMWARE",
+         "THERM_N must be high for any heat to flow, and it is high only when the controller drives HEAT_ARM.  Blank, in reset or in its loader, it "
+         "does not, and the heat is off.  (The loader does lift two of the set lines: so the set lines are not the protection.)"),
+        ("warn", "TOO HOT: CUT, TWICE",
+         "Any TMP117 above 85 C pulls THERM_N low by itself.  That shuts the four gates and opens these two switches, so even a shorted transistor "
+         "cannot heat on.  Heat returns below 80 C."),
+        ("part", "WHY THERM_N IS HALVED",
+         "The TPS22975N counts 0.5 V as low, and in the controller's loader THERM_N may stand at 0.46 V.  Halved it is 0.23 V: off for certain.  "
+         "Armed it is 1.6 V, and on needs 1.2."),
+        ("part", "WHY FOUR LOOPS",
+         "Wind cools one side of the zone more than the other.  Four thermometers and four heaters can answer that; one could only hold the average."),
+        ("part", "TMP117 AND TMP1075",
+         "The TMP117 is good to 0.1 C and steers.  The TMP1075, cheaper, only reports: both filter banks and the two ends outside the zone."),
+    ], size=2.0)

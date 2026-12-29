@@ -1,1016 +1,828 @@
-"""The signal sheet (A0): an expanded block diagram, left to right (docs/SCHEMATIC_STYLE.md).
+"""The signal sheet (A1), RC3's circuit: one clock, two trains of bits.
 
-    REF IN -> 6 dB pad -> LTC6957-1 squarer -> LMX2572 (3.75 GHz) -> ADCLK944 fanout --+--> flip-flop A's clock (up)
-                                           +-> LMK1D1204 -> REFCLK, P2C_CLK            +--> flip-flop B's clock (down)
-    TX lane -> AC coupling -> NB7V52M flip-flop -> balun -> [the band sheet's filter bank] -> printed stubs
-            -> detector tap -> PE43711 attenuator -> (optional amplifier) -> 10 dB pad -> ESD -> SMA
+    REF IN -> 6 dB pad -> (the unfitted squarer's 0 ohm links) -> LMX2572 (3.75 GHz) -> ADCLK944 --> both flip-flops, both samplers
+                                                                  +-> LMK1D1204 -> the Brain-1's REFCLK and P2C_CLK
+    TX lane -> AC coupling -> NB7V52M flip-flop -> balun -> [the band sheet's filter bank] -> printed stubs -> detector tap
+            -> PE43711 attenuator -> 0 ohm link (or the amplifier) -> 10 dB pad -> ESD -> SMA
 
-The clock chain runs across the middle; the two flip-flops stand to the right of the fanout, channel A's row above the
-clock row and channel B's below, so each bit clock runs right and then up or down into its flip-flop.  Telemetry and
-test access (round seven, docs/TELEMETRY.md) is drawn where it taps: REF_MON at the squarer's OUT2, DET_REF under the
-input pad, the Vtune follower under the loop filter, DET_CLK and the bit clock's MMCX at the fanout, each channel's
-MMCX jacks at the nodes they watch.
+Each section stands in a frame of its own (gen/sch_frames.py, docs/SCHEMATIC_STYLE.md section 5): the reference and the PLL at
+the left, the fan-out and the two flip-flops in the middle, the two outputs at the right; along the bottom the reference's
+counter, the clock back to the FPGA, the tuning voltage's follower and the two level meters (docs/TELEMETRY.md items 1, 2, 4).
 
-References: the clock 1xx, channel A 2xx, channel B 3xx (the two channels are drawn by one function and differ only in
-their names and hundreds).  Every reference is written out: the board is placed by reference, so none may move when
-the drawing does.  Values chosen by a calculation come from build/budget.json, build/filter_design.json and
-build/pll_loop.json through gen/levels.py.
+References: the clock 1xx, channel A 2xx, channel B 3xx.  Every reference is written out: the board is placed by reference.
+Values chosen by a calculation come from build/budget.json, build/filter_design.json and build/pll_loop.json through
+gen/levels.py.  A net without a name of its own (the PLL's outputs, the flip-flops' inputs) must stay one wire: a label
+would rename it in the netlist.  Nets joined by name are the ones that already had names: SQ_P, SQ_N, REF_PAD, REF_OUT2P/N,
+VTUNE, CLK_Q0P, CLK_Q2P.
 
-Still joined by name, on purpose: SPI_SCK and SPI_MOSI (the PLL in the middle, an attenuator at the far end of each
-channel) and TX_EN_3V3 (a gate under each flip-flop).  Each appears as a hierarchical label where it is used; a wire
-between them would run the height of the page through channel B's inputs or its output pair.
+Older revisions (RC2.1, rc3_1 to rc3_10) are drawn by this file as it stood at c9bd78d; their netlists are frozen in
+build/rc3/frozen_hw_rc3_N.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 sys.path.insert(0, HERE)
 import sch_util as U
-from sch_util import G, part, vpart, gnd, flag, W, J, note, title, series, down, up, chain, hier, name
+import sch_frames as F
+import sch_tiles as T
+from sch_util import G, part, gnd, flag, W, J
+from sch_frames import lie, stand, hang, pull, dec, nm, port
 import levels as LV
 
-Y_A, Y_P, Y_B = 127.0, 381.0, 635.0           # channel A's RF line, the PLL's centre (the clock row), channel B's RF line
-X_P = 289.56                                 # the PLL's centre
-X_FO = X_P + 50.8 + 114.3 + 17.78            # the fanout's centre (its CLK pin 114.3 right of the PLL's RFout pins)
-X_Q = X_FO + 17.78                           # the fanout's output pins
-XI1, XI2, XO1, XO2 = X_Q + 15.24, X_Q + 17.78, X_Q + 40.64, X_Q + 43.18    # the clock pairs' columns (fanout())
-X_FF = X_Q + 111.76                          # the flip-flops' centre
+TXT = 1.8
 
 
-def hres(key, ref, xc, y, pin1="left", above=True, fsize=1.27, **kw):
-    """A two-pin part lying on row y with pin 1 at the left or the right end (the netlist says which); its name and
-    value above the part (or below).  Returns (left end, right end)."""
-    ra, va = (y - 5.08, y - 3.81) if above else (y + 3.81, y + 5.08)
-    pl = part(key, ref, xc, y, rot=90 if pin1 == "left" else 270, ref_at=(xc, ra), val_at=(xc, va), fsize=fsize,
-              justify="center", **kw)
-    a, b = sorted(U._pins(pl), key=lambda q: q[0])
-    return a, b
-
-
-def vres(key, ref, x, yc, pin1="top", text="right", fsize=1.27, **kw):
-    """A two-pin part standing on column x with pin 1 on top or at the bottom.  Returns (top end, bottom end)."""
-    pl = part(key, ref, x, yc, rot=0 if pin1 == "top" else 180, text=text, fsize=fsize, **kw)
-    a, b = sorted(U._pins(pl), key=lambda q: q[1])
-    return a, b
-
-
-def jack(key, ref, x, y, value, mirror=None, ref_below=False, val_at=None):
-    """A coaxial jack with its pin at (x, y) and its ground below: pin on the left (an output or a monitor), or
-    mirrored, pin on the right (an input, or a monitor fed from its right).  Its name above the body, what it carries
-    beside its ground, on the side away from the pin's wire."""
-    c = x - 5.08 if mirror else x + 5.08
-    if mirror:
-        kw = dict(ref_at=(c + 2.54, y - 5.08), val_at=(c - 2.54, y + 3.81), justify="right")
-    else:
-        kw = dict(ref_at=(c - 2.54, y - 5.08), val_at=(c + 2.54, y + 3.81), justify="left")
-        if ref_below:                                    # (something stands over the jack: both beside its ground)
-            kw = dict(ref_at=(c + 2.54, y + 3.81), val_at=(c + 2.54, y + 5.08), justify="left")
-    if val_at:                                           # (a long value: put where there is paper; left-justified)
-        kw["val_at"], kw["justify"] = val_at, "left"
-    j = U.part_at_pin(key, ref, "1", x, y, value=value, mirror=mirror, **kw)
+def test_jack(key, ref, x, y, value, net, above=False):
+    """An MMCX for the bench at (x, y), its pin on the left: the probe's 50 ohm hangs behind the 1 k that stands at the line."""
+    at = dict(ref_at=(x + 2.54, y - 6.35), val_at=(x + 2.54, y - 5.08)) if above else dict(ref_at=(x + 8.89, y - 2.54), val_at=(x + 8.89, y - 1.27))
+    j = U.part_at_pin(key, ref, "1", x, y, value=value, justify="left", **at)
     gnd(*j.pin("2"))
+    nm(x - 0.3, y, net, size=0.8, right=True)
     return j
 
 
-def decap_row(x, y, caps, rail, pitch=7.62, dy=7.62):
-    """Decoupling on a column that ends at (x, y), where the capacitors stand too close for names beside them: a
-    riser to the bar, the rail's flag above it, each capacitor hanging from the bar to its own ground with its name
-    and value above the bar.  caps: (part key, reference), nearest first."""
-    yj = y - dy
-    W((x, y), (x, yj), (x, yj - 2 * G))                  # the flag a row higher than usual: clear of the names
-    flag(rail, x, yj - 2 * G)
-    J(x, yj)
-    xx = x
-    for k, (key, ref) in enumerate(caps):
-        x2 = x + (k + 1) * pitch
-        W((xx, yj), (x2, yj))
-        xx = x2
-        part(key, ref, x2, yj + 3.81, ref_at=(x2, yj - 3.81), val_at=(x2, yj - 2.54), justify="center", fsize=1.0)
-        gnd(x2, yj + 7.62)
-    return yj
+def feed(x, y0, d, l, r, cap, spare):
+    """A flip-flop output's DC feed from the node (x, y0), up (d = -1) or down (d = +1): 100 nH, then 330 nH and 10 uH each
+    with 680 ohm across it, to +2V5_CML, with 100 nF at the cold end and an unfitted place beside it.  l, r: its three inductors and two resistors."""
+    p1 = "t" if d < 0 else "b"                          # pin 1 is the end away from the flip-flop
 
-
-def pull_h(key, ref, x, y, side, pin1_near=True, **kw):
-    """A pull-down lying sideways off a vertical wire at (x, y): to the right (side +1) or the left (-1), its far end
-    to ground.  pin1_near: pin 1 is the end on the wire."""
-    J(x, y)
-    left1 = (side > 0) == pin1_near
-    a, b = hres(key, ref, x + side * 6.35, y, pin1="left" if left1 else "right", fsize=1.0, **kw)
-    near, far = (a, b) if side > 0 else (b, a)
-    W((x, y), near)
-    gnd(*far)
-
-
-def tap_p(x, y0, r_ref, c_ref, net):
-    """The loopback tap standing on a line at (x, y0): 20 ohm (sim/bias_lb.py: 1.26 x the receiver's minimum at
-    10 MHz), 100 nF, then the LOOP?_T hierarchical label on top (rev B: to the RX mux on the GNSS sheet; P28 option Y,
-    2026-11-26: through the tap's own switch there, which puts a 49.9 ohm dummy on the tap in flight)."""
-    vpart("R 20", r_ref, x, y0 - G - 3.81, text="right", fsize=1.0)
-    W((x, y0), (x, y0 - G))
-    vpart("C 100nF", c_ref, x, y0 - 2 * G - 7.62 - 3.81, text="right", fsize=1.0)
-    W((x, y0 - G - 7.62), (x, y0 - 2 * G - 7.62))
-    W((x, y0 - 2 * G - 15.24), (x, y0 - 3 * G - 15.24))
-    U.S.hlabel(x, y0 - 3 * G - 15.24, net, shape="output", rot=90)
-
-
-def hlabel_down(x, y, net, shape="output"):
-    """A hierarchical label pointing down (rot 270).  kisch models its text above the anchor; it hangs below: put the
-    overlap model right (tools/kisch.py is not this module's to change)."""
-    S = U.S
-    S.hlabel(x, y, net, shape=shape, rot=270)
-    w = U.kisch.text_w(net, 1.27)
-    S.texts[-1] = (x - 0.9, y + 1.5, x + 0.9, y + 1.5 + w, net)
-
-
-def tap_n(x, y0, r_ref, c_ref, net):
-    """The same tap hanging from the Q-bar row: 20 ohm, 100 nF, the label below."""
-    vres("R 20", r_ref, x, y0 + G + 3.81, pin1="bottom", fsize=1.0)
-    W((x, y0), (x, y0 + G))
-    vres("C 100nF", c_ref, x, y0 + 2 * G + 7.62 + 3.81, pin1="bottom", fsize=1.0)
-    W((x, y0 + G + 7.62), (x, y0 + 2 * G + 7.62))
-    W((x, y0 + 2 * G + 15.24), (x, y0 + 3 * G + 15.24))
-    hlabel_down(x, y0 + 3 * G + 15.24, net)
-
-
-def feed(x, y0, d, refs, cap=None, cap_right=False, spare=None):
-    """A flip-flop output's DC feed from the node (x, y0), going up (d = -1) or down (d = +1): 100 nH, then 330 nH
-    with 680 ohm across it, then 10 uH with 680 ohm across it, to +2V5_CML (sim/bias_lb.py: >= 414 ohm from 10 MHz to
-    1.5 GHz at every tolerance corner, no dips).  refs: the five references in that order; cap: the 100 nF at the
-    rail end, to ground (one per channel)."""
-    def stage(key, ref, yy):
-        yc = yy + d * (G + 3.81)
-        t, b = vpart(key, ref, x, yc, text="right", fsize=1.0)
+    def stage(key, ref, xx, yy, text):
+        t, b = stand(key, ref, xx, yy + d * (G + 3.81), pin1=p1, text=text, fs=1.0)
         near, far = (b, t) if d < 0 else (t, b)
-        W((x, yy), near)
-        return near, far, yc
-    near, far, _ = stage("L100N", refs[0], y0)
+        return near, far
+    near, far = stage("L100N", l[0], x, y0, "right")
+    W((x, y0), near)
     yy = far[1]
-    for lkey, lref, rref in (("L330N", refs[1], refs[2]), ("L10U", refs[3], refs[4])):
-        near, far, yc = stage(lkey, lref, yy)
-        rt, rb = vpart("R 680", rref, x - 5.08, yc, text="left", fsize=1.0)
-        rn, rf = (rb, rt) if d < 0 else (rt, rb)
+    for lkey, lref, rref in (("L330N", l[1], r[0]), ("L10U", l[2], r[1])):
+        near, far = stage(lkey, lref, x, yy, "right")
+        rn, rf = stage("R 680", rref, x - 5.08, yy, "left")
+        W((x, yy), near)
         W(near, rn)
         W(far, rf)
         J(*near)
         J(*far)
         yy = far[1]
-    ye = yy + d * G
-    W((x, yy), (x, ye))
-    flag("+2V5_CML", x, ye)
-    if cap and cap_right:                # (RC3: the Q-bar feed's, inside its loop; the flip-flop's labels are to the left)
-        W((x, yy), (x + 10.16, yy))
-        down("C 100nF", x + 10.16, yy, ref=cap, text="right")
-        if spare:                        # (RC3, the coordinator: an unfitted spare pad beside it)
-            J(x + 10.16, yy)
-            W((x + 10.16, yy), (x + 20.32, yy))
-            down("C 100nF", x + 20.32, yy, ref=spare, text="right", dnp=True)
-    elif cap:
-        J(x - 5.08, yy)
-        W((x - 5.08, yy), (x - 17.78, yy))
-        down("C 100nF", x - 17.78, yy, ref=cap, text="left")
-        if spare:
-            J(x - 17.78, yy)
-            W((x - 17.78, yy), (x - 27.94, yy))
-            down("C 100nF", x - 27.94, yy, ref=spare, text="left", dnp=True)
-
-
-def detector(d, n, refs, out):
-    """An ADL5904's own parts, each at its pin (its data sheet's basic connections).  d: the placed chip (its RFIN is
-    wired by the caller); n: the names of its DECL, DECLR, CRMS and VIN- nets; refs: the 4.02 ohm, the DECLR 100 nF,
-    the CRMS 100 nF, the 10 k, the supply's 100 pF and 100 nF; out: the hierarchical label on VRMS."""
-    S = U.S
-    decl, declr, crms, vinm = n
-    r402, c_dr, c_cr, r10k, c_p, c_n = refs
-    x, yb = d.at[0], d.pin("14")[1]
-    for p in ("2", "6", "8", "3", "12", "13"):                 # DNC, VCAL, the comparator's Q and Q-bar: open
-        S.nc(*d.pin(p))
-    # the supply: both VPOS pins on one bar, 100 pF and 100 nF beside them
-    yj = U.decouple(*d.pin("5"), ["C 100pF", "C 100nF"], [c_p, c_n], "+3V3_RF", pitch=10.16)
-    W(d.pin("7"), (d.pin("7")[0], yj))
-    # ground and the pad; RST low
-    g1, ge = d.pin("11"), d.pin("EP")
-    W(g1, (g1[0], yb + G), (ge[0], yb + G))
-    W(ge, (ge[0], yb + G))
-    gnd(ge[0], yb + G)
-    rs = d.pin("15")
-    W(rs, (rs[0], yb + 7.62))
-    gnd(rs[0], yb + 7.62)
-    # ENBL high
-    en = d.pin("14")
-    W(en, (en[0], yb + 5.08), (x - 20.32, yb + 5.08))
-    flag("+3V3_RF", x - 20.32, yb + 5.08)
-    # VIN- held at the supply through 10 k: the envelope comparator is not used
-    vi = d.pin("16")
-    r3 = yb + 15.24
-    a, b = hres("R 10k", r10k, x - 25.4, r3, pin1="left")
-    W(vi, (vi[0], r3), b)
-    W(a, (x - 34.29, r3))
-    flag("+3V3_RF", x - 34.29, r3)
-    name(x - 20.32, r3, vinm, size=1.0)
-    # DECL: 4.02 ohm and 100 nF to ground; CRMS: 100 nF from DECL
-    de, cr = d.pin("4"), d.pin("9")
-    r4, rc = yb + 25.4, yb + 10.16
-    W(de, (de[0], r4))
-    J(de[0], r4)
-    name(de[0] - 0.4, yb + 21.6, decl, justify="right bottom", size=1.0)
-    a, b = hres("C 100nF", c_cr, x + 3.81, r4, pin1="left")
-    W((de[0], r4), a)
-    W(b, (x + 13.97, r4), (x + 13.97, rc), (cr[0], rc), cr)
-    name(cr[0] + 2.0, rc, crms, size=1.0)
-    _, rb = down("R 4.02", de[0], r4, net=None, ref=r402, text="left", fsize=1.27)
-    name(rb[0] + 0.4, rb[1] + 1.9, declr, size=1.0)
-    down("C 100nF", rb[0], rb[1], ref=c_dr, text="left", fsize=1.27)
-    # VRMS out
-    vo = d.pin("10")
-    W(vo, (vo[0] + 10.16, vo[1]))
-    hier(vo[0] + 10.16, vo[1], out, "output", 0)
-
-
-def channel(S, ch, y, base):
-    """One channel, its RF line on row y (the flip-flop's Q row continues through the balun into it).
-    ch: "A" (lane 0) or "B" (lane 1).  Returns where its two clock legs start (the left ends of its two 100 pF
-    capacitors); fanout() draws the runs to them."""
-    lane = {"A": "0", "B": "1"}[ch]
-    h = base // 100
-    R = lambda k: "R%d%02d" % (h, k)
-    C = lambda k: "C%d%02d" % (h, k)
-    L = lambda k: "L%d%02d" % (h, k)
-    title(X_FF - 63.5, y - 53.34, "Channel %s: transceiver lane %s, retimed, filtered, levelled, to OUT %s" % (ch, lane, ch), size=2.5)
-    xff, yf = X_FF, y + 5.08
-    ff = part("NB7V52M", "U%d01" % h, xff, yf, val_at=(xff + 13.97, yf + 12.7))
-    # --- data in: TXn from the connector sheet, AC-coupled (the SYZYGY spec: the pod couples).  The upper leg rides
-    # higher so each capacitor's name sits clear of the other leg.  The lane's P and N are swapped here (2026-11-26,
-    # pod fix agent 3, coordinator's approval): TXn_P goes to D-bar, TXn_N to D, so the pair runs coupled from J1 (P west
-    # of N) to its DC blocks (C?01 east of C?02) with no crossing; the GTP's TXPOLARITY = 1 (gateware/rtl/dctx_top.v)
-    # inverts it back, so the pattern at the jack is unchanged.
-    (dpx, dpy), (dnx, dny) = ff.pin("2"), ff.pin("3")
-    xl, xc = xff - 50.8, xff - 33.02
-    yr = dpy - 7.62
-    a, b = series("C 100nF", xc, yr, ref=C(1), above=True, fsize=1.27)
-    W((xl, yr), a)
-    W(b, (xff - 22.86, yr), (xff - 22.86, dpy), (dpx, dpy))
-    hier(xl, yr, "TX%s_N" % lane, "input", 180)
-    a, b = series("C 100nF", xc, dny, ref=C(2), above=True, fsize=1.27)
-    W((xl, dny), a)
-    W(b, (dnx, dny))
-    hier(xl, dny, "TX%s_P" % lane, "input", 180)
-    # --- the 3.75 GHz clock in: 100 pF C0G on each leg; the N leg rides lower.  The legs come from the fanout
-    # (fanout() draws them): channel A's from below, channel B's from above.
-    (cpx, cpy), (cnx, cny) = ff.pin("6"), ff.pin("7")
-    a_p, b_p = series("C 100pF", xff - 43.18, cpy, ref=C(3), above=False, fsize=1.27)
-    W(b_p, (cpx, cpy))
-    yn = cny + 7.62
-    a_n, b_n = series("C 100pF", xff - 53.34, yn, ref=C(4), above=False, fsize=1.27)
-    W(b_n, (xff - 22.86, yn), (xff - 22.86, cny), (cnx, cny))
-    ends = {"P": a_p, "N": a_n}
-    # (2026-11-26, S3's PDN rule, SIMULATION_PLAN.md section 5: the 100 pF and 100 nF within 1 mm of pin 12, and a 1 uF
-    # X7R beside them).  Drawn to the left of the pin, above the data legs: the Q feed stands to the right.
-    U.decouple(*ff.pin("12"), ["C 100pF", "C 100nF", "C 1uF X7R"], [C(5), C(6), C(98)], "+2V5_CML", side=-1, dy=17.78)
-    if U.RC3 >= 3:
-        # (RC3 revision 3, item 4; DECISIONS A4; the ECP5's rp13) the Kelvin tap of +2V5_CML at this flip-flop: 16.9 k
-        # thin film whose pad 1 stands on the VCC pin's own pad on the board (U?01 pin 12), not on the plane: the top
-        # half of a 1:1 divider whose bottom half and 100 nF sit at the lane's 16-bit converter (control sheet).  Its
-        # pad 1 is +2V5_CML: drawn here with the rail's flag, beside the thermometer (the pin's own riser is full)
-        xk, yk = xff - 60.96, yf - 30.48
-        up("R 16.9k TF", xk, yk, "+2V5_CML", ref=R(95), text="left", fsize=1.0)
-        W((xk, yk), (xk + 7.62, yk))
-        hier(xk + 7.62, yk, "CML_SNS_%s" % ch, "output", 0)
-        S.text(xk - 2.0, yk + 4.0, "R%d95: Kelvin, at U%d01.12" % (h, h), size=1.0)
-        # the thermometer: an 0402 NTC on the bottom directly under this flip-flop, both ends to its lane's converter,
-        # which feeds it about 11 uA through 100 k and reads it against a 200 k thin film
-        xt, yt = xff - 27.94, yf - 45.72
-        th = part("NTC 10k", "TH%d01" % h, xt, yt, rot=90, ref_at=(xt, yt - 4.3), val_at=(xt, yt - 3.0), fsize=1.0,
-                  justify="center")
-        (tax, tay), (tbx, tby) = sorted((th.pin("1"), th.pin("2")), key=lambda q: q[0])
-        W((tax - 5.08, tay), (tax, tay))
-        hier(tax - 5.08, tay, "FF_NTC_%s_P" % ch, "passive", 180)
-        W((tbx, tby), (tbx + 5.08, tby))
-        hier(tbx + 5.08, tby, "FF_NTC_%s_N" % ch, "passive", 0)
-        S.text(xt - 14, yt + 6.35, "TH%d01: on the bottom, under U%d01" % (h, h), size=1.0)
-    # --- the termination bias: VTD, VTD-bar, VTCLK, VTCLK-bar, VTR and R on one bar; 49.9 ohm over 150 ohm from
-    # +2V5_CML, 1.88 V, 100 nF.  Stiff (37 ohm): six inputs' worst-case bias currents (+-250 uA each) move it 0.06 V.
-    by = yf + 17.78
-    xs = []
-    for pn in ("1", "4", "5", "8", "13", "14"):
-        px, py = ff.pin(pn)
-        W((px, py), (px, by))
-        xs.append(px)
-    U.line(by, xs)
-    for x in xs[1:-1]:
-        J(x, by)
-    x1 = xs[0]
-    ynode = yf + 35.56
-    W((x1, by), (x1, ynode))
-    J(x1, yf + 22.86)
-    W((x1, yf + 22.86), (x1 + 5.08, yf + 22.86))
-    down("C 100nF", x1 + 5.08, yf + 22.86, ref=C(7), text="right", drop=0, fsize=1.27)
-    J(x1, ynode)
-    xr = x1 - 5.08
-    W((x1, ynode), (xr, ynode))
-    t, b = vpart("R 49.9", R(1), xr, ynode - G - 3.81, text="left", fsize=1.27)
-    W(b, (xr, ynode))
-    flag("+2V5_CML", *t)
-    down("R 150", x1, ynode, ref=R(2), text="right", fsize=1.27)
-    S.nc(*ff.pin("16"))                  # VTR-bar open: R-bar's internal 50 ohm carries no current
-    # (pod power helper, 2026-11-26, P26: the VT bias resistor's rail pin, 100 pF and 100 nF within 1 mm, placed under it
-    # by gen/decap_plan.vt_bias): at the resistor's rail end
-    xk = xr
-    for key, ref in ((("C 100nF", C(81)),) + ((("C 100pF", C(80)),) if h == 2 or U.RC3 >= 2 else ())):   # (2026-11-27) no C380: no
-        xk -= 12.7                                                                       # spot at R301 clear of HEAT1_I
-        W((xk + 12.7, t[1]), (xk, t[1]))
-        down(key, xk, t[1], ref=ref, text="left", drop=0, fsize=1.27)
-    if h == 2 or U.RC3 >= 2:                                                      # (RC3: C380 back)
-        J(xr - 12.7, t[1])
-    for pin in ("9", "EP"):
-        gnd(*ff.pin(pin))
-    # --- the enable, in from the left: the AND of the FPGA's TX_EN and the pMCU's FF_EN_x.  R-bar is pulled to
-    # +2V5_CML by 1 k (run), and to 1.36 V through 1.2 k when the gate's output is low (reset); 545 ohm: R-bar's
-    # worst-case input current moves it 0.14 V
-    rbx, rby = ff.pin("15")
-    ypu, yg = yf + 25.4, yf + 66.04
-    W((rbx, rby), (rbx, yg))
-    J(rbx, ypu)
-    a, b = series("R 1k", rbx + 7.62, ypu, ref=R(3), above=True, fsize=1.27)
-    W((rbx, ypu), a)
-    W(b, (b[0] + 5.08, ypu))
-    flag("+2V5_CML", b[0] + 5.08, ypu)
-    gate = U.part_at_pin("LVC1G08", "U%d02" % h, "4", xff - 12.7, yg, val_at=(xff - 22.86, yg + 6.6))
-    a, b = hres("R 1.2k", R(4), xff - 2.54, yg, pin1="right", above=False)
-    W(gate.pin("4"), a)
-    W(b, (rbx, yg))
-    for pin, net in (("1", "TX_EN_3V3"), ("2", "FF_EN_%s" % ch)):
-        px, py = gate.pin(pin)
-        W((px, py), (px - 7.62, py))
-        hier(px - 7.62, py, net, "input", 180)
-    if U.RC3 >= 2:                       # (RC3 item 8) the gate's own 100 nF at its supply pin
-        U.decouple(*gate.pin("5"), ["C 100nF"], [C(16)], "+2V5_CML", side=-1, pitch=10.16, dy=10.16)
+    W((x, yy), (x + 15.24, yy))
+    hang("C 100nF", cap, x + 15.24, yy, drop=0, fs=1.0)
+    W((x + 15.24, yy), (x + 26.67, yy))
+    J(x + 15.24, yy)
+    hang("C 100nF", spare, x + 26.67, yy, drop=0, fs=1.0, dnp=True)
+    if d < 0:
+        W((x, yy), (x, yy - G))
+        flag("+2V5_CML", x, yy - G)
     else:
-        flag("+2V5_CML", *gate.pin("5"))
-    gnd(*gate.pin("3"))
-    note(xff - 110, yg - 12, "74LVC1G08 AND gate on +2V5_CML: OUT %s is silent unless BOTH the FPGA's TX_EN and the "
-         "pMCU's FF_EN_%s are high.  The gate's output low pulls R-bar to 1.36 V through 1.2 k against 1 k (R sits at "
-         "the 1.88 V bias: reset, Q low); high, R-bar goes to 2.5 V (run).  VTR-bar is open, so the bias carries no "
-         "reset current.  TX_EN is pulled down on the pod: a Brain-1 that is off or configuring leaves OUT %s silent."
-         % (ch, ch, ch), cols=50, size=1.27)
-    # --- the outputs.  Q runs straight on along the RF row through its 10 nF to the balun; its choke to +2V5_CML, its
-    # loopback tap (20 ohm, 100 nF, to the lane's receiver) and the GNSS sampler's injection (330 ohm; the GNSS sheet,
-    # FRONTEND.md 1.5) stand above it.  Q-bar dips into a loop below: its choke stands inside the loop, its tap and its
-    # injection hang under it, and it comes back up into the balun's other input.
-    (qx, qy), (nqx, nqy) = ff.pin("11"), ff.pin("10")
-    bal = U.part_at_pin("ETC1-1-13", "T%d01" % h, "3", xff + 81.28, qy, ref_at=(xff + 93.98, qy + 7.62), val_at=(xff + 93.98, qy + 8.89))
-    yu = yf + 40.64
-    xq1, xq2, xq3, xc9 = xff + 35.56, xff + 48.26, xff + 58.42, xff + 71.12
-    W((qx, qy), (xq1, qy), (xq2, qy), (xq3, qy))
-    feed(xq1, qy, -1, [L(86), L(87), R(87), L(88), R(88)], cap=C(86), spare=C(18) if U.RC3 >= 2 else None)
-    J(xq1, qy)
-    tap_p(xq2, qy, R(5), C(8), "LOOP%s_T_P" % lane)      # P28 (option Y): to the tap's own switch (GNSS sheet)
-    J(xq2, qy)
-    name(qx + 2.54, qy, "FFQ_%s" % ch, size=1.0)
-    t, b = vres("R 330", R(84), xq3, qy - G - 3.81, pin1="bottom", fsize=1.0)
-    W((xq3, qy), b)
-    W(t, (xq3, qy - 2 * G - 7.62))
-    S.hlabel(xq3, qy - 2 * G - 7.62, "INJ%s_P" % lane, shape="output", rot=90)
-    J(xq3, qy)
-    a, b = series("C 10nF C0G", xc9, qy, ref=C(9), above=True, fsize=1.27)
-    W((xq3, qy), a)
+        W((x + 26.67, yy), (x + 38.1, yy))
+        J(x + 26.67, yy)
+        flag("+2V5_CML", x + 38.1, yy)
+
+
+def flipflop(ch, xff, y):
+    """One channel's flip-flop with everything it needs, D and Q on row y.  Returns the ends of its two clock legs."""
+    h = {"A": 2, "B": 3}[ch]
+    lane = str(h - 2)
+    R, C, L = (lambda n: "R%d%02d" % (h, n)), (lambda n: "C%d%02d" % (h, n)), (lambda n: "L%d%02d" % (h, n))
+    yf = y + 5.08
+    ff = part("NB7V52M", "U%d01" % h, xff, yf, ref_at=(xff + 21.59, yf + 7.62), val_at=(xff + 21.59, yf + 8.89))
+    d, dn, q, qn = (ff.pin(n) for n in ("2", "3", "11", "10"))
+    # --- the bits in, P and N swapped at their capacitors
+    xl, xc, xk = xff - 58.42, xff - 38.1, xff - 25.4
+    a, b = lie("C 100nF", C(1), xc, y - 7.62)
+    W((xl, y - 7.62), a)
+    W(b, (xk, y - 7.62), (xk, y), d)
+    port(xl, y - 7.62, "TX%s_N" % lane, "input")
+    a, b = lie("C 100nF", C(2), xc, dn[1])
+    W((xl, dn[1]), a)
+    W(b, dn)
+    port(xl, dn[1], "TX%s_P" % lane, "input")
+    # --- the clock in: 100 pF a leg
+    ck, ckn = ff.pin("6"), ff.pin("7")
+    ap, b = lie("C 100pF", C(3), xff - 30.48, ck[1], above=False)
+    W(b, ck)
+    yn = ckn[1] + 7.62
+    an, b = lie("C 100pF", C(4), xff - 43.18, yn, above=False)
+    W(b, (xff - 22.86, yn), (xff - 22.86, ckn[1]), ckn)
+    # --- supply, the Kelvin tap, the thermometer
+    v = ff.pin("12")
+    dec(v, "+2V5_CML", [("C 100pF", C(5), 8.89), ("C 100nF", C(6), 19.05)])
+    yj = v[1] - 7.62
+    a, b = lie("R 16.9k TF", R(95), xff - 24.13, yj, pin1="r")
+    W(b, (xff - 10.16, yj), (xff, yj))
+    J(xff - 10.16, yj)
+    hang("C 1uF X7R", C(98), xff - 10.16, yj, drop=0, text="left")
+    W((a[0] - 5.08, yj), a)
+    port(a[0] - 5.08, yj, "CML_SNS_" + ch, "output")
+    yt = yj - 11.43
+    a, b = lie("NTC 10k", "TH%d01" % h, xff - 29.21, yt)
+    W((a[0] - 5.08, yt), a)
+    port(a[0] - 5.08, yt, "FF_NTC_%s_P" % ch, "passive")
+    W(b, (b[0] + 5.08, yt))
+    port(b[0] + 5.08, yt, "FF_NTC_%s_N" % ch, "passive", side="r")
+    # --- its bias (1.88 V on every termination) and R-bar, which the gate can pull low
+    T.bias52(ff, yf, "+2V5_CML", dict(r150=R(2), r49=R(1), cvt=C(7), rrb=R(3), rrbp="l"), supply=False)
+    T.bank(xff - 59.69, yf + 27.94, "+2V5_CML", [("C 100nF", C(81)), ("C 100pF", C(80))], pitch=11.43)
+    F.at_node(xff - 57.15, yf + 26.67, "at R%d01" % h, size=1.27)
+    rb = ff.pin("15")
+    yg = yf + 57.15
+    g = U.part_at_pin("LVC1G08", "U%d02" % h, "4", xff - 21.59, yg, ref_at=(xff - 26.67, yg + 7.62), val_at=(xff - 26.67, yg + 8.89))
+    a, b = lie("R 1.2k", R(4), xff - 8.89, yg, pin1="r")
+    W(g.pin("4"), a)
+    W(b, (rb[0], yg), (rb[0], yf + 22.86))
+    J(rb[0], yf + 22.86)
+    for pn, net in (("1", "TX_EN_3V3"), ("2", "FF_EN_" + ch)):
+        px, py = g.pin(pn)
+        W((px - 5.08, py), (px, py))
+        port(px - 5.08, py, net, "input")
+    dec(g.pin("5"), "+2V5_CML", [("C 100nF", C(16), -10.16)], dy=2.54)
+    gnd(*g.pin("3"))
+    # --- the two outputs: Q along the row with its feed and taps above, Q-bar along a lower row with its own below
+    yq = y + 10.16
+    x1, x2, x3 = xff + 33.02, xff + 45.72, xff + 66.04
+    bal = U.part_at_pin("ETC1-1-13", "T%d01" % h, "3", xff + 93.98, y, ref_at=(xff + 97.79, y - 8.89), val_at=(xff + 97.79, y - 6.35))
+    a, b = lie("C 10nF C0G", C(9), xff + 82.55, y)
+    W(q, (x1, y), (x2, y), (x3, y), a)
     W(b, bal.pin("3"))
-    xn0, xn1, xn2, xn3 = xff + 27.94, xff + 43.18, xff + 53.34, xff + 63.5
-    W((nqx, nqy), (xn0, nqy), (xn0, yu), (xn1, yu), (xn2, yu), (xn3, yu))
-    feed(xn1, yu, -1, [L(89), L(90), R(90), L(91), R(91)], cap=C(89) if U.RC3 >= 2 else None, cap_right=True,
-         spare=C(19) if U.RC3 >= 2 else None)   # (RC3 item 15: the
-    # bypass at the string's rail end, as the Q feed's C?86; not at the 100 nH's own far pad, which would short the
-    # low band: Schematic agent 1 and the coordinator, 2026-12-01)
-    J(xn1, yu)
-    tap_n(xn2, yu, R(6), C(10), "LOOP%s_T_N" % lane)
-    J(xn2, yu)
-    name(xn0 + 2.54, yu, "FFQB_%s" % ch, size=1.0)
-    t, b = vres("R 330", R(85), xn3, yu + G + 3.81, pin1="top", fsize=1.0)
-    W((xn3, yu), t)
-    W(b, (xn3, yu + 2 * G + 7.62))
-    hlabel_down(xn3, yu + 2 * G + 7.62, "INJ%s_N" % lane)
-    J(xn3, yu)
-    a, b = series("C 10nF C0G", xc9, yu, ref=C(11), above=False, fsize=1.27)
-    W((xn3, yu), a)
+    xs = xff + 25.4
+    a, b = lie("C 10nF C0G", C(11), xff + 82.55, yq, above=False)
+    W(qn, (xs, qn[1]), (xs, yq), (x1, yq), (x2, yq), (x3, yq), a)
     p5 = bal.pin("5")
-    W(b, (xff + 78.74, yu), (xff + 78.74, p5[1]), p5)
+    xe = xff + 88.9
+    W(b, (xe, yq), (xe, p5[1]), p5)
+    for s, yy, r_, c_, rj, net, pol in ((-1, y, R(5), C(8), R(84), "FFQ_", "P"), (1, yq, R(6), C(10), R(85), "FFQB_", "N")):
+        for x in (x1, x2, x3):
+            J(x, yy)
+        o = "t" if s < 0 else "b"                       # which end is the far one
+        near = lambda tb: tb[1] if s < 0 else tb[0]
+        far = lambda tb: tb[0] if s < 0 else tb[1]
+        m = stand("R 20", r_, x1, yy + s * 6.35, pin1=o, fs=1.0)
+        W((x1, yy), near(m))
+        k = stand("C 100nF", c_, x1, yy + s * 16.51, pin1=o, fs=1.0)
+        W(far(m), near(k))
+        ye = yy + (s * 24.13 if s < 0 else 27.94)
+        W(far(k), (x1, ye))
+        U.S.hlabel(x1, ye, "LOOP%s_T_%s" % (lane, pol), shape="output", rot=90 if s < 0 else 270)
+        m = stand("R 330", rj, x2, yy + s * 6.35, pin1="b" if s < 0 else "t", fs=1.0)
+        W((x2, yy), near(m))
+        W(far(m), (x2, yy + s * 12.7))
+        U.S.hlabel(x2, yy + s * 12.7, "INJ%s_%s" % (lane, pol), shape="output", rot=90 if s < 0 else 270)
+        nm(xs + 1.27 if s > 0 else xff + 21.59, yy, net + ch, size=0.9)
+    feed(x3, y, -1, (L(86), L(87), L(88)), (R(87), R(88)), C(86), C(18))
+    feed(x3, yq, 1, (L(89), L(90), L(91)), (R(90), R(91)), C(89), C(19))
     gnd(*bal.pin("2"))
     gnd(*bal.pin("4"))
-    x0, y0 = bal.pin("1")
-    assert abs(y0 - y) < 0.01, (y0, y)
-    U.sig(x0 + 2, y + 12, LV.txt("BALUN_OUT"), cols=26)
-    # --- out to the filter bank (the band sheet) and back; the FF test point (TELEMETRY.md item 9) behind 1 k -------
-    xt1 = x0 + 7.62
-    W((x0, y), (xt1, y), (x0 + 33.02, y))
-    hier(x0 + 33.02, y, "BANK_%s_IN" % ch, "output", 0)
-    name(xt1 + 2.54, y, "BANK_%s_IN" % ch, size=1.0)
-    monitor(xt1, y, "R%d" % (138 + (h - 2)), "J%d02" % h, "FF %s" % ch, "TP_FF_%s" % ch, "MMCX")
-    xb = x0 + 101.6
-    hier(xb, y, "BANK_%s_OUT" % ch, "input", 180)
-    U.box(x0 + 49.53, y - 15.24, 36.83, 30.48)
-    for dy, s in ((-10.16, "FILTER BANK"), (-7.62, "(the band sheet)"), (-2.54, "four rows between"), (0, "two PE42540 switches:"),
-                  (3.81, "A 10-350 MHz"), (6.35, "B 200-1100 MHz"), (8.89, "C 650-1875 MHz"), (11.43, "D 200-1500 MHz")):
-        S.text(x0 + 52.07, y + dy, s, size=1.27, bold=(dy == -10.16))
-    S.text(x0 + 49.53, y + 20.32, "C and D stop GNSS L1; their patterns notch L2", size=1.27)
-    # --- the printed stubs (every band), the detector tap -----------------------------------------------------------
-    items = [("W", 2.54)] + LV.stub_items(base)
-    xe, ye = chain(xb, y, items, pitch=12.7)
-    # detector tap (rev B): 220 ohm down from the line to node T (49.9 ohm to ground there), 10 nF into the ADL5904
-    # (sim/consigned_parts/README.md change 5: its range starts at -30 dBm; 470 ohm would have given -24 dBm at the
-    # LTC5582's 40 MHz and no specification below; 220 ohm gives about -18 dBm, 0.36 dB more path loss)
-    xt = xe + 10.16
-    W((xe, y), (xt, y))
-    J(xt, y)
-    ty = y + 35.56
-    _, rb = down("R 220 TF", xt, y, net=None, ref=R(7), text="right", drop=G, fsize=1.27)
-    W(rb, (xt, ty))
-    J(xt, ty)
-    W((xt, ty), (xt - 7.62, ty))
-    down("R 49.9 TF", xt - 7.62, ty, ref=R(8), text="left", fsize=1.27)
-    a, b = series("C 10nF C0G", xt + 10.16, ty, ref=C(12), fsize=1.27)
-    W((xt, ty), a)
-    det = U.part_at_pin("ADL5904", "U%d03" % h, "1", b[0] + 7.62, ty, val_at=(b[0] + 7.62 + 17.78 + 13.97, ty + 6.35 + 10.16))
-    W(b, det.pin("1"))
-    name(b[0] + 0.5, ty, "DETIN_%s" % ch, size=1.0)
-    dn = lambda s_: "%s_%s" % (s_, ch)
-    detector(det, (dn("DET_DECL"), dn("DET_DECLR"), dn("DET_CRMS"), dn("DET_VINM")),
-             (R(93), C(97), C(92), R(94), C(13), C(14)), "DET_%s" % ch)
-    note(xt - 75, ty + 22, "ADL5904, RMS power detector (DC to 6 GHz, specified from 10 MHz): the channel's level monitor "
-         "(rev B).  220 ohm from the line into 49.9 ohm || its input; RMS out 36.5 mV/dB, intercept -35 dBm, -30 to "
-         "+15 dBm: 0.19-1.83 V into the pMCU's ADC as DET_%s.  DECL through 4.02 ohm and 100 nF (its data sheet); CRMS "
-         "100 nF from DECL (a few ms of averaging: the pattern's noise-like crest is averaged).  The envelope "
-         "comparator is unused: VIN- held at +3V3_RF through 10 k, RST low, Q and Q-bar open, VCAL open." % ch, cols=52, size=1.27)
-    # --- the attenuator; the POST test point at its input ------------------------------------------------------------
-    dsa = U.part_at_pin("PE43711", "U%d04" % h, "5", xt + 81.28, y, val_at=(xt + 81.28 + 16.51 - 11.43, y + 16.51 + 20.0))
-    xt2 = xt + 15.24
-    W((xt, y), (xt2, y), dsa.pin("5"))
-    name(xt2 + 5.08, y, "ATTIN_%s" % ch, size=1.0)       # round seven: the post-filter test point
-    monitor(xt2, y, "R%d" % (140 + (h - 2)), "J%d03" % h, "POST %s" % ch, "TP_POST_%s" % ch, "MMCX")
-    for pin, net in (("17", "SPI_SCK"), ("18", "SPI_MOSI"), ("16", "ATT%s_LE" % ch)):
-        px, py = dsa.pin(pin)
-        W((px, py), (px - 10.16, py))
-        hier(px - 10.16, py, net, "input", 180)
-    U.gnd_bar([dsa.pin(p) for p in ("1", "24", "23", "22", "21", "20", "19")], side=-1, dx=2.54)
-    U.decouple(*dsa.pin("2"), ["C 100nF"] + (["C 100pF"] if U.RC3 >= 2 else []), [C(15), C(17)], "+3V3_RF", side=-1)
-    flag("+3V3_RF", *dsa.pin("3"))
-    U.gnd_bar([dsa.pin(p) for p in ("4", "6", "7", "8", "9", "10", "11", "12", "13", "15", "EP")], side=+1, dx=2.54)
-    note(xt + 60, y + 48, "PE43711, RF digital step attenuator: 0 to 31.75 dB in 0.25 dB steps, set over SPI by the "
-         "pMCU (serial mode: P/S high; the parallel pins grounded).", cols=44, size=1.27)
-    # --- the optional amplifier (Jason's "possibly amplification", for far-field flights): a 0 ohm on the line, the
-    # amplifier's parts drawn above it, all DNP.  Its supply is +3V3_RF through the choke: the PGA-103+ is
-    # characterised at VD = 3 V (15.8 dB at 1 GHz, P1dB +18.7 dBm) and at 5 V; the pod's 5 V is the SYZYGY rail's
-    # +-10 %, outside the 5 V column's 4.8-5.2 V (the pin audit failed that when fitted)
-    xa, ya = dsa.pin("14")
-    xb2 = xa + 48.26
-    a, b = series("R 0", (xa + xb2) / 2, y, ref=R(9), above=False, fsize=1.27)
-    W((xa, ya), a)
-    W(b, (xb2, y))
-    amp = U.part_at_pin("PGA-103", "U%d05" % h, "1", xa + 11.43, y - 17.78, dnp=True,
-                        ref_at=(xa + 16.51, y - 17.78 - 6.35), val_at=(xa + 16.51, y - 17.78 - 5.08))
-    oa = amp.pin("3")
-    # (2026-11-26, S2c's output match, sim/output_match.py: its two 1 nF DC blocks, DNP, are gone from the board: their
-    # pads and arms hung 0.1-0.2 pF of open stub on the line next to the jack, and the in-band S22 needs -17 dB on the
-    # worst board)
-    S.nc(*amp.pin("1"))
-    xo = oa[0] + 2.54
-    W(oa, (xo, oa[1]))
-    up("L100N", xo, oa[1], "+3V3_RF", ref=L(1), text="right", dnp=True, fsize=1.27)
-    gnd(*amp.pin("2"))
-    note((xa + xb2) / 2 - 10, y - 66, "PGA-103+, 16 dB amplifier (optional, DNP with its choke): the 0 ohm on the line "
-         "carries the signal.  Its two 1 nF DC blocks were taken off the board (2026-11-26: their pads were stubs on the "
-         "line by the jack).  To fit it: remove the 0 ohm, fit the amplifier and the choke (its supply is +3V3_RF: VD "
-         "3.3 V, about 65 mA), and wire a 1 nF C0G from each 0 ohm pad to its RFIN and RFOUT.  For the high band only: "
-         "the PGA-103+ is specified from 50 MHz, and its 100 nH choke and 1 nF blocks would short and block the low "
-         "band; with it fitted, select the high band.", cols=48, size=1.27)
-    # --- the 10 dB pad, ESD, SMA --------------------------------------------------------------------------------------
-    # (2026-11-26, S2c's output match: 95.3 / 71.5 / 95.3 ohm, E96, which with the launch, the ESD and the jack's
-    # 0.15 mm feed holds the in-band S22 under -17 dB on the worst board; until then 100 / 75 / 100 ohm, 0.1 %)
-    xe = chain(xb2, y, [("P", "R 95.3 TF", R(10)), ("S", "R 71.5", R(11)), ("P", "R 95.3 TF", R(12)), ("W", 7.62),
-                        ("P", "ESD", "D%d01" % h), ("W", 12.7)], pitch=10.16)[0]
-    j = jack("SMA", "J%d01" % h, xe + 2.54, y, "OUT %s" % ch)
-    W((xe, y), j.pin("1"))
-    U.sig(xe - 30, y + 22, LV.txt("JACK"), cols=26)
-    return ends
+    o = bal.pin("1")
+    xo = o[0] + 6.35
+    W(o, (xo + 2.54, y))
+    port(xo + 2.54, y, "BANK_%s_IN" % ch, "output", side="r")
+    nm(o[0] + 0.3, y, "BANK_%s_IN" % ch, size=0.7)        # (this sheet names the net: tools/netlist_same.py)
+    # what the flip-flop sends, on a test jack behind 1 k
+    J(xo, y)
+    t, b = stand("R 1k", "R%d" % (136 + h), xo, y - 7.62, pin1="b", text="left", fs=1.0)
+    W(b, (xo, y))
+    W(t, (xo, y - 16.51), (xo + 2.54, y - 16.51))
+    test_jack("MMCX", "J%d02" % h, xo + 2.54, y - 16.51, "FF " + ch, "TP_FF_" + ch, above=True)
+    return ap, an
 
 
-def monitor(x, y, r_ref, j_ref, value, tp, key):
-    """An MMCX test point standing on a line at (x, y) behind its 1 k pick-off (TELEMETRY.md item 9: into a 50 ohm
-    probe -26.4 dB; 0.21 dB on the line it watches): the resistor up from the line, the jack to its right."""
-    t, b = vres("R 1k", r_ref, x, y - G - 3.81, pin1="bottom", text="left", fsize=1.0)
-    W((x, y), b)
-    J(x, y)
-    yj = y - 2 * G - 7.62 - G
-    W(t, (x, yj), (x + 10.16, yj))
-    j = jack(key, j_ref, x + 10.16, yj, value)
-    name(x + 1.0, yj, tp, size=1.0)
-    return j
+def splitter(x, y, m0, pa, pm, ends_a, ends_b, y_b):
+    """The ADCLK944 centred on (x, y).  pa, pm: the PLL's two RF pins, whose wires come in at the frame's left edge m0;
+    ends_a, ends_b: the flip-flops' clock legs (P, N).  Q1 and Q3 clock the two samplers (GNSS sheet)."""
+    u = part("ADCLK944", "U103", x, y, ref_at=(x + 11.43, y + 17.78), val_at=(x + 11.43, y + 19.05))
+    p = u.pin
+    for (sx, sy), pin, xk, ref, above in ((pa, "1", m0 + 6.35, "C123", True), (pm, "4", m0 + 8.89, "C124", False)):
+        a, b = lie("C 100pF", ref, x - 31.75, p(pin)[1], above=above)
+        W((sx, sy), (xk, sy), (xk, p(pin)[1]), a)
+        W(b, p(pin))
+    vt, vr = p("2"), p("3")
+    W(vt, (vt[0] - G, vt[1]), (vr[0] - G, vr[1]), vr)
+    J(vr[0] - G, vr[1])
+    hang("C 100nF", "C125", vr[0] - G, vr[1], text="left")
+    dec(p("8"), "+2V5_CML", [("C 100pF", "C126", -8.89), ("C 100nF", "C127", -19.05)])
+    dec(p("13"), "+2V5_CML", [("C 100pF", "C128", 10.16), ("C 100nF", "C129", 21.59)])
+    U.gnd_row([p("5"), p("16"), p("EP")])
+    q0, q0n, q1, q1n, q2, q2n, q3, q3n = (p(n) for n in ("15", "14", "12", "11", "10", "9", "7", "6"))
+
+    def pull100(ref, xx, yy, side, pin1):
+        """100 ohm lying off a vertical wire at (xx, yy) to ground, on its left (-1) or right."""
+        a, b = lie("R 100", ref, xx + side * 7.62, yy, pin1=pin1)
+        near, far = (a, b) if side > 0 else (b, a)
+        J(xx, yy)
+        W((xx, yy), near)
+        gnd(*far)
+    # Q0 up to flip-flop A
+    xp, xn = x + 40.64, x + 43.18
+    (ax, ay), (bx, by) = ends_a
+    W(q0, (xp, q0[1]), (xp, ay), (ax, ay))
+    W(q0n, (xn, q0n[1]), (xn, by), (bx, by))
+    pull100("R111", xp, y - 40.64, -1, "l")
+    pull100("R112", xn, y - 40.64, 1, "l")
+    F.at_node(xp - 16.51, y - 50.8, "3.750 GHz", size=1.4)
+    J(xp, y - 58.42)
+    a, b = lie("R 1k", "R137", xp - 6.35, y - 58.42, pin1="r")
+    W(b, (xp, y - 58.42))
+    j = U.part_at_pin("MMCXS", "J103", "1", a[0] - 7.62, y - 58.42, value="CLK 3G75", mirror="y", ref_at=(a[0] - 24.13, y - 66.04), val_at=(a[0] - 24.13, y - 59.69))
+    W(j.pin("1"), a)
+    gnd(*j.pin("2"))
+    nm(a[0] - 7.3, y - 58.42, "TP_CLK_3G75", size=0.7)
+    nm(ax - 11.43, ay, "CLK_Q0P", size=0.8)
+    nm(x + 24.13, q2[1], "CLK_Q2P", size=0.8)
+    # Q2 down to flip-flop B
+    xn, xp = x + 46.99, x + 49.53
+    (ax, ay), (bx, by) = ends_b
+    W(q2, (xp, q2[1]), (xp, ay), (ax, ay))
+    W(q2n, (xn, q2n[1]), (xn, by), (bx, by))
+    pull100("R113", xn, y + 12.7, -1, "l")
+    pull100("R114", xp, y + 12.7, 1, "l")
+    # Q1 to sampler 0, straight out between the two
+    xo = x + 90.17
+    for (px, py), net, ref, xx in ((q1, "CLK_S0_P", "R115", x + 80.01), (q1n, "CLK_S0_N", "R116", x + 69.85)):
+        W((px, py), (xx, py), (xo, py))
+        J(xx, py)
+        t, b = stand("R 100", ref, xx, y + 10.16)
+        W((xx, py), t)
+        gnd(*b)
+        nm(px + 1.27, py, net, size=0.8)
+        U.S.hlabel(xo, py, net, shape="output", rot=0)
+    # Q3 to sampler 1, down
+    ye = y + 43.18
+    for (px, py), net, ref, xx, side, pin1 in ((q3, "CLK_S1_P", "R117", x + 31.75, 1, "l"), (q3n, "CLK_S1_N", "R118", x + 27.94, -1, "r")):
+        W((px, py), (xx, py), (xx, ye))
+        pull100(ref, xx, y + 30.48, side, pin1)
+        U.S.hlabel(xx, ye, net, shape="output", rot=270)
 
 
-def det_tap(x, y, r_key, refs, n, det_ref, out, side_r49="left"):
-    """A level monitor's pick-off from the node (x, y) on a vertical wire or a line's end: the tap resistor lying to
-    the right, node T (49.9 ohm to ground), 10 nF, the ADL5904 with its own parts (detector()).  refs: tap R, 49.9,
-    10 nF, then detector()'s six; n: the T and IN nets' names, then detector()'s four."""
-    r_tap, r49, c10, rest = refs[0], refs[1], refs[2], refs[3:]
-    a, b = hres(r_key, r_tap, x + 6.35, y, pin1="left")
-    W((x, y), a)
-    xT = b[0] + 15.24
-    W(b, (xT, y))
-    name(b[0] + 1.0, y, n[0], size=1.0)
-    J(xT, y)
-    down("R 49.9 TF", xT, y, ref=r49, text="left", fsize=1.27)
-    a, b = series("C 10nF C0G", xT + 10.16, y, ref=c10, fsize=1.27)
-    W((xT, y), a)
-    d = U.part_at_pin("ADL5904", det_ref, "1", b[0] + 12.7, y, val_at=(b[0] + 12.7 + 17.78 + 13.97, y + 6.35 + 10.16))
-    W(b, d.pin("1"))
-    name(b[0] + 1.0, y, n[1], size=1.0)
-    detector(d, n[2:], rest, out)
-    return d
+def retiming(x0, y0, w, h, pa, pm):
+    fr = F.frame(x0, y0, w, h, "ONE CLOCK EDGE LAUNCHES BOTH CHANNELS", "3.75 GHz -> two flip-flops -> two trains of clean bits")
+    xff, ya, yb = x0 + 165.1, y0 + 49.53, y0 + 180.34
+    ea = flipflop("A", xff, ya)
+    eb = flipflop("B", xff, yb)
+    splitter(x0 + 45.72, y0 + 132.08, x0, pa, pm, ea, eb, yb)
+    F.stack(x0 + 3.81, y0 + 15.24, 77.47, [
+        ("why", "WHY A FLIP-FLOP OUTSIDE THE FPGA",
+         "The edges of the FPGA on the Brain-1 wander with the data, the supply and the temperature.  A flip-flop looks at its "
+         "input only on the clock's rising edge, so its output has the clock's timing and none of the FPGA's.  "
+         "What must stay still in flight is then one small part and its clock."),
+        ("part", "NB7V52M",
+         "Good to 10 Gb/s, so 3.75 is easy.  It needs its input still for 90 of a bit's 267 ps: the delay of the PLL's second "
+         "output moves the bits until they lie there."),
+    ], size=TXT)
+    F.foot(fr, [
+        ("why", "WHY ONE BUFFER FOR BOTH",
+         "ADCLK944: one input, four equal outputs, good to 6.2 GHz.  A and B leave on the same edge, and the other two outputs clock "
+         "the satellite samplers: transmitter and receiver share one clock, so what the clock does is common "
+         "to both and drops out of the difference.  Its LVPECL outputs only pull up: 100 ohm on each leg pulls down."),
+        ("part", "TERMINATIONS AT 1.88 V",
+         "The chip has 50 ohm inside each input.  Their far ends sit on 49.9 over 150 ohm: 1.88 V, stiff enough (37 ohm) that the "
+         "inputs' currents move it by 0.06 V at most.  Capacitors in every line let each chip keep its own level."),
+        ("part", "THREE INDUCTORS A LEG",
+         "Each output needs a DC path to 2.5 V that the signal does not see.  One choke resonates somewhere between "
+         "10 MHz and 1.5 GHz; three sizes in a row, two damped by 680 ohm, stay above 414 ohm throughout."),
+        ("level", "WHAT LEAVES",
+         "%.1f dBm into the balun (typical), which turns the pair into one line.  LOOP leads a copy back to the FPGA's "
+         "receiver, to find the eye; INJ puts a faint one into the satellite samplers." % LV.BUD["flipflop"]["p_into_balun_dbm"]["typ"]),
+        ("warn", "SILENT UNLESS BOTH AGREE",
+         "R-bar runs the chip only while TX_EN (FPGA) and FF_EN (microcontroller) are both high.  A Brain-1 "
+         "without its bitstream, or a controller in reset, sends nothing."),
+    ], size=TXT, weights=[1.15, 1, 1, 1, 0.9])
 
 
-SQIN = {}                                # (RC3) where REF_SQIN starts and IN-'s node are, for pll()'s links
-
-
-def sq_links(sq, sqin, inn):
-    """(RC3 revision 2, item 4; DECISIONS A10: the LTC6957-1 is end-of-life) two unfitted 0 ohm links round the squarer,
-    as the ECP5 has them: R143 from IN+ (REF_SQIN) to OUT1+ (SQ_P), R144 from IN- (its 100 nF; now the net REF_SQIN_N)
-    to OUT1- (SQ_N).  Fitted, with U101 left off, the pad's sine reaches the PLL's OSCin directly.  pll() draws them:
-    R143 by wire over the squarer to the REF SQ test point's column; R144 hangs from SQ_N and meets IN- by name (the
-    OUT2 lines and the SN65LVDS2 fill the paper between them: the one net joined by name, REF_SQIN_N, for that)."""
-    SQIN["p"], SQIN["n"] = sqin, inn
-    x1, y1 = inn
-    J(x1, y1)
-    W((x1, y1), (x1 - 15.24, y1))
-    name(x1 - 15.24, y1, "REF_SQIN_N", size=1.0)             # at the wire's end: it ends in the name
-
-
-def ref_input(S, ys):
-    """REF IN on row ys (OSCinP's row: the squarer's input and OUT1+ share it): the SMA, ESD, a 6 dB pad (so a
-    +16 dBm source still meets the LTC6957's 2 Vpp), 100 nF, the LTC6957-1 (rev B: 0.15 ps/C against the -2's 1.8;
-    LVPECL out).  Under the pad, the reference's level monitor (TELEMETRY.md item 4).  Returns the squarer."""
-    if U.RC3 >= 6:                       # (RC3 revision 6: no squarer; the jack's statement, its silk too)
-        j = jack("SMA", "J101", 35.56, ys, "10-200 MHz: square, or sine +%d to +16 dBm" % (6 if U.RC3 >= 8 else 4),
-                 mirror="y", val_at=(22.86, ys - 12.7))   # (rc3_8: +6 dBm, U105's 0.1 V at its +30 % input capacitance)
-    else:
-        j = jack("SMA", "J101", 35.56, ys, "REF IN", mirror="y")
-    xs, _ = j.pin("1")
-    r150, r37 = ("R 150 0603", "R 37.4 0603") if U.RC3 >= 2 else ("R 150", "R 37.4")    # (RC3 item 14: 0.1 W parts)
-    xm = chain(xs, ys, [("W", 5.08), ("P", "ESD", "D101"), ("W", 12.7), ("P", r150, "R101"), ("S", r37, "R102"),
-                        ("P", r37, "R103")], pitch=10.16)[0]
-    # The pad is 150 / 37.4 / 37.4 ohm for the LTC6957's high-impedance (2 k) input: 150 || 74.8 = 50 ohm in, and -6 dB.
-    # Until 2026-11-24 its output arm was 150 ohm, a 50 ohm pad's: into 2 k that gave 81 ohm in and no attenuation at all
-    # (docs/gnss_timing/GPSDO_LESSONS.md section 2).
-    xtap = xm + 15.24
-    W((xm, ys), (xtap, ys))
-    name(xm + 5.08, ys, "REF_PAD", size=1.0)             # the pad's output (round seven: DET_REF's pick-off)
-    J(xtap, ys)
-    xe = chain(xtap, ys, [("S", "C 100nF", "C101")], pitch=10.16)[0]
-    sq = U.part_at_pin("LTC6957_1", "U101", "3", xe + 15.24, ys, val_at=(xe + 15.24 + 13.97 + 2.54, ys - 8.89),
-                       dnp=U.RC3 >= 6)            # (RC3 revision 6: no squarer; S6, sim/PATH_MODEL.md 11.17.9)
-    W((xe, ys), sq.pin("3"))
-    name(xe + 1.0, ys, "REF_SQIN", size=1.0)
-    nx, ny = sq.pin("4")                 # IN-: the single-ended input's AC ground
-    W((nx, ny), (nx - 5.08, ny))
-    down("C 100nF", nx - 5.08, ny, ref="C102", text="left", fsize=1.27)
-    if U.RC3 >= 2:
-        sq_links(sq, (xe, ys), (nx - 5.08, ny))
-    U.decouple(*sq.pin("2"), ["C 100nF", "C 1uF"], ["C103", "C104"], "+3V3_RF", side=-1)
-    # along the bottom: SD1, SD2 and GND to ground (OUT1 on; OUT2 on since round seven: REF_MON), FILTA from the pMCU
-    # with 10 k up, FILTB strapped high by its 10 k (its pin went to BAND_B_V2)
-    s1, g, s2 = sq.pin("12"), sq.pin("5"), sq.pin("7")
-    yb = s1[1]
-    for q in (s1, g, s2):
-        W(q, (q[0], yb + G))
-    W((s1[0], yb + G), (g[0], yb + G), (s2[0], yb + G))
-    J(g[0], yb + G)
-    gnd(g[0], yb + G)
-    fa, fb = sq.pin("1"), sq.pin("6")
-    ytee = fa[1] + 10.16
-    yl, xlab = ytee + 7.62, fa[0] - 15.24
-    W(fa, (fa[0], yl), (xlab, yl))
-    hier(xlab, yl, "REF_FILTA", "input", 180)
-    J(fa[0], ytee)
-    a, b = hres("R 10k", "R104", fa[0] - 8.89, ytee, pin1="left", above=True)
-    W(b, (fa[0], ytee))
-    W(a, (a[0] - 5.08, ytee))
-    flag("+3V3_RF", a[0] - 5.08, ytee)
-    W(fb, (fb[0], ytee))
-    a, b = hres("R 10k", "R105", fb[0] + 8.89, ytee, pin1="left", above=False)
-    W((fb[0], ytee), a)
-    flag("+3V3_RF", *b)
-    # the reference's level monitor: 330 ohm down from the pad's output (before the DC block: on REF_SQIN it made
-    # the squarer's input a branch) into 49.9 ohm: about -14 dB at the pad's output, -24 to -4 dBm for -4 to +16 dBm in
-    yT = ys + 71.12
-    _, rb = down("R 330", xtap, ys, net=None, ref="R128", text="left", fsize=1.27)
-    xT = xtap - 15.24
-    W(rb, (xtap, yT - 10.16), (xT, yT - 10.16), (xT, yT))
-    name(xT + 2.0, yT - 10.16, "DET_REF_T", size=1.0)
-    J(xT, yT)
-    down("R 49.9 TF", xT, yT, ref="R129", text="left", fsize=1.27)
-    a, b = series("C 10nF C0G", xT + 10.16, yT, ref="C141", fsize=1.27)
-    W((xT, yT), a)
-    d = U.part_at_pin("ADL5904", "U106", "1", b[0] + 12.7, yT, val_at=(b[0] + 12.7 + 17.78 + 13.97, yT + 6.35 + 10.16))
-    W(b, d.pin("1"))
-    name(b[0] + 1.0, yT, "DET_REF_IN", size=1.0)
-    detector(d, ("DET_REF_DECL", "DET_REF_DECLR", "DET_REF_CRMS", "DET_REF_VINM"),
-             ("R130", "C142", "C143", "R131", "C144", "C145"), "DET_REF")
-    if U.RC3 >= 6:           # (the consistency audit, 2026-12-09, text only: no squarer from RC3 revision 6)
-        note(xs, ys - 62, "REF IN takes the GPSDO's reference: 125 MHz in flight from the LBE-1421, 10 MHz or anything else "
-             "from 10 to 200 MHz in the lab, a square, or a sine of +6 to +16 dBm, into 50 ohm.  No squarer "
-             "(docs/review/DECISIONS.md, Prompt 62): the LTC6957-1 (U101) stays on the board unfitted, with its FILTA / "
-             "FILTB pulls, and the 0 ohm links R143 and R144 take the 6 dB pad's output straight to the PLL's OSCin.  "
-             "REF_MON takes the same node through C153 and R149.", cols=56, size=1.27)
-    else:
-        note(xs, ys - 62, "REF IN takes the GPSDO's reference (10 MHz design case; 10-200 MHz, sine or square), -4 to +16 dBm "
-             "into 50 ohm: the 6 dB pad keeps the LTC6957's input within 0.2-2 Vpp.  LTC6957-1, low-phase-noise squarer "
-             "(sine in, two LVPECL outputs).  FILTA / FILTB set its input bandwidth (both high, the default through 10 k: "
-             "50 MHz, the lowest noise for a 10 MHz sine; FILTA low, from the pMCU, for 100 MHz and up; FILTB stays high).  "
-             "OUT1 drives the PLL; OUT2 (round seven, SD2 low) feeds REF_MON.", cols=56, size=1.27)
-    note(xs, yT + 16, "Level monitors (TELEMETRY.md item 4): ADL5904 RMS detectors as on the output channels, to the "
-         "slow ADC.  DET_REF: the reference at the pad's output through 330 ohm into 49.9 ohm.  DET_CLK (at the "
-         "fanout): the bit clock at Q2+ through 470 ohm, about -18 dBm from LVPECL's 0.8 Vpp.", cols=40, size=1.27)
-    return sq
-
-
-def pll(S, sq, y):
-    """The LMX2572: OSCin from the squarer, RFoutA (3.75 GHz) to the fanout, RFoutB (117.1875 MHz SYSREF) to the
-    LVDS buffer, the loop filter of sim/pll_loop.py, the decoupling its data sheet asks for at each pin; the
-    squarer's two output pairs with their pull-downs, the REF SQ test point and REF_MON's receiver; the Vtune
-    follower under the loop filter.  Returns the PLL."""
-    p = part("LMX2572", "U102", X_P, y, ref_at=(X_P - 45.72, y - 27.94), val_at=(X_P + 40.64, y + 26.67))
-    (o1x, o1y), (o2x, o2y) = sq.pin("11"), sq.pin("10")
-    (ipx, ipy), (inx, iny) = p.pin("8"), p.pin("9")
-    assert abs(o1y - ipy) < 0.01 and abs(o2y - iny) < 0.01, "squarer and PLL out of line"
-    xo = o1x
-    # --- OUT1 to OSCin.  The LTC6957-1's LVPECL outputs need their DC path: 150 ohm to ground on each leg, at the pins
-    # (its data sheet's AC-coupled termination; docs/research/REVB_PARTS.md).  The REF SQ test point (item 9) stands on
-    # the + leg behind 1 k.  100 nF on each leg; the P leg climbs, so the 100 ohm termination stands between the legs.
-    name(xo + 1.27, o1y, "SQ_P", size=1.0)
-    name(xo + 1.27, o2y, "SQ_N", size=1.0)
-    xn_, xp_ = xo + 30.48, xo + 38.1
-    a1, b1 = series("C 100nF", xo + 55.88, o1y, ref="C105", above=True, fsize=1.27)
-    a2, b2 = series("C 100nF", xo + 68.58, o2y, ref="C106", above=False, fsize=1.27)
-    W((o1x, o1y), (xp_, o1y), a1)
-    W((o2x, o2y), (xn_, o2y), a2)
-    J(xn_, o2y)
-    down("R 150", xn_, o2y, ref="R107", text="left", fsize=1.27)
-    J(xp_, o1y)
-    yr6, ytp = o1y - 7.62, o1y - 20.32
-    W((xp_, o1y), (xp_, yr6), (xp_, ytp))
-    a, b = hres("R 150", "R106", xp_ + 6.35, yr6, pin1="left", above=True, fsize=1.0)
-    W((xp_, yr6), a)
-    J(xp_, yr6)
-    gnd(*b)
-    a, b = hres("R 1k", "R136", xp_ - 7.62, ytp, pin1="right", above=True)
-    W(b, (xp_, ytp))
-    jq = jack("MMCXS", "J102", xo + 10.16, ytp, "REF SQ", mirror="y")    # SMT MMCX: a through-hole one displaced the
-    W(a, jq.pin("1"))                                                    # input network
-    name(xo + 11.43, ytp, "TP_REF_SQ", size=1.0)
-    if U.RC3 >= 2:
-        # R143 (DNP): from REF_SQIN's start, up past the squarer's supply and the test point, across, and down onto the
-        # REF SQ pick-off's column, which is OUT1+ (SQ_P)
-        xe0, ys0 = SQIN["p"]
-        ytop = ytp - 12.7
-        J(xe0, ys0)
-        a3, b3 = series("R 0", (xe0 + xp_) / 2, ytop, ref="R143", above=True, fsize=1.0, dnp=U.RC3 < 6)
-        W((xe0, ys0), (xe0, ytop), a3)
-        W(b3, (xp_, ytop), (xp_, ytp))
-        J(xp_, ytp)
-        U.S.text((xe0 + xp_) / 2 + 6.0, ytop - 1.0, "R143, R144: links round U101 (fitted from rc3_6, U101 unfitted)"
-                 if U.RC3 >= 6 else "R143, R144: unfitted links round U101 (its bypass)", size=1.0)
-    xu, yu = b1[0] + G, o1y - 5.08
-    xr, xd = b2[0] + 5.08, ipx - 5.08
-    W(b1, (xu, o1y), (xu, yu), (xd, yu), (xd, ipy), (ipx, ipy))
-    W(b2, (inx, iny))
-    vpart("R 100", "R108", xr, (yu + iny) / 2, text="right", fsize=1.27)
-    J(xr, yu)
-    J(xr, iny)
-    # --- OUT2 to REF_MON (TELEMETRY.md item 1): its legs pulled down at the squarer (150 ohm, as OUT1's), 100 ohm
-    # across at the receiver, an SN65LVDS2 at VIO, LVCMOS out to SYZYGY S4 (RC3 revision 9: S8)
-    (p2x, p2y), (n2x, n2y) = sq.pin("8"), sq.pin("9")
-    xcn, xcp = xo + 5.08, xo + 22.86
-    rx = part("SN65LVDS2", "U105", xo + 45.72, o1y + 35.56, val_at=(xo + 45.72 + 2.54, o1y + 35.56 + 8.89))
-    (ax, ay), (bx, by) = rx.pin("3"), rx.pin("4")
-    W((p2x, p2y), (xcp, p2y), (xcp, ay), (ax, ay))
-    W((n2x, n2y), (xcn, n2y), (xcn, by), (xo + 12.7, by), (bx, by))
-    name(xo + 6.35, p2y, "REF_OUT2P", size=1.0)
-    name(xo + 1.27, n2y, "REF_OUT2N", size=1.0)
-    if U.RC3 >= 2:
-        # R144 (DNP): hangs from OUT1- (SQ_N) and meets IN- (REF_SQIN_N, C102's node) by name
-        xl4 = xo + 58.42
-        J(xl4, o2y)
-        r4, rb4 = down("R 0", xl4, o2y, net=None, ref="R144", text="left", fsize=1.0, dnp=U.RC3 < 6)
-        W(rb4, (rb4[0], rb4[1] + G), (rb4[0] + 5.08, rb4[1] + G))
-        S.label(rb4[0] + 5.08, rb4[1] + G, "REF_SQIN_N", justify="left bottom", size=1.0)
-    yq = o1y + 25.4
-    pull_h("R 150", "R125", xcn, yq, +1, dnp=U.RC3 >= 6)        # (RC3 revision 6: OUT2's LVPECL pull-downs and
-    pull_h("R 150", "R124", xcp, yq, +1, dnp=U.RC3 >= 6)        # termination go with U101; refmon_feed() biases U105)
-    t, b = vpart("R 100", "R126", xo + 12.7, by - 3.81, text="right", fsize=1.0, dnp=U.RC3 >= 6)
-    W(t, (xcp, t[1]))
-    J(xcp, t[1])
-    J(xo + 12.7, by)
-    U.decouple(*rx.pin("1"), ["C 100nF"], ["C139"], "VIO", pitch=7.62)
-    gnd(*rx.pin("2"))
-    ox_, oy_ = rx.pin("5")
-    if U.RC3 >= 11:          # (rc3_11, pod agent 24 2026-12-16, the coordinator's ruling) S_REF_MON rang far past the
-        # FPGA's absolute maximum with no series resistor (build/rc3/a24s/si/srefmon_si.py): R154 at U105.5, its
-        # U105 side named REF_MON_SRC; S_REF_MON keeps its name on J1's side
-        xr5 = ox_ + 13.97                # (a ground symbol stands 33 mm east: R154 stands, pin 1 on REF_MON_SRC)
-        W((ox_, oy_), (xr5, oy_))
-        name(ox_ + 1.27, oy_, "REF_MON_SRC", size=1.0)
-        t5, b5 = vpart("R 47.5", "R154", xr5, oy_ + 3.81, text="left", fsize=1.0)
-        W(b5, (xr5 + 5.08, b5[1]))
-        hier(xr5 + 5.08, b5[1], "S_REF_MON", "output", 0)
-    else:
-        W((ox_, oy_), (ox_ + 10.16, oy_))
-        hier(ox_ + 10.16, oy_, "S_REF_MON", "output", 0)
-    if U.RC3 >= 6:           # (the consistency audit, 2026-12-09, text only)
-        note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
-             "(TELEMETRY.md item 1).  With U101 unfitted (RC3 revision 6) it takes the reference from the links' node, "
-             "AC-coupled and biased by R149-R153, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
-             "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
-    else:
-        note(xo + 30, o1y + 52, "SN65LVDS2, LVDS line receiver (input 0.05-2.35 V, 100 mV threshold) at VIO: REF_MON "
-             "(TELEMETRY.md item 1).  The LTC6957-1's OUT2, on since round seven (SD2 low), LVPECL with its 150 ohm "
-             "pull-downs: the reference, squared, to SYZYGY %s.  The Brain-1 counts it against its oscillator and each "
-             "PPS." % __import__("sch_control").sname("S_REF_MON"), cols=44, size=1.27)
-    # --- control (CE's pull-down and CSB's pull-up are drawn at the pMCU)
-    for pin, net, shape in (("1", "PLL_CE", "input"), ("24", "PLL_CSB", "input"), ("16", "SPI_SCK", "input"), ("17", "SPI_MOSI", "input"),
-                            ("20", "PLL_MUXOUT", "output"), ("5", "PLL_SYNC", "input"), ("28", "PLL_SYSREFREQ", "input")):
-        px, py = p.pin(pin)
-        W((px, py), (px - 12.7, py))
-        S.hlabel(px - 12.7, py, net, shape=shape, rot=180)
-    U.gnd_bar([p.pin("30"), p.pin("32")], side=-1, dx=G)          # RampClk, RampDir unused: ground
-    # --- supplies along the top.  The pins stand 12.7 mm apart; each is led out to its own column so that its
-    # capacitors hang beside it: the data sheet's (100 nF or 1 uF), and (2026-11-26, S3's PDN rule, SIMULATION_PLAN.md
-    # section 5) a 100 pF, and a 100 nF where the data sheet's is 1 uF, on the bottom under the pin (gen/decap_plan.py)
-    ytop = p.pin("7")[1]
-    plan = (("7", -71.12, 1, ("C 100nF", "C107"), ("C 100pF", "C160")),
-            ("11", -43.18, 2, ("C 100nF", "C108"), ("C 100pF", "C161")),
-            ("15", -12.7, 0, ("C 1uF", "C109"), ("C 100pF", "C162"), ("C 100nF", "C166")),
-            ("21", 15.24, 4, ("C 100nF", "C110"), ("C 100pF", "C163")),
-            ("26", 43.18, 3, ("C 1uF", "C111"), ("C 100pF", "C164"), ("C 100nF", "C167")),
-            ("37", 71.12, 2, ("C 1uF", "C112"), ("C 100pF", "C165"), ("C 100nF", "C168")))
-    ybase = ytop - 12.7
-    for row in plan:
-        pin, dx, lev, caps = row[0], row[1], row[2], row[3:]
-        px, py = p.pin(pin)
-        xc = X_P + dx
-        if lev:
-            W((px, py), (px, ytop - G * lev), (xc, ytop - G * lev), (xc, ybase))
+def output(ch, x0, y0, w, h):
+    """A channel from its filter bank to its SMA."""
+    k = {"A": 2, "B": 3}[ch]
+    R, C = (lambda n: "R%d%02d" % (k, n)), (lambda n: "C%d%02d" % (k, n))
+    fr = F.frame(x0, y0, w, h, "OUTPUT " + ch, "filter bank -> printed stubs -> level meter -> attenuator -> 10 dB pad -> SMA")
+    y = y0 + 34.29
+    x = x0 + 26.67
+    port(x, y, "BANK_%s_OUT" % ch, "input")
+    items = LV.stub_items(100 * k)
+    for it in items:
+        if it[0] == "S":
+            a, b = lie(it[1], it[2], x + 6.35, y, fs=1.0)
+            W((x, y), a)
+            x = b[0]
         else:
-            W((px, py), (xc, ybase))
-        decap_row(xc, ybase, caps, "+3V3_PLL")
-    vx, vy = p.pin("10")                  # VregIN: 1 uF to ground (not a supply: no rail flag)
-    xv_ = X_P + 99.06
-    W((vx, vy), (vx, ytop - G), (xv_, ytop - G), (xv_, ybase), (xv_ + 6.35, ybase))
-    down("C 1uF", xv_ + 6.35, ybase, ref="C113", text="right", drop=0, fsize=1.27)
-    # VCO bias and regulator pins along the bottom
-    for pin, cap, ref in (("3", "C 470nF", "C114"), ("27", "C 100nF", "C115"), ("29", "C 10uF", "C116"), ("33", "C 10uF", "C117"),
-                          ("36", "C 10uF", "C118"), ("38", "C 10nF", "C119")):
-        bx_, by_ = p.pin(pin)
-        down(cap, bx_, by_, ref=ref, text="right", drop=G, fsize=1.27)
-    gnd(*p.pin("EP"))
-    U.gnd_bar([p.pin(n_) for n_ in ("2", "4", "6", "13", "14", "25", "31", "34", "39", "40")], side=+1, dx=G)
-    # --- the loop filter (sim/pll_loop.py): C3 at Vtune, R3 from Vtune up to CPout's row, C1 and R2 + C2 hanging
-    # from it.  Vtune's row drops clear of CPout's first; the follower's pick-off goes on down from the corner.
-    ox = p.pin("12")[0]
-    cpy, vty = p.pin("12")[1], p.pin("35")[1]
-    xtv, vty2 = ox + 7.62, vty + 7.62
-    xv = ox + 17.78
-    W((ox, vty), (xtv, vty), (xtv, vty2), (xv, vty2))
-    name(ox + 1.27, vty, "VTUNE", size=1.0)
-    J(xtv, vty2)
-    J(xv, vty2)
-    down(LV.loop_key("C3"), xv, vty2, ref="C120", text="right", fsize=1.27)
-    a, b = series(LV.loop_key("R3"), xv + 15.24, vty2, ref="R109", above=True, fsize=1.27)
-    W((xv, vty2), a)
-    xrz = b[0] + G
-    W(b, (xrz, vty2), (xrz, cpy))
-    xc1, xr2 = ox + 48.26, ox + 60.96
-    W((ox, cpy), (xrz, cpy), (xc1, cpy), (xr2, cpy))
-    J(xrz, cpy)
-    J(xc1, cpy)
-    down(LV.loop_key("C1"), xc1, cpy, ref="C121", text="right", fsize=1.27)
-    _, r2b = down(LV.loop_key("R2"), xr2, cpy, net=None, ref="R110", text="right", fsize=1.27)
-    down(LV.loop_key("C2"), r2b[0], r2b[1], ref="C122", text="right", drop=G, fsize=1.27)
-    note(X_P - 45.72, y + 55, LV.LOOP_NOTE, cols=44, size=1.27)
-    # --- Vtune's follower (TELEMETRY.md item 2): 100 k into a TLV9061 (0.5 pA bias: 50 nV across the 100 k), to the
-    # slow ADC as VTUNE_MON.  The 100 k keeps the buffer's input capacitance off the loop filter's 2.2 nF.
-    t, b = vpart("R 100k", "R127", xtv, vty2 + 17.78, text="right", fsize=1.27)
-    W((xtv, vty2), t)
-    op = part("TLV9061", "U108", xtv + 22.86, y + 45.72, ref_at=(xtv + 22.86 + 1.27, y + 45.72 + 7.62), val_at=(xtv + 22.86 + 1.27, y + 45.72 + 8.89))
-    (px, py), (mx, my), (qx, qy) = op.pin("3"), op.pin("4"), op.pin("1")
-    W(b, (xtv, py), (px, py))
-    name(xtv + 1.0, py, "VTUNE_BUF_IN", size=1.0)
-    xfb, yfb = qx + 5.08, qy + 15.24
-    W((qx, qy), (xfb, qy), (xfb, yfb), (mx - 5.08, yfb), (mx - 5.08, my), (mx, my))
-    J(xfb, qy)
-    W((xfb, qy), (xfb + 15.24, qy))
-    name(xfb + 1.0, qy, "VTUNE_MON", size=1.0)
-    hier(xfb + 15.24, qy, "VTUNE_MON", "output", 0)
-    U.decouple(*op.pin("5"), ["C 100nF"], ["C140"], "+3V3", pitch=7.62)
-    gnd(*op.pin("2"))
-    S.text(xtv + 12.0, y + 45.72 + 19.0, "TLV9061 follower: Vtune to the slow ADC", size=1.27)
-    return p
+            W((x, y), (x + 3.81, y))
+            x += 3.81
+            J(x, y)
+            s = part(it[1], it[2], x, y + 2.54, ref_at=(x + 1.27, y + 4.45), val_at=(x + 1.27, y + 5.72), fsize=1.0)
+            W((x, y), s.pin("1"))
+    xt = x + 5.08
+    W((x, y), (xt, y))
+    J(xt, y)
+    t, b = stand("R 1k", "R%d" % (138 + k), xt, y - 6.35, pin1="b", text="left", fs=1.0)
+    W(b, (xt, y))
+    W(t, (xt, y - 13.97), (xt + 2.54, y - 13.97))
+    test_jack("MMCX", "J%d03" % k, xt + 2.54, y - 13.97, "POST " + ch, "TP_POST_" + ch)
+    nm(xt + 0.6, y, "ATTIN_" + ch, size=0.8)
+    # the level meter: 220 ohm at the line itself, then back under the stubs and through the detector
+    ym = y + 17.78
+    m = stand("R 220 TF", R(7), xt, y + 7.62)
+    W((xt, y), m[0])
+    yd = y + 53.34
+    xl = x0 + 11.43
+    e = T.detector("U%d03" % k, x0 + 72.39, yd, dict(cin=C(12), cd=C(97), cc=C(92), c1=C(13), c2=C(14), rd=R(93), rv=R(94)), "DET_" + ch,
+                   out_shape="output", out_len=12.7,
+                   nets={"in": "DETIN_" + ch, "vinm": "DET_VINM_" + ch, "decl": "DET_DECL_" + ch, "crms": "DET_CRMS_" + ch, "declr": "DET_DECLR_" + ch})
+    xn = e[0] - 8.89
+    W(m[1], (xt, ym), (xl, ym), (xl, e[1]), (xn, e[1]), e)
+    J(xn, e[1])
+    hang("R 49.9 TF", R(8), xn, e[1], text="left")
+    # the attenuator
+    dsa = U.part_at_pin("PE43711", "U%d04" % k, "5", xt + 38.1, y, ref_at=(xt + 45.72, y + 38.1), val_at=(xt + 45.72, y + 39.37))
+    W((xt, y), dsa.pin("5"))
+    for pn, net in (("17", "SPI_SCK"), ("18", "SPI_MOSI"), ("16", "ATT%s_LE" % ch)):
+        px, py = dsa.pin(pn)
+        W((px, py), (px - 7.62, py))
+        port(px - 7.62, py, net, "input")
+    U.gnd_bar([dsa.pin(n) for n in ("1", "24", "23", "22", "21", "20", "19")], side=-1, dx=G)
+    U.gnd_bar([dsa.pin(n) for n in ("4", "6", "7", "8", "9", "10", "11", "12", "13", "15", "EP")], side=1, dx=G)
+    v, ps = dsa.pin("2"), dsa.pin("3")
+    W(ps, (ps[0], v[1] - 3.81), (v[0], v[1] - 3.81))
+    dec(v, "+3V3_RF", [("C 100pF", C(17), -10.16)], dy=3.81)
+    hang("C 100nF", C(15), v[0] + 15.24, v[1] - 3.81, drop=0)
+    W((ps[0], v[1] - 3.81), (v[0] + 15.24, v[1] - 3.81))
+    J(ps[0], v[1] - 3.81)
+    # the 0 ohm link, and under it the amplifier that could take its place
+    xa = dsa.pin("14")[0]
+    n1, n2 = xa + 7.62, xa + 63.5
+    a, b = lie("R 0", R(9), (n1 + n2) / 2, y)
+    W((xa, y), (n1, y), a)
+    ya = y + 30.48
+    amp = part("PGA-103", "U%d05" % k, n1 + 26.67, ya, dnp=True, ref_at=(n1 + 29.21, ya + 7.62), val_at=(n1 + 29.21, ya + 8.89))
+    ia, oa = amp.pin("1"), amp.pin("3")
+    U.S.nc(*ia)
+    xo = oa[0] + 2.54
+    W(oa, (xo, ya))
+    pull("L100N", "L%d01" % k, xo, ya, "+3V3_RF", dnp=True)
+    gnd(*amp.pin("2"))
+    # the pad, the ESD diode, the jack
+    s1, s2, s3 = n2 + 7.62, n2 + 25.4, n2 + 35.56
+    a4, b4 = lie("R 71.5", R(11), (s1 + s2) / 2, y)
+    W(b, (n2, y), (s1, y), a4)
+    j = U.part_at_pin("SMA", "J%d01" % k, "1", s3 + 7.62, y, value="OUT " + ch, ref_at=(s3 + 8.89, y - 6.35), val_at=(s3 + 8.89, y - 5.08))
+    W(b4, (s2, y), (s3, y), j.pin("1"))
+    for xx, key, ref in ((s1, "R 95.3 TF", R(10)), (s2, "R 95.3 TF", R(12)), (s3, "ESD", "D%d01" % k)):
+        J(xx, y)
+        hang(key, ref, xx, y, fs=1.0)
+    gnd(*j.pin("2"))
+    xb = xt + 15.24
+    if ch == "A":
+        F.stack(xb + 30.48, y0 + 86.36, fr[2] - xb - 34.29, [
+            ("part", "A 0 OHM LINK, AND AN AMPLIFIER NOT FITTED",
+             "The link carries the signal.  For a far flight the PGA-103+ below can take its place: +16 dB, 50 MHz up, so for "
+             "the high rows only.  Take the link off, fit chip and choke, and wire a 1 nF from each of the link's pads to the chip: pads for "
+             "them would be stubs on the line beside the jack."),
+            ("part", "PE43711, 0 TO 31.75 dB",
+             "Quarter-dB steps by SPI.  The drone flies near and far, and the dish must see a level it can digitize; each "
+             "state's own error is calibrated, not trusted."),
+        ], size=TXT)
+        F.foot(fr, [
+            ("why", "WHY COPPER STUBS AFTER THE FILTER",
+             "Bits at 3.75 Gb/s carry copies of the band around 3.75 and 7.5 GHz, which a telescope's sampler would fold into its own "
+             "band, and small filters leak there.  Four dead-end lines of copper, each a quarter wave long at 4.4 to 7.2 GHz, "
+             "stop them.  They cost nothing."),
+            ("why", "WHY A METER ON THE LINE",
+             "220 ohm takes a small known part of the output to an RMS detector: 36.5 mV a dB, read "
+             "by the microcontroller.  It is no calibration, but it says at once whether the drone transmits."),
+            ("why", "WHY THROW 10 dB AWAY",
+             "An antenna sends part of the wave back.  The pad takes 10 dB off it on the way in and again on the way out: 20 dB "
+             "less echo in the chirp's spectrum, bought with 10 dB of level there is plenty of."),
+        ], size=TXT)
+    else:
+        F.stack(xb + 30.48, y0 + 86.36, fr[2] - xb - 34.29, [
+            ("why", "WHY A SECOND CHANNEL",
+             "Two outputs feed the two polarizations of the drone's antenna, each with a pattern of its own, at the same time: the "
+             "dish is measured in both without a mechanical switch.  The circuit is channel A's, part for part."),
+            ("level", "WHAT ARRIVES AT THE JACK",
+             "%.1f dBm in band with the attenuator at 0 dB, %.1f dBm at 31.75 dB (sim/budget.py, typical)."
+             % (LV.BUD["chain"]["out_inband_dbm_dsa0"]["typ"], LV.BUD["chain"]["out_inband_dbm_dsamax"]["typ"])),
+        ], size=TXT)
+        F.foot(fr, [
+            ("part", "THE ESD DIODE",
+             "An antenna on a drone gathers charge.  The diode takes a spark to ground before the pad does, and at 0.05 pF "
+             "the signal does not notice it."),
+            ("part", "95.3 / 71.5 / 95.3 OHM",
+             "The nearest standard values to a 10 dB pad: 10.07 dB, and 54 dB of return loss, computed.  Thin film where the "
+             "value sets the level."),
+        ], size=TXT)
 
 
-def fanout(S, p, ends_a, ends_b):
-    """The ADCLK944: RFoutA (3.75 GHz) in through 100 pF, AC-coupled with VT tied to VREF (its data sheet,
-    figure 20).  Q0 clocks flip-flop A (up), Q2 flip-flop B (down); Q1 and Q3 clock the GNSS samplers (rev B: sampler
-    0 beside flip-flop A, sampler 1 beside flip-flop B; their 100 pF blocks are at the samplers, on the GNSS sheet).
-    Each output's DC path is a 100 ohm pull-down at the driver (its figure 16, scaled to 2.5 V), drawn lying off the
-    leg.  The four pairs leave on four pairs of columns: the upper two pairs turn up, the lower two down, the row
-    nearest the middle on the outermost column, so no leg crosses another."""
-    ox, ay = p.pin("23")
-    fo = U.part_at_pin("ADCLK944", "U103", "1", ox + 114.3, ay, val_at=(ox + 114.3 + 17.78 + 13.97, ay + 8.89 + 12.7))
-    fy = fo.at[1]
-    for opin, ipin, above, ref in (("23", "1", True, "C123"), ("22", "4", False, "C124")):
-        (px, py), (ix, iy) = p.pin(opin), fo.pin(ipin)
-        assert abs(py - iy) < 0.01
-        a, b = series("C 100pF", ox + 93.98, py, ref=ref, above=above, fsize=1.27)
-        W((px, py), a)
-        W(b, (ix, iy))
-    (vtx, vty), (vrx, vry) = fo.pin("2"), fo.pin("3")
-    W((vtx, vty), (vtx - G, vty), (vrx - G, vry), (vrx, vry))
-    J(vrx - G, vry)
-    down("C 100nF", vrx - G, vry, ref="C125", text="left", fsize=1.27)
-    U.decouple(*fo.pin("8"), ["C 100pF", "C 100nF"], ["C126", "C127"], "+2V5_CML", side=-1)
-    U.decouple(*fo.pin("13"), ["C 100pF", "C 100nF"], ["C128", "C129"], "+2V5_CML", side=+1, pitch=8.89)
-    for n_ in ("5", "16", "EP"):
-        gnd(*fo.pin(n_))
-    q0p, q0n, q1p, q1n, q2p, q2n, q3p, q3n = (fo.pin(n_) for n_ in ("15", "14", "12", "11", "10", "9", "7", "6"))
-    # Q0 up to flip-flop A; the bit clock's MMCX (TELEMETRY.md item 9) behind 1 k on its + leg
-    (xPa, yPa), (xNa, yNa) = ends_a["P"], ends_a["N"]
-    W(q0p, (XI1, q0p[1]), (XI1, yPa), (xPa, yPa))
-    W(q0n, (XI2, q0n[1]), (XI2, yNa), (xNa, yNa))
-    name(q0p[0] + 1.27, q0p[1], "CLK_Q0P", size=1.0)
-    pull_h("R 100", "R111", XI1, fy - 40.64, -1, pin1_near=False)
-    pull_h("R 100", "R112", XI2, fy - 40.64, +1)
-    ytp = fy - 55.88
-    J(XI1, ytp)
-    a, b = hres("R 1k", "R137", XI1 - 6.35, ytp, pin1="right", above=True)
-    W(b, (XI1, ytp))
-    jq = jack("MMCXS", "J103", XI1 - 25.4, ytp, "CLK 3G75", mirror="y")   # SMT MMCX: no room for a through-hole one
-    W(a, jq.pin("1"))
-    name(XI1 - 24.4, ytp, "TP_CLK_3G75", size=1.0)
-    # Q1 up and out to the GNSS sheet
-    yS0n, yS0p, xl0 = fy - 27.94, fy - 30.48, XO2 + 10.16
-    W(q1p, (XO1, q1p[1]), (XO1, yS0p), (xl0, yS0p))
-    W(q1n, (XO2, q1n[1]), (XO2, yS0n), (xl0, yS0n))
-    hier(xl0, yS0p, "CLK_S0_P", "output", 0)
-    hier(xl0, yS0n, "CLK_S0_N", "output", 0)
-    pull_h("R 100", "R115", XO1, fy - 15.24, -1)
-    pull_h("R 100", "R116", XO2, fy - 15.24, +1)
-    # Q3 down and out to the GNSS sheet, in the pocket between the two pairs of columns
-    yS1p, yS1n, xl1 = fy + 27.94, fy + 30.48, XI2 + 5.08
-    W(q3p, (XI2, q3p[1]), (XI2, yS1p), (xl1, yS1p))
-    W(q3n, (XI1, q3n[1]), (XI1, yS1n), (xl1, yS1n))
-    hier(xl1, yS1p, "CLK_S1_P", "output", 0)
-    hier(xl1, yS1n, "CLK_S1_N", "output", 0)
-    pull_h("R 100", "R117", XI2, fy + 20.32, +1)
-    pull_h("R 100", "R118", XI1, fy + 20.32, -1)
-    # Q2 down to flip-flop B; the bit clock's level monitor (item 4) from its + leg
-    (xPb, yPb), (xNb, yNb) = ends_b["P"], ends_b["N"]
-    W(q2p, (XO2, q2p[1]), (XO2, yPb), (xPb, yPb))
-    W(q2n, (XO1, q2n[1]), (XO1, yNb), (xNb, yNb))
-    name(q2p[0] + 1.27, q2p[1], "CLK_Q2P", size=1.0)
-    pull_h("R 100", "R113", XO1, fy + 43.18, -1, pin1_near=False)
-    pull_h("R 100", "R114", XO2, fy + 43.18, +1)
-    ydt = fy + 66.04
-    J(XO2, ydt)
-    det_tap(XO2, ydt, "R 470", ("R132", "R133", "C146", "R134", "C147", "C148", "R135", "C149", "C150"),
-            ("DET_CLK_T", "DET_CLK_IN", "DET_CLK_DECL", "DET_CLK_DECLR", "DET_CLK_CRMS", "DET_CLK_VINM"), "U107", "DET_CLK")
-    note(XO2 + 20, fy - 62, "ADCLK944, 1:4 LVPECL clock fanout (2.5 V): the 3.75 GHz bit clock to the two flip-flops (Q0 "
-         "up to A, Q2 down to B) and to the two GNSS samplers (Q1, Q3: the GNSS sheet).  100 ohm to ground on every "
-         "leg at the driver.  CLK 3G75: an MMCX behind 1 k on Q0+ (Samtec's SMT MMCX: no room for a through-hole "
-         "one in the clock section).", cols=48, size=1.27)
-    return fo
+def reference(x0, y0, w, h):
+    fr = F.frame(x0, y0, w, h, "REFERENCE IN", "the GPSDO's 125 MHz -> 6 dB pad -> straight on to the PLL")
+    y = y0 + 27.94
+    j = part("SMA", "J101", x0 + 12.7, y, value="10-200 MHz: square, or sine +6 to +16 dBm", mirror="y",
+             ref_at=(x0 + 7.62, y - 5.08), val_at=(x0 + 7.62, y - 10.16))
+    gnd(*j.pin("2"))
+    s = j.pin("1")
+    x1, x2, x3, x4 = s[0] + 7.62, s[0] + 21.59, s[0] + 39.37, s[0] + 60.96
+    a, b = lie("R 37.4 0603", "R102", (x2 + x3) / 2, y)
+    a2, b2 = lie("C 100nF", "C101", (x3 + x4) / 2 + 1.27, y)
+    W(s, (x1, y), (x2, y), a)
+    W(b, (x3, y), a2)
+    nm(x3 + 0.3, y, "REF_PAD", size=0.8)
+    for xx, key, ref in ((x1, "ESD", "D101"), (x2, "R 150 0603", "R101"), (x3, "R 37.4 0603", "R103")):
+        J(xx, y)
+        hang(key, ref, xx, y, fs=1.0)
+    # the links on the line, the squarer they go round beneath
+    ys = y + 41.91
+    xs = x4 + 27.94
+    sq = part("LTC6957_1", "U101", xs, ys, dnp=True, ref_at=(xs + 8.89, ys + 10.16), val_at=(xs + 8.89, ys + 11.43))
+    p = sq.pin
+    xb = xs + 24.13
+    a, b = lie("R 0", "R143", xs, y)
+    W(b2, (x4, y), a)
+    J(x4, y)
+    nm(b2[0] + 0.6, y, "REF_SQIN", size=0.8)
+    W((x4, y), (x4, p("3")[1]), p("3"))
+    xr = xb + 10.16
+    xo = xb + 33.02
+    W(b, (xb, y), (xr, y), (xo, y))
+    J(xb, y)
+    J(xr, y)
+    t, bt = stand("R 1k", "R136", xr, y - 6.35, pin1="b", text="left")
+    W(bt, (xr, y))
+    W(t, (xr, y - 12.7), (xr + 2.54, y - 12.7))
+    test_jack("MMCXS", "J102", xr + 2.54, y - 12.7, "REF SQ", "TP_REF_SQ")
+    nm(xo, y, "SQ_P", right=True, size=0.9)
+    W((xb, y), (xb, p("11")[1]), p("11"))
+    hang("R 150", "R106", xr, y)
+    o2, o2n = p("8"), p("9")
+    W(o2, (xo, o2[1]))
+    W(o2n, (xo, o2n[1]))
+    nm(xo, o2[1], "REF_OUT2P", right=True, size=0.8)
+    nm(xo, o2n[1], "REF_OUT2N", right=True, size=0.8)
+    # the other leg: ground for the signal, round the squarer by R181
+    inn = p("4")
+    xi, yi = inn[0] - 11.43, ys + 40.64
+    W(inn, (xi, inn[1]), (xi, yi))
+    J(xi, yi)
+    W((xi, yi), (xi - 12.7, yi))
+    hang("C 100nF", "C102", xi - 12.7, yi, text="left")
+    a, b = lie("R 0", "R144", xs, yi, pin1="r")
+    W((xi, yi), a)
+    nm(xi + 0.6, yi, "REF_SQIN_N", size=0.8)
+    xq = xb - 5.08
+    W(b, (xq, yi), (xr, yi), (xo - 7.62, yi))
+    J(xq, yi)
+    J(xr, yi)
+    W((xq, yi), (xq, p("10")[1]), p("10"))
+    hang("R 150", "R107", xr, yi)
+    nm(xo - 7.62, yi, "SQ_N", right=True, size=0.9)
+    dec(p("2"), "+3V3_RF", [("C 100nF", "C103", -11.43), ("C 1uF", "C104", 11.43)], dy=5.08)
+    U.gnd_row([p("12"), p("5"), p("7")])
+    fa, fb = p("1"), p("6")
+    yt, yu = fa[1] + 7.62, fa[1] + 17.78
+    a, b = lie("R 10k", "R104", fa[0] - 8.89, yt, above=False)
+    W(b, (fa[0], yt))
+    J(fa[0], yt)
+    W(fa, (fa[0], yt), (fa[0], yu), (x0 + 30.48, yu))
+    port(x0 + 30.48, yu, "REF_FILTA", "input")
+    flag("+3V3_RF", *a)
+    a, b = lie("R 10k", "R105", fb[0] + 12.7, yt + 5.08, above=False)
+    W(fb, (fb[0], yt + 5.08), a)
+    flag("+3V3_RF", *b)
+    F.foot(fr, [
+        ("why", "WHY LOCK TO A GPSDO",
+         "Dish and drone never share a cable.  Both follow GPS time, so a clock steered by GPS on the drone keeps step with "
+         "the telescope's: the same comb of tones falls on the same receiver channels flight after flight."),
+        ("part", "THE CROSSED-OUT CHIP",
+         "A squarer for slow sine waves, not fitted: the flight GPSDO already gives a fast square wave.  R143 and R144 "
+         "(0 ohm) lead the reference round it."),
+    ], size=TXT)
 
 
-def refbuf(S, p):
-    """The LMK1D1204: RFoutB (117.1875 MHz, SYSREF mode) AC-coupled into IN0, terminated 2 x 49.9 ohm to VAC_REF0;
-    OUT0 to the GTP's REFCLK and OUT1 to the fabric's P2C_CLK (both AC-coupled; P2C_CLK's bias is at the
-    connector), OUT2 AC-coupled to the REFCLK test jack (round seven; its - leg into 49.9 ohm), OUT3 terminated
-    100 ohm (its data sheet).  IN_SEL from the pMCU: left open the outputs are static (the SYZYGY rule: nothing out
-    before VIO is good); driven low it selects IN0.  IN1 unused: 1 k to ground on each leg (its data sheet)."""
-    (bpx, bpy), (bnx, bny) = p.pin("19"), p.pin("18")
-    ox = bpx
-    xN, xP = ox + 71.12, ox + 73.66
-    buf = U.part_at_pin("LMK1D1204", "U104", "6", ox + 106.68, p.at[1] + 35.56, val_at=(ox + 106.68 + 13.97 + 6.35, p.at[1] + 35.56 + 16.51 + 20.32))
-    (ipx, ipy), (inx, iny), (vx, vy) = buf.pin("6"), buf.pin("7"), buf.pin("8")
-    xt = ipx - 10.16
-    W((bpx, bpy), (xP, bpy), (xP, ipy))
-    W((bnx, bny), (xN, bny), (xN, iny))
-    for (x0, yy), ref in (((xP, ipy), "C130"), ((xN, iny), "C131")):
-        a, b = series("C 100nF", xt - 15.24, yy, ref=ref, above=True, fsize=1.27)
-        W((x0, yy), a)
-        W(b, (ipx if yy == ipy else inx, yy))
-        J(xt, yy)
-    t1, b1 = vpart("R 49.9", "R119", xt, vy - 3.81, text="right", fsize=1.27)
-    W((xt, ipy), t1)
-    t2, b2 = vpart("R 49.9", "R120", xt, iny - 3.81, text="right", fsize=1.27)
-    W((xt, vy), t2)
-    J(xt, vy)
-    W((xt, vy), (vx, vy))
-    a, b = series("C 100nF", xt - 7.62, vy, ref="C132", above=True, fsize=1.27)
-    W(b, (xt, vy))
+def synthesizer(x0, y0, w, h):
+    """The LMX2572, its supplies and its loop filter (sim/pll_loop.py).  Returns its two 3.75 GHz pins and the ends of its second
+    output's wires, which leave the frame at the bottom for the buffer below."""
+    fr = F.frame(x0, y0, w, h, "TIMES THIRTY", "125 MHz -> phase-locked loop -> 3.750 GHz, and 117.2 MHz for the FPGA")
+    x, y = x0 + 106.68, y0 + 59.69
+    c = part("LMX2572", "U102", x, y, ref_at=(x + 41.91, y + 34.29), val_at=(x + 41.91, y + 35.56))
+    p = c.pin
+    ip, im = p("8"), p("9")
+    yp, ym = im[1] - 10.16, im[1]
+    xl = ip[0] - 38.1
+    a, b = lie("C 100nF", "C105", xl + 12.7, yp)
+    a2, b2 = lie("C 100nF", "C106", xl + 12.7, ym, above=False)
+    W((xl, yp), a)
+    W((xl, ym), a2)
+    nm(xl, yp, "SQ_P")
+    nm(xl, ym, "SQ_N")
+    xr, xd = xl + 25.4, ip[0] - 5.08
+    t, bt = stand("R 100", "R108", xr, (yp + ym) / 2)
+    W(b, (xr, yp), (xd, yp), (xd, ip[1]), ip)
+    W(b2, (xr, ym), im)
+    W((xr, yp), t)
+    W(bt, (xr, ym))
+    J(xr, yp)
+    J(xr, ym)
+    # the controller's lines; four of them held low until it runs
+    yg = y + 20.32
+    pulls = {"16": ("R145", 35.56), "17": ("R146", 26.67), "5": ("R147", 17.78), "28": ("R148", 8.89)}
+    xs = []
+    for pn, net, shape in (("1", "PLL_CE", "input"), ("24", "PLL_CSB", "input"), ("16", "SPI_SCK", "input"), ("17", "SPI_MOSI", "input"),
+                           ("20", "PLL_MUXOUT", "output"), ("5", "PLL_SYNC", "input"), ("28", "PLL_SYSREFREQ", "input")):
+        px, py = p(pn)
+        xe = px - (7.62 if pn in ("1", "24") else 38.1)
+        if pn in pulls:
+            ref, dx = pulls[pn]
+            t, bt = stand("R 100k", ref, px - dx, y + 11.43, fs=1.0)
+            W((px - dx, py), t)
+            W(bt, (px - dx, yg))
+            J(px - dx, py)
+            xs.append(px - dx)
+            W(p(pn), (px - dx, py), (xe, py))
+        else:
+            W(p(pn), (xe, py))
+        port(xe, py, net, shape)
+    U.line(yg, xs)
+    for xx in sorted(xs)[1:]:
+        J(xx, yg)
+    W((max(xs), yg), (max(xs) + 3.81, yg))
+    gnd(max(xs) + 3.81, yg)
+    U.gnd_bar([p("30"), p("32")], side=-1, dx=G)
+    # the supplies: one bar, a capacitor at each pin; VregIN is the chip's own
+    yb = p("7")[1] - 12.7
+    sup = (("7", "C 100nF", "C107"), ("11", "C 100nF", "C108"), ("15", "C 1uF", "C109"), ("21", "C 100nF", "C110"),
+           ("26", "C 1uF", "C111"), ("37", "C 1uF", "C112"))
+    pts = []
+    for pn, key, ref in sup:
+        px, py = p(pn)
+        W((px, py), (px, yb))
+        J(px, yb)
+        hang(key, ref, px + 5.08, yb, drop=0, fs=1.0)
+        J(px + 5.08, yb) if pn != "37" else None
+        pts += [px, px + 5.08]
+    U.line(yb, pts)
+    W((pts[0], yb), (pts[0], yb - G))
+    flag("+3V3_PLL", pts[0], yb - G)
+    v = p("10")
+    W(v, (v[0], yb), (v[0] + 5.08, yb))
+    hang("C 1uF", "C113", v[0] + 5.08, yb, drop=0, fs=1.0)
+    for pn, key, ref in (("3", "C 470nF", "C114"), ("27", "C 100nF", "C115"), ("29", "C 10uF", "C116"), ("33", "C 10uF", "C117"),
+                         ("36", "C 10uF", "C118"), ("38", "C 10nF", "C119")):
+        hang(key, ref, *p(pn), fs=1.0)
+    gnd(*p("EP"))
+    U.gnd_bar([p(n) for n in ("2", "4", "6", "13", "14", "25", "31", "34", "39", "40")], side=1, dx=G)
+    ends = []
+    for pn, xk in (("19", x0 + 208.28), ("18", x0 + 205.74)):
+        W(p(pn), (xk, p(pn)[1]), (xk, y0 + h - 5.08))
+        ends.append((xk, y0 + h - 5.08))
+    F.at_node(p("19")[0] + 17.78, p("19")[1] - 0.6, "117.2 MHz", size=1.27)
+    # the loop filter
+    vt, cp = p("35"), p("12")
+    ox = vt[0]
+    n1, n2, n3 = ox + 6.35, ox + 24.13, ox + 35.56
+    a, b = lie(LV.loop_key("R3"), "R109", ox + 15.24, vt[1], above=False, fs=1.0)
+    W(vt, (n1, vt[1]), a)
+    J(n1, vt[1])
+    nm(ox + 0.3, vt[1], "VTUNE", size=0.8)
+    hang(LV.loop_key("C3"), "C120", n1, vt[1], fs=1.0)
+    W(b, (n2, vt[1]), (n2, cp[1]))
+    J(n2, cp[1])
+    W(cp, (n2, cp[1]), (n3, cp[1]))
+    J(n2, vt[1])
+    hang(LV.loop_key("C1"), "C121", n2, vt[1], fs=1.0)
+    t, bt = stand(LV.loop_key("R2"), "R110", n3, cp[1] + 6.35, fs=1.0)
+    W((n3, cp[1]), t)
+    hang(LV.loop_key("C2"), "C122", bt[0], bt[1], fs=1.0)
+
+    F.at_node(n1 + 2.54, vt[1] + 25.4, "the loop filter", size=1.27)
+    e = LV._LOOP["125 MHz"]
+    # the same pins' small capacitors, on the board's other side right under them
+    T.bank(x0 + 25.4, y0 + 123.19, "+3V3_PLL", [("C 100pF", "C160"), ("C 100pF", "C161"), ("C 100pF", "C162"), ("C 100nF", "C166"), ("C 100pF", "C163"),
+                                               ("C 100pF", "C164"), ("C 100nF", "C167"), ("C 100pF", "C165"), ("C 100nF", "C168")], pitch=12.7,
+           under=["pin 7", "pin 11", "pin 15", "pin 15", "pin 21", "pin 26", "pin 26", "pin 37", "pin 37"])
+    F.foot((x0, y0, x0 + 203.2, y0 + h), [
+        ("why", "WHY A PLL",
+         "No reference runs at 3.75 GHz.  The chip's own oscillator does, but it wanders.  Divided by 60 it is compared, 62.5 million "
+         "times a second, with half the reference, and the difference steers it: the GPSDO's long-term truth, the "
+         "oscillator's quick quiet."),
+        ("part", "LMX2572",
+         "One chip with oscillator, dividers and two outputs, to 6.4 GHz.  The second output, 3.75 GHz / 32, "
+         "times the FPGA's transceivers, and its delay (SYSREF_DELAY) places the bits on the clock."),
+        ("level", "HOW CLEAN",
+         "A loop of %.0f kHz with %.0f degrees of phase margin: %.0f fs rms, 1 kHz to 20 MHz (sim/pll_loop.py).  A bit "
+         "lasts 267,000 fs." % (e["bw_khz"], e["pm_deg"], e["jitter_fs"])),
+        ("part", "A CAPACITOR AT EVERY PIN",
+         "The large ones are the data sheet's; 100 pF and 100 nF sit under the chip.  The rail is the PLL's own, +3V3_PLL: what is on it shows in the clock."),
+    ], size=TXT, weights=[1.3, 1.05, 0.9, 0.9])
+    return p("23"), p("22"), ends
+
+
+def refbuf(x0, y0, w, h, ends):
+    fr = F.frame(x0, y0, w, h, "THE CLOCK BACK TO THE FPGA", "117.2 MHz -> four LVDS copies -> the Brain-1", tx=22.86)
+    x, y = x0 + 72.39, y0 + 54.61
+    b_ = part("LMK1D1204", "U104", x, y, ref_at=(x - 13.97, y + 29.21), val_at=(x - 13.97, y + 30.48))
+    p = b_.pin
+    ip, im, v = p("6"), p("7"), p("8")
+    xl, xt = x0 + 17.78, ip[0] - 12.7
+    for (px, py), (xk, yk), ref, above in ((ip, ends[0], "C130", True), (im, ends[1], "C131", False)):
+        a, b = lie("C 100nF", ref, xl + 11.43, py, above=above)
+        W((xk, yk), (xk, py), a)
+        W(b, (xt, py), (px, py))
+        J(xt, py)
+    t, m1 = stand("R 49.9", "R119", xt, ip[1] + 5.08)
+    W((xt, ip[1]), t)
+    m2, bt = stand("R 49.9", "R120", xt, im[1] - 5.08)
+    W(bt, (xt, im[1]))
+    W(m1, (xt, v[1]), m2)
+    J(xt, v[1])
+    W((xt, v[1]), v)
+    a, b = lie("C 100nF", "C132", xt - 11.43, v[1])
+    W(b, (xt, v[1]))
     gnd(*a)
-    sx, sy = buf.pin("2")
-    W((sx, sy), (sx - 17.78, sy))
-    hier(sx - 17.78, sy, "REFBUF_SEL", "input", 180)
-    for pin, dx, ref in (("3", 12.7, "R121"), ("4", G, "R122")):
-        px, py = buf.pin(pin)
+    s = p("2")
+    W((s[0] - 7.62, s[1]), s)
+    port(s[0] - 7.62, s[1], "REFBUF_SEL", "input")
+    for pn, ref, dx in (("3", "R121", 17.78), ("4", "R122", 5.08)):
+        px, py = p(pn)
         W((px, py), (px - dx, py))
-        down("R 1k", px - dx, py, ref=ref, text="left", drop=0 if pin == "3" else G, fsize=1.27)
-    U.decouple(*buf.pin("5"), ["C 100nF", "C 1uF"], ["C133", "C134"], "+3V3_RF", side=-1)
-    gnd(*buf.pin("1"))
-    gnd(*buf.pin("EP"))
-    refs = {"9": "C135", "10": "C136", "11": "C137", "12": "C138"}
-    for k, (pp, pn), dx in (("REFCLK", ("9", "10"), 7.62), ("P2C_CLK", ("11", "12"), 22.86)):
-        for pin, pol in ((pp, "P"), (pn, "N")):                  # the - leg's capacitor a step to the right of the + leg's
-            qx, qy = buf.pin(pin)
-            a, b = series("C 100nF", qx + dx + (7.62 if pol == "N" else 0), qy, ref=refs[pin], above=(pol == "P"), fsize=1.0)
-            W((qx, qy), a)
-            W(b, (qx + 38.1, qy))
-            hier(qx + 38.1, qy, "%s_%s" % (k, pol), "output", 0)
-    # OUT2 to the REFCLK test point (TELEMETRY.md item 9): the GTP reference's twin, + to the jack, - into 49.9 ohm
-    (q2x, q2y), (n2x, n2y) = buf.pin("13"), buf.pin("14")
-    a, b = series("C 100nF", q2x + 15.24, q2y, ref="C151", above=True, fsize=1.0)
-    W((q2x, q2y), a)
-    name(q2x + 1.27, q2y, "REFCLK2_P", size=1.0)
-    j = jack("MMCXS", "J104", q2x + 38.1, q2y, "REFCLK", ref_below=True)   # SMT MMCX: no room for a through-hole one
+        hang("R 1k", ref, px - dx, py, text="left", drop=(G if pn == "4" else G + 2.54), fs=1.0)
+    dec(p("5"), "+3V3_RF", [("C 100nF", "C133", -11.43), ("C 1uF", "C134", -24.13)], dy=5.08)
+    U.gnd_row([p("1"), p("EP")])
+    xo = p("9")[0] + 63.5
+    for pp, pn, net, c1, c2 in (("9", "10", "REFCLK", "C135", "C136"), ("11", "12", "P2C_CLK", "C137", "C138")):
+        for pin_, pol, ref, xx in ((pp, "P", c1, p(pp)[0] + 17.78), (pn, "N", c2, p(pp)[0] + 33.02)):
+            a, b = lie("C 100nF", ref, xx, p(pin_)[1], above=(pol == "P"), fs=1.0)
+            W(p(pin_), a)
+            W(b, (xo, p(pin_)[1]))
+            port(xo, p(pin_)[1], "%s_%s" % (net, pol), "output", side="r")
+    # OUT2: + to a test jack, - into 49.9 ohm.  OUT3, unused: 100 ohm across
+    o, on, z, zn = p("13"), p("14"), p("15"), p("16")
+    a, b = lie("C 100nF", "C151", o[0] + 17.78, o[1], fs=1.0)
+    W(o, a)
+    nm(o[0] + 0.3, o[1], "REFCLK2_P", size=0.8)
+    j = test_jack("MMCXS", "J104", b[0] + 33.02, o[1], "REFCLK", "TP_REFCLK")
     W(b, j.pin("1"))
-    name(b[0] + 1.0, q2y, "TP_REFCLK", size=1.0)
-    a, b = series("C 100nF", n2x + 22.86, n2y, ref="C152", above=False, fsize=1.0)
-    W((n2x, n2y), a)
-    name(n2x + 1.27, n2y, "REFCLK2_N", size=1.0)
-    xnt = n2x + 38.1
-    W(b, (xnt, n2y))
-    name(b[0] + 1.0, n2y, "REFCLK2_NT", size=1.0)
-    down("R 49.9", xnt, n2y, ref="R142", text="left", drop=7.62, fsize=1.0)
-    U.across(buf.pin("15"), buf.pin("16"), buf.pin("15")[0] + 7.62, "R 100", ref="R123")
-    note(ox + 80, p.at[1] + 100, "LMK1D1204, 1:4 LVDS clock buffer: the PLL's RFoutB (117.1875 MHz) to the GTP's REFCLK "
-         "and the fabric's P2C_CLK, AC-coupled.  OUT2 is the REFCLK test point: an MMCX, AC-coupled, its - leg into "
-         "49.9 ohm.  IN_SEL low (the pMCU) selects IN0; open, the outputs are static.", cols=48, size=1.27)
-    return buf
+    a, b = lie("C 100nF", "C152", o[0] + 33.02, on[1], above=False, fs=1.0)
+    W(on, a)
+    nm(on[0] + 0.3, on[1], "REFCLK2_N", size=0.8)
+    xn = b[0] + 7.62
+    W(b, (xn, on[1]))
+    nm(b[0] + 0.2, on[1], "REFCLK2_NT", size=0.6)
+    hang("R 49.9", "R142", xn, on[1], fs=1.0)
+    x9 = z[0] + 10.16
+    ym = z[1] + 15.24
+    W(z, (x9, z[1]), (x9, ym - 3.81))
+    stand("R 100", "R123", x9, ym)
+    W(zn, (z[0] + 5.08, zn[1]), (z[0] + 5.08, ym + 6.35), (x9, ym + 6.35), (x9, ym + 3.81))
+    F.foot(fr, [
+        ("why", "WHY SEND IT BACK",
+         "The Brain-1 makes its bits at the rate of REFCLK and dates its events with P2C_CLK.  Both come from the pod's own PLL, so bits "
+         "sent, bits sampled and time counted keep a fixed relation, and the delay set in the PLL moves every bit at once."),
+        ("part", "LMK1D1204",
+         "One in, four LVDS out, 100 nF in each line.  The controller opens it (REFBUF_SEL) once the PLL is locked and the carrier's voltage "
+         "is good: until then nothing drives the Brain-1's pins, as SYZYGY asks."),
+    ], size=2.2)
 
 
-def refmon_feed(x0, y0):
-    """(RC3 revision 6: no squarer, U101 unfitted) REF_MON's receiver U105 took U101's OUT2.  Now it takes the bypassed
-    reference from SQ_P (OSCinP's side of R143): AC-coupled by C153, 4.7 k (R149) into REF_OUT2P over 10 k (R150) to
-    REF_MON_BIAS, VIO / 3 (R151 20 k, R152 10 k, C154), which holds REF_OUT2N through 1 k (R153; the pair walk then
-    meets the bias, a rail, not the other leg): 1.1 V +- 0.15 to 0.58 V at the receiver (its inputs
-    0 to VCC - 0.8 V, |VID| 0.1-0.6 V; 0.21-0.85 V peak at SQ_P for a square or a +4 to +16 dBm sine, S6's 11.17.9),
-    and about 15 k on OSCin's node.  Drawn in clear paper with names: U105's inputs sit between the squarer's OUT2
-    lines (nets joined by name SQ_P, REF_OUT2P, REF_OUT2N, REF_MON_AC, for that)."""
-    title(x0 - 12.7, y0 - 15.24, "REF_MON without the squarer (RC3): the reference, biased for U105", size=1.6)
-    U.series_net("C 100nF", "C153", x0, y0, "SQ_P", "REF_MON_AC")
-    U.series_net("R 4.7k", "R149", x0 + 38.1, y0, "REF_MON_AC", "REF_OUT2P")
-    if U.RC3 >= 8:                       # (rc3_8) the speed-up: 3.2 k into U105's 5.8 pF was a pole near 8 MHz (FG2)
-        U.series_net("C 12pF", "C155", x0 + 38.1, y0 + 15.24, "REF_MON_AC", "REF_OUT2P")
-    U.series_net("R 10k", "R150", x0 + 76.2, y0, "REF_OUT2P", "REF_MON_BIAS")
-    U.series_net("R 1k", "R153", x0 + 76.2, y0 + 15.24, "REF_OUT2N", "REF_MON_BIAS")
-    U.series_net("R 20k", "R151", x0 + 114.3, y0 + 2.54, "VIO", "REF_MON_BIAS")
-    U.series_net("R 10k", "R152", x0 + 134.62, y0 + 2.54, "REF_MON_BIAS", "GND")
-    U.series_net("C 100nF", "C154", x0 + 154.94, y0 + 2.54, "REF_MON_BIAS", "GND")
+def counted(x0, y0, w, h):
+    """REF_MON: the reference to the FPGA as a logic signal.  With the squarer unfitted U105 takes it from SQ_P through C153, over
+    a bias of VIO / 3; R124 to R126 belong to the squarer's second output and stay off with it."""
+    fr = F.frame(x0, y0, w, h, "THE REFERENCE, COUNTED", "a little of it -> LVDS receiver -> logic -> the Brain-1")
+    yp = y0 + 31.75
+    yn, yb = yp + 10.16, yp + 40.64
+    xs = x0 + 7.62
+    a, b = lie("C 100nF", "C153", xs + 13.97, yp)
+    W((xs, yp), a)
+    nm(xs, yp, "SQ_P")
+    xa, xb = xs + 25.4, xs + 53.34
+    W(b, (xa, yp))
+    J(xa, yp)
+    nm(b[0] + 0.3, yp, "REF_MON_AC", size=0.6)
+    a, b = lie("R 4.7k", "R149", (xa + xb) / 2, yp, above=False)
+    W((xa, yp), a)
+    W(b, (xb, yp))
+    a, b = lie("C 12pF", "C155", (xa + xb) / 2, yp - 8.89)
+    W((xa, yp), (xa, yp - 8.89), a)
+    W(b, (xb, yp - 8.89), (xb, yp))
+    J(xb, yp)
+    x1, x2, x3, x4, x5 = xb + 5.08, xb + 19.05, xb + 27.94, xb + 40.64, xb + 53.34
+    u = U.part_at_pin("SN65LVDS2", "U105", "3", x5 + 7.62, yp, ref_at=(x5 + 27.94, yp + 12.7), val_at=(x5 + 27.94, yp + 13.97), justify="left")
+    p = u.pin
+    W((xb, yp), (x1, yp), (x2, yp), (x5, yp), p("3"))
+    nm(x2 + 0.6, yp, "REF_OUT2P", size=0.8)
+    for x in (x1, x2, x5):
+        J(x, yp)
+    xk = p("4")[0] - 3.81
+    W(p("4"), (xk, p("4")[1]), (xk, yn), (x5, yn), (x4, yn), (x3, yn))
+    J(x5, yn)
+    J(x4, yn)
+    nm(x3 + 0.6, yn, "REF_OUT2N", size=0.8)
+    t, bt = stand("R 10k", "R150", x1, yb - 6.35)
+    W((x1, yp), t)
+    W(bt, (x1, yb))
+    t, bt = stand("R 10k", "R153", x3, yb - 6.35)
+    W((x3, yn), t)
+    W(bt, (x3, yb))
+    hang("R 150", "R124", x2, yp, dnp=True)
+    hang("R 150", "R125", x4, yn, dnp=True)
+    t, bt = stand("R 100", "R126", x5, (yp + yn) / 2, dnp=True, text="left")
+    W((x5, yp), t)
+    W(bt, (x5, yn))
+    # the bias: a third of VIO
+    xv, xg, xc = xb - 24.13, xb - 24.13, xb - 7.62
+    W((xv, yb), (xc, yb), (x1, yb), (x3, yb))
+    J(xc, yb)
+    J(x1, yb)
+    J(xv, yb)
+    pull("R 20k", "R151", xv, yb, "VIO")
+    hang("R 10k", "R152", xg, yb)
+    hang("C 100nF", "C154", xc, yb)
+    nm(x1 + 1.27, yb, "REF_MON_BIAS", size=0.8)
+    dec(p("1"), "VIO", [("C 100nF", "C139", 10.16)])
+    gnd(*p("2"))
+    o = p("5")
+    a, b = lie("R 47.5", "R154", o[0] + 15.24, o[1])
+    W(o, a)
+    nm(o[0] + 0.3, o[1], "REF_MON_SRC", size=0.7)
+    W(b, (b[0] + 3.81, o[1]))
+    port(b[0] + 3.81, o[1], "S_REF_MON", "output", side="r")
+    F.foot(fr, [
+        ("why", "WHY COUNT THE REFERENCE",
+         "Everything on this board is a multiple of the GPSDO's frequency.  The FPGA counts it against its own oscillator and against every "
+         "pulse per second, so a missing, wrong or drifting reference is known in flight, not a week later."),
+        ("part", "RESISTORS CROSSED OUT",
+         "R124 to R126 end the squarer's second output and stay off with it.  47.5 ohm at the receiver's output keeps its edge from ringing past "
+         "what the FPGA's pin may see."),
+    ], size=2.1, weights=[1.15, 1])
 
 
-def pulls(x0, y0):
-    """(RC3 revision 2, the rules audit's item 1, adopted by the coordinator) 100 k to ground on four lines from the pMCU
-    that had no defined state with the pMCU blank, in reset or absent: SPI_SCK and SPI_MOSI (the PLL and both
-    attenuators), PLL_SYNC and PLL_SYSREFREQ (the PLL).  PLL_CE already has R419 at the pMCU.  On the board they sit
-    at the LMX2572's pins.  Drawn as a bank in clear paper: the PLL's control pins stand 2.54 mm apart, so a pull hung
-    from one would cross the next (nets joined by name: PLL_SYNC and PLL_SYSREFREQ; SPI_SCK and SPI_MOSI were already
-    named here, at the PLL and the two attenuators).  REFBUF_SEL has no resistor: the LMK1D1204 holds IN_SEL with its
-    own pulls, and left open its outputs are static (the refbuf block's note): the SYZYGY rule, nothing out."""
-    title(x0 - 12.7, y0 - 15.24, "Pulls: the pMCU's PLL and SPI lines held low before it runs (RC3)", size=1.6)
-    for k, (net, ref) in enumerate((("SPI_SCK", "R145"), ("SPI_MOSI", "R146"), ("PLL_SYNC", "R147"),
-                                     ("PLL_SYSREFREQ", "R148"))):
-        x = x0 + 35.56 * k
-        W((x, y0), (x + 5.08, y0))
-        hier(x, y0, net, "input", 180)
-        down("R 100k", x + 5.08, y0, ref=ref, text="right", fsize=1.27)
+def tuning(x0, y0, w, h):
+    fr = F.frame(x0, y0, w, h, "THE TUNING VOLTAGE", "Vtune -> follower -> slow ADC")
+    xl, yr = x0 + 10.16, y0 + 41.91
+    a, b = lie("R 100k", "R127", xl + 12.7, yr)
+    W((xl, yr), a)
+    nm(xl, yr, "VTUNE", size=0.9)
+    op = U.part_at_pin("TLV9061", "U108", "3", xl + 40.64, yr, ref_at=(xl + 50.8, yr - 8.89), val_at=(xl + 50.8, yr + 12.7))
+    p = op.pin
+    W(b, p("3"))
+    nm(b[0] + 0.6, yr, "VTUNE_BUF_IN", size=0.8)
+    q, m = p("1"), p("4")
+    xf, yf = q[0] + 5.08, m[1] + 15.24
+    W(q, (xf, q[1]), (xf + 10.16, q[1]))
+    W((xf, q[1]), (xf, yf), (m[0] - 5.08, yf), (m[0] - 5.08, m[1]), m)
+    J(xf, q[1])
+    port(xf + 10.16, q[1], "VTUNE_MON", "output", side="r")
+    nm(xf + 0.6, q[1], "VTUNE_MON", size=0.7)
+    dec(p("5"), "+3V3", [("C 100nF", "C140", -10.16)])
+    gnd(*p("2"))
+    F.foot(fr, [
+        ("why", "WHY WATCH IT",
+         "A locked PLL holds its oscillator with this voltage.  Where it stands says how much range is left as the board warms, and a jump is "
+         "the first sign of a disturbed clock.  Lock detect only says yes or no."),
+        ("warn", "DO NOT TOUCH THE LOOP",
+         "Current drawn here puts spurs on the clock.  R127 stands right at the loop filter, and the follower takes 0.5 pA."),
+    ], size=1.9)
+
+
+def meters(x0, y0, w, h):
+    fr = F.frame(x0, y0, w, h, "TWO LEVEL METERS", "the reference and the 3.75 GHz clock -> RMS detector -> a voltage")
+    y = y0 + 45.72
+    for x, ref, src, rs, rt, name, r in (
+            (x0 + 76.2, "U106", "REF_PAD", ("R 330", "R128"), "R129", "DET_REF",
+             dict(cin="C141", cd="C142", cc="C143", c1="C144", c2="C145", rd="R130", rv="R131")),
+            (x0 + 210.82, "U107", "CLK_Q2P", ("R 470", "R132"), "R133", "DET_CLK",
+             dict(cin="C146", cd="C147", cc="C148", c1="C149", c2="C150", rd="R134", rv="R135"))):
+        e = T.detector(ref, x, y, r, name, out_shape="output", out_len=10.16,
+                       nets={"in": name + "_IN", "vinm": name + "_VINM", "decl": name + "_DECL", "crms": name + "_CRMS", "declr": name + "_DECLR"})
+        xt = e[0] - 7.62
+        W((xt, e[1]), e)
+        J(xt, e[1])
+        nm(xt + 0.3, e[1], name + "_T", size=0.7)
+        hang("R 49.9 TF", rt, xt, e[1], text="left")
+        a, b = lie(rs[0], rs[1], xt - 10.16, e[1])
+        W(b, (xt, e[1]))
+        W((a[0] - 8.89, e[1]), a)
+        nm(a[0] - 8.89, e[1], src, size=0.8)
+    F.foot(fr, [
+        ("why", "WHY MEASURE THESE TWO",
+         "A weak reference makes the PLL noisy and a weak clock makes the flip-flops miss, long before either fails.  Each meter takes a small, "
+         "constant part of the signal and turns its power into a voltage that the slow converter reads."),
+        ("part", "ADL5904",
+         "An RMS detector up to 6 GHz: 36.5 mV a dB from -30 to +15 dBm, the true power whatever the shape of the wave.  The same circuit "
+         "watches OUT A and OUT B.  Its built-in comparator is not used."),
+    ], size=2.2)
 
 
 def build(S):
+    assert U.RC3 == 11, "gen/sch_signal.py draws netlist revision 11; older ones: this file at commit c9bd78d"
     U.begin(S, ref_base=100)
-    title(20, 18, "Signal: the GPSDO-locked clock, the retiming flip-flops and the two output chains", size=3.0)
-    S.text(20, 26, "Clock chain across the middle, left to right; channel A above it and channel B below, each left to right "
-           "from its transceiver lane to its SMA.  Telemetry and test points (docs/TELEMETRY.md) are drawn where they tap.", size=1.6)
-    ends_a = channel(S, "A", Y_A, 200)
-    ends_b = channel(S, "B", Y_B, 300)
-    U.block(100)
-    title(20, Y_P - 96.52, ("Clock: REF IN, PLL (3.75 GHz bit clock, 117.1875 MHz reference), fanout, LVDS buffer" if U.RC3 >= 6
-                            else "Clock: REF IN, squarer, PLL (3.75 GHz bit clock, 117.1875 MHz reference), fanout, LVDS buffer"),
-          size=2.5)
-    sq = ref_input(S, Y_P - 22.86)
-    p = pll(S, sq, Y_P)
-    fanout(S, p, ends_a, ends_b)
-    refbuf(S, p)
-    if U.RC3 >= 2:
-        pulls(X_P - 120.0, Y_P + 86.36)
-    if U.RC3 >= 6:
-        refmon_feed(X_P - 120.0, Y_P + 121.92)
-    note(X_FF + 230, Y_P - 40, "Test points (TELEMETRY.md item 9): MMCX jacks, each behind 1 k (into a 50 ohm probe: "
-         "-26.4 dB; 0.21 dB on the line it watches).  REF SQ: %s  CLK 3G75: the fanout's Q0+.  FF A, "
-         "FF B: each balun's output, before the filter bank.  POST A, POST B: after the bank and the stubs, at the "
-         "attenuator's input.  REFCLK: the LMK1D1204's OUT2.  Samtec's SMT MMCX in the clock section, where a "
-         "through-hole one has no room." % ("the OSCin reference." if U.RC3 >= 6 else "the squarer's OUT1+."), cols=60, size=1.27)
+    F.head("Signal: one clock, two trains of bits", "The GPSDO's reference times thirty; two flip-flops that put the Brain-1's bits on "
+           "that clock; two outputs with their stubs, meters, attenuators and pads; and what watches the clock.")
+    x, y, g = 15.24, 27.94, 2.54
+    wl, wm, hm = 212.09, 302.26, 345.44
+    hr = 157.48
+    reference(x, y, wl, hr)
+    pa, pm, ends = synthesizer(x, y + hr + g, wl, hm - hr - g)
+    retiming(x + wl + g, y, wm, hm, pa, pm)
+    xr = x + wl + wm + 2 * g
+    wr = 825.5 - xr
+    ho = 171.45
+    output("A", xr, y, wr, ho)
+    output("B", xr, y + ho + g, wr, ho)
+    yb, hb = y + hm + g, 161.29
+    w1, w2, w3 = 187.96, 224.79, 119.38
+    counted(x, yb, w1, hb)
+    refbuf(x + w1 + g, yb, w2, hb, ends)
+    tuning(x + w1 + w2 + 2 * g, yb, w3, hb)
+    meters(x + w1 + w2 + w3 + 3 * g, yb, 825.5 - x - w1 - w2 - w3 - 3 * g, hb)

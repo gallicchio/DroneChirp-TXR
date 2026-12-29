@@ -52,10 +52,8 @@ CONFIG = {
             dict(name="closeup_digital", kind="closeup", side="top", box=(0.0, -80.0, 80.0, 12.0), size=(1500, 1700)),
             dict(name="closeup_bga_bottom", kind="closeup", side="bottom", refs=["U1001"], margin=13.0,
                  size=(1500, 1500)),
-            dict(name="sch_bank_a", kind="sch", sheet="bands.kicad_sch", refs=["U206", "U207", "FL2101", "FL2401"],
-                 margin=(45.0, 30.0, 45.0, 26.0)),
-            dict(name="sch_clock", kind="sch", sheet="signal.kicad_sch", refs=["J101", "U101", "U102", "U103", "U104"],
-                 margin=(15.0, 32.0, 40.0, 26.0)),
+            dict(name="sch_bank_a", kind="sch", sheet="bands.kicad_sch", box=(92.0, 37.0, 562.0, 240.0)),
+            dict(name="sch_clock", kind="sch", sheet="signal.kicad_sch", box=(13.0, 26.0, 534.0, 375.0)),
             # the connector labels (the label helper, 2026-11-26; docs/HARNESS.md "Connector labels"): the planned build
             # on pl_tap5 with gen/silk.py's labels (the label fix helper's placer: each within 3 mm of its own jack);
             # drop "board" once a routed board carries them
@@ -86,7 +84,7 @@ CONFIG = {
             dict(name="closeup_rows_A", kind="closeup", side="top", box=(0.0, 66.0, 40.0, 114.0), size=(1300, 1550)),
             dict(name="closeup_out_A", kind="closeup", side="top", box=(0.0, 108.0, 34.0, 155.5), size=(1100, 1550)),
             dict(name="closeup_gnss_A", kind="closeup", side="top", box=(0.0, 20.0, 42.0, 54.0), size=(1600, 1300)),
-            dict(name="sch_flipflop_A", kind="sch", sheet="signal.kicad_sch", box=(215.0, 62.0, 370.0, 180.0)),
+            dict(name="sch_flipflop_A", kind="sch", sheet="signal.kicad_sch", box=(229.0, 28.0, 533.0, 160.0)),
             # the connector labels (the label helper, 2026-11-26; docs/HARNESS.md "Connector labels"): RC2's latest
             # routed board (build/podfix/boards/fin5) with gen/silk.py's labels laid; drop "board" once a release has them
             dict(name="closeup_labels_jacks", kind="closeup", side="top", box=(0.0, 128.0, 80.0, 157.5),

@@ -65,6 +65,26 @@ is, how two levels make a spectrum, a flip-flop, a phase-locked loop, a correlat
 They are worked at that board's 5 Gb/s, where a bit lasts 200 ps; here it lasts 267 ps, and the comb's period and
 spacing are the same. The picture is drawn by `tutorial/fig_overview.py` in that repository.
 
+## The schematic, sheet by sheet
+
+![The launch of channel A, as drawn on the signal sheet](docs/images/readme/sch_flipflop_A.png)
+
+*From the signal sheet: one edge of the 3.75 GHz clock lets a bit of channel A go.*
+
+Every section stands in a frame whose heading gives the signal's way through it, and beside the circuit are
+boxes: **blue** says why the section is there or is made this way, **yellow** which part was chosen and what it can do,
+**green** the level to expect, **pink** what to take care of.
+All six pages are in [one PDF](docs/images/sch/DroneChirp-TXR_schematic.pdf). They show the circuit of RC3.2 (netlist revision 11).
+
+| Sheet | What it does | Questions its boxes answer |
+|---|---|---|
+| [The block diagram](docs/images/sch/root.png) | every sheet as a box, every signal between them as a wire | what the board does; how to follow one bit through it |
+| [Signal](docs/images/sch/signal.png) | the reference times thirty, two flip-flops, two outputs | why a flip-flop outside the FPGA; why a phase-locked loop; why copper stubs; why throw 10 dB away |
+| [Bands](docs/images/sch/bands.png) | four filters a channel between two switches | why filter at all; why a switch at both ends; which telescopes use which row |
+| [GNSS](docs/images/sch/gnss.png) | two satellite antennas, split, powered, and sampled in one bit on the transmit clock | why a flip-flop is the receiver; why our own chirp is injected into it; why a splitter on the board |
+| [Heat](docs/images/sch/heat.png) | eight thermometers, four heaters | why heat the timing parts; why a steady current; how it is safe without firmware |
+| [Control](docs/images/sch/control.png) | the plug to the Brain-1, the supplies, the pod's own small processor | why a plug-in board; why no word means no transmission; why three readings of each level |
+
 ## Specifications
 
 Every number is a simulation or an estimate. No board has been built, so the measured column is empty.
@@ -94,8 +114,8 @@ Each row's method and caveats are in [docs/DETAILS.md](docs/DETAILS.md).
 |---|---|
 | ![Channel A's filter rows](docs/images/readme/closeup_rows_A.png) | ![GNSS lane 0's front end](docs/images/readme/closeup_gnss_A.png) |
 | *Channel A's four filter rows between its two band switches, U206 and U207 (turned 90 degrees from the renders above).* | *One GNSS front end, its jack and its two shield cans, closed. Inside them are four amplifiers and filters; the one-bit sampler is just out of frame.* |
-| ![The heater sheet of the schematic](docs/images/sch/rc3/rc3_9m_heat.png) | ![The stub section in a 3D field solve](docs/images/sim/section_12g_pod.png) |
-| *One of RC3's six schematic sheets (netlist rc3_9m): the four heater loops, each a string of five 2512s, a BUK98150-55A and a 0.5 ohm sense; group 1 runs from 3.3 V.* | *The output's stub section in a 3D field solve (openEMS), against its circuit model.* |
+| ![The heater sheet of the schematic](docs/images/sch/heat.png) | ![The stub section in a 3D field solve](docs/images/sim/section_12g_pod.png) |
+| *The heater sheet of the schematic: the four heater loops, each a string of five 2512s, a BUK98150-55A and a 0.5 ohm sense; group 1 runs from 3.3 V.* | *The output's stub section in a 3D field solve (openEMS), against its circuit model.* |
 | ![What CHIME and CHORD would see](docs/images/patterns_instrument/telescope_weighted.png) | ![The transmit path to 12 GHz](docs/images/sim/tx_path_12g_s.png) |
 | *Three ways to design a one-bit pattern, judged by what each telescope's front end and sampling fold into its band. For CHIME (row B, top), the design weighted by CHIME's own filter and sampling cuts the aliased power from -20 to -49 dB. For CHORD (row D, bottom), all three are near -70 dB. The two telescope-weighted patterns are 9,600 and 19,200 bits long, and the pod's gateware plays 6,000-bit patterns only (`gateware/rtl/dctx_top.v`, `NW = 300` words): they are designs that wait for the pattern length to become a register, as it is on the sister board.* | *Each band's path to 12 GHz as laid, with the spread of 300 simulated boards.* |
 

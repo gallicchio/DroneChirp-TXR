@@ -529,6 +529,10 @@ PARTS = {
         '8': ('VCC', 2.3, 5.5, Q(R7 + 'tca4307.txt', 190, 'VCC Supply voltage 2.3 5.5')),
         '4': gnd('GND', Q(R7 + 'tca4307.txt', 128, 'GND 4 - Supply ground')),
     },
+    'TCA9511A': {        # TI TCA9511ADGKR, VSSOP-8: ordered in the TCA4307's place (gen/parts.BOM_SWAP_REF), the same pins; VCC = VIO
+        '8': ('VCC', 2.3, 5.5, Q(R7 + 'tca9511a.txt', 200, 'VCC Supply voltage 2.3 5.5')),
+        '4': gnd('GND', Q(R7 + 'tca9511a.txt', 140, 'GND 4 - Supply ground')),
+    },
     '74LVC2G17': {       # TI SN74LVC2G17DCKR, SC70-6 (U903-U905: the UART lines), at VIO
         '5': ('VCC', 1.65, 5.5, Q('sn74lvc2g14.txt', '173-174', 'VCC Supply voltage Operating 1.65 5.5') +
               ' (the SN74LVC2G17 shares the SN74LVC2G14\'s Recommended Operating Conditions and pins)'),

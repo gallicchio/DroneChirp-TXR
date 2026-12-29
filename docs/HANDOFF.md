@@ -19,6 +19,8 @@ drawing of needs its maker's terminals written there, or the release stops and n
 
 ### 0.00 The pod on 2026-12-24: read this first
 
+**Since 2026-12-28 the recommendation is not to order RC3.2 as it is:** its heated zone was computed without the four side jacks that stand in it ([THERMAL.md](THERMAL.md) 17); the cure is a change of copper, not made. What follows is as written on 2026-12-24.
+
 **RC3.2 is the one to order; the owner decides when. RC3 and RC3.1 must not be ordered:** their six B8666 filters (FL2301-FL2303, FL3301-FL3303) stand half
 off their pads, because the maker's 0.4625 mm to the rows' centres had been drawn as the distance to their outer edges. RC3.2 is RC3.1 with that land corrected and three oversold parts
 replaced ([DECISIONS](review/DECISIONS.md), the last entry); `hardware/DroneChirp-TXR.kicad_pcb` has md5 **a66364d76c1b31091885fb3f4e812636**. RC3.1 was RC3 less one +5 V via that lay under the grounded body of jack J302 (the owner's
@@ -31,6 +33,10 @@ papers, the parts list, the checks and the firmware were brought up to the group
   gates hold this (`paste_check`, `order_notes`, `stock_check`). Ten part numbers or values are swapped when the BOM is written
   (`gen/parts.py` BOM_SWAP, BOM_SWAP_REF); the schematic and the board file carry them too since 20:02. **After any redraw with `gen/schematic.py`
   run `python3 tools/fields_in_step.py --write`,** or they show the old ones again.
+- **The schematic was redrawn on 2026-12-29** (framed sections with boxes that say why: [SCHEMATIC_STYLE.md](SCHEMATIC_STYLE.md)); the netlist is the same.
+  `gen/schematic.py` without an argument now draws netlist revision 11, the board's, into `hardware/`; before, it would have written RC2.1's circuit there.
+  Older revisions are drawn by `gen/` as it stood at commit c9bd78d. After a redraw: `fields_in_step.py --write`, then `sch_check.py` (it exports
+  `hardware/checks/netlist.net`), then the audits: they read that file, and between 2026-12-24 and this day it was older than the schematic.
 - **`mfg/release/` is RC3.2's release of 2026-12-24 22:18,** all twelve gates passed, parity included. Against RC3.1's of 21:33 (kept in
   `build/rc3/release_copies/release_rc31_2026-12-24_2133`, with the earlier ones) it differs in: the top copper, mask and paste at the six B8666; three part codes on the BOM; the places of J406, J901 and
   J902 in the upload placement file, 0.176 mm; dates. C424 stays off the BOM, the placement file and the paste, because it stands under the mated TELEM plug.
