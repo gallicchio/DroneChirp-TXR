@@ -920,6 +920,18 @@ path: that tests the checker on real silicon); then the real loop with TX_EN on;
       has dropped it by itself before; only for a clock that stands still or crawls does the clear do anything, and it is there for that one. A recovered clock between a standstill
       and 12 MHz is not covered.
     - These four memories are the only ones in the design: no table, no ROM, no coefficients.
+12. **After a receiver reset the threshold of a GTP may stand off the middle** (2026-12-29; reported by the RabbitEars project through CostasLink-FMC, not repeated
+    here, and their work on it was still going on). They measured, over cables: it stands somewhere else after each reset, off by up to some 200 mV peak to peak; from
+    a swing of about 500 mV down some resets leave a lane reading 70 to 95 % ones of a pattern that has half.
+    - **Why it matters here:** the pod's receivers get small signals. The simulated inner openings (`../sim/serdes_eye.py`, top less bottom, so differential peak to
+      peak as well) are 190 and 200 mV for the loopbacks and 297 and 265 mV for the samplers. An offset of 200 mV peak to peak is all of a loopback's opening and two
+      thirds or more of a sampler's. The 150 mV that the model asks (DS187) may or may not cover such an offset: not known.
+    - **What our own runs say:** nothing against it. The bare Brain-1 was looped inside the chip at 253 mVppd or more, and the share of ones was not looked at.
+    - **How it would show:** a loopback with many errors after one reset and none after the next, which looks like a poor eye; on a sampler lane, where no pattern
+      tells, only as a lopsided share of ones and a weaker satellite.
+    - **To do before a pod is brought up:** count the ones of each lane after every receiver reset, and reset again while they are far from the pattern's own share
+      (RabbitEars does so: `square()` in its `gateware/sw/rabbit.py`). This design has no such count yet. Until then: the eye scan, whose vertical middle
+      shows the offset, after each of ten resets ([BRINGUP](../docs/BRINGUP.md) 5.8).
 
 ## 10. Notes for INTERFACES.md
 
