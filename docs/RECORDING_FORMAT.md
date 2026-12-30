@@ -1,6 +1,7 @@
 # The recording format (parity item P18; shared by both boards)
 
-A shared specification, identical in both repos (docs/PARITY.md). Owner: the gateware agent. Version 1, 2026-11-25.
+A shared specification, identical in both repos (docs/PARITY.md). Owner: the gateware agent. Version 1, 2026-11-25; **version 2, 2026-12-29**
+(section 3.1; the ECP5 board's recorder writes it). The sample files are the same in both; readers take both.
 
 Both boards record the same files, so one post-processing pipeline serves either:
 - the ECP5 board writes them from its gateware and firmware (gateware/RECORDER_PLAN.md);
@@ -110,9 +111,37 @@ The exact centre each board realised (its NCO's quantisation) is in `SESSION.TXT
 | 0x0050 | IMU | u8 pin (1 INT1, 2 INT2); u8[3] 0; u32 count (an event, or one a second as a count) |
 | 0x00FF | END | u64 samples_written a channel; u32 gaps; u32 overflow_bytes |
 
+### 3.1 Version 2 (2026-12-29)
+
+Written with the ECP5 board's recorder (`gateware/firmware/rec.c`, `recin.c`, `rec_board.c`); `gateware/tools/recmeta.py` reads both versions.
+START says which one it is; a record that is not in this table is as in version 1.
+
+| type | name | payload in version 2 |
+|---|---|---|
+| 0x0001 | START | the same fields, version = 2. `tx_bit_at_sample0` is the line bit in the middle of sample 0's weights: 40 x the timebase count, + 0-39. The middle of sample k is that + 800 k |
+| 0x0002 | BLOCK | **one a frame of the card** (258,048 samples a channel at L1/E1, 129,024 with B1I) in place of one every 0.8 ms, which took 94 % of the metadata's room. u32 frame; u64 first_sample; u64 tx_bit_index (the bit that the pattern player was at in the middle of first_sample, counted from its start; two's complement if it started later; 0 with no pattern running); i32 k_minus_ktx (the last fold's, before the recording; the SNAPSHOT records hold today's); u32 flags; u32 ring_peak_bytes; u16 pattern_id (the low half of the pattern's CRC-32); u16 bank (BAND_DRIVEN); u32 n_samples; u32 outer[4] (how many of each channel's I and Q values are +-3); u32 T[4]. Its `stamp` is when the first sample left the down-converter: for the sample's time use first_sample |
+| | flags | bit 0 filler in this frame or a hole before it; 2 a hole before it; 3 RX_SEL; 4 GNSS_EN; 5 TX on; 6 pattern running; 7 canceller on; 8 a buffer was late, some of this frame's samples are wrong. (Bit 1 is not used: a slip shows in the SNAPSHOTs) |
+| 0x0003 | PPS | lattice_sample is **i64** (an edge just before sample 0 is negative) |
+| 0x0004 | GAP | reason: the low byte as before (1 RX reset, 2 CDR relock, 3 ring overflow, 4 mode change); bits 8 and up: the lane + 1, 0 for all lanes |
+| 0x0005 | EVENT | more codes: 9's value is the receiver (0 A, 1 B), 10's the pause in us; 11 the transmitter came back after a loss of lock (`firmware/super.h`); 12 the samplers' clock broke, the session ends; 13 the receivers' switches (bit 0 RX_SEL, 1 GNSS_EN) |
+| 0x0011 | F9P_LINK | the same fields, now with the source and ready in front: u8 source; u8 ready; u16 0; u32 nacks; u32 recoveries; u32 checksum_failures; u32 bytes |
+| 0x0030 | PMCU | u16 the pMCU's STATUS; u16 the power readings' age, ms; u16 length and the 0x4200 block (temperatures, detectors, the IMU's readings, pressure); u16 length and the board's own block (ECP5: 0x4100, the rails). A block that was not answered has length 0 |
+| 0x0040 | SNAPSHOT | a raw burst of a sampler, one bit a sample: u64 the line bit of the first bit (as START counts them); u32 n_words; u16 bits_per_word (40); u8 source (0 the in-flight monitor, 1 lane 0, 2 lane 1); u8 0; the raw words, LSB first. By turns the two receivers together and the monitor, one a second |
+| 0x0050 | IMU | u8 pin; u8[3] 0; u32 the number of edges so far; `stamp` is the last edge's. At most ten a second a pin |
+| 0x00FF | END | u64 samples_written; u32 gaps; u32 overflow_bytes; **u32 records_lost; u32 bytes_lost** (records that found the buffer full) |
+
+**What is made smaller before it is recorded, and what is not.** The two receivers make 10 Gb/s. The board keeps, all the time, 6.25 MS/s
+of 2 bits a channel: a fixed linear filter, an oscillator whose phase is known at every sample, and two bits. It does not search for
+satellites, track them, or take the pattern out: those can go wrong, and after the flight they can be done again. The raw bursts keep the
+whole 2.5 GHz of both receivers and of the monitor, 16 us of it once a second (ECP5: 2048 words, 81,920 bits).
+
 ## 4. `SESSION.TXT`
 
 One JSON object, written at record start and rewritten at record stop.
+
+**Version 2** (the ECP5 board's): `start_utc` (null before a receiver knew it), `uptime_ms`, `T` in the filter's units, `media.group`, the
+patterns' lengths and CRCs, the delay word, the band and the attenuators at the start; and at the end `end_utc`, `samples_written`, `gaps`,
+`frames_dropped`, `records`, `records_lost`, `error`. Sigma follows from BLOCK's `outer` and `T`. Version 1:
 
 ```json
 {"version": 1, "board": "ECP5", "board_serial": "...", "firmware": "...", "gateware": "...",
@@ -139,9 +168,9 @@ accepting every earlier version.
 Section 2 says that sample k of a file is instant k, with filler where samples are missing. An audit found that the only reader there
 was broke that promise in silence: a frame that the ECP5 board's recorder could not store made each file 129,024 samples (20.644 ms)
 short and moved everything behind it (DroneChirp-ECP5 `docs/audit_2026-12-28/gnss/REPORT.md` 3.1; `gateware/RECORDER_PLAN.md` 10).
-The reader is mended. These rules hold for both boards; none changes a file's layout, so `version` stays 1.
+The reader is mended. These rules hold for both boards; none changes a file's layout.
 
-**The recorder** (the ECP5 board's gateware and firmware, the pod's gateware and daemon; neither is written):
+**The recorder** (the ECP5 board's gateware and firmware, written on 2026-12-29; the pod's gateware and daemon are not):
 
 1. **One counter of lattice samples, in gateware.** It counts every sample the down-converter puts out from sample 0 of the session,
    whether or not the sample is stored, and nothing resets it during a session: not a full ring, not a receiver reset, not a CDR relock.
@@ -161,9 +190,8 @@ The reader is mended. These rules hold for both boards; none changes a file's la
 5. **The count at the end.** END's `samples_written`, `SESSION.TXT`'s `samples_written` and, on the card, the last frame's header all hold
    the counter's value at the stop, so samples lost just before the stop are filled too.
 6. **Metadata that cannot be stored is counted and reported,** not dropped in silence. On the ECP5 board's card the BLOCK records alone
-   (56 bytes every 0.8 ms: 70.0 kB/s) take 94 % of the default layout's room (74.4 kB/s; computed, `recording_calc.txt` in that audit's
-   folder). The cure is that board's (`gateware/RECORDER_PLAN.md` 10.2); if it becomes one BLOCK record a frame in place of one every
-   0.8 ms, the BLOCK row of section 3 changes and `version` goes up.
+   (56 bytes every 0.8 ms: 70.0 kB/s) took 94 % of the default layout's room (74.4 kB/s; computed, `recording_calc.txt` in that audit's
+   folder). So version 2 has one BLOCK record a frame (section 3.1).
 
 **A reader that makes the files** (`gateware/tools/reccard.py` on the ECP5 board does all of this since 2026-12-28; its `selftest` holds the cases):
 

@@ -13440,3 +13440,11 @@ and those to buy now from its shelf. The agent buys nothing.
 
 **Response** (2026-12-29, 19:10 to 19:13 PST): answered in the chat; the numbers are in `docs/research/KRIA_CARRIER.md`, "Against the ECP5 board". In short: DroneChirp-ECP5 needs no Raspberry Pi; the ECP5 costs $111 against $503, draws about 1 W against 7.5 W, and is soldered to a board
 that is already designed. The Kria's gains (Linux, memory, faster and proven transceivers) are real, and CHORD gains little from the speed. DroneSAR uses the $24 LFE5U-25F, not the 85F. Recommended: the ECP5 on both, and a K24 to be weighed for a later DroneSAR. Nothing bought.
+
+## Prompt (2026-12-29 evening PST, typed by Jason)
+
+> If it's only around $10 difference between 85F and 45F, I'd go with 85F on all relevant boards, including future ones, so I'm OK buying them now to have them ready to go later.
+>
+> Write the recorder to record everything that the DroneChirp needs to record, including GNSS and other signals received. Make sure that works on the card in the ECP5-2ADC-2DAC device on the bench. Coordinate is use with the other agents. You can decide how much pre processing is worth doing on the ECP5 before recording and how much should wait until the post-processing analysis.
+
+Read as: (1) a decision: the 85F in place of the 45F on this board and on future ones, and yes to buying the two (he buys). (2) Write the recorder (gateware, firmware, host tools): the GNSS samplers, the monitor's bursts, both PPS, telemetry and events. (3) Prove it on the microSD card of the ECP5-2ADC-2DAC board on the bench, its use agreed with the other sessions first. (4) What is reduced before recording is ours to decide.
