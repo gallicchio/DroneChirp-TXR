@@ -146,3 +146,12 @@ Little. See sim/patterns_instrument/README.md, "Does the Brain-1 hold CHORD back
   - the connectors as ADM6-60-01.5-L-4-2-A-TR, the old ball version.
   - (Part list from the PDF's text; the regulators' roles are inferred from their pins.)
 
+
+## Against the ECP5 board (2026-12-29, the owner's question: what does the LFE5UM5G-85F buy over a Kria?)
+
+- **Prices, Digi-Key's pages read 2026-12-29 by a web agent from summaries of the pages:** K26C $503.10 (it was $419.25 on 2026-11-24), 0 in stock, 1 expected 2027-03-08, 26 weeks; K24C $375.00, 34 in stock, 12 weeks.
+  The LFE5UM5G-85F is $110.60 at JLCPCB, 0 in stock. AMD's own pages did not answer.
+- **Power:** the K26 is 7.5 W typical, 15 W at most (above). The ECP5 is about 1.1 W: 0.60 A and 0.23 A at 1.2 V and 0.04 A at 2.5 V (`docs/POWER_BUDGET.md` of DroneChirp-ECP5; the core's 0.60 A is an allowance, for the 45F).
+- **A computer:** DroneChirp-ECP5 needs none in flight; its recorder to the microSD is designed and not written (`gateware/RECORDER_PLAN.md`). DroneSAR has an LFE5U-25F ($24.00) and a Raspberry Pi 5 as its recorder.
+- **For the Kria:** Linux, 4 GB of memory, transceivers to 12.5 Gb/s whose tools are proven, where 5 Gb/s at x16 in the ECP5's open tools has not run on hardware yet. The faster rate is worth little to CHORD (above).
+- **Recommended:** the ECP5 stays on both. A K24 is worth weighing for a later DroneSAR digitizer that would carry its own computer; it cannot serve DroneChirp (no GTH).

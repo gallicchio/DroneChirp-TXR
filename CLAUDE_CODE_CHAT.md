@@ -13433,3 +13433,10 @@ split. Nothing in `hardware/` changed; nothing was ordered or pushed.
 and those to buy now from its shelf. The agent buys nothing.
 
 **Response** (2026-12-29, 18:54 to 19:02 PST): the answer is DroneChirp-ECP5's and stands in its log. For this pod nothing is bought: it is on hold and the owner leans toward dropping it. The reserve takes 11 of the 16 flip-flops NB7V52MMNHTBG that JLCPCB had free, so 5 are left where this pod needs 8.
+
+## Prompt (2026-12-29 evening PST, typed by Jason)
+
+> What exactly does the $100+ LFE5UM5G-85F FPGA buy us compared to the Kria SOM module? At least for DroneChirp and DroneSAR? The Kria SOM commercial grade one seems much more capable, not that much more expensive, does not require an external computer like a Raspberry Pi. I like that the ECP5 uses all open source synthesis tools, but what are is other advantages?
+
+**Response** (2026-12-29, 19:10 to 19:13 PST): answered in the chat; the numbers are in `docs/research/KRIA_CARRIER.md`, "Against the ECP5 board". In short: DroneChirp-ECP5 needs no Raspberry Pi; the ECP5 costs $111 against $503, draws about 1 W against 7.5 W, and is soldered to a board
+that is already designed. The Kria's gains (Linux, memory, faster and proven transceivers) are real, and CHORD gains little from the speed. DroneSAR uses the $24 LFE5U-25F, not the 85F. Recommended: the ECP5 on both, and a K24 to be weighed for a later DroneSAR. Nothing bought.
