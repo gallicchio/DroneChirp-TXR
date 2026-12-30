@@ -13424,3 +13424,12 @@ antenna (Beitian, helical, with screw holes) in the receipts, find its gain in t
 **Response** (2026-12-29, 16:52 to 17:10 PST): the work is DroneChirp-ECP5's; its log has the full account. Here: the shared campaign guide (the ECP5's rule is now +45 °C with foam sleeves; the pod's is unchanged and still out of date), the shared release
 script and gate proofs, `RELEASE_GATES_MORE = []` with its reason, a note in the hand-off that the antenna is a Beitian BT-T009 (32 dB) and that this pod's GNSS pad was not changed for it, and the check that reads the campaign rule, which follows the line that was
 split. Nothing in `hardware/` changed; nothing was ordered or pushed.
+
+## Prompt (2026-12-29 18:54 PST, typed by Jason)
+
+> If DroneChirp-ECP5 is ready enough to order parts, tell the other agents this and tell them what parts I should global source or buy right away to put in reserve.
+
+*Read as:* judge whether the ECP5 board's parts are settled enough to buy (parts, not the board: his hold of 2026-12-26 on the board's order is not lifted by this). If so, tell the sessions on `bell`, and name the parts for JLCPCB's Global Sourcing
+and those to buy now from its shelf. The agent buys nothing.
+
+**Response** (2026-12-29, 18:54 to 19:02 PST): the answer is DroneChirp-ECP5's and stands in its log. For this pod nothing is bought: it is on hold and the owner leans toward dropping it. The reserve takes 11 of the 16 flip-flops NB7V52MMNHTBG that JLCPCB had free, so 5 are left where this pod needs 8.
