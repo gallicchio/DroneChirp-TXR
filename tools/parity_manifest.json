@@ -87,6 +87,11 @@
   ],
   [
    "forked",
+   "docs/research/ecp5_85f_build/*",
+   "the gateware built for the larger FPGA: this board's alone"
+  ],
+  [
+   "forked",
    "docs/research/ECP5_PARTS.md",
    "ECP5 board only"
   ],
