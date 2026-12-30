@@ -13457,3 +13457,17 @@ Read as: (1) a decision: the 85F in place of the 45F on this board and on future
 - **The board's own build** (the 85F, recorder included) meets every clock: 128.5 MHz of 125, 64.0 of 62.5; one seed of six.
 - **The bench designs** for the ECP5-2ADC-2DAC board are built, one band and two (6.35 and 12.7 MB/s). Simulated whole, processor and firmware included: 21 of 21 and 20 of 20 checks, every sample bit for bit.
 - **No real card has been written yet.** Agreed with bell-ECP5-2ADC-2DAC: its board A and the card from about 10:00 to 14:00 on 2026-12-30, volatile loads, writes only above 8 GiB, no power cuts unless Jason says yes (it has asked him).
+
+**Response, the card's part** (2026-12-30, 09:36 to 15:08 PST; the tests of the last change to the board's own design go on after it):
+
+- **The recorder works on the card of the ECP5-2ADC-2DAC board** (board A, its session's agreement, volatile loads, only above 8 GiB). A computed test signal stood in for the receivers, so every sample could be compared.
+  Half an hour at 6.35 MB/s (11.4 GB) and half an hour at 12.7 MB/s (22.9 GB): nothing lost, longest pause of the card 94 ms, at most 1.1 of 16 MiB of the ring used. Of the long ones 401 frames each were
+  compared, of the short ones all: right bit for bit. `gateware/RECORDER_PLAN.md` 11.5, `gateware/bench/results/2026-12-30_board_A.md`.
+- **Two faults at a recording's start, found in simulation this morning** (3 of 20 moments gave shifted samples or wrong numbers): cured, seen on the bench with the old design (1 of 20), gone with the new (30 of 30).
+- **A card broken off in a write hung at its next start:** the first firmware tried once and gave up. It now starts the card again: 75 of 75 back, 18 of them at the second start. A recording that
+  begins by itself at power-up also gave up after one failure: it now tries until somebody says stop, and tells the autopilot (this part simulated only).
+- **Five power cuts while recording** (Jason to bell-ECP5-2ADC-2DAC, about 14:03, as that session passed it on: "It's fine to switch the outlet if you coordinate with the other sessions."; that session asked all of them and switched):
+  5 of 5 whole up to the cut, at both rates.
+- **Not shown:** real receivers, the 85F's timing on a chip, this board's socket, another card, cold, heat, shaking.
+- **The board's own 85F design** was rebuilt with the start fix: it meets every clock, one seed of six, the 125 MHz side by 0.6 %. Three cures for more room there are made and wait for a free machine.
+- The board A was given back at 15:06. Nothing was ordered or pushed; the hold on the board's order stands.
