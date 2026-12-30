@@ -131,6 +131,12 @@ LAND_BY_DESIGN = {
 MODEL_CODE = {"NB7V52MMNTXG": ("C603398", "NB7V52MMNHTBG, the same QFN-16 3 x 3 mm part (another suffix), which "
                                           "JLCPCB lists (docs/research/REVB_PARTS.md)")}
 
+# A JLCPCB code for which its drawing library has nothing: the drawing of another code for the same case stands in, and the report says so.
+# (2026-12-30) C463564 was bought by Global Sourcing; it and C603398 are both onsemi's case 485G.  Pin 1 may lie another way in the reel
+# of 3000 than in the one of 100: the rotation is to be looked at in JLCPCB's preview.
+SAME_CASE = {"C463564": "C603398"}
+LAND_BY_DESIGN.update({(new, fp): LAND_BY_DESIGN[(old, fp)] for new, old in SAME_CASE.items() for code, fp in list(LAND_BY_DESIGN) if code == old})
+
 # The quarter turn that laid each part's land pattern on our footprint, by
 # (LCSC code, bottom side): check() fills it and make_fab.py reads a rotation
 # prediction and the datum shift off it (the method GPiBridge confirmed on
@@ -359,7 +365,7 @@ def land_pattern(code, refresh=False):
     really is.  The outer <g> carries `c_origin`, and that is the footprint's
     own zero; everything below is measured from it.
     """
-    result, ts = svgs(code, refresh)
+    result, ts = svgs(SAME_CASE.get(code, code), refresh)
     body = None
     for r in result:
         s = r.get("svg")
@@ -750,6 +756,9 @@ def report(bom, refresh=False, verbose=False):
                 L.append("  --  %-11s %s: no JLCPCB code and no stand-in: confirm in the preview" % (code, ",".join(refs)))
                 bad["nocode"] += 1
                 continue
+        if code in SAME_CASE:
+            L.append("  --  %-11s %s: no drawing under this code; checked against %s, the same case: see the rotation in the preview"
+                     % (code, ",".join(refs), SAME_CASE[code]))
         insts = [by_ref[r] for r in refs if r in by_ref]
         if not insts:
             L.append("  ?  %-11s %s: no such reference on the board"
