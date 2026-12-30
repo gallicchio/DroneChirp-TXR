@@ -52,7 +52,7 @@ ordered.
 - Everything that sets the signal's level, shape or delay sits in a heater-regulated zone under a printed, foam-lined
   cover. A cold slot with bridges isolates the zone thermally. Four linear heater loops (a BUK98150-55A MOSFET and a
   0.5 ohm sense each; three 2.5 W groups from 5 V, one 2.48 W group from 3.3 V; a high-side switch on each feed) hold
-  a set point chosen per campaign: flight air + 55 C, between 25 and 65 C (`docs/CAMPAIGN.md`).
+  a set point chosen per campaign: flight air + 55 C (the ECP5: + 45 C), between 25 and 65 C (`docs/CAMPAIGN.md`).
 
 **The ECP5 board, DroneChirp-ECP5,** does the same on one board.
 - A Lattice LFE5UM5G-45F drives the same filter rows at 5 Gb/s.
@@ -266,7 +266,7 @@ Re-run `tools/pin_audit.py` and read its config: are its ranges the data sheet's
   - the output's power and voltage limits, against what the silk labels say.
 - **2c, the GNSS front ends:**
   - the SAWs, the BGA524N6 LNAs (bias, stability, the VCC/PON wiring), the sampler;
-  - the gain budget (62.5 dB as built, with its 10 dB pad) against the one-bit sampler's input, and the noise figure
+  - the gain budget (62.5 dB with the 10 dB pad; since 2026-12-29 the ECP5's pad is 14 dB, for a 32 dB antenna) against the one-bit sampler's input, and the noise figure
     (2.35 dB on the pod; `sim/gnss_chain.py`);
   - the antenna jacks' bias and protection;
   - the u-blox F9P interfaces.

@@ -28,18 +28,20 @@ them.
 ## 1. The set point for the campaign's air
 
 **The rule** (the coordinator, 2026-12-01):
-- **the pod's RC3 and DroneChirp-ECP5:** set point = flight air + 55 C, held between 25 and 65 C;
+- **DroneChirp-ECP5:** set point = flight air + 45 C, held between 25 and 65 C, **with a foam sleeve on each of its two GNSS plugs** (its
+  `mech/README.md`, item 13), always. The owner's choice of 2026-12-29; it was + 55 C;
+- **the pod's RC3:** set point = flight air + 55 C, held between 25 and 65 C (out of date: see below);
 - **the pod's RC2.1:** set point = flight air + its own offset, held between 25 and 65 C. The offset is +48 C until
   bring-up step 3.6 has measured the pod's +5V under heater load; then take it from the table below;
 - **every board, above 36 C air:** set point = flight air + 29 C, up to 70 C;
-- 65.00 C is the default. It serves flight air from about +10 to +36 C (RC3, ECP5) and +17 to +36 C (RC2.1 at +48).
+- 65.00 C is the default. It serves flight air from about +20 to +36 C (ECP5), +10 to +36 C (RC3) and +17 to +36 C (RC2.1 at +48).
 
 | Flight air | Pod RC2.1 (at +48) | Pod RC3 | ECP5 |
 |---|---|---|---|
-| -20 C | 28 C | 35 C | 35 C |
-| -10 C | 38 C | 45 C | 45 C |
-| 0 C | 48 C | 55 C | 55 C |
-| 10 C | 58 C | 65 C | 65 C |
+| -20 C | 28 C | 35 C | 25 C |
+| -10 C | 38 C | 45 C | 35 C |
+| 0 C | 48 C | 55 C | 45 C |
+| 10 C | 58 C | 65 C | 55 C |
 | 20 C | 65 C | 65 C | 65 C |
 | 30 C | 65 C | 65 C | 65 C |
 | 40 C | 69 C | 69 C | 69 C |
@@ -57,14 +59,13 @@ In flight, with the cover on (hover and transit, the cover's h 10 % either way, 
 |---|---|---|---|
 | Pod RC2.1 | 26.8 to 60.5 C | to about 50 C with +5V at 4.52 V | +48 C (or step 3.6's) |
 | Pod RC3 | 26.5 to 63.0 C | to 56.6 C (SYZYGY 5 V at 4.50 V, 3.3 V at -5 %) | +55 C |
-| ECP5 | 26.1 to 61.5 C | to 57.0 C (+5V_HEAT at its 4.67 V drone minimum) | +55 C |
+| ECP5, sleeves on the GNSS plugs | 23.6 to 51.4 C | to about 47 C (+5V_HEAT at its 4.67 V drone minimum; an estimate) | +45 C |
 
-**The ECP5's row is out of date: its offset waits for the owner** (the audit of 2026-12-28; DroneChirp-ECP5 `docs/THERMAL.md`
-17.3, computed). The model behind it left out the two GNSS jacks inside the zone and the cover's side walls. With them, and
-with the foam sleeves on the two plugs, the window is 23.6 to 51.4 C at the nominal supply, and about 47 C at the top at the
-low corner (an estimate). At +55 C one loop is at 96 % of its limit in a nominal hover, so "loop at floor or limit" would set.
-With the plugs bare the window ends at 37.2 C. **Recommended for the ECP5: the sleeves always, and +45 C;** a 0 C flight is then
-calibrated in air of -8 to +18 C. The table above still gives +55 C.
+**Why the ECP5's offset is +45 C and no longer +55 C** (DroneChirp-ECP5 `docs/THERMAL.md` 17.3 and 17.4, computed). The older model
+left out the two GNSS jacks inside the zone and the cover's side walls. With them the window ends 10 C lower: at +55 C one loop
+is at 96 % of its limit in a nominal hover, so "loop at floor or limit" would set. **With the plugs bare the window ends at 37.2 C,
+so a flight without the sleeves is outside it.** What +45 C costs is the calibration's air (section 2): a 0 C flight can no longer be
+calibrated in a 22 C room.
 **The pod's rows are out of date too:** four side jacks stand in its zone, and with them no offset tried (+30 to +55 C) keeps its
 timing inside the allowance with sleeves alone (DroneChirp-TXR `docs/THERMAL.md` 17). Do not plan a pod campaign from this table.
 
@@ -103,7 +104,7 @@ for the ECP5 on the audit's own plate model; DroneChirp-ECP5 `docs/audit_2026-12
 - The model's calibration has the fan's air on the part of the board outside the cover as well, as prop wash has. If
   the fan cools the cover only and the ECP5's FPGA end stands in nearly still air, that end runs warmer, its heat comes
   into the zone over the bridges, and the calibration's band starts 36.4 C below the set point and not 26.2 C. A
-  calibration for a 0 C flight (55 C in a 22 C room) then leaves two loops at 0 W. One 120 mm fan does not cover a
+  calibration for a 0 C flight (55 C in a 22 C room, by the rule of that day) then leaves two loops at 0 W. One 120 mm fan does not cover a
   235 mm board: use two, or one large enough, and check with a hand or an anemometer that air moves over the far end.
 - Run the flight's bitstream and pattern during the calibration: 30 % more or less power at the FPGA end moves the
   band's warm end by 3.5 C.
@@ -114,24 +115,25 @@ for the ECP5 on the audit's own plate model; DroneChirp-ECP5 `docs/audit_2026-12
 - On the ECP5 the two GNSS plugs carry their foam sleeves during the calibration as in flight (its
   `mech/README.md`, item 13).
 
-**Calibrate in air below the set point by** 31.4 to 58.7 C (pod RC2.1), 30.6 to 60.0 C (pod RC3) or 28.1 to 58.2 C
+**Calibrate in air below the set point by** 31.4 to 58.7 C (pod RC2.1), 30.6 to 60.0 C (pod RC3) or 26.7 to 52.9 C
 (ECP5). The loops must regulate during the calibration too.
 
 | Flight air | Pod RC2.1 (at +48): set point, calibration air | Pod RC3 | ECP5 |
 |---|---|---|---|
-| -20 C | 28 C: -30 to -4 C | 35 C: -25 to +4 C | 35 C: -23 to +6 C |
-| -10 C | 38 C: -20 to +6 C | 45 C: -15 to +14 C | 45 C: -13 to +16 C |
-| 0 C | 48 C: -10 to +16 C | 55 C: -5 to +24 C, a 22 C lab is fine | 55 C: -3 to +26 C, a 22 C lab is fine |
-| 10 C | 58 C: 0 to +26 C, a 22 C lab | 65 C: +5 to +34 C, a 22 C lab | 65 C: +7 to +36 C, a 22 C lab |
-| 20 to 30 C | 65 C: +7 to +33 C, a 22 C lab | 65 C: as above | 65 C: as above |
-| 40 C | 69 C: +11 to +37 C, a 22 C lab | 69 C: +9 to +38 C, a 22 C lab | 69 C: +11 to +40 C, a 22 C lab |
+| -20 C | 28 C: -30 to -4 C | 35 C: -25 to +4 C | 25 C: -27 to -2 C |
+| -10 C | 38 C: -20 to +6 C | 45 C: -15 to +14 C | 35 C: -17 to +8 C |
+| 0 C | 48 C: -10 to +16 C | 55 C: -5 to +24 C, a 22 C lab is fine | 45 C: -7 to +18 C, a cool room |
+| 10 C | 58 C: 0 to +26 C, a 22 C lab | 65 C: +5 to +34 C, a 22 C lab | 55 C: +3 to +28 C, a 22 C lab |
+| 20 to 30 C | 65 C: +7 to +33 C, a 22 C lab | 65 C: as above | 65 C: +13 to +38 C, a 22 C lab |
+| 40 C | 69 C: +11 to +37 C, a 22 C lab | 69 C: +9 to +38 C, a 22 C lab | 69 C: +17 to +42 C, a 22 C lab |
 
 (Each range is the set point less the calibration band, rounded inward.)
 
 **A cold campaign needs a cold calibration.** A 22 C lab is too warm when the flight air is colder than about
-+5 C (pod RC2.1 at +48), -2 C (pod RC3) or -5 C (ECP5): at the campaign's set point (under 53.4, 52.6 or 50.1 C) the
++5 C (pod RC2.1 at +48), -2 C (pod RC3) or +4 C (ECP5): at the campaign's set point (under 53.4, 52.6 or 48.7 C) the
 lab's loops would sit at 0 W and the zone would run hot and unregulated. The reason: under the cover, the zone's own
-parts hold it about 25-31 C above the air with every heater off (more with the lab's fan at the low end of its h), so a
+parts hold it about 25-31 C above the air with every heater off (more with the lab's fan at the low end of its h; on the ECP5's newer
+model the first loop reaches 0 W at 22-27 C above it), so a
 set point less than that above the calibration air leaves some loop with nothing to do. The calibration must
 regulate, as the flight does, or it calibrates a different temperature map.
 - Calibrate on site, in the campaign's own air, with the fan on the cover. This is the best case at any temperature:
@@ -216,11 +218,11 @@ rest is decimated.
 |---|---|---|
 | Flight band of (set point - air), pod RC2.1 | 26.8 to 60.5 C | `build/thermal_t1/window_rc21.txt` (pod repo) |
 | Flight band, pod RC3 | 26.5 to 63.0 C | `build/thermal_t2/window_podA.txt` (pod repo; layout A) |
-| Flight band, ECP5 | 26.1 to 61.5 C | `build/thermal_t1/window_pl_t1.txt` (ECP5 repo) |
+| Flight band, ECP5 | 23.6 to 51.4 C | `docs/audit_2026-12-28/thermal_power/heat_slide.json`, case c (ECP5 repo; sleeves, the two jacks and the side walls in the model) |
 | Calibration band, pod RC2.1 | 31.4 to 58.7 C | the same pod RC2.1 file |
 | Calibration band, pod RC3 | 30.6 to 60.0 C | the same pod RC3 file |
-| Calibration band, ECP5 | 28.1 to 58.2 C | the same ECP5 file |
-| Cold end at the supply's low corner | pod RC3 56.6 C, ECP5 57.0 C | the pod repo's `build/thermal_t2/window_podA.txt`, `window_ecp5.txt` (Simulation agent S6's derated powers) |
+| Calibration band, ECP5 | 26.7 to 52.9 C | the same ECP5 file |
+| Cold end at the supply's low corner | pod RC3 56.6 C, ECP5 about 47 C | the pod repo's `build/thermal_t2/window_podA.txt` (Simulation agent S6's derated powers); the ECP5's is an estimate: 51.4 C less the 4.5 C that the older model lost there |
 | RC2.1's cold end against +5V | 50.1 C at 4.52 V to 60.5 C at 4.95 V | `build/thermal_t1/window_lowv.txt` (pod repo), each group at +5V (+5V - 0.5 V) / 11 ohm |
 | Set point limits | 25.00 to 70.00 C | THERMAL.md 14 |
 | Calibration tolerance on the set point | 0.10 C | THERMAL.md 14 |

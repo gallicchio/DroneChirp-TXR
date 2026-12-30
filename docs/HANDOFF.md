@@ -4,6 +4,13 @@
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
 ## 0. RESUME HERE (updated 2026-12-24 22:06)
+**2026-12-29, two decisions of the owner's for the sister board, and what they mean here:**
+- **DroneChirp-ECP5's heated zone** flies at the air + 45 °C with a foam sleeve on each GNSS plug ([CAMPAIGN.md](CAMPAIGN.md) 1). This pod's rule was
+  not changed: with its four side jacks in the model no offset tried passes with sleeves alone ([THERMAL.md](THERMAL.md) 17), and that must be settled
+  before its release. The sister's release now runs a gate for its zone; here `gen/board_info.py` says that there is none (`RELEASE_GATES_MORE`).
+- **The GNSS antenna** is a Beitian BT-T009 (32 +- 2 dB, 3.3 V at least), shared with a ZED-F9P. The sister's pad was changed for it (14 dB). **This pod's
+  was not**, and its on-board splitter and bias differ: choose its pad for this antenna when the pod is taken up again.
+
 
 **2026-12-28: an audit of every assumption of the ECP5 board, and tutorials for a talk; no copper changed on either board, and nothing is ordered.**
 The owner asked for a push on the DroneChirp designs until 2026-12-29 14:00: the hold of 2026-12-26 is lifted for work, not for orders. The audit, its lists of what stands before an order, and

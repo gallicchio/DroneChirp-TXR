@@ -405,6 +405,7 @@ GATES = [
     ("stock_check", "notes", ["mfg/stock_check.py", "--release", "<release>", "--out", "<release>/PARTS_STOCK.md"],
      "every BOM line is on JLCPCB's shelf now, asked within the hour, or is consigned, or has a plan"),
 ]
+GATES += [tuple(g) for g in BI.RELEASE_GATES_MORE]               # this board's own (gen/board_info.py; [] where it has none)
 GATE_NAMES = [x[0] for x in GATES] + ["bom_cpl", "gate_proofs"]   # bom_cpl: the BOM's designators are the placement
 # list's (main); gate_proofs: every gate the release runs has a planted-fault proof on record (proof_check)
 

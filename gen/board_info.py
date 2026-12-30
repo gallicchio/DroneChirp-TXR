@@ -150,3 +150,7 @@ if _REV.RC3:
         ("J202", "R_GA"): _C, ("J202", "SNS_SDA"): _C, ("J302", "Net-(Q501-G)"): _C,
         ("J302", "+5V"): "beside the body by 0.07 mm or more: two vias (RC3's third, 0.125 mm under the rim, is out since RC3.1)",
     }
+
+# Release gates that this board has beside make_release.GATES: none.  DroneChirp-ECP5 has its heated zone's there (2026-12-29).  The pod's zone fails the same
+# test at every offset tried, with four side jacks in it (docs/THERMAL.md 17): that is an open fault of this board, to be settled before its release.
+RELEASE_GATES_MORE = []

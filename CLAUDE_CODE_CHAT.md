@@ -13413,3 +13413,14 @@ Both boards' schematics are drawn again, every sheet, after the manner of GPSDO-
 - **On the pod's board:** no track moved. The planes keep 0.35 mm from the pins of J101 and J402 (0.20 before; JLCPCB asks 0.3), and nine jacks' own lines have a coat of ink under the grounded base. KiCad with parity: 0, 0, 0 (13:27).
 - `mech/parts.py` knows the 0603 resistor's height. The cover files in `mech/` are RC2.1's, as `mech/README.md` says, and do not fit this board; RC3's own cover passed on 2026-12-09.
 - The rest of the work was on the other board: its log has it, with the answers on CHORD's top edge and on what stands before an order. Nothing was ordered, bought or pushed.
+
+## Prompt (2026-12-29 16:52 PST, typed by Jason)
+
+> 45 C. I don't know the gain. Look in $HOME/mudd/receipts for beitan helical antennas with screw holes. These will go into a GNSS antenna splitter to be shared with the ZED-F9P
+
+*Read as:* the heated zone's set point is +45 °C over the flight's air (the recommended value, with the foam sleeves on the GNSS plugs): put it into the campaign rule, the gate and the documents. Find the
+antenna (Beitian, helical, with screw holes) in the receipts, find its gain in the maker's data, and choose the GNSS pad's resistors for that antenna behind a splitter that it shares with the ZED-F9P.
+
+**Response** (2026-12-29, 16:52 to 17:10 PST): the work is DroneChirp-ECP5's; its log has the full account. Here: the shared campaign guide (the ECP5's rule is now +45 °C with foam sleeves; the pod's is unchanged and still out of date), the shared release
+script and gate proofs, `RELEASE_GATES_MORE = []` with its reason, a note in the hand-off that the antenna is a Beitian BT-T009 (32 dB) and that this pod's GNSS pad was not changed for it, and the check that reads the campaign rule, which follows the line that was
+split. Nothing in `hardware/` changed; nothing was ordered or pushed.

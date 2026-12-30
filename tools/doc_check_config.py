@@ -73,7 +73,7 @@ REFCLK_DB = ["%.1f" % (20 * math.log10(f(_RC[d][v]["vdiff_pp_worst_mV"] for d in
 # (2026-12-01) the set-point rule as docs/CAMPAIGN.md states it (Thermal agent T2; adopted by the coordinator)
 # (2026-12-01, later) the coordinator's ruling: RC3 and the ECP5 at air + 55 C, RC2.1 at its own offset (+48 C by default)
 _t = open(os.path.join(ROOT, "docs", "CAMPAIGN.md"), encoding="utf-8").read()
-_m1 = re.search(r"\*\*the pod's RC3 and DroneChirp-ECP5:\*\* set point = flight air \+ (\d+) C, held between (\d+) and (\d+) C", _t)
+_m1 = re.search(r"\*\*the pod's RC3:\*\* set point = flight air \+ (\d+) C, held between (\d+) and (\d+) C", _t)
 _m2 = re.search(r"The offset is \+(\d+) C until", _t)
 _m3 = re.search(r"above (\d+) C air:\*\* set point = flight air \+ (\d+) C, up to (\d+) C", _t)
 RULE = ([_m2.group(1), _m1.group(1), _m1.group(2), _m1.group(3)] + list(_m3.groups()) if _m1 and _m2 and _m3

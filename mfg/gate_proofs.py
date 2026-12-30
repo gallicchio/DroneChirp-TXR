@@ -38,6 +38,7 @@ Each fault is chosen from the board's own data, so the tool runs unchanged on bo
   detour_check  a 40 mm out-and-back pair of segments is added to the RF net with the shortest tree, from one of its
                 segment ends; the net must FAIL;
   under_metal   (2026-12-24) a track of the first net that is not ground is put under the first jack's rim;
+  thermal_gate  (2026-12-29, ECP5 only) the GNSS plugs' foam sleeves are left off and the set point goes back to 55 C over the air;
   plug_check    (2026-12-24) a fitted 0402 capacitor is moved into the mouth of the first JST-GH header on the front;
   launch_check  a pad flash (an existing aperture) is added to the plotted In1 Gerber at the centre pin of the first
                 SMA in gen/rf_launch.LAUNCH_SMAS ("the ring is back");
@@ -764,6 +765,22 @@ def fault_under_metal(copy, ov, ctx):
     raise RuntimeError("no BWMMCX-KE jack on the board with a free side")
 
 
+def fault_thermal_gate(copy, ov, ctx):
+    """The foam sleeves are left off the two GNSS plugs (gen/board_info.GNSS_PLUG_SLEEVES) and the set point goes back to the rule's old +55 C."""
+    f = "gen/board_info.py"
+    text = open(os.path.join(copy, f), encoding="utf-8").read()
+    new = text.replace("GNSS_PLUG_SLEEVES = True", "GNSS_PLUG_SLEEVES = False")
+    new = re.sub(r"(?m)^HEAT_OFFSET_C = [\d.]+", "HEAT_OFFSET_C = 55.0", new)
+    if new == text or "GNSS_PLUG_SLEEVES = False" not in new:
+        raise RuntimeError("gen/board_info.py has no GNSS_PLUG_SLEEVES = True")
+
+    def named(out):
+        return [l for l in out.splitlines() if l.startswith("thermal_gate: prop wash") and l.endswith("FAIL")], \
+               [l for l in out.splitlines() if l.startswith("thermal_gate:")]
+    return dict(file=f, new=new, named=named, fault="the GNSS plugs bare and the set point 55 C over the air",
+                change="GNSS_PLUG_SLEEVES False, HEAT_OFFSET_C 55")
+
+
 def fault_plug_check(copy, ov, ctx):
     """A fitted 0402 capacitor of the front moved to 1 mm in front of a JST-GH header's face, under the mated plug."""
     path = os.path.join(copy, ctx["pcb"])
@@ -967,7 +984,7 @@ FAULTS = {"netlist_fresh": fault_netlist_fresh, "pcb_check": fault_pcb_check, "l
           "launch_check": fault_launch_check, "pair_skew": fault_pair_skew, "paste_check": fault_paste_check,
           "order_notes": fault_order_notes, "stock_check": fault_stock_check, "lands_check": fault_lands_check,
           "mask_dams": fault_mask_dams,
-          "under_metal": fault_under_metal, "plug_check": fault_plug_check}
+          "under_metal": fault_under_metal, "plug_check": fault_plug_check, "thermal_gate": fault_thermal_gate}
 
 
 # ---- one gate's proof ---------------------------------------------------------------------------------------------
