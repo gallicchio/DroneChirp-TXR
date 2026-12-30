@@ -13448,3 +13448,12 @@ that is already designed. The Kria's gains (Linux, memory, faster and proven tra
 > Write the recorder to record everything that the DroneChirp needs to record, including GNSS and other signals received. Make sure that works on the card in the ECP5-2ADC-2DAC device on the bench. Coordinate is use with the other agents. You can decide how much pre processing is worth doing on the ECP5 before recording and how much should wait until the post-processing analysis.
 
 Read as: (1) a decision: the 85F in place of the 45F on this board and on future ones, and yes to buying the two (he buys). (2) Write the recorder (gateware, firmware, host tools): the GNSS samplers, the monitor's bursts, both PPS, telemetry and events. (3) Prove it on the microSD card of the ECP5-2ADC-2DAC board on the bench, its use agreed with the other sessions first. (4) What is reduced before recording is ours to decide.
+
+**Response** (2026-12-29, 19:19 to 22:20 PST; the card's part follows on 2026-12-30):
+
+- **The 85F** (LFE5UM5G-85F-8BG381I) is in the schematic, the library, the pin plan, the board file, the budgets and the documents. KiCad: ERC 0, DRC 0, parity 0. `~/pcbs/CONSIGNMENT.md` has Jason's yes to buying two; he buys. The release of 2026-12-26 still names the 45F: not to be ordered from.
+- **The recorder is written:** gateware, firmware and the PC's tools; `gateware/RECORDER_PLAN.md` section 11 says what was built, `docs/RECORDING_FORMAT.md` (version 2) what is on the card: both antennas' GNSS band (L1/E1, and B1I if asked), 16 us of raw one-bit words of both receivers and of the monitor once a second, three time pulses, both receivers' messages, the autopilot's, the supervisor's, events.
+- **Done before recording:** a fixed filter, an oscillator with a known phase, two bits a value: 10 Gb/s to 50 or 100 Mb/s. Everything else waits for the ground.
+- **The board's own build** (the 85F, recorder included) meets every clock: 128.5 MHz of 125, 64.0 of 62.5; one seed of six.
+- **The bench designs** for the ECP5-2ADC-2DAC board are built, one band and two (6.35 and 12.7 MB/s). Simulated whole, processor and firmware included: 21 of 21 and 20 of 20 checks, every sample bit for bit.
+- **No real card has been written yet.** Agreed with bell-ECP5-2ADC-2DAC: its board A and the card from about 10:00 to 14:00 on 2026-12-30, volatile loads, writes only above 8 GiB, no power cuts unless Jason says yes (it has asked him).
