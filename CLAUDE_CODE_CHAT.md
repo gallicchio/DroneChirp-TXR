@@ -13471,3 +13471,12 @@ Read as: (1) a decision: the 85F in place of the 45F on this board and on future
 - **Not shown:** real receivers, the 85F's timing on a chip, this board's socket, another card, cold, heat, shaking.
 - **The board's own 85F design** was rebuilt with the start fix: it meets every clock, one seed of six, the 125 MHz side by 0.6 %. Three cures for more room there are made and wait for a free machine.
 - The board A was given back at 15:06. Nothing was ordered or pushed; the hold on the board's order stands.
+
+**Response, the room in the 85F's timing** (2026-12-30, 17:12 to 23:28 PST, most of it waiting for a free machine):
+
+- **The board's own 85F design meets every clock with 2.9 % to spare,** where it had 0.6 % this afternoon: 128.7 MHz of 125, 67.3 of 62.5. All three seeds of six that finished routing pass; three were stopped after an hour.
+  The first three cures gave 0.9 %, one seed of six. The slowest paths then lay outside the recorder: the raw capture's choice of samples, and the IMU interrupts' edge detector. Both now work from registers, with the same results.
+- **The whole suite passes,** 32 of 32; the IMU stamps had no test and have one now (`gateware/sim/run_boardin.py`: the old core and the new give the same stamps).
+- **From bell-ECP5-2ADC-2DAC:** its board lost the first SDRAM write in 2 of 37 cold starts, with a clock that starts at a marginal phase. LiteX's boot program here initialises the SDRAM again after it has chosen
+  the phase, so it is not expected on this board; `docs/BRINGUP.md` 3g.1 asks for 20 cold starts to see.
+- Figures in `gateware/docs/BUILDS.md`, `gateware/RECORDER_PLAN.md` 11.5, `README.md`. Nothing was ordered or pushed.
