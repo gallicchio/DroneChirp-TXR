@@ -13497,3 +13497,31 @@ Read as: information, held against Jason's standing wish of 2026-12-29 ("Fix any
 - **The second point** was done on 2026-12-29 (R1327, 8.06 k, 0.1 %). **The third** does not apply: RESET# here hangs on +3V3, the chip's own VCCIO.
 - **The fourth:** our solves did count the regulators' enable pins as loads. Without them no load's drop on the ECP5 board moves by more than 0.4 mV, and every rail of both boards passes. No source counts such a pin.
 - KiCad on both boards: ERC 0, DRC 0, schematic parity 0. `mfg/release/` of both has the old values: a new release before any order. Nothing was ordered or pushed.
+
+## Prompt (2026-12-31, about 21:43 PST, typed by Jason)
+
+> For what it's worth, I got the following email, which you should look into and fix if appropriate:
+>
+> [the address is left out here: this file is public]
+> 3:08 AM (18 hours ago)
+> to jason
+>
+> Hi Jason,
+>
+> I'm Jorge, an RF engineer. I read through DroneChirp-ECP5, and a flying calibrator for CHORD and CHIME is one of the coolest boards I've seen on GitHub. The audit folder is great too.
+>
+> I ran the board through Impedora (impedora.com/board-check/), a free checker I made for mistakes that pass DRC. On 8 layers and over 1,400 parts it found nothing to fix. One small thing u could look at before the new release: pins 28 and 29 of the Ethernet chip (U1101) are on +3V3_ETH, and the closest 100 nF I can find to them is C1109, about 5 mm away. Closer to 3 mm would be nicer if there's room.
+>
+> Honest heads-up: it also asks for a capacitor at U1301 pin 9. I checked that one, and it looks like my tool is wrong there, since that pin only senses the output.
+>
+> Free, and the board isn't uploaded. If ur own audit found something mine misses, I'd love to hear it.
+>
+> Jorge
+> impedora.com
+
+Read as: check both points against the board file and the data sheets, and mend what is wrong, on the board too. Not asked: to answer Jorge, or to give the board to the web site.
+
+### Response (2026-12-31, 21:43 to 23:16 PST)
+
+The pod has no Ethernet chip, and no board file of it changed. The remark led to a real fault on DroneChirp-ECP5: the copper round that chip's own 1.0 V converter broke its maker's layout rules. It is laid again, and a new release gate
+checks it; the whole answer is in that repository's log. Here only two shared files moved with it: `mfg/gate_proofs.py` and `tools/parity_manifest.json`.
