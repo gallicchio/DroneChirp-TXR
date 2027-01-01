@@ -181,7 +181,8 @@ def rails(x0, y0, w, h):
          "nobody noisy."),
         ("part", "ONE RESISTOR SETS THE VOLTAGE",
          "TPS7A9401: 150 uA through 22 k makes 3.30 V, through 16.7 k 2.50 V.  With no divider in the loop its noise does not "
-         "grow with the voltage, and 4.7 uF across the resistor quietens it further and starts it softly."),
+         "grow with the voltage, and 4.7 uF across the resistor quietens it further and starts it softly.  The divider on FB_PG ends the fast part of "
+         "that start at 93 to 95 %; lower, and the last part would take a tenth of a second."),
         ("why", "WHY U406 FEELS FROM AFAR",
          "It carries most of the current, and 2.5 V leaves the flip-flops only 0.1 V of room.  SNS_CML brings back the voltage at the "
          "flip-flops' clock buffer (R481), so the drop on the way is made good; C480 keeps the loop quick."),
@@ -193,7 +194,7 @@ def rails(x0, y0, w, h):
 def ldo_sensed(x, yo):
     """U406, +2V5_CML, its OUT row on yo: a TPS7A9401 that senses remotely.  SNS (pin 8) is its own net, SNS_CML; it runs under the OUT
     bus's end to the node S: C480 up to OUT keeps the loop's fast path at the regulator, R481 (on the board at the sense point beside
-    U103) carries it to +2V5_CML.  FB_PG's 10 k stands on OUT's row to the right of S.  The shunt is inside the loop."""
+    U103) carries it to +2V5_CML.  FB_PG's 13 k stands on OUT's row to the right of S.  The shunt is inside the loop."""
     ref, rin, rout, sref, cin, cout = "U406", "+3V3", "+2V5_CML", "R496", "C417", "C418"
     r_ns, r_hi, r_lo, r_nr, c_nr = "R 16.7k TF 0603", "R416", "R417", "R418", "C419"
     sense = dict(c="C480", r="R481", c2="C482", net="SNS_CML")
@@ -236,10 +237,10 @@ def ldo_sensed(x, yo):
     J(xf_, yo)
     J(xc1, yo)
     W((xf_, yo), (xf_, o8[1]))
-    vpart("R 10k", r_hi, xf_, o8[1] + 3.81, text="left", fsize=1.27)
+    vpart("R 13k", r_hi, xf_, o8[1] + 3.81, text="left", fsize=1.27)
     W(f5, (xf_, f5[1]))
     J(xo, f5[1])
-    hang("R 1k", r_lo, xo, f5[1])
+    hang("R 1.2k", r_lo, xo, f5[1])          # 94 % of 2.505 V: sim/ldo_start.py
     hang("C 10uF", cout, xc1, yo, drop=0)
     hang("C 10uF", sense["c2"], xc2, yo, drop=0)
     a, b = lie("R 0.05 SNS", sref, xo + 58.42, yo, above=False)

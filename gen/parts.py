@@ -299,6 +299,7 @@ RES = {  # value: (LCSC, MPN, footprint, match, note)
     "37.4": ("C5159685", "FRC0402F37R4TS", "R_0402_1005Metric", ["37.4Ω", "0402"], "REF IN's 6 dB pad, series arm"),
     "100": ("C25076", "0402WGF1000TCE", "R_0402_1005Metric", ["100Ω", "0402"], "LVDS terminations, LVPECL pull-downs (Basic)"),
     "150": ("C25082", "0402WGF1500TCE", "R_0402_1005Metric", ["150Ω", "0402"], "PLL loop filter R2, R3 (sim/pll_loop.py); REF IN's pad shunts; reset drive"),
+    "13k": ("C2909319", "FRC0402F1302TS", "R_0402_1005Metric", ["13kΩ", "0402"], "U406's power-good divider, top (sim/ldo_start.py; DroneChirp-ECP5's part)"),
     "1.2k": ("C25862", "0402WGF1201TCE", "R_0402_1005Metric", ["1.2kΩ", "0402"], "the flip-flops' R-bar divider (Preferred)"),
     "1k": ("C11702", "0402WGF1001TCE", "R_0402_1005Metric", ["1kΩ", "0402"], "(Basic)"),
     "2.7k": ("C25885", "0402WGF2701TCE", "R_0402_1005Metric", ["2.7kΩ", "0402"], "flip-flop termination bias divider"),

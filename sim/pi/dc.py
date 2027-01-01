@@ -13,6 +13,8 @@ Limits:
          case): dT = 215.3 I^2 W^-1.15 Th^-1 (I in A, W and Th in mils).  A pour is taken as the track that would carry
          its whole current at its peak sheet density (W_eff = I_total / K_max);
   vias   1.0 A a 0.25 mm barrel (the same fit with W = its circumference, Th = 18 um: 1.3 A; 1.0 A kept as margin);
+  loads  a load's pins are the ones its supply current enters by.  An enable, a sense or a mode pin on the same net takes none: as a load it
+         draws part of the current round a neck (until 2026-12-31 the regulators' EN pins stood in the lists);
   pins   (2026-12-09) a case with "pin_total" (its source pin's whole current: every sink of the case and the loads it
          names but does not draw, "extra") against that pin's limit; budget arithmetic, not a solve, so it is reported
          even when the rail's copper cannot be solved.

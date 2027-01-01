@@ -132,10 +132,12 @@ for u, r, c in (('U404', 'R412', 'C413'), ('U405', 'R415', 'C416')):          # 
     RAILS.update(_checked('Net-(%s-NR{slash}SS)' % u, (3.234, 3.367), [(u, None, None), (r, '22k', 'GND'), (c, None, 'GND')]))
 if 'C480' not in _COMPS:                 # (RC2.1; RC3's remote-sensed U406 is below)
     RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.548, 2.612), [('U406', None, None), ('R418', '17.2k', 'GND'), ('C419', None, 'GND')]))
-# FB_PG = OUT x 1k / (10k + 1k): 3.232 x 0.99/11.09 .. 3.369 x 1.01/10.91; 2.482 .. 2.588 likewise
-for u, rt, rb, out, rng in (('U404', 'R410', 'R411', C + 'ISNS_PLL', (0.288, 0.312)), ('U405', 'R413', 'R414', C + 'ISNS_RF', (0.288, 0.312)),
-                            ('U406', 'R416', 'R417', C + 'ISNS_CML', (0.227, 0.242))):     # (2.546 .. 2.614, 2026-11-27)
-    RAILS.update(_checked('Net-(%s-FB_PG)' % u, rng, [(u, None, None), (rt, '10k', out), (rb, '1k', 'GND')]))
+# FB_PG = OUT x 680 / (10k + 680) since 2026-12-31 (sim/ldo_start.py): 3.232 x 0.6732/10.7732 .. 3.369 x 0.6868/10.5868; before rev C's U406
+# (below) 2.482 .. 2.588 x 1k / (10k + 1k)
+for u, rt, rb, out, rng, lo in (('U404', 'R410', 'R411', C + 'ISNS_PLL', (0.201, 0.219), '680'), ('U405', 'R413', 'R414', C + 'ISNS_RF', (0.201, 0.219), '680'),
+                                ('U406', 'R416', 'R417', C + 'ISNS_CML', (0.227, 0.242), '1k')):     # (2.546 .. 2.614, 2026-11-27)
+    if 'C480' not in _COMPS or u != 'U406':
+        RAILS.update(_checked('Net-(%s-FB_PG)' % u, rng, [(u, None, None), (rt, '10k', out), (rb, lo, 'GND')]))
 # NB7V52M termination / R bias: +2V5_CML x 150 / (49.9 + 150), 1 % parts: 2.482 x 148.5/198.9 .. 2.588 x 151.5/200.9
 # = 1.853 .. 1.952 (at 2.535 V; 2026-11-27, at 2.580 V: 2.515 x 148.5/198.9 .. 2.614 x 151.5/200.9 = 1.878 .. 1.971), widened by the inputs' worst-case DC current (nb7v52m.txt:206-207 IIH/IIL -250..250 uA, six pins)
 # through the divider's 37 ohm: +-0.056 V.  (Stiffened from 1 k / 2.7 k after this audit's report.)
@@ -189,9 +191,9 @@ if 'C480' in _COMPS:
     RAILS.pop('Net-(U406-NR{slash}SS)', None)
     RAILS.update(_checked('Net-(U406-NR{slash}SS)', (2.477, 2.533), [('U406', None, None), ('R418', '16.7k', 'GND'),
                                                                      ('C419', None, 'GND')]))
-    # FB_PG = OUT x 1k / 11k: 2.472 x 0.99/11.09 .. 2.585 x 1.01/10.91
-    RAILS.update(_checked('Net-(U406-FB_PG)', (0.220, 0.240), [('U406', None, None), ('R416', '10k', C + 'ISNS_CML'),
-                                                               ('R417', '1k', 'GND')]))
+    # FB_PG = OUT x 1.2k / 14.2k: 2.472 x 1.188/14.318 .. 2.585 x 1.212/14.082
+    RAILS.update(_checked('Net-(U406-FB_PG)', (0.205, 0.223), [('U406', None, None), ('R416', '13k', C + 'ISNS_CML'),
+                                                               ('R417', '1.2k', 'GND')]))
     # the flip-flops' and samplers' bias at the new rail: 2.468 x 148.5/198.9 .. 2.538 x 151.5/200.9 = 1.843 .. 1.914,
     # widened +-0.056 V by the inputs' bias currents, as above
     for u, ra, rb, c in (('U201', 'R201', 'R202', 'C207'), ('U301', 'R301', 'R302', 'C307')):

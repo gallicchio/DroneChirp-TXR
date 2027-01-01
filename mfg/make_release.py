@@ -387,6 +387,8 @@ GATES = [
     ("net_check", "board", ["tools/net_check.py"], "every signal path walked end to end in the netlist, no one-pin net"),
     ("pin_audit", "board", ["tools/pin_audit.py", "tools/pin_audit_config.py"],
      "every supply pin's rail inside its data-sheet range, pair polarity, rails joined, diodes"),
+    ("ldo_start", "board", ["sim/ldo_start.py"],
+     "every TPS7A94's power-good divider, from the board file: the supply rises in 0.1 to 20 ms, and power good comes with every tolerance"),
     ("doc_check", "board", ["tools/doc_check.py"], "every number the documents quote is the build's"),
     ("detour_check", "board", ["tools/detour_check.py"], "no RF net routed far round its shortest tree"),
     ("under_metal", "board", ["tools/under_metal.py"],

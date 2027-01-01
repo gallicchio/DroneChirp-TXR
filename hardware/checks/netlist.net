@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "../DroneChirp-TXR.kicad_sch")
-		(date "2026-12-29T13:12:59")
+		(date "2026-12-31T19:03:49")
 		(tool "Eeschema 10.0.7")
 		(textvar
 			(name "DATE") "2026-11-24")
@@ -24560,13 +24560,13 @@
 		)
 		(comp
 			(ref "R411")
-			(value "1k")
+			(value "680")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C11702")
+					(name "LCSC") "C25130")
 				(field
-					(name "MPN") "0402WGF1001TCE")
+					(name "MPN") "0402WGF6800TCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -24583,11 +24583,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C11702")
+				(value "C25130")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1001TCE")
+				(value "0402WGF6800TCE")
 			)
 			(property
 				(name "Sheetname")
@@ -24758,13 +24758,13 @@
 		)
 		(comp
 			(ref "R414")
-			(value "1k")
+			(value "680")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C11702")
+					(name "LCSC") "C25130")
 				(field
-					(name "MPN") "0402WGF1001TCE")
+					(name "MPN") "0402WGF6800TCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -24781,11 +24781,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C11702")
+				(value "C25130")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1001TCE")
+				(value "0402WGF6800TCE")
 			)
 			(property
 				(name "Sheetname")
@@ -24890,13 +24890,13 @@
 		)
 		(comp
 			(ref "R416")
-			(value "10k")
+			(value "13k")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25744")
+					(name "LCSC") "C2909319")
 				(field
-					(name "MPN") "0402WGF1002TCE")
+					(name "MPN") "FRC0402F1302TS")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -24913,11 +24913,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25744")
+				(value "C2909319")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1002TCE")
+				(value "FRC0402F1302TS")
 			)
 			(property
 				(name "Sheetname")
@@ -24956,13 +24956,13 @@
 		)
 		(comp
 			(ref "R417")
-			(value "1k")
+			(value "1.2k")
 			(footprint "DroneChirp:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C11702")
+					(name "LCSC") "C25862")
 				(field
-					(name "MPN") "0402WGF1001TCE")
+					(name "MPN") "0402WGF1201TCE")
 				(field
 					(name "Footprint") "DroneChirp:R_0402_1005Metric")
 				(field
@@ -24979,11 +24979,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C11702")
+				(value "C25862")
 			)
 			(property
 				(name "MPN")
-				(value "0402WGF1001TCE")
+				(value "0402WGF1201TCE")
 			)
 			(property
 				(name "Sheetname")

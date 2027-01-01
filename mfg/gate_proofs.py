@@ -38,6 +38,7 @@ Each fault is chosen from the board's own data, so the tool runs unchanged on bo
   detour_check  a 40 mm out-and-back pair of segments is added to the RF net with the shortest tree, from one of its
                 segment ends; the net must FAIL;
   under_metal   (2026-12-24) a track of the first net that is not ground is put under the first jack's rim;
+  ldo_start     (2026-12-31) the lower resistor of the first TPS7A94's power-good divider goes back to the 1 k of before;
   thermal_gate  (2026-12-29, ECP5 only) the GNSS plugs' foam sleeves are left off and the set point goes back to 55 C over the air;
   plug_check    (2026-12-24) a fitted 0402 capacitor is moved into the mouth of the first JST-GH header on the front;
   launch_check  a pad flash (an existing aperture) is added to the plotted In1 Gerber at the centre pin of the first
@@ -765,6 +766,26 @@ def fault_under_metal(copy, ov, ctx):
     raise RuntimeError("no BWMMCX-KE jack on the board with a free side")
 
 
+def fault_ldo_start(copy, ov, ctx):
+    """The first TPS7A94's lower FB_PG resistor as 1 k, its value until 2026-12-31: power good, and the end of the fast start, come too early."""
+    sys.path.insert(0, os.path.join(copy, "sim"))
+    import ldo_start as LS
+    path = os.path.join(copy, ctx["pcb"])
+    B = LS.board(path)
+    ldo = sorted(r for r, (v, p) in B.items() if v.startswith("TPS7A94") and not B[r][1].get("4", "unconnected-").startswith("/"))[0]
+    fb = B[ldo][1]["5"]
+    low = next(r for r, (v, p) in B.items() if r[0] == "R" and set(p.values()) == {fb, "GND"})
+    text = open(path, encoding="utf-8").read()
+    at = text.index('(property "Reference" "%s"' % low)
+    i = text.index('(property "Value" "', at) + len('(property "Value" "')
+    new = text[:i] + "1k" + text[text.index('"', i):]
+
+    def named(out):
+        return [l for l in out.splitlines() if l.startswith("| %s |" % ldo) and "threshold" in l.split("|")[-2]], \
+               [l for l in out.splitlines() if l.startswith("ldo_start:")]
+    return dict(file=ctx["pcb"], new=new, named=named, fault="%s's lower power-good resistor %s is 1 k again" % (ldo, low), change="%s: %s to 1k" % (low, B[low][0]))
+
+
 def fault_thermal_gate(copy, ov, ctx):
     """The foam sleeves are left off the two GNSS plugs (gen/board_info.GNSS_PLUG_SLEEVES) and the set point goes back to the rule's old +55 C."""
     f = "gen/board_info.py"
@@ -984,7 +1005,7 @@ FAULTS = {"netlist_fresh": fault_netlist_fresh, "pcb_check": fault_pcb_check, "l
           "launch_check": fault_launch_check, "pair_skew": fault_pair_skew, "paste_check": fault_paste_check,
           "order_notes": fault_order_notes, "stock_check": fault_stock_check, "lands_check": fault_lands_check,
           "mask_dams": fault_mask_dams,
-          "under_metal": fault_under_metal, "plug_check": fault_plug_check, "thermal_gate": fault_thermal_gate}
+          "under_metal": fault_under_metal, "plug_check": fault_plug_check, "ldo_start": fault_ldo_start, "thermal_gate": fault_thermal_gate}
 
 
 # ---- one gate's proof ---------------------------------------------------------------------------------------------

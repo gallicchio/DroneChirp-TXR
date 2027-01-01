@@ -585,6 +585,42 @@
     "control_exit": 0
    },
    "ok": true
+  },
+  "ldo_start": {
+   "gate": "ldo_start",
+   "command": "sim/ldo_start.py",
+   "checker": "sim/ldo_start.py",
+   "checker_md5": "5765a45e706f9e47abfec73df3aeb4e3",
+   "inputs_md5": {},
+   "when": "2026-12-31 19:16:14",
+   "board_file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "board_md5": "c7a6a5da7e0f2b35a7305dcb49732ca5",
+   "env_dropped": [],
+   "control": {
+    "exit": 0,
+    "last": "ldo_start: PASS (0 of 3 regulators outside a limit)",
+    "seconds": 0.1
+   },
+   "build_inputs": [],
+   "fault": "U404's lower power-good resistor R411 is 1 k again",
+   "file": "hardware/DroneChirp-TXR.kicad_pcb",
+   "change": "R411: 680 to 1k",
+   "broken": {
+    "exit": 1,
+    "last": "ldo_start: FAIL (1 of 3 regulators outside a limit)",
+    "seconds": 0.1,
+    "named": [
+     "| U404 | 3.300 V, `ISNS_PLL` | R410 10k over R411 1k | 66.7 % | 62.2 to 71.3 % | 128.5 ms | 141.3 ms | 201 ms | no | **threshold, rise** |"
+    ],
+    "context": [
+     "ldo_start: FAIL (1 of 3 regulators outside a limit)"
+    ]
+   },
+   "restored": {
+    "md5_ok": true,
+    "control_exit": 0
+   },
+   "ok": true
   }
  },
  "board": "DroneChirp-TXR",
@@ -595,6 +631,7 @@
   "netlist_fresh",
   "net_check",
   "pin_audit",
+  "ldo_start",
   "doc_check",
   "detour_check",
   "under_metal",
@@ -608,5 +645,5 @@
   "pair_skew"
  ],
  "no_fault": {},
- "updated": "2026-12-29 13:40:12"
+ "updated": "2026-12-31 19:16:15"
 }

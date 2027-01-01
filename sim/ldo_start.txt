@@ -1,0 +1,7 @@
+| Regulator | Output | FB_PG's divider | Fast charge ends at | Its range | Rise, 10 to 90 % | with the lowest threshold | To 95 % | PG used | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| U404 | 3.300 V, `ISNS_PLL` | R410 10k over R411 680 | 95.2 % | 88.7 to 101.9 % | 5.7 ms | 18.1 ms | 7 ms | no | ok |
+| U405 | 3.300 V, `ISNS_RF` | R413 10k over R414 680 | 95.2 % | 88.7 to 101.9 % | 5.7 ms | 18.1 ms | 7 ms | no | ok |
+| U406 | 2.505 V, `SNS_CML` | R416 13k over R417 1.2k | 94.5 % | 88.1 to 101.1 % | 4.3 ms | 18.0 ms | 13 ms | no | ok |
+
+ldo_start: PASS (0 of 3 regulators outside a limit)

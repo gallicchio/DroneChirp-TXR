@@ -80,7 +80,8 @@ enum {
 #define RAIL_2V5_MIN 2375
 #define RAIL_2V5_MAX 2625
 #define RAIL_BAD_SCANS 5
-/* +3V3_PLL (U404) and +3V3_RF (U405) are TPS7A9401s from +5V with EN_UV tied to IN and a ~100 ms soft start
+/* +3V3_PLL (U404) and +3V3_RF (U405) are TPS7A9401s from +5V with EN_UV tied to IN and a soft start of 6 to 18 ms
+ * (computed: sim/ldo_start.txt)
  * (gen/sch_control.py); neither is monitored any more.  The firmware takes +5V in range for this long as "both are
  * up": the LMX2572's logic pins (abs max VCC + 0.3 V) and the PE43711s' SPI wait for it, and a +5V scan out of range
  * parks them at once.  A failure of one LDO alone shows only as PLL lock loss or in the detectors. */

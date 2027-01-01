@@ -87,7 +87,7 @@ def cases(root):
         nets=["+3V3_SZG", "ISNS_3V3", "+3V3"], source=("J1", ["40"]),
         lumped=[(("FB401", "1"), ("FB401", "2"), 0.025, "FB401 ferrite (DCR, data-sheet typ)"),
                 (("R498", "1"), ("R498", "2"), 0.05, "R498 shunt")],
-        sinks=[("U406", ["1", "2", "3"], i_u406, "U406 (+2V5_CML LDO) input"),
+        sinks=[("U406", ["1", "2"], i_u406, "U406 (+2V5_CML LDO) input"),
                ("U901", ["1"], 0.040, "U901 (GNSS LDO) input"),
                ("U407", ["4", "5", "6"], 0.008, "pMCU"),
                ("U501", ["4"], 0.0166, "TLV9064 and the heaters' base drive")]))
@@ -99,8 +99,8 @@ def cases(root):
         nets=["+5V_SZG", "ISNS_5V", "+5V"], source=("J1", ["2"]),
         lumped=[(("F401", "1"), ("F401", "2"), 0.10, "F401 PTC (ASMD1206-200 R1max about 0.1 ohm: assumed)"),
                 (("R497", "1"), ("R497", "2"), 0.02, "R497 shunt")],
-        sinks=[("U404", ["1", "2", "3"], i_u404, "U404 (+3V3_PLL) input"),
-               ("U405", ["1", "2", "3"], i_u405, "U405 (+3V3_RF) input")] +
+        sinks=[("U404", ["1", "2"], i_u404, "U404 (+3V3_PLL) input"),
+               ("U405", ["1", "2"], i_u405, "U405 (+3V3_RF) input")] +
               [(r, ["2"], HEATER_A, "heater string " + r) for r in ("R511", "R522", "R533", "R547")]))
     # each heater string: the links between its resistors, the collector, the emitter sense line
     strings = {1: ["R511", "R510", "R509", "R508", "R507", "Q501"], 2: ["R522", "R521", "R520", "R519", "R518", "Q502"],

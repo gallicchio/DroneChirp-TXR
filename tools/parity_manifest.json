@@ -373,6 +373,11 @@
   ],
   [
    "forked",
+   "sim/ldo_start.txt",
+   "each board's regulators (the script is shared)"
+  ],
+  [
+   "forked",
    "sim/budget.py",
    "each board's power budget"
   ],

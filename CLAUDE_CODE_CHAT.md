@@ -13480,3 +13480,20 @@ Read as: (1) a decision: the 85F in place of the 45F on this board and on future
 - **From bell-ECP5-2ADC-2DAC:** its board lost the first SDRAM write in 2 of 37 cold starts, with a clock that starts at a marginal phase. LiteX's boot program here initialises the SDRAM again after it has chosen
   the phase, so it is not expected on this board; `docs/BRINGUP.md` 3g.1 asks for 20 cold starts to see.
 - Figures in `gateware/docs/BUILDS.md`, `gateware/RECORDER_PLAN.md` 11.5, `README.md`. Nothing was ordered or pushed.
+
+## Another session's findings (2026-12-31 18:58 PST, from bell-ECP5-white-rabbit; not a prompt of Jason's)
+
+An outside review of ECP5-white-rabbit found faults on circuits that both DroneChirp boards share: the TPS7A94's FB_PG divider also ends the fast start; the tolerance of VCCA's resistor; the FT2232HL's RESET#
+from a VBUS divider; and supply-copper solves that count enable and sense pins as loads. "For information; your boards are on hold, so nothing is urgent."
+
+Read as: information, held against Jason's standing wish of 2026-12-29 ("Fix any problems with the schematic or PCB"): look at each point on both boards and mend what is wrong. No order, no push.
+
+**Response** (2026-12-31, 18:58 to 19:17 PST):
+
+- **The first point was a real fault on both boards, and is mended.** All ten TPS7A94s (seven here on the ECP5 board, three on the pod) ended their fast start at 67 to 88 % of their voltage and crept up the rest. On +3V3_RF
+  10 to 90 % took 128 ms (computed), where the clock buffer's data sheet allows 20. Fifteen resistors have new values (11 and 4), no copper moved: 2 to 6 ms now, at most 25 ms with every tolerance
+  against it, 18 on +3V3_RF. JLCPCB has all five values in quantity. Nobody has measured it; `docs/BRINGUP.md` section 3 of the ECP5 board says what to put the scope on.
+- **A check for it,** `sim/ldo_start.py`, reads the board file. It failed on the old values, passes on the new, is a release gate, and catches a planted fault.
+- **The second point** was done on 2026-12-29 (R1327, 8.06 k, 0.1 %). **The third** does not apply: RESET# here hangs on +3V3, the chip's own VCCIO.
+- **The fourth:** our solves did count the regulators' enable pins as loads. Without them no load's drop on the ECP5 board moves by more than 0.4 mV, and every rail of both boards passes. No source counts such a pin.
+- KiCad on both boards: ERC 0, DRC 0, schematic parity 0. `mfg/release/` of both has the old values: a new release before any order. Nothing was ordered or pushed.

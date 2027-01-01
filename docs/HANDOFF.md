@@ -4,6 +4,11 @@
 so no job from before then is still running. Every time below was read from `date` or a commit.*
 
 ## 0. RESUME HERE (updated 2026-12-24 22:06)
+**2026-12-31: the three TPS7A94 regulators' power-good dividers were wrong, and are changed (as on DroneChirp-ECP5).** The divider on FB_PG also ends the fast part of the start
+(SBVS336C, figure 8-13). U404 and U405 stopped at 67 % of 3.3 V and took 128 ms from 10 to 90 %, where the clock buffer on +3V3_RF allows 20 ms. Now 10 k / 680 there and 13 k / 1.2 k at U406: 5.7
+and 4.3 ms, at most 18 ms with every tolerance against it (computed: `sim/ldo_start.txt`; not measured). Values only, no copper. `sim/ldo_start.py` failed before and passes now, and is one of the
+release's gates; ERC, net check, pin audit (its table now has the new values) and KiCad's DRC with schematic parity found nothing. `mfg/release/` has the old values. At bring-up look at +3V3_RF's rise with a scope.
+
 **2026-12-29, two decisions of the owner's for the sister board, and what they mean here:**
 - **DroneChirp-ECP5's heated zone** flies at the air + 45 °C with a foam sleeve on each GNSS plug ([CAMPAIGN.md](CAMPAIGN.md) 1). This pod's rule was
   not changed: with its four side jacks in the model no offset tried passes with sleeves alone ([THERMAL.md](THERMAL.md) 17), and that must be settled

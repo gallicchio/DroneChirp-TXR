@@ -5,10 +5,16 @@ from sch_util import G, W, J, gnd, flag, part
 from sch_frames import lie, stand, hang, pull, nm
 
 
+# FB_PG's divider, by the resistor that sets the output: it says "power good" at 95 and 93 % of it.  The same pin ends the fast charge of the
+# 4.7 uF on NR/SS (TI SBVS336C, figure 8-13); what is left then takes 100 ms and more.  Until 2026-12-31 all had 10 k over 1 k (67 and 87 %),
+# and +3V3_RF rose in 128 ms where the LMK1D1204 asks for 20 at most: sim/ldo_start.py.
+PG_DIVIDER = {"R 22k TF": ("R 10k", "R 680"), "R 16.9k TF": ("R 13k", "R 1.2k")}
+
+
 def ldo(ref, x, y, rail_in, rail_out, sense, r, fs=1.27, sense_port=False, shunt="R 0.05 SNS"):
     """A TPS7A9401 centred on (x, y), left to right: rail_in with its 10 uF, IN and EN_UV together (EN_UV must not
-    float); OUT with SNS on the node, 10 uF; the shunt; rail_out.  FB_PG's 10 k / 1 k and NR/SS's resistor (Vout =
-    150 uA x R) and 4.7 uF below.  r: the references ci, co, rt, rb, rns=(key, ref), cns, rsh.  `sense` names the node
+    float); OUT with SNS on the node, 10 uF; the shunt; rail_out.  FB_PG's divider (PG_DIVIDER) and NR/SS's resistor
+    (Vout = 150 uA x R) and 4.7 uF below.  r: the references ci, co, rt, rb, rns=(key, ref), cns, rsh.  `sense` names the node
     before the shunt.  Returns ((x, y) on the sense node, (x, y) on the output rail)."""
     u = part("TPS7A94", ref, x, y, ref_at=(x - 8.89, y - 13.97), val_at=(x - 8.89, y - 12.7), justify="left")
     p1, p2, p3 = u.pin("1"), u.pin("2"), u.pin("3")
@@ -28,12 +34,13 @@ def ldo(ref, x, y, rail_in, rail_out, sense, r, fs=1.27, sense_port=False, shunt
     W((xo, yo), (xo, o10[1]), (xo, o8[1]))
     J(xo, o10[1])
     J(xo, yo)
-    stand("R 10k", r["rt"], xo, (o8[1] + f5[1]) / 2, fs=fs)                         # its ends on SNS's and FB_PG's rows
+    top, bottom = PG_DIVIDER[r["rns"][0]]
+    stand(top, r["rt"], xo, (o8[1] + f5[1]) / 2, fs=fs)                         # its ends on SNS's and FB_PG's rows
     J(xo, o8[1])
     W(f5, (xo, f5[1]))
     J(xo, f5[1])
     nm(f5[0] + 0.3, f5[1], r["fb"], size=0.8) if r.get("fb") else None
-    hang("R 1k", r["rb"], xo, f5[1], fs=fs)
+    hang(bottom, r["rb"], xo, f5[1], fs=fs)
     U.S.nc(*u.pin("4"))
     xc, xs = xo + 15.24, xo + 27.94
     W((xo, yo), (xc, yo), (xs, yo))

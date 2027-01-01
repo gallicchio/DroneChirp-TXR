@@ -89,14 +89,14 @@ def cases(root):
                     sinks=[(r, ["2"], HEATER_A, "heater string " + r) for r in ("R511", "R522", "R533", "R547")]))
     out.append(dict(rail="+5V", v=5.0, limit_pct=3.0, precision=False, fault_a=5.8, nets=["ISNS_5V", "+5V"],
                     source=("U1304", ["1", "8"]), lumped=[(("R1318", "2"), ("R1318", "1"), 0.02, "R1318 shunt")],
-                    sinks=[("U404", ["1", "2", "3"], 0.25, "U404 input"), ("U405", ["1", "2", "3"], 0.26, "U405 input"),
-                           ("U106", ["1", "2", "3"], 0.22, "U106 input"), ("U1305", ["7", "8", "12"], 2.18, "LM61460 input")]))
+                    sinks=[("U404", ["1", "2"], 0.25, "U404 input"), ("U405", ["1", "2"], 0.26, "U405 input"),
+                           ("U106", ["1", "2"], 0.22, "U106 input"), ("U1305", ["8", "12"], 2.18, "LM61460 input")]))
     out.append(dict(rail="+3V3", v=3.3, limit_pct=3.0, precision=False, nets=["ISNS_3V3", "+3V3"],
                     source=("L1302", ["2"]), sense=("R1322", ["1"]),
                     lumped=[(("R1321", "2"), ("R1321", "1"), 0.01, "R1321 shunt")],
-                    sinks=[("U1001", None, 0.100, "ECP5 VCCIO"), ("U1307", ["1", "2", "3"], 0.314, "VCCA LDO input"),
-                           ("U1308", ["1", "2", "3"], 0.150, "VCCAUX LDO input"), ("U406", ["1", "2", "3"], 0.414, "+2V5_CML LDO input"),
-                           ("U1419", ["1", "2", "3"], 0.548, "+2V5_SMP LDO input"), ("FB1101", ["1"], 0.194, "PHY 3.3 V and its switcher"),
+                    sinks=[("U1001", None, 0.100, "ECP5 VCCIO"), ("U1307", ["1", "2"], 0.314, "VCCA LDO input"),
+                           ("U1308", ["1", "2"], 0.150, "VCCAUX LDO input"), ("U406", ["1", "2"], 0.414, "+2V5_CML LDO input"),
+                           ("U1419", ["1", "2"], 0.548, "+2V5_SMP LDO input"), ("FB1101", ["1"], 0.194, "PHY 3.3 V and its switcher"),
                            ("FB1201", ["1"], 0.120, "FT2232H")]))
     out.append(dict(rail="heaters", strings={}, sense={}, amps=HEATER_A, v=5.0, limit_pct=3.0, precision=False))
     return out
