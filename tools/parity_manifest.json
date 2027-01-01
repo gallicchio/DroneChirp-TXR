@@ -92,6 +92,11 @@
   ],
   [
    "forked",
+   "tools/phy_supply_gate.py",
+   "the Ethernet chip is on the ECP5 board only"
+  ],
+  [
+   "forked",
    "docs/research/ECP5_PARTS.md",
    "ECP5 board only"
   ],
